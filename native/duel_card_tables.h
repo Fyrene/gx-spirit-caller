@@ -8,7 +8,9 @@ typedef struct {
     uint16_t *sort;
     int *dialog_offsets;
     char *dialog;
-    unsigned reserved[5];
+    int *offsets;
+    char *text;
+    unsigned reserved[3];
     void *pictures;
     uint32_t (*properties)[2];
     uint16_t *indices;

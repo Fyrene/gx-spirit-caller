@@ -40,3 +40,5 @@ Path('build/card-genre.bin').write_bytes(genres)
 
 from duel_card_tables import generate
 generate(image,base,rom,read_file)
+import duel_decks
+duel_decks.generate(rom,image,base)

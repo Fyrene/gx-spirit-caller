@@ -6,28 +6,10 @@
 #include "duel_card_tables.h"
 #include <stdlib.h>
 extern int duel_live_bytes(unsigned);
-extern void *Task_PostLocked(int,int,int);
 DuelCardTables *gCardData;
 static struct { DuelCardTables data; unsigned long long guard; } owner;
 static uint32_t properties[1460][2];
 static uint16_t ids[3040];
-/* Private French fixture. The original loader selects the requested files
- * and owns the blocks through the same heap as the duel sprite pools. */
-void *File_Load(const char *name,int align,int group) {
-    const char *base=strrchr(name,'/');
-    if(!base || strlen(base)>64)abort();
-    char path[80]="build/";
-    strcat(path,base+1);
-    char *lang=strchr(path,'#');
-    if(lang)*lang='F';
-    FILE *f=fopen(path,"rb");
-    if(!f || fseek(f,0,SEEK_END))abort();
-    long size=ftell(f);
-    if(size<=0 || size>1048576 || fseek(f,0,SEEK_SET))abort();
-    void *out=Task_PostLocked((int)size,align,group);
-    if(fread(out,1,size,f)!=(size_t)size || fclose(f))abort();
-    return out;
-}
 extern void *Card_GetData(int);
 extern unsigned Card_GetAttribute(int),Card_GetLevel(int),Card_GetIcon(int),Card_GetType(int),Card_GetKind(int);
 extern int Card_IsMonster(int),Card_IsToken(int),Card_GetAttack(int),Ov002_IsEquipCardAt(int,int,int);
@@ -122,6 +104,7 @@ int load_card_views(void) {
     return 1;
 }
 int check_card_views(void) {
+    extern int check_decks(void); VERIFY(check_decks());
     VERIFY(check_dialog());
     FILE *f=fopen("build/card-lookup.bin","rb");
     VERIFY(f);

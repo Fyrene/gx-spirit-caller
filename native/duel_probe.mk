@@ -96,3 +96,4 @@ slot_family += Ov002_CountSlotsWhere func_ov002_02257888
 
 slot_family += Ov002_GetTargetSlot
 common += build/width-abi/Ov002_IsTargetStillThere.c
+common += tests/duel_decks.c ../src/main/Deck_GetCount.c $(addprefix build/,$(addsuffix .c,deck-table Deck_GetFile Deck_GetName Deck_GetLevel Deck_Load GameText_Get GameText_Load GameText_Free))
