@@ -787,3 +787,31 @@ fichiers complets sans ignorer de champ. Lors du premier contrôle, deux
 compilations de 380 objets ont pris 3,56 et 4,61 s puis les deux liaisons
 avec réutilisation ont pris 0,31 et 0,32 s. Les quatre PE de 529 408 octets
 sont identiques. Ces durées excluent la génération des archives.
+
+### Entrées communes au module 3
+
+La sonde placement-test vérifie en alternance les deux limites de tuiles
+OBJ de 32 et 128 octets sur les deux moteurs. Les couleurs, le début du
+sprite et la deuxième tuile sont vérifiés sur 512 pixels. Les sept
+séquences et les cinq images de préparation de la rencontre restent
+identiques aux références sur Linux et Wine.
+
+```sh
+make -s -j2 -f scene_probe.mk janken-sync
+make -s -f scene_probe.mk janken-inventory
+```
+
+Les 218 imports se répartissaient entre 150 zones de données assembleur,
+14 routines ARM, 24 échecs de compilation, 14 symboles du runtime,
+12 autres modules ou banques, trois données EUR non affectées et un
+symbole non indexé. La réutilisation du stockage de scène, des touches
+et de la sauvegarde et les primitives de synchronisation réduisent ce
+total à 190. Le résolveur ajoute 939 unités en dix passes.
+
+Le verrou réentrant préserve le masque imbriqué des appels participants.
+Les barrières sont limitées à la mémoire CPU cohérente. Pas de traitement
+des interruptions asynchrones. Les trois routines PacketQueue d’origine
+effectuent 512 cycles avec et sans section critique englobante. Le test
+ne couvre pas le chemin de rebouclage de Peek qui convertit un pointeur
+nul en entier. Les données de contrôle et de duelliste sont vérifiées
+sur les deux côtés. Les tests de file n’ouvrent aucune connexion.

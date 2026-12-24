@@ -86,11 +86,11 @@ room_bindings += -DVBlank_ClearCallback=func_020058b4 -DGameText_Free=func_0202c
 # Bank 3 precedes the duel when the scene request specifies Janken.
 # No story bank symbols are assumed resident in this overlay.
 .PHONY: janken-inventory
-janken-inventory: $(g3_init) build/gfd.c build/janken-paths.c
+janken-inventory: $(g3_init) build/gfd.c build/janken-paths.c build/duel-main.S
 	python3 -Bu duel_audit.py -j 4 --root ../src/overlay003 --out build/sdk03 --variant build/janken-abi \
 		--include scene_sdk --include ../include --include ../libs/nitro/include \
 		--include . --include ../libs/runtime/include --zig "$(ZIG)" --closure \
-		--sdk-support host_fx.c --support build/janken-paths.c scene_allocator.c matrix_copy.c camera_ports.c $(g3_init) build/gfd.c mi34.c runtime_div.c
+		--sdk-support host_fx.c --support build/duel-main.S scene_sync.c build/janken-paths.c scene_allocator.c matrix_copy.c camera_ports.c $(g3_init) build/gfd.c mi34.c runtime_div.c
 
 build/janken-abi/Ov003_LoadGraphics.c: ../src/overlay003/Ov003_LoadGraphics.c ../src/main/func_020aaddc.c
 	mkdir -p build/janken-abi
@@ -110,3 +110,15 @@ build/check03: $(janken_files)
 	$(ZIG) cc $(janken_flags) -fsanitize=undefined -fno-sanitize-recover=all $^ -o $@
 build/check03.exe: $(janken_files)
 	$(ZIG) cc -target x86_64-windows-gnu $(janken_flags) $^ -o $@
+
+sync03 = tests/janken_sync.c scene_sync.c ../src/main/PacketQueue_Add.c ../src/main/PacketQueue_Peek.c ../src/main/PacketQueue_Drop.c mi34.c build/duel-main.S
+build/duel-main.S: duel_main_storage.py duel_probe.py $(ROM)
+	python3 -B duel_probe.py "$(ROM)"
+.PHONY: janken-sync
+janken-sync: build/sync03 build/sync03.exe
+	./build/sync03
+	wine build/sync03.exe
+build/sync03: $(sync03)
+	$(ZIG) cc $(sdk) -fno-strict-aliasing -O2 -fsanitize=undefined -fno-sanitize-recover=all $^ -o $@
+build/sync03.exe: $(sync03)
+	$(ZIG) cc -target x86_64-windows-gnu $(sdk) -fno-strict-aliasing -O2 $^ -o $@
