@@ -13,6 +13,8 @@ extern int func_ov002_021ff46c(void *,int);
 extern void func_ov002_021afb64(int),func_ov002_021aff4c(int,int);
 extern int *Ov002_GetChosenListCard(void);
 #define REQUIRE(x) do { if (!(x)) { fprintf(stderr,"query line %d %s\n",__LINE__,#x);return 0;} } while(0)
+extern void *Ov002_GetCardWordByCopy(int),*Ov002_GetCardWord(int,int,int);
+extern unsigned Ov002_FindCard(unsigned);
 int check_card_query(void) {
     int key=0x1051;
     int idx=func_ov002_02253638(key);
@@ -44,6 +46,27 @@ int check_card_query(void) {
         p->handCount=0;
         REQUIRE(!func_ov002_021ff46c(q,0));
     }
+    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    for(int player=0;player<2;player++) {
+        Ov002Player *p=&data_ov002_022cf16c.players[player];
+        p->handCount=p->deckCount=p->graveCount=p->removedCount=p->extraCount=3;
+        Ov002CardWord *zones[]={p->hand,p->extra,p->deck,p->grave,p->removed};
+        for(int z=0;z<5;z++) for(int i=0;i<3;i++) {
+            Ov002CardWord *word=zones[z]+i;
+            word->id=501;
+            word->index=1+3*z+i;
+            word->player=1-player;
+            unsigned copy=word->index*2+word->player;
+            REQUIRE(Ov002_FindCard(copy)==(unsigned)(player|((11+z)<<8)|(i<<16)));
+            REQUIRE(Ov002_GetCardWord(player,11+z,i)==word);
+            Ov002CardWord *found=Ov002_GetCardWordByCopy(copy);
+            REQUIRE(found==word);
+            found->id=502;
+            REQUIRE(word->id==502);
+        }
+    }
+    REQUIRE(!Ov002_GetCardWordByCopy(255));
+    puts("30 original copy lookups across 5 zones, both owners and missing key OK");
     puts("Original activation, list count, rank and cursor on both sides OK");
     return 1;
 }

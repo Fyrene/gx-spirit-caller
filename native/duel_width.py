@@ -65,6 +65,46 @@ for p in sorted(root.glob('*.c')):
             for arg in ('fmt','str'):
                 s=re.sub(r'\(\(unsigned int\)'+arg+r' & 0x[fF]{3}[Ee]0000\) == 0', '(uintptr_t)'+arg+' < 0x20000',s)
                 s=s.replace('DialogText_Get((int)'+arg+')','DialogText_Get((int)(uintptr_t)'+arg+')')
+    # A copy key and a hand index are integers. The resolved word is a
+    # borrowed pointer, even for a deck selection in the scratch list.
+    if p.stem=='Ov002_GetCardWordByCopy':
+        s=s.replace('extern int Ov002_FindCard(int)','extern unsigned Ov002_FindCard(unsigned)')
+        s=s.replace('int Ov002_GetCardWord','void *Ov002_GetCardWord')
+    if p.stem=='Ov002_ResolveChosenOne':
+        s=s.replace('idx=Ov002_GetCardWordByCopy','card=Ov002_GetCardWordByCopy')
+        s=s.replace('SendHandCardToGrave(self->side,idx,','SendHandCardToGrave(self->side,card,')
+    if p.stem=='Ov002_ResolveAnte':
+        s=s.replace('int result;', 'void *result;')
+    if p.stem in ('Ov002_ResolveChosenOne','Ov002_ResolveAnte','Ov002_ResolvePainfulChoice','func_ov002_0222d464'):
+        s=re.sub(r'extern int Ov002_GetCardWordByCopy\([^)]+\);','extern void *Ov002_GetCardWordByCopy(int);',s)
+    if p.stem=='Ov002_SendHandCardToGrave':
+        s=s.replace('void *a, void *b, void *c','int a, void *b, int c')
+    if p.stem=='Ov002_DestroyHandCard':
+        s=s.replace('void *self,','int self,').replace('int b, int c','void *b, int c')
+    if p.stem=='Ov002_AddDeckCardToHand':
+        s=s.replace('int a, int b','int a, void *b')
+    if p.stem=='Ov002_ResolveElementalHeroAquaNeos':
+        s=s.replace('(int)(data_ov002_022cf16c + (idx','(data_ov002_022cf16c + (idx')
+    # Pending side is a word, immediately followed by the action code.
+    if p.stem in ('Ov002_StartManticoreOfDarkness','func_ov002_0226a928',
+                  'func_ov002_0226b400','func_ov002_0226b73c'):
+        s=s.replace('void *side','int side')
+        if p.stem=='func_ov002_0226b400':
+            s=s.replace('void *arg0','int arg0')
+    if p.stem in ('Ov002_DiscardHandCard','func_ov002_021d7a1c',
+                  'func_ov002_021d7c40','Ov002_DiscardHandCardForHandLimit'):
+        s=s.replace('void *arg0','int arg0').replace('extern int Ov002_GetCardWord','extern void *Ov002_GetCardWord')
+        s=s.replace('Departure(int arg0, int b','Departure(int arg0, void *b')
+    for fn,proto in [('AddDeckCardToHand','int,void *'),('SendHandCardToGrave','int,void *,int'),
+                     ('DestroyHandCard','int,int,void *,int'),('DiscardHandCard','int,int,int')]:
+        f='Ov002_'+fn
+        if f+'(' not in s: continue
+        s=re.sub(r'(extern (?:int|void) '+f+r'\()[^;()]*\);',r'\g<1>'+proto+');',s)
+        s=s.replace(f+'((void *)',f+'(')
+        if fn=='SendHandCardToGrave':
+            s=re.sub(r'(Ov002_SendHandCardToGrave\([^;\n]+, *)\(void \*\)',r'\1',s)
+        if fn in ('AddDeckCardToHand','DestroyHandCard'):
+            s=re.sub(r'('+f+r'\([^;\n]+, *)\(int\)(?=&|Ov002_GetChosenListCard|val\b|v\b)',r'\1',s)
     if before!=s:publish(p,s)
 print('list argument declarations',len(converted))
 # The caller passes an effect pointer. This tail call drops it on both ABIs.

@@ -69,7 +69,8 @@ slot_family += func_ov002_021d5a08 func_ov002_021c1e44 Ov002_IsUnaffectedByTrap 
 # Runtime tests use original query and selection code on both sides.
 slot_family += Ov002_CountListableCards Ov002_ListCards func_ov002_02253638 Ov002_AddToCardList Ov002_GetChosenListCard Ov002_ListCardsForBigEye func_ov002_022483ac func_ov002_021aff4c
 slot_family += func_ov002_021ff3bc Ov002_CountFreeMonsterZones Ov002_CanSpecialSummon Ov002_CanSpecialSummonExceptSource Ov002_IsZoneFreeIncludingBattle Ov002_CountFieldCardsIncludingBattle Ov002_IsZoneUsable Ov002_IsTrapMonster Ov002_SlotHasEffect func_ov002_021b4098 func_ov002_021b3cb0
-common += tests/duel_query.c build/width-abi/func_ov002_021ff46c.c build/width-abi/func_ov002_021afb64.c build/width-abi/Ov002_CountFreeMonsterZonesFor.c
+slot_family += Ov002_FindCard Ov002_GetCardWord
+common += build/width-abi/Ov002_GetCardWordByCopy.c tests/duel_query.c build/width-abi/func_ov002_021ff46c.c build/width-abi/func_ov002_021afb64.c build/width-abi/Ov002_CountFreeMonsterZonesFor.c
 
 slot_family += func_ov002_021b0b0c func_ov002_021b0b54
 common += ../src/main/DialogText_Get.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
