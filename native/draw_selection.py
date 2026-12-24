@@ -125,10 +125,6 @@ extern const result_02257b48_t *func_ov002_02257464(void *p);
 
 
 def menu():
-    s=source('func_ov002_02259420')
-    start=s.index('    case 2: case 3:')
-    s=s[:start]+'    default: '+fail('other selection mode')+'\n'+s[s.rindex('    }\n    return 0;'):]
-    emit('zones',s)
     graphics('022a822c','graphics')
     graphics('022a8530','opponent')
     widths()

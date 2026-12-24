@@ -107,3 +107,5 @@ enc_main += $(standby_units) pc/standby_checks
 enc_main += pc/attack_checks pc/attack_limits pc/standby_slots
 enc_main += pc/standby_phase
 enc_main += pc/phase_hud
+include pc/main_units.mk
+enc_main += $(main_units) $(addprefix pc/,$(main_pc))

@@ -43,7 +43,8 @@ if exe.suffix=='.nds':
                     print('model',t,frame,i,*(read(obj+j) for j in
                         (0x34,0x38,0x3c,0x40,0x44,0x48,0x4c,0x50,0x60,0x64,0x68,
                          0x6c,0x70,0x74,0x78,0x7c,0x84)),int(bool(read(obj+0x27c))))
-        if 44330<=t<44400 and '--selection' in sys.argv and read(0x2d0f2c)==2:
+        if ((44330<=t<44400 and '--selection' in sys.argv) or
+            (44440<=t<44900 and '--main-choice' in sys.argv)) and read(0x2d0f2c)==2:
             def half(addr):
                 return (read(addr&~3)>>(16 if addr&2 else 0))&65535
             print('choice',t,*(read(0x2cf16c+off) for off in (0x1d20,0x1d48,0x1d4c,0x1d50,0x1d54)),
@@ -53,6 +54,8 @@ if exe.suffix=='.nds':
                   *(read(0x2d1a9c+off) for off in (28,32,36,44,56,60,64,68)),
                   *(read(0x2d0f2c+off) for off in (0xd0,0xd4)),
                   *(half(0x104bac+off) for off in (0x52,0x54,0x56)),flush=True)
+            if '--main-choice' in sys.argv:
+                print('action',t,*(read(0x2cf16c+off) for off in (0x1d1c,0x1d58,0x1d5c,0x1d60,0x1d64,0x1d68,0x1d70,0x1d74,0x1d78,0x1d80)),flush=True)
         if t>=43988 and '--core' in sys.argv and read(0x2d0f2c)==2:
             words=tuple(read(0x2cf16c+off) for off in (0x1d18,0x1d20,0x1d88,12,16,0x874,0x878))
             row=words+tuple(read(0x2ce950+off) for off in (0x808,0x80c))

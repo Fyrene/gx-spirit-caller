@@ -4,6 +4,7 @@
 #include "input.h"
 #include "reaction_step.h"
 #include "standby.h"
+#include "main_phase.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -122,12 +123,39 @@ int func_ov002_02267fd4(void)
     return pc_standby_phase(data_ov002_022cd744, &data_ov002_022ce288.pending, &actions);
 }
 
+int func_ov002_02265d24(void)
+{
+    static const MainPhaseActions actions = {0};
+    return pc_main_phase(data_ov002_022cd744, &actions);
+}
+
 extern int func_ov002_02265bd8(void);
 int func_ov002_021b08a8(void)
 {
     static const TurnAction phases[6] = {
         func_ov002_02265bd8, func_ov002_02262994, func_ov002_02267fd4,
-        NULL, NULL, NULL
+        func_ov002_02265d24, NULL, NULL
     };
     return pc_run_phase(&data_ov002_022cf16c, phases, NULL);
+}
+
+int func_ov002_02259420(int player, int area, unsigned index)
+{
+    Ov002Duel *duel = &data_ov002_022cf16c;
+    ZoneContext context = {.local=data_ov002_022cd73c[1]};
+    if (duel->selectionActive && duel->selectionKind == 5) {
+        int count;
+        unsigned char *events = (unsigned char *)&data_ov002_022ce288;
+        memcpy(&count, events + 0x484, sizeof count);
+        if (count < 1 || count > 16) {
+            fputs("Invalid response chain depth\n", stderr);
+            abort();
+        }
+        context.previous = (ReactionCard *)(events + 0x300 + (count-1)*sizeof(ReactionCard));
+    }
+    if (duel->selectionActive && duel->selectionKind >= 7 && duel->selectionFilter) {
+        fputs("Unbound target filter in 02259420\n", stderr);
+        abort();
+    }
+    return pc_zone_actions(player, area, index, &context);
 }

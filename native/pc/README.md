@@ -134,3 +134,20 @@ phase_hud.c utilise BackgroundLoad et GX_LoadOBJ pour les deux sources
 de tuiles. Le chemin de la phase de préparation, terminaison comprise,
 dépasse les 32 octets du tampon original. La version PC vérifie les
 deux chemins avant le chargement.
+
+Phase principale et sélection
+-----------------------------
+
+pc/main_units.mk recense 37 unités originales compilées directement et
+cinq adaptations C maintenues ici. main_phase.c conserve les transitions
+du moteur. zone_actions.c manipule les pointeurs natifs des cartes. Les
+appels encore absents (IA, combat et menus) interrompent la sonde.
+
+Avec GX_TEST_MAIN=1 en plus des options de préparation, la sonde atteint
+la sélection de type 2. Pour comparer les 43 mises à jour aux traces EUR
+indépendantes, lancer depuis native/
+
+    python3 tests/compare_standby.py --main build/{core-eur,queue-eur,main-natural,main-matched,main-delayed}.log
+
+Les 43 états du moteur concordent. La commande 14 diverge une fois et le
+bandeau deux fois à partir de 44441. Le test reste en échec pour ces écarts.
