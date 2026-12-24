@@ -85,8 +85,18 @@ def frame():
     return (rgb>>11)|((rgb>>1)&992)|((rgb&31)<<10)
 
 def run(rom,limit,events,observe=None):
-    with tempfile.TemporaryDirectory(dir="build") as directory:
+    # This core writes its backup one level above the ROM directory.
+    # Isolate both levels so a SaveGame test cannot change the next boot.
+    with tempfile.TemporaryDirectory(dir="build") as scratch:
         previous=Path.cwd()
+        directory=Path(scratch)/"rom"
+        directory.mkdir()
+        # An unformatted backup adds a first-use prompt. Freeze the empty
+        # formatted EUR backup used for the original seven sequences.
+        blank=Path("build/reference/empty-eur.dsv").read_bytes()
+        if hashlib.sha256(blank).hexdigest()!="3a814ce4dd08610b6b86dd630a4b0e468523a2025e0eb1550b2c1d5e489791cf":
+            raise ValueError("wrong initial backup")
+        (Path(scratch)/"private-eur.dsv").write_bytes(blank)
         try:
             yield from capture(rom,limit,events,directory,observe)
         finally:

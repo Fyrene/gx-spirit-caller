@@ -7,11 +7,12 @@ from door_reference import door_keys,START,reference
 keys=door_keys()
 limit=int(sys.argv[2]) if len(sys.argv)>2 else 38000
 keys.update({i:1 for i in range(25500,limit,90)})
-bed=sys.argv[3:] in (['bed'],['sleep'])
+bed=sys.argv[3:] in (['bed'],['sleep'],['leave'])
 if bed:
     if limit<42100:raise ValueError('short bed route')
     keys.update({42000:64,42005:16,42010:1,42090:128,42100:1})
-    if sys.argv[3]=='sleep': keys[42056]=128
+    if sys.argv[3] in ('sleep','leave'): keys[42056]=128
+    if sys.argv[3]=='leave': keys[42400]=32
 path=Path(sys.argv[1]).resolve()
 if path.suffix=='.nds':
     prev=None
