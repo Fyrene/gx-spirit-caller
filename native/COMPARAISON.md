@@ -955,3 +955,47 @@ duel_reach.py s’utilise après shared-inventory. Pour chaque entrée le
 fichier TSV privé donne le plus court chemin d’objets vers chaque import
 manquant. Il inclut les branches non prises et utilise le relevé global,
 distinct de la liaison ciblée de l’application.
+
+### Mélange initial, test isolé de la routine 021ae89c
+
+Le gestionnaire d’affichage 0229a7e8 reste bloqué. Le test de son
+appelant hors ligne utilise les 556 octets de configuration produits
+par le parcours natif. Les deux côtés sont préparés par 0229e5a0.
+Les commandes 13 et 20 viennent du répartiteur d’origine après
+propagation des constantes. Le calcul des positions passe le résultat
+Point par adresse, comme les deux fonctions voisines. Les coordonnées
+proviennent du chargeur de tables scalaires EUR déjà vérifié.
+
+Depuis native après la construction habituelle, avec ROM, ZIG et
+WINEPREFIX configurés comme ci-dessus, exécuter les commandes suivantes.
+La capture des entrées demande un lancement avec la variable de trace
+et l’option de test. Les fichiers restent dans build.
+
+```sh
+make -sf duel_probe.mk fixture
+make -sj2 -f shuffle.mk build/shuffle build/shuffle.exe
+python3 -Bu tests/meet_route.py "$ROM" --shuffle --counter --duel --deck-hash --janken >build/shuffle-ref.log
+python3 -B tests/meet_route.py build/replay/native/build/island --shuffle >build/shuffle-native.log
+python3 -B tests/check_shuffle.py build/shuffle-ref.log
+```
+
+La capture native s'arrête avec le code 11 et le dernier test rend 1
+tant que la graine ou les cartes divergent. Les résultats Linux avec
+UBSan et PE sous Wine sont identiques sur 9692 octets. Le premier
+joueur, les 8000 points de chaque côté, les effectifs de 40 et 64
+cartes, les deux réserves et les trois commandes initiales concordent.
+La référence à 44039 diffère pour l’aléa et l’ordre des deux decks.
+
+Une deuxième exécution isolée utilise le compteur de la référence au
+moment où Duel_RunScene initialise la graine. Le test exige que les
+556 octets ainsi obtenus correspondent à l’empreinte indépendante
+avant tout calcul. Dans ce contrôle, les onze résultats concordent.
+Aucun état de référence ne revient dans l’application.
+
+Pour la graine naturelle, le compteur vaut 43616 contre 43557. Le
+décalage est nul à 12613, puis atteint 22 à 19091, 23 à 25052, 53 à
+41561 et 59 à 43410. Les intervalles de chargement sur la carte
+expliquent une part des écarts observés. Ne pas ajouter de délai de scène.
+Le dernier relevé signale 527 arêtes suspectes sur 13231 et toujours
+294 imports. Les deux constructions PE propres et les deux liaisons
+avec cache donnent 571904 octets identiques.

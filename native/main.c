@@ -494,6 +494,11 @@ static int trace_frames(void) {
                     extern void trace_duel_boot(int);
                     trace_duel_boot(tick);
                 }
+                if (scene==52 && done<0 && getenv("GX_CAPTURE_DECKS")) {
+                    FILE *f=fopen("duel-start.bin","wb");
+                    if (!f || fwrite(base+0xc38,0x22c,1,f)!=1 ||
+                        fwrite((unsigned char *)&data_02104f4c+4,4,1,f)!=1 || fclose(f)) return 9;
+                }
                 if (scene==52 && getenv("GX_CHECK_OPPONENT")) {
                     FILE *f=fopen("encounter.bin",previous_scene==52?"ab":"wb");
                     if (!f || fwrite(&tick,4,1,f)!=1 || fwrite(base+0xba0,8,1,f)!=1 ||

@@ -10,6 +10,7 @@ fixture: build/screen-abi/func_ov002_0229ade0.c cameras build/g3_storage.S build
 	python3 -B host_scene.py --headers-only
 	python3 -B duel_probe.py "$(ROM)"
 	python3 -B duel_steps.py "$(ROM)"
+	python3 -B duel_piles.py
 	python3 -B duel_storage.py
 	python3 -B duel_pools.py
 	python3 -B duel_fits.py "$(ROM)"
@@ -45,7 +46,7 @@ build/matrix_commands.c build/G3i_OrthoW_.c build/G3i_PerspectiveW_.c build/G3i_
 common += tests/gfd.c build/gfd.c $(g3_init) tests/g3_init.c $(g3_calls)
 
 screen_src = ../src/overlay002
-build/screen-inline.c build/busy-inline.c build/screen-abi/func_ov002_0229ade0.c &: screen_abi.py $(screen_src)/func_ov002_0229ade0.c $(screen_src)/Ov002_IsScreenCommandBusy.c $(screen_src)/ov002_core.h
+build/screen-inline.c build/busy-inline.c build/screen-abi/func_ov002_0229ade0.c &: screen_abi.py $(screen_src)/func_ov002_022a8668.c $(screen_src)/func_ov002_0229ade0.c $(screen_src)/Ov002_IsScreenCommandBusy.c $(screen_src)/ov002_core.h
 	python3 -B screen_abi.py
 screen_units = build/screen-inline.c build/busy-inline.c $(addprefix $(screen_src)/,Ov002_CommandStartDuel.c Ov002_CommandShowAttackSelection.c func_ov002_022a3918.c)
 build/commands-%.obj: $(screen_units) $(screen_src)/ov002_core.h probe_dce.py duel_probe.mk
@@ -77,7 +78,7 @@ slot_family += func_ov002_021b0b0c func_ov002_021b0b54
 common += build/card-life.c build/card-views.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cfa0 func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
 
 query_out ?= build/shared34
-query_variant ?= --variant build/width-abi
+query_variant ?= --variant build/width-abi --variant build/pile-abi
 .PHONY: width-baseline
 width-baseline: query_out = build/pre-width
 width-baseline: query_variant =

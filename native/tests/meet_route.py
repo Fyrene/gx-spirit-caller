@@ -30,6 +30,16 @@ if exe.suffix=='.nds':
                   *(read(i) for i in (0x186af4,0x194354,0x194364,0x1984e4,
                                       0x18e4dc,0x18e4e0,0x18e4e4,0x18e4e8,0x18e4ec,
                                       0x18e4f8,0x18e4fc,0x18e500,0x18e504)))
+        if t>=43988 and '--shuffle' in sys.argv:
+            import hashlib,ctypes
+            def block(addr,n):
+                return hashlib.sha256(ctypes.string_at(ram+addr,n)).hexdigest()
+            if read(0x2d0f2c)==2 and not hasattr(observe,'dealt'):
+                observe.dealt=True
+                print('shuffle',t,block(0x104ce4,0x22c),read(0x2cf16c+0x1ce4),read(0x2cf16c+0x1cec),
+                    *(v for base in (0x2cf16c,0x2cf16c+0x868) for v in
+                      (read(base),read(base+16),block(base+0x260,80*4),block(base+0x3a0,30*4))),
+                    block(0x2ce958,24),flush=True)
         now=(scene,read(0x1040ac+0xb6c))
         if scene==52 and (last is None or last[0]!=52):
             print('duel-setup',t,*(read(0x1040ac+o) for o in
@@ -62,6 +72,7 @@ else:
         env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_MAP='1',GX_TRACE_STATE='1')
         if compare: env['GX_JANKEN_TRACE']='1'
         if '--counter' in sys.argv: env['GX_COUNTER']='1'
+        if '--shuffle' in sys.argv: env['GX_CAPTURE_DECKS']='1'
         with tempfile.TemporaryFile() as inputs:
             inputs.write(''.join(f'{keys.get(t,0)} 0 0 0\n' for t in range(limit)).encode())
             inputs.seek(0)
