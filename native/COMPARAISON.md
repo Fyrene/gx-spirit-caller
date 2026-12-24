@@ -130,6 +130,7 @@ la ROM EUR et le cœur de test, hors du jeu.
 
 ```sh
 export GX_CC_CACHE=1
+test -f build/reference/empty-eur.dsv || python3 -B tests/empty_backup.py "$ROM"
 test -f build/reference/zoom.npy || python3 -B tests/zoom_reference.py "$ROM"
 test -f build/reference/centre.npy || python3 -B tests/centre_reference.py "$ROM"
 make -f island.mk -j3 navigation build/island-x86_64-linux-gnu.obj build/island-x86_64-windows-gnu.obj
@@ -185,6 +186,7 @@ Pour le parcours de l'île, préparer aussi la suite de la référence avant
 les commandes island_route.py et réutiliser la référence d'état existante.
 
 ```sh
+test -f build/reference/empty-eur.dsv || python3 -B tests/empty_backup.py "$ROM"
 test -f build/reference/zoom.npy || python3 -B tests/zoom_reference.py "$ROM"
 test -f build/reference/centre.npy || python3 -B tests/centre_reference.py "$ROM"
 for exe in build/replay/native/build/{island,win64/island.exe}; do
@@ -582,3 +584,43 @@ python3 -B tests/after_door.py build/replay/native/build/island >build/after-lin
 python3 -B tests/after_door.py build/replay/native/build/win64/island.exe >build/after-wine.log
 python3 -B tests/compare_after.py build/after-{reference,linux,wine}.log
 ```
+
+### Retour sur la carte et première rencontre
+
+Depuis native, conserver les variables ROM, TOOL et WINEPREFIX définies plus haut.
+Les fichiers de référence exigent le dump EUR local et le cœur de test indépendant.
+Une sauvegarde vierge est copiée pour chaque démarrage. Le port utilise uniquement
+les entrées physiques du test. Ne pas inclure les fichiers générés dans Git.
+
+```sh
+test -f build/reference/empty-eur.dsv || python3 -B tests/empty_backup.py "$ROM"
+test -f build/reference/walk.npz || python3 -B tests/walk_route.py "$ROM"
+python3 -B tests/walk_route.py build/replay/native/build/island
+python3 -B tests/walk_route.py build/replay/native/build/win64/island.exe
+python3 -B tests/compare_walk.py
+```
+
+La comparaison stricte échoue encore. À ca6398566, les coordonnées et la phase
+concordent sur les 121 images du mouvement. Sur les 652 échantillons incluant
+la chambre, 30 divergent. À 42 650, 8 912 pixels diffèrent en haut et 166 en bas.
+Le second fondu suit noFade. Le radar utilise la durée déduite des métadonnées
+ADPCM, sans sortie sonore. Les trois départs natifs 42 547, 42 594 et 42 635
+sont à comparer à 42 547, 42 597 et 42 641 sur la référence.
+
+```sh
+python3 -B tests/meet_route.py "$ROM" >build/deck-reference.log
+python3 -B tests/meet_route.py build/replay/native/build/island >build/flags-linux.log
+python3 -B tests/meet_route.py build/replay/native/build/win64/island.exe >build/flags-wine.log
+python3 -B tests/compare_meet.py build/deck-reference.log build/flags-linux.log build/flags-wine.log
+```
+
+Les deux lancements natifs renvoient 11 à l’arrêt explicite de l’état 52.
+Le comparateur vérifie la demande et les onze mots de préparation du duel.
+Il signale séparément les écarts intermédiaires. Sur 757 images, 64 écarts
+de position ou de phase dès 42 706 et 12 de compteur dès 42 903.
+Ce test ne qualifie ni les pixels ni le fonctionnement du duel.
+Le script U69_S0000_FASTINP passe par les commandes 38 et 39 de la VM.
+Les textes, la caméra, les décisions et les règles restent dans les unités C.
+La lecture de fichier et les transferts graphiques passent par les services
+hôtes. La représentation des identifiants de fichier et la copie de 32 octets
+du script dépendent de l’ABI EUR. La remise de carte reste bloquante.

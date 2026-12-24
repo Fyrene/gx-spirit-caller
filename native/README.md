@@ -1,8 +1,11 @@
 # GX Spirit Caller EUR sur Windows x64
 
 > Branche expérimentale 34a5ddd1a. Commencer par [COMPARAISON.md](COMPARAISON.md).
-> Le parcours expérimental arrive au dortoir après CH02_4_0 sur Linux et Wine.
-> CH02_5_0 arrive au choix d’objet. Une direction puis A sélectionnent la porte lors de cette entrée. Le retour sur la carte lance CH02_6_0 puis les dialogues se poursuivent jusqu’à CH02_10_0 sous Linux. Duel encore inaccessible.
+> Le parcours EUR depuis le titre atteint la demande du premier duel, état 52,
+> image 43 409. Linux et le PE sous Wine s’arrêtent avant Duel_RunScene.
+> La rencontre avec le duelliste 69 choisit le deck 123 et le terrain 21.
+> La carte est visible mais sa parité graphique reste incomplète.
+> La sauvegarde reste en mémoire. Le duel n’est pas encore jouable.
 > Conserver story-card.bin avec le PE, produit par la cible navigation.
 > Depuis native, après compilation et préparation des ressources privées, lancer
 > `(cd build/replay/native/build/win64 && wine island.exe)` ou ouvrir island.exe
