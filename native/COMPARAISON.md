@@ -917,12 +917,10 @@ quatre cibles ne sont pas exécutés dans le parcours.
 
 ### Initialisation native du module 2
 
-Après la demande à 43988, le jeu charge la banque 2 et passe par le
-gestionnaire C 0229ad88. Seul l’index zéro de sa table est activé dans
-l’application, après vérification des relocalisations. L’étape suivante
-0229a7e8 reste un arrêt explicite. L’inventaire complet conserve les quatre
-adresses. Ce passage remplace l’arrêt à la demande du module 2 décrit
-dans la section précédente.
+La version actuelle appelle 0229ad88 avec les deux premiers gestionnaires
+C de la table EUR. Les indices sont contrôlés après chaque retour. Les
+mesures de cette section avant le raccordement de 0229a7e8 sont historiques.
+Voir le dernier relevé ci-dessous pour les commandes de vérification actuelles.
 
 Le générateur duel_boot.py adapte les registres du gestionnaire et de son
 VBlank, les pointeurs de cartes et d’objets 3D ainsi que le stockage du
@@ -1003,32 +1001,96 @@ avec cache donnent 571904 octets identiques.
 ### Données et objets de la seconde étape de l’overlay 2
 
 La cible navigation produit les fichiers privés duel-records.bin et
-duel-commands.bin pour les deux hôtes. La cible placement-test décrite
-plus haut vérifie les quatre chargeurs de graphismes, les en-têtes de
-scripts et les deux réserves d’objets. Le chemin de jeu s’arrête encore
-avant 0229a7e8. Le menu du test est un espace isolé, sans constructeur
-C++ ni affichage du curseur.
+duel-commands.bin. Les commandes restent en mots de quatre octets.
+Les 79 entrées C des deux scripts initiaux et les 78 définitions de
+022cd090 utilisent des pointeurs natifs. La table comprend 76 en-têtes
+non nuls. Le générateur vérifie l’assembleur de données, la ROM et les
+relocalisations. Il conserve les quatre octets d’un opérande traversant
+le symbole 020d18f2. Le paquet comporte 2 629 enregistrements et 3 485
+références vérifiées. Les deux adresses 02080280 restent opaques.
+Les types 1, 2 et 3 sont ouverts sur le chemin vérifié. Les scripts
+contenant des éléments de type 6 restent indisponibles.
 
-Les fichiers C 020e0e70 et 020e5c60 conservent leurs ScriptPart natifs.
-Le générateur vérifie les 67 et 12 entrées, conserve la définition C
-de 020e1854 et fournit les 78 autres adresses. Les commandes restent
-en mots de quatre octets. duel_command_ref exige un site référencé et
-le mot attendu. Les deux références à 02080280 restent opaques.
-Le contrôle du paquet couvre 1 250 enregistrements et 1 860 références.
-Il ne garantit ni la continuité d’un programme au-delà de son
-enregistrement, ni la prise en charge de ses instructions.
+Les mêmes primitives de transfert de palettes, cartes, tuiles et
+matrices servent aux deux moteurs. GraphicsLoad_Map accepte une
+destination RAM bornée hors du champ DS de 32 bits. Le code original
+fait le décalage de page et la copie centrale du terrain. Le sélecteur
+de la bannière reste limité aux états 1 et 2 du mode hors ligne.
+Le curseur C++ utilise sa méthode virtuelle. Les gestionnaires de
+messages 12 et 26 partagent le propriétaire d’affichage dont les deux
+premiers pointeurs décalent les champs suivants de huit octets.
 
-Le test exécute 02023f7c, 02024024 et 02024368, contrôle les quatre
-vecteurs et couleurs, libère puis réutilise le premier emplacement.
-02024430 et 02026f78 initialisent la réserve des cartes et les limites
-partagées avec Object3d_Init. Le test présente à 02024574 les 77
-adresses de type 3, remplit ensuite les 112 places et contrôle le refus
-à saturation. Il ne lance pas le lecteur de commandes et ne teste pas
-la destruction des modèles. La taille des éléments vient des types
-utilisés par les lecteurs 020240bc et 02024630.
+### Rejouer la rencontre et les tests isolés
 
-Le relevé shared-inventory suivi de python3 -B duel_reach.py passe de
-294 à 210 imports et de 215 à 132 pour 0229a7e8. Ce sont des mesures
-de liaison incluant les branches non prises. Les routines 3D, les
-gestionnaires des autres types de scripts et le cycle de vie du menu
-restent à valider dans le processus réel.
+Depuis native, après les cibles island et placement-test décrites plus haut,
+conserver les mêmes variables ROM, ZIG, WINEPREFIX et WINEDEBUG. La
+première commande produit une référence indépendante avec la ROM EUR
+privée. Le jeu Windows n’utilise aucun émulateur. Réutiliser la capture
+si elle contient déjà les lignes queue, banner, shuffle, boot et clock.
+
+```sh
+python3 -Bu tests/meet_route.py "$ROM" --queue --shuffle --duel --counter --deck-hash --janken --banner >build/queue-eur.log
+export GX_CHECK_OPPONENT=1
+python3 -B tests/meet_route.py build/replay/native/build/island --janken --counter --shuffle --reads >build/play02-linux.log
+python3 -B tests/meet_route.py build/replay/native/build/win64/island.exe --janken --counter --shuffle --reads >build/play02-wine.log
+python3 -B tests/duel_boot.py build/queue-eur.log --board build/play02-{linux,wine}.log
+python3 -B tests/compare_opponent.py build/queue-eur.log build/play02-{linux,wine}.log
+python3 -B tests/clock_budget.py build/queue-eur.log build/play02-{linux,wine}.log
+make -sj2 -f shuffle.mk build/shuffle build/shuffle.exe
+python3 -B tests/check_shuffle.py build/queue-eur.log --live
+```
+
+Le contrôle strict du mélange rend 1 si l’ordre des cartes diffère.
+Vérifier la concordance des deux tampons de 9 692 octets puis le
+contrôle isolé à compteur égal. Le fichier matched-counter.bin est
+réservé à placement-test. Aucune graine n’est imposée à island.
+
+```sh
+(
+  export GX_BANNER_TRACE=1 GX_JANKEN_TRACE=1 GX_TEST_QUEUE=1
+  cd build/replay/native/build
+  ./placement-test && cd win64 && wine placement-test.exe
+) >build/obj-check.log
+(
+  export GX_TEST_QUEUE=1 GX_TEST_MATCHED=1
+  cd build/replay/native/build
+  cp ../../../matched-counter.bin .
+  cp ../../../matched-counter.bin win64/
+  ./placement-test && cd win64 && wine placement-test.exe
+) >build/queue-matched.log
+python3 -B tests/compare_banner.py build/queue-eur.log build/obj-check.log
+python3 -B tests/compare_draw.py build/queue-eur.log build/obj-check.log build/queue-matched.log
+```
+
+### Résultats et limites du parcours
+
+La réouverture des fichiers libérés réduit l’écart de graine de +59
+à +35. Le dernier compteur égal précède l’image 12740. Ensuite la
+référence suspend 34 incréments de plus sur la carte et deux de plus
+dans la chambre. Le natif en suspend un de plus dans la scène 52.
+La première lecture à examiner est BustupBG/b_bg33_a.LZ5bg à 12738.
+L’écart du compteur change le tirage du pierre-feuille-ciseaux. Le
+premier joueur reste 0. La demande du module 2 passe de 43988 à 44168
+dans le parcours natif. Les indices 1 et 2 sont atteints à 44197 et
+44216 contre 44016 et 44039. Les treize champs vérifiés concordent aux
+deux transitions. L’application s’arrête explicitement avec le code 11
+avant 0229a98c.
+
+La sonde isolée utilise les paquets de la rencontre. Elle exécute
+les commandes 1 et 85, la mise à jour du mode 26, les transferts de la
+main et les ouvertures du script 73. Sur 105 observations EUR de la
+bannière, les 16 mots correspondent avant VBlank pour 54, après pour
+3 et dans les deux cas pour 48. Pas de référence à la mise à jour 3.
+Le compteur de carte et les intervalles de neuf mises à jour entre
+les cinq pioches concordent. Les cinq cartes diffèrent avec la graine
+naturelle 43592. À compteur égal 43557 les cinq cartes et les 24 champs
+de première pioche concordent. Cette sonde n’exécute pas la boucle
+complète, le rendu 3D ou la fermeture automatique des scripts. La
+pioche adverse reste en attente. Le son du duel reste absent.
+
+Le relevé shared-inventory suivi de duel_reach.py passe de 294 à 206
+imports manquants, de 215 à 131 pour 0229a7e8 et donne 203 pour 0229a98c.
+Il inclut les branches non prises et les appels à la bibliothèque hôte.
+Les 849 fournisseurs supplémentaires retenus en neuf passes ne garantissent
+ni la compatibilité des appels ni leur exécution. Le contrôle statique
+conserve 536 alertes sur les liaisons entre unités.
