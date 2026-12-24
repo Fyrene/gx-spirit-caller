@@ -17,7 +17,9 @@ class Batch:
         self.compiler=digest(opts.zig)
         free=int(next(s.split()[1] for s in Path('/proc/meminfo').read_text().splitlines()
                       if s.startswith('MemAvailable:')))//1024
-        opts.j=max(1,min(opts.j,len(os.sched_getaffinity(0)),(free-2048)//768))
+        targets=getattr(opts,'parallel_targets',1)
+        capacity=min(len(os.sched_getaffinity(0)),(free-2048)//768)
+        opts.j=max(1,min(opts.j,capacity//targets))
         self.jobs=opts.j
 
     def compile(self,flags,source,obj):

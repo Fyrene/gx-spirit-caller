@@ -229,3 +229,31 @@ importer les pointeurs 32 bits du modèle 3D. Le parcours teste le port
 maritime, sans prouver tous les états possibles des bâtiments. Les sept
 empreintes et les écarts des 112 paires restent identiques après le retrait
 du calcul manuel.
+
+## Cycle de compilation
+
+Dans le sous-shell de compilation de l'île, activer le cache par
+`export GX_CC_CACHE=1`. Pour mesurer même si les exécutables sont à jour,
+ajouter `-W ../../../replay_island.mk` à make. Le pilote compile chaque
+unité séparément puis refait la liaison dans l'ordre des arguments. Les
+diagnostics, la provenance et timing.json se trouvent dans le sous-dossier
+cache de chaque répertoire *-comparison. Lancer sans la variable pour
+comparer ou après changement de configuration système ou ajout d'un
+en-tête qui en masque un autre. Le cache vérifie les dépendances connues.
+
+Mesure des deux cibles ensemble avec -j2, après préparation des ressources,
+de l'objet de carte et des archives de navigation, hors tests. Les caches
+internes de Zig et du système restent en place. Temps mural sans cache
+du pilote 6,345 s, puis 6,411 s au remplissage et 0,566 s à chaud avec
+387 objets réutilisés par cible. Trois compilations simultanées par cible
+au maximum, réduites selon la RAM et les processeurs disponibles.
+Le binaire Linux est identique. La disposition du PE diffère entre les
+deux modes de compilation. Les sept séquences passent dans les deux modes
+et les 112 paires suivantes présentent les mêmes écarts sous Wine et Linux.
+
+Sur les 523 imports du premier relevé du duel, 120 disparaissent et
+22 apparaissent. Les 425 restants comprennent 126 données assembleur,
+102 données EUR sans fournisseur, 157 échecs de compilation, 21 symboles
+du runtime, 8 routines ARM, 7 références à une autre banque ou overlay,
+3 éléments hors C et un symbole non indexé. Les diagnostics se trouvent
+dans build/shared34/closure/remaining.tsv.
