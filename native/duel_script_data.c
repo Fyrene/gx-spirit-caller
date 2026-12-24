@@ -8,6 +8,7 @@
 
 struct Edge { unsigned offset, word; const void *target; };
 #include "build/duel-command-index.inc"
+#include "build/effect-index.inc"
 
 const void *duel_command_ref(const void *operand) {
     uintptr_t offset=(uintptr_t)operand-(uintptr_t)duel_commands;
@@ -50,7 +51,11 @@ int duel_script_data_load(const char *path) {
 }
 
 const ScriptPart *duel_script_parts(unsigned index,unsigned *count) {
-    if (index>1 || !count) return NULL;
+    if (index>=80 || !count) return NULL;
+    if (index>=2) {
+        *count=effect_parts[index-2].n;
+        return effect_parts[index-2].parts;
+    }
     *count=index?sizeof data_020e5c60.parts/sizeof(ScriptPart):
                  sizeof data_020e0e70.parts/sizeof(ScriptPart);
     return index?data_020e5c60.parts:data_020e0e70.parts;
@@ -59,5 +64,6 @@ const ScriptPart *duel_script_parts(unsigned index,unsigned *count) {
 unsigned *duel_script_header(unsigned index) {
     if (index==0) return &data_020e0e70.begin;
     if (index==1) return &data_020e5c60.begin;
+    if (index<80) return data_ov002_022cd090[index-2].header;
     return NULL;
 }

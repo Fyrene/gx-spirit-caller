@@ -50,6 +50,7 @@ _Static_assert(offsetof(S8,f6)==6 && offsetof(Pool,pairs)==offsetof(Pool,work)+3
     # Release calls into unported object teardown. Keep it inaccessible.
     pool=once(pool,'int func_020244e8(void)','static int func_020244e8(void)')
     (out/'duel-card-pool.c').write_text(pool+'\n'+body+'''
+_Static_assert(offsetof(Obj,pad8)==12,"script value offset");
 int duel_card_pool_ready(void) {
     Pool *p=&data_0219a8ec;
     return p->work.byte0==5 && p->work.half4==128 && p->work.half6==128 &&
@@ -104,8 +105,8 @@ extern void *func_020234f8(const void *);
 static int create_parts(Slot *,const NativePart *,unsigned);''')
     player=once(player,'static void *Script_Open(unsigned *script)', 'void *Script_Open(unsigned *script)')
     player=once(player,'    slot = &player->slots[i];', """    unsigned count,index;
-    for (index=0;index<2;index++) if (script==duel_script_header(index)) break;
-    if (i>=8 || index==2 || func_020211a4(1)!=0 || func_020211a4(2)==0) return 0;
+    for (index=0;index<80;index++) if (script==duel_script_header(index)) break;
+    if (!script || i>=8 || index==80 || func_020211a4(1)!=0 || func_020211a4(2)==0) return 0;
     const NativePart *parts=duel_script_parts(index,&count);
     if (!parts) return 0;
     for (unsigned j=0;j<count;j++) if (parts[j].kind<1 || parts[j].kind>3) return 0;
@@ -137,6 +138,16 @@ static int create_parts(Slot *,const NativePart *,unsigned);''')
     for kind,fn in [(0,'02021c30'),(4,'020270d0'),(5,'02028790'),(6,'0202a27c')]:
         s=once(s,f'r->result = func_{fn}(r->arg);\n            break;',f'return -1; /* func_{fn} not bound */')
     s=s.replace('r->arg','r->unk').replace('r->result','r->ptr').replace('r->kind','r->type')
+    find=(main/'Script_FindObject.c').read_text()
+    find=find[find.index('int Script_FindObject('):]
+    find=once(find,'int Script_FindObject(Obj *o','void *Script_FindObject(Slot *o')
+    for a,b in [('o->n','o->count'),('Ent *e = &o->ents','Entry *e = &o->entries'),('e->key','e->type'),('e->val','e->ptr')]:
+        find=once(find,a,b)
+    callback=(main/'Script_SetCloseCallback.c').read_text()
+    callback=once(callback,'void *p, int b, int c','Slot *p, void (*b)(void *), void *c')
+    callback=once(callback,'*(int *)((char *)p + 0xc) = b;', 'p->callback = b;')
+    callback=once(callback,'*(int *)((char *)p + 0x10) = c;', 'p->arg = c;')
+    start+='\n'+find+'\n'+callback
     return player+'\n'+s+'\n'+start+'''
 void *duel_script_entry(unsigned slot,unsigned part) {
     Player *player=&data_02194340;

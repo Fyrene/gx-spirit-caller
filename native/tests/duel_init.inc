@@ -172,18 +172,6 @@ static void verify_script_pool(void) {
     }
     CHECK(used==77);
     puts("Duel Script_Open / Start, all 79 entries in both scripts OK");
-    for(;used<112;used++) {
-        commands[used]=commands[used-77];
-        slots[used]=func_02024574(commands[used]);
-        CHECK(slots[used]);
-    }
-    CHECK(!func_02024574(commands[0]));
-    for(unsigned i=0;i<112;i++) {
-        const void *pc;
-        memcpy(&pc,slots[i],sizeof pc);
-        CHECK(pc==commands[i]);
-        for(unsigned j=0;j<i;j++) CHECK(slots[i]!=slots[j]);
-    }
     extern void func_ov002_022a4250(int *);
     extern unsigned char data_ov002_022d1af8[];
     extern int Ov002_RunCommandQueue(void),func_ov002_022bd940(char *);
@@ -259,5 +247,84 @@ static void verify_script_pool(void) {
         printf("Duel first draw player %u card %u mode %d\n",player,top,mode);
     }
     puts("Duel 104 original banner updates and HUD handoff OK");
+    if (replay) {
+        extern int func_ov002_022bbcb4(char *);
+        extern unsigned char data_ov002_022d28fc[];
+        extern void *Script_FindObject(void *,int,int);
+        CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+        void *slot;
+        memcpy(&slot,data_ov002_022d28fc,sizeof slot);
+        CHECK(slot && data_ov002_022d28fc[8]==0x49);
+        unsigned count;
+        const Part *parts=duel_script_parts(2+0x49,&count);
+        CHECK(parts && count==2);
+        for (unsigned i=0;i<count;i++) {
+            unsigned char *card=Script_FindObject(slot,3,i);
+            CHECK(card && parts[i].kind==3);
+            memcpy(&pc,card,sizeof pc);
+            CHECK(pc==parts[i].commands);
+            for(unsigned j=0;j<6;j++) {
+                int v;
+                unsigned short actual;
+                memcpy(&v,data_ov002_022d1b7c+8+0xc8c+j*4,4);
+                memcpy(&actual,card+12+2*(3+j),2);
+                CHECK(actual==(unsigned short)v);
+            }
+            commands[used]=pc;
+            slots[used++]=card;
+        }
+        CHECK(!Script_FindObject(slot,3,2));
+        puts("Effect 73 original slot, two objects and twelve position values OK");
+        /* Isolate the original pending-command and hand motion providers.
+         * Check release by their state, without assigning a frame deadline
+         * as an input to the game. A full player must execute the scripts. */
+        extern void func_ov002_0229e194(void *);
+        extern void func_ov002_0229e844(void *);
+        unsigned char *row=data_ov002_022cf16c;
+        unsigned hand=row[12];
+        for(unsigned update=1;update<=64 && data_ov002_022ce950[0x80c];update++) {
+            for(int side=0;side<2;side++) {
+                func_ov002_0229e194(data_ov002_022d1410+0x3e0+side*0xcc);
+                for(int pile=0;pile<4;pile++)
+                    func_ov002_0229e844(data_ov002_022d1410+0x280+side*0xb0+pile*44);
+            }
+            memcpy(&mode,data_ov002_022d1b7c+8+0xc54,4);
+            if(mode==12) {
+                CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+                memcpy(&slot,data_ov002_022d28fc+16*(hand-1),sizeof slot);
+                CHECK(slot && data_ov002_022d28fc[16*(hand-1)+8]==0x49);
+                for (unsigned i=0;i<2;i++) {
+                    CHECK(used<112);
+                    slots[used]=Script_FindObject(slot,3,i);
+                    CHECK(slots[used]);
+                    commands[used++]=parts[i].commands;
+                }
+            } else CHECK(!mode);
+            unsigned top;
+            memcpy(&top,row+0x260,4);
+            CHECK(Ov002_RunCommandQueue()==1);
+            if(row[12]!=hand) {
+                CHECK(row[12]==hand+1 && !memcmp(row+0x120+4*hand,&top,4));
+                hand++;
+                CHECK(row[16]==40-hand);
+                printf("opening %u %u %u %u\n",update,hand,row[16],top);
+            }
+        }
+        CHECK(hand==5 && used==87 && !data_ov002_022ce950[0x80c]);
+        CHECK(data_ov002_022ce950[0x808]==1 && !data_ov002_022cf16c[0x1d88]);
+        puts("Opening hand, five original effects and pending opponent command OK");
+    }
+    for(;used<112;used++) {
+        commands[used]=commands[used-77];
+        slots[used]=func_02024574(commands[used]);
+        CHECK(slots[used]);
+    }
+    CHECK(!func_02024574(commands[0]));
+    for(unsigned i=0;i<112;i++) {
+        const void *pc;
+        memcpy(&pc,slots[i],sizeof pc);
+        CHECK(pc==commands[i]);
+        for(unsigned j=0;j<i;j++) CHECK(slots[i]!=slots[j]);
+    }
     puts("Duel 77 card commands, 112 independent PC slots and overflow OK");
 }

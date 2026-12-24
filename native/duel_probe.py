@@ -51,7 +51,7 @@ duel_readers.generate(image,base,rom,read_file)
 import duel_graphics
 duel_graphics.paths(rom)
 import duel_scripts
-duel_scripts.generate(image,base)
+duel_scripts.generate(image,base,rom)
 
 # This is a scalar .rodata unit. Keep the original labels and bytes, verify
 # them against the private image and only translate assembler directives.

@@ -4,7 +4,7 @@ from bisect import bisect_right
 from pathlib import Path
 import re,struct,zlib
 
-def generate(image,base):
+def generate(image,base,rom):
     cfg=Path('../config/eur/arm9')
     labels={int(a,16):n for n,a in re.findall(r'^(\w+) kind:data\(any\) addr:(\w+)',
                                               (cfg/'symbols.txt').read_text(),re.M)}
@@ -36,7 +36,9 @@ def generate(image,base):
     scalar=0x020e1854
     if word(scalar)!=0x30000000 or ends[scalar]!=scalar+4: raise ValueError('scalar')
     checks.append('if (memcmp(data_020e1854,"\\0\\0\\0\\x30",4)) return 0;')
-    todo=list(roots)
+    import effect_headers
+    effects=effect_headers.collect(rom,word,ends,refs)
+    todo=list(roots | {p for _,parts in effects for p,k in parts})
     commands=set()
     edges={}
     while todo:
@@ -46,8 +48,13 @@ def generate(image,base):
             raise ValueError(hex(key))
         commands.add(key)
         for src,kind,dst,owner in refs.get(key,()):
-            if kind!='load' or owner!='main' or word(src)!=dst or src in edges or src+4>ends[key]:
+            if kind!='load' or owner!='main' or word(src)!=dst or src in edges:
                 raise ValueError(hex(src))
+            # A halfword label inside an operand is still valid storage.
+            # Include its owner, then verify the native interval below.
+            if src+4>ends[key]:
+                if src+4>ends[ends[key]]:raise ValueError(hex(src))
+                todo.append(ends[key])
             # These two words also identify an ARM code address. Leave them
             # opaque, never callable. No command reader can resolve them.
             if src in (0x020cdca4,0x020cdcb0) and dst==0x02080280:continue
@@ -66,6 +73,11 @@ def generate(image,base):
             asm.extend(['.globl '+labels[key],labels[key]+':'])
         buf.extend(image[key-base:ends[key]-base])
         asm.append(f'.zero {ends[key]-key}')
+    for src,(key,dst) in edges.items():
+        start=offsets[key]+src-key
+        if src+4>ends[key] and offsets[ends[key]]!=start+ends[key]-src:
+            raise ValueError('split relocation')
+        if struct.unpack_from('<I',buf,start)[0]!=dst:raise ValueError('packed operand')
     asm+=['#ifndef _WIN32','.section .note.GNU-stack,"",@progbits','#endif']
     out=Path('build')
     (out/'duel-commands.S').write_text('\n'.join(asm)+'\n')
@@ -78,4 +90,5 @@ def generate(image,base):
             dest='data_020e1854' if dst==scalar else f'duel_commands+{offsets[dst]}'
             print(f'    {{{offsets[key]+src-key},{dst},(const void *)({dest})}},',file=f)
         print('};\nstatic int check_parts(void) {',*checks,'return 1;\n}',sep='\n',file=f)
+    effect_headers.write(out,effects,offsets)
     print('Script roots',len(roots-{scalar}),'records',len(commands),'edges',len(edges),'bytes',len(buf))
