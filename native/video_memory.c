@@ -146,3 +146,22 @@ void func_0208f920(void *source,int offset,unsigned bytes) {
 void GX_LoadBGPltt(const void *src,unsigned offset,unsigned n) {
     MIi_CpuCopyFast(src,range(host_palette,512,offset,n),n);
 }
+
+/* Sub-engine extended BG palettes use bank H. Keep the same ownership
+ * transition as the OBJ upload above. Writes are synchronous. */
+_Alignas(16) unsigned char host_sub_bg_ext[0x8000];
+static int loading_sub_bg;
+void func_0208f368(void) {
+    if (loading_sub_bg || (*control(7)&0x87)!=0x82) abort();
+    loading_sub_bg=128;
+    GX_SetBankForLCDC(loading_sub_bg);
+}
+void GXS_LoadBGExtPltt(const void *src,unsigned offset,unsigned bytes) {
+    if (!loading_sub_bg) abort();
+    MIi_CpuCopyFast(src,range(host_sub_bg_ext,sizeof host_sub_bg_ext,offset,bytes),bytes);
+}
+void func_0208f2a8(void) {
+    if (!loading_sub_bg) abort();
+    GX_SetBankForSubBGExtPltt(loading_sub_bg);
+    loading_sub_bg=0;
+}

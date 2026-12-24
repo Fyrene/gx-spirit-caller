@@ -20,7 +20,7 @@ build/room_camera.inc: room_camera.py ../src/overlay000/Ov000_InitCamera.c ../co
 	python3 -B room_camera.py
 build/x86_64-linux-gnu/room_camera.o build/x86_64-windows-gnu/room_camera.o: build/room_camera.inc ../src/overlay000/Ov000_ApplyCameraAngles.c ../src/overlay000/Ov000_StepCameraMove.c
 button_units = UpdateButton InitButton SetButtonDraw SetButtonAnimation SetButtonActive ShowButton IsButtonPressed IsButtonChosen DrawButton
-nav = story_scripts.c story_window.c Ov000_StopEffect.c $(addprefix Ov000_,$(addsuffix .c,$(button_units))) room_camera.c $(addprefix Ov000_,$(addsuffix .c,$(camera_units))) ../src/overlay012/gOv012_CameraPoints.c FX_Atan2.legacy.c data_020c2f80.c gfd.c camera_ports.c g3_init.c NNS_G3dGlbInit.legacy_sp3.c scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+nav = portrait_transfer.c Layer_GetSpriteEngine.c NNS_G2dInitImagePaletteProxy.c NNS_G2dInitImageProxy.c NNS_G2dSetImagePaletteLocation.c story_scripts.c story_window.c Ov000_StopEffect.c $(addprefix Ov000_,$(addsuffix .c,$(button_units))) room_camera.c $(addprefix Ov000_,$(addsuffix .c,$(camera_units))) ../src/overlay012/gOv012_CameraPoints.c FX_Atan2.legacy.c data_020c2f80.c gfd.c camera_ports.c g3_init.c NNS_G3dGlbInit.legacy_sp3.c scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 build/$(1)/g3_storage.o: build/g3_storage.S
 	@mkdir -p $$(@D)
@@ -28,7 +28,7 @@ build/$(1)/g3_storage.o: build/g3_storage.S
 nav_$(1) = build/$(1)/g3_storage.o $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
 build/$(1)/%.o: %.c
 	@mkdir -p $$(@D)
-	$$(ZIG) cc -target $(1) -fPIC -g0 -O2 -fno-strict-aliasing $$(sdk) -DISLAND_RUNTIME -DNNS_G2dTickCellAnimation=island_tick_cell $$(if $$(filter grid_owner.c story_window.c,$$<),,-DTask_InvokeLocked=release_path_memory) -c $$< -o $$@
+	$$(ZIG) cc -target $(1) -fPIC -g0 -O2 -fno-strict-aliasing $$(sdk) -DISLAND_RUNTIME -DNNS_G2dTickCellAnimation=island_tick_cell $$(if $$(filter grid_owner.c story_window.c portrait_transfer.c,$$<),,-DTask_InvokeLocked=release_path_memory) -c $$< -o $$@
 build/$(1)/navigation.a: $$(nav_$(1))
 	$$(ZIG) ar rcs $$@ $$^
 endef
@@ -81,3 +81,6 @@ story_objects = build/x86_64-linux-gnu/story_window.o build/x86_64-windows-gnu/s
 $(story_objects): build/window_paths.inc build/scene_regs.h $(story_deps)
 $(story_objects): sdk += -DFile_Load=func_02006c0c -DLayer_GetMap=func_0201d4b4 -DLayer_GetTiles=func_0201d530 -DSpriteSet_Load=func_0201ef90 -DSpriteSet_Free=func_0201ef3c -DOv000_UpdateScreens=func_ov000_021ab8f8 -DOv000_HidePlanes=func_ov000_021ab4ec -DOv000_LoadMenuGraphics=func_ov000_021ad660
 build/x86_64-linux-gnu/story_scripts.o build/x86_64-windows-gnu/story_scripts.o: ../src/overlay000/Ov000_InitScripts.c
+$(story_objects): ../src/overlay000/Ov000_SendGraphics.c
+build/x86_64-linux-gnu/portrait_transfer.o build/x86_64-windows-gnu/portrait_transfer.o: ../src/overlay000/Ov000_SendPortraitColours.c ../src/overlay000/Ov000_SendPortraits.c
+$(story_objects): ../src/overlay000/Ov000_SetMenuPlanes.c ../src/overlay000/Ov000_ShowFinger.c

@@ -12,6 +12,7 @@ extern void map_active(void *,int),map_tick(void *,int),map_set_frame(void *,uns
 #define CellAnimation_SetFrame map_set_frame
 #define NNS_G2dTickCellAnimation map_tick
 #include "build/room-abi/ov012_room.c"
+#include "../src/overlay012/Ov012_OnVBlank.c"
 #include "../src/overlay012/gOv012_ButtonAnimations.c"
 #include "../src/overlay012/gOv012_ButtonPositions.c"
 #include "../src/overlay012/gOv012_ButtonSizes.c"
@@ -43,6 +44,7 @@ _Static_assert(__builtin_offsetof(SharedState,step)==0xb6c,"scene step");
 #define Ov012_UpdateRoom 0
 #define Ov012_FinishRoom 0
 #include "../src/overlay012/gOv012_RoomSteps.c"
+#undef Ov012_StartRoom
 int room_step_available(int step) {
     return (unsigned)step<sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps) &&
         gOv012_RoomSteps[step]!=0;
@@ -177,7 +179,7 @@ int check_room_layer(int n) {
     } else {
         room->highlight=File_Load(gOv012_HighlightPaths.paths[n-3],4,0);
         if (!room->highlight) return 0;
-        Ov012_LoadHighlight();
+        Ov012_OnVBlank();
         if (room->highlight) return 0;
     }
     return !trigger_failed();
@@ -190,4 +192,19 @@ int check_room_hit(const unsigned char *expected) {
         if (Ov012_GetObjectAt(i%256,i/256)!=expected[i]) return 0;
     Ov012_FreeHitMap();
     return 1;
+}
+
+int check_room_start(void) {
+    extern int trigger_failed(void);
+    if (!Ov012_InitRoom()) return 0;
+    gSharedState.result=OBJECT_DOOR;
+    gSharedState.choice=0;
+    gSave.language=3;
+    if (!Ov012_StartRoom() || trigger_failed()) return 0;
+    Ov012_OnVBlank();
+    Room *r=&gOv012_Room;
+    return !trigger_failed() && gSharedState.result==OBJECT_NONE &&
+        gSharedState.music==MUSIC_ROOM && r->object==OBJECT_NONE &&
+        r->hitMap && r->cameraPath && r->sprites[0] &&
+        r->buttonList[0]==r->buttons && r->buttons[0].draw==Ov012_DrawMailButton;
 }

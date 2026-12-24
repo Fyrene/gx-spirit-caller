@@ -220,6 +220,9 @@ int main(void) {
     CHECK(camera==1);
     puts("Two cameras, 32 control points and 4096 callback steps OK");
     puts("Original room init with replay providers OK");
+    extern int check_room_start(void);
+    CHECK(check_room_start());
+    puts("Ov012_StartRoom door entry and first VBlank OK");
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;
 }

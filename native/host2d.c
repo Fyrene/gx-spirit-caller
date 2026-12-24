@@ -31,6 +31,20 @@ int func_0201e5b8(BackgroundLoad *load) {
         load->extendedSlot==7 && load->tileOffset==0x40 && load->paletteOffset==0x600 &&
         load->map==0 && load->left==0 && load->right==32 && load->x==0)
         return host_bg_region(7,load->file,load->top,load->bottom-load->top,load->y);
+    if (load->map==-1 && load->tileOffset==-1 && load->useExtendedPalette &&
+        load->layer>=5 && load->layer<=8 && load->extendedSlot<4) {
+        extern void func_0208f368(void),func_0208f2a8(void);
+        extern void GXS_LoadBGExtPltt(const void *,unsigned,unsigned);
+        const u8 *file=load->file;
+        if (!file || host_size(file)<28 || memcmp(file+16,"PALT",4)) return 0;
+        unsigned count=word(file+24);
+        if (!count || count>256 || host_size(file)<28+2*count ||
+            (unsigned)load->paletteOffset>0x2000-2*count) return 0;
+        func_0208f368();
+        GXS_LoadBGExtPltt(file+28,load->extendedSlot*0x2000+load->paletteOffset,2*count);
+        func_0208f2a8();
+        return 1;
+    }
     if (load->map==-1) {
         const u8 *file=load->file;
         size_t n=host_size(file);

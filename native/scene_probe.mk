@@ -42,12 +42,12 @@ inventory: build/room-abi/paths.c $(g3_init) build/gfd.c
 build/scene_regs.h: scene_registers.py ../include/game/scene2d.h ../include/game/ov000_core.h ../include/game/ov013_core.h
 	python3 -B scene_registers.py
 room_bindings = -DOS_SPrintf=sprintf -DFile_Load=func_02006c0c -DGraphicsFile_GetBackgroundTiles=func_0201d710 -DSysWork_GetPartOfDay=func_020139b4 -DSpriteSet_Load=func_0201ef90 -DSpriteSet_Free=func_0201ef3c -DScreen_Reset=func_0200592c -DSpriteList_Create=func_02005bfc -DLayer_SetSpriteMapping=func_0201d5c0 -DCardData_SetWork=func_0202adf8 -DOv000_ClearBlockList=func_ov000_021aae54 -DOv000_InitScreens=func_ov000_021ab21c -DOv000_ShowPlanes=func_ov000_021ab4bc -DOv000_ClearBackground=func_ov000_021af4bc
-build/init-%.ll: room_init.c replay_keys.h build/room-abi/game/ov012_core.h build/room-abi/banks.inc build/room-abi/paths.c $(wildcard ../src/overlay012/gOv012_*.c) ../src/overlay012/Ov012_RunRoomScene.c ../src/overlay012/gOv012_RoomSteps.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
+build/init-%.ll: room_init.c ../src/overlay012/Ov012_OnVBlank.c replay_keys.h build/room-abi/game/ov012_core.h build/room-abi/banks.inc build/room-abi/paths.c $(wildcard ../src/overlay012/gOv012_*.c) ../src/overlay012/Ov012_RunRoomScene.c ../src/overlay012/gOv012_RoomSteps.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
 	$(ZIG) cc -target $* $(sdk) $(room_bindings) -O2 -fno-strict-aliasing -g0 -S -emit-llvm $< -o $@
 build/init-%.obj: build/init-%.ll probe_dce.py
 	python3 -B probe_dce.py $< $@ Ov012_InitRoom Ov012_RunRoomScene room_step_available
 build/check-%.obj: build/init-%.ll probe_dce.py
-	python3 -B probe_dce.py $< $@ check_room_layer check_room_hit check_room_shared check_room_banks check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available
+	python3 -B probe_dce.py $< $@ check_room_start Ov012_OnVBlank check_room_layer check_room_hit check_room_shared check_room_banks check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available
 .PHONY: init-objects
 targets = x86_64-linux-gnu x86_64-windows-gnu
 init-objects: $(foreach t,$(targets),build/init-$(t).ll build/init-$(t).obj build/check-$(t).obj)
@@ -60,3 +60,14 @@ room-imports: build/init-x86_64-linux-gnu.ll
 build/story-test-%.obj: tests/story_window.c scene_probe.mk
 	$(ZIG) cc -target $* $(sdk) -O2 -g0 -DSpriteSet_Free=func_0201ef3c -c $< -o $@
 init-objects: $(foreach t,$(targets),build/story-test-$(t).obj)
+
+# Overlay 12 and map 11 consume the same legacy providers for the
+# following calls. Window and menu state uses the new shared Story.
+room_bindings += -DGameText_Get=func_0202c0c0 -DGameText_Load=func_0202c070 \
+ -DOv000_AddBrightPlanes=func_ov000_021ab520 -DOv000_ChangeBackground=func_ov000_021af4d8 \
+ -DOv000_DrawText=func_ov000_021add44 -DOv000_FadeIn=func_ov000_021ab6ec \
+ -DOv000_HidePlanes=func_ov000_021ab4ec -DOv000_IsScriptDone=func_ov000_021b142c \
+ -DOv000_SetBackground=func_ov000_021af560 -DOv000_SetBrightness=func_ov000_021ab5ac \
+ -DOv000_UpdateScreens=func_ov000_021ab8f8 -DSound_PlayEffect=func_02037208 \
+ -DSound_PlayMusic=func_020373cc -DTouch_GetPoint=func_02006110 -DTouch_IsHeld=func_02006194 \
+ -DVBlank_SetCallback=func_02005800

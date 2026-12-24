@@ -19,6 +19,25 @@ int check_story_window(void) {
         if (__builtin_memcmp(host_palette+0x1a0,host_palette+0x400,32) ||
             __builtin_memcmp(host_palette+0x400,data_020b4748,32)) return 0;
         for (int j=0;j<7;j++) if (!w->icons[j]) return 0;
+        extern unsigned char host_sub_bg_ext[0x8000],extended_obj[2][8192];
+        extern void Ov012_OnVBlank(void);
+        host_view_story.background.frontLoaded=1;
+        host_view_story.background.frontColoursWaiting=1;
+        for (int k=0;k<256;k++) gOv000_ShiftedColours[k]=k+i+5;
+        PaletteData palette={3,1,512,gOv000_ShiftedColours};
+        Portrait *portrait=&gOv000_Portraits[i];
+        portrait->layer=i ? LAYER_DB_OBJ : LAYER_OBJ;
+        portrait->paletteOffset=512;
+        portrait->paletteSize=512;
+        portrait->colours=&palette;
+        portrait->coloursWaiting=1;
+        Ov012_OnVBlank();
+        if (trigger_failed() || w->frameColoursWaiting || portrait->coloursWaiting ||
+            host_view_story.background.frontColoursWaiting ||
+            __builtin_memcmp(gOv000_ShiftedColours,host_sub_bg_ext+0x4000,512) ||
+            __builtin_memcmp(gOv000_ShiftedColours,extended_obj[i]+512,512) ||
+            __builtin_memcmp((char *)w->frameFile+28,host_sub_bg_ext+0x4600,512)) return 0;
+        portrait->colours=0;
         if (!w->cursors[0] || !w->cursors[1] || !Ov000_OpenWindow()) return 0;
         /* The second load overwrites the bank field. Each loaded pair
          * retains its own NANR, as in SpriteSet_Free. */
