@@ -18,7 +18,7 @@ static int bind_set(AnimationBank **bank,CellBank **cells,CellAnimation **sprite
     Ov003_WriteSpritePaths(&paths,base);
     const unsigned char *anim=func_02006c0c(paths.nanr,4,0);
     VERIFY(anim && anim[24]==count && !anim[25]);
-    SpriteSet_Load(bank,cells,sprites,offset,palette,engine,&paths,0,count==3?0x40:0x20,files);
+    SpriteSet_Load(bank,cells,sprites,offset,palette,engine,&paths,0,count==3 || count==4?0x40:0x20,files);
     VERIFY(*bank && *cells && files[0] && files[1]);
     for(int i=0;i<count;i++) VERIFY(sprites[i] && sprites[i]->control.sequenceIndex==(unsigned)i);
     return 1;
@@ -54,6 +54,7 @@ int check_janken_control(void) {
         gSharedState.player=seed&1;
         gSharedState.controls[1-gSharedState.player]=CONTROL_COMPUTER;
         gSharedState.firstPlayer=FIRST_PLAYER_WINNER;
+        gSave.looks=gSharedState.opponentLooks=0x52008542;
         gSharedState.unkbbc[1]=69;
         gSharedState.unkbc4[1]=123;
         next_scene=NULL;
@@ -66,6 +67,10 @@ int check_janken_control(void) {
         SpriteList_Create(ENGINE_MAIN|ENGINE_SUB);
         for(int side=0;side<2;side++) {
             int engine=SIDE_ENGINE(side);
+            Ov003_LoadFigure(j,side);
+            BIND(j->coins[side].cursor,gOv003_PathCoinCursor,4,CURSOR_PICTURE,CURSOR_COLOURS,engine);
+            BIND(j->orders[side].bar,gOv003_PathSenkouBar,4,ORDER_BAR_PICTURE,ORDER_BAR_COLOURS,engine);
+            BIND(j->orders[side].cursor,gOv003_PathSenkouBarCursor,4,ORDER_CURSOR_PICTURE,ORDER_CURSOR_COLOURS,engine);
             BIND(j->coins[side].coin,gOv003_PathCoinObj,10,COIN_PICTURE,COIN_COLOURS,engine);
             BIND(j->coins[side].shine,gOv003_PathCoinKati,1,SHINE_PICTURE,SHINE_COLOURS,engine);
         }
@@ -80,7 +85,8 @@ int check_janken_control(void) {
                 if((seed&1) && !selected) { press(KEY_DOWN); selected=1; }
                 else press(KEY_A);
             }
-            ended=Ov003_RunJanken(j);
+            gSharedState.frame++;
+            ended=Ov003_UpdateJanken();
             if(j->step==STEP_RESULT) outcomes|=1u<<(1+d->result);
             if(frame==62) VERIFY(j->state==JANKEN_WIPE_IN);
             if(frame==63) VERIFY(j->state==JANKEN_PLAY);

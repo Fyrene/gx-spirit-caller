@@ -8,7 +8,7 @@ def once(s,a,b):
     if s.count(a)!=1:raise ValueError(a)
     return s.replace(a,b)
 symbols=Path('../config/eur/arm9/symbols.txt').read_text()
-services=('Touch_GetPoint','Touch_GetReleasePoint','Touch_IsHeldRaw','Touch_IsReleased',
+services=('SpriteList_Add','SpriteList_Send','SpriteList_Clear','Touch_GetPoint','Touch_GetReleasePoint','Touch_IsHeldRaw','Touch_IsReleased',
           'Text_FreeFonts','SpriteSet_Load','SpriteSet_Free','SpriteList_Create','Touch_Init','Sound_PlayEffect','Sound_FadeOut')
 with Path('build/comparison/eur.tsv').open() as f:
     rows=list(csv.DictReader(f,delimiter='\t'))
@@ -41,3 +41,14 @@ void Scene_SetFunction(NativeScene arg) {
     next_scene=arg;''')
 s=once(s,'gSharedState.f_0 = arg;',f'gSharedState.f_0 = {entry};')
 (out.parent/'scene_owner.c').write_text('#include <stdlib.h>\n'+s)
+# The host keeps a cell bank and an element index instead of an ARM pointer
+# to an eight-byte NCER record. Carry both through the call.
+for unit in ('AddSprite','AddFigurePart'):
+    p=Path('../src/overlay003/Ov003_'+unit+'.c')
+    s=p.read_text()
+    if unit=='AddSprite':
+        s=once(s,'SpriteList_AddCell(engine, sprite->cell,','submit_cell(engine, sprite->cellBank, sprite->cell,')
+    else:
+        s=once(s,'SpriteList_AddCell(engine, firstCell + cell * CELL_SIZE,',
+            'submit_cell(engine, janken->figures[side].sprites[part][animation]->cellBank, firstCell + cell,')
+    (out.parent/p.name).write_text(s)

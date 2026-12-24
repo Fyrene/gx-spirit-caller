@@ -52,3 +52,32 @@ void Memory_FreeGroups(void) {
 #include "../src/overlay003/Ov003_WriteSpritePaths.c"
 #include "../src/overlay003/Ov003_FreeSprites.c"
 #include "../src/overlay003/Ov003_FinishJanken.c"
+
+extern void map_tick(void *,int),map_active(void *,int);
+extern int map_playing(void *);
+extern Sprite *host_draw_cell(int,CellBank *,int,int *,int,int,int,int,int,int);
+static void submit_cell(int engine,CellBank *bank,int cell,int *pos,int affine,int twice,
+        void *matrix,int order,int priority,int offset,int palette,int mode,int mosaic) {
+    if (affine || twice || matrix || !bank) unsupported("affine cell input");
+    host_draw_cell(engine,bank,cell,pos,offset,palette,order,priority,mode,mosaic);
+}
+#define CellAnimation_SetFrame map_set_frame
+#define CellAnimation_SetActive map_active
+#define CellAnimation_IsPlaying map_playing
+#define NNS_G2dTickCellAnimation map_tick
+#define Link_GetSignalStrength() (unsupported("Link_GetSignalStrength"),0)
+#define MIi_CpuCopy16(src,dst,n) __builtin_memcpy(dst,src,n)
+#include "../src/overlay003/gOv003_FloatOffsets.c"
+#include "../src/overlay003/gOv003_BustupENclrFormat.c"
+#include "../src/overlay003/Ov003_HasSpirit.c"
+#include "../src/overlay003/Ov003_LoadFigurePart.c"
+#include "../src/overlay003/Ov003_LoadFigure.c"
+#include "build/janken-native/Ov003_AddFigurePart.c"
+#include "../src/overlay003/Ov003_AddFigure.c"
+#include "build/janken-native/Ov003_AddSprite.c"
+#include "../src/overlay003/Ov003_AddCoins.c"
+#include "../src/overlay003/Ov003_AddClock.c"
+#include "../src/overlay003/Ov003_AddOrderText.c"
+#include "../src/overlay003/Ov003_AddOrderBars.c"
+#include "../src/overlay003/Ov003_AddSprites.c"
+#include "../src/overlay003/Ov003_UpdateJanken.c"

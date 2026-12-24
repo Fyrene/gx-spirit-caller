@@ -34,12 +34,19 @@ if exe.suffix=='.nds':
             deck=(read(addr+0xba0),read(addr+0xba4),digest(0x104e00,264),digest(0x104cca,26))
             if deck!=previous_deck:print('opponent',t,*deck,flush=True)
             previous_deck=deck
+        if scene==52 and 43409<=t<=43990 and '--janken' in sys.argv:
+            print('janken',t,*(read(o) for o in (0x1040e4,0x104c4c,0x104cf4,0x102aa0,0x1059b0,
+                0x1cf6c0,0x1cf72c,0x1cf730,0x1cf734,0x1cf738,0x1cf73c,0x1cf740,
+                0x1cf744,0x1cf704,0x1cf708,0x1cf70c,0x1cf710)),flush=True)
         if scene==4:
             now+=(read(0x1d426c),read(0x1d4270),read(0x1d42b0)&0x1fff,
                   read(0x1d427c)&7,(read(0x1d4294)>>10)&255,read(0x1c8c40+0xfa8))
         if now!=last or t==limit-1:print('reference',t,*now,flush=True)
         last=now
-    for _ in reference.run(exe,START+limit,{START+t:(k,0,0,0) for t,k in keys.items()},observe):pass
+    for tick,img,_ in reference.run(exe,START+limit,{START+t:(k,0,0,0) for t,k in keys.items()},observe):
+        if '--janken' in sys.argv and 43409<=tick-START<=43990:
+            import hashlib
+            print('pair',tick-START,hashlib.sha256(img.tobytes()).hexdigest())
 else:
     cmd=(['wine'] if exe.suffix=='.exe' else [])+[str(exe),'--trace']
     with tempfile.TemporaryFile() as log:
