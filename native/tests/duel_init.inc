@@ -49,6 +49,8 @@ static int verify_duel_init(void) {
     CHECK(duel_start()==1);
     CHECK(duel_player_ready() && duel_texture_ready() && duel_object_ready());
     CHECK(duelPictureIndex && duel_start()==-1);
+    unsigned char before_vblank[64];
+    memcpy(before_vblank,data_ov002_022d0f2c+0x88,64);
     for(unsigned i=0;i<4;i++) {
         unsigned words[]={0x101+i,0x212+i,0x323+i,0x434+i};
         memcpy(data_ov002_022d0f2c+0x88+i*16,words,16);
@@ -61,6 +63,7 @@ static int verify_duel_init(void) {
         words[0]=0;
         CHECK(!memcmp(data_ov002_022d0f2c+0x88+i*16,words,16));
     }
+    memcpy(data_ov002_022d0f2c+0x88,before_vblank,64);
     extern int duel_camera_check(void);
     CHECK(duel_camera_check());
     puts("Duel two camera owners, orthographic callback and matrix copy OK");
@@ -169,5 +172,25 @@ static void verify_script_pool(void) {
         CHECK(pc==commands[i]);
         for(unsigned j=0;j<i;j++) CHECK(slots[i]!=slots[j]);
     }
+    extern void func_ov002_022a4250(int *);
+    extern unsigned char data_ov002_022d1af8[];
+    for(int tick=1;tick<=104;tick++) {
+        func_ov002_022a4250(data_ov002_022d1400);
+        CHECK(!trigger_failed() && data_ov002_022d1400[2]==tick);
+        CHECK(data_ov002_022d1400[0]==(tick<104?2:0));
+        for(int latch=0;latch<2;latch++) {
+            if (latch) host_scanout();
+            if (!getenv("GX_BANNER_TRACE")) continue;
+            printf("%s %d",latch?"latched":"banner",tick);
+            for(int j=0;j<16;j++) {
+                unsigned v;
+                memcpy(&v,data_ov002_022d0f2c+0x88+4*j,4);
+                printf(" %u",v);
+            }
+            puts("");
+        }
+    }
+    CHECK(data_ov002_022d1af8[0]==1 && data_ov002_022d1af8[4]==1);
+    puts("Duel 104 original banner updates and HUD handoff OK");
     puts("Duel 77 card commands, 112 independent PC slots and overflow OK");
 }

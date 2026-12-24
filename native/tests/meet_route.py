@@ -30,6 +30,11 @@ if exe.suffix=='.nds':
                   *(read(i) for i in (0x186af4,0x194354,0x194364,0x1984e4,
                                       0x18e4dc,0x18e4e0,0x18e4e4,0x18e4e8,0x18e4ec,
                                       0x18e4f8,0x18e4fc,0x18e500,0x18e504)))
+        if t>=43988 and '--banner' in sys.argv and read(0x2d0f2c)==2:
+            n=read(0x2d1408)
+            if 0<n<=104 and not hasattr(observe,'banner_done'):
+                print('banner',n,*(read(0x2d0fb4+i*4) for i in range(16)),flush=True)
+                if n==104:observe.banner_done=True
         if t>=43988 and '--shuffle' in sys.argv:
             import hashlib,ctypes
             def block(addr,n):

@@ -45,11 +45,8 @@ void func_ov002_022a57b8(int *p,unsigned state,int index) {
     for label in ['data_ov002_022cbe74','data_ov002_022cbea4']:
         line='        t1 = File_Load('+label+', 4, 0);'
         s=once(s,line,'        abort(); /* special mode */\n'+line)
-    s=once(s,'G2x_SetBGyAffine_(u32,','G2x_SetBGyAffine_(void *,')
-    s=once(s,'func_0208b0f0(int,','func_0208b0f0(void *,')
-    s=once(s,'(int)&m,','&m,')
-    for label in ['data_ov002_022d0fb4','data_ov002_022d0fc4']:
-        s=once(s,'(u32)'+label,label)
+    import affine_abi
+    s=affine_abi.adapt(s)
     (out/'field-mode.c').write_text('#include <stdlib.h>\n'+s)
     s=(ov/'func_ov002_022a3f44.c').read_text()
     s=regs(s,[0]*3+[12]*3+[14]*3+[0x50]+[0x100c]*3+[0x100e]*3+[0x1050])
@@ -66,3 +63,23 @@ int func_ov002_022b809c(void *p,int mode,int value) {
     return display((char *)p+2*(sizeof(void *)-4),26,0);
 }
 ''')
+
+    # Same native destination for all four BG shadow matrices. VBlank
+    # transfers the values to hardware, never an address into the DS image.
+    for suffix,addresses in [('a3b84',[0]*6+[0x50]*4),
+                             ('a4250',[0]*4+[14]*4+[0x50]*5+[0x1000]*4+[0x100c]*4+[0x1050]*5)]:
+        s=regs((ov/f'func_ov002_022{suffix}.c').read_text(),addresses)
+        s=affine_abi.adapt(s)
+        if suffix=='a4250':
+            s=once(s,'void *p0; int f4;', 'int active; int f4;')
+            s=once(s,'struct F022b3020 *,void *','struct F022b3020 *,int')
+            s=once(s,'(void *)1','1')
+        (out/f'field-{suffix}.c').write_text(s)
+    # 022b2fbc sets words +0 and +4 independently, 022b303c tests word +0
+    # as a flag. No pointer is stored here despite the recovered prototype.
+    s=(ov/'func_ov002_022b3020.c').read_text()
+    s=once(s,'void *p0;', 'int p0;')
+    s=once(s,'void *arg1','int arg1')
+    s=once(s,'func_ov002_022b303c(struct F022b3020 *self','func_ov002_022b303c(char *self')
+    s=once(s,'func_ov002_022b303c(self, self->f4);','func_ov002_022b303c((char *)self, self->f4);')
+    (out/'field-toggle.c').write_text(s+'\n_Static_assert(sizeof(struct F022b3020)==8,"two HUD flags");\n')
