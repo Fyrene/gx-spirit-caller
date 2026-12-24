@@ -1,14 +1,18 @@
 /* Validate the offsets used by each EUR loader then check its returned
- * pointer graph. These checks run only in the offline import tests. */
+ * pointer graph. The range checks also guard the runtime readers. */
 #include <stddef.h>
 extern void Task_InvokeLocked(void *);
 #if ANIM_pose
-int check_pose(char *p,size_t n) {
+void *open_pose(char *p,size_t n) {
     if(n<sizeof(Src13)) return 0;
     Src13 *s=(Src13 *)p;
     if((unsigned)s->f20>=n || (unsigned)s->f28>=n || (unsigned)s->f30>=n ||
        (unsigned)s->f38>=n) return 0;
-    Dst13 *d=func_0200b59c(s);
+    return func_0200b59c(s);
+}
+int check_pose(char *p,size_t n) {
+    Src13 *s=(Src13 *)p;
+    Dst13 *d=open_pose(p,n);
     if(!d) return 0;
     int ok=d->f4==p+s->f20 && d->f8==p+s->f28 && d->fc==p+s->f30 &&
         d->f14==p+s->f38 && d->f0==s->f18 && d->f10==s->f34;
@@ -21,23 +25,26 @@ _Static_assert(sizeof(DiskEntry)==12 && sizeof(DiskItem)==16,"disk strides");
 #define Record DiskEntry
 #define ItemRecord DiskItem
 #define ITEMS 5
+#define OPEN_ANIM open_texture
 #define CHECK_ANIM check_texture
 #define OPEN func_0200b614
 #define OWNER Result
 #elif ANIM_material
 _Static_assert(sizeof(Record)==16 && sizeof(ItemRecord)==8,"disk strides");
 #define ITEMS 13
+#define OPEN_ANIM open_material
 #define CHECK_ANIM check_material
 #define OPEN func_0200b7fc
 #define OWNER List
 #else
 _Static_assert(sizeof(Record)==24,"disk stride");
+#define OPEN_ANIM open_color
 #define CHECK_ANIM check_color
 #define OPEN func_0200ba00
 #define OWNER List
 #endif
 
-int CHECK_ANIM(char *p,size_t n) {
+void *OPEN_ANIM(char *p,size_t n) {
     if(n<sizeof(Header)) return 0;
     Header *h=(Header *)p;
     if((unsigned)h->offset>n || (h->offset&3) ||
@@ -63,8 +70,13 @@ int CHECK_ANIM(char *p,size_t n) {
         }
 #endif
     }
-    OWNER *o=OPEN(h);
+    return OPEN(h);
+}
+int CHECK_ANIM(char *p,size_t n) {
+    OWNER *o=OPEN_ANIM(p,n);
     if(!o) return 0;
+    Header *h=(Header *)p;
+    Record *r=(Record *)(p+h->offset);
     int ok=o->count==h->count;
     for(int i=0;i<o->count;i++) {
 #if ANIM_color

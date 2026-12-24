@@ -39,12 +39,16 @@ def generate(image,base,rom):
     import effect_headers
     effects=effect_headers.collect(rom,word,ends,refs)
     todo=list(roots | {p for _,parts in effects for p,k in parts})
+    # Data labels also mark loop targets reached by falling through from
+    # a different label. Preserve the whole interval, including back edges.
+    streams=((headers[0]+8+67*8,headers[1]),)
+    for start,end in streams:
+        todo.extend(k for k in bounds if start<=k<end)
     commands=set()
     edges={}
     while todo:
         key=todo.pop()
         if key in commands:continue
-        if key in (scalar,0x020e18e4):todo.append(ends[key])
         if key in headers or not 0x020c0000<=key<ends[key]<=0x02100000:
             raise ValueError(hex(key))
         commands.add(key)
@@ -74,9 +78,9 @@ def generate(image,base,rom):
             asm.extend(['.globl '+labels[key],labels[key]+':'])
         buf.extend(image[key-base:ends[key]-base])
         asm.append(f'.zero {ends[key]-key}')
-    for start,end in ((scalar,0x020e1924),):
+    for start,end in streams:
         if buf[offsets[start]:offsets[start]+end-start]!=image[start-base:end-base]:
-            raise ValueError('non-contiguous light commands')
+            raise ValueError(f'non-contiguous commands at {start:x}')
     for src,(key,dst) in edges.items():
         start=offsets[key]+src-key
         if src+4>ends[key] and offsets[ends[key]]!=start+ends[key]-src:
@@ -88,6 +92,20 @@ def generate(image,base,rom):
     (out/'duel-commands.bin').write_bytes(buf)
     with (out/'duel-command-index.inc').open('w') as f:
         print(f'extern unsigned char duel_commands[{len(buf)}];',file=f)
+        print('static const struct {const unsigned char *base; int count;} model_inputs[]={',file=f)
+        for key,tail in ((0x020ce1c0,8),(0x020df2a4,0)):
+            count,remainder=divmod(ends[key]-key-tail,44)
+            if remainder:raise ValueError('model input stride')
+            for i in range(count):
+                for j in range(7):
+                    site=key+i*44+4*j
+                    if j>=2 and not word(site):continue
+                    owner,dst=edges[site]
+                    name=image[dst-base:ends[dst]-base]
+                    if owner!=key or b'\0' not in name or not name[0] or (not j and not name.startswith(b'/effect/')):
+                        raise ValueError(hex(site))
+            print(f'    {{duel_commands+{offsets[key]},{count}}},',file=f)
+        print('};',file=f)
         configs=0x020cdd30
         if ends[configs]-configs!=17*44+4 or word(configs+17*44):raise ValueError('card configuration array')
         print(f'#define CONFIG_BASE (duel_commands+{offsets[configs]})',file=f)

@@ -26,10 +26,9 @@ typedef struct Context {
     void *f80; struct SimpleFlags {unsigned on:1,b1:1,b2:1,b3:1,b4:1,loop:1; signed int value:16,rest84:10;} simpleflags; void *f88,*f8c,*f90,*f94,*f98; int textureMode; void *fa0,*fa4,*fa8;
     int padac[4];
     struct {Dst_0200b250 texture; union {int value,index;};} entries[8];
-    int pad1dc[3];
     union {
-        struct {union {int value,index;}; DestEntry_0200b2f4 palette;} entries2[8];
-        struct {int prior[45]; unsigned addr; int index; unsigned addr2;};
+        struct {DestEntry_0200b2f4 palette; union {int value,index;};} entries2[8];
+        struct {int prior[47]; unsigned addr; int index; unsigned addr2;};
     };
     int index2;
     union {struct {unsigned mask,mask2;};struct {int global8,global10;};};

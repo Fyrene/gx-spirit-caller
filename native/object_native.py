@@ -22,6 +22,18 @@ def generate(main,out,once):
     d=d.replace('int func_0200eef0','Context *func_0200eef0').replace('0x284','sizeof(Context)').replace('0x34','sizeof(Result)')
     d=once(d,'int *r = (int *)func_0200edb8(p);','Context *r = func_0200edb8(p);')
     s+=d.replace('r[0x98 / 4] = (int)src;', 'r->f98=src;').replace('r[0x9c / 4]', 'r->textureMode').replace('return (int)r;', 'return r;')
+    d=body('func_0200ef60','int func_0200ef60(')
+    d=d.replace('int func_0200ef60(void *o, int a2)','Context *func_0200ef60(Result *o, Context *a2)')
+    d=once(d,'int *p = (int *)Object3d_FindFree();','Context *p = Object3d_FindFree();')
+    d=d.replace('0x284','sizeof *p').replace('0x34','sizeof *o')
+    for off in ('18','1c'):
+        d=d.replace('p[0x'+off+' / 4]', 'p->model.f'+off)
+    s+=once(d,'p[0x27c / 4]','p->f27c')
+    d=body('func_0200efe0','int func_0200efe0(')
+    d=once(d,'int func_0200efe0(void *arg0, void *arg1, int arg2,','Context *func_0200efe0(Result *arg0, Context *arg1, void *arg2,')
+    d=d.replace('int r =','Context *r =').replace('void *p;', 'Context *p;')
+    d=d.replace('*(int *)((char *)p + 0x98)','p->f98').replace('*(int *)((char *)p + 0x9c)','p->textureMode')
+    s+=once(d,'return (int)p;', 'return p;')
     (out/'object-instance.c').write_text('''
 #include "script-model.h"
 #include "duel-object-state.h"

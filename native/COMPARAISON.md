@@ -1116,15 +1116,54 @@ pour 362 YIMD, 261 YICA, 74 YITA et deux variantes YIMA (189 et 32).
 Les variantes 9f67 et 9f68 utilisent des enregistrements de 16 et 24 octets.
 Les fichiers générés restent privés.
 
-L’essai du joueur complet sur les groupes actifs atteint 4201002e.
-La commande 42 reste bloquée dans func_02024630 avant func_02025fe4.
-Les archives f0001.narc.LZ et due_bg.narc.LZ sont lisibles. L’intégration
-à Object3d_FindFree, func_0200eea8 et func_0200edb8 exige de partager
-la taille native entre allocation, copie, mise à jour et destruction.
-La copie DS de 0x34 octets tronquerait les huit pointeurs du modèle.
-La liaison des textures dans func_0201083c et les rappels func_0200da18
-et func_0200ade8 restent à porter. Le parcours du jeu conserve son arrêt
-avant 0229a98c. Son du duel et parité visuelle complète restent à vérifier.
+### Commandes de modèles et transferts
+
+Après les deux essais de pioche ci-dessus, relancer le même binaire
+avec les groupes initiaux. Les deux fichiers de test restent locaux.
+
+```sh
+(
+  export GX_TEST_QUEUE=1 GX_TEST_GROUPS=1
+  cd build/replay/native/build
+  for mode in natural matched; do
+    unset GX_TEST_MATCHED
+    if test "$mode" = matched; then export GX_TEST_MATCHED=1; fi
+    ./placement-test && (cd win64 && wine placement-test.exe) || exit 1
+  done
+) >build/groups.log 2>&1
+grep 'group tick' build/groups.log
+```
+
+Le générateur vérifie les octets de 020e1090 à 020e5c60 exclu.
+La boucle à 020e1dd0 était absente, puis celle à 020e2e40. Toutes deux
+sont atteintes par exécution séquentielle avant le premier saut arrière.
+Les deux tables de modèles (10 et 115 entrées) et celle de textures
+(17 entrées) ont le même pas de 44 octets. Le lecteur distingue les
+opérandes par la destination de leur relocalisation et refuse les index
+hors limites, les mauvaises tables et les copies de mots hors du script.
+
+Les commandes 42 et 43 appellent func_02025fe4. Le bloc NARC appartient
+au premier chargeur ou est emprunté à un autre objet du groupe.
+La relation de parenté pour les textures est indépendante de cet emprunt.
+Trois appels consécutifs de ScriptPlayer_Update puis Object3d_Update
+avec vidage de la file par func_02010b08 donnent 11 modèles, 8 parents
+référencés, 7 emprunts, une animation et 9 transferts au premier appel.
+La sonde libère ensuite les 77 objets de cartes en ordre inverse et
+vérifie la mémoire du groupe zéro après trois mises à jour différées.
+
+Le test des lecteurs vérifie séparément 1 936 transferts et la réutilisation
+du cache sur 354 modèles avec texture. Les rappels de dessin de deux
+modèles soumettent une liste de 11 676 octets et cinq listes totalisant
+20 596 octets au collecteur GX de diagnostic. Celui-ci ne produit aucun
+pixel. Le cinquième format d’animation et les commandes non reliées
+arrêtent explicitement le traitement. Les essais isolés ne font pas
+avancer le parcours normal au-delà de l’entrée de 0229a98c.
+
+Dans tests/clock_budget.py, distinguer le compteur lu à l’image 43 413
+(43 557 EUR et 43 592 natif) du premier changement de générateur dans
+la scène 52. Ce dernier apparaît à 43 441 en EUR avec 43 558 et à
+43 435 en natif avec 43 593. À 43 615 les états deviennent 1 938 044 519
+et 1 321 457 775. Le compteur du jeu reste libre.
 
 ### Dépendances transitives
 

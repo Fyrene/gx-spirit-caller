@@ -157,6 +157,8 @@ static int create_parts(Slot *,const NativePart *,unsigned);''')
     find=once(find,'int Script_FindObject(Obj *o','void *Script_FindObject(Slot *o')
     for a,b in [('o->n','o->count'),('Ent *e = &o->ents','Entry *e = &o->entries'),('e->key','e->type'),('e->val','e->ptr')]:
         find=once(find,a,b)
+    current=(main/'Script_GetCurrent.c').read_text()
+    find+='\n'+current[current.index('Slot *Script_GetCurrent('):]
     callback=(main/'Script_SetCloseCallback.c').read_text()
     callback=once(callback,'void *p, int b, int c','Slot *p, void (*b)(void *), void *c')
     callback=once(callback,'*(int *)((char *)p + 0xc) = b;', 'p->callback = b;')

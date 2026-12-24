@@ -251,7 +251,32 @@ static void verify_script_pool(void) {
             used++;
         }
     }
-    CHECK(used==77);
+    extern int duel_check_input_contracts(void);
+    CHECK(used==77 && duel_check_input_contracts());
+    if(getenv("GX_TEST_GROUPS")) {
+        extern int ScriptPlayer_Update(void),func_02010b08(void),func_020245e8(void *);
+        extern void Object3d_Update(void);
+        extern int duel_probe_model(void *,int *,int *,int *,int *);
+        int start=duel_live_bytes(0);
+        for(int t=0;t<3;t++) {
+            CHECK(ScriptPlayer_Update());
+            Object3d_Update();
+            int transfers=0;
+            while(func_02010b08()) CHECK(++transfers<=512);
+            int models=0,shared=0,borrowed=0,animated=0,pending=0;
+            for(unsigned i=0;i<used;i++)
+                models+=duel_probe_model((void *)slots[i],&shared,&borrowed,&animated,&pending);
+            CHECK(models==11 && shared==8 && borrowed==7 && animated==1);
+            CHECK(!pending && transfers==(t?0:9));
+            fprintf(stderr,"group tick %d models %d shared %d borrowed %d animated %d pending %d uploads %d\n",
+                    t,models,shared,borrowed,animated,pending,transfers);
+        }
+        for(int i=used-1;i>=0;i--) CHECK(func_020245e8((void *)slots[i]));
+        for(int i=0;i<3;i++) Object3d_Update();
+        CHECK(duel_live_bytes(0)==start);
+        fprintf(stderr,"group tick cleanup %d\n",duel_live_bytes(0)-start);
+        return;
+    }
     {
         extern int func_02023d88(void *);
         _Alignas(8) unsigned char camera[248+8];

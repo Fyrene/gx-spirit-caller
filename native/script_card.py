@@ -1,9 +1,14 @@
-"""Bind the original model-free card commands to native owner fields."""
-import re
+"""Bind the original card commands to native owner fields."""
+import re,object_command
 
 def adapt(types,once):
     types=once(types,'int w6c,w70; void *w74; char pad78[0x2c];',
         'const void *w6c,*w70; const char *w74; int w78,w7c,w80; Vec raw; unsigned w90; void *resources[4];')
+    types=once(types,'typedef struct { char pad[0x60]; Busy busy; } Target;',
+        '#include "script-model.h"\ntypedef Context Target; typedef struct {const char *file,*model,*a,*b,*c,*d,*e; Vec pos; int extra;} Input;')
+    types=once(types,'int pad68;', 'union { Input input; struct { int pad68;')
+    types=once(types,'void *resources[4];','}; }; void *resources[4];')
+    types=once(types,'int a8;', 'short a8; unsigned char loaded,animflags;')
     return once(types,'Flags flags;', 'union { Flags flags; unsigned short bits; };')
 
 def generate(main,out,once):
@@ -45,14 +50,13 @@ def generate(main,out,once):
     release=once(release,'*(int *)p == 0','!p->pc')
     release=once(release,'*(unsigned short *)((char *)p + 0x16a)','p->bits')
     release=once(release,'(unsigned)(h << 29)','((unsigned)h << 29)')
-    release=once(release,'func_020264f0(p);','fputs("Unbound model cleanup",stderr); abort();')
     release=once(release,'*(int *)p = 0;', 'p->pc=NULL;')
     runner=(main/'func_02024630.c').read_text()
     runner=runner[runner.index('#define EVAL'):]
     runner=once(runner,'    Settings *settings = &data_0219a8ec;', '')
     # Keep complete cases from the original switch. Trap before any unsupported
-    # command, including 3D model binding and access to its hardware state.
-    enabled={0x40,0x41,0x44,0x45,*range(0x46,0x4d),*range(0x4e,0x57),0x58,0x69,0x6a}
+    # command, including borrowed resources.
+    enabled={0x40,0x41,0x42,0x43,0x44,0x45,*range(0x46,0x4d),*range(0x4e,0x57),*range(0x58,0x5d),0x5f,0x65,0x66,0x67,0x68,0x69,0x6a}
     a=runner.index('        case 0x40:')
     b=runner.index('        }\n        if(o->pc!=start)',a)
     cases=re.split(r'(?m)(?=^        case 0x)',runner[a:b])
@@ -63,8 +67,11 @@ def generate(main,out,once):
         'const Config *src=config(o->pc+1,n); Config c=*src; func_020258c4(o,&c,src);')
     runner=once(runner,'Config c=((Config *)o->pc[1])[n];','const Config *src=config(o->pc+1,n); Config c=*src;')
     runner=once(runner,'func_020258c4(o,&c);','func_020258c4(o,&c,src);')
+    runner=runner.replace('Config *c=(Config *)o->pc[1];','Input c=command_input(o->pc+1,n);')
+    runner=runner.replace('func_02025fe4(o,&c[n],','func_02025fe4(o,&c,')
+    runner=once(runner,'o->target->busy.b1','o->target->active')
+    runner=re.sub(r'\(struct Obj020\w+ \*\)o','o',runner)
     runner=once(runner,'q.id=(int)o','q.id=o')
-    runner=once(runner,'func_020264f0(o);o->pc++;','fputs("Unbound model release",stderr);abort();')
     runner=runner.replace('<<4;', '*16;').replace('(Entry **)o','(void *)o')
     runner=once(runner,'(void *)o->pc[1]', 'required(o->pc+1)')
     runner=once(runner,'((void **)o->pc[1])[n]', 'required((const unsigned *)required(o->pc+1)+n)')
@@ -94,4 +101,4 @@ static const Config *config(const unsigned *pc,int n) {
 static const void *config_ref(const Config *c,int i) {
     return c->w[i]?required(c->w+i):NULL;
 }
-'''+finish+submit+init+close+release+runner
+'''+finish+submit+init+close+object_command.generate(main,once)+release+runner+object_command.probe()

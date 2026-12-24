@@ -73,3 +73,36 @@ const void *duel_config_at(const unsigned *operand,int n) {
     if ((unsigned)n>=17 || duel_command_ref(operand)!=CONFIG_BASE) return NULL;
     return CONFIG_BASE+n*44;
 }
+
+const unsigned *duel_input_at(const unsigned *operand,int n) {
+    const void *base=duel_command_ref(operand);
+    for(size_t i=0;i<sizeof model_inputs/sizeof *model_inputs;i++)
+        if(base==model_inputs[i].base && n>=0 && n<model_inputs[i].count)
+            return (const unsigned *)base+11*n;
+    return NULL;
+}
+
+int duel_check_input_contracts(void) {
+    unsigned coverage=0;
+    for(size_t i=0;i<sizeof edges/sizeof *edges;i++) {
+        const unsigned *operand=(const unsigned *)(duel_commands+edges[i].offset);
+        if(edges[i].target==CONFIG_BASE) {
+            if(!duel_config_at(operand,16) || duel_input_at(operand,0)) return 0;
+            coverage|=1;
+        }
+        for(unsigned j=0;j<sizeof model_inputs/sizeof *model_inputs;j++) {
+            if(edges[i].target!=model_inputs[j].base) continue;
+            int count=model_inputs[j].count;
+            if(duel_config_at(operand,0) || duel_input_at(operand,-1) ||
+               duel_input_at(operand,count) || duel_input_at(&edges[i].word,0)) return 0;
+            for(int k=0;k<count;k++) {
+                const unsigned *p=duel_input_at(operand,k);
+                if(!p || !p[0] || !p[1]) return 0;
+                for(int m=0;m<7;m++)
+                    if(!!p[m]!=!!duel_command_ref(p+m)) return 0;
+            }
+            coverage|=2u<<j;
+        }
+    }
+    return coverage==7;
+}
