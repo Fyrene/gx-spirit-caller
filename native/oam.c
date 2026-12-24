@@ -31,7 +31,7 @@ int NNS_G2dEntryOamManagerOam(void *mem,const void *data,int count) {
 }
 u16 NNS_G2dEntryOamManagerAffine(void *mem,const void *matrix) {
     SpriteManager *m=mem;
-    if (m->nextAffine>=32 || m->nextAffine>m->lastAffine) return UINT16_MAX;
+    if (m->nextAffine>=32 || m->nextAffine>m->lastAffine) return 0xfffe;
     unsigned slot=m->nextAffine++;
     int v[4];
     memcpy(v,matrix,sizeof v);

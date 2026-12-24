@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include "nitro/types.h"
 typedef uint16_t u16;
 typedef uint32_t u32;
 #include "build/shared.h"

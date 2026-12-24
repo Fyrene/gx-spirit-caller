@@ -12,11 +12,15 @@ parser.add_argument("--zig",default="build/tool/ziglang/zig")
 parser.add_argument("--out",type=Path,default=Path("build/duel-audit"))
 parser.add_argument("-j",type=int,default=4)
 parser.add_argument("--report-only",action="store_true")
+parser.add_argument("--sdk-support",action="append",default=[], help="Host unit requiring official SDK declarations before local shims")
 parser.add_argument("--support",nargs="*",default=[])
 parser.add_argument("--include",action="append",default=[])
 parser.add_argument("--variant",type=Path,action="append",default=[])
 parser.add_argument("--root",type=Path,default=Path("../src/overlay002"))
 opts=parser.parse_args()
+opts.support.extend(opts.sdk_support)
+if len(set(opts.support))!=len(opts.support):
+    parser.error("Duplicate support unit")
 root=opts.root
 out=opts.out
 out.mkdir(exist_ok=True,parents=True)
@@ -58,7 +62,10 @@ support={}
 for i,src in enumerate(opts.support):
     target=out/f"support_{i}.obj"
     if not opts.report_only:
-        subprocess.run(flags+["-c",src,"-o",str(target)],check=True)
+        cmd=flags.copy()
+        if src in opts.sdk_support:
+            cmd[5:5]=["-I../include","-I../libs/nitro/include","-I../libs/runtime/include"]
+        subprocess.run(cmd+["-c",src,"-o",str(target)],check=True)
     support[str(target)]=src
 
 def family(sym):

@@ -28,7 +28,7 @@ build/card_limits.S: ../src/main/data/data_020be820.s
 	sed -n '/^[[:space:]]*\.global /p;/^data_020be82[02]:/p;/^[[:space:]]*\.byte /p' $< >>$@
 	printf '%s\n' '#ifndef _WIN32' '.section .note.GNU-stack,"",@progbits' '#endif' >>$@
 OBJ_SHIFT = obj_shift.c $(addprefix ../src/main/func_0201,d5c0.c d5e8.c e928.c)
-DUEL_SUPPORT = build/card_e258.c build/resource_blocks.c $(OBJ_SHIFT) build/card_limits.S ../src/main/func_0202b9b0.c ../src/main/data_020b4728.c runtime_abi.c ../src/main/func_02034784.c scene_state.c affine.c ../src/main/IsValue12D3Or147E.c $(TOUCH) save_state.c build/card_eab0.c build/duel_records.S duel_records.c $(addprefix ../src/main/func_020,$(addsuffix .c,$(DUEL_MAIN))) $(CARD_TABLES) build/duel_storage.S video_memory.c oam.c
+DUEL_SUPPORT = build/card_e258.c build/resource_blocks.c $(OBJ_SHIFT) build/card_limits.S ../src/main/func_0202b9b0.c ../src/main/data_020b4728.c runtime_abi.c ../src/main/func_02034784.c scene_state.c affine.c matrix22.c ../src/main/IsValue12D3Or147E.c $(TOUCH) save_state.c build/card_eab0.c build/duel_records.S duel_records.c $(addprefix ../src/main/func_020,$(addsuffix .c,$(DUEL_MAIN))) $(CARD_TABLES) build/duel_storage.S video_memory.c oam.c
 .PHONY: duel-audit
 duel-audit: $(DUEL_SUPPORT) build/duel_records.h build/scene2d.h build/shared.h
 	python3 -B duel_audit.py --zig "$(ZIG)" --out build/duel-win64 --support $(DUEL_SUPPORT)

@@ -1,0 +1,77 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include "nnsys/g2d.h"
+#include "nitro/fx_mtx.h"
+#define CHECK(x) do { if (!(x)) { fprintf(stderr,"failure line %d\n",__LINE__); return 1; } } while (0)
+extern int duel_records_load(const char *);
+extern void func_ov002_0229d258(void);
+short data_020bff80[2], data_020c1f80[2];
+int data_ov002_022d100c[2];
+_Alignas(8) char data_ov002_022d0f98[28];
+unsigned char host_oam[2048];
+typedef struct { short v[12]; } Big;
+typedef struct { unsigned short v[4]; } Small;
+typedef struct { char pad[0x68]; short v[16]; } Obj;
+Big data_020be73c;
+Small data_020be724;
+extern int func_02024368(Obj *);
+struct M43 { int m[12]; };
+extern int MTX_Inverse43(struct M43 *,struct M43 *);
+extern void MTX_Concat43(struct M43 *,struct M43 *,struct M43 *);
+extern void MTX_RotY33_(int *,int,int);
+extern void MTX_RotZ33_(int *,int,int);
+extern void MTX_ScaleApply22(int *,int *,int,int);
+extern void FX_InvAsync(unsigned);
+extern long long FX_GetDivResultFx64c(void);
+void MI_Copy48B(const void *src,void *dst) { memmove(dst,src,48); }
+int main(void) {
+    static short trig[8192];
+    CHECK(duel_records_load("build/duel-records.bin"));
+    FILE *f=fopen("build/duel-fx.bin","rb");
+    CHECK(f && fread(trig,sizeof trig,1,f) && fread(&data_020be73c,24,1,f)
+            && fread(&data_020be724,8,1,f) && fgetc(f)==EOF);
+    fclose(f);
+    memcpy(data_020bff80,trig+2048,4);
+    memcpy(data_020c1f80,trig+6144,4);
+    NNS_G2dInitOamManagerModule();
+    for (int screen=0;screen<2;screen++) {
+        void *m=data_ov002_022d0f98;
+        CHECK(NNS_G2dGetNewOamManagerInstance(m,0,128,0,2,screen));
+        func_ov002_0229d258();
+        CHECK(data_ov002_022d100c[0]==0 && data_ov002_022d100c[1]==1);
+        int zero[4]={0};
+        CHECK(NNS_G2dEntryOamManagerAffine(m,zero)==0xfffe);
+        NNS_G2dApplyOamManagerToHW(m);
+        const short expect[]={0,256,-256,0,0,-256,256,0};
+        for (int i=0;i<8;i++)
+            CHECK(!memcmp(host_oam+1024*screen+8*i+6,&expect[i],2));
+    }
+    Obj o={0};
+    CHECK(func_02024368(&o)==1);
+    for (int i=0;i<4;i++) {
+        for (int j=0;j<3;j++)
+            CHECK(o.v[4*i+j]==(data_020be73c.v[3*i+j]>0 ? 2365 : -2365));
+        CHECK(o.v[4*i+3]==data_020be724.v[i]);
+    }
+    for (int i=0;i<4096;i++) {
+        int s=trig[2*i],c=trig[2*i+1],scaled[4],y[9],z[9];
+        struct Mtx22 a;
+        MTX_Rot22_(&a,s,c);
+        MTX_ScaleApply22(a.m,scaled,8192,4096);
+        MTX_RotY33_(y,s,c);
+        MTX_RotZ33_(z,s,c);
+        CHECK(y[0]==c && y[2]==-s && y[4]==4096 && y[6]==s && y[8]==c);
+        CHECK(!y[1] && !y[3] && !y[5] && !y[7]);
+        CHECK(scaled[0]==2*z[0] && scaled[1]==2*z[1] && scaled[2]==z[3] && scaled[3]==z[4]);
+        CHECK(z[8]==4096 && !z[2] && !z[5] && !z[6] && !z[7]);
+    }
+    struct M43 a={{8192,0,0,0,-4096,0,0,0,4096,8192,4096,-4096}},inv=a;
+    CHECK(MTX_Inverse43(&inv,&inv)==0);
+    MTX_Concat43(&a,&inv,&inv);
+    for (int i=0;i<12;i++) CHECK(inv.m[i]==(i<9 && !(i%4) ? 4096 : 0));
+    FX_InvAsync((unsigned)-8192);
+    CHECK(FX_GetDivResultFx64c()==-2147483648LL);
+    puts("EUR duel: 2 OAM banks, 4096 rotations, inverse and four lights OK");
+    return 0;
+}

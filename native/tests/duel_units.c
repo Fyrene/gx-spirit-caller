@@ -294,7 +294,7 @@ int main(void) {
     CHECK(NNS_G2dGetNewOamManagerInstance(m,0,8,0,1,1));
     int matrix[4]={4096,0,0,-4096};
     CHECK(!NNS_G2dEntryOamManagerAffine(m,matrix));
-    CHECK(NNS_G2dEntryOamManagerAffine(m,matrix)==UINT16_MAX);
+    CHECK(NNS_G2dEntryOamManagerAffine(m,matrix)==0xfffe);
     func_ov002_022b2660(8,16,128,0);
     func_ov002_022b2660(4,32,256,0);
     CHECK(NNS_G2dGetOamManagerOamCapacity(m)==0);
