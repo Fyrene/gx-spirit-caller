@@ -16,13 +16,18 @@ def arguments(params):
             "scalar" if scalar.fullmatch(arg.strip()) else "unknown"
             for arg in params.split(",")]
 
-def check(sources,uses,out,include_main=False):
+def check(sources,uses,out,include_main=False,known_symbols=None):
     pattern=re.compile(signature.pattern.replace("func_ov[0-9]{3}_","func_(?:ov[0-9]{3}_)?"),signature.flags) if include_main else signature
+    if known_symbols is not None:
+        # Use only names identified as unique functions in this EUR index.
+        pattern=re.compile(signature.pattern.replace("func_ov[0-9]{3}_[0-9a-f]{8}",r"[A-Za-z_]\w*"),signature.flags)
     definitions={}
     calls=[]
     for unit,src in sources.items():
         for match in pattern.finditer(src):
             name,params,end=match.groups()
+            if known_symbols is not None and name not in known_symbols:
+                continue
             args=arguments(params)
             if args is None:
                 continue

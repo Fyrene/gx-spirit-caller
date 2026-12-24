@@ -9,6 +9,7 @@ fixture:
 	python3 -B host_scene.py --headers-only
 	python3 -B duel_probe.py "$(ROM)"
 	python3 -B duel_storage.py
+	python3 -B duel_fits.py "$(ROM)"
 fx: fixture
 	$(ZIG) cc $(flags) $(checked) $(sdk) -c host_fx.c -o build/host_fx.o
 	$(ZIG) cc $(flags) $(checked) -pie -Isdk34 -I. -I../include -I../libs/nitro/include $(common) build/host_fx.o -o build/duel-fx
@@ -28,3 +29,4 @@ shared-inventory: fixture layouts
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
 common += tests/duel_storage.c build/duel_storage.S $(addprefix ../src/overlay002/,$(addsuffix .c,func_ov002_021ae7b8 func_ov002_0229cd5c Ov002_CountInGrave Ov002_CopyCardWord Ov002_PutOnTopOfDeck))
+common += fit_handler.c build/Ov002_EffectFitsSlot.c build/func_ov002_0225764c.c build/Ov002_CountFittingSlotsOf.c

@@ -1,0 +1,72 @@
+"""Validate EUR fit callbacks and adapt two callers without touching DS sources."""
+from pathlib import Path
+import hashlib,re,struct,sys
+from overlay_data import overlay
+
+root=Path('../src/overlay002')
+cfg=Path('../config/eur/arm9/overlays/ov002')
+rom=Path(sys.argv[1]).read_bytes()
+if hashlib.sha1(rom).hexdigest()!=Path('../gx-spirit-caller_eur.sha1').read_text().split()[0]:
+    raise ValueError('EUR dump mismatch')
+base,data=overlay(rom,2)
+symbols=(cfg/'symbols.txt').read_text()
+addresses={name:int(addr,16) for name,addr in re.findall(r'^(\w+) kind:function\(arm,.*? addr:(0x\w+)',symbols,re.M)}
+refs={int(a,16):int(b,16) for a,b in re.findall(r'^from:(0x\w+) kind:load to:(0x\w+) module:overlay\(2\)',(cfg/'relocs.txt').read_text(),re.M)}
+supported=('Ov002_FitsSlotDesertSunlight','Ov002_FitsSlotMindHaxorz')
+total=0
+with Path('build/fit-tables.bin').open('wb') as f:
+    for addr,n in [(0x22c357c,812),(0x22c08c4,477),(0x22be1ac,193),(0x22bf3c4,224)]:
+        src=(root/f'data_ov002_{addr:08x}.c').read_text()
+        rows=re.findall(r'^\s*\{\s*(0x[\da-fA-F]+|\d+),\s*\w+,\s*(\w+),',src,re.M)
+        if len(rows)!=n: raise ValueError((hex(addr),len(rows)))
+        table=data[addr-base:addr-base+24*n]
+        prev=-1
+        for i,(card,fn) in enumerate(rows):
+            key,_,fit=struct.unpack_from('<3I',table,i*24)
+            if int(card,0)!=key or key<=prev or fit!=refs.get(addr+i*24+8,0) or fit!=(addresses[fn] if fn!='0' else 0):
+                raise ValueError((card,fn,hex(fit)))
+            prev=key
+            total+=bool(fit)
+        f.write(table)
+print('1706 effect rows,',total,'slot callback relocations checked')
+with Path('build/fit-bindings.h').open('w') as f:
+    for fn in supported:
+        print(f'#define ADDR_{fn} {addresses[fn]:#x}u',file=f)
+for name in ('func_ov002_0225764c','Ov002_CountFittingSlotsOf'):
+    source=(root/(name+'.c')).read_text()
+    # Keep the entire gate and counting loops. Only the function-pointer
+    # projection and the query argument change across the ABI.
+    if name.startswith('func_'):
+        begin=source.index('struct obj {')
+        end=source.index('struct ce288 {')
+        source=source[:begin]+source[end:]
+        old_type,field='struct obj','f8'
+    else:
+        begin=source.index('typedef struct Handler {')
+        end=source.index('} Handler;')+len('} Handler;')
+        source=source[:begin]+source[end:]
+        old_type,field='Handler','fn'
+    for old,new in (
+        ('extern '+old_type+' *func_ov002_02257464(int);','#include "fit_handler.h"'),
+        (old_type+' *','const NativeFit *'),
+        ('func_ov002_02257464(', 'native_fit_handler('),
+        (name+'(int ',name+'(void *'),
+    ):
+        if source.count(old)!=1: raise ValueError((name,old))
+        source=source.replace(old,new)
+    if source.count('->'+field)!=2: raise ValueError(name)
+    source=source.replace('->'+field,'->fitsSlot')
+    Path('build/'+name+'.c').write_text(source)
+# This third caller views the function at byte eight as a 32-bit integer.
+# Keep the gate and return values intact, giving it the same typed accessor.
+name='Ov002_EffectFitsSlot'
+source=(root/(name+'.c')).read_text()
+for old,new in [
+    ('extern int *func_ov002_02257464(int a);','#include "fit_handler.h"'),
+    ('Ov002_EffectFitsSlot(int a0','Ov002_EffectFitsSlot(void *a0'),
+    ('int *p = func_ov002_02257464(a0);','const NativeFit *p = native_fit_handler(a0);'),
+    ('p[2] != 0','p->fitsSlot != 0'),
+    ('((int (*)(int, int, int))p[2])','p->fitsSlot')]:
+    if source.count(old)!=1: raise ValueError(old)
+    source=source.replace(old,new)
+Path('build/'+name+'.c').write_text(source)

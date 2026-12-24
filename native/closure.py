@@ -176,7 +176,16 @@ def run(opts,flags,objects,support,defs,uses,records,sources,diagnostics):
             blocked[reason]+=1
             print(sym,reason,unit,len(uses[sym]),sep='\t',file=f)
     from duel_abi import check
-    abi=check(all_sources,uses,dest,include_main=True)
+    named={s for s,entries in index.items() if len(entries)==1 and next(iter(entries))[2]=='function'}
+    abi=check(all_sources,uses,dest,include_main=True,known_symbols=named)
+    risk=defaultdict(set)
+    for line in (dest/'abi.tsv').read_text().splitlines()[1:]:
+        sym,caller,provider,argument,got,want=line.split('\t')
+        risk[sym,argument,got,want].add(caller)
+    with (dest/'abi-priority.tsv').open('w') as f:
+        print('callers','symbol','argument','declared','defined',sep='\t',file=f)
+        for item in sorted(risk,key=lambda k:(-len(risk[k]),k)):
+            print(len(risk[item]),*item,sep='\t',file=f)
     suspect=set()
     for line in (dest/'abi.tsv').read_text().splitlines()[1:]:
         sym,caller,provider,*_=line.split('\t')

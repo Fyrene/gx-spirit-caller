@@ -32,6 +32,7 @@ with open('build/layouts.tsv','w') as out:
         pointers=[field.strip() for pos,field in b[name][1] if '*' in field]
         print(name,*('/'.join(d[name][0]) for d in (a,b)),int(a[name]!=b[name]),', '.join(pointers),sep='\t',file=out)
 print('shared layouts',len(a),'different',sum(a[k]!=b[k] for k in a))
+if a["CardEffect"][0][0]!="24" or b["CardEffect"][0][0]!="48": raise ValueError("review CardEffect")
 for name in ('Ov002CardWord','Ov002Slot','Ov002Player','Ov002CardRecord','Ov002Node',
              'Ov002Duel','Ov002Battle','Ov002BattleCard','Ov002BattleDamage'):
     if a[name]!=b[name] or any('*' in field for pos,field in b[name][1]):

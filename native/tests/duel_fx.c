@@ -50,9 +50,11 @@ static int check_memory(void) {
     return 0;
 }
 extern int check_duel_storage(void);
+extern int check_fit_tables(void);
 int main(void) {
     CHECK(check_memory()==0);
     CHECK(check_duel_storage()==0);
+    CHECK(check_fit_tables()==0);
     static short trig[8192];
     CHECK(duel_records_load("build/duel-records.bin"));
     FILE *f=fopen("build/duel-fx.bin","rb");
@@ -99,6 +101,7 @@ int main(void) {
     for (int i=0;i<12;i++) CHECK(inv.m[i]==(i<9 && !(i%4) ? 4096 : 0));
     FX_InvAsync((unsigned)-8192);
     CHECK(FX_GetDivResultFx64c()==-2147483648LL);
+    puts("EUR duel storage, 1706 lookups, two slot callbacks via three callers OK");
     puts("EUR duel: 2 OAM banks, 4096 rotations, inverse and four lights OK");
     return 0;
 }

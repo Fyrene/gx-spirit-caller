@@ -49,3 +49,35 @@ int check_duel_storage(void) {
     VERIFY(!d->linked && d->phase==7 && !d->players[0].deckCount && !d->players[1].graveCount);
     return 0;
 }
+
+extern int init_fit_tables(void);
+extern int Ov002_EffectFitsSlot(void *,int,int);
+extern int Ov002_CountFittingSlotsOf(void *,int);
+extern int func_ov002_0225764c(void *,int,int);
+extern unsigned char data_ov002_022ce288[];
+int check_fit_tables(void) {
+    VERIFY(init_fit_tables());
+    Ov002Player *side=data_ov002_022cf16c.players;
+    for (int p=0;p<2;p++) {
+        unsigned short q[]={0x17b4,p};
+        side[p].slots[2].card.id=123;
+        side[p].slots[4].card.id=321;
+        VERIFY(Ov002_CountFittingSlotsOf(q,p)==2 && !Ov002_CountFittingSlotsOf(q,1-p));
+        VERIFY(func_ov002_0225764c(q,p,2));
+        VERIFY(Ov002_EffectFitsSlot(q,p,2));
+        side[p].slots[2].flags=4;
+        VERIFY(!Ov002_EffectFitsSlot(q,p,2));
+        VERIFY(!func_ov002_0225764c(q,p,2) && Ov002_CountFittingSlotsOf(q,p)==1);
+        side[p].slots[2].flags=0;
+        q[0]=0x184d;
+        q[1]=1-p;
+        VERIFY(Ov002_CountFittingSlotsOf(q,p)==2 && func_ov002_0225764c(q,p,4));
+        side[p].slots[4].active=1;
+        VERIFY(!Ov002_EffectFitsSlot(q,p,4));
+        VERIFY(!func_ov002_0225764c(q,p,4) && Ov002_CountFittingSlotsOf(q,p)==1);
+        int gate;
+        memcpy(&gate,data_ov002_022ce288+0x5c0,4);
+        VERIFY(gate==0);
+    }
+    return 0;
+}
