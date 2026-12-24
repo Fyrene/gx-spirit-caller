@@ -82,3 +82,18 @@ room_bindings += -DOv000_CopyLine=func_ov000_021adf18 -DOv000_FillInNames=func_o
  -DgOv000_MenuLayouts=data_ov000_021b56b4
 
 room_bindings += -DVBlank_ClearCallback=func_020058b4 -DGameText_Free=func_0202c1ac -DSpriteList_Free=func_02005c60
+
+# Bank 3 precedes the duel when the scene request specifies Janken.
+# No story bank symbols are assumed resident in this overlay.
+.PHONY: janken-inventory
+janken-inventory: $(g3_init) build/gfd.c
+	python3 -Bu duel_audit.py -j 4 --root ../src/overlay003 --out build/sdk03 --variant build/janken-abi \
+		--include scene_sdk --include ../include --include ../libs/nitro/include \
+		--include . --include ../libs/runtime/include --zig "$(ZIG)" --closure \
+		--sdk-support host_fx.c --support scene_allocator.c matrix_copy.c camera_ports.c $(g3_init) build/gfd.c mi34.c runtime_div.c
+
+build/janken-abi/Ov003_LoadGraphics.c: ../src/overlay003/Ov003_LoadGraphics.c ../src/main/func_020aaddc.c
+	mkdir -p build/janken-abi
+	grep -q '^int func_020aaddc(const char \*s)' ../src/main/func_020aaddc.c
+	(printf 'extern int func_020aaddc(const char *);\n'; cat $<) >$@
+janken-inventory: build/janken-abi/Ov003_LoadGraphics.c
