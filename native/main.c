@@ -503,6 +503,8 @@ static int trace_frames(void) {
 #ifdef GX_MAP_QUEUE
                 extern void effect_trace(int,int);
                 effect_trace(tick,134);
+                extern void native_radar_trace(int);
+                native_radar_trace(tick);
 #endif
                 fprintf(stderr,"map-state %d %d",tick,pc);
                 for (unsigned j=0;j<sizeof offsets/sizeof offsets[0];j++) {

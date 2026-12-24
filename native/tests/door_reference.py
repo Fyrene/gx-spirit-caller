@@ -44,3 +44,11 @@ def capture(rom):
     with Path('build/reference/door.npz').open('xb') as f:
         np.savez_compressed(f,ticks=ticks,frames=samples,states=states)
 if __name__=='__main__': capture(sys.argv[1])
+
+def walk_keys():
+    keys=door_keys()
+    keys.update({i:1 for i in range(25500,42421,90)})
+    keys.update({42000:64,42005:16,42010:1,42056:128,42090:128,42100:1,42400:32})
+    keys.update({i:16 for i in range(42530,42550)})
+    keys.update({i:128 for i in range(42580,42588)})
+    return keys

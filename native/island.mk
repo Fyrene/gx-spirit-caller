@@ -3,7 +3,7 @@ build/map_buttons.inc build/map_controls.inc build/map_input.inc &: map_controls
 	python3 -B map_controls.py
 build/island-%.obj: build/map_controls.inc build/map_input.inc build/map_buttons.inc island_runtime.c island_calls.h people_calls.h replay_keys.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/*.c)
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
-	python3 -B probe_dce.py build/island-$*.ll $@ native_update_phase native_set_phase GraphicsLoad_Init GraphicsLoad_Run native_place_at_dorm Ov011_GetAreaDistance Ov011_GetWalkingTime func_ov011_021d1028 func_ov011_021d0ffc func_ov011_021ccf3c func_ov011_021cd638 func_ov011_021c9e98 func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
+	python3 -B probe_dce.py build/island-$*.ll $@ native_map_fade native_radar_trace native_update_phase native_set_phase GraphicsLoad_Init GraphicsLoad_Run native_place_at_dorm Ov011_GetAreaDistance Ov011_GetWalkingTime func_ov011_021d1028 func_ov011_021d0ffc func_ov011_021ccf3c func_ov011_021cd638 func_ov011_021c9e98 func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
 include map_probe.mk
 include g3.mk
 vpath NNS_G3dGlbInit.legacy_sp3.c build

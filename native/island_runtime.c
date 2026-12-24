@@ -534,6 +534,21 @@ void native_place_at_dorm(void) {
 #include "../src/overlay011/ov011_button_state.c"
 #include "../src/overlay011/ov011_phases.c"
 
+// Ov011_StartMap ends with this conditional second fade. The zero-frame
+// reset in Ov011_InitMap has already run before the resource transfer.
+extern void func_ov000_021ab6ec(int,int);
+void native_map_fade(void) {
+    if (!SYSTEM_WORK()->noFade) func_ov000_021ab6ec(0,16);
+}
+void native_radar_trace(int tick) {
+    MapWork *m=&gOv011_Map;
+    if (m->targetSlot && m->targetSlot<PEOPLE && m->signal) {
+        int x,y;
+        Ov011_GetSlotPosition(m->targetSlot,&x,&y);
+        extern void report_radar(int,int,int,int,int,int);
+        report_radar(tick,m->targetSlot,x,y,m->signal,m->searchTimer);
+    }
+}
 void native_set_phase(int phase) {
     transfer(0);
     Ov011_SetPhase(phase);

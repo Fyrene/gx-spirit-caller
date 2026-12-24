@@ -3,15 +3,11 @@ from pathlib import Path
 import os,sys,tempfile,subprocess
 import numpy as np
 from ctypes import c_uint32
-from door_reference import door_keys,reference,START
+from door_reference import walk_keys,reference,START
 
 ticks=(41999,42006,42041,42058,42100,42107,42334,42466,42510,42549,42580,42650)
 limit=ticks[-1]+1
-keys=door_keys()
-keys.update({i:1 for i in range(25500,42421,90)})
-keys.update({42000:64,42005:16,42010:1,42056:128,42090:128,42100:1,42400:32})
-keys.update({i:16 for i in range(42530,42550)})
-keys.update({i:128 for i in range(42580,42588)})
+keys=walk_keys()
 frames=[]
 states=[]
 def observe(tick,lib):
@@ -49,7 +45,7 @@ else:
         log.seek(0)
         lines=log.read().decode(errors='replace').splitlines()
     for line in lines:
-        if line.startswith(('Unported','Unsupported','Unbound','BYSC selected','effect-state ')):print(line)
+        if line.startswith(('Unported','Unsupported','Unbound','BYSC selected','effect-state ','radar-state ')):print(line)
         if line.startswith(('map-state ','room-object ')):
             r=list(map(int,line.split()[1:]))
             if r[0]<41999:continue

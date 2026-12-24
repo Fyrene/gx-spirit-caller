@@ -149,3 +149,6 @@ void effect_trace(int tick,int id) {
     if (e) fprintf(stderr,"effect-state %d %u %u %d %d %d %d\n",tick,e->alias,
         e->flags,e->anim.current,e->anim.target,e->anim.frames_left,e->base);
 }
+void report_radar(int tick,int slot,int x,int y,int signal,int timer) {
+    fprintf(stderr,"radar-state %d %d %d %d %d %d\n",tick,slot,x,y,signal,timer);
+}

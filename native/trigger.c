@@ -69,6 +69,10 @@ int trigger_init(void) {
     func_ov000_021ace4c(1);
     func_ov011_021c9d60();
     func_ov011_021ca600();
+#ifdef GX_MAP_QUEUE
+    extern void native_map_fade(void);
+    native_map_fade();
+#endif
     return 1;
 }
 int trigger_tick(void) {
