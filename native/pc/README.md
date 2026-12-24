@@ -88,3 +88,9 @@ de vie, les descriptions et les dialogues français avec la ROM privée.
 Les outils duel_card_tables.py et duel_readers.py extraient les données
 de test et adaptent encore certains appelants de la sonde. Ils ne
 produisent plus les chargeurs ni les lecteurs C.
+
+reaction_text.c traite les identifiants de texte séparément des
+pointeurs de chaînes. Les tests fx comparent 24 textes construits
+aux entrées DLG françaises, pour deux joueurs et quatre combinaisons
+de bits des événements 6 et 25 et le cas sans réponse. Ce contrôle
+ne vérifie ni la disponibilité des réponses ni le dessin de la fenêtre.

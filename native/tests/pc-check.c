@@ -3,6 +3,8 @@
 #include "duel.h"
 #include "outcome.h"
 #include "reaction.h"
+#include "duel_card_tables.h"
+DuelCardTables *gCardData;
 #include "duel_commands.h"
 #include <string.h>
 #include "input.h"
@@ -133,6 +135,25 @@ static void check_reactions(int side)
     CHECK(words[94] == 23 && words[95] == 0x4321 && words[96] == 0x8765);
 }
 
+static void check_prompt(void)
+{
+    static char strings[] = "self\0other\0question\0empty\0end\0";
+    int offsets[596] = {[0xc5]=0, [0xc6]=5, [0x10d]=11, [0xcc]=20, [0xce]=26};
+    DuelCardTables tables = {.dialog=strings, .dialog_offsets=offsets};
+    PcReactions q = {0};
+    char text[REACTION_TEXT_SIZE];
+    gCardData = &tables;
+    pc_queue_reaction(&q, 0, 25, 0);
+    CHECK(pc_reaction_prompt(text, &q, 0, 0, 0, 1) && !strcmp(text,"self\nquestion"));
+    q.value[0] = 1u << 9;
+    CHECK(pc_reaction_prompt(text, &q, 0, 0, 0, 1) && !strcmp(text,"other\nquestion"));
+    CHECK(pc_reaction_prompt(text, &q, 1, 0, 0, 1) && !strcmp(text,"self\nquestion"));
+    CHECK(pc_reaction_prompt(text, &q, 1, 0, 0, 0) && !strcmp(text,"empty\nend"));
+    q.count = 0;
+    CHECK(pc_reaction_prompt(text, &q, 0, 0, 0, 1) && !strcmp(text,"question"));
+    gCardData = NULL;
+}
+
 int main(void)
 {
     CHECK(sizeof(void *)==8);
@@ -143,6 +164,7 @@ int main(void)
     check_queries(1);
     check_reactions(0);
     check_reactions(1);
+    check_prompt();
     puts("PC x64 input, selection, hands, effects and reactions, both players, original readers OK");
     return 0;
 }

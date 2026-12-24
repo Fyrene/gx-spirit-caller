@@ -59,7 +59,7 @@ build/commands-%.obj: $(screen_units) $(screen_src)/ov002_core.h probe_dce.py du
 		$(ZIG) cc -target $* -O2 -g0 -fno-strict-aliasing -S -emit-llvm $$src -o build/$*-$$(basename $$src).ll; done
 	python3 -B probe_dce.py build/$*-screen-inline.c.ll $@ Ov002_CommandStartDuel Ov002_CommandShowAttackSelection $(foreach u,$(filter-out build/screen-inline.c,$(screen_units)),--link=build/$*-$(notdir $(u)).ll)
 
-common += tests/duel_cards.c ../src/overlay002/Ov002_IsEquipCardAt.c $(addprefix ../src/main/Card_,$(addsuffix .c,GetKind GetLevel GetAttribute GetIcon GetType IsMonster IsToken GetAttack))
+common += tests/duel_cards.c pc/reaction_text.c pc/reaction.c ../src/overlay002/Ov002_IsEquipCardAt.c $(addprefix ../src/main/Card_,$(addsuffix .c,GetKind GetLevel GetAttribute GetIcon GetType IsMonster IsToken GetAttack))
 
 # Complete closure of 021ec094 in the EUR command inventory. The flag
 # pointer in GetSpellImmunityMask is widened in the private build directory.

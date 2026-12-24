@@ -4,6 +4,7 @@
 #include <string.h>
 #include "game/ov002_duel.h"
 #include "duel_card_tables.h"
+#include "pc/reaction.h"
 #include <stdlib.h>
 extern int duel_live_bytes(unsigned);
 static struct { DuelCardTables data; unsigned long long guard; } owner;
@@ -28,6 +29,24 @@ static int check_dialog(void) {
     VERIFY(ok);
     VERIFY(!memcmp(gCardData->dialog_offsets,offsets,sizeof offsets));
     VERIFY(!memcmp(gCardData->dialog,dialog,sizeof dialog));
+    /* Compare against the independent French DLG bytes. Exercise the
+     * post-draw event and the original combined owner bits. */
+    PcReactions events = {0};
+    char prompt[REACTION_TEXT_SIZE], expected[REACTION_TEXT_SIZE];
+    for (int local = 0; local < 2; ++local) {
+        for (int bits = 0; bits < 4; ++bits) {
+            int a = bits & 1, b = bits >> 1;
+            int ids[] = {0xc5 + (a != local), 0xfc + ((a ^ b) != local), 0xcc};
+            for (int k = 0; k < 3; ++k) {
+                pc_queue_reaction(&events, local, k == 1 ? 6 : 25, (a << 9) | (b << 16));
+                VERIFY(pc_reaction_prompt(prompt, &events, local, local, 0, k != 2));
+                int n = snprintf(expected, sizeof expected, "%s\n%s",
+                    dialog+offsets[ids[k]], dialog+offsets[k == 2 ? 0xce : 0x10d]);
+                VERIFY(n > 0 && (size_t)n < sizeof expected && !strcmp(prompt, expected));
+            }
+        }
+    }
+    puts("24 French reaction prompts from EUR offsets OK");
     char out[24500],name[]="ABC",fmt[]="[%s]";
     VERIFY((uintptr_t)name>0x1ffff);
     for (unsigned i=0;i<596;i++) {
