@@ -1006,7 +1006,7 @@ Les 79 entrées C des deux scripts initiaux et les 78 définitions de
 022cd090 utilisent des pointeurs natifs. La table comprend 76 en-têtes
 non nuls. Le générateur vérifie l’assembleur de données, la ROM et les
 relocalisations. Il conserve les quatre octets d’un opérande traversant
-le symbole 020d18f2. Le paquet comporte 2 629 enregistrements et 3 485
+le symbole 020d18f2. Le paquet comporte 2 643 enregistrements et 3 507
 références vérifiées. Les deux adresses 02080280 restent opaques.
 Les types 1, 2 et 3 sont ouverts sur le chemin vérifié. Les scripts
 contenant des éléments de type 6 restent indisponibles.
@@ -1084,13 +1084,58 @@ bannière, les 16 mots correspondent avant VBlank pour 54, après pour
 Le compteur de carte et les intervalles de neuf mises à jour entre
 les cinq pioches concordent. Les cinq cartes diffèrent avec la graine
 naturelle 43592. À compteur égal 43557 les cinq cartes et les 24 champs
-de première pioche concordent. Cette sonde n’exécute pas la boucle
-complète, le rendu 3D ou la fermeture automatique des scripts. La
-pioche adverse reste en attente. Le son du duel reste absent.
+de première pioche concordent. Les identifiants des
+cinq cartes adverses concordent également à compteur égal. Ils diffèrent
+tous avec le compteur naturel.
 
-Le relevé shared-inventory suivi de duel_reach.py passe de 294 à 206
-imports manquants, de 215 à 131 pour 0229a7e8 et donne 203 pour 0229a98c.
+### Portée des sondes de scripts et de modèles
+
+Le test de pioche exerce le corps original de la boucle Script_UpdateAll
+sur les groupes de l’effet 73. Il accumule d’abord les cinq effets pour
+tester leur fermeture simultanée et le remplacement de deux demandes de
+texture à destination identique. Les cinq rappels d’origine libèrent les
+emplacements après neuf passages. La deuxième commande 85 s’exécute alors
+avec les effets adverses et leurs rappels. Les mains atteignent 5 et 5,
+les paquets passent de 40 à 35 et de 64 à 59. Les pioches adverses arrivent
+aux mises à jour 2, 11, 20, 29 et 38 après libération de la première
+commande 85. La comparaison porte sur ce temps relatif. Le test ne valide
+ni la chronologie globale, ni le transfert des textures en attente, ni le
+rendu de ces cartes.
+
+Le lecteur des commandes conserve les deux piles de pointeurs natifs.
+Le préfixe commun occupe 144 octets et l’objet caméra 248. Un témoin après
+cet objet vérifie que la remise à zéro ne déborde pas. Le premier mot de
+l’éclairage à 020e1854 et la suite à 020e1858 sont contigus. La sonde
+couvre trois mises à jour de lumière et deux interpolations simultanées.
+
+La cible navigation prépare aussi archive-check.txt à partir de la ROM
+locale. La sonde vérifie la taille et le CRC de 918 membres extraits par nom
+dans 362 archives NARC plates. Les lecteurs de modèles et d’animations
+vérifient ensuite les tables, les pointeurs et la restitution de mémoire
+pour 362 YIMD, 261 YICA, 74 YITA et deux variantes YIMA (189 et 32).
+Les variantes 9f67 et 9f68 utilisent des enregistrements de 16 et 24 octets.
+Les fichiers générés restent privés.
+
+L’essai du joueur complet sur les groupes actifs atteint 4201002e.
+La commande 42 reste bloquée dans func_02024630 avant func_02025fe4.
+Les archives f0001.narc.LZ et due_bg.narc.LZ sont lisibles. L’intégration
+à Object3d_FindFree, func_0200eea8 et func_0200edb8 exige de partager
+la taille native entre allocation, copie, mise à jour et destruction.
+La copie DS de 0x34 octets tronquerait les huit pointeurs du modèle.
+La liaison des textures dans func_0201083c et les rappels func_0200da18
+et func_0200ade8 restent à porter. Le parcours du jeu conserve son arrêt
+avant 0229a98c. Son du duel et parité visuelle complète restent à vérifier.
+
+### Dépendances transitives
+
+Le relevé shared-inventory suivi de duel_reach.py passe de 294 à 202
+imports manquants, de 215 à 129 pour 0229a7e8 et donne 200 pour 0229a98c.
 Il inclut les branches non prises et les appels à la bibliothèque hôte.
-Les 849 fournisseurs supplémentaires retenus en neuf passes ne garantissent
-ni la compatibilité des appels ni leur exécution. Le contrôle statique
-conserve 536 alertes sur les liaisons entre unités.
+Les lecteurs communs remplacent deux anciens fournisseurs de test.
+Les neuf passes ajoutent 835 unités et résolvent 848 références avec les
+dépendances découvertes. Il reste 81 échecs de compilation, 78 données,
+27 dépendances hôte, 7 autres modules ou banques, 5 références ARM,
+3 sources hors C et un symbole non indexé. Les 507 alertes sur 13 219
+liaisons examinées restent à qualifier. La liaison seule ne valide aucune
+fonction. Le relevé à chaud a réutilisé 4 623 objets et en a compilé 76
+en 8,88 secondes avec six tâches.
