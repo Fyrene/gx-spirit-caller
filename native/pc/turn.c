@@ -1,6 +1,7 @@
 /* Probe order of src/overlay002/func_ov002_021b0930.c. Keep the
  * existing callers until their symbol names have been recovered. */
 #include "duel.h"
+#include "outcome.h"
 
 extern int func_ov002_0229cd54(void);
 extern int func_ov002_021ae7a8(void);
@@ -9,7 +10,6 @@ extern int func_ov002_0226a928(void);
 extern int func_ov002_02279b84(void);
 extern int func_ov002_021b141c(void);
 extern int func_ov002_021e73a4(void);
-extern int func_ov002_021b04c8(void);
 
 TurnResult pc_turn_gate(Ov002Duel *duel, int mode, int busy, int owner)
 {

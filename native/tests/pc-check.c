@@ -1,6 +1,9 @@
 /* Exercise the production C modules against unmodified readers and
  * writers from overlay 2, with a separate test-owned duel state. */
 #include "duel.h"
+#include "outcome.h"
+#include "duel_commands.h"
+#include <string.h>
 #include "input.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,12 +74,43 @@ static void check_selection(int side)
     CHECK(d->selectedId==4567 && d->selectedIndex==1 && d->selectedCopy==224+side);
 }
 
+static void check_queries(int side)
+{
+    Ov002Duel *d = &data_ov002_022cf16c;
+    memset(d, 0, sizeof *d);
+    Ov002Player *p = &d->players[side];
+    p->handCount = 5;
+    for (unsigned i = 0; i < 5; ++i)
+        p->hand[i].id = 0xfbb - i;
+    CHECK(func_ov002_021b025c(side) && !func_ov002_021b025c(side ^ 1));
+    p->hand[3].id = 0xfa6;
+    p->hand[5].id = 0xfa7;
+    CHECK(!func_ov002_021b025c(side) && Ov002_CountInHand(side, 0xfa7) == 1);
+    p->slots[0].card.id = p->slots[4].card.id = p->slots[5].card.id = 12;
+    CHECK(Ov002_CountMonsters(side) == 2 && !Ov002_CountMonsters(side ^ 1));
+    p->slots[11].chain = 1;
+    d->nodes[1] = (Ov002Node){.pair=0x151e, .kind=6, .next=2};
+    d->nodes[2] = (Ov002Node){.pair=0x151e, .kind=1, .next=3};
+    d->nodes[3] = (Ov002Node){.pair=0x151e, .kind=5, .value=65535};
+    CHECK(func_ov002_021b3c10(1, 0x151e) == &d->nodes[2]);
+    CHECK(func_ov002_021b3c5c(1, 0x151e, 5) == &d->nodes[3]);
+    CHECK(!func_ov002_021b4054(side, 11, 0x151e, 6));
+    CHECK(func_ov002_021b4054(side, 11, 0x151e, 5));
+    CHECK(func_ov002_021b4160(side, 11, 0x151e, 5) == 65535);
+    CHECK(func_ov002_021b4160(side ^ 1, 11, 0x151e, 5) == -1);
+    CHECK(Ov002_SlotHasEffect(side, 11, 0x151e));
+    d->nodes[1].next = 0;
+    CHECK(!Ov002_SlotHasEffect(side, 11, 0x151e));
+}
+
 int main(void)
 {
     CHECK(sizeof(void *)==8);
     check_keys();
     check_selection(0);
     check_selection(1);
-    puts("PC x64 input and selection, both players, original readers OK");
+    check_queries(0);
+    check_queries(1);
+    puts("PC x64 input, selection, hands and effects, both players, original readers OK");
     return 0;
 }

@@ -11,8 +11,9 @@ OV := ../src/overlay002
 # The original selection request and status readers share the same
 # typed state as the port. They compile directly as separate units.
 DUEL := func_ov002_022592b8 func_ov002_0225929c func_ov002_022ae718
-UNITS := input selection turn draw_phase discard $(DUEL)
-vpath %.c pc $(OV) tests
+DUEL += func_ov002_021b3c10 func_ov002_021b02f0 func_ov002_021b04c8 Card_HasSameName
+UNITS := duel_queries outcome input selection turn draw_phase discard $(DUEL)
+vpath %.c pc $(OV) ../src/main tests
 .PHONY: all windows test test-windows
 all: $(OUT)/host/pc-check
 windows: $(OUT)/win64/pc-check.exe

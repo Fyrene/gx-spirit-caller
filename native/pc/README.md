@@ -59,3 +59,12 @@ pioche et de défausse, également compilées directement par la sonde
 mixte. Le test autonome exerce la décision de l'étape 5. La sonde
 parcourt les étapes 0 à 6 de l'ouverture. Les branches conditionnelles
 de défausse et les effets de cartes restent à vérifier.
+
+duel_queries.c et outcome.c remplacent les quatre transformations
+de 021b025c, 021b0388, Ov002_SlotHasEffect et 021b4054 dans turn_views.py.
+Les compteurs et les deux lecteurs de chaînes utilisent directement
+Ov002Player et Ov002Node. Les tests lient les fonctions originales
+Card_HasSameName et 021b3c10. Ils contrôlent les deux mains, les cinq
+zones de monstres, les effets ignorés, la valeur 65535 et l'absence de
+résultat. La sonde mixte appelle 021b04c8 avant le tour. Les différentes
+fins de duel restent à tester en jeu.

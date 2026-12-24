@@ -9,13 +9,6 @@ def generate(ov,out,once,steps):
     def write(code,s):
         (out/('turn-'+code+'.c')).write_text('#include <stdlib.h>\n#include <stdio.h>\n'+s)
     def stop(label):return f'{{ fputs("Unbound turn {label}\\n",stderr); abort(); }}'
-    # Integer side was reconstructed as a pointer on two sides of the edge.
-    for n in ('021b025c','021b0388'):
-        s=source(n).replace('void *self','int self').replace('void *a, int b','int a, int b')
-        write(n,s.replace('int player = (int)self;', 'int player = self;'))
-    for n,reader in [('Ov002_SlotHasEffect','021b3c10'),('021b4054','021b3c5c')]:
-        s=source(n)
-        write(n,once(s,'extern int func_ov002_'+reader, 'extern void *func_ov002_'+reader))
     # Retain the original constant-argument busy checks. Inline them with
     # the same owner view used by Ov002_RunCommandQueue.
     s=(out/'queue-busy.c').read_text()
