@@ -429,7 +429,7 @@ void host_obj_cell(CellAnimation *anim,int x,int y,int tile,int palette,int slot
     host_draw_cell(2,anim->cellBank,anim->cell,pos,tile,palette,slot,priority,-1,0);
 }
 
-#ifdef GX_MAP_QUEUE
+#ifdef GX_PLACEMENT_TEST
 int match_scroll_layer(unsigned layer,const u16 *expected) {
     if (layer>=4) return 0;
     const ScrollBG *bg=&scrolling[0][layer];

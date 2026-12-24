@@ -323,7 +323,9 @@ char *map_region_path(unsigned area,unsigned index) {
     return region[area-1][index];
 }
 
+#ifdef GX_PLACEMENT_TEST
 unsigned host_pressed_keys(void) {
     _Static_assert(sizeof(Keys)==0x58 && __builtin_offsetof(Keys,pressed)==0x54,"replay key state");
     return data_02104bac.pressed;
 }
+#endif

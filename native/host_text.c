@@ -102,9 +102,11 @@ static int read_font_into(const char *path,char *dest,int remaining) {
 #include "build/font_load.inc"
 #ifdef GX_MAP_QUEUE
 #include "../../../build/font_requests.inc"
+#ifdef GX_PLACEMENT_TEST
 size_t native_font_bytes(unsigned slot) {
     if (slot>=18) abort();
     return data_02102c7c.widths[slot] ? card_length(data_02102c7c.widths[slot]) : 0;
 }
+#endif
 #endif
 #endif

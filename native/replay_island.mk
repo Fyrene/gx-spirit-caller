@@ -16,13 +16,18 @@ build/variant/%.c: ../../../%.c
 	cp $< $@
 
 # Tests link against the same providers with an isolated memory-only entry.
-placement_test = $(subst build/variant/main.c,build/variant/placement_unit.c,$(variant))
+inspect_sources = $(addprefix build/variant/,host_text.c host2d.c map.c)
+inspect_units = $(patsubst build/variant/%,build/variant/check_%,$(inspect_sources))
+build/variant/check_%.c: build/variant/%.c
+	printf '#define GX_PLACEMENT_TEST\n#include "%s.c"\n' '$*' > $@
+placement_test = $(filter-out build/variant/main.c $(inspect_sources),$(variant)) build/variant/placement_unit.c $(inspect_units)
+build/placement-test build/win64/placement-test.exe: $(inspect_units)
 build/variant/placement_unit.c: ../../../tests/placement_unit.c build/variant/main.c
 	cp $< $@
-build/placement-test: ../../../build/init-x86_64-linux-gnu.obj build/island build/variant/placement_unit.c
-	$(CC) $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE -fPIE -pie $(placement_test) ../../../build/init-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
-build/win64/placement-test.exe: ../../../build/init-x86_64-windows-gnu.obj build/win64/island.exe build/variant/placement_unit.c
-	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE $(placement_test) ../../../build/init-x86_64-windows-gnu.obj ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
+build/placement-test: ../../../build/check-x86_64-linux-gnu.obj build/island build/variant/placement_unit.c
+	$(CC) $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE -fPIE -pie $(placement_test) ../../../build/check-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
+build/win64/placement-test.exe: ../../../build/check-x86_64-windows-gnu.obj build/win64/island.exe build/variant/placement_unit.c
+	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE $(placement_test) ../../../build/check-x86_64-windows-gnu.obj ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
 
 build/variant/host2d.c: build/variant/scroll_bg.h
 build/variant/scroll_bg.h: ../../../scroll_bg.h
