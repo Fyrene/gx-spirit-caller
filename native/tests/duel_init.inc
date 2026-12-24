@@ -102,21 +102,30 @@ static void verify_script_pool(void) {
     extern int duel_display_check(void);
     extern int duel_next(void),duel_boot_index(void);
     fflush(stdout);
-    CHECK(duel_next()==0 && duel_boot_index()==1 && duel_next()==-1);
+    int replay=getenv("GX_TEST_QUEUE")!=NULL;
+    if (replay) {
+        extern unsigned char data_02104ce4[];
+        FILE *setup=fopen("duel-start.bin","rb");
+        CHECK(setup && fread(data_02104ce4,1,556,setup)==556);
+        CHECK(fread((char *)&data_02104f4c+4,1,4,setup)==4);
+        CHECK(fgetc(setup)==EOF && !fclose(setup));
+    }
+    CHECK(duel_next()==replay && duel_boot_index()==1+replay && duel_next()==-1);
     extern unsigned char data_ov002_022d1410[],data_ov002_022d1ae4[];
     extern void func_ov002_022aa7b8(void *);
     extern int gManualSort,gDepthBufferW;
     CHECK(gManualSort==1 && gDepthBufferW==1);
-    CHECK(host_io[0x245]==0x82 && host_io[0x246]==0x8a);
-    func_ov002_022aa7b8(data_ov002_022d1410);
+    if (!replay) CHECK(host_io[0x245]==0x82 && host_io[0x246]==0x8a);
+    if (!replay) func_ov002_022aa7b8(data_ov002_022d1410);
     CHECK(!trigger_failed() && (host_io[0x1001]&3)==3);
     puts("Duel RAM map buffers and both field layers loaded");
     extern void func_ov002_022a57b8(int *,unsigned,int);
     extern unsigned char data_ov002_022d1b7c[];
-    func_ov002_022a57b8(data_ov002_022d1400,1,0);
+    if (!replay) func_ov002_022a57b8(data_ov002_022d1400,1,0);
     CHECK(!trigger_failed() && data_ov002_022d1400[0]==2);
     int mode;
     memcpy(&mode,data_ov002_022d1b7c+0xc54+8,4);
+    CHECK(host_io[0x245]==0x81 && host_io[0x246]==0x89);
     CHECK(mode==26 && (host_io[0]&7)==5 && (host_io[0x1000]&7)==5);
     puts("Duel offline banner 1 to 2, mode 26 and two engines OK");
     extern void duel_test_slider(int);
@@ -124,7 +133,10 @@ static void verify_script_pool(void) {
     extern unsigned char data_ov002_022d0f98[];
     for (int i=0;i<8;i++) {
         unsigned char *item=data_ov002_022d1410+0x280+i*44;
-        CHECK(!*item && (item[40]&63)==(i/4+2*(12+i%4)));
+        extern int func_ov002_021b00e8(int,int);
+        int count=replay ? func_ov002_021b00e8(i/4,12+i%4) : 0;
+        CHECK((item[40]&63)==(i/4+2*(12+i%4)));
+        CHECK(item[42]+256*item[43]==count && *item==(count>0) && item[20]==(count>1));
     }
     CHECK(data_ov002_022d1ae4[4]==7);
     int capacity=NNS_G2dGetOamManagerOamCapacity(data_ov002_022d0f98);
@@ -174,7 +186,21 @@ static void verify_script_pool(void) {
     }
     extern void func_ov002_022a4250(int *);
     extern unsigned char data_ov002_022d1af8[];
+    extern int Ov002_RunCommandQueue(void),func_ov002_022bd940(char *);
+    extern unsigned char data_ov002_022ce950[],data_ov002_022cf16c[];
+    unsigned queued[6];
+    if (replay) {
+        memcpy(queued,data_ov002_022ce950+8,24);
+        CHECK(queued[0]==1 && (queued[2]&4095)==85 && (queued[4]&4095)==85);
+    }
     for(int tick=1;tick<=104;tick++) {
+        if (replay) {
+            CHECK(func_ov002_022bd940((char *)data_ov002_022d1b7c+8)==1);
+            CHECK(Ov002_RunCommandQueue()==1);
+            CHECK(!memcmp(data_ov002_022ce950,queued,24));
+            CHECK(data_ov002_022ce950[0x808]==2 && data_ov002_022ce950[0x80c]==1);
+            CHECK(data_ov002_022ce950[0x810]==1 && data_ov002_022cf16c[0x1d88]==1);
+        }
         func_ov002_022a4250(data_ov002_022d1400);
         CHECK(!trigger_failed() && data_ov002_022d1400[2]==tick);
         CHECK(data_ov002_022d1400[0]==(tick<104?2:0));
@@ -191,6 +217,18 @@ static void verify_script_pool(void) {
         }
     }
     CHECK(data_ov002_022d1af8[0]==1 && data_ov002_022d1af8[4]==1);
+    if (replay) {
+        int advances=104;
+        while (++advances<160) {
+            int busy=func_ov002_022bd940((char *)data_ov002_022d1b7c+8);
+            CHECK(Ov002_RunCommandQueue()==1);
+            CHECK(data_ov002_022ce950[0x80c]==busy);
+            if (!busy) break;
+        }
+        CHECK(advances==152 && !data_ov002_022cf16c[0x1d88]);
+        CHECK(!memcmp(data_ov002_022ce950+8,queued+2,16));
+        puts("Duel command 1 released by mode 26 after 152 updates, two draws pending");
+    }
     puts("Duel 104 original banner updates and HUD handoff OK");
     puts("Duel 77 card commands, 112 independent PC slots and overflow OK");
 }

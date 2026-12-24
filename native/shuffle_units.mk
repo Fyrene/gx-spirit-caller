@@ -10,3 +10,11 @@ build/shuffle-%.obj: build/screen-inline.c build/first-shuffle.c probe_dce.py
 	python3 -B probe_dce.py build/$*-screen-shuffle.ll $@ func_ov002_021ae89c --link=build/$*-first-shuffle.ll
 build/command_hook.c: duel_hook.py ../libs/nitro/func_ov002_0229cd40.legacy.c
 	python3 -B duel_hook.py
+
+queue_sources = build/screen-inline.c build/queue-busy.c build/queue-run.c build/queue-dispatch.c $(screen_src)/Ov002_CommandStartDuel.c
+build/queue-busy.c build/queue-copy.c build/queue-run.c build/queue-dispatch.c &: queue_abi.py build/busy-inline.c $(addprefix $(screen_src)/,func_ov002_0229cd70.c Ov002_RunCommandQueue.c Ov002_DispatchCommand.c)
+	python3 -B queue_abi.py
+build/queue-%.obj: $(queue_sources) probe_dce.py shuffle_units.mk
+	@set -e; for src in $(queue_sources); do \
+		$(ZIG) cc -target $* -O2 -fno-strict-aliasing -I../include -I../libs/nitro/include -S -emit-llvm $$src -o build/$*-queue-$$(basename $$src).ll; done
+	python3 -B probe_dce.py build/$*-queue-screen-inline.c.ll $@ Ov002_RunCommandQueue $(foreach u,$(filter-out build/screen-inline.c,$(queue_sources)),--link=build/$*-queue-$(notdir $(u)).ll)

@@ -16,7 +16,7 @@ if 'int Ov002_CountListableCards(int player, int arg1, int arg2)' not in (root/(
 import duel_selection
 targets=Path("build/selection-targets.txt").read_text().splitlines()
 import duel_card_tables
-import duel_display,affine_abi
+import duel_display,affine_abi,queue_abi
 duel_display.header()
 required={
     'Ov002_ResolveSolemnJudgment':'func_ov002_02216f3c',
@@ -165,7 +165,7 @@ for p in sorted(root.glob('*.c')):
                  r'\1int *out);',s)
     s=duel_card_tables.adapt(p,s)
     s=duel_display.adapt(p.stem.removeprefix('func_ov002_'),s)
-    s=affine_abi.adapt(s)
+    s=queue_abi.copy_view(affine_abi.adapt(s))
     s=duel_selection.adapt(p,s,targets)
     if before!=s:publish(p,s)
 print('list argument declarations',len(converted))
