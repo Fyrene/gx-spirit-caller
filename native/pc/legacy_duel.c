@@ -2,6 +2,7 @@
  * themselves have no dependency on the overlay storage manifest. */
 #include "duel_commands.h"
 #include "input.h"
+#include "activation.h"
 #include "reaction_step.h"
 #include "standby.h"
 #include "main_phase.h"
@@ -76,7 +77,10 @@ void pc_queue_hand_departure(int player, Ov002CardWord *card, int flags,
 typedef struct {
     unsigned char reserved[0x488];
     int pending;
-    unsigned char gap[0x5cc - 0x48c];
+    unsigned owner_handle;
+    unsigned char before_fit[0x5c0 - 0x490];
+    int fit_flag;
+    unsigned char gap[0x5cc - 0x5c4];
     PcReactions reactions;
 } LegacyEvents;
 extern LegacyEvents data_ov002_022ce288;
@@ -158,4 +162,57 @@ int func_ov002_02259420(int player, int area, unsigned index)
         abort();
     }
     return pc_zone_actions(player, area, index, &context);
+}
+
+_Static_assert(offsetof(LegacyEvents, owner_handle) == 0x48c &&
+               offsetof(LegacyEvents, fit_flag) == 0x5c0, "EUR activation state");
+typedef struct { unsigned id, fields[5]; } Record;
+extern const Record *func_ov002_02257464(void *);
+struct Self;
+struct Self02203580;
+extern int Ov002_CanActivateLastWill(struct Self *, int);
+extern int func_ov002_02203580(struct Self02203580 *, int);
+extern int func_ov002_021e8a18(void *, int, int);
+
+/* Both original handlers test presence only. Never truncate a host pointer. */
+static int last_will(void *card, void *context)
+{
+    return Ov002_CanActivateLastWill(card, context != NULL);
+}
+static int tribute_check(void *card, void *context)
+{
+    return func_ov002_02203580(card, context != NULL);
+}
+static int missing_fit(void *card, int side, int slot)
+{
+    fprintf(stderr, "Unbound fit %08x side %d slot %d\n",
+            func_ov002_02257464(card)->fields[1], side, slot);
+    abort();
+}
+int Ov002_CanActivateEffect(void *card, void *context)
+{
+    static PcActivation event = { NULL, &data_ov002_022ce288.fit_flag };
+    const Record *entry = func_ov002_02257464(card);
+    if (!entry)
+        return 1;
+    if (data_ov002_022ce288.owner_handle) {
+        fprintf(stderr, "Unbound packed activation owner\n");
+        abort();
+    }
+    PcActivationCheck check = NULL;
+    PcSlotCheck fits = NULL;
+    switch (entry->fields[2]) {
+    case 0: break;
+    case 0x02201614: check = last_will; break;
+    case 0x02203580: check = tribute_check; break;
+    default:
+        fprintf(stderr, "Unbound activation %08x\n", entry->fields[2]);
+        abort();
+    }
+    switch (entry->fields[1]) {
+    case 0: break;
+    case 0x021e8a18: fits = func_ov002_021e8a18; break;
+    default: fits = missing_fit; break;
+    }
+    return pc_can_activate(&data_ov002_022cf16c, &event, card, context, check, fits);
 }

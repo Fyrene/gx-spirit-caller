@@ -1,6 +1,7 @@
 /* Exercise the production C modules against unmodified readers and
  * writers from overlay 2, with a separate test-owned duel state. */
 #include "duel.h"
+#include "activation.h"
 #include "outcome.h"
 #include "reaction_step.h"
 #include "duel_card_tables.h"
@@ -154,9 +155,46 @@ static void check_prompt(void)
     gCardData = NULL;
 }
 
+static PcActivation active;
+static int calls, accept;
+static int check_presence(void *card, void *context)
+{
+    CHECK(active.owner == card);
+    return *(int *)context;
+}
+static int check_slot(void *card, int side, int slot)
+{
+    CHECK(active.owner == card && slot < 11);
+    CHECK(side != 0 || slot != 3);
+    ++calls;
+    return side == 1 && slot == accept;
+}
+static void check_activation(void)
+{
+    Ov002Duel duel = {0};
+    int flag = 19, result = 0;
+    int outer, inner;
+    active = (PcActivation){ &outer, &flag };
+    duel.players[0].slots[3].flags = 4;
+    CHECK(!pc_can_activate(&duel, &active, &inner, &result, check_presence, check_slot));
+    CHECK(!calls && flag == 19 && active.owner == &outer);
+    result = 2;
+    CHECK(pc_can_activate(&duel, &active, &inner, &result, check_presence, check_slot));
+    CHECK(!calls && flag == 19 && active.owner == &outer);
+    result = 1;
+    accept = 10;
+    CHECK(pc_can_activate(&duel, &active, &inner, &result, check_presence, check_slot));
+    CHECK(calls == 21 && !flag && active.owner == &outer);
+    accept = 11;
+    CHECK(!pc_can_activate(&duel, &active, &inner, NULL, NULL, check_slot));
+    CHECK(calls == 42 && active.owner == &outer);
+    CHECK(pc_can_activate(&duel, &active, &inner, NULL, NULL, NULL));
+}
+
 int main(void)
 {
     CHECK(sizeof(void *)==8);
+    check_activation();
     check_keys();
     check_selection(0);
     check_selection(1);

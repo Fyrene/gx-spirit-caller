@@ -80,49 +80,8 @@ def generate(rom):
     lookup=source('func_ov002_02257464')
     lookup=lookup.replace('extern Record data_', 'extern const Record data_').replace('Record *func_', 'const Record *func_').replace('    Record *table;', '    const Record *table;')
     emit('index',lookup+'\n'+'\n'.join(tables)+'\n')
-    activate(addresses)
     menu()
     controls()
-
-def activate(addresses):
-    s=source('Ov002_CanActivateEffect')
-    i=s.index('typedef struct')
-    j=s.index('int Ov002_CanActivateEffect(void')
-    # The original scratch slot is four bytes. The two callbacks below
-    # do not read it, but preserve the pointer over nested native calls.
-    head='''
-typedef struct { unsigned char pad[0x48c]; unsigned handle; unsigned char tail[0x130]; int field_5c0; } data_ce288_t;
-_Static_assert(__builtin_offsetof(data_ce288_t,field_5c0)==0x5c0,"event flag");
-extern data_ce288_t data_ov002_022ce288;
-extern char data_ov002_022cf16c[];
-static void *current;
-typedef struct { unsigned id,resolve,field_8,field_c,start,choose; } result_02257b48_t;
-extern const result_02257b48_t *func_ov002_02257464(void *p);
-'''
-    supported=['Ov002_CanActivateLastWill','func_ov002_02203580']
-    for name in supported:
-        body=source(name)
-        if name=='func_ov002_02203580':
-            body=once(body,'struct Self02203580 *self, int param2','struct Self02203580 *self, void *param2')
-        else:
-            body=once(body,'struct Self *self, int arg','struct Self *self, void *arg')
-            body=once(body,'func_ov002_021ff3bc(self, arg)','func_ov002_021ff3bc(self, 0)')
-        if 'void *param2' not in body and 'void *arg' not in body:raise ValueError(name)
-        emit(name,body+'\nint native_'+name+'(void *p,void *q){return '+name+'(p,q);}\n')
-        head+='extern int native_'+name+'(void *,void *);\n'
-    head+='static int dispatch(unsigned addr,void *p,void *q){switch(addr){\n'
-    for name in supported:
-        head+=f'case {addresses[name]}u:return native_{name}(p,q);\n'
-    head+='default:fprintf(stderr,"Unbound activation %08x\\n",addr);abort();}}\n'
-    s=s[:i]+head+s[j:]
-    s=once(s,'    result_02257b48_t *result;', '    const result_02257b48_t *result;')
-    s=s.replace('data_ov002_022ce288.field_48c','current')
-    s=once(s,'saved = current;','if(data_ov002_022ce288.handle) '+fail('packed event owner')+'\n    saved = current;')
-    s=once(s,'result->field_c(p, q)','dispatch(result->field_c,p,q)')
-    s=once(s,'    current = p;\n    i = 0;', '    '+fail('slot fit')+'\n    i = 0;')
-    s=s[:s.index('    i = 0;')]+s[s.index('ret1:\n'):]
-    emit('activation',s)
-
 
 def menu():
     graphics('022a822c','graphics')

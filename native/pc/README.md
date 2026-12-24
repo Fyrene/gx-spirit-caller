@@ -151,3 +151,15 @@ indépendantes, lancer depuis native/
 
 Les 43 états du moteur concordent. La commande 14 diverge une fois et le
 bandeau deux fois à partir de 44441. Le test reste en échec pour ces écarts.
+
+Avec GX_TEST_HAND_INPUT=1 la sonde lit les mêmes touches jusqu'à la
+sélection de la quatrième carte. activation.c vérifie les onze premières
+zones des deux joueurs. legacy_duel.c conserve les adresses EUR dans les
+tables de données et résout les rappels connus à leur utilisation.
+Les autres provoquent un arrêt explicite.
+
+    python3 tests/compare_hand.py build/main-choice-eur.log build/hand-{natural,matched,delayed}.log
+
+Le contrôle à compteur égal sélectionne la carte 4350 (action 3).
+La graine naturelle donne la carte 4890 (action 7). La comparaison
+globale échoue tant que les deux chronologies ne concordent pas.

@@ -38,3 +38,6 @@ main_units += func_ov002_0226eb48
 main_units += func_ov002_0226eb5c
 main_pc := main_phase zone_actions attack_target direct_attack tribute_checks
 main_units += func_020300bc
+main_pc += activation
+main_units += Ov002_CanActivateLastWill func_ov002_02203580
+main_units += func_ov002_021e8a18 func_ov002_021c1ef0
