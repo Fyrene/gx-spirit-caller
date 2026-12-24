@@ -18,6 +18,13 @@ extern void func_ov000_021ab4bc(int,int);
 #define NNS_GfdInitFrmTexVramManager(a,b) ((void)0)
 #define NNS_GfdInitFrmPlttVramManager(a,b) ((void)0)
 #define NNS_G3dGlbInit() ((void)0)
+#ifdef GX_MAP_QUEUE
+/* The older action takes the address of a DS label inside MapWork.
+ * Resolve that member in its x64 owner, as in the current Ov011_InitMap. */
+extern void init_map_allocator(int heap,int alignment);
+#undef NNS_FndInitAllocatorForExpHeap
+#define NNS_FndInitAllocatorForExpHeap(label,word,align) init_map_allocator(data_02104f1c.heap,align)
+#endif
 #include "build/map.inc"
 
 static int stopped,waiting;
