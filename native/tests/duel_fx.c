@@ -109,6 +109,7 @@ int main(void) {
     CHECK(check_fit_tables()==0);
     extern int check_card_views(void);
     CHECK(check_card_views());
+    extern int check_card_query(void); CHECK(check_card_query());
     static short trig[8192];
     CHECK(duel_records_load("build/duel-records.bin"));
     FILE *f=fopen("build/duel-fx.bin","rb");

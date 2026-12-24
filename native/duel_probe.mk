@@ -12,6 +12,7 @@ fixture: cameras build/g3_storage.S build/gfd.c
 	python3 -B duel_storage.py
 	python3 -B duel_pools.py
 	python3 -B duel_fits.py "$(ROM)"
+	python3 -B duel_width.py
 fx: fixture build/commands-x86_64-linux-gnu.obj
 	$(ZIG) cc $(flags) $(checked) $(sdk) -c host_fx.c -o build/host_fx.o
 	$(ZIG) cc $(flags) $(checked) -pie -Isdk34 -I. -I../include -I../libs/nitro/include $(common) build/commands-x86_64-linux-gnu.obj build/host_fx.o -o build/duel-fx
@@ -26,7 +27,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --variant build/width-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -64,3 +65,8 @@ pools += $(addprefix build/duel-pools/func_0200,bca8.c bce4.c bd20.c bd58.c ba00
 
 common += build/slot-abi/func_ov002_02215344.c build/slot-abi/func_ov002_02221a38.c build/command_hook.c
 slot_family += func_ov002_021d5a08 func_ov002_021c1e44 Ov002_IsUnaffectedByTrap Ov002_IsUnaffectedBySpell Ov002_QueueCommand
+
+# Runtime tests use original query and selection code on both sides.
+slot_family += Ov002_CountListableCards Ov002_ListCards func_ov002_02253638 Ov002_AddToCardList Ov002_GetChosenListCard Ov002_ListCardsForBigEye func_ov002_022483ac func_ov002_021aff4c
+slot_family += func_ov002_021ff3bc Ov002_CountFreeMonsterZones Ov002_CanSpecialSummon Ov002_CanSpecialSummonExceptSource Ov002_IsZoneFreeIncludingBattle Ov002_CountFieldCardsIncludingBattle Ov002_IsZoneUsable Ov002_IsTrapMonster Ov002_SlotHasEffect func_ov002_021b4098 func_ov002_021b3cb0
+common += tests/duel_query.c build/width-abi/func_ov002_021ff46c.c build/width-abi/func_ov002_021afb64.c build/width-abi/Ov002_CountFreeMonsterZonesFor.c

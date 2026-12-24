@@ -127,3 +127,19 @@ for name in ('func_ov002_02215344','func_ov002_02221a38'):
 hook=Path('../libs/nitro/func_ov002_0229cd40.legacy.c').read_text()
 if hook.count('int unused0')!=1:raise ValueError('command hook')
 Path('build/command_hook.c').write_text(hook.replace('int unused0','void *unused0'))
+
+# An isolated test-only view. Preserve all keys and verify the original
+# relocation of each selected callback before constructing a host entry.
+table=(root/'data/data_ov002_022cad34.c').read_text()
+rows=re.findall(r'\{ (0x[0-9a-f]+), (\w+) \}',table)
+if len(rows)!=391: raise ValueError(len(rows))
+with Path('build/test-card-list.inc').open('w') as f:
+    for i,(key,fn) in enumerate(rows):
+        addr=0x022cad34+8*i
+        if struct.unpack_from('<I',data,addr-base)[0]!=int(key,16):
+            raise ValueError((key,fn))
+        if fn in ('Ov002_ListCardsForBigEye','func_ov002_022483ac'):
+            if refs[addr+4]!=addresses[fn]:raise ValueError((key,fn))
+        else:
+            fn='NULL'
+        print('{'+key+','+fn+'},',file=f)
