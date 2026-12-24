@@ -30,6 +30,19 @@ if exe.suffix=='.nds':
                   *(read(i) for i in (0x186af4,0x194354,0x194364,0x1984e4,
                                       0x18e4dc,0x18e4e0,0x18e4e4,0x18e4e8,0x18e4ec,
                                       0x18e4f8,0x18e4fc,0x18e500,0x18e504)))
+        if 43988<=t<44200 and '--models' in sys.argv and read(0x2d0f2c)==2:
+            size=lib.retro_get_memory_size(2)
+            count=read(0x186af4)
+            start=read(0x186afc)-0x02000000
+            if count!=112 or not 0<=start<=size-count*0x284:raise ValueError('object pool')
+            frame=read(0x197434)
+            print('view',t,frame,read(0x2d1408),*(read(0x18fd10+4*i) for i in range(12)))
+            for i in range(count):
+                obj=start+i*0x284
+                if read(obj+0x60)&1:
+                    print('model',t,frame,i,*(read(obj+j) for j in
+                        (0x34,0x38,0x3c,0x40,0x44,0x48,0x4c,0x50,0x60,0x64,0x68,
+                         0x6c,0x70,0x74,0x78,0x7c,0x84)),int(bool(read(obj+0x27c))))
         if t>=43988 and '--queue' in sys.argv and read(0x2d0f2c)==2:
             print('queue',t,*(read(addr) for addr in
                 (0x2ce950,0x2ce954,0x2ce950+0x808,0x2ce950+0x80c,0x2ce950+0x810,

@@ -499,6 +499,8 @@ static int trace_frames(void) {
                     if (!f || fwrite(base+0xc38,0x22c,1,f)!=1 ||
                         fwrite((unsigned char *)&data_02104f4c+4,4,1,f)!=1 || fclose(f)) return 9;
                     extern unsigned char data_ov002_022cf16c[],data_ov002_022ce950[];
+                    f=fopen("duel-field.bin","wb");
+                    if (!f || fwrite(base+0xb84,4,1,f)!=1 || fclose(f)) return 9;
                     f=fopen("duel-shuffled.bin","wb");
                     if (!f || fwrite(data_ov002_022cf16c,1,0x1dc0,f)!=0x1dc0 ||
                         fwrite(data_ov002_022ce950,1,0x81c,f)!=0x81c || fclose(f)) return 9;

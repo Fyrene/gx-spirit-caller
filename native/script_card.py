@@ -1,5 +1,5 @@
 """Bind the original card commands to native owner fields."""
-import re,object_command
+import re,object_command,object_pose
 
 def adapt(types,once):
     types=once(types,'int w6c,w70; void *w74; char pad78[0x2c];',
@@ -56,7 +56,7 @@ def generate(main,out,once):
     runner=once(runner,'    Settings *settings = &data_0219a8ec;', '')
     # Keep complete cases from the original switch. Trap before any unsupported
     # command, including borrowed resources.
-    enabled={0x40,0x41,0x42,0x43,0x44,0x45,*range(0x46,0x4d),*range(0x4e,0x57),*range(0x58,0x5d),0x5f,0x65,0x66,0x67,0x68,0x69,0x6a}
+    enabled={0x40,0x41,0x42,0x43,0x44,0x45,*range(0x46,0x57),*range(0x58,0x5d),0x5f,0x65,0x66,0x67,0x68,0x69,0x6a}
     a=runner.index('        case 0x40:')
     b=runner.index('        }\n        if(o->pc!=start)',a)
     cases=re.split(r'(?m)(?=^        case 0x)',runner[a:b])
@@ -71,6 +71,7 @@ def generate(main,out,once):
     runner=runner.replace('func_02025fe4(o,&c[n],','func_02025fe4(o,&c,')
     runner=once(runner,'o->target->busy.b1','o->target->active')
     runner=re.sub(r'\(struct Obj020\w+ \*\)o','o',runner)
+    runner=once(runner,'(state_0200c558_t *)o->target','o->target')
     runner=once(runner,'q.id=(int)o','q.id=o')
     runner=runner.replace('<<4;', '*16;').replace('(Entry **)o','(void *)o')
     runner=once(runner,'(void *)o->pc[1]', 'required(o->pc+1)')
@@ -101,4 +102,4 @@ static const Config *config(const unsigned *pc,int n) {
 static const void *config_ref(const Config *c,int i) {
     return c->w[i]?required(c->w+i):NULL;
 }
-'''+finish+submit+init+close+object_command.generate(main,once)+release+runner+object_command.probe()
+'''+finish+submit+init+close+object_command.generate(main,once)+object_pose.generate(main,once)+release+runner+object_command.probe()

@@ -136,9 +136,69 @@ int duel_probe_model(void *ptr,int *shared,int *borrowed,int *animated,int *pend
         if(!owner->on || m->model.f18 || m->model.f1c) abort();
         (*shared)++;
     }
+    Vec pos=o->pos,delta=o->v4,scale=o->scale;
+    if(!o->flags.b0) abort();
+    int unit=o->flags.b4?1:16;
+    if(m->x!=(pos.x+delta.x)*unit || m->y!=(pos.y+delta.y)*unit || m->z!=(pos.z+delta.z)*unit ||
+       m->sx!=scale.x*unit || m->sy!=scale.y*unit || m->sz!=scale.z*unit ||
+       m->rx!=(unsigned short)((unsigned)o->rot.x<<4) ||
+       m->ry!=(unsigned short)((unsigned)o->rot.y<<4) ||
+       m->rz!=(unsigned short)((unsigned)o->rot.z<<4) ||
+       m->material.lightmask!=(o->bits>>12) || !m->material.lights ||
+       (unsigned)o->w15c!=Script_GetFrame()) abort();
     if(o->loaded) (*borrowed)++;
     if(o->animflags) (*animated)++;
     if(m->active || m->refs) (*pending)++;
     return 1;
+}
+
+int duel_probe_palette(void *ptr) {
+    extern unsigned char host_tex_palette[];
+    Obj *o=ptr;
+    Context *m=o->target;
+    if(o->flags.b2 || !m || m->f27c || !m->model.f28) return 0;
+    DestEntry_0200b2f4 *p=m->model.f1c;
+    if(!p) abort();
+    unsigned n=p->f4,base=p->f8;
+    if(!n || (n&3) || base>=0x10000 || n>0x10000-base || m->f274) abort();
+    unsigned char *original=malloc(n);
+    if(!original) abort();
+    memcpy(original,p->f0,n);
+    if(memcmp(original,host_tex_palette+base,n)) abort();
+    for(int amount=-16;amount<=16;amount+=32) {
+        if(!func_0200c428(m,0,amount) || !m->armed || !func_0200c594() || m->armed) abort();
+        for(unsigned i=0;i<n;i+=2) {
+            unsigned short color;
+            memcpy(&color,host_tex_palette+base+i,2);
+            if(color!=(amount<0?0:0x7fff)) abort();
+        }
+    }
+    if(!func_0200c428(m,0,0) || !func_0200c594() || func_0200c594() ||
+       memcmp(original,p->f0,n) || memcmp(original,host_tex_palette+base,n) ||
+       !func_0200c558(m) || m->f274) abort();
+    free(original);
+    return 1;
+}
+
+void duel_trace_models(unsigned t) {
+    extern void *func_02011098(int);
+    const unsigned *cam=func_02011098(0);
+    unsigned frame=Script_GetFrame();
+    fprintf(stderr,"view %u %u -1",t,frame);
+    for(int i=0;i<12;i++) fprintf(stderr," %u",cam[i]);
+    fputc('\n',stderr);
+    for(int i=0;i<gObject3dState.f_c;i++) {
+        Context *m=(Context *)gObject3dState.f14+i;
+        if(!m->on) continue;
+        unsigned anim;
+        memcpy(&anim,&m->simpleflags,4);
+        unsigned fields[]={m->x,m->y,m->z,m->rx|((unsigned)m->ry<<16),m->rz,
+            m->sx,m->sy,m->sz,m->flags,m->colors[0]|((unsigned)m->colors[1]<<16),
+            m->colors[2]|((unsigned)m->colors[3]<<16),m->a,m->b,m->c,m->d,m->flags2,
+            anim,m->f27c!=NULL};
+        fprintf(stderr,"model %u %u %d",t,frame,i);
+        for(unsigned j=0;j<sizeof fields/sizeof *fields;j++) fprintf(stderr," %u",fields[j]);
+        fputc('\n',stderr);
+    }
 }
 """

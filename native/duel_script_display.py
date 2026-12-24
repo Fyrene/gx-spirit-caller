@@ -52,3 +52,19 @@ int duel_display_check(void) {
         Script_GetSharedValue(4)==(gSave[1]&7) && p->c48==1 && p->d10==0;
 }
 ''')
+    # Test the board-to-script boundary in isolation. The complete HUD
+    # callback is still required by 0229a98c. Never publish this as a provider.
+    src=(ov/'func_ov002_022b595c.c').read_text()
+    layouts=src[src.index('typedef struct { char pad[42]'):src.index('typedef struct { int obj,idx;')]
+    layouts=once(layouts,' Hand hands[2]; char rest[24]; Packed selection;', '')
+    loop=src[src.index('    Player *counts=board->players;'):src.index('    self->tick++;')]
+    with (out/'duel-display.c').open('a') as f:
+        f.write('''
+void duel_probe_pile_counts(void) {
+    extern struct {int mode,player;} data_ov002_022cd73c;
+    extern unsigned char data_ov002_022d1410[];
+    int j;
+'''+layouts+'''
+    _Static_assert(offsetof(Board,players[1].piles[3].count)==0x3de,"pile count");
+    Board *board=(Board *)data_ov002_022d1410;
+'''+loop+'}\n')

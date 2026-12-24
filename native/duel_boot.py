@@ -133,3 +133,6 @@ import duel_step_one
 duel_step_one.generate(main,ov,out,once,regs)
 import duel_hud
 duel_hud.generate(ov,out,once,regs)
+
+import object_scene
+object_scene.generate(main,out,once)

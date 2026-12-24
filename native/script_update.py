@@ -1,5 +1,5 @@
 """Use the actual player owner's Slot and Entry, including x64 close callbacks."""
-import script_layout
+import script_layout,script_draw
 
 def camera(main,once):
     s=(main/'func_0202359c.c').read_text()
@@ -16,6 +16,7 @@ def camera(main,once):
     return '#include <stdio.h>\n#include <stdlib.h>\n'+s
 
 def player(main,s,once):
+    s=once(s,'static int ScriptPlayer_Draw(', 'int ScriptPlayer_Draw(')
     s=once(s,'static int ScriptPlayer_Update(', 'int ScriptPlayer_Update(')
     s=once(s,'unsigned rest : 31;', 'unsigned events : 1; unsigned rest : 30;')
     a=s.index('        case 0: func_02021cbc')
@@ -69,4 +70,4 @@ extern int func_0202359c(void *),func_020240bc(void *),func_02024630(void *);
 extern const void *duel_command_ref(const void *);
 typedef struct {'''+script_layout.prefix()+'''} State;
 int duel_active_scripts(void) {return data_02194340.users;}
-'''+u
+'''+u+script_draw.generate(main,once)

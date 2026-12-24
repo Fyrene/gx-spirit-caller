@@ -13,6 +13,10 @@ def generate(main,out,once):
         if found!=set(allowed):raise ValueError((name,found))
         return 'extern unsigned char host_io[8192];\n'+s
     for name,offsets in [
+        ('G3X_GetMtxStackLevelPJ.legacy',[0x600]),
+        ('G3X_GetMtxStackLevelPV.legacy',[0x600]),
+        ('func_0208e700.legacy',[0x600,0x440,0x454,0x448]),
+        ('func_0208e890.legacy',[0x600,0x60,0x4a4,0x4a8,0x4ac]),
         ('G3X_ClearFifo.legacy',[0x400,0x600]),
         ('G3X_Init.legacy',[0x504,0x600,0x60,0x10,0x350,0x354,0x356,0x358,0x35c,8,0x4a4,0x4a8,0x4ac]),
         ('G3X_InitTable.legacy',[0x330,0x360,0x4d0]),
@@ -24,6 +28,11 @@ def generate(main,out,once):
         if name=='func_0202a998':
             s=s.replace('GXx_SetMasterBrightness_((unsigned int *)','GXx_SetMasterBrightness_((unsigned short *)')
         (out/('gx-'+name.split('.')[0]+'.c')).write_text(s)
+    scene=(out/'camera_scene.c').read_text()
+    scene=once(scene,'char pad[0x68];','char pad[0x90];')
+    (out/'gx-camera.c').write_text(scene)
+    light=registers('func_020242d4',[0x4c8,0x4cc])
+    (out/'gx-lights.c').write_text(once(light,'char pad0[0x68];','char pad0[0x90];'))
     s=registers('func_02023274',[0x1000,0x540,0,0x6c,8,0x60,0x580])
     # Use the existing host heap token, distinct from the pending overlay.
     s=once(s,'extern Manager data_02104f1c;', '''#undef data_02104f1c

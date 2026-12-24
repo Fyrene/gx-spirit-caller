@@ -51,3 +51,10 @@ int duel_finish_gx(const void *first,unsigned size) {
         count,used,calls[0].texture,calls[0].palette,calls[0].polygon);
     return count;
 }
+
+unsigned duel_finish_scene(unsigned *bytes) {
+    if(!observing || !bytes) abort();
+    observing=0;
+    *bytes=used;
+    return count;
+}

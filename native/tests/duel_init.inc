@@ -186,6 +186,11 @@ static void verify_script_pool(void) {
     int replay=getenv("GX_TEST_QUEUE")!=NULL;
     if (replay) {
         extern unsigned char data_02104ce4[];
+        if(getenv("GX_TEST_GROUPS") && getenv("GX_TEST_FIELD")) {
+            FILE *field=fopen("duel-field.bin","rb");
+            CHECK(field && fread((char *)&data_021040ac+0xb84,4,1,field)==1);
+            CHECK(fgetc(field)==EOF && !fclose(field));
+        }
         FILE *setup=fopen(getenv("GX_TEST_MATCHED")?"matched-counter.bin":"duel-start.bin","rb");
         CHECK(setup && fread(data_02104ce4,1,556,setup)==556);
         CHECK(fread((char *)&data_02104f4c+4,1,4,setup)==4);
@@ -259,18 +264,51 @@ static void verify_script_pool(void) {
         extern int duel_probe_model(void *,int *,int *,int *,int *);
         int start=duel_live_bytes(0);
         for(int t=0;t<3;t++) {
+            extern void duel_probe_pile_counts(void);
+            if(getenv("GX_TEST_FIELD")) duel_probe_pile_counts();
             CHECK(ScriptPlayer_Update());
             Object3d_Update();
+            extern int ScriptPlayer_Draw(void),func_0200c594(void);
+            extern const int *camera_projection(void),*camera_view(void);
+            extern int *func_02011098(int);
+            extern int data_02186b00[];
+            extern unsigned char gScriptShared[];
+            CHECK(ScriptPlayer_Draw());
+            int *view=func_02011098(0);
+            CHECK(!memcmp(view,camera_view(),48) && !memcmp(view+12,view,48));
+            CHECK(!memcmp(data_02186b00,gScriptShared+0x3478,48));
+            CHECK(camera_projection()[0] && camera_projection()[5] && camera_projection()[11]==-4096);
+            for(unsigned j=0;j<9;j++) CHECK(data_02186b00[j]==view[j%3*3+j/3]);
+            extern void Object3d_Draw(void),duel_observe_gx(void);
+            extern unsigned duel_finish_scene(unsigned *);
+            duel_observe_gx();
+            Object3d_Draw();
+            unsigned bytes,lists=duel_finish_scene(&bytes);
+            fprintf(stderr,"group tick %d scene lists %u bytes %u\n",t,lists,bytes);
+            if(getenv("GX_TEST_FIELD")) CHECK(lists==(t?54:0) && bytes==(t?36324:0));
+            else CHECK(lists==(t?25:0) && bytes==(t?49204:0));
+            extern void duel_trace_models(unsigned);
+            duel_trace_models(t);
             int transfers=0;
-            while(func_02010b08()) CHECK(++transfers<=512);
+            while(func_02010b08() || func_0200c594()) CHECK(++transfers<=512);
             int models=0,shared=0,borrowed=0,animated=0,pending=0;
             for(unsigned i=0;i<used;i++)
                 models+=duel_probe_model((void *)slots[i],&shared,&borrowed,&animated,&pending);
-            CHECK(models==11 && shared==8 && borrowed==7 && animated==1);
-            CHECK(!pending && transfers==(t?0:9));
+            if(getenv("GX_TEST_FIELD")) {
+                CHECK(models==12 && shared==9 && borrowed==7 && animated==2);
+                CHECK(!pending && transfers==(t?0:9));
+            } else {
+                CHECK(models==11 && shared==8 && borrowed==7 && animated==1);
+                CHECK(!pending && transfers==(t?0:9));
+            }
             fprintf(stderr,"group tick %d models %d shared %d borrowed %d animated %d pending %d uploads %d\n",
                     t,models,shared,borrowed,animated,pending,transfers);
         }
+        extern int duel_probe_palette(void *);
+        int palettes=0;
+        for(unsigned i=0;i<used;i++) palettes+=duel_probe_palette((void *)slots[i]);
+        CHECK(palettes==3);
+        fprintf(stderr,"group tick palette owners %d\n",palettes);
         for(int i=used-1;i>=0;i--) CHECK(func_020245e8((void *)slots[i]));
         for(int i=0;i<3;i++) Object3d_Update();
         CHECK(duel_live_bytes(0)==start);
