@@ -11,7 +11,7 @@ build/ambience.inc $(addprefix build/,$(addsuffix .c,$(placement_views))) &: ../
 	python3 -B placement.py
 $(foreach v,$(placement_views),$(eval vpath $(v).c build))
 placement_units = $(placement_views) func_02013b4c func_0201b690 FX_Atan2Idx.legacy data_020c3084 Area_ClearAllDuelists Area_PlaceAllDuelists Area_PlaceDuelists SysWork_SetVisitEventSeen MapPlace_GetOpenNow MapPlace_GetBit SysWork_GetNextMapMark SysWork_HasMapMark func_0201ac60 Story_GetChapter Story_GetPart Story_GetPhase SysWork_GetTimeSlot Time_GetSlot Time_GetSlotBit Weekday_IsMondayToFriday data_020b5b80 data_020b5a8c func_020139d4 func_0201a0b8 func_0201ada0
-nav = ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+nav = background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 nav_$(1) = $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
 build/$(1)/%.o: %.c
@@ -25,9 +25,9 @@ build/x86_64-linux-gnu/Duelist_GetState.o build/x86_64-windows-gnu/Duelist_GetSt
 $(eval $(call platform,x86_64-linux-gnu))
 $(eval $(call platform,x86_64-windows-gnu))
 .PHONY: navigation
-navigation: fixture build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
-	cp build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/
-	cp build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
+navigation: fixture build/story-card.bin build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
+	cp build/story-card.bin build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/
+	cp build/story-card.bin build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
 build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
 	python3 -B affine_build.py
 affine_objects = build/x86_64-linux-gnu/affine.o build/x86_64-windows-gnu/affine.o
@@ -42,3 +42,8 @@ build/x86_64-linux-gnu/ambience.o build/x86_64-windows-gnu/ambience.o: build/amb
 
 build/x86_64-linux-gnu/FX_Atan2Idx.legacy.o build/x86_64-windows-gnu/FX_Atan2Idx.legacy.o: sdk += -DFX_Atan2Idx=map_atan2_index
 build/x86_64-linux-gnu/func_02013b4c.o build/x86_64-windows-gnu/func_02013b4c.o: sdk += -DMapPlace_GetBits=story_place_bits -DStoryEvent_GetTrigger=story_trigger
+
+vpath background_formats.c build
+build/background_formats.c build/story-card.bin &: background_paths.py build/replay/native/build/card.bin
+	python3 -B background_paths.py "$(ROM)"
+build/x86_64-linux-gnu/Ov000_WriteBackgroundFilePath.o build/x86_64-windows-gnu/Ov000_WriteBackgroundFilePath.o: sdk += -DOS_SPrintf=sprintf -DFile_Exists=story_file_exists

@@ -10,9 +10,11 @@ from choice_reference import choice_keys
 
 def run(exe,second,delay):
     keys=choice_keys(second,delay)
+    limit=15000 if second or delay else 25000
+    keys.update({i:1 for i in range(15000,limit,90)})
     cmd=(['wine'] if exe.suffix=='.exe' else [])+[str(exe),'--trace']
     with tempfile.TemporaryFile() as stream, tempfile.TemporaryFile() as log:
-        stream.write(''.join(f'{keys.get(t,0)} 0 0 0\n' for t in range(15000)).encode())
+        stream.write(''.join(f'{keys.get(t,0)} 0 0 0\n' for t in range(limit)).encode())
         stream.seek(0)
         n=0
         frames=[]
@@ -66,7 +68,11 @@ def run(exe,second,delay):
         assert 'navigation area=1 from=1 spot=1 goal=7 length=871957 time=4096' in lines
         assert 'island clock start=8 cost=26 end=34' in lines
         assert 'state 12861 147 8 1' in lines
-        if n<15000: assert code==11 and any(s.startswith(('Unsupported','Unported')) for s in lines)
+        assert n>=15000 and 'BYSC selected /BSC/CH02_2_0.bysc' in lines
+        if n<limit:
+            assert code==11 and any(s.startswith(('Unsupported','Unported')) for s in lines)
+        else:
+            assert n==limit and code==0
 
 if __name__=='__main__':
     run(Path(sys.argv[1]).resolve(),int(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 0)

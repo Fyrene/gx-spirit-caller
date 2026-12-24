@@ -1,6 +1,6 @@
 # Used only in the private archive. The default comparison retains all guards.
 include Makefile
-local_sources = main.c dispatch.c event.c map.c host2d.c trigger.c
+local_sources = card.c main.c dispatch.c event.c map.c host2d.c trigger.c
 variant = $(addprefix build/variant/,$(local_sources)) build/island_transition.c build/island_exit.c build/island_story.c $(filter-out $(local_sources) build/ov011_021cfbcc.c build/ov011_021d0938.c build/ov011_021d0ffc.c build/020186c8.c,$(CORE)) $(CM_SRC) $(filter-out choice_runtime.c,$(PLAY_CHOICE)) build/variant/choice_runtime.c ../../../island_io.c
 build/island_transition.c build/island_exit.c build/island_story.c &: ../../../trigger_build.py
 	python3 -B ../../../trigger_build.py --island

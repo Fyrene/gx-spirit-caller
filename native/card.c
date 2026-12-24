@@ -39,6 +39,7 @@ static int find(const char *path) {
     for (unsigned i=0;i<count;i++) if (same_name(entries[i].name,path)) return (int)i;
     return -1;
 }
+int story_file_exists(const char *path) { return find(path)>=0; }
 // SDAT single-instrument requests. Only model the read, not playback.
 static unsigned effects[256];
 void card_effect(unsigned id) {
@@ -55,7 +56,11 @@ int card_open(void) {
     fclose(snd);
     if (!valid) return 0;
     for (unsigned i=0;i<n;i++) if (effects[i]>0x100000) return 0;
+#ifdef GX_MAP_QUEUE
+    FILE *f=fopen("story-card.bin","rb");
+#else
     FILE *f=fopen("card.bin","rb");
+#endif
     if (!f) return 0;
     char tag[4];
     int ok=fread(tag,4,1,f)==1 && !memcmp(tag,"NFS2",4) &&

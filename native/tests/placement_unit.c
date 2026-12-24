@@ -66,6 +66,26 @@ static void check_story(void) {
     }
     puts("96 chapter 2 trigger cases verified");
 }
+extern int card_open(void),story_file_exists(const char *);
+extern void Ov000_WriteBackgroundPath(int,int,int,int,char *);
+static void check_backgrounds(void) {
+    CHECK(card_open());
+    char path[48],expected[48];
+    for (unsigned i=0;i<3;i++) {
+        unsigned value=i<<19;
+        memcpy(native_save_base()+12+0x8f8,&value,sizeof value);
+        for (int t=0;t<3;t++) {
+            Ov000_WriteBackgroundPath(1,15,t,0,path);
+            snprintf(expected,sizeof expected,"BustupBG/b_bg15_%02u_%c.LZ5bg",i+1,'a'+t);
+            CHECK(!strcmp(path,expected) && story_file_exists(path));
+        }
+    }
+    Ov000_WriteBackgroundPath(1,67,0,0,path);
+    CHECK(!strcmp(path,"BustupBG/b_bg67.LZ5bg") && story_file_exists(path));
+    Ov000_WriteBackgroundPath(1,99,0,0,path);
+    CHECK(!strcmp(path,"BustupBG/b_bg01_a.LZ5bg") && story_file_exists(path));
+    puts("9 save/time variants, plain and fallback background paths verified");
+}
 int main(void) {
     CHECK(load_placement());
     CHECK(!run_case(1,1,1,0,0x2b2));
@@ -80,6 +100,7 @@ int main(void) {
     }
     CHECK(max>1);
     check_story();
+    check_backgrounds();
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;
 }

@@ -26,19 +26,29 @@ void event_fault(void) { fault=1; }
 
 void func_ov000_021b074c(int variant,int number,int partOfDay) {
     char name[48];
+#ifdef GX_MAP_QUEUE
+    if ((unsigned)variant>3 || (unsigned)partOfDay>2 || (unsigned)number>99 || number==51 || number==64) {
+#else
     /* Ov000_WriteBackgroundFilePath checks the time before the variant.
      * Only regular static pictures in the mounted archive are supported. */
     if ((unsigned)variant>1 || (unsigned)partOfDay>2 || (unsigned)number>99 ||
         number==15 || number==51 || number==64) {
+#endif
         fprintf(stderr,"Unsupported background variant=%d picture=%d time=%d\n",variant,number,partOfDay);
         fault=1;
         return;
     }
     BackgroundLoad bg;
     func_0201d47c(&bg);
+#ifdef GX_MAP_QUEUE
+    extern void Ov000_WriteBackgroundPath(int,int,int,int,char *);
+    Ov000_WriteBackgroundPath(variant,number,partOfDay,0,name);
+    bg.file=func_02006c0c(name,4,0);
+#else
     snprintf(name,sizeof name,"BustupBG/b_bg%02d_%c.LZ5bg",number,97+partOfDay);
     bg.file=func_02006c0c(name,4,0);
     if (!bg.file) { snprintf(name,sizeof name,"BustupBG/b_bg%02d.LZ5bg",number); bg.file=func_02006c0c(name,4,0); }
+#endif
     bg.layer=LAYER_DB_BG0;
     if (!bg.file || !func_0201e5b8(&bg)) { fprintf(stderr,"Invalid BGDT %s\n",name); fault=1; return; }
     REG_DB_BG0CNT=0x2696;
