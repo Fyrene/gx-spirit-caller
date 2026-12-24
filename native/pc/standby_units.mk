@@ -43,3 +43,26 @@ standby_units += func_ov002_02267d14
 standby_units += func_ov002_0226ac94
 standby_units += func_ov002_0226acf8
 standby_units += func_ov002_0226b094
+
+# Remaining providers of the standby phase, without the screen dispatcher.
+standby_units += Ov002_CountEnabledSpellTrapsCounterAtLeast
+standby_units += Ov002_CountSpellCountersOf
+standby_units += Ov002_CountSpellTrapsBelowCounterLimit
+standby_units += Ov002_HasDirectAttackBlocker
+standby_units += Ov002_HasFaceUpToon
+standby_units += Ov002_IsTargetPicked
+standby_units += Ov002_PassesDirectAttackRestrictions
+standby_units += Ov002_QueueLoseLifePointsAsCost
+standby_units += Ov002_TributeSlot
+standby_units += func_ov002_021b31b8
+standby_units += func_ov002_021be384
+standby_units += func_ov002_021deb28
+standby_units += func_ov002_02255ac8
+standby_units += func_ov002_02267df4
+standby_units += func_ov002_02267f40
+standby_units += func_ov002_0227aee0
+standby_units += func_ov002_0227af30
+standby_units += func_ov002_0227b090
+standby_units += func_ov002_0227b0b8
+standby_units += func_ov002_02280980
+standby_units += func_ov002_02280a1c
