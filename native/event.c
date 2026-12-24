@@ -56,7 +56,11 @@ void func_ov000_021b074c(int variant,int number,int partOfDay) {
     func_ov000_021ab4bc(1,1);
     func_ov000_021ab4ec(1,2);
 }
+#ifdef GX_MAP_QUEUE
+extern int func_ov000_021b2624(int *),wait_story_bg(int *);
+#else
 int func_ov000_021b2624(int *args) { (void)args; fault=1; return 0; }
+#endif
 
 
 void func_ov000_021acef8(int mode) {
@@ -116,6 +120,10 @@ int event_open(void) {
     data_ov000_021b68ec[6]=wait_actor;
     data_ov000_021b68ec[8]=draw_name;
     data_ov000_021b68ec[7]=name_entry;
+#ifdef GX_MAP_QUEUE
+    data_ov000_021b68ec[21]=func_ov000_021b2624;
+    data_ov000_021b68ec[25]=wait_story_bg;
+#endif
     data_ov000_021b68ec[22]=func_ov000_021b26d8;
     for (int i=0;i<6;i++) if (fade_paths[i][63] || fade_paths[i][0]!='/') return 0;
     data_ov000_021b68ec[28]=func_ov000_021b27f8;

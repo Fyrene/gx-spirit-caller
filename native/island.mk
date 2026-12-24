@@ -90,3 +90,4 @@ $(story_objects): ../src/overlay000/Ov000_GetMenuPhase.c ../src/overlay000/Ov000
 $(placement_targets): sdk += -DStoryEvent_GetTrigger=func_0201b7e0 -DDuelist_GetArea=func_02019184 -DSysWork_GetDuelist=func_0201969c -DStoryEvent_Prepare=func_0201bddc
 
 $(foreach t,x86_64-linux-gnu x86_64-windows-gnu,$(addprefix build/$(t)/,Ov000_FindDuelistScript.o Ov000_FindScript.o)): sdk += -DOS_SPrintf=sprintf -DFile_Exists=story_file_exists
+build/x86_64-linux-gnu/ambience.o build/x86_64-windows-gnu/ambience.o: ../src/overlay000/Ov000_CmdSetBg.c ../src/overlay000/Ov000_CmdWaitBg.c

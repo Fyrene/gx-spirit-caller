@@ -569,3 +569,16 @@ sur 12 599 appels car plusieurs appelants convertissent encore le
 pointeur de requête en entier. 887 unités ajoutées, 4 609 réutilisations,
 150 compilations en 5,60 s sur six tâches. Aucune validation globale
 du duel ne se déduit de ce relevé.
+
+### Retour du dortoir
+Depuis native avec le préfixe Wine habituel, les trois exécutions partent du démarrage.
+Les commandes 21 et 25 passent par Ov000_CmdSetBg et Ov000_CmdWaitBg.
+La banque 13 reste bloquante. Le test compare uniquement le compteur du script,
+pas le rendu. Il renvoie 1 dès qu'un écart existe.
+
+```sh
+python3 -B tests/after_door.py ../../../orig/baserom_eur.nds >build/after-reference.log
+python3 -B tests/after_door.py build/replay/native/build/island >build/after-linux.log
+python3 -B tests/after_door.py build/replay/native/build/win64/island.exe >build/after-wine.log
+python3 -B tests/compare_after.py build/after-{reference,linux,wine}.log
+```

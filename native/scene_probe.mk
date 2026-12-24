@@ -45,9 +45,9 @@ room_bindings = -DOS_SPrintf=sprintf -DFile_Load=func_02006c0c -DGraphicsFile_Ge
 build/init-%.ll: room_init.c ../src/overlay012/Ov012_FinishRoom.c ../src/overlay012/Ov012_FadeOut.c ../src/overlay012/Ov012_OnVBlank.c replay_keys.h build/room-abi/game/ov012_core.h build/room-abi/banks.inc build/room-abi/paths.c $(wildcard ../src/overlay012/gOv012_*.c) ../src/overlay012/Ov012_RunRoomScene.c ../src/overlay012/gOv012_RoomSteps.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
 	$(ZIG) cc -target $* $(sdk) $(room_bindings) -O2 -fno-strict-aliasing -g0 -S -emit-llvm $< -o $@
 build/init-%.obj: build/init-%.ll probe_dce.py
-	python3 -B probe_dce.py $< $@ Ov012_InitRoom Ov012_RunRoomScene room_step_available room_internal_step
+	python3 -B probe_dce.py $< $@ Ov012_InitRoom Ov012_RunRoomScene room_step_available room_internal_step Ov012_ShowObjectPicture
 build/check-%.obj: build/init-%.ll probe_dce.py
-	python3 -B probe_dce.py $< $@ check_room_finish check_room_update check_room_start Ov012_OnVBlank check_room_layer check_room_hit check_room_shared check_room_banks check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available room_internal_step
+	python3 -B probe_dce.py $< $@ check_room_finish check_room_update check_room_start Ov012_OnVBlank check_room_layer check_room_hit check_room_shared check_room_banks check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available room_internal_step Ov012_ShowObjectPicture
 .PHONY: init-objects
 targets = x86_64-linux-gnu x86_64-windows-gnu
 init-objects: $(foreach t,$(targets),build/init-$(t).ll build/init-$(t).obj build/check-$(t).obj)
