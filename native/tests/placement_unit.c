@@ -153,6 +153,16 @@ int main(void) {
     CHECK(check_room_init());
     extern int event_open(void),check_room_camera(void);
     CHECK(event_open());
+    extern void Text_LoadFonts(int);
+    extern size_t native_font_bytes(unsigned);
+    /* EUR has no fw_r1616 pair. Never substitute another face. */
+    for (unsigned i=0;i<9;i++) if (i!=4) {
+        Text_LoadFonts(1<<i);
+        for (unsigned j=0;j<18;j++) CHECK((native_font_bytes(j)>0)==(i==j/2));
+    }
+    Text_LoadFonts(0x80);
+    CHECK(native_font_bytes(14) && native_font_bytes(15));
+    puts("Eight EUR font pairs and room mask 0x80 OK");
     extern int check_room_banks(void);
     for (int lang=0;lang<6;lang++) {
         data_02104f4c.language=lang;

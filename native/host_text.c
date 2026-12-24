@@ -1,6 +1,10 @@
 #include "host2d.h"
 #include <stdio.h>
+#ifdef GX_MAP_QUEUE
+#include "../../../build/font_table.inc"
+#else
 #include "build/font.inc"
+#endif
 
 _Static_assert(sizeof(Text)<=sizeof(TextState),"Native text cursor");
 _Static_assert(offsetof(TextState,x)==8 && _Alignof(TextState)>=_Alignof(Text),"Text ABI");
@@ -81,7 +85,10 @@ void func_02001ba4(void) {
 typedef struct { const char *a,*b; } FontPair;
 static const FontPair font_files[9]={[2]={"fw_r1212l","fw_r1212a"},[3]={"fw_r1414l","fw_r1414a"}};
 static void *font_read(const char *path) {
-    if (!card_reload(path)) abort();
+    if (!card_reload(path)) {
+        fprintf(stderr,"Unavailable font %s\n",path);
+        abort();
+    }
     return func_02006c0c(path,4,2);
 }
 #include "nitro/os_format.h"
@@ -93,4 +100,11 @@ static int read_font_into(const char *path,char *dest,int remaining) {
     return (int)bytes;
 }
 #include "build/font_load.inc"
+#ifdef GX_MAP_QUEUE
+#include "../../../build/font_requests.inc"
+size_t native_font_bytes(unsigned slot) {
+    if (slot>=18) abort();
+    return data_02102c7c.widths[slot] ? card_length(data_02102c7c.widths[slot]) : 0;
+}
+#endif
 #endif
