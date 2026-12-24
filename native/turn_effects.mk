@@ -71,3 +71,32 @@ enc_main += func_ov002_022b3910 func_ov002_021b1cf0 func_ov002_022b36f0
 enc_main += Ov002_GetCardWord Ov002_QueueHandCardDeparture data_ov002_022cbe10
 enc_main += $(addprefix func_ov002_,021b41a4 02254c64 022628e4 022592b8 021b29c0 021b2ab4 021b1d84 022b3720)
 enc_main += Ov002_FindInGrave Ov002_FindInRemoved Ov002_MoveGraveCopyToEnd Ov002_MoveRemovedCopyToEnd func_ov002_0229e64c
+
+# Draw selection and eligibility predicates.
+enc_main += Ov002_AddToCardList Ov002_CanRemoveFromGrave Ov002_CanSpecialSummon Ov002_CanSpecialSummonExceptSource
+enc_main += Ov002_CanTribute Ov002_CanTributeForSummon Ov002_CardHasAttribute Ov002_CountCardsInArea
+enc_main += Ov002_CountFreeMonsterZonesUncapped Ov002_CountTributableMonstersExcept Ov002_FindInDeck
+enc_main += Ov002_FindInExtraDeckById Ov002_FindLastInGraveById Ov002_GetSlotAttribute Ov002_HasFaceUpToonWorld
+enc_main += Ov002_IsSummonAttributeValueAllowed Ov002_ListCardsForBigEye func_0202f164 func_ov002_021b0f24
+enc_main += func_ov002_021b1200 func_ov002_021b4098 func_ov002_021bbd54 func_ov002_021c23ac
+enc_main += func_ov002_021c38c4 func_ov002_021c9be8 func_ov002_021ca3f0 func_ov002_021fd270
+enc_main += func_ov002_021ff3bc func_ov002_022483ac func_ov002_02253638 func_ov002_022591e4
+enc_main += func_ov002_02259278 func_ov002_0225929c func_ov002_02259a40 func_ov002_0226d6f4
+enc_main += func_ov002_0226d784 func_ov002_0226d814 func_ov002_0226d864 func_ov002_0226d95c
+enc_main += func_ov002_0226d9e4 func_ov002_0226daec func_ov002_0226dbb0 func_ov002_0226dd10
+enc_main += func_ov002_0226de80 func_ov002_0226df10 func_ov002_0226df90 func_ov002_0226e038
+enc_main += func_ov002_0226e0ec func_ov002_0226e46c func_ov002_0226e580 func_ov002_0226ead0
+enc_main += func_ov002_022705f8 func_ov002_022707b8 func_ov002_02270ba0 func_ov002_02270ca8
+enc_main += func_ov002_02271608 func_ov002_022717f8 func_ov002_0227548c func_ov002_02275860
+enc_main += func_ov002_02275938.legacy_sp3 func_ov002_02275a14 func_ov002_022a82d4 func_ov002_022ae718
+enc_main += func_ov002_022ae9c0 ov002_021ca2c8 ov002_022a82c4
+
+enc_defs += -DTouch_IsPressed=func_02006164 -DTouch_GetPoint=func_02006110 -DTouch_GetStartPoint=func_0200612c -DTouch_IsHeld=func_02006194 -DTouch_IsReleased=func_0200617c
+enc_main += Touch_IsPressedTwice CardText_GetState CardText_HasMore ov002_02259834
+enc_main += func_ov002_0229dd0c func_ov002_0229e010 func_ov002_022a16b0
+enc_main += func_ov002_022a16fc func_ov002_022a1784 func_ov002_022a1890 func_ov002_022a7054
+enc_main += func_ov002_022a8454 func_ov002_022a86ec func_ov002_022ae284 func_ov002_022ae414
+enc_main += func_ov002_022ae430 func_ov002_022ae588 func_ov002_022ae744 func_ov002_022aea30
+enc_main += func_ov002_022aead0 func_ov002_022aeb60 func_ov002_022aebec func_ov002_022aec44
+enc_main += func_ov002_022aec74 func_ov002_022aed20 func_ov002_022b84c0
+enc_main += pc/input pc/turn pc/selection pc/legacy_duel

@@ -27,3 +27,21 @@ def adapt(p,s):
         s=s.replace('void *arg0','int arg0').replace('extern int Ov002_GetCardWord','extern void *Ov002_GetCardWord')
         s=s.replace('Departure(int arg0, int b','Departure(int arg0, void *b')
     return s
+
+def selection(p,s,converted=None):
+    decl=r'extern int Ov002_CountListableCards\(void \*\w*,\s*int(?: \w+)?,\s*int(?: \w+)?\);'
+    if re.search(decl,s):
+        calls=re.findall(r'Ov002_CountListableCards\(([^,\n]+),',re.sub(r'/\*.*?\*/','',re.sub(decl,'',s),flags=re.S))
+        # The four untyped "self" callers require a separate upstream proof.
+        if calls and all(a.strip()!='self' for a in calls):
+            s=re.sub(decl,'extern int Ov002_CountListableCards(int,int,int);',s)
+            s=s.replace('Ov002_CountListableCards((void *)','Ov002_CountListableCards(')
+            if converted is not None:converted.append(p.stem)
+    if p.stem in ('func_ov002_0226db7c','func_ov002_0226f4dc'):
+        s=s.replace('0226db7c(void *arg0','0226db7c(int arg0')
+        for fn in ('Ov002_CountInHand','func_ov002_0226daec'):
+            s=s.replace(fn+'(void *a,',fn+'(int a,')
+    if p.stem=='Ov002_CountFreeMonsterZonesFor':
+        if s.count('int unused_a, int b')!=1:raise ValueError(p)
+        s=s.replace('int unused_a, int b','void *unused_a, int b')
+    return s

@@ -614,8 +614,10 @@ static void verify_script_pool(void) {
             if(phase==1) CHECK(data_ov002_022ce950[8]==2);
             func_ov002_022b394c(data_ov002_022d1af8);
         }
+        extern void duel_tick_timer(void);
         extern void func_ov002_022a5984(int *);
         for(unsigned tick=1;tick<90;tick++) {
+            duel_tick_timer();
             CHECK(!func_ov002_021b0a30());
             unsigned head[2],substate;
             memcpy(head,data_ov002_022ce950,sizeof head);
@@ -637,6 +639,33 @@ static void verify_script_pool(void) {
         }
         CHECK(step_state==5 && data_ov002_022cf16c[0x1d48]==1);
         CHECK(!data_ov002_022cf16c[0x1d4c] && !data_ov002_022cf16c[0x1d50]);
+        duel_tick_timer();
+        CHECK(!func_ov002_021b0a30());
+        CHECK(data_ov002_022cf16c[0x1d4c]==1 && (data_ov002_022d1a9c[0]&0xffff)==1);
+        extern void duel_keys_update(unsigned short);
+        extern void func_ov002_022a86ec(void *),func_ov002_022aed20(void *);
+        extern unsigned char gKeys[];
+        unsigned key_tick=getenv("GX_TEST_DELAY_KEY")?28:21;
+        for(unsigned t=1;t<=50;t++) {
+            duel_keys_update(t==key_tick);
+            duel_tick_timer();
+            func_ov002_022a86ec(data_ov002_022d1410);
+            func_ov002_022aed20(data_ov002_022d1a9c);
+            func_ov002_022b394c(data_ov002_022d1af8);
+            CHECK(!func_ov002_021b0a30());
+            printf("choice %u",t);
+            const unsigned offsets[]={0x1d20,0x1d48,0x1d4c,0x1d50,0x1d54,0x588,0x58c,0x590,0x592,0x594,
+                0,2,28,32,36,44,56,60,64,68,0xd0,0xd4,0x52,0x54,0x56};
+            for(unsigned j=0;j<sizeof offsets/sizeof *offsets;j++) {
+                unsigned value=0;
+                const unsigned char *base=j<5?data_ov002_022cf16c:j<10?data_ov002_022d1410:j<20?(unsigned char*)data_ov002_022d1a9c:j<22?data_ov002_022d0f2c:gKeys;
+                memcpy(&value,base+offsets[j],(j>=7 && j<12)||j>=22?2:4);
+                printf(" %u",value);
+            }
+            puts("");
+            if(data_ov002_022cf16c[0x1d20]==6) break;
+        }
+        CHECK(data_ov002_022cf16c[0x1d20]==6);
         puts("Both opening hands and ten close callbacks OK");
     }
     /* Independent unit inputs for the shared camera/card motion helpers.

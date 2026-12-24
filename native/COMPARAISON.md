@@ -1296,3 +1296,37 @@ Cette hypothèse reste à vérifier. Aucun décalage ni saut d’image
 n’est appliqué pour compenser. La demande de sélection arrive au même
 rang relatif. Les images rendues et le traitement de la sélection
 restent à vérifier.
+
+### Sélection du paquet
+
+La sonde poursuit la demande jusqu'à la sélection du paquet. Elle
+exécute 021b1254, la commande écran 3, les gestionnaires du plateau et
+de la sélection, puis le moteur, dans l'ordre de 0229a98c pour la
+lecture des entrées. Le masque tenu passe par pc_keys_update. Le front
+de relâchement de A termine le choix. Dans tests/duel_init.inc,
+GX_TEST_DELAY_KEY décale cet appui de sept mises à jour uniquement
+dans la sonde. Depuis native, après les deux tests de pioche habituels
+et avec le même environnement Wine et la même ROM privée, lancer
+
+```sh
+python3 -Bu tests/meet_route.py "$ROM" --selection >build/select-eur.log
+(export GX_TEST_QUEUE=1 GX_TEST_DELAY_KEY=1
+ cd build/replay/native/build
+ ./placement-test && (cd win64 && wine placement-test.exe)) >build/choice-delay.log
+python3 -B tests/compare_selection.py build/select-eur.log build/obj-check.log build/queue-matched.log build/choice-delay.log
+```
+
+Les 25 champs concordent de 44 340 à 44 361 inclus pour les deux
+compteurs sur les deux hôtes. La variante se termine à la mise à jour
+29 au lieu de 22. Le test vérifie la réponse à l'entrée, sans référence
+externe pour la variante. La sélection atteint l'état 6 avant la pioche
+supplémentaire. Ce contrôle porte sur l'état, sans comparaison de pixels.
+
+L'ancien champ f_d10 de type pointeur déplaçait idle et selectionDone
+de quatre octets sur x64 et écrasait duelStep et actionRunning.
+Les deux appelants passent désormais par Ov002Duel. Le pont temporaire
+est confiné à pc/legacy_duel.c. Les branches distantes, pages de texte
+actives, autres modes de sélection et rappels d'effets non raccordés
+échouent explicitement dans la sonde. Les 391 clés, 27 offres et
+1 706 entrées d'effets sont vérifiées contre les données EUR avant
+la compilation mixte. Ce décompte ne mesure pas les effets exécutés.
