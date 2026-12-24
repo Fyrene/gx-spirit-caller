@@ -183,6 +183,9 @@ int main(void) {
     extern int event_open(void),check_room_camera(void);
     CHECK(event_open());
     check_room_layers();
+    extern int check_story_window(void);
+    CHECK(check_story_window());
+    puts("Original story window load, reopen, palettes and cleanup OK");
     extern void Text_LoadFonts(int);
     extern size_t native_font_bytes(unsigned);
     /* EUR has no fw_r1616 pair. Never substitute another face. */

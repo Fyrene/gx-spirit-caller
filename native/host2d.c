@@ -27,6 +27,10 @@ int func_0201e5b8(BackgroundLoad *load) {
     if (load->layer<9 && load->useExtendedPalette && ((load->width==64 && load->height==64) ||
             ((load->layer==3 || load->layer==0) && load->width==32 && load->height==32 && load->paletteOffset==512)))
         return scroll_upload(load);
+    if (load->layer==7 && load->useArea && load->useExtendedPalette &&
+        load->extendedSlot==7 && load->tileOffset==0x40 && load->paletteOffset==0x600 &&
+        load->map==0 && load->left==0 && load->right==32 && load->x==0)
+        return host_bg_region(7,load->file,load->top,load->bottom-load->top,load->y);
     if (load->map==-1) {
         const u8 *file=load->file;
         size_t n=host_size(file);

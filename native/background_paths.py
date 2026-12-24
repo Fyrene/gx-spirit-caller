@@ -41,7 +41,7 @@ for name in read_file(rom,'BustupBG',True):
 for folder,pattern in [('font',r'fw_r[0-9]{4}[al]\.bin'),
                        ('LCFont',r'(?:LC|lc_latin)[0-9]{2}\.LZbin'),
                        ('MyRoom',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),
-                       ('Map',r'(?:HitoObj|SitaMapButton|Youbi_[efgijs])\.LZ(?:ncer|nanr|ncgr|nclr)')]:
+                       ('Map',r'TimeBar\.LZ5bg'), ('Map',r'(?:MapObj_01|Menu_Cursor|HitoObj|SitaMapButton|Youbi_[efgijs])\.LZ(?:ncer|nanr|ncgr|nclr)')]:
     for name in read_file(rom,folder,True):
         path=folder+'/'+name
         if path.lower() in existing or not re.fullmatch(pattern,name,re.I): continue
@@ -54,3 +54,9 @@ if count>2048: raise ValueError(count)
 struct.pack_into('<I',index,4,count)
 Path('build/story-card.bin').write_bytes(index)
 print(count-len(existing),'additional backgrounds, fonts and room files')
+
+with open('build/window_paths.inc','w') as out:
+    for kind in ('TextFramePicture','TimeBarPicture',*(a+b for a in ('MenuCursor','MapObj')
+                                                     for b in ('Ncer','Nanr','Ncgr','Nclr'))):
+        label='gOv000_'+kind
+        print('char '+label+'[]='+literal(paths.names[label])+';',file=out)

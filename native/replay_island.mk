@@ -1,6 +1,6 @@
 # Used only in the private archive. The default comparison retains all guards.
 include Makefile
-local_sources = host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
+local_sources = video_memory.c host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
 variant = $(addprefix build/variant/,$(local_sources)) build/island_transition.c build/island_exit.c build/island_story.c $(filter-out $(local_sources) build/ov011_021cfbcc.c build/ov011_021d0938.c build/ov011_021d0ffc.c build/020186c8.c,$(CORE)) $(CM_SRC) $(filter-out choice_runtime.c,$(PLAY_CHOICE)) build/variant/choice_runtime.c ../../../island_io.c
 build/island_transition.c build/island_exit.c build/island_story.c &: ../../../trigger_build.py
 	python3 -B ../../../trigger_build.py --island
@@ -24,10 +24,10 @@ placement_test = $(filter-out build/variant/main.c $(inspect_sources),$(variant)
 build/placement-test build/win64/placement-test.exe: $(inspect_units)
 build/variant/placement_unit.c: ../../../tests/placement_unit.c build/variant/main.c
 	cp $< $@
-build/placement-test: ../../../build/check-x86_64-linux-gnu.obj build/island build/variant/placement_unit.c
-	$(CC) $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE -fPIE -pie $(placement_test) ../../../build/check-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
-build/win64/placement-test.exe: ../../../build/check-x86_64-windows-gnu.obj build/win64/island.exe build/variant/placement_unit.c
-	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE $(placement_test) ../../../build/check-x86_64-windows-gnu.obj ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
+build/placement-test: ../../../build/check-x86_64-linux-gnu.obj ../../../build/story-test-x86_64-linux-gnu.obj build/island build/variant/placement_unit.c
+	$(CC) $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE -fPIE -pie $(placement_test) ../../../build/check-x86_64-linux-gnu.obj ../../../build/story-test-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
+build/win64/placement-test.exe: ../../../build/check-x86_64-windows-gnu.obj ../../../build/story-test-x86_64-windows-gnu.obj build/win64/island.exe build/variant/placement_unit.c
+	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE $(placement_test) ../../../build/check-x86_64-windows-gnu.obj ../../../build/story-test-x86_64-windows-gnu.obj ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
 
 build/variant/host2d.c: build/variant/scroll_bg.h
 build/variant/scroll_bg.h: ../../../scroll_bg.h
@@ -42,3 +42,8 @@ build/variant/dispatch.c: build/variant/room_dispatch.inc
 ../../../build/font_table.inc ../../../build/font_requests.inc &: build/font.inc ../../../room_fonts.py ../../../../src/main/Text_LoadFonts.c ../../../../config/eur/arm9/relocs.txt
 	cd ../../.. && python3 -B room_fonts.py "$(abspath $(ROM))"
 build/island build/win64/island.exe: ../../../build/font_table.inc ../../../build/font_requests.inc
+
+build/variant/video_memory.c: build/variant/video_transfer.h
+build/variant/video_transfer.h: ../../../video_transfer.h
+	mkdir -p build/variant
+	cp $< $@

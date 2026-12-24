@@ -142,3 +142,7 @@ void func_0208f920(void *source,int offset,unsigned bytes) {
     size_t available=0x20000-(size_t)(base-(host_vram+0x80000));
     MIi_CpuCopyFast(source,range(base,available,(size_t)offset,bytes),bytes);
 }
+
+void GX_LoadBGPltt(const void *src,unsigned offset,unsigned n) {
+    MIi_CpuCopyFast(src,range(host_palette,512,offset,n),n);
+}

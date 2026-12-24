@@ -56,3 +56,7 @@ init-objects: $(foreach t,$(targets),build/init-$(t).ll build/init-$(t).obj buil
 .PHONY: room-imports
 room-imports: build/init-x86_64-linux-gnu.ll
 	python3 -B scene_imports.py build/init-x86_64-linux-gnu.ll build/replay/native/build/island build/replay/native/build/placement-test build/x86_64-linux-gnu/navigation.a Ov012_StartRoom Ov012_UpdateRoom Ov012_FreeRoom
+
+build/story-test-%.obj: tests/story_window.c scene_probe.mk
+	$(ZIG) cc -target $* $(sdk) -O2 -g0 -DSpriteSet_Free=func_0201ef3c -c $< -o $@
+init-objects: $(foreach t,$(targets),build/story-test-$(t).obj)
