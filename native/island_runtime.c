@@ -310,6 +310,7 @@ int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
         !File_Load(walk,4,0) || !prepare_grid_owner(m,&m->allocator,walk))
         return trigger_missing("area grid ownership");
     if (!bind_people(m)) return trigger_missing("map sprite banks");
+    if (!bind_buildings(m)) return trigger_missing("area building sprite set");
     hits[m->area]=mask;
     Ov011_LoadHitMap();
     if ((unsigned)x>=512 || (unsigned)y>=512 ||
@@ -346,6 +347,11 @@ int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
 }
 void native_close_grid(void) {
     MapWork *m=&gOv011_Map;
+    if (m->placeLoaded[0]) {
+        SpriteSet_Free(m->placeAnimations,m->placeSprites,m->placeLoaded);
+        m->placeAnimations=0;
+        m->placeCells=0;
+    }
     if (m->path) Ov000_FreePath(m->path);
     m->path=0;
     Ov011_DestructGrid(&gOv011_WalkGrid);
@@ -359,4 +365,14 @@ void func_ov011_021c9e98(int view) {
         return;
     }
     Ov011_UpdateAmbience(VIEW_ISLAND);
+}
+
+void func_ov011_021cd638(void) {
+    transfer(0);
+    if (gOv011_Map.view==VIEW_AREA && !gOv011_Map.placeLoaded[0]) {
+        trigger_missing("unbound building set");
+        return;
+    }
+    Ov011_UpdatePlaces();
+    transfer(1);
 }

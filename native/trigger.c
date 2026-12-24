@@ -25,7 +25,6 @@ static int island_active(void) {
 void func_ov011_021cb218(void) {
     native_map_choice();
 }
-void func_ov011_021cd638(void) {}
 void func_ov011_021ccf3c(void) {}
 const char data_ov000_021c7328[]="/BSC/CH%02d_%d_%d.bysc";
 const char data_ov000_021c7340[]="/BSC/%s";

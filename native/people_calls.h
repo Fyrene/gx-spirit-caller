@@ -53,3 +53,38 @@ static int bind_people(MapWork *m) {
     }
     return !trigger_failed();
 }
+
+/* Place files follow the same NCER/NANR/NCGR/NCLR contract as the
+ * initial five banks. Only the names, never ARM pointers, enter map.bin. */
+extern Keys data_02104bac;
+#define gKeys data_02104bac
+_Static_assert(__builtin_offsetof(Keys,held)==0x52,"keys ABI");
+static SpriteFiles buildings[AREAS];
+#define gOv011_PlaceFiles buildings
+#define gOv011_PlaceSprites (gOv011_Map.placeSprites)
+extern void func_0201ef90(AnimationBank **,CellBank **,CellAnimation **,
+        int,int,int,SpriteFiles *,int,int,void **);
+extern void func_0201ef3c(AnimationBank *,CellAnimation **,void **);
+#define SpriteSet_Load func_0201ef90
+#define SpriteSet_Free func_0201ef3c
+#include "../src/overlay011/gOv011_FirstPlaces.c"
+#include "../src/overlay011/Ov011_LoadPlaceSprites.c"
+#include "../src/overlay011/Ov011_AddPlaceSprites.sp1p2.c"
+extern char *map_region_path(unsigned,unsigned);
+static int bind_buildings(MapWork *m) {
+    unsigned area=m->area;
+    if (!area || area>AREAS) return 0;
+    SpriteFiles *f=&buildings[area-1];
+    *f=(SpriteFiles){map_region_path(area,2),map_region_path(area,3),
+                     map_region_path(area,4),map_region_path(area,5)};
+    if (!f->ncer || !f->nanr || !f->ncgr || !f->nclr) return 0;
+    const u8 *bank=File_Load(f->nanr,4,0);
+    if (card_length(bank)<48 || !File_Load(f->ncer,4,0) ||
+        !File_Load(f->ncgr,4,0) || !File_Load(f->nclr,4,0)) return 0;
+    unsigned count=bank[24]+256u*bank[25];
+    if (!count || count>sizeof m->placeSprites/sizeof m->placeSprites[0]) return 0;
+    Ov011_LoadPlaceSprites(area);
+    for (unsigned i=0;i<count;i++) if (!m->placeSprites[i]) return 0;
+    Ov011_FindOpenPlaces(area);
+    return m->placeAnimations==(void *)bank && m->placeLoaded[0] && m->placeLoaded[1];
+}

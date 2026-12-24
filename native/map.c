@@ -98,7 +98,8 @@ static struct {
     void *loaded[2];
 } sets[8];
 // Map, dialogue, two portraits and both main-screen choice banks coexist.
-enum { ANIMATION_CAPACITY=25+7+2*18+2+8 };
+// Base banks, pointer, two portraits, cursor, choice buttons and buildings.
+enum { ANIMATION_CAPACITY=25+7+2*18+2+8+8 };
 static CellAnimation pool[ANIMATION_CAPACITY];
 static unsigned used;
 static unsigned char occupied[ANIMATION_CAPACITY];
@@ -311,4 +312,8 @@ void *map_add_animation(int engine,void *p,int *position,int affine,int twice,vo
                         int order,int priority,int tile,int palette,int mode,int mosaic) {
     return func_0201e964(engine,host_cell_ref(p),position,affine,twice,matrix,
                         order,priority,tile,palette,mode,mosaic);
+}
+char *map_region_path(unsigned area,unsigned index) {
+    if (!area || area>5 || index>=7) return NULL;
+    return region[area-1][index];
 }
