@@ -1,4 +1,4 @@
-common = mi34.c runtime_div.c ../src/main/SpriteList_HideAll.c tests/duel_fx.c matrix22.c matrix33.c oam.c duel_records.c build/duel_records.S ../src/overlay002/func_ov002_0229d258.c $(addprefix ../src/main/,MTX_ScaleApply22.legacy.c MTX_Inverse43.legacy.c MTX_Concat43.legacy.c func_02024368.c)
+common = mi34.c runtime_div.c ../src/main/SpriteList_HideAll.c tests/duel_fx.c matrix22.c matrix33.c oam.c duel_records.c build/duel_records.S ../src/overlay002/func_ov002_0229d258.c $(addprefix ../src/main/,Duel_GetDeck.c Duel_SetDeck.c Array_RemoveDuplicates.c func_02037c54.c func_02037ca0.c MTX_ScaleApply22.legacy.c MTX_Inverse43.legacy.c MTX_Concat43.legacy.c func_02024368.c)
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
 flags = -fno-strict-aliasing -O1
 checked = -fsanitize=undefined -fno-sanitize-recover=all -fPIE

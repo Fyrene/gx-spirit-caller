@@ -51,7 +51,9 @@ static int check_memory(void) {
 }
 extern int check_duel_storage(void);
 extern int check_fit_tables(void);
+#include "duel_transfers.h"
 int main(void) {
+    CHECK(check_transfers()==0);
     CHECK(check_memory()==0);
     CHECK(check_duel_storage()==0);
     CHECK(check_fit_tables()==0);

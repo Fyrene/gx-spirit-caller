@@ -23,3 +23,9 @@ void MIi_CpuCopy16(const void *src,void *dst,unsigned n) {
     if (n%2) abort();
     if (n) transfer_MIi_CpuCopyFast(src,dst,n);
 }
+
+/* ARM9's halfword implementation preserves the bytes outside the range,
+ * including the adjacent bytes at odd addresses. */
+void func_02094688(const void *src,void *dst,unsigned n) {
+    if (n) transfer_MIi_CpuCopyFast(src,dst,n);
+}
