@@ -44,3 +44,35 @@ void Task_InvokeLocked(void *p) {
 }
 unsigned live_hits(void) { return live; }
 unsigned hit_hash(int area) { return hashes[area]; }
+void *Task_PostLocked(int size, int align, int flags) {
+    if (size<=0 || align!=4 || flags) abort();
+    void *p=malloc(size);
+    if (!p) abort();
+    live++;
+    return p;
+}
+void Fill32(int value, void *dst, unsigned size) {
+    if (size%4) abort();
+    for (unsigned i=0;i<size;i+=4) memcpy((char *)dst+i,&value,4);
+}
+void MI_Copy48B(void *src, void *dst) { memmove(dst,src,48); }
+char gOv011_PathYoubiNcer[48], gOv011_PathYoubiNanr[48];
+char gOv011_PathYoubiNcgr[48], gOv011_PathYoubiNclr[48];
+struct { int m[16]; } gOv000_HermiteMatrix;
+int read_routes(void *points, void *routes, void *sections) {
+    FILE *f=fopen("build/routes.bin","rb");
+    if (!f) return 0;
+    int ok=fread(points,20,1,f) && fread(routes,125,1,f) && fread(sections,144,1,f)
+        && fread(gOv011_PathYoubiNcer,48,1,f) && fread(gOv011_PathYoubiNanr,48,1,f)
+        && fread(gOv011_PathYoubiNcgr,48,1,f) && fread(gOv011_PathYoubiNclr,48,1,f)
+        && fread(&gOv000_HermiteMatrix,64,1,f) && fgetc(f)==EOF;
+    fclose(f);
+    return ok;
+}
+int read_people(void *dst, int size) {
+    FILE *f=fopen("build/people.nanr","rb");
+    if (!f) return 0;
+    int n=(int)fread(dst,1,size,f);
+    fclose(f);
+    return n;
+}

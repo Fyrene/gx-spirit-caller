@@ -38,3 +38,19 @@ with Path('build/hit.bin').open('wb') as out:
                     colour = tiles[start+x] if i else (tiles[start+x//2] >> (4*(x%2))) & 15
                     digest = ((digest ^ colour)*16777619) & 0xffffffff
         out.write(struct.pack('<I', digest))
+
+# The route labels overlap other named arrays in the EUR image. Read each
+# by its own address and size instead of computing a stride from labels.
+with Path('build/routes.bin').open('wb') as out:
+    for address, size in ((0x021d3034,20),(0x021d323c,125),(0x021d32ba,144)):
+        out.write(data[address-base:address-base+size])
+    for i in range(4):
+        address = word(data,0x021d2fd4-base+i*4)
+        path = data[address-base:].split(b'\0',1)[0]
+        if len(path)>=48:
+            raise ValueError(path)
+        out.write(struct.pack('<48s',path))
+    start, shared = overlay(rom,0)
+    out.write(shared[0x021b63bc-start:0x021b63bc-start+64])
+
+Path('build/people.nanr').write_bytes(unpack(read_file(rom,'Map/HitoObj.LZnanr')))

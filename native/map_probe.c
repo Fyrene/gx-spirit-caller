@@ -7,6 +7,7 @@ extern int puts(const char *);
 extern int open_hits(void);
 extern unsigned live_hits(void);
 extern unsigned hit_hash(int);
+extern int route_probe(void);
 int main(void) {
     MapWork *map = &data_ov011_021d4000.work;
     map->view = VIEW_AREA;
@@ -44,6 +45,8 @@ int main(void) {
     map->viewTimer = 11;
     Ov011_LeaveArea();
     CHECK(map->busy && !map->viewTimer && map->step == STEP_LEAVE_AREA);
+    int failure=route_probe();
+    if (failure) return failure;
     puts("ov011 shared MapWork: scroll, 1376256 hit pixels, goal, leave OK");
     return 0;
 }
