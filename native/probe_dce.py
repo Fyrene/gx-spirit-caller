@@ -29,11 +29,11 @@ decl = bind('IsDeclaration', c.c_int, ptr)
 fn = bind('GetFirstFunction', ptr, ptr)(module)
 next_fn = bind('GetNextFunction', ptr, ptr)
 while fn:
-    if not decl(fn) and name(fn, c.byref(ptr())) != b'main':
+    if not decl(fn) and name(fn, c.byref(ptr())) != (sys.argv[3].encode() if len(sys.argv)>3 else b'main'):
         linkage(fn, 8)  # LLVMInternalLinkage
     fn = next_fn(fn)
 options = bind('CreatePassBuilderOptions', ptr)()
-error = bind('RunPasses', ptr, ptr, string, ptr, ptr)(module, b'globaldce,verify', None, options)
+error = bind('RunPasses', ptr, ptr, string, ptr, ptr)(module, (b'default<O3>,globaldce,verify' if len(sys.argv)>3 else b'globaldce,verify'), None, options)
 if error:
     raise SystemExit(bind('GetErrorMessage', string, ptr)(error))
 for part in ('TargetInfo', 'Target', 'TargetMC', 'AsmPrinter', 'AsmParser'):
@@ -42,7 +42,7 @@ target = ptr()
 triple = bind('GetTarget', string, ptr)(module)
 checked(bind('GetTargetFromTriple', c.c_int, string, out, err), triple, c.byref(target))
 machine = bind('CreateTargetMachine', ptr, ptr, string, string, string,
-               c.c_int, c.c_int, c.c_int)(target, triple, b'x86-64', b'', 2, 0, 0)
+               c.c_int, c.c_int, c.c_int)(target, triple, b'x86-64', b'', 2, 2 if b'linux' in triple else 0, 0)
 if not machine:
     raise SystemExit('No x64 target machine')
 checked(bind('TargetMachineEmitToFile', c.c_int, ptr, ptr, string, c.c_int, err),

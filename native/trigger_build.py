@@ -1,9 +1,18 @@
 """Rebase overlay views without changing the control flow of the original units."""
 from pathlib import Path
-import re
+import re, sys
+island = sys.argv[1:]==["--island"]
 def source(area,code):
     return next(Path("../src/"+area).glob("*_"+code+".c")).read_text()
 def emit(name,s,missing=()):
+    if island:
+        if name!='ov011_021cfbcc': return
+        missing=['ov011_021cc7f8','ov011_021cb218']
+        s=s.replace('extern void func_ov011_021ce324();',
+                    'extern void native_open_view(int);')
+        s=s.replace('func_ov011_021ce324(', 'native_open_view(')
+        if s.count("native_open_view(")!=3:
+            raise ValueError("unexpected view change source")
     # Unlinked branches fail the frame explicitly instead of inventing results.
     decl='extern int trigger_missing(const char *);\n'
     for symbol in missing:
@@ -12,6 +21,7 @@ def emit(name,s,missing=()):
     if missing:
         idx=s.index('{',s.index('func_'+name+'('))
         s=s[:idx+1]+'\n'+decl+s[idx+1:]
+    if island: name='island_transition'
     Path('build/'+name+'.c').write_text(s)
 
 for n in ('ffe4','f640','a630'):

@@ -1,0 +1,143 @@
+/* Standalone x64 MapWork. Only the contiguous pointer-free ranges travel
+ * between this object and the older event modules' byte-addressed view. */
+#include "map_host.h"
+#include <stddef.h>
+extern int trigger_missing(const char *);
+extern void *map_view(void);
+extern unsigned char host_io[];
+extern unsigned long long card_length(const void *);
+extern const char *map_resource(unsigned);
+extern int read_island_points(void *);
+extern void island_report(int,int,int,int,int,int);
+extern int trigger_failed(void);
+static void unavailable_menu(int size) {
+    (void)size;
+    trigger_missing("Ov000_LoadMenuGraphicsOnBg0");
+}
+#define Ov000_LoadMenuGraphicsOnBg0 unavailable_menu
+#define Ov000_PlayPlaceMusic() trigger_missing("Ov000_PlayPlaceMusic")
+extern void *func_02006c0c(const char *,int,int);
+extern int func_0201e5b8(BackgroundLoad *);
+extern u8 *func_0201d710(void *);
+extern void *func_0201d6f8(void *);
+extern int func_0201d6b4(void *);
+extern void func_ov000_021ab4ec(int,int),func_ov000_021ace4c(unsigned),func_ov000_021af338(unsigned);
+extern int func_ov000_021ad3e8(void),func_ov000_021b142c(void);
+static MapScene host_scene11;
+static HostPeople persons;
+Story host_view_story;
+static MapPoint points[AREAS];
+static char *hits[]={"Map/Area_Atari.LZ5bg"};
+#define data_ov011_021d4000 host_scene11
+#define host_people persons
+#define gOv011_Buttons host_scene11.work.buttons
+#define data_ov000_021c75c4 host_view_story.window
+#define gOv000_Story host_view_story
+#define island_points points
+#define gOv011_HitMapPaths hits
+#undef ISLAND_BACKGROUND_PATH
+#define ISLAND_BACKGROUND_PATH ((char *)map_resource(0))
+#undef SYSTEM_WORK
+#define SYSTEM_WORK() ((SystemWork *)GetSystemWork())
+#undef REG_BG0OFS
+#undef REG_BG1OFS
+#define REG_BG0OFS (*(volatile u32 *)(host_io+16))
+#define REG_BG1OFS (*(volatile u32 *)(host_io+20))
+#define Ov000_HidePlanes func_ov000_021ab4ec
+#define Ov000_SetWindowStyle func_ov000_021ace4c
+#define Ov000_SetMenuPlanes func_ov000_021af338
+#define Ov000_OpenWindow func_ov000_021ad3e8
+#define Ov000_IsScriptDone func_ov000_021b142c
+#define GraphicsFile_GetBackgroundTiles func_0201d710
+#define GraphicsFile_GetMap func_0201d6f8
+#define GraphicsFile_GetMapEntrySize func_0201d6b4
+#define File_Load func_02006c0c
+
+int GraphicsLoad_Init(BackgroundLoad *b) {
+    *b=(BackgroundLoad){.width=32,.height=32};
+    return 0;
+}
+int GraphicsLoad_Run(BackgroundLoad *b) {
+    if (!b->file || !func_0201e5b8(b)) return trigger_missing("island BGDT");
+    return 1;
+}
+#include "../src/overlay011/gOv011_AreaWidths.c"
+#include "../src/overlay000/Ov000_ClearButtonChosen.c"
+#include "../src/overlay000/Ov000_SetButtonState.c"
+#include "../src/overlay000/Ov000_SetMenuLoader.c"
+#include "../src/overlay011/ov011_buttons.c"
+#pragma clang attribute push (__attribute__((always_inline)), apply_to=function)
+#include "../src/overlay011/ov011_choice.c"
+#include "../src/overlay011/ov011_highlight.c"
+#include "../src/overlay011/ov011_hit_map.c"
+#include "../src/overlay011/ov011_path.c"
+#include "../src/overlay011/ov011_people.c"
+#include "../src/overlay011/ov011_place_people.c"
+#include "../src/overlay011/ov011_player.c"
+#include "../src/overlay011/ov011_scroll.c"
+#include "../src/overlay011/ov011_sound.c"
+#include "../src/overlay011/ov011_window.c"
+
+/* Keep the partial build restricted to the island entry. A reentrant
+ * transition during a resource callback must stop before any area access. */
+#define ISLAND_CALL(fn,...) do { \
+    if (gOv011_Map.view!=VIEW_ISLAND) { \
+        trigger_missing("unexpected area change before " #fn); return; \
+    } \
+    fn(__VA_ARGS__); \
+} while (0)
+#define Ov011_LoadBackground(v) ISLAND_CALL(Ov011_LoadBackground,v)
+#define Ov011_PlacePlayer() ISLAND_CALL(Ov011_PlacePlayer)
+#define Ov011_PrepareWalkGrid() ISLAND_CALL(Ov011_PrepareWalkGrid)
+#define Ov011_PlacePeople() ISLAND_CALL(Ov011_PlacePeople)
+#include "../src/overlay011/ov011_view.c"
+
+#pragma clang attribute pop
+#define SPAN(a,b) (offsetof(MapWork,b)-offsetof(MapWork,a))
+_Static_assert(SPAN(scroll,islandScroll)==12 && sizeof(Vec3)==12,"camera ABI");
+_Static_assert(SPAN(pathTime,view)==0x264-0x218 && SPAN(view,viewTimer)==0x288-0x264,"scalar ABI");
+static void transfer(int publish) {
+    unsigned char *raw=map_view();
+    MapWork *m=&host_scene11.work;
+    unsigned char *camera=(unsigned char *)m+offsetof(MapWork,scroll);
+    unsigned char *fields=(unsigned char *)m+offsetof(MapWork,pathTime);
+    if (publish) {
+        __builtin_memcpy(raw+0x1fc,camera,24);
+        __builtin_memcpy(raw+0x218,fields,0x28c-0x218);
+    } else {
+        __builtin_memcpy(camera,raw+0x1fc,24);
+        __builtin_memcpy(fields,raw+0x218,0x28c-0x218);
+    }
+}
+void native_open_view(int view) {
+    transfer(0);
+    MapWork *m=&host_scene11.work;
+    if (view!=VIEW_ISLAND || m->view!=VIEW_AREA || m->playerArea<1 ||
+        m->playerArea>AREAS || !read_island_points(points)) {
+        trigger_missing("unsupported view or invalid origin");
+        return;
+    }
+    const void *bg=File_Load(map_resource(0),4,0);
+    const void *mask=File_Load(hits[0],4,0);
+    if (!bg || !mask || card_length(bg)!=37688 || card_length(mask)!=5220) {
+        trigger_missing("EUR island resources");
+        return;
+    }
+    Ov011_OpenView(VIEW_ISLAND);
+    if (trigger_failed()) return;
+    if (m->view!=VIEW_ISLAND || m->hitMapFile!=mask || !m->hitMapTiles ||
+        !m->hitMap || m->hitMapEntrySize!=2 || m->busy || m->hasPath ||
+        m->targetX!=m->playerX || m->targetY!=m->playerY ||
+        host_view_story.window.loadMenu!=unavailable_menu) {
+        trigger_missing("island view state");
+        return;
+    }
+    int x=m->playerX>>12,y=m->playerY>>12;
+    if ((unsigned)x>=256 || (unsigned)y>=256) {
+        trigger_missing("island position");
+        return;
+    }
+    island_report(m->playerArea,x,y,m->scroll.x>>12,m->scroll.y>>12,
+                  Ov011_GetHitMapColour(x,y)&15);
+    transfer(1);
+}
