@@ -1236,3 +1236,23 @@ Le relevé à chaud a réutilisé 4 595 objets et en a compilé 63 en 5,44 s
 avec six tâches. Les sept avertissements du relevé concernent cinq
 déclarations de la bibliothèque C, un commentaire et la conversion
 du résultat de fxMul en entier 32 bits.
+
+### Répartiteur du moteur après les pioches
+
+```sh
+python3 -Bu tests/meet_route.py "$ROM" --core >build/core-eur.log
+python3 -B tests/compare_core.py build/core-eur.log build/obj-check.log build/queue-matched.log
+```
+
+Dans les deux tests de pioche isolés, chaque passage dans la file est
+désormais effectué par 021b0a30. La table EUR 022ca988 commence par
+021aeaf8. Cette fonction originale renvoie 1. Le répartiteur l’appelle
+lorsque la file se libère, incrémente duelStep et remet stepState à zéro.
+La transition observée à 44 289 en EUR concorde sur neuf valeurs, y
+compris les tailles des mains et des paquets. Le temps de la sonde isolée
+ne correspond pas au temps du parcours. Ce test ne vérifie pas les cartes
+individuelles, qui restent contrôlées par compare_draw.py.
+
+La sonde s’arrête avant 021b0930. Une tentative d’appeler une étape
+absente ou le chemin multijoueur échoue explicitement. La boucle du jeu
+conserve son arrêt avant 0229a98c.

@@ -136,3 +136,26 @@ duel_hud.generate(ov,out,once,regs)
 
 import object_scene
 object_scene.generate(main,out,once)
+
+# The offline command queue must run before calling the current step.
+# Base the callable prefix on the same independently checked EUR table
+# as the COFF survey. Never treat an unavailable step as the terminator.
+order=re.search(r'data_ov002_022ca988\[\]\)\(void\)=\{([^}]+)\}',steps)
+if not order or order[1].split(',')!=['func_ov002_021aeaf8','func_ov002_021b0930','func_ov002_021b05d0','0']:
+    raise ValueError('EUR duel dispatch order')
+core=(ov/'func_ov002_021b0a30.c').read_text()
+core=once(core,'extern Fn data_ov002_022ca988[];',
+    (ov/'ov002_021aeaf8.c').read_text()+'\nstatic Fn const data_ov002_022ca988[]={'+order[1].split(',')[0]+'};')
+core=once(core,'int func_ov002_021b0a30(void) {','''int func_ov002_021b0a30(void) {
+    if(data_ov002_022cf16c.duelStep!=0) {
+        fprintf(stderr,"Unbound duel core step %d\\n",data_ov002_022cf16c.duelStep);
+        abort();
+    }''')
+core=once(core,'if (func_ov002_021b15ec() == 0) return 1;', 'fputs("Unbound linked duel core",stderr); abort();')
+(out/'duel-core.c').write_text('#include <stdio.h>\n#include <stdlib.h>\n#include <stddef.h>\n'+core+'''
+int duel_core_step(void) {
+    _Static_assert(offsetof(__typeof__(data_ov002_022cf16c),duelStep)==0x1d18 &&
+                   offsetof(__typeof__(data_ov002_022cf16c),stepState)==0x1d20,"duel step members");
+    return data_ov002_022cf16c.duelStep;
+}
+''')

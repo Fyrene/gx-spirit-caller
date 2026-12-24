@@ -43,6 +43,12 @@ if exe.suffix=='.nds':
                     print('model',t,frame,i,*(read(obj+j) for j in
                         (0x34,0x38,0x3c,0x40,0x44,0x48,0x4c,0x50,0x60,0x64,0x68,
                          0x6c,0x70,0x74,0x78,0x7c,0x84)),int(bool(read(obj+0x27c))))
+        if t>=43988 and '--core' in sys.argv and read(0x2d0f2c)==2:
+            words=tuple(read(0x2cf16c+off) for off in (0x1d18,0x1d20,0x1d88,12,16,0x874,0x878))
+            row=words+tuple(read(0x2ce950+off) for off in (0x808,0x80c))
+            if row!=getattr(observe,'last_core',None):
+                print('core',t,*row,flush=True)
+                observe.last_core=row
         if t>=43988 and '--queue' in sys.argv and read(0x2d0f2c)==2:
             print('queue',t,*(read(addr) for addr in
                 (0x2ce950,0x2ce954,0x2ce950+0x808,0x2ce950+0x80c,0x2ce950+0x810,
