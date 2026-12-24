@@ -51,9 +51,11 @@ static int check_memory(void) {
 extern int check_duel_storage(void);
 extern int check_fit_tables(void);
 #include "duel_transfers.h"
-extern int check_camera(void);
+extern int check_gfd(void),check_g3(void),check_camera(void);
 int main(void) {
     CHECK(check_camera()==0);
+    CHECK(check_g3()==0);
+    CHECK(check_gfd()==0);
     CHECK(check_transfers()==0);
     CHECK(check_memory()==0);
     CHECK(check_duel_storage()==0);

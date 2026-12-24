@@ -1,10 +1,11 @@
+include g3.mk
 common = mi34.c runtime_div.c ../src/main/SpriteList_HideAll.c tests/duel_fx.c matrix22.c matrix33.c oam.c duel_records.c build/duel_records.S ../src/overlay002/func_ov002_0229d258.c $(addprefix ../src/main/,Duel_GetDeck.c Duel_SetDeck.c Array_RemoveDuplicates.c func_02037c54.c func_02037ca0.c MTX_ScaleApply22.legacy.c MTX_Inverse43.legacy.c MTX_Concat43.legacy.c func_02024368.c)
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
 flags = -fno-strict-aliasing -O1
 checked = -fsanitize=undefined -fno-sanitize-recover=all -fPIE
 win = $(ZIG) cc -target x86_64-windows-gnu
 .PHONY: fixture fx fx-win
-fixture: cameras
+fixture: cameras build/g3_storage.S build/gfd.c
 	mkdir -p build
 	python3 -B host_scene.py --headers-only
 	python3 -B duel_probe.py "$(ROM)"
@@ -38,3 +39,4 @@ cameras: $(camera)
 build/G3i_OrthoW_.c build/G3i_PerspectiveW_.c build/G3i_LookAt_.c build/camera_scene.c &: camera_build.py ../src/main/func_02023a68.c $(wildcard ../src/main/G3i_*.legacy.c)
 	mkdir -p build
 	python3 -B camera_build.py
+common += tests/gfd.c build/gfd.c $(g3_init) tests/g3_init.c $(g3_calls)

@@ -12,12 +12,10 @@ char data_ov000_021c752c[4],data_ov000_021c7594[48];
 extern void func_ov000_021aae54(void),func_ov000_021af4bc(void);
 extern void func_ov000_021ab4bc(int,int);
 
-// The setup step allocates no 3D geometry. Texture and matrix support is pending.
-#define G3X_InitMtxStack() ((void)0)
-#define G3X_SetClearColor(a,b,c,d,e) ((void)0)
-#define NNS_GfdInitFrmTexVramManager(a,b) ((void)0)
-#define NNS_GfdInitFrmPlttVramManager(a,b) ((void)0)
-#define NNS_G3dGlbInit() ((void)0)
+extern void G3X_InitMtxStack(void),G3X_SetClearColor(int,int,short,int,int);
+extern void NNS_G3dGlbInit(void);
+extern void NNS_GfdInitFrmTexVramManager(unsigned,int);
+extern void NNS_GfdInitFrmPlttVramManager(int,int);
 #ifdef GX_MAP_QUEUE
 /* The older action takes the address of a DS label inside MapWork.
  * Resolve that member in its x64 owner, as in the current Ov011_InitMap. */

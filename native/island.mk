@@ -3,6 +3,8 @@ build/island-%.obj: island_runtime.c island_calls.h people_calls.h map_host.h pr
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
 	python3 -B probe_dce.py build/island-$*.ll $@ native_place_at_dorm Ov011_GetAreaDistance Ov011_GetWalkingTime func_ov011_021d1028 func_ov011_021d0ffc func_ov011_021ccf3c func_ov011_021cd638 func_ov011_021c9e98 func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
 include map_probe.mk
+include g3.mk
+vpath NNS_G3dGlbInit.legacy_sp3.c build
 # Address-bearing extern declarations have local views. Remaining providers
 # are complete original main units. Reuse existing replay definitions by EUR name.
 placement_views = Area_PickDuelists func_0201a044 Spirit_IsObtained Spirit_GetEffect DuelistSpot_Find
@@ -11,9 +13,13 @@ build/ambience.inc $(addprefix build/,$(addsuffix .c,$(placement_views))) &: ../
 	python3 -B placement.py
 $(foreach v,$(placement_views),$(eval vpath $(v).c build))
 placement_units = $(placement_views) func_02013b4c func_0201b690 FX_Atan2Idx.legacy data_020c3084 Area_ClearAllDuelists Area_PlaceAllDuelists Area_PlaceDuelists SysWork_SetVisitEventSeen MapPlace_GetOpenNow MapPlace_GetBit SysWork_GetNextMapMark SysWork_HasMapMark func_0201ac60 Story_GetChapter Story_GetPart Story_GetPhase SysWork_GetTimeSlot Time_GetSlot Time_GetSlotBit Weekday_IsMondayToFriday data_020b5b80 data_020b5a8c func_020139d4 func_0201a0b8 func_0201ada0
-nav = scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+vpath gfd.c build
+nav = gfd.c camera_ports.c g3_init.c NNS_G3dGlbInit.legacy_sp3.c scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
-nav_$(1) = $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
+build/$(1)/g3_storage.o: build/g3_storage.S
+	@mkdir -p $$(@D)
+	$$(ZIG) cc -target $(1) -c $$< -o $$@
+nav_$(1) = build/$(1)/g3_storage.o $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
 build/$(1)/%.o: %.c
 	@mkdir -p $$(@D)
 	$$(ZIG) cc -target $(1) -fPIC -g0 -O2 -fno-strict-aliasing $$(sdk) -DISLAND_RUNTIME -DNNS_G2dTickCellAnimation=island_tick_cell $$(if $$(filter grid_owner.c,$$<),,-DTask_InvokeLocked=release_path_memory) -c $$< -o $$@
@@ -49,3 +55,7 @@ build/background_formats.c build/story-card.bin &: background_paths.py overlay_p
 build/x86_64-linux-gnu/Ov000_WriteBackgroundFilePath.o build/x86_64-windows-gnu/Ov000_WriteBackgroundFilePath.o: sdk += -DOS_SPrintf=sprintf -DFile_Exists=story_file_exists
 
 build/x86_64-linux-gnu/scene_allocator.o build/x86_64-windows-gnu/scene_allocator.o: sdk := -Iscene_sdk -I../include -I../libs/nitro/include -I. -I../libs/runtime/include
+
+build/x86_64-linux-gnu/camera_ports.o build/x86_64-windows-gnu/camera_ports.o build/x86_64-linux-gnu/g3_init.o build/x86_64-windows-gnu/g3_init.o: camera_ports.h
+
+build/x86_64-linux-gnu/gfd.o build/x86_64-windows-gnu/gfd.o: sdk += -I.
