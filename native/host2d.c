@@ -28,10 +28,15 @@ void func_0200592c(void) {
 int func_0201e5b8(BackgroundLoad *load) {
 #ifndef GX_PROTOTYPE
     extern int host_load_obj(BackgroundLoad *);
-    if (load->layer==4 || load->layer==9) return host_load_obj(load);
 #ifdef GX_MAP_QUEUE
     extern size_t duel_block_length(const void *);
-    if (duel_block_length(load->file)) return upload_text_bg(load);
+    int owned=duel_block_length(load->file)!=0;
+    if (owned && load->map==-1 && load->tileOffset==-1)
+        return upload_palette_only(load);
+#endif
+    if (load->layer==4 || load->layer==9) return host_load_obj(load);
+#ifdef GX_MAP_QUEUE
+    if (owned) return upload_text_bg(load);
 #endif
     if (load->layer==0 && load->useArea && load->width==64 && load->height==64 && !load->useExtendedPalette) return scroll_upload(load);
     if (load->layer<9 && load->useExtendedPalette && ((load->width==64 && load->height==64) ||

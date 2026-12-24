@@ -5,6 +5,29 @@ static u8 main_ext[0x8000];
 extern u8 host_sub_bg_ext[0x8000];
 static u8 *ext_bank(int s) { return s ? host_sub_bg_ext : main_ext; }
 
+/* GraphicsLoad_Run dispatches PALT independently of the following block.
+ * A BGDT palette can be routed to OBJ and conversely. */
+static int upload_palette_only(const BackgroundLoad *b) {
+    extern u8 extended_obj[2][8192];
+    const u8 *p=b->file;
+    size_t n=host_size(p);
+    unsigned sub=b->layer/5,obj=b->layer%5==4;
+    if (sub>1 || b->useArea || n<28 || half(p+12)!=16 || !half(p+14) ||
+        memcmp(p+16,"PALT",4)) return 0;
+    size_t block=word(p+20);
+    if (block<12 || block>n-16 || word(p+24)>(block-12)/2) return 0;
+    if (b->paletteOffset<0 || b->extendedSlot>=4) return 1;
+    unsigned limit=b->useExtendedPalette?8192:512;
+    size_t bytes=b->unk20?(unsigned)b->unk20:word(p+24)*2;
+    unsigned offset=b->paletteOffset;
+    if (bytes>block-12 || offset>limit || bytes>limit-offset) return 0;
+    u8 *dst=host_palette+sub*1024+obj*512;
+    if (b->useExtendedPalette)
+        dst=obj?extended_obj[sub]:ext_bank(sub)+8192*b->extendedSlot;
+    memcpy(dst+offset,p+28,bytes);
+    return 1;
+}
+
 static int upload_text_bg(const BackgroundLoad *b) {
     const u8 *p=b->file;
     size_t n=host_size(p);

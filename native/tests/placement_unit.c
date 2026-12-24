@@ -435,6 +435,7 @@ int main(void) {
     extern int check_janken_control(void);
     CHECK(check_janken_control());
     CHECK(verify_duel_init());
+    verify_script_pool();
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;
 }

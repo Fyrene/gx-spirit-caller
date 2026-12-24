@@ -54,6 +54,8 @@ int duel_player_ready(void) {
 
 s=(main/'Object3d_Init.c').read_text()
 s=once(s,'extern S8 gObject3dState;', 'S8 gObject3dState;')
+import duel_script_pool
+duel_script_pool.generate(main,out,once,s)
 (out/'duel-object.c').write_text(s+'''
 int duel_object_ready(void) {
     return gObject3dState.f_c==112 && gObject3dState.f6==64 && gObject3dState.f14!=0;
@@ -85,8 +87,10 @@ s=once(s,'extern StepFn data_ov002_022cba04[];', '''extern int func_ov002_0229a1
 static StepFn data_ov002_022cba04[]={func_ov002_0229a19c};''')
 s=once(s,'int func_ov002_0229ad88(void)', 'static int func_ov002_0229ad88(void)')
 (out/'duel-start.c').write_text(s+'''
+int duel_records_load(const char *);
 int duel_start(void) {
     if (data_ov002_022d0f2c.index!=0) return -1;
+    if (!duel_records_load("duel-records.bin")) return -1;
     if (func_ov002_0229ad88()!=0) return -1;
     return data_ov002_022d0f2c.index;
 }
@@ -98,3 +102,6 @@ s=once(s,'fx32 a, fx32 brightness','int a, int brightness')
 for name,expr in (('_fflt','(float)(x)'),('_fdiv','((a)/(b))'),('_fmul','((a)*(b))'),('_ffix','(int)(x)')):
     s=once(s,'void Object3d_UpdateFade(void) {', '#define '+name+('(a,b)' if name in ('_fdiv','_fmul') else '(x)')+' '+expr+'\nvoid Object3d_UpdateFade(void) {')
 (out/'duel-fade.c').write_text(s)
+import duel_graphics
+duel_graphics.generate(once,regs)
+duel_script_pool.lights(main,out,once)

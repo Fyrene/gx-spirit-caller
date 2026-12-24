@@ -48,3 +48,28 @@ import duel_scene
 duel_scene.generate(image,base)
 import duel_readers
 duel_readers.generate(image,base,rom,read_file)
+import duel_graphics
+duel_graphics.paths(rom)
+import duel_scripts
+duel_scripts.generate(image,base)
+
+# This is a scalar .rodata unit. Keep the original labels and bytes, verify
+# them against the private image and only translate assembler directives.
+import re
+table=Path('../src/main/data/data_020be71c.s').read_text()
+lines=['#ifdef _WIN32','.section .rdata,"dr"','#else','.section .rodata','#endif','.balign 4']
+cursor=0x020be71c
+for line in table.splitlines():
+    line=line.strip()
+    if not line or line.startswith(';') or line=='.section .rodata':continue
+    if line in (f'.global data_{cursor:08x}',f'data_{cursor:08x}:'):
+        lines.append(line)
+        continue
+    if not re.fullmatch(r'\.byte 0x[0-9a-f]{2}(, 0x[0-9a-f]{2})*',line):raise ValueError(line)
+    block=bytes(int(v,16) for v in line[6:].split(', '))
+    if block!=image[cursor-base:cursor-base+len(block)]:raise ValueError(hex(cursor))
+    cursor+=len(block)
+    lines.append(line)
+if cursor!=0x020be754:raise ValueError(hex(cursor))
+lines+=['#ifndef _WIN32','.section .note.GNU-stack,"",@progbits','#endif']
+Path('build/duel-light-data.S').write_text('\n'.join(lines)+'\n')

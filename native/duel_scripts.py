@@ -1,0 +1,81 @@
+"""Collect EUR script command records. Keep bytecode packed, expand references
+only at documented operand sites. Script headers themselves are native C."""
+from bisect import bisect_right
+from pathlib import Path
+import re,struct,zlib
+
+def generate(image,base):
+    cfg=Path('../config/eur/arm9')
+    labels={int(a,16):n for n,a in re.findall(r'^(\w+) kind:data\(any\) addr:(\w+)',
+                                              (cfg/'symbols.txt').read_text(),re.M)}
+    bounds=sorted(labels)
+    ends=dict(zip(bounds,bounds[1:]))
+    refs={}
+    for src,kind,dst,owner in re.findall(r'^from:(\w+) kind:(\S+) to:(\w+) module:(\S+)',
+                                         (cfg/'relocs.txt').read_text(),re.M):
+        src=int(src,16)
+        if not bounds[0]<=src<bounds[-1]: continue
+        key=bounds[bisect_right(bounds,src)-1]
+        refs.setdefault(key,[]).append((src,kind,int(dst,16),owner))
+    def word(addr):
+        return struct.unpack_from('<I',image,addr-base)[0]
+    headers=(0x020e0e70,0x020e5c60)
+    roots=set()
+    checks=[]
+    for h,count in zip(headers,(67,12)):
+        if (word(h),word(h+4+count*8))!=(0xf1000000,0xf0000000) or h+8+count*8 not in labels:
+            raise ValueError(labels[h])
+        for i in range(count):
+            pos=h+4+i*8
+            addr=word(pos)
+            if (pos,'load',addr,'main') not in refs[bounds[bisect_right(bounds,pos)-1]]: raise ValueError(hex(pos))
+            roots.add(addr)
+            part=f'{labels[h]}.parts[{i}]'
+            checks.append(f'if ({part}.commands!={labels[addr]} || {part}.kind!={word(pos+4)}) return 0;')
+    # One scalar already has its own C definition. Never allocate a second copy.
+    scalar=0x020e1854
+    if word(scalar)!=0x30000000 or ends[scalar]!=scalar+4: raise ValueError('scalar')
+    checks.append('if (memcmp(data_020e1854,"\\0\\0\\0\\x30",4)) return 0;')
+    todo=list(roots)
+    commands=set()
+    edges={}
+    while todo:
+        key=todo.pop()
+        if key in commands or key==scalar:continue
+        if key in headers or not 0x020c0000<=key<ends[key]<=0x02100000:
+            raise ValueError(hex(key))
+        commands.add(key)
+        for src,kind,dst,owner in refs.get(key,()):
+            if kind!='load' or owner!='main' or word(src)!=dst or src in edges or src+4>ends[key]:
+                raise ValueError(hex(src))
+            # These two words also identify an ARM code address. Leave them
+            # opaque, never callable. No command reader can resolve them.
+            if src in (0x020cdca4,0x020cdcb0) and dst==0x02080280:continue
+            if dst not in labels:raise ValueError(hex(dst))
+            edges[src]=(key,dst)
+            todo.append(dst)
+    buf=bytearray()
+    offsets={}
+    asm=['.bss','.balign 16','.globl duel_commands','duel_commands:']
+    for key in sorted(commands):
+        gap=(key-len(buf))%16
+        if gap:asm.append(f'.zero {gap}')
+        buf.extend(bytes(gap))
+        offsets[key]=len(buf)
+        if key in roots:
+            asm.extend(['.globl '+labels[key],labels[key]+':'])
+        buf.extend(image[key-base:ends[key]-base])
+        asm.append(f'.zero {ends[key]-key}')
+    asm+=['#ifndef _WIN32','.section .note.GNU-stack,"",@progbits','#endif']
+    out=Path('build')
+    (out/'duel-commands.S').write_text('\n'.join(asm)+'\n')
+    (out/'duel-commands.bin').write_bytes(buf)
+    with (out/'duel-command-index.inc').open('w') as f:
+        print(f'extern unsigned char duel_commands[{len(buf)}];',file=f)
+        print(f'#define COMMAND_CRC {zlib.crc32(buf)}u',file=f)
+        print('static const struct Edge edges[]={',file=f)
+        for src,(key,dst) in sorted(edges.items()):
+            dest='data_020e1854' if dst==scalar else f'duel_commands+{offsets[dst]}'
+            print(f'    {{{offsets[key]+src-key},{dst},(const void *)({dest})}},',file=f)
+        print('};\nstatic int check_parts(void) {',*checks,'return 1;\n}',sep='\n',file=f)
+    print('Script roots',len(roots-{scalar}),'records',len(commands),'edges',len(edges),'bytes',len(buf))

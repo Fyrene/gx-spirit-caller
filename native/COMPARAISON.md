@@ -999,3 +999,36 @@ expliquent une part des écarts observés. Ne pas ajouter de délai de scène.
 Le dernier relevé signale 527 arêtes suspectes sur 13231 et toujours
 294 imports. Les deux constructions PE propres et les deux liaisons
 avec cache donnent 571904 octets identiques.
+
+### Données et objets de la seconde étape de l’overlay 2
+
+La cible navigation produit les fichiers privés duel-records.bin et
+duel-commands.bin pour les deux hôtes. La cible placement-test décrite
+plus haut vérifie les quatre chargeurs de graphismes, les en-têtes de
+scripts et les deux réserves d’objets. Le chemin de jeu s’arrête encore
+avant 0229a7e8. Le menu du test est un espace isolé, sans constructeur
+C++ ni affichage du curseur.
+
+Les fichiers C 020e0e70 et 020e5c60 conservent leurs ScriptPart natifs.
+Le générateur vérifie les 67 et 12 entrées, conserve la définition C
+de 020e1854 et fournit les 78 autres adresses. Les commandes restent
+en mots de quatre octets. duel_command_ref exige un site référencé et
+le mot attendu. Les deux références à 02080280 restent opaques.
+Le contrôle du paquet couvre 1 250 enregistrements et 1 860 références.
+Il ne garantit ni la continuité d’un programme au-delà de son
+enregistrement, ni la prise en charge de ses instructions.
+
+Le test exécute 02023f7c, 02024024 et 02024368, contrôle les quatre
+vecteurs et couleurs, libère puis réutilise le premier emplacement.
+02024430 et 02026f78 initialisent la réserve des cartes et les limites
+partagées avec Object3d_Init. Le test présente à 02024574 les 77
+adresses de type 3, remplit ensuite les 112 places et contrôle le refus
+à saturation. Il ne lance pas le lecteur de commandes et ne teste pas
+la destruction des modèles. La taille des éléments vient des types
+utilisés par les lecteurs 020240bc et 02024630.
+
+Le relevé shared-inventory suivi de python3 -B duel_reach.py passe de
+294 à 210 imports et de 215 à 132 pour 0229a7e8. Ce sont des mesures
+de liaison incluant les branches non prises. Les routines 3D, les
+gestionnaires des autres types de scripts et le cycle de vie du menu
+restent à valider dans le processus réel.
