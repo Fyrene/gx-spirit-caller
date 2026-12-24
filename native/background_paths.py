@@ -64,7 +64,7 @@ for path in ('card/CARD_5bg26.bin','duel3d/monmini.5pl','monmini/monmini_index.b
     index.extend(rom[start:end])
     count+=1
 parts=['Bustup']+['CharaMake/'+k for k in ('hair','face','wear','disc')]
-for folder,pattern in [(d,r'.*\.LZ(?:ncer|nanr|ncgr|nclr)') for d in parts]+[('duel2d/MOBJ',r'.*\.LZ5bg'),('duel2d',r'.*\.LZ5bg'),('janken',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),('deck',r'.*\.ydc'),('card',r'CARD_5tx128_idx\.bin'),
+for folder,pattern in [(d,r'.*\.LZ(?:ncer|nanr|ncgr|nclr)') for d in parts]+[('duel2d/field',r'.*\.LZ5bg'),('duel2d/MOBJ',r'.*\.LZ5bg'),('duel2d',r'.*\.LZ5bg'),('janken',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),('deck',r'.*\.ydc'),('card',r'CARD_5tx128_idx\.bin'),
                        ('bin',r'(?:CARD_(?:Prop|IntID|Indx_F|Name_F|Sort_F)|DLG_(?:Indx|Text)_F)\.bin'),
                        ('BSC',r'.*\.bysc'),('font',r'fw_r[0-9]{4}[al]\.bin'),
                        ('LCFont',r'(?:LC|lc_latin)[0-9]{2}\.LZbin'),

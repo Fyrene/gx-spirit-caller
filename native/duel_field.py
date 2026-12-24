@@ -1,0 +1,68 @@
+"""Keep the original page selection, scroll offsets and middle patch.
+Pass temporary tile maps as bounded native buffers, never 32-bit addresses."""
+def generate(ov,out,once,regs):
+    for name in ('aa7b8','aab4c'):
+        s=(ov/f'func_ov002_022{name}.c').read_text()
+        s=once(s,'extern int data_ov002_022cc154[];', 'extern char *data_ov002_022cc154[];')
+        s=once(s,'int f4; void *src;', 'int f4; int map;')
+        s=once(s,'extern int GraphicsLoad_Run(Desc *);','''extern int GraphicsLoad_Run(Desc *);
+extern int GraphicsLoad_Map(Desc *,unsigned short *,size_t);''')
+        s=s.replace(' signed char ', ' char ')
+        s=s.replace('OS_SPrintf(', 'field_format(')
+        if name=='aa7b8':
+            s=once(s,'int value;', 'const char *value;')
+            s=regs(s,[0x1014]+[0x100a]*4+[0x1010]+[0x1008]*4+[0x1000]*3)
+            fields={'a':'pixels','b':'pixels'}
+        else:
+            fields={'d':'buf'}
+        for obj,dest in fields.items():
+            s=once(s,f' {obj}.src={dest};','')
+            s=once(s,f'GraphicsLoad_Run(&{obj});',f'if (!GraphicsLoad_Map(&{obj},(unsigned short *){dest},32*24)) abort();')
+        s=once(s,'} Desc;', '''} Desc;
+_Static_assert(sizeof(Desc)==48 && offsetof(Desc,flags)==24 && offsetof(Desc,dst)==16,"native map request");''')
+        (out/f'field-{name}.c').write_text('''#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#define field_format(dst,fmt,arg) do { if ((unsigned)snprintf(dst,sizeof(dst),fmt,arg)>=sizeof(dst)) abort(); } while(0)
+'''+s)
+
+    # Specialize the original state switch at its two offline entry values.
+    # The ordinary mode recurses once from 1 to 2. Keep that call in C.
+    s=(ov/'func_ov002_022a57b8.c').read_text()
+    s=once(s,'void func_ov002_022a57b8(int *p,','static inline __attribute__((always_inline)) void enter(int *p,')
+    (out/'field-enter.c').write_text('#include <stdlib.h>\n'+s+'''
+void func_ov002_022a57b8(int *p,unsigned state,int index) {
+    if (index!=0) abort();
+    if (state==1) enter(p,1,index);
+    else if (state==2) enter(p,2,index);
+    else abort();
+}
+''')
+    s=(ov/'func_ov002_022a392c.c').read_text()
+    # Neither special-mode branch runs offline. Keep the original condition
+    # and reject unsupported resources before the first call in each.
+    s=s.replace(' signed char ', ' char ')
+    for label in ['data_ov002_022cbe74','data_ov002_022cbea4']:
+        line='        t1 = File_Load('+label+', 4, 0);'
+        s=once(s,line,'        abort(); /* special mode */\n'+line)
+    s=once(s,'G2x_SetBGyAffine_(u32,','G2x_SetBGyAffine_(void *,')
+    s=once(s,'func_0208b0f0(int,','func_0208b0f0(void *,')
+    s=once(s,'(int)&m,','&m,')
+    for label in ['data_ov002_022d0fb4','data_ov002_022d0fc4']:
+        s=once(s,'(u32)'+label,label)
+    (out/'field-mode.c').write_text('#include <stdlib.h>\n'+s)
+    s=(ov/'func_ov002_022a3f44.c').read_text()
+    s=regs(s,[0]*3+[12]*3+[14]*3+[0x50]+[0x100c]*3+[0x100e]*3+[0x1050])
+    s=once(s,'func_0208e2f4(u16 *','func_0208e2f4(volatile u16 *')
+    s=once(s,'u32 a : 8, b : 8;', 'u32 a : 8, b : 8; u32 :16;')
+    (out/'field-start.c').write_text(s+'\n_Static_assert(sizeof(Obj)==48,"start descriptor");\n')
+    # The display owner has two widened leading pointers. Mode 26 only
+    # touches integer fields after the asserted c34 member.
+    s=(ov/'func_ov002_022b809c.c').read_text()
+    s=once(s,'int func_ov002_022b809c(char *p,','static inline __attribute__((always_inline)) int display(char *p,')
+    (out/'field-display.c').write_text('#include <stdlib.h>\n'+s+'''
+int func_ov002_022b809c(void *p,int mode,int value) {
+    if (mode!=26 || value!=0) abort();
+    return display((char *)p+2*(sizeof(void *)-4),26,0);
+}
+''')

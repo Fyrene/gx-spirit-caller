@@ -84,7 +84,8 @@ static int step_one_started;
 static int init_duel(void) {
     extern int duel_boot_index(void),duel_next(void),trigger_failed(void);
     if (duel_boot_index()==1) {
-        if (duel_next()!=0 || trigger_failed()) dispatch_error=1;
+        if (duel_next()!=1 || trigger_failed()) dispatch_error=1;
+        else fprintf(stderr,"Unbound duel step 2 at func_ov002_0229a98c\n");
         step_one_started=1;
         return 0;
     }

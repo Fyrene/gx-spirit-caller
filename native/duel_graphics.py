@@ -4,6 +4,10 @@ from overlay_paths import OverlayPaths
 
 def paths(rom):
     bank=OverlayPaths(rom,2)
+    import re
+    table=Path('../src/overlay002/data_ov002_022cc154.c').read_text()
+    if [int(x,16) for x in re.findall(r'&data_ov002_([0-9a-f]+)',table)]!=list(bank.pointers('data_ov002_022cc154',49)):
+        raise ValueError('field variants')
     labels=set(Path('build/duel_records.S').read_text().splitlines())
     with Path('build/duel-paths.c').open('w') as f:
         for suffix,count in [('4c8',2),('4d0',5),('4e4',11),('760',6),('778',6)]:

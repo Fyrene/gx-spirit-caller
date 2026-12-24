@@ -24,7 +24,7 @@ if len(sys.argv)>2:
     root=Path('build/replay/native/build')
     for path,folder in zip(sys.argv[2:],(root,root/'win64')):
         log=Path(path).read_text().splitlines()
-        if log.count('Unbound duel step 1 (func_ov002_0229a7e8)')!=1 or log[-1]!='exit 11':
+        if log.count('Unbound duel step 2 at func_ov002_0229a98c')!=1 or log[-1]!='exit 11':
             raise ValueError((path,'unexpected termination'))
         trace=record.iter_unpack((folder/'encounter.bin').read_bytes())
         observed={t:(s,l,digest(d),digest(n)) for t,s,l,d,n in trace}

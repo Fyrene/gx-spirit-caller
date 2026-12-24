@@ -81,7 +81,7 @@ s=once(s,'int data_0219a948[256];','extern int data_0219a948[256];')
 # The original dispatcher reads index 0 during initialisation. Bind only
 # this verified prefix. The host refuses to dispatch an unbound index.
 steps=(out/'duel-steps.c').read_text()
-if not re.search(r'data_ov002_022cba04\[\]\)\(void\)=\{func_ov002_0229a19c,func_ov002_0229a7e8,',steps):
+if not re.search(r'data_ov002_022cba04\[\]\)\(void\)=\{func_ov002_0229a19c,func_ov002_0229a7e8,func_ov002_0229a98c,',steps):
     raise ValueError('duel step order')
 s=(ov/'func_ov002_0229ad88.c').read_text()
 s=once(s,'extern StepFn data_ov002_022cba04[];', '''extern int func_ov002_0229a19c(void);
@@ -95,8 +95,8 @@ int duel_boot_index(void) { return data_ov002_022d0f2c.index; }
 int duel_next(void) {
     if (partial || duel_boot_index()!=1) return -1;
     partial=1;
-    if (func_ov002_0229ad88()!=0 || duel_boot_index()!=1) return -1;
-    return 0;
+    if (func_ov002_0229ad88()!=0) return -1;
+    return duel_boot_index()==2 ? 1 : 0;
 }
 int duel_start(void) {
     if (data_ov002_022d0f2c.index!=0) return -1;

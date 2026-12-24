@@ -58,10 +58,10 @@ void CardText_SetVisible(int active) {
     if (func_ov002_021ae89c()!=1) abort();''')
     s=once(s,'func_0208e2f4(u16 *','func_0208e2f4(volatile u16 *')
     s=regs(s,[0x50,0x1050])
-    cut='    func_ov002_022aa7b8(data_ov002_022d1410);'
-    if s.count(cut)!=1:raise ValueError('step boundary')
-    s=s[:s.index(cut)]+'''    fprintf(stderr,"Unbound duel step 1 at func_ov002_022aa7b8\\n");
-    return 0;
-}
-'''
+    import duel_field
+    duel_field.generate(ov,out,once,regs)
+    s=once(s,'func_ov002_022a57b8(void *p,int a','func_ov002_022a57b8(int *p,unsigned a')
+    s=once(s,'    gSharedState.f2c=0;', '''    extern int trigger_failed(void);
+    if (trigger_failed()) return 0;
+    gSharedState.f2c=0;''')
     (out/'duel-init-next.c').write_text('#include <stdio.h>\n#include <stdlib.h>\n'+s)

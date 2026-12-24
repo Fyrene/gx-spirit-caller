@@ -61,6 +61,14 @@ int GraphicsLoad_Run(BackgroundLoad *b) {
     if (!b->file || !func_0201e5b8(b)) return trigger_missing("island BGDT");
     return 1;
 }
+/* The DS map word also accepts a RAM destination. Carry that pointer
+ * separately on x64 to preserve every shared descriptor field offset. */
+int GraphicsLoad_Map(BackgroundLoad *b,u16 *output,size_t cells) {
+    extern int upload_text_map(const BackgroundLoad *,u16 *,size_t);
+    if (!b->file || !output || !upload_text_map(b,output,cells))
+        return trigger_missing("BGDT to RAM");
+    return 1;
+}
 #include "../src/overlay011/gOv011_AreaWidths.c"
 #include "../src/overlay000/Ov000_ClearButtonChosen.c"
 #include "../src/overlay000/Ov000_SetButtonState.c"
