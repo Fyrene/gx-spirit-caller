@@ -33,7 +33,7 @@ int duel_script_data_load(const char *path) {
     unsigned char tmp[sizeof duel_commands];
     int ok=fread(tmp,sizeof tmp,1,f)==1 && fgetc(f)==EOF && !ferror(f);
     fclose(f);
-    if (!ok || !check_parts() || data_020e0e70.begin!=SCRIPT_BEGIN ||
+    if (!ok || data_020e0e70.begin!=SCRIPT_BEGIN ||
         data_020e0e70.end!=SCRIPT_END || data_020e5c60.begin!=SCRIPT_BEGIN ||
         data_020e5c60.end!=SCRIPT_END) return 0;
     uint32_t crc=UINT32_MAX;
@@ -43,6 +43,7 @@ int duel_script_data_load(const char *path) {
     }
     if (~crc!=COMMAND_CRC) return 0;
     memcpy(duel_commands,tmp,sizeof tmp);
+    if (!check_parts()) return 0;
     for (size_t i=0;i<sizeof edges/sizeof *edges;i++) {
         if (edges[i].offset>sizeof tmp-4 ||
             duel_command_ref(duel_commands+edges[i].offset)!=edges[i].target) return 0;

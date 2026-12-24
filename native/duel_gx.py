@@ -34,11 +34,13 @@ extern void scene_init_allocator(void *,int,int);
     s=once(s,'void *vtable; int a, b, state;', 'const void *functions; int heap, alignment, reserved;')
     runner=(main/'func_0202359c.c').read_text()
     view=runner[runner.index('typedef struct { int x,y,z;'):runner.index('struct F02023f4c')]
+    import script_layout
+    view=once(view,'u32 *pc; int timer; char pad[0x60];',script_layout.prefix())
     s=once(s,'typedef struct { int active; char rest[0xcc]; } Entry;',view+'''
 #include <stddef.h>
 typedef Obj Entry;
-_Static_assert(offsetof(Entry,a)==0x6c && offsetof(Entry,c8)==0xcc &&
-    sizeof(Entry)==0xd8,"camera command view");''')
+_Static_assert(offsetof(Entry,a)==0x90 && offsetof(Entry,c8)==0xf0 &&
+    sizeof(Entry)==0xf8,"camera command view");''')
     s=once(s,'Task_PostLocked(size, 4, 0)','Task_PostLocked(size, _Alignof(Entry), 0)')
     s=once(s,'Entry *func_020234f8(int value)','Entry *func_020234f8(u32 *value)')
     s=s.replace('].active','].pc').replace('slot->active','slot->pc')
@@ -49,12 +51,25 @@ _Static_assert(offsetof(Entry,a)==0x6c && offsetof(Entry,c8)==0xcc &&
     for name,offsets in [('02023d88',None),('02023eb8',[0]),('02023f28',[8]),('02023f4c',None)]:
         src='func_'+name
         s=registers(src,offsets) if offsets else (main/(src+'.c')).read_text()
-        s=s.replace('pad0[0xce]','pad0[0xd2]').replace('pad[0xca]','pad[0xce]')
+        s=s.replace('pad0[0xce]','pad0[0xf6]').replace('pad[0xca]','pad[0xf2]')
         if name=='02023d88':
-            s=once(s,'w[26]','w[27]')
+            # The ARM disassembly uses a partial final Slot. Clearing the
+            # synthetic three-Slot view would overwrite the next object's PC.
+            a=s.index('typedef struct { unsigned int w')
+            b=s.index('} Obj;',a)+len('} Obj;')
+            s=s[:a]+'''#include <stddef.h>
+#include <string.h>
+typedef unsigned short u16;
+'''+view+'''
+_Static_assert(sizeof(Obj)==248 && offsetof(Obj,sa.id)==204 &&
+    sizeof(State)==16,"camera reset");
+'''+s[b:]
+            s=once(s,'Prefix saved = o->prefix;', 'unsigned char saved[offsetof(Obj,a)]; memcpy(saved,o,sizeof saved);')
             s=once(s,'Fill32(0, o, 0xd0);','Fill32(0, o, sizeof *o);')
-            s=once(s,'o + 0xa7','o + 0xab')
-        if name=='02023f28':s=once(s,'p + 0xc8','p + 0xcc')
+            s=once(s,'o->prefix = saved;', 'memcpy(o,saved,sizeof saved);')
+            s=once(s,'o + 0xa7','o + offsetof(Obj,sa.mode) + 1')
+            s=once(s,'o->s[i].h0', '((State *[]){&o->sa,&o->sb,&o->sc})[i]->id')
+        if name=='02023f28':s=once(s,'p + 0xc8','p + 0xf0')
         (out/('gx-'+src+'.c')).write_text(s)
     s=(main/'func_0202a1cc.c').read_text()
     s=once(s,'Entry *func_0202a27c(int value)','static Entry *func_0202a27c(int value)')

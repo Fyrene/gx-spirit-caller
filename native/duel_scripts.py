@@ -32,7 +32,7 @@ def generate(image,base,rom):
             roots.add(addr)
             part=f'{labels[h]}.parts[{i}]'
             checks.append(f'if ({part}.commands!={labels[addr]} || {part}.kind!={word(pos+4)}) return 0;')
-    # One scalar already has its own C definition. Never allocate a second copy.
+    # The first light command has its own label but falls through into 1858.
     scalar=0x020e1854
     if word(scalar)!=0x30000000 or ends[scalar]!=scalar+4: raise ValueError('scalar')
     checks.append('if (memcmp(data_020e1854,"\\0\\0\\0\\x30",4)) return 0;')
@@ -43,7 +43,8 @@ def generate(image,base,rom):
     edges={}
     while todo:
         key=todo.pop()
-        if key in commands or key==scalar:continue
+        if key in commands:continue
+        if key in (scalar,0x020e18e4):todo.append(ends[key])
         if key in headers or not 0x020c0000<=key<ends[key]<=0x02100000:
             raise ValueError(hex(key))
         commands.add(key)
@@ -73,6 +74,9 @@ def generate(image,base,rom):
             asm.extend(['.globl '+labels[key],labels[key]+':'])
         buf.extend(image[key-base:ends[key]-base])
         asm.append(f'.zero {ends[key]-key}')
+    for start,end in ((scalar,0x020e1924),):
+        if buf[offsets[start]:offsets[start]+end-start]!=image[start-base:end-base]:
+            raise ValueError('non-contiguous light commands')
     for src,(key,dst) in edges.items():
         start=offsets[key]+src-key
         if src+4>ends[key] and offsets[ends[key]]!=start+ends[key]-src:
@@ -91,4 +95,4 @@ def generate(image,base,rom):
             print(f'    {{{offsets[key]+src-key},{dst},(const void *)({dest})}},',file=f)
         print('};\nstatic int check_parts(void) {',*checks,'return 1;\n}',sep='\n',file=f)
     effect_headers.write(out,effects,offsets)
-    print('Script roots',len(roots-{scalar}),'records',len(commands),'edges',len(edges),'bytes',len(buf))
+    print('Script roots',len(roots),'records',len(commands),'edges',len(edges),'bytes',len(buf))

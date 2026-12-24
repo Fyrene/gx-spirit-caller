@@ -41,4 +41,5 @@ _Static_assert(sizeof(Pair_ov002_022bdb18)==16 && sizeof(T_ov002_022bdb18)==264,
     # variable store starts after that pointer and the four-byte timer.
     s=(main/'func_02022260.c').read_text()
     s=once(s,'idx * 2))[4]', 'idx * 2))[(sizeof(void *)+4)/2]')
-    (out/'effect-value.c').write_text(s)
+    s=once(s,'    ((unsigned short *)','    if ((unsigned)idx>=32) abort();\n    ((unsigned short *)')
+    (out/'effect-value.c').write_text('#include <stdlib.h>\n'+s)

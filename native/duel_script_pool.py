@@ -1,5 +1,6 @@
 """Kind 3 script pool. Use the PC owner's actual C view for every stride."""
 from pathlib import Path
+import script_layout
 
 def generate(main,out,once,object_source):
     # Share S8 with Object3d_Init. The old linker labels are interior
@@ -13,6 +14,7 @@ def generate(main,out,once,object_source):
     first=runner.index('typedef unsigned int u32;')
     last=runner.index('typedef struct { int type,id,mode; } Query;')
     types=runner[first:last]
+    types=once(types,'u32 *pc; int timer; char pad8[0x64];',script_layout.prefix()+'int pad68;')
     types=once(types,'typedef struct { u32 a,b,c; } Entry;', '')
     pool=once(pool,'typedef struct { int active; char rest[0x168]; } Entry;',types+'typedef Obj Entry;')
     pool=once(pool,'typedef struct { Entry *entries; int count; } Pool;', '')
@@ -45,12 +47,12 @@ _Static_assert(offsetof(S8,f6)==6 && offsetof(Pool,pairs)==offsetof(Pool,work)+3
     pool=once(pool,'func_02026f78(&blob);','func_02026f78(blob.w);')
     pool=once(pool,'*(unsigned short *)((char *)&data_0219a8ec + 0x34)','data_0219a8ec.counter')
     pool=once(pool,'Entry *func_02024574(int value)','Entry *func_02024574(u32 *value)')
-    if pool.count('active')!=3:raise ValueError('script PC')
-    pool=pool.replace('active','pc')
+    if pool.count('.active')+pool.count('->active')!=3:raise ValueError('script PC')
+    pool=pool.replace('.active','.pc').replace('->active','->pc')
     # Release calls into unported object teardown. Keep it inaccessible.
     pool=once(pool,'int func_020244e8(void)','static int func_020244e8(void)')
     (out/'duel-card-pool.c').write_text(pool+'\n'+body+'''
-_Static_assert(offsetof(Obj,pad8)==12,"script value offset");
+_Static_assert(offsetof(Obj,values)==12 && offsetof(Obj,w6c)==148,"script value offset");
 int duel_card_pool_ready(void) {
     Pool *p=&data_0219a8ec;
     return p->work.byte0==5 && p->work.half4==128 && p->work.half6==128 &&
@@ -64,6 +66,12 @@ def lights(main,out,once):
     # The initializer's 0x68 offset is correct only with a 32-bit PC.
     runner=(main/'func_020240bc.c').read_text()
     context=runner[runner.index('typedef struct { short x'):runner.index('extern int ScriptObject_RunCommand')]
+    context=once(context,'unsigned int *pc;\n    int ticks;\n    char pad[0x60];',script_layout.prefix('ticks'))
+    run=runner[runner.index('int func_020240bc('):]
+    run=once(run,'func_02024368((Obj *)o);','func_02024368(o);')
+    run=once(run,'            o->slots[index].v = v;', '            if ((unsigned)index>=4) abort(); o->slots[index].v = v;')
+    run=once(run,'            o->slots[index].color =', '            if ((unsigned)index>=4) abort(); o->slots[index].color =')
+    run=once(run,'        }\n        if (o->pc != start)', '        default: abort();\n        }\n        if (o->pc != start)')
     init=(main/'func_02024368.c').read_text()
     init=once(init,'char pad0[0x68];','_Alignas(Context) char pad0[offsetof(Context,slots)];')
     init=once(init,'short a, b, c;\n} Tri;', 'short a, b, c;\n} LightTri;')
@@ -78,6 +86,11 @@ def lights(main,out,once):
     close=(main/'func_020240a0.c').read_text()
     close=once(close,'int *p','unsigned **p')
     (out/'duel-light-pool.c').write_text('#include <stddef.h>\n'+context+init+pool+close+'''
+#include <stdlib.h>
+extern int ScriptObject_RunCommand(Context *);
+extern int ScriptObject_ReadOperand(void *,int,int);
+_Static_assert(offsetof(Context,slots)==144,"native context");
+'''+run+'''
 _Static_assert(offsetof(Context,slots)==offsetof(Obj,v) && sizeof(Obj)==sizeof(Context),"light data");
 int duel_light_ready(Context *p) {
     for (int i=0;i<4;i++) {
@@ -147,7 +160,7 @@ static int create_parts(Slot *,const NativePart *,unsigned);''')
     callback=once(callback,'void *p, int b, int c','Slot *p, void (*b)(void *), void *c')
     callback=once(callback,'*(int *)((char *)p + 0xc) = b;', 'p->callback = b;')
     callback=once(callback,'*(int *)((char *)p + 0x10) = c;', 'p->arg = c;')
-    start+='\n'+find+'\n'+callback
+    start+='\n'+find+'\n'+callback+'\n'+script_layout.request(main,once)
     return player+'\n'+s+'\n'+start+'''
 void *duel_script_entry(unsigned slot,unsigned part) {
     Player *player=&data_02194340;

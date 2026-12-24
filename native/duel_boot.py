@@ -119,6 +119,8 @@ import duel_camera
 duel_camera.generate(main,out,once)
 import duel_gx
 duel_gx.generate(main,out,once)
+import script_layout
+script_layout.generate(main,out,once)
 import duel_script_display
 duel_script_display.generate(main,ov,out,once,regs)
 

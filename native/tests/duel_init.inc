@@ -73,7 +73,7 @@ static int verify_duel_init(void) {
 }
 
 /* Exercise the real allocator with both EUR scripts, in isolation. No
- * scripted object is updated or released by this end-of-process probe. */
+ * manual release of live objects or entry into the duel scene loop. */
 static void verify_script_pool(void) {
     typedef struct { const void *commands; unsigned kind; } Part;
     extern const Part *duel_script_parts(unsigned,unsigned *);
@@ -171,6 +171,32 @@ static void verify_script_pool(void) {
         }
     }
     CHECK(used==77);
+    {
+        extern int func_02023d88(void *);
+        _Alignas(8) unsigned char camera[248+8];
+        memset(camera,0x5a,sizeof camera);
+        CHECK(func_02023d88(camera));
+        for(unsigned i=0;i<144;i++) CHECK(camera[i]==0x5a);
+        for(unsigned i=248;i<sizeof camera;i++) CHECK(camera[i]==0x5a);
+        for(unsigned i=0;i<3;i++) {
+            short id;
+            memcpy(&id,camera+204+i*16,sizeof id);
+            CHECK(id==-1 && !(camera[207+i*16]&1));
+        }
+    }
+    {
+        extern int func_020240bc(void *);
+        void *entry=duel_script_entry(0,1);
+        for(int tick=0;tick<3;tick++) {
+            CHECK(func_020240bc(entry));
+            unsigned *at;
+            int timer;
+            memcpy(&at,entry,sizeof at);
+            memcpy(&timer,(char *)entry+sizeof at,sizeof timer);
+            printf("light tick %d wait %08x timer %d\n",tick,*at,timer);
+            CHECK((*at>>24)==0xf2 && timer==1);
+        }
+    }
     puts("Duel Script_Open / Start, all 79 entries in both scripts OK");
     extern void func_ov002_022a4250(int *);
     extern unsigned char data_ov002_022d1af8[];
@@ -325,6 +351,17 @@ static void verify_script_pool(void) {
         memcpy(&pc,slots[i],sizeof pc);
         CHECK(pc==commands[i]);
         for(unsigned j=0;j<i;j++) CHECK(slots[i]!=slots[j]);
+    }
+    if (replay) {
+        extern int ScriptObject_RunCommand(void *),ScriptObject_GetValue(void *,int);
+        for(unsigned i=77;i<87;i++) {
+            const unsigned *pc,*start=commands[i];
+            CHECK(start[0]==0xf5220043u+((i-77)&1) && start[1]==0x41000003u);
+            CHECK(!ScriptObject_RunCommand(slots[i]));
+            memcpy(&pc,slots[i],sizeof pc);
+            CHECK(pc==start+1 && ScriptObject_GetValue(slots[i],2)==(int)(start[0]&65535));
+        }
+        puts("Ten draw objects executed F5 and reached texture command 41");
     }
     puts("Duel 77 card commands, 112 independent PC slots and overflow OK");
 }
