@@ -42,9 +42,10 @@ for folder in opts.variant:
         variant[original]=path
 if variant:
     (out/'variants.tsv').write_text("original\tadapted\n"+"".join(f"{p}\t{v}\n" for p,v in sorted(variant.items())))
+from audit_cache import Batch
+opts.batch=Batch(opts)
 def compile_unit(p):
-    cmd=flags+["-c",str(variant.get(p,p)),"-o",str(obj(p))]
-    proc=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+    proc=opts.batch.compile(flags,variant.get(p,p),obj(p))
     stem(p).with_suffix(".log").write_text(str(proc.returncode)+"\n"+proc.stdout)
     return proc.returncode==0
 
@@ -155,3 +156,4 @@ if opts.closure:
     with tempfile.TemporaryDirectory(dir=out) as cc_cache:
         os.environ["ZIG_GLOBAL_CACHE_DIR"]=str(Path(cc_cache).resolve())
         closure.run(opts,flags,objects,support,defs,uses,records,sources,diagnostics)
+opts.batch.report()

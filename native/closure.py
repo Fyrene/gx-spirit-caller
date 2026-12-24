@@ -96,7 +96,7 @@ def run(opts,flags,objects,support,defs,uses,records,sources,diagnostics):
     def compile_one(unit):
         p=Path('..')/unit
         obj=dest/(unit.replace('/','_')+'.obj')
-        proc=subprocess.run(flags+['-c',str(p),'-o',str(obj)],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        proc=opts.batch.compile(flags,p,obj)
         obj.with_suffix('.log').write_text(proc.stdout)
         tags=set()
         for line in proc.stdout.splitlines():

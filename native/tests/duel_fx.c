@@ -9,7 +9,7 @@ extern void func_ov002_0229d258(void);
 short data_020bff80[2], data_020c1f80[2];
 int data_ov002_022d100c[2];
 _Alignas(8) char data_ov002_022d0f98[28];
-unsigned char host_oam[2048];
+extern unsigned char host_oam[2048];
 typedef struct { short v[12]; } Big;
 typedef struct { unsigned short v[4]; } Small;
 typedef struct { char pad[0x68]; short v[16]; } Obj;
@@ -25,7 +25,34 @@ extern void MTX_ScaleApply22(int *,int *,int,int);
 extern void FX_InvAsync(unsigned);
 extern long long FX_GetDivResultFx64c(void);
 void MI_Copy48B(const void *src,void *dst) { memmove(dst,src,48); }
+#include <nitro/mi.h>
+extern void SpriteList_HideAll(int);
+typedef struct { void *first,*second; } Buffers;
+Buffers data_02103d6c;
+extern unsigned long long _u32_div_f(unsigned,unsigned);
+static int check_memory(void) {
+    uint32_t words[258]={0};
+    data_02103d6c=(Buffers){words+1,(void *)0x07000400};
+    SpriteList_HideAll(1);
+    SpriteList_HideAll(2);
+    CHECK(!words[0] && !words[257]);
+    for (int i=1;i<=256;i++) CHECK(words[i]==0xc0);
+    CHECK(!memcmp(host_oam+1024,words+1,1024));
+    MI_CpuFill8(words+1,0x55,1024);
+    MIi_CpuClear16(0x1234,words+2,2);
+    CHECK(words[1]==0x55555555 && words[2]==0x55551234);
+    MIi_CpuCopyFast(words+1,(void *)0x06600000,1024);
+    MIi_CpuClearFast(0,words+1,1024);
+    MIi_CpuCopy16((void *)0x06600000,words+1,6);
+    CHECK(words[1]==0x55555555 && words[2]==0x1234 && !words[3]);
+    CHECK(_u32_div_f(0xffffffff,4)==0x33fffffffULL);
+    data_02103d6c=(Buffers){0};
+    return 0;
+}
+extern int check_duel_storage(void);
 int main(void) {
+    CHECK(check_memory()==0);
+    CHECK(check_duel_storage()==0);
     static short trig[8192];
     CHECK(duel_records_load("build/duel-records.bin"));
     FILE *f=fopen("build/duel-fx.bin","rb");
