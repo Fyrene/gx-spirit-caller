@@ -23,3 +23,16 @@ for i,name in enumerate(sys.argv[2:]):
     changed=[j+2 for j,(a,b) in enumerate(zip(expected,moves[:4],strict=True)) if a!=b]
     if any(a[:3]!=b[:3] or (i and a!=b) for a,b in zip(expected,moves[:4])):raise ValueError((expected,moves))
     print(name,'five draws, EUR intervals and sizes agree, subsequent card differences',changed)
+
+    # The second dispatch follows release of the first queued draw. The
+    # isolated test deliberately stresses all five previous effects together,
+    # so compare relative to the queue boundary, never to a global frame.
+    release=next(x for x in snapshots if x[0]>draws[-1][0] and not x[4])
+    expected_rival=[next(x for x in snapshots if x[14]==n) for n in range(1,6)]
+    expected_rival=[(x[0]-release[0],x[14],x[15],x[18]) for x in expected_rival]
+    rival=[tuple(map(int,s.split()[1:])) for s in Path(name).read_text().splitlines() if s.startswith('rival ')]
+    if len(rival)!=10 or rival[:5]!=rival[5:]:raise ValueError('host opponent mismatch')
+    if any(a[:3]!=b[:3] or (i and a!=b) for a,b in zip(expected_rival,rival[:5],strict=True)):
+        raise ValueError((expected_rival,rival))
+    print(name,'opponent draw timing and sizes agree, differing IDs',
+        [j+1 for j,(a,b) in enumerate(zip(expected_rival,rival[:5])) if a!=b])

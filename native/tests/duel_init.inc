@@ -361,7 +361,75 @@ static void verify_script_pool(void) {
             memcpy(&pc,slots[i],sizeof pc);
             CHECK(pc==start+1 && ScriptObject_GetValue(slots[i],2)==(int)(start[0]&65535));
         }
-        puts("Ten draw objects executed F5 and reached texture command 41");
+        extern int duel_probe_effect(void *),duel_active_scripts(void),Script_CountFrame(void);
+        extern unsigned char data_ov002_022d28fc[];
+        extern int duel_pending_matches(unsigned,void *,int,int,const char *);
+        extern void *duel_path_at(unsigned);
+        CHECK(duel_active_scripts()==7);
+        void *original[5];
+        for(unsigned i=0;i<5;i++){
+            memcpy(original+i,data_ov002_022d28fc+16*i,sizeof(void *));
+            CHECK(duel_probe_effect(original[i]));
+        }
+        CHECK(Script_CountFrame());
+        for(unsigned i=77;i<87;i++) {
+            unsigned *at;
+            memcpy(&at,slots[i],sizeof at);
+            CHECK(*at==0xf2000004);
+        }
+        for(unsigned i=0;i<2;i++)
+            CHECK(duel_pending_matches(i,(void *)slots[85+i],0x5800+0x400*i,0x2a00,duel_path_at(67+i)));
+        CHECK(duel_pending_matches(2,NULL,0,0,NULL));
+        for(unsigned i=1;i<=8;i++) {
+            for(unsigned j=0;j<5;j++) CHECK(duel_probe_effect(original[j]));
+            CHECK(Script_CountFrame());
+            printf("group tick %u %d\n",i,duel_active_scripts());
+        }
+        CHECK(duel_active_scripts()==2);
+        for(unsigned i=0;i<5;i++) {
+            void *active;
+            memcpy(&active,data_ov002_022d28fc+16*i,sizeof active);
+            CHECK(!active && !data_ov002_022d28fc[16*i+8]);
+        }
+        puts("Original group update, deferred card motion and automatic closure OK");
+        extern void func_ov002_0229e194(void *),func_ov002_0229e844(void *);
+        extern int func_ov002_022bbcb4(char *);
+        unsigned char *opponent=data_ov002_022cf16c+0x868;
+        CHECK(!opponent[12] && opponent[16]==64);
+        unsigned started=0;
+        for(unsigned tick=1;tick<=64;tick++) {
+            for(int side=0;side<2;side++) {
+                func_ov002_0229e194(data_ov002_022d1410+0x3e0+side*0xcc);
+                for(int pile=0;pile<4;pile++)
+                    func_ov002_0229e844(data_ov002_022d1410+0x280+side*0xb0+pile*44);
+            }
+            memcpy(&mode,data_ov002_022d1b7c+8+0xc54,4);
+            if(mode==12) {
+                CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+                started++;
+            } else CHECK(!mode);
+            for(unsigned j=0;j<16;j++) {
+                void *obj;
+                memcpy(&obj,data_ov002_022d28fc+16*j,sizeof obj);
+                if(obj) CHECK(duel_probe_effect(obj));
+            }
+            CHECK(Script_CountFrame());
+            unsigned hand=opponent[12],card;
+            memcpy(&card,opponent+0x260,4);
+            if(data_ov002_022ce950[0x808] || data_ov002_022ce950[0x80c])
+                Ov002_RunCommandQueue();
+            if(opponent[12]!=hand) {
+                unsigned id;
+                memcpy(&id,data_ov002_022d1b7c+8+0xc5c,4);
+                CHECK(opponent[12]==hand+1 && !memcmp(opponent+0x120+4*hand,&card,4));
+                printf("rival %u %u %u %u\n",tick,opponent[12],opponent[16],id);
+            }
+            if(!data_ov002_022ce950[0x808] && !data_ov002_022ce950[0x80c] &&
+                duel_active_scripts()==2) break;
+        }
+        CHECK(started==5 && opponent[12]==5 && opponent[16]==59);
+        CHECK(duel_active_scripts()==2 && !data_ov002_022ce950[0x80c]);
+        puts("Both opening hands and ten close callbacks OK");
     }
     /* Independent unit inputs for the shared camera/card motion helpers.
      * The playthrough never calls this test or advances its clock here. */

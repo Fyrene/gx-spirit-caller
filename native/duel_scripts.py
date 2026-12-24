@@ -88,6 +88,9 @@ def generate(image,base,rom):
     (out/'duel-commands.bin').write_bytes(buf)
     with (out/'duel-command-index.inc').open('w') as f:
         print(f'extern unsigned char duel_commands[{len(buf)}];',file=f)
+        configs=0x020cdd30
+        if ends[configs]-configs!=17*44+4 or word(configs+17*44):raise ValueError('card configuration array')
+        print(f'#define CONFIG_BASE (duel_commands+{offsets[configs]})',file=f)
         print(f'#define COMMAND_CRC {zlib.crc32(buf)}u',file=f)
         print('static const struct Edge edges[]={',file=f)
         for src,(key,dst) in sorted(edges.items()):

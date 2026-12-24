@@ -1,6 +1,6 @@
 """Kind 3 script pool. Use the PC owner's actual C view for every stride."""
 from pathlib import Path
-import script_layout
+import script_layout,script_card
 
 def generate(main,out,once,object_source):
     # Share S8 with Object3d_Init. The old linker labels are interior
@@ -16,6 +16,7 @@ def generate(main,out,once,object_source):
     types=runner[first:last]
     types=once(types,'u32 *pc; int timer; char pad8[0x64];',script_layout.prefix()+'int pad68;')
     types=once(types,'typedef struct { u32 a,b,c; } Entry;', '')
+    types=script_card.adapt(types,once)
     pool=once(pool,'typedef struct { int active; char rest[0x168]; } Entry;',types+'typedef Obj Entry;')
     pool=once(pool,'typedef struct { Entry *entries; int count; } Pool;', '')
     pair=(main/'func_02026f78.c').read_text()
@@ -52,14 +53,14 @@ _Static_assert(offsetof(S8,f6)==6 && offsetof(Pool,pairs)==offsetof(Pool,work)+3
     # Release calls into unported object teardown. Keep it inaccessible.
     pool=once(pool,'int func_020244e8(void)','static int func_020244e8(void)')
     (out/'duel-card-pool.c').write_text(pool+'\n'+body+'''
-_Static_assert(offsetof(Obj,values)==12 && offsetof(Obj,w6c)==148,"script value offset");
+_Static_assert(offsetof(Obj,values)==12 && offsetof(Obj,w6c)==152,"script value offset");
 int duel_card_pool_ready(void) {
     Pool *p=&data_0219a8ec;
     return p->work.byte0==5 && p->work.half4==128 && p->work.half6==128 &&
         p->pairs[0].a==gObject3dState.f0 && p->pairs[0].b==gObject3dState.f6 &&
         p->pairs[1].a==64 && p->pairs[2].a==64 && !p->counter;
 }
-''')
+'''+script_card.generate(main,out,once))
 
 def lights(main,out,once):
     # The context used by the light command runner owns both PC and slots.

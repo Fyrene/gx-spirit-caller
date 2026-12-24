@@ -68,3 +68,8 @@ unsigned *duel_script_header(unsigned index) {
     if (index<80) return data_ov002_022cd090[index-2].header;
     return NULL;
 }
+
+const void *duel_config_at(const unsigned *operand,int n) {
+    if ((unsigned)n>=17 || duel_command_ref(operand)!=CONFIG_BASE) return NULL;
+    return CONFIG_BASE+n*44;
+}

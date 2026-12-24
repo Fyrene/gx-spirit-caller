@@ -1,13 +1,15 @@
 """Keep the path table in the shared script owner. Only the first two
 members of the display object are native pointers. Its 69 entries stay put."""
 def generate(main,ov,out,once,regs,motion):
-    shared=(main/'Script_InitShared.c').read_text()
-    shared=once(shared,'char pad10b4[0x23f4];','char pad10b4[0x23f4]; void *handles[69];')
+    import script_request
+    requests=script_request.generate(main,out,once)
+    shared='#include "script-request.h"\n'+(main/'Script_InitShared.c').read_text()
+    shared=once(shared,'char pad10b4[0x23f4];','char pad10b4[0x23f4]; void *handles[69]; Requests queue;')
     shared=once(shared,'int unk0;', 'unsigned int unk0;')
     setter=(main/'Script_SetPath.c').read_text()
     setter=setter[setter.index('int Script_SetPath('):]
     setter=once(setter,'int idx, int b) {','int idx, void *b) {\n    if ((unsigned)idx>=69) return 0;')
-    (out/'duel-shared.c').write_text(shared+motion+setter+'''
+    (out/'duel-shared.c').write_text(shared+motion+requests+setter+'''
 void *duel_path_at(unsigned i) {
     return i<69?gScriptShared.handles[i]:0;
 }
