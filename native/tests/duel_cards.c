@@ -6,7 +6,6 @@
 #include "duel_card_tables.h"
 #include <stdlib.h>
 extern int duel_live_bytes(unsigned);
-DuelCardTables *gCardData;
 static struct { DuelCardTables data; unsigned long long guard; } owner;
 static uint32_t properties[1460][2];
 static uint16_t ids[3040];
@@ -103,6 +102,46 @@ int load_card_views(void) {
     VERIFY(duel_live_bytes(0)==11680+6080+5844+11688+30732+2920+2384+24464);
     return 1;
 }
+extern void MonsterPicture_SetWork(void **),MonsterPicture_LoadIndex(void),MonsterPicture_FreeIndex(void);
+extern void *Card_ReadText(int);
+extern int data_0219a948[256];
+extern void *duelPictureIndex;
+static int check_card_readers(void) {
+    int before=duel_live_bytes(0);
+    unsigned char mini[7368],span[1024];
+    static unsigned char text[286984];
+    FILE *f=fopen("build/monmini_index.bin","rb");
+    VERIFY(f && fread(mini,1,sizeof mini,f)==sizeof mini && !fclose(f));
+    f=fopen("build/CARD_Desc_F.bin","rb");
+    VERIFY(f && fread(text,1,sizeof text,f)==sizeof text && !fclose(f));
+    struct { uint64_t low; void *slot; uint64_t high; } guard;
+    memset(&guard,255,sizeof guard);
+    MonsterPicture_SetWork(&guard.slot);
+    VERIFY(!guard.slot && guard.low==UINT64_MAX && guard.high==UINT64_MAX);
+    for (int j=0;j<2;j++) {
+        MonsterPicture_LoadIndex();
+        VERIFY(guard.slot && !memcmp(guard.slot,mini,sizeof mini));
+        VERIFY(duel_live_bytes(0)==before+(int)sizeof mini);
+    }
+    MonsterPicture_FreeIndex();
+    VERIFY(!guard.slot && guard.low==UINT64_MAX && guard.high==UINT64_MAX);
+    MonsterPicture_SetWork(&duelPictureIndex);
+    MonsterPicture_LoadIndex();
+    VERIFY(duelPictureIndex && !memcmp(duelPictureIndex,mini,sizeof mini));
+    for (int i=0;i<3040;i++) {
+        int idx=2*ids[i]+1,a=gCardData->name_offsets[idx],b=gCardData->name_offsets[idx+2];
+        VERIFY(a>=0 && a<=b && b<=sizeof text && b-a<=sizeof span);
+        memset(span,0x5a,sizeof span);
+        memcpy(span,text+a,b-a);
+        memset(data_0219a948,0x5a,sizeof data_0219a948);
+        VERIFY(Card_ReadText(4000+i)==data_0219a948 && !memcmp(data_0219a948,span,sizeof span));
+    }
+    MonsterPicture_FreeIndex();
+    MonsterPicture_FreeIndex();
+    VERIFY(!duelPictureIndex && duel_live_bytes(0)==before);
+    puts("3040 description reads and two independent miniature index owners OK");
+    return 1;
+}
 int check_card_views(void) {
     extern int check_decks(void); VERIFY(check_decks());
     VERIFY(check_dialog());
@@ -113,6 +152,7 @@ int check_card_views(void) {
     VERIFY(ok && !Card_GetIndex(0) && !Card_GetIndex(3999) && !Card_IsMonster(0));
     extern int check_random_decks(void); VERIFY(check_random_decks());
     VERIFY(check_genre());
+    VERIFY(check_card_readers());
     unsigned monsters=0,spells=0;
     for (int i=0;i<3040;i++) {
         int id=4000+i;

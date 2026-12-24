@@ -31,7 +31,7 @@ void *File_Load(const char *name,int align,int group) {
  * original File structure is byte-addressed and only word aligned. */
 void Task_Invoke(void *p) { Task_InvokeLocked(p); }
 char data_020c6af4[]="bin/GAME_Indx_#.bin",data_020c6b08[]="bin/GAME_Text_#.bin";
-int data_0219a948[256];
+extern int data_0219a948[256];
 static FILE *stream(void *file) {
     FILE *f;
     memcpy(&f,file,sizeof f);

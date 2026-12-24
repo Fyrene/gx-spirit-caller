@@ -643,11 +643,11 @@ ressources, variantes générées et résultats restent locaux.
 | Mesure | Témoin | Lot x64 |
 | --- | ---: | ---: |
 | Objets de l’overlay sur 3 788 | 3 724 | 3 788 |
-| Unités compilées sans adaptation locale du C | 3 668 | 3 461 |
+| Unités compilées sans adaptation locale du C | 3 668 | 3 460 |
 | Fonctions globales hors 31 adaptateurs de sélection | 3 701 | 3 765 |
 | Imports bloqués par la compilation de l’overlay | 62 | 0 |
-| Imports après résolution transitive | 392 | 300 |
-| Appels signalés par le contrôle de signatures | 639 / 12 662 | 533 / 13 215 |
+| Imports après résolution transitive | 392 | 298 |
+| Appels signalés par le contrôle de signatures | 639 / 12 662 | 529 / 13 211 |
 
 Les 55 imports classés pointer/width se répartissent entre signatures,
 adresses, stockage partagé et fonctions de rappel. Par exemple le curseur
@@ -657,7 +657,7 @@ références correspondent à 31 fonctions. Deux ont été exercées par le
 test de sélection. Six déclarations absentes et un en-tête SDK manquant
 expliquent les sept autres échecs importés. Deux unités supplémentaires
 hors de ces imports compilent également. Le partage des données principales apporte 32 résolutions de plus.
-La disparition de 94 imports
+La disparition de 96 imports
 expose DuelBackground_Run et data_020ce390. Le gestionnaire de chargement
 du duel requiert une adresse de carte graphique sur 64 bits.
 
@@ -679,6 +679,18 @@ langue française. Elle vérifie les 3 040 recherches et deux libérations
 consécutives. Les chemins du banc sont privés. L’exécutable interactif
 n’utilise pas ce lecteur de fichiers de test.
 
+Le lecteur de descriptions utilise la seconde colonne des 1 461 paires
+d’offsets EUR. La sonde compare les 3 040 lectures au fichier français,
+y compris les octets non modifiés du tampon partagé de 1 024 octets.
+Le second propriétaire reçoit l’index de 614 miniatures. Le pointeur
+du fichier et l’adresse de sa case restent entiers sur les deux hôtes.
+Deux cases, un rechargement et une double libération sont vérifiés.
+Le lot passe ainsi de 300 à 298 imports et de 533 à 529 alertes.
+Le démarrage graphique 0229a19c conserve des accès directs aux registres.
+Seuls les lecteurs sont exécutés dans ce test. Le relevé brut utilise
+encore la version DS de Duel_RunScene, tandis que le parcours natif
+emploie sa variante typée. Leurs diagnostics ne sont pas interchangeables.
+
 Les 66 étiquettes du stockage de scène et de sauvegarde sont positionnées
 d’après les symboles EUR, les fragments BSS et trois tailles de définitions C.
 Les deux vues de la table de restrictions sont séparées de deux octets.
@@ -691,11 +703,11 @@ entrées 56, 99 et 105 pointent vers deck/011.ydc, absent de la ROM EUR
 vérifiée. Aucune substitution. Les 141 autres sont lues, comparées
 octet par octet, avec nom français lu à la demande puis en mémoire.
 
-Sur ce relevé avec cache et six tâches, le témoin prend 5,07 s pour
-4 596 objets réutilisés et 146 compilations. Le lot prend 6,19 s pour
-4 656 réutilisations et 82 compilations. Les graphes diffèrent. Ce test
+Sur ce relevé avec cache et six tâches, le témoin prend 4,89 s pour
+4 596 objets réutilisés et 146 compilations. Le lot prend 5,98 s pour
+4 639 réutilisations et 83 compilations. Les graphes diffèrent. Ce test
 ne démontre pas une réduction du temps total. Il reste 103 données EUR
-sans propriétaire, 68 données en assembleur et 129 autres imports.
+sans propriétaire, 66 données en assembleur et 129 autres imports.
 
 Comparaison indépendante du deck adverse, toujours depuis native.
 

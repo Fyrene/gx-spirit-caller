@@ -48,6 +48,9 @@ extern void Fill32(int,void *,unsigned);
     Path('build/card-views.c').write_text('#include "duel_card_tables.h"\n'+'\n'.join((idx,prop,dialog,name,inverse,order))+'\n')
 
 def adapt(p,s):
+    if p.stem=="func_ov002_0229a19c":
+        from duel_readers import adapt as adapt_init
+        return adapt_init(s)
     if 'Card_GetName(' not in s and 'Ov002_FormatText(' not in s:return s
     s='#include <stdint.h>\n'+s
     s=s.replace('extern int Card_GetName(', 'extern char *Card_GetName(')

@@ -46,3 +46,5 @@ import duel_main_storage
 duel_main_storage.generate(image,base)
 import duel_scene
 duel_scene.generate(image,base)
+import duel_readers
+duel_readers.generate(image,base,rom,read_file)

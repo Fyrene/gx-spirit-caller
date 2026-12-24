@@ -27,7 +27,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/card-views.c build/duel-main.S build/deck-random.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/card-views.c build/card-life.c build/card-readers.c build/GameText_Get.c build/duel-main.S build/deck-random.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -102,3 +102,4 @@ common += build/duel-main.S build/deck-random.c tests/duel_random.c
 common += $(addprefix ../src/main/,$(addsuffix .c,Card_GetOwnedCount Card_GetDeckLimit Card_GetFrame Card_IsFusion Save_IsGameCleared GetSystemWork gCardTableLength func_020a991c data/data_02102aa0))
 common += build/duel-scene.c build/link-kind.c tests/duel_scene.c
 common += $(addprefix ../src/main/,$(addsuffix .c,Link_GetKind func_020aaddc Duelist_AddToRecord Duelist_CountDuel Duelist_GetDuelsToday Duelist_GetPerson Duelist_IsSpirit SysWork_SetDuelResult))
+common += build/card-readers.c ../src/main/data/data_020c6a4c.c ../src/main/data/data_020c6b58.c
