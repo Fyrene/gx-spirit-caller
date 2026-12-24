@@ -1,7 +1,7 @@
 # Used only in the private archive. The default comparison retains all guards.
 include Makefile
-local_sources = runtime_abi.c oam.c window.c io_clock.c video_memory.c host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
-variant = $(addprefix build/variant/,$(local_sources)) build/island_prepare.c build/island_arrival.c build/island_transition.c build/island_exit.c build/island_story.c $(filter-out $(local_sources) ../src/main/func_02018a2c.c ../src/main/func_0201bddc.c build/ov011_021cffe4.c build/ov011_021cf640.c build/ov011_021cfbcc.c build/ov011_021d0938.c build/ov011_021d0ffc.c build/0201c6a0.c build/020186c8.c,$(CORE)) $(CM_SRC) $(filter-out choice_runtime.c build/choice_tick.c,$(PLAY_CHOICE)) build/variant/choice_tick.c build/variant/choice_runtime.c ../../../island_io.c
+local_sources = script_vm.c runtime_abi.c oam.c window.c io_clock.c video_memory.c host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
+variant = $(addprefix build/variant/,$(local_sources)) build/island_prepare.c build/island_arrival.c build/island_transition.c build/island_exit.c build/island_story.c $(filter-out $(local_sources) ../src/main/func_02018a2c.c ../src/main/func_0201bddc.c build/ov011_021cffe4.c build/ov011_021cf640.c build/ov011_021cfbcc.c build/ov011_021d0938.c build/ov011_021d0ffc.c build/02000fc8.c build/0201c6a0.c build/020186c8.c,$(CORE)) $(CM_SRC) $(filter-out choice_runtime.c build/choice_tick.c,$(PLAY_CHOICE)) build/variant/choice_tick.c build/variant/choice_runtime.c ../../../island_io.c
 build/island_prepare.c build/island_arrival.c build/island_transition.c build/island_exit.c build/island_story.c &: ../../../trigger_build.py
 	python3 -B ../../../trigger_build.py --island
 build/island: $(CORE_DEPS) build/island_prepare.c build/island_arrival.c build/island_transition.c build/island_exit.c build/island_story.c ../../../build/init-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a ../../../island_io.c
@@ -59,3 +59,4 @@ build/variant/choice_tick.c: ../../../choice_window.py ../src/overlay000/func_ov
 	python3 -B ../../../choice_window.py --island
 build/island build/win64/island.exe: ../../../build/effect.inc
 build/variant/runtime_abi.c: build/variant/runtime_div.c
+build/variant/script_vm.c: build/vm_1444.inc

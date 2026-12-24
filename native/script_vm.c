@@ -45,8 +45,22 @@ static int valid_path(const struct Instruction *code,unsigned count,int pc,int s
                 --sp;
             } else if (ins.a || !sp || !previous_literal || code[pc-2].a==INT32_MIN) return 0;
             break;
-        case 5: return (unsigned)ins.b<54 && data_ov000_021b68ec[ins.b] && sp>=args[ins.b];
-        case 6: // Command 11 reads the selection and takes no arguments.
+        case 5:
+#ifdef GX_MAP_QUEUE
+            if (ins.b==38 && (args[38]!=2 || pc<3 || code[pc-3].op!=0 ||
+                (unsigned)code[pc-3].a>=32 || !previous_literal)) return 0;
+            if (ins.b==39) return 0;
+#endif
+            return (unsigned)ins.b<54 && data_ov000_021b68ec[ins.b] && sp>=args[ins.b];
+        case 6: // Expressions consume their arguments and push one result.
+#ifdef GX_MAP_QUEUE
+            if (ins.b==39) {
+                if (!data_ov000_021b68ec[39] || args[39]!=1 || sp<1 || !previous_literal ||
+                    (unsigned)code[pc-2].a>=32) return 0;
+                break;
+            }
+#endif
+            // Command 11 reads the selection and takes no arguments.
             if (ins.b!=11 || !data_ov000_021b68ec[11] || args[11]) return 0;
             ++sp;
             break;

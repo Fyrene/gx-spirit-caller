@@ -48,3 +48,18 @@ static unsigned require_script(const char *path,int alignment,int flags) {
 #define Ov000_StartScript func_ov000_021b12a4
 #include "../src/overlay000/Ov000_RunScriptFile.c"
 #include "build/story_handle.inc"
+
+// The same save field used by Story_PrepareScript, 32 words before
+// data_02105904. The handlers stay private to these checked entry points.
+extern unsigned char *native_save_base(void);
+#define data_02105884 ((int *)(native_save_base()+(0x02105884-0x02104f4c)))
+#include "../src/overlay000/Ov000_CmdSetFlag.c"
+#include "../src/overlay000/Ov000_CmdGetFlag.c"
+int story_get_flag(int *args) {
+    if ((unsigned)args[0]>=32) return trigger_missing("GetFlag index");
+    return Ov000_CmdGetFlag(args);
+}
+int story_set_flag(int *args) {
+    if ((unsigned)args[0]>=32) return trigger_missing("SetFlag index");
+    return Ov000_CmdSetFlag(args);
+}

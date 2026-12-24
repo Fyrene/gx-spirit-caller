@@ -22,6 +22,9 @@ if exe.suffix=='.nds':
         def read(off):return c_uint32.from_address(ram+off).value
         scene=read(0x1040ac+0xb64)
         now=(scene,read(0x1040ac+0xb6c))
+        if scene==52 and (last is None or last[0]!=52):
+            print('duel-setup',t,*(read(0x1040ac+o) for o in
+                (0xb84,0xb88,0xba0,0xbbc,0xbc0,0xbc4,0xbc8,0xc38,0xc40,0xc44,0xc48)),flush=True)
         if scene==4:
             now+=(read(0x1d426c),read(0x1d4270),read(0x1d42b0)&0x1fff,
                   read(0x1d427c)&7,(read(0x1d4294)>>10)&255,read(0x1c8c40+0xfa8))
@@ -37,7 +40,7 @@ else:
         log.seek(0)
         for line in log:
             s=line.decode(errors='replace')
-            if s.startswith(('Unsupported','Unported','BYSC selected','Unbound')) or (
+            if s.startswith(('duel-setup ','Unsupported','Unported','BYSC selected','Unbound')) or (
                 s.startswith(('map-state ','radar-state ','state ')) and int(s.split()[1])>=42650):
                 print(s,end='')
     print('exit',result.returncode)

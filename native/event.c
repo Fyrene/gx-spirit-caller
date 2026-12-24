@@ -125,6 +125,9 @@ int event_open(void) {
     data_ov000_021b68ec[7]=name_entry;
 #ifdef GX_MAP_QUEUE
     extern int next_day_script(int *),room_bottom_script(int *),Ov000_CmdSetFold(int *);
+    extern int story_get_flag(int *),story_set_flag(int *);
+    data_ov000_021b68ec[38]=story_set_flag;
+    data_ov000_021b68ec[39]=story_get_flag;
     data_ov000_021b68ec[14]=next_day_script;
     data_ov000_021b68ec[17]=Ov000_CmdSetFold;
     data_ov000_021b68ec[24]=room_bottom_script;

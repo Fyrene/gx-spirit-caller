@@ -477,6 +477,21 @@ static int trace_frames(void) {
             int pc=script_pc();
             if (pc!=previous || (selection>>24)) fprintf(stderr,"state %d %d %u %u\n",tick,pc,selection>>24,(selection>>12)&15);
 #ifdef GX_MAP_QUEUE
+            if (map_trace) {
+                const unsigned char *base=(const unsigned char *)&data_021040ac;
+                int scene;
+                memcpy(&scene,base+0xb64,4);
+                if (scene==52) {
+                    static const unsigned words[]={0xb84,0xb88,0xba0,0xbbc,0xbc0,0xbc4,0xbc8,0xc38,0xc40,0xc44,0xc48};
+                    fprintf(stderr,"duel-setup %d",tick);
+                    for (unsigned k=0;k<sizeof words/sizeof words[0];k++) {
+                        unsigned value;
+                        memcpy(&value,base+words[k],4);
+                        fprintf(stderr," %u",value);
+                    }
+                    fputc('\n',stderr);
+                }
+            }
             if (map_trace && dispatched_overlay()==12) {
                 extern int room_internal_step(void),room_internal_object(void);
                 fprintf(stderr,"room-local %d %d %d\n",tick,room_internal_step(),pc);

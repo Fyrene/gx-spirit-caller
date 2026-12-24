@@ -274,6 +274,32 @@ static void check_read_task(void) {
     }
     puts("Three long and short native card tasks preserve stack and consume each interval once");
 }
+static int shared_word(unsigned off) {
+    int word;
+    CHECK(off+4<=sizeof data_021040ac);
+    memcpy(&word,(char *)&data_021040ac+off,4);
+    return word;
+}
+static void check_deck_setup(void) {
+    extern void Duel_SetUpStory(int,int,int),func_020125ac(int);
+    extern int Duelist_ChooseDeck(int,int),func_02011a94(int);
+    static const int chapters[]={1,3,7,18,24,34,40};
+    static const int decks[]={0,1,2,3,3,3,4};
+    for (int i=0;i<7;i++) {
+        data_02104f4c.chapter=chapters[i];
+        CHECK(func_02011a94(Story_GetChapter())==i);
+        CHECK(Duelist_ChooseDeck(1,0)==decks[i]);
+        Duel_SetUpStory(1,2,19);
+        CHECK(!shared_word(0xba0) && !shared_word(0xbbc) && shared_word(0xbc0)==1);
+        CHECK(shared_word(0xb84)==19 && shared_word(0xb88)==2);
+        CHECK(!shared_word(0xbc4) && shared_word(0xbc8)==decks[i]);
+        CHECK(!shared_word(0xc40) && shared_word(0xc44)==1 && shared_word(0xc48)==2);
+    }
+    func_020125ac(1);
+    CHECK(shared_word(0xbbc)==1 && shared_word(0xbc0)==38 && shared_word(0xbc4)==-1);
+    CHECK(shared_word(0xc40)==1 && shared_word(0xb84)==1);
+    puts("Seven original deck thresholds and both scene setup callers OK");
+}
 int main(void) {
     check_read_task();
     extern int check_room_shared(void);
@@ -289,6 +315,20 @@ int main(void) {
     memcpy(music,(char *)&data_021040ac+0xb7c,sizeof music);
     CHECK(music[0]==71 && music[1]==90 && data_021040ac.choice==7);
     CHECK(host_pressed_keys()==128 && data_02104f4c.language==1);
+    extern int story_get_flag(int *),story_set_flag(int *);
+    unsigned char *flags=native_save_base()+0x938;
+    unsigned char snapshot[136];
+    memcpy(snapshot,flags-4,sizeof snapshot);
+    for (int i=0;i<32;i++) CHECK(story_set_flag((int[]){i,100+i}));
+    for (int i=0;i<32;i++) {
+        int word;
+        memcpy(&word,flags+4*i,4);
+        CHECK(word==100+i && story_get_flag(&i)==word);
+    }
+    CHECK(!memcmp(snapshot,flags-4,4) && !memcmp(snapshot+132,flags+128,4));
+    memcpy(flags-4,snapshot,sizeof snapshot);
+    puts("32 story flags round trip and adjacent words OK");
+    check_deck_setup();
     memset(&data_021040ac,0,sizeof data_021040ac);
     host_controls((Input){0});
     for (int i=0;i<256;i++) for (int place=0;place<3;place++) {
