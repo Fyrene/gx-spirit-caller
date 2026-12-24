@@ -13,7 +13,7 @@ OV := ../src/overlay002
 DUEL := func_ov002_022592b8 func_ov002_0225929c func_ov002_022ae718
 DUEL += func_ov002_021b3c10 func_ov002_021b02f0 func_ov002_021b04c8 Card_HasSameName
 include pc/reaction_units.mk
-UNITS := card_assets card_lookup card_readers reaction reaction_text duel_queries outcome input selection turn draw_phase discard $(DUEL) $(reaction_units)
+UNITS := card_assets card_lookup card_readers reaction reaction_text reaction_step duel_queries outcome input selection turn draw_phase discard $(DUEL) $(reaction_units)
 vpath %.c pc $(OV) ../src/main tests
 .PHONY: all windows test test-windows
 all: $(OUT)/host/pc-check

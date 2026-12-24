@@ -1,6 +1,6 @@
 /* Local branch of 02244fe4. The two indexed tables in the original
  * share storage with first and value and use one-based indices. */
-#include "reaction.h"
+#include "reaction_step.h"
 
 void pc_queue_reaction(PcReactions *queue, int turn_player, int kind, u32 value)
 {
@@ -46,4 +46,11 @@ unsigned pc_reaction_payload(const PcReactions *queue, u16 words[1 + 3 * REACTIO
         words[pos++] = (u16)(queue->value[i] >> 16);
     }
     return pos;
+}
+
+/* Mode 2 of 0229f9a4, before allocating or touching a window. */
+int pc_offer_message(int preference, unsigned options)
+{
+    int side = (preference == 2) - (preference == 3);
+    return !((side < 0 && options < 3) || (side <= 0 && options < 2));
 }

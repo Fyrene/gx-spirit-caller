@@ -57,7 +57,7 @@ de données ne doivent pas produire des corps de fonctions métier.
 draw_phase.c et discard.c contiennent les fonctions complètes de
 pioche et de défausse, également compilées directement par la sonde
 mixte. Le test autonome exerce la décision de l'étape 5. La sonde
-parcourt les étapes 0 à 6 de l'ouverture. Les branches conditionnelles
+parcourt les étapes 0 à 9 de l'ouverture. Les branches conditionnelles
 de défausse et les effets de cartes restent à vérifier.
 
 duel_queries.c et outcome.c remplacent les quatre transformations
@@ -74,7 +74,7 @@ et la mise en forme des mots du paquet. legacy_duel.c contrôle les
 positions des deux tables et des quatre entiers du gestionnaire.
 Le test autonome vérifie blocage, saturation, changement de joueur et
 ordre des mots. Le parcours isolé atteint la demande 25 du joueur 0.
-Le gestionnaire complet et le transport réseau restent hors service.
+Les actions du gestionnaire et le transport réseau restent incomplets.
 
 ## Tables communes des cartes
 
@@ -94,3 +94,10 @@ pointeurs de chaînes. Les tests fx comparent 24 textes construits
 aux entrées DLG françaises, pour deux joueurs et quatre combinaisons
 de bits des événements 6 et 25 et le cas sans réponse. Ce contrôle
 ne vérifie ni la disponibilité des réponses ni le dessin de la fenêtre.
+
+Le gestionnaire 022465d4 de reaction_step.c traite les deux réponses
+après la pioche. Le mode 2 de 0229f9a4 filtre l'ouverture du panneau
+selon la préférence et les options. Les 16 combinaisons du filtre
+sont testées. Pour ces mains aucune fenêtre n'est demandée. La sonde
+échoue explicitement si le moteur demande la fenêtre, la décision IA,
+la liste ou l'une des quatre actions non reliées de PcReactionActions.

@@ -721,8 +721,23 @@ static void verify_script_pool(void) {
                     CHECK(t < 40);
                     continue;
                 }
-                if(row[12]==6 && !getenv("GX_TEST_REACTION")) break;
-                if(row[12]==6 && !data_ov002_022ce950[0x80c] && duel_active_scripts()==2) break;
+                if (getenv("GX_TEST_REACTION")) {
+                    extern unsigned char data_ov002_022ce288[];
+                    const unsigned char *events = data_ov002_022ce288;
+                    printf("response %u",t);
+                    for(unsigned j=0;j<9;j++) {
+                        unsigned value;
+                        memcpy(&value,(j<7?data_ov002_022cf16c:data_ov002_022ce950)+fields[j],4);
+                        printf(" %u",value);
+                    }
+                    printf(" %u %u %u %u %u\n", row[0x1d1c], events[0x680], events[0x684],
+                            events[0x688], events[0x5dc]);
+                    if(row[0x1d1c]==2) {
+                        CHECK(!row[0x1d20] && !events[0x688] && !events[0x5d4]);
+                        break;
+                    }
+                    CHECK(t<40);
+                } else if(row[12]==6) break;
             }
             CHECK(row[12]==6 && row[16]==34 && !memcmp(&sixth,row+0x120+5*4,4));
             if(getenv("GX_TEST_REACTION")) CHECK(!data_ov002_022ce950[0x80c] && duel_active_scripts()==2);

@@ -1348,7 +1348,7 @@ parcours à graine naturelle dans cette sonde en retrouve 63. Les
 champs 15 à 17 diffèrent à chaque relevé, dont la dernière carte
 4012 au lieu de 4031. Le comparateur renvoie donc 1. Retarder A de
 sept mises à jour conserve la carte naturelle. Ajouter GX_TEST_REACTION=1
-poursuit jusqu'à l'arrêt explicite dans 022465d4. Le jeu principal
+poursuit les deux réactions jusqu’à la fin de la pioche. Le jeu principal
 reste arrêté avant 0229a98c.
 
 Avec GX_TEST_REACTION_SCAN=1 en plus de GX_TEST_SIXTH=1 et
@@ -1360,3 +1360,23 @@ L'événement 25 est demandé avant le transfert effectif de la carte.
 Sur Linux et Wine au troisième relevé, la valeur associée est 22 en
 naturel, 18 à compteur égal et 22 avec A retardé. Les quatre réponses
 sont nulles à chaque essai. Ces relevés ne sont pas une référence EUR.
+
+### Réactions de la phase de pioche
+
+Utiliser GX_TEST_QUEUE=1 GX_TEST_SIXTH=1 GX_TEST_REACTION=1 sans
+GX_TEST_REACTION_SCAN. Réunir dans chaque journal les sorties Linux
+puis Wine. Ajouter GX_TEST_MATCHED=1 pour le témoin seul ou
+GX_TEST_DELAY_KEY=1 pour la confirmation retardée seule. Lancer
+
+```sh
+python3 -B tests/compare_reactions.py build/{core-eur,queue-eur,response-natural,response-matched,response-delayed}.log
+```
+
+De 44 362 à 44 384, les trois variantes retrouvent 207/207 valeurs
+du cœur. Le journal EUR core ne publie que les changements. Les
+552 valeurs de la file concordent au compteur témoin, 483 en naturel
+(écarts sur les champs 15 à 17, statut de sortie 1). Les colonnes
+supplémentaires de response contrôlent localement le passage par les
+événements 25 et 1, la priorité des deux joueurs et turnStep 2.
+Elles n'ont pas d'oracle indépendant. La sonde s'arrête à l'entrée de
+02267fd4. L'application reste à l'entrée de 0229a98c.

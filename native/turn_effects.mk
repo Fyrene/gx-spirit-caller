@@ -101,4 +101,4 @@ enc_main += func_ov002_022aead0 func_ov002_022aeb60 func_ov002_022aebec func_ov0
 enc_main += func_ov002_022aec74 func_ov002_022aed20 func_ov002_022b84c0
 enc_main += pc/input pc/reaction pc/duel_queries pc/outcome pc/turn pc/selection pc/draw_phase pc/discard pc/legacy_duel
 include pc/reaction_units.mk
-enc_main += $(reaction_units) pc/reaction_text
+enc_main += $(reaction_units) pc/reaction_text pc/reaction_step

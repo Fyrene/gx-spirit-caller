@@ -2,7 +2,7 @@
  * themselves have no dependency on the overlay storage manifest. */
 #include "duel_commands.h"
 #include "input.h"
-#include "reaction.h"
+#include "reaction_step.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -101,4 +101,16 @@ void func_ov002_02244fe4(int kind, u32 value)
         return;
     }
     pc_queue_reaction(&data_ov002_022ce288.reactions, side, kind, value);
+}
+
+extern int gOv002_Battle;
+extern unsigned char data_ov002_022d1a9c[];
+int func_ov002_022465d4(void)
+{
+    static const PcReactionActions actions = {0};
+    int preference;
+    memcpy(&preference, data_ov002_022d1a9c + 0x38, sizeof preference);
+    return pc_reaction_step(&data_ov002_022ce288.reactions, data_ov002_022cd73c[1],
+                            gOv002_Battle, preference, data_ov002_022cd744,
+                            data_ov002_022cd968 + 0x300, &actions);
 }

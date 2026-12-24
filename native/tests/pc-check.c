@@ -2,7 +2,7 @@
  * writers from overlay 2, with a separate test-owned duel state. */
 #include "duel.h"
 #include "outcome.h"
-#include "reaction.h"
+#include "reaction_step.h"
 #include "duel_card_tables.h"
 DuelCardTables *gCardData;
 #include "duel_commands.h"
@@ -165,6 +165,12 @@ int main(void)
     check_reactions(0);
     check_reactions(1);
     check_prompt();
+    for (unsigned mode=0; mode<=3; ++mode) {
+        CHECK(pc_offer_message(2, mode));
+        CHECK(pc_offer_message(3, mode) == (mode >= 3));
+        CHECK(pc_offer_message(0, mode) == (mode >= 2));
+        CHECK(pc_offer_message(1, mode) == (mode >= 2));
+    }
     puts("PC x64 input, selection, hands, effects and reactions, both players, original readers OK");
     return 0;
 }
