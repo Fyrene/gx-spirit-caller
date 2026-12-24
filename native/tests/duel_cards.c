@@ -111,6 +111,7 @@ int check_card_views(void) {
     int ok=fread(properties,sizeof properties,1,f)==1 && fread(ids,sizeof ids,1,f)==1 && fgetc(f)==EOF;
     fclose(f);
     VERIFY(ok && !Card_GetIndex(0) && !Card_GetIndex(3999) && !Card_IsMonster(0));
+    extern int check_random_decks(void); VERIFY(check_random_decks());
     VERIFY(check_genre());
     unsigned monsters=0,spells=0;
     for (int i=0;i<3040;i++) {

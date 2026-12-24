@@ -27,7 +27,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/card-views.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/card-views.c build/duel-main.S build/deck-random.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -97,3 +97,6 @@ slot_family += Ov002_CountSlotsWhere func_ov002_02257888
 slot_family += Ov002_GetTargetSlot
 common += build/width-abi/Ov002_IsTargetStillThere.c
 common += tests/duel_decks.c ../src/main/Deck_GetCount.c $(addprefix build/,$(addsuffix .c,deck-table Deck_GetFile Deck_GetName Deck_GetLevel Deck_Load GameText_Get GameText_Load GameText_Free))
+
+common += build/duel-main.S build/deck-random.c tests/duel_random.c
+common += $(addprefix ../src/main/,$(addsuffix .c,Card_GetOwnedCount Card_GetDeckLimit Card_GetFrame Card_IsFusion Save_IsGameCleared GetSystemWork gCardTableLength func_020a991c data/data_02102aa0))

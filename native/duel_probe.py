@@ -42,3 +42,5 @@ from duel_card_tables import generate
 generate(image,base,rom,read_file)
 import duel_decks
 duel_decks.generate(rom,image,base)
+import duel_main_storage
+duel_main_storage.generate(image,base)

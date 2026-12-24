@@ -43,7 +43,9 @@ extern void Fill32(int,void *,unsigned);
     dialog=dialog.replace('base_14','dialog').replace('table_10','dialog_offsets')
     name=body('Card_GetName').replace('int Card_GetName','char *Card_GetName').replace('int *g =','DuelCardTables *g =')
     name=name.replace('(int *)g[2]','g->name_offsets').replace('g[1]','g->names')
-    Path('build/card-views.c').write_text('#include "duel_card_tables.h"\n'+'\n'.join((idx,prop,dialog,name))+'\n')
+    inverse=body('Card_GetId').replace('gCardData.p0->entries_30[id].bits_lo13','(gCardData->properties[id][0] & 8191u)')
+    order=body('Card_GetSortOrder').replace('gCardData.p0->table_c','gCardData->sort')
+    Path('build/card-views.c').write_text('#include "duel_card_tables.h"\n'+'\n'.join((idx,prop,dialog,name,inverse,order))+'\n')
 
 def adapt(p,s):
     if 'Card_GetName(' not in s and 'Ov002_FormatText(' not in s:return s

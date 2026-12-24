@@ -63,3 +63,9 @@ def generate(rom,image,base):
         s=re.sub(r'extern \w+ \*gCardData;', '',s)
         s=s.replace('->f_18','->offsets').replace('->f_1c','->text')
         Path('build/'+fn+'.c').write_text('#include "duel_card_tables.h"\n'+s)
+    # The RNG consumer reads one 32-bit word. A pointer store in its
+    # original setter would overwrite the next four bytes on both hosts.
+    setter=(main/'func_020a9950.c').read_text().replace('void *p','unsigned p').replace('*(void **)','*(unsigned *)')
+    random=(main/'Deck_MakeRandom.c').read_text().replace('void *seed','unsigned seed').replace('func_020a9950(void *)','func_020a9950(unsigned)')
+    syswork=(main/'SysWork_IsGameCleared.c').read_text().replace('int v = *(int *)','unsigned v = *(unsigned *)')
+    Path('build/deck-random.c').write_text(setter+'\n'+random+'\n'+syswork)

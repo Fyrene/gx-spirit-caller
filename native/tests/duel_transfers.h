@@ -1,6 +1,6 @@
 /* Fixtures for two decks and three animation channels, test binary only. */
-unsigned char data_02104cae[2],data_02104cf8[2*0x108];
-char data_02104cb0[2*26];
+extern unsigned char data_02104cae[2],data_02104cf8[2*0x108];
+extern char data_02104cb0[2*26];
 extern void Duel_SetDeck(int,unsigned char *),Duel_GetDeck(int,unsigned char *);
 extern void func_02094688(const void *,void *,unsigned);
 extern unsigned short Array_RemoveDuplicates(char *,unsigned short,int,int (*)(const void *,const void *));
