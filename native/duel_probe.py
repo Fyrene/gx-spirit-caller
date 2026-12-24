@@ -44,3 +44,5 @@ import duel_decks
 duel_decks.generate(rom,image,base)
 import duel_main_storage
 duel_main_storage.generate(image,base)
+import duel_scene
+duel_scene.generate(image,base)

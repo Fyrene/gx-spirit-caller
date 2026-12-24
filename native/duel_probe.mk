@@ -100,3 +100,5 @@ common += tests/duel_decks.c ../src/main/Deck_GetCount.c $(addprefix build/,$(ad
 
 common += build/duel-main.S build/deck-random.c tests/duel_random.c
 common += $(addprefix ../src/main/,$(addsuffix .c,Card_GetOwnedCount Card_GetDeckLimit Card_GetFrame Card_IsFusion Save_IsGameCleared GetSystemWork gCardTableLength func_020a991c data/data_02102aa0))
+common += build/duel-scene.c build/link-kind.c tests/duel_scene.c
+common += $(addprefix ../src/main/,$(addsuffix .c,Link_GetKind func_020aaddc Duelist_AddToRecord Duelist_CountDuel Duelist_GetDuelsToday Duelist_GetPerson Duelist_IsSpirit SysWork_SetDuelResult))
