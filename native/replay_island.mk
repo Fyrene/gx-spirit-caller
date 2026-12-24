@@ -43,7 +43,10 @@ build/variant/dispatch.c: build/variant/room_dispatch.inc
 	cd ../../.. && python3 -B room_fonts.py "$(abspath $(ROM))"
 build/island build/win64/island.exe: ../../../build/font_table.inc ../../../build/font_requests.inc
 
-build/variant/video_memory.c: build/variant/video_transfer.h
+build/variant/video_memory.c: build/variant/video_transfer.h build/variant/video_banks.h
+build/variant/video_banks.h: ../../../video_banks.h
+	mkdir -p build/variant
+	cp $< $@
 build/variant/video_transfer.h: ../../../video_transfer.h
 	mkdir -p build/variant
 	cp $< $@

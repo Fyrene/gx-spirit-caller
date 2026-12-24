@@ -31,8 +31,14 @@ layouts:
 	python3 -B layout_shared.py "$(ZIG)"
 build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
 	python3 -B affine_build.py
+# After navigation, count the native model providers in the same closure.
+# Keep the SDK include order local to units with hardware declarations.
+.PHONY: model-inventory
+model-inventory: model_sdk = $(foreach view,object-nodes object-draw duel-textures,--sdk-support build/$(view).c)
+model-inventory: model_views = $(addprefix build/,$(addsuffix .c,gx-camera gx-lights duel-camera duel-fade duel-object object-instance object-update object-f13c object-f2ac object-f4b4 object-f684)) object_gx.c
+model-inventory: shared-inventory
 shared-inventory: build/affine.inc fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),affine.c duel_script_data.c build/duel-light-data.S build/duel-commands.S build/duel-paths.c ../src/main/gTextPalette.c build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/duel-steps.c build/card-views.c build/card-life.c build/card-readers.c build/GameText_Get.c build/duel-main.S build/deck-random.c $(addprefix build/script-,$(addsuffix .c,model pose material archive))) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c $(model_sdk) --support $(model_views) $(if $(query_variant),affine.c duel_script_data.c build/duel-light-data.S build/duel-commands.S build/duel-paths.c ../src/main/gTextPalette.c build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/duel-steps.c build/card-views.c build/card-life.c build/card-readers.c build/GameText_Get.c build/duel-main.S build/deck-random.c $(addprefix build/script-,$(addsuffix .c,model pose material archive))) $(pools) build/command_hook.c fit_handler.c $(if $(model_views),$(filter-out build/camera_scene.c,$(camera)),$(camera)) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c $(if $(model_views),model_memory.c,mi34.c) runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c

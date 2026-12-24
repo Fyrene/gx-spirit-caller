@@ -1,0 +1,58 @@
+/* Included once alongside video_transfer.h and the selected MI implementation. */
+// Track the bank selections used by the 2D profiles. BG and OBJ pixels
+// remain separate allocations. Live reinterpretation of banks is pending.
+static unsigned char *control(unsigned bank) {
+    return host_io+0x240+bank+(bank>=7);
+}
+static void banks(unsigned mask,unsigned allowed,unsigned mode,int sequential) {
+    if (mask&~allowed) abort();
+    unsigned index=0;
+    for (unsigned i=0;i<9;i++) if (mask&(1u<<i)) {
+        unsigned offset=sequential?index++:0;
+        if (offset>=4) abort();
+        *control(i)=0x80|mode|(offset<<3);
+    }
+}
+void GX_SetBankForLCDC(int n) { banks(n,511,0,0); }
+void GX_SetBankForBG(int n) { banks(n,127,1,1); }
+void GX_SetBankForBGExtPltt(int n) { banks(n,112,4,1); }
+void GX_SetBankForOBJ(int n) { banks(n,115,2,1); }
+void GX_SetBankForOBJExtPltt(int n) { banks(n,96,5,0); }
+void GX_SetBankForSubBG(int n) { banks(n&4,4,4,0); banks(n&~4,384,1,0); }
+void GX_SetBankForSubBGExtPltt(int n) { banks(n,128,2,0); }
+void GX_SetBankForSubOBJ(int n) { banks(n&8,8,4,0); banks(n&~8,256,2,0); }
+void GX_SetBankForSubOBJExtPltt(int n) { banks(n,256,3,0); }
+void GX_SetBankForTex(int n) { banks(n,15,3,1); }
+void GX_SetBankForTexPltt(int n) { banks(n,112,3,1); }
+
+#ifdef GX_MAP_QUEUE
+/* Overlay 2 uses contiguous A+B texture memory and E palette memory.
+ * Switch only the selected banks, preserving the other engine's mappings. */
+static unsigned tex_mask,tex_pal_mask;
+void GX_BeginLoadTex(void) {
+    if (tex_mask || *control(0)!=0x83 || *control(1)!=0x8b) abort();
+    GX_SetBankForLCDC(tex_mask=3);
+}
+void GX_LoadTex(const void *src,unsigned offset,unsigned size) {
+    if (!tex_mask) abort();
+    MIi_CpuCopyFast(src,range(host_vram,0x40000,offset,size),size);
+}
+void GX_EndLoadTex(void) {
+    if (!tex_mask) abort();
+    GX_SetBankForTex(tex_mask);
+    tex_mask=0;
+}
+void GX_BeginLoadTexPltt(void) {
+    if (tex_pal_mask || *control(4)!=0x83) abort();
+    GX_SetBankForLCDC(tex_pal_mask=16);
+}
+void GX_LoadTexPltt(const void *src,unsigned offset,unsigned size) {
+    if (!tex_pal_mask) abort();
+    MIi_CpuCopyFast(src,range(host_tex_palette,sizeof host_tex_palette,offset,size),size);
+}
+void GX_EndLoadTexPltt(void) {
+    if (!tex_pal_mask) abort();
+    GX_SetBankForTexPltt(tex_pal_mask);
+    tex_pal_mask=0;
+}
+#endif

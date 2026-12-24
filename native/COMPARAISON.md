@@ -1006,7 +1006,7 @@ Les 79 entrées C des deux scripts initiaux et les 78 définitions de
 022cd090 utilisent des pointeurs natifs. La table comprend 76 en-têtes
 non nuls. Le générateur vérifie l’assembleur de données, la ROM et les
 relocalisations. Il conserve les quatre octets d’un opérande traversant
-le symbole 020d18f2. Le paquet comporte 2 643 enregistrements et 3 507
+le symbole 020d18f2. Le paquet comporte 2 668 enregistrements et 3 549
 références vérifiées. Les deux adresses 02080280 restent opaques.
 Les types 1, 2 et 3 sont ouverts sur le chemin vérifié. Les scripts
 contenant des éléments de type 6 restent indisponibles.
@@ -1123,6 +1123,7 @@ avec les groupes initiaux. Les deux fichiers de test restent locaux.
 
 ```sh
 (
+  unset GX_TEST_FIELD
   export GX_TEST_QUEUE=1 GX_TEST_GROUPS=1
   cd build/replay/native/build
   for mode in natural matched; do
@@ -1145,7 +1146,7 @@ hors limites, les mauvaises tables et les copies de mots hors du script.
 Les commandes 42 et 43 appellent func_02025fe4. Le bloc NARC appartient
 au premier chargeur ou est emprunté à un autre objet du groupe.
 La relation de parenté pour les textures est indépendante de cet emprunt.
-Trois appels consécutifs de ScriptPlayer_Update puis Object3d_Update
+Dans le test sans clé de terrain, trois appels de ScriptPlayer_Update puis Object3d_Update
 avec vidage de la file par func_02010b08 donnent 11 modèles, 8 parents
 référencés, 7 emprunts, une animation et 9 transferts au premier appel.
 La sonde libère ensuite les 77 objets de cartes en ordre inverse et
@@ -1165,16 +1166,73 @@ la scène 52. Ce dernier apparaît à 43 441 en EUR avec 43 558 et à
 43 435 en natif avec 43 593. À 43 615 les états deviennent 1 938 044 519
 et 1 321 457 775. Le compteur du jeu reste libre.
 
+### État des modèles du terrain de la première rencontre
+
+Les deux parcours --shuffle écrivent aussi duel-field.bin. Le jeu enregistre
+la clé du terrain, lue à +0xb84, séparément du paquet. La sonde précédente
+ne copiant que les paquets et les options, sa clé était nulle. Son terrain
+à 11 modèles reste un test de transfert, sans comparaison EUR.
+
+```sh
+python3 -Bu tests/meet_route.py "$ROM" --models >build/models-oracle.log
+(
+  export GX_TEST_QUEUE=1 GX_TEST_GROUPS=1 GX_TEST_FIELD=1
+  cd build/replay/native/build
+  for mode in natural matched; do
+    unset GX_TEST_MATCHED
+    if test "$mode" = matched; then export GX_TEST_MATCHED=1; fi
+    ./placement-test && (cd win64 && wine placement-test.exe) || exit 1
+  done
+) >build/field02.log 2>&1
+python3 -B tests/compare_models.py build/models-oracle.log build/field02.log
+```
+
+Avec la clé 21 capturée par les deux exécutables, le jeu sélectionne le
+terrain 43. La sonde utilise aussi la boucle de publication des huit
+compteurs des piles extraite de 022b595c. Sans elle les objets 4 et 8 ont
+une échelle verticale nulle. Cette boucle est réservée au test et ne
+remplace pas la fonction complète dans le jeu.
+
+Les appels ScriptPlayer_Update, Object3d_Update, ScriptPlayer_Draw et
+Object3d_Draw conservent leur ordre. Trois passages isolés donnent
+12 modèles dont 9 avec parent, 7 emprunts et 2 animations. Aucune liste
+GX au premier passage, puis 54 listes de 36 324 octets au total par
+passage. Ce sont des mesures du port. La sonde vérifie les matrices,
+la restitution de trois palettes après modification et la libération.
+Elle ne vérifie ni le résultat visuel ni la sortie du moteur de duel.
+
+La référence indépendante donne à 44 048 les mêmes 12 mots caméra et
+18 valeurs par objet, soit 228 sur 228 avant transfert. À 44 049,
+six différences subsistent sur les objets 1, 2 et 4. Les objets 1 et 4
+sont toujours en attente côté EUR. L’animation du parent 1 et celle
+de l’enfant 2 avancent trop tôt sur l’hôte. La sonde vide les neuf
+transferts, tandis que Main_RunLoop limite les transferts selon VCOUNT,
+la demande de vidage et la fonction poll. Aucun quota mesuré n’est
+imposé au jeu. Le compteur de script EUR passe de 2 à 6 entre deux
+observations. Le comparateur strict retourne 1 et signale l’absence
+de la troisième observation.
+
 ### Dépendances transitives
 
-Le relevé shared-inventory suivi de duel_reach.py passe de 294 à 202
-imports manquants, de 215 à 129 pour 0229a7e8 et donne 200 pour 0229a98c.
-Il inclut les branches non prises et les appels à la bibliothèque hôte.
-Les lecteurs communs remplacent deux anciens fournisseurs de test.
-Les neuf passes ajoutent 835 unités et résolvent 848 références avec les
-dépendances découvertes. Il reste 81 échecs de compilation, 78 données,
-27 dépendances hôte, 7 autres modules ou banques, 5 références ARM,
-3 sources hors C et un symbole non indexé. Les 507 alertes sur 13 219
-liaisons examinées restent à qualifier. La liaison seule ne valide aucune
-fonction. Le relevé à chaud a réutilisé 4 623 objets et en a compilé 76
-en 8,88 secondes avec six tâches.
+Après la cible navigation, avec ROM et ZIG définis, lancer les deux
+relevés séparément. Ils partagent le répertoire build/shared34.
+
+```sh
+make -sf duel_probe.mk shared-inventory
+python3 -B duel_reach.py
+make -sf duel_probe.mk model-inventory
+python3 -B duel_reach.py
+```
+
+Le relevé de base identifie 202 imports. Le relevé avec les modèles et
+le même code de banques vidéo que le jeu en identifie 186, dont 125
+depuis 0229a7e8 et 184 depuis 0229a98c. Les neuf passes ajoutent 807
+unités et résolvent 820 références, dépendances découvertes comprises.
+Aucun doublon. Restent 67 échecs de compilation, 74 données, 27 imports
+hôte, 7 autres modules ou banques, 6 références ARM, 3 sources hors C
+et deux symboles non indexés. Les 499 alertes sur 13 197 liaisons
+restent à qualifier. La liaison seule ne valide aucune fonction.
+Le relevé à chaud a réutilisé 4 595 objets et en a compilé 63 en 5,44 s
+avec six tâches. Les sept avertissements du relevé concernent cinq
+déclarations de la bibliothèque C, un commentaire et la conversion
+du résultat de fxMul en entier 32 bits.
