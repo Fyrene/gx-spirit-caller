@@ -36,17 +36,12 @@ def allocator(code,edits):
 
 for code in ('bca8','bce4','bd20','bd58'):
     allocator(code,[('Task_PostLocked((void *)size','Task_PostLocked(size',1)])
-for code,stride,fields in [('ba00','0x14',3),('bb5c','0x10',2),('b614','12',0)]:
-    changes=[('Task_PostLocked((void *)8','Task_PostLocked(sizeof *out',1),
-             ('Fill32(0, out, 8)','Fill32(0, out, sizeof *out)',1),
-             ('Task_PostLocked((void *)(count * 4)','Task_PostLocked(count * sizeof(Entry *)',1),
-             ('Task_PostLocked((void *)'+stride,'Task_PostLocked(sizeof(Entry)',1)]
-    if fields:
-        changes.extend([('Fill32(0, out->items[i], '+stride+')','Fill32(0, out->items[i], sizeof(Entry))',1),
-                        ('+ (unsigned int)base','+ (char *)base',fields)])
-        changes.append(('List *func_', '_Static_assert(sizeof(Record)=='+str(24 if fields==3 else 16)+',"disk stride");\nList *func_',1))
-    else:
-        changes.extend([('Task_PostLocked((void *)20','Task_PostLocked(5*sizeof(Item *)',1),
-                        ('Task_PostLocked((void *)16','Task_PostLocked(sizeof(Item)',1),
-                        ('Result *func_', '_Static_assert(sizeof(DiskEntry)==12 && sizeof(DiskItem)==16,"disk strides");\nResult *func_',1)])
-    allocator(code,changes)
+# The two nested animation readers now come from script_animation.py.
+allocator('bb5c',[
+    ('Task_PostLocked((void *)8','Task_PostLocked(sizeof *out',1),
+    ('Fill32(0, out, 8)','Fill32(0, out, sizeof *out)',1),
+    ('Task_PostLocked((void *)(count * 4)','Task_PostLocked(count * sizeof(Entry *)',1),
+    ('Task_PostLocked((void *)0x10','Task_PostLocked(sizeof(Entry)',1),
+    ('Fill32(0, out->items[i], 0x10)','Fill32(0, out->items[i], sizeof(Entry))',1),
+    ('+ (unsigned int)base','+ (char *)base',2),
+    ('List *func_', '_Static_assert(sizeof(Record)==16,"disk stride");\nList *func_',1)])

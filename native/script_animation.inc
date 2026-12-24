@@ -17,6 +17,7 @@ int check_pose(char *p,size_t n) {
 }
 #else
 #if ANIM_texture
+_Static_assert(sizeof(DiskEntry)==12 && sizeof(DiskItem)==16,"disk strides");
 #define Record DiskEntry
 #define ItemRecord DiskItem
 #define ITEMS 5
@@ -24,11 +25,13 @@ int check_pose(char *p,size_t n) {
 #define OPEN func_0200b614
 #define OWNER Result
 #elif ANIM_material
+_Static_assert(sizeof(Record)==16 && sizeof(ItemRecord)==8,"disk strides");
 #define ITEMS 13
 #define CHECK_ANIM check_material
 #define OPEN func_0200b7fc
 #define OWNER List
 #else
+_Static_assert(sizeof(Record)==24,"disk stride");
 #define CHECK_ANIM check_color
 #define OPEN func_0200ba00
 #define OWNER List

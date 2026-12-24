@@ -7,10 +7,7 @@ import duel_script_pool
 main=Path('../src/main')
 ov=Path('../src/overlay002')
 out=Path('build')
-def once(s,a,b):
-    if s.count(a)!=1:raise ValueError(a)
-    return s.replace(a,b)
-
+from script_assets import once
 def regs(s,expected):
     found=[]
     def convert(m):
@@ -33,7 +30,7 @@ s=once(s,'func_0208e2f4(u16 *','func_0208e2f4(volatile u16 *')
 (out/'duel-init.c').write_text(aliases+regs(s,[0x304,0x50,0x1050,0x540,0,0,8,8,0x1000,0x1000,0x1000,0x1000,0x1000]))
 (out/'duel-vblank.c').write_text(regs((ov/'func_ov002_0229a0a4.c').read_text(),[32,48,0x1020,0x1030]))
 
-# Static linkage lets the compiler omit the unused update and draw paths.
+# Only re-export bound entry points after adapting the player layout.
 s=(main/'ScriptPlayer_Update.c').read_text()
 for name in ('ScriptPlayer_Update','ScriptPlayer_Draw','Script_Open','Script_Close','func_0202142c'):
     s,n=re.subn(r'^(int |void \*)'+name+r'\(',r'static \g<0>',s,flags=re.M)
@@ -45,12 +42,8 @@ init=once(init,'Fill32(0, p, 0x30f4);','Fill32(0, &data_02194340, sizeof data_02
 init=once(init,'p[i + 6]', 'p[i]')
 init=once(init,'Script_InitShared(p[6])','Script_InitShared(p[0])')
 import script_update
-import script_archive
-import script_model
-import script_animation
-script_animation.generate(main,out,once)
-script_model.generate(main,out,once)
-script_archive.generate(main,out,once)
+import script_assets
+script_assets.generate(main,out)
 (out/'script-camera.c').write_text(script_update.camera(main,once))
 s=script_update.player(main,duel_script_pool.dispatcher(main,s,once),once)
 (out/'duel-player.c').write_text(s+'\n'+init+'''

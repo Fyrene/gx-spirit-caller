@@ -53,7 +53,7 @@ def run(opts,flags,objects,support,defs,uses,records,sources,diagnostics):
             sym,kind,*_=line.split()
             if kind in 'TDRBCS': host.add(sym)
     # Do not substitute DS implementations for the host C runtime.
-    crt=set('abort exit malloc free mbtowc memcmp memcpy memmove memset memchr nan scalbn fprintf sprintf sscanf strcat strcmp strcpy strncmp strncpy vsnprintf vsscanf fopen fclose ferror fread fgetc'.split())
+    crt=set('abort exit strlen _tls_index malloc free mbtowc memcmp memcpy memmove memset memchr nan scalbn fprintf sprintf sscanf strcat strcmp strcpy strncmp strncpy vsnprintf vsscanf fopen fclose ferror fread fgetc'.split())
     dest.mkdir(exist_ok=True)
     index,refs,loads=eur_index(Path('../config/eur/arm9'))
     with (dest/'owners.tsv').open('w') as f:

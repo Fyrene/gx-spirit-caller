@@ -13,6 +13,7 @@ fixture: build/screen-abi/func_ov002_0229ade0.c cameras build/g3_storage.S build
 	python3 -B duel_piles.py
 	python3 -B duel_storage.py
 	python3 -B duel_pools.py
+	python3 -B script_assets.py
 	python3 -B duel_fits.py "$(ROM)"
 	python3 -B duel_width.py
 fx: fixture build/commands-x86_64-linux-gnu.obj
@@ -31,7 +32,7 @@ layouts:
 build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
 	python3 -B affine_build.py
 shared-inventory: build/affine.inc fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),affine.c duel_script_data.c build/duel-light-data.S build/duel-commands.S build/duel-paths.c ../src/main/gTextPalette.c build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/duel-steps.c build/card-views.c build/card-life.c build/card-readers.c build/GameText_Get.c build/duel-main.S build/deck-random.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),affine.c duel_script_data.c build/duel-light-data.S build/duel-commands.S build/duel-paths.c ../src/main/gTextPalette.c build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/duel-steps.c build/card-views.c build/card-life.c build/card-readers.c build/GameText_Get.c build/duel-main.S build/deck-random.c $(addprefix build/script-,$(addsuffix .c,model pose material archive))) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -61,7 +62,7 @@ common += $(addprefix ../src/overlay002/,$(addsuffix .c,$(slot_family))) build/s
 
 pools = duel_heap.c duel_oam.c $(addprefix build/duel-pools/SpriteList_,Create.c Free.c Init.c Send.c) $(addprefix ../src/main/SpriteList_,Clear.c LinkEntry.c Add.c)
 common += $(pools) tests/duel_pools.c
-pools += $(addprefix build/duel-pools/func_0200,bca8.c bce4.c bd20.c bd58.c ba00.c bb5c.c b614.c)
+pools += $(addprefix build/duel-pools/func_0200,bca8.c bce4.c bd20.c bd58.c bb5c.c) build/script-color.c build/script-texture.c
 
 common += build/slot-abi/func_ov002_02215344.c build/slot-abi/func_ov002_02221a38.c build/command_hook.c
 slot_family += func_ov002_021d5a08 func_ov002_021c1e44 Ov002_IsUnaffectedByTrap Ov002_IsUnaffectedBySpell Ov002_QueueCommand
