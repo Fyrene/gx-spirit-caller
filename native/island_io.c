@@ -44,3 +44,13 @@ void *Task_PostLocked(int size,int align,int flags) {
     return ptr;
 }
 void release_path_memory(void *ptr) { free(ptr); }
+int load_map_areas(void *dst) {
+    FILE *f=fopen("areas.bin","rb");
+    if (!f) return 0;
+    int ok=fread(dst,570,1,f)==1 && fgetc(f)==EOF;
+    fclose(f);
+    return ok;
+}
+void route_clock(int start,int cost,int end) {
+    fprintf(stderr,"island clock start=%d cost=%d end=%d\n",start,cost,end);
+}

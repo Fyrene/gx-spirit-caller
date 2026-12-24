@@ -74,8 +74,10 @@ extern void island_tick_cell(void *, int);
 #include "../src/overlay011/Ov011_AnimatePeople.c"
 #include "island_calls.h"
 #include "../src/overlay011/ov011_pen.c"
-#include "../src/overlay011/ov011_goal.c"
 #pragma clang attribute push (__attribute__((always_inline)), apply_to=function)
+#include "../src/overlay011/ov011_goal.c"
+#include "../src/overlay011/ov011_input.c"
+#include "../src/overlay011/ov011_time_bar.c"
 #define Ov011_ShowPicture(mode) do { trigger_missing("area picture"); return; } while (0)
 
 #undef SPOT_PATH
@@ -83,7 +85,9 @@ extern void island_tick_cell(void *, int);
 #include "../src/overlay011/ov011_choice.c"
 #undef Ov011_FindPathToSlot
 #undef Ov011_ShowPicture
+#define G2x_SetBGyAffine_ island_affine
 #include "../src/overlay011/ov011_highlight.c"
+#undef G2x_SetBGyAffine_
 #include "../src/overlay011/ov011_hit_map.c"
 #include "../src/overlay011/ov011_path.c"
 #include "../src/overlay011/ov011_people.c"
@@ -190,4 +194,36 @@ void native_island_vblank(void) {
     transfer(0);
     if (gOv011_Map.view==VIEW_ISLAND && gOv011_Map.hitMapFile)
         Ov011_LoadHighlight();
+}
+
+/* The legacy goal entry still owns area navigation. The current island
+ * entry only has enough resources to evaluate goals through the crossing. */
+extern void route_clock(int,int,int);
+int native_island_goal(void) {
+    int start=SysWork_GetTime();
+    transfer(0);
+    MapWork *m=&gOv011_Map;
+    if (!m->hitMapFile || m->view!=VIEW_ISLAND || (unsigned)m->goalStep>GOAL_CROSS_ISLAND)
+        return 0;
+    unsigned prior=m->highlight;
+    int step=m->goalStep;
+    int origin=m->playerArea;
+    int cost=m->hasPath ? Ov011_GetPathTime() : 0;
+    Ov011_UpdateGoal();
+    if (m->highlight!=prior) {
+        if (!m->highlightFile) trigger_missing("missing island highlight");
+        route_report(m->area,origin,m->highlight,step,m->pathLength,m->pathTime);
+    }
+    if (step==GOAL_CROSS_ISLAND && m->goalStep==GOAL_WAIT_FOR_AREA)
+        route_clock(start,cost,SysWork_GetTime());
+    transfer(1);
+    return 1;
+}
+void native_island_scroll(void) {
+    transfer(0);
+    MapWork *m=&gOv011_Map;
+    if (!m->hitMapFile || m->view!=VIEW_ISLAND) return;
+    Ov011_UpdateScroll();
+    if (m->highlight>0 && m->highlight<=AREAS) Ov011_ZoomIntoArea(m->viewTimer);
+    transfer(1);
 }

@@ -12,6 +12,8 @@ extern void func_ov000_021b1888(void),func_ov000_021b1910(unsigned);
 extern void *G2S_GetBG3CharPtr(void);
 #define Touch_GetPoint func_02006110
 #define Touch_IsReleased func_0200617c
+extern int func_02006194(void);
+#define Touch_IsHeld func_02006194
 #define SysWork_GetPartOfDay func_020139b4
 #define Sound_PlayEffect func_02037208
 #define Ov011_IsScriptOver func_ov011_021cf2dc
@@ -43,10 +45,14 @@ extern void route_report(unsigned,unsigned,unsigned,unsigned,int,int);
 char *gOv011_AreaPaths[AREAS];
 AreaRoutes island_routes;
 MapPoint *route_sections[6];
+static MapArea native_areas[AREAS];
+#define gOv011_Areas native_areas
+_Static_assert(sizeof(native_areas)==570 && __builtin_offsetof(MapArea,centres)==0x2a,"EUR places");
+extern int load_map_areas(void *);
 static int load_navigation(MapWork *m) {
     static MapPoint padded[6][7];
     MapPoint sections[6][6];
-    if (!read_routes(points,&island_routes,sections) || !open_people(m->personSprites) ||
+    if (!load_map_areas(native_areas) || !read_routes(points,&island_routes,sections) || !open_people(m->personSprites) ||
         !load_area_paths(gOv011_AreaPaths)) return 0;
     for (int i=0;i<6;i++) {
         route_sections[i]=padded[i]+1;

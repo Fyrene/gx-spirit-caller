@@ -154,3 +154,46 @@ les deux exécutables produisent les mêmes images, avec 214 323 différences
 de pixels cumulées en haut et 224 923 en bas face à la référence. Premier
 écart en haut à 12 646 et en bas dès le début de cette fenêtre. Le rendu
 des personnages, des effets et du zoom reste incomplet.
+
+## Contrôles étendus de la branche expérimentale
+
+Le relevé shared-inventory inclut maintenant CardEffect et deux tables
+associées. 23 dispositions sur 57 diffèrent. Une entrée CardEffect de 24
+octets sur ARM en occupe 48 sur Windows. Le contrôle ABI accepte les noms
+uniques de l'index EUR, avec 763 appels suspects sur 12 577 et 514 unités
+ajoutées sans alerte détectée. Le périmètre précédent ne reconnaissait
+que les noms numériques. closure/abi-priority.tsv classe les signatures.
+
+Les tests fx et fx-win isolent aussi les quatre tables d'effets, sans
+lier ce montage de test dans le jeu. Les 1 706 recherches utilisent
+func_ov002_02257464 et les 634 références de sélection de cible sont
+comparées aux relocalisations EUR. Le banc ne lie que deux fonctions de
+sélection (Desert Sunlight et Mind Haxorz) via trois appelants adaptés
+dans build. Les autres adresses non nulles provoquent un arrêt si appelées.
+Les signatures des consommateurs de ces trois appelants restent à traiter.
+
+Le parcours normal de l'île exécute désormais Ov011_UpdateGoal jusqu'au
+passage de zone, Ov011_SpendPathTime, le défilement et la matrice de zoom.
+Les primitives de calcul du temps, du chemin et de la matrice sont issues
+du C original. La valeur du temps passe de 0 à 8. Arrêt à 12 725 sur
+l'ouverture de la zone. Les cinq vraies grilles EUR sont testées séparément
+de leur entrée au premier bâtiment (97, 83, 110, 82 et 82 images).
+Pour le parcours de l'île, préparer aussi la suite de la référence avant
+les commandes island_route.py et réutiliser la référence d'état existante.
+
+```sh
+test -f build/reference/zoom.npy || python3 -B tests/zoom_reference.py "$ROM"
+for exe in build/replay/native/build/{island,win64/island.exe}; do
+  python3 -B tests/island_route.py "$exe" 0
+done
+python3 -B tests/compare_island.py ../../worker-win64/native/build/reference/structure-state.npy
+```
+
+Le dernier contrôle strict retourne 1 tant que la parité est incomplète.
+Le résultat par image figure dans build/island-compare.tsv. Sur les 112
+paires, le compteur de script et la vue concordent, mais le champ spot
+diffère dès 12 613, le défilement vertical à 12 631, le changement de
+phase à 12 645 et le zoom démarre une image trop tôt. 17 images du haut
+et 110 du bas diffèrent. Sur les 41 premières, le bas passe à 180 009
+écarts cumulés. Le haut reste à 214 323. Aucun pixel de référence ne
+participe à la construction du rendu.

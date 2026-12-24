@@ -61,3 +61,28 @@ with Path('build/area_paths.bin').open('wb') as out:
         if len(name)>=48 or not name.lower().startswith(b'map/sima_'):
             raise ValueError(name)
         out.write(struct.pack('<48s',name))
+# The first EUR record follows the route section table. The preceding
+# apparent "area zero" is other data, not a place record.
+base, data = overlay(rom, 11)
+areas = data[0x021d334a-base:0x021d334a-base+5*0x72]
+if len(areas)!=570 or any(count>8 for count in areas[::0x72]):
+    raise ValueError('invalid area records')
+Path('build/areas.bin').write_bytes(areas)
+
+# The entries of the walk grid are 16-pixel cells. The map itself is a
+# 32x32 tile index array, independent of the 512x512 radar hit colours.
+with Path('build/hit.bin').open('ab') as out:
+    for i in range(1,6):
+        addr=word(data,0x021d3900-base+i*4)
+        path=files[data[addr-base:].split(b'\0',1)[0].decode('ascii').lstrip('/').lower()]
+        raw=unpack(read_file(rom,path))
+        pos=raw.index(b'BGDT')
+        if word(raw,pos+12)!=2048 or len(path)>=48: raise ValueError(path)
+        digest=2166136261
+        for entry in struct.unpack_from('<1024H',raw,pos+28):
+            colour=entry&1023
+            if colour>=32: raise ValueError(path)
+            digest=((digest^colour)*16777619)&0xffffffff
+        out.write(struct.pack('<48sI',path.encode(),len(raw)))
+        out.write(raw)
+        out.write(struct.pack('<I',digest))

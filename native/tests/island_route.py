@@ -17,25 +17,31 @@ def run(exe,second,delay):
         n=0
         frames=[]
         with subprocess.Popen(cmd,cwd=exe.parent,stdin=stream,stdout=subprocess.PIPE,
-                stderr=log,env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_STATE='1')) as p:
+                stderr=log,env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_STATE='1',GX_TRACE_MAP='1')) as p:
             while True:
                 data=p.stdout.read(256*384*2)
                 if not data: break
                 if len(data)!=256*384*2: raise ValueError('short frame')
-                if 12613<=n<=12653:
+                if 12613<=n<=12728:
                     frames.append(np.frombuffer(data,"<u2").reshape(384,256))
                 n+=1
             code=p.wait()
         log.seek(0)
         lines=log.read().decode(errors='replace').splitlines()
     for s in lines:
-        if s.startswith(('Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','state 11806 ','state 12615 ')): print(s)
+        if s.startswith(('Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','island clock ','state 11806 ','state 12615 ')): print(s)
     for s in lines[-3:]: print(s)
     if not second and not delay and frames:
         ref=np.load('build/reference/island.npy')
         if hashlib.sha256(ref.tobytes()).hexdigest()!='8d331274fc11f9ebfd45624f3048f9bb8e7cedeaafcb09cb943a4c8121a8229b':
             raise ValueError('unexpected independent reference')
         data=np.asarray(frames)
+        zoom=np.load('build/reference/zoom.npy')
+        if hashlib.sha256(zoom.tobytes()).hexdigest()!='5906b42b10583712a682338ef582d0ea2196632eaf55603235d385c922cfeaa6':
+            raise ValueError('unexpected independent zoom')
+        ref=np.concatenate((ref,zoom))
+        rows=[list(map(int,s.split()[1:])) for s in lines if s.startswith("map-state ")]
+        np.save('build/'+exe.name+'-state.npy',np.asarray(rows,dtype='<u4'))
         diff=(data!=ref[:len(data)]).reshape(len(data),2,-1).sum(axis=2)
         for i,row in enumerate(diff):
             print(i+12613,*row,*(len(np.unique(x)) for x in data[i].reshape(2,-1)))
@@ -46,14 +52,15 @@ def run(exe,second,delay):
     if not second and delay==17:
         assert "state 11806 71 5 1" in lines and "state 11823 79 8 1" in lines
     if not second and not delay:
-        assert len(frames)==41 and n>=12700
+        assert len(frames)>=112 and n>=12725
         assert not diff[:33,0].any()
         assert 'state 11806 79 8 1' in lines and 'state 12615 146 8 1' in lines
         assert 'island opened area=2 player=53,149 scroll=0,53 mask=2' in lines
         assert 'navigation area=1 from=2 spot=1 goal=4 length=408730 time=0' in lines
         assert 'navigation area=1 from=1 spot=1 goal=5 length=408730 time=4096' in lines
-        if n==12700:
-            assert code==11 and 'Unported trigger branch func_ov011_021cc7f8' in lines
+        assert 'island clock start=0 cost=8 end=8' in lines
+        if n==12725:
+            assert code==11 and 'Unported trigger branch unsupported view or invalid origin' in lines
 
 if __name__=='__main__':
     run(Path(sys.argv[1]).resolve(),int(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 0)

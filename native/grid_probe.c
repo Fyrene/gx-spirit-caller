@@ -1,5 +1,10 @@
 #include "map_host.h"
 WalkGrid gOv011_WalkGrid;
+WalkMapPaths gOv011_WalkMapPaths;
+extern char *walk_path(unsigned);
+extern unsigned hit_hash(int);
+extern int read_areas(void *);
+extern int printf(const char *,...);
 extern void Ov011_InitGrid(WalkGrid *,u32,u32);
 extern WalkGrid *Ov011_DestructGrid(WalkGrid *);
 extern int create_finder(MapWork *,Allocator *);
@@ -37,6 +42,35 @@ int grid_probe(void) {
     Ov011_ClearPath();
     Ov000_FreePath(m->path);
     m->path=0;
+    MapArea areas[AREAS];
+    _Static_assert(sizeof(areas)==570,"EUR map table");
+    GRID_CHECK(read_areas(areas));
+    for (int i=1;i<=AREAS;i++) {
+        gOv011_WalkMapPaths.walkMaps[i]=walk_path(i);
+        m->area=m->playerArea=i;
+        Ov011_PlacePlayer();
+        Ov011_PrepareWalkGrid();
+        GRID_CHECK(grid->count==1024 && grid->width==32 && grid->height==32);
+        GRID_CHECK(grid->blocked==(i==AREA_SOUTH?9:13));
+        unsigned digest=2166136261;
+        for (int j=0;j<1024;j++) digest=(digest^grid->tiles[j].colour)*16777619u;
+        GRID_CHECK(digest==hit_hash(i+5));
+        int goal[]={FX(areas[i-1].entrances[0].x),FX(areas[i-1].entrances[0].y)};
+        Ov011_FindPathToPoint(goal);
+        GRID_CHECK(f->isFound && m->path && m->hasPath);
+        Ov011_StartWalking();
+        unsigned n=0;
+        while (!Ov011_HasArrived()) {
+            Ov011_MovePlayer();
+            GRID_CHECK(++n<1024);
+        }
+        GRID_CHECK(m->playerX==goal[0] && m->playerY==goal[1]);
+        printf("EUR walk area %d: %d tiles, %u frames\n",i,f->search.routeLength,n);
+        Ov011_EndWalking();
+        Ov011_ClearPath();
+        Ov000_FreePath(m->path);
+        m->path=0;
+    }
     Ov011_DestructGrid(grid);
     m->allocator.functions=f;
     GRID_CHECK(release_finder(f));

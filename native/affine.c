@@ -13,3 +13,12 @@ static void store_affine(uintptr_t address,const u32 reg[4]) {
     }
 }
 #include "build/affine.inc"
+
+/* Overlay 11 explicitly passes a register number and four fixed-point
+ * words. The SDK backend also accepts full native RAM destinations. */
+void island_affine(u32 reg,const int *matrix,int cx,int cy,int x,int y) {
+    struct Mtx22 m;
+    _Static_assert(sizeof(m)==16,"Q12 matrix");
+    memcpy(&m,matrix,sizeof m);
+    G2x_SetBGyAffine_(reg,&m,cx,cy,x,y);
+}

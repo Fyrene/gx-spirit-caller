@@ -1,9 +1,9 @@
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
 build/island-%.obj: island_runtime.c island_calls.h map_host.h probe_dce.py
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
-	python3 -B probe_dce.py build/island-$*.ll $@ native_open_view native_island_choice native_island_move native_island_vblank
+	python3 -B probe_dce.py build/island-$*.ll $@ native_open_view native_island_choice native_island_move native_island_vblank native_island_goal native_island_scroll
 include map_probe.mk
-nav = $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+nav = affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 nav_$(1) = $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
 build/$(1)/%.o: %.c
@@ -17,5 +17,12 @@ $(eval $(call platform,x86_64-linux-gnu))
 $(eval $(call platform,x86_64-windows-gnu))
 .PHONY: navigation
 navigation: fixture build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
-	cp build/area_paths.bin build/routes.bin build/replay/native/build/
-	cp build/area_paths.bin build/routes.bin build/replay/native/build/win64/
+	cp build/areas.bin build/area_paths.bin build/routes.bin build/replay/native/build/
+	cp build/areas.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
+build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
+	python3 -B affine_build.py
+affine_objects = build/x86_64-linux-gnu/affine.o build/x86_64-windows-gnu/affine.o
+$(affine_objects): sdk := -I. $(sdk)
+$(affine_objects): build/affine.inc
+vpath gOv011_ButtonLooks.c ../src/overlay011
+build/x86_64-linux-gnu/SpriteList_MakeMatrix.o build/x86_64-windows-gnu/SpriteList_MakeMatrix.o: sdk += -DgSinCosTable=data_020bef80

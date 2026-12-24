@@ -301,8 +301,20 @@ static void present_engines(int first_engine,int end_engine) {
                 const ScrollBG *bg=&scrolling[s][i];
                 u16 c;
                 if (bg->map) {
-                    x=(j%W+half(io+16+4*i))&511;
-                    y=(j/W+half(io+18+4*i))&511;
+                    if (i==3 && (word(io)&7)==3) {
+                        /* Extended affine BG3, 8 fractional bits. */
+                        int ax=(int32_t)(word(io+0x38)<<4)>>4;
+                        int ay=(int32_t)(word(io+0x3c)<<4)>>4;
+                        x=(ax+(int16_t)half(io+0x30)*(j%W)+(int16_t)half(io+0x32)*(j/W))>>8;
+                        y=(ay+(int16_t)half(io+0x34)*(j%W)+(int16_t)half(io+0x36)*(j/W))>>8;
+                        if (control&0x2000) {
+                            x=(unsigned)x%(bg->width*8);
+                            y=(unsigned)y%(bg->height*8);
+                        }
+                    } else {
+                        x=(j%W+half(io+16+4*i))&511;
+                        y=(j/W+half(io+18+4*i))&511;
+                    }
                     if ((unsigned)x>=bg->width*8 || (unsigned)y>=bg->height*8) continue;
                     unsigned entry=half(bg->map+2*(y/8*bg->width+x/8));
                     const u8 *tile=bg->tiles+64*(entry&1023);

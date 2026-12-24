@@ -463,6 +463,7 @@ static int trace_frames(void) {
 #ifdef GX_CHOICE
     int tick=0,previous=-1;
     int inspect=getenv("GX_TRACE_STATE")!=NULL;
+    int map_trace=getenv("GX_TRACE_MAP")!=NULL;
     extern int script_pc(void);
     extern unsigned char data_ov000_021c758c[];
 #endif
@@ -475,6 +476,20 @@ static int trace_frames(void) {
             memcpy(&selection,data_ov000_021c758c+0x2a8,4);
             int pc=script_pc();
             if (pc!=previous || (selection>>24)) fprintf(stderr,"state %d %d %u %u\n",tick,pc,selection>>24,(selection>>12)&15);
+            if (map_trace && dispatched_overlay()==11) {
+                /* Overlay base offsets used by the independent state observer.
+                 * 0x26c and 0x270 are target coordinates, not the player. */
+                extern unsigned char data_ov011_021d4000[];
+                static const unsigned offsets[]={0x238,0x23c,0x26c,0x270,0x2a0,0x2a4,
+                    0x2ac,0x2b0,0x2bc,0x2c0,0x2c4};
+                fprintf(stderr,"map-state %d %d",tick,pc);
+                for (unsigned j=0;j<sizeof offsets/sizeof offsets[0];j++) {
+                    unsigned value;
+                    memcpy(&value,data_ov011_021d4000+offsets[j],4);
+                    fprintf(stderr," %u",value);
+                }
+                fputc('\n',stderr);
+            }
             previous=pc;
             tick++;
         }
