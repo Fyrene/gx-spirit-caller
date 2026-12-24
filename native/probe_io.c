@@ -1,8 +1,46 @@
+/* Small private archive for the isolated SDK file calls. Names and lengths
+ * come from the verified EUR dump. Every load owns a separate allocation. */
 #include <stdio.h>
-int read_west(void *dst, unsigned size) {
-    FILE *f = fopen("build/west.bin", "rb");
+#include <stdlib.h>
+#include <string.h>
+static char names[6][48];
+static unsigned hashes[6];
+static unsigned lengths[6], live;
+static long offsets[6];
+char *gOv011_HitMapPaths[6];
+int open_hits(void) {
+    FILE *f = fopen("build/hit.bin","rb");
     if (!f) return 0;
-    int ok = fread(dst, 1, size, f) == size && fgetc(f) == EOF;
+    int ok = 1;
+    for (int i=0;i<6;i++) {
+        if (fread(names[i],1,48,f)!=48 || names[i][47] ||
+            fread(&lengths[i],4,1,f)!=1 || lengths[i]>65536 || lengths[i]<32 ||
+            (offsets[i]=ftell(f))<0 || fseek(f,lengths[i],SEEK_CUR) || fread(&hashes[i],4,1,f)!=1) {
+            ok=0;
+            break;
+        }
+        gOv011_HitMapPaths[i]=names[i];
+    }
     fclose(f);
     return ok;
 }
+void *File_Load(const char *path, int align, int flags) {
+    if (align!=4 || flags || !path) abort();
+    for (int i=0;i<6;i++) if (!strcmp(names[i],path)) {
+        void *p = malloc(lengths[i]);
+        FILE *f = fopen("build/hit.bin","rb");
+        if (!p || !f || fseek(f,offsets[i],SEEK_SET) ||
+            fread(p,1,lengths[i],f)!=lengths[i]) abort();
+        fclose(f);
+        live++;
+        return p;
+    }
+    abort();
+}
+void Task_InvokeLocked(void *p) {
+    if (!live || !p) abort();
+    free(p);
+    live--;
+}
+unsigned live_hits(void) { return live; }
+unsigned hit_hash(int area) { return hashes[area]; }

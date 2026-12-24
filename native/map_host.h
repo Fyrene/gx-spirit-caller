@@ -3,6 +3,8 @@
 #include "game/ov011_core.h"
 /* Both DS labels refer to one object, even when the host adds padding. */
 #define gOv011_Map (data_ov011_021d4000.work)
+#undef ISLAND_HIT_MAP_PATH
+#define ISLAND_HIT_MAP_PATH gOv011_HitMapPaths[0]
 extern volatile u32 host_scroll[2];
 extern SystemWork host_system;
 #undef SYSTEM_WORK

@@ -65,6 +65,15 @@ chemin depuis main dans cette sonde seule, avant la liaison COFF. Linux
 utilise les unités séparées et UBSan. Les deux tests partagent un objet
 MapScene hôte et évitent l’hypothèse de contiguïté des deux tables de
 dimensions. MapWork passe de 0x624 à 0x760 octets, view de 0x264 à 0x384,
-hitMap de 0x290 à 0x3b8 et MapPerson de 0x28 à 0x38. Le fond de collision
-ouest provient de la ROM, celui de l’île est un vecteur de test synthétique.
-Ces tests ne lancent pas la scène complète et ne valident pas son rendu.
+hitMap de 0x290 à 0x3b8 et MapPerson de 0x28 à 0x38.
+
+Le test lit les six chemins à partir de 0x021d38e8 dans l’overlay 11 EUR.
+Il regroupe en une seule table les symboles contigus de la DS. Les fonctions
+C d’origine Ov011_LoadHitMap et Ov011_FreeHitMap remplacent puis libèrent
+les blocs, avec un compteur des allocations vivantes. GraphicsFile_FindBlock
+et GraphicsFile_GetBackgroundTiles sont compilées directement. map_bgdt.c
+préserve les pointeurs dans les deux accesseurs déclarés int sur la DS.
+Le test compare les empreintes FNV-1a des 1 376 256 valeurs de collision
+avec un décodage Python distinct des données brutes (quatre bits utiles sur
+l’île). Il couvre les deux tailles d’entrée, 2 et 4 octets. Ce contrôle des
+données ne valide ni le rendu visuel ni le changement de vue complet.
