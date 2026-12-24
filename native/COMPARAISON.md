@@ -624,3 +624,47 @@ Les textes, la caméra, les décisions et les règles restent dans les unités C
 La lecture de fichier et les transferts graphiques passent par les services
 hôtes. La représentation des identifiants de fichier et la copie de 32 octets
 du script dépendent de l’ABI EUR. La remise de carte reste bloquante.
+
+### Compilation complète des unités C du duel
+
+Depuis native avec ROM, ZIG et WINEPREFIX définis comme ci-dessus.
+
+```sh
+make -s -f duel_probe.mk width-report
+make -s -j2 -f duel_probe.mk fx fx-win
+```
+
+Le premier objectif construit le témoin dans build/pre-width puis le lot
+dans build/shared34. width.tsv conserve pour chaque import le premier
+diagnostic, sa cause, le nombre de références et la présence de son objet.
+Les dossiers closure contiennent remaining.tsv et abi-priority.tsv. Les
+ressources, variantes générées et résultats restent locaux.
+
+| Mesure | Témoin | Lot x64 |
+| --- | ---: | ---: |
+| Objets de l’overlay sur 3 788 | 3 724 | 3 788 |
+| Unités compilées sans adaptation locale du C | 3 668 | 3 476 |
+| Fonctions globales hors 31 adaptateurs de sélection | 3 701 | 3 765 |
+| Imports bloqués par la compilation de l’overlay | 62 | 0 |
+| Imports après résolution transitive | 392 | 332 |
+| Appels signalés par le contrôle de signatures | 639 / 12 662 | 550 / 13 219 |
+
+Les 55 imports classés pointer/width se répartissent entre signatures,
+adresses, stockage partagé et fonctions de rappel. Par exemple le curseur
+occupe un mot avant le compteur. Le choix de cible enregistre une clé EUR
+sur 32 bits et la résout en fonction native pour l’appel direct. Les 78
+références correspondent à 31 fonctions. Deux ont été exercées par le
+test de sélection. Six déclarations absentes et un en-tête SDK manquant
+expliquent les sept autres échecs importés. Deux unités supplémentaires
+hors de ces imports compilent également. La disparition de 62 imports
+expose DuelBackground_Run et data_020ce390. Le gestionnaire de chargement
+du duel requiert une adresse de carte graphique sur 64 bits.
+
+Les sondes Linux avec UBSan et PE sous Wine testent les deux côtés, les
+listes, 30 recherches sur cinq zones, 2 926 cibles locales ou circulaires,
+194 560 bits de genre, le seuil de Royal Oppression, 596 textes français
+et les limites du descripteur de chargement. Le relevé reste un diagnostic.
+Des conversions tronquent encore des adresses, dont Script_Open dans
+022b5180. Les écritures matérielles, les données EUR et les services
+non liés interdisent de lancer cette archive telle quelle. Le parcours
+normal garde l’arrêt à l’état 52.
