@@ -18,17 +18,27 @@ def checked(fn, *args):
     if fn(*args, c.byref(message)):
         raise SystemExit(message.value)
 
-buf, module = ptr(), ptr()
-checked(bind('CreateMemoryBufferWithContentsOfFile', c.c_int, string, out, err),
-        sys.argv[1].encode(), c.byref(buf))
-checked(bind('ParseIRInContext', c.c_int, ptr, ptr, out, err),
-        bind('GetGlobalContext', ptr)(), buf, c.byref(module))
+def read_module(path):
+    buf, result = ptr(), ptr()
+    checked(bind('CreateMemoryBufferWithContentsOfFile', c.c_int, string, out, err),
+            path.encode(), c.byref(buf))
+    checked(bind('ParseIRInContext', c.c_int, ptr, ptr, out, err),
+            bind('GetGlobalContext', ptr)(), buf, c.byref(result))
+    return result
+module=read_module(sys.argv[1])
+for arg in sys.argv[3:]:
+    if arg.startswith('--link='):
+        other=read_module(arg.split('=',1)[1])
+        target_name=bind('GetTarget',string,ptr)
+        if target_name(other)!=target_name(module): raise ValueError('target mismatch')
+        if bind('LinkModules2',c.c_int,ptr,ptr)(module,other):
+            raise SystemExit('IR link failed')
 name = bind('GetValueName2', string, ptr, out)
 linkage = bind('SetLinkage', None, ptr, c.c_int)
 decl = bind('IsDeclaration', c.c_int, ptr)
 fn = bind('GetFirstFunction', ptr, ptr)(module)
 next_fn = bind('GetNextFunction', ptr, ptr)
-roots={s.encode() for s in sys.argv[3:]} or {b'main'}
+roots={s.encode() for s in sys.argv[3:] if not s.startswith("--link=")} or {b'main'}
 while fn:
     if not decl(fn) and name(fn, c.byref(ptr())) not in roots:
         linkage(fn, 8)  # LLVMInternalLinkage

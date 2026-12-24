@@ -28,9 +28,25 @@ for name,size in re.findall(r'^\s*\.global (\w+)\n\1:\n\s*\.space (0x\w+)',raw,r
     cursor+=int(size,16)
 if cursor!=end or {n for n,a in addresses.items() if start<=a<end} != {n for n,_ in rows}:
     raise ValueError('incomplete BSS manifest')
+# Two independent zero-initialized ranges. The C++ Menu between them
+# requires a real constructor and is intentionally not defined here.
+for fragment,begin,stop in (
+    (raw,end,addresses['data_ov002_022d11bc']),
+    ((src/'bss/data_ov002_bss_2.s').read_text(),addresses['data_ov002_022d1400'],0x022d2980)):
+    cursor=begin
+    seen=set()
+    for name,size in re.findall(r'^\s*\.global (\w+)\n\1:\n\s*\.space (0x\w+)',fragment,re.M):
+        if addresses[name]<begin: continue
+        if addresses[name]!=cursor or name in seen: raise ValueError(name)
+        seen.add(name)
+        cursor+=int(size,16)
+        rows.append((name,int(size,16)))
+    if cursor!=stop or seen!={n for n,a in addresses.items() if begin<=a<stop}:
+        raise ValueError('incomplete display storage')
 with Path('build/duel_storage.S').open('w') as f:
     print('.bss\n.balign 16',file=f)
     for name,size in rows:
+        if name=='data_ov002_022d1400': print('.balign 16',file=f)
         print(f'.globl {name}\n{name}:\n.zero {size}',file=f)
     print('#ifndef _WIN32\n.section .note.GNU-stack,"",@progbits\n#endif',file=f)
-print('EUR BSS',len(rows),'labels',end-start,'bytes')
+print('EUR BSS',len(rows),'labels',sum(size for _,size in rows),'bytes')

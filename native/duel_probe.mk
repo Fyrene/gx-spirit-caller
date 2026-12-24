@@ -11,21 +11,21 @@ fixture: cameras build/g3_storage.S build/gfd.c
 	python3 -B duel_probe.py "$(ROM)"
 	python3 -B duel_storage.py
 	python3 -B duel_fits.py "$(ROM)"
-fx: fixture
+fx: fixture build/commands-x86_64-linux-gnu.obj
 	$(ZIG) cc $(flags) $(checked) $(sdk) -c host_fx.c -o build/host_fx.o
-	$(ZIG) cc $(flags) $(checked) -pie -Isdk34 -I. -I../include -I../libs/nitro/include $(common) build/host_fx.o -o build/duel-fx
+	$(ZIG) cc $(flags) $(checked) -pie -Isdk34 -I. -I../include -I../libs/nitro/include $(common) build/commands-x86_64-linux-gnu.obj build/host_fx.o -o build/duel-fx
 	./build/duel-fx
-fx-win: fixture
+fx-win: fixture build/commands-x86_64-windows-gnu.obj
 	$(win) $(flags) $(sdk) -c host_fx.c -o build/host_fx.obj
-	$(win) $(flags) -Isdk34 -I. -I../include -I../libs/nitro/include $(common) build/host_fx.obj -o build/duel-fx.exe
+	$(win) $(flags) -Isdk34 -I. -I../include -I../libs/nitro/include $(common) build/commands-x86_64-windows-gnu.obj build/host_fx.obj -o build/duel-fx.exe
 	wine build/duel-fx.exe
 .PHONY: inventory
 .PHONY: shared-inventory layouts
 layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
-shared-inventory: fixture layouts
-	python3 -Bu duel_audit.py -j 6 --out build/shared34 --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
+	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -40,3 +40,12 @@ build/matrix_commands.c build/G3i_OrthoW_.c build/G3i_PerspectiveW_.c build/G3i_
 	mkdir -p build
 	python3 -B camera_build.py
 common += tests/gfd.c build/gfd.c $(g3_init) tests/g3_init.c $(g3_calls)
+
+screen_src = ../src/overlay002
+build/screen-inline.c build/busy-inline.c build/screen-abi/func_ov002_0229ade0.c &: screen_abi.py $(screen_src)/func_ov002_0229ade0.c $(screen_src)/Ov002_IsScreenCommandBusy.c $(screen_src)/ov002_core.h
+	python3 -B screen_abi.py
+screen_units = build/screen-inline.c build/busy-inline.c $(addprefix $(screen_src)/,Ov002_CommandStartDuel.c Ov002_CommandShowAttackSelection.c func_ov002_022a3918.c)
+build/commands-%.obj: $(screen_units) $(screen_src)/ov002_core.h probe_dce.py duel_probe.mk
+	@set -e; for src in $(screen_units); do \
+		$(ZIG) cc -target $* -O2 -g0 -fno-strict-aliasing -S -emit-llvm $$src -o build/$*-$$(basename $$src).ll; done
+	python3 -B probe_dce.py build/$*-screen-inline.c.ll $@ Ov002_CommandStartDuel Ov002_CommandShowAttackSelection $(foreach u,$(filter-out build/screen-inline.c,$(screen_units)),--link=build/$*-$(notdir $(u)).ll)

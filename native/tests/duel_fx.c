@@ -7,8 +7,8 @@
 extern int duel_records_load(const char *);
 extern void func_ov002_0229d258(void);
 short data_020bff80[2], data_020c1f80[2];
-int data_ov002_022d100c[2];
-_Alignas(8) char data_ov002_022d0f98[28];
+extern int data_ov002_022d100c[2];
+extern char data_ov002_022d0f98[28];
 extern unsigned char host_oam[2048];
 typedef struct { short v[12]; } Big;
 typedef struct { unsigned short v[4]; } Small;
@@ -50,6 +50,48 @@ static int check_memory(void) {
 }
 extern int check_duel_storage(void);
 extern int check_fit_tables(void);
+/* Cross-check overlapping BSS labels using the original command callers.
+ * 022d1410+618 and 022d1910+118 address the same pair of board fields. */
+extern void Ov002_CommandStartDuel(void),Ov002_CommandShowAttackSelection(void);
+extern unsigned char data_ov002_022ce950[],data_ov002_022d0f2c[],data_ov002_022d0fe4[];
+extern unsigned char data_ov002_022d1410[],data_ov002_022d1910[],data_ov002_022d1a48[];
+extern int data_ov002_022d1400[],data_ov002_022d1b7c[];
+static int read_word(const unsigned char *p) { int x; memcpy(&x,p,4); return x; }
+static int check_screen_commands(void) {
+    unsigned char *command=data_ov002_022ce950;
+    int active=31;
+    memset(command,0,0x814);
+    memcpy(command+0x80c,&active,4);
+    Ov002_CommandStartDuel();
+    CHECK(read_word(command+0x810)==1 && read_word(command+0x80c)==31);
+    CHECK(read_word(data_ov002_022d0f2c+0xdc)==0x2a30);
+    CHECK(read_word(data_ov002_022d0fe4+0x24)==0x2a30);
+    data_ov002_022d1400[0]=1;
+    Ov002_CommandStartDuel();
+    CHECK(read_word(command+0x80c)==31);
+    data_ov002_022d1400[0]=0;
+    data_ov002_022d1b7c[0xc54/4]=0x1a;
+    Ov002_CommandStartDuel();
+    CHECK(read_word(command+0x80c)==31);
+    data_ov002_022d1b7c[0xc54/4]=0;
+    Ov002_CommandStartDuel();
+    CHECK(!read_word(command+0x80c));
+    for (int side=0;side<2;side++) {
+        command[1]=side<<7;
+        memcpy(command+0x80c,&active,4);
+        Ov002_CommandShowAttackSelection();
+        CHECK(!read_word(command+0x80c));
+        CHECK(read_word(data_ov002_022d1410+0x628)==side);
+        CHECK(read_word(data_ov002_022d1410+0x620)==1);
+        CHECK(read_word(data_ov002_022d1410+0x62c)==-1);
+        CHECK(read_word(data_ov002_022d1910+0x118)==-1);
+        CHECK(read_word(data_ov002_022d1910+0x11c)==-1);
+        CHECK(read_word(data_ov002_022d1a48+0x20)==1);
+        CHECK((read_word(data_ov002_022d1910+0xec)&65535)==65535);
+    }
+    puts("Original duel commands 1, 9 and 36, busy gates, both sides and shared BSS OK");
+    return 0;
+}
 #include "duel_transfers.h"
 extern int check_gfd(void),check_g3(void),check_camera(void);
 int main(void) {
@@ -61,6 +103,7 @@ int main(void) {
     CHECK(check_transfers()==0);
     CHECK(check_memory()==0);
     CHECK(check_duel_storage()==0);
+    CHECK(check_screen_commands()==0);
     CHECK(check_fit_tables()==0);
     static short trig[8192];
     CHECK(duel_records_load("build/duel-records.bin"));

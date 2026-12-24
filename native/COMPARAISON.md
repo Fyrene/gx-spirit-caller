@@ -510,3 +510,24 @@ La dernière image de chambre est 25 052 contre 25 051. Les hôtes sont
 identiques sur les douze paires échantillonnées. Onze paires divergent
 de la référence. À 19 200 les écarts sont de 15 698 pixels en haut et
 722 en bas.
+
+### Commandes d’écran du duel
+
+Le prototype à quatre entiers de ov002_core.h est appliqué à la seule
+définition du répartiteur dans build/screen-abi. Le corps d’origine
+reçoit à nouveau ses trois mots dans Args. Les 110 appelants précédemment
+signalés ne sont pas modifiés. Le relevé shared-inventory mesure
+658 appels suspects sur 12 601, contre 768. La liaison brute passe
+de 416 à 391 imports pour 887 unités ajoutées. Les 25 définitions
+supplémentaires sont des étiquettes des deux plages BSS vérifiées.
+La zone Menu en C++ reste distincte. Aucune garantie de compatibilité
+des autres vues sur ces mêmes octets. Mesure sur six tâches en 4,77 s
+avec 4 610 réutilisations et 149 compilations.
+
+Les cibles fx et fx-win lient les modules LLVM des appelants complets
+Ov002_CommandStartDuel et Ov002_CommandShowAttackSelection avant
+élimination des branches inaccessibles. Elles vérifient les commandes
+1, 9 et 36, deux conditions d’attente, les deux joueurs et les lectures
+croisées de la mémoire du plateau. Le répartiteur général contient
+encore des conversions de pointeurs et des dépendances manquantes.
+Cette spécialisation reste réservée aux tests.
