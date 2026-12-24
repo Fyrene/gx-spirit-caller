@@ -12,6 +12,8 @@ def observe(path,ref):
     stop=None
     initial_rng=None
     reset=None
+    events=[]
+    prior=None
     for line in Path(path).read_text().splitlines():
         if line.startswith(('read-open ','read-hit ','foreground files=')):
             pending.append(line)
@@ -23,6 +25,9 @@ def observe(path,ref):
             if scene=='52' and initial_rng is None:initial_rng=int(rng)
             if scene=='52' and reset is None and int(rng)!=initial_rng:
                 reset=(t,int(frame),int(rng))
+            if scene=='52' and prior is not None and prior!=int(rng):
+                events.append((t,int(frame),prior,int(rng)))
+            prior=int(rng) if scene=='52' else None
             if pending:reads[t]=pending
             pending=[]
         if stop is None and line.startswith(tag+' ') and line.split()[2]=='2':
@@ -42,6 +47,9 @@ def observe(path,ref):
         if step not in (0,1):raise ValueError((path,i,step))
         if not step:pauses[i]=clocks[i-1][0]
     print("first RNG change in state 52",reset)
+    for tick,count,before,after in events[:3]:
+        print("scene 52 RNG",tick,"counter",count,"from",before,"to",after)
+    if not events or events[0][3]!=seed+1: raise ValueError("unexpected second seed")
     print(path,'seed',seed,'before step 2 at',stop+1,'holds',len(pauses))
     return clocks,stop,pauses,reads
 

@@ -73,3 +73,10 @@ for line in table.splitlines():
 if cursor!=0x020be754:raise ValueError(hex(cursor))
 lines+=['#ifndef _WIN32','.section .note.GNU-stack,"",@progbits','#endif']
 Path('build/duel-light-data.S').write_text('\n'.join(lines)+'\n')
+
+with open("build/object-constants.inc","w") as f:
+    if word(image,0x020b4a08-base)!=12:raise ValueError("material shift")
+    print("static const int data_020b4a08=12;",file=f)
+    print("static const unsigned char data_020b4908[256]={",file=f)
+    print(*image[0x020b4908-base:0x020b4a08-base],sep=",",file=f)
+    print("};",file=f)

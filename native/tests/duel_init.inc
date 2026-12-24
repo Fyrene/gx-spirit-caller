@@ -50,6 +50,10 @@ static void check_archives(void) {
                 duel_model_close(second);
                 duel_model_close(first);
             }
+            if(!strcmp(path,"/effect/f0001.narc.LZ") || !strcmp(path,"/effect/due_bg.narc.LZ")) {
+                extern int duel_check_object(void *);
+                CHECK(duel_check_object(duel_model_open(p,n)));
+            }
             models++;
         } else {
             CHECK(n>=8 && !duel_model_open(p,n));

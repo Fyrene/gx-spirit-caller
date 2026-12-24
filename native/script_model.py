@@ -15,20 +15,25 @@ typedef struct Context {
     void (*draw)(struct Context *,int);
     int (*release)(struct Context *);
     struct Context *self;
-    union {unsigned flags; struct {unsigned on:1,active:1,mid:23,refs:5,upper:2;};};
-    int pad64[2],a,b,c,d;
-    union {unsigned flags2; struct {unsigned low:26,cached:1,cached2:1,high:4;};};
-    void *f80,*f84,*f88,*f8c,*f90,*f94,*f98,*f9c,*fa0,*fa4,*fa8;
+    union {unsigned flags; struct {unsigned on:1,active:1,live:1,reset:1,mid:17,releaseCount:4,refs:5,upper:2;};
+        struct {unsigned a:5,noalpha:1,scalealpha:1,lights:1,depth:1,fog:1,b10:1,owncull:1,b12:1,
+            c0:1,c1:1,c2:1,c3:1,lightmask:4,rest:9,cull:2;} material;};
+    unsigned short colors[4];
+    int a;
+    union {struct {int b,c,d;}; struct {unsigned enabled,scale,hidden;};};
+    union {unsigned flags2; struct {unsigned low:26,cached:1,cached2:1,high:4;};
+        struct {unsigned alpha:5,id:6,rest:5,mode:5,b21:8,animate:1,b30:1,ownlights:1;} poly;};
+    void *f80; struct SimpleFlags {unsigned on:1,b1:1,b2:1,b3:1,b4:1,loop:1; signed int value:16,rest84:10;} simpleflags; void *f88,*f8c,*f90,*f94,*f98; int textureMode; void *fa0,*fa4,*fa8;
     int padac[4];
-    struct {int pad[8],value;} entries[8];
+    struct {Dst_0200b250 texture; union {int value,index;};} entries[8];
     int pad1dc[3];
     union {
-        struct {int value,pad[3];} entries2[8];
-        struct {int prior[29]; unsigned addr; int index; unsigned addr2;};
+        struct {union {int value,index;}; DestEntry_0200b2f4 palette;} entries2[8];
+        struct {int prior[45]; unsigned addr; int index; unsigned addr2;};
     };
     int index2;
-    unsigned mask,mask2;
-    void *f274; int global8,global10; void *f280;
+    union {struct {unsigned mask,mask2;};struct {int global8,global10;};};
+    void *f274; int reserved278; void *f27c,*f280;
 } Context;
 """)
     s='''#include "script-model.h"
