@@ -428,3 +428,17 @@ void host_obj_cell(CellAnimation *anim,int x,int y,int tile,int palette,int slot
     int pos[]={x,y};
     host_draw_cell(2,anim->cellBank,anim->cell,pos,tile,palette,slot,priority,-1,0);
 }
+
+#ifdef GX_MAP_QUEUE
+int match_scroll_layer(unsigned layer,const u16 *expected) {
+    if (layer>=4) return 0;
+    const ScrollBG *bg=&scrolling[0][layer];
+    if (!bg->map || bg->width!=32 || bg->height!=24) return 0;
+    for (unsigned i=0;i<256*192;i++) {
+        u16 colour=65535;
+        scroll_sample(bg,i%256,i/256,&colour);
+        if (colour!=expected[i]) return 0;
+    }
+    return 1;
+}
+#endif

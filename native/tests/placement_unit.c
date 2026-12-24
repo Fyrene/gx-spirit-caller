@@ -111,6 +111,35 @@ static void check_mail(void) {
     CHECK(native_mail_get(79)==mail);
     puts("80 mail ring positions, unread, notification and daily bits OK");
 }
+static void check_room_layers(void) {
+    extern int check_room_hit(const unsigned char *),check_room_layer(int);
+    extern int match_scroll_layer(unsigned,const unsigned short *);
+    static unsigned short pixels_expected[256*192];
+    static unsigned char hit[256*192];
+#ifdef _WIN32
+#define ROOM_DATA "../../../../room-abi/"
+#else
+#define ROOM_DATA "../../../room-abi/"
+#endif
+    FILE *f=fopen(ROOM_DATA "input.bin","rb");
+    CHECK(f && fseek(f,30,SEEK_SET)==0 && fread(hit,1,sizeof hit,f)==sizeof hit);
+    fclose(f);
+    CHECK(check_room_hit(hit));
+    f=fopen(ROOM_DATA "layers.bin","rb");
+    CHECK(f);
+    for (int i=0;i<9;i++) {
+        unsigned bytes;
+        CHECK(!fseek(f,48,SEEK_CUR) && fread(&bytes,4,1,f)==1);
+        CHECK(bytes<0x100000 && !fseek(f,bytes,SEEK_CUR));
+        CHECK(fread(pixels_expected,sizeof pixels_expected,1,f)==1);
+        if (i<3) SysWork_SetTime(i==0 ? 0x8f : i==1 ? 0x90 : 0xc0);
+        CHECK(check_room_layer(i));
+        CHECK(match_scroll_layer(i<3,pixels_expected));
+    }
+    CHECK(fgetc(f)==EOF);
+    fclose(f);
+    puts("Replay NitroFS, 49152 hit pixels and 9 room layers OK");
+}
 int main(void) {
     extern int check_room_shared(void);
     extern void Ov000_SetPlace(unsigned);
@@ -153,6 +182,7 @@ int main(void) {
     CHECK(check_room_init());
     extern int event_open(void),check_room_camera(void);
     CHECK(event_open());
+    check_room_layers();
     extern void Text_LoadFonts(int);
     extern size_t native_font_bytes(unsigned);
     /* EUR has no fw_r1616 pair. Never substitute another face. */

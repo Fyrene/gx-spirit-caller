@@ -166,3 +166,28 @@ int check_room_shared(void) {
     gSave.language=1;
     return 1;
 }
+
+int check_room_layer(int n) {
+    Room *room=&gOv012_Room;
+    extern int trigger_failed(void);
+    room->view=VIEW_ROOM;
+    if (n<3) {
+        if (SysWork_GetPartOfDay()!=n) return 0;
+        Ov012_LoadBackground(VIEW_ROOM);
+    } else {
+        room->highlight=File_Load(gOv012_HighlightPaths.paths[n-3],4,0);
+        if (!room->highlight) return 0;
+        Ov012_LoadHighlight();
+        if (room->highlight) return 0;
+    }
+    return !trigger_failed();
+}
+int check_room_hit(const unsigned char *expected) {
+    gOv012_Room.view=VIEW_ROOM;
+    Ov012_LoadHitMap();
+    if (!gOv012_Room.hitMapTiles) return 0;
+    for (int i=0;i<256*192;i++)
+        if (Ov012_GetObjectAt(i%256,i/256)!=expected[i]) return 0;
+    Ov012_FreeHitMap();
+    return 1;
+}
