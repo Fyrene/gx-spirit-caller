@@ -27,7 +27,7 @@ extern long long FX_GetDivResultFx64c(void);
 #include <nitro/mi.h>
 extern void SpriteList_HideAll(int);
 typedef struct { void *first,*second; } Buffers;
-Buffers data_02103d6c;
+extern Buffers data_02103d6c;
 extern unsigned long long _u32_div_f(unsigned,unsigned);
 static int check_memory(void) {
     uint32_t words[258]={0};
@@ -95,6 +95,7 @@ static int check_screen_commands(void) {
 #include "duel_transfers.h"
 extern int check_gfd(void),check_g3(void),check_camera(void);
 int main(void) {
+    extern int check_pools(void); CHECK(check_pools());
     CHECK(check_camera()==0);
     extern int check_commands(void);
     CHECK(check_commands()==0);

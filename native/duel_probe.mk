@@ -10,6 +10,7 @@ fixture: cameras build/g3_storage.S build/gfd.c
 	python3 -B host_scene.py --headers-only
 	python3 -B duel_probe.py "$(ROM)"
 	python3 -B duel_storage.py
+	python3 -B duel_pools.py
 	python3 -B duel_fits.py "$(ROM)"
 fx: fixture build/commands-x86_64-linux-gnu.obj
 	$(ZIG) cc $(flags) $(checked) $(sdk) -c host_fx.c -o build/host_fx.o
@@ -25,7 +26,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -56,3 +57,6 @@ common += tests/duel_cards.c ../src/overlay002/Ov002_IsEquipCardAt.c $(addprefix
 # pointer in GetSpellImmunityMask is widened in the private build directory.
 slot_family = Ov002_CountActiveCards Ov002_CountActiveCardsOf Ov002_GetSlotCardId Ov002_GetSlotEffectValue Ov002_GetSlotType Ov002_GetSlotTypeExceptSerial Ov002_GetTrapImmunityMask Ov002_IsCardActiveAt Ov002_IsCardProhibited Ov002_IsFieldSpell Ov002_SlotHasEffectValue func_ov002_021b3240 func_ov002_021b34f4 func_ov002_021b3618 func_ov002_021b3c10 func_ov002_021b9000 func_ov002_021c1ef0 func_ov002_021ec094
 common += $(addprefix ../src/overlay002/,$(addsuffix .c,$(slot_family))) build/slot-abi/Ov002_GetSpellImmunityMask.c build/slot-abi/Ov002_AiRepliesWithCollectedPower.c ../src/main/Card_HasSameName.c ../src/main/Card_IsEffectMonster.c
+
+pools = duel_heap.c duel_oam.c $(addprefix build/duel-pools/SpriteList_,Create.c Free.c Init.c Send.c) $(addprefix ../src/main/SpriteList_,Clear.c LinkEntry.c Add.c)
+common += $(pools) tests/duel_pools.c
