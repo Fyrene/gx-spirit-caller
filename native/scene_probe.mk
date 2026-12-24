@@ -86,14 +86,27 @@ room_bindings += -DVBlank_ClearCallback=func_020058b4 -DGameText_Free=func_0202c
 # Bank 3 precedes the duel when the scene request specifies Janken.
 # No story bank symbols are assumed resident in this overlay.
 .PHONY: janken-inventory
-janken-inventory: $(g3_init) build/gfd.c
+janken-inventory: $(g3_init) build/gfd.c build/janken-paths.c
 	python3 -Bu duel_audit.py -j 4 --root ../src/overlay003 --out build/sdk03 --variant build/janken-abi \
 		--include scene_sdk --include ../include --include ../libs/nitro/include \
 		--include . --include ../libs/runtime/include --zig "$(ZIG)" --closure \
-		--sdk-support host_fx.c --support scene_allocator.c matrix_copy.c camera_ports.c $(g3_init) build/gfd.c mi34.c runtime_div.c
+		--sdk-support host_fx.c --support build/janken-paths.c scene_allocator.c matrix_copy.c camera_ports.c $(g3_init) build/gfd.c mi34.c runtime_div.c
 
 build/janken-abi/Ov003_LoadGraphics.c: ../src/overlay003/Ov003_LoadGraphics.c ../src/main/func_020aaddc.c
 	mkdir -p build/janken-abi
 	grep -q '^int func_020aaddc(const char \*s)' ../src/main/func_020aaddc.c
 	(printf 'extern int func_020aaddc(const char *);\n'; cat $<) >$@
 janken-inventory: build/janken-abi/Ov003_LoadGraphics.c
+
+build/janken-paths.c build/janken-files.txt &: janken_paths.py overlay_paths.py prepare.py ../config/eur/arm9/overlays/ov003/symbols.txt ../config/eur/arm9/overlays/ov003/relocs.txt $(ROM)
+	python3 -B janken_paths.py "$(ROM)"
+janken_files = tests/janken_paths.c build/janken-paths.c ../src/overlay003/Ov003_WriteSpritePaths.c ../src/overlay003/Ov003_WriteMap.c
+janken_flags = -O2 -Iscene_sdk -I../include -I../libs/nitro/include -I. -DNITRO_OS_FORMAT_H_ -include ./nitro/os_format.h
+.PHONY: janken-check
+janken-check: build/janken-files.txt build/check03 build/check03.exe
+	./build/check03
+	wine build/check03.exe
+build/check03: $(janken_files)
+	$(ZIG) cc $(janken_flags) -fsanitize=undefined -fno-sanitize-recover=all $^ -o $@
+build/check03.exe: $(janken_files)
+	$(ZIG) cc -target x86_64-windows-gnu $(janken_flags) $^ -o $@

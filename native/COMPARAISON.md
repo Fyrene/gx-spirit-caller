@@ -736,3 +736,21 @@ et de la sauvegarde rend les écritures visibles pendant la suspension.
 Le mode 2 demande le module 3. Le mode 1, vérifié isolément, demande
 le module 2. Les deux s’arrêtent avant le rappel non lié. Le moteur
 d’affichage du pierre-feuille-ciseaux et le duel restent à intégrer.
+
+### Ressources du module 3
+
+```sh
+make -s -j2 -f scene_probe.mk janken-check
+make -s -f scene_probe.mk janken-inventory
+```
+
+Les tests privés Linux avec UBSan et PE sous Wine exécutent les routines
+C Ov003_WriteSpritePaths et Ov003_WriteMap. Ils vérifient 24 chemins
+dans la ROM, six pointeurs de texte relocalisés et les limites de deux
+cartes de texte. Les noms de répertoire de la ROM varient en casse.
+La recherche ignore ces différences uniquement sur demande.
+
+Le relevé du module 3 passe de 152 à 105 imports directs puis de 265
+à 218 après résolution. Les 47 fournisseurs sont des chaînes nommées
+et une table de pointeurs. Ces mesures sont indépendantes de celles
+du module 2. Elles ne valident ni le chargement des sprites ni le rendu.

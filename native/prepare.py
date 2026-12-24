@@ -10,7 +10,7 @@ def word(data, offset):
     return struct.unpack_from("<I", data, offset)[0]
 
 
-def read_file(rom, path, listing=False, location=False):
+def read_file(rom, path, listing=False, location=False, *, ignore_case=False):
     fnt, _, fat = struct.unpack_from("<III", rom, 64)
     folder = 0
     for part in path.split("/"):
@@ -21,7 +21,7 @@ def read_file(rom, path, listing=False, location=False):
             directory = rom[pos] & 128
             name = rom[pos + 1:pos + 1 + size]
             pos += 1 + size
-            if name == part.encode():
+            if name == part.encode() or (ignore_case and name.lower() == part.encode().lower()):
                 if directory:
                     folder = word(rom, pos) & 4095
                     break
