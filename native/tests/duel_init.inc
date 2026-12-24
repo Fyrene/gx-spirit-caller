@@ -614,6 +614,29 @@ static void verify_script_pool(void) {
             if(phase==1) CHECK(data_ov002_022ce950[8]==2);
             func_ov002_022b394c(data_ov002_022d1af8);
         }
+        extern void func_ov002_022a5984(int *);
+        for(unsigned tick=1;tick<90;tick++) {
+            CHECK(!func_ov002_021b0a30());
+            unsigned head[2],substate;
+            memcpy(head,data_ov002_022ce950,sizeof head);
+            memcpy(&substate,data_ov002_022ce950+0x810,4);
+            printf("phase %u %u %u %u %d %d",tick,head[0],head[1],substate,
+                   data_ov002_022d1400[0],data_ov002_022d1400[2]);
+            for(unsigned j=0;j<9;j++) {
+                unsigned value;
+                memcpy(&value,(j<7?data_ov002_022cf16c:data_ov002_022ce950)+fields[j],4);
+                printf(" %u",value);
+            }
+            puts("");
+            if(tick==1) CHECK(data_ov002_022ce950[8]==12 && data_ov002_022ce950[16]==40);
+            if(tick==2) CHECK(data_ov002_022d1400[0]==3);
+            func_ov002_022a5984(data_ov002_022d1400);
+            func_ov002_022b394c(data_ov002_022d1af8);
+            memcpy(&step_state,data_ov002_022cf16c+0x1d20,4);
+            if(step_state==5) break;
+        }
+        CHECK(step_state==5 && data_ov002_022cf16c[0x1d48]==1);
+        CHECK(!data_ov002_022cf16c[0x1d4c] && !data_ov002_022cf16c[0x1d50]);
         puts("Both opening hands and ten close callbacks OK");
     }
     /* Independent unit inputs for the shared camera/card motion helpers.

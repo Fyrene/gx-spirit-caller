@@ -1263,7 +1263,7 @@ et le compteur reste à 128. La sonde appelle ce module pendant les mises
 la file et le passage de turnStep à 1. Les neuf valeurs par image
 concordent aux deux compteurs sous Linux et Wine.
 
-Le manifeste turn_effects.mk relie 253 unités entières, dont les tables
+Le lot initial de turn_effects.mk relie 253 unités entières, dont les tables
 de statistiques, les vérifications de terrain et trois fonctions de
 l’affichage et de lecture des entrées. Ce nombre mesure la compilation.
 Les cartes particulières et leurs effets conditionnels ne sont pas
@@ -1271,5 +1271,28 @@ couverts par la seule ouverture. hand_width.py partage les signatures
 avec le relevé COFF. turn_views.py conserve les adresses des cartes
 jusqu’au filtre des déplacements. Les rappels des tables d’activation,
 le lien réseau et les sélections non raccordées déclenchent des arrêts
-explicites. La sonde termine avant 02262994. Le jeu conserve son arrêt
-avant 0229a98c.
+explicites. Le jeu conserve son arrêt avant 0229a98c.
+
+### Demande de sélection pendant la phase de pioche
+
+```sh
+python3 -B tests/compare_phase.py build/core-eur.log build/queue-eur.log build/obj-check.log build/queue-matched.log
+```
+
+La sonde isolée poursuit dans 02262994, qui place 12 et 40 dans la
+file. Ov002_EnterPhase lance la bannière et attend la libération des
+deux compteurs. La table des six libellés est vérifiée contre les
+pointeurs EUR. 022a5984 fait avancer la bannière et 022b394c les
+indicateurs. Ov002_CommandHighlightCard sélectionne la zone demandée.
+La boucle se termine sur stepState 5, selectionKind 1, sans fabriquer
+de confirmation. Le plafond de 89 passages sert à détecter un blocage.
+
+Le comparateur strict retourne 1. De 44 292 à 44 338, les quatre
+sondes donnent les mêmes traces. Les neuf champs moteur divergent sur
+une image (44 337, état EUR 2 et natif 4). La file diffère à 44 293
+(sous-état EUR 0 et natif 1). La bannière diffère sur cinq images dès
+44 293. Les observations EUR peuvent tomber pendant une mise à jour.
+Cette hypothèse reste à vérifier. Aucun décalage ni saut d’image
+n’est appliqué pour compenser. La demande de sélection arrive au même
+rang relatif. Les images rendues et le traitement de la sélection
+restent à vérifier.

@@ -22,4 +22,8 @@ def adapt(p,s):
             s=re.sub(r'(Ov002_SendHandCardToGrave\([^;\n]+, *)\(void \*\)',r'\1',s)
         if fn in ('AddDeckCardToHand','DestroyHandCard'):
             s=re.sub(r'('+f+r'\([^;\n]+, *)\(int\)(?=&|Ov002_GetChosenListCard|val\b|v\b)',r'\1',s)
+    if p.stem in ('Ov002_DiscardHandCard','func_ov002_021d7a1c',
+                  'func_ov002_021d7c40','Ov002_DiscardHandCardForHandLimit'):
+        s=s.replace('void *arg0','int arg0').replace('extern int Ov002_GetCardWord','extern void *Ov002_GetCardWord')
+        s=s.replace('Departure(int arg0, int b','Departure(int arg0, void *b')
     return s

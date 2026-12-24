@@ -26,12 +26,13 @@ _Static_assert(sizeof(Desc)==48 && offsetof(Desc,flags)==24 && offsetof(Desc,dst
 #define field_format(dst,fmt,arg) do { if ((unsigned)snprintf(dst,sizeof(dst),fmt,arg)>=sizeof(dst)) abort(); } while(0)
 '''+s)
 
-    # Specialize the original state switch at its two offline entry values.
+    # Specialize the original state switch at the available offline entries.
     # The ordinary mode recurses once from 1 to 2. Keep that call in C.
     s=(ov/'func_ov002_022a57b8.c').read_text()
     s=once(s,'void func_ov002_022a57b8(int *p,','static inline __attribute__((always_inline)) void enter(int *p,')
     (out/'field-enter.c').write_text('#include <stdlib.h>\n'+s+'''
 void func_ov002_022a57b8(int *p,unsigned state,int index) {
+    if (state==3 && (unsigned)index<6) { enter(p,3,index); return; }
     if (index!=0) abort();
     if (state==1) enter(p,1,index);
     else if (state==2) enter(p,2,index);
@@ -86,3 +87,22 @@ int func_ov002_022b809c(void *p,int mode,int value) {
     s=once(s,'func_ov002_022b303c(struct F022b3020 *self','func_ov002_022b303c(char *self')
     s=once(s,'func_ov002_022b303c(self, self->f4);','func_ov002_022b303c((char *)self, self->f4);')
     (out/'field-toggle.c').write_text(s+'\n_Static_assert(sizeof(struct F022b3020)==8,"two HUD flags");\n')
+
+    # Phase banners use a second affine destination and the same native
+    # 48-byte graphics request as the start banner (map is zero).
+    s=(ov/'func_ov002_022a4874.c').read_text()
+    s=once(s,'G2x_SetBGyAffine_(0x04001030,','G2x_SetBGyAffine_((uintptr_t)0x04001030,')
+    s=regs(s,[0x100e]*3+[0x1030,0x1050]+[0x1000]*3)
+    s=once(s,'u32 a:8, b:8;', 'u32 a:8, b:8; u32 :16;')
+    s=once(s,'OS_SPrintf(buf, data_ov002_022cbf50, data_ov002_022cbe10[p[1]]);',
+        'if ((unsigned)p[1]>=6 || (unsigned)snprintf(buf,sizeof buf,data_ov002_022cbf50,data_ov002_022cbe10[p[1]])>=sizeof buf) abort();')
+    (out/'phase-open.c').write_text('#include <stdio.h>\n#include <stdlib.h>\n'+affine_abi.adapt(s)+'\n_Static_assert(sizeof(Obj)==48,"phase descriptor");\n')
+    s=(ov/'func_ov002_022a4a30.c').read_text()
+    s=regs(s,[0x1000]*6+[0x1050]*5+[0x100e])
+    s=once(s,'func_0208e2f4(u16 *','func_0208e2f4(volatile u16 *')
+    (out/'phase-update.c').write_text(affine_abi.adapt(s))
+
+    s=(ov/'func_ov002_022a5984.c').read_text()
+    for fn in ('022a4ed8','022a51e0'):
+        s=once(s,'func_ov002_'+fn+'(p);','abort(); /* unbound '+fn+' */')
+    (out/'phase-tick.c').write_text('#include <stdlib.h>\n'+s)

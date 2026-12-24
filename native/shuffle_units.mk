@@ -11,7 +11,7 @@ build/shuffle-%.obj: build/screen-inline.c build/first-shuffle.c probe_dce.py
 build/command_hook.c: duel_hook.py ../libs/nitro/func_ov002_0229cd40.legacy.c
 	python3 -B duel_hook.py
 
-queue_sources = build/queue-draw.c build/screen-inline.c build/queue-busy.c build/queue-run.c build/queue-dispatch.c $(screen_src)/Ov002_CommandStartDuel.c
+queue_sources = build/queue-draw.c build/screen-inline.c build/queue-busy.c build/queue-run.c build/queue-dispatch.c $(screen_src)/Ov002_CommandStartDuel.c $(screen_src)/Ov002_EnterPhase.c $(screen_src)/Ov002_CommandEnterDrawPhase.c $(screen_src)/Ov002_CommandHighlightCard.c
 build/queue-position.c build/queue-pair.cpp build/queue-hand.c build/queue-id.c build/queue-draw.c build/queue-busy.c build/queue-copy.c build/queue-run.c build/queue-dispatch.c &: queue_abi.py build/busy-inline.c $(addprefix $(screen_src)/,func_ov002_0229cd70.c Ov002_RunCommandQueue.c Ov002_DispatchCommand.c Ov002_AddToHand.c Ov002_CommandDrawCards.c func_ov002_022b867c.c func_ov002_022b8424.c func_ov002_022b8430.cpp)
 	python3 -B queue_abi.py
 build/queue-%.obj: $(queue_sources) probe_dce.py shuffle_units.mk

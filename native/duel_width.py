@@ -95,10 +95,6 @@ for p in sorted(root.glob('*.c')):
         s=s.replace('void *side','int side')
         if p.stem=='func_ov002_0226b400':
             s=s.replace('void *arg0','int arg0')
-    if p.stem in ('Ov002_DiscardHandCard','func_ov002_021d7a1c',
-                  'func_ov002_021d7c40','Ov002_DiscardHandCardForHandLimit'):
-        s=s.replace('void *arg0','int arg0').replace('extern int Ov002_GetCardWord','extern void *Ov002_GetCardWord')
-        s=s.replace('Departure(int arg0, int b','Departure(int arg0, void *b')
     s=hand_width.adapt(p,s)
     if p.stem in ('func_ov002_0226db7c','func_ov002_0226f4dc'):
         s=s.replace('0226db7c(void *arg0','0226db7c(int arg0')

@@ -38,6 +38,8 @@ void Ov002_DispatchCommand(void) {
     unsigned number=data_ov002_022ce950.state & 0xfff;
     if (number==1) dispatch(1);
     else if (number==2) dispatch(2);
+    else if (number==12) dispatch(12);
+    else if (number==40) dispatch(40);
     else if (number==85) dispatch(85);
     else { fprintf(stderr,"Unbound command %u\n",number); abort(); }
 }

@@ -52,15 +52,15 @@ def generate(ov,out,once,steps):
     s=once(source('021b0930'),'func_ov002_02269b90();',stop('remote player'))
     write('turn',s)
     order=re.search(r'data_ov002_022ca998\[\]\)\(void\)=\{([^}]+)\}',steps)
-    if not order or not order[1].startswith('func_ov002_02265bd8,'):raise ValueError('turn order')
+    if not order or not order[1].startswith('func_ov002_02265bd8,func_ov002_02262994,'):raise ValueError('turn order')
     s=source('021b08a8')
-    s=once(s,'extern Fn data_ov002_022ca998[];', 'extern int func_ov002_02265bd8(void);\nstatic Fn const data_ov002_022ca998[]={'+order[1].split(',')[0]+'};')
+    s=once(s,'extern Fn data_ov002_022ca998[];', 'extern int func_ov002_02265bd8(void),func_ov002_02262994(void);\nstatic Fn const data_ov002_022ca998[]={'+','.join(order[1].split(',')[:2])+'};')
     s=once(s,'if (func_ov002_022663cc() == 0) {\n            return 0;\n        }',stop('slot effect 151e'))
-    s=once(s,'    fn = data_ov002_022ca998[','    if(data_ov002_022cf16c.turnStep!=0) '+stop('after turn start')+'\n    fn = data_ov002_022ca998[')
+    s=once(s,'    fn = data_ov002_022ca998[','    if((unsigned)data_ov002_022cf16c.turnStep>=2) '+stop('after draw phase')+'\n    fn = data_ov002_022ca998[')
     write('dispatch',s)
 
     import hand_width
-    for n in ('021b0bdc','021b0df8','Ov002_DestroyHandCard','02255e54','02255f6c'):
+    for n in ('02262994','Ov002_DiscardHandCard','021b0bdc','021b0df8','Ov002_DestroyHandCard','02255e54','02255f6c'):
         p=ov/(('func_ov002_' if n.startswith('0') else '')+n+'.c')
         view=hand_width.adapt(p,source(n))
         if view==source(n):raise ValueError(n)
@@ -87,3 +87,9 @@ def generate(ov,out,once,steps):
             if count!=(1 if n=='Ov002_MoveSlotsByEffect' else 2):raise ValueError((n,count))
             s=s.replace('(int)&n','&n').replace('(int)arg,','arg,')
         write(n,s)
+
+    write('prompt',once(source('021ae400'),'func_ov002_0229ade0(0x31, 0, b, 0);',stop('local prompt')))
+    import duel_display
+    write('phase-tile',duel_display.adapt('022b005c',source('022b005c')))
+    legacy=ov.parent.parent/'libs/nitro/func_ov002_022aacbc.legacy.c'
+    write('phase-end',once(legacy.read_text(),'int unused0','void *unused0'))
