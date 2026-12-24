@@ -77,9 +77,9 @@ def run(exe,second,delay):
         assert 'BYSC selected /BSC/CH02_4_0.bysc' in lines
         assert 'area opened area=2 player=345,344 spot=1 buildings=5 rng=94f11bc7ac04f1fa' in lines
         if n<limit:
-            stop='Unsupported room step 1 in state 6, banks 12/1'
-            assert n>19091 and code==11 and stop in lines
-            assert 'room-state 19091 0 1' in lines and f'room-state {n-1} 1 1' in lines
+            stop='Unsupported room step 2 in state 6, banks 12/1'
+            assert n>19096 and code==11 and stop in lines
+            assert 'room-state 19091 0 1' in lines and 'room-state 19095 1 1' in lines and f'room-state {n-1} 2 0' in lines
             assert not any(s.startswith(('Unsupported','Unported','Unbound')) and s!=stop for s in lines)
         else:
             assert n==limit and code==0

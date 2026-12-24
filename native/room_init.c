@@ -40,11 +40,9 @@ int check_room_init(void) {
  * before the game interprets a null callback as completion. */
 _Static_assert(__builtin_offsetof(SharedState,step)==0xb6c,"scene step");
 #include "../src/overlay012/Ov012_RunRoomScene.c"
-#define Ov012_StartRoom 0
 #define Ov012_UpdateRoom 0
 #define Ov012_FinishRoom 0
 #include "../src/overlay012/gOv012_RoomSteps.c"
-#undef Ov012_StartRoom
 int room_step_available(int step) {
     return (unsigned)step<sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps) &&
         gOv012_RoomSteps[step]!=0;

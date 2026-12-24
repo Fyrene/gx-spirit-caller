@@ -431,3 +431,27 @@ Le relevé shared-inventory final donne 416 imports restants, 887 unités
 ajoutées et 768 appels suspects sur 12 601. Deux unités précédemment
 ajoutées utilisent désormais les ports natifs. La mesure à chaud est
 de 4,77 s avec 4 611 réutilisations et 148 compilations, six tâches.
+
+### Chambre et premier rafraîchissement
+
+Après la construction des deux exécutables et de placement-test selon
+la procédure ci-dessus, depuis native avec ZIG défini dans le shell
+
+```sh
+make -s -f scene_probe.mk room-imports
+python3 -B tests/island_route.py build/replay/native/build/island 0 >build/route-linux.log
+python3 -B tests/island_route.py build/replay/native/build/win64/island.exe 0 >build/route-wine.log
+python3 -B tests/compare_dorm.py
+```
+
+Ov012_StartRoom utilise la fenêtre, les scripts et les transferts de
+palettes du VBlank. Les 99 symboles liés et l’import dynamique ne
+garantissent pas la fidélité. Le chargement groupé rend la main au
+moteur avant la fin des lectures simulées par la couche fichiers.
+L’état passe à 2 et le résultat à 0 dès 19 096. La référence modifie
+le résultat à 19 108 et l’étape à 19 115. Les deux cibles s’arrêtent
+explicitement à 19 114 avant Ov012_UpdateRoom. Sur 6 113 paires
+comparées depuis 13 001, 1 258 images du haut et 6 085 du bas
+diffèrent. Les 18 dernières paires concordent pendant le chargement.
+La comparaison stricte échoue donc malgré sept séquences antérieures
+exactes sur chaque cible.
