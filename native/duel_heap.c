@@ -33,3 +33,13 @@ void Task_InvokeLocked(void *address) {
     *link=b->next;
     free(b);
 }
+/* A scene may retain File_Load buffers until Memory_FreeGroups. Scope
+ * this operation to the actual allocation group and the duel heap. */
+void duel_release_group(unsigned group) {
+    Block **link=&live;
+    while (*link) {
+        Block *b=*link;
+        if (b->group==group) { *link=b->next; free(b); }
+        else link=&b->next;
+    }
+}

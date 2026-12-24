@@ -1,5 +1,5 @@
 # Keep the main game's address-bearing records in their own translation units.
-enc_views = duel-scene link-kind card-life card-views deck-table Deck_GetFile Deck_GetName Deck_GetLevel Deck_Load deck-random GameText_Get
+enc_views = duel-scene link-kind card-life card-views deck-table Deck_GetFile Deck_GetName Deck_GetLevel Deck_Load deck-random GameText_Get GameText_Load GameText_Free
 enc_main = Link_GetKind Duel_SetDeck Deck_GetCount Duelist_AddToRecord Duelist_CountDuel Duelist_GetPerson Duelist_GetDuelsToday Duelist_IsSpirit SysWork_SetDuelResult Card_GetOwnedCount Card_GetDeckLimit Card_GetFrame Card_IsFusion Card_GetKind Card_GetLevel Card_GetAttribute Card_IsMonster Card_IsToken Card_HasSameName gCardTableLength GetSystemWork Save_IsGameCleared
 enc_gen = $(addprefix build/,$(addsuffix .c,$(enc_views))) build/duel-main.S
 $(enc_gen) &: duel_probe.py duel_card_tables.py duel_readers.py duel_decks.py duel_main_storage.py duel_scene.py duel_data.py $(wildcard ../src/main/*.c) ../config/eur/arm9/symbols.txt $(ROM)

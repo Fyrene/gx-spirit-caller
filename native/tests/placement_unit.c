@@ -431,6 +431,8 @@ int main(void) {
     CHECK(check_room_finish());
     puts("Room update, door result, release and terminal callback OK");
     puts("Ov012_StartRoom door entry and first VBlank OK");
+    extern int check_janken_control(void);
+    CHECK(check_janken_control());
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;
 }

@@ -56,7 +56,7 @@ for name in read_file(rom,'BustupBG',True):
     index.extend(struct.pack('<64sII',path.encode(),start,end-start))
     index.extend(rom[start:end])
     count+=1
-for folder,pattern in [('deck',r'.*\.ydc'),('card',r'CARD_5tx128_idx\.bin'),
+for folder,pattern in [('janken',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),('deck',r'.*\.ydc'),('card',r'CARD_5tx128_idx\.bin'),
                        ('bin',r'(?:CARD_(?:Prop|IntID|Indx_F|Name_F|Sort_F)|DLG_(?:Indx|Text)_F)\.bin'),
                        ('BSC',r'.*\.bysc'),('font',r'fw_r[0-9]{4}[al]\.bin'),
                        ('LCFont',r'(?:LC|lc_latin)[0-9]{2}\.LZbin'),

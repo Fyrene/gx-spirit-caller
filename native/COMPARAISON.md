@@ -815,3 +815,27 @@ effectuent 512 cycles avec et sans section critique englobante. Le test
 ne couvre pas le chemin de rebouclage de Peek qui convertit un pointeur
 nul en entier. Les données de contrôle et de duelliste sont vérifiées
 sur les deux côtés. Les tests de file n’ouvrent aucune connexion.
+
+### Contrôle isolé de la sortie du pierre-feuille-ciseaux
+
+La cible placement-test lie les modules de contrôle avec les mêmes
+fournisseurs que le parcours normal. Relancer init-objects avant de
+reconstruire les deux tests de placement. La génération des vues vérifie
+le module, le nom et l’adresse EUR des services de la branche précédente.
+
+Le test demande le module 3 à Duel_RunScene. Il charge les banques EUR
+des pièces, de leur éclat et de l’horloge, ainsi que les tables de cartes
+et de texte. Il appelle Ov003_RunJanken jusqu’à la fin, avec les routines
+originales de sélection, de résultat et de transition. Parmi 20 graines
+par hôte, les trois résultats sont observés. Les touches et les trois
+rectangles tactiles sont testés. Les deux moteurs terminent le volet
+de fermeture sur 768 entrées chacun.
+
+Ov003_FinishJanken libère ses ressources et fixe firstPlayer pour les
+deux côtés. Scene_SetFunction conserve la clé EUR sur quatre octets
+et place le rappel x64 à part. Le test appelle le rappel enregistré
+et vérifie la demande du module 2 par le code d’origine. Aucun de ces
+tests ne force une progression dans l’exécutable du jeu. Les services
+réseau non liés font échouer le test si un chemin en a besoin.
+Le chargeur complet, les figures, le dessin par image et la progression
+normale de cette scène ne sont pas couverts par cette sonde.

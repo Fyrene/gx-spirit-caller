@@ -122,3 +122,12 @@ build/sync03: $(sync03)
 	$(ZIG) cc $(sdk) -fno-strict-aliasing -O2 -fsanitize=undefined -fno-sanitize-recover=all $^ -o $@
 build/sync03.exe: $(sync03)
 	$(ZIG) cc -target x86_64-windows-gnu $(sdk) -fno-strict-aliasing -O2 $^ -o $@
+
+build/janken-native/game/ov003_core.h build/janken-native/game/scene2d.h build/janken-native/scene_owner.c &: ../src/main/Scene_SetFunction.c janken_abi.py ../include/game/ov003_core.h ../include/game/scene2d.h build/comparison/eur.tsv
+	python3 -B janken_abi.py
+build/control-%.obj: tests/janken_control.c janken_control.c build/janken-native/game/ov003_core.h build/janken-native/game/scene2d.h build/janken-paths.c build/scene_regs.h $(wildcard ../src/overlay003/*.c)
+	$(ZIG) cc -target $* -Ibuild/janken-native $(sdk) -O2 -fno-strict-aliasing -c $< -o $@
+init-objects: build/control-x86_64-linux-gnu.obj build/control-x86_64-windows-gnu.obj
+build/owner03-%.obj: build/janken-native/scene_owner.c
+	$(ZIG) cc -target $* -O2 -c $< -o $@
+init-objects: build/owner03-x86_64-linux-gnu.obj build/owner03-x86_64-windows-gnu.obj
