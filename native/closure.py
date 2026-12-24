@@ -53,7 +53,7 @@ def run(opts,flags,objects,support,defs,uses,records,sources,diagnostics):
             sym,kind,*_=line.split()
             if kind in 'TDRBCS': host.add(sym)
     # Do not substitute DS implementations for the host C runtime.
-    crt=set('abort exit mbtowc memcmp memcpy memmove memset memchr nan scalbn sprintf sscanf strcat strcmp strcpy strncmp strncpy vsnprintf vsscanf fopen fclose ferror fread fgetc'.split())
+    crt=set('abort exit malloc free mbtowc memcmp memcpy memmove memset memchr nan scalbn sprintf sscanf strcat strcmp strcpy strncmp strncpy vsnprintf vsscanf fopen fclose ferror fread fgetc'.split())
     dest.mkdir(exist_ok=True)
     index,refs,loads=eur_index(Path('../config/eur/arm9'))
     with (dest/'owners.tsv').open('w') as f:
@@ -70,13 +70,15 @@ def run(opts,flags,objects,support,defs,uses,records,sources,diagnostics):
     for path in support.values():
         if path.endswith('.c'): all_sources[path]=Path(path).read_text()
     scope='overlay('+str(int(opts.root.name[-3:]))+')'
+    banks={'main',scope}
+    if opts.story_overlay: banks.add('overlay(0)')
     def candidate(sym):
         entries=index.get(sym,set())
         if sym in crt or sym.startswith('__'): return 'host runtime',''
         if not entries: return 'unindexed',''
         if len(entries)!=1: return 'ambiguous provider',''
         mod,addr,kind,unit=next(iter(entries))
-        if mod not in ('main',scope): return 'other overlay or memory bank',unit
+        if mod not in banks: return 'other overlay or memory bank',unit
         if sym in host: return 'existing host export to review',unit
         if not unit: return 'unassigned EUR '+kind,unit
         if not (Path('..')/unit).is_file(): return 'missing source',unit

@@ -8,6 +8,8 @@ import argparse,re,tempfile,os,subprocess,json
 parser=argparse.ArgumentParser()
 parser.add_argument("--host-exports",type=Path)
 parser.add_argument("--closure",action="store_true")
+parser.add_argument("--story-overlay",action="store_true",
+    help="Include the resident story bank for map, room or academy probes")
 parser.add_argument("--zig",default="build/tool/ziglang/zig")
 parser.add_argument("--out",type=Path,default=Path("build/duel-audit"))
 parser.add_argument("-j",type=int,default=4)
@@ -22,6 +24,8 @@ opts.support.extend(opts.sdk_support)
 if len(set(opts.support))!=len(opts.support):
     parser.error("Duplicate support unit")
 root=opts.root
+if opts.story_overlay and root.name not in ('overlay011','overlay012','overlay013'):
+    parser.error("Story overlay residency is only established for map, room and academy")
 out=opts.out
 out.mkdir(exist_ok=True,parents=True)
 units=sorted(root.rglob("*.c"))
