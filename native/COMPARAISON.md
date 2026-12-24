@@ -415,3 +415,19 @@ diffèrent en haut et 6 085 en bas, dont les cinq de l’entrée. Le compteur
 du script diffère 114 fois sur 6 090 images de carte. Les sept séquences
 antérieures restent exactes. Les tests G3D couvrent les matrices et les
 allocateurs de textures et palettes. Le rendu 3D complet reste à faire.
+
+### Caméras, courrier et commandes de matrices
+
+La cible placement-test utilise event.bin et routes.bin pour charger la
+table trigonométrique et la matrice d’Hermite. Elle exécute Ov012_InitCameras,
+les 32 points de la courbe, 4 096 pas avec un minuteur de test et le nettoyage.
+Elle vérifie les quatre accès au courrier sur les 80 positions circulaires.
+Ces appels restent isolés tant que le chargement de la chambre est incomplet.
+
+Les cibles fx et fx-win vérifient G3_MultMtx33, G3_MultMtx43 et
+G3X_GetVectorMtx en mode position et vecteur. La file synchrone accepte
+les deux commandes de matrices et refuse les modes non pris en charge.
+Le relevé shared-inventory final donne 416 imports restants, 887 unités
+ajoutées et 768 appels suspects sur 12 601. Deux unités précédemment
+ajoutées utilisent désormais les ports natifs. La mesure à chaud est
+de 4,77 s avec 4 611 réutilisations et 148 compilations, six tâches.

@@ -4,11 +4,15 @@
 
 /* Matrix loads emitted by the three SDK functions. 4x4 projection and
  * 4x3 view have separate storage. No polygon drawing happens here. */
-static _Thread_local int projection[16],view[12];
+static _Thread_local int projection[16],view[12],vectors[9],active_mode;
 void camera_load(int mode,const int *values,ptrdiff_t count) {
     if (mode==0 && count==16) memcpy(projection,values,sizeof projection);
-    else if (mode==2 && count==12) memcpy(view,values,sizeof view);
+    else if (mode==2 && count==12) {
+        memcpy(view,values,sizeof view);
+        memcpy(vectors,values,sizeof vectors);
+    }
     else abort();
+    active_mode=mode;
 }
 const int *camera_projection(void) { return projection; }
 const int *camera_view(void) { return view; }
@@ -18,6 +22,7 @@ const int *camera_texture(void) { return texture; }
 void camera_identity(int mode) {
     int *m=mode==0 ? projection : mode==3 ? texture : NULL;
     if (!m) abort();
+    active_mode=mode;
     for (int i=0;i<16;i++) m[i]=i%5==0 ? 4096 : 0;
 }
 
@@ -27,4 +32,41 @@ void func_0208b300(int *src,int *dst) {
     memcpy(m,src,sizeof m);
     for (int i=0;i<9;i++) dst[i]=m[3*(i%3)+i/3];
     dst[9]=dst[10]=dst[11]=0;
+}
+
+/* Synchronous matrix commands. Support position/vector mode only. The
+ * affine fourth row is implicit for a 3x3 operand. The geometry unit
+ * truncates the accumulated product, unlike the SDK CPU rounding macro. */
+#include <stdint.h>
+static _Thread_local int command;
+static _Thread_local unsigned status;
+int *camera_command_port(void) { return &command; }
+unsigned *camera_status_port(void) { return &status; }
+const int *camera_vectors(void) { return vectors; }
+
+static void premultiply(int *current,const int *left,int rows) {
+    int old[12];
+    memcpy(old,current,rows*3*sizeof(int));
+    for (int i=0;i<rows;i++) for (int j=0;j<3;j++) {
+        uint64_t sum=i==3 ? (uint64_t)old[9+j]<<12 : 0;
+        for (int k=0;k<3;k++) sum+=(uint64_t)((int64_t)left[3*i+k]*old[3*k+j]);
+        current[3*i+j]=(int)(uint32_t)(sum>>12);
+    }
+}
+static void multiply(const void *src,int opcode,int rows) {
+    if (active_mode!=2 || command!=opcode) abort();
+    int input[12];
+    memcpy(input,src,rows*3*sizeof(int));
+    premultiply(view,input,rows);
+    premultiply(vectors,input,3);
+    command=0;
+}
+void GX_SendFifo48B(const void *src,void *port) {
+    if (port!=camera_command_port()) abort();
+    multiply(src,0x19,4);
+}
+void MI_Copy36B(const void *src,void *dst) {
+    if (dst==camera_command_port()) { multiply(src,0x1a,3); return; }
+    /* The ARM routine loads then stores three words at a time. */
+    for (int i=0;i<36;i+=12) memmove((char *)dst+i,(const char *)src+i,12);
 }

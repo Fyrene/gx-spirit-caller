@@ -64,3 +64,24 @@ int check_camera(void) {
     puts("OK original ortho caller, perspective, view and matrix load destinations");
     return 0;
 }
+
+extern void G3_MultMtx33(const void *),G3_MultMtx43(const void *);
+extern int G3X_GetVectorMtx(int *);
+int check_commands(void) {
+    const int base[]={4096,0,0,0,8192,0,0,0,4096,1,2,3};
+    const int turn[]={0,4096,0,-4096,0,0,0,0,4096};
+    const int move[]={4096,0,0,0,4096,0,0,0,4096,4096,8192,-4096};
+    const int result[]={0,8192,0,-4096,0,0,0,0,4096,-8191,8194,-4093};
+    int output[10]={0};
+    camera_load(2,base,12);
+    G3_MultMtx33(turn);
+    CHECK(!memcmp(camera_view()+9,base+9,12));
+    G3_MultMtx43(move);
+    CHECK(!memcmp(camera_view(),result,sizeof result));
+    *camera_status_port()=0x08000000;
+    CHECK(G3X_GetVectorMtx(output)==-1 && output[1]==0);
+    *camera_status_port()=0;
+    CHECK(G3X_GetVectorMtx(output)==0 && !memcmp(output,result,36) && !output[9]);
+    puts("OK G3 3x3 and 4x3 commands, translated view, vector read and busy flag");
+    return 0;
+}

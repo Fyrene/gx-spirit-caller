@@ -39,3 +39,18 @@ if n!=2 or '0x0400' in src: raise ValueError('camera ports')
 src,n=re.subn(r'(p->(?:eye|target|offset)\.[xyz]) <<= 4;',r'\1 = (int)((unsigned)\1 << 4);',src)
 if n!=9: raise ValueError('camera shifts')
 Path('build/camera_scene.c').write_text('#include "camera_ports.h"\n'+src)
+
+# Replace only register operands in the two command producers and reader.
+out=['#include "camera_ports.h"']
+for shape in ('33','43'):
+    src=Path('../src/main/G3_MultMtx'+shape+'.c').read_text()
+    if src.count('#define GX_FIFO 0x04000400')!=1: raise ValueError(shape)
+    out.append(src.replace('#define GX_FIFO 0x04000400','#define GX_FIFO camera_command_port()'))
+    out.append('#undef GX_FIFO')
+src=Path('../src/main/G3X_GetVectorMtx.legacy.c').read_text()
+src=src[src.index('#include'):]
+for addr,port in [('(vu32 *)0x04000600','camera_status_port()'),('(const int *)0x04000680','camera_vectors()')]:
+    if src.count(addr)!=1: raise ValueError(addr)
+    src=src.replace(addr,port)
+out.append(src.replace('vu32 *gxstat','volatile unsigned *gxstat'))
+Path('build/matrix_commands.c').write_text('\n'.join(out))

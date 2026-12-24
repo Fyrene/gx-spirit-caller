@@ -6,3 +6,6 @@ const int *camera_projection(void);
 const int *camera_view(void);
 void camera_identity(int mode);
 const int *camera_texture(void);
+int *camera_command_port(void);
+unsigned *camera_status_port(void);
+const int *camera_vectors(void);

@@ -54,6 +54,8 @@ extern int check_fit_tables(void);
 extern int check_gfd(void),check_g3(void),check_camera(void);
 int main(void) {
     CHECK(check_camera()==0);
+    extern int check_commands(void);
+    CHECK(check_commands()==0);
     CHECK(check_g3()==0);
     CHECK(check_gfd()==0);
     CHECK(check_transfers()==0);
