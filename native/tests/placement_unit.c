@@ -140,7 +140,31 @@ static void check_room_layers(void) {
     fclose(f);
     puts("Replay NitroFS, 49152 hit pixels and 9 room layers OK");
 }
+extern int card_task_running(void),card_resume(int (*)(void));
+extern void card_expand_cost(unsigned),card_sector_cost(void);
+extern int card_frame_stalled(void);
+static unsigned read_stage;
+static int cross_display(void) {
+    volatile unsigned local=0x5aa5;
+    read_stage=1;
+    card_expand_cost(140048); /* 1,120,384 ticks, four above two frames */
+    CHECK(local==0x5aa5);
+    read_stage=2;
+    return 0;
+}
+static int short_display(void) { card_sector_cost(); read_stage=3; return 0; }
+static void check_read_task(void) {
+    for (int i=0;i<3;i++) {
+        read_stage=0;
+        CHECK(!card_task_running() && card_resume(cross_display)==0 && read_stage==1);
+        CHECK(card_task_running() && card_resume(cross_display)==0 && read_stage==1);
+        CHECK(card_resume(cross_display)==1 && read_stage==2 && !card_frame_stalled());
+        CHECK(card_resume(short_display)==1 && read_stage==3 && !card_task_running());
+    }
+    puts("Three long and short native card tasks preserve stack and consume each interval once");
+}
 int main(void) {
+    check_read_task();
     extern int check_room_shared(void);
     extern void Ov000_SetPlace(unsigned);
     extern unsigned char vm_ram[];

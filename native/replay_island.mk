@@ -1,6 +1,6 @@
 # Used only in the private archive. The default comparison retains all guards.
 include Makefile
-local_sources = video_memory.c host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
+local_sources = io_clock.c video_memory.c host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
 variant = $(addprefix build/variant/,$(local_sources)) build/island_transition.c build/island_exit.c build/island_story.c $(filter-out $(local_sources) build/ov011_021cfbcc.c build/ov011_021d0938.c build/ov011_021d0ffc.c build/020186c8.c,$(CORE)) $(CM_SRC) $(filter-out choice_runtime.c,$(PLAY_CHOICE)) build/variant/choice_runtime.c ../../../island_io.c
 build/island_transition.c build/island_exit.c build/island_story.c &: ../../../trigger_build.py
 	python3 -B ../../../trigger_build.py --island
@@ -45,5 +45,10 @@ build/island build/win64/island.exe: ../../../build/font_table.inc ../../../buil
 
 build/variant/video_memory.c: build/variant/video_transfer.h
 build/variant/video_transfer.h: ../../../video_transfer.h
+	mkdir -p build/variant
+	cp $< $@
+
+build/variant/io_clock.c: build/variant/card_task.inc
+build/variant/card_task.inc: ../../../card_task.inc
 	mkdir -p build/variant
 	cp $< $@

@@ -6,6 +6,11 @@ enum { LINE=2130, FRAME=263*LINE, MS=0x82ea };
 static uint64_t elapsed,remaining;
 static unsigned opens,blocks,decoded;
 static int active;
+#ifdef GX_MAP_QUEUE
+#include "card_task.inc"
+#else
+static void card_progress(void) {}
+#endif
 void card_begin_batch(void) {
     elapsed=0;
     opens=blocks=decoded=0;
@@ -25,11 +30,11 @@ int card_complete(void) {
 // 512-byte SCR_Text reads on the independent EUR run. The same costs apply
 // regardless of file name, scene, language, or the queued operation count.
 void card_open_cost(unsigned size) {
-    if (active) { opens++; elapsed+=size<=512 ? MS/2 : MS*2; }
+    if (active) { opens++; elapsed+=size<=512 ? MS/2 : MS*2; card_progress(); }
 }
-void card_sector_cost(void) { if (active) { blocks++; elapsed+=MS*90/1000; } }
+void card_sector_cost(void) { if (active) { blocks++; elapsed+=MS*90/1000; card_progress(); } }
 void card_expand_cost(unsigned bytes) {
-    if (active) { decoded+=bytes; elapsed+=8ull*bytes; }
+    if (active) { decoded+=bytes; elapsed+=8ull*bytes; card_progress(); }
 }
 static unsigned scanline(void) { return active?(192+elapsed/LINE)%263:0; }
 int OS_IsThreadAvailable(void) { return active; }
@@ -39,6 +44,7 @@ void *func_02088d7c(void) { return &active; }
 int func_02037ab8(void *lock) { (void)lock; return 0; }
 void func_02091768(int millis) {
     elapsed+=((uint64_t)millis*MS>>6)<<6;
+    card_progress();
 }
 #include "build/read_card.inc"
 // A synchronous command already occupies its issuing display interval.

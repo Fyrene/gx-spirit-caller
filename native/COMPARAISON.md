@@ -455,3 +455,16 @@ comparées depuis 13 001, 1 258 images du haut et 6 085 du bas
 diffèrent. Les 18 dernières paires concordent pendant le chargement.
 La comparaison stricte échoue donc malgré sept séquences antérieures
 exactes sur chaque cible.
+
+### Lectures suspendues au fil du chargement
+
+Le banc de placement vérifie trois cycles courts et longs par cible.
+La pile native de chargement (fibre Windows ou ucontext Linux) rend
+la main à chaque intervalle vidéo traversé au cours des ouvertures,
+lectures, attentes et décompressions. Le premier appelant est la
+chambre. Aucun délai propre au lieu. À entrées inchangées, le
+résultat passe à zéro à 19 107 au lieu de 19 096 (référence 19 108).
+L’étape change à 19 113 (référence 19 115). Sur les 23 observations
+avant arrêt, les désaccords passent de 12 à 1 pour le résultat et
+de 18 à 1 pour l’étape. La dernière image manquante à 19 114 reste
+hors comparaison. Les écarts visuels précédents restent identiques.

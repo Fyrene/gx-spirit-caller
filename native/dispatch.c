@@ -110,19 +110,21 @@ int title_dispatch(Input input) {
         int ready=overlay_ready();
         if (ready<=0) return ready;
         extern int trigger_failed(void);
-        if (card_frame_stalled()) {
-            host_scanout();
-            return trigger_failed() ? -1 : 0;
-        }
+        extern int card_task_running(void),card_resume(int (*)(void));
         int step=data_021040ac.step;
         if (!room_step_available(step)) {
             fprintf(stderr,"Unsupported room step %d in state 6, banks 12/1\n",step);
             return -1;
         }
-        host_controls(input);
-        if (step==1) card_begin_batch();
-        func_02001540();
-        if (step==1) card_finish_frame();
+        if (!card_task_running()) host_controls(input);
+        if (step==1 || card_task_running()) {
+            int status=card_resume(func_02001540);
+            if (status<0) return -1;
+            if (!status) {
+                host_scanout();
+                return trigger_failed() ? -1 : 0;
+            }
+        } else func_02001540();
         if (dispatch_error || trigger_failed()) return -1;
         host_end_frame();
         if (trigger_failed()) return -1;
