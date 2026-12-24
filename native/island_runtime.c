@@ -179,6 +179,8 @@ static Background background_fields(void) {
 #define data_ov000_021c7594 background_fields()
 #include "../src/overlay011/ov011_sound.c"
 #undef data_ov000_021c7594
+extern int func_ov000_021af3f0(void);
+#define Ov000_ShowWindow func_ov000_021af3f0
 #include "../src/overlay011/ov011_window.c"
 
 /* Both views use the upstream switch. Each entry validates its resources
@@ -566,3 +568,4 @@ int native_update_phase(void) {
     transfer(1);
     return over;
 }
+#include "map_script.h"

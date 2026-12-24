@@ -89,7 +89,12 @@ int trigger_tick(void) {
     int done=func_ov011_021cffe4();
 #endif
     if (failed) return -1;
+#ifdef GX_MAP_QUEUE
+    extern void native_map_script(void);
+    native_map_script();
+#else
     func_ov011_021cf640();
+#endif
     if (!failed) native_island_scroll();
     return failed?-1:done;
 }

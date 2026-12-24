@@ -1,0 +1,44 @@
+"""Follow the radar via physical direction keys from a clean boot."""
+from pathlib import Path
+from ctypes import c_uint32
+import sys,subprocess,os,tempfile
+from door_reference import reference,START,walk_keys
+
+keys=walk_keys()
+keys.update({i:16 for i in range(42651,42666)})
+keys.update({i:64 for i in range(42690,42697)})
+keys.update({42775:1,42785:1})
+keys.update({i:1 for i in range(43100,46000,90)})
+limit=46000
+exe=Path(sys.argv[1]).resolve()
+if exe.suffix=='.nds':
+    last=None
+    def observe(tick,lib):
+        global last
+        t=tick-START
+        if t<42650:return
+        ram=lib.retro_get_memory_data(2)
+        if not ram or lib.retro_get_memory_size(2)<0x1d4800:raise ValueError('RAM')
+        def read(off):return c_uint32.from_address(ram+off).value
+        scene=read(0x1040ac+0xb64)
+        now=(scene,read(0x1040ac+0xb6c))
+        if scene==4:
+            now+=(read(0x1d426c),read(0x1d4270),read(0x1d42b0)&0x1fff,
+                  read(0x1d427c)&7,(read(0x1d4294)>>10)&255,read(0x1c8c40+0xfa8))
+        if now!=last or t==limit-1:print('reference',t,*now,flush=True)
+        last=now
+    for _ in reference.run(exe,START+limit,{START+t:(k,0,0,0) for t,k in keys.items()},observe):pass
+else:
+    cmd=(['wine'] if exe.suffix=='.exe' else [])+[str(exe),'--trace']
+    with tempfile.TemporaryFile() as log:
+        result=subprocess.run(cmd,cwd=exe.parent,stdout=subprocess.DEVNULL,stderr=log,
+            input=''.join(f'{keys.get(t,0)} 0 0 0\n' for t in range(limit)).encode(),
+            env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_MAP='1',GX_TRACE_STATE='1'))
+        log.seek(0)
+        for line in log:
+            s=line.decode(errors='replace')
+            if s.startswith(('Unsupported','Unported','BYSC selected','Unbound')) or (
+                s.startswith(('map-state ','radar-state ','state ')) and int(s.split()[1])>=42650):
+                print(s,end='')
+    print('exit',result.returncode)
+    raise SystemExit(result.returncode)

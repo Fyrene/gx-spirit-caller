@@ -110,3 +110,23 @@ adapt('Pack_DrawRarities',{**seed,**shop('Mode',0xa74),**save_view('data_0210593
 adapt('Sleep_SetDisabled',{'void *p':'int p','*(void **)gSaveState':'*(int *)gSaveState'})
 adapt('Sleep_IsDisabled',{'extern void *gSaveState;':'extern int gSaveState;',
                           'void *Sleep_IsDisabled':'int Sleep_IsDisabled'})
+
+# Script files are one-based indices, kept separate from host pointers
+# even within the copy made by StoryEvent_Prepare.
+adapt('func_0201bfb4',{
+    'void *result;':'unsigned result;',
+    'extern RandomState data_02102c64;':'''_Static_assert(sizeof(RandomState)==24 && sizeof(Object)==28,"EUR meeting");
+#define data_02102c64 (*(RandomState *)native_random_state())''',
+    'extern char gSave[];':'#define gSave ((char *)native_save_base())',
+    'extern void *Story_LoadDuelistScript':'extern unsigned Story_LoadDuelistScript',
+    'extern void Duelist_GiveCard(Object *obj, int kind);':'extern int trigger_missing(const char *);',
+    'Duelist_GiveCard((Object *)(s + 0x810), id);':'trigger_missing("Duelist_GiveCard"); return;',
+})
+adapt('Story_LoadDuelistScript',{
+    'void *Ov000_LoadScript':'unsigned load_story_handle',
+    'return Ov000_LoadScript(':'return load_story_handle(',
+    'void *Story_LoadDuelistScript':'unsigned Story_LoadDuelistScript',
+})
+source=Path('../src/overlay000/Ov000_LoadScript.c').read_text()
+if source.count('void *Ov000_LoadScript(')!=1: raise ValueError('loader')
+Path('build/story_handle.inc').write_text(source.replace('void *Ov000_LoadScript(', 'unsigned load_story_handle('))

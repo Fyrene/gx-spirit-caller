@@ -47,3 +47,4 @@ static unsigned require_script(const char *path,int alignment,int flags) {
 #define File_Load require_script
 #define Ov000_StartScript func_ov000_021b12a4
 #include "../src/overlay000/Ov000_RunScriptFile.c"
+#include "build/story_handle.inc"

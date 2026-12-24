@@ -5,7 +5,12 @@ island = sys.argv[1:]==["--island"]
 def source(area,code):
     return next(Path("../src/"+area).glob("*_"+code+".c")).read_text()
 def emit(name,s,missing=()):
-    if island and name=='020186c8':
+    if island and name=='0201c6a0':
+        missing=[x for x in missing if x not in ('020196b0','0201bfb4')]
+        s=s.replace('func_020196b0(', 'Duelist_IsValid(')
+        s=s.replace('extern int func_02018a2c();','extern int func_02018a2c(void *);')
+        s=s.replace('saved = func_02018a2c();','saved = func_02018a2c(s);')
+    elif island and name=='020186c8':
         missing=[x for x in missing if x not in ('02013b4c','02013c64')]
     elif island and name=='ov011_021cffe4':
         missing=[x for x in missing if x!='ov011_021cfaf8']
@@ -35,7 +40,7 @@ def emit(name,s,missing=()):
     if missing:
         idx=s.index('{',s.index('func_'+name+'('))
         s=s[:idx+1]+'\n'+decl+s[idx+1:]
-    if island: name={'ov011_021cffe4':'island_arrival','ov011_021d0938':'island_exit','020186c8':'island_story','ov011_021cfbcc':'island_transition'}[name]
+    if island: name={'0201c6a0':'island_prepare','ov011_021cffe4':'island_arrival','ov011_021d0938':'island_exit','020186c8':'island_story','ov011_021cfbcc':'island_transition'}[name]
     Path('build/'+name+'.c').write_text(s)
 
 for n in ('ffe4','f640','a630'):
