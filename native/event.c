@@ -28,7 +28,10 @@ int event_failed(void) { return fault; }
 void func_ov000_021b074c(int variant,int number,int partOfDay) {
     char name[48];
 #ifdef GX_MAP_QUEUE
-    if ((unsigned)variant>3 || (unsigned)partOfDay>2 || (unsigned)number>99 || number==51 || number==64) {
+    /* PICTURE_ROOM uses the selected OBJECT_ value. All seven variants
+     * have time-dependent or plain files in the EUR archive. */
+    unsigned last_variant=number==16 ? 6 : 3;
+    if ((unsigned)variant>last_variant || (unsigned)partOfDay>2 || (unsigned)number>99 || number==51 || number==64) {
 #else
     /* Ov000_WriteBackgroundFilePath checks the time before the variant.
      * Only regular static pictures in the mounted archive are supported. */

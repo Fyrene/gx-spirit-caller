@@ -28,6 +28,25 @@ typedef __typeof__(data_02102c64) NativeRandom;
 #define data_02102c64 (*(NativeRandom *)native_random_state())
 _Static_assert(sizeof(MenuLayout)==40,"EUR choice layouts");
 #include "build/room-abi/ov012_room.c"
+/* The shared menu uses a 20-byte DS button with a callback index.
+ * Only the four scalar words cross the ABI. Never copy a native draw
+ * pointer over the label or the next control. */
+extern CellAnimation *choice_buttons[8];
+#define ButtonAnimation StoryButtonAnimation
+#define data_ov000_021c760c choice_buttons
+#include "build/room-abi/back.inc"
+#undef data_ov000_021c760c
+#include "../src/overlay000/Ov000_DrawBackButton.c"
+#undef ButtonAnimation
+void update_menu_back(void *record) {
+    Ov000Button button;
+    _Static_assert(__builtin_offsetof(Ov000Button,draw)==16,"button words");
+    __builtin_memcpy(&button,record,16);
+    Ov000_SetButtonDraw(&button,Ov000_DrawBackButton);
+    Ov000_UpdateButton(&button);
+    Ov000_DrawButton(&button);
+    __builtin_memcpy(record,&button,16);
+}
 #include "../src/overlay012/Ov012_FadeOut.c"
 #include "../src/overlay012/Ov012_OnVBlank.c"
 #include "../src/overlay012/gOv012_ButtonAnimations.c"
@@ -60,6 +79,7 @@ _Static_assert(__builtin_offsetof(SharedState,step)==0xb6c,"scene step");
 #include "../src/overlay012/Ov012_FinishRoom.c"
 #include "../src/overlay012/gOv012_RoomSteps.c"
 int room_internal_step(void) { return gOv012_Room.step; }
+int room_internal_object(void) { return gOv012_Room.object; }
 int room_step_available(int step) {
     /* The fifth entry is the original scene-complete sentinel. */
     _Static_assert(sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps)==5,"room steps");

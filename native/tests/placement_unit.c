@@ -109,6 +109,15 @@ static void check_backgrounds(void) {
             CHECK(!strcmp(path,expected) && story_file_exists(path));
         }
     }
+    for (int object=0;object<=6;object++) for (int t=0;t<3;t++) {
+        Ov000_WriteBackgroundPath(object,16,t,0,path);
+        if (object==0 || object==1 || object==4 || (object==3 && !t))
+            snprintf(expected,sizeof expected,"BustupBG/b_bg16_%02d_%c.LZ5bg",object,'a'+t);
+        else
+            snprintf(expected,sizeof expected,"BustupBG/b_bg16_%02d.LZ5bg",object);
+        CHECK(!strcmp(expected,path) && story_file_exists(path));
+    }
+    puts("21 original room picture paths verified");
     Ov000_WriteBackgroundPath(1,67,0,0,path);
     CHECK(!strcmp(path,"BustupBG/b_bg67.LZ5bg") && story_file_exists(path));
     Ov000_WriteBackgroundPath(1,99,0,0,path);

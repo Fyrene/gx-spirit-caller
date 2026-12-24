@@ -1,6 +1,7 @@
 """Compile the original map choice callback and phase loop for isolated tests."""
 from pathlib import Path
-import re
+import re,sys
+island=sys.argv[1:]==['--island']
 
 root=Path("../src/overlay000")
 def unit(addr):
@@ -61,7 +62,7 @@ body=body.replace("    func_0201ef90(","""    const u8 *a=func_02006c0c(req.nanr
 body=body.replace("p=data_ov000_021c7718;","if (!choice_buttons[7]) abort();\n    p=(State *)((u8 *)choice_window()+0x154);")
 body=body.replace("data_ov000_021b55e4[i]","CHOICE_BUTTON")
 assert "0x0400" not in body and "host_text_bg" in body
-Path("build/choice_setup.c").write_text(src+body)
+if not island: Path("build/choice_setup.c").write_text(src+body)
 
 s=unit("ae95c")
 s=s[:s.index("typedef struct { char pad[0x78]")]+"""typedef struct { char pad[0x26c]; Flags flags; Selection selection;
@@ -73,8 +74,21 @@ extern void choice_release(void);
 extern void func_ov000_021ad660(unsigned);
 """ +s[s.index("extern void func_ov000_021ab4bc"):]
 s=s.replace("extern void func_ov000_021b3544(void *);","").replace("func_ov000_021ae95c(void)","choice_tick(void)")
-s=s.replace("State *s=&data_ov000_021c75c4;", "State *s=choice_window();\n if (s->flags.bits.mode) abort();")
-s=s[:s.index("  if(s->flags.bits.mode==1)")]+s[s.index("  func_ov000_021ae510(s->selection"):]
+start=s.index("  if(s->flags.bits.mode==1)")
+stop=s.index("  func_ov000_021ae510(s->selection")
+if island:
+    s=s[:start]+"""  if(s->flags.bits.mode==1) {
+   extern void update_menu_back(void *);
+   unsigned *record=(unsigned *)((unsigned char *)s+0x154);
+   if(record[4]!=1) abort();
+   update_menu_back(record);
+  }
+"""+s[stop:]
+    guard="if (s->flags.bits.mode>1) abort();"
+else:
+    s=s[:start]+s[stop:]
+    guard="if (s->flags.bits.mode) abort();"
+s=s.replace("State *s=&data_ov000_021c75c4;", "State *s=choice_window();\n "+guard)
 s=s.replace("s->widget","&choice_widget")
 s=s.replace("func_ov000_021adb58(s->flags.bits.index);","func_ov000_021ad660(s->flags.bits.index);")
 s=s[:s.index("  func_ov000_021adfc4(s->a")]+"""  func_ov000_021adfc4(choice_text[0],choice_text[1]);
@@ -83,4 +97,4 @@ s=s[:s.index("  func_ov000_021adfc4(s->a")]+"""  func_ov000_021adfc4(choice_text
   """+s[s.index("s->selection.high++;",s.index("s->b=0;")):]
 s=regs(s)
 assert "0x0400" not in s
-Path("build/choice_tick.c").write_text('#include "choice_widget.h"\n#include <stdlib.h>\nextern unsigned char host_io[];\n'+s)
+Path("build/variant/choice_tick.c" if island else "build/choice_tick.c").write_text('#include "choice_widget.h"\n#include <stdlib.h>\nextern unsigned char host_io[];\n'+s)

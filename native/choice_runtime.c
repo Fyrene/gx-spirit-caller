@@ -20,7 +20,7 @@ struct Table { struct Row header,rows[4]; } data_ov000_021b56b4[3];
 static AnimationBank *bank;
 static CellBank *cells;
 static void *loaded[2];
-static int active;
+static int active,room_menu;
 void *choice_window(void) { return data_ov000_021c758c+0x38; }
 
 void choice_close(void) {
@@ -30,7 +30,7 @@ void choice_close(void) {
     func_0201ef3c(bank,choice_cursor,loaded);
     bank=NULL;
     cells=NULL;
-    active=0;
+    active=room_menu=0;
     host_choice_planes(0);
 #ifndef GX_MAP_QUEUE
     func_02005c60(1);
@@ -60,6 +60,7 @@ void Ov000_OpenMenu(unsigned size,char *heading,char *choices,unsigned back) {
         trigger_missing("menu size, text or cursor");
         return;
     }
+    room_menu=1;
     func_ov000_021ae394(size,heading,choices,back);
 }
 #endif
@@ -111,6 +112,12 @@ void choice_frame(void) {
     func_02005ca0(1);
 #endif
     choice_tick();
+    /* Room callers consume the choice via IsMenuDone on the next tick.
+     * Keep the selection and phase, release only the owned graphics. */
+    if (room_menu && func_ov000_021b2208()) {
+        choice_close();
+        return;
+    }
 #ifndef GX_MAP_QUEUE
     func_02005e20(1);
 #endif
