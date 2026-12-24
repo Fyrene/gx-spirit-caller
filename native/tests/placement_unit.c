@@ -103,6 +103,15 @@ int main(void) {
     check_backgrounds();
     extern int check_room_init(void);
     CHECK(check_room_init());
+    extern int event_open(void),check_room_camera(void);
+    CHECK(event_open());
+    extern int read_routes(void *,void *,void *);
+    unsigned char points[20],routes[125],sections[144];
+    CHECK(read_routes(points,routes,sections));
+    int camera=check_room_camera();
+    if (camera!=1) fprintf(stderr,"camera failure at room_init.c line %d\n",-camera);
+    CHECK(camera==1);
+    puts("Two cameras, 32 control points and 4096 callback steps OK");
     puts("Original room init with replay providers OK");
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;

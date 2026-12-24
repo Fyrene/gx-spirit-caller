@@ -14,7 +14,12 @@ build/ambience.inc $(addprefix build/,$(addsuffix .c,$(placement_views))) &: ../
 $(foreach v,$(placement_views),$(eval vpath $(v).c build))
 placement_units = $(placement_views) func_02013b4c func_0201b690 FX_Atan2Idx.legacy data_020c3084 Area_ClearAllDuelists Area_PlaceAllDuelists Area_PlaceDuelists SysWork_SetVisitEventSeen MapPlace_GetOpenNow MapPlace_GetBit SysWork_GetNextMapMark SysWork_HasMapMark func_0201ac60 Story_GetChapter Story_GetPart Story_GetPhase SysWork_GetTimeSlot Time_GetSlot Time_GetSlotBit Weekday_IsMondayToFriday data_020b5b80 data_020b5a8c func_020139d4 func_0201a0b8 func_0201ada0
 vpath gfd.c build
-nav = gfd.c camera_ports.c g3_init.c NNS_G3dGlbInit.legacy_sp3.c scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+vpath gOv012_CameraPoints.c ../src/overlay012
+camera_units = ChooseCamera SetCameraPosition SetCameraTarget SetCameraView SetCameraCallback CreatePath FindCameraAngles SetCameraAngles StartCameraMove SetCameraMode
+build/room_camera.inc: room_camera.py ../src/overlay000/Ov000_InitCamera.c ../config/eur/arm9/symbols.txt
+	python3 -B room_camera.py
+build/x86_64-linux-gnu/room_camera.o build/x86_64-windows-gnu/room_camera.o: build/room_camera.inc ../src/overlay000/Ov000_ApplyCameraAngles.c ../src/overlay000/Ov000_StepCameraMove.c
+nav = room_camera.c $(addprefix Ov000_,$(addsuffix .c,$(camera_units))) ../src/overlay012/gOv012_CameraPoints.c FX_Atan2.legacy.c data_020c2f80.c gfd.c camera_ports.c g3_init.c NNS_G3dGlbInit.legacy_sp3.c scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 build/$(1)/g3_storage.o: build/g3_storage.S
 	@mkdir -p $$(@D)

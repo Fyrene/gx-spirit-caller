@@ -30,3 +30,32 @@ int room_step_available(int step) {
     return (unsigned)step<sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps) &&
         gOv012_RoomSteps[step]!=0;
 }
+
+int check_room_camera(void) {
+    Room *r=&gOv012_Room;
+    Ov012_InitCameras();
+    CurvePath *p=r->cameraPath;
+    if (!p || p->count!=32 || !p->hasTangents || gOv000_Camera!=&r->camera2 ||
+        !r->camera2.unk140_9 || r->camera.unk140_9 || !r->camera.fovySin ||
+        r->camera.distance!=FX(10) || r->camera.callback!=Ov012_MoveCamera) return -__LINE__;
+    for (int i=0;i<32;i++) {
+        Vec3 v=p->points[i].position;
+        Vec3 expected=gOv012_CameraPoints.points[i%4];
+        if (v.x!=expected.x || v.z!=expected.z || v.y!=FX(1)/4*i) return -__LINE__;
+    }
+    Ov000_ChooseCamera(&r->camera);
+    Ov000_SetCameraMode(CAMERA_BY_CALLBACK);
+    r->camera.timer=FX(1);
+    extern void Ov000_StepCameraMove(void);
+    for (int i=0;i<FX(1);i++) {
+        Ov000_StepCameraMove();
+        if (r->camera.timer!=FX(1)-i-1 || r->camera2.view.position.z!=FX(10)) return -__LINE__;
+        Vec3 v=r->camera.view.position;
+        if (!i && (v.x || v.y || v.z!=FX(10))) return -__LINE__;
+        if (i==FX(1)-1 && v.y<FX(7)) return -__LINE__;
+    }
+    Ov000_FreePath(p);
+    r->cameraPath=0;
+    Ov000_ChooseCamera(0);
+    return 1;
+}

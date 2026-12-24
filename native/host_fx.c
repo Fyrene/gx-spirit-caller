@@ -49,3 +49,9 @@ void VEC_Fx16Normalize(short *v, short *out) {
     out[1]=(short)p.y;
     out[2]=(short)p.z;
 }
+
+/* Same rounded square root register operation as VEC_Mag. */
+int VEC_Distance(Vec3 *a, Vec3 *b) {
+    Vec3 d={(int)((uint32_t)a->x-b->x),(int)((uint32_t)a->y-b->y),(int)((uint32_t)a->z-b->z)};
+    return VEC_Mag(&d);
+}
