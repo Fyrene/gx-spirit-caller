@@ -79,3 +79,34 @@ adapt('Duelist_GetDuelCount',{'Duelist_GetPerson(void *)':'Duelist_GetPerson(int
     'Duelist_GetDuelCount(void *o)':'Duelist_GetDuelCount(int o)'})
 adapt('Save_GetSchoolLevel',{'extern char data_0210594c[];':
     f'#define data_0210594c ((char *)native_save_base()+{save_offset("data_0210594c")})'})
+
+# gSaveState is 16 bytes *before* the save. Its first four words belong
+# to the cartridge, while the larger shop projections refer into gSave.
+# Rebase their padding instead of constructing a pointer before the object.
+def save_view(label,kind):
+    return {f'extern {kind} {label};':
+        f'#define {label} (*({kind} *)(native_save_base()+{save_offset(label)}))'}
+def shop(kind,field):
+    padding=field+save_offset('gSaveState')
+    if padding<0:raise ValueError('not a save field')
+    return {f'char pad[{field:#x}];':f'char pad[{padding:#x}];',
+            f'extern {kind} gSaveState;':f'#define gSaveState (*({kind} *)native_save_base())'}
+byte_save={'extern unsigned char gSave[];':'#define gSave native_save_base()'}
+seed={'void *seed;':'int seed;', 'func_020a9950(void *p)':'func_020a9950(int p)'}
+adapt('func_020a9950',{'func_020a9950(void *p)':'func_020a9950(int p)',
+                       '*(void **)data_02102aa0':'*(int *)data_02102aa0'})
+adapt('SysWork_StartNewDay',{**byte_save,'extern unsigned char data_0210674c[];':
+      f'#define data_0210674c (native_save_base()+{save_offset("data_0210674c")})'})
+adapt('Pack_UpdateState',save_view('gSave','struct Save'))
+adapt('PackShop_PlanDelivery',{**seed,**save_view('gSave','Table_02009dec')})
+adapt('PackShop_TakeDelivery',{**byte_save,**shop('Mode_02009e9c',0xa74),
+                              **save_view('data_0210593c','Level_02009e9c')})
+adapt('PackShop_GetPacksOnSale',{**shop('Work_020097f0',0x938),
+                               **save_view('data_0210593c','State_020097f0')})
+adapt('PackShop_SellSome',byte_save)
+adapt('Pack_DrawRarities',{**seed,**shop('Mode',0xa74),**save_view('data_0210593c','Level'),
+    'extern Entry data_021064b8[];':
+    f'#define data_021064b8 ((Entry *)(native_save_base()+{save_offset("data_021064b8")}))'})
+adapt('Sleep_SetDisabled',{'void *p':'int p','*(void **)gSaveState':'*(int *)gSaveState'})
+adapt('Sleep_IsDisabled',{'extern void *gSaveState;':'extern int gSaveState;',
+                          'void *Sleep_IsDisabled':'int Sleep_IsDisabled'})

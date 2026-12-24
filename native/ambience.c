@@ -58,3 +58,15 @@ int wait_story_bg(int *args) {
     (void)args;
     return Ov000_CmdWaitBg();
 }
+
+#include "../src/overlay000/Ov000_CmdGotoNextDay.c"
+#include "../src/overlay000/Ov000_CmdSetFold.c"
+#include "../src/overlay000/Ov000_CmdSetBgRoomBtm.c"
+int next_day_script(int *args) {
+    (void)args;
+    return Ov000_CmdGotoNextDay();
+}
+int room_bottom_script(int *args) {
+    (void)args;
+    return Ov000_CmdSetBgRoomBtm();
+}

@@ -124,6 +124,10 @@ int event_open(void) {
     data_ov000_021b68ec[8]=draw_name;
     data_ov000_021b68ec[7]=name_entry;
 #ifdef GX_MAP_QUEUE
+    extern int next_day_script(int *),room_bottom_script(int *),Ov000_CmdSetFold(int *);
+    data_ov000_021b68ec[14]=next_day_script;
+    data_ov000_021b68ec[17]=Ov000_CmdSetFold;
+    data_ov000_021b68ec[24]=room_bottom_script;
     data_ov000_021b68ec[21]=func_ov000_021b2624;
     data_ov000_021b68ec[25]=wait_story_bg;
 #endif

@@ -51,6 +51,32 @@ extern void func_02013b4c(int *);
 extern int *story_place_bits(void);
 extern void func_02013c64(int *);
 extern unsigned Save_GetSchoolLevel(void);
+static void check_next_day(void) {
+    extern int next_day_script(int *),Ov000_CmdSetFold(int *),Sleep_IsDisabled(void);
+    extern int data_02104f3c[4];
+    extern unsigned SysWork_GetTime(void);
+    data_02104f3c[1]=123;
+    for (int fold=0;fold<2;fold++) {
+        CHECK(Ov000_CmdSetFold(&fold) && Sleep_IsDisabled()==fold && data_02104f3c[1]==123);
+    }
+    memset(data_02104f3c,0,16);
+    for (unsigned day=0;day<7;day++) {
+        memset(&data_02104f4c,0,sizeof data_02104f4c);
+        unsigned char *save=native_save_base(),*sys=save+12;
+        sys[0x8d4]=day;
+        sys[0x10]=255;
+        save[0xa82]=3;
+        save[0x18c4]=1;
+        save[0x18c8]=5;
+        SysWork_SetTime(200);
+        CHECK(next_day_script(NULL)==1);
+        CHECK(sys[0x8d4]==day+1 && !SysWork_GetTime());
+        CHECK(sys[0x10]==15 && save[0xa82]==2 && save[0x18c8]==4);
+        CHECK(save[0x156c]==4 && save[0x156d]==50 && save[0x156e]==0);
+        CHECK(save[0x156d+5*28]==50);
+    }
+    puts("Seven original day transitions, shop, mail, timer and fold words verified");
+}
 static void check_chapter_three(void) {
     unsigned char *sys=native_save_base()+12;
     for (int part=1;part<=6;part++)
@@ -268,6 +294,7 @@ int main(void) {
         if (n>max) max=n;
     }
     CHECK(max>1);
+    check_next_day();
     check_chapter_three();
     check_story();
     check_backgrounds();
