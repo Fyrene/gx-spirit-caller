@@ -1,4 +1,13 @@
 #include "../../../../../pc/board_message.h"
+/* The isolated probe has no scanline clock. Exercise both original
+ * upload providers to exhaustion, as in the unrestricted main loop. */
+static int finish_model_uploads(void)
+{
+    extern int func_02010b08(void),func_0200c594(void);
+    int transfers = 0;
+    while (func_02010b08() || func_0200c594()) CHECK(++transfers <= 512);
+    return transfers;
+}
 static int record_board_sound(int id, int channel, int volume, int flags)
 {
     printf("sound request %d %d %d %d\n",id,channel,volume,flags);
@@ -308,8 +317,7 @@ static void verify_script_pool(void) {
             else CHECK(lists==(t?25:0) && bytes==(t?49204:0));
             extern void duel_trace_models(unsigned);
             duel_trace_models(t);
-            int transfers=0;
-            while(func_02010b08() || func_0200c594()) CHECK(++transfers<=512);
+            int transfers=finish_model_uploads();
             int models=0,shared=0,borrowed=0,animated=0,pending=0;
             for(unsigned i=0;i<used;i++)
                 models+=duel_probe_model((void *)slots[i],&shared,&borrowed,&animated,&pending);
@@ -806,7 +814,10 @@ static void verify_script_pool(void) {
                     if (getenv("GX_TEST_HAND_INPUT")) {
                         /* Same clean-boot A cadence as tests/meet_route.py.
                          * This offset is used only by the input fixture. */
-                        for (unsigned tick=44483; tick<=(getenv("GX_TEST_PLACE") ? 44650u : 44638u); ++tick) {
+                        /* Negative control only. Hold the transfer service,
+                         * never write to the model or script state. */
+                        unsigned hold = getenv("GX_TEST_DEFER_UPLOAD") ? 64 : 0;
+                        for (unsigned tick=44483; tick<=(getenv("GX_TEST_RESOLVE") ? 44899u : getenv("GX_TEST_PLACE") ? 44650u : 44638u); ++tick) {
                             step_choice_controls((tick-43100)%90==0);
                             BoardMessage *msg = (BoardMessage *)data_ov002_022d1b7c;
                             switch (msg->mode) {
@@ -821,25 +832,16 @@ static void verify_script_pool(void) {
                                 if (obj) CHECK(duel_probe_effect(obj));
                             }
                             CHECK(Script_CountFrame());
+                            extern void Object3d_Update(void);
+                            Object3d_Update();
+                            if (hold && msg->mode == 4) --hold;
+                            int transfers = hold ? 0 : finish_model_uploads();
+                            if (transfers) printf("model transfers %u %d\n",tick,transfers);
                             CHECK(!func_ov002_021b0a30());
                             func_ov002_022a5984(data_ov002_022d1400);
-                            if (tick>=44638) {
-                                unsigned queue[2], status[3];
-                                memcpy(queue,data_ov002_022ce950,sizeof queue);
-                                memcpy(status,data_ov002_022ce950+0x808,sizeof status);
-                                printf("place %u %u %u %u %u %u %u %u %u %u\n",tick,queue[0],queue[1],
-                                       status[0],status[1],status[2],row[12],msg->mode,msg->step,msg->timer);
-                            }
-                            printf("hand action %u",tick);
-                            const unsigned offsets[]={0x1d1c,0x1d58,0x1d5c,0x1d60,0x1d64,
-                                                     0x1d68,0x1d70,0x1d74,0x1d78,0x1d80};
-                            for(unsigned j=0;j<sizeof offsets/sizeof *offsets;j++) {
-                                unsigned value;
-                                memcpy(&value,row+offsets[j],4);
-                                printf(" %u",value);
-                            }
-                            puts("");
-                            fflush(stdout);
+                            extern void trace_hand_action(unsigned,const void *,const BoardMessage *,int,int);
+                            trace_hand_action(tick,data_ov002_022ce950,msg,
+                                              getenv("GX_TEST_RESOLVE")!=NULL,duel_active_scripts());
                         }
                     }
                 }

@@ -205,3 +205,23 @@ graine naturelle. Ils renvoient 1 en cas de divergence. Le dernier
 contrôle compare 13 images de 44638 à 44650, avec neuf champs par image.
 La pose face cachée suit encore son effet à la dernière image naturelle.
 Ces contrôles ne vérifient ni le rendu des pixels ni un duel complet.
+
+Fermeture du script de pose
+----------------------------
+
+Pour la graine naturelle, refaire la boucle ci-dessus avec
+GX_TEST_RESOLVE=1, les variantes natural et deferred, et les journaux
+resolve-$mode.log. Dans la variante deferred uniquement, définir
+GX_TEST_DEFER_UPLOAD=1. Lancer ensuite
+
+    python3 tests/check_place_release.py build/resolve-{natural,deferred}.log
+
+Le contrôle retarde le service des transferts sans écrire dans le
+modèle, le script ou la file des commandes. Les neuf transferts ont
+lieu à 44649, le script se ferme à 44694, la commande se termine à
+44696 et la sélection reprend à 44703. En différant les transferts
+jusqu'à 44712, la sélection reprend à 44722. La carte 4890, copie 54,
+reste face cachée en zone 7 et la main contient cinq cartes. Ce test
+de durée de vie compare Linux à Wine. Il utilise la variante sans
+limite de balayage de la boucle de transfert. Le contrôle EUR à
+compteur égal atteint une autre branche et s'arrête dans 021e3dac.

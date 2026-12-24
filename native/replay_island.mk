@@ -20,8 +20,8 @@ inspect_sources = $(addprefix build/variant/,host_text.c host2d.c map.c)
 inspect_units = $(patsubst build/variant/%,build/variant/check_%,$(inspect_sources))
 build/variant/check_%.c: build/variant/%.c
 	printf '#define GX_PLACEMENT_TEST\n#include "%s.c"\n' '$*' > $@
-placement_test = $(filter-out build/variant/main.c $(inspect_sources),$(variant)) build/variant/placement_unit.c $(inspect_units)
-build/placement-test build/win64/placement-test.exe: $(inspect_units)
+placement_test = $(filter-out build/variant/main.c $(inspect_sources),$(variant)) build/variant/placement_unit.c $(inspect_units) ../../../tests/trace_action.c
+build/placement-test build/win64/placement-test.exe: $(inspect_units) ../../../tests/trace_action.c
 build/variant/placement_unit.c: ../../../tests/placement_unit.c build/variant/main.c ../../../tests/duel_init.inc
 	cp $< $@
 build/placement-test: ../../../build/control-x86_64-linux-gnu.obj ../../../build/owner03-x86_64-linux-gnu.obj ../../../build/check-x86_64-linux-gnu.obj ../../../build/story-test-x86_64-linux-gnu.obj build/island build/variant/placement_unit.c
