@@ -27,7 +27,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --variant build/width-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -70,3 +70,13 @@ slot_family += func_ov002_021d5a08 func_ov002_021c1e44 Ov002_IsUnaffectedByTrap 
 slot_family += Ov002_CountListableCards Ov002_ListCards func_ov002_02253638 Ov002_AddToCardList Ov002_GetChosenListCard Ov002_ListCardsForBigEye func_ov002_022483ac func_ov002_021aff4c
 slot_family += func_ov002_021ff3bc Ov002_CountFreeMonsterZones Ov002_CanSpecialSummon Ov002_CanSpecialSummonExceptSource Ov002_IsZoneFreeIncludingBattle Ov002_CountFieldCardsIncludingBattle Ov002_IsZoneUsable Ov002_IsTrapMonster Ov002_SlotHasEffect func_ov002_021b4098 func_ov002_021b3cb0
 common += tests/duel_query.c build/width-abi/func_ov002_021ff46c.c build/width-abi/func_ov002_021afb64.c build/width-abi/Ov002_CountFreeMonsterZonesFor.c
+
+slot_family += func_ov002_021b0b0c func_ov002_021b0b54
+common += ../src/main/DialogText_Get.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
+
+query_out ?= build/shared34
+query_variant ?= --variant build/width-abi
+.PHONY: width-baseline
+width-baseline: query_out = build/pre-width
+width-baseline: query_variant =
+width-baseline: shared-inventory

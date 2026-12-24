@@ -25,3 +25,9 @@ indices=read_file(rom,'bin/CARD_IntID.bin')
 if len(properties)!=1460*8 or len(indices)!=3040*2 or set(struct.unpack('<3040H',indices))!=set(range(1460)):
     raise ValueError('EUR card table dimensions or ranges')
 Path('build/card-lookup.bin').write_bytes(properties+indices)
+# CardData_Load's two private DLG tables. Only validated offsets go to the probe.
+indices=read_file(rom,'bin/DLG_Indx_F.bin')
+text=read_file(rom,'bin/DLG_Text_F.bin')
+if len(text)!=24464 or any(x>=len(text) or text.find(b'\0',x)<0 for x in struct.unpack('<596I',indices)):
+    raise ValueError('French DLG bounds')
+Path('build/card-dialog.bin').write_bytes(indices+text)

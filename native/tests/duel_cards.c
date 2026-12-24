@@ -5,7 +5,10 @@
 #include <string.h>
 #include "game/ov002_duel.h"
 typedef struct {
-    unsigned char prefix[0x30];
+    unsigned char prefix[0x10];
+    int *offsets;
+    char *dialog;
+    unsigned char pad[0x10];
     uint32_t (*entries)[2];
     uint16_t *indices;
 } CardTables;
@@ -19,7 +22,47 @@ extern void *Card_GetData(int);
 extern unsigned Card_GetAttribute(int),Card_GetLevel(int),Card_GetIcon(int),Card_GetType(int),Card_GetKind(int);
 extern int Card_IsMonster(int),Card_IsToken(int),Card_GetAttack(int),Ov002_IsEquipCardAt(int,int,int);
 #define VERIFY(cond) do { if (!(cond)) {fprintf(stderr,"card failure line %d\n",__LINE__);return 0;} } while(0)
+extern void func_ov002_0229cd88(void *,uintptr_t),func_ov002_0229cdb8(void *,uintptr_t);
+extern void Ov002_FormatText(char *,const char *,const char *),func_ov002_0229cf10(char *,const char *,int);
+extern void func_ov002_021b0bdc(int,int),func_ov002_021b0b54(int,int);
+extern int func_ov002_021b0b0c(int);
+static int check_dialog(void) {
+    static int offsets[596];
+    static char dialog[24464];
+    FILE *f=fopen("build/card-dialog.bin","rb");
+    VERIFY(f);
+    int ok=fread(offsets,sizeof offsets,1,f)==1 && fread(dialog,sizeof dialog,1,f)==1 && fgetc(f)==EOF;
+    fclose(f);
+    VERIFY(ok);
+    tables.offsets=offsets;
+    tables.dialog=dialog;
+    char out[24500],name[]="ABC",fmt[]="[%s]";
+    VERIFY((uintptr_t)name>0x1ffff);
+    for (unsigned i=0;i<596;i++) {
+        VERIFY((unsigned)offsets[i]<sizeof dialog && memchr(dialog+offsets[i],0,sizeof dialog-offsets[i]));
+        func_ov002_0229cd88(out,i);
+        VERIFY(!strcmp(out,dialog+offsets[i]));
+        func_ov002_0229cd88(out,(uintptr_t)name);
+        func_ov002_0229cdb8(out,i);
+        VERIFY(!strncmp(out,name,3) && !strcmp(out+3,dialog+offsets[i]));
+    }
+    Ov002_FormatText(out,fmt,name);
+    VERIFY(!strcmp(out,"[ABC]"));
+    func_ov002_0229cf10(out,"[%d]",123);
+    VERIFY(!strcmp(out,"[123]"));
+    for(int i=0;i<53;i++) {
+        func_ov002_021b0b54(i,100);
+        func_ov002_021b0bdc(i,99);
+        VERIFY(func_ov002_021b0b0c(i)==100);
+        func_ov002_021b0bdc(i,101);
+        VERIFY(func_ov002_021b0b0c(i)==101);
+        func_ov002_021b0b54(i,0);
+    }
+    puts("596 French dialog offsets, literal strings, both formatters and 53 stat maxima OK");
+    return 1;
+}
 int check_card_views(void) {
+    VERIFY(check_dialog());
     FILE *f=fopen("build/card-lookup.bin","rb");
     VERIFY(f);
     int ok=fread(properties,sizeof properties,1,f)==1 && fread(ids,sizeof ids,1,f)==1 && fgetc(f)==EOF;
