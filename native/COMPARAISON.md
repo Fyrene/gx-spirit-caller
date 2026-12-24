@@ -839,3 +839,28 @@ tests ne force une progression dans l’exécutable du jeu. Les services
 réseau non liés font échouer le test si un chemin en a besoin.
 Le chargeur complet, les figures, le dessin par image et la progression
 normale de cette scène ne sont pas couverts par cette sonde.
+
+### Comparaison du contrôle et des animations
+
+La sonde appelle désormais Ov003_UpdateJanken, y compris le dessin des
+figures et des pièces par les routines originales. L’adaptateur conserve
+la banque et l’index de cellule ensemble pendant l’envoi des sprites.
+Les ressources sont encore chargées par la sonde. Pour reproduire le
+test, lancer ces commandes depuis native après la construction habituelle
+des deux placement-test, avec le même préfixe Wine.
+
+```sh
+python3 -Bu tests/meet_route.py "$ROM" --deck-hash --janken >build/hand-oracle.log
+export GX_JANKEN_TRACE=1
+(cd build/replay/native/build && ./placement-test && cd win64 && wine placement-test.exe) >build/hand-native.log
+python3 -B tests/compare_janken.py build/hand-oracle.log build/hand-native.log
+```
+
+Le 21e essai part du compteur 43558 après chargement, avec l’apparence
+EUR observée. Il rejoue les pressions de A espacées de 90 images sur la
+même fenêtre que meet_route.py. Les 16 champs comparés correspondent
+sur les 546 mises à jour de 43441 à 43986 incluses sous Linux et Wine.
+Le test exclut le compteur du gestionnaire de scène externe et les
+pixels. Les 582 empreintes des deux écrans restent privées. Le dernier
+contrôle de cache produit quatre PE identiques de 529920 octets, en
+3,52 et 4,21 secondes à froid puis 0,35 et 0,31 avec réutilisation.

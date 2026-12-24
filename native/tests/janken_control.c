@@ -47,14 +47,14 @@ int check_janken_control(void) {
     press(KEY_LEFT);
     VERIFY(!Ov003_ChooseHand(j) && j->hand==2);
     unsigned outcomes=0;
-    for (unsigned seed=0;seed<20;seed++) {
+    for (unsigned seed=0;seed<=20;seed++) {
         memset(j,0,sizeof *j);
         memset(d,0,sizeof *d);
         memset(&gSharedState,0,sizeof gSharedState);
         gSharedState.player=seed&1;
         gSharedState.controls[1-gSharedState.player]=CONTROL_COMPUTER;
         gSharedState.firstPlayer=FIRST_PLAYER_WINNER;
-        gSave.looks=gSharedState.opponentLooks=0x52008542;
+        gSave.looks=gSharedState.opponentLooks=0x52008442;
         gSharedState.unkbbc[1]=69;
         gSharedState.unkbc4[1]=123;
         next_scene=NULL;
@@ -76,17 +76,34 @@ int check_janken_control(void) {
         }
         BIND(j->clock,gOv003_PathTimeObj,3,CLOCK_PICTURE,CLOCK_COLOURS,ENGINE_SUB);
         REG_BG0CNT=REG_DB_BG0CNT=BG_MAP(26);
-        func_020a9950(seed);
+        /* Isolated replay from the first update after loading. */
+        int replay=seed==20;
+        j->figureX=-176;
+        if(replay) gSharedState.frame=43558;
+        func_020a9950(replay?gSharedState.frame:seed);
         int ended=0,hands=0,selected=0;
         for(int frame=0;frame<2000;frame++) {
             press(0);
-            if(j->step==STEP_CHOOSE_HAND) { press(KEY_A); hands++; }
-            if(j->step==STEP_CHOOSE_ORDER && d->result>0) {
+            if(replay) {
+                if((43441+frame-43100)%90==0) { press(KEY_A); hands++; }
+            } else if(j->step==STEP_CHOOSE_HAND) { press(KEY_A); hands++; }
+            if(!replay && j->step==STEP_CHOOSE_ORDER && d->result>0) {
                 if((seed&1) && !selected) { press(KEY_DOWN); selected=1; }
                 else press(KEY_A);
             }
             gSharedState.frame++;
             ended=Ov003_UpdateJanken();
+            if(replay && getenv("GX_JANKEN_TRACE")) {
+                extern char data_02102aa0[4];
+                unsigned rng;
+                memcpy(&rng,data_02102aa0,4);
+                unsigned words[]={gSharedState.frame,gSharedState.duelStep,gSharedState.firstPlayer,rng,
+                    gSave.looks,j->state,j->step,j->phase,j->timer,j->hand,j->opponentHand,j->figureX,
+                    d->playerHand,d->opponentHand,d->order,d->result};
+                printf("update %d",43441+frame);
+                for(unsigned k=0;k<sizeof words/sizeof *words;k++) printf(" %u",words[k]);
+                puts("");
+            }
             if(j->step==STEP_RESULT) outcomes|=1u<<(1+d->result);
             if(frame==62) VERIFY(j->state==JANKEN_WIPE_IN);
             if(frame==63) VERIFY(j->state==JANKEN_PLAY);
