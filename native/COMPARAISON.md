@@ -531,3 +531,16 @@ Ov002_CommandStartDuel et Ov002_CommandShowAttackSelection avant
 croisées de la mémoire du plateau. Le répartiteur général contient
 encore des conversions de pointeurs et des dépendances manquantes.
 Cette spécialisation reste réservée aux tests.
+
+### État de fenêtre et origine des objets
+
+Le chargeur de fenêtre transmet trois mots de contrôle et les pointeurs
+des icônes au moteur de texte. Les listes de sprites émises par la file
+emploient la limite de 128 octets indiquée par DISPCNT. Les listes
+chargées directement par le gestionnaire OAM gardent leur format.
+Appliquer le mode aux deux sources faisait échouer chapter et crossing.
+Après correction les sept séquences sont exactes sur les deux cibles.
+À 19 200 les différences passent de 15 698 à 170 en haut, de 722 à
+325 en bas. Les étapes internes divergent sur 5 des 5 957 observations
+communes, le compteur sur 3. La sortie reste une image tardive et
+les grandes différences au retour sur la carte persistent.

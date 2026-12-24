@@ -7,6 +7,7 @@
 
 u32 pixels[2*N];
 static unsigned live_sub_maps;
+extern int host_obj_queued[2];
 #include "scroll_bg.h"
 static u16 background[2][4][N],objects[2][N];
 static u8 priority_at[2][N];
@@ -227,9 +228,13 @@ static void sprites(int s) {
         {{8,16},{8,32},{16,32},{32,64}}
     };
     memset(objects[s],255,sizeof objects[s]);
+    /* DISPCNT bit 4 selects 1-D OBJ mapping. Boundary code 2 means
+     * attr2 tile numbers are 128-byte offsets in the engine's OBJ bank. */
+    int mapped=(host_obj_queued[s] && (word(host_io+4096*s)&0x300010)==0x200010) ||
+        (event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects));
     const u8 *file=obj[s].tiles;
     size_t size=host_size(file);
-    if ((event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects))) { file=host_obj_tiles[s]; size=sizeof host_obj_tiles[s]; }
+    if (mapped) { file=host_obj_tiles[s]; size=sizeof host_obj_tiles[s]; }
     if (size<48) return;
     for (int i=host_obj_shown[s]-1;i>=0;i--) {
         const u8 *sprite=host_oam+1024*s+i*8;
@@ -241,13 +246,13 @@ static void sprites(int s) {
             int dx=(b+x)&511,dy=(a+y)&255;
             if (dx>=W || dy>=H) continue;
             int u=(b&4096)?w-1-x:x,v=(b&8192)?h-1-y:y;
-            size_t start=((event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects))?(c&1023)*128:48+(c&1023)*32)+(v/8*(w/8)+u/8)*8*bpp;
+            size_t start=(mapped?(c&1023)*128:48+(c&1023)*32)+(v/8*(w/8)+u/8)*8*bpp;
             if (start+8*bpp>size) continue;
             int ink=texel(file+start,u%8,v%8,bpp);
             // Lower OBJ priority number wins. Equal priorities keep the first OAM entry.
             if (ink && objects[s][dy*W+dx]!=0xffff && priority_at[s][dy*W+dx]<((c>>10)&3)) continue;
             if (ink) priority_at[s][dy*W+dx]=(c>>10)&3;
-            if (ink && ((event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects))) && bpp==8)
+            if (ink && mapped && bpp==8)
                 objects[s][dy*W+dx]=half(extended_obj[s]+(c>>12)*512+2*ink);
             else if (ink) objects[s][dy*W+dx]=half(host_palette+s*1024+512+
                 2*(ink+(bpp==4?(c>>12)*16:0)));
@@ -391,6 +396,7 @@ void func_02005d0c(int which) {
 }
 static void submit_objects(DrawPool *pool,int offset,int bytes) {
     int s=pool-queues;
+    host_obj_queued[s]=1;
     host_obj_shown[s]=pool->head;
     memcpy(host_oam+1024*s+offset,pool->out,bytes);
 }
@@ -403,6 +409,7 @@ void func_02005bfc(int engines) {
 int func_02005c60(int engine) {
     if (engine<1 || engine>2) return 0;
     func_02005ca0(engine);
+    host_obj_queued[engine-1]=0;
     host_obj_shown[engine-1]=0;
     queues[engine-1].submit=NULL;
     return 1;

@@ -171,3 +171,19 @@ int event_step(Input input) {
 void func_ov000_021af720(void) { fault=1; }
 void func_ov000_021afadc(int a,int b,int c,int d) { (void)a;(void)b;(void)c;(void)d; fault=1; }
 void func_ov000_021afb10(void) { fault=1; }
+
+#ifdef GX_MAP_QUEUE
+void event_attach_window(void **icons,const void *words) {
+    extern void window_attach(void **,const u16 *,const void *);
+    window_attach(icons,palette,words);
+    window_scroll[0]=REG_DB_BG2OFS;
+    window_scroll[1]=REG_DB_BG3OFS;
+}
+void event_update_story(void) {
+    extern void dialogue_present(const u16 *);
+    func_ov000_021b1ab4();
+    REG_DB_BG2OFS=window_scroll[0];
+    REG_DB_BG3OFS=window_scroll[1];
+    dialogue_present(palette);
+}
+#endif

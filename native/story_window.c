@@ -62,3 +62,23 @@ extern void func_ov000_021ae510(unsigned);
 #define Ov000_DrawMenuCursor func_ov000_021ae510
 #include "../src/overlay000/Ov000_GetMenuPhase.c"
 #include "../src/overlay000/Ov000_SetMenuChoice.c"
+
+/* The archived text ticker and current window loader have different
+ * pointer layouts before flags. Their control words have identical widths. */
+_Static_assert(__builtin_offsetof(StoryWindow,textFlags)==
+               __builtin_offsetof(StoryWindow,flags)+4,"text control");
+int story_attach_window(void) {
+    extern void event_attach_window(void **,const void *);
+    int result=Ov000_OpenWindow();
+    StoryWindow *w=&host_view_story.window;
+    if (result) {
+        void *icons[3]={w->icons[0],w->icons[ICON_TOUCH],w->icons[ICON_FINGER]};
+        event_attach_window(icons,&w->flags);
+    }
+    return result;
+}
+void story_show_finger(unsigned shown) {
+    extern void window_finger(unsigned);
+    Ov000_ShowFinger(shown);
+    window_finger(shown);
+}

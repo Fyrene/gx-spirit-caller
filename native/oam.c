@@ -2,10 +2,11 @@
 #include <limits.h>
 
 _Static_assert(sizeof(SpriteManager)==28 && sizeof(Sprite)==8,"OAM ABI");
-int host_obj_shown[2];
+int host_obj_shown[2],host_obj_queued[2];
 static Sprite pending[2][128];
 void NNS_G2dInitOamManagerModule(void) {
     memset(pending,0,sizeof pending);
+    memset(host_obj_queued,0,sizeof host_obj_queued);
     memset(host_obj_shown,0,sizeof host_obj_shown);
 }
 int NNS_G2dGetNewOamManagerInstance(void *mem,u16 first,u16 count,u16 af,u16 ac,int screen) {
@@ -41,6 +42,7 @@ u16 NNS_G2dEntryOamManagerAffine(void *mem,const void *matrix) {
 void NNS_G2dApplyOamManagerToHW(void *mem) {
     SpriteManager *m=mem;
     int s=m->screen;
+    host_obj_queued[s]=0;
     host_obj_shown[s]=m->next;
     unsigned char *dest=host_oam+s*1024;
     for (unsigned i=m->first;i<=m->last;i++) {

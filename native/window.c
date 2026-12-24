@@ -62,3 +62,19 @@ void func_ov000_021add44(char *message,int flag) {
     window.control.b.bit11=!!flag;
     publish();
 }
+
+#ifdef GX_MAP_QUEUE
+/* Share only the three packed control words and icon addresses. The
+ * native Story owns the sprite banks, the typing engine owns Obj. */
+void window_attach(void **icons,const uint16_t *palette,const void *words) {
+    memset(&window,0,sizeof window);
+    window_init(icons,palette);
+    memcpy(&window.flags,words,12);
+    dialogue_clear();
+    publish();
+}
+void window_finger(unsigned shown) {
+    window.control.b.bit10=shown;
+    memcpy(data_ov000_021c758c+0x2a8,&window.control,4);
+}
+#endif

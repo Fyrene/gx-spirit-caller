@@ -75,7 +75,7 @@ room_bindings += -DGameText_Get=func_0202c0c0 -DGameText_Load=func_0202c070 \
 room_bindings += -DOv000_CopyLine=func_ov000_021adf18 -DOv000_FillInNames=func_ov000_021b1e40 \
  -DOv000_FindCentredX=func_ov000_021add24 -DOv000_GetMenuChoice=func_ov000_021ae4ac \
  -DOv000_IsFadeOver=func_ov000_021ab6cc -DOv000_IsMenuDone=func_ov000_021ae48c \
- -DOv000_FadeOut=func_ov000_021ab740 -DOv000_UpdateStory=func_ov000_021b1ab4 \
+ -DOv000_FadeOut=func_ov000_021ab740 -DOv000_UpdateStory=event_update_story -DOv000_OpenWindow=story_attach_window -DOv000_ShowFinger=story_show_finger \
  -DSpriteList_Clear=func_02005ca0 -DSpriteList_Send=func_02005e20 \
  -DStoryEvent_SetTrigger=func_0201c198 -DStory_PrepareScript=func_0201c6a0 \
  -DSysWork_GetNextScene=func_02018b48 -DTouch_IsReleased=func_0200617c \
