@@ -1,6 +1,4 @@
 #include "map_host.h"
-WalkGrid gOv011_WalkGrid;
-WalkMapPaths gOv011_WalkMapPaths;
 extern char *walk_path(unsigned);
 extern unsigned hit_hash(int);
 extern int read_areas(void *);

@@ -35,3 +35,9 @@ int read_people(void *dst, int size) {
     return n;
 }
 #endif
+#ifdef ISLAND_RUNTIME
+void Copy32(const void *src,void *dst,unsigned bytes) {
+    if (bytes%4) abort();
+    memmove(dst,src,bytes);
+}
+#endif

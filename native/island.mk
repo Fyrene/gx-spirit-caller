@@ -1,14 +1,14 @@
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
-build/island-%.obj: island_runtime.c island_calls.h map_host.h probe_dce.py
+build/island-%.obj: island_runtime.c island_calls.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/ov011_*.c)
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
-	python3 -B probe_dce.py build/island-$*.ll $@ native_open_view native_island_choice native_island_move native_island_vblank native_island_goal native_island_scroll
+	python3 -B probe_dce.py build/island-$*.ll $@ native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
 include map_probe.mk
-nav = affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+nav = grid_owner.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 nav_$(1) = $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
 build/$(1)/%.o: %.c
 	@mkdir -p $$(@D)
-	$$(ZIG) cc -target $(1) -fPIC -g0 -O2 -fno-strict-aliasing $$(sdk) -DISLAND_RUNTIME -DNNS_G2dTickCellAnimation=island_tick_cell -DTask_InvokeLocked=release_path_memory -c $$< -o $$@
+	$$(ZIG) cc -target $(1) -fPIC -g0 -O2 -fno-strict-aliasing $$(sdk) -DISLAND_RUNTIME -DNNS_G2dTickCellAnimation=island_tick_cell $$(if $$(filter grid_owner.c,$$<),,-DTask_InvokeLocked=release_path_memory) -c $$< -o $$@
 build/$(1)/navigation.a: $$(nav_$(1))
 	$$(ZIG) ar rcs $$@ $$^
 endef
@@ -26,3 +26,4 @@ $(affine_objects): sdk := -I. $(sdk)
 $(affine_objects): build/affine.inc
 vpath gOv011_ButtonLooks.c ../src/overlay011
 build/x86_64-linux-gnu/SpriteList_MakeMatrix.o build/x86_64-windows-gnu/SpriteList_MakeMatrix.o: sdk += -DgSinCosTable=data_020bef80
+build/x86_64-linux-gnu/grid_owner.o build/x86_64-windows-gnu/grid_owner.o: map_host.h

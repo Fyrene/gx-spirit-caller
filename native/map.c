@@ -279,6 +279,9 @@ int map_background(int x,int y) {
     if ((size_t)(mask_view.tiles-(u8 *)mask)+64*(tile+1)>card_length(mask)) return 0;
     unsigned v=func_ov011_021ca400(x,y)&15;
     map_ram[0x2bc]=v;
+    extern int native_area_grid(char *,char *,int,int,int);
+    unsigned id=func_02019184(0);
+    if (id<1 || id>5 || !native_area_grid(region[id-1][1],region[id-1][6],x,y,v)) return 0;
     fprintf(stderr,"map mask=%u\n",v);
     return v && func_ov011_021cacec(0);
 }
@@ -288,6 +291,8 @@ int map_background(int x,int y) {
 // arena entries, immutable NitroFS buffers are shared for the session.
 // No 3D resources are allocated in the currently supported initialization.
 void func_ov011_021d0884(void) {
+    extern void native_close_grid(void);
+    native_close_grid();
     func_020058b4();
     extern void event_release(void);
     event_release();

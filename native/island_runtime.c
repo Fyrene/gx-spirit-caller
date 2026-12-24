@@ -27,7 +27,7 @@ MapScene host_scene11;
 static HostPeople persons;
 Story host_view_story;
 static MapPoint points[AREAS];
-static char *hits[]={"Map/Area_Atari.LZ5bg"};
+static char *hits[1+AREAS]={"Map/Area_Atari.LZ5bg"};
 #define host_people persons
 #define gOv011_Buttons host_scene11.work.buttons
 #define data_ov000_021c75c4 host_view_story.window
@@ -89,6 +89,10 @@ extern void island_tick_cell(void *, int);
 #include "../src/overlay011/ov011_highlight.c"
 #undef G2x_SetBGyAffine_
 #include "../src/overlay011/ov011_hit_map.c"
+extern void grid_release(void *);
+#define Task_InvokeLocked grid_release
+#include "../src/overlay011/ov011_walk_grid.c"
+#undef Task_InvokeLocked
 #include "../src/overlay011/ov011_path.c"
 #include "../src/overlay011/ov011_people.c"
 #include "../src/overlay011/ov011_place_people.c"
@@ -110,6 +114,10 @@ extern void island_tick_cell(void *, int);
 #define Ov011_PrepareWalkGrid() ISLAND_CALL(Ov011_PrepareWalkGrid)
 #define Ov011_PlacePeople() ISLAND_CALL(Ov011_PlacePeople)
 #include "../src/overlay011/ov011_view.c"
+#undef Ov011_PrepareWalkGrid
+#undef Ov011_LoadBackground
+#undef Ov011_PlacePlayer
+#undef Ov011_PlacePeople
 
 #pragma clang attribute pop
 #define SPAN(a,b) (offsetof(MapWork,b)-offsetof(MapWork,a))
@@ -164,9 +172,15 @@ void native_open_view(int view) {
                   Ov011_GetHitMapColour(x,y)&15);
     transfer(1);
 }
-void native_island_choice(void) {
+void native_map_choice(void) {
     transfer(0);
     MapWork *m=&gOv011_Map;
+    if (m->view==VIEW_AREA && m->hitMapFile && !m->updateChoice &&
+        (!Ov011_IsPenLifted() || Ov011_GetTouchedButton()!=0)) {
+        Ov011_FadeHighlight();
+        transfer(1);
+        return;
+    }
     if (m->view!=VIEW_ISLAND || m->area<1 || m->area>AREAS || !m->hitMapFile ||
         Ov011_IsScriptOver()) {
         trigger_missing("island selection outside active script");
@@ -226,4 +240,35 @@ void native_island_scroll(void) {
     Ov011_UpdateScroll();
     if (m->highlight>0 && m->highlight<=AREAS) Ov011_ZoomIntoArea(m->viewTimer);
     transfer(1);
+}
+
+extern int prepare_grid_owner(MapWork *,Allocator *,char *);
+extern void close_grid_owner(void);
+int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
+    transfer(0);
+    MapWork *m=&gOv011_Map;
+    if (m->view!=VIEW_AREA || !mask || !walk || !File_Load(mask,4,0) ||
+        !File_Load(walk,4,0) || !prepare_grid_owner(m,&m->allocator,walk))
+        return trigger_missing("area grid ownership");
+    hits[m->area]=mask;
+    Ov011_LoadHitMap();
+    if ((unsigned)x>=512 || (unsigned)y>=512 ||
+        (Ov011_GetHitMapColour(x,y)&15)!=colour)
+        return trigger_missing("area hit map disagreement");
+    /* Ov011_ChooseSpot(atTarget) uses this hit colour for the area spot.
+     * The prior event loader only published the highlight index. */
+    m->spot=colour;
+    Ov011_PrepareWalkGrid();
+    if (!m->pathFinder || gOv011_WalkGrid.count!=GRID_TILES*GRID_TILES ||
+        m->pathFinder->search.goal.x!=m->playerX || m->pathFinder->search.goal.y!=m->playerY)
+        return trigger_missing("area path finder");
+    transfer(1);
+    return 1;
+}
+void native_close_grid(void) {
+    MapWork *m=&gOv011_Map;
+    if (m->path) Ov000_FreePath(m->path);
+    m->path=0;
+    Ov011_DestructGrid(&gOv011_WalkGrid);
+    close_grid_owner();
 }

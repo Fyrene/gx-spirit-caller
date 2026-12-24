@@ -52,12 +52,6 @@ void *Task_PostLocked(int size, int align, int flags) {
     return p;
 }
 
-#include <time.h>
-static clock_t search_epoch;
-void OS_InitTick(void) {
-    search_epoch=clock();
-    if (search_epoch==(clock_t)-1) abort();
-}
 char *walk_path(unsigned area) { return area>=1 && area<=5 ? names[5+area] : NULL; }
 int read_areas(void *dst) {
     FILE *f=fopen("build/areas.bin","rb");

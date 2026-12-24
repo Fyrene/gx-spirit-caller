@@ -197,3 +197,26 @@ phase à 12 645 et le zoom démarre une image trop tôt. 17 images du haut
 et 110 du bas diffèrent. Sur les 41 premières, le bas passe à 180 009
 écarts cumulés. Le haut reste à 214 323. Aucun pixel de référence ne
 participe à la construction du rendu.
+
+La grille initiale utilise maintenant le même propriétaire que le trajet
+sur l'île, avec vérification de l'adresse de l'allocateur et des 512
+compartiments du chercheur. La sélection est encore partielle en zone.
+Le masque et la grille proviennent des fichiers EUR. Ov011_FadeHighlight
+fait sortir le script de son attente. Le champ de zone concorde désormais
+jusqu'à 12 630 inclus et ne diffère que sur trois images. Le rendu reste
+inchangé, y compris les écarts sur les 112 paires. Les sept séquences
+historiques sont exactes sous Linux et Wine.
+
+Pour reproduire la même analyse de dépendances sur la carte que sur le duel,
+avec les en-têtes courants et le cache séparé par cible, lancer
+
+```sh
+python3 -Bu duel_audit.py -j 6 --root ../src/overlay011 --out build/area34 \
+  --include ../include --include ../libs/nitro/include --include ../libs/runtime/include \
+  --zig "$ZIG" --closure --sdk-support host_fx.c --support mi34.c runtime_div.c
+```
+
+54 unités sur 57 compilent. Sur 314 imports directs, 83 trouvent un
+fournisseur au premier lot. Dix passes ajoutent 667 unités dont 321 sans
+alerte détectée. Il reste 396 imports transitifs et 77 alertes de signature
+sur 1 171 appels. Ce relevé sert au diagnostic, sans ajout automatique au jeu.
