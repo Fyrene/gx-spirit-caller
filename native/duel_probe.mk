@@ -27,12 +27,12 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c build/duel_genre.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c build/duel_genre.c build/selection-dispatch.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
 common += tests/duel_storage.c build/duel_storage.S $(addprefix ../src/overlay002/,$(addsuffix .c,func_ov002_021ae7b8 func_ov002_0229cd5c Ov002_CountInGrave Ov002_CopyCardWord Ov002_PutOnTopOfDeck))
-common += fit_handler.c $(addprefix build/slot-abi/,Ov002_EffectFitsSlot.c func_ov002_0225764c.c Ov002_CountFittingSlotsOf.c Ov002_FitsSlotDesertSunlight.c Ov002_FitsSlotMindHaxorz.c Ov002_FitsSlotBlastHeldByATribute.c)
+common += fit_handler.c build/selection-pair.c build/width-abi/Ov002_EffectFitsSlot.c build/width-abi/func_ov002_0225764c.c $(addprefix build/slot-abi/,Ov002_CountFittingSlotsOf.c Ov002_FitsSlotDesertSunlight.c Ov002_FitsSlotMindHaxorz.c Ov002_FitsSlotBlastHeldByATribute.c)
 
 camera = build/matrix_commands.c matrix_copy.c camera_ports.c build/camera_scene.c build/G3i_OrthoW_.c build/G3i_PerspectiveW_.c build/G3i_LookAt_.c
 common += $(camera) tests/camera.c ../src/main/data/data_02186b00.c ../src/main/func_02011098.c ../src/main/func_02023214.c ../src/main/MTX_TransApply44.legacy.c $(addprefix ../src/main/,func_02010eb8.c func_02011178.c VEC_CrossProduct.legacy.c VEC_DotProduct.legacy.c func_0208bfa8.legacy.c)
@@ -91,3 +91,5 @@ width-report:
 	python3 -B duel_causes.py
 
 common += ../src/main/IsValue12D3Or147E.c build/duel_genre.c build/width-abi/func_ov002_021b87f8.c ../src/overlay002/Ov002_CanActivateRoyalOppression.c
+
+slot_family += Ov002_CountSlotsWhere func_ov002_02257888

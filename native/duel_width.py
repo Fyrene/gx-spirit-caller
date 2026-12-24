@@ -13,6 +13,8 @@ def publish(p,s):
 name='Ov002_CountListableCards'
 if 'int Ov002_CountListableCards(int player, int arg1, int arg2)' not in (root/(name+'.c')).read_text():
     raise ValueError('provider changed')
+import duel_selection
+targets=Path("build/selection-targets.txt").read_text().splitlines()
 import duel_display
 duel_display.header()
 converted=[]
@@ -123,6 +125,7 @@ for p in sorted(root.glob('*.c')):
     if p.stem=='Ov002_CanActivateOrderToCharge':
         s=s.replace('OrderToCharge(int x)','OrderToCharge(void *x)')
     s=duel_display.adapt(p.stem.removeprefix('func_ov002_'),s)
+    s=duel_selection.adapt(p,s,targets)
     if before!=s:publish(p,s)
 print('list argument declarations',len(converted))
 # The caller passes an effect pointer. This tail call drops it on both ABIs.

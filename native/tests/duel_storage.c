@@ -74,6 +74,9 @@ static int verify_queue(unsigned short *q,int player) {
     }
     return 0;
 }
+typedef int (*DuelFilter)(void *,int,int);
+extern DuelFilter duel_filter(int);
+extern int Ov002_CountSlotsWhere(void *,DuelFilter);
 int check_fit_tables(void) {
     VERIFY(init_fit_tables());
     Ov002Player *side=data_ov002_022cf16c.players;
@@ -82,11 +85,16 @@ int check_fit_tables(void) {
         side[p].slots[2].card.id=123;
         side[p].slots[4].card.id=321;
         VERIFY(Ov002_CountFittingSlotsOf(q,p)==2 && !Ov002_CountFittingSlotsOf(q,1-p));
+        DuelFilter direct=duel_filter(0x022575c8),guarded=duel_filter(0x0225764c);
+        VERIFY(direct!=guarded);
+        VERIFY(Ov002_CountSlotsWhere(q,direct)==2);
+        VERIFY(Ov002_CountSlotsWhere(q,guarded)==2);
         VERIFY(!verify_queue(q,p));
         VERIFY(func_ov002_0225764c(q,p,2));
         VERIFY(Ov002_EffectFitsSlot(q,p,2));
         side[p].slots[2].flags=4;
         VERIFY(!Ov002_EffectFitsSlot(q,p,2));
+        VERIFY(Ov002_CountSlotsWhere(q,direct)==1 && Ov002_CountSlotsWhere(q,guarded)==1);
         VERIFY(!func_ov002_0225764c(q,p,2) && Ov002_CountFittingSlotsOf(q,p)==1);
         side[p].slots[2].flags=0;
         q[0]=0x184d;

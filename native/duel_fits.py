@@ -143,3 +143,11 @@ with Path('build/test-card-list.inc').open('w') as f:
         else:
             fn='NULL'
         print('{'+key+','+fn+'},',file=f)
+
+import duel_selection
+targets=duel_selection.discover(root,base,data)
+Path('build/selection-targets.txt').write_text('\n'.join(targets))
+Path('build/selection-dispatch.c').write_text(duel_selection.dispatcher(targets))
+tested=['Ov002_EffectFitsSlot','func_ov002_0225764c']
+if not set(tested)<=set(targets): raise ValueError('missing test predicates')
+Path('build/selection-pair.c').write_text(duel_selection.dispatcher(tested))
