@@ -1,7 +1,9 @@
 # GX Spirit Caller EUR sur Windows x64
 
 > Branche expérimentale 34a5ddd1a. Commencer par [COMPARAISON.md](COMPARAISON.md).
-> Le parcours expérimental atteint le chapitre 2 sur les deux cibles en 15 000 images.
+> Le parcours expérimental arrive au dortoir après CH02_4_0 sur Linux et Wine.
+> Après 19 091 images, l’état 6 s’arrête avant la chambre. Le duel reste inaccessible.
+> Conserver story-card.bin avec le PE, produit par la cible navigation.
 > Depuis native, après compilation et préparation des ressources privées, lancer
 > `(cd build/replay/native/build/win64 && wine island.exe)` ou ouvrir island.exe
 > sous Windows depuis ce même répertoire. La validation actuelle utilise Wine.

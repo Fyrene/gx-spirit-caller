@@ -9,7 +9,7 @@ build/allocator-%.exe: tests/scene_allocator.c scene_allocator.c scene_sdk/nnsys
 	$(ZIG) cc -target x86_64-windows-gnu $(sdk) -DSCENE=$* -O2 $(filter %.c,$^) -o $@
 
 room_files = tests/room_input.c ../src/main/Time_GetPartOfDay.c ../src/main/SysWork_GetPartOfDay.c build/room-abi/paths.c ../src/overlay000/Ov000_IsButtonPressed.c ../src/overlay012/gOv012_NextObjects.c ../src/overlay012/gOv012_ButtonSizes.c ../src/main/GraphicsFile_FindBlock.c ../src/main/GraphicsFile_GetBackgroundTiles.c
-build/room-abi/ov012_room.c build/room-abi/input.bin build/room-abi/layers.bin build/room-abi/paths.c &: room_abi.py overlay_paths.py ../src/overlay012/ov012_room.c
+build/room-abi/ov012_room.c build/room-abi/input.bin build/room-abi/layers.bin build/room-abi/paths.c &: room_abi.py overlay_paths.py ../config/eur/arm9/overlays/ov012/symbols.txt ../config/eur/arm9/overlays/ov012/relocs.txt ../src/overlay012/ov012_room.c
 	python3 -B room_abi.py "$(ROM)"
 build/room-%.obj: build/room-abi/ov012_room.c probe_dce.py scene_sdk/nnsys/fnd.h
 	$(ZIG) cc -target $* $(sdk) -DOS_SPrintf=sprintf -O2 -fno-strict-aliasing -g0 -S -emit-llvm $< -o build/room-$*.ll

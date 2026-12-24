@@ -129,6 +129,9 @@ indépendantes de tests/island_reference.py, à produire une seule fois avec
 la ROM EUR et le cœur de test, hors du jeu.
 
 ```sh
+export GX_CC_CACHE=1
+test -f build/reference/zoom.npy || python3 -B tests/zoom_reference.py "$ROM"
+test -f build/reference/centre.npy || python3 -B tests/centre_reference.py "$ROM"
 make -f island.mk -j3 navigation build/island-x86_64-linux-gnu.obj build/island-x86_64-windows-gnu.obj
 (
   cd build/replay/native
@@ -330,3 +333,64 @@ Sur la plage historique de 112 images, les écarts cumulés en bas passent
 de 1 446 705 avant les acteurs à 1 398 917, avec 651 035 en haut.
 Le relevé aléatoire étendu diffère sur 8 des 3 210 observations,
 à 230 puis de 12 725 à 12 731. Les deux comparateurs sortent avec 1.
+
+### Retour au dortoir et tests de la chambre
+
+Le parcours normal conserve les entrées jusqu’à 15 000 et prolonge les
+appuis sur A tous les 90 ticks. Le sélecteur de décors C de l’overlay 0
+lit les variantes de sauvegarde et d’heure. La cible navigation produit
+story-card.bin à partir de card.bin avec 27 ressources supplémentaires.
+Le PE et Linux traversent CH02_3_0, la zone ouest et CH02_4_0.
+Ov011_PutPlayerAtRedDorm place le joueur à (216, 228). Après 19 091 paires
+émises, le répartiteur demande l’état 6, banques 12 et 1. Le test vérifie
+cet arrêt explicite de code 11. Aucun menu du prototype ne prend la suite.
+La comparaison indépendante de la carte se termine toujours à 13 000.
+
+Les commandes suivantes supposent la préparation du parcours précédent.
+
+```sh
+make -sj2 -f scene_probe.mk check input
+make -s -f scene_probe.mk inventory
+make -sj2 -f duel_probe.mk fx fx-win
+make -s -f duel_probe.mk shared-inventory
+```
+
+Le contrat de scène conserve un identifiant de tas de 32 bits et une
+table de fonctions de taille hôte. Les trois propriétaires x64 contiennent
+un allocateur de 24 octets à l’offset 112. La carte vérifie ce membre
+dans une seconde unité. Les sondes testent les trois propriétaires
+isolément. Elles ne valident pas les appels SDK extérieurs à ces scènes.
+
+overlay_paths.py vérifie chaque adresse des tables de chemins contre les
+relocalisations du module. Les tables de l’overlay 0 restent identiques
+octet par octet après cette vérification. La chambre possède 43 chaînes et
+quatre tables reconstruites avec des pointeurs natifs. room_abi.py remplace
+deux accès hors objet par leurs champs correspondants dans une copie de
+compilation. La sonde conserve les fonctions originales atteignables depuis
+la saisie, le masque, le chargement du fond et des surbrillances. Elle
+contrôle les requêtes de son sans produire d’audio. Les couleurs sont
+comparées au décodage Python des neuf couches privées. Ce contrôle de
+données ne mesure ni le résultat composé, ni le timing de la console.
+
+Avec l’overlay 0 résident, le relevé COFF donne les résultats suivants.
+La colonne des imports finaux inclut les dépendances nouvellement exposées.
+
+| Module | Unités compilées | Imports directs | Unités ajoutées | Imports finaux |
+|---|---:|---:|---:|---:|
+| Carte | 56/57 | 343 | 920 | 404 |
+| Chambre | 16/16 | 143 | 833 | 246 |
+| Académie | 20/20 | 147 | 834 | 286 |
+
+L’unité restante de la carte est le constructeur en assembleur ARM
+sinit_ov011_021d3620.c. La chambre passe de 175 à 143 imports directs
+avec les chemins. La recherche de fournisseurs dans la banque résidente
+élargit le corpus. Les 246 imports restants ne sont pas tous nécessaires
+au démarrage. Les écritures de registres, la caméra, les scripts et les
+ressources des sprites demandent encore une intégration réelle.
+
+Côté duel, les tests exécutent Duel_GetDeck, Duel_SetDeck,
+Array_RemoveDuplicates et deux calculs d’animation sur les primitives
+partagées. Les 1 056 plages de copie incluent les adresses impaires.
+Le nombre d’imports passe de 425 à 423 pour 887 unités ajoutées.
+Le contrôle des signatures signale 768 appels sur 12 591, contre 763
+sur 12 577. Aucune de ces mesures ne prouve qu’un duel peut se jouer.

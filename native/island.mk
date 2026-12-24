@@ -44,7 +44,7 @@ build/x86_64-linux-gnu/FX_Atan2Idx.legacy.o build/x86_64-windows-gnu/FX_Atan2Idx
 build/x86_64-linux-gnu/func_02013b4c.o build/x86_64-windows-gnu/func_02013b4c.o: sdk += -DMapPlace_GetBits=story_place_bits -DStoryEvent_GetTrigger=story_trigger
 
 vpath background_formats.c build
-build/background_formats.c build/story-card.bin &: background_paths.py build/replay/native/build/card.bin
+build/background_formats.c build/story-card.bin &: background_paths.py overlay_paths.py ../config/eur/arm9/overlays/ov000/symbols.txt ../config/eur/arm9/overlays/ov000/relocs.txt build/replay/native/build/card.bin
 	python3 -B background_paths.py "$(ROM)"
 build/x86_64-linux-gnu/Ov000_WriteBackgroundFilePath.o build/x86_64-windows-gnu/Ov000_WriteBackgroundFilePath.o: sdk += -DOS_SPrintf=sprintf -DFile_Exists=story_file_exists
 
