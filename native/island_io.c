@@ -97,3 +97,55 @@ extern char *func_0201b75c(void);
 extern unsigned func_0201b7e0(void *);
 int *story_place_bits(void) { return (int *)func_0201b75c(); }
 int story_trigger(int *p) { return (int)func_0201b7e0(p); }
+
+// Standalone clock for polled single-instrument ADPCM effects, no audio output.
+static const struct { unsigned timer,samples; } waves[256]={
+#include "build/effect.inc"
+extern int func_02037208(int,int,int,int);
+
+int effect_begin(int id,int b,int c,int d) {
+    if ((unsigned)id>=256 || !waves[id].timer || b!=-1 || c || d!=1)
+        return trigger_missing("effect format");
+    if (!initialized) {
+        for (int i=0;i<28;i++) gSoundEntries[i].state=-1;
+        initialized=1;
+    }
+    for (int i=0;i<28;i++) if (gSoundEntries[i].state<0) {
+        func_02037208(id,b,c,d);
+        gSoundEntries[i]=(Effect){.handle=i+1,.id=0x9300000u|id,.alias=id,.state=i,.flags=0x4000};
+        clocks[i].samples=waves[id].samples;
+        clocks[i].ticks=0;
+        clocks[i].timer=waves[id].timer;
+        return 1;
+    }
+    return trigger_missing("effect pool full");
+}
+int effect_stop(unsigned id,int duration) {
+    if (duration || id>=256) return trigger_missing("effect fade");
+    Effect *e=Sound_FindEntry(id);
+    if (!e) return 0;
+    e->state=-1;
+    return 1;
+}
+void effect_step(void) {
+    if (!initialized) return;
+    for (int i=0;i<28;i++) {
+        Effect *e=gSoundEntries+i;
+        if (e->state<0) continue;
+        // func_02035954 defers pitch until after the start request.
+        if (e->flags&0x4000) { e->flags&=~0x4000; continue; }
+        if (func_020385f8(&e->anim))
+            NNS_SndPlayerSetTrackPitch(&e->handle,65535,e->base=e->anim.current>>8);
+        clocks[i].ticks+=263*2130/2;
+        unsigned count=clocks[i].ticks/clocks[i].timer;
+        clocks[i].ticks%=clocks[i].timer;
+        if (count>=clocks[i].samples) e->state=-1;
+        else clocks[i].samples-=count;
+    }
+}
+
+void effect_trace(int tick,int id) {
+    Effect *e=Sound_FindEntry(id);
+    if (e) fprintf(stderr,"effect-state %d %u %u %d %d %d %d\n",tick,e->alias,
+        e->flags,e->anim.current,e->anim.target,e->anim.frames_left,e->base);
+}

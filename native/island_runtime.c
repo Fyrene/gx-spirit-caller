@@ -15,7 +15,8 @@ static void unavailable_menu(int size) {
     trigger_missing("Ov000_LoadMenuGraphicsOnBg0");
 }
 #define Ov000_LoadMenuGraphicsOnBg0 unavailable_menu
-#define Ov000_PlayPlaceMusic() trigger_missing("Ov000_PlayPlaceMusic")
+extern void func_ov000_021b284c(void);
+#define Ov000_PlayPlaceMusic func_ov000_021b284c
 extern void *func_02006c0c(const char *,int,int);
 extern int func_0201e5b8(BackgroundLoad *);
 extern u8 *func_0201d710(void *);
@@ -113,10 +114,17 @@ extern u16 map_atan2_index(int,int);
 extern int func_02018b48(void),func_02036590(unsigned,int);
 #define FX_Atan2Idx map_atan2_index
 #define SysWork_GetNextScene func_02018b48
-#define Sound_FadeOut func_02036590
-#define Sound_GetStatus(id) trigger_missing("radar sound status")
-#define Sound_SetPitch(...) trigger_missing("radar sound pitch")
+extern int effect_begin(int,int,int,int),effect_stop(unsigned,int);
+extern void effect_step(void);
+// The radar polls the lifetime of single-instrument effects.
+#undef Sound_PlayEffect
+#define Sound_PlayEffect effect_begin
+#define Sound_FadeOut effect_stop
 #include "../src/overlay011/ov011_radar.c"
+#undef Sound_PlayEffect
+#define Sound_PlayEffect func_02037208
+#undef Sound_FadeOut
+#define Sound_FadeOut func_02036590
 #include "../src/overlay011/ov011_goal.c"
 #include "build/map_input.inc"
 #include "../src/overlay011/ov011_time_bar.c"
@@ -357,6 +365,7 @@ void native_island_move(void) {
     transfer(1);
 }
 void native_island_vblank(void) {
+    effect_step();
     transfer(0);
     if (gOv011_Map.hitMapFile)
         Ov011_LoadHighlight();

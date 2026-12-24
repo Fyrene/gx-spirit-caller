@@ -97,3 +97,7 @@ build/x86_64-linux-gnu/func_02013c64.o build/x86_64-windows-gnu/func_02013c64.o:
 $(placement_targets): sdk += -DgSharedState=data_021040ac -DgSaveState=data_02104f3c -DSysWork_GetDay=func_02019034 -DSysWork_GetWeekdayAfter=func_02019088
 build/x86_64-linux-gnu/SysWork_StartNewDay.o build/x86_64-windows-gnu/SysWork_StartNewDay.o: sdk += -DMapPlace_GetBits=func_0201b75c
 build/x86_64-linux-gnu/ambience.o build/x86_64-windows-gnu/ambience.o: ../src/overlay000/Ov000_CmdGotoNextDay.c ../src/overlay000/Ov000_CmdSetFold.c ../src/overlay000/Ov000_CmdSetBgRoomBtm.c
+
+navigation: build/effect.inc
+build/effect.inc: effect_build.py effect_clock.inc events.py prepare.py $(addprefix ../src/main/,$(addsuffix .c,Sound_GetStatus Sound_SetPitch Sound_FindEntry func_020385f8 func_020386f4))
+	python3 -B effect_build.py "$(ROM)"

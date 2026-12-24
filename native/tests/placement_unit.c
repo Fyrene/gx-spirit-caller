@@ -125,6 +125,24 @@ extern int card_open(void),story_file_exists(const char *);
 extern void Ov000_WriteBackgroundPath(int,int,int,int,char *);
 static void check_backgrounds(void) {
     CHECK(card_open());
+    extern int effect_begin(int,int,int,int),effect_stop(unsigned,int);
+    extern void effect_step(void);
+    extern int Sound_GetStatus(int),Sound_SetPitch(int,int,int,int);
+    CHECK(!Sound_GetStatus(0) && !Sound_GetStatus(134));
+    CHECK(effect_begin(49,-1,0,1) && effect_begin(134,-1,0,1));
+    CHECK(Sound_GetStatus(134)==8 && Sound_GetStatus(49)==8);
+    CHECK(Sound_SetPitch(134,236,1,0));
+    effect_step();
+    CHECK(Sound_GetStatus(134)==3 && Sound_GetStatus(49)==3);
+    CHECK(effect_stop(49,0) && !Sound_GetStatus(49));
+    int slow=0,fast=0;
+    while (Sound_GetStatus(134) && slow<100) { effect_step(); slow++; }
+    CHECK(!Sound_GetStatus(134) && effect_begin(134,-1,0,1));
+    CHECK(Sound_SetPitch(134,379,1,0));
+    effect_step();
+    while (Sound_GetStatus(134) && fast<100) { effect_step(); fast++; }
+    CHECK(!Sound_GetStatus(134) && fast>0 && fast<slow);
+    printf("effect clock 49,134 release and relative duration %d > %d OK\n",slow,fast);
     char path[48],expected[48];
     for (unsigned i=0;i<3;i++) {
         unsigned value=i<<19;

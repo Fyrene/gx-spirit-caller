@@ -49,7 +49,7 @@ else:
         log.seek(0)
         lines=log.read().decode(errors='replace').splitlines()
     for line in lines:
-        if line.startswith(('Unported','Unsupported','Unbound','BYSC selected')):print(line)
+        if line.startswith(('Unported','Unsupported','Unbound','BYSC selected','effect-state ')):print(line)
         if line.startswith(('map-state ','room-object ')):
             r=list(map(int,line.split()[1:]))
             if r[0]<41999:continue

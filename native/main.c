@@ -500,6 +500,10 @@ static int trace_frames(void) {
                     fprintf(stderr,"map-random %d %llx\n",tick,seed);
                     last_seed=seed;
                 }
+#ifdef GX_MAP_QUEUE
+                extern void effect_trace(int,int);
+                effect_trace(tick,134);
+#endif
                 fprintf(stderr,"map-state %d %d",tick,pc);
                 for (unsigned j=0;j<sizeof offsets/sizeof offsets[0];j++) {
                     unsigned value;
