@@ -1,4 +1,4 @@
-"""Keep EUR scene and save aliases in two contiguous byte owners for duel tests."""
+"""Keep EUR scene and save aliases in two contiguous byte owners for the native scene and duel tests."""
 from pathlib import Path
 import re
 
@@ -33,6 +33,12 @@ def generate(image,base):
         start=cursor=addresses[name]
         for at,key in sorted((a,k) for k,a in addresses.items() if start<=a<addresses[stop]):
             if at!=cursor:raise ValueError((key,at,cursor))
+            # Old replay units use the symbol's address as its name.
+            # Both spellings denote the same allocation, even mid-read.
+            if key in ('gSharedState','gKeys','gSave'):
+                alias=f'data_{at:08x}'
+                if alias in addresses:raise ValueError(alias)
+                lines.extend(['.globl '+alias,alias+':'])
             lines.extend(['.globl '+key,key+':','.zero '+str(sizes[key])])
             count+=1
             cursor+=sizes[key]

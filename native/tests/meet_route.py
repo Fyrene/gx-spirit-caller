@@ -49,7 +49,7 @@ else:
         log.seek(0)
         for line in log:
             s=line.decode(errors='replace')
-            if s.startswith(('duel-setup ','Unsupported','Unported','BYSC selected','Unbound')) or (
+            if s.startswith(('duel-setup ','duel-stage ','Unsupported','Unported','BYSC selected','Unbound')) or (
                 s.startswith(('map-state ','radar-state ','state ')) and int(s.split()[1])>=42650):
                 print(s,end='')
     print('exit',result.returncode)

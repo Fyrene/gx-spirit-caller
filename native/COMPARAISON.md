@@ -614,7 +614,7 @@ python3 -B tests/meet_route.py build/replay/native/build/win64/island.exe >build
 python3 -B tests/compare_meet.py build/deck-reference.log build/flags-linux.log build/flags-wine.log
 ```
 
-Les deux lancements natifs renvoient 11 à l’arrêt explicite de l’état 52.
+Les deux lancements natifs renvoient 11 à l’appel du module 3 depuis l’état 52.
 Le comparateur vérifie la demande et les onze mots de préparation du duel.
 Il signale séparément les écarts intermédiaires. Sur 757 images, 64 écarts
 de position ou de phase dès 42 706 et 12 de compteur dès 42 903.
@@ -668,7 +668,7 @@ et les limites du descripteur de chargement. Le relevé reste un diagnostic.
 Des conversions tronquent encore des adresses, dont Script_Open dans
 022b5180. Les écritures matérielles, les données EUR et les services
 non liés interdisent de lancer cette archive telle quelle. Le parcours
-normal garde l’arrêt à l’état 52.
+normal emploie le module principal pour préparer le duel.
 
 ### Tables de cartes et préparation des decks
 
@@ -709,5 +709,30 @@ La référence EUR entre dans la scène 52 à 43 409. Les 264 octets du
 deck adverse apparaissent à 43 412. Le pas interne passe à 2 à 43 413,
 puis à 3 à 43 988. Les sondes vérifient le deck 123 de niveau 3 et
 le nom français complété à 26 octets. Le test compare les données
-produites séparément. Seule la référence franchit ces pas en jeu.
+produites séparément. La vérification suivante porte sur le parcours normal.
 Le programme de référence est absent du PE et des sondes.
+
+### Entrée du duel depuis la carte
+
+Après la compilation des deux exécutables et les sondes ci-dessus,
+utiliser le même préfixe Wine pour les comparaisons.
+
+```sh
+GX_CHECK_OPPONENT=1 python3 -B tests/meet_route.py build/replay/native/build/island >build/owner-linux.log
+GX_CHECK_OPPONENT=1 python3 -B tests/meet_route.py build/replay/native/build/win64/island.exe >build/owner-wine.log
+python3 -B tests/compare_meet.py build/opponent-oracle.log build/owner-{linux,wine}.log
+python3 -B tests/compare_opponent.py build/opponent-oracle.log build/owner-{linux,wine}.log
+```
+
+Les deux premières commandes se terminent avec le code 11. Chaque
+exécutable écrit un fichier privé encounter.bin à côté du programme.
+Le comparateur contrôle les cinq images de 43 409 à 43 413 incluses.
+Les deux hôtes concordent avec la référence pour le pas, le niveau,
+les 264 octets du deck et les 26 octets du nom, y compris la lecture
+partielle à 43 412. Une copie des données au retour de la fonction
+masquait cette étape. Le stockage commun de la scène, des touches
+et de la sauvegarde rend les écritures visibles pendant la suspension.
+
+Le mode 2 demande le module 3. Le mode 1, vérifié isolément, demande
+le module 2. Les deux s’arrêtent avant le rappel non lié. Le moteur
+d’affichage du pierre-feuille-ciseaux et le duel restent à intégrer.

@@ -3,6 +3,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#ifdef GX_MAP_QUEUE
+void *scene_keys(void) {
+    _Static_assert(offsetof(Keys,held)==0x52 && offsetof(Keys,pressed)==0x54 &&
+        offsetof(Keys,repeated)==0x56,"EUR key fields");
+    return &data_02104bac;
+}
+#endif
+
 _Alignas(8) unsigned char data_ov011_021d4000[0x820];
 #define map_ram data_ov011_021d4000
 extern int trigger_init(void),trigger_tick(void);

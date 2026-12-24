@@ -481,7 +481,23 @@ static int trace_frames(void) {
                 const unsigned char *base=(const unsigned char *)&data_021040ac;
                 int scene;
                 memcpy(&scene,base+0xb64,4);
-                if (scene==52) {
+                static int previous_scene=-1;
+                if (scene==52 && getenv("GX_CHECK_OPPONENT")) {
+                    FILE *f=fopen("encounter.bin",previous_scene==52?"ab":"wb");
+                    if (!f || fwrite(&tick,4,1,f)!=1 || fwrite(base+0xba0,8,1,f)!=1 ||
+                        fwrite(base+0xd54,264,1,f)!=1 || fwrite(base+0xc1e,26,1,f)!=1 ||
+                        fclose(f)) return 9;
+                }
+                if (scene==52 && previous_scene==52) {
+                    unsigned stage,level,count;
+                    memcpy(&stage,base+0xba0,4);
+                    memcpy(&level,base+0xba4,4);
+                    memcpy(&count,base+0xd54,4);
+                    fprintf(stderr,"duel-stage %d %u %u %u\n",tick,stage,level,count);
+                }
+                int entered=scene!=previous_scene;
+                previous_scene=scene;
+                if (scene==52 && entered) {
                     static const unsigned words[]={0xb84,0xb88,0xba0,0xbbc,0xbc0,0xbc4,0xbc8,0xc38,0xc40,0xc44,0xc48};
                     fprintf(stderr,"duel-setup %d",tick);
                     for (unsigned k=0;k<sizeof words/sizeof words[0];k++) {

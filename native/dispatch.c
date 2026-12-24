@@ -50,6 +50,7 @@ extern void host_set_tile_planes(int);
 #endif
 #ifdef GX_MAP_QUEUE
 extern int Ov012_RunRoomScene(void),room_step_available(int);
+static int duel_dispatch(void);
 #include "room_dispatch.inc"
 #else
 #include "build/dispatch.inc"
@@ -67,6 +68,15 @@ int dispatched_overlay(void) {
     return selected && selected->overlay==bank && selected->aux==secondary?bank:-1;
 }
 #ifdef GX_MAP_QUEUE
+static int requested;
+static int duel_dispatch(void) {
+    extern int duel_entry(void *,void *,void *);
+    extern void *scene_keys(void);
+    _Static_assert(offsetof(Save,looks)==0xa64,"EUR appearance");
+    _Static_assert(sizeof data_021040ac==0xe70 && sizeof data_02104f4c==0x1b0c,"EUR owners");
+    requested=duel_entry(scene_bytes(),&data_02104f4c,scene_keys());
+    return 0; /* Scene remains active while the requested module owns control. */
+}
 int room_loader_bound(void) {
     return dispatched_overlay()==12 && secondary==1 &&
         selected->handler==Ov012_RunRoomScene && data_02102c60.callback==Ov012_RunRoomScene &&
@@ -105,6 +115,19 @@ int title_dispatch(Input input) {
     }
 #endif
 #ifdef GX_MAP_QUEUE
+    if (state->state==52) {
+        extern int card_task_running(void),card_resume(int (*)(void));
+        if (!selected || selected->handler!=duel_dispatch ||
+            data_02102c60.callback!=duel_dispatch || requested) return -1;
+        if (!card_task_running()) host_controls(input);
+        int status=card_resume(func_02001540);
+        if (status<0 || dispatch_error) return -1;
+        if (!status) { host_scanout(); return 0; }
+        host_end_frame();
+        fprintf(stderr,"Unbound encounter overlay %d (%s)\n",requested,
+            requested==3?"Ov003_RunJankenScene":requested==2?"func_ov002_0229ad88":"unknown request");
+        return -1;
+    }
     if (state->state==6 && dispatched_overlay()==12 && secondary==1) {
         if (data_02102c60.callback!=Ov012_RunRoomScene) return -1;
         int ready=overlay_ready();

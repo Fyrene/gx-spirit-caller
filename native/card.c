@@ -8,7 +8,7 @@
 #include <string.h>
 
 typedef struct { char name[64]; int start,size; size_t decoded; uint8_t *data,*cache; unsigned epoch; } Entry;
-static Entry entries[2048];
+static Entry entries[4096];
 static uint32_t count;
 static unsigned epoch=1;
 // Immutable decoded buffers can remain pinned by x64 sprite references.
@@ -64,7 +64,7 @@ int card_open(void) {
     if (!f) return 0;
     char tag[4];
     int ok=fread(tag,4,1,f)==1 && !memcmp(tag,"NFS2",4) &&
-        fread(&count,4,1,f)==1 && count>0 && count<=2048;
+        fread(&count,4,1,f)==1 && count>0 && count<=sizeof entries/sizeof *entries;
     size_t total=0;
     for (unsigned i=0;ok && i<count;i++) {
         Entry *e=entries+i;
