@@ -175,3 +175,51 @@ int func_0208cc90(void) {
     }
     return result;
 }
+
+#ifdef GX_MAP_QUEUE
+/* Overlay 2 uses contiguous A+B texture memory and E palette memory.
+ * Switch only the selected banks, preserving the other engine's mappings. */
+static unsigned tex_mask,tex_pal_mask;
+void GX_BeginLoadTex(void) {
+    if (tex_mask || *control(0)!=0x83 || *control(1)!=0x8b) abort();
+    GX_SetBankForLCDC(tex_mask=3);
+}
+void GX_LoadTex(const void *src,unsigned offset,unsigned size) {
+    if (!tex_mask) abort();
+    MIi_CpuCopyFast(src,range(host_vram,0x40000,offset,size),size);
+}
+void GX_EndLoadTex(void) {
+    if (!tex_mask) abort();
+    GX_SetBankForTex(tex_mask);
+    tex_mask=0;
+}
+void GX_BeginLoadTexPltt(void) {
+    if (tex_pal_mask || *control(4)!=0x83) abort();
+    GX_SetBankForLCDC(tex_pal_mask=16);
+}
+void GX_LoadTexPltt(const void *src,unsigned offset,unsigned size) {
+    if (!tex_pal_mask) abort();
+    MIi_CpuCopyFast(src,range(host_tex_palette,sizeof host_tex_palette,offset,size),size);
+}
+void GX_EndLoadTexPltt(void) {
+    if (!tex_pal_mask) abort();
+    GX_SetBankForTexPltt(tex_pal_mask);
+    tex_pal_mask=0;
+}
+#endif
+
+#ifdef GX_MAP_QUEUE
+/* resetBankForX_ for the two main engine owners. VRAMCNT retains the
+ * selected bank and mode even when the layer itself is hidden. */
+static int release_main_banks(unsigned allowed,unsigned mode) {
+    unsigned mask=0;
+    for (unsigned i=0;i<7;i++) {
+        if ((allowed&(1u<<i)) && (*control(i)&0x87)==(0x80|mode))
+            mask|=1u<<i;
+    }
+    GX_SetBankForLCDC(mask);
+    return mask;
+}
+int func_0208cf58(void) { return release_main_banks(127,1); }
+int func_0208cf44(void) { return release_main_banks(115,2); }
+#endif

@@ -142,13 +142,20 @@ extern void func_ov000_021ad660(int),func_ov000_021b18c8(int);
 #define SPOT_PATH(area,spot) spot_path(area,spot)
 extern void Ov000_DropRestOfText(void),Ov000_SetPortraitsTalking(int,int);
 #include "../src/overlay011/Ov011_ShowChoiceText.c"
+/* Both releases in the choice unit follow GraphicsLoad_Run. The hit
+ * map unit only releases its own previous File_Load result. */
+extern void card_release_file(void *);
+#define Task_Invoke card_release_file
 #include "../src/overlay011/ov011_choice.c"
+#undef Task_Invoke
 #undef Ov011_FindPathToSlot
 #undef Ov011_ShowPicture
 #define G2x_SetBGyAffine_ island_affine
 #include "../src/overlay011/ov011_highlight.c"
 #undef G2x_SetBGyAffine_
+#define Task_InvokeLocked card_release_file
 #include "../src/overlay011/ov011_hit_map.c"
+#undef Task_InvokeLocked
 extern void grid_release(void *);
 #define Task_InvokeLocked grid_release
 extern void *native_random_state(void);

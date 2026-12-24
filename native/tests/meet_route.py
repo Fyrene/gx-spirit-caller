@@ -71,6 +71,7 @@ else:
         compare='--janken' in sys.argv
         env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_MAP='1',GX_TRACE_STATE='1')
         if compare: env['GX_JANKEN_TRACE']='1'
+        if '--reads' in sys.argv: env['GX_READ_TRACE']='1'
         if '--counter' in sys.argv: env['GX_COUNTER']='1'
         if '--shuffle' in sys.argv: env['GX_CAPTURE_DECKS']='1'
         with tempfile.TemporaryFile() as inputs:
@@ -87,6 +88,8 @@ else:
         log.seek(0)
         for line in log:
             s=line.decode(errors='replace')
+            if '--reads' in sys.argv and s.startswith(('read-open ','read-hit ','foreground files=','card files=')):
+                print(s,end='')
             if s.startswith(('clock ','boot ','janken ','duel-setup ','duel-stage ','Unsupported','Unported','BYSC selected','Unbound')) or (
                 s.startswith(('map-state ','radar-state ','state ')) and int(s.split()[1])>=42650):
                 print(s,end='')

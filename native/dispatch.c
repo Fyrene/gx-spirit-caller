@@ -80,7 +80,14 @@ int janken_bound(void) {
         data_02102c60.callback==play_janken && ((State *)scene_bytes())->state==52 &&
         scene_request_matches(3,1,3,0x021ca1fc);
 }
+static int step_one_started;
 static int init_duel(void) {
+    extern int duel_boot_index(void),duel_next(void),trigger_failed(void);
+    if (duel_boot_index()==1) {
+        if (duel_next()!=0 || trigger_failed()) dispatch_error=1;
+        step_one_started=1;
+        return 0;
+    }
     extern int duel_start(void);
     extern int duel_player_ready(void),duel_texture_ready(void),duel_object_ready(void);
     extern void *duelPictureIndex;
@@ -171,8 +178,7 @@ int title_dispatch(Input input) {
                 overlay_request(2,-1,0);
                 return 0;
             }
-            fprintf(stderr,"Unbound duel step 1 (func_ov002_0229a7e8)\n");
-            return -1;
+            return step_one_started?-1:0;
         }
         fprintf(stderr,"Unbound encounter overlay %d (%s)\n",requested,
             requested==3?"Ov003_RunJankenScene":requested==2?"func_ov002_0229ad88":"unknown request");

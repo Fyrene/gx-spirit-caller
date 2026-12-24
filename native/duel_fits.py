@@ -123,11 +123,7 @@ for p in sorted(root.glob('*.c')):
 print('typed gate callers',len(converted))
 for name in ('func_ov002_02215344','func_ov002_02221a38'):
     if name not in converted:raise ValueError(name)
-# The EUR 4-byte return-only hook accepts an entry address from both queues.
-hook=Path('../libs/nitro/func_ov002_0229cd40.legacy.c').read_text()
-if hook.count('int unused0')!=1:raise ValueError('command hook')
-Path('build/command_hook.c').write_text(hook.replace('int unused0','void *unused0'))
-
+import duel_hook
 # An isolated test-only view. Preserve all keys and verify the original
 # relocation of each selected callback before constructing a host entry.
 table=(root/'data/data_ov002_022cad34.c').read_text()
@@ -143,6 +139,7 @@ with Path('build/test-card-list.inc').open('w') as f:
         else:
             fn='NULL'
         print('{'+key+','+fn+'},',file=f)
+
 
 import duel_selection
 targets=duel_selection.discover(root,base,data)

@@ -29,6 +29,15 @@ def run(path):
     if value(0x1dc0+0x808)!='3':raise ValueError('initial queue count')
     return [field for field,want in zip(fields,row[3:],strict=True) if fields[field]!=want]
 diff=run(setup)
+if '--live' in sys.argv:
+    expected=(root/'duel-start-linux.bin').read_bytes()
+    for folder in (setup.parent,setup.parent/'win64'):
+        if (folder/setup.name).read_bytes()!=raw:raise ValueError('different live setup')
+        actual=(folder/'duel-shuffled.bin').read_bytes()
+        if actual!=expected:
+            errors=[i for i,(a,b) in enumerate(zip(actual,expected,strict=True)) if a!=b]
+            raise ValueError((folder,len(errors),errors[:10]))
+    print('Both live buffers match isolated replay',len(expected))
 print('Natural input differences',diff,flush=True)
 # Duel_RunScene assigns the low half of the frame counter before advancing to step 2.
 # Use the last observed step-0 clock only in the isolated positive control.

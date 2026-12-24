@@ -10,7 +10,8 @@ void init_map_allocator(int heap,int alignment) {
 extern void release_path_memory(void *);
 extern unsigned long long card_length(const void *);
 void grid_release(void *p) {
-    if (card_length(p)) Task_InvokeLocked(p);
+    extern void card_release_file(void *);
+    if (card_length(p)) card_release_file(p);
     else release_path_memory(p);
 }
 #else

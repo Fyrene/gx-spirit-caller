@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv,re
 from duel_readers import adapt
+import duel_script_pool
 
 main=Path('../src/main')
 ov=Path('../src/overlay002')
@@ -43,6 +44,7 @@ init=once(init,'int *p = data_02194340;', 'int *p = data_02194340.sizes;')
 init=once(init,'Fill32(0, p, 0x30f4);','Fill32(0, &data_02194340, sizeof data_02194340);')
 init=once(init,'p[i + 6]', 'p[i]')
 init=once(init,'Script_InitShared(p[6])','Script_InitShared(p[0])')
+s=duel_script_pool.dispatcher(main,s,once)
 (out/'duel-player.c').write_text(s+'\n'+init+'''
 int duel_player_ready(void) {
     Player *p=&data_02194340;
@@ -54,7 +56,6 @@ int duel_player_ready(void) {
 
 s=(main/'Object3d_Init.c').read_text()
 s=once(s,'extern S8 gObject3dState;', 'S8 gObject3dState;')
-import duel_script_pool
 duel_script_pool.generate(main,out,once,s)
 (out/'duel-object.c').write_text(s+'''
 int duel_object_ready(void) {
@@ -84,10 +85,19 @@ if not re.search(r'data_ov002_022cba04\[\]\)\(void\)=\{func_ov002_0229a19c,func_
     raise ValueError('duel step order')
 s=(ov/'func_ov002_0229ad88.c').read_text()
 s=once(s,'extern StepFn data_ov002_022cba04[];', '''extern int func_ov002_0229a19c(void);
-static StepFn data_ov002_022cba04[]={func_ov002_0229a19c};''')
+extern int func_ov002_0229a7e8(void);
+static StepFn data_ov002_022cba04[]={func_ov002_0229a19c,func_ov002_0229a7e8};''')
 s=once(s,'int func_ov002_0229ad88(void)', 'static int func_ov002_0229ad88(void)')
 (out/'duel-start.c').write_text(s+'''
 int duel_records_load(const char *);
+static int partial;
+int duel_boot_index(void) { return data_ov002_022d0f2c.index; }
+int duel_next(void) {
+    if (partial || duel_boot_index()!=1) return -1;
+    partial=1;
+    if (func_ov002_0229ad88()!=0 || duel_boot_index()!=1) return -1;
+    return 0;
+}
 int duel_start(void) {
     if (data_ov002_022d0f2c.index!=0) return -1;
     if (!duel_records_load("duel-records.bin")) return -1;
@@ -105,3 +115,14 @@ for name,expr in (('_fflt','(float)(x)'),('_fdiv','((a)/(b))'),('_fmul','((a)*(b
 import duel_graphics
 duel_graphics.generate(once,regs)
 duel_script_pool.lights(main,out,once)
+import duel_camera
+duel_camera.generate(main,out,once)
+import duel_gx
+duel_gx.generate(main,out,once)
+import duel_script_display
+duel_script_display.generate(main,ov,out,once,regs)
+
+import duel_step_one
+duel_step_one.generate(main,ov,out,once,regs)
+import duel_hud
+duel_hud.generate(ov,out,once,regs)

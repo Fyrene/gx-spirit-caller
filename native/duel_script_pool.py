@@ -88,3 +88,65 @@ int duel_light_ready(Context *p) {
     return 1;
 }
 ''')
+
+def dispatcher(main,player,once):
+    # The two C script headers contain native ScriptPart pointers. Their
+    # terminator is checked in duel_script_data_load, not overlaid on the
+    # high byte of a pointer. Command streams remain packed separately.
+    player=once(player,'void *ptr; int unk;', 'void *ptr; const void *unk;')
+    player=once(player,'extern int Script_CreateObjects(void *slot, unsigned *p);',
+        '''typedef struct { const void *commands; unsigned kind; } NativePart;
+extern const NativePart *duel_script_parts(unsigned,unsigned *);
+extern void *func_02024024(const void *);
+extern void *func_02024574(const void *);
+extern unsigned *duel_script_header(unsigned);
+extern void *func_020234f8(const void *);
+static int create_parts(Slot *,const NativePart *,unsigned);''')
+    player=once(player,'static void *Script_Open(unsigned *script)', 'void *Script_Open(unsigned *script)')
+    player=once(player,'    slot = &player->slots[i];', """    unsigned count,index;
+    for (index=0;index<2;index++) if (script==duel_script_header(index)) break;
+    if (i>=8 || index==2 || func_020211a4(1)!=0 || func_020211a4(2)==0) return 0;
+    const NativePart *parts=duel_script_parts(index,&count);
+    if (!parts) return 0;
+    for (unsigned j=0;j<count;j++) if (parts[j].kind<1 || parts[j].kind>3) return 0;
+    slot = &player->slots[i];""")
+    player=once(player,"""        if (func_020211a4(2) == 0) {
+            func_02026fd8(player->sizes[4]);
+            func_020285bc(player->sizes[5]);
+        }""","""        /* Option 2 was checked before allocation. */""")
+    player=once(player,'slot->count = Script_CreateObjects(slot, script);', """slot->count = create_parts(slot,parts,count);
+            if (slot->count!=(int)count) return 0;
+            for (unsigned j=0;j<count;j++) if (!slot->entries[j].ptr) return 0;""")
+    start=(main/'Script_Start.c').read_text()
+    start=start[start.index('int Script_Start('):]
+    start=once(start,'int *p','Slot *p')
+    start=once(start,'int *q = (int *)data_02194340;', 'int *q = &data_02194340.state;')
+    start=once(start,'p[1] == 0','!p || !p->script')
+    start=once(start,'p[0] &= ~1;', 'p->flag0 = 0;')
+    s=(main/'Script_CreateObjects.c').read_text()
+    s=s[s.index('int Script_CreateObjects('):]
+    s=once(s,'int Script_CreateObjects(char *base, unsigned *list)', 'static int create_parts(Slot *base, const NativePart *list, unsigned count)')
+    s=once(s,'Rec *r;', 'Entry *r;')
+    s=once(s,'unsigned *p;', 'const NativePart *p;')
+    s=once(s,'r = (Rec *)(base + 0x18);','r = base->entries;')
+    s=once(s,'    p++;','    if (!list || count>128) return -1;')
+    s=once(s,'unsigned w = *p;', 'if (p==list+count) break;\n        const void *w = p->commands;')
+    s=once(s,'if ((w >> 24) == 0xf0) {\n            break;\n        }','if (!w) return -1;')
+    s=once(s,'p[1];','p->kind;')
+    s=once(s,'p += 2;', 'p++;')
+    for kind,fn in [(0,'02021c30'),(4,'020270d0'),(5,'02028790'),(6,'0202a27c')]:
+        s=once(s,f'r->result = func_{fn}(r->arg);\n            break;',f'return -1; /* func_{fn} not bound */')
+    s=s.replace('r->arg','r->unk').replace('r->result','r->ptr').replace('r->kind','r->type')
+    return player+'\n'+s+'\n'+start+'''
+void *duel_script_entry(unsigned slot,unsigned part) {
+    Player *player=&data_02194340;
+    if (player->state!=1 || player->users!=2 || slot>=2) return 0;
+    Slot *p=&player->slots[slot];
+    unsigned count;
+    const NativePart *parts=duel_script_parts(slot,&count);
+    if (p->script!=duel_script_header(slot) || p->flag0 || p->count!=(int)count ||
+        part>=count || p->entries[part].type!=parts[part].kind ||
+        p->entries[part].unk!=parts[part].commands) return 0;
+    return p->entries[part].ptr;
+}
+'''

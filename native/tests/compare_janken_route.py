@@ -33,7 +33,9 @@ for t,state in actual.items():
     delta=[(fields[i],ref[t][i],state[i]) for i in range(n) if ref[t][i]!=state[i]]
     if delta:bad.append((t,delta))
 wrong=[t for t,h in pairs.items() if images[t]!=h]
-print('State differences',len(bad),'of',len(actual),'first',bad[:1])
+common=actual.keys() & ref.keys()
+print('State differences',len(bad),'of',len(common),'first',bad[:1],
+      'native ticks without a reference',len(actual)-len(common))
 print('Screen differences',len(wrong),'of',len(pairs),'first',wrong[:1])
 print('Last tick',max(actual),'stage and first player',actual[max(actual)][1:3])
 sys.exit(bool(bad or wrong or max(actual)!=43988))

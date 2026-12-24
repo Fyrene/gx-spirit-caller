@@ -17,7 +17,7 @@ static void check_resource(const char *name,const void *dest,unsigned bytes,unsi
 }
 static void verify_graphics_loaders(void) {
     /* Local storage only. The Menu constructor has not been bound yet. */
-    int menu[0x244/4]={0};
+    _Alignas(8) int menu[0x208/4]={0};
     int before=duel_live_bytes(0);
     func_ov002_022a37c4(data_ov002_022d1400);
     CHECK(!trigger_failed());
@@ -61,6 +61,9 @@ static int verify_duel_init(void) {
         words[0]=0;
         CHECK(!memcmp(data_ov002_022d0f2c+0x88+i*16,words,16));
     }
+    extern int duel_camera_check(void);
+    CHECK(duel_camera_check());
+    puts("Duel two camera owners, orthographic callback and matrix copy OK");
     verify_graphics_loaders();
     puts("Duel step 0, objects, textures, script and 4 VBlank transfers OK");
     return 1;
@@ -88,22 +91,56 @@ static void verify_script_pool(void) {
     CHECK(func_02024024(header[1].commands)==light && duel_light_ready(light));
     CHECK(func_02023fec() && duel_live_bytes(0)==before);
     puts("Duel four light vectors, PC identity, release and reuse OK");
-    CHECK(func_02024430(112)==1 && duel_card_pool_ready());
+    extern void *Script_Open(unsigned *),*duel_script_entry(unsigned,unsigned);
+    extern unsigned *duel_script_header(unsigned);
+    extern int Script_Start(void *);
+    unsigned unknown=0xf1000000;
+    CHECK(!Script_Open(&unknown) && !Script_Start(NULL));
+    extern int duel_display_check(void);
+    extern int duel_next(void),duel_boot_index(void);
+    CHECK(duel_next()==0 && duel_boot_index()==1 && duel_next()==-1);
+    extern unsigned char data_ov002_022d1410[],data_ov002_022d1ae4[];
+    extern void duel_test_slider(int);
+    extern int NNS_G2dGetOamManagerOamCapacity(void *);
+    extern unsigned char data_ov002_022d0f98[];
+    for (int i=0;i<8;i++) {
+        unsigned char *item=data_ov002_022d1410+0x280+i*44;
+        CHECK(!*item && (item[40]&63)==(i/4+2*(12+i%4)));
+    }
+    CHECK(data_ov002_022d1ae4[4]==7);
+    int capacity=NNS_G2dGetOamManagerOamCapacity(data_ov002_022d0f98);
+    duel_test_slider(0);
+    CHECK(NNS_G2dGetOamManagerOamCapacity(data_ov002_022d0f98)==capacity);
+    duel_test_slider(1);
+    CHECK(NNS_G2dGetOamManagerOamCapacity(data_ov002_022d0f98)==capacity-3);
+    puts("Duel eight board items and C++ slider virtual draw OK");
+    CHECK(!trigger_failed() && duel_display_check() && duel_card_pool_ready());
+    extern unsigned char host_tex_palette[];
+    check_resource("/duel3d/monmini.5pl",host_tex_palette+11264,512,28);
+    CHECK(host_io[0x244]==0x83);
+    puts("Duel 022b5590, 69 shared paths and 512-byte texture palette OK");
+    CHECK(duel_light_ready(duel_script_entry(0,1)));
     const void *commands[112],*slots[112];
     unsigned used=0;
     for(unsigned i=0;i<2;i++) {
         unsigned n;
         const Part *parts=duel_script_parts(i,&n);
         CHECK(parts && n==(i?12:67));
-        for(unsigned j=0;j<n;j++) if(parts[j].kind==3) {
+        for(unsigned j=0;j<n;j++) {
+            const void *entry=duel_script_entry(i,j);
+            CHECK(entry);
+            memcpy(&pc,entry,sizeof pc);
+            CHECK(pc==parts[j].commands);
+            if(parts[j].kind!=3) continue;
             CHECK(used<112 && parts[j].commands);
             commands[used]=parts[j].commands;
-            slots[used]=func_02024574(commands[used]);
+            slots[used]=entry;
             CHECK(slots[used]);
             used++;
         }
     }
     CHECK(used==77);
+    puts("Duel Script_Open / Start, all 79 entries in both scripts OK");
     for(;used<112;used++) {
         commands[used]=commands[used-77];
         slots[used]=func_02024574(commands[used]);

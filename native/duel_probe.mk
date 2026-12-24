@@ -40,14 +40,10 @@ camera = build/matrix_commands.c matrix_copy.c camera_ports.c build/camera_scene
 common += $(camera) tests/camera.c ../src/main/data/data_02186b00.c ../src/main/func_02011098.c ../src/main/func_02023214.c ../src/main/MTX_TransApply44.legacy.c $(addprefix ../src/main/,func_02010eb8.c func_02011178.c VEC_CrossProduct.legacy.c VEC_DotProduct.legacy.c func_0208bfa8.legacy.c)
 .PHONY: cameras
 cameras: $(camera)
-build/matrix_commands.c build/G3i_OrthoW_.c build/G3i_PerspectiveW_.c build/G3i_LookAt_.c build/camera_scene.c &: camera_build.py ../src/main/G3_MultMtx33.c ../src/main/G3_MultMtx43.c ../src/main/G3X_GetVectorMtx.legacy.c ../src/main/func_02023a68.c $(wildcard ../src/main/G3i_*.legacy.c)
-	mkdir -p build
-	python3 -B camera_build.py
+include camera_units.mk
 common += tests/gfd.c build/gfd.c $(g3_init) tests/g3_init.c $(g3_calls)
 
-screen_src = ../src/overlay002
-build/screen-inline.c build/busy-inline.c build/screen-abi/func_ov002_0229ade0.c &: screen_abi.py $(screen_src)/func_ov002_022a8668.c $(screen_src)/func_ov002_0229ade0.c $(screen_src)/Ov002_IsScreenCommandBusy.c $(screen_src)/ov002_core.h
-	python3 -B screen_abi.py
+include shuffle_units.mk
 screen_units = build/screen-inline.c build/busy-inline.c $(addprefix $(screen_src)/,Ov002_CommandStartDuel.c Ov002_CommandShowAttackSelection.c func_ov002_022a3918.c)
 build/commands-%.obj: $(screen_units) $(screen_src)/ov002_core.h probe_dce.py duel_probe.mk
 	@set -e; for src in $(screen_units); do \

@@ -14,6 +14,19 @@ static unsigned epoch=1;
 // Immutable decoded buffers can remain pinned by x64 sprite references.
 // A new overlay still issues the first NitroFS read of each resource.
 void card_next_overlay(void) { epoch++; }
+#ifdef GX_MAP_QUEUE
+/* Invalidate the NitroFS request, retaining the pinned host address until
+ * the next read has been checked byte for byte by card_reload. */
+void card_release_file(void *file) {
+    if (!file) return;
+    for (unsigned i=0;i<count;i++) if (entries[i].cache==file) {
+        entries[i].epoch=0;
+        return;
+    }
+    fprintf(stderr,"Unowned NitroFS release\n");
+    abort();
+}
+#endif
 extern const char *const data_020be77c[8];
 extern unsigned char data_02104f4c[];
 static int same_name(const char *a,const char *b) {
@@ -69,7 +82,9 @@ int card_open(void) {
     for (unsigned i=0;ok && i<count;i++) {
         Entry *e=entries+i;
         ok=fread(e->name,64,1,f)==1 && !e->name[63] && fread(&e->start,4,1,f)==1 &&
-           fread(&e->size,4,1,f)==1 && e->size>0 && e->size<=0x100000 &&
+           fread(&e->size,4,1,f)==1 && e->size>0 &&
+           (e->size<=0x100000 || (same_name(e->name,"card/CARD_5bg26.bin") &&
+             e->size==0x640+1459*0x434 && e->start==34646016)) &&
            e->start>0 && e->start<=0x8000000-e->size && (total+=e->size)<=0x2000000 &&
            (e->data=malloc(e->size)) && fread(e->data,1,e->size,f)==(unsigned)e->size;
     }
@@ -91,6 +106,8 @@ void FS_InitFile(void *file) { memset(file,0,0x48); }
 int FS_OpenFile(void *file,const void *name) {
     int i=find(name);
     if (i<0) return 0;
+    if (getenv("GX_READ_TRACE"))
+        fprintf(stderr,"read-open %u %d %s\n",epoch,entries[i].size,entries[i].name);
     card_open_cost(entries[i].size);
     int range[]={entries[i].start,entries[i].start+entries[i].size,entries[i].start};
     memcpy((char *)file+0x24,range,sizeof range);
@@ -126,6 +143,8 @@ void *func_02006c0c(const char *path,int alignment,int flags) {
     if (i<0 || alignment!=4) return NULL;
     Entry *e=entries+i;
     if (e->cache) {
+        if (e->epoch==epoch && getenv("GX_READ_TRACE"))
+            fprintf(stderr,"read-hit %u %d %s\n",epoch,e->size,e->name);
         if (e->epoch!=epoch && !card_reload(path)) return NULL;
         return e->cache;
     }

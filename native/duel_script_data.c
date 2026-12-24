@@ -55,3 +55,9 @@ const ScriptPart *duel_script_parts(unsigned index,unsigned *count) {
                  sizeof data_020e0e70.parts/sizeof(ScriptPart);
     return index?data_020e5c60.parts:data_020e0e70.parts;
 }
+
+unsigned *duel_script_header(unsigned index) {
+    if (index==0) return &data_020e0e70.begin;
+    if (index==1) return &data_020e5c60.begin;
+    return NULL;
+}

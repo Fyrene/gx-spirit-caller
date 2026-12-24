@@ -55,6 +55,11 @@ void func_ov000_021b074c(int variant,int number,int partOfDay) {
 #endif
     bg.layer=LAYER_DB_BG0;
     if (!bg.file || !func_0201e5b8(&bg)) { fprintf(stderr,"Invalid BGDT %s\n",name); fault=1; return; }
+#ifdef GX_MAP_QUEUE
+    /* Ov000_LoadBackground releases the front file after uploading it. */
+    extern void card_release_file(void *);
+    card_release_file(bg.file);
+#endif
     REG_DB_BG0CNT=0x2696;
     func_ov000_021ab4bc(1,1);
     func_ov000_021ab4ec(1,2);

@@ -1,3 +1,4 @@
+include camera_units.mk
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
 build/map_buttons.inc build/map_controls.inc build/map_input.inc &: map_controls.py ../src/overlay011/ov011_buttons.c ../src/overlay011/ov011_input.c ../src/overlay011/Ov011_StartMap.c
 	python3 -B map_controls.py
@@ -32,8 +33,10 @@ nav_$(1) = $$(enc_$(1)) build/$(1)/g3_storage.o $$(addprefix build/$(1)/,$$(notd
 build/$(1)/%.o: %.c
 	@mkdir -p $$(@D)
 	$$(ZIG) cc -target $(1) -fPIC -g0 -O2 -fno-strict-aliasing $$(sdk) -DISLAND_RUNTIME -DNNS_G2dTickCellAnimation=island_tick_cell $$(if $$(filter grid_owner.c story_window.c portrait_transfer.c,$$<),,-DTask_InvokeLocked=release_path_memory) -c $$< -o $$@
-build/$(1)/navigation.a: $$(nav_$(1))
-	$$(ZIG) ar rcs $$@ $$^
+build/$(1)/navigation.a: $$(nav_$(1)) island.mk encounter.mk
+	@tmp=$$$$(mktemp -d $$(@D)/archive.XXXXXXXX) && \
+	$$(ZIG) ar rcs $$$$tmp/navigation.a $$(nav_$(1)) && \
+	mv $$$$tmp/navigation.a $$@ && rmdir $$$$tmp
 endef
 vpath %.c ../src/main ../src/overlay000 ../libs/nitro
 build/x86_64-linux-gnu/Duelist_GetState.o build/x86_64-windows-gnu/Duelist_GetState.o: sdk += -DDuelist_GetPerson=func_02019210

@@ -3,6 +3,7 @@
 _Alignas(16) unsigned char host_io[0x2000],host_palette[0x800],host_vram[0xa4000],host_oam[2048];
 _Alignas(16) unsigned char host_obj_tiles[2][0x40000];
 _Alignas(16) unsigned char extended_obj[2][8192];
+_Alignas(16) unsigned char host_tex_palette[0x10000];
 #define sprites host_obj_tiles
 
 static void *range(unsigned char *buf,size_t cap,size_t offset,size_t n) {
@@ -36,6 +37,7 @@ static void transfer_MIi_CpuClearFast(uint32_t value,void *dst,size_t bytes) {
     if (out==host_vram && bytes==sizeof host_vram && !value) {
         memset(host_obj_tiles,0,sizeof host_obj_tiles);
         memset(extended_obj,0,sizeof extended_obj);
+        memset(host_tex_palette,0,sizeof host_tex_palette);
     }
     for (size_t i=0;i<bytes;i+=4) memcpy(out+i,&value,4);
 }
