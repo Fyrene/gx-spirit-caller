@@ -31,3 +31,9 @@ text=read_file(rom,'bin/DLG_Text_F.bin')
 if len(text)!=24464 or any(x>=len(text) or text.find(b'\0',x)<0 for x in struct.unpack('<596I',indices)):
     raise ValueError('French DLG bounds')
 Path('build/card-dialog.bin').write_bytes(indices+text)
+
+path=image[0x020c6a60-base:].split(b'\0',1)[0].decode('ascii')
+if path!='bin/CARD_Genre.bin': raise ValueError(path)
+genres=read_file(rom,path)
+if len(genres)!=1460*8: raise ValueError('EUR genre table bounds')
+Path('build/card-genre.bin').write_bytes(genres)

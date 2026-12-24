@@ -72,6 +72,34 @@ static int check_dialog(void) {
     puts("596 French dialog offsets, literal strings, both formatters and 53 stat maxima OK");
     return 1;
 }
+extern int Card_HasGenre(int,int),duel_mount_genre(const void *,size_t);
+extern int Ov002_CanActivateRoyalOppression(void *,void *);
+static int check_genre(void) {
+    static unsigned char genre[1460][8];
+    FILE *f=fopen("build/card-genre.bin","rb");
+    VERIFY(f);
+    int ok=fread(genre,sizeof genre,1,f)==1 && fgetc(f)==EOF;
+    fclose(f);
+    VERIFY(ok && !duel_mount_genre(genre,sizeof genre-1));
+    VERIFY(duel_mount_genre(genre,sizeof genre));
+    for(int i=0;i<3040;i++) for(int bit=0;bit<64;bit++)
+        VERIFY(Card_HasGenre(i+4000,bit)==((genre[ids[i]][bit/8]>>(bit%8))&1));
+    for(int p=0;p<2;p++) {
+        unsigned a[7]={(unsigned)p<<16},b[7]={0x10e4};
+        data_ov002_022cf16c.players[p].lifePoints=800;
+        /* Unpaid falls through to the original state != 3 return. */
+        VERIFY(Ov002_CanActivateRoyalOppression(a,b)==1);
+        a[0]|=3u<<28;
+        VERIFY(Ov002_CanActivateRoyalOppression(a,b)==0);
+        data_ov002_022cf16c.players[p].lifePoints=801;
+        VERIFY(Ov002_CanActivateRoyalOppression(a,b)==2);
+        b[0]=0x1299;
+        VERIFY(Ov002_CanActivateRoyalOppression(a,b)==0);
+    }
+    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    puts("194560 EUR genre bits and Royal Oppression 800/801 LP on both sides OK");
+    return 1;
+}
 int check_card_views(void) {
     VERIFY(check_dialog());
     FILE *f=fopen("build/card-lookup.bin","rb");
@@ -79,6 +107,7 @@ int check_card_views(void) {
     int ok=fread(properties,sizeof properties,1,f)==1 && fread(ids,sizeof ids,1,f)==1 && fgetc(f)==EOF;
     fclose(f);
     VERIFY(ok && !Card_GetIndex(0) && !Card_GetIndex(3999) && !Card_IsMonster(0));
+    VERIFY(check_genre());
     unsigned monsters=0,spells=0;
     for (int i=0;i<3040;i++) {
         int id=4000+i;

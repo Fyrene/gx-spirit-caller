@@ -27,7 +27,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c build/duel_genre.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -89,3 +89,5 @@ width-report:
 	$(MAKE) -f duel_probe.mk width-baseline
 	$(MAKE) -f duel_probe.mk shared-inventory
 	python3 -B duel_causes.py
+
+common += ../src/main/IsValue12D3Or147E.c build/duel_genre.c build/width-abi/func_ov002_021b87f8.c ../src/overlay002/Ov002_CanActivateRoyalOppression.c
