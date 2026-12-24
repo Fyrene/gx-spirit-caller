@@ -1,0 +1,49 @@
+"""Apply LLVM global dead code elimination to a standalone test (main is the root)."""
+import ctypes as c
+import sys
+
+llvm = c.CDLL("libLLVM-22.so")
+ptr = c.c_void_p
+string = c.c_char_p
+out = c.POINTER(ptr)
+err = c.POINTER(string)
+
+def bind(name, result, *args):
+    fn = getattr(llvm, 'LLVM'+name)
+    fn.restype, fn.argtypes = result, args
+    return fn
+
+def checked(fn, *args):
+    message = string()
+    if fn(*args, c.byref(message)):
+        raise SystemExit(message.value)
+
+buf, module = ptr(), ptr()
+checked(bind('CreateMemoryBufferWithContentsOfFile', c.c_int, string, out, err),
+        sys.argv[1].encode(), c.byref(buf))
+checked(bind('ParseIRInContext', c.c_int, ptr, ptr, out, err),
+        bind('GetGlobalContext', ptr)(), buf, c.byref(module))
+name = bind('GetValueName2', string, ptr, out)
+linkage = bind('SetLinkage', None, ptr, c.c_int)
+decl = bind('IsDeclaration', c.c_int, ptr)
+fn = bind('GetFirstFunction', ptr, ptr)(module)
+next_fn = bind('GetNextFunction', ptr, ptr)
+while fn:
+    if not decl(fn) and name(fn, c.byref(ptr())) != b'main':
+        linkage(fn, 8)  # LLVMInternalLinkage
+    fn = next_fn(fn)
+options = bind('CreatePassBuilderOptions', ptr)()
+error = bind('RunPasses', ptr, ptr, string, ptr, ptr)(module, b'globaldce,verify', None, options)
+if error:
+    raise SystemExit(bind('GetErrorMessage', string, ptr)(error))
+for part in ('TargetInfo', 'Target', 'TargetMC', 'AsmPrinter', 'AsmParser'):
+    bind('InitializeX86'+part, None)()
+target = ptr()
+triple = bind('GetTarget', string, ptr)(module)
+checked(bind('GetTargetFromTriple', c.c_int, string, out, err), triple, c.byref(target))
+machine = bind('CreateTargetMachine', ptr, ptr, string, string, string,
+               c.c_int, c.c_int, c.c_int)(target, triple, b'x86-64', b'', 2, 0, 0)
+if not machine:
+    raise SystemExit('No x64 target machine')
+checked(bind('TargetMachineEmitToFile', c.c_int, ptr, ptr, string, c.c_int, err),
+        machine, module, sys.argv[2].encode(), 1)
