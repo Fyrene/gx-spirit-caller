@@ -26,13 +26,23 @@ input: build/room-abi/layers.bin build/room-abi/input.bin build/room-input build
 build/room-input build/room-input.exe: scroll_bg.h
 
 .PHONY: inventory
-inventory: build/room-abi/paths.c
+include g3.mk
+inventory: build/room-abi/paths.c $(g3_init) build/gfd.c
 	@set -e; for bank in $(owners); do \
 		extra=""; if test "$$bank" = 12; then extra=build/room-abi/paths.c; fi; \
 		python3 -Bu duel_audit.py -j 4 --root ../src/overlay0$$bank --out build/sdk$$bank \
 			--include scene_sdk --include ../include --include ../libs/nitro/include \
 			--include . --include ../libs/runtime/include --zig "$(ZIG)" --closure \
-			--story-overlay --sdk-support host_fx.c --support scene_allocator.c matrix_copy.c mi34.c runtime_div.c $$extra \
+			--story-overlay --sdk-support host_fx.c --support scene_allocator.c matrix_copy.c camera_ports.c $(g3_init) build/gfd.c mi34.c runtime_div.c $$extra \
 			>build/story$$bank.log 2>&1; \
 		grep '^{' build/story$$bank.log; \
 	done
+
+build/scene_regs.h: scene_registers.py ../include/game/scene2d.h ../include/game/ov000_core.h ../include/game/ov013_core.h
+	python3 -B scene_registers.py
+room_bindings = -DScreen_Reset=func_0200592c -DSpriteList_Create=func_02005bfc -DLayer_SetSpriteMapping=func_0201d5c0 -DCardData_SetWork=func_0202adf8 -DOv000_ClearBlockList=func_ov000_021aae54 -DOv000_InitScreens=func_ov000_021ab21c -DOv000_ShowPlanes=func_ov000_021ab4bc -DOv000_ClearBackground=func_ov000_021af4bc
+build/init-%.obj: room_init.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
+	$(ZIG) cc -target $* $(sdk) $(room_bindings) -O2 -fno-strict-aliasing -g0 -S -emit-llvm $< -o build/init-$*.ll
+	python3 -B probe_dce.py build/init-$*.ll $@ check_room_init Ov012_InitRoom
+.PHONY: init-objects
+init-objects: build/init-x86_64-linux-gnu.obj build/init-x86_64-windows-gnu.obj

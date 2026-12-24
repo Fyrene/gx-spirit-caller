@@ -101,6 +101,9 @@ int main(void) {
     CHECK(max>1);
     check_story();
     check_backgrounds();
+    extern int check_room_init(void);
+    CHECK(check_room_init());
+    puts("Original room init with replay providers OK");
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;
 }

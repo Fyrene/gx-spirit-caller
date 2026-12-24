@@ -19,10 +19,10 @@ build/variant/%.c: ../../../%.c
 placement_test = $(subst build/variant/main.c,build/variant/placement_unit.c,$(variant))
 build/variant/placement_unit.c: ../../../tests/placement_unit.c build/variant/main.c
 	cp $< $@
-build/placement-test: build/island build/variant/placement_unit.c
-	$(CC) $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE -fPIE -pie $(placement_test) ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
-build/win64/placement-test.exe: build/win64/island.exe build/variant/placement_unit.c
-	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE $(placement_test) ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
+build/placement-test: ../../../build/init-x86_64-linux-gnu.obj build/island build/variant/placement_unit.c
+	$(CC) $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE -fPIE -pie $(placement_test) ../../../build/init-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
+build/win64/placement-test.exe: ../../../build/init-x86_64-windows-gnu.obj build/win64/island.exe build/variant/placement_unit.c
+	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE $(placement_test) ../../../build/init-x86_64-windows-gnu.obj ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
 
 build/variant/host2d.c: build/variant/scroll_bg.h
 build/variant/scroll_bg.h: ../../../scroll_bg.h
