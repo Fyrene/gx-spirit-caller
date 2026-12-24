@@ -101,3 +101,23 @@ selon la préférence et les options. Les 16 combinaisons du filtre
 sont testées. Pour ces mains aucune fenêtre n'est demandée. La sonde
 échoue explicitement si le moteur demande la fenêtre, la décision IA,
 la liste ou l'une des quatre actions non reliées de PcReactionActions.
+
+## Contrôles de la phase de préparation
+
+standby_checks.c conserve les 4 contrôles initiaux et les 67 effets
+dans l'ordre EUR. Les 43 fonctions qui transmettent une constante
+n'ont qu'un paramètre utile. Le test compare chaque appel avec le
+corps C original et les deux tables avec les relocalisations EUR.
+Deux fonctions prennent un entier non signé. Des adaptateurs assurent
+leur signature sans conversion de pointeur de fonction. 02267644
+utilise directement players et slots. La liste de compilation partagée
+pc/standby_units.mk contient 43 unités originales intactes.
+
+```sh
+python3 -B tests/check_standby.py "$ROM"
+```
+
+Ajouter GX_TEST_STANDBY_SCAN=1 à l'essai GX_TEST_REACTION réalise un
+contrôle terminal sur le plateau issu de la pioche. La ligne 6
+(02266c38) doit céder la main et reprendre avec scanIndex à 1, même
+avec un cimetière vide. Ce test ne valide pas la commande de phase 13.

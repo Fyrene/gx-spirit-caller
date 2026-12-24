@@ -734,6 +734,20 @@ static void verify_script_pool(void) {
                             events[0x688], events[0x5dc]);
                     if(row[0x1d1c]==2) {
                         CHECK(!row[0x1d20] && !events[0x688] && !events[0x5d4]);
+                        if (getenv("GX_TEST_STANDBY_SCAN")) {
+                            /* Isolated check on the resulting board. This is not
+                             * the actual phase transition or command 13. */
+                            extern int pc_standby_scan(void);
+                            CHECK(!row[0x1d24] && !row[0x1d28]);
+                            unsigned waits = 0;
+                            while (!pc_standby_scan()) {
+                                printf("standby wait %u %u\n",row[0x1d24],row[0x1d28]);
+                                CHECK(!data_ov002_022ce950[0x808] && !data_ov002_022ce950[0x80c]);
+                                CHECK(++waits < 100);
+                            }
+                            CHECK(row[0x1d24]==67 && !row[0x1d28]);
+                            puts("Original standby callback sweep complete");
+                        }
                         break;
                     }
                     CHECK(t<40);
