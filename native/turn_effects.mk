@@ -52,7 +52,7 @@ enc_main += func_ov002_021bd57c func_ov002_021c1e44 func_ov002_021c2084 func_ov0
 enc_main += func_ov002_021c2f90 func_ov002_021d50fc func_ov002_021d600c func_ov002_021d6258
 enc_main += func_ov002_021d8904 func_ov002_021d9144 func_ov002_021d91e0 func_ov002_021d93e0
 enc_main += func_ov002_021d9778 func_ov002_021d9828 func_ov002_021de41c
-enc_main += func_ov002_021e2b3c func_ov002_021e2bd4 func_ov002_021e2c5c func_ov002_021e2e80
+enc_main += func_ov002_021e2b3c func_ov002_021e2bd4 func_ov002_021e2c5c
 enc_main += func_ov002_021e30b4 func_ov002_021e7918 func_ov002_021e797c func_ov002_021f3458
 enc_main += func_ov002_021f3ba0 func_ov002_021fbf30 func_ov002_021fca38 func_ov002_021fd81c
 enc_main += func_ov002_021fdd9c func_ov002_021fe3d4 func_ov002_02253748
@@ -69,8 +69,8 @@ enc_main += func_ov002_02256a50 func_ov002_02256ac8 func_ov002_02256bd8 func_ov0
 enc_main += func_ov002_02256e1c func_ov002_0225702c
 enc_main += func_ov002_022b3910 func_ov002_021b1cf0 func_ov002_022b36f0
 enc_main += Ov002_GetCardWord Ov002_QueueHandCardDeparture data_ov002_022cbe10
-enc_main += $(addprefix func_ov002_,021b41a4 02254c64 022628e4 022592b8 021b29c0 021b2ab4 021b1d84 022b3720)
-enc_main += Ov002_FindInGrave Ov002_FindInRemoved Ov002_MoveGraveCopyToEnd Ov002_MoveRemovedCopyToEnd func_ov002_0229e64c
+enc_main += $(addprefix func_ov002_,021b41a4 02254c64 022628e4 022592b8 021b29c0 021b2ab4 022b3720)
+enc_main += Ov002_FindInGrave Ov002_FindInRemoved Ov002_MoveGraveCopyToEnd Ov002_MoveRemovedCopyToEnd
 
 # Draw selection and eligibility predicates.
 enc_main += Ov002_AddToCardList Ov002_CanRemoveFromGrave Ov002_CanSpecialSummon Ov002_CanSpecialSummonExceptSource
