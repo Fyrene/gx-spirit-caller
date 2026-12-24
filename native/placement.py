@@ -9,7 +9,7 @@ def address(name):
     return int(found[0],16)
 def save_offset(label):
     return address(label)-address('gSave')
-def adapt(name,edits):
+def adapt(name,edits,suffix=""):
     text=Path('../src/main/'+name+'.c').read_text()
     for declaration,view in edits.items():
         if text.count(declaration)!=1: raise ValueError((name,declaration))
@@ -18,7 +18,7 @@ def adapt(name,edits):
     result='''extern void *native_random_state(void);
 extern unsigned char *native_save_base(void);
 extern unsigned char native_schedule[],native_spirit[],native_spot[];
-'''+text
+'''+text+suffix
     if not dest.exists() or dest.read_text()!=result: dest.write_text(result)
 adapt('Area_PickDuelists',{
  'extern Random data_02102c64;':'''_Static_assert(sizeof(Random)==24,"RNG");
@@ -47,3 +47,18 @@ typedef __typeof__(data_02102c64) AmbienceRandom;
 #define data_02102c64 (*(AmbienceRandom *)native_random_state())''')
 dest=Path('build/ambience.inc')
 if not dest.exists() or dest.read_text()!=body: dest.write_text(body)
+
+# One 80-entry save ring. The labels for its gate and the array overlap.
+mail=save_offset('data_02106810')
+gate=save_offset('data_0210693c')
+if mail+80*6!=gate+0xb4 or gate+0xb4!=0x1aa4:
+    raise ValueError('mail ring EUR')
+for name,entry in [('Mail_TakeNew','Entry_0200a3b8'),('Mail_HasUnread','Entry_0200a40c'),('Mail_Get','Entry_0200a2f4')]:
+    edits={f'extern {entry} data_02106810[];':
+           f'_Static_assert(sizeof({entry})==6,"mail stride");\n#define data_02106810 (({entry} *)(native_save_base()+{mail}))'}
+    if name=='Mail_Get':
+        edits['extern char gSave[];']='#define gSave ((char *)native_save_base())'
+        edits['extern Gate_0200a2f4 data_0210693c;']=f'#define data_0210693c (*(Gate_0200a2f4 *)(native_save_base()+{gate}))'
+    adapt(name,edits,"\nvoid *native_mail_get(int i) { return Mail_Get(i); }\n" if name=="Mail_Get" else "")
+adapt('Mail_ClearDayMarks',{'extern unsigned short data_02106810;':
+      f'#define data_02106810 (*(unsigned short *)(native_save_base()+{mail}))'})

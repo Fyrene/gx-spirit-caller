@@ -86,7 +86,33 @@ static void check_backgrounds(void) {
     CHECK(!strcmp(path,"BustupBG/b_bg01_a.LZ5bg") && story_file_exists(path));
     puts("9 save/time variants, plain and fallback background paths verified");
 }
+static void check_mail(void) {
+    extern int Mail_HasUnread(void),Mail_TakeNew(void);
+    extern void Mail_ClearDayMarks(void);
+    extern void *native_mail_get(int);
+    _Static_assert(sizeof(data_02104f4c)>=0x1aa8,"mail ring capacity");
+    unsigned char *mail=native_save_base()+0x18c4;
+    memset(mail,0,484);
+    CHECK(!native_mail_get(0) && !Mail_HasUnread() && !Mail_TakeNew());
+    mail[480]=80;
+    for (unsigned i=0;i<80;i++) {
+        unsigned char *item=mail+6*i;
+        item[0]=1;
+        item[4]=0xf9;
+        mail[482]=(i+1)%80;
+        CHECK(native_mail_get(0)==item && !native_mail_get(80));
+        CHECK(Mail_HasUnread() && Mail_TakeNew() && !Mail_TakeNew());
+        CHECK(item[4]==0xfd);
+        Mail_ClearDayMarks();
+        CHECK(item[4]==0xfc);
+        item[4]|=2;
+        CHECK(!Mail_HasUnread());
+    }
+    CHECK(native_mail_get(79)==mail);
+    puts("80 mail ring positions, unread, notification and daily bits OK");
+}
 int main(void) {
+    check_mail();
     CHECK(load_placement());
     CHECK(!run_case(1,1,1,0,0x2b2));
     unsigned long long state;

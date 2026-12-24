@@ -7,7 +7,7 @@ include g3.mk
 vpath NNS_G3dGlbInit.legacy_sp3.c build
 # Address-bearing extern declarations have local views. Remaining providers
 # are complete original main units. Reuse existing replay definitions by EUR name.
-placement_views = Area_PickDuelists func_0201a044 Spirit_IsObtained Spirit_GetEffect DuelistSpot_Find
+placement_views = Mail_Get Mail_ClearDayMarks Mail_HasUnread Mail_TakeNew Area_PickDuelists func_0201a044 Spirit_IsObtained Spirit_GetEffect DuelistSpot_Find
 placement_inputs = $(addprefix ../src/main/,$(addsuffix .c,$(placement_views)))
 build/ambience.inc $(addprefix build/,$(addsuffix .c,$(placement_views))) &: ../src/overlay000/Ov000_UpdateAmbience.c placement.py $(placement_inputs) ../config/eur/arm9/symbols.txt
 	python3 -B placement.py
