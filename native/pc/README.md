@@ -53,3 +53,9 @@ restants. Les principales transformations sont regroupées ci-dessous.
 Les contrôles des ressources, la lecture de métadonnées EUR et les
 comparaisons de traces peuvent rester des outils externes. Les tables
 de données ne doivent pas produire des corps de fonctions métier.
+
+draw_phase.c et discard.c contiennent les fonctions complètes de
+pioche et de défausse, également compilées directement par la sonde
+mixte. Le test autonome exerce la décision de l'étape 5. La sonde
+parcourt les étapes 0 à 6 de l'ouverture. Les branches conditionnelles
+de défausse et les effets de cartes restent à vérifier.

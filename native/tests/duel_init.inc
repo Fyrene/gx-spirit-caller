@@ -1,3 +1,16 @@
+static void step_choice_controls(unsigned short held) {
+    extern void duel_keys_update(unsigned short),duel_tick_timer(void);
+    extern void func_ov002_022a86ec(void *),func_ov002_022aed20(void *);
+    extern void func_ov002_022b394c(unsigned char *);
+    extern unsigned char data_ov002_022d1410[],data_ov002_022d1af8[];
+    extern int data_ov002_022d1a9c[];
+    duel_keys_update(held);
+    duel_tick_timer();
+    func_ov002_022a86ec(data_ov002_022d1410);
+    func_ov002_022aed20(data_ov002_022d1a9c);
+    func_ov002_022b394c(data_ov002_022d1af8);
+}
+
 static void check_archives(void) {
     extern void *duel_file_load(const char *,int,int);
     extern void duel_free(void *);
@@ -348,6 +361,13 @@ static void verify_script_pool(void) {
     extern int func_ov002_022b3910(void *);
     extern int func_ov002_021b0a30(void),duel_core_step(void),func_ov002_022bd940(char *);
     extern unsigned char data_ov002_022ce950[],data_ov002_022cf16c[];
+    const unsigned char *queue=data_ov002_022ce950,*display=data_ov002_022d1b7c+8;
+    const unsigned char *board=(unsigned char *)data_ov002_022d1400,*duel=data_ov002_022cf16c;
+    const unsigned char *snapshot[]={queue,queue+4,queue+0x808,queue+0x80c,queue+0x810,
+        duel+0x1d88,display+0xc54,display+0xc60,display+0xc64,board,board+8,
+        duel+12,duel+16,duel+0x868+12,duel+0x868+16,duel+0x120,duel+0x260,
+        display+0xc5c,display+0xc8c,display+0xc90,display+0xc94,
+        display+0xc98,display+0xc9c,display+0xca0};
     unsigned queued[6];
     if (replay) {
         memcpy(queued,data_ov002_022ce950+8,24);
@@ -404,13 +424,6 @@ static void verify_script_pool(void) {
         CHECK(row[12]==1 && row[16]==n-1 && data_ov002_022ce950[0x808]==1);
         memcpy(&mode,data_ov002_022d1b7c+0xc54+8,4);
         CHECK(mode==12 && !trigger_failed());
-        const unsigned char *queue=data_ov002_022ce950,*display=data_ov002_022d1b7c+8;
-        const unsigned char *board=(unsigned char *)data_ov002_022d1400,*duel=data_ov002_022cf16c;
-        const unsigned char *snapshot[]={queue,queue+4,queue+0x808,queue+0x80c,queue+0x810,
-            duel+0x1d88,display+0xc54,display+0xc60,display+0xc64,board,board+8,
-            duel+12,duel+16,duel+0x868+12,duel+0x868+16,duel+0x120,duel+0x260,
-            display+0xc5c,display+0xc8c,display+0xc90,display+0xc94,
-            display+0xc98,display+0xc9c,display+0xca0};
         printf("first-draw");
         for (unsigned i=0;i<sizeof snapshot/sizeof *snapshot;i++) {
             unsigned v;
@@ -642,16 +655,10 @@ static void verify_script_pool(void) {
         duel_tick_timer();
         CHECK(!func_ov002_021b0a30());
         CHECK(data_ov002_022cf16c[0x1d4c]==1 && (data_ov002_022d1a9c[0]&0xffff)==1);
-        extern void duel_keys_update(unsigned short);
-        extern void func_ov002_022a86ec(void *),func_ov002_022aed20(void *);
         extern unsigned char gKeys[];
         unsigned key_tick=getenv("GX_TEST_DELAY_KEY")?28:21;
         for(unsigned t=1;t<=50;t++) {
-            duel_keys_update(t==key_tick);
-            duel_tick_timer();
-            func_ov002_022a86ec(data_ov002_022d1410);
-            func_ov002_022aed20(data_ov002_022d1a9c);
-            func_ov002_022b394c(data_ov002_022d1af8);
+            step_choice_controls(t==key_tick);
             CHECK(!func_ov002_021b0a30());
             printf("choice %u",t);
             const unsigned offsets[]={0x1d20,0x1d48,0x1d4c,0x1d50,0x1d54,0x588,0x58c,0x590,0x592,0x594,
@@ -666,6 +673,39 @@ static void verify_script_pool(void) {
             if(data_ov002_022cf16c[0x1d20]==6) break;
         }
         CHECK(data_ov002_022cf16c[0x1d20]==6);
+        if (getenv("GX_TEST_SIXTH")) {
+            /* The next draw must be requested by state 6, never posted by
+             * this probe. The optional continuation also exercises reactions. */
+            const unsigned char *row=data_ov002_022cf16c;
+            unsigned sixth;
+            memcpy(&sixth,row+0x260,4);
+            for(unsigned t=1;t<=40;t++) {
+                step_choice_controls(0);
+                memcpy(&mode,data_ov002_022d1b7c+8+0xc54,4);
+                if(mode==12) CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+                else CHECK(!mode);
+                for(unsigned j=0;j<16;j++) {
+                    void *obj;
+                    memcpy(&obj,data_ov002_022d28fc+16*j,sizeof obj);
+                    if(obj) CHECK(duel_probe_effect(obj));
+                }
+                CHECK(Script_CountFrame());
+                CHECK(!func_ov002_021b0a30());
+                printf("sixth %u",t);
+                for(unsigned j=0;j<sizeof snapshot/sizeof *snapshot;j++) {
+                    unsigned word;
+                    memcpy(&word,snapshot[j],4);
+                    printf(" %u",word);
+                }
+                puts("");
+                if(row[12]==6 && !getenv("GX_TEST_REACTION")) break;
+                if(row[12]==6 && !data_ov002_022ce950[0x80c] && duel_active_scripts()==2) break;
+            }
+            CHECK(row[12]==6 && row[16]==34 && !memcmp(&sixth,row+0x120+5*4,4));
+            if(getenv("GX_TEST_REACTION")) CHECK(!data_ov002_022ce950[0x80c] && duel_active_scripts()==2);
+            else CHECK(data_ov002_022ce950[0x80c]==1 && data_ov002_022ce950[0x810]==2);
+            return;
+        }
         puts("Both opening hands and ten close callbacks OK");
     }
     /* Independent unit inputs for the shared camera/card motion helpers.

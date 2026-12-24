@@ -99,4 +99,4 @@ enc_main += func_ov002_022a8454 func_ov002_022a86ec func_ov002_022ae284 func_ov0
 enc_main += func_ov002_022ae430 func_ov002_022ae588 func_ov002_022ae744 func_ov002_022aea30
 enc_main += func_ov002_022aead0 func_ov002_022aeb60 func_ov002_022aebec func_ov002_022aec44
 enc_main += func_ov002_022aec74 func_ov002_022aed20 func_ov002_022b84c0
-enc_main += pc/input pc/turn pc/selection pc/legacy_duel
+enc_main += pc/input pc/turn pc/selection pc/draw_phase pc/discard pc/legacy_duel

@@ -1330,3 +1330,23 @@ actives, autres modes de sélection et rappels d'effets non raccordés
 échouent explicitement dans la sonde. Les 391 clés, 27 offres et
 1 706 entrées d'effets sont vérifiées contre les données EUR avant
 la compilation mixte. Ce décompte ne mesure pas les effets exécutés.
+
+### Sixième carte en essai isolé
+
+Relancer placement-test avec GX_TEST_QUEUE=1 et GX_TEST_SIXTH=1
+sur les deux hôtes. Conserver les deux sorties dans un journal par
+variante (naturelle, compteur témoin, confirmation retardée comme
+pour la sélection). Depuis native, exécuter
+
+```sh
+python3 -B tests/compare_sixth.py build/queue-eur.log build/sixth-{natural,control,delayed}.log
+```
+
+À 44 362–44 364, le moteur passe à six cartes en main et 34 dans le
+paquet. Le contrôle à compteur égal retrouve 72 valeurs sur 72. Le
+parcours à graine naturelle dans cette sonde en retrouve 63. Les
+champs 15 à 17 diffèrent à chaque relevé, dont la dernière carte
+4012 au lieu de 4031. Le comparateur renvoie donc 1. Retarder A de
+sept mises à jour conserve la carte naturelle. Ajouter GX_TEST_REACTION=1
+poursuit jusqu'à l'arrêt explicite dans 022465d4. Le jeu principal
+reste arrêté avant 0229a98c.

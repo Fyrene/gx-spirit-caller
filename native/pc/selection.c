@@ -14,3 +14,16 @@ void pc_select_card(Ov002Duel *duel, int player, int area, int index,
     duel->selectedCopy = card.player + 2 * card.index;
     duel->selectionKind = 0;
 }
+
+/* State 5 of the original draw phase. */
+void pc_draw_selection(Ov002Duel *duel)
+{
+    if (duel->selectionDone) {
+        if (duel->selectedAction == 12) {
+            ++duel->stepState;
+            return;
+        }
+        duel->actionRunning = 1;
+    }
+    --duel->stepState;
+}

@@ -56,9 +56,18 @@ static void check_selection(int side)
     CHECK(d->selectedCopy==224+side && d->selectedId==4123);
     CHECK(d->selectedPlayer==side && d->selectedArea==13);
     CHECK(d->duelStep==1 && d->turnStep==1 && d->stepState==5 && d->linkEnded==13);
+    pc_draw_selection(d);
+    CHECK(d->stepState==6 && !d->actionRunning);
+    d->stepState=5;
     func_ov002_022592b8(2);
     CHECK(func_ov002_0225929c()==2 && !func_ov002_022ae718(&visible));
     pc_select_card(d,side,2,1,11,card,4567);
+    pc_draw_selection(d);
+    CHECK(d->stepState==4 && d->actionRunning);
+    d->stepState=5;
+    func_ov002_022592b8(1);
+    pc_draw_selection(d);
+    CHECK(d->stepState==4 && !d->actionRunning);
     CHECK(d->selectedId==4567 && d->selectedIndex==1 && d->selectedCopy==224+side);
 }
 

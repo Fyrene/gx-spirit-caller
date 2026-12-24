@@ -1,6 +1,6 @@
 /* Temporary link boundary to the mixed overlay build. The host modules
  * themselves have no dependency on the overlay storage manifest. */
-#include "duel.h"
+#include "duel_commands.h"
 #include "input.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -17,9 +17,6 @@ extern unsigned char gKeys[];
 extern int data_ov002_022cd73c[], data_ov002_022cd744[];
 extern unsigned char data_ov002_022cd968[];
 extern int func_ov002_021b08a8(void);
-extern void *Ov002_GetCardWord(int player, int kind, int extra);
-extern int Ov002_GetSlotCardId(int player,int slot);
-
 void duel_keys_update(unsigned short held)
 {
     PcKeys keys;
@@ -59,4 +56,23 @@ void duel_tick_timer(void)
         --timer;
         memcpy(data_ov002_022d0f2c+0xd4,&timer,sizeof timer);
     }
+}
+
+/* The queue keeps its own historical projection of the same card word. */
+typedef struct {
+    u32 id:13, side:1, pad:8, index:8, rest:2;
+} Card;
+_Static_assert(sizeof(Card)==sizeof(Ov002CardWord), "hand command card");
+extern void Ov002_QueueHandCardDeparture(int, Card *, int, int, int, int);
+void pc_queue_hand_departure(int player, Ov002CardWord *card, int flags,
+                             int kind, int active, int mode)
+{
+    Ov002_QueueHandCardDeparture(player,(Card *)card,flags,kind,active,mode);
+}
+
+extern struct { unsigned char reserved[0x488]; int pending; } data_ov002_022ce288;
+int func_ov002_02262994(void)
+{
+    return pc_draw_phase(&data_ov002_022cf16c,data_ov002_022cd744,
+                         &data_ov002_022ce288.pending);
 }

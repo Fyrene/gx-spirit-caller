@@ -57,7 +57,7 @@ def generate(ov,out,once,steps):
     write('dispatch',s)
 
     import hand_width
-    for n in ('02262994','Ov002_DiscardHandCard','021b0bdc','021b0df8','Ov002_DestroyHandCard','02255e54','02255f6c'):
+    for n in ('021b0bdc','021b0df8','Ov002_DestroyHandCard','02255e54','02255f6c'):
         p=ov/(('func_ov002_' if n.startswith('0') else '')+n+'.c')
         view=hand_width.adapt(p,source(n))
         if view==source(n):raise ValueError(n)
