@@ -8,7 +8,13 @@ def emit(name,s,missing=()):
     if island and name=='020186c8':
         missing=[x for x in missing if x!='02013b4c']
     elif island and name=='ov011_021d0938':
-        missing=['020139fc','ov011_021cefb4']
+        missing=[]
+        for code,provider in [('020139fc','SysWork_AddTime'),
+                              ('ov011_021cefb4','native_place_at_dorm'),
+                              ('ov011_021cd6e0','Ov011_GetAreaDistance'),
+                              ('ov011_021cc7a0','Ov011_GetWalkingTime')]:
+            if s.count('func_'+code+'(')!=2: raise ValueError(code)
+            s=s.replace('func_'+code+'(',provider+'(')
     elif island:
         if name!='ov011_021cfbcc': return
         missing=['ov011_021cc7f8']

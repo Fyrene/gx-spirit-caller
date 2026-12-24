@@ -31,7 +31,7 @@ def run(exe,second,delay):
         log.seek(0)
         lines=log.read().decode(errors='replace').splitlines()
     for s in lines:
-        if s.startswith(('area opened ','map-random ','placement ','Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','island clock ','state 11806 ','state 12615 ','map mask=')): print(s)
+        if s.startswith(('Unbound state ','area opened ','map-random ','placement ','Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','island clock ','state 11806 ','state 12615 ','map mask=')): print(s)
     for s in lines[-3:]: print(s)
     if not second and not delay and frames:
         ref=np.load('build/reference/island.npy')
@@ -69,8 +69,11 @@ def run(exe,second,delay):
         assert 'island clock start=8 cost=26 end=34' in lines
         assert 'state 12861 147 8 1' in lines
         assert n>=15000 and 'BYSC selected /BSC/CH02_2_0.bysc' in lines
+        assert 'BYSC selected /BSC/CH02_4_0.bysc' in lines
+        assert 'area opened area=2 player=345,344 spot=1 buildings=5 rng=94f11bc7ac04f1fa' in lines
         if n<limit:
-            assert code==11 and any(s.startswith(('Unsupported','Unported')) for s in lines)
+            assert n==19091 and code==11 and 'Unbound state 6 (func_ov012_021cc01c), banks 12/1' in lines
+            assert not any(s.startswith(('Unsupported','Unported')) for s in lines)
         else:
             assert n==limit and code==0
 

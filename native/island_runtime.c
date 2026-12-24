@@ -141,6 +141,9 @@ typedef __typeof__(data_02102c64) NativeRandom;
 extern void func_02019160(int);
 #define SysWork_SetArea func_02019160
 #include "../src/overlay011/ov011_place_people.c"
+/* ov011:021d33bc is the second 0x72-byte entry at 021d334a. */
+_Static_assert((AREA_WEST-1)*sizeof(MapArea)==0x021d33bc-0x021d334a,"west area");
+#define gOv011_WestArea native_areas[AREA_WEST-1]
 #include "../src/overlay011/ov011_player.c"
 #include "../src/overlay011/ov011_scroll.c"
 /* The legacy Background keeps three 32-bit handles at its start. */
@@ -486,4 +489,20 @@ int func_ov011_021d1028(int slot) {
     if (!area || area>AREAS || (unsigned)(slot-PLACE_SLOT)>=native_areas[area-1].count)
         return trigger_missing("place outside area");
     return Ov011_GetSlotPlace(slot);
+}
+
+void native_place_at_dorm(void) {
+    transfer(0);
+    MapWork *m=&gOv011_Map;
+    if (m->view!=VIEW_AREA || m->area!=AREA_WEST || m->playerArea!=AREA_WEST ||
+        !native_areas[AREA_WEST-1].count) {
+        trigger_missing("west area at exit");
+        return;
+    }
+    Ov011_PutPlayerAtRedDorm();
+    transfer(1);
+    if (m->targetX!=m->playerX || m->targetY!=m->playerY || m->pathTime!=PATH_END || m->hasPath)
+        trigger_missing("dorm arrival state");
+    else
+        route_report(m->area,m->playerArea,m->highlight,m->goalStep,m->pathLength,m->pathTime);
 }
