@@ -301,6 +301,15 @@ static void check_deck_setup(void) {
     puts("Seven original deck thresholds and both scene setup callers OK");
 }
 int main(void) {
+    extern int check_obj_boundaries(void),Link_GetKind(void),func_02032634(void);
+    extern void func_02032624(unsigned);
+    for (unsigned i=0;i<=3;i++) {
+        func_02032624(i);
+        CHECK(func_02032634()==(int)i && Link_GetKind()==(i>2?0:(int)i));
+    }
+    func_02032624(0);
+    CHECK(check_obj_boundaries());
+    puts("Independent OBJ boundaries 32/128 on both engines and shared link mode OK");
     check_read_task();
     extern int check_room_shared(void);
     extern void Ov000_SetPlace(unsigned);

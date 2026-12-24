@@ -243,10 +243,13 @@ static void sprites(int s) {
         {{8,16},{8,32},{16,32},{32,64}}
     };
     memset(objects[s],255,sizeof objects[s]);
-    /* DISPCNT bit 4 selects 1-D OBJ mapping. Boundary code 2 means
-     * attr2 tile numbers are 128-byte offsets in the engine's OBJ bank. */
-    int mapped=(host_obj_queued[s] && (word(host_io+4096*s)&0x300010)==0x200010) ||
+    /* Each engine owns a DISPCNT and its own OBJ bank. The boundary
+     * scales the starting tile number only, never the intra-sprite pitch. */
+    unsigned display=word(host_io+4096*s);
+    int queued1d=host_obj_queued[s] && (display&16);
+    int mapped=queued1d ||
         (event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects));
+    unsigned boundary=queued1d ? 32u<<((display>>20)&3) : mapped ? 128 : 32;
     const u8 *file=obj[s].tiles;
     size_t size=host_size(file);
     if (mapped) { file=host_obj_tiles[s]; size=sizeof host_obj_tiles[s]; }
@@ -263,7 +266,7 @@ static void sprites(int s) {
             if (dx>=W || dy>=H) continue;
             int u,v;
             if (!sample_object(s,a,b,w,h,x,y,&u,&v)) continue;
-            size_t start=(mapped?(c&1023)*128:48+(c&1023)*32)+(v/8*(w/8)+u/8)*8*bpp;
+            size_t start=(mapped?0:48)+(c&1023)*boundary+(v/8*(w/8)+u/8)*8*bpp;
             if (start+8*bpp>size) continue;
             int ink=texel(file+start,u%8,v%8,bpp);
             // Lower OBJ priority number wins. Equal priorities keep the first OAM entry.
@@ -493,6 +496,41 @@ int match_scroll_layer(unsigned layer,const u16 *expected) {
 
 
 #ifdef GX_PLACEMENT_TEST
+/* Run in a fresh process before loading graphics. Opposite bank modes
+ * and different colours catch an engine selector shared by mistake. */
+int check_obj_boundaries(void) {
+    for (unsigned pass=0;pass<2;pass++) {
+        for (unsigned s=0;s<2;s++) {
+            u32 display=16u|((pass^s)<<21);
+            memcpy(host_io+4096*s,&display,4);
+            u16 attrs[4]={0x4000,0,1,0}; /* 16 x 8, 4bpp, tile number 1 */
+            memcpy(host_oam+1024*s,attrs,sizeof attrs);
+            host_obj_queued[s]=host_obj_shown[s]=1;
+            for (int i=1;i<=4;i++) {
+                u8 tile[32];
+                memset(tile,17*i,32);
+                (s?GXS_LoadOBJ:GX_LoadOBJ)(tile,i<3?32*i:128+32*(i-3),32);
+                u16 colour=0x100*(s+1)+i;
+                memcpy(host_palette+s*1024+512+2*i,&colour,2);
+            }
+        }
+        for (unsigned s=0;s<2;s++) {
+            sprites(s);
+            for (unsigned y=0;y<8;y++) for (unsigned x=0;x<16;x++)
+                if (objects[s][y*W+x]!=0x100*(s+1)+1+2*(pass^s)+x/8) return 0;
+            if (objects[s][16]!=65535 || objects[s][8*W]!=65535) return 0;
+        }
+    }
+    for(int s=0;s<2;s++) {
+        memset(host_io+4096*s,0,4);
+        memset(host_obj_tiles[s],0,192);
+        memset(host_palette+s*1024+512,0,10);
+        memset(host_oam+1024*s,0,8);
+        host_obj_queued[s]=host_obj_shown[s]=0;
+        sprites(s);
+    }
+    return 1;
+}
 int check_obj_affine(void) {
     extern char *SpriteList_SetAffine(int,int,int,int,int,int *);
     for (int s=0;s<2;s++) for (int i=0;i<32;i++) {
