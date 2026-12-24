@@ -78,7 +78,12 @@ int trigger_tick(void) {
     if (!native_island_goal()) func_ov011_021d1d30();
     if (failed) return -1;
     native_island_move();
+#ifdef GX_MAP_QUEUE
+    extern int native_update_phase(void);
+    int done=native_update_phase();
+#else
     int done=func_ov011_021cffe4();
+#endif
     if (failed) return -1;
     func_ov011_021cf640();
     if (!failed) native_island_scroll();

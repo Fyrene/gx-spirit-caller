@@ -315,8 +315,10 @@ void map_active(void *p,int active) { ((CellAnimation *)p)->control.active=activ
 int map_playing(void *p) { return ((CellAnimation *)p)->control.active; }
 void *map_add_animation(int engine,void *p,int *position,int affine,int twice,void *matrix,
                         int order,int priority,int tile,int palette,int mode,int mosaic) {
+    /* SpriteList_AddAnimation assigns mode to a two-bit OBJ field.
+     * The radar passes 0x2000 on its arrow call. */
     return func_0201e964(engine,host_cell_ref(p),position,affine,twice,matrix,
-                        order,priority,tile,palette,mode,mosaic);
+                        order,priority,tile,palette,mode&3,mosaic);
 }
 char *map_region_path(unsigned area,unsigned index) {
     if (!area || area>5 || index>=7) return NULL;

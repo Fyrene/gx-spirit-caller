@@ -7,6 +7,10 @@ def source(area,code):
 def emit(name,s,missing=()):
     if island and name=='020186c8':
         missing=[x for x in missing if x not in ('02013b4c','02013c64')]
+    elif island and name=='ov011_021cffe4':
+        missing=[x for x in missing if x!='ov011_021cfaf8']
+        if s.count('func_ov011_021cfaf8(')!=3: raise ValueError('arrival')
+        s=s.replace('func_ov011_021cfaf8(','native_set_phase(')
     elif island and name=='ov011_021d0938':
         missing=[]
         for code,provider in [('020139fc','SysWork_AddTime'),
@@ -31,7 +35,7 @@ def emit(name,s,missing=()):
     if missing:
         idx=s.index('{',s.index('func_'+name+'('))
         s=s[:idx+1]+'\n'+decl+s[idx+1:]
-    if island: name={'ov011_021d0938':'island_exit','020186c8':'island_story','ov011_021cfbcc':'island_transition'}[name]
+    if island: name={'ov011_021cffe4':'island_arrival','ov011_021d0938':'island_exit','020186c8':'island_story','ov011_021cfbcc':'island_transition'}[name]
     Path('build/'+name+'.c').write_text(s)
 
 for n in ('ffe4','f640','a630'):

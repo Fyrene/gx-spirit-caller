@@ -78,3 +78,8 @@ void window_finger(unsigned shown) {
     memcpy(data_ov000_021c758c+0x2a8,&window.control,4);
 }
 #endif
+
+#ifdef GX_MAP_QUEUE
+/* Ov000_DropRestOfText uses the cursor owned by the native text renderer. */
+void Ov000_DropRestOfText(void) { window.sub.remaining=0; }
+#endif

@@ -302,6 +302,9 @@ int main(void) {
     CHECK(check_room_init());
     extern int event_open(void),check_room_camera(void);
     CHECK(event_open());
+    extern int check_obj_affine(void);
+    CHECK(check_obj_affine());
+    puts("64 OBJ matrix slots, identity and quarter turn, both bounds OK");
     extern int Ov000_HasDuelScript(int,int,int,int),Ov000_FindScript(char *,int,int,int,int);
     char path[36];
     CHECK(!Ov000_HasDuelScript(45,0,1,0));

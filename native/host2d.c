@@ -221,6 +221,21 @@ int NNS_G2dMakeCellToOams(Sprite *out,u16 free,int cell,void *matrix,int *pos,u1
 }
 
 
+/* DS OBJ matrices are stored in the fourth halfword of four OAM
+ * entries. The inverse texture transform is signed 8.8 about the centre. */
+static int sample_object(int screen,int a,int b,int w,int h,int x,int y,int *u,int *v) {
+    if (!(a&256)) {
+        *u=(b&4096)?w-1-x:x;
+        *v=(b&8192)?h-1-y:y;
+        return 1;
+    }
+    const u8 *m=host_oam+1024*screen+32*((b>>9)&31)+6;
+    x-=(a&512)?w:w/2;
+    y-=(a&512)?h:h/2;
+    *u=(((short)half(m)*x+(short)half(m+8)*y)>>8)+w/2;
+    *v=(((short)half(m+16)*x+(short)half(m+24)*y)>>8)+h/2;
+    return (unsigned)*u<(unsigned)w && (unsigned)*v<(unsigned)h;
+}
 static void sprites(int s) {
     static const u8 shapes[3][4][2]={
         {{8,8},{16,16},{32,32},{64,64}},
@@ -239,13 +254,15 @@ static void sprites(int s) {
     for (int i=host_obj_shown[s]-1;i>=0;i--) {
         const u8 *sprite=host_oam+1024*s+i*8;
         int a=half(sprite),b=half(sprite+2),c=half(sprite+4);
-        if ((a>>14)>=3 || (a&512)) continue;
+        if ((a>>14)>=3 || (a&768)==512) continue;
         const u8 *shape=shapes[a>>14][b>>14];
         int w=shape[0],h=shape[1],bpp=(a&8192)?8:4;
-        for (int y=0;y<h;y++) for (int x=0;x<w;x++) {
+        int scale=(a&768)==768?2:1;
+        for (int y=0;y<h*scale;y++) for (int x=0;x<w*scale;x++) {
             int dx=(b+x)&511,dy=(a+y)&255;
             if (dx>=W || dy>=H) continue;
-            int u=(b&4096)?w-1-x:x,v=(b&8192)?h-1-y:y;
+            int u,v;
+            if (!sample_object(s,a,b,w,h,x,y,&u,&v)) continue;
             size_t start=(mapped?(c&1023)*128:48+(c&1023)*32)+(v/8*(w/8)+u/8)*8*bpp;
             if (start+8*bpp>size) continue;
             int ink=texel(file+start,u%8,v%8,bpp);
@@ -389,6 +406,12 @@ typedef struct DrawPool {
 _Static_assert(offsetof(DrawPool,slots)==0xa02 && offsetof(DrawPool,submit)==0xa48,"OAM pool");
 static DrawPool queues[2];
 DrawPool *data_02103d6c[2]={queues,queues+1};
+#ifdef GX_MAP_QUEUE
+char *SpriteList_GetAffine(int engine,int index) {
+    if ((unsigned)(engine-1)>1 || (unsigned)index>=32) abort();
+    return (char *)&queues[engine-1].out[index*4];
+}
+#endif
 extern void func_02005ca0(int),func_02005e20(int);
 extern Sprite *func_02005dac(int,int);
 void func_02005d0c(int which) {
@@ -463,6 +486,32 @@ int match_scroll_layer(unsigned layer,const u16 *expected) {
         u16 colour=65535;
         scroll_sample(bg,i%256,i/256,&colour);
         if (colour!=expected[i]) return 0;
+    }
+    return 1;
+}
+#endif
+
+
+#ifdef GX_PLACEMENT_TEST
+int check_obj_affine(void) {
+    extern char *SpriteList_SetAffine(int,int,int,int,int,int *);
+    for (int s=0;s<2;s++) for (int i=0;i<32;i++) {
+        int m[4],u,v;
+        char *p=SpriteList_SetAffine(s+1,i,4096,4096,(i&1)*16384,m);
+        if (p!=(char *)queues[s].out+32*i) return 0;
+        unsigned char *dst=host_oam+1024*s+32*i;
+        unsigned char original[32];
+        memcpy(original,dst,32);
+        memcpy(dst,p,32);
+        for (int y=0;y<16;y++) for (int x=0;x<16;x++) {
+            int ok=sample_object(s,256,512*i,16,16,x,y,&u,&v);
+            if (i&1) {
+                if (ok!=(x!=0) || u!=y || v!=16-x) return 0;
+            } else if (!ok || u!=x || v!=y) return 0;
+            int a,b;
+            if (sample_object(s,768,512*i,16,16,x+8,y+8,&a,&b)!=ok || a!=u || b!=v) return 0;
+        }
+        memcpy(dst,original,32);
     }
     return 1;
 }

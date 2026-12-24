@@ -25,7 +25,6 @@ extern int func_02006194(void);
 #define Ov000_ChangeBackground func_ov000_021af4d8
 #define Ov000_SetAmbience func_ov000_021b1910
 #define Ov000_StopLoopSound func_ov000_021b1888
-#define Ov011_ShowChoiceText() trigger_missing("free choice text")
 #undef REG_BG3CNT
 #undef REG_BG0CNT
 #define REG_BG3CNT (*(volatile u16 *)(host_io+14))
@@ -66,3 +65,31 @@ static int load_navigation(MapWork *m) {
     }
     return 1;
 }
+
+extern char *func_0202c0c0(int),*func_ov000_021b1e40(char *);
+extern void func_ov000_021add44(char *,int),func_ov000_021ab740(int,int);
+extern void func_ov000_021ab520(int,int),func_ov000_021ab564(int,int),func_ov000_021ab5ac(int,int);
+extern void func_ov000_021af420(void);
+extern int func_ov000_021af378(void),func_ov000_021af47c(void),func_ov000_021ab6cc(void);
+extern int func_ov000_021ae48c(void),func_0201397c(int);
+extern unsigned func_ov000_021ae4ac(void);
+#define GameText_Get func_0202c0c0
+#define Ov000_DrawText func_ov000_021add44
+#define Ov000_FillInNames func_ov000_021b1e40
+#define Ov000_AddBrightPlanes func_ov000_021ab520
+#define Ov000_RemoveBrightPlanes func_ov000_021ab564
+#define Ov000_SetBrightness func_ov000_021ab5ac
+#define Ov000_HideWindow func_ov000_021af420
+#define Ov000_IsWindowMoving func_ov000_021af378
+#define Ov000_IsBackgroundChanging func_ov000_021af47c
+#define Ov000_FadeOut func_ov000_021ab740
+#define Ov000_IsFadeOver func_ov000_021ab6cc
+#define Ov000_IsMenuDone func_ov000_021ae48c
+#define Ov000_GetMenuChoice func_ov000_021ae4ac
+#define Time_GetPartOfDay func_0201397c
+
+static NextAreas directions;
+static u8 spot_texts[6],place_texts[6];
+#define gOv011_NextAreas directions
+#define gOv011_SpotTexts spot_texts
+#define gOv011_PlaceTexts place_texts

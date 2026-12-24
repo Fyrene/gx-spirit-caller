@@ -65,11 +65,25 @@ int GraphicsLoad_Run(BackgroundLoad *b) {
 #include "../src/overlay000/Ov000_SetButtonState.c"
 #include "../src/overlay000/Ov000_SetMenuLoader.c"
 #include "../src/overlay000/Ov000_IsPenOnButton.c"
-#include "../src/overlay011/ov011_buttons.c"
+
 #include "../src/overlay011/gOv011_AreaDistances.c"
 #define NNS_G2dTickCellAnimation map_tick
 #include "island_calls.h"
 #include "people_calls.h"
+#define gOv011_ButtonSprites (gOv011_Map.buttonSprites)
+#include "build/map_buttons.inc"
+#undef gOv011_NextAreas
+#include "../src/overlay011/ov011_map_tables.c"
+static int bind_buttons(MapWork *map) {
+    int i;
+    Ov000Button *button;
+    for (i=0;i<8;i++) {
+        map->buttonSprites[i]=map_animation(1,i);
+        if (!map->buttonSprites[i]) return 0;
+    }
+#include "build/map_controls.inc"
+    return 1;
+}
 #include "../src/overlay011/Ov011_AnimatePeople.c"
 #include "../src/overlay011/gOv011_SpotPictures.c"
 extern void func_ov000_021af560(int,int,int);
@@ -80,7 +94,7 @@ extern unsigned func_0201b6e4(int);
 #define SPOT_PICTURE(area,spot) gOv011_SpotPictures[(area)-1][(spot)-1]
 static u8 place_pictures[1+AREAS][AREA_PLACES];
 _Static_assert(sizeof(place_pictures)==48 && sizeof(gOv011_SpotPictures)==80,"EUR picture rows");
-extern int load_picture_tables(void *,const void *);
+extern int load_picture_tables(void *,const void *,void *,void *,void *);
 #undef PLACE_PICTURE
 #define PLACE_PICTURE(area,index) place_pictures[area][index]
 #include "../src/overlay011/ov011_places.c"
@@ -102,10 +116,9 @@ extern int func_02018b48(void),func_02036590(unsigned,int);
 #define Sound_FadeOut func_02036590
 #define Sound_GetStatus(id) trigger_missing("radar sound status")
 #define Sound_SetPitch(...) trigger_missing("radar sound pitch")
-#define SpriteList_SetAffine(...) do { trigger_missing("radar arrow affine"); return; } while (0)
 #include "../src/overlay011/ov011_radar.c"
 #include "../src/overlay011/ov011_goal.c"
-#include "../src/overlay011/ov011_input.c"
+#include "build/map_input.inc"
 #include "../src/overlay011/ov011_time_bar.c"
 static char *backgrounds[AREAS+1];
 #define gOv011_BackgroundPaths backgrounds
@@ -119,6 +132,8 @@ extern void func_ov000_021ad660(int),func_ov000_021b18c8(int);
 
 #undef SPOT_PATH
 #define SPOT_PATH(area,spot) spot_path(area,spot)
+extern void Ov000_DropRestOfText(void),Ov000_SetPortraitsTalking(int,int);
+#include "../src/overlay011/Ov011_ShowChoiceText.c"
 #include "../src/overlay011/ov011_choice.c"
 #undef Ov011_FindPathToSlot
 #undef Ov011_ShowPicture
@@ -398,13 +413,13 @@ extern void close_grid_owner(void);
 int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
     transfer(0);
     MapWork *m=&gOv011_Map;
-    if (!load_map_areas(native_areas) || !load_picture_tables(place_pictures,gOv011_SpotPictures) ||
-        !check_area_colours())
+    if (!load_map_areas(native_areas) || !load_picture_tables(place_pictures,gOv011_SpotPictures,&directions,spot_texts,place_texts) ||
+        __builtin_memcmp(&directions,&gOv011_NextAreas,sizeof directions) || !check_area_colours())
         return trigger_missing("area picture tables");
     if (m->view!=VIEW_AREA || !mask || !walk || !valid_area_hit(File_Load(mask,4,0)) ||
         !File_Load(walk,4,0) || !prepare_grid_owner(m,&m->allocator,walk))
         return trigger_missing("area grid ownership");
-    if (!bind_people(m)) return trigger_missing("map sprite banks");
+    if (!bind_buttons(m) || !bind_people(m)) return trigger_missing("map sprite banks");
     if (!prepare_buildings(m)) return trigger_missing("area building files");
     Ov011_LoadPlaceSprites(m->area);
     Ov011_FindOpenPlaces(m->area);
@@ -503,4 +518,27 @@ void native_place_at_dorm(void) {
         trigger_missing("dorm arrival state");
     else
         route_report(m->area,m->playerArea,m->highlight,m->goalStep,m->pathLength,m->pathTime);
+}
+
+#undef REG_BG2CNT
+#define REG_BG2CNT (*(volatile u16 *)(host_io+12))
+#include "../src/overlay011/ov011_button_state.c"
+#include "../src/overlay011/ov011_phases.c"
+
+void native_set_phase(int phase) {
+    transfer(0);
+    Ov011_SetPhase(phase);
+    transfer(1);
+}
+extern int func_ov011_021cffe4(void);
+int native_update_phase(void) {
+    transfer(0);
+    MapWork *map=&gOv011_Map;
+    if (map->phase==PHASE_ARRIVAL) return func_ov011_021cffe4();
+    if (map->phase!=PHASE_CHOOSING) return trigger_missing("map phase");
+    Ov011_UpdateButtons();
+    Ov011_ReadInput();
+    int over=Ov011_UpdateChoosing();
+    transfer(1);
+    return over;
 }

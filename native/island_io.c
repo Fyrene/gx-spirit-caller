@@ -51,11 +51,12 @@ int load_map_areas(void *dst) {
     fclose(f);
     return ok;
 }
-int load_picture_tables(void *places,const void *spots) {
+int load_picture_tables(void *places,const void *spots,void *directions,void *texts,void *names) {
     unsigned char check[80];
     FILE *f=fopen("pictures.bin","rb");
     if (!f) return 0;
     int ok=fread(places,48,1,f)==1 && fread(check,sizeof check,1,f)==1 &&
+           fread(directions,20,1,f)==1 && fread(texts,6,1,f)==1 && fread(names,6,1,f)==1 &&
            fgetc(f)==EOF && !memcmp(check,spots,sizeof check);
     fclose(f);
     return ok;
