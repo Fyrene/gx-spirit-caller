@@ -55,3 +55,24 @@ for label,n in edges.most_common():
     print(f'{label:36} {fixed[label]}/{counts[label]} compiled, {n} import references')
 print('imports',len(old),len(new),'blocked',len(blocked(old)),len(blocked(new)),
       'compiled',sum(fixed.values()),'of',sum(counts.values()),'new failures',sorted(blocked(new)-blocked(old)))
+
+# COFF counts include native bridge functions. Report them separately.
+import json
+for root in (base,now):
+    units=json.loads((root/'units.json').read_text())
+    with (root/'variants.tsv').open() as f:
+        adapted={Path(r['original']).name for r in csv.DictReader(f,delimiter='\t')}
+    compiled={k for k,v in units.items() if v['compiled']}
+    functions={x for k in compiled for x in units[k].get('functions',())}
+    bridges={x for x in functions if x.startswith('filter_func_ov002_') or x.startswith('filter_Ov002_')}
+    print(root, 'objects',len(compiled),'of',len(units),'compiled without variant',len(compiled-adapted),
+          'global functions',len(functions),'including selection bridges',len(bridges))
+    if root==base:
+        previous=compiled
+        old_functions=functions
+    else:
+        print('new units',len(compiled-previous),'lost units',sorted(previous-compiled),
+              'new globals excluding selection bridges',len(functions-old_functions-bridges),
+              'lost globals',sorted(old_functions-functions))
+print('imports gone',len(old.keys()-new.keys()),'introduced',sorted(new.keys()-old.keys()))
+print('outstanding by category',Counter(v['category'] for v in new.values()))

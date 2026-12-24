@@ -17,7 +17,48 @@ extern int *Ov002_GetChosenListCard(void);
 extern void *Ov002_GetCardWordByCopy(int),*Ov002_GetCardWord(int,int,int);
 extern unsigned Ov002_FindCard(unsigned);
 extern int func_ov002_0226db7c(int,int),Ov002_CountInHand(int,int);
+extern int Ov002_IsTargetStillThere(void *,int,int *);
+extern unsigned short Ov002_GetTargetSlot(void *,int);
+extern unsigned short data_ov002_022ce720[];
+extern unsigned data_ov002_022d0250[];
+static int check_targets(void) {
+    unsigned short node[10]={0};
+    node[9]=127;
+    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    for(int side=0;side<2;side++) for(int zone=0;zone<=10;zone++) {
+        Ov002CardWord *card=&data_ov002_022cf16c.players[side].slots[zone].card;
+        card->player=side^1;
+        card->index=7+zone;
+        int copy=2*card->index+card->player;
+        for(int i=0;i<133;i++) {
+            unsigned short *slot=i<5?node+4+i:data_ov002_022ce720+((127+i-5)%128);
+            *slot=side|(zone<<1)|(copy<<5)|((i&3)<<14);
+            int packed=side|(zone<<8),out=-1;
+            node[3]=(i+1)<<((i&1)*8);
+            data_ov002_022d0250[copy]=(i&3)<<13;
+            card->id=501;
+            REQUIRE(Ov002_GetTargetSlot(node,i)==packed);
+            REQUIRE(Ov002_IsTargetStillThere(node,i,&out) && out==packed);
+            data_ov002_022d0250[copy]^=1<<13;
+            REQUIRE(!Ov002_IsTargetStillThere(node,i,NULL));
+            data_ov002_022d0250[copy]^=1<<13;
+            card->index++;
+            REQUIRE(!Ov002_IsTargetStillThere(node,i,NULL));
+            card->index--;
+            node[3]=i;
+            REQUIRE(!Ov002_IsTargetStillThere(node,i,NULL));
+            node[3]=i+1;
+            card->id=0;
+            REQUIRE(!Ov002_IsTargetStillThere(node,i,NULL));
+            *slot=0;
+            data_ov002_022d0250[copy]=0;
+        }
+    }
+    puts("2926 local and wrapped targets, count, identity, state and empty slots OK");
+    return 1;
+}
 int check_card_query(void) {
+    REQUIRE(check_targets());
     struct { DuelBackgroundLoad load; unsigned long long guard; } block;
     memset(&block,255,sizeof block);
     REQUIRE(!DuelBackground_Init(&block.load));

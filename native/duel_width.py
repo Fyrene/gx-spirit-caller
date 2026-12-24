@@ -154,6 +154,14 @@ for p in sorted(root.glob('*.c')):
         s=s.replace('void *self','int self').replace('void *arg1','int arg1')
     if p.stem=='func_ov002_02297c80':
         s=s.replace('void *thing','int thing')
+    # Slot bytes are addressed relative to a native owner, not the low
+    # word of its address. The optional result is a full int or NULL.
+    if p.stem=='Ov002_IsTargetStillThere':
+        s=s.replace('unsigned base;', 'char *base;')
+        s=s.replace('offset + (unsigned)data_ov002_022cf16c','data_ov002_022cf16c + offset')
+    if 'Ov002_IsTargetStillThere(' in s:
+        s=re.sub(r'(extern int Ov002_IsTargetStillThere\([^,;]+,\s*int \w+,\s*)int \w+\);',
+                 r'\1int *out);',s)
     s=duel_display.adapt(p.stem.removeprefix('func_ov002_'),s)
     s=duel_selection.adapt(p,s,targets)
     if before!=s:publish(p,s)

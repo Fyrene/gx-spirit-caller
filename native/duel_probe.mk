@@ -93,3 +93,6 @@ width-report:
 common += ../src/main/IsValue12D3Or147E.c build/duel_genre.c build/width-abi/func_ov002_021b87f8.c ../src/overlay002/Ov002_CanActivateRoyalOppression.c
 
 slot_family += Ov002_CountSlotsWhere func_ov002_02257888
+
+slot_family += Ov002_GetTargetSlot
+common += build/width-abi/Ov002_IsTargetStillThere.c
