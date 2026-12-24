@@ -81,3 +81,11 @@ query_variant ?= --variant build/width-abi
 width-baseline: query_out = build/pre-width
 width-baseline: query_variant =
 width-baseline: shared-inventory
+
+slot_family += Ov002_CountInHand func_ov002_0226daec func_ov002_02270ca8 Ov002_SlotMatchesCardId func_ov002_021c23ac Ov002_GetRemoveInsteadMask
+common += build/width-abi/func_ov002_0226db7c.c
+.PHONY: width-report
+width-report:
+	$(MAKE) -f duel_probe.mk width-baseline
+	$(MAKE) -f duel_probe.mk shared-inventory
+	python3 -B duel_causes.py

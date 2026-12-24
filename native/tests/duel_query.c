@@ -15,6 +15,7 @@ extern int *Ov002_GetChosenListCard(void);
 #define REQUIRE(x) do { if (!(x)) { fprintf(stderr,"query line %d %s\n",__LINE__,#x);return 0;} } while(0)
 extern void *Ov002_GetCardWordByCopy(int),*Ov002_GetCardWord(int,int,int);
 extern unsigned Ov002_FindCard(unsigned);
+extern int func_ov002_0226db7c(int,int),Ov002_CountInHand(int,int);
 int check_card_query(void) {
     int key=0x1051;
     int idx=func_ov002_02253638(key);
@@ -66,6 +67,21 @@ int check_card_query(void) {
         }
     }
     REQUIRE(!Ov002_GetCardWordByCopy(255));
+    for(int side=0;side<2;side++) {
+        memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+        Ov002Player *p=data_ov002_022cf16c.players+side;
+        p->hand[0].id=p->hand[1].id=0x15a3;
+        p->slots[2].card.id=0x1522;
+        REQUIRE(!func_ov002_0226db7c(side,0x1895));
+        p->handCount=2;
+        REQUIRE(Ov002_CountInHand(side,0x15a3)==2);
+        REQUIRE(!func_ov002_0226db7c(1-side,0x1895));
+        REQUIRE(func_ov002_0226db7c(side,0x1895)==1);
+        REQUIRE(!func_ov002_0226db7c(side,0x1894));
+        p->slots[2].card.id=0;
+        REQUIRE(!func_ov002_0226db7c(side,0x1895));
+    }
+    puts("Both hand gates and field selection with absent and present cards OK");
     puts("30 original copy lookups across 5 zones, both owners and missing key OK");
     puts("Original activation, list count, rank and cursor on both sides OK");
     return 1;

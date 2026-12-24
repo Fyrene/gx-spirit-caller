@@ -105,6 +105,16 @@ for p in sorted(root.glob('*.c')):
             s=re.sub(r'(Ov002_SendHandCardToGrave\([^;\n]+, *)\(void \*\)',r'\1',s)
         if fn in ('AddDeckCardToHand','DestroyHandCard'):
             s=re.sub(r'('+f+r'\([^;\n]+, *)\(int\)(?=&|Ov002_GetChosenListCard|val\b|v\b)',r'\1',s)
+    if p.stem in ('func_ov002_0226db7c','func_ov002_0226f4dc'):
+        s=s.replace('0226db7c(void *arg0','0226db7c(int arg0')
+        for fn in ('Ov002_CountInHand','func_ov002_0226daec'):
+            s=s.replace(fn+'(void *a,',fn+'(int a,')
+    if p.stem=='func_ov002_021d7c88':
+        s=s.replace('void *self,','int self,').replace('extern int Ov002_GetCardWord','extern void *Ov002_GetCardWord')
+    # All three callers pass a context even though the hit gate ignores it.
+    s=s.replace('022a8694(int unused0)','022a8694(char *unused0)')
+    if p.stem=='func_ov002_022bca80':
+        s=s.replace('func_02037dc0(int modeArg, void *arg1, void *arg2)','func_02037dc0(int modeArg, int arg1, int arg2)')
     if before!=s:publish(p,s)
 print('list argument declarations',len(converted))
 # The caller passes an effect pointer. This tail call drops it on both ABIs.
