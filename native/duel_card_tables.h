@@ -23,3 +23,6 @@ void CardData_Free(void);
 char *Card_GetName(int);
 char *DialogText_Get(int);
 unsigned short Card_GetIndex(int);
+void *Card_GetData(int id);
+unsigned int Card_GetId(int index);
+unsigned short Card_GetSortOrder(int id);

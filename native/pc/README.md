@@ -75,3 +75,16 @@ positions des deux tables et des quatre entiers du gestionnaire.
 Le test autonome vérifie blocage, saturation, changement de joueur et
 ordre des mots. Le parcours isolé atteint la demande 25 du joueur 0.
 Le gestionnaire complet et le transport réseau restent hors service.
+
+## Tables communes des cartes
+
+Le build autonome et le build mixte compilent directement
+card_assets.c, card_lookup.c et card_readers.c depuis native. Ces 13
+fonctions utilisent le même propriétaire DuelCardTables. Les interfaces
+du système de fichiers et de gestion mémoire restent à fournir lors
+de la liaison d'une application. Les déclarations FS et cache viennent
+des en-têtes du dépôt. La cible fx de duel_probe.mk vérifie le cycle
+de vie, les descriptions et les dialogues français avec la ROM privée.
+Les outils duel_card_tables.py et duel_readers.py extraient les données
+de test et adaptent encore certains appelants de la sonde. Ils ne
+produisent plus les chargeurs ni les lecteurs C.

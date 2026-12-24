@@ -77,10 +77,6 @@ int duel_texture_ready(void) {
         s->end==0x40000 && s->arg==0x3000 && s->flags==0x10000 && s->source==0 && s->length==s->size;
 }
 ''')
-s=(out/'card-readers.c').read_text()
-s=once(s,'DuelCardTables *gCardData;', 'extern DuelCardTables *gCardData;')
-s=once(s,'int data_0219a948[256];','extern int data_0219a948[256];')
-(out/'duel-readers.c').write_text(s)
 # The original dispatcher reads index 0 during initialisation. Bind only
 # this verified prefix. The host refuses to dispatch an unbound index.
 steps=(out/'duel-steps.c').read_text()
