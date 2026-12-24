@@ -1,8 +1,11 @@
 # GX Spirit Caller EUR sur Windows x64
 
+> Branche expérimentale 34a5ddd1a. Commencer par [COMPARAISON.md](COMPARAISON.md).
+> Les instructions historiques ci-dessous concernent la branche stable.
+
 Le port natif démarre au titre français sans sauvegarde. Il exécute le C de
 l’overlay 18, le choix « Nouveau jeu », le fondu de sortie, le changement
-de scène, le dialogue en mer, la création et la reprise jusqu’au premier choix de CH01_3_0. Valider
+de scène, le dialogue en mer, la création et la reprise jusqu’au changement de vue de CH01_3_0 après le premier choix. Valider
 avec A une fois le curseur visible. Le reste du jeu est incomplet.
 Une commande non prise en charge peut interrompre la progression.
 
@@ -343,11 +346,9 @@ Il démarre la VM au PC 67 du vrai script, hors du parcours jouable.
   Les deux animations du curseur et les huit animations des boutons ont
   des emplacements natifs distincts. Le banc charge et libère les banques
   trois fois, sans reproduire les attentes de lecture de la cartouche.
-- La commande 9 reste absente du parcours normal. Le raccord demande encore
-  la synchronisation des champs partagés à +0x2a4 avec `window.c`, la
-  sélection du rappel selon le mode de carte, la mise à jour de la ligne
-  sélectionnée par `021b0b44`, la composition BG2/BG3 et des sprites de
-  l’écran principal. Les tests isolés ne prouvent pas la parité visuelle.
+- Le parcours normal exécute maintenant la commande 9 en mode 0.
+  Les tests isolés ne prouvent pas la parité visuelle de la composition
+  des deux écrans. Voir les résultats du parcours complet ci-dessous.
 
 Pour rejouer la référence des deux branches et comparer le mouvement du
 curseur avec les deux exécutables isolés, utiliser le même cœur que pour le titre.
