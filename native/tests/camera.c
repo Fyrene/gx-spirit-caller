@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <string.h>
+#include "camera_ports.h"
+struct Vec { int x,y,z; };
+extern void G3i_OrthoW_(int,int,int,int,int,int,int,int,int *);
+extern void G3i_PerspectiveW_(int,int,int,int,int,int,int,int *);
+extern void G3i_LookAt_(struct Vec *,struct Vec *,struct Vec *,int,int *);
+typedef struct Obj {
+    int m[12],mtx2[12];
+    char pad[0xac-0x60];
+    void (*onInit)(struct Obj *);
+} Obj;
+extern int func_02010eb8(Obj *);
+#define CHECK(x) do { if (!(x)) { fprintf(stderr,"camera failure %d\n",__LINE__); return 1; } } while(0)
+typedef struct {
+    char pad[0x68]; struct Vec eye,target,up,offset; char gap[0x36];
+    unsigned short active:1, rest:15;
+} Camera;
+extern int func_02023a68(Camera *);
+extern void func_0208b300(int *,int *);
+extern void MTX_TransApply44(int *,int *,int,int,int);
+extern int data_02186b00[12];
+/* Test-only backing for the two original accessors. */
+_Alignas(16) char data_0218fd10[2*0xb8];
+_Alignas(16) unsigned char gScriptShared[0x3478+48];
+int check_camera(void) {
+    Obj o={0};
+    CHECK(func_02010eb8(&o)==1 && !memcmp(o.m,o.mtx2,sizeof o.m));
+    CHECK(o.m[0]==32768 && o.m[4]==-37449 && o.m[8]==-4096);
+    int m[16];
+    for (int scale=2048;scale<=8192;scale*=2) {
+        int expected[]={scale,0,0,0,0,scale,0,0,0,0,-scale,0,0,0,-2*scale,scale};
+        G3i_OrthoW_(4096,-4096,-4096,4096,4096,12288,scale,1,m);
+        CHECK(!memcmp(m,expected,sizeof m) && !memcmp(m,camera_projection(),sizeof m));
+        int p[]={scale/2,0,0,0,0,scale,0,0,0,0,-2*scale,-scale,0,0,-3*scale,0};
+        G3i_PerspectiveW_(2048,2048,8192,4096,12288,scale,0,m);
+        CHECK(!memcmp(m,p,sizeof m) && !memcmp(expected,camera_projection(),sizeof m));
+        G3i_PerspectiveW_(2048,2048,8192,4096,12288,scale,1,NULL);
+        CHECK(!memcmp(p,camera_projection(),sizeof m));
+    }
+    struct Vec eye={4096,8192,12288},up={0,4096,0},target={4096,8192,0};
+    int view[]={4096,0,0,0,4096,0,0,0,4096,-4096,-8192,-12288};
+    G3i_LookAt_(&eye,&up,&target,1,m);
+    CHECK(!memcmp(view,m,sizeof view) && !memcmp(view,camera_view(),sizeof view));
+    int transpose[]={1,2,3,4,5,6,7,8,9,10,11,12};
+    int wanted[]={1,4,7,2,5,8,3,6,9,0,0,0};
+    func_0208b300(transpose,transpose);
+    CHECK(!memcmp(transpose,wanted,sizeof wanted));
+    Camera cam={.eye={-256,512,768},.target={-256,512,0},.up={0,4096,0},.offset={256,0,0}};
+    CHECK(func_02023a68(&cam)==1 && !memcmp(view,camera_view(),sizeof view));
+    cam.active=1;
+    CHECK(func_02023a68(&cam)==1 && cam.eye.x==-256 && cam.offset.x==256);
+    view[9]=0;
+    CHECK(!memcmp(view,camera_view(),sizeof view));
+    CHECK(!memcmp(view,data_0218fd10,48) && !memcmp(view,data_0218fd10+48,48));
+    view[10]=view[11]=0;
+    CHECK(!memcmp(view,data_02186b00,48) && !memcmp(view,gScriptShared+0x3478,48));
+    CHECK(camera_projection()[11]==-4096 && camera_projection()[5]==7094);
+    for (int i=0;i<16;i++) CHECK(camera_texture()[i]==(i%5==0 ? 4096 : 0));
+    int identity[16]; memcpy(identity,camera_texture(),sizeof identity);
+    MTX_TransApply44(identity,m,1024,2048,4096);
+    CHECK(!memcmp(m,identity,48) && m[12]==1024 && m[13]==2048 && m[14]==4096 && m[15]==4096);
+    puts("OK scene camera, in-place transpose, texture identity and translation");
+    puts("OK original ortho caller, perspective, view and matrix load destinations");
+    return 0;
+}

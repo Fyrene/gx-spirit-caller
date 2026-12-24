@@ -24,7 +24,6 @@ extern void MTX_RotZ33_(int *,int,int);
 extern void MTX_ScaleApply22(int *,int *,int,int);
 extern void FX_InvAsync(unsigned);
 extern long long FX_GetDivResultFx64c(void);
-void MI_Copy48B(const void *src,void *dst) { memmove(dst,src,48); }
 #include <nitro/mi.h>
 extern void SpriteList_HideAll(int);
 typedef struct { void *first,*second; } Buffers;
@@ -52,7 +51,9 @@ static int check_memory(void) {
 extern int check_duel_storage(void);
 extern int check_fit_tables(void);
 #include "duel_transfers.h"
+extern int check_camera(void);
 int main(void) {
+    CHECK(check_camera()==0);
     CHECK(check_transfers()==0);
     CHECK(check_memory()==0);
     CHECK(check_duel_storage()==0);

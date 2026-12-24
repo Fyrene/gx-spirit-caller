@@ -1,0 +1,8 @@
+#pragma once
+#include <stddef.h>
+void FX_InvAsync(unsigned);
+void camera_load(int mode,const int *values,ptrdiff_t count);
+const int *camera_projection(void);
+const int *camera_view(void);
+void camera_identity(int mode);
+const int *camera_texture(void);

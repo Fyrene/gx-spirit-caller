@@ -1,4 +1,4 @@
-graphics = route_io.c map_bgdt.c ../src/main/GraphicsFile_FindBlock.c ../src/main/GraphicsFile_GetBackgroundTiles.c
+graphics = matrix_copy.c route_io.c map_bgdt.c ../src/main/GraphicsFile_FindBlock.c ../src/main/GraphicsFile_GetBackgroundTiles.c
 src = ../src/overlay011
 units = map_probe.c $(addprefix $(src)/,ov011_scroll.c ov011_hit_map.c ov011_goal.c ov011_input.c gOv011_AreaWidths.c)
 opts = -I../include -I../libs/nitro/include -I../libs/runtime/include -ffunction-sections -fdata-sections -Wl,--gc-sections

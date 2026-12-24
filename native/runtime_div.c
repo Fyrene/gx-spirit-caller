@@ -13,3 +13,9 @@ int Div(int n,int d) {
     if (n==INT32_MIN && d==-1) return INT32_MIN;
     return n/d;
 }
+
+long long _ll_sdiv(long long n,long long d) {
+    if (!d) abort();
+    if (n==INT64_MIN && d==-1) return INT64_MIN;
+    return n/d;
+}

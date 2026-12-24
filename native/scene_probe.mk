@@ -32,7 +32,7 @@ inventory: build/room-abi/paths.c
 		python3 -Bu duel_audit.py -j 4 --root ../src/overlay0$$bank --out build/sdk$$bank \
 			--include scene_sdk --include ../include --include ../libs/nitro/include \
 			--include . --include ../libs/runtime/include --zig "$(ZIG)" --closure \
-			--story-overlay --sdk-support host_fx.c --support scene_allocator.c mi34.c runtime_div.c $$extra \
+			--story-overlay --sdk-support host_fx.c --support scene_allocator.c matrix_copy.c mi34.c runtime_div.c $$extra \
 			>build/story$$bank.log 2>&1; \
 		grep '^{' build/story$$bank.log; \
 	done

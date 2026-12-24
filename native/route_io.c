@@ -12,7 +12,6 @@ void Fill32(int value, void *dst, unsigned size) {
     for (unsigned i=0;i<size;i+=4) memcpy((char *)dst+i,&value,4);
 }
 #endif
-void MI_Copy48B(void *src, void *dst) { memmove(dst,src,48); }
 char gOv011_PathYoubiNcer[48], gOv011_PathYoubiNanr[48];
 char gOv011_PathYoubiNcgr[48], gOv011_PathYoubiNclr[48];
 struct { int m[16]; } gOv000_HermiteMatrix;
