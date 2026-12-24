@@ -68,3 +68,10 @@ Card_HasSameName et 021b3c10. Ils contrôlent les deux mains, les cinq
 zones de monstres, les effets ignorés, la valeur 65535 et l'absence de
 résultat. La sonde mixte appelle 021b04c8 avant le tour. Les différentes
 fins de duel restent à tester en jeu.
+
+reaction.c maintient la file de 32 événements, le changement de joueur
+et la mise en forme des mots du paquet. legacy_duel.c contrôle les
+positions des deux tables et des quatre entiers du gestionnaire.
+Le test autonome vérifie blocage, saturation, changement de joueur et
+ordre des mots. Le parcours isolé atteint la demande 25 du joueur 0.
+Le gestionnaire complet et le transport réseau restent hors service.

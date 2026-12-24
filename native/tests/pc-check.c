@@ -2,6 +2,7 @@
  * writers from overlay 2, with a separate test-owned duel state. */
 #include "duel.h"
 #include "outcome.h"
+#include "reaction.h"
 #include "duel_commands.h"
 #include <string.h>
 #include "input.h"
@@ -103,6 +104,35 @@ static void check_queries(int side)
     CHECK(!Ov002_SlotHasEffect(side, 11, 0x151e));
 }
 
+static void check_reactions(int side)
+{
+    PcReactions q = {.blocked=1, .step=12};
+    pc_queue_reaction(&q, side, 25, 0);
+    CHECK(!q.count && !q.running && q.step == 12);
+    q.blocked = 0;
+    pc_queue_reaction(&q, side, 25, 0xabcdefff);
+    CHECK(q.running == 1 && q.step == 0 && q.player == side && !q.result);
+    CHECK(q.batches == 1 && q.count == 1 && q.kind[0] == 25);
+    q.step = 50;
+    pc_next_responder(&q, side);
+    CHECK(q.running && q.player == 1 - side && !q.step && q.count == 1);
+    q.step = 50;
+    pc_next_responder(&q, side);
+    CHECK(!q.running && !q.count && q.player == side && q.step == 50);
+    pc_queue_reaction(&q, side, 3, 0xabcdefff);
+    CHECK(q.batches == 2 && q.player == 1 - side);
+    q.active = 1;
+    for (int i = 1; i < REACTION_LIMIT; ++i)
+        pc_queue_reaction(&q, side, 4, i);
+    CHECK(q.player == 1 - side && q.value[31] == 31);
+    pc_queue_reaction(&q, side, 23, 0x87654321);
+    CHECK(q.player == 1 - side && q.count == 32 && q.batches == 2);
+    u16 words[97];
+    CHECK(pc_reaction_payload(&q, words) == 97);
+    CHECK(words[0] == 32 && words[1] == 3 && words[2] == 0xefff && words[3] == 0xabcd);
+    CHECK(words[94] == 23 && words[95] == 0x4321 && words[96] == 0x8765);
+}
+
 int main(void)
 {
     CHECK(sizeof(void *)==8);
@@ -111,6 +141,8 @@ int main(void)
     check_selection(1);
     check_queries(0);
     check_queries(1);
-    puts("PC x64 input, selection, hands and effects, both players, original readers OK");
+    check_reactions(0);
+    check_reactions(1);
+    puts("PC x64 input, selection, hands, effects and reactions, both players, original readers OK");
     return 0;
 }

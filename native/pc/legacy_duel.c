@@ -2,6 +2,7 @@
  * themselves have no dependency on the overlay storage manifest. */
 #include "duel_commands.h"
 #include "input.h"
+#include "reaction.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -70,9 +71,34 @@ void pc_queue_hand_departure(int player, Ov002CardWord *card, int flags,
     Ov002_QueueHandCardDeparture(player,(Card *)card,flags,kind,active,mode);
 }
 
-extern struct { unsigned char reserved[0x488]; int pending; } data_ov002_022ce288;
+typedef struct {
+    unsigned char reserved[0x488];
+    int pending;
+    unsigned char gap[0x5cc - 0x48c];
+    PcReactions reactions;
+} LegacyEvents;
+extern LegacyEvents data_ov002_022ce288;
 int func_ov002_02262994(void)
 {
     return pc_draw_phase(&data_ov002_022cf16c,data_ov002_022cd744,
                          &data_ov002_022ce288.pending);
+}
+
+_Static_assert(offsetof(LegacyEvents, reactions.kind) == 0x5dc &&
+               offsetof(LegacyEvents, reactions.value) == 0x5fc &&
+               offsetof(LegacyEvents, reactions.step) == 0x680 &&
+               offsetof(LegacyEvents, reactions.player) == 0x684 &&
+               offsetof(LegacyEvents, reactions.running) == 0x688 &&
+               offsetof(LegacyEvents, reactions.result) == 0x68c, "EUR reaction tables");
+extern void func_ov002_021b1570(int code, int index, void *data, int size);
+
+void func_ov002_02244fe4(int kind, u32 value)
+{
+    int side = data_ov002_022cf16c.turnPlayer;
+    if (data_ov002_022cf16c.linked && data_ov002_022cd744[side] == 2) {
+        u16 words[3] = {(u16)kind, (u16)value, (u16)(value >> 16)};
+        func_ov002_021b1570(9, -1, words, sizeof words);
+        return;
+    }
+    pc_queue_reaction(&data_ov002_022ce288.reactions, side, kind, value);
 }
