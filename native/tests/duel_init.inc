@@ -105,7 +105,7 @@ static void verify_script_pool(void) {
     int replay=getenv("GX_TEST_QUEUE")!=NULL;
     if (replay) {
         extern unsigned char data_02104ce4[];
-        FILE *setup=fopen("duel-start.bin","rb");
+        FILE *setup=fopen(getenv("GX_TEST_MATCHED")?"matched-counter.bin":"duel-start.bin","rb");
         CHECK(setup && fread(data_02104ce4,1,556,setup)==556);
         CHECK(fread((char *)&data_02104f4c+4,1,4,setup)==4);
         CHECK(fgetc(setup)==EOF && !fclose(setup));
@@ -228,6 +228,35 @@ static void verify_script_pool(void) {
         CHECK(advances==152 && !data_ov002_022cf16c[0x1d88]);
         CHECK(!memcmp(data_ov002_022ce950+8,queued+2,16));
         puts("Duel command 1 released by mode 26 after 152 updates, two draws pending");
+        unsigned player=queued[2]>>15;
+        CHECK(player<2);
+        unsigned char *row=data_ov002_022cf16c+player*0x868;
+        unsigned top,second,n;
+        memcpy(&top,row+0x260,4);
+        memcpy(&second,row+0x264,4);
+        memcpy(&n,row+16,4);
+        CHECK(n==40 && !row[12]);
+        CHECK(Ov002_RunCommandQueue()==1 && data_ov002_022ce950[0x810]==1);
+        CHECK(Ov002_RunCommandQueue()==1 && data_ov002_022ce950[0x810]==2);
+        CHECK(!memcmp(row+0x120,&top,4) && !memcmp(row+0x260,&second,4));
+        CHECK(row[12]==1 && row[16]==n-1 && data_ov002_022ce950[0x808]==1);
+        memcpy(&mode,data_ov002_022d1b7c+0xc54+8,4);
+        CHECK(mode==12 && !trigger_failed());
+        const unsigned char *queue=data_ov002_022ce950,*display=data_ov002_022d1b7c+8;
+        const unsigned char *board=(unsigned char *)data_ov002_022d1400,*duel=data_ov002_022cf16c;
+        const unsigned char *snapshot[]={queue,queue+4,queue+0x808,queue+0x80c,queue+0x810,
+            duel+0x1d88,display+0xc54,display+0xc60,display+0xc64,board,board+8,
+            duel+12,duel+16,duel+0x868+12,duel+0x868+16,duel+0x120,duel+0x260,
+            display+0xc5c,display+0xc8c,display+0xc90,display+0xc94,
+            display+0xc98,display+0xc9c,display+0xca0};
+        printf("first-draw");
+        for (unsigned i=0;i<sizeof snapshot/sizeof *snapshot;i++) {
+            unsigned v;
+            memcpy(&v,snapshot[i],4);
+            printf(" %u",v);
+        }
+        puts("");
+        printf("Duel first draw player %u card %u mode %d\n",player,top,mode);
     }
     puts("Duel 104 original banner updates and HUD handoff OK");
     puts("Duel 77 card commands, 112 independent PC slots and overflow OK");

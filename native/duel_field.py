@@ -57,8 +57,11 @@ void func_ov002_022a57b8(int *p,unsigned state,int index) {
     # touches integer fields after the asserted c34 member.
     s=(ov/'func_ov002_022b809c.c').read_text()
     s=once(s,'int func_ov002_022b809c(char *p,','static inline __attribute__((always_inline)) int display(char *p,')
-    (out/'field-display.c').write_text('#include <stdlib.h>\n'+s+'''
+    s=once(s,'Script_Close(((void **)(p+0xd50))[C(0xc6a).side]);',
+           'fprintf(stderr,"Unbound active message Script_Close\\n"); abort();')
+    (out/'field-display.c').write_text('#include <stdio.h>\n#include <stdlib.h>\n'+s+'''
 int func_ov002_022b809c(void *p,int mode,int value) {
+    if (mode==12 && value==0) return display((char *)p+2*(sizeof(void *)-4),12,0);
     if (mode!=26 || value!=0) abort();
     return display((char *)p+2*(sizeof(void *)-4),26,0);
 }
