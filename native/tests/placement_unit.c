@@ -182,6 +182,16 @@ int main(void) {
     CHECK(check_room_init());
     extern int event_open(void),check_room_camera(void);
     CHECK(event_open());
+    extern int trigger_text(void),func_ov000_021b142c(void);
+    data_02104f4c.language=3;
+    memset(vm_ram+4,0x55,0x1fd4);
+    vm_ram[3]=17;
+    vm_ram[0x1fd8]=23;
+    CHECK(trigger_text() && func_ov000_021b142c());
+    CHECK(vm_ram[3]==17 && vm_ram[0x1fd8]==23);
+    for (unsigned i=4;i<0x1fd8;i++) CHECK(vm_ram[i]==(i==0x1fc2 ? 8 : 0));
+    CHECK(trigger_text() && func_ov000_021b142c());
+    puts("Two original script initializations, interpreter flags and VM bounds OK");
     check_room_layers();
     extern int check_story_window(void);
     CHECK(check_story_window());
