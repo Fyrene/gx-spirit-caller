@@ -49,6 +49,35 @@ static unsigned run_case(int chapter,int part,int day,int slot,unsigned long lon
 }
 extern void func_02013b4c(int *);
 extern int *story_place_bits(void);
+extern void func_02013c64(int *);
+extern unsigned Save_GetSchoolLevel(void);
+static void check_chapter_three(void) {
+    unsigned char *sys=native_save_base()+12;
+    for (int part=1;part<=6;part++)
+    for (int day=0;day<7;day++)
+    for (int result=0;result<2;result++) {
+        memset(&data_02104f4c,0,sizeof data_02104f4c);
+        data_02104f4c.chapter=3;
+        data_02104f4c.part=part;
+        sys[0x8d8]=1;
+        sys[0x8d4]=day;
+        sys[0x8d6]=0x6a;
+        sys[0x8d7]=4;
+        sys[0x8d1]=result<<4;
+        sys[0x924]=part==3?2:1;
+        native_save_base()[0xa52]=day;
+        CHECK(Save_GetSchoolLevel()==(unsigned)day);
+        SysWork_SetTime(0);
+        int dst[4]={0,0,-1,part==5?5:4};
+        func_02013c64(dst);
+        int expected=0x30000+256*part;
+        if (part==3) expected+=1+result;
+        if ((part==1 && (day<1 || day>5)) || (part==4 && (day<1 || day>4))) expected=-1;
+        CHECK(dst[2]==expected);
+        if (part==1) CHECK(sys[0x924]==3);
+    }
+    puts("84 chapter 3 trigger cases verified");
+}
 static void check_story(void) {
     unsigned char *sys=native_save_base()+12;
     for (int enabled=0;enabled<=1;enabled++)
@@ -230,6 +259,7 @@ int main(void) {
         if (n>max) max=n;
     }
     CHECK(max>1);
+    check_chapter_three();
     check_story();
     check_backgrounds();
     extern int check_room_init(void);

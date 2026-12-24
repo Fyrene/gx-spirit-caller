@@ -77,3 +77,5 @@ adapt('func_02019820',{'Duelist_GetDuelCount(void *)':'Duelist_GetDuelCount(int)
     'func_02019820(void *arg0)':'func_02019820(int arg0)'})
 adapt('Duelist_GetDuelCount',{'Duelist_GetPerson(void *)':'Duelist_GetPerson(int)',
     'Duelist_GetDuelCount(void *o)':'Duelist_GetDuelCount(int o)'})
+adapt('Save_GetSchoolLevel',{'extern char data_0210594c[];':
+    f'#define data_0210594c ((char *)native_save_base()+{save_offset("data_0210594c")})'})

@@ -6,7 +6,7 @@ def source(area,code):
     return next(Path("../src/"+area).glob("*_"+code+".c")).read_text()
 def emit(name,s,missing=()):
     if island and name=='020186c8':
-        missing=[x for x in missing if x!='02013b4c']
+        missing=[x for x in missing if x not in ('02013b4c','02013c64')]
     elif island and name=='ov011_021d0938':
         missing=[]
         for code,provider in [('020139fc','SysWork_AddTime'),

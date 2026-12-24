@@ -7,12 +7,12 @@ include g3.mk
 vpath NNS_G3dGlbInit.legacy_sp3.c build
 # Address-bearing extern declarations have local views. Remaining providers
 # are complete original main units. Reuse existing replay definitions by EUR name.
-placement_views = func_0201b82c func_020198ec func_02019820 Duelist_GetDuelCount Mail_Get Mail_ClearDayMarks Mail_HasUnread Mail_TakeNew Area_PickDuelists func_0201a044 Spirit_IsObtained Spirit_GetEffect DuelistSpot_Find
+placement_views = Save_GetSchoolLevel func_0201b82c func_020198ec func_02019820 Duelist_GetDuelCount Mail_Get Mail_ClearDayMarks Mail_HasUnread Mail_TakeNew Area_PickDuelists func_0201a044 Spirit_IsObtained Spirit_GetEffect DuelistSpot_Find
 placement_inputs = $(addprefix ../src/main/,$(addsuffix .c,$(placement_views)))
 build/ambience.inc $(addprefix build/,$(addsuffix .c,$(placement_views))) &: ../src/overlay000/Ov000_UpdateAmbience.c placement.py $(placement_inputs) ../config/eur/arm9/symbols.txt
 	python3 -B placement.py
 $(foreach v,$(placement_views),$(eval vpath $(v).c build))
-placement_units = StoryEvent_Prepare func_02018a2c StoryEvent_CheckGoHome StoryEvent_CheckGoToSchool SysWork_IsWeekday SysWork_GetPointDistance SysWork_GetDuelResult func_0201a0e0 Duelist_GetMissingItems func_02019f94 func_02018dcc func_020197ac func_02019898 func_02018d98 func_02019858 Duelist_ListClosetItems SysWork_CanSleep $(placement_views) func_02013b4c func_0201b690 FX_Atan2Idx.legacy data_020c3084 Area_ClearAllDuelists Area_PlaceAllDuelists Area_PlaceDuelists SysWork_SetVisitEventSeen MapPlace_GetOpenNow MapPlace_GetBit SysWork_GetNextMapMark SysWork_HasMapMark func_0201ac60 Story_GetChapter Story_GetPart Story_GetPhase SysWork_GetTimeSlot Time_GetSlot Time_GetSlotBit Weekday_IsMondayToFriday data_020b5b80 data_020b5a8c func_020139d4 func_0201a0b8 func_0201ada0
+placement_units = SysWork_IsMondayToThursday func_02013c64 StoryEvent_Prepare func_02018a2c StoryEvent_CheckGoHome StoryEvent_CheckGoToSchool SysWork_IsWeekday SysWork_GetPointDistance SysWork_GetDuelResult func_0201a0e0 Duelist_GetMissingItems func_02019f94 func_02018dcc func_020197ac func_02019898 func_02018d98 func_02019858 Duelist_ListClosetItems SysWork_CanSleep $(placement_views) func_02013b4c func_0201b690 FX_Atan2Idx.legacy data_020c3084 Area_ClearAllDuelists Area_PlaceAllDuelists Area_PlaceDuelists SysWork_SetVisitEventSeen MapPlace_GetOpenNow MapPlace_GetBit SysWork_GetNextMapMark SysWork_HasMapMark func_0201ac60 Story_GetChapter Story_GetPart Story_GetPhase SysWork_GetTimeSlot Time_GetSlot Time_GetSlotBit Weekday_IsMondayToFriday data_020b5b80 data_020b5a8c func_020139d4 func_0201a0b8 func_0201ada0
 vpath gfd.c build
 vpath gOv012_CameraPoints.c ../src/overlay012
 camera_units = ChooseCamera SetCameraPosition SetCameraTarget SetCameraView SetCameraCallback CreatePath FindCameraAngles SetCameraAngles StartCameraMove SetCameraMode
@@ -91,3 +91,4 @@ $(placement_targets): sdk += -DStoryEvent_GetTrigger=func_0201b7e0 -DDuelist_Get
 
 $(foreach t,x86_64-linux-gnu x86_64-windows-gnu,$(addprefix build/$(t)/,Ov000_FindDuelistScript.o Ov000_FindScript.o)): sdk += -DOS_SPrintf=sprintf -DFile_Exists=story_file_exists
 build/x86_64-linux-gnu/ambience.o build/x86_64-windows-gnu/ambience.o: ../src/overlay000/Ov000_CmdSetBg.c ../src/overlay000/Ov000_CmdWaitBg.c
+build/x86_64-linux-gnu/func_02013c64.o build/x86_64-windows-gnu/func_02013c64.o: sdk += -DSysWork_GetPlace=func_02019664
