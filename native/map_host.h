@@ -1,8 +1,12 @@
 #ifndef MAP_HOST_H
 #define MAP_HOST_H
+#ifdef ISLAND_RUNTIME
+#define data_ov011_021d4000 host_scene11
+#endif
 #include "game/ov011_core.h"
 /* Both DS labels refer to one object, even when the host adds padding. */
 #define gOv011_Map (data_ov011_021d4000.work)
+#define gOv011_Allocator (gOv011_Map.allocator)
 #undef ISLAND_HIT_MAP_PATH
 #define ISLAND_HIT_MAP_PATH gOv011_HitMapPaths[0]
 extern volatile u32 host_scroll[2];

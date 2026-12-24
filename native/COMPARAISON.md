@@ -77,3 +77,80 @@ Le test compare les empreintes FNV-1a des 1 376 256 valeurs de collision
 avec un décodage Python distinct des données brutes (quatre bits utiles sur
 l’île). Il couvre les deux tailles d’entrée, 2 et 4 octets. Ce contrôle des
 données ne valide ni le rendu visuel ni le changement de vue complet.
+
+## Inventaire incrémental et stockage partagé du duel
+
+Depuis native avec les variables ci-dessus, utiliser un préfixe Wine privé.
+
+```sh
+export ZIG="$TOOL" WINEPREFIX="$PWD/build/replay/native/build/wine-test"
+make -f duel_probe.mk fx fx-win shared-inventory
+make -f map_probe.mk probe probe-win
+```
+
+Le relevé écrit dans build/shared34. Le cache conserve par objet les
+diagnostics, les options, les empreintes du compilateur, du COFF, du source
+et des dépendances effectivement lues. Il faut partir d'un autre répertoire
+de sortie si l'ordre de recherche des en-têtes change par ajout d'un fichier
+masquant un ancien chemin. Les échecs sont recompilés. La limite est de six
+tâches, réduite selon les processeurs accessibles et la mémoire disponible
+(768 Mio par tâche après une réserve de 2 Gio). Le temps de timing.json
+comprend les liaisons et les diagnostics, hors préparation et tests.
+
+Sur le lot témoin de 4 712 compilations, 20,71 s à froid et 7,26 s au second
+passage, 4 559 objets réutilisés. Les deux résumés JSON, remaining.tsv et
+abi.tsv sont identiques au témoin sans cache. Sur 54 structures communes
+examinées par Clang, 20 diffèrent. build/layouts.tsv résume les champs et
+les deux fichiers types-*.txt donnent les positions détaillées. Les neuf
+structures du duel et de la bataille ont les mêmes dispositions sur les
+deux cibles. Les champs entiers qui transportent des adresses restent à
+traiter appelant par appelant.
+
+La table BSS privée de 15 404 octets reprend 113 étiquettes vérifiées avec
+symbols.txt, les réservations originales et les limites des dix blocs de
+l'initialisation. Les tests utilisent les fonctions C de remise à zéro,
+de copie, d'ajout en tête de paquet et de comptage au cimetière pour les
+deux joueurs. Le chemin SDK 34 vérifie les signatures mémoire et sert
+également à la recherche de chemin. Le test de carte bloque puis ouvre
+une diagonale artificielle de quatre cases, en plus des vingt trajets réels.
+
+Les imports directs passent de 500 à 395. Après résolution transitive,
+523 deviennent 527 avec les signatures mémoire et la division, puis 425
+avec le stockage. Les unités C supplémentaires intégrées automatiquement
+passent de 835 à 887, dont 529 sans alerte détectée. La liaison reste en
+échec et 466 appels sont suspects selon le contrôle partiel des signatures.
+Ces objets de diagnostic ne sont pas installés dans le jeu.
+
+## Parcours de l'île
+
+Après la préparation de build/replay ci-dessus, conserver ZIG, TOOL, ROM
+et WINEPREFIX absolus. Le chemin de comparaison nécessite les captures
+indépendantes de tests/island_reference.py, à produire une seule fois avec
+la ROM EUR et le cœur de test, hors du jeu.
+
+```sh
+make -f island.mk -j3 navigation build/island-x86_64-linux-gnu.obj build/island-x86_64-windows-gnu.obj
+(
+  cd build/replay/native
+  export CC="python3 -B ../../../hybrid.py cc"
+  export ZIG="python3 -B ../../../hybrid.py $TOOL"
+  make -j2 -f ../../../replay_island.mk build/island build/win64/island.exe
+)
+for exe in build/replay/native/build/{island,win64/island.exe}; do
+  python3 -B tests/island_route.py "$exe" 0
+  python3 -B tests/verified_frames.py "$exe"
+done
+python3 -B tests/island_route.py build/replay/native/build/island 1
+python3 -B tests/island_route.py build/replay/native/build/island 0 17
+```
+
+Les deux exécutables ont franchi le choix de zone et atteint la fin du
+trajet 2 vers 1 (408 730 unités fixes). Le choix alternatif atteint le
+compteur 105 au lieu de 79 à l'image 11 806. Avec une confirmation retardée
+de 17 images, le compteur 79 est atteint à 11 823. Au premier jalon de
+navigation, arrêt explicite à 12 700, Ov011_SpendPathTime. Sept séquences
+antérieures exactes sur chaque cible. Sur les 41 paires de 12 613 à 12 653,
+les deux exécutables produisent les mêmes images, avec 214 323 différences
+de pixels cumulées en haut et 224 923 en bas face à la référence. Premier
+écart en haut à 12 646 et en bas dès le début de cette fenêtre. Le rendu
+des personnages, des effets et du zoom reste incomplet.

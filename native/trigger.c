@@ -16,7 +16,15 @@ MISSING(0201bbc8)
 MISSING(0201bd30)
 
 // Sprite and map redraw hooks, not event criteria. The scrolling BG is independent of these overlays.
-void func_ov011_021cb218(void) {}
+extern void native_island_choice(void),native_island_move(void);
+static int island_active(void) {
+    int view;
+    memcpy(&view,data_ov011_021d4000+0x2a0,4);
+    return !view;
+}
+void func_ov011_021cb218(void) {
+    if (island_active()) native_island_choice();
+}
 void func_ov011_021cd638(void) {}
 void func_ov011_021ccf3c(void) {}
 void func_ov011_021c9e98(int n) { (void)n; }
@@ -72,6 +80,7 @@ int trigger_tick(void) {
     extern void func_ov011_021d1d30(void);
     func_ov011_021d1d30();
     if (failed) return -1;
+    if (island_active()) native_island_move();
     int done=func_ov011_021cffe4();
     if (failed) return -1;
     func_ov011_021cf640();

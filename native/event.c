@@ -26,16 +26,23 @@ void event_fault(void) { fault=1; }
 #include "build/event.inc"
 #include "portrait.h"
 
-void func_ov000_021b074c(int id,int number,int variant) {
+void func_ov000_021b074c(int variant,int number,int partOfDay) {
     char name[48];
-    if (id!=1 || variant) { fault=1; return; }
+    /* Ov000_WriteBackgroundFilePath checks the time before the variant.
+     * Only regular static pictures in the mounted archive are supported. */
+    if ((unsigned)variant>1 || (unsigned)partOfDay>2 || (unsigned)number>99 ||
+        number==15 || number==51 || number==64) {
+        fprintf(stderr,"Unsupported background variant=%d picture=%d time=%d\n",variant,number,partOfDay);
+        fault=1;
+        return;
+    }
     BackgroundLoad bg;
     func_0201d47c(&bg);
-    snprintf(name,sizeof name,"BustupBG/b_bg%02d_%c.LZ5bg",number,97+variant);
+    snprintf(name,sizeof name,"BustupBG/b_bg%02d_%c.LZ5bg",number,97+partOfDay);
     bg.file=func_02006c0c(name,4,0);
     if (!bg.file) { snprintf(name,sizeof name,"BustupBG/b_bg%02d.LZ5bg",number); bg.file=func_02006c0c(name,4,0); }
     bg.layer=LAYER_DB_BG0;
-    if (!func_0201e5b8(&bg)) { fault=1; return; }
+    if (!bg.file || !func_0201e5b8(&bg)) { fprintf(stderr,"Invalid BGDT %s\n",name); fault=1; return; }
     REG_DB_BG0CNT=0x2696;
     func_ov000_021ab4bc(1,1);
     func_ov000_021ab4ec(1,2);

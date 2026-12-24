@@ -1,0 +1,56 @@
+/* SDK boundaries whose signatures and labels were checked in eur.tsv. */
+extern short data_020bef80[8192];
+#define gSinCosTable data_020bef80
+extern void func_02006110(int *,int *);
+extern unsigned func_0200617c(void);
+extern int func_020139b4(void),func_ov011_021cf2dc(void);
+extern int func_02037208(int,int,int,int);
+extern void func_ov000_021ab4bc(int,int),func_ov000_021ab5d8(int,int,int);
+extern void func_ov000_021ab62c(int,int,int),func_ov000_021ab688(int,int,int);
+extern void func_ov000_021ab8f8(void),func_ov000_021af4d8(int,int,int);
+extern void func_ov000_021b1888(void),func_ov000_021b1910(unsigned);
+extern void *G2S_GetBG3CharPtr(void);
+#define Touch_GetPoint func_02006110
+#define Touch_IsReleased func_0200617c
+#define SysWork_GetPartOfDay func_020139b4
+#define Sound_PlayEffect func_02037208
+#define Ov011_IsScriptOver func_ov011_021cf2dc
+#define Ov000_ShowPlanes func_ov000_021ab4bc
+#define Ov000_AddBlendPlanes func_ov000_021ab5d8
+#define Ov000_RemoveBlendPlanes func_ov000_021ab62c
+#define Ov000_SetBlendWeights func_ov000_021ab688
+#define Ov000_UpdateScreens func_ov000_021ab8f8
+#define Ov000_ChangeBackground func_ov000_021af4d8
+#define Ov000_SetAmbience func_ov000_021b1910
+#define Ov000_StopLoopSound func_ov000_021b1888
+#define Ov011_ShowChoiceText() trigger_missing("free choice text")
+#undef REG_BG3CNT
+#undef REG_BG0CNT
+#define REG_BG3CNT (*(volatile u16 *)(host_io+14))
+#define REG_BG0CNT (*(volatile u16 *)(host_io+8))
+static char *unavailable_spot(void) {
+    trigger_missing("area highlight");
+    return 0;
+}
+void Ov000_ClearName(void) {
+    unsigned offset=host_view_story.window.textTiles;
+    __builtin_memset((char *)G2S_GetBG3CharPtr()+(offset?offset:NAME_TILES),0,12*3*TILE_SIZE);
+}
+extern int read_routes(void *,void *,void *);
+extern int open_people(CellAnimation **);
+extern int load_area_paths(char **);
+extern void route_report(unsigned,unsigned,unsigned,unsigned,int,int);
+char *gOv011_AreaPaths[AREAS];
+AreaRoutes island_routes;
+MapPoint *route_sections[6];
+static int load_navigation(MapWork *m) {
+    static MapPoint padded[6][7];
+    MapPoint sections[6][6];
+    if (!read_routes(points,&island_routes,sections) || !open_people(m->personSprites) ||
+        !load_area_paths(gOv011_AreaPaths)) return 0;
+    for (int i=0;i<6;i++) {
+        route_sections[i]=padded[i]+1;
+        for (int j=0;j<6;j++) route_sections[i][j]=sections[i][j];
+    }
+    return 1;
+}

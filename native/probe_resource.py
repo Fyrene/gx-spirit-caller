@@ -54,3 +54,10 @@ with Path('build/routes.bin').open('wb') as out:
     out.write(shared[0x021b63bc-start:0x021b63bc-start+64])
 
 Path('build/people.nanr').write_bytes(unpack(read_file(rom,'Map/HitoObj.LZnanr')))
+with Path('build/area_paths.bin').open('wb') as out:
+    for i in range(5):
+        address=word(data,0x021d38a8-base+i*4)
+        name=data[address-base:].split(b'\0',1)[0]
+        if len(name)>=48 or not name.lower().startswith(b'map/sima_'):
+            raise ValueError(name)
+        out.write(struct.pack('<48s',name))

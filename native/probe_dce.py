@@ -28,8 +28,9 @@ linkage = bind('SetLinkage', None, ptr, c.c_int)
 decl = bind('IsDeclaration', c.c_int, ptr)
 fn = bind('GetFirstFunction', ptr, ptr)(module)
 next_fn = bind('GetNextFunction', ptr, ptr)
+roots={s.encode() for s in sys.argv[3:]} or {b'main'}
 while fn:
-    if not decl(fn) and name(fn, c.byref(ptr())) != (sys.argv[3].encode() if len(sys.argv)>3 else b'main'):
+    if not decl(fn) and name(fn, c.byref(ptr())) not in roots:
         linkage(fn, 8)  # LLVMInternalLinkage
     fn = next_fn(fn)
 options = bind('CreatePassBuilderOptions', ptr)()

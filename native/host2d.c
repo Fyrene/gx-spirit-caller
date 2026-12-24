@@ -42,7 +42,7 @@ static int scroll_upload(BackgroundLoad *load) {
     unsigned width=half(p+block+16),height=half(p+block+18);
     size_t length=word(p+block+12),bytes=word(p+block+24);
     if (!width || !height || width>64 || height>64 || length!=2*width*height ||
-        block+28+length+bytes>size || load->x || load->y || load->tileOffset || load->paletteOffset) return 0;
+        block+28+length+bytes>size || load->x || load->y || load->tileOffset || (load->paletteOffset && !(load->layer==3 && load->paletteOffset==512))) return 0;
     const u8 *map=p+block+28;
     for (size_t i=0;i<length;i+=2) {
         unsigned entry=half(map+i);
@@ -59,7 +59,8 @@ int func_0201e5b8(BackgroundLoad *load) {
 #ifndef GX_PROTOTYPE
     extern int host_load_obj(BackgroundLoad *);
     if (load->layer==4 || load->layer==9) return host_load_obj(load);
-    if (load->layer<9 && load->useExtendedPalette && load->width==64 && load->height==64)
+    if (load->layer<9 && load->useExtendedPalette && ((load->width==64 && load->height==64) ||
+            (load->layer==3 && load->width==32 && load->height==32 && load->paletteOffset==512)))
         return scroll_upload(load);
     if (load->map==-1) {
         const u8 *file=load->file;

@@ -7,7 +7,7 @@ def source(area,code):
 def emit(name,s,missing=()):
     if island:
         if name!='ov011_021cfbcc': return
-        missing=['ov011_021cc7f8','ov011_021cb218']
+        missing=['ov011_021cc7f8']
         s=s.replace('extern void func_ov011_021ce324();',
                     'extern void native_open_view(int);')
         s=s.replace('func_ov011_021ce324(', 'native_open_view(')

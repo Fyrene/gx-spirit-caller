@@ -23,12 +23,11 @@ extern void *func_0201d6f8(void *);
 extern int func_0201d6b4(void *);
 extern void func_ov000_021ab4ec(int,int),func_ov000_021ace4c(unsigned),func_ov000_021af338(unsigned);
 extern int func_ov000_021ad3e8(void),func_ov000_021b142c(void);
-static MapScene host_scene11;
+MapScene host_scene11;
 static HostPeople persons;
 Story host_view_story;
 static MapPoint points[AREAS];
 static char *hits[]={"Map/Area_Atari.LZ5bg"};
-#define data_ov011_021d4000 host_scene11
 #define host_people persons
 #define gOv011_Buttons host_scene11.work.buttons
 #define data_ov000_021c75c4 host_view_story.window
@@ -65,9 +64,25 @@ int GraphicsLoad_Run(BackgroundLoad *b) {
 #include "../src/overlay000/Ov000_ClearButtonChosen.c"
 #include "../src/overlay000/Ov000_SetButtonState.c"
 #include "../src/overlay000/Ov000_SetMenuLoader.c"
+#include "../src/overlay000/Ov000_IsButtonChosen.c"
+#include "../src/overlay000/Ov000_IsButtonPressed.c"
+#include "../src/overlay000/Ov000_IsPenOnButton.c"
 #include "../src/overlay011/ov011_buttons.c"
+#include "../src/overlay011/gOv011_AreaDistances.c"
+#define NNS_G2dTickCellAnimation island_tick_cell
+extern void island_tick_cell(void *, int);
+#include "../src/overlay011/Ov011_AnimatePeople.c"
+#include "island_calls.h"
+#include "../src/overlay011/ov011_pen.c"
+#include "../src/overlay011/ov011_goal.c"
 #pragma clang attribute push (__attribute__((always_inline)), apply_to=function)
+#define Ov011_ShowPicture(mode) do { trigger_missing("area picture"); return; } while (0)
+
+#undef SPOT_PATH
+#define SPOT_PATH(area,spot) unavailable_spot()
 #include "../src/overlay011/ov011_choice.c"
+#undef Ov011_FindPathToSlot
+#undef Ov011_ShowPicture
 #include "../src/overlay011/ov011_highlight.c"
 #include "../src/overlay011/ov011_hit_map.c"
 #include "../src/overlay011/ov011_path.c"
@@ -123,6 +138,10 @@ void native_open_view(int view) {
         trigger_missing("EUR island resources");
         return;
     }
+    if (!load_navigation(m)) {
+        trigger_missing("island routes or animation bank");
+        return;
+    }
     Ov011_OpenView(VIEW_ISLAND);
     if (trigger_failed()) return;
     if (m->view!=VIEW_ISLAND || m->hitMapFile!=mask || !m->hitMapTiles ||
@@ -140,4 +159,35 @@ void native_open_view(int view) {
     island_report(m->playerArea,x,y,m->scroll.x>>12,m->scroll.y>>12,
                   Ov011_GetHitMapColour(x,y)&15);
     transfer(1);
+}
+void native_island_choice(void) {
+    transfer(0);
+    MapWork *m=&gOv011_Map;
+    if (m->view!=VIEW_ISLAND || m->area<1 || m->area>AREAS || !m->hitMapFile ||
+        Ov011_IsScriptOver()) {
+        trigger_missing("island selection outside active script");
+        return;
+    }
+    unsigned prior=m->highlight;
+    Ov011_UpdateChoice();
+    if (m->highlight!=prior) {
+        if (!m->highlightFile) trigger_missing("missing island highlight");
+        route_report(m->area,m->playerArea,m->highlight,m->goalStep,m->pathLength,m->pathTime);
+    }
+    transfer(1);
+}
+void native_island_move(void) {
+    transfer(0);
+    MapWork *m=&gOv011_Map;
+    if (m->view!=VIEW_ISLAND || !m->hitMapFile) return;
+    int arrived=Ov011_HasArrived();
+    Ov011_MovePlayer();
+    if (!arrived && Ov011_HasArrived())
+        route_report(m->area,m->playerArea,m->highlight,m->goalStep,m->pathLength,m->pathTime);
+    transfer(1);
+}
+void native_island_vblank(void) {
+    transfer(0);
+    if (gOv011_Map.view==VIEW_ISLAND && gOv011_Map.hitMapFile)
+        Ov011_LoadHighlight();
 }

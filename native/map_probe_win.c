@@ -12,3 +12,5 @@
 #include "../src/overlay011/ov011_path.c"
 #include "../src/overlay011/ov011_people.c"
 #include "../src/overlay011/Ov011_AnimatePeople.c"
+#include "../src/overlay011/ov011_walk_grid.c"
+#include "grid_probe.c"

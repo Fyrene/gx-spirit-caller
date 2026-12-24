@@ -10,3 +10,37 @@ void island_report(int area,int x,int y,int sx,int sy,int mask) {
     fprintf(stderr,"island opened area=%d player=%d,%d scroll=%d,%d mask=%d\n",
             area,x,y,sx,sy,mask);
 }
+#include <stdlib.h>
+#include <string.h>
+extern void *func_02006c0c(const char *,int,int);
+extern size_t card_length(const void *);
+int load_area_paths(char **out) {
+    static char names[5][48];
+    FILE *f=fopen("area_paths.bin","rb");
+    if (!f) return 0;
+    int ok=fread(names,sizeof names,1,f)==1 && fgetc(f)==EOF;
+    fclose(f);
+    for (int i=0;i<5;i++) {
+        if (!ok || names[i][47]) return 0;
+        out[i]=names[i];
+    }
+    return 1;
+}
+int read_people(void *dst,int capacity) {
+    void *p=func_02006c0c("Map/HitoObj.LZnanr",4,0);
+    size_t n=p ? card_length(p) : 0;
+    if (!n || n>(size_t)capacity) return 0;
+    memcpy(dst,p,n);
+    return (int)n;
+}
+void route_report(unsigned area,unsigned from,unsigned spot,unsigned goal,int length,int time) {
+    fprintf(stderr,"navigation area=%u from=%u spot=%u goal=%u length=%d time=%d\n",
+            area,from,spot,goal,length,time);
+}
+void *Task_PostLocked(int size,int align,int flags) {
+    if (size<=0 || align!=4 || flags) abort();
+    void *ptr=malloc(size);
+    if (!ptr) abort();
+    return ptr;
+}
+void release_path_memory(void *ptr) { free(ptr); }

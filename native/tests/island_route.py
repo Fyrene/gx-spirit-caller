@@ -29,7 +29,7 @@ def run(exe,second,delay):
         log.seek(0)
         lines=log.read().decode(errors='replace').splitlines()
     for s in lines:
-        if s.startswith(('Unported','Unsupported','island opened','BYSC selected')): print(s)
+        if s.startswith(('Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','state 11806 ','state 12615 ')): print(s)
     for s in lines[-3:]: print(s)
     if not second and not delay and frames:
         ref=np.load('build/reference/island.npy')
@@ -41,6 +41,19 @@ def run(exe,second,delay):
             print(i+12613,*row,*(len(np.unique(x)) for x in data[i].reshape(2,-1)))
         np.save('build/'+exe.name+'-frames.npy',data)
     print(exe.name,second,delay,'completed frames',n,'exit',code)
+    if second and not delay:
+        assert 'state 11806 105 8 2' in lines
+    if not second and delay==17:
+        assert "state 11806 71 5 1" in lines and "state 11823 79 8 1" in lines
+    if not second and not delay:
+        assert len(frames)==41 and n>=12700
+        assert not diff[:33,0].any()
+        assert 'state 11806 79 8 1' in lines and 'state 12615 146 8 1' in lines
+        assert 'island opened area=2 player=53,149 scroll=0,53 mask=2' in lines
+        assert 'navigation area=1 from=2 spot=1 goal=4 length=408730 time=0' in lines
+        assert 'navigation area=1 from=1 spot=1 goal=5 length=408730 time=4096' in lines
+        if n==12700:
+            assert code==11 and 'Unported trigger branch func_ov011_021cc7f8' in lines
 
 if __name__=='__main__':
     run(Path(sys.argv[1]).resolve(),int(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 0)
