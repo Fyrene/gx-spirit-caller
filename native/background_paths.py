@@ -19,6 +19,24 @@ with open('build/background_formats.c','w') as out:
         print('const '+kind+' gOv000_'+kind+'={{'+args+'}};',file=out)
     print('const char gOv000_BlackBackground[]='+literal(paths.names['gOv000_BlackBackground'])+';',file=out)
 
+    for label,expected in [('DuelistScriptFormat','/BSC/U%02d_S%04d_%s.bysc'),
+                           ('PlainScriptFormat','/BSC/U%02d_S0000_%s.bysc')]:
+        value=paths.literal(paths.names['gOv000_'+label])
+        if json.loads(value)!=expected: raise ValueError(label)
+        print('const char gOv000_'+label+'[]='+value+';',file=out)
+    names=[paths.literal(p) for p in paths.pointers('gOv000_ScriptNames',15)]
+    if not all(re.fullmatch(r'"[A-Z0-9]{1,12}"',n) for n in names): raise ValueError(names)
+    print('const char *gOv000_ScriptNames[]={'+','.join(names)+'};',file=out)
+    start=paths.names['gOv000_DuelistChapters']
+    size=paths.names['gOv000_HermiteMatrix']-start
+    if size!=94*32: raise ValueError(size)
+    print('const u16 gOv000_DuelistChapters[][16]={',file=out)
+    for row in struct.iter_unpack('<16H',paths.data[start-paths.base:start-paths.base+size]):
+        if 0 not in row or any(row[row.index(0):]) or sorted(row[:row.index(0)])!=list(row[:row.index(0)]):
+            raise ValueError(row)
+        print('{'+','.join(map(str,row))+'},',file=out)
+    print('};',file=out)
+
 index=bytearray(Path('build/replay/native/build/card.bin').read_bytes())
 tag,count=struct.unpack_from('<4sI',index)
 if tag!=b'NFS2': raise ValueError(tag)
@@ -38,13 +56,14 @@ for name in read_file(rom,'BustupBG',True):
     index.extend(struct.pack('<64sII',path.encode(),start,end-start))
     index.extend(rom[start:end])
     count+=1
-for folder,pattern in [('font',r'fw_r[0-9]{4}[al]\.bin'),
+for folder,pattern in [('BSC',r'.*\.bysc'),('font',r'fw_r[0-9]{4}[al]\.bin'),
                        ('LCFont',r'(?:LC|lc_latin)[0-9]{2}\.LZbin'),
                        ('MyRoom',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),
                        ('Map',r'TimeBar\.LZ5bg'), ('Map',r'(?:MapObj_01|Menu_Cursor|HitoObj|SitaMapButton|Youbi_[efgijs])\.LZ(?:ncer|nanr|ncgr|nclr)')]:
     for name in read_file(rom,folder,True):
         path=folder+'/'+name
         if path.lower() in existing or not re.fullmatch(pattern,name,re.I): continue
+        if len(path.encode())>=64: raise ValueError(path)
         start,end=read_file(rom,path,location=True)
         if not 0<start<end<=len(rom): raise ValueError(path)
         index.extend(struct.pack('<64sII',path.encode(),start,end-start))
@@ -53,7 +72,7 @@ for folder,pattern in [('font',r'fw_r[0-9]{4}[al]\.bin'),
 if count>2048: raise ValueError(count)
 struct.pack_into('<I',index,4,count)
 Path('build/story-card.bin').write_bytes(index)
-print(count-len(existing),'additional backgrounds, fonts and room files')
+print(count-len(existing),'additional backgrounds, fonts, scripts and room files')
 
 with open('build/window_paths.inc','w') as out:
     for kind in ('TextFramePicture','TimeBarPicture',*(a+b for a in ('MenuCursor','MapObj')

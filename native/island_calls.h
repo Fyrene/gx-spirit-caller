@@ -40,10 +40,6 @@ static char *spot_path(unsigned area,unsigned spot) {
     trigger_missing("unassigned area highlight");
     return 0;
 }
-void Ov000_ClearName(void) {
-    unsigned offset=host_view_story.window.textTiles;
-    __builtin_memset((char *)G2S_GetBG3CharPtr()+(offset?offset:NAME_TILES),0,12*3*TILE_SIZE);
-}
 extern int read_routes(void *,void *,void *);
 
 extern int load_area_paths(char **);

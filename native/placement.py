@@ -62,3 +62,18 @@ for name,entry in [('Mail_TakeNew','Entry_0200a3b8'),('Mail_HasUnread','Entry_02
     adapt(name,edits,"\nvoid *native_mail_get(int i) { return Mail_Get(i); }\n" if name=="Mail_Get" else "")
 adapt('Mail_ClearDayMarks',{'extern unsigned short data_02106810;':
       f'#define data_02106810 (*(unsigned short *)(native_save_base()+{mail}))'})
+
+# These arguments are duelist IDs on both sides of the call. None is
+# dereferenced. Changing only the caller leaves a pointer ABI in the callee.
+adapt('func_0201b82c',{
+    'extern struct Rng data_02102c64;':'''_Static_assert(sizeof(struct Rng)==24,"story RNG");
+#define data_02102c64 (*(struct Rng *)native_random_state())''',
+    'func_02019820(void *arg0)':'func_02019820(int arg0)',
+    'func_020198ec(void *arg0)':'func_020198ec(int arg0)'})
+adapt('func_020198ec',{'Duelist_GetDuelCount(void *o)':'Duelist_GetDuelCount(int o)',
+    'func_020198ec(void *arg0)':'func_020198ec(int arg0)'})
+adapt('func_02019820',{'Duelist_GetDuelCount(void *)':'Duelist_GetDuelCount(int)',
+    'func_020197ac(void *)':'func_020197ac(int)',
+    'func_02019820(void *arg0)':'func_02019820(int arg0)'})
+adapt('Duelist_GetDuelCount',{'Duelist_GetPerson(void *)':'Duelist_GetPerson(int)',
+    'Duelist_GetDuelCount(void *o)':'Duelist_GetDuelCount(int o)'})

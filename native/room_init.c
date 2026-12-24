@@ -11,7 +11,24 @@ extern void map_active(void *,int),map_tick(void *,int),map_set_frame(void *,uns
 #define CellAnimation_SetActive map_active
 #define CellAnimation_SetFrame map_set_frame
 #define NNS_G2dTickCellAnimation map_tick
+/* The interpreter owns a table index at SysWork+0x810. In particular
+ * the next scene at +4 must never become the upper half of a pointer. */
+extern char *func_02018b94(void);
+extern void func_ov000_021b12a4(unsigned);
+typedef struct { unsigned script; } ScriptHead;
+static ScriptHead read_script_head(void) {
+    ScriptHead head;
+    __builtin_memcpy(&head,func_02018b94(),sizeof head);
+    return head;
+}
+#define SysWork_GetStoryEvent() (&(ScriptHead){read_script_head().script})
+#define Ov000_StartScript func_ov000_021b12a4
+extern void *native_random_state(void);
+typedef __typeof__(data_02102c64) NativeRandom;
+#define data_02102c64 (*(NativeRandom *)native_random_state())
+_Static_assert(sizeof(MenuLayout)==40,"EUR choice layouts");
 #include "build/room-abi/ov012_room.c"
+#include "../src/overlay012/Ov012_FadeOut.c"
 #include "../src/overlay012/Ov012_OnVBlank.c"
 #include "../src/overlay012/gOv012_ButtonAnimations.c"
 #include "../src/overlay012/gOv012_ButtonPositions.c"
@@ -40,9 +57,9 @@ int check_room_init(void) {
  * before the game interprets a null callback as completion. */
 _Static_assert(__builtin_offsetof(SharedState,step)==0xb6c,"scene step");
 #include "../src/overlay012/Ov012_RunRoomScene.c"
-#define Ov012_UpdateRoom 0
 #define Ov012_FinishRoom 0
 #include "../src/overlay012/gOv012_RoomSteps.c"
+int room_internal_step(void) { return gOv012_Room.step; }
 int room_step_available(int step) {
     return (unsigned)step<sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps) &&
         gOv012_RoomSteps[step]!=0;
@@ -205,4 +222,13 @@ int check_room_start(void) {
         gSharedState.music==MUSIC_ROOM && r->object==OBJECT_NONE &&
         r->hitMap && r->cameraPath && r->sprites[0] &&
         r->buttonList[0]==r->buttons && r->buttons[0].draw==Ov012_DrawMailButton;
+}
+
+int check_room_update(void) {
+    extern int trigger_failed(void);
+    Room *r=&gOv012_Room;
+    unsigned before=r->mailSoundDelay;
+    if (!before || Ov012_UpdateRoom() || trigger_failed()) return 0;
+    Ov012_OnVBlank();
+    return !trigger_failed() && r->mailSoundDelay==before-1;
 }

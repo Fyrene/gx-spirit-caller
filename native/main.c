@@ -476,6 +476,9 @@ static int trace_frames(void) {
             memcpy(&selection,data_ov000_021c758c+0x2a8,4);
             int pc=script_pc();
             if (pc!=previous || (selection>>24)) fprintf(stderr,"state %d %d %u %u\n",tick,pc,selection>>24,(selection>>12)&15);
+#ifdef GX_MAP_QUEUE
+            if (map_trace && dispatched_overlay()==12) { extern int room_internal_step(void); fprintf(stderr,"room-local %d %d %d\n",tick,room_internal_step(),pc); }
+#endif
             if (map_trace && dispatched_overlay()==12)
                 fprintf(stderr,"room-state %d %d %d\n",tick,data_021040ac.step,data_021040ac.result);
             if (map_trace && dispatched_overlay()==11) {

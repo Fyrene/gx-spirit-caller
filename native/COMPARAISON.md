@@ -468,3 +468,26 @@ L’étape change à 19 113 (référence 19 115). Sur les 23 observations
 avant arrêt, les désaccords passent de 12 à 1 pour le résultat et
 de 18 à 1 pour l’étape. La dernière image manquante à 19 114 reste
 hors comparaison. Les écarts visuels précédents restent identiques.
+
+### Mise à jour et scripts de chambre
+
+Le test island_route sans variante atteint sa limite de 25 000 images
+sur chaque cible. Les entrées n’ont pas changé. Ov012_UpdateRoom lance
+CH02_5_0 à 19 129 et revient au choix d’objet à 19 133. Le bouton A
+seul ne sélectionne rien tant que l’objet est nul. Le compteur de
+scénario et l’étape interne figurent dans les lignes room-local.
+La sortie reste à raccorder. Les 7 500 paires couvertes par la référence
+comptent 2 645 différences en haut et 7 472 en bas. Dans la chambre seule,
+1 392 sur 1 410 images diffèrent pour chaque écran, deux étapes et un
+résultat diffèrent. Les 4 499 paires supplémentaires ne sont comparées
+qu’entre hôtes.
+
+Les unités de préparation d’événement, d’école et de retour utilisent
+la même sauvegarde que la carte. Le répartiteur d’événements et le
+lecteur d’identifiant de duelliste viennent désormais du nouveau main.
+Quatre unités spécialisent l’identifiant en entier sur les deux côtés
+des appels. Le test isolé couvre 95 enregistrements, 336 conditions et
+le cas du duelliste 47. Le tableau de 94 chapitres et les 15 noms de
+scripts sont relus depuis les données et relocalisations EUR. Les
+fonctions originales trouvent 367 scripts sur 1 410 requêtes en fin
+de scénario. Cela ne valide ni leur exécution ni un duel.

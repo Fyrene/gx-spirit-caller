@@ -36,14 +36,7 @@ void choice_close(void) {
     func_02005c60(1);
 #endif
 }
-static int start_choice(int *args) {
-    unsigned mode;
-    memcpy(&mode,data_ov011_021d4000+0x2a0,4);
-    if (mode!=1 || active || (vm_ram[0x1fd0]&0x30) || (unsigned)args[0]>=3 ||
-        args[1]<1 || args[1]>3611 || args[2]<1 || args[2]>3611) {
-        fprintf(stderr,"Unsupported choice map=%u mode=%u index=%d\n",mode,(vm_ram[0x1fd0]>>4)&3,args[0]);
-        event_fault(); return 0;
-    }
+static int acquire_cursor(void) {
     // 021ad084, request 021b567c. Load lazily when the main cursor is needed.
     SpriteFiles files={"map/Menu_Cursor.LZNCER","map/Menu_Cursor.LZNANR",
                        "map/Menu_Cursor.LZNCGR","map/Menu_Cursor.LZNCLR"};
@@ -57,6 +50,28 @@ static int start_choice(int *args) {
 #endif
     host_choice_planes(1);
     func_ov000_021af338(12);
+    return 1;
+}
+#ifdef GX_MAP_QUEUE
+extern void func_ov000_021ae394(unsigned,char *,char *,unsigned);
+extern int trigger_missing(const char *);
+void Ov000_OpenMenu(unsigned size,char *heading,char *choices,unsigned back) {
+    if (size>=3 || !heading || !choices || (!active && !acquire_cursor())) {
+        trigger_missing("menu size, text or cursor");
+        return;
+    }
+    func_ov000_021ae394(size,heading,choices,back);
+}
+#endif
+static int start_choice(int *args) {
+    unsigned mode;
+    memcpy(&mode,data_ov011_021d4000+0x2a0,4);
+    if (mode!=1 || active || (vm_ram[0x1fd0]&0x30) || (unsigned)args[0]>=3 ||
+        args[1]<1 || args[1]>3611 || args[2]<1 || args[2]>3611) {
+        fprintf(stderr,"Unsupported choice map=%u mode=%u index=%d\n",mode,(vm_ram[0x1fd0]>>4)&3,args[0]);
+        event_fault(); return 0;
+    }
+    if (!acquire_cursor()) return 0;
     struct TaskArgs cmd={(unsigned)args[0],args[1],args[2]};
     fprintf(stderr,"choice open %d %d\n",cmd.first,cmd.second);
     return func_ov000_021b21b8(&cmd);

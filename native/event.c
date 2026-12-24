@@ -21,6 +21,7 @@ extern void func_ov000_021ab688(int,int,int),func_ov000_021ab5d8(int,int,int);
 extern void func_ov000_021ab4bc(int,int),func_ov000_021ab4ec(int,int);
 extern void func_ov000_021ab8f8(void);
 void event_fault(void) { fault=1; }
+int event_failed(void) { return fault; }
 #include "build/event.inc"
 #include "portrait.h"
 

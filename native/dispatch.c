@@ -109,7 +109,7 @@ int title_dispatch(Input input) {
         if (data_02102c60.callback!=Ov012_RunRoomScene) return -1;
         int ready=overlay_ready();
         if (ready<=0) return ready;
-        extern int trigger_failed(void);
+        extern int trigger_failed(void),event_failed(void);
         extern int card_task_running(void),card_resume(int (*)(void));
         int step=data_021040ac.step;
         if (!room_step_available(step)) {
@@ -117,7 +117,7 @@ int title_dispatch(Input input) {
             return -1;
         }
         if (!card_task_running()) host_controls(input);
-        if (step==1 || card_task_running()) {
+        if (step==1 || step==2 || card_task_running()) {
             int status=card_resume(func_02001540);
             if (status<0) return -1;
             if (!status) {
@@ -125,6 +125,7 @@ int title_dispatch(Input input) {
                 return trigger_failed() ? -1 : 0;
             }
         } else func_02001540();
+        if (event_failed()) { fprintf(stderr,"Unsupported room story command\n"); return -1; }
         if (dispatch_error || trigger_failed()) return -1;
         host_end_frame();
         if (trigger_failed()) return -1;

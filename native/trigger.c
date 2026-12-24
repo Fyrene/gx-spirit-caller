@@ -11,9 +11,11 @@ int trigger_missing(const char *fn) {
     return 0;
 }
 #define MISSING(fn) int func_##fn(void) { return trigger_missing(#fn); }
+#ifndef GX_MAP_QUEUE
 MISSING(0201b82c)
 MISSING(0201bbc8)
 MISSING(0201bd30)
+#endif
 
 // Sprite and map redraw hooks, not event criteria. The scrolling BG is independent of these overlays.
 extern void native_map_choice(void),native_island_move(void);

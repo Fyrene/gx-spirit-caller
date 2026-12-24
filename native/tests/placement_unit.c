@@ -143,6 +143,35 @@ static void check_room_layers(void) {
 extern int card_task_running(void),card_resume(int (*)(void));
 extern void card_expand_cost(unsigned),card_sector_cost(void);
 extern int card_frame_stalled(void);
+static void check_school(void) {
+    extern int StoryEvent_CheckGoHome(void *),StoryEvent_CheckGoToSchool(void *);
+    extern int func_0201b82c(unsigned *),Duelist_GetDuelCount(int),func_02018a2c(void *);
+    unsigned char *sys=native_save_base()+12;
+    memset(&data_02104f4c,0,sizeof data_02104f4c);
+    sys[0x8d7]=47;
+    CHECK(func_02018a2c(sys)==47);
+    unsigned encounter[8]={0,0,0,6};
+    CHECK(!func_0201b82c(encounter) && encounter[4]==16);
+    for (int id=1;id<=95;id++) {
+        unsigned char *record=Duelist_GetState(id);
+        record[20]=id; record[21]=200; record[22]=150;
+        CHECK(Duelist_GetDuelCount(id)==id+350);
+    }
+    for (int day=1;day<=7;day++) for (int mode=1;mode<=8;mode++)
+    for (int late=0;late<=1;late++) for (int blocked=0;blocked<=2;blocked++) {
+        unsigned work[8]={0,0,blocked==1,mode};
+        sys[0x918]=blocked==2;
+        memcpy(sys+0x8d4,&day,2);
+        SysWork_SetTime(late?255:0);
+        int home=late && !blocked && (mode==2 || mode==5 || mode==7);
+        CHECK(StoryEvent_CheckGoHome(work)==home);
+        CHECK(!StoryEvent_CheckGoToSchool(work));
+        unsigned school=!late && !blocked && day<=5 && (mode==4 || mode==5)
+            ? (day==1?0x10000u:0x4000u)<<(mode==4) : 0;
+        CHECK(work[4]==(school | (home?0x2000u:0)));
+    }
+    puts("336 school and home conditions, special encounter and 95 duel count records OK");
+}
 static unsigned read_stage;
 static int cross_display(void) {
     volatile unsigned local=0x5aa5;
@@ -189,6 +218,7 @@ int main(void) {
     puts("Room and replay share scene, keys, language and 768 VM menu/location combinations");
     check_mail();
     CHECK(load_placement());
+    check_school();
     CHECK(!run_case(1,1,1,0,0x2b2));
     unsigned long long state;
     memcpy(&state,native_random_state(),8);
@@ -206,6 +236,19 @@ int main(void) {
     CHECK(check_room_init());
     extern int event_open(void),check_room_camera(void);
     CHECK(event_open());
+    extern int Ov000_HasDuelScript(int,int,int,int),Ov000_FindScript(char *,int,int,int,int);
+    char path[36];
+    CHECK(!Ov000_HasDuelScript(45,0,1,0));
+    CHECK(Ov000_HasDuelScript(45,1,1,0));
+    CHECK(Ov000_FindScript(path,45,1,1,1) && !strcmp(path,"/BSC/U01_S4501_BEBTL.bysc"));
+    CHECK(Ov000_FindScript(path,1,1,1,10) && !strcmp(path,"/BSC/U01_S0000_PLZCARD.bysc"));
+    unsigned hits=0;
+    for (int id=1;id<=94;id++) for (int type=0;type<15;type++) {
+        int found=Ov000_FindScript(path,99,99,id,type);
+        if (type==1) CHECK(found==Ov000_HasDuelScript(99,99,id,0));
+        if (found) hits++;
+    }
+    printf("1410 duelist lookups, %u scripts found\n",hits);
     extern int trigger_text(void),func_ov000_021b142c(void);
     data_02104f4c.language=3;
     memset(vm_ram+4,0x55,0x1fd4);
@@ -246,6 +289,8 @@ int main(void) {
     puts("Original room init with replay providers OK");
     extern int check_room_start(void);
     CHECK(check_room_start());
+    extern int check_room_update(void);
+    CHECK(check_room_update());
     puts("Ov012_StartRoom door entry and first VBlank OK");
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;

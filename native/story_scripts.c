@@ -12,7 +12,7 @@ typedef struct {
     int stack[STACK_SIZE];
     struct {
         unsigned char prefix[0x34];
-        unsigned :19, isDone:1, :12;
+        unsigned :18, fromFile:1, isDone:1, :12;
         unsigned tail[5];
     } state;
 } VmScript;
@@ -35,3 +35,15 @@ void PackText_SetWork(void *work) {
     Fill32(0,work,12);
 }
 #include "../src/overlay000/Ov000_InitScripts.c"
+
+extern unsigned script_file(const char *,int,int);
+extern int trigger_missing(const char *);
+extern void func_ov000_021b12a4(unsigned);
+static unsigned require_script(const char *path,int alignment,int flags) {
+    unsigned handle=script_file(path,alignment,flags);
+    if (!handle) trigger_missing(path);
+    return handle;
+}
+#define File_Load require_script
+#define Ov000_StartScript func_ov000_021b12a4
+#include "../src/overlay000/Ov000_RunScriptFile.c"
