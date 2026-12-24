@@ -17,6 +17,14 @@ import duel_selection
 targets=Path("build/selection-targets.txt").read_text().splitlines()
 import duel_display
 duel_display.header()
+required={
+    'Ov002_ResolveSolemnJudgment':'func_ov002_02216f3c',
+    'func_ov002_022107b4':'Ov002_CountListableCards',
+    'func_ov002_0221bdb0':'Ov002_ReturnSlotToDeck',
+    'func_ov002_02249c28':'func_ov002_021c33e4',
+    'func_ov002_0224a120':'func_ov002_021ca3f0',
+    'func_ov002_02293418':'Ov002_GetChosenListCard',
+}
 converted=[]
 for p in sorted(root.glob('*.c')):
     prior=Path('build/slot-abi')/p.name
@@ -124,6 +132,28 @@ for p in sorted(root.glob('*.c')):
         s=s.replace('Card_HasGenre(void *arg0','Card_HasGenre(int arg0')
     if p.stem=='Ov002_CanActivateOrderToCharge':
         s=s.replace('OrderToCharge(int x)','OrderToCharge(void *x)')
+    if p.stem=='func_ov002_022b5180':
+        # Use the SDK header only in this unit. Other graphics APIs still
+        # have conflicting declarations. The script handle needs a host owner.
+        s=s.replace('<nitro/g3.h>', '"../../../libs/nitro/include/nitro/g3.h"')
+    # Old style implicit declarations rejected in C11. Read the definition
+    # rather than inferring the result (notably the chosen word pointer).
+    if p.stem in required:
+        fn=required[p.stem]
+        provider=(root/(fn+'.c')).read_text()
+        decl=re.findall(r'^int \*?'+fn+r'\([^;{]*?\)(?=\s*\{)',provider,re.M)
+        if len(decl)!=1 or fn+'(' not in s: raise ValueError(fn)
+        tag='struct Self02216f3c;\n' if 'struct Self02216f3c' in decl[0] else ''
+        s=tag+'extern '+decl[0]+';\n'+s
+    # Both downstream evaluators consume a player and a numeric flag.
+    for fn in ('func_ov002_02285dd0','func_ov002_02297c80'):
+        if fn+'(' in s:
+            s=re.sub(r'(int '+fn+r'\()void \*(?:self|thing)?,\s*(?:void \*|int)(?:arg1| flag)?\)',r'\1int player,int flag)',s) if p.stem!=fn else s
+            s=s.replace(fn+'((void *)a,',fn+'(a,')
+    if p.stem=='func_ov002_02285dd0':
+        s=s.replace('void *self','int self').replace('void *arg1','int arg1')
+    if p.stem=='func_ov002_02297c80':
+        s=s.replace('void *thing','int thing')
     s=duel_display.adapt(p.stem.removeprefix('func_ov002_'),s)
     s=duel_selection.adapt(p,s,targets)
     if before!=s:publish(p,s)
