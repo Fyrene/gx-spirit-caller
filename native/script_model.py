@@ -8,7 +8,30 @@ def generate(main,out,once):
     s=once(s,'int v, hi;', 'const char *v; int hi;')
     s=once(s,'int w8,wc,w10,w14,w18,w1c; } Dst_', 'const char *w8; int wc; const char *w10; int w14,w18,w1c; } Dst_')
     s=once(s,'int f0,f4,f8;', 'const char *f0; int f4,f8;')
-    s+='''
+    (out/'script-model.h').write_text('#pragma once\n'+s+"""
+typedef struct Context {
+    Result model;
+    int x,y,z,rx,ry,rz,sx,sy,sz;
+    void (*draw)(struct Context *,int);
+    int (*release)(struct Context *);
+    struct Context *self;
+    union {unsigned flags; struct {unsigned on:1,active:1,mid:23,refs:5,upper:2;};};
+    int pad64[2],a,b,c,d;
+    union {unsigned flags2; struct {unsigned low:26,cached:1,cached2:1,high:4;};};
+    void *f80,*f84,*f88,*f8c,*f90,*f94,*f98,*f9c,*fa0,*fa4,*fa8;
+    int padac[4];
+    struct {int pad[8],value;} entries[8];
+    int pad1dc[3];
+    union {
+        struct {int value,pad[3];} entries2[8];
+        struct {int prior[29]; unsigned addr; int index; unsigned addr2;};
+    };
+    int index2;
+    unsigned mask,mask2;
+    void *f274; int global8,global10; void *f280;
+} Context;
+""")
+    s='''#include "script-model.h"
 #include <stdint.h>
 #include <string.h>
 extern void *Task_PostLocked(int,int,int);

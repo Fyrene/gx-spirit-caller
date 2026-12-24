@@ -63,11 +63,8 @@ int duel_object_ready(void) {
     return gObject3dState.f_c==112 && gObject3dState.f6==64 && gObject3dState.f14!=0;
 }
 ''')
-s=(main/'TextureVram_Init.c').read_text()
-s=once(s,'    u32 arg, flags, source, length;', '    u32 arg, flags, source, length;\n    char remaining[0x3148-0x1940];')
-s=once(s,'extern State data_0218cbc8;', 'State data_0218cbc8;')
-s=once(s,'extern StateAlias data_0218dbc8;', '_Static_assert(sizeof(State)==0x3148 && __builtin_offsetof(State,mode)==0x1914,"texture span");')
-s=once(s,'data_0218dbc8.mode = 1;', 's->mode = 1;')
+import script_texture
+s=script_texture.generate(main,out,once)
 (out/'duel-textures.c').write_text(s+'''
 int duel_texture_ready(void) {
     State *s=&data_0218cbc8;

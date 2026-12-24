@@ -9,6 +9,9 @@ static void check_archives(void) {
     extern int check_pose(char *,size_t),check_material(char *,size_t),
         check_color(char *,size_t),check_texture(char *,size_t);
     unsigned pose=0,material=0,color=0,texture=0;
+    extern void duel_model_close(void *);
+    extern int duel_check_transfers(void *,void *);
+    unsigned transfers=0,total=0;
     int baseline=duel_live_bytes(0);
     unsigned size,crc,files=0,archives=0,models=0;
     void *buf=NULL;
@@ -36,6 +39,17 @@ static void check_archives(void) {
         if(n>=4 && !memcmp(p,"YIMD",4)) {
             CHECK(!duel_model_open(p,95));
             if(!duel_model_check(p,n)) { fprintf(stderr,"Bad model %s %s\n",path,member); exit(1); }
+            if(p[0x48] || p[0x50]) {
+                void *first=duel_model_open(p,n),*second=duel_model_open(p,n);
+                CHECK(first && second && first!=second);
+                int moved=duel_check_transfers(first,second);
+                if(moved<=0) { fprintf(stderr,"transfer failure %s\n",path); exit(1); }
+                total+=moved;
+
+                transfers++;
+                duel_model_close(second);
+                duel_model_close(first);
+            }
             models++;
         } else {
             CHECK(n>=8 && !duel_model_open(p,n));
@@ -53,7 +67,8 @@ static void check_archives(void) {
     }
     CHECK(feof(f) && !ferror(f) && !fclose(f));
     if(buf) duel_free(buf);
-    CHECK(archives==362 && files==918 && models==362);
+    printf("%u texture transfers across %u models with cached reuse\n",total,transfers);
+    CHECK(transfers==354 && archives==362 && files==918 && models==362);
     CHECK(pose==261 && texture==74 && material==189 && color==32);
     CHECK(duel_live_bytes(0)==baseline);
     puts("556 native animation imports across four readers OK");

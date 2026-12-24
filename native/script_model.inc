@@ -16,9 +16,14 @@ void *duel_model_open(const void *data,size_t bytes) {
     for(int i=0;i<s->f28;i++) if((unsigned)((const int *)(p+s->f2c))[i*2]>=bytes) return NULL;
     for(int i=0;i<s->f48;i++) {
         const Src_0200b250 *r=(const Src_0200b250 *)(p+s->f4c)+i;
-        if((unsigned)r->w8>=bytes || (unsigned)r->w10>=bytes) return NULL;
+        if((unsigned)r->w8>=bytes || (unsigned)r->w10>=bytes ||
+           (unsigned)r->wc>bytes-r->w8 ||
+           ((signed char)r->a==5 && (unsigned)r->w14>bytes-r->w10)) return NULL;
     }
-    for(int i=0;i<s->f50;i++) if((unsigned)((const int *)(p+s->f54))[2*i]>=bytes) return NULL;
+    for(int i=0;i<s->f50;i++) {
+        const int *entry=(const int *)(p+s->f54)+2*i;
+        if((unsigned)entry[0]>=bytes || (unsigned)entry[1]>bytes-entry[0]) return NULL;
+    }
     return func_0200b384((Source *)data);
 }
 void duel_model_close(void *model) {
