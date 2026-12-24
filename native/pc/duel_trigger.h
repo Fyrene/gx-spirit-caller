@@ -8,4 +8,5 @@ typedef struct {
 typedef enum { PC_INSERTED, PC_DUPLICATE, PC_FULL } PcInsertResult;
 PcInsertResult pc_insert_trigger(PcTrigger *entries, unsigned capacity, u32 *count,
                                  int secondary, u32 packed, unsigned index, u32 value);
+int pc_promote_triggers(PcTrigger entries[48], u32 *primary, u32 *secondary, int *active, int *step);
 #endif

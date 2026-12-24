@@ -104,5 +104,5 @@ int duel_check_input_contracts(void) {
             coverage|=2u<<j;
         }
     }
-    return coverage==7;
+    return coverage==15;
 }

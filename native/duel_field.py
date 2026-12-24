@@ -54,20 +54,6 @@ void func_ov002_022a57b8(int *p,unsigned state,int index) {
     s=once(s,'func_0208e2f4(u16 *','func_0208e2f4(volatile u16 *')
     s=once(s,'u32 a : 8, b : 8;', 'u32 a : 8, b : 8; u32 :16;')
     (out/'field-start.c').write_text(s+'\n_Static_assert(sizeof(Obj)==48,"start descriptor");\n')
-    # The display owner has two widened leading pointers. Mode 26 only
-    # touches integer fields after the asserted c34 member.
-    s=(ov/'func_ov002_022b809c.c').read_text()
-    s=once(s,'int func_ov002_022b809c(char *p,','static inline __attribute__((always_inline)) int display(char *p,')
-    s=once(s,'Script_Close(((void **)(p+0xd50))[C(0xc6a).side]);',
-           'fprintf(stderr,"Unbound active message Script_Close\\n"); abort();')
-    (out/'field-display.c').write_text('#include <stdio.h>\n#include <stdlib.h>\n'+s+'''
-int func_ov002_022b809c(void *p,int mode,int value) {
-    if (mode==12 && value==0) return display((char *)p+2*(sizeof(void *)-4),12,0);
-    if (mode!=26 || value!=0) abort();
-    return display((char *)p+2*(sizeof(void *)-4),26,0);
-}
-''')
-
     # Same native destination for all four BG shadow matrices. VBlank
     # transfers the values to hardware, never an address into the DS image.
     for suffix,addresses in [('a3b84',[0]*6+[0x50]*4),

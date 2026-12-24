@@ -36,7 +36,7 @@ def generate(ov,out,once,steps):
         s=s[:b]+' '+stop('selection '+flag)+s[c+3:]
     write('selection',s)
     s=source('021e73a4')
-    for n in ('021e3dac','021e4ba8','021e71a4'):
+    for n in ('021e3dac','021e4ba8'):
         s=once(s,'return func_ov002_'+n+'();',stop(n))
     write('effects',s)
     order=re.search(r'data_ov002_022ca998\[\]\)\(void\)=\{([^}]+)\}',steps)

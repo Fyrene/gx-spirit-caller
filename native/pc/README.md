@@ -30,7 +30,7 @@ Les sources de ce répertoire sont maintenues directement. Les unités
 C originales compatibles sont compilées depuis src/overlay002 sans
 copie. Le type Ov002Duel du projet reste commun aux deux. La déclaration
 alternative Ov002D016c décale les champs après linkEnded sur x64.
-legacy_duel.c est la seule interface locale avec les anciennes zones
+legacy_duel.c fait le lien avec les anciennes zones
 partagées et les noms des points d'entrée remplacés. Il reste lié à la
 sonde mixte et ne fait pas partie de la bibliothèque indépendante.
 
@@ -126,7 +126,7 @@ Le chemin de préparation intégré passe par pc_run_phase, pc_run_queue,
 les six commandes de phase du dépôt et pc_standby_phase. La cible
 autonome compile les 103 cas de Ov002_DispatchCommand. Les fournisseurs
 manquants empêchent encore sa liaison complète. tests/queue_bridge.c
-limite la sonde aux dix commandes dont elle possède les fournisseurs.
+limite la sonde aux douze commandes dont elle possède les fournisseurs.
 Les autres commandes provoquent un arrêt explicite. Les questions et
 sélections de cible en préparation restent à relier.
 
@@ -138,8 +138,8 @@ deux chemins avant le chargement.
 Phase principale et sélection
 -----------------------------
 
-pc/main_units.mk recense 37 unités originales compilées directement et
-cinq adaptations C maintenues ici. main_phase.c conserve les transitions
+pc/main_units.mk recense 66 unités originales compilées directement et
+treize adaptations C maintenues ici. main_phase.c conserve les transitions
 du moteur. zone_actions.c manipule les pointeurs natifs des cartes. Les
 appels encore absents (IA, combat et menus) interrompent la sonde.
 
@@ -163,3 +163,45 @@ Les autres provoquent un arrêt explicite.
 Le contrôle à compteur égal sélectionne la carte 4350 (action 3).
 La graine naturelle donne la carte 4890 (action 7). La comparaison
 globale échoue tant que les deux chronologies ne concordent pas.
+
+Pose de carte et effets
+-----------------------
+
+L'archive de ce jalon contient 195 objets distincts, dont 152 issus de
+src/overlay002, 10 de src/main et 33 du port. La compilation de ces
+fichiers est indépendante de la reconstruction. L’exécution de la
+sonde de duel nécessite encore les ressources privées et la liaison
+mixte. Les fichiers de jeu, les références et les traces restent locaux.
+
+Les commandes 80 et 34 utilisent les unités originales. board_message.c
+et board_position.c partagent BoardMessage avec board_effects.c. Les
+deux pointeurs de scripts et les deux pointeurs d’effets restent natifs.
+Les fonctions de déplacement et de pose utilisent les mêmes 16 entrées.
+Le rappel de fermeture libère l’entrée. Le banc enregistre la demande
+sonore 146 et ne produit aucun son. Le troisième tableau de modèles
+contient 174 entrées de 44 octets contrôlées par les relocalisations EUR.
+
+Après la construction des tests de placement, depuis native, avec le
+préfixe Wine initialisé et les captures EUR obtenues indépendamment
+
+    (
+      export GX_TEST_QUEUE=1 GX_TEST_SIXTH=1 GX_TEST_REACTION=1 GX_TEST_STANDBY=1
+      export GX_TEST_MAIN=1 GX_TEST_HAND_INPUT=1 GX_TEST_PLACE=1
+      cd build/replay/native/build || exit 1
+      for mode in natural matched delayed; do
+        (
+          unset GX_TEST_MATCHED GX_TEST_DELAY_KEY
+          if test "$mode" = matched; then export GX_TEST_MATCHED=1; fi
+          if test "$mode" = delayed; then export GX_TEST_DELAY_KEY=1; fi
+          ./placement-test && (cd win64 && wine placement-test.exe)
+        ) >../../../place-$mode.log 2>&1 || exit 1
+      done
+    )
+    python3 tests/compare_hand.py build/main-choice-eur.log build/place-{natural,matched,delayed}.log
+    python3 tests/compare_place.py build/queue-eur.log build/place-{natural,matched,delayed}.log
+
+Les deux comparateurs distinguent le contrôle à compteur égal de la
+graine naturelle. Ils renvoient 1 en cas de divergence. Le dernier
+contrôle compare 13 images de 44638 à 44650, avec neuf champs par image.
+La pose face cachée suit encore son effet à la dernière image naturelle.
+Ces contrôles ne vérifient ni le rendu des pixels ni un duel complet.

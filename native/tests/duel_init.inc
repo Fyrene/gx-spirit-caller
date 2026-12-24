@@ -1,3 +1,9 @@
+#include "../../../../../pc/board_message.h"
+static int record_board_sound(int id, int channel, int volume, int flags)
+{
+    printf("sound request %d %d %d %d\n",id,channel,volume,flags);
+    return 1;
+}
 static void step_choice_controls(unsigned short held) {
     extern void duel_keys_update(unsigned short),duel_tick_timer(void);
     extern void func_ov002_022a86ec(void *),func_ov002_022aed20(void *);
@@ -438,7 +444,7 @@ static void verify_script_pool(void) {
         extern int func_ov002_022bbcb4(char *);
         extern unsigned char data_ov002_022d28fc[];
         extern void *Script_FindObject(void *,int,int);
-        CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+        CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c));
         void *slot;
         memcpy(&slot,data_ov002_022d28fc,sizeof slot);
         CHECK(slot && data_ov002_022d28fc[8]==0x49);
@@ -477,7 +483,7 @@ static void verify_script_pool(void) {
             }
             memcpy(&mode,data_ov002_022d1b7c+8+0xc54,4);
             if(mode==12) {
-                CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+                CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c));
                 memcpy(&slot,data_ov002_022d28fc+16*(hand-1),sizeof slot);
                 CHECK(slot && data_ov002_022d28fc[16*(hand-1)+8]==0x49);
                 for (unsigned i=0;i<2;i++) {
@@ -568,7 +574,7 @@ static void verify_script_pool(void) {
             }
             memcpy(&mode,data_ov002_022d1b7c+8+0xc54,4);
             if(mode==12) {
-                CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+                CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c));
                 started++;
             } else CHECK(!mode);
             for(unsigned j=0;j<16;j++) {
@@ -682,7 +688,7 @@ static void verify_script_pool(void) {
             for(unsigned t=1;t<=40;t++) {
                 step_choice_controls(0);
                 memcpy(&mode,data_ov002_022d1b7c+8+0xc54,4);
-                if(mode==12) CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c+8));
+                if(mode==12) CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c));
                 else CHECK(!mode);
                 for(unsigned j=0;j<16;j++) {
                     void *obj;
@@ -800,10 +806,30 @@ static void verify_script_pool(void) {
                     if (getenv("GX_TEST_HAND_INPUT")) {
                         /* Same clean-boot A cadence as tests/meet_route.py.
                          * This offset is used only by the input fixture. */
-                        for (unsigned tick=44483; tick<=44638; ++tick) {
+                        for (unsigned tick=44483; tick<=(getenv("GX_TEST_PLACE") ? 44650u : 44638u); ++tick) {
                             step_choice_controls((tick-43100)%90==0);
+                            BoardMessage *msg = (BoardMessage *)data_ov002_022d1b7c;
+                            switch (msg->mode) {
+                            case 0: break;
+                            case 4: pc_place_message(msg, record_board_sound); break;
+                            case 12: CHECK(!func_ov002_022bbcb4((char *)msg)); break;
+                            default: fprintf(stderr,"Unbound board message %d\n",msg->mode); abort();
+                            }
+                            for (unsigned j=0; j<16; ++j) {
+                                void *obj;
+                                memcpy(&obj,data_ov002_022d28fc+sizeof(BoardEffect)*j,sizeof obj);
+                                if (obj) CHECK(duel_probe_effect(obj));
+                            }
+                            CHECK(Script_CountFrame());
                             CHECK(!func_ov002_021b0a30());
                             func_ov002_022a5984(data_ov002_022d1400);
+                            if (tick>=44638) {
+                                unsigned queue[2], status[3];
+                                memcpy(queue,data_ov002_022ce950,sizeof queue);
+                                memcpy(status,data_ov002_022ce950+0x808,sizeof status);
+                                printf("place %u %u %u %u %u %u %u %u %u %u\n",tick,queue[0],queue[1],
+                                       status[0],status[1],status[2],row[12],msg->mode,msg->step,msg->timer);
+                            }
                             printf("hand action %u",tick);
                             const unsigned offsets[]={0x1d1c,0x1d58,0x1d5c,0x1d60,0x1d64,
                                                      0x1d68,0x1d70,0x1d74,0x1d78,0x1d80};

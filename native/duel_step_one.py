@@ -32,8 +32,6 @@ void CardText_SetVisible(int active) {
     s=once(s,'void *a, int unused1','void *a, void *unused1')
     (out/'duel-upload-mini.c').write_text(s)
     s=(ov/'func_ov002_0229a7e8.c').read_text()
-    import effect_slots
-    effect_slots.generate(main,ov,out,once)
     s=once(s,'int a,b; } Pair_ov002_022bdb18;', 'void *a; int b; } Pair_ov002_022bdb18;')
     s=once(s,'func_ov002_0229d09c(int a,int unused1','func_ov002_0229d09c(void *a,void *unused1')
     s=once(s,'(int)data_ov002_022d1014,(int)data_ov002_022d1af8','data_ov002_022d1014,data_ov002_022d1af8')

@@ -3,6 +3,7 @@
 #include "duel.h"
 #include "activation.h"
 #include "duel_trigger.h"
+#include "board_message.h"
 #include "outcome.h"
 #include "reaction_step.h"
 #include "duel_card_tables.h"
@@ -192,6 +193,39 @@ static void check_activation(void)
     CHECK(pc_can_activate(&duel, &active, &inner, NULL, NULL, NULL));
 }
 
+/* Test-owned board and XYZ tables. The actual position and message
+ * routines run against both sides with nonzero hand scroll. */
+short data_ov002_022ccc5c[16][3], data_ov002_022ccc5e[16][3], data_ov002_022ccc60[16][3];
+_Alignas(8) char data_ov002_022d17f0[2*0xcc], data_ov002_022d1910[0x100];
+_Alignas(8) char data_ov002_022d1410[0x400];
+static void *closed;
+static void record_close(void *effect) { closed = effect; }
+
+static void check_board_message(void)
+{
+    BoardMessage msg = {0};
+    int count = 4, scroll = 1;
+    data_ov002_022cd73c.player = 0;
+    for (int side=0; side<2; ++side) {
+        memcpy(data_ov002_022d17f0+side*0xcc+0xa4,&count,4);
+        memcpy(data_ov002_022d17f0+side*0xcc+0xa8,&scroll,4);
+    }
+    data_ov002_022ccc5c[11][0] = 200;
+    BoardCard cursor[] = {{0,11,3,0},{1,11,3,0}};
+    pc_set_message(&msg,4,0,cursor,record_close);
+    CHECK(msg.position[0]==230 && msg.selected.side==0);
+    pc_set_message(&msg,5,0,cursor,record_close);
+    CHECK(msg.position[0]==-230 && msg.selected.side==1);
+    msg.source = msg.active[1] = cursor[1];
+    msg.effects[1] = &msg;
+    pc_set_message(&msg,12,0,cursor,record_close);
+    CHECK(closed==&msg && msg.duration==10 && msg.active[1].slot==31);
+    CHECK(msg.previous[1].slot==11 && !msg.effects[0]);
+    closed = NULL;
+    pc_set_message(&msg,17,0,cursor,record_close);
+    CHECK(!closed);
+}
+
 int main(void)
 {
     CHECK(sizeof(void *)==8);
@@ -204,6 +238,16 @@ int main(void)
     CHECK(pc_insert_trigger(entries, 2, &count, 1, 0xfffe18ec, 511, 7) == PC_INSERTED);
     CHECK(pc_insert_trigger(entries, 2, &count, 0, 0x131a, 54, 0) == PC_FULL);
     CHECK(count == 2 && entries[1].value == 7);
+    PcTrigger pool[48] = {0};
+    for (unsigned i = 0; i < 17; ++i) pool[i].id = i + 1;
+    u32 pending = 17, secondary = 0;
+    int active = 0, step = 4;
+    CHECK(pc_promote_triggers(pool, &pending, &secondary, &active, &step));
+    CHECK(pending == 2 && secondary == 16 && active && step == 0);
+    CHECK(pool[47].id == 16 && pool[0].id == 16 && pool[1].id == 17);
+    CHECK(pc_promote_triggers(pool, &pending, &secondary, &active, &step));
+    CHECK(!pending && secondary == 2 && pool[33].id == 17);
+    check_board_message();
     check_activation();
     check_keys();
     check_selection(0);

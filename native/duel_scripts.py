@@ -93,7 +93,7 @@ def generate(image,base,rom):
     with (out/'duel-command-index.inc').open('w') as f:
         print(f'extern unsigned char duel_commands[{len(buf)}];',file=f)
         print('static const struct {const unsigned char *base; int count;} model_inputs[]={',file=f)
-        for key,tail in ((0x020ce1c0,8),(0x020df2a4,0)):
+        for key,tail in ((0x020ce1c0,8),(0x020df2a4,0),(0x020dcfc0,0)):
             count,remainder=divmod(ends[key]-key-tail,44)
             if remainder:raise ValueError('model input stride')
             for i in range(count):

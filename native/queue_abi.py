@@ -35,16 +35,3 @@ if __name__=='__main__':
     # the actual hand path. Reject the other path instead of inventing one.
     s=once(s,'        Ov002_AddToExtraDeck(arg1->flag13, (const int *)arg1);','        abort(); /* unsupported extra deck transfer */')
     (out/'queue-hand.c').write_text('#include <stdlib.h>\n'+s)
-    s=source('func_ov002_022b867c')
-    # EUR +c2 from 022ccbdc aliases slot 11 in the original xyz table.
-    for axis,addr in zip('xyz',('5c','5e','60')):
-        if 0x22ccbdc+0xc2+'xyz'.index(axis)*2!=int('022ccc'+addr,16)+11*6:
-            raise ValueError('position array')
-        s=once(s,'data_ov002_022ccbdc.'+axis,'data_ov002_022ccc'+addr+'[11][0]')
-    (out/'queue-position.c').write_text(s)
-    s=source('func_ov002_022b8424')
-    s=once(s,'p + 0xc5c','p + 0xc5c + 2*(sizeof(void *)-4)')
-    (out/'queue-id.c').write_text(s)
-    s=(root/'func_ov002_022b8430.cpp').read_text()
-    s=once(s,'    message->first = first;', '    message=reinterpret_cast<Message *>(reinterpret_cast<char *>(message)+2*(sizeof(void *)-4));\n    message->first = first;')
-    (out/'queue-pair.cpp').write_text(s+'\nstatic_assert(sizeof(Card)==2 && __builtin_offsetof(Message, firstPosition)==0xc8c, "card pair");\n')

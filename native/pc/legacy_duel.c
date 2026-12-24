@@ -4,6 +4,7 @@
 #include "input.h"
 #include "activation.h"
 #include "card_action.h"
+#include "board_message.h"
 #include "duel_trigger.h"
 #include "reaction_step.h"
 #include "standby.h"
@@ -83,7 +84,9 @@ typedef struct {
     int pending;
     unsigned owner_handle;
     u32 primary_count;
-    unsigned char before_fit[0x5c0 - 0x494];
+    unsigned char before_chain[0x598 - 0x494];
+    int chain_active, chain_step;
+    unsigned char before_fit[0x5c0 - 0x5a0];
     int fit_flag;
     unsigned char gap[0x5cc - 0x5c4];
     PcReactions reactions;
@@ -251,4 +254,27 @@ void func_ov002_021e2e80(int mode, u32 packed, int index, u32 value)
         fputs("Invalid effect list size\n", stderr);
         abort();
     }
+}
+
+extern char data_ov002_022d1910[];
+extern void duel_close_effect(void *);
+int func_ov002_022b809c(char *owner, int mode, int value)
+{
+    BoardCard cursor[2];
+    memcpy(cursor, data_ov002_022d1910 + 0x90, sizeof cursor);
+    pc_set_message((BoardMessage *)owner, mode, value, cursor, duel_close_effect);
+    return 1;
+}
+
+_Static_assert(offsetof(LegacyEvents, chain_active)==0x598, "EUR effect dispatch");
+int func_ov002_021e71a4(void)
+{
+    LegacyEvents *events = &data_ov002_022ce288;
+    if (!pc_promote_triggers(events->entries, &events->primary_count,
+                             &events->secondary_count, &events->chain_active,
+                             &events->chain_step)) {
+        fputs("Invalid pending trigger count\n", stderr);
+        abort();
+    }
+    return 1;
 }

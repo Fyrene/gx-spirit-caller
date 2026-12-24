@@ -31,8 +31,8 @@ void *duel_path_at(unsigned i) {
 extern Object data_ov002_022d1b7c;
 _Static_assert(offsetof(Object,entries)==0x14+8 && sizeof(Entry)==40 &&
     offsetof(Object,c34)==0xc34+8 && offsetof(Object,d10)==0xd10+8 &&
-    sizeof(Object)<=0xd80,"display layout");''')
-    s=once(s,'Fill32(0,data_ov002_022d1b7c,0xd74);','Fill32(0,&data_ov002_022d1b7c,0xd80);')
+    sizeof(Object)<=0xd88,"display layout");''')
+    s=once(s,'Fill32(0,data_ov002_022d1b7c,0xd74);','Fill32(0,&data_ov002_022d1b7c,0xd88);')
     s=once(s,'extern u32 data_020e0e70[],data_020e5c60[];', 'extern unsigned *duel_script_header(unsigned);')
     s=once(s,'Script_Open(data_020e0e70)','Script_Open(duel_script_header(0))')
     s=once(s,'Script_Open(data_020e5c60)','Script_Open(duel_script_header(1))')

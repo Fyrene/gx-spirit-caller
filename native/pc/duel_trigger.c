@@ -27,3 +27,25 @@ PcInsertResult pc_insert_trigger(PcTrigger *entries, unsigned capacity, u32 *cou
     };
     return PC_INSERTED;
 }
+
+/* 021e71a4. The original break occurs before advancing i for entry 16.
+ * Keep the resulting overlap, including the retained last entry. */
+int pc_promote_triggers(PcTrigger entries[48], u32 *primary, u32 *secondary,
+                        int *active, int *step)
+{
+    if (*primary > 48)
+        return 0;
+    unsigned i;
+    *secondary = 0;
+    for (i = 0; i < *primary; ++i) {
+        entries[32 + i] = entries[i];
+        if (++*secondary == 16)
+            break;
+    }
+    *primary -= i;
+    for (unsigned j = 0; j < *primary; ++j)
+        entries[j] = entries[i + j];
+    *active = *secondary > 0;
+    *step = 0;
+    return 1;
+}

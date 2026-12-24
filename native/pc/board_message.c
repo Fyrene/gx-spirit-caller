@@ -1,0 +1,77 @@
+/* Native message owner for 022b809c, 022b8424 and 022b8430. */
+#include "board_message.h"
+#include <stddef.h>
+
+_Static_assert(sizeof(BoardCard)==2 && offsetof(BoardMessage, mode)==0xc54+8 &&
+               offsetof(BoardMessage, from)==0xc8c+8 && offsetof(BoardMessage, offsets)==0xd00+8 &&
+               offsetof(BoardMessage, effects)==0xd50+8 && sizeof(BoardMessage)==0xd88,
+               "board message layout");
+extern int func_ov002_022b867c(char *, int, int, int, void *);
+
+static int same_place(BoardCard a, BoardCard b)
+{
+    return a.side == b.side && a.slot == b.slot;
+}
+static void locate(BoardMessage *msg, BoardCard card, int position[3])
+{
+    func_ov002_022b867c((char *)msg, card.side, card.slot, card.index, position);
+}
+int func_ov002_022b8430(BoardMessage *msg, BoardCard first, BoardCard second)
+{
+    msg->source = first;
+    locate(msg, first, msg->from);
+    msg->destination = second;
+    locate(msg, second, msg->to);
+    return 1;
+}
+int func_ov002_022b8424(char *owner, int id)
+{
+    ((BoardMessage *)owner)->card_id = id;
+    return 1;
+}
+void pc_set_message(BoardMessage *msg, int mode, int value, const BoardCard cursor[2],
+                    CloseBoardEffect close_effect)
+{
+    msg->mode = mode;
+    msg->value = value;
+    msg->step = msg->timer = 0;
+    const BoardCard *card = NULL;
+    switch (mode) {
+    case 1: case 2: case 3: case 4: case 6: case 7: case 8: case 9:
+    case 11: case 13: case 20: case 21: case 22:
+        card = cursor;
+        break;
+    case 5: case 10: case 14:
+        card = cursor + 1;
+        break;
+    case 12:
+        card = &msg->source;
+        break;
+    }
+    if (card) {
+        msg->selected = *card;
+        locate(msg, *card, msg->position);
+    }
+    if (mode == 1) msg->special = value == 2;
+    if (mode == 8)
+        msg->overlap = same_place(msg->selected,msg->active[0]) ||
+                       same_place(msg->selected,msg->active[1]);
+    else if (mode != 3) msg->overlap = 0;
+    if (mode == 12) msg->duration = 10;
+    if (mode == 13) msg->variant = (uint32_t)value >> 24;
+    unsigned side = msg->source.side;
+    if (((mode == 10 || mode == 9 || mode == 7 || mode == 12) &&
+         same_place(msg->source,msg->active[side])) || mode == 17) {
+        if (msg->effects[side]) {
+            if (msg->effects[side] != (void *)(intptr_t)-1) {
+                close_effect(msg->effects[side]);
+                msg->effects[side] = (void *)(intptr_t)-1;
+            }
+            msg->active[side].side = side;
+            msg->active[side].slot = 31;
+            msg->previous[side].side = side;
+            msg->previous[side].slot = msg->source.slot;
+        }
+    }
+    msg->waiting = 0;
+}

@@ -47,6 +47,7 @@ script_assets.generate(main,out)
 (out/'script-camera.c').write_text(script_update.camera(main,once))
 s=script_update.player(main,duel_script_pool.dispatcher(main,s,once),once)
 (out/'duel-player.c').write_text(s+'\n'+init+'''
+void duel_close_effect(void *slot) { Script_Close(slot); }
 int duel_player_ready(void) {
     Player *p=&data_02194340;
     if(p->options[2]!=1 || p->sizes[3]!=112 || p->slots[7].entries[127].ptr) return 0;

@@ -53,7 +53,7 @@ with Path('build/duel_storage.S').open('w') as f:
         if name=='data_ov002_022d1b7c':
             if size!=0xd74: raise ValueError('display owner')
             print('.balign 16',file=f)
-            size=0xd80  # two native script slots and alignment
+            size=0xd88  # two script slots, two effect slots and alignment
         if name=='data_ov002_022d1400': print('.balign 16',file=f)
         print(f'.globl {name}\n{name}:\n.zero {size}',file=f)
     print('#ifndef _WIN32\n.section .note.GNU-stack,"",@progbits\n#endif',file=f)
