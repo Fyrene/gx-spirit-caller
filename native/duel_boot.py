@@ -46,6 +46,10 @@ init=once(init,'p[i + 6]', 'p[i]')
 init=once(init,'Script_InitShared(p[6])','Script_InitShared(p[0])')
 import script_update
 import script_archive
+import script_model
+import script_animation
+script_animation.generate(main,out,once)
+script_model.generate(main,out,once)
 script_archive.generate(main,out,once)
 (out/'script-camera.c').write_text(script_update.camera(main,once))
 s=script_update.player(main,duel_script_pool.dispatcher(main,s,once),once)

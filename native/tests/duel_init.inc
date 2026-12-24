@@ -4,7 +4,13 @@ static void check_archives(void) {
     extern size_t duel_block_length(const void *);
     extern const void *duel_arc_member(void *,size_t,const char *,size_t *);
     char path[64],member[136],previous[64]={0};
-    unsigned size,crc,files=0,archives=0;
+    extern int duel_live_bytes(unsigned),duel_model_check(const void *,size_t);
+    extern void *duel_model_open(const void *,size_t);
+    extern int check_pose(char *,size_t),check_material(char *,size_t),
+        check_color(char *,size_t),check_texture(char *,size_t);
+    unsigned pose=0,material=0,color=0,texture=0;
+    int baseline=duel_live_bytes(0);
+    unsigned size,crc,files=0,archives=0,models=0;
     void *buf=NULL;
     FILE *f=fopen("archive-check.txt","r");
     CHECK(f);
@@ -27,11 +33,31 @@ static void check_archives(void) {
             for(unsigned j=0;j<8;j++) actual=(actual>>1)^((0u-(actual&1))&0xedb88320u);
         }
         CHECK(~actual==crc);
+        if(n>=4 && !memcmp(p,"YIMD",4)) {
+            CHECK(!duel_model_open(p,95));
+            if(!duel_model_check(p,n)) { fprintf(stderr,"Bad model %s %s\n",path,member); exit(1); }
+            models++;
+        } else {
+            CHECK(n>=8 && !duel_model_open(p,n));
+            char *data=(char *)p;
+            if(!memcmp(p,"YICA",4)) { CHECK(check_pose(data,n)); pose++; }
+            else if(!memcmp(p,"YITA",4)) { CHECK(check_texture(data,n)); texture++; }
+            else if(!memcmp(p,"YIMA",4) && p[6]==0x67 && p[7]==0x9f) {
+                CHECK(check_material(data,n)); material++;
+            } else {
+                CHECK(!memcmp(p,"YIMA",4) && p[6]==0x68 && p[7]==0x9f);
+                CHECK(check_color(data,n)); color++;
+            }
+        }
         files++;
     }
     CHECK(feof(f) && !ferror(f) && !fclose(f));
     if(buf) duel_free(buf);
-    CHECK(archives==362 && files==918);
+    CHECK(archives==362 && files==918 && models==362);
+    CHECK(pose==261 && texture==74 && material==189 && color==32);
+    CHECK(duel_live_bytes(0)==baseline);
+    puts("556 native animation imports across four readers OK");
+    puts("362 native YIMD imports, tables and releases OK");
     puts("362 EUR NARC archives and 918 named model and animation payloads OK");
 }
 /* The offline route has just requested module 2. Use the existing owner. */

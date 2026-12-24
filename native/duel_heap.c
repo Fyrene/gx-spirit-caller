@@ -16,6 +16,8 @@ int duel_live_bytes(unsigned group) {
     return total;
 }
 void *Task_PostLocked(int size,int alignment,int group) {
+    /* NNS_FndAllocFromExpHeapEx reserves one aligned word for size zero. */
+    if (!size) size=4;
     if (size<=0 || alignment<=0 || alignment>32 || (alignment&(alignment-1))) abort();
     Block *b=malloc(sizeof *b+(size_t)size+alignment-1);
     if (!b) abort();

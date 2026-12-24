@@ -1,0 +1,99 @@
+/* Validate the offsets used by each EUR loader then check its returned
+ * pointer graph. These checks run only in the offline import tests. */
+#include <stddef.h>
+extern void Task_InvokeLocked(void *);
+#if ANIM_pose
+int check_pose(char *p,size_t n) {
+    if(n<sizeof(Src13)) return 0;
+    Src13 *s=(Src13 *)p;
+    if((unsigned)s->f20>=n || (unsigned)s->f28>=n || (unsigned)s->f30>=n ||
+       (unsigned)s->f38>=n) return 0;
+    Dst13 *d=func_0200b59c(s);
+    if(!d) return 0;
+    int ok=d->f4==p+s->f20 && d->f8==p+s->f28 && d->fc==p+s->f30 &&
+        d->f14==p+s->f38 && d->f0==s->f18 && d->f10==s->f34;
+    Task_InvokeLocked(d);
+    return ok;
+}
+#else
+#if ANIM_texture
+#define Record DiskEntry
+#define ItemRecord DiskItem
+#define ITEMS 5
+#define CHECK_ANIM check_texture
+#define OPEN func_0200b614
+#define OWNER Result
+#elif ANIM_material
+#define ITEMS 13
+#define CHECK_ANIM check_material
+#define OPEN func_0200b7fc
+#define OWNER List
+#else
+#define CHECK_ANIM check_color
+#define OPEN func_0200ba00
+#define OWNER List
+#endif
+
+int CHECK_ANIM(char *p,size_t n) {
+    if(n<sizeof(Header)) return 0;
+    Header *h=(Header *)p;
+    if((unsigned)h->offset>n || (h->offset&3) ||
+        (unsigned)h->count>(n-h->offset)/sizeof(Record)) return 0;
+    Record *r=(Record *)(p+h->offset);
+    for(int i=0;i<h->count;i++) {
+#if ANIM_color
+        if(r[i].kind && ((unsigned)r[i].x>=n || (unsigned)r[i].y>=n ||
+                         (unsigned)r[i].z>=n)) return 0;
+#else
+#if ANIM_material
+        if(!r[i].kind) continue;
+#endif
+        unsigned off=r[i].offset;
+        if(off>n || (off&3) || n-off<ITEMS*sizeof(ItemRecord)) return 0;
+        ItemRecord *v=(ItemRecord *)(p+off);
+        for(int j=0;j<ITEMS;j++) {
+#if ANIM_texture
+            if((unsigned)v[j].a>=n || (unsigned)v[j].b>=n) return 0;
+#else
+            if((unsigned)v[j].offset>=n) return 0;
+#endif
+        }
+#endif
+    }
+    OWNER *o=OPEN(h);
+    if(!o) return 0;
+    int ok=o->count==h->count;
+    for(int i=0;i<o->count;i++) {
+#if ANIM_color
+        Entry *e=o->items[i];
+        ok &= e->kind==r[i].kind;
+        if(e->kind) ok &= e->x==p+r[i].x && e->y==p+r[i].y && e->z==p+r[i].z;
+#else
+        Entry *e=o->entries[i];
+        for(int j=0;j<ITEMS;j++) {
+            Item *d=e->items[j];
+#if ANIM_material
+            ok &= e->kind==r[i].kind;
+            if(r[i].kind) {
+                ItemRecord *v=(ItemRecord *)(p+r[i].offset)+j;
+                ok &= d->data==p+v->offset && d->a==v->a && d->b==v->b;
+            }
+#else
+            ItemRecord *v=(ItemRecord *)(p+r[i].offset)+j;
+            ok &= d->a==p+v->a && d->b==p+v->b && d->value==v->value;
+#endif
+            Task_InvokeLocked(d);
+        }
+        Task_InvokeLocked(e->items);
+#endif
+        Task_InvokeLocked(e);
+    }
+#if ANIM_color
+    Task_InvokeLocked(o->items);
+#else
+    Task_InvokeLocked(o->entries);
+#endif
+    Task_InvokeLocked(o);
+    return ok;
+}
+#endif
