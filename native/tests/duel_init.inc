@@ -756,6 +756,28 @@ static void verify_script_pool(void) {
             CHECK(row[12]==6 && row[16]==34 && !memcmp(&sixth,row+0x120+5*4,4));
             if(getenv("GX_TEST_REACTION")) CHECK(!data_ov002_022ce950[0x80c] && duel_active_scripts()==2);
             else CHECK(data_ov002_022ce950[0x80c]==1 && data_ov002_022ce950[0x810]==2);
+            if (getenv("GX_TEST_STANDBY")) {
+                CHECK(row[0x1d1c] == 2 && !getenv("GX_TEST_STANDBY_SCAN"));
+                for(unsigned t=1; t<=140; ++t) {
+                    step_choice_controls(0);
+                    CHECK(!func_ov002_021b0a30());
+                    unsigned head[2],substate;
+                    memcpy(head,data_ov002_022ce950,sizeof head);
+                    memcpy(&substate,data_ov002_022ce950+0x810,4);
+                    printf("standby phase %u %u %u %u %d %d", t,head[0],head[1],substate,
+                           data_ov002_022d1400[0],data_ov002_022d1400[2]);
+                    for(unsigned j=0;j<9;j++) {
+                        unsigned value;
+                        memcpy(&value,(j<7?data_ov002_022cf16c:data_ov002_022ce950)+fields[j],4);
+                        printf(" %u",value);
+                    }
+                    printf(" %u %u %u\n",row[0x1d1c],row[0x1d24],row[0x1d28]);
+                    if(t==1) CHECK(data_ov002_022ce950[8]==13);
+                    func_ov002_022a5984(data_ov002_022d1400);
+                    if(row[0x1d1c]==3) break;
+                }
+                CHECK(row[0x1d1c]==3 && !row[0x1d20] && row[12]==6 && row[16]==34);
+            }
             return;
         }
         puts("Both opening hands and ten close callbacks OK");

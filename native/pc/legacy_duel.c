@@ -3,6 +3,7 @@
 #include "duel_commands.h"
 #include "input.h"
 #include "reaction_step.h"
+#include "standby.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -38,7 +39,7 @@ int func_ov002_021b0930(void)
 {
     Ov002Duel *duel = &data_ov002_022cf16c;
     switch (pc_turn_gate(duel,data_ov002_022cd73c[2],data_ov002_022cd968[0x300]&1,
-                         data_ov002_022cd744[duel->turnPlayer])) {
+                         data_ov002_022cd744)) {
     case TURN_LOCAL: func_ov002_021b08a8(); return 0;
     case TURN_WAITING: return 0;
     case TURN_COMPLETE: return 1;
@@ -113,4 +114,20 @@ int func_ov002_022465d4(void)
     return pc_reaction_step(&data_ov002_022ce288.reactions, data_ov002_022cd73c[1],
                             gOv002_Battle, preference, data_ov002_022cd744,
                             data_ov002_022cd968 + 0x300, &actions);
+}
+
+int func_ov002_02267fd4(void)
+{
+    static const StandbyActions actions = {0};
+    return pc_standby_phase(data_ov002_022cd744, &data_ov002_022ce288.pending, &actions);
+}
+
+extern int func_ov002_02265bd8(void);
+int func_ov002_021b08a8(void)
+{
+    static const TurnAction phases[6] = {
+        func_ov002_02265bd8, func_ov002_02262994, func_ov002_02267fd4,
+        NULL, NULL, NULL
+    };
+    return pc_run_phase(&data_ov002_022cf16c, phases, NULL);
 }

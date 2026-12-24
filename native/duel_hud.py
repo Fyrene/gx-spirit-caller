@@ -2,7 +2,7 @@
 from pathlib import Path
 
 def generate(ov,out,once,regs):
-    for suffix in ('31a4','32c8','3434','3448','35d8','303c','5180'):
+    for suffix in ('31a4','32c8','3434','35d8','303c','5180'):
         s=(ov/f'func_ov002_022b{suffix}.c').read_text()
         if suffix=='303c':
             s=regs(s,[0,0x50])
@@ -22,10 +22,7 @@ def generate(ov,out,once,regs):
             s=once(s,'    void *file; int destination; unsigned int flags;', '    void *file;\n    if ((unsigned)kind>=3) abort();')
             s=once(s,'int File_Exists(void *arg);','int story_file_exists(const char *arg);')
             s=once(s,'File_Exists(name)','story_file_exists(name)')
-        if suffix=='3448':
-            s=once(s,'int v[6];','const char *v[6];')
-            s=once(s,'    a = data_ov002_022ca778;', '    if ((unsigned)kind>=6) abort();\n    a = data_ov002_022ca778;')
-        if suffix in ('32c8','3448','35d8'):
+        if suffix in ('32c8','35d8'):
             s=s.replace('s8 ','char ').replace('#include <nitro/os_format.h>', '''#include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>

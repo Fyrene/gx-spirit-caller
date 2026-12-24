@@ -1378,5 +1378,25 @@ du cœur. Le journal EUR core ne publie que les changements. Les
 (écarts sur les champs 15 à 17, statut de sortie 1). Les colonnes
 supplémentaires de response contrôlent localement le passage par les
 événements 25 et 1, la priorité des deux joueurs et turnStep 2.
-Elles n'ont pas d'oracle indépendant. La sonde s'arrête à l'entrée de
+Elles n’ont pas d’oracle indépendant. Sans GX_TEST_STANDBY, arrêt à
 02267fd4. L'application reste à l'entrée de 0229a98c.
+
+### Préparation et entrée en phase principale
+
+Ajouter GX_TEST_STANDBY=1 aux trois variantes des réactions, sans
+GX_TEST_STANDBY_SCAN. Les mêmes entrées alimentent le répartiteur
+du tour. La commande 13 est produite par 02267fd4. Le contrôle
+terminal indépendant du balayage reste disponible séparément.
+
+```sh
+python3 -B tests/compare_standby.py build/{core-eur,queue-eur,standby-natural,standby-matched,standby-delayed}.log
+```
+
+Les 55 mises à jour après la pioche donnent les mêmes états dans les
+trois variantes sur les deux hôtes. De 44 385 à 44 439, le cœur
+concorde 54 fois sur 55, les trois champs de commande 54 fois et
+le bandeau 50 fois. Premier écart à 44 386 sur le bandeau et la
+commande. À 44 427, la référence rapporte encore l'état 1, la sonde
+est à 2. Les deux atteignent le début de la phase principale à 44 439.
+Le test strict signale les écarts et renvoie 1. La comparaison ne
+porte pas sur les pixels.

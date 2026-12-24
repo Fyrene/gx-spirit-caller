@@ -39,3 +39,15 @@ for name, label, count in (("checks","022c84c4",4), ("effects","022c84d4",67)):
         if callback != fn and f"return {fn}((unsigned)a);" not in native:
             raise ValueError(("unsigned",fn))
 print("71 original EUR targets and relocations,",thunks,"single-argument thunk bodies verified")
+
+# The mixed probe links only verified commands. Check every case against
+# the full switch compiled by pc.mk, not against generated probe C.
+pairs = r"case (\d+): (\w+)\(\); return;"
+original = dict(re.findall(pairs,Path("../src/overlay002/Ov002_DispatchCommand.c").read_text()))
+bridge = dict(re.findall(pairs,Path("tests/queue_bridge.c").read_text()))
+if len(original) != 103 or not all(str(i) in bridge for i in range(12,18)):
+    raise ValueError("phase dispatcher coverage")
+for index,fn in bridge.items():
+    if original[index] != fn:
+        raise ValueError((index,fn))
+print(len(bridge),"probe commands verified against",len(original),"original cases")

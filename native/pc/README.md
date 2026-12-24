@@ -121,3 +121,16 @@ Ajouter GX_TEST_STANDBY_SCAN=1 à l'essai GX_TEST_REACTION réalise un
 contrôle terminal sur le plateau issu de la pioche. La ligne 6
 (02266c38) doit céder la main et reprendre avec scanIndex à 1, même
 avec un cimetière vide. Ce test ne valide pas la commande de phase 13.
+
+Le chemin de préparation intégré passe par pc_run_phase, pc_run_queue,
+les six commandes de phase du dépôt et pc_standby_phase. La cible
+autonome compile les 103 cas de Ov002_DispatchCommand. Les fournisseurs
+manquants empêchent encore sa liaison complète. tests/queue_bridge.c
+limite la sonde aux dix commandes dont elle possède les fournisseurs.
+Les autres commandes provoquent un arrêt explicite. Les questions et
+sélections de cible en préparation restent à relier.
+
+phase_hud.c utilise BackgroundLoad et GX_LoadOBJ pour les deux sources
+de tuiles. Le chemin de la phase de préparation, terminaison comprise,
+dépasse les 32 octets du tampon original. La version PC vérifie les
+deux chemins avant le chargement.

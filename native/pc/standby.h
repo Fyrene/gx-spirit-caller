@@ -5,4 +5,10 @@ typedef int (*StandbyCheck)(int player);
 extern const StandbyCheck pc_standby_checks[4];
 extern const StandbyCheck pc_standby_effects[67];
 int pc_standby_scan(void);
+typedef int (*TargetFilter)(int player, int area, int index);
+typedef struct {
+    void (*ask)(const char *message);
+    void (*select_target)(TargetFilter filter);
+} StandbyActions;
+int pc_standby_phase(const int controllers[2], int *pending, const StandbyActions *actions);
 #endif

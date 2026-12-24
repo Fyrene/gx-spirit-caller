@@ -22,29 +22,6 @@ if __name__=='__main__':
         return s.replace(k,v)
     def source(name):return (root/(name+'.c')).read_text()
     (out/'queue-copy.c').write_text(copy_view(source('func_ov002_0229cd70')))
-    s=copy_view(source('Ov002_RunCommandQueue'))
-    # Link exchange has no host transport yet. Fail at either real
-    # branch, without changing any condition or linking a dummy sender.
-    s=once(s,'return Ov002_RunReceivedCommand();','abort();')
-    s=once(s,'            func_ov002_021b1570(7, -1, &data_ov002_022ce950, 8);','            abort();')
-    (out/'queue-run.c').write_text('#include <stdlib.h>\n'+s)
-    s=source('Ov002_DispatchCommand')
-    switch='    switch (data_ov002_022ce950.state & 0xfff) {'
-    s=once(s,'void Ov002_DispatchCommand(void) {',
-           'static inline __attribute__((always_inline)) void dispatch(unsigned number) {')
-    s=once(s,switch,'    switch (number) {')
-    s+=r'''
-void Ov002_DispatchCommand(void) {
-    unsigned number=data_ov002_022ce950.state & 0xfff;
-    if (number==1) dispatch(1);
-    else if (number==2) dispatch(2);
-    else if (number==12) dispatch(12);
-    else if (number==40) dispatch(40);
-    else if (number==85) dispatch(85);
-    else { fprintf(stderr,"Unbound command %u\n",number); abort(); }
-}
-'''
-    (out/'queue-dispatch.c').write_text('#include <stdio.h>\n#include <stdlib.h>\n'+s)
     s=(out/'busy-inline.c').read_text()
     if 'data_ov002_022d1b7c + 0xc54' not in s:raise ValueError('display offsets')
     (out/'queue-busy.c').write_text(s.replace('data_ov002_022d1b7c + 0xc54','data_ov002_022d1b7c + 0xc54 + 2*(sizeof(void *)-4)'))

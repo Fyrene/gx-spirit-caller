@@ -42,12 +42,7 @@ def generate(ov,out,once,steps):
         s=once(s,'return func_ov002_'+n+'();',stop(n))
     write('effects',s)
     order=re.search(r'data_ov002_022ca998\[\]\)\(void\)=\{([^}]+)\}',steps)
-    if not order or not order[1].startswith('func_ov002_02265bd8,func_ov002_02262994,'):raise ValueError('turn order')
-    s=source('021b08a8')
-    s=once(s,'extern Fn data_ov002_022ca998[];', 'extern int func_ov002_02265bd8(void),func_ov002_02262994(void);\nstatic Fn const data_ov002_022ca998[]={'+','.join(order[1].split(',')[:2])+'};')
-    s=once(s,'if (func_ov002_022663cc() == 0) {\n            return 0;\n        }',stop('slot effect 151e'))
-    s=once(s,'    fn = data_ov002_022ca998[','    if((unsigned)data_ov002_022cf16c.turnStep>=2) '+stop('after draw phase')+'\n    fn = data_ov002_022ca998[')
-    write('dispatch',s)
+    if not order or not order[1].startswith('func_ov002_02265bd8,func_ov002_02262994,func_ov002_02267fd4,'):raise ValueError('turn order')
 
     import hand_width
     for n in ('021b0bdc','021b0df8','Ov002_DestroyHandCard','02255e54','02255f6c'):
