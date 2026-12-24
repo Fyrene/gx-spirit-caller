@@ -2,6 +2,7 @@
  * writers from overlay 2, with a separate test-owned duel state. */
 #include "duel.h"
 #include "activation.h"
+#include "duel_trigger.h"
 #include "outcome.h"
 #include "reaction_step.h"
 #include "duel_card_tables.h"
@@ -194,6 +195,15 @@ static void check_activation(void)
 int main(void)
 {
     CHECK(sizeof(void *)==8);
+    PcTrigger entries[2];
+    u32 count = 0;
+    CHECK(pc_insert_trigger(entries, 2, &count, 0, 0xfffe18ec, 511, 9) == PC_INSERTED);
+    CHECK(entries[0].copy_bits == 0x7fc0 && entries[0].location == 0x7ffd);
+    CHECK(pc_insert_trigger(entries, 2, &count, 0, 0xfffe18ec, 511, 8) == PC_DUPLICATE);
+    CHECK(count == 1 && entries[0].value == 9);
+    CHECK(pc_insert_trigger(entries, 2, &count, 1, 0xfffe18ec, 511, 7) == PC_INSERTED);
+    CHECK(pc_insert_trigger(entries, 2, &count, 0, 0x131a, 54, 0) == PC_FULL);
+    CHECK(count == 2 && entries[1].value == 7);
     check_activation();
     check_keys();
     check_selection(0);

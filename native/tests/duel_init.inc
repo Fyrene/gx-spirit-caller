@@ -800,7 +800,7 @@ static void verify_script_pool(void) {
                     if (getenv("GX_TEST_HAND_INPUT")) {
                         /* Same clean-boot A cadence as tests/meet_route.py.
                          * This offset is used only by the input fixture. */
-                        for (unsigned tick=44483; tick<=44637; ++tick) {
+                        for (unsigned tick=44483; tick<=44638; ++tick) {
                             step_choice_controls((tick-43100)%90==0);
                             CHECK(!func_ov002_021b0a30());
                             func_ov002_022a5984(data_ov002_022d1400);

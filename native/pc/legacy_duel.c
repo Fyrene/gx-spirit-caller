@@ -3,6 +3,8 @@
 #include "duel_commands.h"
 #include "input.h"
 #include "activation.h"
+#include "card_action.h"
+#include "duel_trigger.h"
 #include "reaction_step.h"
 #include "standby.h"
 #include "main_phase.h"
@@ -75,10 +77,13 @@ void pc_queue_hand_departure(int player, Ov002CardWord *card, int flags,
 }
 
 typedef struct {
-    unsigned char reserved[0x488];
+    PcTrigger entries[48];
+    u32 secondary_count;
+    int depth;
     int pending;
     unsigned owner_handle;
-    unsigned char before_fit[0x5c0 - 0x490];
+    u32 primary_count;
+    unsigned char before_fit[0x5c0 - 0x494];
     int fit_flag;
     unsigned char gap[0x5cc - 0x5c4];
     PcReactions reactions;
@@ -148,14 +153,12 @@ int func_ov002_02259420(int player, int area, unsigned index)
     Ov002Duel *duel = &data_ov002_022cf16c;
     ZoneContext context = {.local=data_ov002_022cd73c[1]};
     if (duel->selectionActive && duel->selectionKind == 5) {
-        int count;
-        unsigned char *events = (unsigned char *)&data_ov002_022ce288;
-        memcpy(&count, events + 0x484, sizeof count);
+        int count = data_ov002_022ce288.depth;
         if (count < 1 || count > 16) {
             fputs("Invalid response chain depth\n", stderr);
             abort();
         }
-        context.previous = (ReactionCard *)(events + 0x300 + (count-1)*sizeof(ReactionCard));
+        context.previous = (ReactionCard *)&data_ov002_022ce288.entries[32 + count - 1];
     }
     if (duel->selectionActive && duel->selectionKind >= 7 && duel->selectionFilter) {
         fputs("Unbound target filter in 02259420\n", stderr);
@@ -215,4 +218,37 @@ int Ov002_CanActivateEffect(void *card, void *context)
     default: fits = missing_fit; break;
     }
     return pc_can_activate(&data_ov002_022cf16c, &event, card, context, check, fits);
+}
+
+_Static_assert(offsetof(LegacyEvents, reactions.blocked) == 0x5d8, "EUR reaction lock");
+void func_ov002_021b12bc(void)
+{
+    static const PcCardActions actions = {0};
+    pc_card_action(&data_ov002_022cf16c, &data_ov002_022ce288.reactions.blocked, &actions);
+}
+
+_Static_assert(sizeof(PcTrigger) == 24 && offsetof(LegacyEvents, entries[32]) == 0x300 &&
+               offsetof(LegacyEvents, secondary_count) == 0x480 &&
+               offsetof(LegacyEvents, primary_count) == 0x490, "EUR effect lists");
+extern int Ov002_FindCopyByCardId(int player, u32 id);
+extern void func_ov002_021b1570(int, int, void *, int);
+void func_ov002_021e2e80(int mode, u32 packed, int index, u32 value)
+{
+    LegacyEvents *events = &data_ov002_022ce288;
+    Ov002Duel *duel = &data_ov002_022cf16c;
+    if ((index >> 1) == 0)
+        index = (u16)Ov002_FindCopyByCardId(packed >> 31, (u16)packed);
+    if (!(u16)packed)
+        return;
+    if (duel->linked && data_ov002_022cd744[duel->turnPlayer] == 2) {
+        u16 message[] = {mode, packed, packed >> 16, value, value >> 16, index};
+        func_ov002_021b1570(20, -1, message, sizeof message);
+        return;
+    }
+    if (pc_insert_trigger(events->entries + (mode ? 32 : 0), mode ? 16 : 48,
+                          mode ? &events->secondary_count : &events->primary_count,
+                          mode, packed, index, value) == PC_FULL) {
+        fputs("Invalid effect list size\n", stderr);
+        abort();
+    }
 }

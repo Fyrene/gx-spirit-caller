@@ -21,8 +21,6 @@ def generate(ov,out,once,steps):
     s=once(source('022b394c'),'int unused0, int unused1','void *unused0, int unused1')
     s=once(s,'022b3434((int)self','022b3434(self')
     write('hud','#define Touch_IsHeld func_02006194\n'+s)
-    s=once(source('021b141c'),'    func_ov002_021b12bc();', '    '+stop('action'))
-    write('action',s)
     for n in ('0226a928',):
         s=source(n)
         mark='if (data_ov002_022d016c.active == 0) return 0;'

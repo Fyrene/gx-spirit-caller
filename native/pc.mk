@@ -32,7 +32,8 @@ $$(OUT)/$(1)/%.o: %.c pc.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
 $$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))
-	$($(3)) rcs $$@ $$^
+	$($(3)) rcs $$@.tmp $$^
+	mv $$@.tmp $$@
 $$(OUT)/$(1)/pc-check$(4): $$(OUT)/$(1)/pc-check.o $$(OUT)/$(1)/libgxpc.a
 	$($(2)) $$(LDFLAGS) $$^ -o $$@
 -include $$(objects_$(1):.o=.d) $$(OUT)/$(1)/pc-check.d
