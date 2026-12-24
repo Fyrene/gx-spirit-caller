@@ -183,6 +183,7 @@ les commandes island_route.py et réutiliser la référence d'état existante.
 
 ```sh
 test -f build/reference/zoom.npy || python3 -B tests/zoom_reference.py "$ROM"
+test -f build/reference/centre.npy || python3 -B tests/centre_reference.py "$ROM"
 for exe in build/replay/native/build/{island,win64/island.exe}; do
   python3 -B tests/island_route.py "$exe" 0
 done
@@ -311,3 +312,21 @@ Les états aléatoires avant et après ces deux placements correspondent.
 Le contrôle strict des 3 085 observations retourne 1. La seule différence
 est à 230, car le placement finit à 231 dans la référence. Sept séquences
 visuelles exactes sur les deux cibles, écarts de l'île inchangés.
+
+### Passage au Centre et chapitre 2
+
+La nouvelle exécution remplace l’arrêt à 12 725. La vue de zone lit les
+masques à quatre octets et charge trois bâtiments. La marche de 97 images
+vers l’Académie fait passer l’heure de 8 à 34. Le chapitre 2 utilise
+func_02013b4c avec 96 cas de test indépendants de la trace normale.
+CH02_1_0 et CH02_2_0 sont chargés avant 15 000 sur Linux et Wine.
+Les sept séquences de référence restent exactes sur chaque cible.
+
+À entrées identiques, les deux cibles concordent sur les 388 paires
+de 12 613 à 13 000. La comparaison stricte à la ROM reste en échec.
+168 images en haut et 382 en bas diffèrent. Premier écart d’état à
+12 631, premier écart de compteur à 12 861, cinq images en avance.
+Sur la plage historique de 112 images, les écarts cumulés en bas passent
+de 1 446 705 avant les acteurs à 1 398 917, avec 651 035 en haut.
+Le relevé aléatoire étendu diffère sur 8 des 3 210 observations,
+à 230 puis de 12 725 à 12 731. Les deux comparateurs sortent avec 1.

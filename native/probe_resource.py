@@ -101,3 +101,19 @@ with Path('build/placement.bin').open('wb') as out:
         block=image[address-base:address-base+length]
         if len(block)!=length: raise ValueError(address)
         out.write(block)
+
+# Same one-based index as SPOT_PATH in ov011_core.h. Resolve each EUR
+# pointer separately and leave unused slots empty.
+base,data=overlay(rom,11)
+with Path('build/spot_paths.bin').open('wb') as out:
+    for i in range(1,6):
+        for j in range(10):
+            ptr=word(data,0x021d38f0-base+40*i+4*j)
+            if not ptr:
+                out.write(bytes(48))
+                continue
+            if not base<=ptr<base+len(data): raise ValueError((i,j,ptr))
+            name=data[ptr-base:].split(b'\0',1)[0].decode()
+            path=files[name.lower()].encode() if name else b''
+            if len(path)>=48: raise ValueError(name)
+            out.write(struct.pack('<48s',path))

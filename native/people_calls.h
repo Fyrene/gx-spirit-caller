@@ -41,6 +41,10 @@ static int bind_people(MapWork *m) {
         m->personSprites[i]=map_animation(0,i);
         if (!m->personSprites[i]) return 0;
     }
+    for (int i=0;i<5;i++) {
+        m->radarSprites[i]=map_animation(2,i);
+        if (!m->radarSprites[i]) return 0;
+    }
     m->eventSprites[0]=map_animation(3,0);
     if (!m->eventSprites[0]) return 0;
     Ov011_ClearPeople();
@@ -71,7 +75,7 @@ extern void func_0201ef3c(AnimationBank *,CellAnimation **,void **);
 #include "../src/overlay011/Ov011_LoadPlaceSprites.c"
 #include "../src/overlay011/Ov011_AddPlaceSprites.sp1p2.c"
 extern char *map_region_path(unsigned,unsigned);
-static int bind_buildings(MapWork *m) {
+static int prepare_buildings(MapWork *m) {
     unsigned area=m->area;
     if (!area || area>AREAS) return 0;
     SpriteFiles *f=&buildings[area-1];
@@ -83,8 +87,13 @@ static int bind_buildings(MapWork *m) {
         !File_Load(f->ncgr,4,0) || !File_Load(f->nclr,4,0)) return 0;
     unsigned count=bank[24]+256u*bank[25];
     if (!count || count>sizeof m->placeSprites/sizeof m->placeSprites[0]) return 0;
-    Ov011_LoadPlaceSprites(area);
+    return count>=2u*native_areas[area-1].count;
+}
+static int buildings_loaded(MapWork *m) {
+    const u8 *bank=(const u8 *)m->placeAnimations;
+    if (card_length(bank)<48) return 0;
+    unsigned count=bank[24]+256u*bank[25];
+    if (count>8 || !count) return 0;
     for (unsigned i=0;i<count;i++) if (!m->placeSprites[i]) return 0;
-    Ov011_FindOpenPlaces(area);
     return m->placeAnimations==(void *)bank && m->placeLoaded[0] && m->placeLoaded[1];
 }

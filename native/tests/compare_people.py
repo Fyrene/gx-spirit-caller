@@ -22,7 +22,6 @@ for target in ['linux','wine']:
     mismatches=[]
     total=0
     for tick,seed in ref[:,:2]:
-        if tick>12724: break
         current=next(v for t,v in reversed(changes) if t<=tick)
         total+=1
         if current!=int(seed): mismatches.append(int(tick))

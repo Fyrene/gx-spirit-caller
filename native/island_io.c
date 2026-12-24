@@ -79,3 +79,20 @@ void report_placement(unsigned area,unsigned long long before,unsigned long long
     fprintf(stderr,"placement area=%u rng=%llx->%llx shown=%u present=%u assigned=%u\n",
             area,before,after,shown,present,total);
 }
+
+int read_spot_paths(void *dst) {
+    FILE *f=fopen("spot_paths.bin","rb");
+    if (!f) return 0;
+    int ok=fread(dst,48,50,f)==50 && fgetc(f)==EOF;
+    fclose(f);
+    return ok;
+}
+void area_report(int area,int x,int y,int spot,int open,unsigned long long seed) {
+    fprintf(stderr,"area opened area=%d player=%d,%d spot=%d buildings=%x rng=%llx\n",area,x,y,spot,open,seed);
+}
+
+/* The two legacy accessors are shared by the first two chapters. */
+extern char *func_0201b75c(void);
+extern unsigned func_0201b7e0(void *);
+int *story_place_bits(void) { return (int *)func_0201b75c(); }
+int story_trigger(int *p) { return (int)func_0201b7e0(p); }

@@ -22,14 +22,14 @@ def run(exe,second,delay):
                 data=p.stdout.read(256*384*2)
                 if not data: break
                 if len(data)!=256*384*2: raise ValueError('short frame')
-                if 12613<=n<=12728:
+                if 12613<=n<=13000:
                     frames.append(np.frombuffer(data,"<u2").reshape(384,256))
                 n+=1
             code=p.wait()
         log.seek(0)
         lines=log.read().decode(errors='replace').splitlines()
     for s in lines:
-        if s.startswith(('map-random ','placement ','Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','island clock ','state 11806 ','state 12615 ','map mask=')): print(s)
+        if s.startswith(('area opened ','map-random ','placement ','Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','island clock ','state 11806 ','state 12615 ','map mask=')): print(s)
     for s in lines[-3:]: print(s)
     if not second and not delay and frames:
         ref=np.load('build/reference/island.npy')
@@ -39,7 +39,10 @@ def run(exe,second,delay):
         zoom=np.load('build/reference/zoom.npy')
         if hashlib.sha256(zoom.tobytes()).hexdigest()!='5906b42b10583712a682338ef582d0ea2196632eaf55603235d385c922cfeaa6':
             raise ValueError('unexpected independent zoom')
-        ref=np.concatenate((ref,zoom))
+        centre=np.load('build/reference/centre.npy')
+        if hashlib.sha256(centre.tobytes()).hexdigest()!='6a7717e8c2b971004498a0e45a48c9725879db394ad44209d658fd05b047eb58':
+            raise ValueError('unexpected independent centre reference')
+        ref=np.concatenate((ref,zoom,centre))
         rows=[list(map(int,s.split()[1:])) for s in lines if s.startswith("map-state ")]
         np.save('build/'+exe.name+'-state.npy',np.asarray(rows,dtype='<u4'))
         diff=(data!=ref[:len(data)]).reshape(len(data),2,-1).sum(axis=2)
@@ -59,8 +62,11 @@ def run(exe,second,delay):
         assert 'navigation area=1 from=2 spot=1 goal=4 length=408730 time=0' in lines
         assert 'navigation area=1 from=1 spot=1 goal=5 length=408730 time=4096' in lines
         assert 'island clock start=0 cost=8 end=8' in lines
-        if n==12725:
-            assert code==11 and 'Unported trigger branch unsupported view or invalid origin' in lines
+        assert n>=12863 and 'area opened area=1 player=57,342 spot=2 buildings=3 rng=6b26298a21f2ca25' in lines
+        assert 'navigation area=1 from=1 spot=1 goal=7 length=871957 time=4096' in lines
+        assert 'island clock start=8 cost=26 end=34' in lines
+        assert 'state 12861 147 8 1' in lines
+        if n<15000: assert code==11 and any(s.startswith(('Unsupported','Unported')) for s in lines)
 
 if __name__=='__main__':
     run(Path(sys.argv[1]).resolve(),int(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 0)

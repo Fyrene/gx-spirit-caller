@@ -30,8 +30,14 @@ extern int func_02006194(void);
 #undef REG_BG0CNT
 #define REG_BG3CNT (*(volatile u16 *)(host_io+14))
 #define REG_BG0CNT (*(volatile u16 *)(host_io+8))
-static char *unavailable_spot(void) {
-    trigger_missing("area highlight");
+static char spot_paths[AREAS][10][48];
+extern int read_spot_paths(void *);
+static char *spot_path(unsigned area,unsigned spot) {
+    if (area>=1 && area<=AREAS && spot>=1 && spot<=10) {
+        char *path=spot_paths[area-1][spot-1];
+        if (*path && !path[47]) return path;
+    }
+    trigger_missing("unassigned area highlight");
     return 0;
 }
 void Ov000_ClearName(void) {

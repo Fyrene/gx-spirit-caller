@@ -89,13 +89,38 @@ extern int load_picture_tables(void *,const void *);
 #include "../src/overlay011/ov011_picture.c"
 #include "../src/overlay011/ov011_pen.c"
 #pragma clang attribute push (__attribute__((always_inline)), apply_to=function)
+#undef PLACE_X
+#undef PLACE_Y
+#undef PLACE_COLOUR
+#define PLACE_X(a,i) native_areas[a].centres[i].x
+#define PLACE_Y(a,i) native_areas[a].centres[i].y
+#define PLACE_COLOUR(a,i) native_areas[a].colours[i]
+#define gOv011_Target ((Point){gOv011_Map.targetX,gOv011_Map.targetY})
+#define gOv011_RadarSprites (gOv011_Map.radarSprites)
+extern u16 map_atan2_index(int,int);
+extern int func_02018b48(void),func_02036590(unsigned,int);
+#define FX_Atan2Idx map_atan2_index
+#define SysWork_GetNextScene func_02018b48
+#define Sound_FadeOut func_02036590
+#define Sound_GetStatus(id) trigger_missing("radar sound status")
+#define Sound_SetPitch(...) trigger_missing("radar sound pitch")
+#define SpriteList_SetAffine(...) do { trigger_missing("radar arrow affine"); return; } while (0)
+#include "../src/overlay011/ov011_radar.c"
 #include "../src/overlay011/ov011_goal.c"
 #include "../src/overlay011/ov011_input.c"
 #include "../src/overlay011/ov011_time_bar.c"
-#define Ov011_ShowPicture(mode) do { trigger_missing("area picture"); return; } while (0)
+static char *backgrounds[AREAS+1];
+#define gOv011_BackgroundPaths backgrounds
+extern const short data_ov011_021d300c[10];
+static MapPoint entrances[AREAS];
+#define gOv011_AreaEntrances entrances
+_Static_assert(sizeof entrances==sizeof data_ov011_021d300c,"EUR area entrances");
+extern void func_ov000_021ad660(int),func_ov000_021b18c8(int);
+#define Ov000_LoadMenuGraphics func_ov000_021ad660
+#define Ov000_PlayLoopSound func_ov000_021b18c8
 
 #undef SPOT_PATH
-#define SPOT_PATH(area,spot) unavailable_spot()
+#define SPOT_PATH(area,spot) spot_path(area,spot)
 #include "../src/overlay011/ov011_choice.c"
 #undef Ov011_FindPathToSlot
 #undef Ov011_ShowPicture
@@ -111,32 +136,30 @@ typedef __typeof__(data_02102c64) NativeRandom;
 #include "../src/overlay011/ov011_walk_grid.c"
 #undef Task_InvokeLocked
 #include "../src/overlay011/ov011_path.c"
+#define gOv011_AreaPlaces ((const u8 (*)[sizeof(MapArea)])((const u8 *)area_storage+offsetof(MapArea,places)))
 #include "../src/overlay011/ov011_people.c"
 extern void func_02019160(int);
 #define SysWork_SetArea func_02019160
 #include "../src/overlay011/ov011_place_people.c"
 #include "../src/overlay011/ov011_player.c"
 #include "../src/overlay011/ov011_scroll.c"
+/* The legacy Background keeps three 32-bit handles at its start. */
+static Background background_fields(void) {
+    Background b={0};
+    extern unsigned char legacy_background[] __asm__("data_ov000_021c7594");
+    unsigned bits;
+    __builtin_memcpy(&bits,legacy_background+0x24,4);
+    b.nextPicture=(bits>>13)&255;
+    return b;
+}
+#define data_ov000_021c7594 background_fields()
 #include "../src/overlay011/ov011_sound.c"
+#undef data_ov000_021c7594
 #include "../src/overlay011/ov011_window.c"
 
-/* Keep the partial build restricted to the island entry. A reentrant
- * transition during a resource callback must stop before any area access. */
-#define ISLAND_CALL(fn,...) do { \
-    if (gOv011_Map.view!=VIEW_ISLAND) { \
-        trigger_missing("unexpected area change before " #fn); return; \
-    } \
-    fn(__VA_ARGS__); \
-} while (0)
-#define Ov011_LoadBackground(v) ISLAND_CALL(Ov011_LoadBackground,v)
-#define Ov011_PlacePlayer() ISLAND_CALL(Ov011_PlacePlayer)
-#define Ov011_PrepareWalkGrid() ISLAND_CALL(Ov011_PrepareWalkGrid)
-#define Ov011_PlacePeople() ISLAND_CALL(Ov011_PlacePeople)
+/* Both views use the upstream switch. Each entry validates its resources
+ * before the original routine swaps any pointer-bearing state. */
 #include "../src/overlay011/ov011_view.c"
-#undef Ov011_PrepareWalkGrid
-#undef Ov011_LoadBackground
-#undef Ov011_PlacePlayer
-#undef Ov011_PlacePeople
 
 #pragma clang attribute pop
 #define SPAN(a,b) (offsetof(MapWork,b)-offsetof(MapWork,a))
@@ -189,9 +212,62 @@ int func_ov011_021cabbc(int part,int immediate) {
     Ov011_ShowPictureAt(part,immediate);
     return !trigger_failed();
 }
+extern int prepare_grid_owner(MapWork *,Allocator *,char *);
+extern void area_report(int,int,int,int,int,unsigned long long);
+/* EUR uses both 16- and 32-bit hit entries. The tile ID is in the
+ * first halfword. Validate the actual stride and all tile references. */
+static int valid_area_hit(void *file) {
+    if (!file || card_length(file)<64) return 0;
+    int stride=GraphicsFile_GetMapEntrySize(file);
+    const u8 *map=GraphicsFile_GetMap(file), *tiles=GraphicsFile_GetBackgroundTiles(file);
+    if ((stride!=2 && stride!=4) || !map || !tiles || tiles!=map+4096*stride) return 0;
+    unsigned long long bytes=card_length(file);
+    for (int i=0;i<4096;i++) {
+        u16 entry;
+        __builtin_memcpy(&entry,map+i*stride,2);
+        if ((tiles-(const u8 *)file)+64u*((entry&1023)+1)>bytes) return 0;
+    }
+    return 1;
+}
+static void open_area(MapWork *m) {
+    unsigned a=m->area;
+    if (m->view!=VIEW_ISLAND || !a || a>AREAS || m->playerArea!=a ||
+        !m->pathFinder || !read_spot_paths(spot_paths) || Ov011_IsScriptOver()) {
+        trigger_missing("area entry state or paths");
+        return;
+    }
+    __builtin_memcpy(entrances,data_ov011_021d300c,sizeof entrances);
+    backgrounds[a]=map_region_path(a,0);
+    hits[a]=map_region_path(a,1);
+    char *walk=map_region_path(a,6);
+    if (!File_Load(backgrounds[a],4,0) || !valid_area_hit(File_Load(hits[a],4,0)) ||
+        !prepare_grid_owner(m,&m->allocator,walk) || !prepare_buildings(m) ||
+        !File_Load(walk,4,0)) {
+        trigger_missing("area view resources");
+        return;
+    }
+    Ov011_OpenView(VIEW_AREA);
+    if (trigger_failed()) return;
+    area_report(a,m->playerX>>12,m->playerY>>12,m->spot,m->openPlaces,data_02102c64.state);
+    if (m->view!=VIEW_AREA || !m->hitMapFile || !m->hitMapTiles ||
+        !m->hitMap || m->hitMapEntrySize!=GraphicsFile_GetMapEntrySize(m->hitMapFile)) trigger_missing("area hit map state");
+    if (!buildings_loaded(m)) trigger_missing("area buildings");
+    if (!m->spot || !m->highlightFile || m->highlight!=m->spot)
+        trigger_missing("area highlight state");
+    if (m->playerX!=FX(entrances[a-1].x) || m->playerY!=FX(entrances[a-1].y))
+        trigger_missing("area player position");
+    if (gOv011_WalkGrid.count!=GRID_TILES*GRID_TILES ||
+        m->pathFinder->search.goal.x!=m->playerX || m->pathFinder->search.goal.y!=m->playerY)
+        trigger_missing("area search goal");
+    if (host_view_story.window.loadMenu!=func_ov000_021ad660)
+        trigger_missing("area menu loader");
+    if (trigger_failed()) return;
+    transfer(1);
+}
 void native_open_view(int view) {
     transfer(0);
     MapWork *m=&host_scene11.work;
+    if (view==VIEW_AREA) { open_area(m); return; }
     if (view!=VIEW_ISLAND || m->view!=VIEW_AREA || m->playerArea<1 ||
         m->playerArea>AREAS || !read_island_points(points)) {
         trigger_missing("unsupported view or invalid origin");
@@ -251,6 +327,10 @@ void native_island_move(void) {
     transfer(0);
     MapWork *m=&gOv011_Map;
     if (!m->hitMapFile || !m->personSprites[0]) { trigger_missing("map actors"); return; }
+    if (m->view==VIEW_AREA) {
+        Ov011_UpdateRadar();
+        Ov011_DrawRadar();
+    }
     Ov011_AnimateEvents();
     int arrived=Ov011_HasArrived();
     Ov011_MovePlayer();
@@ -262,19 +342,27 @@ void native_island_move(void) {
 }
 void native_island_vblank(void) {
     transfer(0);
-    if (gOv011_Map.view==VIEW_ISLAND && gOv011_Map.hitMapFile)
+    if (gOv011_Map.hitMapFile)
         Ov011_LoadHighlight();
 }
 
-/* The legacy goal entry still owns area navigation. The current island
- * entry only has enough resources to evaluate goals through the crossing. */
+void func_ov011_021ccf3c(void) {
+    transfer(0);
+    Ov011_ScrollToTarget();
+    transfer(1);
+}
 extern void route_clock(int,int,int);
 int native_island_goal(void) {
     int start=SysWork_GetTime();
     transfer(0);
     MapWork *m=&gOv011_Map;
-    if (!m->hitMapFile || m->view!=VIEW_ISLAND || (unsigned)m->goalStep>GOAL_CROSS_ISLAND)
-        return 0;
+    if (!m->hitMapFile || (unsigned)m->goalStep>GOAL_WALK) return 0;
+    if (m->goalStep==GOAL_WAIT_FOR_AREA && m->view==VIEW_AREA &&
+        (m->goal<GOAL_PLACES || (m->goal>=GOAL_PLACES+13 && m->goal<GOAL_POINTS) ||
+         m->goal>=GOAL_POINTS+4)) {
+        trigger_missing("unsupported area goal");
+        return 1;
+    }
     unsigned prior=m->highlight;
     int step=m->goalStep;
     int origin=m->playerArea;
@@ -284,6 +372,12 @@ int native_island_goal(void) {
         if (!m->highlightFile) trigger_missing("missing island highlight");
         route_report(m->area,origin,m->highlight,step,m->pathLength,m->pathTime);
     }
+    if (step==GOAL_WAIT_FOR_AREA && m->goalStep==GOAL_WALK) {
+        route_report(m->area,origin,m->highlight,m->goalStep,m->pathLength,m->pathTime);
+        if (!m->hasPath || !m->path) trigger_missing("no route to scripted destination");
+    }
+    if (step==GOAL_WALK && m->goalStep==GOAL_NONE)
+        route_clock(start,cost,SysWork_GetTime());
     if (step==GOAL_CROSS_ISLAND && m->goalStep==GOAL_WAIT_FOR_AREA)
         route_clock(start,cost,SysWork_GetTime());
     transfer(1);
@@ -292,9 +386,9 @@ int native_island_goal(void) {
 void native_island_scroll(void) {
     transfer(0);
     MapWork *m=&gOv011_Map;
-    if (!m->hitMapFile || m->view!=VIEW_ISLAND) return;
+    if (!m->hitMapFile) return;
     Ov011_UpdateScroll();
-    if (m->highlight>0 && m->highlight<=AREAS) Ov011_ZoomIntoArea(m->viewTimer);
+    if (m->view==VIEW_ISLAND && m->highlight>0 && m->highlight<=AREAS) Ov011_ZoomIntoArea(m->viewTimer);
     transfer(1);
 }
 
@@ -306,11 +400,14 @@ int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
     if (!load_map_areas(native_areas) || !load_picture_tables(place_pictures,gOv011_SpotPictures) ||
         !check_area_colours())
         return trigger_missing("area picture tables");
-    if (m->view!=VIEW_AREA || !mask || !walk || !File_Load(mask,4,0) ||
+    if (m->view!=VIEW_AREA || !mask || !walk || !valid_area_hit(File_Load(mask,4,0)) ||
         !File_Load(walk,4,0) || !prepare_grid_owner(m,&m->allocator,walk))
         return trigger_missing("area grid ownership");
     if (!bind_people(m)) return trigger_missing("map sprite banks");
-    if (!bind_buildings(m)) return trigger_missing("area building sprite set");
+    if (!prepare_buildings(m)) return trigger_missing("area building files");
+    Ov011_LoadPlaceSprites(m->area);
+    Ov011_FindOpenPlaces(m->area);
+    if (!buildings_loaded(m)) return trigger_missing("area building sprite set");
     hits[m->area]=mask;
     Ov011_LoadHitMap();
     if ((unsigned)x>=512 || (unsigned)y>=512 ||
@@ -375,4 +472,18 @@ void func_ov011_021cd638(void) {
     }
     Ov011_UpdatePlaces();
     transfer(1);
+}
+
+
+int func_ov011_021d0ffc(int slot) {
+    if ((unsigned)slot>=PEOPLE && (slot<PLACE_SLOT || slot>=PLACE_SLOT+AREA_PLACES))
+        return trigger_missing("invalid person or place slot");
+    return Ov011_GetSlotKind(slot);
+}
+int func_ov011_021d1028(int slot) {
+    transfer(0);
+    unsigned area=gOv011_Map.area;
+    if (!area || area>AREAS || (unsigned)(slot-PLACE_SLOT)>=native_areas[area-1].count)
+        return trigger_missing("place outside area");
+    return Ov011_GetSlotPlace(slot);
 }

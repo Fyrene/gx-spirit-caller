@@ -47,6 +47,25 @@ static unsigned run_case(int chapter,int part,int day,int slot,unsigned long lon
     for (int i=0;i<86;i++) CHECK(!sys[i*24+8]);
     return count;
 }
+extern void func_02013b4c(int *);
+extern int *story_place_bits(void);
+static void check_story(void) {
+    unsigned char *sys=native_save_base()+12;
+    for (int enabled=0;enabled<=1;enabled++)
+    for (int part=0;part<=11;part++)
+    for (int trigger=3;trigger<=6;trigger++) {
+        int dst[4]={0,0,-1,trigger};
+        data_02104f4c.part=part;
+        sys[0x8d8]=enabled;
+        *story_place_bits()=0x2011;
+        func_02013b4c(dst);
+        int accept=enabled && part>=1 && part<=10 &&
+            (part!=5 || trigger==4) && (part!=6 || trigger==5);
+        CHECK(dst[2]==(accept ? 0x20000+part*256 : -1));
+        CHECK(*story_place_bits()==(enabled && part==2 ? 0x11 : 0x2011));
+    }
+    puts("96 chapter 2 trigger cases verified");
+}
 int main(void) {
     CHECK(load_placement());
     CHECK(!run_case(1,1,1,0,0x2b2));
@@ -60,6 +79,7 @@ int main(void) {
         if (n>max) max=n;
     }
     CHECK(max>1);
+    check_story();
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;
 }

@@ -1,7 +1,7 @@
 # GX Spirit Caller EUR sur Windows x64
 
 > Branche expérimentale 34a5ddd1a. Commencer par [COMPARAISON.md](COMPARAISON.md).
-> Le parcours expérimental atteint la fin du trajet sur l’île à 12 725 images.
+> Le parcours expérimental atteint le chapitre 2 sur les deux cibles en 15 000 images.
 > Depuis native, après compilation et préparation des ressources privées, lancer
 > `(cd build/replay/native/build/win64 && wine island.exe)` ou ouvrir island.exe
 > sous Windows depuis ce même répertoire. La validation actuelle utilise Wine.

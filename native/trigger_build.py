@@ -5,7 +5,11 @@ island = sys.argv[1:]==["--island"]
 def source(area,code):
     return next(Path("../src/"+area).glob("*_"+code+".c")).read_text()
 def emit(name,s,missing=()):
-    if island:
+    if island and name=='020186c8':
+        missing=[x for x in missing if x!='02013b4c']
+    elif island and name=='ov011_021d0938':
+        missing=['020139fc','ov011_021cefb4']
+    elif island:
         if name!='ov011_021cfbcc': return
         missing=['ov011_021cc7f8']
         s=s.replace('extern void func_ov011_021ce324();',
@@ -21,7 +25,7 @@ def emit(name,s,missing=()):
     if missing:
         idx=s.index('{',s.index('func_'+name+'('))
         s=s[:idx+1]+'\n'+decl+s[idx+1:]
-    if island: name='island_transition'
+    if island: name={'ov011_021d0938':'island_exit','020186c8':'island_story','ov011_021cfbcc':'island_transition'}[name]
     Path('build/'+name+'.c').write_text(s)
 
 for n in ('ffe4','f640','a630'):
