@@ -90,6 +90,20 @@ int check_decks(void) {
         if(i==123) {
             REQUIRE(out[0]==64 && !strcmp(path,"deck/SS6501.ydc"));
             REQUIRE(Deck_GetLevel(i)==3);
+            /* Private output of the isolated loader, never an input to the game. */
+            const char *capture=getenv("GX_CHECK_OPPONENT");
+            if(capture && !strcmp(capture,"1")) {
+                char label[26]={0};
+                REQUIRE(strlen(text)<sizeof label);
+                strcpy(label,text);
+#ifdef _WIN32
+                FILE *snapshot=fopen("build/loaded-deck-123.win","wb");
+#else
+                FILE *snapshot=fopen("build/loaded-deck-123.linux","wb");
+#endif
+                REQUIRE(snapshot && fwrite(out,1,264,snapshot)==264);
+                REQUIRE(fwrite(label,1,sizeof label,snapshot)==sizeof label && !fclose(snapshot));
+            }
         }
         seen++;
     }

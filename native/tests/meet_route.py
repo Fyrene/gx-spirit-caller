@@ -13,8 +13,9 @@ limit=46000
 exe=Path(sys.argv[1]).resolve()
 if exe.suffix=='.nds':
     last=None
+    previous_deck=None
     def observe(tick,lib):
-        global last
+        global last,previous_deck
         t=tick-START
         if t<42650:return
         ram=lib.retro_get_memory_data(2)
@@ -25,6 +26,14 @@ if exe.suffix=='.nds':
         if scene==52 and (last is None or last[0]!=52):
             print('duel-setup',t,*(read(0x1040ac+o) for o in
                 (0xb84,0xb88,0xba0,0xbbc,0xbc0,0xbc4,0xbc8,0xc38,0xc40,0xc44,0xc48)),flush=True)
+        if scene==52 and '--deck-hash' in sys.argv:
+            import hashlib,ctypes
+            addr=0x1040ac
+            def digest(offset,size):
+                return hashlib.sha256(ctypes.string_at(ram+offset,size)).hexdigest()
+            deck=(read(addr+0xba0),read(addr+0xba4),digest(0x104e00,264),digest(0x104cca,26))
+            if deck!=previous_deck:print('opponent',t,*deck,flush=True)
+            previous_deck=deck
         if scene==4:
             now+=(read(0x1d426c),read(0x1d4270),read(0x1d42b0)&0x1fff,
                   read(0x1d427c)&7,(read(0x1d4294)>>10)&255,read(0x1c8c40+0xfa8))

@@ -643,11 +643,11 @@ ressources, variantes générées et résultats restent locaux.
 | Mesure | Témoin | Lot x64 |
 | --- | ---: | ---: |
 | Objets de l’overlay sur 3 788 | 3 724 | 3 788 |
-| Unités compilées sans adaptation locale du C | 3 668 | 3 476 |
+| Unités compilées sans adaptation locale du C | 3 668 | 3 461 |
 | Fonctions globales hors 31 adaptateurs de sélection | 3 701 | 3 765 |
 | Imports bloqués par la compilation de l’overlay | 62 | 0 |
-| Imports après résolution transitive | 392 | 332 |
-| Appels signalés par le contrôle de signatures | 639 / 12 662 | 550 / 13 219 |
+| Imports après résolution transitive | 392 | 300 |
+| Appels signalés par le contrôle de signatures | 639 / 12 662 | 533 / 13 215 |
 
 Les 55 imports classés pointer/width se répartissent entre signatures,
 adresses, stockage partagé et fonctions de rappel. Par exemple le curseur
@@ -656,7 +656,8 @@ sur 32 bits et la résout en fonction native pour l’appel direct. Les 78
 références correspondent à 31 fonctions. Deux ont été exercées par le
 test de sélection. Six déclarations absentes et un en-tête SDK manquant
 expliquent les sept autres échecs importés. Deux unités supplémentaires
-hors de ces imports compilent également. La disparition de 62 imports
+hors de ces imports compilent également. Le partage des données principales apporte 32 résolutions de plus.
+La disparition de 94 imports
 expose DuelBackground_Run et data_020ce390. Le gestionnaire de chargement
 du duel requiert une adresse de carte graphique sur 64 bits.
 
@@ -668,3 +669,45 @@ Des conversions tronquent encore des adresses, dont Script_Open dans
 022b5180. Les écritures matérielles, les données EUR et les services
 non liés interdisent de lancer cette archive telle quelle. Le parcours
 normal garde l’arrêt à l’état 52.
+
+### Tables de cartes et préparation des decks
+
+Le lot suivant conserve les corps C du chargement et de la libération
+des cartes. Les vues partielles de CardData utilisent un propriétaire
+commun. La sonde charge trois fichiers sans langue, puis huit avec la
+langue française. Elle vérifie les 3 040 recherches et deux libérations
+consécutives. Les chemins du banc sont privés. L’exécutable interactif
+n’utilise pas ce lecteur de fichiers de test.
+
+Les 66 étiquettes du stockage de scène et de sauvegarde sont positionnées
+d’après les symboles EUR, les fragments BSS et trois tailles de définitions C.
+Les deux vues de la table de restrictions sont séparées de deux octets.
+Les tests exercés incluent le partage des zones de deck et des quantités
+possédées, 256 sorties du générateur et 32 paires de decks aléatoires.
+Les stocks de cartes du test sont isolés de la sauvegarde personnelle.
+
+Le chargeur vérifie les 144 références de deck hors entrée vide. Les
+entrées 56, 99 et 105 pointent vers deck/011.ydc, absent de la ROM EUR
+vérifiée. Aucune substitution. Les 141 autres sont lues, comparées
+octet par octet, avec nom français lu à la demande puis en mémoire.
+
+Sur ce relevé avec cache et six tâches, le témoin prend 5,07 s pour
+4 596 objets réutilisés et 146 compilations. Le lot prend 6,19 s pour
+4 656 réutilisations et 82 compilations. Les graphes diffèrent. Ce test
+ne démontre pas une réduction du temps total. Il reste 103 données EUR
+sans propriétaire, 68 données en assembleur et 129 autres imports.
+
+Comparaison indépendante du deck adverse, toujours depuis native.
+
+```sh
+python3 -B tests/meet_route.py "$ROM" --deck-hash >build/opponent-oracle.log
+GX_CHECK_OPPONENT=1 make -s -j2 -f duel_probe.mk fx fx-win
+python3 -B tests/compare_opponent.py build/opponent-oracle.log
+```
+
+La référence EUR entre dans la scène 52 à 43 409. Les 264 octets du
+deck adverse apparaissent à 43 412. Le pas interne passe à 2 à 43 413,
+puis à 3 à 43 988. Les sondes vérifient le deck 123 de niveau 3 et
+le nom français complété à 26 octets. Le test compare les données
+produites séparément. Seule la référence franchit ces pas en jeu.
+Le programme de référence est absent du PE et des sondes.
