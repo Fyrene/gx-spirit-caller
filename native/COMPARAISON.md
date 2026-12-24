@@ -766,3 +766,24 @@ Le relevé du module 3 passe de 152 à 105 imports directs puis de 265
 à 218 après résolution. Les 47 fournisseurs sont des chaînes nommées
 et une table de pointeurs. Ces mesures sont indépendantes de celles
 du module 2. Elles ne valident ni le chargement des sprites ni le rendu.
+
+### Reproductibilité de la liaison PE
+
+Après préparation de la cible island, lancer une fois depuis native avec
+ZIG exporté et les fichiers de build à jour.
+
+```sh
+python3 -B tests/pe_links.py
+```
+
+Le pilote emploie les mêmes objets dans le même ordre avec ou sans cache.
+Le mode sans cache recompile toutes les unités du pilote. Les archives
+de navigation et les objets de carte restent fixes. L’ancien chemin
+mixte provoquait un doublon du lecteur de mode de communication puis une
+différence de disposition de 26 112 octets. Une seule définition subsiste.
+Les deux champs TimeDateStamp de COFF et du répertoire de débogage du PE
+non signé sont fixés à zéro lors de la construction. Le test compare les
+fichiers complets sans ignorer de champ. Lors du premier contrôle, deux
+compilations de 380 objets ont pris 3,56 et 4,61 s puis les deux liaisons
+avec réutilisation ont pris 0,31 et 0,32 s. Les quatre PE de 529 408 octets
+sont identiques. Ces durées excluent la génération des archives.

@@ -26,15 +26,13 @@ dest.mkdir(exist_ok=True)
 # For the two island builds every C argument is a separate translation
 # unit. Retain command order for the linker and never cache the link.
 cached=os.getenv('GX_CC_CACHE')=='1'
-if cached:
-    dest=dest/'cache'
-    dest.mkdir(exist_ok=True)
-    build=Batch(SimpleNamespace(out=dest,zig=shutil.which(cc[0]),j=3,parallel_targets=2))
-    sources=list(dict.fromkeys(p for p in flags if p.endswith('.c')))
-    unknown=set(flags)-set(options)-set(sources)-{'-pie'}
-    if any(not p.startswith('-l') and not p.endswith(('.obj','.a')) for p in unknown):
-        raise SystemExit(f'unclassified compiler arguments: {unknown}')
-
+dest=dest/'cache'
+dest.mkdir(exist_ok=True)
+build=Batch(SimpleNamespace(out=dest,zig=shutil.which(cc[0]),j=3,parallel_targets=2))
+sources=list(dict.fromkeys(p for p in flags if p.endswith('.c')))
+unknown=set(flags)-set(options)-set(sources)-{'-pie'}
+if any(not p.startswith('-l') and not p.endswith(('.obj','.a')) for p in unknown):
+    raise SystemExit(f'unclassified compiler arguments: {unknown}')
 def compile_unit(path):
     src=Path(path)
     definitions=[]
@@ -49,23 +47,14 @@ def compile_unit(path):
             status='upstream-'+kind
         else:
             status='stable-'+kind
-            if not cached:
-                return path,status
-    if cached:
-        obj=dest/(hashlib.sha256(path.encode()).hexdigest()+'.obj')
-        result=build.compile(cc+options+definitions,src,obj)
-        obj.with_suffix('.log').write_text(result.stdout)
-    else:
-        obj=dest/(row['new'].replace('/','_')+'.obj')
-        with obj.with_suffix('.log').open('w') as f:
-            result=subprocess.run(cc+options+definitions+['-c',str(src),'-o',str(obj)],stdout=f,stderr=f)
+    obj=dest/(hashlib.sha256(path.encode()).hexdigest()+'.obj')
+    result=build.compile(cc+options+definitions,src,obj,reuse=cached)
+    obj.with_suffix('.log').write_text(result.stdout)
     if result.returncode:
         raise SystemExit(f'{src} failed, see {obj.with_suffix(".log")}')
     return str(obj),status
 
-if not cached:
-    sources=[p for p in flags if p.startswith('../src/') and p.endswith('.c')]
-with ThreadPoolExecutor(max_workers=build.jobs if cached else 4) as pool:
+with ThreadPoolExecutor(max_workers=build.jobs) as pool:
     chosen=dict(zip(sources,pool.map(compile_unit,sources)))
 with (dest/'provenance.tsv').open('w') as f:
     print('old','new','result',sep='\t',file=f)
@@ -73,5 +62,8 @@ with (dest/'provenance.tsv').open('w') as f:
         print(path,units.get(path[3:],{}).get('new',path),status,sep='\t',file=f)
 print(target,Counter(status for obj,status in chosen.values()),flush=True)
 result=subprocess.call([chosen[p][0] if p in chosen else p for p in args])
-if cached: build.report()
+if not result and target.endswith(".exe"):
+    from pe_time import finish
+    finish(target)
+build.report()
 raise SystemExit(result)

@@ -22,12 +22,13 @@ class Batch:
         opts.j=max(1,min(opts.j,capacity//targets))
         self.jobs=opts.j
 
-    def compile(self,flags,source,obj):
+    def compile(self,flags,source,obj,*,reuse=True):
         dep=obj.with_suffix('.d')
         record=obj.with_suffix('.cache.json')
         cmd=flags+['-MD','-MF',str(dep),'-c',str(source),'-o',str(obj)]
         key=[self.compiler,str(Path.cwd()),cmd]
         try:
+            if not reuse: raise KeyError("forced compile")
             saved=json.loads(record.read_text())
             if (saved['key']==key and saved['obj']==digest(obj)
                 and all(digest(p)==h for p,h in saved['files'].items())):
