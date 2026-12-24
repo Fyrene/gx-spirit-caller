@@ -24,18 +24,19 @@ if len(sys.argv)>2:
     root=Path('build/replay/native/build')
     for path,folder in zip(sys.argv[2:],(root,root/'win64')):
         log=Path(path).read_text().splitlines()
-        if log.count('Unbound encounter overlay 3 (Ov003_RunJankenScene)')!=1 or log[-1]!='exit 11':
+        if log.count('Unbound encounter overlay 2 (func_ov002_0229ad88)')!=1 or log[-1]!='exit 11':
             raise ValueError((path,'unexpected termination'))
         trace=record.iter_unpack((folder/'encounter.bin').read_bytes())
         observed={t:(s,l,digest(d),digest(n)) for t,s,l,d,n in trace}
-        if list(observed)!=list(range(int(lines[0].split()[1]),int(tick)+1)):
+        if not observed or list(observed)!=list(range(int(lines[0].split()[1]),max(observed)+1)) or max(observed)<int(tick) or observed[max(observed)][0]!=3:
             raise ValueError((path,'scene boundaries',list(observed)))
         expected={}
         for line in lines:
             _,t,s,l,d,n=line.split()
             expected[int(t)]=(int(s),int(l),d,n)
-        for t,row in observed.items():
+        for t in range(int(lines[0].split()[1]),int(tick)+1):
+            row=observed[t]
             if t in expected: current=expected[t]
             if row!=current:
                 raise ValueError((path,t,[k for k,x,y in zip(('stage','level','deck','name'),row,current) if x!=y]))
-        print(path,len(observed),'normal encounter frames match stage, level, deck and name through',tick)
+        print(path,int(tick)-int(lines[0].split()[1])+1,'normal encounter frames match stage, level, deck and name through',tick)

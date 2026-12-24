@@ -69,6 +69,17 @@ int dispatched_overlay(void) {
 }
 #ifdef GX_MAP_QUEUE
 static int requested;
+static int play_janken(void) {
+    extern int janken_frame(void);
+    requested=janken_frame();
+    return 0;
+}
+int janken_bound(void) {
+    extern int scene_request_matches(int,int,int,unsigned);
+    return requested==3 && selected && selected->handler==duel_dispatch &&
+        data_02102c60.callback==play_janken && ((State *)scene_bytes())->state==52 &&
+        scene_request_matches(3,1,3,0x021ca1fc);
+}
 static int duel_dispatch(void) {
     extern int duel_entry(void *,void *,void *);
     extern void *scene_keys(void);
@@ -117,13 +128,27 @@ int title_dispatch(Input input) {
 #ifdef GX_MAP_QUEUE
     if (state->state==52) {
         extern int card_task_running(void),card_resume(int (*)(void));
-        if (!selected || selected->handler!=duel_dispatch ||
-            data_02102c60.callback!=duel_dispatch || requested) return -1;
+        int playing=requested==3;
+        if (!selected || selected->handler!=duel_dispatch) return -1;
+        if (playing) {
+            if (!janken_bound()) return -1;
+            int ready=overlay_ready();
+            if (ready<=0) return ready;
+        } else if (data_02102c60.callback!=duel_dispatch || requested) return -1;
         if (!card_task_running()) host_controls(input);
         int status=card_resume(func_02001540);
         if (status<0 || dispatch_error) return -1;
         if (!status) { host_scanout(); return 0; }
         host_end_frame();
+        if (requested==3) {
+            if (!playing) {
+                extern int janken_begin(void);
+                if (!janken_begin()) return -1;
+                data_02102c60.callback=play_janken;
+                overlay_request(3,1,0);
+            }
+            return 0;
+        }
         fprintf(stderr,"Unbound encounter overlay %d (%s)\n",requested,
             requested==3?"Ov003_RunJankenScene":requested==2?"func_ov002_0229ad88":"unknown request");
         return -1;

@@ -131,3 +131,6 @@ init-objects: build/control-x86_64-linux-gnu.obj build/control-x86_64-windows-gn
 build/owner03-%.obj: build/janken-native/scene_owner.c
 	$(ZIG) cc -target $* -O2 -c $< -o $@
 init-objects: build/owner03-x86_64-linux-gnu.obj build/owner03-x86_64-windows-gnu.obj
+build/janken-%.obj: janken_control.c build/janken-native/Ov003_AddFigurePart.c build/janken-native/Ov003_AddSprite.c build/janken-native/game/ov003_core.h build/janken-native/game/scene2d.h build/janken-paths.c build/scene_regs.h $(wildcard ../src/overlay003/*.c) build/janken-abi/Ov003_LoadGraphics.c
+	$(ZIG) cc -target $* -Ibuild/janken-native $(sdk) -O2 -fno-strict-aliasing -c $< -o $@
+init-objects: build/janken-x86_64-linux-gnu.obj build/janken-x86_64-windows-gnu.obj

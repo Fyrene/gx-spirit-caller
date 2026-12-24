@@ -10,6 +10,10 @@ int game_tick(Input input) {
     Input previous=sampled;
     sampled=input;
     if (host_wait_transfer()) return 0;
-    // Both map and creation sample during the update submitted to the next VBlank.
+    // These callbacks sample during the update submitted to the next VBlank.
+#ifdef GX_MAP_QUEUE
+    extern int janken_bound(void);
+    if (janken_bound()) return title_dispatch(input);
+#endif
     return title_dispatch(dispatched_overlay()==11 || dispatched_overlay()==5 ? input : previous);
 }

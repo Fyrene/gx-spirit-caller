@@ -482,6 +482,10 @@ static int trace_frames(void) {
                 int scene;
                 memcpy(&scene,base+0xb64,4);
                 static int previous_scene=-1;
+                if (scene==52 && getenv("GX_JANKEN_TRACE")) {
+                    extern void trace_janken(int);
+                    trace_janken(tick);
+                }
                 if (scene==52 && getenv("GX_CHECK_OPPONENT")) {
                     FILE *f=fopen("encounter.bin",previous_scene==52?"ab":"wb");
                     if (!f || fwrite(&tick,4,1,f)!=1 || fwrite(base+0xba0,8,1,f)!=1 ||

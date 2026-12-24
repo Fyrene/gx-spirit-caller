@@ -37,10 +37,15 @@ void func_020057dc(void) {}
 int func_02038b94(int id) {
     if (id!=0 && id!=5 && id!=14 && id!=11 && id!=18) {
 #ifdef GX_MAP_QUEUE
-        /* Only the registered EUR room setup is linked for this bank. */
-        extern int room_loader_bound(void);
-        if (id!=12 || images[12].packed!=6760 || images[12].size!=10560 ||
-            data_02104f1c.cur0!=12 || data_02104f1c.cur1!=1 || !room_loader_bound()) return 0;
+        extern int janken_bound(void);
+        if (id==3) {
+            if (images[id].packed!=13124 || images[id].size!=22880 ||
+                data_02104f1c.cur0!=3 || data_02104f1c.cur1!=1 || !janken_bound()) return 0;
+        } else {
+            extern int room_loader_bound(void);
+            if (id!=12 || images[12].packed!=6760 || images[12].size!=10560 ||
+                data_02104f1c.cur0!=12 || data_02104f1c.cur1!=1 || !room_loader_bound()) return 0;
+        }
 #else
         return 0;
 #endif

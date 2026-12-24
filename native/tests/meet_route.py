@@ -1,7 +1,7 @@
 """Follow the radar via physical direction keys from a clean boot."""
 from pathlib import Path
 from ctypes import c_uint32
-import sys,subprocess,os,tempfile
+import sys,subprocess,os,tempfile,hashlib
 from door_reference import reference,START,walk_keys
 
 keys=walk_keys()
@@ -50,13 +50,24 @@ if exe.suffix=='.nds':
 else:
     cmd=(['wine'] if exe.suffix=='.exe' else [])+[str(exe),'--trace']
     with tempfile.TemporaryFile() as log:
-        result=subprocess.run(cmd,cwd=exe.parent,stdout=subprocess.DEVNULL,stderr=log,
-            input=''.join(f'{keys.get(t,0)} 0 0 0\n' for t in range(limit)).encode(),
-            env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_MAP='1',GX_TRACE_STATE='1'))
+        compare='--janken' in sys.argv
+        env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_MAP='1',GX_TRACE_STATE='1')
+        if compare: env['GX_JANKEN_TRACE']='1'
+        with tempfile.TemporaryFile() as inputs:
+            inputs.write(''.join(f'{keys.get(t,0)} 0 0 0\n' for t in range(limit)).encode())
+            inputs.seek(0)
+            with subprocess.Popen(cmd,cwd=exe.parent,stdin=inputs,stderr=log,env=env,
+                    stdout=subprocess.PIPE if compare else subprocess.DEVNULL) as result:
+                if compare:
+                    for t in range(limit):
+                        pair=result.stdout.read(256*384*2)
+                        if not pair:break
+                        if len(pair)!=256*384*2:raise ValueError('short frame')
+                        if 43409<=t<=43990: print('pair',t,hashlib.sha256(pair).hexdigest())
         log.seek(0)
         for line in log:
             s=line.decode(errors='replace')
-            if s.startswith(('duel-setup ','duel-stage ','Unsupported','Unported','BYSC selected','Unbound')) or (
+            if s.startswith(('janken ','duel-setup ','duel-stage ','Unsupported','Unported','BYSC selected','Unbound')) or (
                 s.startswith(('map-state ','radar-state ','state ')) and int(s.split()[1])>=42650):
                 print(s,end='')
     print('exit',result.returncode)

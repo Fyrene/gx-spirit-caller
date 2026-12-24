@@ -864,3 +864,53 @@ Le test exclut le compteur du gestionnaire de scène externe et les
 pixels. Les 582 empreintes des deux écrans restent privées. Le dernier
 contrôle de cache produit quatre PE identiques de 529920 octets, en
 3,52 et 4,21 secondes à froid puis 0,35 et 0,31 avec réutilisation.
+
+### Parcours normal du pierre-feuille-ciseaux
+
+Le point d’entrée reste `build/replay/native/build/win64/island.exe`,
+à lancer depuis son répertoire après la construction décrite plus haut
+(y compris `scene_probe.mk init-objects`). La cible Linux est
+`build/replay/native/build/island`. Aucun fichier privé à publier.
+La demande vérifiée du module 3 passe par le chargeur de banques puis
+par Ov003_RunJankenScene. Le rappel posé par Ov003_FinishJanken revient
+à Duel_RunScene. La demande suivante s’arrête explicitement à l’entrée
+de l’overlay 2, avec le code 11 dans le mode de trace.
+
+Le chargement des graphismes utilise les copies possédées par le tas du
+duel. Le transfert BGDT conserve les tuiles réutilisées et respecte le
+signe du numéro de palette. Les couches de texte de 512 pixels utilisent
+deux blocs de carte. Les 20 graines et la répétition de la référence
+en isolation passent désormais par l’initialisation et les étapes
+d’origine. Le mode réseau reste indisponible.
+
+```sh
+export GX_CHECK_OPPONENT=1
+python3 -B tests/meet_route.py build/replay/native/build/island --janken >build/play03-linux.log
+python3 -B tests/meet_route.py build/replay/native/build/win64/island.exe --janken >build/play03-wine.log
+python3 -B tests/compare_opponent.py build/hand-oracle.log build/play03-{linux,wine}.log
+python3 -B tests/compare_janken_route.py build/hand-oracle.log build/play03-{linux,wine}.log
+```
+
+Les deux commandes de jeu doivent actuellement rendre 11. Le dernier
+comparateur échoue tant qu'un seul état ou une paire d'écrans diffère.
+Le relevé contient 580 états et 579 paires identiques entre Linux et
+Wine. La dernière demande ne produit aucune image. La comparaison EUR
+trouve 553 paires différentes, dès 43409. Le compteur et la graine sont
+déjà différents à 43409. L’initialisation finit à 43435, la référence
+montre sa première mise à jour à 43441. La lecture courante du clavier
+rétablit les confirmations de 43550 et 43730. Les 15 autres champs
+concordent de 43550 à 43988 inclus, avec premier joueur 0 à 43987 et
+demande du module 2 à 43988. Aucun recalage du compteur ni du tirage.
+
+Le contrôle PE à ce jalon donne 567296 octets et le SHA-256
+`491cfb409577a1895acd9cc1df686bfef073201e67b90be4159ee4d50dd959f2`
+sur les quatre liaisons. Avec les parcours concurrents, les deux mesures
+à froid sont 8,40 et 9,32 s, à chaud 0,55 et 0,60 s.
+
+Pour le duel, `make -sf duel_probe.mk shared-inventory` génère quatre
+tables de rappels à partir de 22 relocalisations EUR. Les signatures
+des appelants et des fournisseurs sont vérifiées avant génération.
+Le relevé passe de 298 à 294 imports manquants. Les tables à argument
+entier en 022c8390, 022c841c, 022c84c4 et 022c84d4 restent exclues
+à cause des signatures divergentes. Le gestionnaire 0229ad88 et ses
+quatre cibles ne sont pas exécutés dans le parcours.

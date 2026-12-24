@@ -89,3 +89,44 @@ static void submit_cell(int engine,CellBank *bank,int cell,int *pos,int affine,i
 #include "../src/overlay003/Ov003_InitJanken.c"
 #include "../src/overlay003/gOv003_JankenSteps.c"
 #include "../src/overlay003/Ov003_RunJankenScene.c"
+
+#include <string.h>
+extern int (*next_scene)(void);
+extern int scene_request_matches(int,int,int,unsigned);
+extern int trigger_failed(void);
+int janken_begin(void) {
+    if (next_scene || gCardData || gSharedState.duelStep!=2 ||
+        !scene_request_matches(3,1,3,0x021ca1fc)) return 0;
+    memset(&gOv003_SceneState,0,sizeof gOv003_SceneState);
+    memset(&gOv003_Janken,0,sizeof gOv003_Janken);
+    return 1;
+}
+int janken_frame(void) {
+    if (gSharedState.duelStep!=2 || trigger_failed()) return -1;
+    if (next_scene) {
+        if (next_scene!=Duel_RunScene || gOv003_SceneState.scene.step!=3) return -1;
+        int (*resume)(void)=next_scene;
+        next_scene=NULL;
+        if (resume() || !scene_request_matches(2,-1,2,0x0229ad88)) return -1;
+        return 2;
+    }
+    if (Ov003_RunJankenScene() || trigger_failed()) return -1;
+    if (next_scene) {
+        if (next_scene!=Duel_RunScene || gOv003_SceneState.scene.step!=3) return -1;
+        gCardData=NULL;
+    }
+    return 3;
+}
+void trace_janken(int tick) {
+    Janken *j=&gOv003_Janken;
+    JankenData *d=&gOv003_SceneState;
+    extern char data_02102aa0[4];
+    unsigned rng;
+    memcpy(&rng,data_02102aa0,4);
+    unsigned words[]={gSharedState.frame,gSharedState.duelStep,gSharedState.firstPlayer,rng,gSave.looks,
+        d->scene.step,j->state,j->step,j->phase,j->timer,j->hand,j->opponentHand,j->figureX,
+        d->playerHand,d->opponentHand,d->order,d->result};
+    fprintf(stderr,"janken %d",tick);
+    for(unsigned k=0;k<sizeof words/sizeof *words;k++) fprintf(stderr," %u",words[k]);
+    fputc('\n',stderr);
+}
