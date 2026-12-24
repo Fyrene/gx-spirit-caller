@@ -37,3 +37,6 @@ if path!='bin/CARD_Genre.bin': raise ValueError(path)
 genres=read_file(rom,path)
 if len(genres)!=1460*8: raise ValueError('EUR genre table bounds')
 Path('build/card-genre.bin').write_bytes(genres)
+
+from duel_card_tables import generate
+generate(image,base,rom,read_file)

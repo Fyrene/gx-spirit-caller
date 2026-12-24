@@ -52,7 +52,7 @@ build/commands-%.obj: $(screen_units) $(screen_src)/ov002_core.h probe_dce.py du
 		$(ZIG) cc -target $* -O2 -g0 -fno-strict-aliasing -S -emit-llvm $$src -o build/$*-$$(basename $$src).ll; done
 	python3 -B probe_dce.py build/$*-screen-inline.c.ll $@ Ov002_CommandStartDuel Ov002_CommandShowAttackSelection $(foreach u,$(filter-out build/screen-inline.c,$(screen_units)),--link=build/$*-$(notdir $(u)).ll)
 
-common += tests/duel_cards.c ../src/overlay002/Ov002_IsEquipCardAt.c $(addprefix ../src/main/Card_,$(addsuffix .c,GetIndex GetData GetKind GetLevel GetAttribute GetIcon GetType IsMonster IsToken GetAttack))
+common += tests/duel_cards.c ../src/overlay002/Ov002_IsEquipCardAt.c $(addprefix ../src/main/Card_,$(addsuffix .c,GetKind GetLevel GetAttribute GetIcon GetType IsMonster IsToken GetAttack))
 
 # Complete closure of 021ec094 in the EUR command inventory. The flag
 # pointer in GetSpellImmunityMask is widened in the private build directory.
@@ -73,7 +73,7 @@ slot_family += Ov002_FindCard Ov002_GetCardWord
 common += build/width-abi/Ov002_GetCardWordByCopy.c tests/duel_query.c build/width-abi/func_ov002_021ff46c.c build/width-abi/func_ov002_021afb64.c build/width-abi/Ov002_CountFreeMonsterZonesFor.c
 
 slot_family += func_ov002_021b0b0c func_ov002_021b0b54
-common += ../src/main/DialogText_Get.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cfa0 func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
+common += build/card-life.c build/card-views.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cfa0 func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
 
 query_out ?= build/shared34
 query_variant ?= --variant build/width-abi

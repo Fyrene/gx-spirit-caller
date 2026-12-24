@@ -1,23 +1,33 @@
-/* Isolated table owner. The remaining CardData fields are outside this test. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
 #include "game/ov002_duel.h"
-typedef struct {
-    unsigned char prefix[0x10];
-    int *offsets;
-    char *dialog;
-    unsigned char pad[0x10];
-    uint32_t (*entries)[2];
-    uint16_t *indices;
-} CardTables;
+#include "duel_card_tables.h"
+#include <stdlib.h>
+extern int duel_live_bytes(unsigned);
+extern void *Task_PostLocked(int,int,int);
+DuelCardTables *gCardData;
+static struct { DuelCardTables data; unsigned long long guard; } owner;
 static uint32_t properties[1460][2];
 static uint16_t ids[3040];
-static CardTables tables={.entries=properties,.indices=ids};
-struct { CardTables *inner; } gCardData={&tables};
-_Static_assert(offsetof(CardTables,indices)==0x38,"x64 index table");
-extern unsigned short Card_GetIndex(int);
+/* Private French fixture. The original loader selects the requested files
+ * and owns the blocks through the same heap as the duel sprite pools. */
+void *File_Load(const char *name,int align,int group) {
+    const char *base=strrchr(name,'/');
+    if(!base || strlen(base)>64)abort();
+    char path[80]="build/";
+    strcat(path,base+1);
+    char *lang=strchr(path,'#');
+    if(lang)*lang='F';
+    FILE *f=fopen(path,"rb");
+    if(!f || fseek(f,0,SEEK_END))abort();
+    long size=ftell(f);
+    if(size<=0 || size>1048576 || fseek(f,0,SEEK_SET))abort();
+    void *out=Task_PostLocked((int)size,align,group);
+    if(fread(out,1,size,f)!=(size_t)size || fclose(f))abort();
+    return out;
+}
 extern void *Card_GetData(int);
 extern unsigned Card_GetAttribute(int),Card_GetLevel(int),Card_GetIcon(int),Card_GetType(int),Card_GetKind(int);
 extern int Card_IsMonster(int),Card_IsToken(int),Card_GetAttack(int),Ov002_IsEquipCardAt(int,int,int);
@@ -35,8 +45,8 @@ static int check_dialog(void) {
     int ok=fread(offsets,sizeof offsets,1,f)==1 && fread(dialog,sizeof dialog,1,f)==1 && fgetc(f)==EOF;
     fclose(f);
     VERIFY(ok);
-    tables.offsets=offsets;
-    tables.dialog=dialog;
+    VERIFY(!memcmp(gCardData->dialog_offsets,offsets,sizeof offsets));
+    VERIFY(!memcmp(gCardData->dialog,dialog,sizeof dialog));
     char out[24500],name[]="ABC",fmt[]="[%s]";
     VERIFY((uintptr_t)name>0x1ffff);
     for (unsigned i=0;i<596;i++) {
@@ -100,6 +110,17 @@ static int check_genre(void) {
     puts("194560 EUR genre bits and Royal Oppression 800/801 LP on both sides OK");
     return 1;
 }
+int load_card_views(void) {
+    memset(&owner,255,sizeof owner);
+    VERIFY(!duel_live_bytes(0));
+    CardData_SetWork(&owner.data);
+    VERIFY(gCardData==&owner.data && !owner.data.extra && owner.guard==~0ULL);
+    CardData_Load(-1);
+    VERIFY(!gCardData->dialog && !gCardData->names && duel_live_bytes(0)==11680+6080+5844);
+    CardData_Load(0);
+    VERIFY(duel_live_bytes(0)==11680+6080+5844+11688+30732+2920+2384+24464);
+    return 1;
+}
 int check_card_views(void) {
     VERIFY(check_dialog());
     FILE *f=fopen("build/card-lookup.bin","rb");
@@ -113,7 +134,14 @@ int check_card_views(void) {
         int id=4000+i;
         VERIFY(ids[i]<1460 && Card_GetIndex(id)==ids[i]);
         uint32_t *record=properties[ids[i]];
-        VERIFY(Card_GetData(id)==record);
+        VERIFY(Card_GetData(id)==gCardData->properties[ids[i]]);
+        VERIFY(!memcmp(Card_GetData(id),record,sizeof properties[0]));
+        char *name=Card_GetName(id);
+        VERIFY(name==gCardData->names+gCardData->name_offsets[2*ids[i]]);
+        char buf[512],fmt[]="[%s]";
+        VERIFY(strlen(name)<sizeof buf-3);
+        Ov002_FormatText(buf,fmt,name);
+        VERIFY(buf[0]=='[' && !memcmp(buf+1,name,strlen(name)) && !strcmp(buf+1+strlen(name),"]"));
         unsigned w=record[1],attack=(record[0]>>13)&511;
         VERIFY(Card_GetKind(id)==(w&15) && Card_GetAttribute(id)==((w>>4)&15));
         VERIFY(Card_GetLevel(id)==((w>>8)&15) && Card_GetIcon(id)==((w>>12)&7));
@@ -161,5 +189,14 @@ int check_card_views(void) {
     }
     puts("Original AI reply, three shared target callbacks and spell immunity on both sides OK");
     puts("3040 EUR card identifiers, 1460 records, eight attribute queries and both equipment sides OK");
+    return 1;
+}
+
+int release_card_views(void) {
+    CardData_Free();
+    CardData_Free();
+    VERIFY(!duel_live_bytes(0) && !owner.data.names && !owner.data.properties);
+    VERIFY(owner.guard==~0ULL);
+    puts("Eight EUR files, 3040 French name lookups, reload and double release OK");
     return 1;
 }

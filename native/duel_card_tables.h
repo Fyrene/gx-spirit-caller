@@ -1,0 +1,23 @@
+#pragma once
+#include <stdint.h>
+/* Suffixes document EUR fields, not byte offsets on the host. */
+typedef struct {
+    int language;
+    char *names;
+    int *name_offsets;
+    uint16_t *sort;
+    int *dialog_offsets;
+    char *dialog;
+    unsigned reserved[5];
+    void *pictures;
+    uint32_t (*properties)[2];
+    uint16_t *indices;
+    void *extra;
+} DuelCardTables;
+extern DuelCardTables *gCardData;
+void CardData_SetWork(DuelCardTables *);
+void CardData_Load(int);
+void CardData_Free(void);
+char *Card_GetName(int);
+char *DialogText_Get(int);
+unsigned short Card_GetIndex(int);
