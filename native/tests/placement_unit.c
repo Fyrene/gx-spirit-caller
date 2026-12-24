@@ -131,6 +131,12 @@ int main(void) {
     CHECK(check_room_init());
     extern int event_open(void),check_room_camera(void);
     CHECK(event_open());
+    extern int check_room_banks(void);
+    for (int lang=0;lang<6;lang++) {
+        data_02104f4c.language=lang;
+        CHECK(check_room_banks());
+    }
+    puts("29 independent animation slots, 24 room bank lifecycles across six language codes OK");
     extern int read_routes(void *,void *,void *);
     unsigned char points[20],routes[125],sections[144];
     CHECK(read_routes(points,routes,sections));

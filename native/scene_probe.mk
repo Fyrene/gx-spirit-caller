@@ -1,17 +1,18 @@
-sdk = -Iscene_sdk -I../include -I../libs/nitro/include -I. -I../libs/runtime/include
+sdk = -Ibuild/room-abi -Iscene_sdk -I../include -I../libs/nitro/include -I. -I../libs/runtime/include
 owners = 11 12 13
 .PHONY: check
 check: $(foreach n,$(owners),build/allocator-$(n) build/allocator-$(n).exe)
 	@set -e; for n in $(owners); do ./build/allocator-$$n; wine build/allocator-$$n.exe; done
+build/allocator-12 build/allocator-12.exe: build/room-abi/game/ov012_core.h
 build/allocator-%: tests/scene_allocator.c scene_allocator.c scene_sdk/nnsys/fnd.h
 	$(ZIG) cc $(sdk) -DSCENE=$* -fsanitize=undefined -fno-sanitize-recover=all -O1 $(filter %.c,$^) -o $@
 build/allocator-%.exe: tests/scene_allocator.c scene_allocator.c scene_sdk/nnsys/fnd.h
 	$(ZIG) cc -target x86_64-windows-gnu $(sdk) -DSCENE=$* -O2 $(filter %.c,$^) -o $@
 
 room_files = tests/room_input.c ../src/main/Time_GetPartOfDay.c ../src/main/SysWork_GetPartOfDay.c build/room-abi/paths.c ../src/overlay000/Ov000_IsButtonPressed.c ../src/overlay012/gOv012_NextObjects.c ../src/overlay012/gOv012_ButtonSizes.c ../src/main/GraphicsFile_FindBlock.c ../src/main/GraphicsFile_GetBackgroundTiles.c
-build/room-abi/ov012_room.c build/room-abi/input.bin build/room-abi/layers.bin build/room-abi/paths.c &: room_abi.py overlay_paths.py ../config/eur/arm9/overlays/ov012/symbols.txt ../config/eur/arm9/overlays/ov012/relocs.txt ../src/overlay012/ov012_room.c
+build/room-abi/ov012_room.c build/room-abi/input.bin build/room-abi/layers.bin build/room-abi/paths.c build/room-abi/game/ov012_core.h build/room-abi/banks.inc &: ../include/game/ov012_core.h room_abi.py overlay_paths.py ../config/eur/arm9/overlays/ov012/symbols.txt ../config/eur/arm9/overlays/ov012/relocs.txt ../src/overlay012/ov012_room.c
 	python3 -B room_abi.py "$(ROM)"
-build/room-%.obj: build/room-abi/ov012_room.c probe_dce.py scene_sdk/nnsys/fnd.h
+build/room-%.obj: build/room-abi/ov012_room.c build/room-abi/game/ov012_core.h probe_dce.py scene_sdk/nnsys/fnd.h
 	$(ZIG) cc -target $* $(sdk) -DOS_SPrintf=sprintf -O2 -fno-strict-aliasing -g0 -S -emit-llvm $< -o build/room-$*.ll
 	python3 -B probe_dce.py build/room-$*.ll $@ Ov012_ReadInput Ov012_GetObjectAt Ov012_LoadHitMap Ov012_FreeHitMap Ov012_LoadBackground Ov012_LoadHighlight
 build/room-input: build/room-x86_64-linux-gnu.obj $(room_files)
@@ -31,7 +32,7 @@ inventory: build/room-abi/paths.c $(g3_init) build/gfd.c
 	@set -e; for bank in $(owners); do \
 		extra=""; if test "$$bank" = 12; then extra=build/room-abi/paths.c; fi; \
 		python3 -Bu duel_audit.py -j 4 --root ../src/overlay0$$bank --out build/sdk$$bank \
-			--include scene_sdk --include ../include --include ../libs/nitro/include \
+			--include build/room-abi --include scene_sdk --include ../include --include ../libs/nitro/include \
 			--include . --include ../libs/runtime/include --zig "$(ZIG)" --closure \
 			--story-overlay --sdk-support host_fx.c --support scene_allocator.c matrix_copy.c camera_ports.c $(g3_init) build/gfd.c mi34.c runtime_div.c $$extra \
 			>build/story$$bank.log 2>&1; \
@@ -40,9 +41,14 @@ inventory: build/room-abi/paths.c $(g3_init) build/gfd.c
 
 build/scene_regs.h: scene_registers.py ../include/game/scene2d.h ../include/game/ov000_core.h ../include/game/ov013_core.h
 	python3 -B scene_registers.py
-room_bindings = -DScreen_Reset=func_0200592c -DSpriteList_Create=func_02005bfc -DLayer_SetSpriteMapping=func_0201d5c0 -DCardData_SetWork=func_0202adf8 -DOv000_ClearBlockList=func_ov000_021aae54 -DOv000_InitScreens=func_ov000_021ab21c -DOv000_ShowPlanes=func_ov000_021ab4bc -DOv000_ClearBackground=func_ov000_021af4bc
-build/init-%.obj: room_init.c ../src/overlay012/Ov012_RunRoomScene.c ../src/overlay012/gOv012_RoomSteps.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
+room_bindings = -DSpriteSet_Load=func_0201ef90 -DSpriteSet_Free=func_0201ef3c -DScreen_Reset=func_0200592c -DSpriteList_Create=func_02005bfc -DLayer_SetSpriteMapping=func_0201d5c0 -DCardData_SetWork=func_0202adf8 -DOv000_ClearBlockList=func_ov000_021aae54 -DOv000_InitScreens=func_ov000_021ab21c -DOv000_ShowPlanes=func_ov000_021ab4bc -DOv000_ClearBackground=func_ov000_021af4bc
+build/init-%.obj: room_init.c build/room-abi/game/ov012_core.h build/room-abi/banks.inc build/room-abi/paths.c ../src/overlay012/gOv012_RoomFiles.c ../src/overlay012/Ov012_RunRoomScene.c ../src/overlay012/gOv012_RoomSteps.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
 	$(ZIG) cc -target $* $(sdk) $(room_bindings) -O2 -fno-strict-aliasing -g0 -S -emit-llvm $< -o build/init-$*.ll
-	python3 -B probe_dce.py build/init-$*.ll $@ check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available
+	python3 -B probe_dce.py build/init-$*.ll $@ check_room_banks check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available
 .PHONY: init-objects
 init-objects: build/init-x86_64-linux-gnu.obj build/init-x86_64-windows-gnu.obj
+
+# Diagnostic only. Symbol presence does not establish ABI or lifetime.
+.PHONY: room-imports
+room-imports: build/init-x86_64-linux-gnu.obj
+	python3 -B scene_imports.py build/init-x86_64-linux-gnu.ll build/replay/native/build/island build/x86_64-linux-gnu/navigation.a Ov012_StartRoom Ov012_UpdateRoom Ov012_FreeRoom

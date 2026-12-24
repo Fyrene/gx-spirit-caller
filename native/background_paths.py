@@ -38,7 +38,17 @@ for name in read_file(rom,'BustupBG',True):
     index.extend(struct.pack('<64sII',path.encode(),start,end-start))
     index.extend(rom[start:end])
     count+=1
+for folder,pattern in [('MyRoom',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),
+                       ('Map',r'(?:HitoObj|SitaMapButton|Youbi_[efgijs])\.LZ(?:ncer|nanr|ncgr|nclr)')]:
+    for name in read_file(rom,folder,True):
+        path=folder+'/'+name
+        if path.lower() in existing or not re.fullmatch(pattern,name,re.I): continue
+        start,end=read_file(rom,path,location=True)
+        if not 0<start<end<=len(rom): raise ValueError(path)
+        index.extend(struct.pack('<64sII',path.encode(),start,end-start))
+        index.extend(rom[start:end])
+        count+=1
 if count>2048: raise ValueError(count)
 struct.pack_into('<I',index,4,count)
 Path('build/story-card.bin').write_bytes(index)
-print(count-len(existing),'additional background variants')
+print(count-len(existing),'additional backgrounds and room files')

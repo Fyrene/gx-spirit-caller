@@ -45,3 +45,20 @@ with (dest/'layers.bin').open('wb') as f:
         f.write(struct.pack('<48sI',path.encode(),len(raw)))
         f.write(raw)
         f.write(struct.pack('<49152H',*screen))
+
+# The EUR person bank has four sequences. The DS declaration with three
+# pointers would alias mapButtonSprites[0] on creation and release it twice.
+header=Path('../include/game/ov012_core.h').read_text()
+if header.count('personSprites[3]')!=1: raise ValueError('review room sprite capacity')
+for folder,name,count in [('Map','HitoObj',4),('Map','SitaMapButton',8),('MyRoom','Room_Obj',10),
+                          *(('Map','Youbi_'+lang,7) for lang in 'efgijs')]:
+    bank=unpack(read_file(rom,folder+'/'+name+'.LZnanr'))
+    if bank[16:20]!=b'KNBA' or int.from_bytes(bank[24:26],"little")!=count: raise ValueError(name)
+(dest/'game').mkdir(exist_ok=True)
+(dest/'game/ov012_core.h').write_text(header.replace('"ov000_core.h"','"game/ov000_core.h"').replace('personSprites[3]','personSprites[4]'))
+# Test-only roots use the original load and release calls verbatim.
+load=src[src.index('    files = gOv012_RoomFiles.sprites;'):src.index('    Ov000_InitScripts();')]
+free=src[src.index('    SpriteSet_Free('):src.index('    GameText_Free();')]
+if load.count('SpriteSet_Load(')!=4 or free.count('SpriteSet_Free(')!=4: raise ValueError('room banks')
+(dest/'banks.inc').write_text('static void check_load(void) { RoomSpriteFiles files; SpriteFiles weekdayFiles;\n'+load+
+                              '}\nstatic void check_free(void) {\n'+free+'}\n')

@@ -59,3 +59,33 @@ int check_room_camera(void) {
     Ov000_ChooseCamera(0);
     return 1;
 }
+
+#include "build/room-abi/paths.c"
+#include "../src/overlay012/gOv012_RoomFiles.c"
+#include "build/room-abi/banks.inc"
+int check_room_banks(void) {
+    Room *r=&gOv012_Room;
+    CellAnimation **sets[]={r->sprites,r->personSprites,r->mapButtonSprites,r->weekdaySprites};
+    int counts[]={10,4,8,7};
+    void **loaded[]={r->loaded,r->personLoaded,r->mapButtonLoaded,r->weekdayLoaded};
+    for (int round=0;round<4;round++) {
+        check_load();
+        CellAnimation *seen[29];
+        int used=0;
+        for (int s=0;s<4;s++) {
+            if (!loaded[s][0] || !loaded[s][1]) return 0;
+            for (int i=0;i<counts[s];i++) {
+                CellAnimation *p=sets[s][i];
+                if (!p) return 0;
+                for (int j=0;j<used;j++) if (seen[j]==p) return 0;
+                seen[used++]=p;
+            }
+        }
+        check_free();
+        for (int s=0;s<4;s++) {
+            if (loaded[s][0] || loaded[s][1]) return 0;
+            for (int i=0;i<counts[s];i++) if (sets[s][i]) return 0;
+        }
+    }
+    return 1;
+}
