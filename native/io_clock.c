@@ -1,0 +1,58 @@
+// Transfer service for synchronous reads spanning display updates. Units are
+// 33.514 MHz ticks, not instruction counts. No CPU or frame data is replayed.
+#include <stdint.h>
+#include <stdio.h>
+enum { LINE=2130, FRAME=263*LINE, MS=0x82ea };
+static uint64_t elapsed,remaining;
+static unsigned opens,blocks,decoded;
+static int active;
+void card_begin_batch(void) {
+    elapsed=0;
+    opens=blocks=decoded=0;
+    active=1;
+}
+void card_submit(void) {
+    remaining=elapsed;
+    active=0;
+    fprintf(stderr,"card files=%u sectors=%u expanded=%u ticks=%llu\n",
+            opens,blocks,decoded,(unsigned long long)elapsed);
+}
+int card_complete(void) {
+    remaining=remaining>FRAME?remaining-FRAME:0;
+    return !remaining;
+}
+// Approximate service costs from the small NCER/NANR reads and consecutive
+// 512-byte SCR_Text reads on the independent EUR run. The same costs apply
+// regardless of file name, scene, language, or the queued operation count.
+void card_open_cost(unsigned size) {
+    if (active) { opens++; elapsed+=size<=512 ? MS/2 : MS*2; }
+}
+void card_sector_cost(void) { if (active) { blocks++; elapsed+=MS*90/1000; } }
+void card_expand_cost(unsigned bytes) {
+    if (active) { decoded+=bytes; elapsed+=8ull*bytes; }
+}
+static unsigned scanline(void) { return active?(192+elapsed/LINE)%263:0; }
+int OS_IsThreadAvailable(void) { return active; }
+unsigned OS_IsAlarmAvailable(void) { return active; }
+unsigned func_020931e8(void) { return active; }
+void *func_02088d7c(void) { return &active; }
+int func_02037ab8(void *lock) { (void)lock; return 0; }
+void func_02091768(int millis) {
+    elapsed+=((uint64_t)millis*MS>>6)<<6;
+}
+#include "build/read_card.inc"
+// A synchronous command already occupies its issuing display interval.
+// Suspend the foreground loop only for subsequent crossed VBlanks.
+static unsigned stalled;
+void card_finish_frame(void) {
+    if (!active) return;
+    if (opens) fprintf(stderr,"foreground files=%u sectors=%u expanded=%u ticks=%llu\n",
+            opens,blocks,decoded,(unsigned long long)elapsed);
+    stalled=elapsed/FRAME;
+    active=0;
+}
+int card_frame_stalled(void) {
+    if (!stalled) return 0;
+    stalled--;
+    return 1;
+}

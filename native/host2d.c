@@ -1,0 +1,403 @@
+#include <stddef.h>
+#include "nitro/mi.h"
+#include "host2d.h"
+#include "nitro/g2.h"
+#include "nitro/gx_load.h"
+
+u32 pixels[2*N];
+static unsigned live_sub_maps;
+// Scrolling extended-palette BGDT layers may be larger than the viewport.
+// Their immutable resources are owned by the session's card cache.
+typedef struct { const u8 *map,*tiles,*palette; unsigned width,height; } ScrollBG;
+static ScrollBG scrolling[2][4];
+void host_release_scrolling(void) { memset(scrolling,0,sizeof scrolling); }
+static u16 background[2][4][N],objects[2][N];
+static u8 priority_at[2][N];
+static struct { const u8 *tiles,*cells; } obj[2];
+
+static u16 half(const u8 *p) { u16 v; memcpy(&v,p,2); return v; }
+static u32 word(const u8 *p) { u32 v; memcpy(&v,p,4); return v; }
+void func_0200592c(void) {
+    host_release_scrolling();
+    live_sub_maps=0;
+    memset(host_io,0,sizeof host_io);
+    memset(background,255,sizeof background);
+}
+int func_0208cc90(void) { return 0; }
+int func_0201d47c(BackgroundLoad *load) {
+    *load=(BackgroundLoad){.width=32,.height=32}; return 0;
+}
+
+static int texel(const u8 *tile,int x,int y,int bpp) {
+    int pos=y*8+x;
+    return bpp==8?tile[pos]:(tile[pos/2]>>((x&1)*4))&15;
+}
+
+static int scroll_upload(BackgroundLoad *load) {
+    const u8 *p=load->file;
+    size_t size=host_size(p);
+    if (size<540 || memcmp(p+16,"PALT",4) || word(p+24)!=256) return 0;
+    size_t block=16u+(size_t)word(p+20);
+    if (block<540 || block+28>size || memcmp(p+block,"BGDT",4) || p[block+8]!=1) return 0;
+    unsigned width=half(p+block+16),height=half(p+block+18);
+    size_t length=word(p+block+12),bytes=word(p+block+24);
+    if (!width || !height || width>64 || height>64 || length!=2*width*height ||
+        block+28+length+bytes>size || load->x || load->y || load->tileOffset || load->paletteOffset) return 0;
+    const u8 *map=p+block+28;
+    for (size_t i=0;i<length;i+=2) {
+        unsigned entry=half(map+i);
+        if ((entry>>12) || 64*((entry&1023)+1)>bytes) return 0;
+    }
+    if (load->useArea) {
+        if (load->left || load->top || load->right>width || load->bottom>height) return 0;
+    }
+    scrolling[load->layer/5][load->layer%5]=(ScrollBG){map,map+length,p+28,width,height};
+    return 1;
+}
+
+int func_0201e5b8(BackgroundLoad *load) {
+#ifndef GX_PROTOTYPE
+    extern int host_load_obj(BackgroundLoad *);
+    if (load->layer==4 || load->layer==9) return host_load_obj(load);
+    if (load->layer<9 && load->useExtendedPalette && load->width==64 && load->height==64)
+        return scroll_upload(load);
+    if (load->map==-1) {
+        const u8 *file=load->file;
+        size_t n=host_size(file);
+        if ((load->layer!=6 && load->layer!=7) || n<28 || memcmp(file+16,"PALT",4)) return 0;
+        size_t pos=16u+(size_t)word(file+20);
+        if (pos<28 || pos+28>n || memcmp(file+pos,"BGDT",4)) return 0;
+        size_t bytes=word(file+pos+24);
+        size_t start=pos+28+(((size_t)word(file+pos+12)+3)&~(size_t)3);
+        if (start>n || bytes>n-start || (unsigned)load->tileOffset>0x4000u*8 ||
+            bytes>0x20000u-(unsigned)load->tileOffset) return 0;
+        unsigned colors=word(file+24);
+        if (load->paletteOffset>=0) {
+            if (colors>(pos-28)/2 || colors>256 || load->paletteOffset+2*colors>512) return 0;
+            GXS_LoadBGPltt(file+28,load->paletteOffset,colors*2);
+        }
+        u8 *dest=load->layer==7?G2S_GetBG2CharPtr():Vram_GetBankBaseE();
+        if ((size_t)(dest-host_vram)+load->tileOffset+bytes>0xa0000) return 0;
+        memcpy(dest+load->tileOffset,file+start,bytes);
+        live_sub_maps|=1u<<(load->layer-5);
+        return 1;
+    }
+#endif
+    return host_bg_region(load->layer,load->file,0,24,0);
+}
+int host_bg_region(int layer,const u8 *p,int row,int rows,int destination) {
+    if ((unsigned)layer>8 || layer%5>=4 || row<0 || rows<=0 || rows>24 ||
+        destination<0 || destination>24-rows) return 0;
+    size_t size=host_size(p);
+    if (size<44) return 0;
+    size_t start=16u+(size_t)word(p+20);
+    if (start+28>size || memcmp(p+start,"BGDT",4)) return 0;
+    size_t length=word(p+start+12);
+    if (start+28+length>size || (size_t)row+rows>length/64) return 0;
+    int bpp=p[start+8]?8:4;
+    const u8 *map=p+start+28+row*64;
+    if (layer>=5) live_sub_maps&=~(1u<<(layer-5));
+    u16 *out=background[layer/5][layer%5]+destination*8*W;
+    for (int i=0;i<rows*32;i++) {
+        int entry=half(map+i*2);
+        size_t offset=start+28+length+(entry&1023)*8*bpp;
+        if (offset+8*bpp>size) return 0;
+        for (int y=0;y<8;y++) for (int x=0;x<8;x++) {
+            int ink=texel(p+offset,entry&1024?7-x:x,entry&2048?7-y:y,bpp);
+            if ((size_t)30+2*ink>size) return 0;
+            out[(i/32*8+y)*W+i%32*8+x]=ink?half(p+28+2*ink):65535;
+        }
+    }
+    return 1;
+}
+void host_text_plane(int layer,int x,int y,int width,int height,const u8 *tiles,const u16 *pal) {
+    if ((unsigned)layer>8 || layer%5>=4 || x<0 || y<0 || x+width>32 || y+height>24) return;
+    if (layer>=5) live_sub_maps&=~(1u<<(layer-5));
+    u16 *out=background[layer/5][layer%5];
+    for (int v=0;v<height*8;v++) for (int u=0;u<width*8;u++) {
+        int ink=texel(tiles+32*(v/8*width+u/8),u%8,v%8,4);
+        out[(8*y+v)*W+8*x+u]=ink?pal[ink]:65535;
+    }
+}
+
+#define LOAD(name,type) void *name(type **out,char *path) { return *out=host_file(path,4,0); }
+LOAD(func_0201edac,void)
+LOAD(func_0201ede4,void)
+LOAD(func_0201ed74,AnimationBank)
+void *func_0201ed3c(CellBank **out,char *path) {
+    *out=host_file(path,4,0);
+    obj[1].cells=(u8 *)*out;
+    return *out;
+}
+
+void NNS_G2dLoadImage1DMapping(void *p,int offset,int bank,void *proxy) {
+    (void)proxy;
+    size_t bytes=host_size(p);
+    if (bank<1 || bank>2 || bytes<48 || offset<0 || (size_t)offset+bytes-48>0x20000) return;
+    memcpy(host_obj_tiles[bank-1]+offset,(u8 *)p+48,bytes-48);
+    obj[bank-1].tiles=p;
+}
+static int event_objects,dynamic_tiles,choice_planes;
+void host_choice_planes(int enabled) { choice_planes=enabled; }
+void host_obj_palette(const void *p,int offset,int bank,int extended,int bytes) {
+    if (extended) {
+        if (bank>=1 && bank<=2 && bytes==512 && offset>=0 && offset<=7680 && host_size(p)>=552)
+            memcpy(extended_obj[bank-1]+offset,(const u8 *)p+40,512);
+        return;
+    }
+    if (bank<1 || bank>2 || offset<0 || offset>512 || bytes<0 ||
+        bytes>512-offset || host_size(p)<40u+bytes) return;
+    memcpy(host_palette+(bank-1)*1024+512+offset,(const u8 *)p+40,bytes);
+}
+void NNS_G2dLoadPalette(void *p,int offset,int bank,void *proxy) {
+    (void)proxy;
+    host_obj_palette(p,offset,bank,0,512);
+}
+void NNS_G2dInitAnimCtrl(AnimationControl *ctrl) { memset(ctrl,0,sizeof *ctrl); }
+void NNS_G2dInitCellAnimation(CellAnimation *anim,AnimationBank *bank,CellBank *cells) {
+    anim->control.sequenceIndex=0; anim->control.sequence=bank; anim->control.time=0; anim->cellBank=cells;
+}
+void NNS_G2dTickCellAnimation(CellAnimation *anim,int step) {
+    const u8 *p=anim->control.sequence;
+    size_t size=host_size(p);
+    if (size<64 || !anim->control.active) return;
+    anim->control.time+=step;
+    int frame=anim->control.time/4096;
+    unsigned sequence=(unsigned)anim->control.sequenceIndex;
+    size_t record=24u+(size_t)word(p+28)+16u*sequence;
+    if (sequence>=half(p+24) || record+16>size) return;
+    size_t pos=24u+(size_t)word(p+32)+word(p+record+12);
+    if (word(p+record+8)==2 && pos+8u*half(p+record)<=size) {
+        int duration=0;
+        for (int i=0;i<half(p+record);i++) duration+=half(p+pos+8*i+4);
+        if (duration) frame%=duration;
+    }
+    for (int i=0;i<half(p+record) && pos+8<=size;i++,pos+=8) {
+        size_t cell=24+(size_t)word(p+36)+word(p+pos);
+        if (cell+2>size) return;
+        anim->cell=half(p+cell);
+        frame-=half(p+pos+4);
+        if (frame<0) return;
+    }
+}
+
+int NNS_G2dMakeCellToOams(Sprite *out,u16 free,int cell,void *matrix,int *pos,u16 affine,int twice) {
+    (void)matrix;(void)affine;(void)twice;
+    const u8 *p=obj[1].cells;
+    size_t size=host_size(p);
+    if (size<48 || (unsigned)cell>=half(p+24) || 56+8*(unsigned)cell>size) return 0;
+    const u8 *entry=p+48+8*cell;
+    size_t off=48+8*half(p+24)+(size_t)word(entry+4);
+    int count=half(entry);
+    if (off+6*count>size || count>free || count>128) return 0;
+    for (int i=0;i<count;i++,off+=6) {
+        int a=half(p+off),b=half(p+off+2);
+        a=(a&~255)|((a+((pos[1]+2048)>>12))&255);
+        b=(b&~511)|((b+((pos[0]+2048)>>12))&511);
+        out[i]=(Sprite){a|((u32)b<<16),half(p+off+4),0};
+    }
+    return count;
+}
+
+
+static void sprites(int s) {
+    static const u8 shapes[3][4][2]={
+        {{8,8},{16,16},{32,32},{64,64}},
+        {{16,8},{32,8},{32,16},{64,32}},
+        {{8,16},{8,32},{16,32},{32,64}}
+    };
+    memset(objects[s],255,sizeof objects[s]);
+    const u8 *file=obj[s].tiles;
+    size_t size=host_size(file);
+    if ((event_objects && s==1) || dynamic_tiles || (!s && choice_planes)) { file=host_obj_tiles[s]; size=sizeof host_obj_tiles[s]; }
+    if (size<48) return;
+    for (int i=host_obj_shown[s]-1;i>=0;i--) {
+        const u8 *sprite=host_oam+1024*s+i*8;
+        int a=half(sprite),b=half(sprite+2),c=half(sprite+4);
+        if ((a>>14)>=3 || (a&512)) continue;
+        const u8 *shape=shapes[a>>14][b>>14];
+        int w=shape[0],h=shape[1],bpp=(a&8192)?8:4;
+        for (int y=0;y<h;y++) for (int x=0;x<w;x++) {
+            int dx=(b+x)&511,dy=(a+y)&255;
+            if (dx>=W || dy>=H) continue;
+            int u=(b&4096)?w-1-x:x,v=(b&8192)?h-1-y:y;
+            size_t start=((event_objects && s==1) || dynamic_tiles || (!s && choice_planes)?(c&1023)*128:48+(c&1023)*32)+(v/8*(w/8)+u/8)*8*bpp;
+            if (start+8*bpp>size) continue;
+            int ink=texel(file+start,u%8,v%8,bpp);
+            // Lower OBJ priority number wins. Equal priorities keep the first OAM entry.
+            if (ink && objects[s][dy*W+dx]!=0xffff && priority_at[s][dy*W+dx]<((c>>10)&3)) continue;
+            if (ink) priority_at[s][dy*W+dx]=(c>>10)&3;
+            if (ink && ((event_objects && s==1) || dynamic_tiles || (!s && choice_planes)) && bpp==8)
+                objects[s][dy*W+dx]=half(extended_obj[s]+(c>>12)*512+2*ink);
+            else if (ink) objects[s][dy*W+dx]=half(host_palette+s*1024+512+
+                2*(ink+(bpp==4?(c>>12)*16:0)));
+        }
+    }
+}
+static u32 colour(int s,int plane,u16 top,int under,u16 back) {
+    int effect=half(host_io+4096*s+80);
+    int master=half(host_io+4096*s+108);
+    int level=host_master_level(master);
+    int coeff=half(host_io+4096*s+82);
+    int a=(effect&192)==64?coeff&31:half(host_io+4096*s+84)&31,b=(coeff>>8)&31;
+    if (a>16) a=16;
+    if (b>16) b=16;
+    u32 rgb=0;
+    for (int bit=0;bit<15;bit+=5) {
+        int c=(top>>bit)&31;
+        if (effect&plane) {
+            if ((effect&192)==64 && ((effect>>8)&under)) c=(c*a+((back>>bit)&31)*b)/16;
+            if ((effect&192)==128) c+=(31-c)*a/16;
+            if ((effect&192)==192) c-=c*a/16;
+        }
+        if (c>31) c=31;
+        if (level<0) c-=c*(-level)/16;
+        else c+=(31-c)*level/16;
+        rgb=(rgb<<8)|(c*255/31);
+    }
+    return rgb;
+}
+void host_set_tile_planes(int enabled) {
+    dynamic_tiles=enabled;
+    event_objects=enabled;
+}
+static u16 bg_pixel(int s,int layer,int x,int y,int control) {
+    if (((!s && choice_planes && layer>=2) ||
+            ((dynamic_tiles || (s && (live_sub_maps & (1u<<layer)))) && layer<3))
+            && !(control&BG_256_COLOURS)) {
+        const u8 *base=host_vram+(s?0x80000:0);
+        unsigned map=((control>>8)&31)*0x800;
+        int entry=half(base+map+2*(y/8*32+x/8));
+        unsigned tile=((control>>2)&15)*0x4000+(entry&1023)*32;
+        if (tile+32>(s?0x20000:0x80000)) return 65535;
+        int ink=texel(base+tile,entry&1024?7-x%8:x%8,entry&2048?7-y%8:y%8,4);
+        return ink?(half(host_palette+s*1024+2*(ink+(entry>>12)*16))&0x7fff):65535;
+    }
+    if (!s && !layer && !(control&BG_256_COLOURS)) {
+        int entry=G2_GetBG0ScrPtr()[y/8*32+x/8];
+        int ink=texel(host_vram+(entry&1023)*32,x%8,y%8,4);
+        return ink?BG_PALETTE(entry>>12)[ink]:65535;
+    }
+    return background[s][layer][y*W+x];
+}
+
+void host_present(void) {
+    int swap_displays=!(REG_POWCNT1&LCD_SWAP);
+    for (int s=0;s<2;s++) {
+        const u8 *io=host_io+4096*s;
+        int planes=(word(io)>>8)&31;
+        sprites(s);
+        int order[4],count=0;
+        for (int priority=0;priority<4;priority++) for (int i=0;i<4;i++)
+            if ((planes&(1<<i)) && (half(io+8+2*i)&3)==priority) order[count++]=i;
+        for (int j=0;j<N;j++) {
+            int front=0,under=0,first=4,second=4;
+            u16 top=0,back=0;
+            for (int k=0;k<count;k++) {
+                int i=order[k],control=half(io+8+2*i);
+                int x=(j%W+half(io+16+4*i))&((control&BG_WIDTH_512)?511:255);
+                int y=(j/W+half(io+18+4*i))&255;
+                const ScrollBG *bg=&scrolling[s][i];
+                u16 c;
+                if (bg->map) {
+                    x=(j%W+half(io+16+4*i))&511;
+                    y=(j/W+half(io+18+4*i))&511;
+                    if ((unsigned)x>=bg->width*8 || (unsigned)y>=bg->height*8) continue;
+                    unsigned entry=half(bg->map+2*(y/8*bg->width+x/8));
+                    const u8 *tile=bg->tiles+64*(entry&1023);
+                    unsigned ink=tile[((y&7)^(entry&2048?7:0))*8+((x&7)^(entry&1024?7:0))];
+                    if (!ink) continue;
+                    c=half(bg->palette+2*ink);
+                } else {
+                    if (x>=W || y>=H) continue;
+                    c=bg_pixel(s,i,x,y,control);
+                }
+                if (c==65535) continue;
+                if (!front) { front=1<<i; top=c; first=control&3; }
+                else { under=1<<i; back=c; second=control&3; break; }
+            }
+            if ((planes&PLANE_OBJ) && objects[s][j]!=65535) {
+                if (priority_at[s][j]<=first) {
+                    under=front; back=top; front=PLANE_OBJ; top=objects[s][j];
+                } else if (priority_at[s][j]<=second) {
+                    under=PLANE_OBJ; back=objects[s][j];
+                }
+            }
+            pixels[(s^swap_displays)*N+j]=colour(s,front,top,under,back);
+        }
+    }
+}
+const u16 *host_layer(int screen,int layer) {
+    return background[screen][layer];
+}
+
+// The OAM list submitted during an update becomes visible next VBlank.
+// Same pool offsets as 02005dac/02005d54/02005e20. Only the final callback
+// is a native pointer. Slot lists are submitted to the next display update.
+typedef struct DrawPool {
+    Sprite out[128];
+    struct { Sprite sprite; short next,pad; } nodes[128];
+    unsigned short head;
+    short slots[32];
+    char pad[6];
+    void (*submit)(struct DrawPool *,int,int);
+} DrawPool;
+_Static_assert(offsetof(DrawPool,slots)==0xa02 && offsetof(DrawPool,submit)==0xa48,"OAM pool");
+static DrawPool queues[2];
+DrawPool *data_02103d6c[2]={queues,queues+1};
+extern void func_02005ca0(int),func_02005e20(int);
+extern Sprite *func_02005dac(int,int);
+void func_02005d0c(int which) {
+    MIi_CpuClearFast(0xc0,queues[which-1].out,0x400);
+}
+static void submit_objects(DrawPool *pool,int offset,int bytes) {
+    int s=pool-queues;
+    host_obj_shown[s]=pool->head;
+    memcpy(host_oam+1024*s+offset,pool->out,bytes);
+}
+void func_02005bfc(int engines) {
+    for (int i=0;i<2;i++) if (engines&(1<<i)) {
+        queues[i].submit=submit_objects;
+        func_02005ca0(i+1);
+    }
+}
+int func_02005c60(int engine) {
+    if (engine<1 || engine>2) return 0;
+    func_02005ca0(engine);
+    host_obj_shown[engine-1]=0;
+    queues[engine-1].submit=NULL;
+    return 1;
+}
+void host_obj_begin(void) {
+    if (!event_objects) {
+        queues[1].submit=submit_objects;
+        func_02005ca0(2);
+        event_objects=1;
+    }
+    func_02005e20(2);
+    func_02005ca0(2);
+}
+Sprite *host_draw_cell(int engine,CellBank *bank,int cell,int *pos,int tile,int palette,int slot,int priority,int mode,int mosaic) {
+    if ((unsigned)slot>=32 || (unsigned)(engine-1)>1) return NULL;
+    obj[1].cells=(u8 *)bank;
+    Sprite parts[128],*out=NULL;
+    int count=NNS_G2dMakeCellToOams(parts,128,cell,NULL,pos,0,0);
+    for (int i=count-1;i>=0;i--) {
+        out=func_02005dac(engine,slot);
+        if (!out) return NULL;
+        Sprite part=parts[i];
+        // 0201e964 overrides these fields for every piece. The 0201eaa0
+        // path keeps the authored cell attributes.
+        if (mode>=0) part.attr01=(part.attr01&~0x1c00u)|((mode&3)<<10)|((mosaic&1)<<12);
+        int pal=palette>=0x200?palette>>9:palette>>5;
+        part.attr2=((part.attr2+(tile>>7))&1023)|(priority<<10)|
+                   ((((part.attr2>>12)+pal)&15)<<12);
+        memcpy(out,&part,6);
+    }
+    return out;
+}
+void host_obj_cell(CellAnimation *anim,int x,int y,int tile,int palette,int slot,int priority) {
+    if (!anim) return;
+    int pos[]={x,y};
+    host_draw_cell(2,anim->cellBank,anim->cell,pos,tile,palette,slot,priority,-1,0);
+}

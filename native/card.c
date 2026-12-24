@@ -1,0 +1,204 @@
+// Host file ranges retain the ROM offsets used by 02038ad4. They are not
+// mapped to host addresses. A SystemWork handle is the one-based file index.
+#include "card.h"
+#include "nitro/fs.h"
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct { char name[64]; int start,size; size_t decoded; uint8_t *data,*cache; unsigned epoch; } Entry;
+static Entry entries[2048];
+static uint32_t count;
+static unsigned epoch=1;
+// Immutable decoded buffers can remain pinned by x64 sprite references.
+// A new overlay still issues the first NitroFS read of each resource.
+void card_next_overlay(void) { epoch++; }
+extern const char *const data_020be77c[8];
+extern unsigned char data_02104f4c[];
+static int same_name(const char *a,const char *b) {
+    while (*a && *b) {
+        unsigned x=(unsigned char)*a++,y=(unsigned char)*b++;
+        if (x>='A' && x<='Z') x+='a'-'A';
+        if (y>='A' && y<='Z') y+='a'-'A';
+        if (x!=y) return 0;
+    }
+    return *a==*b;
+}
+static int find(const char *path) {
+    if (!path) return -1;
+    if (*path=='/') path++;
+    char local[64];
+    if (strchr(path,'#')) {
+        unsigned lang=data_02104f4c[4]&7;
+        if (!data_020be77c[lang] || strlen(path)>=sizeof local) return -1;
+        strcpy(local,path);
+        *strchr(local,'#')=*data_020be77c[lang];
+        path=local;
+    }
+    for (unsigned i=0;i<count;i++) if (same_name(entries[i].name,path)) return (int)i;
+    return -1;
+}
+// SDAT single-instrument requests. Only model the read, not playback.
+static unsigned effects[256];
+void card_effect(unsigned id) {
+    if (id>=256 || !effects[id]) return;
+    card_open_cost(effects[id]);
+    for (unsigned pos=0;pos<effects[id];pos+=512) card_sector_cost();
+}
+int card_open(void) {
+    FILE *snd=fopen("sfx.bin","rb");
+    if (!snd) return 0;
+    unsigned n;
+    int valid=fread(&n,4,1,snd)==1 && n && n<=256 &&
+        fread(effects,4,n,snd)==n && fgetc(snd)==EOF;
+    fclose(snd);
+    if (!valid) return 0;
+    for (unsigned i=0;i<n;i++) if (effects[i]>0x100000) return 0;
+    FILE *f=fopen("card.bin","rb");
+    if (!f) return 0;
+    char tag[4];
+    int ok=fread(tag,4,1,f)==1 && !memcmp(tag,"NFS2",4) &&
+        fread(&count,4,1,f)==1 && count>0 && count<=2048;
+    size_t total=0;
+    for (unsigned i=0;ok && i<count;i++) {
+        Entry *e=entries+i;
+        ok=fread(e->name,64,1,f)==1 && !e->name[63] && fread(&e->start,4,1,f)==1 &&
+           fread(&e->size,4,1,f)==1 && e->size>0 && e->size<=0x100000 &&
+           e->start>0 && e->start<=0x8000000-e->size && (total+=e->size)<=0x2000000 &&
+           (e->data=malloc(e->size)) && fread(e->data,1,e->size,f)==(unsigned)e->size;
+    }
+    ok=ok && fgetc(f)==EOF;
+    fclose(f);
+    // The original 0202c0c0 scratch buffer has a fixed size.
+    if (!ok) return 0;
+    int idx=find("bin/GAME_Indx_F.bin"),txt=find("bin/GAME_Text_F.bin");
+    if (!ok || idx<0 || txt<0 || entries[idx].size!=9640) return 0;
+    const unsigned *off=(const unsigned *)entries[idx].data;
+    for (int i=0;i<2409;i++) {
+        unsigned a=off[i],b=off[i+1];
+        if (b<a || b>(unsigned)entries[txt].size || b-a>1024 ||
+            (b>a && !memchr(entries[txt].data+a,0,b-a))) return 0;
+    }
+    return 1;
+}
+void FS_InitFile(void *file) { memset(file,0,0x48); }
+int FS_OpenFile(void *file,const void *name) {
+    int i=find(name);
+    if (i<0) return 0;
+    card_open_cost(entries[i].size);
+    int range[]={entries[i].start,entries[i].start+entries[i].size,entries[i].start};
+    memcpy((char *)file+0x24,range,sizeof range);
+    return 1;
+}
+int FS_CloseFile(void *file) { FS_InitFile(file); return 1; }
+int FS_SeekFile(void *file,int offset,int origin) {
+    int range[3];
+    memcpy(range,(char *)file+0x24,sizeof range);
+    if ((unsigned)origin>2) return 0;
+    int64_t pos=(int64_t)range[origin==1?2:origin==2?1:0]+offset;
+    if (pos<range[0] || pos>range[1]) return 0;
+    range[2]=(int)pos;
+    memcpy((char *)file+0x24,range,sizeof range);
+    return 1;
+}
+int func_01ff8000(int *pos,int offset,void *buf,int len) {
+    for (unsigned i=0;i<count;i++) {
+        Entry *e=entries+i;
+        int64_t at=(int64_t)*pos+offset-e->start;
+        if (at>=0 && len>0 && at+len<=e->size) {
+            card_sector_cost();
+            memcpy(buf,e->data+at,len);
+            return 1;
+        }
+    }
+    return 0;
+}
+extern int func_02038ad4(void *,void *,int);
+void *func_02006c0c(const char *path,int alignment,int flags) {
+    (void)flags;
+    int i=find(path);
+    if (i<0 || alignment!=4) return NULL;
+    Entry *e=entries+i;
+    if (e->cache) {
+        if (e->epoch!=epoch && !card_reload(path)) return NULL;
+        return e->cache;
+    }
+    _Alignas(4) char file[0x48];
+    FS_InitFile(file);
+    if (!FS_OpenFile(file,path)) return NULL;
+    if (strstr(e->name,".LZ")) {
+        uint32_t header;
+        if (e->size<4 || func_02038ad4(file,&header,4)!=4 || (header&255)!=16 ||
+            !FS_SeekFile(file,0,0)) return NULL;
+    }
+    uint8_t *data=malloc(e->size);
+    int ok=data && func_02038ad4(file,data,e->size)==e->size;
+    FS_CloseFile(file);
+    if (!ok) { free(data); return NULL; }
+    e->decoded=e->size;
+    if (strstr(e->name,".LZ")) {
+        extern int host_lz8(const uint8_t *,size_t,uint8_t *,size_t);
+        if (e->size<4) { free(data); return NULL; }
+        size_t size=data[1]+256u*data[2]+65536u*data[3];
+        uint8_t *dst=size && size<=0x100000?malloc(size):NULL;
+        ok=dst && host_lz8(data,e->size,dst,size);
+        free(data);
+        if (!ok) { free(dst); return NULL; }
+        data=dst;
+        card_expand_cost(size);
+        e->decoded=size;
+    }
+    e->epoch=epoch;
+    return e->cache=data;
+}
+// A new request after a group release still reads and decodes the file.
+// Retain addresses of immutable resources shared by other animation banks.
+int card_reload(const char *path) {
+    int i=find(path);
+    if (i<0) return 0;
+    Entry *e=entries+i;
+    if (!e->cache) return func_02006c0c(path,4,0)!=NULL;
+    void *saved=e->cache;
+    size_t n=e->decoded;
+    e->cache=NULL;
+    void *fresh=func_02006c0c(path,4,0);
+    int ok=fresh && n==e->decoded && !memcmp(fresh,saved,n);
+    free(fresh);
+    e->cache=saved;
+    e->decoded=n;
+    return ok;
+}
+size_t card_length(const void *ptr) {
+    if (ptr) for (unsigned i=0;i<count;i++) if (entries[i].cache==ptr) return entries[i].decoded;
+    return 0;
+}
+unsigned script_file(const char *path,int align,int flags) {
+    if (!func_02006c0c(path,align,flags)) return 0;
+    fprintf(stderr,"BYSC selected %s\n",path);
+    return find(path)+1;
+}
+void *card_handle(unsigned id) { return id && id<=count?entries[id-1].cache:NULL; }
+void Task_InvokeLocked(void *p) { (void)p; } // cache lifetime is the process
+// 021b31f4 clears the pair as a 16-byte pointer array on x64.
+_Alignas(16) struct MessageTable data_ov000_021c9d58;
+const char *const data_020be77c[8]={"JPN","ENG","GER","FRA","ITA","SPA"};
+const char data_ov000_021c739c[]="BSC/SCR_Indx%s.bin";
+char data_ov000_021c73b0[]="BSC/SCR_Text%s.LZ.bin";
+const char data_ov000_021c73c8[]="BSC/SCR_Text%s.bin";
+
+// The game text has two access paths. The title seeks to individual strings.
+// Map initialization requests the full table using the same file names.
+#include "card_context.h"
+int data_0219a948[256];
+extern void func_0202c070(int);
+int card_load_game_text(void) {
+    func_0202c070(3);
+    return data_0219a93c->offsets && data_0219a93c->text;
+}
+int card_bind_properties(uint16_t *ids) {
+    int n=find("bin/CARD_Prop.bin");
+    if (n<0 || entries[n].size!=1460*8) return 0;
+    card_bind_tables(ids,(uint32_t (*)[2])entries[n].data);
+    return 1;
+}

@@ -1,0 +1,151 @@
+#include "platform.h"
+#include "game/newgame.h"
+#include "room.h"
+#include "story.h"
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+typedef int (*Handler)(void);
+typedef struct { const char *name; int overlay,aux; Handler handler; } Registration;
+static struct { Handler callback; long long seed,multiplier,increment; } data_02102c60;
+static int dispatch_error;
+static const Registration *selected;
+// Native overlays are statically linked. Record both banks requested by the game.
+static int bank,secondary;
+#ifndef GX_PROTOTYPE
+extern void overlay_request(int,int,int);
+extern int overlay_ready(void);
+extern void host_present(void);
+#endif
+static void func_020071a4(int id,int aux,int flags) {
+#ifndef GX_PROTOTYPE
+    overlay_request(id,aux,flags);
+#else
+    (void)flags;
+#endif
+    bank=id;
+    secondary=aux;
+}
+extern void func_02000e70(void);
+extern int func_02000c44(void);
+extern int func_02000d4c(void);
+
+_Static_assert(offsetof(Scene,result)==0x3c && offsetof(Scene,step)==0xb6c,"EUR scene ABI");
+static char *scene_bytes(void) { return (char *)&data_021040ac; }
+static char *return_stack(void) { return (char *)&data_02104f4c+0x9b8; }
+#define data_021040ac scene_bytes()
+#define data_02105904 return_stack()
+#ifdef GX_PROTOTYPE
+#define func_ov011_021d0afc NULL
+#else
+extern int func_ov011_021d0afc(void),func_0200127c(void);
+#endif
+#ifdef GX_CHARACTER
+#include "card.h"
+extern int Ov014_RunCharaMakeScene(void),creation_begin(void);
+extern void host_set_tile_planes(int);
+#else
+#define Ov014_RunCharaMakeScene NULL
+#endif
+#include "build/dispatch.inc"
+#undef data_021040ac
+#undef data_02105904
+
+void func_02000e34(void) {
+    memset(return_stack()+0x80,0,4);
+    ((State *)scene_bytes())->state=0;
+    data_02102c60.callback=NULL;
+}
+
+int dispatched_overlay(void) {
+    return selected && selected->overlay==bank && selected->aux==secondary?bank:-1;
+}
+int title_dispatch(Input input) {
+    State *state=(State *)scene_bytes();
+#ifndef GX_PROTOTYPE
+#ifdef GX_CHARACTER
+    if (state->state==42 && dispatched_overlay()==5 && secondary==14) {
+        static int active;
+        if (!data_02102c60.callback || data_02102c60.callback!=Ov014_RunCharaMakeScene) return -1;
+        if (!active) {
+            int ready=overlay_ready();
+            if (ready<=0) return ready;
+            if (!creation_begin()) return -1;
+            active=1;
+            fprintf(stderr,"character begin frame=%d name=%s\n",data_021040ac.frame,data_02104f4c.name);
+        }
+        host_scanout();
+        if (card_frame_stalled()) return 0;
+        host_controls(input);
+        card_begin_batch();
+        func_02001540();
+        card_finish_frame();
+        data_021040ac.frame++;
+        if (dispatch_error || !data_02102c60.callback) return -1;
+        if (state->state!=42) {
+            active=0;
+            host_set_tile_planes(0);
+            fprintf(stderr,"character return state=%d name=%s looks=%08x\n",state->state,
+                data_02104f4c.name,data_02104f4c.looks);
+        }
+        return 0;
+    }
+#endif
+    if (state->state==4 && dispatched_overlay()==11) {
+        if (data_021040ac.step) {
+            host_controls(input);
+            int done=map_advance(input);
+            extern int map_waiting(void);
+            if (map_waiting()) host_present();
+            else host_end_frame();
+            if (dispatch_error || done<0) return -1;
+            if (state->state!=4 && (!selected || !selected->handler)) {
+                fprintf(stderr,"Unbound state %d (%s), banks %d/%d\n",state->state,
+                    selected?selected->name:"none",bank,secondary);
+                return -1;
+            }
+            return done;
+        }
+        int ready=overlay_ready();
+        if (ready<=0) return ready;
+        if (!data_02102c60.callback || data_021040ac.step!=0) return -1;
+        func_02001540();
+        if (dispatch_error || data_021040ac.step!=1) return -1;
+        host_end_frame();
+        map_report();
+        return 0;
+    }
+#endif
+    if (!data_021040ac.step) {
+        dispatch_error=0;
+        state->state=2;
+        data_02102c60.callback=func_02000c4c(state->state);
+    }
+    if (!data_02102c60.callback || state->state!=2) return -1;
+#ifndef GX_PROTOTYPE
+    if (overlay_ready()!=1) return -1;
+#endif
+    host_begin_frame(input);
+    func_02001540();
+    host_end_frame();
+    if (dispatch_error) return -1;
+    if (state->state==2) return 0;
+#ifndef GX_PROTOTYPE
+    return state->state==4 && dispatched_overlay()==11?0:1;
+#else
+    // The following adapters are the explicit boundary of the guided prototype.
+    if (dispatched_overlay()==11) {
+        gOv014_Player=(CharaMakePlayer){1,1,1,1,0};
+        stage=STORY;
+    } else if (dispatched_overlay()==12) {
+        resume_slot();
+    } else if (dispatched_overlay()==1) {
+        data_021040ac.step=0; // title music elapsed, opening overlay still absent
+    } else {
+        fprintf(stderr,"Unbound state %d (%s)\n",state->state,selected?selected->name:"no scene");
+        return -1;
+    }
+    return 0;
+#endif
+}
