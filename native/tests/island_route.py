@@ -18,6 +18,7 @@ def run(exe,second,delay):
         stream.seek(0)
         n=0
         frames=[]
+        hashes=[]
         with subprocess.Popen(cmd,cwd=exe.parent,stdin=stream,stdout=subprocess.PIPE,
                 stderr=log,env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_STATE='1',GX_TRACE_MAP='1')) as p:
             while True:
@@ -26,6 +27,9 @@ def run(exe,second,delay):
                 if len(data)!=256*384*2: raise ValueError('short frame')
                 if 12613<=n<=13000:
                     frames.append(np.frombuffer(data,"<u2").reshape(384,256))
+                if n>13000 and not second and not delay:
+                    half=len(data)//2
+                    hashes.append([hashlib.sha256(data[:half]).digest(),hashlib.sha256(data[half:]).digest()])
                 n+=1
             code=p.wait()
         log.seek(0)
@@ -51,6 +55,7 @@ def run(exe,second,delay):
         for i,row in enumerate(diff):
             print(i+12613,*row,*(len(np.unique(x)) for x in data[i].reshape(2,-1)))
         np.save('build/'+exe.name+'-frames.npy',data)
+        np.save('build/'+exe.name+'-dorm-hash.npy',np.asarray(hashes,dtype='V32'))
     print(exe.name,second,delay,'completed frames',n,'exit',code)
     if second and not delay:
         assert 'state 11806 105 8 2' in lines
