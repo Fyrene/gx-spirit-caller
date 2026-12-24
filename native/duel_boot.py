@@ -45,6 +45,8 @@ init=once(init,'Fill32(0, p, 0x30f4);','Fill32(0, &data_02194340, sizeof data_02
 init=once(init,'p[i + 6]', 'p[i]')
 init=once(init,'Script_InitShared(p[6])','Script_InitShared(p[0])')
 import script_update
+import script_archive
+script_archive.generate(main,out,once)
 (out/'script-camera.c').write_text(script_update.camera(main,once))
 s=script_update.player(main,duel_script_pool.dispatcher(main,s,once),once)
 (out/'duel-player.c').write_text(s+'\n'+init+'''

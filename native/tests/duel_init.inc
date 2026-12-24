@@ -1,3 +1,39 @@
+static void check_archives(void) {
+    extern void *duel_file_load(const char *,int,int);
+    extern void duel_free(void *);
+    extern size_t duel_block_length(const void *);
+    extern const void *duel_arc_member(void *,size_t,const char *,size_t *);
+    char path[64],member[136],previous[64]={0};
+    unsigned size,crc,files=0,archives=0;
+    void *buf=NULL;
+    FILE *f=fopen("archive-check.txt","r");
+    CHECK(f);
+    while(fscanf(f,"%63s %135s %u %x",path,member,&size,&crc)==4) {
+        if(strcmp(previous,path)) {
+            if(buf) duel_free(buf);
+            strcpy(previous,path);
+            buf=duel_file_load(path,4,0);
+            CHECK(buf);
+            archives++;
+        }
+        size_t length=duel_block_length(buf),n;
+        CHECK(length>16 && !duel_arc_member(buf,length-1,member,&n));
+        CHECK(!duel_arc_member(buf,length,"ARC:/missing.file",&n));
+        const unsigned char *p=duel_arc_member(buf,length,member,&n);
+        CHECK(p && size==n);
+        unsigned actual=~0u;
+        for(size_t i=0;i<n;i++) {
+            actual^=p[i];
+            for(unsigned j=0;j<8;j++) actual=(actual>>1)^((0u-(actual&1))&0xedb88320u);
+        }
+        CHECK(~actual==crc);
+        files++;
+    }
+    CHECK(feof(f) && !ferror(f) && !fclose(f));
+    if(buf) duel_free(buf);
+    CHECK(archives==362 && files==918);
+    puts("362 EUR NARC archives and 918 named model and animation payloads OK");
+}
 /* The offline route has just requested module 2. Use the existing owner. */
 extern int duel_start(void),duel_player_ready(void),duel_texture_ready(void),duel_object_ready(void);
 extern void *duelPictureIndex;
@@ -457,5 +493,6 @@ static void verify_script_pool(void) {
         CHECK(camera.id==-1 && !camera.flags && card.id==-1 && b==shake+3);
         puts("Concurrent deferred and blocking vector updates and release OK");
     }
+    check_archives();
     puts("Duel 77 card commands, 112 independent PC slots and overflow OK");
 }

@@ -64,7 +64,7 @@ for path in ('card/CARD_5bg26.bin','duel3d/monmini.5pl','monmini/monmini_index.b
     index.extend(rom[start:end])
     count+=1
 parts=['Bustup']+['CharaMake/'+k for k in ('hair','face','wear','disc')]
-for folder,pattern in [(d,r'.*\.LZ(?:ncer|nanr|ncgr|nclr)') for d in parts]+[('duel2d/field',r'.*\.LZ5bg'),('duel2d/MOBJ',r'.*\.LZ5bg'),('duel2d',r'.*\.LZ5bg'),('janken',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),('deck',r'.*\.ydc'),('card',r'CARD_5tx128_idx\.bin'),
+for folder,pattern in [(d,r'.*\.LZ(?:ncer|nanr|ncgr|nclr)') for d in parts]+[('effect',r'.*\.narc\.LZ'),('duel2d/field',r'.*\.LZ5bg'),('duel2d/MOBJ',r'.*\.LZ5bg'),('duel2d',r'.*\.LZ5bg'),('janken',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),('deck',r'.*\.ydc'),('card',r'CARD_5tx128_idx\.bin'),
                        ('bin',r'(?:CARD_(?:Prop|IntID|Indx_F|Name_F|Sort_F)|DLG_(?:Indx|Text)_F)\.bin'),
                        ('BSC',r'.*\.bysc'),('font',r'fw_r[0-9]{4}[al]\.bin'),
                        ('LCFont',r'(?:LC|lc_latin)[0-9]{2}\.LZbin'),
@@ -89,3 +89,28 @@ with open('build/window_paths.inc','w') as out:
                                                      for b in ('Ncer','Nanr','Ncgr','Nclr'))):
         label='gOv000_'+kind
         print('char '+label+'[]='+literal(paths.names[label])+';',file=out)
+
+# Independent flat-directory NARC inventory, for the isolated host tests.
+from prepare import unpack
+import zlib
+with open('build/archive-check.txt','w') as out:
+    for name in read_file(rom,'effect',True):
+        path='effect/'+name
+        data=unpack(read_file(rom,path))
+        at=16
+        blocks={}
+        for i in range(3):
+            tag,size=struct.unpack_from('<4sI',data,at)
+            blocks[tag]=data[at+8:at+size]
+            at+=size
+        fat,names,blob=(blocks[t] for t in (b'BTAF',b'BTNF',b'GMIF'))
+        q,first,dirs=struct.unpack_from('<IHH',names)
+        if at!=len(data) or (first,dirs)!=(0,1):raise ValueError(path)
+        for j in range(struct.unpack_from('<I',fat)[0]):
+            start,end=struct.unpack_from('<II',fat,4+j*8)
+            n=names[q]
+            member=names[q+1:q+1+n].decode('ascii')
+            if not 0<n<128 or not 0<=start<end<=len(blob) or len(member.split())!=1:raise ValueError(path)
+            print('/'+path,'ARC:/'+member,end-start,format(zlib.crc32(blob[start:end]),'x'),file=out)
+            q+=1+n
+        if names[q]:raise ValueError(path)
