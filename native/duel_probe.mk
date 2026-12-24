@@ -25,12 +25,12 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
 common += tests/duel_storage.c build/duel_storage.S $(addprefix ../src/overlay002/,$(addsuffix .c,func_ov002_021ae7b8 func_ov002_0229cd5c Ov002_CountInGrave Ov002_CopyCardWord Ov002_PutOnTopOfDeck))
-common += fit_handler.c build/Ov002_EffectFitsSlot.c build/func_ov002_0225764c.c build/Ov002_CountFittingSlotsOf.c
+common += fit_handler.c $(addprefix build/slot-abi/,Ov002_EffectFitsSlot.c func_ov002_0225764c.c Ov002_CountFittingSlotsOf.c Ov002_FitsSlotDesertSunlight.c Ov002_FitsSlotMindHaxorz.c Ov002_FitsSlotBlastHeldByATribute.c)
 
 camera = build/matrix_commands.c matrix_copy.c camera_ports.c build/camera_scene.c build/G3i_OrthoW_.c build/G3i_PerspectiveW_.c build/G3i_LookAt_.c
 common += $(camera) tests/camera.c ../src/main/data/data_02186b00.c ../src/main/func_02011098.c ../src/main/func_02023214.c ../src/main/MTX_TransApply44.legacy.c $(addprefix ../src/main/,func_02010eb8.c func_02011178.c VEC_CrossProduct.legacy.c VEC_DotProduct.legacy.c func_0208bfa8.legacy.c)
@@ -49,3 +49,10 @@ build/commands-%.obj: $(screen_units) $(screen_src)/ov002_core.h probe_dce.py du
 	@set -e; for src in $(screen_units); do \
 		$(ZIG) cc -target $* -O2 -g0 -fno-strict-aliasing -S -emit-llvm $$src -o build/$*-$$(basename $$src).ll; done
 	python3 -B probe_dce.py build/$*-screen-inline.c.ll $@ Ov002_CommandStartDuel Ov002_CommandShowAttackSelection $(foreach u,$(filter-out build/screen-inline.c,$(screen_units)),--link=build/$*-$(notdir $(u)).ll)
+
+common += tests/duel_cards.c ../src/overlay002/Ov002_IsEquipCardAt.c $(addprefix ../src/main/Card_,$(addsuffix .c,GetIndex GetData GetKind GetLevel GetAttribute GetIcon GetType IsMonster IsToken GetAttack))
+
+# Complete closure of 021ec094 in the EUR command inventory. The flag
+# pointer in GetSpellImmunityMask is widened in the private build directory.
+slot_family = Ov002_CountActiveCards Ov002_CountActiveCardsOf Ov002_GetSlotCardId Ov002_GetSlotEffectValue Ov002_GetSlotType Ov002_GetSlotTypeExceptSerial Ov002_GetTrapImmunityMask Ov002_IsCardActiveAt Ov002_IsCardProhibited Ov002_IsFieldSpell Ov002_SlotHasEffectValue func_ov002_021b3240 func_ov002_021b34f4 func_ov002_021b3618 func_ov002_021b3c10 func_ov002_021b9000 func_ov002_021c1ef0 func_ov002_021ec094
+common += $(addprefix ../src/overlay002/,$(addsuffix .c,$(slot_family))) build/slot-abi/Ov002_GetSpellImmunityMask.c build/slot-abi/Ov002_AiRepliesWithCollectedPower.c ../src/main/Card_HasSameName.c ../src/main/Card_IsEffectMonster.c

@@ -75,6 +75,12 @@ int check_fit_tables(void) {
         side[p].slots[4].active=1;
         VERIFY(!Ov002_EffectFitsSlot(q,p,4));
         VERIFY(!func_ov002_0225764c(q,p,4) && Ov002_CountFittingSlotsOf(q,p)==1);
+        q[0]=0x14f5;
+        VERIFY(Ov002_CountFittingSlotsOf(q,p)==1 && func_ov002_0225764c(q,p,4));
+        VERIFY(Ov002_EffectFitsSlot(q,p,4) && !Ov002_EffectFitsSlot(q,p,2));
+        side[p].slots[4].value=1;
+        VERIFY(!Ov002_CountFittingSlotsOf(q,p) && !func_ov002_0225764c(q,p,4));
+        side[p].slots[4].value=0;
         int gate;
         memcpy(&gate,data_ov002_022ce288+0x5c0,4);
         VERIFY(gate==0);

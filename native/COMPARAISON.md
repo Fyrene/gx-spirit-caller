@@ -544,3 +544,28 @@ Après correction les sept séquences sont exactes sur les deux cibles.
 325 en bas. Les étapes internes divergent sur 5 des 5 957 observations
 communes, le compteur sur 3. La sortie reste une image tardive et
 les grandes différences au retour sur la carte persistent.
+
+### Données de cartes et décision de l’IA
+
+Les tests fx et fx-win chargent les 3 040 index et 1 460 propriétés
+privés. Les deux tables sont lues à travers les fonctions originales
+Card_GetIndex et Card_GetData. Huit requêtes sont vérifiées sur tous
+les identifiants. Le propriétaire de test ne couvre pas les autres
+champs de CardData.
+
+La recherche de cibles utilise quatre callbacks issus des 1 706 lignes.
+La fermeture des dépendances de func_ov002_021ec094 comprend 19 unités
+d’overlay. Le test vérifie les trois cartes partageant ce callback, les
+deux côtés, la présence d’un équipement, le bit de blocage, l’immunité
+et la réponse d’IA de Collected Power. Les fonctions non liées restent
+des erreurs explicites. La recherche privée garde ses lignes de 24 octets
+distinctes des tables C élargies.
+
+Le relevé shared-inventory inclut désormais ces variantes. Les imports
+passent de 391 à 393 avec deux dépendances du runtime de diagnostic.
+La vérification croisée des symboles COFF traite aussi la notation
+dllimport de l’éditeur de liens. Les alertes remontent de 658 à 685
+sur 12 599 appels car plusieurs appelants convertissent encore le
+pointeur de requête en entier. 887 unités ajoutées, 4 609 réutilisations,
+150 compilations en 5,60 s sur six tâches. Aucune validation globale
+du duel ne se déduit de ce relevé.

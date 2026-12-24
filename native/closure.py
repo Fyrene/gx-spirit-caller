@@ -53,7 +53,7 @@ def run(opts,flags,objects,support,defs,uses,records,sources,diagnostics):
             sym,kind,*_=line.split()
             if kind in 'TDRBCS': host.add(sym)
     # Do not substitute DS implementations for the host C runtime.
-    crt=set('abort exit malloc free mbtowc memcmp memcpy memmove memset memchr nan scalbn sprintf sscanf strcat strcmp strcpy strncmp strncpy vsnprintf vsscanf fopen fclose ferror fread fgetc'.split())
+    crt=set('abort exit malloc free mbtowc memcmp memcpy memmove memset memchr nan scalbn fprintf sprintf sscanf strcat strcmp strcpy strncmp strncpy vsnprintf vsscanf fopen fclose ferror fread fgetc'.split())
     dest.mkdir(exist_ok=True)
     index,refs,loads=eur_index(Path('../config/eur/arm9'))
     with (dest/'owners.tsv').open('w') as f:
@@ -156,7 +156,9 @@ def run(opts,flags,objects,support,defs,uses,records,sources,diagnostics):
                              '/out:'+str(dest/'probe.dll'),*paths],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         (dest/f'link-{len(rounds)+1}.log').write_text(link.stdout)
         remaining=needed-defined
-        observed=set(re.findall(r'undefined symbol: (\S+)',link.stdout))
+        # lld displays the imported function, nm reports the COFF IAT slot.
+        observed={('__imp_' if imported else '')+name for imported,name in
+                  re.findall(r'undefined symbol: (__declspec\(dllimport\) )?(\S+)',link.stdout)}
         if observed!=remaining or bool(link.returncode)!=bool(remaining) or 'duplicate symbol:' in link.stdout:
             raise RuntimeError(('link inventory disagreement',list(observed^remaining)[:10],link.stdout[:250]))
         row=dict(candidates=len(batch),added=sum(bool(v.get('included')) for v in results.values()),

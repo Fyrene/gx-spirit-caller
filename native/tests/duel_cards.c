@@ -1,0 +1,82 @@
+/* Isolated table owner. The remaining CardData fields are outside this test. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <string.h>
+#include "game/ov002_duel.h"
+typedef struct {
+    unsigned char prefix[0x30];
+    uint32_t (*entries)[2];
+    uint16_t *indices;
+} CardTables;
+static uint32_t properties[1460][2];
+static uint16_t ids[3040];
+static CardTables tables={.entries=properties,.indices=ids};
+struct { CardTables *inner; } gCardData={&tables};
+_Static_assert(offsetof(CardTables,indices)==0x38,"x64 index table");
+extern unsigned short Card_GetIndex(int);
+extern void *Card_GetData(int);
+extern unsigned Card_GetAttribute(int),Card_GetLevel(int),Card_GetIcon(int),Card_GetType(int),Card_GetKind(int);
+extern int Card_IsMonster(int),Card_IsToken(int),Card_GetAttack(int),Ov002_IsEquipCardAt(int,int,int);
+#define VERIFY(cond) do { if (!(cond)) {fprintf(stderr,"card failure line %d\n",__LINE__);return 0;} } while(0)
+int check_card_views(void) {
+    FILE *f=fopen("build/card-lookup.bin","rb");
+    VERIFY(f);
+    int ok=fread(properties,sizeof properties,1,f)==1 && fread(ids,sizeof ids,1,f)==1 && fgetc(f)==EOF;
+    fclose(f);
+    VERIFY(ok && !Card_GetIndex(0) && !Card_GetIndex(3999) && !Card_IsMonster(0));
+    unsigned monsters=0,spells=0;
+    for (int i=0;i<3040;i++) {
+        int id=4000+i;
+        VERIFY(ids[i]<1460 && Card_GetIndex(id)==ids[i]);
+        uint32_t *record=properties[ids[i]];
+        VERIFY(Card_GetData(id)==record);
+        unsigned w=record[1],attack=(record[0]>>13)&511;
+        VERIFY(Card_GetKind(id)==(w&15) && Card_GetAttribute(id)==((w>>4)&15));
+        VERIFY(Card_GetLevel(id)==((w>>8)&15) && Card_GetIcon(id)==((w>>12)&7));
+        VERIFY(Card_GetType(id)==((w>>15)&31) && Card_IsToken(id)==((w&15)==9));
+        VERIFY(Card_GetAttack(id)==(attack==511?0:10*attack));
+        VERIFY(Card_IsMonster(id)==(((w>>4)&15)<8));
+        if (!ids[i]) continue;
+        if (Card_IsMonster(id)) monsters=id;
+        else if (Card_GetIcon(id)==3) spells=id;
+    }
+    VERIFY(monsters && spells);
+    for (int side=0;side<2;side++) {
+        Ov002Slot *slot=&data_ov002_022cf16c.players[side].slots[5];
+        slot->active=0;
+        VERIFY(Ov002_IsEquipCardAt(side,5,monsters) && !Ov002_IsEquipCardAt(side,5,spells));
+        slot->active=1;
+        VERIFY(Ov002_IsEquipCardAt(side,5,spells) && !Ov002_IsEquipCardAt(side,4,spells));
+        slot->active=0;
+    }
+    extern int Ov002_AiRepliesWithCollectedPower(void *);
+    extern int Ov002_GetSpellImmunityMask(int,int),Ov002_EffectFitsSlot(void *,int,int);
+    for (int p=0;p<2;p++) {
+        uint16_t query[]={0x148d,p};
+        Ov002Player *row=data_ov002_022cf16c.players;
+        memset(row,0,2*sizeof *row);
+        Ov002Slot *target=&row[p].slots[1],*equip=&row[1-p].slots[5];
+        target->card.id=0x164e;
+        target->active=1;
+        VERIFY(Ov002_GetSpellImmunityMask(p,1)==3);
+        VERIFY(!Ov002_AiRepliesWithCollectedPower(query));
+        target->card.id=monsters;
+        equip->card.id=spells;
+        equip->active=1;
+        VERIFY(Ov002_AiRepliesWithCollectedPower(query));
+        target->flags=4;
+        VERIFY(!Ov002_AiRepliesWithCollectedPower(query));
+        target->flags=0;
+        for (unsigned j=0;j<3;j++) {
+            query[0]=((uint16_t[]){0x1391,0x148d,0x180f})[j];
+            VERIFY(Ov002_EffectFitsSlot(query,p,1));
+            target->active=0;
+            VERIFY(!Ov002_EffectFitsSlot(query,p,1));
+            target->active=1;
+        }
+    }
+    puts("Original AI reply, three shared target callbacks and spell immunity on both sides OK");
+    puts("3040 EUR card identifiers, 1460 records, eight attribute queries and both equipment sides OK");
+    return 1;
+}

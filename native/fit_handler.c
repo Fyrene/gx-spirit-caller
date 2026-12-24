@@ -1,15 +1,23 @@
-/* Private, isolated ABI test. These four tables use the original 24-byte
+/* Private EUR slot lookup. These four tables use the original 24-byte
  * records, not the wider C CardEffect layout. Only fitsSlot is projected. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "fit_handler.h"
 #include "build/fit-bindings.h"
+/* Other C users own widened CardEffect tables. Do not let those
+ * providers satisfy the packed lookup or export their addresses here. */
+#define func_ov002_02257464 packed_effect_lookup
+#define data_ov002_022c357c packed_spell
+#define data_ov002_022c08c4 packed_monster
+#define data_ov002_022be1ac packed_other
+#define data_ov002_022bf3c4 packed_last
 #include "../src/overlay002/func_ov002_02257464.c"
-#include "../src/overlay002/Ov002_FitsSlotDesertSunlight.c"
-#include "../src/overlay002/Ov002_FitsSlotMindHaxorz.c"
-_Static_assert(sizeof(Record)==24 && sizeof(Query)==4 && sizeof(struct Self)==4 &&
-               sizeof(struct Obj)==4,"EUR query prefix");
+_Static_assert(sizeof(Record)==24 && sizeof(Query)==4,"EUR query prefix");
+extern int native_Ov002_FitsSlotDesertSunlight(void *,int,int);
+extern int native_Ov002_FitsSlotMindHaxorz(void *,int,int);
+extern int func_ov002_021ec094(void *,int,int);
+extern int native_Ov002_FitsSlotBlastHeldByATribute(void *,int,int);
 Record data_ov002_022c357c[812],data_ov002_022c08c4[477];
 Record data_ov002_022be1ac[193],data_ov002_022bf3c4[224];
 static NativeFit handlers[1706];
@@ -17,16 +25,6 @@ static Record *const tables[]={data_ov002_022c357c,data_ov002_022c08c4,
                                data_ov002_022be1ac,data_ov002_022bf3c4};
 static const int counts[]={812,477,193,224};
 static int ready;
-static int desert(void *p,int player,int slot) {
-    struct Self q;
-    memcpy(&q,p,sizeof q);
-    return Ov002_FitsSlotDesertSunlight(&q,player,slot);
-}
-static int mind(void *p,int player,int slot) {
-    struct Obj q;
-    memcpy(&q,p,sizeof q);
-    return Ov002_FitsSlotMindHaxorz(&q,player,slot);
-}
 int init_fit_tables(void) {
     ready=0;
     FILE *f=fopen("build/fit-tables.bin","rb");
@@ -44,8 +42,10 @@ int init_fit_tables(void) {
         if (func_ov002_02257464(&q)!=r) return 0;
         handlers[n].card=r->id;
         switch (r->fields[1]) {
-        case ADDR_Ov002_FitsSlotDesertSunlight: handlers[n].fitsSlot=desert; break;
-        case ADDR_Ov002_FitsSlotMindHaxorz: handlers[n].fitsSlot=mind; break;
+        case ADDR_Ov002_FitsSlotDesertSunlight: handlers[n].fitsSlot=native_Ov002_FitsSlotDesertSunlight; break;
+        case ADDR_Ov002_FitsSlotMindHaxorz: handlers[n].fitsSlot=native_Ov002_FitsSlotMindHaxorz; break;
+        case ADDR_func_ov002_021ec094: handlers[n].fitsSlot=func_ov002_021ec094; break;
+        case ADDR_Ov002_FitsSlotBlastHeldByATribute: handlers[n].fitsSlot=native_Ov002_FitsSlotBlastHeldByATribute; break;
         default: handlers[n].fitsSlot=NULL; break;
         }
     }

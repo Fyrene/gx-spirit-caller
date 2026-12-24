@@ -12,7 +12,21 @@ base,data=overlay(rom,2)
 symbols=(cfg/'symbols.txt').read_text()
 addresses={name:int(addr,16) for name,addr in re.findall(r'^(\w+) kind:function\(arm,.*? addr:(0x\w+)',symbols,re.M)}
 refs={int(a,16):int(b,16) for a,b in re.findall(r'^from:(0x\w+) kind:load to:(0x\w+) module:overlay\(2\)',(cfg/'relocs.txt').read_text(),re.M)}
-supported=('Ov002_FitsSlotDesertSunlight','Ov002_FitsSlotMindHaxorz')
+supported=('Ov002_FitsSlotDesertSunlight','Ov002_FitsSlotMindHaxorz','Ov002_FitsSlotBlastHeldByATribute')
+out=Path('build/slot-abi')
+out.mkdir(exist_ok=True)
+for fn,tag in zip(supported,('Self','Obj','Self')):
+    text=(root/(fn+'.c')).read_text()
+    if text.count('int '+fn+'(struct '+tag+' *')!=1: raise ValueError(fn)
+    text+='''
+int native_'''+fn+'''(void *p,int player,int slot) {
+    struct '''+tag+''' q;
+    _Static_assert(sizeof(q)==4,"EUR slot projection");
+    __builtin_memcpy(&q,p,sizeof q);
+    return '''+fn+'''(&q,player,slot);
+}
+'''
+    (out/(fn+'.c')).write_text(text)
 total=0
 with Path('build/fit-tables.bin').open('wb') as f:
     for addr,n in [(0x22c357c,812),(0x22c08c4,477),(0x22be1ac,193),(0x22bf3c4,224)]:
@@ -30,7 +44,7 @@ with Path('build/fit-tables.bin').open('wb') as f:
         f.write(table)
 print('1706 effect rows,',total,'slot callback relocations checked')
 with Path('build/fit-bindings.h').open('w') as f:
-    for fn in supported:
+    for fn in (*supported,'func_ov002_021ec094'):
         print(f'#define ADDR_{fn} {addresses[fn]:#x}u',file=f)
 for name in ('func_ov002_0225764c','Ov002_CountFittingSlotsOf'):
     source=(root/(name+'.c')).read_text()
@@ -56,7 +70,7 @@ for name in ('func_ov002_0225764c','Ov002_CountFittingSlotsOf'):
         source=source.replace(old,new)
     if source.count('->'+field)!=2: raise ValueError(name)
     source=source.replace('->'+field,'->fitsSlot')
-    Path('build/'+name+'.c').write_text(source)
+    (out/(name+'.c')).write_text(source)
 # This third caller views the function at byte eight as a 32-bit integer.
 # Keep the gate and return values intact, giving it the same typed accessor.
 name='Ov002_EffectFitsSlot'
@@ -69,4 +83,17 @@ for old,new in [
     ('((int (*)(int, int, int))p[2])','p->fitsSlot')]:
     if source.count(old)!=1: raise ValueError(old)
     source=source.replace(old,new)
-Path('build/'+name+'.c').write_text(source)
+(out/(name+'.c')).write_text(source)
+
+# Complete units in the transitive immunity family. Only these two have
+# address-narrowing expressions. Stop if either upstream spelling changes.
+for name,edits in [
+    ('Ov002_GetSpellImmunityMask', [('slot + (unsigned int)p','p + slot')]),
+    ('Ov002_AiRepliesWithCollectedPower',[
+        ('Ov002_CountFittingSlotsOf(int a,','Ov002_CountFittingSlotsOf(void *a,'),
+        ('Ov002_CountFittingSlotsOf((int)self,','Ov002_CountFittingSlotsOf(self,')])]:
+    text=(root/(name+'.c')).read_text()
+    for before,after in edits:
+        if text.count(before)!=1: raise ValueError((name,before))
+        text=text.replace(before,after)
+    (out/(name+'.c')).write_text(text)

@@ -18,3 +18,10 @@ with Path('build/duel-fx.bin').open('wb') as out:
         out.write(image[address-base:address-base+length])
 duel_data.generate()
 duel_data.pack(rom)
+
+from prepare import read_file
+properties=read_file(rom,'bin/CARD_Prop.bin')
+indices=read_file(rom,'bin/CARD_IntID.bin')
+if len(properties)!=1460*8 or len(indices)!=3040*2 or set(struct.unpack('<3040H',indices))!=set(range(1460)):
+    raise ValueError('EUR card table dimensions or ranges')
+Path('build/card-lookup.bin').write_bytes(properties+indices)
