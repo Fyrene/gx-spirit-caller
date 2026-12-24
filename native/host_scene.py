@@ -1,6 +1,7 @@
 """Generate native declarations and mechanically redirect literal hardware access."""
 from pathlib import Path
 import re
+import sys
 
 root = Path("../include/game")
 header = (root/"scene2d.h").read_text()
@@ -28,6 +29,8 @@ header=header.replace("u32 width, height;","_Alignas(void *) u32 width; u32 heig
 header=header.replace("int callback[4];","int callback[4]; unsigned sequenceIndex;")
 header=header.replace("((y) << 16)", "((u32)(y) << 16)")
 Path("build/scene2d.h").write_text(header)
+if sys.argv[1:] == ["--headers-only"]:
+    raise SystemExit(0)
 
 title=Path("../src/overlay018/ov018_title.c").read_text()
 title=title.replace('#include "game/ov018_core.h"','#include "host2d.h"')
