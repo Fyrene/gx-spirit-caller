@@ -26,6 +26,7 @@ extern void func_ov002_0229cd88(void *,uintptr_t),func_ov002_0229cdb8(void *,uin
 extern void Ov002_FormatText(char *,const char *,const char *),func_ov002_0229cf10(char *,const char *,int);
 extern void func_ov002_021b0bdc(int,int),func_ov002_021b0b54(int,int);
 extern int func_ov002_021b0b0c(int);
+extern void func_ov002_0229cfa0(char *,uintptr_t);
 static int check_dialog(void) {
     static int offsets[596];
     static char dialog[24464];
@@ -46,6 +47,16 @@ static int check_dialog(void) {
         func_ov002_0229cdb8(out,i);
         VERIFY(!strncmp(out,name,3) && !strcmp(out+3,dialog+offsets[i]));
     }
+    char styled[]="@1A@9BC@X";
+    func_ov002_0229cfa0(out,(uintptr_t)styled);
+    VERIFY(!strcmp(out,"ABC@X"));
+    char other[sizeof out];
+    for(unsigned i=0;i<596;i++) {
+        func_ov002_0229cfa0(out,i);
+        func_ov002_0229cfa0(other,(uintptr_t)(dialog+offsets[i]));
+        VERIFY(!strcmp(out,other));
+    }
+    puts("596 filtered dialogue IDs and full-width text pointers OK");
     Ov002_FormatText(out,fmt,name);
     VERIFY(!strcmp(out,"[ABC]"));
     func_ov002_0229cf10(out,"[%d]",123);

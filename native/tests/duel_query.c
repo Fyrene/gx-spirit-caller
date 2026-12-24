@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "build/duel_background.h"
 #include <string.h>
 #include "game/ov002_duel.h"
 #include "game/ov002_card_tables.h"
@@ -17,6 +18,20 @@ extern void *Ov002_GetCardWordByCopy(int),*Ov002_GetCardWord(int,int,int);
 extern unsigned Ov002_FindCard(unsigned);
 extern int func_ov002_0226db7c(int,int),Ov002_CountInHand(int,int);
 int check_card_query(void) {
+    struct { DuelBackgroundLoad load; unsigned long long guard; } block;
+    memset(&block,255,sizeof block);
+    REQUIRE(!DuelBackground_Init(&block.load));
+    REQUIRE(!block.load.file && !block.load.map && !block.load.tileOffset);
+    REQUIRE(block.load.width==32 && block.load.height==32 && !block.load.bottom);
+    REQUIRE(block.guard==~0ULL);
+    int map[16]={7};
+    block.load.map=(intptr_t)map;
+    block.load.layer=8;
+    block.load.extendedSlot=7;
+    block.load.paletteOffset=0x600;
+    REQUIRE((int *)block.load.map==map && !block.load.tileOffset);
+    REQUIRE(!DuelBackground_Init(&block.load) && !block.load.map && !block.load.layer);
+    puts("Full-width background loader initialization and map storage OK");
     int key=0x1051;
     int idx=func_ov002_02253638(key);
     REQUIRE(idx>=0 && data_ov002_022cad34[idx].function==Ov002_ListCardsForBigEye);

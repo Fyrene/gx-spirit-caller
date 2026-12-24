@@ -13,9 +13,12 @@ def publish(p,s):
 name='Ov002_CountListableCards'
 if 'int Ov002_CountListableCards(int player, int arg1, int arg2)' not in (root/(name+'.c')).read_text():
     raise ValueError('provider changed')
+import duel_display
+duel_display.header()
 converted=[]
 for p in sorted(root.glob('*.c')):
     prior=Path('build/slot-abi')/p.name
+    if p.stem=='func_ov002_0229ade0':prior=Path('build/screen-abi')/p.name
     s=(prior if prior.exists() else p).read_text()
     before=s
     decl=r'extern int Ov002_CountListableCards\(void \*\w*,\s*int(?: \w+)?,\s*int(?: \w+)?\);'
@@ -115,6 +118,9 @@ for p in sorted(root.glob('*.c')):
     s=s.replace('022a8694(int unused0)','022a8694(char *unused0)')
     if p.stem=='func_ov002_022bca80':
         s=s.replace('func_02037dc0(int modeArg, void *arg1, void *arg2)','func_02037dc0(int modeArg, int arg1, int arg2)')
+    if p.stem=='Ov002_CanActivateOrderToCharge':
+        s=s.replace('OrderToCharge(int x)','OrderToCharge(void *x)')
+    s=duel_display.adapt(p.stem.removeprefix('func_ov002_'),s)
     if before!=s:publish(p,s)
 print('list argument declarations',len(converted))
 # The caller passes an effect pointer. This tail call drops it on both ABIs.

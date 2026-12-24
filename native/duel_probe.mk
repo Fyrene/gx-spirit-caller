@@ -5,7 +5,7 @@ flags = -fno-strict-aliasing -O1
 checked = -fsanitize=undefined -fno-sanitize-recover=all -fPIE
 win = $(ZIG) cc -target x86_64-windows-gnu
 .PHONY: fixture fx fx-win
-fixture: cameras build/g3_storage.S build/gfd.c
+fixture: build/screen-abi/func_ov002_0229ade0.c cameras build/g3_storage.S build/gfd.c
 	mkdir -p build
 	python3 -B host_scene.py --headers-only
 	python3 -B duel_probe.py "$(ROM)"
@@ -27,7 +27,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(if $(query_variant),build/duel_background.c) $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -73,7 +73,7 @@ slot_family += Ov002_FindCard Ov002_GetCardWord
 common += build/width-abi/Ov002_GetCardWordByCopy.c tests/duel_query.c build/width-abi/func_ov002_021ff46c.c build/width-abi/func_ov002_021afb64.c build/width-abi/Ov002_CountFreeMonsterZonesFor.c
 
 slot_family += func_ov002_021b0b0c func_ov002_021b0b54
-common += ../src/main/DialogText_Get.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
+common += ../src/main/DialogText_Get.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cfa0 func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
 
 query_out ?= build/shared34
 query_variant ?= --variant build/width-abi
@@ -83,7 +83,7 @@ width-baseline: query_variant =
 width-baseline: shared-inventory
 
 slot_family += Ov002_CountInHand func_ov002_0226daec func_ov002_02270ca8 Ov002_SlotMatchesCardId func_ov002_021c23ac Ov002_GetRemoveInsteadMask
-common += build/width-abi/func_ov002_0226db7c.c
+common += build/width-abi/func_ov002_0226db7c.c build/duel_background.c
 .PHONY: width-report
 width-report:
 	$(MAKE) -f duel_probe.mk width-baseline
