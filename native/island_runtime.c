@@ -64,8 +64,6 @@ int GraphicsLoad_Run(BackgroundLoad *b) {
 #include "../src/overlay000/Ov000_ClearButtonChosen.c"
 #include "../src/overlay000/Ov000_SetButtonState.c"
 #include "../src/overlay000/Ov000_SetMenuLoader.c"
-#include "../src/overlay000/Ov000_IsButtonChosen.c"
-#include "../src/overlay000/Ov000_IsButtonPressed.c"
 #include "../src/overlay000/Ov000_IsPenOnButton.c"
 #include "../src/overlay011/ov011_buttons.c"
 #include "../src/overlay011/gOv011_AreaDistances.c"

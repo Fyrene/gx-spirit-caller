@@ -322,3 +322,8 @@ char *map_region_path(unsigned area,unsigned index) {
     if (!area || area>5 || index>=7) return NULL;
     return region[area-1][index];
 }
+
+unsigned host_pressed_keys(void) {
+    _Static_assert(sizeof(Keys)==0x58 && __builtin_offsetof(Keys,pressed)==0x54,"replay key state");
+    return data_02104bac.pressed;
+}

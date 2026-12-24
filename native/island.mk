@@ -1,5 +1,5 @@
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
-build/island-%.obj: island_runtime.c island_calls.h people_calls.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/*.c)
+build/island-%.obj: island_runtime.c island_calls.h people_calls.h replay_keys.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/*.c)
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
 	python3 -B probe_dce.py build/island-$*.ll $@ native_place_at_dorm Ov011_GetAreaDistance Ov011_GetWalkingTime func_ov011_021d1028 func_ov011_021d0ffc func_ov011_021ccf3c func_ov011_021cd638 func_ov011_021c9e98 func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
 include map_probe.mk
@@ -19,7 +19,8 @@ camera_units = ChooseCamera SetCameraPosition SetCameraTarget SetCameraView SetC
 build/room_camera.inc: room_camera.py ../src/overlay000/Ov000_InitCamera.c ../config/eur/arm9/symbols.txt
 	python3 -B room_camera.py
 build/x86_64-linux-gnu/room_camera.o build/x86_64-windows-gnu/room_camera.o: build/room_camera.inc ../src/overlay000/Ov000_ApplyCameraAngles.c ../src/overlay000/Ov000_StepCameraMove.c
-nav = room_camera.c $(addprefix Ov000_,$(addsuffix .c,$(camera_units))) ../src/overlay012/gOv012_CameraPoints.c FX_Atan2.legacy.c data_020c2f80.c gfd.c camera_ports.c g3_init.c NNS_G3dGlbInit.legacy_sp3.c scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+button_units = UpdateButton InitButton SetButtonDraw SetButtonAnimation SetButtonActive ShowButton IsButtonPressed IsButtonChosen DrawButton
+nav = Ov000_StopEffect.c $(addprefix Ov000_,$(addsuffix .c,$(button_units))) room_camera.c $(addprefix Ov000_,$(addsuffix .c,$(camera_units))) ../src/overlay012/gOv012_CameraPoints.c FX_Atan2.legacy.c data_020c2f80.c gfd.c camera_ports.c g3_init.c NNS_G3dGlbInit.legacy_sp3.c scene_allocator.c background_formats.c Ov000_AdjustBackground.c Ov000_WriteBackgroundFilePath.c Ov000_WriteBackgroundPath.c func_0201ab44.c ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 build/$(1)/g3_storage.o: build/g3_storage.S
 	@mkdir -p $$(@D)
@@ -49,7 +50,7 @@ build/x86_64-linux-gnu/SpriteList_MakeMatrix.o build/x86_64-windows-gnu/SpriteLi
 build/x86_64-linux-gnu/grid_owner.o build/x86_64-windows-gnu/grid_owner.o: map_host.h
 placement_targets = $(foreach target,x86_64-linux-gnu x86_64-windows-gnu,$(addprefix build/$(target)/,$(addsuffix .o,$(placement_units))))
 $(placement_targets): sdk += -DDuelist_GetPerson=func_02019210 -DSysWork_GetPartOfDay=func_020139b4 -DSysWork_GetWeekday=func_020190c0 -DDuelist_IsSpirit=func_0201942c
-build/x86_64-linux-gnu/ambience.o build/x86_64-windows-gnu/ambience.o: build/ambience.inc
+build/x86_64-linux-gnu/ambience.o build/x86_64-windows-gnu/ambience.o: build/ambience.inc ../src/overlay000/Ov000_SetPlace.c
 
 build/x86_64-linux-gnu/FX_Atan2Idx.legacy.o build/x86_64-windows-gnu/FX_Atan2Idx.legacy.o: sdk += -DFX_Atan2Idx=map_atan2_index
 build/x86_64-linux-gnu/func_02013b4c.o build/x86_64-windows-gnu/func_02013b4c.o: sdk += -DMapPlace_GetBits=story_place_bits -DStoryEvent_GetTrigger=story_trigger
@@ -66,5 +67,11 @@ build/x86_64-linux-gnu/camera_ports.o build/x86_64-windows-gnu/camera_ports.o bu
 build/x86_64-linux-gnu/gfd.o build/x86_64-windows-gnu/gfd.o: sdk += -I.
 
 .PHONY: room-init
-room-init:
+room-init: build/scene_regs.h
 	$(MAKE) -f scene_probe.mk init-objects
+
+build/x86_64-linux-gnu/Ov000_UpdateButton.o build/x86_64-windows-gnu/Ov000_UpdateButton.o: sdk += -DTouch_GetPoint=func_02006110 -DTouch_IsPressed=func_02006164 -DTouch_IsReleased=func_0200617c -DTouch_IsHeld=func_02006194
+build/scene_regs.h: scene_registers.py ../include/game/scene2d.h ../include/game/ov000_core.h ../include/game/ov013_core.h
+	python3 -B scene_registers.py
+build/x86_64-linux-gnu/Ov000_StopEffect.o build/x86_64-windows-gnu/Ov000_StopEffect.o: build/scene_regs.h
+build/x86_64-linux-gnu/Ov000_StopEffect.o build/x86_64-windows-gnu/Ov000_StopEffect.o: sdk += -include game/ov000_story.h -include build/scene_regs.h

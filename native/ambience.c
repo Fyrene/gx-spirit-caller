@@ -19,3 +19,15 @@ void func_ov000_021b1930(void) {
     flags=(flags&~1023u)|state_view.state.ambienceTime;
     __builtin_memcpy(vm_ram+0x1fc0,&flags,4);
 }
+
+/* Both VM users access the same packed byte. Leave menuBack and the two
+ * unused bits intact when the location changes. ScriptWork.stack starts
+ * at 0x4c, followed by the DS ScriptState.place word at 0x1f84. */
+#define data_ov000_021c8c8c state_view
+#define Ov000_SetPlace set_view_place
+#include "../src/overlay000/Ov000_SetPlace.c"
+#undef Ov000_SetPlace
+void Ov000_SetPlace(u32 value) {
+    set_view_place(value);
+    vm_ram[0x1fd0]=(vm_ram[0x1fd0]&0xf0)|state_view.state.place;
+}

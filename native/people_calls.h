@@ -60,9 +60,7 @@ static int bind_people(MapWork *m) {
 
 /* Place files follow the same NCER/NANR/NCGR/NCLR contract as the
  * initial five banks. Only the names, never ARM pointers, enter map.bin. */
-extern Keys data_02104bac;
-#define gKeys data_02104bac
-_Static_assert(__builtin_offsetof(Keys,held)==0x52,"keys ABI");
+#include "replay_keys.h"
 static SpriteFiles buildings[AREAS];
 #define gOv011_PlaceFiles buildings
 #define gOv011_PlaceSprites (gOv011_Map.placeSprites)

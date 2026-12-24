@@ -1,6 +1,25 @@
+#define gSharedState data_021040ac
+#define gSave data_02104f4c
 #include "game/ov012_core.h"
+#include "replay_keys.h"
+_Static_assert(__builtin_offsetof(SharedState,result)==0x3c &&
+               __builtin_offsetof(SharedState,choice)==0x40 &&
+               __builtin_offsetof(SharedState,music)==0xb7c &&
+               __builtin_offsetof(Keys,pressed)==__builtin_offsetof(Keys,held)+2,"room ABI");
 #include "build/scene_regs.h"
+extern void map_active(void *,int),map_tick(void *,int),map_set_frame(void *,unsigned);
+#define CellAnimation_SetActive map_active
+#define CellAnimation_SetFrame map_set_frame
+#define NNS_G2dTickCellAnimation map_tick
 #include "build/room-abi/ov012_room.c"
+#include "../src/overlay012/gOv012_ButtonAnimations.c"
+#include "../src/overlay012/gOv012_ButtonPositions.c"
+#include "../src/overlay012/gOv012_ButtonSizes.c"
+#include "../src/overlay012/gOv012_ButtonCallbacks.c"
+#include "../src/overlay012/gOv012_MapPicturePaths.c"
+#include "../src/overlay012/gOv012_OutlinePositions.c"
+#include "../src/overlay012/gOv012_NextObjects.c"
+#include "../src/overlay012/gOv012_ObjectMenus.c"
 
 /* Cross-unit lifecycle checks run inside the isolated replay test. */
 int check_room_init(void) {
@@ -18,8 +37,6 @@ int check_room_init(void) {
 
 /* Preserve original step ownership. Unavailable entries must be diagnosed
  * before the game interprets a null callback as completion. */
-extern SharedState data_021040ac;
-#define gSharedState data_021040ac
 _Static_assert(__builtin_offsetof(SharedState,step)==0xb6c,"scene step");
 #include "../src/overlay012/Ov012_RunRoomScene.c"
 #define Ov012_StartRoom 0
@@ -63,8 +80,55 @@ int check_room_camera(void) {
 #include "build/room-abi/paths.c"
 #include "../src/overlay012/gOv012_RoomFiles.c"
 #include "build/room-abi/banks.inc"
+static int check_mail_draw(void) {
+    extern int host_obj_shown[2];
+    extern unsigned char host_oam[2048];
+    extern void func_02005ca0(int),func_02005e20(int);
+    Ov000Button *b=gOv012_Room.buttons;
+    Ov000_InitButton(b,gOv012_ButtonPositions[0][0],gOv012_ButtonPositions[0][1],
+                     gOv012_ButtonSizes.sizes[0][0],gOv012_ButtonSizes.sizes[0][1]);
+    Ov000_SetButtonDraw(b,gOv012_ButtonCallbacks[0]);
+    int animation=setButtonAnimation(b,gOv012_ButtonAnimations);
+    if (b->draw!=Ov012_DrawMailButton || b->frame!=FRAME_RUNNING) return 0;
+    Ov000_SetButtonAnimation(b,animation,0);
+    extern void func_02005ee0(void),host_touch(int,int,int);
+    func_02005ee0();
+    int y=0;
+    for (int pressed=0;pressed<2;pressed++) {
+        func_02005ca0(ENGINE_MAIN);
+        host_touch(pressed,b->x+1,b->y+1);
+        Ov000_UpdateButton(b);
+        if (Ov012_GetPressedButton()!=(pressed ? b : 0)) return 0;
+        Ov000_DrawButton(b);
+        func_02005e20(ENGINE_MAIN);
+        if (!host_obj_shown[0]) return 0;
+        if (pressed && host_oam[0]!=y+1) return 0;
+        y=host_oam[0];
+    }
+    host_touch(0,0,0);
+    Ov000_UpdateButton(b);
+    if (!b->chosen || Ov012_GetPressedButton()) return 0;
+    setButtonAnimation(b,gOv012_ButtonAnimations);
+    func_02005ca0(ENGINE_MAIN);
+    Ov000_DrawButton(b);
+    func_02005e20(ENGINE_MAIN);
+    if (!host_obj_shown[0]) return 0;
+    Ov000_ShowButton(b,0);
+    Ov000_SetButtonActive(b,0);
+    func_02005ca0(ENGINE_MAIN);
+    Ov000_DrawButton(b);
+    func_02005e20(ENGINE_MAIN);
+    return !b->active && !host_obj_shown[0];
+}
+
 int check_room_banks(void) {
     Room *r=&gOv012_Room;
+    REG_BLDCNT=0x3fff;
+    REG_DB_BLDCNT=0x1fbf;
+    Ov000_StopEffect(0);
+    if (REG_BLDCNT!=0x3f3f || REG_DB_BLDCNT!=0x1fbf) return 0;
+    Ov000_StopEffect(1);
+    if (REG_DB_BLDCNT!=0x1f3f) return 0;
     CellAnimation **sets[]={r->sprites,r->personSprites,r->mapButtonSprites,r->weekdaySprites};
     int counts[]={10,4,8,7};
     void **loaded[]={r->loaded,r->personLoaded,r->mapButtonLoaded,r->weekdayLoaded};
@@ -81,11 +145,24 @@ int check_room_banks(void) {
                 seen[used++]=p;
             }
         }
+        if (!check_mail_draw()) return 0;
         check_free();
         for (int s=0;s<4;s++) {
             if (loaded[s][0] || loaded[s][1]) return 0;
             for (int i=0;i<counts[s];i++) if (sets[s][i]) return 0;
         }
     }
+    return 1;
+}
+
+
+int check_room_shared(void) {
+    if (gSharedState.result!=12 || gSharedState.choice!=5 || gKeys.pressed!=KEY_UP ||
+        gSave.language!=3) return 0;
+    gSharedState.music=71;
+    gSharedState.lastMusic=90;
+    gSharedState.choice=7;
+    gKeys.pressed=KEY_DOWN;
+    gSave.language=1;
     return 1;
 }

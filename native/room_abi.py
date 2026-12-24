@@ -15,7 +15,11 @@ src=src.replace(before,'gOv012_ButtonSizes.outlines').replace(index,'nextObjects
 src+='\n_Static_assert(__builtin_offsetof(ButtonSizes,outlines)==0x021cc06c+0x24-0x021cc080,"EUR outlines");\n'
 dest=Path('build/room-abi')
 dest.mkdir(exist_ok=True)
-(dest/'ov012_room.c').write_text(src)
+# The replay owns the native cell object. Do not dereference its DS layout.
+call='SpriteList_AddCell(ENGINE_MAIN, sprite->cell,'
+if src.count(call)!=1: raise ValueError('room cell access')
+src=src.replace(call,'map_add_animation(ENGINE_MAIN, sprite,')
+(dest/'ov012_room.c').write_text('extern void *map_add_animation(int,void *,int *,int,int,void *,int,int,int,int,int,int);\n'+src)
 base,data=overlay(rom,12)
 def field(address,size):
     pos=address-base

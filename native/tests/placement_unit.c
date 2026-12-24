@@ -112,6 +112,28 @@ static void check_mail(void) {
     puts("80 mail ring positions, unread, notification and daily bits OK");
 }
 int main(void) {
+    extern int check_room_shared(void);
+    extern void Ov000_SetPlace(unsigned);
+    extern unsigned char vm_ram[];
+    data_021040ac.result=12;
+    data_021040ac.choice=5;
+    extern unsigned host_pressed_keys(void);
+    host_controls((Input){.pressed=64});
+    data_02104f4c.language=3;
+    CHECK(check_room_shared());
+    int music[2];
+    memcpy(music,(char *)&data_021040ac+0xb7c,sizeof music);
+    CHECK(music[0]==71 && music[1]==90 && data_021040ac.choice==7);
+    CHECK(host_pressed_keys()==128 && data_02104f4c.language==1);
+    memset(&data_021040ac,0,sizeof data_021040ac);
+    host_controls((Input){0});
+    for (int i=0;i<256;i++) for (int place=0;place<3;place++) {
+        vm_ram[0x1fd0]=i;
+        Ov000_SetPlace(place);
+        CHECK(vm_ram[0x1fd0]==((i&0xf0)|place));
+    }
+    vm_ram[0x1fd0]=0;
+    puts("Room and replay share scene, keys, language and 768 VM menu/location combinations");
     check_mail();
     CHECK(load_placement());
     CHECK(!run_case(1,1,1,0,0x2b2));
