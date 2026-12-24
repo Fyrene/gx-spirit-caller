@@ -394,3 +394,24 @@ partagées. Les 1 056 plages de copie incluent les adresses impaires.
 Le nombre d’imports passe de 425 à 423 pour 887 unités ajoutées.
 Le contrôle des signatures signale 768 appels sur 12 591, contre 763
 sur 12 577. Aucune de ces mesures ne prouve qu’un duel peut se jouer.
+
+### Entrée dans la chambre sur 34a5ddd1a
+
+Après les deux parcours island_route.py consignés dans build/route-linux.log
+et build/route-wine.log, comparer les sorties avec la capture DeSmuME privée.
+La capture requiert la ROM EUR, uniquement si les fichiers manquent.
+
+```sh
+test -f build/reference/dorm-hash.npy || python3 -B tests/dorm_reference.py "$ROM"
+python3 -B tests/compare_dorm.py
+```
+
+Le gestionnaire original de la banque 12/1 initialise la chambre à partir
+de l’image 19 091. Les cinq couples étape/résultat correspondent à la
+référence sur Linux et Wine. À 19 095, l’étape passe de 0 à 1. L’appel
+suivant s’arrête explicitement avant Ov012_StartRoom.
+Le test strict renvoie encore 1. Sur 6 095 images depuis 13 001, 1 258
+diffèrent en haut et 6 085 en bas, dont les cinq de l’entrée. Le compteur
+du script diffère 114 fois sur 6 090 images de carte. Les sept séquences
+antérieures restent exactes. Les tests G3D couvrent les matrices et les
+allocateurs de textures et palettes. Le rendu 3D complet reste à faire.

@@ -15,3 +15,18 @@ int check_room_init(void) {
     func_ov000_021ab8f8();
     return (REG_DISPCNT&0x1f00)==0x1200 && (REG_DB_DISPCNT&0x1f00)==0x1100;
 }
+
+/* Preserve original step ownership. Unavailable entries must be diagnosed
+ * before the game interprets a null callback as completion. */
+extern SharedState data_021040ac;
+#define gSharedState data_021040ac
+_Static_assert(__builtin_offsetof(SharedState,step)==0xb6c,"scene step");
+#include "../src/overlay012/Ov012_RunRoomScene.c"
+#define Ov012_StartRoom 0
+#define Ov012_UpdateRoom 0
+#define Ov012_FinishRoom 0
+#include "../src/overlay012/gOv012_RoomSteps.c"
+int room_step_available(int step) {
+    return (unsigned)step<sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps) &&
+        gOv012_RoomSteps[step]!=0;
+}

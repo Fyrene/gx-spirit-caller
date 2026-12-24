@@ -2,7 +2,7 @@
 
 > Branche expérimentale 34a5ddd1a. Commencer par [COMPARAISON.md](COMPARAISON.md).
 > Le parcours expérimental arrive au dortoir après CH02_4_0 sur Linux et Wine.
-> Après 19 091 images, l’état 6 s’arrête avant la chambre. Le duel reste inaccessible.
+> La chambre est initialisée. Le chargement s’arrête à l’image 19 096. Le duel reste inaccessible.
 > Conserver story-card.bin avec le PE, produit par la cible navigation.
 > Depuis native, après compilation et préparation des ressources privées, lancer
 > `(cd build/replay/native/build/win64 && wine island.exe)` ou ouvrir island.exe

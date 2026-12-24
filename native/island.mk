@@ -31,7 +31,7 @@ build/x86_64-linux-gnu/Duelist_GetState.o build/x86_64-windows-gnu/Duelist_GetSt
 $(eval $(call platform,x86_64-linux-gnu))
 $(eval $(call platform,x86_64-windows-gnu))
 .PHONY: navigation
-navigation: fixture build/story-card.bin build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
+navigation: room-init fixture build/story-card.bin build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
 	cp build/story-card.bin build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/
 	cp build/story-card.bin build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
 build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
@@ -59,3 +59,7 @@ build/x86_64-linux-gnu/scene_allocator.o build/x86_64-windows-gnu/scene_allocato
 build/x86_64-linux-gnu/camera_ports.o build/x86_64-windows-gnu/camera_ports.o build/x86_64-linux-gnu/g3_init.o build/x86_64-windows-gnu/g3_init.o: camera_ports.h
 
 build/x86_64-linux-gnu/gfd.o build/x86_64-windows-gnu/gfd.o: sdk += -I.
+
+.PHONY: room-init
+room-init:
+	$(MAKE) -f scene_probe.mk init-objects

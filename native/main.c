@@ -476,6 +476,8 @@ static int trace_frames(void) {
             memcpy(&selection,data_ov000_021c758c+0x2a8,4);
             int pc=script_pc();
             if (pc!=previous || (selection>>24)) fprintf(stderr,"state %d %d %u %u\n",tick,pc,selection>>24,(selection>>12)&15);
+            if (map_trace && dispatched_overlay()==12)
+                fprintf(stderr,"room-state %d %d %d\n",tick,data_021040ac.step,data_021040ac.result);
             if (map_trace && dispatched_overlay()==11) {
                 /* Overlay base offsets used by the independent state observer.
                  * 0x26c and 0x270 are target coordinates, not the player. */

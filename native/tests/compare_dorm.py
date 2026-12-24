@@ -11,6 +11,18 @@ times=np.arange(13001,13001+len(native))
 maprows=rows[(rows[:,0]>=13001)&(rows[:,0]<=19090)]
 if not np.array_equal(maprows[:,0],times[times<=19090]) or not np.array_equal(state[:len(times),0],times):
     raise ValueError('missing samples')
+for host in ('linux','wine'):
+    actual=[]
+    with open(f'build/route-{host}.log') as log:
+        for line in log:
+            if line.startswith('Unsupported '): break
+            if line.startswith('room-state '):
+                actual.append(list(map(int,line.split()[1:])))
+    expected=state[:len(times)]
+    expected=expected[expected[:,1]==6][:,[0,2,3]]
+    if len(expected)<5 or not np.array_equal(actual,expected):
+        raise ValueError(f'{host} room step/result mismatch at entry')
+    print(host,'room step/result exact',len(expected))
 diff=native!=ref[:len(native)]
 pc=maprows[:,1]!=state[:len(maprows),5]
 for key,errors in [('top',diff[:,0]),('bottom',diff[:,1]),('pair',diff.any(axis=1)),('pc',pc)]:

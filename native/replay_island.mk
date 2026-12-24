@@ -1,13 +1,13 @@
 # Used only in the private archive. The default comparison retains all guards.
 include Makefile
-local_sources = card.c main.c dispatch.c event.c map.c host2d.c trigger.c
+local_sources = overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
 variant = $(addprefix build/variant/,$(local_sources)) build/island_transition.c build/island_exit.c build/island_story.c $(filter-out $(local_sources) build/ov011_021cfbcc.c build/ov011_021d0938.c build/ov011_021d0ffc.c build/020186c8.c,$(CORE)) $(CM_SRC) $(filter-out choice_runtime.c,$(PLAY_CHOICE)) build/variant/choice_runtime.c ../../../island_io.c
 build/island_transition.c build/island_exit.c build/island_story.c &: ../../../trigger_build.py
 	python3 -B ../../../trigger_build.py --island
-build/island: $(CORE_DEPS) build/island_transition.c build/island_exit.c build/island_story.c ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a ../../../island_io.c
-	$(CC) $(CM_FLAGS) -fPIE -pie $(variant) ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
-build/win64/island.exe: $(CORE_DEPS) build/island_transition.c build/island_exit.c build/island_story.c ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a ../../../island_io.c
-	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) $(variant) ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
+build/island: $(CORE_DEPS) build/island_transition.c build/island_exit.c build/island_story.c ../../../build/init-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a ../../../island_io.c
+	$(CC) $(CM_FLAGS) -fPIE -pie $(variant) ../../../build/init-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -o $@
+build/win64/island.exe: $(CORE_DEPS) build/island_transition.c build/island_exit.c build/island_story.c ../../../build/init-x86_64-windows-gnu.obj ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a ../../../island_io.c
+	$(ZIG) cc -target x86_64-windows-gnu $(CM_FLAGS) $(variant) ../../../build/init-x86_64-windows-gnu.obj ../../../build/island-x86_64-windows-gnu.obj ../../../build/x86_64-windows-gnu/navigation.a -lwinmm -lgdi32 -luser32 -o $@
 build/island build/win64/island.exe: CM_FLAGS += -DGX_CHOICE -DGX_MAP_QUEUE
 build/island build/win64/island.exe: build/variant/choice_runtime.c $(PLAY_CHOICE) build/bg_map.inc ../../../replay_island.mk
 build/island build/win64/island.exe: $(addprefix build/variant/,$(local_sources))
@@ -28,3 +28,8 @@ build/variant/host2d.c: build/variant/scroll_bg.h
 build/variant/scroll_bg.h: ../../../scroll_bg.h
 	mkdir -p build/variant
 	cp $< $@
+
+build/variant/room_dispatch.inc: build/dispatch.inc ../../../room_dispatch.py
+	mkdir -p build/variant
+	python3 -B ../../../room_dispatch.py
+build/variant/dispatch.c: build/variant/room_dispatch.inc

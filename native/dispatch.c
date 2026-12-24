@@ -48,7 +48,12 @@ extern void host_set_tile_planes(int);
 #else
 #define Ov014_RunCharaMakeScene NULL
 #endif
+#ifdef GX_MAP_QUEUE
+extern int Ov012_RunRoomScene(void),room_step_available(int);
+#include "room_dispatch.inc"
+#else
 #include "build/dispatch.inc"
+#endif
 #undef data_021040ac
 #undef data_02105904
 
@@ -61,6 +66,13 @@ void func_02000e34(void) {
 int dispatched_overlay(void) {
     return selected && selected->overlay==bank && selected->aux==secondary?bank:-1;
 }
+#ifdef GX_MAP_QUEUE
+int room_loader_bound(void) {
+    return dispatched_overlay()==12 && secondary==1 &&
+        selected->handler==Ov012_RunRoomScene && data_02102c60.callback==Ov012_RunRoomScene &&
+        ((State *)scene_bytes())->state==6 && data_021040ac.step==0 && room_step_available(0);
+}
+#endif
 int title_dispatch(Input input) {
     State *state=(State *)scene_bytes();
 #ifndef GX_PROTOTYPE
@@ -89,6 +101,22 @@ int title_dispatch(Input input) {
             fprintf(stderr,"character return state=%d name=%s looks=%08x\n",state->state,
                 data_02104f4c.name,data_02104f4c.looks);
         }
+        return 0;
+    }
+#endif
+#ifdef GX_MAP_QUEUE
+    if (state->state==6 && dispatched_overlay()==12 && secondary==1) {
+        if (data_02102c60.callback!=Ov012_RunRoomScene) return -1;
+        int ready=overlay_ready();
+        if (ready<=0) return ready;
+        int step=data_021040ac.step;
+        if (!room_step_available(step)) {
+            fprintf(stderr,"Unsupported room step %d in state 6, banks 12/1\n",step);
+            return -1;
+        }
+        func_02001540();
+        if (dispatch_error) return -1;
+
         return 0;
     }
 #endif

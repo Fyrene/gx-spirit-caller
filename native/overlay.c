@@ -35,7 +35,16 @@ void func_020067f8(void) {}
 void func_02006918(void) {}
 void func_020057dc(void) {}
 int func_02038b94(int id) {
-    if (id!=0 && id!=5 && id!=14 && id!=11 && id!=18) return 0;
+    if (id!=0 && id!=5 && id!=14 && id!=11 && id!=18) {
+#ifdef GX_MAP_QUEUE
+        /* Only the registered EUR room setup is linked for this bank. */
+        extern int room_loader_bound(void);
+        if (id!=12 || images[12].packed!=6760 || images[12].size!=10560 ||
+            data_02104f1c.cur0!=12 || data_02104f1c.cur1!=1 || !room_loader_bound()) return 0;
+#else
+        return 0;
+#endif
+    }
     card_open_cost(images[id].packed);
     for (unsigned n=0;n<images[id].packed;n+=512) card_sector_cost();
     if (images[id].packed!=images[id].size) card_expand_cost(images[id].size);
