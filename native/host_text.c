@@ -12,6 +12,9 @@ TextState data_02102c90;
 extern void func_02001ef4(void *,unsigned,unsigned);
 int func_0202adf8(int *store) { memset(store,0,15*sizeof(int)); return 1; }
 void func_02001a34(int fonts) {
+#ifdef GX_MAP_QUEUE
+    if (fonts&2) data_02102c7c.widths[2]=host_file("font/fw_r1010l.bin",4,0);
+#endif
     if (fonts&4) data_02102c7c.widths[4]=host_file("font/12",4,0);
     if (fonts&8) data_02102c7c.widths[6]=host_file("font/14",4,0);
 }

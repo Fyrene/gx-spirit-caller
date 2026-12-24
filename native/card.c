@@ -176,7 +176,12 @@ int card_reload(const char *path) {
 }
 size_t card_length(const void *ptr) {
     if (ptr) for (unsigned i=0;i<count;i++) if (entries[i].cache==ptr) return entries[i].decoded;
+#ifdef GX_MAP_QUEUE
+    extern size_t duel_block_length(const void *);
+    return duel_block_length(ptr);
+#else
     return 0;
+#endif
 }
 unsigned script_file(const char *path,int align,int flags) {
     if (!func_02006c0c(path,align,flags)) return 0;

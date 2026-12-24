@@ -1,0 +1,73 @@
+/* The source may be released immediately after GraphicsLoad_Run. Store
+ * text-mode cells and tiles in video memory, never in the scrolling cache. */
+static unsigned text_banks[2];
+static u8 main_ext[0x8000];
+extern u8 host_sub_bg_ext[0x8000];
+static u8 *ext_bank(int s) { return s ? host_sub_bg_ext : main_ext; }
+
+static int upload_text_bg(const BackgroundLoad *b) {
+    const u8 *p=b->file;
+    size_t n=host_size(p);
+    unsigned s=b->layer/5,l=b->layer%5;
+    if (s>1 || l>3 || b->useArea || (b->map && b->map!=-1) || b->unk20 ||
+        n<28 || memcmp(p+16,"PALT",4)) return 0;
+    size_t pos=16u+(size_t)word(p+20);
+    unsigned colors=word(p+24);
+    if (!colors || colors>256 || pos<28+2*colors || pos+28>n || memcmp(p+pos,"BGDT",4)) return 0;
+    const u8 *bg=p+pos,*io=host_io+s*4096;
+    unsigned ctrl=half(io+8+2*l),width=half(bg+16),height=half(bg+18);
+    unsigned stride=bg[8]?64:32,bytes=word(bg+24);
+    if (bg[8]>1 || !!(ctrl&BG_256_COLOURS)!=bg[8] || !width || !height ||
+        width>32 || height>32 || width*height*2!=word(bg+12) || b->x+width>32 ||
+        b->y+height>32 || b->tileOffset<0 || b->tileOffset%stride || bytes%stride ||
+        b->paletteOffset<0 || (b->useExtendedPalette && !bg[8])) return 0;
+    size_t start=pos+28+((width*height*2+3)&~3u);
+    size_t limit=s?0x20000:0x80000;
+    size_t tiles=((ctrl>>2)&15)*0x4000+(s?0:((word(io)>>24)&7)*65536);
+    size_t map=((ctrl>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
+    unsigned pal=b->paletteOffset,base=b->tileOffset/stride;
+    if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit || map+2048>limit ||
+        pal+colors*2>(b->useExtendedPalette?8192u:512u)) return 0;
+    u8 *mem=host_vram+s*0x80000;
+    if (b->map==0) {
+        unsigned bank=pal/(bg[8]?512:32);
+        for (unsigned i=0;i<width*height;i++) {
+            unsigned cell=half(bg+28+i*2);
+            if ((cell&1023)+base>1023 || (cell>>12)+bank>15) return 0;
+        }
+        for (unsigned i=0;i<width*height;i++) {
+            u16 cell=half(bg+28+i*2)+base+(bank<<12);
+            memcpy(mem+map+2*((b->y+i/width)*32+b->x+i%width),&cell,2);
+        }
+    }
+    if (!b->keepTiles) memcpy(mem+tiles+b->tileOffset,p+start,bytes);
+    /* The SDK sign-extends the three-bit slot before testing it. */
+    if (b->extendedSlot<4) {
+        u8 *palette=b->useExtendedPalette?ext_bank(s)+8192*b->extendedSlot:host_palette+s*1024;
+        memcpy(palette+pal,p+28,colors*2);
+    }
+    text_banks[s]|=1u<<l;
+    return 1;
+}
+
+static u16 sample_text_bg(int s,int layer,int x,int y,unsigned control) {
+    const u8 *io=host_io+s*4096,*mem=host_vram+s*0x80000;
+    unsigned limit=s?0x20000:0x80000;
+    unsigned map=((control>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
+    unsigned pos=map+(x>>8)*2048+2*(y/8*32+(x&255)/8);
+    if (pos+2>limit) return 65535;
+    unsigned entry=half(mem+pos);
+    unsigned bpp=(control&BG_256_COLOURS)?8:4;
+    unsigned tile=((control>>2)&15)*16384+(s?0:((word(io)>>24)&7)*65536)+(entry&1023)*8*bpp;
+    if (tile+8*bpp>limit) return 65535;
+    unsigned ink=texel(mem+tile,entry&1024?7-x%8:x%8,entry&2048?7-y%8:y%8,bpp);
+    if (!ink) return 65535;
+    const u8 *palette=host_palette+s*1024;
+    if (bpp==4) ink+=(entry>>12)*16;
+    else if (word(io)&(1u<<30)) {
+        int slot=layer<2 && (control&0x2000)?layer+2:layer;
+        palette=ext_bank(s)+8192*slot;
+        ink+=(entry>>12)*256;
+    }
+    return half(palette+2*ink)&0x7fff;
+}

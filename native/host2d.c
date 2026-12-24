@@ -13,7 +13,13 @@ static u16 background[2][4][N],objects[2][N];
 static u8 priority_at[2][N];
 static struct { const u8 *tiles,*cells; } obj[2];
 
+#ifdef GX_MAP_QUEUE
+#include "../../../text_bg_upload.h"
+#endif
 void func_0200592c(void) {
+#ifdef GX_MAP_QUEUE
+    memset(text_banks,0,sizeof text_banks);
+#endif
     host_release_scrolling();
     live_sub_maps=0;
     memset(host_io,0,sizeof host_io);
@@ -24,6 +30,10 @@ int func_0201e5b8(BackgroundLoad *load) {
 #ifndef GX_PROTOTYPE
     extern int host_load_obj(BackgroundLoad *);
     if (load->layer==4 || load->layer==9) return host_load_obj(load);
+#ifdef GX_MAP_QUEUE
+    extern size_t duel_block_length(const void *);
+    if (duel_block_length(load->file)) return upload_text_bg(load);
+#endif
     if (load->layer==0 && load->useArea && load->width==64 && load->height==64 && !load->useExtendedPalette) return scroll_upload(load);
     if (load->layer<9 && load->useExtendedPalette && ((load->width==64 && load->height==64) ||
             ((load->layer==3 || load->layer==0) && load->width==32 && load->height==32 && load->paletteOffset==512)))
@@ -360,6 +370,10 @@ static void present_engines(int first_engine,int end_engine) {
                         y=(j/W+half(io+18+4*i))&511;
                     }
                     if (!scroll_sample(bg,x,y,&c)) continue;
+#ifdef GX_MAP_QUEUE
+                } else if ((text_banks[s]&(1u<<i)) || (text_banks[s] && i==1)) {
+                    c=sample_text_bg(s,i,x,y,control);
+#endif
                 } else {
                     if (x>=W || y>=H) continue;
                     c=bg_pixel(s,i,x,y,control);

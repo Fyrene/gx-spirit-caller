@@ -56,6 +56,14 @@ for name in read_file(rom,'BustupBG',True):
     index.extend(struct.pack('<64sII',path.encode(),start,end-start))
     index.extend(rom[start:end])
     count+=1
+for path in ('Bustup/chrfade_bt.LZ5bg','MyRoom/PDA/Name_Bar.LZ5bg','MyRoom/PDA/Tuyosa_Bar.LZ5bg',
+             'duel2d/mobj/WL_Icons.LZ5bg','duel2d/mobj/WF_Icons.LZ5bg'):
+    if path.lower() in existing: continue
+    start,end=read_file(rom,path,location=True,ignore_case=True)
+    if not 0<start<end<=len(rom): raise ValueError(path)
+    index.extend(struct.pack('<64sII',path.encode(),start,end-start))
+    index.extend(rom[start:end])
+    count+=1
 parts=['Bustup']+['CharaMake/'+k for k in ('hair','face','wear','disc')]
 for folder,pattern in [(d,r'.*\.LZ(?:ncer|nanr|ncgr|nclr)') for d in parts]+[('janken',r'.*\.LZ(?:5bg|ncer|nanr|ncgr|nclr)'),('deck',r'.*\.ydc'),('card',r'CARD_5tx128_idx\.bin'),
                        ('bin',r'(?:CARD_(?:Prop|IntID|Indx_F|Name_F|Sort_F)|DLG_(?:Indx|Text)_F)\.bin'),

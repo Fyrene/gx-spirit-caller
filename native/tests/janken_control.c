@@ -1,5 +1,4 @@
-/* A unit test of the real gameplay update. Deliberately excludes the
- * top-level loader and scene transition. Never called by the game. */
+/* Exercise the full original offline scene in isolation. */
 #include "../janken_control.c"
 #include <string.h>
 extern void *func_02006c0c(const char *,int,int);
@@ -11,19 +10,6 @@ static void press(unsigned keys) {
 }
 extern int (*next_scene)(void);
 extern int scene_request_matches(int,int,int,unsigned);
-static int bind_set(AnimationBank **bank,CellBank **cells,CellAnimation **sprites,void **files,
-                    char *base,int count,int offset,int palette,int engine) {
-    char names[4][64];
-    SpriteFiles paths={names[0],names[1],names[2],names[3]};
-    Ov003_WriteSpritePaths(&paths,base);
-    const unsigned char *anim=func_02006c0c(paths.nanr,4,0);
-    VERIFY(anim && anim[24]==count && !anim[25]);
-    SpriteSet_Load(bank,cells,sprites,offset,palette,engine,&paths,0,count==3 || count==4?0x40:0x20,files);
-    VERIFY(*bank && *cells && files[0] && files[1]);
-    for(int i=0;i<count;i++) VERIFY(sprites[i] && sprites[i]->control.sequenceIndex==(unsigned)i);
-    return 1;
-}
-#define BIND(set,base,n,off,pal,engine) VERIFY(bind_set(&(set).animationBank,&(set).cellBank,(set).sprites,(set).files,base,n,off,pal,engine))
 int check_janken_control(void) {
     Janken *j=&gOv003_Janken;
     JankenData *d=&gOv003_SceneState;
@@ -60,27 +46,19 @@ int check_janken_control(void) {
         next_scene=NULL;
         VERIFY(!Duel_RunScene() && scene_request_matches(3,1,3,0x021ca1fc));
         VERIFY(gSharedState.duelStep==2);
-        CardData_SetWork(gOv003_GameText);
-        CardData_Load(3);
-        GameText_Load(3);
-        VERIFY(gCardData==&d->gameText && gCardData->text && !d->playerHand);
-        SpriteList_Create(ENGINE_MAIN|ENGINE_SUB);
-        for(int side=0;side<2;side++) {
-            int engine=SIDE_ENGINE(side);
-            Ov003_LoadFigure(j,side);
-            BIND(j->coins[side].cursor,gOv003_PathCoinCursor,4,CURSOR_PICTURE,CURSOR_COLOURS,engine);
-            BIND(j->orders[side].bar,gOv003_PathSenkouBar,4,ORDER_BAR_PICTURE,ORDER_BAR_COLOURS,engine);
-            BIND(j->orders[side].cursor,gOv003_PathSenkouBarCursor,4,ORDER_CURSOR_PICTURE,ORDER_CURSOR_COLOURS,engine);
-            BIND(j->coins[side].coin,gOv003_PathCoinObj,10,COIN_PICTURE,COIN_COLOURS,engine);
-            BIND(j->coins[side].shine,gOv003_PathCoinKati,1,SHINE_PICTURE,SHINE_COLOURS,engine);
-        }
-        BIND(j->clock,gOv003_PathTimeObj,3,CLOCK_PICTURE,CLOCK_COLOURS,ENGINE_SUB);
-        REG_BG0CNT=REG_DB_BG0CNT=BG_MAP(26);
-        /* Isolated replay from the first update after loading. */
         int replay=seed==20;
-        j->figureX=-176;
-        if(replay) gSharedState.frame=43558;
-        func_020a9950(replay?gSharedState.frame:seed);
+        gSave.language=3;
+        gSharedState.frame=replay?43558:seed;
+        data_02104c78[0]=data_02104c78[1]=data_02104cae[0]=data_02104cae[1]=3;
+        extern int trigger_failed(void);
+        VERIFY(!Ov003_RunJankenScene() && d->scene.step==1 && !trigger_failed());
+        VERIFY(gCardData==&d->gameText && gCardData->text && !d->playerHand);
+        VERIFY(j->clock.files[0] && j->clock.sprites[2]);
+        for(int side=0;side<2;side++) {
+            VERIFY(j->coins[side].coin.files[1] && j->coins[side].shine.sprites[0]);
+            for(unsigned c=0;c<10;c++)
+                VERIFY(j->coins[side].coin.sprites[c]->control.sequenceIndex==c);
+        }
         int ended=0,hands=0,selected=0;
         for(int frame=0;frame<2000;frame++) {
             press(0);
@@ -92,7 +70,8 @@ int check_janken_control(void) {
                 else press(KEY_A);
             }
             gSharedState.frame++;
-            ended=Ov003_UpdateJanken();
+            VERIFY(!Ov003_RunJankenScene() && !trigger_failed());
+            ended=d->scene.step==2;
             if(replay && getenv("GX_JANKEN_TRACE")) {
                 extern char data_02102aa0[4];
                 unsigned rng;
@@ -118,7 +97,7 @@ int check_janken_control(void) {
         memset(scene+0xb6c,0x5a,16);
         unsigned guard=0x1234abcd;
         memcpy(scene+4,&guard,4);
-        VERIFY(Ov003_FinishJanken()==1 && next_scene==Duel_RunScene);
+        VERIFY(!Ov003_RunJankenScene() && d->scene.step==3 && next_scene==Duel_RunScene);
         VERIFY(gSharedState.firstPlayer==(gSharedState.player^d->order));
         for(int k=0;k<16;k++) VERIFY(!scene[0xb6c+k]);
         VERIFY(!memcmp(scene+4,&guard,4));
@@ -130,6 +109,6 @@ int check_janken_control(void) {
     }
     VERIFY(outcomes==7);
     memset(j,0,sizeof *j);
-    puts("Original Janken update, 20 seeds, win/draw/loss, both wipes, keyboard, touch, release, original return to duel OK");
+    puts("Original Janken scene, 20 seeds, win/draw/loss, both wipes, keyboard, touch, release, original return to duel OK");
     return 1;
 }

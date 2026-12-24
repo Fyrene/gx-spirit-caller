@@ -8,22 +8,29 @@ def once(s,a,b):
     if s.count(a)!=1:raise ValueError(a)
     return s.replace(a,b)
 symbols=Path('../config/eur/arm9/symbols.txt').read_text()
-services=('SpriteList_Add','SpriteList_Send','SpriteList_Clear','Touch_GetPoint','Touch_GetReleasePoint','Touch_IsHeldRaw','Touch_IsReleased',
+services=('Text_LoadHalfWidthFonts','Palette_MakeGradient','Text_InitArea','Text_SetLanguage',
+          'Text_DrawWithOutline','Text_GetWidth','Screen_Reset','Layer_SetSpriteMapping','SpriteList_Add','SpriteList_Send','SpriteList_Clear','Touch_GetPoint','Touch_GetReleasePoint','Touch_IsHeldRaw','Touch_IsReleased',
           'Text_FreeFonts','SpriteSet_Load','SpriteSet_Free','SpriteList_Create','Touch_Init','Sound_PlayEffect','Sound_FadeOut')
 with Path('build/comparison/eur.tsv').open() as f:
     rows=list(csv.DictReader(f,delimiter='\t'))
 aliases=[]
+for name,kind in (('gTextPalette','data'),('gTextState','bss')):
+    row,=[r for r in rows if r['module']=='main' and r['kind']==kind and r['new']==name]
+    if row['old']!='data_%08x'%int(row['addr'],16):raise ValueError(name)
+    aliases.append(f"#define {name} {row['old']}")
 for name in services:
     addr,=re.findall('^'+name+r' kind:function\(arm,size=0x\w+\) addr:0x([a-f0-9]+)',symbols,re.M)
     row,=[r for r in rows if r['module']=='main' and r['kind']=='function' and r['new']==name]
     if row['old']!='func_'+addr or int(row['addr'],16)!=int(addr,16):raise ValueError(name)
     aliases.append(f'#define {name} func_{addr}')
+
 scene=(src/'scene2d.h').read_text()
 scene=once(scene,'#include "types.h"','#include "game/types.h"\n#include "duel_card_tables.h"')
 scene=once(scene,'extern int CardData_SetWork(int *gameText);','')
 scene=once(scene,'int callback[4];','int callback[4]; unsigned sequenceIndex;')
 (out/'scene2d.h').write_text('\n'.join(aliases)+'\n'+scene)
 core=(src/'ov003_core.h').read_text()
+core=once(core,'Deck_FindByName(char *deck)','Deck_FindByName(void *deck)')
 core=once(core,'int gameText[15];','DuelCardTables gameText;')
 core=once(core,'extern int gOv003_GameText[];','#define gOv003_GameText (&gOv003_SceneState.gameText)')
 (out/'ov003_core.h').write_text(core)

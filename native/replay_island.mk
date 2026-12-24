@@ -60,3 +60,4 @@ build/variant/choice_tick.c: ../../../choice_window.py ../src/overlay000/func_ov
 build/island build/win64/island.exe: ../../../build/effect.inc
 build/variant/runtime_abi.c: build/variant/runtime_div.c
 build/variant/script_vm.c: build/vm_1444.inc
+build/variant/host2d.c: ../../../text_bg_upload.h

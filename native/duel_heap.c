@@ -43,3 +43,9 @@ void duel_release_group(unsigned group) {
         else link=&b->next;
     }
 }
+
+size_t duel_block_length(const void *address) {
+    for (const Block *b=live;b;b=b->next)
+        if (b->address==address) return (size_t)b->size;
+    return 0;
+}

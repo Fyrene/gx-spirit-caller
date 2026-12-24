@@ -1,7 +1,6 @@
 #include "nitro/os_format.h"
 #define NITRO_OS_FORMAT_H_
-/* Offline control routines. These are linked into the integration probe
- * while the visual loader and network services remain unavailable. */
+/* Original offline scene. Network services remain unavailable. */
 #include "game/ov003_core.h"
 #include "build/scene_regs.h"
 #include <stddef.h>
@@ -78,6 +77,15 @@ static void submit_cell(int engine,CellBank *bank,int cell,int *pos,int affine,i
 #include "../src/overlay003/Ov003_AddCoins.c"
 #include "../src/overlay003/Ov003_AddClock.c"
 #include "../src/overlay003/Ov003_AddOrderText.c"
+#undef ADD_CURSOR
 #include "../src/overlay003/Ov003_AddOrderBars.c"
 #include "../src/overlay003/Ov003_AddSprites.c"
 #include "../src/overlay003/Ov003_UpdateJanken.c"
+#include "../src/overlay003/Ov003_GetDeckName.c"
+#include "../src/overlay003/Ov003_GetPlayerName.c"
+#include "../src/overlay003/Ov003_GetPlayerTitle.c"
+#include "../src/overlay003/Ov003_WriteMap.c"
+#include "build/janken-abi/Ov003_LoadGraphics.c"
+#include "../src/overlay003/Ov003_InitJanken.c"
+#include "../src/overlay003/gOv003_JankenSteps.c"
+#include "../src/overlay003/Ov003_RunJankenScene.c"
