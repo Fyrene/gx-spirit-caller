@@ -1350,3 +1350,13 @@ champs 15 à 17 diffèrent à chaque relevé, dont la dernière carte
 sept mises à jour conserve la carte naturelle. Ajouter GX_TEST_REACTION=1
 poursuit jusqu'à l'arrêt explicite dans 022465d4. Le jeu principal
 reste arrêté avant 0229a98c.
+
+Avec GX_TEST_REACTION_SCAN=1 en plus de GX_TEST_SIXTH=1 et
+GX_TEST_QUEUE=1, le test s'arrête dès réception de la sixième carte
+et interroge 02245dd4 sur les deux joueurs, sans puis avec filtre
+dans cet ordre.
+Ce test est terminal, car la recherche peut changer le message courant.
+L'événement 25 est demandé avant le transfert effectif de la carte.
+Sur Linux et Wine au troisième relevé, la valeur associée est 22 en
+naturel, 18 à compteur égal et 22 avec A retardé. Les quatre réponses
+sont nulles à chaque essai. Ces relevés ne sont pas une référence EUR.

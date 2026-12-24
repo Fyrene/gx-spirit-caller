@@ -698,6 +698,29 @@ static void verify_script_pool(void) {
                     printf(" %u",word);
                 }
                 puts("");
+                if (getenv("GX_TEST_REACTION_SCAN")) {
+                    extern unsigned char data_ov002_022ce288[];
+                    extern int func_ov002_02245dd4(int player, int mode);
+                    const unsigned char *events = data_ov002_022ce288;
+                    if (events[0x688] && row[12] == 6) {
+                        int side, value;
+                        memcpy(&side, events+0x684, sizeof side);
+                        memcpy(&value, events+0x5fc, sizeof value);
+                        CHECK(side == 0 && events[0x5d4] == 1 && events[0x5dc] == 25);
+                        CHECK(row[12] == 6 && row[16] == 34);
+                        /* Terminal test only. Scanning can change the message
+                         * register. Never feed this state back into the turn. */
+                        for (int i=0; i<2; ++i) {
+                            int any = func_ov002_02245dd4(side ^ i, 0);
+                            int filtered = func_ov002_02245dd4(side ^ i, 1);
+                            CHECK(!filtered || any);
+                            printf("reaction scan %u %d %d %d %d\n",t,side ^ i,value,any,filtered);
+                        }
+                        return;
+                    }
+                    CHECK(t < 40);
+                    continue;
+                }
                 if(row[12]==6 && !getenv("GX_TEST_REACTION")) break;
                 if(row[12]==6 && !data_ov002_022ce950[0x80c] && duel_active_scripts()==2) break;
             }

@@ -12,7 +12,8 @@ OV := ../src/overlay002
 # typed state as the port. They compile directly as separate units.
 DUEL := func_ov002_022592b8 func_ov002_0225929c func_ov002_022ae718
 DUEL += func_ov002_021b3c10 func_ov002_021b02f0 func_ov002_021b04c8 Card_HasSameName
-UNITS := card_assets card_lookup card_readers reaction reaction_text duel_queries outcome input selection turn draw_phase discard $(DUEL)
+include pc/reaction_units.mk
+UNITS := card_assets card_lookup card_readers reaction reaction_text duel_queries outcome input selection turn draw_phase discard $(DUEL) $(reaction_units)
 vpath %.c pc $(OV) ../src/main tests
 .PHONY: all windows test test-windows
 all: $(OUT)/host/pc-check
@@ -24,7 +25,7 @@ test-windows: windows
 
 define platform
 objects_$(1) := $$(addprefix $$(OUT)/$(1)/,$$(addsuffix .o,$$(UNITS)))
-$$(OUT)/$(1)/%.o: %.c pc.mk
+$$(OUT)/$(1)/%.o: %.c pc.mk pc/reaction_units.mk
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
 $$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))
