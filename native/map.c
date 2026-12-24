@@ -38,6 +38,7 @@ static int map_load(void) {
 static Input controls;
 static int map_run(void) {
     if (card_frame_stalled()) { waiting=1; return 0; }
+    card_begin_batch();
     int done=trigger_tick();
     stopped=done<0?-1:event_step(controls);
     return done>0 && !stopped;

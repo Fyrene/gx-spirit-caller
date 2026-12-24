@@ -94,6 +94,8 @@ int title_dispatch(Input input) {
 #endif
     if (state->state==4 && dispatched_overlay()==11) {
         if (data_021040ac.step) {
+            extern void host_map_scanout(void);
+            if (data_021040ac.step==2) host_map_scanout();
             host_controls(input);
             int done=map_advance(input);
             extern int map_waiting(void);

@@ -143,7 +143,6 @@ int event_step(Input input) {
     dialogue_present(palette);
     if (name_pending) { dialogue_name(pending_name,palette); name_pending=0; }
     func_ov000_021ab8f8();
-    card_begin_batch();
     func_ov000_021b1ab4();
     card_finish_frame();
     if (fault) {

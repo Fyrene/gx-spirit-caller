@@ -281,9 +281,9 @@ static u16 bg_pixel(int s,int layer,int x,int y,int control) {
     return background[s][layer][y*W+x];
 }
 
-void host_present(void) {
+static void present_engines(int first_engine,int end_engine) {
     int swap_displays=!(REG_POWCNT1&LCD_SWAP);
-    for (int s=0;s<2;s++) {
+    for (int s=first_engine;s<end_engine;s++) {
         const u8 *io=host_io+4096*s;
         int planes=(word(io)>>8)&31;
         sprites(s);
@@ -326,6 +326,18 @@ void host_present(void) {
             pixels[(s^swap_displays)*N+j]=colour(s,front,top,under,back);
         }
     }
+}
+/* BG1 on the map is written directly during the update. Scan it before
+ * the next foreground write. The dialogue engine uses queued uploads. */
+static int main_scanned;
+void host_map_scanout(void) {
+    if (!scrolling[0][1].map || !(REG_DISPCNT & (1<<9))) return;
+    present_engines(0,1);
+    main_scanned=1;
+}
+void host_present(void) {
+    present_engines(main_scanned,2);
+    main_scanned=0;
 }
 const u16 *host_layer(int screen,int layer) {
     return background[screen][layer];
