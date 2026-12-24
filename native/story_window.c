@@ -4,6 +4,10 @@
 #include "build/scene_regs.h"
 #undef SCROLL_Y
 #define SCROLL_Y(y) (((unsigned)(y) << 16) & 0x01ff0000u)
+/* The list is a pointer in the current overlay, not the four-byte slot
+ * of the old map archive. Both clear and free use this definition. */
+ListedBlock *gOv000_BlockList;
+_Static_assert(sizeof(PathOwner)<=0xc8 && _Alignof(PathOwner)<=_Alignof(void *),"room owner");
 extern Story host_view_story;
 #define gOv000_Story host_view_story
 #define data_ov000_021c75c4 host_view_story.window

@@ -41,13 +41,13 @@ inventory: build/room-abi/paths.c $(g3_init) build/gfd.c
 
 build/scene_regs.h: scene_registers.py ../include/game/scene2d.h ../include/game/ov000_core.h ../include/game/ov013_core.h
 	python3 -B scene_registers.py
-room_bindings = -DOS_SPrintf=sprintf -DFile_Load=func_02006c0c -DGraphicsFile_GetBackgroundTiles=func_0201d710 -DSysWork_GetPartOfDay=func_020139b4 -DSpriteSet_Load=func_0201ef90 -DSpriteSet_Free=func_0201ef3c -DScreen_Reset=func_0200592c -DSpriteList_Create=func_02005bfc -DLayer_SetSpriteMapping=func_0201d5c0 -DCardData_SetWork=func_0202adf8 -DOv000_ClearBlockList=func_ov000_021aae54 -DOv000_InitScreens=func_ov000_021ab21c -DOv000_ShowPlanes=func_ov000_021ab4bc -DOv000_ClearBackground=func_ov000_021af4bc
-build/init-%.ll: room_init.c ../src/overlay012/Ov012_FadeOut.c ../src/overlay012/Ov012_OnVBlank.c replay_keys.h build/room-abi/game/ov012_core.h build/room-abi/banks.inc build/room-abi/paths.c $(wildcard ../src/overlay012/gOv012_*.c) ../src/overlay012/Ov012_RunRoomScene.c ../src/overlay012/gOv012_RoomSteps.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
+room_bindings = -DOS_SPrintf=sprintf -DFile_Load=func_02006c0c -DGraphicsFile_GetBackgroundTiles=func_0201d710 -DSysWork_GetPartOfDay=func_020139b4 -DSpriteSet_Load=func_0201ef90 -DSpriteSet_Free=func_0201ef3c -DScreen_Reset=func_0200592c -DSpriteList_Create=func_02005bfc -DLayer_SetSpriteMapping=func_0201d5c0 -DCardData_SetWork=func_0202adf8 -DOv000_InitScreens=func_ov000_021ab21c -DOv000_ShowPlanes=func_ov000_021ab4bc -DOv000_ClearBackground=func_ov000_021af4bc
+build/init-%.ll: room_init.c ../src/overlay012/Ov012_FinishRoom.c ../src/overlay012/Ov012_FadeOut.c ../src/overlay012/Ov012_OnVBlank.c replay_keys.h build/room-abi/game/ov012_core.h build/room-abi/banks.inc build/room-abi/paths.c $(wildcard ../src/overlay012/gOv012_*.c) ../src/overlay012/Ov012_RunRoomScene.c ../src/overlay012/gOv012_RoomSteps.c build/scene_regs.h build/room-abi/ov012_room.c scene_probe.mk
 	$(ZIG) cc -target $* $(sdk) $(room_bindings) -O2 -fno-strict-aliasing -g0 -S -emit-llvm $< -o $@
 build/init-%.obj: build/init-%.ll probe_dce.py
 	python3 -B probe_dce.py $< $@ Ov012_InitRoom Ov012_RunRoomScene room_step_available room_internal_step
 build/check-%.obj: build/init-%.ll probe_dce.py
-	python3 -B probe_dce.py $< $@ check_room_update check_room_start Ov012_OnVBlank check_room_layer check_room_hit check_room_shared check_room_banks check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available room_internal_step
+	python3 -B probe_dce.py $< $@ check_room_finish check_room_update check_room_start Ov012_OnVBlank check_room_layer check_room_hit check_room_shared check_room_banks check_room_camera check_room_init Ov012_InitRoom Ov012_RunRoomScene room_step_available room_internal_step
 .PHONY: init-objects
 targets = x86_64-linux-gnu x86_64-windows-gnu
 init-objects: $(foreach t,$(targets),build/init-$(t).ll build/init-$(t).obj build/check-$(t).obj)
@@ -80,3 +80,5 @@ room_bindings += -DOv000_CopyLine=func_ov000_021adf18 -DOv000_FillInNames=func_o
  -DStoryEvent_SetTrigger=func_0201c198 -DStory_PrepareScript=func_0201c6a0 \
  -DSysWork_GetNextScene=func_02018b48 -DTouch_IsReleased=func_0200617c \
  -DgOv000_MenuLayouts=data_ov000_021b56b4
+
+room_bindings += -DVBlank_ClearCallback=func_020058b4 -DGameText_Free=func_0202c1ac -DSpriteList_Free=func_02005c60

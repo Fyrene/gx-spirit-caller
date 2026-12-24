@@ -53,6 +53,9 @@ with (dest/'layers.bin').open('wb') as f:
 # The EUR person bank has four sequences. The DS declaration with three
 # pointers would alias mapButtonSprites[0] on creation and release it twice.
 header=Path('../include/game/ov012_core.h').read_text()
+# The anonymous owner is passed to an original typed cleanup routine.
+if header.count("char unk190[0xc8];")!=1: raise ValueError("room path owner")
+header=header.replace("char unk190[0xc8];","_Alignas(void *) char unk190[0xc8];")
 if header.count('personSprites[3]')!=1: raise ValueError('review room sprite capacity')
 for folder,name,count in [('Map','HitoObj',4),('Map','SitaMapButton',8),('MyRoom','Room_Obj',10),
                           *(('Map','Youbi_'+lang,7) for lang in 'efgijs')]:

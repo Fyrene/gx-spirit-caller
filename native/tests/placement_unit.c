@@ -291,6 +291,9 @@ int main(void) {
     CHECK(check_room_start());
     extern int check_room_update(void);
     CHECK(check_room_update());
+    extern int check_room_finish(void);
+    CHECK(check_room_finish());
+    puts("Room update, door result, release and terminal callback OK");
     puts("Ov012_StartRoom door entry and first VBlank OK");
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;

@@ -491,3 +491,22 @@ le cas du duelliste 47. Le tableau de 94 chapitres et les 15 noms de
 scripts sont relus depuis les données et relocalisations EUR. Les
 fonctions originales trouvent 367 scripts sur 1 410 requêtes en fin
 de scénario. Cela ne valide ni leur exécution ni un duel.
+
+### Sortie par la porte
+
+```sh
+test -f build/reference/door.npz || python3 -B tests/door_reference.py "$ROM"
+python3 -B tests/door_route.py build/replay/native/build/island
+python3 -B tests/door_route.py build/replay/native/build/win64/island.exe
+python3 -B tests/compare_door.py
+```
+
+La variante poursuit les 25 000 images par Haut puis A cinq images
+plus tard. La capture indépendante vérifie les 1 410 paires communes
+avec le premier relevé de chambre. Les deux hôtes exécutent la libération
+d’origine, la fin de la table et la branche 6 du répartiteur. Ils reviennent
+sur la carte et atteignent le compteur 45 de CH02_6_0 à 25 499.
+La dernière image de chambre est 25 052 contre 25 051. Les hôtes sont
+identiques sur les douze paires échantillonnées. Onze paires divergent
+de la référence. À 19 200 les écarts sont de 15 698 pixels en haut et
+722 en bas.

@@ -57,12 +57,14 @@ int check_room_init(void) {
  * before the game interprets a null callback as completion. */
 _Static_assert(__builtin_offsetof(SharedState,step)==0xb6c,"scene step");
 #include "../src/overlay012/Ov012_RunRoomScene.c"
-#define Ov012_FinishRoom 0
+#include "../src/overlay012/Ov012_FinishRoom.c"
 #include "../src/overlay012/gOv012_RoomSteps.c"
 int room_internal_step(void) { return gOv012_Room.step; }
 int room_step_available(int step) {
-    return (unsigned)step<sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps) &&
-        gOv012_RoomSteps[step]!=0;
+    /* The fifth entry is the original scene-complete sentinel. */
+    _Static_assert(sizeof(gOv012_RoomSteps)/sizeof(*gOv012_RoomSteps)==5,"room steps");
+    return (unsigned)step<4 ? gOv012_RoomSteps[step]!=0 :
+           step==4 && !gOv012_RoomSteps[4];
 }
 
 int check_room_camera(void) {
@@ -231,4 +233,15 @@ int check_room_update(void) {
     if (!before || Ov012_UpdateRoom() || trigger_failed()) return 0;
     Ov012_OnVBlank();
     return !trigger_failed() && r->mailSoundDelay==before-1;
+}
+
+int check_room_finish(void) {
+    extern int trigger_failed(void);
+    Room *r=&gOv012_Room;
+    r->object=OBJECT_DOOR;
+    gSharedState.step=3;
+    if (Ov012_RunRoomScene() || trigger_failed() || gSharedState.step!=4 ||
+        gSharedState.result!=OBJECT_DOOR || !room_step_available(4) ||
+        room_step_available(-1) || room_step_available(5)) return 0;
+    return Ov012_RunRoomScene()==1;
 }
