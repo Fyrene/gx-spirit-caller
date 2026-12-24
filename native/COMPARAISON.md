@@ -257,3 +257,21 @@ Sur les 523 imports du premier relevé du duel, 120 disparaissent et
 du runtime, 8 routines ARM, 7 références à une autre banque ou overlay,
 3 éléments hors C et un symbole non indexé. Les diagnostics se trouvent
 dans build/shared34/closure/remaining.tsv.
+
+## Personnages et file de sprites
+
+Le parcours utilise les animations des banques réellement chargées dans
+map.c. Les pointeurs de contrôle historiques restent opaques pour ov011.
+Ov011_MovePlayer, Ov011_SortPeople et Ov011_DrawPeople tournent à chaque
+mise à jour. Le curseur et les figures partagent la file du moteur principal.
+La scène envoie et vide cette file après le dialogue. Sans cette propriété
+commune, la fermeture du choix libérait le rappel à 11 806.
+
+Les sept séquences Linux et Wine restent exactes. Sur les 112 paires de
+l'île à partir de 12 613, le total des écarts en bas passe de 1 446 705
+à 1 431 658, dont 166 272 sur les 41 premières. Le haut reste à 651 035.
+À 12 613 les 260 pixels changés correspondent à la référence, mais à
+12 661 seuls 43 sur 426 correspondent. Le décalage du déplacement reste
+à résoudre. Les lectures des deux surbrillances coûtent 295 676 et 265 636
+ticks estimés, chacune sous le seuil de 560 190. Aucun délai ajouté.
+Les branches d'icônes des duellistes et d'apparition restent à valider.

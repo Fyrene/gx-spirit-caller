@@ -82,7 +82,7 @@ int trigger_tick(void) {
     extern void native_island_scroll(void);
     if (!island_active() || !native_island_goal()) func_ov011_021d1d30();
     if (failed) return -1;
-    if (island_active()) native_island_move();
+    native_island_move();
     int done=func_ov011_021cffe4();
     if (failed) return -1;
     func_ov011_021cf640();

@@ -69,10 +69,10 @@ int GraphicsLoad_Run(BackgroundLoad *b) {
 #include "../src/overlay000/Ov000_IsPenOnButton.c"
 #include "../src/overlay011/ov011_buttons.c"
 #include "../src/overlay011/gOv011_AreaDistances.c"
-#define NNS_G2dTickCellAnimation island_tick_cell
-extern void island_tick_cell(void *, int);
-#include "../src/overlay011/Ov011_AnimatePeople.c"
+#define NNS_G2dTickCellAnimation map_tick
 #include "island_calls.h"
+#include "people_calls.h"
+#include "../src/overlay011/Ov011_AnimatePeople.c"
 #include "../src/overlay011/gOv011_SpotPictures.c"
 extern void func_ov000_021af560(int,int,int);
 extern unsigned func_0201b6e4(int);
@@ -245,9 +245,12 @@ void native_map_choice(void) {
 void native_island_move(void) {
     transfer(0);
     MapWork *m=&gOv011_Map;
-    if (m->view!=VIEW_ISLAND || !m->hitMapFile) return;
+    if (!m->hitMapFile || !m->personSprites[0]) { trigger_missing("map actors"); return; }
+    Ov011_AnimateEvents();
     int arrived=Ov011_HasArrived();
     Ov011_MovePlayer();
+    Ov011_SortPeople();
+    Ov011_DrawPeople();
     if (!arrived && Ov011_HasArrived())
         route_report(m->area,m->playerArea,m->highlight,m->goalStep,m->pathLength,m->pathTime);
     transfer(1);
@@ -301,6 +304,7 @@ int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
     if (m->view!=VIEW_AREA || !mask || !walk || !File_Load(mask,4,0) ||
         !File_Load(walk,4,0) || !prepare_grid_owner(m,&m->allocator,walk))
         return trigger_missing("area grid ownership");
+    if (!bind_people(m)) return trigger_missing("map sprite banks");
     hits[m->area]=mask;
     Ov011_LoadHitMap();
     if ((unsigned)x>=512 || (unsigned)y>=512 ||

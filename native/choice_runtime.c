@@ -32,7 +32,9 @@ void choice_close(void) {
     cells=NULL;
     active=0;
     host_choice_planes(0);
+#ifndef GX_MAP_QUEUE
     func_02005c60(1);
+#endif
 }
 static int start_choice(int *args) {
     unsigned mode;
@@ -50,7 +52,9 @@ static int start_choice(int *args) {
     func_0201ef90(&bank,&cells,choice_cursor,0x1c400,0x1a0,1,&files,0,32,loaded);
     if (!choice_cursor[0] || !choice_cursor[1]) { event_fault(); return 0; }
     active=1;
+#ifndef GX_MAP_QUEUE
     func_02005bfc(1);
+#endif
     host_choice_planes(1);
     func_ov000_021af338(12);
     struct TaskArgs cmd={(unsigned)args[0],args[1],args[2]};
@@ -84,11 +88,17 @@ int choice_open(void) {
     data_ov000_021b68ec[53]=stop_map;
     return 1;
 }
+/* In the integrated map the scene submits and clears both the actor and
+ * choice sprites together. A standalone choice owns its own queue. */
 void choice_frame(void) {
     if (!active) return;
+#ifndef GX_MAP_QUEUE
     func_02005ca0(1);
+#endif
     choice_tick();
+#ifndef GX_MAP_QUEUE
     func_02005e20(1);
+#endif
     unsigned flags;
     memcpy(&flags,data_ov000_021c758c+0x2a4,4);
     if (flags&0x800) {

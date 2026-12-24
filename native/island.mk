@@ -1,9 +1,9 @@
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
-build/island-%.obj: island_runtime.c island_calls.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/*.c)
+build/island-%.obj: island_runtime.c island_calls.h people_calls.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/*.c)
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
 	python3 -B probe_dce.py build/island-$*.ll $@ func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
 include map_probe.mk
-nav = grid_owner.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+nav = grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 nav_$(1) = $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
 build/$(1)/%.o: %.c
@@ -12,7 +12,8 @@ build/$(1)/%.o: %.c
 build/$(1)/navigation.a: $$(nav_$(1))
 	$$(ZIG) ar rcs $$@ $$^
 endef
-vpath %.c ../src/main ../src/overlay000
+vpath %.c ../src/main ../src/overlay000 ../libs/nitro
+build/x86_64-linux-gnu/Duelist_GetState.o build/x86_64-windows-gnu/Duelist_GetState.o: sdk += -DDuelist_GetPerson=func_02019210
 $(eval $(call platform,x86_64-linux-gnu))
 $(eval $(call platform,x86_64-windows-gnu))
 .PHONY: navigation

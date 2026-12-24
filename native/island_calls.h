@@ -39,7 +39,7 @@ void Ov000_ClearName(void) {
     __builtin_memset((char *)G2S_GetBG3CharPtr()+(offset?offset:NAME_TILES),0,12*3*TILE_SIZE);
 }
 extern int read_routes(void *,void *,void *);
-extern int open_people(CellAnimation **);
+
 extern int load_area_paths(char **);
 extern void route_report(unsigned,unsigned,unsigned,unsigned,int,int);
 char *gOv011_AreaPaths[AREAS];
@@ -56,7 +56,7 @@ extern int load_map_areas(void *);
 static int load_navigation(MapWork *m) {
     static MapPoint padded[6][7];
     MapPoint sections[6][6];
-    if (!load_map_areas(native_areas) || !read_routes(points,&island_routes,sections) || !open_people(m->personSprites) ||
+    if (!load_map_areas(native_areas) || !read_routes(points,&island_routes,sections) || !m->personSprites[0] ||
         !load_area_paths(gOv011_AreaPaths)) return 0;
     for (int i=0;i<6;i++) {
         route_sections[i]=padded[i]+1;

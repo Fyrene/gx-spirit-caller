@@ -41,6 +41,8 @@ static int map_run(void) {
     card_begin_batch();
     int done=trigger_tick();
     stopped=done<0?-1:event_step(controls);
+    extern void map_submit_people(void);
+    if (!stopped) map_submit_people();
     return done>0 && !stopped;
 }
 extern int func_ov011_021d0938(void),trigger_failed(void);
@@ -271,6 +273,8 @@ int map_background(int x,int y) {
 void func_ov011_021d0884(void) {
     extern void native_close_grid(void);
     native_close_grid();
+    extern void map_release_people(void);
+    map_release_people();
     func_020058b4();
     extern void event_release(void);
     event_release();
@@ -294,4 +298,17 @@ void *func_0201e964(int engine,int ref,int *position,int affine,int twice,void *
     unsigned slot=((unsigned)ref>>16)-1;
     if (slot>=ANIMATION_CAPACITY || !occupied[slot] || (ref&7) || affine || twice || matrix || (unsigned)mode>3 || (unsigned)mosaic>1) abort();
     return host_draw_cell(engine,pool[slot].cellBank,(ref&65535)/8,position,picture,palette,order,priority,mode,mosaic);
+}
+
+void *map_animation(int bank,int sequence) {
+    if ((unsigned)bank>=5 || (unsigned)sequence>=24) return NULL;
+    return sets[bank].sprites[sequence];
+}
+void map_tick(void *p,int step) { NNS_G2dTickCellAnimation(p,step); }
+void map_active(void *p,int active) { ((CellAnimation *)p)->control.active=active; }
+int map_playing(void *p) { return ((CellAnimation *)p)->control.active; }
+void *map_add_animation(int engine,void *p,int *position,int affine,int twice,void *matrix,
+                        int order,int priority,int tile,int palette,int mode,int mosaic) {
+    return func_0201e964(engine,host_cell_ref(p),position,affine,twice,matrix,
+                        order,priority,tile,palette,mode,mosaic);
 }

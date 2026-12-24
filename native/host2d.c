@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <stddef.h>
 #include "nitro/mi.h"
 #include "host2d.h"
@@ -138,7 +139,7 @@ void NNS_G2dLoadImage1DMapping(void *p,int offset,int bank,void *proxy) {
     memcpy(host_obj_tiles[bank-1]+offset,(u8 *)p+48,bytes-48);
     obj[bank-1].tiles=p;
 }
-static int event_objects,dynamic_tiles,choice_planes;
+static int event_objects,dynamic_tiles,choice_planes,map_objects;
 void host_choice_planes(int enabled) { choice_planes=enabled; }
 void host_obj_palette(const void *p,int offset,int bank,int extended,int bytes) {
     if (extended) {
@@ -176,10 +177,46 @@ void NNS_G2dTickCellAnimation(CellAnimation *anim,int step) {
     for (int i=0;i<half(p+record) && pos+8<=size;i++,pos+=8) {
         size_t cell=24+(size_t)word(p+36)+word(p+pos);
         if (cell+2>size) return;
+        anim->control.frame=(void *)(p+pos);
         anim->cell=half(p+cell);
         frame-=half(p+pos+4);
         if (frame<0) return;
     }
+}
+
+/* NANR offsets are relative to the beginning of the animation block. */
+static const u8 *map_frames(CellAnimation *a,unsigned *count) {
+    const u8 *p=a->control.sequence;
+    size_t n=host_size(p);
+    unsigned i=a->control.sequenceIndex;
+    if (n<48 || i>=half(p+24)) abort();
+    size_t seq=24u+(size_t)word(p+28)+16u*i;
+    if (seq+16>n) abort();
+    *count=half(p+seq);
+    size_t off=24u+(size_t)word(p+32)+word(p+seq+12);
+    if (!*count || off+8u*(*count)>n) abort();
+    return p+off;
+}
+int map_frame(void *ptr,int count_only) {
+    CellAnimation *a=ptr;
+    unsigned count;
+    const u8 *frames=map_frames(a,&count);
+    if (count_only) return count;
+    for (unsigned i=0;i<count;i++) if (frames+8*i==a->control.frame) return i;
+    abort();
+}
+void map_set_frame(void *ptr,unsigned index) {
+    CellAnimation *a=ptr;
+    unsigned count,ticks=0;
+    const u8 *frames=map_frames(a,&count);
+    if (index>=count) abort();
+    for (unsigned i=0;i<index;i++) ticks+=half(frames+8*i+4);
+    if (ticks>0x7ffff) abort();
+    int active=a->control.active;
+    a->control.time=ticks*4096;
+    a->control.active=1;
+    NNS_G2dTickCellAnimation(a,0);
+    a->control.active=active;
 }
 
 int NNS_G2dMakeCellToOams(Sprite *out,u16 free,int cell,void *matrix,int *pos,u16 affine,int twice) {
@@ -210,7 +247,7 @@ static void sprites(int s) {
     memset(objects[s],255,sizeof objects[s]);
     const u8 *file=obj[s].tiles;
     size_t size=host_size(file);
-    if ((event_objects && s==1) || dynamic_tiles || (!s && choice_planes)) { file=host_obj_tiles[s]; size=sizeof host_obj_tiles[s]; }
+    if ((event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects))) { file=host_obj_tiles[s]; size=sizeof host_obj_tiles[s]; }
     if (size<48) return;
     for (int i=host_obj_shown[s]-1;i>=0;i--) {
         const u8 *sprite=host_oam+1024*s+i*8;
@@ -222,13 +259,13 @@ static void sprites(int s) {
             int dx=(b+x)&511,dy=(a+y)&255;
             if (dx>=W || dy>=H) continue;
             int u=(b&4096)?w-1-x:x,v=(b&8192)?h-1-y:y;
-            size_t start=((event_objects && s==1) || dynamic_tiles || (!s && choice_planes)?(c&1023)*128:48+(c&1023)*32)+(v/8*(w/8)+u/8)*8*bpp;
+            size_t start=((event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects))?(c&1023)*128:48+(c&1023)*32)+(v/8*(w/8)+u/8)*8*bpp;
             if (start+8*bpp>size) continue;
             int ink=texel(file+start,u%8,v%8,bpp);
             // Lower OBJ priority number wins. Equal priorities keep the first OAM entry.
             if (ink && objects[s][dy*W+dx]!=0xffff && priority_at[s][dy*W+dx]<((c>>10)&3)) continue;
             if (ink) priority_at[s][dy*W+dx]=(c>>10)&3;
-            if (ink && ((event_objects && s==1) || dynamic_tiles || (!s && choice_planes)) && bpp==8)
+            if (ink && ((event_objects && s==1) || dynamic_tiles || (!s && (choice_planes || map_objects))) && bpp==8)
                 objects[s][dy*W+dx]=half(extended_obj[s]+(c>>12)*512+2*ink);
             else if (ink) objects[s][dy*W+dx]=half(host_palette+s*1024+512+
                 2*(ink+(bpp==4?(c>>12)*16:0)));
@@ -393,6 +430,12 @@ int func_02005c60(int engine) {
     queues[engine-1].submit=NULL;
     return 1;
 }
+void map_submit_people(void) {
+    map_objects=1;
+    func_02005e20(1);
+    func_02005ca0(1);
+}
+void map_release_people(void) { map_objects=0; }
 void host_obj_begin(void) {
     if (!event_objects) {
         queues[1].submit=submit_objects;
