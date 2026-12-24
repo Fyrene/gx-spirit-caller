@@ -242,29 +242,7 @@ CellAnimation **event_sprites(int slot,int group,int tile,int palette) {
 void *map_view(void) { return map_ram+0x3c; }
 
 #include "build/mask.inc"
-extern int func_ov011_021cacec(int),func_020139b4(void);
-extern int func_0201a3ec(void),func_0201a498(void),func_0201b6e4(int);
-extern void func_ov000_021af560(int,int,int),func_ov000_021af4d8(int,int,int);
-extern const unsigned char data_ov011_021d3188[80];
-extern int trigger_missing(const char *);
-// Native translation of the unoccupied location branch of 021cabbc.s.
-// Its literal 021d3138+0x3f indexes the table at 021d3188 with one-based IDs.
-int func_ov011_021cabbc(int tag,int immediate) {
-    unsigned char *state=map_ram+0x3c;
-    unsigned region_id=(*(unsigned *)(state+0x268)>>5)&15, place=state[0x280];
-    if (state[0x270]) return trigger_missing("021cd1fc occupied location");
-    if (!place || place>16 || !region_id || region_id>5) return trigger_missing("location index");
-    int bg=data_ov011_021d3188[(region_id-1)*16+place-1];
-    int page=tag<0?func_020139b4():tag;
-    if (bg==50) {
-        if (func_0201a3ec() || func_0201b6e4(0x73)) bg=65;
-        else if (func_0201a498() || func_0201b6e4(0x74)) bg=57;
-    }
-    fprintf(stderr,"map region=%u place=%u bg=%d page=%d\n",region_id,place,bg,page);
-    if (immediate) func_ov000_021af560(1,bg,page);
-    else func_ov000_021af4d8(1,bg,page);
-    return 1;
-}
+extern int func_ov011_021cacec(int);
 int map_background(int x,int y) {
     void *mask=region_files[1];
     mask_view.map=func_0201d6f8(mask);

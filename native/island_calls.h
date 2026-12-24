@@ -45,9 +45,13 @@ extern void route_report(unsigned,unsigned,unsigned,unsigned,int,int);
 char *gOv011_AreaPaths[AREAS];
 AreaRoutes island_routes;
 MapPoint *route_sections[6];
-static MapArea native_areas[AREAS];
+/* One-based and zero-based views share the same five records. Leave
+ * room for the original lookup's pointer to the following record. */
+static MapArea area_storage[AREAS+2];
+#define native_areas (area_storage+1)
+#define gOv011_AreasFrom1 area_storage
 #define gOv011_Areas native_areas
-_Static_assert(sizeof(native_areas)==570 && __builtin_offsetof(MapArea,centres)==0x2a,"EUR places");
+_Static_assert(sizeof(MapArea)*AREAS==570 && __builtin_offsetof(MapArea,centres)==0x2a,"EUR places");
 extern int load_map_areas(void *);
 static int load_navigation(MapWork *m) {
     static MapPoint padded[6][7];

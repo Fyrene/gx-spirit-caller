@@ -68,6 +68,9 @@ areas = data[0x021d334a-base:0x021d334a-base+5*0x72]
 if len(areas)!=570 or any(count>8 for count in areas[::0x72]):
     raise ValueError('invalid area records')
 Path('build/areas.bin').write_bytes(areas)
+# Only the picture indices, excluding the following camera vectors and ARM pointers.
+Path('build/pictures.bin').write_bytes(data[0x021d3060-base:0x021d3090-base] +
+                                       data[0x021d3188-base:0x021d31d8-base])
 
 # The entries of the walk grid are 16-pixel cells. The map itself is a
 # 32x32 tile index array, independent of the 512x512 radar hit colours.

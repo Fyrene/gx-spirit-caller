@@ -220,3 +220,12 @@ python3 -Bu duel_audit.py -j 6 --root ../src/overlay011 --out build/area34 \
 fournisseur au premier lot. Dix passes ajoutent 667 unités dont 321 sans
 alerte détectée. Il reste 396 imports transitifs et 77 alertes de signature
 sur 1 171 appels. Ce relevé sert au diagnostic, sans ajout automatique au jeu.
+
+La sélection du décor utilise ov011_picture.c, gOv011_SpotPictures.c et
+la recherche de couleur de ov011_places.c. Le chargement vérifie les 80
+octets des décors par rapport à la ROM et les 13 couleurs des cinq zones,
+y compris le cas absent. Les 48 indices des bâtiments sont lus sans
+importer les pointeurs 32 bits du modèle 3D. Le parcours teste le port
+maritime, sans prouver tous les états possibles des bâtiments. Les sept
+empreintes et les écarts des 112 paires restent identiques après le retrait
+du calcul manuel.

@@ -73,6 +73,20 @@ int GraphicsLoad_Run(BackgroundLoad *b) {
 extern void island_tick_cell(void *, int);
 #include "../src/overlay011/Ov011_AnimatePeople.c"
 #include "island_calls.h"
+#include "../src/overlay011/gOv011_SpotPictures.c"
+extern void func_ov000_021af560(int,int,int);
+extern unsigned func_0201b6e4(int);
+#define Ov000_SetBackground func_ov000_021af560
+#define MapPlace_IsOpen func_0201b6e4
+#undef SPOT_PICTURE
+#define SPOT_PICTURE(area,spot) gOv011_SpotPictures[(area)-1][(spot)-1]
+static u8 place_pictures[1+AREAS][AREA_PLACES];
+_Static_assert(sizeof(place_pictures)==48 && sizeof(gOv011_SpotPictures)==80,"EUR picture rows");
+extern int load_picture_tables(void *,const void *);
+#undef PLACE_PICTURE
+#define PLACE_PICTURE(area,index) place_pictures[area][index]
+#include "../src/overlay011/ov011_places.c"
+#include "../src/overlay011/ov011_picture.c"
 #include "../src/overlay011/ov011_pen.c"
 #pragma clang attribute push (__attribute__((always_inline)), apply_to=function)
 #include "../src/overlay011/ov011_goal.c"
@@ -135,6 +149,40 @@ static void transfer(int publish) {
         __builtin_memcpy(camera,raw+0x1fc,24);
         __builtin_memcpy(fields,raw+0x218,0x28c-0x218);
     }
+}
+/* Check both indexing conventions against all EUR area records on load.
+ * This runs before an area owns any visible UI. Restore the active ID. */
+static int check_area_colours(void) {
+    MapWork *m=&gOv011_Map;
+    unsigned old=m->area;
+    int ok=1;
+    for (unsigned i=0;i<AREAS && ok;i++) {
+        MapArea *a=&native_areas[i];
+        m->area=i+1;
+        if (a->count>AREA_PLACES) { ok=0; break; }
+        for (int j=0;j<a->count;j++) {
+            if (!a->colours[j] || Ov011_FindPlaceByColour(a->colours[j])!=j ||
+                !PLACE_PICTURE(i+1,j)) { ok=0; break; }
+        }
+        if (Ov011_FindPlaceByColour(0)!=-1) ok=0;
+    }
+    m->area=old;
+    return ok;
+}
+/* The legacy caller tests for success, whereas upstream returns void. */
+int func_ov011_021cabbc(int part,int immediate) {
+    transfer(0);
+    MapWork *m=&gOv011_Map;
+    if (!m->area || m->area>AREAS || part<CURRENT_PART || part>NIGHT)
+        return trigger_missing("area picture parameters");
+    if (m->touchedPlace) {
+        int index=Ov011_FindPlaceByColour(m->touchedPlace);
+        if (index<0 || index>=AREA_PLACES) return trigger_missing("unknown place colour");
+    } else if (!m->highlight || m->highlight>AREA_SPOTS) {
+        return trigger_missing("spot picture index");
+    }
+    Ov011_ShowPictureAt(part,immediate);
+    return !trigger_failed();
 }
 void native_open_view(int view) {
     transfer(0);
@@ -247,6 +295,9 @@ extern void close_grid_owner(void);
 int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
     transfer(0);
     MapWork *m=&gOv011_Map;
+    if (!load_map_areas(native_areas) || !load_picture_tables(place_pictures,gOv011_SpotPictures) ||
+        !check_area_colours())
+        return trigger_missing("area picture tables");
     if (m->view!=VIEW_AREA || !mask || !walk || !File_Load(mask,4,0) ||
         !File_Load(walk,4,0) || !prepare_grid_owner(m,&m->allocator,walk))
         return trigger_missing("area grid ownership");

@@ -1,7 +1,7 @@
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
-build/island-%.obj: island_runtime.c island_calls.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/ov011_*.c)
+build/island-%.obj: island_runtime.c island_calls.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/*.c)
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
-	python3 -B probe_dce.py build/island-$*.ll $@ native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
+	python3 -B probe_dce.py build/island-$*.ll $@ func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
 include map_probe.mk
 nav = grid_owner.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
@@ -17,8 +17,8 @@ $(eval $(call platform,x86_64-linux-gnu))
 $(eval $(call platform,x86_64-windows-gnu))
 .PHONY: navigation
 navigation: fixture build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
-	cp build/areas.bin build/area_paths.bin build/routes.bin build/replay/native/build/
-	cp build/areas.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
+	cp build/areas.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/
+	cp build/areas.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
 build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
 	python3 -B affine_build.py
 affine_objects = build/x86_64-linux-gnu/affine.o build/x86_64-windows-gnu/affine.o
