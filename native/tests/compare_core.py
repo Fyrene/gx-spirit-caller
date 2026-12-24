@@ -2,10 +2,10 @@
 from pathlib import Path
 import sys
 
-def rows(path):
+def rows(path,kind='core'):
     result=[]
     for line in Path(path).read_text().splitlines():
-        if line.startswith('core '):
+        if line.startswith(kind+' '):
             tick,*state=map(int,line.split()[1:])
             if len(state)!=9:raise ValueError(line)
             result.append((tick,state))
@@ -23,4 +23,10 @@ for path in sys.argv[2:]:
     if len(samples)!=2:raise ValueError('one Linux and one Wine run required')
     for _,state in samples:
         if state!=expected:raise ValueError((path,state,expected))
-print('EUR queue release at',tick,'after',before,'matches 9 fields on both hosts and both counters')
+    turn=rows(path,'turn')
+    if [phase for phase,_ in turn]!=[1,2,1,2]:raise ValueError((path,turn))
+    for phase,state in turn:
+        actual_tick,expected_turn=reference[idx+phase]
+        if actual_tick!=tick+phase or state!=expected_turn:
+            raise ValueError((path,actual_tick,state,expected_turn))
+print('EUR queue release and turn start',tick,'through',tick+2,'match 9 fields on both hosts and both counters')

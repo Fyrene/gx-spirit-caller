@@ -143,11 +143,13 @@ object_scene.generate(main,out,once)
 order=re.search(r'data_ov002_022ca988\[\]\)\(void\)=\{([^}]+)\}',steps)
 if not order or order[1].split(',')!=['func_ov002_021aeaf8','func_ov002_021b0930','func_ov002_021b05d0','0']:
     raise ValueError('EUR duel dispatch order')
+import turn_views
+turn_views.generate(ov,out,once,steps)
 core=(ov/'func_ov002_021b0a30.c').read_text()
 core=once(core,'extern Fn data_ov002_022ca988[];',
-    (ov/'ov002_021aeaf8.c').read_text()+'\nstatic Fn const data_ov002_022ca988[]={'+order[1].split(',')[0]+'};')
+    (ov/'ov002_021aeaf8.c').read_text()+'\nextern int func_ov002_021b0930(void);\nstatic Fn const data_ov002_022ca988[]={'+','.join(order[1].split(',')[:2])+'};')
 core=once(core,'int func_ov002_021b0a30(void) {','''int func_ov002_021b0a30(void) {
-    if(data_ov002_022cf16c.duelStep!=0) {
+    if((unsigned)data_ov002_022cf16c.duelStep>=2) {
         fprintf(stderr,"Unbound duel core step %d\\n",data_ov002_022cf16c.duelStep);
         abort();
     }''')

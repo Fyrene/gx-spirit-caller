@@ -1253,6 +1253,23 @@ compris les tailles des mains et des paquets. Le temps de la sonde isolée
 ne correspond pas au temps du parcours. Ce test ne vérifie pas les cartes
 individuelles, qui restent contrôlées par compare_draw.py.
 
-La sonde s’arrête avant 021b0930. Une tentative d’appeler une étape
-absente ou le chemin multijoueur échoue explicitement. La boucle du jeu
-conserve son arrêt avant 0229a98c.
+Le contrôle continue aux images EUR 44 290 et 44 291. 021b0930 appelle
+la vérification des effets 0225702c, puis 021b08a8 sélectionne 02265bd8
+dans la table EUR 022ca998. Cette première étape demande la commande 2.
+021d1250 attend que la bannière et l’affichage des points de vie soient
+libres. Sans 022b394c, les deux variations de 8 000 restent en attente
+et le compteur reste à 128. La sonde appelle ce module pendant les mises
+à jour de la bannière et de la pioche, puis vérifie les deux totaux,
+la file et le passage de turnStep à 1. Les neuf valeurs par image
+concordent aux deux compteurs sous Linux et Wine.
+
+Le manifeste turn_effects.mk relie 253 unités entières, dont les tables
+de statistiques, les vérifications de terrain et trois fonctions de
+l’affichage et de lecture des entrées. Ce nombre mesure la compilation.
+Les cartes particulières et leurs effets conditionnels ne sont pas
+couverts par la seule ouverture. hand_width.py partage les signatures
+avec le relevé COFF. turn_views.py conserve les adresses des cartes
+jusqu’au filtre des déplacements. Les rappels des tables d’activation,
+le lien réseau et les sélections non raccordées déclenchent des arrêts
+explicites. La sonde termine avant 02262994. Le jeu conserve son arrêt
+avant 0229a98c.

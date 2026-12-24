@@ -1,0 +1,25 @@
+"""Shared scalar and hand card ABI repairs for whole duel units."""
+import re
+
+def adapt(p,s):
+    # Stat keys are indices into the 53-word maximum table, never addresses.
+    if 'func_ov002_021b0bdc(' in s:
+        s=re.sub(r'(func_ov002_021b0bdc\()void \*(?:self)?,',r'\1int self,',s)
+        s=s.replace('021b0bdc((void *)','021b0bdc(')
+        if p.stem=='func_ov002_021b0bdc':
+            s=s.replace('021b0b0c(void *self)','021b0b0c(int self)').replace('021b0b54(void *self','021b0b54(int self')
+        if p.stem=='func_ov002_021aba60':
+            s=s.replace('Ov002_AddPlayerEffect(void *,','Ov002_AddPlayerEffect(int,')
+    if p.stem=='Ov002_DestroyHandCard':
+        s=s.replace('void *self,','int self,').replace('int b, int c','void *b, int c')
+    for fn,proto in [('AddDeckCardToHand','int,void *'),('SendHandCardToGrave','int,void *,int'),
+                     ('DestroyHandCard','int,int,void *,int'),('DiscardHandCard','int,int,int')]:
+        f='Ov002_'+fn
+        if f+'(' not in s: continue
+        s=re.sub(r'(extern (?:int|void) '+f+r'\()[^;()]*\);',r'\g<1>'+proto+');',s)
+        s=s.replace(f+'((void *)',f+'(')
+        if fn=='SendHandCardToGrave':
+            s=re.sub(r'(Ov002_SendHandCardToGrave\([^;\n]+, *)\(void \*\)',r'\1',s)
+        if fn in ('AddDeckCardToHand','DestroyHandCard'):
+            s=re.sub(r'('+f+r'\([^;\n]+, *)\(int\)(?=&|Ov002_GetChosenListCard|val\b|v\b)',r'\1',s)
+    return s

@@ -344,6 +344,8 @@ static void verify_script_pool(void) {
     puts("Duel Script_Open / Start, all 79 entries in both scripts OK");
     extern void func_ov002_022a4250(int *);
     extern unsigned char data_ov002_022d1af8[];
+    extern void func_ov002_022b394c(unsigned char *);
+    extern int func_ov002_022b3910(void *);
     extern int func_ov002_021b0a30(void),duel_core_step(void),func_ov002_022bd940(char *);
     extern unsigned char data_ov002_022ce950[],data_ov002_022cf16c[];
     unsigned queued[6];
@@ -360,6 +362,7 @@ static void verify_script_pool(void) {
             CHECK(data_ov002_022ce950[0x810]==1 && data_ov002_022cf16c[0x1d88]==1);
         }
         func_ov002_022a4250(data_ov002_022d1400);
+        func_ov002_022b394c(data_ov002_022d1af8);
         CHECK(!trigger_failed() && data_ov002_022d1400[2]==tick);
         CHECK(data_ov002_022d1400[0]==(tick<104?2:0));
         for(int latch=0;latch<2;latch++) {
@@ -381,6 +384,7 @@ static void verify_script_pool(void) {
             int busy=func_ov002_022bd940((char *)data_ov002_022d1b7c+8);
             CHECK(func_ov002_021b0a30()==0 && duel_core_step()==0);
             CHECK(data_ov002_022ce950[0x80c]==busy);
+            func_ov002_022b394c(data_ov002_022d1af8);
             if (!busy) break;
         }
         CHECK(advances==152 && !data_ov002_022cf16c[0x1d88]);
@@ -473,6 +477,8 @@ static void verify_script_pool(void) {
             unsigned top;
             memcpy(&top,row+0x260,4);
             CHECK(func_ov002_021b0a30()==0 && duel_core_step()==0);
+
+            func_ov002_022b394c(data_ov002_022d1af8);
             if(row[12]!=hand) {
                 CHECK(row[12]==hand+1 && !memcmp(row+0x120+4*hand,&top,4));
                 hand++;
@@ -562,6 +568,8 @@ static void verify_script_pool(void) {
             memcpy(&card,opponent+0x260,4);
             if(data_ov002_022ce950[0x808] || data_ov002_022ce950[0x80c])
                 CHECK(func_ov002_021b0a30()==0);
+
+            func_ov002_022b394c(data_ov002_022d1af8);
             if(opponent[12]!=hand) {
                 unsigned id;
                 memcpy(&id,data_ov002_022d1b7c+8+0xc5c,4);
@@ -586,6 +594,26 @@ static void verify_script_pool(void) {
         }
         puts("");
         puts("Original core advanced from step zero to one on opening queue release");
+        unsigned life[2];
+        memcpy(life,data_ov002_022d1af8+0x24,sizeof life);
+        CHECK(life[0]==8000 && life[1]==8000 && !func_ov002_022b3910(data_ov002_022d1af8));
+        for(unsigned phase=1; phase<=2;phase++) {
+            CHECK(!func_ov002_021b0a30());
+            printf("turn %u",phase);
+            for(unsigned j=0;j<9;j++) {
+                unsigned value;
+                memcpy(&value,(j<7?data_ov002_022cf16c:data_ov002_022ce950)+fields[j],4);
+                printf(" %u",value);
+            }
+            puts("");
+            unsigned turn_step;
+            memcpy(&turn_step,data_ov002_022cf16c+0x1d1c,4);
+            memcpy(&step_state,data_ov002_022cf16c+0x1d20,4);
+            CHECK(duel_core_step()==1 && step_state==2-phase && turn_step==phase-1);
+            CHECK(data_ov002_022ce950[0x808]==2-phase);
+            if(phase==1) CHECK(data_ov002_022ce950[8]==2);
+            func_ov002_022b394c(data_ov002_022d1af8);
+        }
         puts("Both opening hands and ten close callbacks OK");
     }
     /* Independent unit inputs for the shared camera/card motion helpers.

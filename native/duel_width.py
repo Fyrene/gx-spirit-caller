@@ -1,6 +1,6 @@
 """Bind scalar arguments and a single word of the shared selection list."""
 from pathlib import Path
-import re
+import re,hand_width
 root=Path('../src/overlay002')
 out=Path('build/width-abi')
 out.mkdir(exist_ok=True)
@@ -51,14 +51,6 @@ for p in sorted(root.glob('*.c')):
                         ('(int)self->f68','self->f68'),('(int)entry','entry')]:
                 if s.count(a)!=1:raise ValueError(a)
                 s=s.replace(a,b)
-    # Stat keys are indices into the 53-word maximum table, never addresses.
-    if 'func_ov002_021b0bdc(' in s:
-        s=re.sub(r'(func_ov002_021b0bdc\()void \*(?:self)?,',r'\1int self,',s)
-        s=s.replace('021b0bdc((void *)','021b0bdc(')
-        if p.stem=='func_ov002_021b0bdc':
-            s=s.replace('021b0b0c(void *self)','021b0b0c(int self)').replace('021b0b54(void *self','021b0b54(int self')
-        if p.stem=='func_ov002_021aba60':
-            s=s.replace('Ov002_AddPlayerEffect(void *,','Ov002_AddPlayerEffect(int,')
     # IDs smaller than 2^17 and literal addresses use the same argument.
     # Keep all high bits of an address, including those of the stack.
     if 'func_ov002_0229cd88(' in s or 'func_ov002_0229cdb8(' in s:
@@ -93,8 +85,6 @@ for p in sorted(root.glob('*.c')):
         s=re.sub(r'extern int Ov002_GetCardWordByCopy\([^)]+\);','extern void *Ov002_GetCardWordByCopy(int);',s)
     if p.stem=='Ov002_SendHandCardToGrave':
         s=s.replace('void *a, void *b, void *c','int a, void *b, int c')
-    if p.stem=='Ov002_DestroyHandCard':
-        s=s.replace('void *self,','int self,').replace('int b, int c','void *b, int c')
     if p.stem=='Ov002_AddDeckCardToHand':
         s=s.replace('int a, int b','int a, void *b')
     if p.stem=='Ov002_ResolveElementalHeroAquaNeos':
@@ -109,16 +99,7 @@ for p in sorted(root.glob('*.c')):
                   'func_ov002_021d7c40','Ov002_DiscardHandCardForHandLimit'):
         s=s.replace('void *arg0','int arg0').replace('extern int Ov002_GetCardWord','extern void *Ov002_GetCardWord')
         s=s.replace('Departure(int arg0, int b','Departure(int arg0, void *b')
-    for fn,proto in [('AddDeckCardToHand','int,void *'),('SendHandCardToGrave','int,void *,int'),
-                     ('DestroyHandCard','int,int,void *,int'),('DiscardHandCard','int,int,int')]:
-        f='Ov002_'+fn
-        if f+'(' not in s: continue
-        s=re.sub(r'(extern (?:int|void) '+f+r'\()[^;()]*\);',r'\g<1>'+proto+');',s)
-        s=s.replace(f+'((void *)',f+'(')
-        if fn=='SendHandCardToGrave':
-            s=re.sub(r'(Ov002_SendHandCardToGrave\([^;\n]+, *)\(void \*\)',r'\1',s)
-        if fn in ('AddDeckCardToHand','DestroyHandCard'):
-            s=re.sub(r'('+f+r'\([^;\n]+, *)\(int\)(?=&|Ov002_GetChosenListCard|val\b|v\b)',r'\1',s)
+    s=hand_width.adapt(p,s)
     if p.stem in ('func_ov002_0226db7c','func_ov002_0226f4dc'):
         s=s.replace('0226db7c(void *arg0','0226db7c(int arg0')
         for fn in ('Ov002_CountInHand','func_ov002_0226daec'):
