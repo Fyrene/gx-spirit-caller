@@ -44,3 +44,28 @@ extern void Fill32(int,void *,unsigned);
     name=body('Card_GetName').replace('int Card_GetName','char *Card_GetName').replace('int *g =','DuelCardTables *g =')
     name=name.replace('(int *)g[2]','g->name_offsets').replace('g[1]','g->names')
     Path('build/card-views.c').write_text('#include "duel_card_tables.h"\n'+'\n'.join((idx,prop,dialog,name))+'\n')
+
+def adapt(p,s):
+    if 'Card_GetName(' not in s and 'Ov002_FormatText(' not in s:return s
+    s='#include <stdint.h>\n'+s
+    s=s.replace('extern int Card_GetName(', 'extern char *Card_GetName(')
+    s=re.sub(r'extern void Ov002_FormatText\([^;]+;', 'extern void Ov002_FormatText(char *,const char *,const char *);',s)
+    # Numeric formats here are DLG indices. Three nested formats reuse an
+    # intermediate stack string instead of an index.
+    s=re.sub(r'(Ov002_FormatText\(\w+,\s*)(0x[0-9a-f]+|[78]|self),',r'\1(const char *)(uintptr_t)\2,',s)
+    s=s.replace('Ov002_FormatText(a, (const char *)id,','Ov002_FormatText(a, (const char *)(uintptr_t)id,')
+    s=re.sub(r'(Ov002_FormatText\(\w+,\s*)\(int\)(buf1|buffer|text),',r'\1\2,',s)
+    if p.stem=='Ov002_ChooseFormationUnion':
+        s=s.replace('int val;', 'char *val;')
+    if p.stem=='Ov002_ResolveChosenOne':
+        s=s.replace('int i,idx;', 'int i,idx;\n char *name;').replace('idx=Card_GetName','name=Card_GetName')
+        s=s.replace('021ae430(self->side,(const char *)idx)','021ae430(self->side,name)')
+    if p.stem=='func_ov002_021ae4bc':
+        s=s.replace('int result = Card_GetName', 'char *result = Card_GetName')
+    if p.stem=='func_ov002_022ab0a4':
+        s=s.replace('Arg_02005188 *a0, int a1, int a2,','Arg_02005188 *a0, char *a1, void *a2,')
+        s=s.replace('Card_GetName(value), (int)(base + 64)','Card_GetName(value), base + 64')
+    if p.stem=='func_ov002_022ac67c':
+        s=s.replace('const int *name = (const int *)Card_GetName','const char *name = Card_GetName')
+        s=s.replace('*(int *)text = *name;', '__builtin_memcpy(text,name,4);')
+    return s

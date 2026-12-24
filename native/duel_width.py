@@ -15,6 +15,7 @@ if 'int Ov002_CountListableCards(int player, int arg1, int arg2)' not in (root/(
     raise ValueError('provider changed')
 import duel_selection
 targets=Path("build/selection-targets.txt").read_text().splitlines()
+import duel_card_tables
 import duel_display
 duel_display.header()
 required={
@@ -162,6 +163,7 @@ for p in sorted(root.glob('*.c')):
     if 'Ov002_IsTargetStillThere(' in s:
         s=re.sub(r'(extern int Ov002_IsTargetStillThere\([^,;]+,\s*int \w+,\s*)int \w+\);',
                  r'\1int *out);',s)
+    s=duel_card_tables.adapt(p,s)
     s=duel_display.adapt(p.stem.removeprefix('func_ov002_'),s)
     s=duel_selection.adapt(p,s,targets)
     if before!=s:publish(p,s)
