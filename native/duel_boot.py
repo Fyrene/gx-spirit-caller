@@ -121,8 +121,10 @@ import duel_gx
 duel_gx.generate(main,out,once)
 import script_layout
 script_layout.generate(main,out,once)
+import script_motion
+motion=script_motion.generate(main,out,once)
 import duel_script_display
-duel_script_display.generate(main,ov,out,once,regs)
+duel_script_display.generate(main,ov,out,once,regs,motion)
 
 import duel_step_one
 duel_step_one.generate(main,ov,out,once,regs)

@@ -363,5 +363,31 @@ static void verify_script_pool(void) {
         }
         puts("Ten draw objects executed F5 and reached texture command 41");
     }
+    /* Independent unit inputs for the shared camera/card motion helpers.
+     * The playthrough never calls this test or advances its clock here. */
+    {
+        extern int func_02022644(void *,void *,void *),func_0202290c(void *,void *,void *);
+        extern unsigned Script_GetFrame(void);
+        extern int Script_CountFrame(void);
+        struct { int x,y,z; short id; signed char mode; unsigned char flags; }
+            camera={0,0,0,-1,0,0},card={0,0,0,-1,1,0};
+        unsigned move[]={0x47010004,0xfffc0008,2},shake[]={0x47000004,0xfffc0008,2};
+        unsigned *a=move,*b=shake;
+        int pos[3],rot[3];
+        unsigned frame=Script_GetFrame();
+        CHECK(!func_02022644(&a,&camera,pos) && a==move+3 && camera.flags==1);
+        for(int i=0;i<=4;i++) {
+            if(i) CHECK(Script_CountFrame());
+            CHECK(Script_GetFrame()==frame+(unsigned)i);
+            CHECK(func_02022644(&b,&card,rot)==(i<4));
+            CHECK(func_0202290c(&a,&camera,pos));
+            CHECK(pos[0]==32*i && pos[1]==-16*i && pos[2]==8*i);
+            int k=((4-i)&2)?i-4:4-i;
+            CHECK(rot[0]==32*k && rot[1]==-16*k && rot[2]==8*k);
+            if(i<4) CHECK(camera.id>0 && card.id>0 && camera.id!=card.id);
+        }
+        CHECK(camera.id==-1 && !camera.flags && card.id==-1 && b==shake+3);
+        puts("Concurrent deferred and blocking vector updates and release OK");
+    }
     puts("Duel 77 card commands, 112 independent PC slots and overflow OK");
 }
