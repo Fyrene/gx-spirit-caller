@@ -2,14 +2,14 @@
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-import csv,re,subprocess,sys
+import csv,subprocess,sys,eur_alias
 
 root=Path(__file__).resolve().parent
 def table(name):
     with (root/'build/comparison'/name).open() as f:
         return list(csv.DictReader(f,delimiter='\t'))
 units={row['old']:row for row in table('units.tsv')}
-aliases={row['new']:row['old'] for row in table('eur.tsv') if row['new']!=row['old']}
+aliases=eur_alias.aliases(table('eur.tsv'))
 args=sys.argv[1:]
 target=args[args.index('-o')+1]
 if target.endswith('.exe'):
@@ -26,8 +26,7 @@ def compile_unit(path):
     src=root.parent/row['new']
     if status not in ('renamed','identical') and src.name!='SysWork_GetWeekday.c':
         return path,'stable-'+status
-    words=set(re.findall(r'\b[A-Za-z_]\w*\b',src.read_text()))
-    definitions=['-D'+n+'='+aliases[n] for n in sorted(words & aliases.keys()) if aliases[n].isidentifier()]
+    definitions=eur_alias.definitions(src.read_text(),aliases)
     obj=dest/(row['new'].replace('/','_')+'.obj')
     with obj.with_suffix('.log').open('w') as f:
         result=subprocess.run(cc+options+definitions+['-c',str(src),'-o',str(obj)],stdout=f,stderr=f)
