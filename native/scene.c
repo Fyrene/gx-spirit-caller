@@ -5,7 +5,9 @@
 #endif
 #include <stdio.h>
 
+#ifndef GX_MAP_QUEUE
 _Alignas(4) char data_02102aa0[4];
+#endif
 #ifdef GX_PROTOTYPE
 struct HostHeap data_02104f1c;
 #endif

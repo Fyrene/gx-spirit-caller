@@ -914,3 +914,44 @@ Le relevé passe de 298 à 294 imports manquants. Les tables à argument
 entier en 022c8390, 022c841c, 022c84c4 et 022c84d4 restent exclues
 à cause des signatures divergentes. Le gestionnaire 0229ad88 et ses
 quatre cibles ne sont pas exécutés dans le parcours.
+
+### Initialisation native du module 2
+
+Après la demande à 43988, le jeu charge la banque 2 et passe par le
+gestionnaire C 0229ad88. Seul l’index zéro de sa table est activé dans
+l’application, après vérification des relocalisations. L’étape suivante
+0229a7e8 reste un arrêt explicite. L’inventaire complet conserve les quatre
+adresses. Ce passage remplace l’arrêt à la demande du module 2 décrit
+dans la section précédente.
+
+Le générateur duel_boot.py adapte les registres du gestionnaire et de son
+VBlank, les pointeurs de cartes et d’objets 3D ainsi que le stockage du
+lecteur de scripts. Le compilateur élimine les chemins de ce lecteur
+encore inaccessibles. La mémoire de textures est initialisée sans
+prétendre rendre les modèles. La sonde placement-test vérifie les deux
+moteurs et quatre groupes de registres écrits par le VBlank original.
+
+```sh
+python3 -Bu tests/meet_route.py "$ROM" --deck-hash --janken --duel --counter >build/boot-oracle.log
+export GX_CHECK_OPPONENT=1
+python3 -B tests/meet_route.py build/replay/native/build/island --counter --janken >build/play02-linux.log
+python3 -B tests/meet_route.py build/replay/native/build/win64/island.exe --counter --janken >build/play02-wine.log
+python3 -B tests/duel_boot.py build/boot-oracle.log build/play02-{linux,wine}.log
+python3 -B tests/compare_opponent.py build/boot-oracle.log build/play02-{linux,wine}.log
+python3 -B tests/compare_janken_route.py build/boot-oracle.log build/play02-{linux,wine}.log
+python3 -B duel_reach.py
+```
+
+Les deux exécutions se terminent par 11. Les treize champs scalaires
+de l’initialisation concordent à index égal, à 44017 contre 44016.
+Le contrôle de l’état signale séparément les écarts temporels.
+La donnée C initiale de la graine, 1, remplace le zéro implicite. Sur
+44017 observations communes, le nombre d’écarts du générateur passe
+de 44017 à 783. La référence a déjà avancé le générateur avant l’image
+zéro. Le premier écart du compteur arrive à 42. Les 553 différences
+sur 579 paires de la rencontre subsistent.
+
+duel_reach.py s’utilise après shared-inventory. Pour chaque entrée le
+fichier TSV privé donne le plus court chemin d’objets vers chaque import
+manquant. Il inclut les branches non prises et utilise le relevé global,
+distinct de la liaison ciblée de l’application.

@@ -47,3 +47,22 @@ int duel_entry(void *scene,void *save,void *keys) {
 }
 extern int FS_OpenFile(void *,const void *);
 int LocalizedFile_Open(void *file,const char *path) { return FS_OpenFile(file,path); }
+
+/* Test-only observation through byte copies. The visible prefixes consist
+ * exclusively of EUR scalar words before the widened native pointers. */
+static unsigned inspect_word(const unsigned char *p,unsigned offset) {
+    unsigned r;
+    memcpy(&r,p+offset,4);
+    return r;
+}
+void trace_duel_boot(int tick) {
+    extern unsigned char data_ov002_022d0f2c[],gObject3dState[],data_02194340[],gScriptShared[],data_0218cbc8[];
+    extern char data_02102aa0[4];
+    fprintf(stderr,"boot %d %u %u %u %u %u %u %u",tick,inspect_word(gSharedState,0x38),
+        inspect_word((const unsigned char *)data_02102aa0,0),inspect_word(data_ov002_022d0f2c,0),
+        inspect_word(gObject3dState,12),inspect_word(data_02194340,20),inspect_word(data_02194340,36),
+        inspect_word(gScriptShared,0x10b0));
+    for(unsigned i=0;i<9;i++)
+        fprintf(stderr," %u",inspect_word(data_0218cbc8,i<5?0x1914+4*i:0x1930+4*(i-5)));
+    fputc('\n',stderr);
+}

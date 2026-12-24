@@ -56,7 +56,7 @@ for name in read_file(rom,'BustupBG',True):
     index.extend(struct.pack('<64sII',path.encode(),start,end-start))
     index.extend(rom[start:end])
     count+=1
-for path in ('Bustup/chrfade_bt.LZ5bg','MyRoom/PDA/Name_Bar.LZ5bg','MyRoom/PDA/Tuyosa_Bar.LZ5bg',
+for path in ('monmini/monmini_index.bin','Bustup/chrfade_bt.LZ5bg','MyRoom/PDA/Name_Bar.LZ5bg','MyRoom/PDA/Tuyosa_Bar.LZ5bg',
              'duel2d/mobj/WL_Icons.LZ5bg','duel2d/mobj/WF_Icons.LZ5bg'):
     if path.lower() in existing: continue
     start,end=read_file(rom,path,location=True,ignore_case=True)

@@ -482,9 +482,17 @@ static int trace_frames(void) {
                 int scene;
                 memcpy(&scene,base+0xb64,4);
                 static int previous_scene=-1;
+                if (getenv("GX_COUNTER")) {
+                    extern char data_02102aa0[4];
+                    unsigned rng;
+                    memcpy(&rng,data_02102aa0,4);
+                    fprintf(stderr,"clock %d %d %u %u\n",tick,scene,data_021040ac.frame,rng);
+                }
                 if (scene==52 && getenv("GX_JANKEN_TRACE")) {
                     extern void trace_janken(int);
                     trace_janken(tick);
+                    extern void trace_duel_boot(int);
+                    trace_duel_boot(tick);
                 }
                 if (scene==52 && getenv("GX_CHECK_OPPONENT")) {
                     FILE *f=fopen("encounter.bin",previous_scene==52?"ab":"wb");

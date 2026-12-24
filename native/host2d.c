@@ -25,7 +25,6 @@ void func_0200592c(void) {
     memset(host_io,0,sizeof host_io);
     memset(background,255,sizeof background);
 }
-int func_0208cc90(void) { return 0; }
 int func_0201e5b8(BackgroundLoad *load) {
 #ifndef GX_PROTOTYPE
     extern int host_load_obj(BackgroundLoad *);

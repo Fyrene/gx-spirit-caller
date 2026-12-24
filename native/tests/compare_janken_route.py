@@ -21,6 +21,9 @@ if len(runs)!=2 or runs[0]!=runs[1]:sys.exit('Linux and Wine differ or missing')
 actual,pairs=runs[0]
 if not actual or list(actual)!=list(range(43409,max(actual)+1)):sys.exit('missing state')
 if not pairs or list(pairs)!=list(range(43409,min(max(actual),43991))):sys.exit('missing image')
+requested=next(t for t,row in actual.items() if row[1]=='3')
+actual={t:v for t,v in actual.items() if t<=requested}
+pairs={t:v for t,v in pairs.items() if t<requested}
 bad=[]
 for t,state in actual.items():
     if t not in ref:continue

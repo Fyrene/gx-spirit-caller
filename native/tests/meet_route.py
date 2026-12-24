@@ -17,11 +17,19 @@ if exe.suffix=='.nds':
     def observe(tick,lib):
         global last,previous_deck
         t=tick-START
-        if t<42650:return
+        if t<42650 and '--counter' not in sys.argv:return
         ram=lib.retro_get_memory_data(2)
         if not ram or lib.retro_get_memory_size(2)<0x1d4800:raise ValueError('RAM')
         def read(off):return c_uint32.from_address(ram+off).value
         scene=read(0x1040ac+0xb64)
+        if '--counter' in sys.argv:
+            print('clock',t,scene,read(0x1040e4),read(0x102aa0))
+        if t<42650:return
+        if t>=43988 and '--duel' in sys.argv:
+            print('boot',t,read(0x1040e4),read(0x102aa0),read(0x2d0f2c),
+                  *(read(i) for i in (0x186af4,0x194354,0x194364,0x1984e4,
+                                      0x18e4dc,0x18e4e0,0x18e4e4,0x18e4e8,0x18e4ec,
+                                      0x18e4f8,0x18e4fc,0x18e500,0x18e504)))
         now=(scene,read(0x1040ac+0xb6c))
         if scene==52 and (last is None or last[0]!=52):
             print('duel-setup',t,*(read(0x1040ac+o) for o in
@@ -53,6 +61,7 @@ else:
         compare='--janken' in sys.argv
         env=dict(os.environ,GX_OWNER='DeSmuME',GX_TRACE_MAP='1',GX_TRACE_STATE='1')
         if compare: env['GX_JANKEN_TRACE']='1'
+        if '--counter' in sys.argv: env['GX_COUNTER']='1'
         with tempfile.TemporaryFile() as inputs:
             inputs.write(''.join(f'{keys.get(t,0)} 0 0 0\n' for t in range(limit)).encode())
             inputs.seek(0)
@@ -67,7 +76,7 @@ else:
         log.seek(0)
         for line in log:
             s=line.decode(errors='replace')
-            if s.startswith(('janken ','duel-setup ','duel-stage ','Unsupported','Unported','BYSC selected','Unbound')) or (
+            if s.startswith(('clock ','boot ','janken ','duel-setup ','duel-stage ','Unsupported','Unported','BYSC selected','Unbound')) or (
                 s.startswith(('map-state ','radar-state ','state ')) and int(s.split()[1])>=42650):
                 print(s,end='')
     print('exit',result.returncode)

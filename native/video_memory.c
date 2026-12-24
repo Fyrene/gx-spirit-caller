@@ -165,3 +165,13 @@ void func_0208f2a8(void) {
     GX_SetBankForSubBGExtPltt(loading_sub_bg);
     loading_sub_bg=0;
 }
+
+/* GX_DisableBankForLCDC returns the previous LCDC mask. */
+int func_0208cc90(void) {
+    unsigned result=0;
+    for(unsigned i=0;i<9;i++) if (*control(i)==0x80) {
+        result|=1u<<i;
+        *control(i)=0;
+    }
+    return result;
+}

@@ -1,6 +1,6 @@
 # Used only in the private archive. The default comparison retains all guards.
 include Makefile
-local_sources = native.c script_vm.c runtime_abi.c oam.c window.c io_clock.c video_memory.c host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
+local_sources = scene.c native.c script_vm.c runtime_abi.c oam.c window.c io_clock.c video_memory.c host_text.c overlay.c card.c main.c dispatch.c event.c map.c host2d.c trigger.c
 variant = $(addprefix build/variant/,$(local_sources)) build/island_prepare.c build/island_arrival.c build/island_transition.c build/island_exit.c build/island_story.c $(filter-out $(local_sources) scene_state.c save_state.c ../src/main/func_02018a2c.c ../src/main/func_0201bddc.c build/ov011_021cffe4.c build/ov011_021cf640.c build/ov011_021cfbcc.c build/ov011_021d0938.c build/ov011_021d0ffc.c build/02000fc8.c build/0201c6a0.c build/020186c8.c,$(CORE)) $(CM_SRC) $(filter-out choice_runtime.c build/choice_tick.c,$(PLAY_CHOICE)) build/variant/choice_tick.c build/variant/choice_runtime.c ../../../island_io.c
 build/island_prepare.c build/island_arrival.c build/island_transition.c build/island_exit.c build/island_story.c &: ../../../trigger_build.py
 	python3 -B ../../../trigger_build.py --island
@@ -22,7 +22,7 @@ build/variant/check_%.c: build/variant/%.c
 	printf '#define GX_PLACEMENT_TEST\n#include "%s.c"\n' '$*' > $@
 placement_test = $(filter-out build/variant/main.c $(inspect_sources),$(variant)) build/variant/placement_unit.c $(inspect_units)
 build/placement-test build/win64/placement-test.exe: $(inspect_units)
-build/variant/placement_unit.c: ../../../tests/placement_unit.c build/variant/main.c
+build/variant/placement_unit.c: ../../../tests/placement_unit.c build/variant/main.c ../../../tests/duel_init.inc
 	cp $< $@
 build/placement-test: ../../../build/control-x86_64-linux-gnu.obj ../../../build/owner03-x86_64-linux-gnu.obj ../../../build/check-x86_64-linux-gnu.obj ../../../build/story-test-x86_64-linux-gnu.obj build/island build/variant/placement_unit.c
 	$(CC) $(CM_FLAGS) -DGX_CHOICE -DGX_MAP_QUEUE -fPIE -pie $(placement_test) ../../../build/control-x86_64-linux-gnu.obj ../../../build/owner03-x86_64-linux-gnu.obj ../../../build/check-x86_64-linux-gnu.obj ../../../build/story-test-x86_64-linux-gnu.obj ../../../build/island-x86_64-linux-gnu.obj ../../../build/x86_64-linux-gnu/navigation.a -lm -o $@

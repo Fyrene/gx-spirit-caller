@@ -38,7 +38,11 @@ int func_02038b94(int id) {
     if (id!=0 && id!=5 && id!=14 && id!=11 && id!=18) {
 #ifdef GX_MAP_QUEUE
         extern int janken_bound(void);
-        if (id==3) {
+        if (id==2) {
+            extern int duel_bound(void);
+            if (images[id].packed!=657252 || images[id].size!=1191520 ||
+                data_02104f1c.cur0!=2 || data_02104f1c.cur1!=-1 || !duel_bound()) return 0;
+        } else if (id==3) {
             if (images[id].packed!=13124 || images[id].size!=22880 ||
                 data_02104f1c.cur0!=3 || data_02104f1c.cur1!=1 || !janken_bound()) return 0;
         } else {

@@ -300,6 +300,7 @@ static void check_deck_setup(void) {
     CHECK(shared_word(0xc40)==1 && shared_word(0xb84)==1);
     puts("Seven original deck thresholds and both scene setup callers OK");
 }
+#include "../../../../../tests/duel_init.inc"
 int main(void) {
     extern int check_obj_boundaries(void),Link_GetKind(void),func_02032634(void);
     extern void func_02032624(unsigned);
@@ -433,6 +434,7 @@ int main(void) {
     puts("Ov012_StartRoom door entry and first VBlank OK");
     extern int check_janken_control(void);
     CHECK(check_janken_control());
+    CHECK(verify_duel_init());
     printf("112 schedule cases, %u assignments, maximum %u, clear verified\n",total,max);
     return 0;
 }

@@ -80,6 +80,20 @@ int janken_bound(void) {
         data_02102c60.callback==play_janken && ((State *)scene_bytes())->state==52 &&
         scene_request_matches(3,1,3,0x021ca1fc);
 }
+static int init_duel(void) {
+    extern int duel_start(void);
+    extern int duel_player_ready(void),duel_texture_ready(void),duel_object_ready(void);
+    extern void *duelPictureIndex;
+    if (duel_start()!=1 || !duel_player_ready() || !duel_texture_ready() ||
+        !duel_object_ready() || !duelPictureIndex) dispatch_error=1;
+    return 0;
+}
+int duel_bound(void) {
+    extern int scene_request_matches(int,int,int,unsigned);
+    return requested==2 && selected && selected->handler==duel_dispatch &&
+        data_02102c60.callback==init_duel && ((State *)scene_bytes())->state==52 &&
+        scene_request_matches(2,-1,2,0x0229ad88);
+}
 static int duel_dispatch(void) {
     extern int duel_entry(void *,void *,void *);
     extern void *scene_keys(void);
@@ -130,8 +144,9 @@ int title_dispatch(Input input) {
         extern int card_task_running(void),card_resume(int (*)(void));
         int playing=requested==3;
         if (!selected || selected->handler!=duel_dispatch) return -1;
-        if (playing) {
-            if (!janken_bound()) return -1;
+        int starting=requested==2;
+        if (playing || starting) {
+            if (playing?!janken_bound():!duel_bound()) return -1;
             int ready=overlay_ready();
             if (ready<=0) return ready;
         } else if (data_02102c60.callback!=duel_dispatch || requested) return -1;
@@ -148,6 +163,16 @@ int title_dispatch(Input input) {
                 overlay_request(3,1,0);
             }
             return 0;
+        }
+        if (requested==2) {
+            if (!starting) {
+                data_02102c60.callback=init_duel;
+                if (!duel_bound()) return -1;
+                overlay_request(2,-1,0);
+                return 0;
+            }
+            fprintf(stderr,"Unbound duel step 1 (func_ov002_0229a7e8)\n");
+            return -1;
         }
         fprintf(stderr,"Unbound encounter overlay %d (%s)\n",requested,
             requested==3?"Ov003_RunJankenScene":requested==2?"func_ov002_0229ad88":"unknown request");
