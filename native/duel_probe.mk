@@ -60,3 +60,4 @@ common += $(addprefix ../src/overlay002/,$(addsuffix .c,$(slot_family))) build/s
 
 pools = duel_heap.c duel_oam.c $(addprefix build/duel-pools/SpriteList_,Create.c Free.c Init.c Send.c) $(addprefix ../src/main/SpriteList_,Clear.c LinkEntry.c Add.c)
 common += $(pools) tests/duel_pools.c
+pools += $(addprefix build/duel-pools/func_0200,bca8.c bce4.c bd20.c bd58.c ba00.c bb5c.c b614.c)

@@ -96,6 +96,7 @@ static int check_screen_commands(void) {
 extern int check_gfd(void),check_g3(void),check_camera(void);
 int main(void) {
     extern int check_pools(void); CHECK(check_pools());
+    extern int check_lists(void); CHECK(check_lists());
     CHECK(check_camera()==0);
     extern int check_commands(void);
     CHECK(check_commands()==0);
