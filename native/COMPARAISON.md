@@ -275,3 +275,39 @@ l'île à partir de 12 613, le total des écarts en bas passe de 1 446 705
 à résoudre. Les lectures des deux surbrillances coûtent 295 676 et 265 636
 ticks estimés, chacune sous le seuil de 560 190. Aucun délai ajouté.
 Les branches d'icônes des duellistes et d'apparition restent à valider.
+
+## Placement et générateur partagé
+
+placement.py adapte cinq unités par déclaration de données. Les autres
+fournisseurs utilisent les types et les appels EUR. La sauvegarde, le
+générateur du répartiteur et les tables scalaires du fichier placement.bin
+alimentent Area_PickDuelists, la grille et Ov000_UpdateAmbience. Les requêtes
+audio ne jouent pas de son. Le minuteur est remis à zéro avec l'état de
+script à chaque chargement de l'overlay, et Ov011_UpdateAmbience arrête
+les sons ambiants quand le scénario le demande.
+
+Après la compilation et les deux essais island_route.py redirigés vers
+build/route-linux.log et build/route-wine.log, exécuter
+
+```sh
+(
+  cd build/replay/native
+  export CC="python3 -B ../../../hybrid.py cc" ZIG="python3 -B ../../../hybrid.py $TOOL"
+  GX_CC_CACHE=1 make -j2 -f ../../../replay_island.mk build/placement-test build/win64/placement-test.exe
+  (cd build && ./placement-test)
+  (cd build/win64 && wine placement-test.exe)
+)
+test -f build/reference/people.npy || python3 -B tests/people_reference.py "$ROM"
+python3 -B tests/compare_people.py
+```
+
+Le banc isolé travaille en mémoire. Les 112 couples jour et tranche horaire
+du chapitre 2 partie 1 produisent 884 affectations sur les deux cibles,
+avec un maximum de 13 dans l'ensemble des zones et bâtiments. Les contrôles
+de table, de lecture croisée et de libération sont actifs en mode optimisé.
+Lors des deux chargements du parcours normal, la référence confirme zéro
+affectation. Ce test ne prouve donc pas le dessin de plusieurs adversaires.
+Les états aléatoires avant et après ces deux placements correspondent.
+Le contrôle strict des 3 085 observations retourne 1. La seule différence
+est à 230, car le placement finit à 231 dans la référence. Sept séquences
+visuelles exactes sur les deux cibles, écarts de l'île inchangés.

@@ -6,8 +6,6 @@
 extern int script_load(FILE *),script_pc(void);
 extern void func_ov000_021b1ab4(void);
 extern int func_ov000_021b244c(unsigned *),func_ov000_021b24a8(void),func_ov000_021b26d8(int *);
-// Static backgrounds only. Random SFX have no host backend yet.
-void func_ov000_021b1930(void) {}
 static int fault,line_id;
 extern unsigned window_scroll[2];
 extern void window_init(void **,const u16 *);

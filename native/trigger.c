@@ -27,7 +27,6 @@ void func_ov011_021cb218(void) {
 }
 void func_ov011_021cd638(void) {}
 void func_ov011_021ccf3c(void) {}
-void func_ov011_021c9e98(int n) { (void)n; }
 const char data_ov000_021c7328[]="/BSC/CH%02d_%d_%d.bysc";
 const char data_ov000_021c7340[]="/BSC/%s";
 const char data_ov000_021c7348[]="SYSMSG_ACDM_NO_EVENT.bysc";
@@ -40,6 +39,11 @@ extern void func_ov000_021b3230(unsigned);
 int trigger_text(void) {
     unsigned lang=data_02104f4c.language&7;
     if (lang!=3) return trigger_missing("message language");
+    /* Ov000_InitScripts on the legacy VM. Its pointer fields are 32-bit
+     * handles. Re-entering this overlay reinitializes the full script,
+     * including its ambience timer, without touching the preceding work. */
+    extern unsigned char vm_ram[0x2100];
+    memset(vm_ram+0x4c,0,0x1f8c);
     func_ov000_021b3230(lang);
     struct MessageTable t=data_ov000_021c9d58;
     if (card_length(t.offsets)!=3612*4 || !t.base || t.offsets[3611]!=card_length(t.base))
@@ -49,6 +53,8 @@ int trigger_text(void) {
         if (a>=b || b>t.offsets[3611] || !memchr(t.base+a,0,b-a))
             return trigger_missing("message bounds");
     }
+    unsigned done=1u<<19;
+    memcpy(vm_ram+0x1fc0,&done,4);
     if (!card_load_game_text()) return trigger_missing("GAME text");
     return 1;
 }

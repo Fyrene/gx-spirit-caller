@@ -155,3 +155,10 @@ int title_dispatch(Input input) {
     return 0;
 #endif
 }
+
+/* The original EUR RNG label follows a 32-bit function pointer. On x64
+ * use the actual seed member rather than adding four to the callback. */
+_Static_assert(offsetof(__typeof__(data_02102c60),increment)-
+               offsetof(__typeof__(data_02102c60),seed)==16,"random state layout");
+void *native_random_state(void) { return &data_02102c60.seed; }
+unsigned char *native_save_base(void) { return (unsigned char *)&data_02104f4c; }

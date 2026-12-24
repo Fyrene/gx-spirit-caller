@@ -29,7 +29,7 @@ def run(exe,second,delay):
         log.seek(0)
         lines=log.read().decode(errors='replace').splitlines()
     for s in lines:
-        if s.startswith(('Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','island clock ','state 11806 ','state 12615 ','map mask=')): print(s)
+        if s.startswith(('map-random ','placement ','Unported','Unsupported','Invalid BGDT','island opened','BYSC selected','navigation ','island clock ','state 11806 ','state 12615 ','map mask=')): print(s)
     for s in lines[-3:]: print(s)
     if not second and not delay and frames:
         ref=np.load('build/reference/island.npy')

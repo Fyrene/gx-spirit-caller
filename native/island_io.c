@@ -63,3 +63,19 @@ int load_picture_tables(void *places,const void *spots) {
 void route_clock(int start,int cost,int end) {
     fprintf(stderr,"island clock start=%d cost=%d end=%d\n",start,cost,end);
 }
+
+_Alignas(8) unsigned char native_schedule[8*96*2*20],native_spirit[72],native_spot[4];
+int load_placement(void) {
+    FILE *f=fopen("placement.bin","rb");
+    if (!f) return 0;
+    int ok=fread(native_schedule,sizeof native_schedule,1,f)==1 &&
+           fread(native_spirit,sizeof native_spirit,1,f)==1 &&
+           fread(native_spot,sizeof native_spot,1,f)==1 && fgetc(f)==EOF;
+    fclose(f);
+    return ok;
+}
+void report_placement(unsigned area,unsigned long long before,unsigned long long after,
+                      unsigned shown,unsigned present,unsigned total) {
+    fprintf(stderr,"placement area=%u rng=%llx->%llx shown=%u present=%u assigned=%u\n",
+            area,before,after,shown,present,total);
+}

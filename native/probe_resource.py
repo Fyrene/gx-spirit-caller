@@ -89,3 +89,15 @@ with Path('build/hit.bin').open('ab') as out:
         out.write(struct.pack('<48sI',path.encode(),len(raw)))
         out.write(raw)
         out.write(struct.pack('<I',digest))
+
+# Three scalar main tables. Stop before each neighbouring object and do
+# not import pointers or executable instructions.
+from overlay_data import backwards
+start,_,base,size=struct.unpack_from('<4I',rom,32)
+compressed=rom[start:start+size]
+image=backwards(compressed,size+word(compressed,size-4))
+with Path('build/placement.bin').open('wb') as out:
+    for address,length in [(0x020b6ec4,8*96*2*20),(0x020b59ec,6*12),(0x020c59ec,4)]:
+        block=image[address-base:address-base+length]
+        if len(block)!=length: raise ValueError(address)
+        out.write(block)

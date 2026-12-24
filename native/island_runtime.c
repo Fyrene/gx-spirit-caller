@@ -105,10 +105,15 @@ extern int load_picture_tables(void *,const void *);
 #include "../src/overlay011/ov011_hit_map.c"
 extern void grid_release(void *);
 #define Task_InvokeLocked grid_release
+extern void *native_random_state(void);
+typedef __typeof__(data_02102c64) NativeRandom;
+#define data_02102c64 (*(NativeRandom *)native_random_state())
 #include "../src/overlay011/ov011_walk_grid.c"
 #undef Task_InvokeLocked
 #include "../src/overlay011/ov011_path.c"
 #include "../src/overlay011/ov011_people.c"
+extern void func_02019160(int);
+#define SysWork_SetArea func_02019160
 #include "../src/overlay011/ov011_place_people.c"
 #include "../src/overlay011/ov011_player.c"
 #include "../src/overlay011/ov011_scroll.c"
@@ -317,6 +322,25 @@ int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
     if (!m->pathFinder || gOv011_WalkGrid.count!=GRID_TILES*GRID_TILES ||
         m->pathFinder->search.goal.x!=m->playerX || m->pathFinder->search.goal.y!=m->playerY)
         return trigger_missing("area path finder");
+    extern int load_placement(void);
+    extern void report_placement(unsigned,unsigned long long,unsigned long long,unsigned,unsigned,unsigned);
+    if (!load_placement() || !data_02102c64.multiplier || !data_02102c64.increment)
+        return trigger_missing("placement tables or RNG");
+    _Static_assert(sizeof(DuelistRecord)==24 && sizeof(StoryEvent)==6 && sizeof(DuelistSpot)==4,
+                   "placement record ABI");
+    unsigned long long seed=data_02102c64.state;
+    Ov011_PlacePeople();
+    unsigned shown=0,present=0;
+    for (int i=1;i<PEOPLE;i++) {
+        MapPerson *person=&gOv011_People.people[i];
+        shown+=person->shown;
+        present+=person->present;
+        if (person->present && (person->x<0 || person->x>=FX(512) ||
+                                person->y<0 || person->y>=FX(512)))
+            return trigger_missing("placement coordinates");
+    }
+    report_placement(m->area,seed,data_02102c64.state,shown,present,
+                     ((unsigned char *)GetSystemWork())[0x8f8]);
     transfer(1);
     return 1;
 }
@@ -326,4 +350,13 @@ void native_close_grid(void) {
     m->path=0;
     Ov011_DestructGrid(&gOv011_WalkGrid);
     close_grid_owner();
+}
+
+/* Story start and finish both request the neutral island ambience. */
+void func_ov011_021c9e98(int view) {
+    if (view!=VIEW_ISLAND) {
+        trigger_missing("unsupported area ambience request");
+        return;
+    }
+    Ov011_UpdateAmbience(VIEW_ISLAND);
 }

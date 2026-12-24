@@ -482,6 +482,14 @@ static int trace_frames(void) {
                 extern unsigned char data_ov011_021d4000[];
                 static const unsigned offsets[]={0x238,0x23c,0x26c,0x270,0x2a0,0x2a4,
                     0x2ac,0x2b0,0x2bc,0x2c0,0x2c4};
+                extern void *native_random_state(void);
+                static unsigned long long last_seed;
+                unsigned long long seed;
+                memcpy(&seed,native_random_state(),sizeof seed);
+                if (last_seed!=seed) {
+                    fprintf(stderr,"map-random %d %llx\n",tick,seed);
+                    last_seed=seed;
+                }
                 fprintf(stderr,"map-state %d %d",tick,pc);
                 for (unsigned j=0;j<sizeof offsets/sizeof offsets[0];j++) {
                     unsigned value;

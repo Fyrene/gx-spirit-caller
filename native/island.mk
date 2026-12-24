@@ -1,9 +1,17 @@
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
 build/island-%.obj: island_runtime.c island_calls.h people_calls.h map_host.h probe_dce.py island.mk $(wildcard ../src/overlay011/*.c)
 	$(ZIG) cc -target $* -g0 -O3 -fno-strict-aliasing $(sdk) -DISLAND_RUNTIME -S -emit-llvm island_runtime.c -o build/island-$*.ll
-	python3 -B probe_dce.py build/island-$*.ll $@ func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
+	python3 -B probe_dce.py build/island-$*.ll $@ func_ov011_021c9e98 func_ov011_021cabbc native_open_view native_map_choice native_island_move native_island_vblank native_island_goal native_island_scroll native_area_grid native_close_grid Ov011_CreatePathFinder Ov011_GetSearch Ov011_GetTile Ov011_GetTileDistance Ov011_GetFreeNeighbours Ov011_GetStepCost Ov011_IsSearchStopped
 include map_probe.mk
-nav = grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
+# Address-bearing extern declarations have local views. Remaining providers
+# are complete original main units. Reuse existing replay definitions by EUR name.
+placement_views = Area_PickDuelists func_0201a044 Spirit_IsObtained Spirit_GetEffect DuelistSpot_Find
+placement_inputs = $(addprefix ../src/main/,$(addsuffix .c,$(placement_views)))
+build/ambience.inc $(addprefix build/,$(addsuffix .c,$(placement_views))) &: ../src/overlay000/Ov000_UpdateAmbience.c placement.py $(placement_inputs) ../config/eur/arm9/symbols.txt
+	python3 -B placement.py
+$(foreach v,$(placement_views),$(eval vpath $(v).c build))
+placement_units = $(placement_views) Area_ClearAllDuelists Area_PlaceAllDuelists Area_PlaceDuelists SysWork_SetVisitEventSeen MapPlace_GetOpenNow MapPlace_GetBit SysWork_GetNextMapMark SysWork_HasMapMark func_0201ac60 Story_GetChapter Story_GetPart Story_GetPhase SysWork_GetTimeSlot Time_GetSlot Time_GetSlotBit Weekday_IsMondayToFriday data_020b5b80 data_020b5a8c func_020139d4 func_0201a0b8 func_0201ada0
+nav = ambience.c $(addsuffix .c,$(placement_units)) grid_owner.c ../src/main/Duelist_GetState.c $(filter-out runtime_div.c mi34.c,$(search_src)) affine.c ../src/overlay011/gOv011_ButtonLooks.c ../src/main/SpriteList_MakeMatrix.c ../src/main/func_0208bf8c.legacy.c ../src/main/SysWork_AddTime.c ../src/main/SysWork_SetTime.c ../src/main/SysWork_GetTime.c $(filter-out map_bgdt.c ../src/main/GraphicsFile_%.c,$(graphics))
 define platform
 nav_$(1) = $$(addprefix build/$(1)/,$$(notdir $$(nav:.c=.o)))
 build/$(1)/%.o: %.c
@@ -18,8 +26,8 @@ $(eval $(call platform,x86_64-linux-gnu))
 $(eval $(call platform,x86_64-windows-gnu))
 .PHONY: navigation
 navigation: fixture build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
-	cp build/areas.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/
-	cp build/areas.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
+	cp build/areas.bin build/placement.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/
+	cp build/areas.bin build/placement.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
 build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
 	python3 -B affine_build.py
 affine_objects = build/x86_64-linux-gnu/affine.o build/x86_64-windows-gnu/affine.o
@@ -28,3 +36,6 @@ $(affine_objects): build/affine.inc
 vpath gOv011_ButtonLooks.c ../src/overlay011
 build/x86_64-linux-gnu/SpriteList_MakeMatrix.o build/x86_64-windows-gnu/SpriteList_MakeMatrix.o: sdk += -DgSinCosTable=data_020bef80
 build/x86_64-linux-gnu/grid_owner.o build/x86_64-windows-gnu/grid_owner.o: map_host.h
+placement_targets = $(foreach target,x86_64-linux-gnu x86_64-windows-gnu,$(addprefix build/$(target)/,$(addsuffix .o,$(placement_units))))
+$(placement_targets): sdk += -DDuelist_GetPerson=func_02019210 -DSysWork_GetPartOfDay=func_020139b4 -DSysWork_GetWeekday=func_020190c0 -DDuelist_IsSpirit=func_0201942c
+build/x86_64-linux-gnu/ambience.o build/x86_64-windows-gnu/ambience.o: build/ambience.inc
