@@ -1,0 +1,55 @@
+# Modules PC en C
+
+Depuis native, GNU Make et un compilateur C11 suffisent pour la cible
+hôte. Les deux commandes suivantes n’utilisent ni Python, ni ROM, ni
+fichiers C intermédiaires. La seconde requiert MinGW-w64 et Wine.
+
+```sh
+make -f pc.mk test
+make -f pc.mk test-windows
+```
+
+Avec Zig, définir ZIG avec le chemin du compilateur puis lancer
+
+```sh
+make -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" test-windows
+```
+
+La cible windows construit sans lancer Wine. Les résultats sont
+build/direct/{host,win64}/libgxpc.a et pc-check ou pc-check.exe.
+OUT permet de repartir dans un répertoire vide. Le PE de test exerce
+les transitions des touches, la répétition et le choix d'une carte par
+les deux joueurs, avec les lecteurs et l'initialisation de sélection
+d'origine. Il ne contient pas le jeu complet. L'archive peut contenir
+des références externes vers les autres modules du jeu. Les tests de
+parcours mixte sont décrits dans [COMPARAISON.md](../COMPARAISON.md).
+
+## Frontière de migration
+
+Les sources de ce répertoire sont maintenues directement. Les unités
+C originales compatibles sont compilées depuis src/overlay002 sans
+copie. Le type Ov002Duel du projet reste commun aux deux. La déclaration
+alternative Ov002D016c décale les champs après linkEnded sur x64.
+legacy_duel.c est la seule interface locale avec les anciennes zones
+partagées et les noms des points d'entrée remplacés. Il reste lié à la
+sonde mixte et ne fait pas partie de la bibliothèque indépendante.
+
+## Inventaire du parcours mixte à retirer
+
+Sur le jalon 6f1936985, 86 des 113 scripts Python suivis à la racine
+de native utilisent replace, re.sub ou once. Cette recherche inclut des
+outils sans génération de C. Elle ne mesure pas le nombre de modules
+restants. Les principales transformations sont regroupées ci-dessous.
+
+| Domaine | Fichiers représentatifs | Travail restant |
+|---|---|---|
+| Assemblage du jeu | hybrid.py, host_scene.py, replay_island.mk | Compiler les unités entières depuis une liste explicite. Supprimer la copie du prototype et les substitutions par variante. |
+| Moteur de duel | duel_boot.py, turn_views.py, draw_selection.py, queue_abi.py | Remplacer les vues partielles par les fonctions complètes et déclarations partagées. Garder les erreurs explicites dans la sonde. |
+| Structures et rappels | duel_width.py, hand_width.py, duel_fits.py, duel_selection.py, screen_abi.py | Séparer les mots sérialisés des pointeurs hôtes et typer chaque famille de rappels. |
+| Fichiers et affichage | duel_hud.py, duel_graphics.py, duel_field.py, affine_abi.py | Maintenir les chargeurs en C et centraliser les accès aux registres et transferts. |
+| Scripts et 3D | script_update.py, script_draw.py, object_native.py, object_command.py | Porter les deux répartiteurs complets, la durée de vie des modèles et les commandes GX. |
+| Édition de liens | probe_dce.py, shuffle_units.mk | Remplacer la spécialisation LLVM des branches partielles par une liaison ordinaire des fournisseurs réels. |
+
+Les contrôles des ressources, la lecture de métadonnées EUR et les
+comparaisons de traces peuvent rester des outils externes. Les tables
+de données ne doivent pas produire des corps de fonctions métier.

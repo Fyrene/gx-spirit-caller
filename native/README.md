@@ -1,8 +1,10 @@
 # GX Spirit Caller EUR sur Windows x64
 
 > Branche expérimentale 34a5ddd1a. Commencer par [COMPARAISON.md](COMPARAISON.md).
-> Le parcours EUR depuis le titre atteint la demande du premier duel, état 52,
-> image 43 409. Linux et le PE sous Wine s’arrêtent avant Duel_RunScene.
+> La [cible C directe](pc/README.md) compile les premiers modules et
+> leurs tests sans conversion Python. Le jeu utilise encore le parcours mixte.
+> Le parcours EUR depuis le titre passe le pierre-feuille-ciseaux puis
+> les deux premières initialisations du duel. Il s'arrête avant 0229a98c.
 > La rencontre avec le duelliste 69 choisit le deck 123 et le terrain 21.
 > La carte est visible mais sa parité graphique reste incomplète.
 > La sauvegarde reste en mémoire. Le duel n’est pas encore jouable.

@@ -1,0 +1,36 @@
+# Standalone C build. No regenerated sources, ROM, generated headers or replay tree.
+CC ?= cc
+AR ?= ar
+WINCC ?= x86_64-w64-mingw32-gcc
+WINAR ?= x86_64-w64-mingw32-ar
+WINE ?= wine
+OUT ?= build/direct
+CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing
+CPPFLAGS += -Ipc -I../include
+OV := ../src/overlay002
+# The original selection request and status readers share the same
+# typed state as the port. They compile directly as separate units.
+DUEL := func_ov002_022592b8 func_ov002_0225929c func_ov002_022ae718
+UNITS := input selection turn $(DUEL)
+vpath %.c pc $(OV) tests
+.PHONY: all windows test test-windows
+all: $(OUT)/host/pc-check
+windows: $(OUT)/win64/pc-check.exe
+test: all
+	$(OUT)/host/pc-check
+test-windows: windows
+	$(WINE) $(OUT)/win64/pc-check.exe
+
+define platform
+objects_$(1) := $$(addprefix $$(OUT)/$(1)/,$$(addsuffix .o,$$(UNITS)))
+$$(OUT)/$(1)/%.o: %.c pc.mk
+	@mkdir -p $$(@D)
+	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
+$$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))
+	$($(3)) rcs $$@ $$^
+$$(OUT)/$(1)/pc-check$(4): $$(OUT)/$(1)/pc-check.o $$(OUT)/$(1)/libgxpc.a
+	$($(2)) $$(LDFLAGS) $$^ -o $$@
+-include $$(objects_$(1):.o=.d) $$(OUT)/$(1)/pc-check.d
+endef
+$(eval $(call platform,host,CC,AR,))
+$(eval $(call platform,win64,WINCC,WINAR,.exe))
