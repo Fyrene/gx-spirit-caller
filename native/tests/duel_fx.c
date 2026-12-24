@@ -155,7 +155,7 @@ int main(void) {
     for (int i=0;i<12;i++) CHECK(inv.m[i]==(i<9 && !(i%4) ? 4096 : 0));
     FX_InvAsync((unsigned)-8192);
     CHECK(FX_GetDivResultFx64c()==-2147483648LL);
-    puts("EUR duel storage, 1706 lookups, four slot callbacks via three callers OK");
+    puts("EUR duel storage, 1706 lookups, four slot callbacks and two command 54 callers on both sides OK");
     puts("EUR duel: 2 OAM banks, 4096 rotations, inverse and four lights OK");
     return 0;
 }

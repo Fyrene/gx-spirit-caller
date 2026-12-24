@@ -26,7 +26,7 @@ layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
 shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out build/shared34 --variant build/screen-abi --variant build/slot-abi --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support $(pools) build/command_hook.c fit_handler.c $(camera) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c mi34.c runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -61,3 +61,6 @@ common += $(addprefix ../src/overlay002/,$(addsuffix .c,$(slot_family))) build/s
 pools = duel_heap.c duel_oam.c $(addprefix build/duel-pools/SpriteList_,Create.c Free.c Init.c Send.c) $(addprefix ../src/main/SpriteList_,Clear.c LinkEntry.c Add.c)
 common += $(pools) tests/duel_pools.c
 pools += $(addprefix build/duel-pools/func_0200,bca8.c bce4.c bd20.c bd58.c ba00.c bb5c.c b614.c)
+
+common += build/slot-abi/func_ov002_02215344.c build/slot-abi/func_ov002_02221a38.c build/command_hook.c
+slot_family += func_ov002_021d5a08 func_ov002_021c1e44 Ov002_IsUnaffectedByTrap Ov002_IsUnaffectedBySpell Ov002_QueueCommand

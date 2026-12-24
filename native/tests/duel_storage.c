@@ -55,6 +55,25 @@ extern int Ov002_EffectFitsSlot(void *,int,int);
 extern int Ov002_CountFittingSlotsOf(void *,int);
 extern int func_ov002_0225764c(void *,int,int);
 extern unsigned char data_ov002_022ce288[];
+extern int func_ov002_02215344(void *),func_ov002_02221a38(void *);
+extern unsigned char data_ov002_022ce950[];
+static int verify_queue(unsigned short *q,int player) {
+    unsigned count;
+    for (int op=0;op<2;op++) {
+        memset(data_ov002_022ce950,0,0x80c);
+        int result=op?func_ov002_02221a38(q):func_ov002_02215344(q);
+        memcpy(&count,data_ov002_022ce950+0x808,4);
+        VERIFY(!result && count==2);
+        for (int i=0;i<2;i++) {
+            unsigned short words[4];
+            memcpy(words,data_ov002_022ce950+8+i*8,8);
+            VERIFY(words[0]==(54|(player<<15)));
+            VERIFY(words[1]==((op?5:2)<<8)+(i?4:2));
+            VERIFY(words[2]==q[0] && words[3]==(op?player:0));
+        }
+    }
+    return 0;
+}
 int check_fit_tables(void) {
     VERIFY(init_fit_tables());
     Ov002Player *side=data_ov002_022cf16c.players;
@@ -63,6 +82,7 @@ int check_fit_tables(void) {
         side[p].slots[2].card.id=123;
         side[p].slots[4].card.id=321;
         VERIFY(Ov002_CountFittingSlotsOf(q,p)==2 && !Ov002_CountFittingSlotsOf(q,1-p));
+        VERIFY(!verify_queue(q,p));
         VERIFY(func_ov002_0225764c(q,p,2));
         VERIFY(Ov002_EffectFitsSlot(q,p,2));
         side[p].slots[2].flags=4;

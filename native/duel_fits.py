@@ -97,3 +97,33 @@ for name,edits in [
         if text.count(before)!=1: raise ValueError((name,before))
         text=text.replace(before,after)
     (out/(name+'.c')).write_text(text)
+
+# Reject ambiguous conversions. Only remove the narrowing cast when its
+# operand is the pointer parameter of the exported resolver itself.
+converted=[]
+for p in sorted(root.glob('*.c')):
+    text=p.read_text()
+    target='func_ov002_0225764c'
+    if target not in text: continue
+    proto=r'extern int\s+'+target+r'\(int(?:\s+\w+)?\s*,\s*int(?:\s+\w+)?\s*,\s*int(?:\s+\w+)?\s*\);'
+    decl=re.findall(proto,text)
+    if len(decl)!=1:continue
+    arg=re.search(r'\bint\s+'+p.stem+r'\(\s*(?:struct\s+\w+|\w+)\s*\*\s*(\w+)\s*\)',text)
+    if not arg:continue
+    var=arg[1]
+    expr=target+r'\(\s*\(int\)\s*'+var+r'\s*,'
+    if not re.search(expr,text):continue
+    s=text.replace(decl[0],'extern int '+target+'(void *,int,int);')
+    s=re.sub(expr,target+'('+var+',',s)
+    if p.stem=='func_ov002_02215344':
+        s=s.replace('021d5a08(int arg0','021d5a08(void *arg0').replace('021d5a08((int)arg0','021d5a08(arg0')
+    if (out/p.name).exists() and p.stem in supported: raise ValueError(p)
+    (out/p.name).write_text(s.replace('"ov002_core.h"','"../../../src/overlay002/ov002_core.h"'))
+    converted.append(p.stem)
+print('typed gate callers',len(converted))
+for name in ('func_ov002_02215344','func_ov002_02221a38'):
+    if name not in converted:raise ValueError(name)
+# The EUR 4-byte return-only hook accepts an entry address from both queues.
+hook=Path('../libs/nitro/func_ov002_0229cd40.legacy.c').read_text()
+if hook.count('int unused0')!=1:raise ValueError('command hook')
+Path('build/command_hook.c').write_text(hook.replace('int unused0','void *unused0'))
