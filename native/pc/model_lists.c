@@ -70,7 +70,7 @@ void func_0200da18(Context *o, int idx) {
             }
         }
         if (o->f280) {
-            const unsigned *transform = ((const unsigned **)o->f280)[material];
+            const unsigned *transform = o->f280[material];
             if (transform) {
                 func_0208ea74(transform);
                 mode(2);

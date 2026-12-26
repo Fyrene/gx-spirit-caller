@@ -3,7 +3,7 @@
 static void check_materials(void)
 {
     Context m = {0};
-    const char bytes[] = "material";
+    char bytes[] = "material";
     Dst_0200b250 src = {.a=5, .h4=128, .h6=128, .w8=bytes, .w10=bytes+1};
     for (int i=0; i<8; ++i) {
         m.entries[i].index = -1;

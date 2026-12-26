@@ -173,3 +173,64 @@ int pc_load_card_command(PcCardObject *o) {
     o->state.pc += op == 0x42 ? 2 : 3;
     return 1;
 }
+
+extern unsigned Script_GetFrame(void);
+int func_02025880(const PcCardObject *o) {
+    if (o->flags & 4)
+        return !!(o->flags & 1024);
+    return o->target && o->target->active;
+}
+int pc_card_occluded(const PcCardObject *o) {
+    if (!(o->flags & 256))
+        return 0;
+    short index = (short)o->attributes[3];
+    return func_02025880(index < 0 ? o : related(index));
+}
+int pc_card_polygon(const PcCardObject *o) {
+    PcCardPool *g = &data_0219a8ec;
+    if (o->attributes[1] == 1) {
+        int id = g->ranges[1].first + (short)g->counter;
+        if ((short)++g->counter >= g->ranges[1].count)
+            g->counter = 0;
+        return id;
+    }
+    return o->attributes[1] == 2 ? g->ranges[2].first + (short)o->attributes[2] : 0;
+}
+int func_020265e4(PcCardObject *o) {
+    Context *p = o->target;
+    p->x = o->position.x + o->delta[1].x;
+    p->y = o->position.y + o->delta[1].y;
+    p->z = o->position.z + o->delta[1].z;
+    p->rx = (uint16_t)((unsigned)o->rotation.x << 4);
+    p->ry = (uint16_t)((unsigned)o->rotation.y << 4);
+    p->rz = (uint16_t)((unsigned)o->rotation.z << 4);
+    p->sx = o->scale.x;
+    p->sy = o->scale.y;
+    p->sz = o->scale.z;
+    p->f7c.b25 = !!(o->flags & 8);
+    p->f7c.id = pc_card_polygon(o);
+    p->f7c.b29 = !o->attributes[1];
+    int alpha = o->delta[0].x >> 4;
+    if (!(o->flags & 2) || pc_card_occluded(o))
+        alpha = 0;
+    if (alpha != 31)
+        p->f7c.alpha = alpha;
+    p->f60.b6 = alpha != 31;
+    unsigned stamp = Script_GetFrame();
+    int amount = o->delta[2].x >> 4;
+    if (amount != (short)o->attributes[0]) {
+        func_0200c428(p, 0, amount);
+        o->attributes[0] = amount;
+    }
+    o->parameters[2] = (int)stamp;
+    p->f60.b13 = !!(o->flags & 32);
+    if (p->f60.b13)
+        p->colors[0] = 0x7fff;
+    p->f7c.b30 = !!(o->flags & 64);
+    p->f60.b8 = !!(o->flags & (128 | 16));
+    p->f60.b4 = !!(o->flags & 512);
+    p->f60.b17 = o->flags >> 12;
+    p->f60.b7 = 1;
+    p->f7c.mode = !!(o->flags & 16);
+    return 1;
+}

@@ -281,7 +281,7 @@ int func_0200cf88(Context *o, int idx) {
                 }
             }
         }
-        if (((void **)o->f280) && ((void **)o->f280)[idx])
+        if (o->f280 && o->f280[idx])
             texgen = 3;
         else
             texgen = 1;

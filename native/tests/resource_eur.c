@@ -894,6 +894,56 @@ static void count_geometry(unsigned dma, const void *ptr, unsigned bytes) {
         abort();
     model_calls++;
 }
+static int check_model_controls(void) {
+    int used = duel_live_bytes(0);
+    Context o = {0};
+    uint16_t colors[] = {0x001f, 0x7c00};
+    DestEntry_0200b2f4 pal = {.f0 = (char *)colors, .f4 = 4};
+    o.model.f1c = &pal;
+    o.model.f28 = 1;
+    PcCardObject card = {
+        .target = &o, .flags = 0xa07a, .position = {{7, 9, 11}}, .rotation = {{-1, 4096, 2}}};
+    card.delta[0].x = 15 * 16;
+    card.delta[1].x = -5;
+    card.delta[2].x = 8 * 16;
+    CHECK(func_020265e4(&card) && o.x == 2 && o.y == 9 && o.z == 11 && o.rx == 65520 && o.ry == 0 &&
+          o.rz == 32);
+    CHECK(o.armed && colors[0] == 0x3dff && colors[1] == 0x7def && o.f7c.alpha == 15 &&
+          o.f60.b17 == 10 && o.colors[0] == 0x7fff);
+    card.delta[2].x = -8 * 16;
+    card.flags |= 256;
+    card.attributes[3] = UINT16_MAX;
+    o.active = 1;
+    CHECK(func_020265e4(&card) && colors[0] == 15 && colors[1] == 0x3c00 && !o.f7c.alpha);
+    CHECK(func_0200c428(&o, 0, 0) && colors[0] == 31 && colors[1] == 0x7c00);
+    CHECK(func_0200c558(&o) && !o.armed && !o.f274);
+    o.model.f1c = NULL;
+    CHECK(func_0200c65c(&o, -1, 1) && func_0200c65c(&o, 31, 0) && o.a == 0x7fffffff);
+    CHECK(func_0200c6ac(&o, 31, 1) && func_0200c6fc(&o, 4, 1) && func_0200c74c(&o, 0, 1));
+    CHECK(o.enabled == 0x80000000u && o.scale == 16 && o.hidden == 1);
+    CHECK(func_0200c6fc(&o, -1, 0) && !o.scale && o.enabled == 0x80000000u);
+    ModelMaterial *m = Task_PostLocked(2 * sizeof *m, 4, 0);
+    CHECK(m);
+    memset(m, 0, 2 * sizeof *m);
+    o.model.f00 = m;
+    CHECK(func_0200c79c(&o, 1, 10) && o.poly.ownlights && !m[1].light0 && m[1].light1 && !m[1].light2 &&
+          m[1].light3 && !m[0].light3);
+    CHECK(!func_0200c79c(&o, 2, 1) && func_0200c79c(&o, -1, 0) && !o.poly.ownlights);
+    unsigned matrices[2][16] = {{1}, {2}};
+    CHECK(func_0200c824(&o, 31, matrices[1]) && func_0200c824(&o, 0, matrices[0]));
+    CHECK(o.f280[31] == matrices[1] && o.f280[0] == matrices[0] && !o.f280[1] &&
+          !func_0200c824(&o, 32, NULL));
+    CHECK(func_0200ade8(&o) && duel_live_bytes(0) == used);
+    const int counts[3] = {4, 2, 3};
+    CHECK(func_02026f78(counts) && func_0202455c());
+    card.attributes[1] = 1;
+    CHECK(pc_card_polygon(&card) == 4 && pc_card_polygon(&card) == 5 && pc_card_polygon(&card) == 4);
+    card.attributes[1] = 2;
+    card.attributes[2] = 2;
+    CHECK(pc_card_polygon(&card) == 8);
+    puts("Model controls: independent masks, lights and host matrices OK");
+    return 0;
+}
 static int check_card_input(void) {
     extern int Script_InitShared(int), Script_GetSharedValue(int);
     unsigned n;
@@ -1315,6 +1365,7 @@ int main(int argc, char **argv) {
     CHECK(!check_g3());
     CHECK(!check_camera_script());
     CHECK(!check_models());
+    CHECK(!check_model_controls());
     CHECK(!check_card_input());
     CHECK(!check_pool());
     CHECK(!check_commands());

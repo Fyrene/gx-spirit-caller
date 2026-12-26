@@ -60,7 +60,7 @@ static int func_0200b250(Dst_0200b250 *dst, const Src_0200b250 *src, const char 
     return 1;
 }
 
-static int func_0200b2f4(DestEntry_0200b2f4 *dest, const SrcEntry_0200b2f4 *src, const char *base,
+static int func_0200b2f4(DestEntry_0200b2f4 *dest, const SrcEntry_0200b2f4 *src, char *base,
                          unsigned int count) {
     unsigned int i;
     for (i = 0; i < count; i++) {
@@ -124,7 +124,7 @@ static Result *func_0200b384(Source *s) {
             if (!d->f1c)
                 goto allocation_failed;
             func_0200b2f4(d->f1c, (const SrcEntry_0200b2f4 *)((const char *)s + s->f54),
-                          (const char *)s, s->f50);
+                          (char *)s, s->f50);
         }
         d->f04 = Task_PostLocked(s->f28 * sizeof(E8), 8, 0);
         if (!d->f04)

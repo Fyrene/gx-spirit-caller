@@ -5,7 +5,7 @@ typedef struct { char *v; int hi; } E8;
 typedef struct { int a; short h4,h6; int w8,wc,w10,w14,w18,w1c; } Src_0200b250;
 typedef struct { char a; char pad3[3]; short h4,h6; const char *w8; unsigned wc; const char *w10; unsigned w14,w18; int w1c; } Dst_0200b250;
 typedef struct { int field0,field4; } SrcEntry_0200b2f4;
-typedef struct { const char *f0; unsigned f4,f8; } DestEntry_0200b2f4;
+typedef struct { char *f0; unsigned f4,f8; } DestEntry_0200b2f4;
 typedef struct { void *f00,*f04,*f08,*f0c,*f10,*f14,*f18,*f1c; } Obj2;
 typedef struct { void *f00,*f04,*f08,*f0c,*f10,*f14,*f18,*f1c; int f20,f24,f28,f2c,f30; } Result;
 typedef struct { char pad[0x20]; int f20,f24,f28,f2c,f30,f34,f38,f3c,f40,f44,f48,f4c,f50,f54,f58,f5c; } Source;
@@ -49,7 +49,7 @@ typedef struct Context {
     };
     int index2;
     union {struct {unsigned mask,mask2;};struct {int global8,global10;};};
-    void *f274; int reserved278; union { void *f27c; struct Context *parent; }; void *f280;
+    void *f274; int reserved278; union { void *f27c; struct Context *parent; }; const unsigned **f280;
 #ifdef GX_DIRECT
     void *archive;
 #endif
