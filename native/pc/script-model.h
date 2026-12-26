@@ -1,7 +1,7 @@
 #pragma once
 #include <nitro/mi.h>
 
-typedef struct { const char *v; int hi; } E8;
+typedef struct { char *v; int hi; } E8;
 typedef struct { int a; short h4,h6; int w8,wc,w10,w14,w18,w1c; } Src_0200b250;
 typedef struct { char a; char pad3[3]; short h4,h6; const char *w8; unsigned wc; const char *w10; unsigned w14,w18; int w1c; } Dst_0200b250;
 typedef struct { int field0,field4; } SrcEntry_0200b2f4;

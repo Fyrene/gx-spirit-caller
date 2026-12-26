@@ -4,9 +4,17 @@
 
 /* Matrix loads emitted by the three SDK functions. 4x4 projection and
  * 4x3 view have separate storage. No polygon drawing happens here. */
+static _Thread_local int texture[16];
 static _Thread_local int projection[16],view[12],vectors[9],active_mode;
 void camera_load(int mode,const int *values,ptrdiff_t count) {
     if (mode==0 && count==16) memcpy(projection,values,sizeof projection);
+    else if (mode==3 && count==16) memcpy(texture,values,sizeof texture);
+    else if (mode==3 && count==12) {
+        for(int i=0;i<4;i++) {
+            memcpy(texture+i*4,values+i*3,3*sizeof(int));
+            texture[i*4+3]=i==3?4096:0;
+        }
+    }
     else if ((mode==1 || mode==2) && count==12) {
         memcpy(view,values,sizeof view);
         if (mode==2) memcpy(vectors,values,sizeof vectors);
@@ -17,7 +25,7 @@ void camera_load(int mode,const int *values,ptrdiff_t count) {
 const int *camera_projection(void) { return projection; }
 const int *camera_view(void) { return view; }
 
-static _Thread_local int texture[16];
+
 const int *camera_texture(void) { return texture; }
 void camera_identity(int mode) {
     int *m=mode==0 ? projection : mode==3 ? texture : NULL;

@@ -21,7 +21,8 @@ typedef struct {
 typedef struct {
     char prefix[0x41];
     signed char parent, child;
-    char pad[5];
+    signed char visible;
+    short count, start;
     NodePose pose;
 } ModelNode;
 typedef struct {
@@ -86,3 +87,12 @@ typedef struct {
     short start, end, duration, elapsed;
 } FadeState;
 extern FadeState data_02186a58;
+
+typedef struct {
+    char pad[0x40];
+    signed char light0, light1, light2, light3, cull, alpha, b46, palette, texture, b49, b4a;
+    signed char rgb[12];
+    char end;
+} ModelMaterial;
+int func_0200cf88(Context *,int);
+void func_0200da18(Context *,int);

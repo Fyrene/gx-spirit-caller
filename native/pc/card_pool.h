@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 typedef struct {
-    uint16_t first, field, padding, limit;
+    uint16_t first, field, ambient, limit;
     unsigned flags;
     int count;
     unsigned reserved;

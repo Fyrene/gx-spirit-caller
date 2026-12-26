@@ -722,7 +722,7 @@ static int check_scripts(const char *path, const char *invalid) {
     return 0;
 }
 #include "model_loader.h"
-static int duel_model_check(const void *data, size_t bytes) {
+static int duel_model_check(void *data, size_t bytes) {
     const Source *s = data;
     const char *p = data;
     Result *d = duel_model_open(data, bytes);
@@ -839,7 +839,56 @@ static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
     gObject3dState = (PcObject3dState){0};
     return 0;
 }
+#include "model_instance.h"
+static unsigned submissions, lists_sent, submitted_bytes;
+static const u8 *model_start;
+static size_t model_size;
+static unsigned display_crc = ~0u;
+static void check_list(unsigned dma, const void *data, unsigned bytes) {
+    const u8 *p = data;
+    if (dma != 3 || !bytes || p < model_start || p > model_start + model_size ||
+        bytes > model_size - (p - model_start))
+        abort();
+    for (unsigned i = 0; i < bytes; i++) {
+        display_crc ^= p[i];
+        for (int j = 0; j < 8; j++)
+            display_crc = (display_crc >> 1) ^ ((0u - (display_crc & 1)) & 0xedb88320u);
+    }
+    submissions++;
+    submitted_bytes += bytes;
+}
+static int check_instance(u8 *p, size_t n) {
+    Context o = {0};
+    gObject3dState = (PcObject3dState){.count = 1, .limit = 64, .objects = &o};
+    Result *model = duel_model_open(p, n);
+    CHECK(model);
+    CHECK(func_0200eea8(model) == &o);
+    CHECK(o.on && o.live && o.self == &o && o.draw && o.release && !Object3d_FindFree());
+    Task_InvokeLocked(model);
+    unsigned transfers = 0;
+    while (o.active) {
+        CHECK(func_02010b08() && ++transfers <= 256);
+    }
+    CHECK(!o.refs);
+    model_start = p;
+    model_size = n;
+    submissions = 0;
+    pc_bind_geometry(check_list);
+    Object3d_Draw();
+    pc_bind_geometry(NULL);
+    lists_sent += submissions;
+    CHECK(func_0200f01c(&o));
+    for (int i = 0; i < 3; i++) {
+        Object3d_Update();
+        CHECK(o.on == (i < 2));
+    }
+    CHECK(Object3d_FindFree() == &o);
+    gObject3dState = (PcObject3dState){0};
+    return 0;
+}
 static int check_models(void) {
+    CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
+    CHECK(func_02010f84(0, 0) && func_02010f84(1, 1));
     unsigned tally[4] = {0};
     char path[64], previous[64] = {0}, member[136];
     unsigned archives = 0, models = 0, files = 0, size, crc;
@@ -859,7 +908,7 @@ static int check_models(void) {
         size_t length = duel_block_length(buf), n;
         CHECK(length > 16 && !duel_arc_member(buf, length - 1, member, &n));
         CHECK(!duel_arc_member(buf, length, "ARC:/missing.file", &n));
-        const unsigned char *p = duel_arc_member(buf, length, member, &n);
+        unsigned char *p = duel_arc_member(buf, length, member, &n);
         CHECK(p && size == n);
         unsigned actual = ~0u;
         for (size_t i = 0; i < n; i++) {
@@ -872,6 +921,10 @@ static int check_models(void) {
         CHECK(!duel_model_open(p, n < 95 ? n : 95));
         if (n >= 4 && !memcmp(p, "YIMD", 4)) {
             CHECK(duel_model_check(p, n));
+            if (check_instance(p, n)) {
+                fprintf(stderr, "model %s\n", path);
+                return 1;
+            }
             models++;
         } else {
             CHECK(!duel_model_open(p, n));
@@ -886,6 +939,9 @@ static int check_models(void) {
     CHECK(archives == 362 && files == 918 && models == 362 && duel_live_bytes(0) == baseline);
     CHECK(tally[0] == 261 && tally[1] == 74 && tally[2] == 189 && tally[3] == 32);
     puts("EUR 556 animations: decode, first update and release OK");
+    printf("EUR original GX callback %u lists %u bytes CRC %08x\n", lists_sent, submitted_bytes,
+           ~display_crc);
+    CHECK(lists_sent == 2548 && submitted_bytes == 3733188 && ~display_crc == 0x32f73fea);
     puts("EUR 362 NARC archives, 918 payload CRCs, 362 decoded YIMD models and cleanup OK");
     return 0;
 }

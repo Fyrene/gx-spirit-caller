@@ -20,14 +20,14 @@ typedef struct {
 typedef struct {
     Header *file;
     Block *fat, *fnt;
-    const char *image;
+    char *image;
     unsigned bytes;
 } Archive;
 static int func_0207dd20(Archive *self, const char *name, Header *file, size_t length) {
     Block *fat = 0;
     Block *fnt = 0;
     Block *img = 0;
-    const char *image;
+    char *image;
     int i;
     Block *block;
     if (!file || ((uintptr_t)file & 3) || !self || !name || strcmp(name, "ARC") ||
@@ -62,14 +62,14 @@ static int func_0207dd20(Archive *self, const char *name, Header *file, size_t l
     self->bytes = img->size - 8;
     self->file = file;
     self->fat = fat;
-    image = (const char *)img + 8;
-    self->image = (char *)image;
+    image = (char *)img + 8;
+    self->image = image;
     return 1;
 }
 
 /* The effect namespace has a single directory. Never treat an offset
  * in the file name table or file allocation table as a host pointer. */
-static const void *member(const Archive *a, const char *name, size_t *length) {
+static void *member(const Archive *a, const char *name, size_t *length) {
     const unsigned char *p = (const unsigned char *)a->fnt + 16;
     const unsigned char *end = (const unsigned char *)a->fnt + a->fnt->size;
     const unsigned char *fat = (const unsigned char *)a->fat + 12;
@@ -93,7 +93,7 @@ static const void *member(const Archive *a, const char *name, size_t *length) {
     return NULL;
 }
 
-const void *duel_arc_member(void *file, size_t size, const char *path, size_t *length) {
+void *duel_arc_member(void *file, size_t size, const char *path, size_t *length) {
     Archive a;
     if (!length || !path || strncmp(path, "ARC:/", 5))
         return NULL;

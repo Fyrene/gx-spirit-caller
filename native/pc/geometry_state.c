@@ -10,7 +10,7 @@ extern unsigned char host_io[8192];
 
 void G3_LoadMtx43(const void *matrix) {
     unsigned mode = host_io[0x440] & 3u;
-    if (mode != 1 && mode != 2)
+    if (mode != 1 && mode != 2 && mode != 3)
         abort();
     camera_load(mode, matrix, 12);
 }
