@@ -8,8 +8,10 @@
 extern PcCommandQueue data_ov002_022ce950;
 #define REQUIRE(expr) do { if (!(expr)) { fprintf(stderr, "EUR forward line %d\n", __LINE__); return 1; } } while (0)
 
+#include "resolver_transfer.inc"
+
 int check_resolver_forward(void) {
-    static const struct { u16 id, mode; } cases[] = {
+    static const struct ResolverCase { u16 id, mode; } cases[] = {
         {0x1a6c,3},{0x12bb,1},{0x1a38,0},{0x1944,0},{0x1a1a,0},{0x1768,0},
         {0x166a,0},{0x15a5,0},{0x1817,1},{0x14de,3},{0x12ba,0},{0x1546,0},
         {0x1421,3},{0x167b,0},{0x12d2,0},{0x12da,0},{0x138d,0},{0x14fd,2},
@@ -18,6 +20,17 @@ int check_resolver_forward(void) {
         {0x17d7,1},{0x15dc,1},{0x1968,2},{0x19c2,1},{0x1a1c,1},{0x1a98,0},
         {0x1710,0}
     };
+    static const struct ResolverCase transfers[] = {
+        {0x169d,3},{0x1518,0},{0x1406,0},{0x16e0,0},{0x192f,0},{0x192e,0},
+        {0x16e2,0},{0x1686,1},{0x14ee,0},{0x17b0,0},{0x1474,0},{0x1b24,0},
+        {0x19dd,0},{0x17f6,0},{0x19db,0},{0x1b1c,1},{0x1946,2},{0x1945,0},
+        {0x1885,0},{0x15f3,0},{0x16b9,3},{0x19df,0},{0x1922,0},{0x1388,1},
+        {0x10a6,1},{0x114f,2},{0x11a0,3},{0x139d,2},{0x135c,0},{0x1363,0},
+        {0x1594,2},{0x1531,1},{0x15e0,3},{0x161f,1},{0x16c9,3},{0x1796,2},
+        {0x19ec,0}
+    };
+    const unsigned first = sizeof cases / sizeof *cases;
+    const unsigned total = first + sizeof transfers / sizeof *transfers;
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -31,8 +44,9 @@ int check_resolver_forward(void) {
     PcCommandQueue old_queue = *q;
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = 1 - side;
-        for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
-            unsigned id = cases[i].id;
+        for (unsigned i = 0; i < total; ++i) {
+            struct ResolverCase item = i < first ? cases[i] : transfers[i - first];
+            unsigned id = item.id;
             memset(d, 0, sizeof *d);
             memset(events, 0, sizeof *events);
             *menu = old_menu;
@@ -44,10 +58,14 @@ int check_resolver_forward(void) {
             gOv002_Battle = (Ov002Battle){.player = side, .other = other, .slot = 2, .otherSlot = 2};
             PcTrigger *t = &events->entries[32], *prev = t - 1;
             *t = (PcTrigger){.id = id, .side = side, .slot = 2, .index = 6 + side,
-                             .mode = cases[i].mode};
+                             .mode = item.mode};
             *prev = (PcTrigger){.id = 5019, .side = other, .slot = 2, .index = 6 + other};
             const PcEffect *e = func_ov002_02257464(t);
             REQUIRE(e && e->resolve != Resolve_None);
+            if (i >= first) {
+                REQUIRE(!check_transfer(t, prev));
+                continue;
+            }
             if (id == 0x1421) {
                 t->target_slots[0] = 1;
                 d->players[side].slots[2] = (Ov002Slot){.active = 1,
@@ -103,7 +121,7 @@ int check_resolver_forward(void) {
     *menu = old_menu;
     *slider = old_slider;
     data_ov002_022cd300 = selection;
-    puts("EUR forwarding: 36 effects, both sides OK");
+    puts("EUR forwarding and transfers: 73 effects, 74 cases, both sides OK");
     return 0;
 }
 #undef REQUIRE

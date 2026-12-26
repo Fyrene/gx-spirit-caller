@@ -44,6 +44,10 @@ def audit(target, names, chain):
     support = """
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
     links/destroy_slot Ov002_TryDestroySlot func_ov002_0220e518
+    Ov002_CountMonstersInDeck Ov002_CountOwnedOnFieldAndInGrave Ov002_QueueRemoveFromPlayByDeckId
+    Ov002_QueueRemoveFromPlayInBattleBuffer Ov002_QueueRemoveFromPlayOrSendToGrave
+    links/Ov002_QueueMoveCopyDeckToGrave links/Ov002_QueueMoveCopyDeckToHand
+    func_ov002_021ba748 func_ov002_021e16a4 links/transfer
     Ov002_QueueMoveCopyHandToDeck func_ov002_0220e650 func_ov002_0226aef0 func_ov002_0226afb4
     links/Ov002_GetGravePositionByWord links/func_ov002_021d7d0c links/func_ov002_021d5d48 links/return_slots
     Ov002_QueueMoveCopyGraveToDeck Ov002_QueueRemoveFromPlayByDeckCopy
@@ -67,6 +71,8 @@ def audit(target, names, chain):
                'data_ov002_022cdc88': bss['data_ov002_022ce288'] - 0x600,
                'data_ov002_022cf26c': duel + 0x100, 'data_ov002_022cf288': duel + 0x11c,
                'data_ov002_022d0e6c': duel + 0x1d00,
+               'data_ov002_022d0250': duel + 0x10e4,
+               'gOv002_SavedBattleSlots': bss['gOv002_Battle'] + 0xc4,
                'data_ov002_022cd42c': bss['gOv002_Battle'] + 56,
                'data_ov002_022cd424': bss['gOv002_Battle'] + 48,
                'gOv002_BattleSides': bss['gOv002_Battle'] + 44,

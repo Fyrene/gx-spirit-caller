@@ -1357,7 +1357,16 @@ texte des menus. Ses 37 cas vérifient notamment les trois listes de jetons
 de la carte. Les cas qui s’arrêtent sur une condition initiale ne couvrent
 pas la suite de l’effet.
 
-Les 336 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le onzième lot ajoute 37 résolveurs pour 62 entrées. Seize utilisent
+directement les sources originales. Les autres conservent les pointeurs
+de carte, de cible et de déclencheur à leur largeur native. La sélection
+dans une liste reste un indice entier. Les tests de transfert couvrent
+notamment trois cartes distinctes d’Ojamagic suivies d’un mélange, le
+retrait de Strike Ninja et le passage du paquet au cimetière après une
+réponse de sélection. Ces tests appellent le moteur avec des états
+préparés. Ils ne mesurent pas la fréquence de ces effets en campagne.
+
+Les 373 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

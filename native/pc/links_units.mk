@@ -85,3 +85,7 @@ frame_units += func_ov002_0226b194 func_ov002_0226b204
 frame_units += func_ov002_0226b0d0
 frame_units += Ov002_QueueMoveCopyHandToDeck func_ov002_0220e650 func_ov002_0226aef0 func_ov002_0226afb4
 frame_units += links/Ov002_GetGravePositionByWord links/func_ov002_021d7d0c links/func_ov002_021d5d48 links/return_slots
+frame_units += Ov002_CountMonstersInDeck Ov002_CountOwnedOnFieldAndInGrave Ov002_QueueRemoveFromPlayByDeckId
+frame_units += Ov002_QueueRemoveFromPlayInBattleBuffer Ov002_QueueRemoveFromPlayOrSendToGrave
+frame_units += links/Ov002_QueueMoveCopyDeckToGrave links/Ov002_QueueMoveCopyDeckToHand
+frame_units += func_ov002_021ba748 func_ov002_021e16a4 links/transfer
