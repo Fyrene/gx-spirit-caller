@@ -590,8 +590,8 @@ Les vues de métadonnées de sprites empruntent la mémoire du fichier.
 ### Scripts et ouverture du duel en C direct
 
 La commande script_pack.py prépare uniquement build/pc-scripts.bin
-depuis la ROM privée. Ce fichier de 150 712 octets reste local. Le lecteur
-C valide le CRC, les 3 550 sites de relocalisation et les bornes des
+depuis la ROM privée. Ce fichier de 159 384 octets reste local. Le lecteur
+C valide le CRC, les 3 886 sites de relocalisation et les bornes des
 tables avant de publier les références. Les 81 emplacements correspondent
 aux deux scripts initiaux, aux 78 références d’effets dont deux vides et
 à la vue de carte. Les tests de ressources distinguent un opérande valide
@@ -745,7 +745,7 @@ La dernière comparaison des sept séquences complètes date de a33c25e6d
 sur le parcours mixte. Les tests directs comparent séparément les deux
 instantanés de l’ouverture à la référence EUR.
 
-## Boucle 0229a98c au jalon 57fe63c3c
+## Boucle 0229a98c au jalon a7af67df7
 
 Les deux cibles suivantes utilisent les mêmes archives que les tests EUR.
 
@@ -755,9 +755,9 @@ make -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" test-re
 ```
 
 Depuis 7ded957a8, le nombre d’objets atteints depuis la boucle passe de
-681 à 2 822. Les deux liaisons signalent encore trois symboles du jeu
-sur les 186 manquants au départ. Il reste la mise à jour des menus
-022a215c, le gestionnaire des messages 022b595c et G3_SwapBuffers.
+681 à 2 837. Les deux liaisons signalent encore deux symboles du jeu
+sur les 186 manquants au départ. Il reste le gestionnaire des messages
+022b595c et G3_SwapBuffers.
 Ces fonctions peuvent appeler à leur tour d’autres fournisseurs absents.
 La liaison de test PE signale aussi WinMain. Le PE pc-check.exe est
 un programme de test. La branche directe ne lance pas encore le jeu.
@@ -794,3 +794,34 @@ Les sept séquences de référence du parcours mixte restent datées de
 a33c25e6d. Aucune nouvelle exécution de ce parcours avec transformation
 de sources au build. Le premier tour jouable et l’attaque par les entrées
 du jeu restent à établir.
+
+### Menus, messages et scripts des effets
+
+Depuis le changement beb13bb42, régénérer le fichier de données local
+avec la commande suivante avant de lancer test-resources et
+test-resources-windows.
+
+```sh
+python3 -B script_pack.py "$ROM"
+```
+
+Les scripts passent parfois au bloc suivant sans saut. Les seules
+relocalisations laissaient 92 intervalles absents. Le sixième élément
+d'une liste menait ainsi à un mot nul au lieu du test à 020d4080.
+La préparation vérifie maintenant chaque octet entre 020ce438 inclus et
+020e0e70 exclu dans l'image EUR décompressée. Le CRC du paquet est
+9ea36295. Les 336 sites supplémentaires complètent les 3 550 précédents.
+
+Les essais isolés chargent les tables de cartes et les deux scripts du
+plateau. Les modes 3 à 11, 13, 14, 16, 18 à 20 et 22 à 25 attendent la
+fermeture demandée par les scripts. Les transferts sont vidés entre
+mises à jour. Les listes de cinq et six cartes se terminent après 243
+et 288 mises à jour. Le second cas réutilise trois chemins de textures.
+Ces durées mesurées sous Linux et Wine restent à comparer à la DS.
+
+Le test du menu 022a215c parcourt les deux réponses au clavier et
+le décompte des récompenses avec un résultat imposé dans le test.
+Il atteint 19 lignes et 773 DP. Pour les lignes de continuation, le jeu EUR
+lit un indice non signé à 022a2260. Avec le bit 0x8000, la mise à jour
+sort de la sauvegarde et atteint le tampon audio. Le port marque uniquement
+les lignes principales. Cet écart volontaire évite une écriture hors limites.
