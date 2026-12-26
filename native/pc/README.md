@@ -1797,3 +1797,25 @@ DWC avec leur CRC. Le test de codec séparé lit les 6 924 octets capturés
 pendant l'écriture DS et reproduit les deux blocs compressés de 1 140
 octets à l'identique. Aucun octet de la sortie DS ne sert à corriger
 la partie native.
+
+### Effets courts de la ROM EUR
+
+Avec le même exécutable et les mêmes arguments, définir `GX_TEST_SFX=1`
+dans le processus du jeu pour activer la sortie WinMM. Par défaut le jeu
+reste silencieux. L'ouverture du périphérique est obligatoire si l'option
+est activée. Le gestionnaire de sons conserve ses 24 voix d'effets. Il
+emprunte les données SDAT de la ROM ouverte, en vérifie les références
+SSAR, SBNK et SWAR et décode l'ADPCM à la demande. Le thread de la fenêtre
+alimente quatre blocs de 256 échantillons mono à 22 050 Hz. Un blocage du
+rendu peut donc couper le son.
+
+Depuis native avec ROM, WINCC, WINAR et Wine configurés comme ci-dessus,
+`make -f tests/effect_audio.mk effect-audio` teste le mélange hors ligne
+sur les deux cibles. `make -f tests/effect_audio.mk effect-device` ouvre,
+alimente en silence et ferme le périphérique deux fois sous Wine.
+
+Le test de régression couvre 101 des 156 effets, puis deux voix superposées,
+une variation de hauteur et un fondu. Les boucles, les séquences complexes et
+les musiques restent indisponibles. L'empreinte PCM compare les deux builds
+du port. Elle ne mesure pas la fidélité au son de la console. L'enveloppe,
+le volume, le changement de hauteur et leur chronologie restent à comparer.

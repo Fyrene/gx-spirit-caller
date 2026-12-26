@@ -135,3 +135,4 @@ $(OUT)/host/Ov000_StopEffect.o $(OUT)/win64/Ov000_StopEffect.o: CPPFLAGS += -inc
 main_pc += Ov000_CmdWindow Ov000_CmdWinWait Ov000_CmdPlaySE Ov000_CmdStopSE
 main_pc += Ov000_CmdMoveToStructure Ov000_CmdWaitMoveToStructure Ov000_CmdStopMapWin
 main_pc += SysWork_ClearField0x810
+main_pc += effect_audio

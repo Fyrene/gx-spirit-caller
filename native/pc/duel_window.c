@@ -10,6 +10,8 @@
 #include "story_scene.h"
 #include "save/backup.h"
 #include <string.h>
+#include "effect_audio.h"
+#include "effect_output.h"
 extern Ov002Duel data_ov002_022cf16c;
 
 static PcScreen sub;
@@ -19,7 +21,7 @@ static unsigned keys;
 static int touched, tx, ty, quit;
 static BITMAPINFO format;
 
-/* This development window runs without audio. Report an unavailable
+/* With output disabled, report an unavailable
  * voice to the real sound manager instead of claiming playback. */
 static PcVoice *no_output(const PcSoundRecord *r, unsigned k, int i, int v, int f) {
     (void)r;
@@ -147,7 +149,7 @@ static HWND create_window(void) {
     DWORD style = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     if (!AdjustWindowRect(&rect, style, FALSE))
         return NULL;
-    return CreateWindowA(wc.lpszClassName, "GX Spirit Caller | duel EUR | sans audio",
+    return CreateWindowA(wc.lpszClassName, "GX Spirit Caller | duel EUR",
                          style | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left,
                          rect.bottom - rect.top, NULL, NULL, instance, NULL);
 }
@@ -175,13 +177,28 @@ int main(int argc, char **argv) {
         fputs("Cannot create exclusive test backup. Use a new filename.\n", stderr);
         return 3;
     }
-    fprintf(stderr, "Experimental campaign mode %d, no audio, test backup %s.\n",
+    fprintf(stderr, "Experimental campaign mode %d, test backup %s.\n",
             pc_scene_mode(), target ? "enabled" : "off");
     fputs("Z/X, arrows, Enter, Backspace, W/Q, S/A. Esc "
           "exits.\n",
           stderr);
-    PcSoundDriver muted = {no_output, invalid_voice, no_defer, no_busy, invalid_voice};
-    if (!pc_begin_duel(muted))
+    PcSoundDriver driver = {no_output, invalid_voice, no_defer, no_busy, invalid_voice};
+    const char *option = getenv("GX_TEST_SFX");
+    int effects = option && !strcmp(option, "1");
+    if (effects) {
+        void *sdat = func_02006c0c("sound/sound_data.sdat", 4, 0);
+        if (!sdat || !pc_effect_attach(sdat, card_length(sdat)) || !pc_output_open()) {
+            fputs("Cannot open EUR effect audio\n", stderr);
+            return 4;
+        }
+        if (atexit(pc_output_close)) {
+            pc_output_close();
+            return 4;
+        }
+        driver = pc_effect_driver();
+    }
+    fputs(effects ? "One-shot effects only\n" : "Audio disabled\n", stderr);
+    if (!pc_begin_duel(driver))
         return 4;
     HWND win = create_window();
     if (!win) {
@@ -249,7 +266,7 @@ int main(int argc, char **argv) {
             }
         InvalidateRect(win, NULL, FALSE);
         UpdateWindow(win);
-        if (!pc_finish_tick()) {
+        if (!pc_finish_tick() || (effects && !pc_output_pump())) {
             quit = 2;
             break;
         }

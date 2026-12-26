@@ -137,9 +137,10 @@ $(OUT)/win64/first-shuffle.exe: $(OUT)/win64/first_shuffle.o $(OUT)/win64/libgxp
 
 .PHONY: duel-windows
 duel-windows: $(OUT)/win64/gx-duel.exe
-$(OUT)/win64/gx-duel.exe: $(OUT)/win64/duel_window.o $(OUT)/win64/libgxpc.a
-	$(WINCC) $(LDFLAGS) $^ -lm -luser32 -lgdi32 -o $@
+$(OUT)/win64/gx-duel.exe: $(OUT)/win64/duel_window.o $(OUT)/win64/effect_output.o $(OUT)/win64/libgxpc.a
+	$(WINCC) $(LDFLAGS) $^ -lm -luser32 -lgdi32 -lwinmm -o $@
 -include $(OUT)/win64/duel_window.d
+-include $(OUT)/win64/effect_output.d
 
 .PHONY: test-window-keys
 $(OUT)/win64/window-keys.exe: tests/window_keys.c
