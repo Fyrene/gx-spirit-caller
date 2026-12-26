@@ -12,7 +12,6 @@ typedef struct { u16 value:13,rest:3; u16 other; } Card;
 typedef struct { signed char f0,p1,p2,p3; short f4,f6,f8; Bits fa; int fc,f10; } Entry;
 typedef struct { Entry first,second; Bits bits; short count; } state_t;
 typedef struct { char pad[0xa4]; int count; } Obj;
-typedef struct { char pad[0x5a0]; u16 entries[10]; int count,active,selected,timer; } State;
 struct state_ov002_022b3720_t;
 struct AEObj;
 struct TextState;
@@ -37,9 +36,7 @@ extern void func_ov002_022a60f4(char *,int,int,int);
 extern void *func_ov002_022a6324(char *,int,int,int);
 extern void func_ov002_022a63d0(char *,int,Bits *),func_ov002_022a6480(void *,Bits *),func_ov002_022a6500(char *,int,Bits *,Bits *),func_ov002_022a6860(char *,int,Bits *,Bits *),func_ov002_022a68ec(char *,Bits *,Bits *);
 extern void func_ov002_022a6c34(Obj *,int,int,int);
-extern void func_ov002_022a7e00(State *,int,int,int,int),func_ov002_022a7f54(State *,int,int,int,int);
-extern void func_ov002_022a822c(char *);
-extern void func_ov002_022a8084(char *,int,int,int),func_ov002_022a8190(char *,int),func_ov002_022a82d4(char *,int),func_ov002_022aab4c(char *,int);
+extern void func_ov002_022a82d4(char *,int),func_ov002_022aab4c(char *,int);
 extern void func_ov002_022ac2fc(struct TextState *,int),func_ov002_022ae9c0(struct AEObj *,u16),func_ov002_022b005c(void *,int,int);
 extern void func_ov002_022b3720(struct state_ov002_022b3720_t *,int,int),func_ov002_022b3760(int *,int,int);
 static BoardCard message_card(Bits b) {
@@ -99,17 +96,17 @@ int func_ov002_0229ade0(int command, int first, int second, int third) {
  case 10: BOARD.phase=3; return 1;
  case 11: { int a=args.values[0]; int *b=&args.values[1],*c=&args.values[2]; BOARD.phase=2; if(BOARD.slot<0) BOARD.ticks=0; { int t=BOARD.ticks; BOARD.ticks=t>=128?128:t; } BOARD.slot=a; SELECT(BOARD.player,BOARD.slot,0); if(*c>=0) func_ov002_022a8668(&BOARD,*b,*c); return 1; }
  case 3: func_ov002_022ae9c0((void *)data_ov002_022d1a9c,1); func_ov002_022a822c(BASE); func_ov002_022a82d4(BASE,1); return 1;
- case 40: case 43: { int *x=&args.values[0],*y=&args.values[1]; unsigned int packed=args.values[2]; u16 value=packed>>16; u16 result=Ov002_FindCard((u16)packed)>>16; if(command!=43)value=result; func_ov002_022a7e00((State *)BASE,*x,*y,value,command==43); return 1; }
+ case 40: case 43: { int *x=&args.values[0],*y=&args.values[1]; unsigned int packed=args.values[2]; u16 value=packed>>16; u16 result=Ov002_FindCard((u16)packed)>>16; if(command!=43)value=result; func_ov002_022a7e00(&BOARD.marks,*x,*y,value,command==43); return 1; }
  case 41: case 44: I(BASE,0x5b4)=0; return 1;
  case 42: case 45: { int *x=&args.values[0],*y=&args.values[1]; unsigned int packed=args.values[2]; int value=(u16)(packed>>16); int result=(u16)(Ov002_FindCard((u16)packed)>>16);
   if(command!=45)value=result;
-  func_ov002_022a7f54((State *)BASE,*x,*y,value,command==45); SELECT(*x,*y,result);
+  func_ov002_022a7f54(&BOARD.marks,*x,*y,value,command==45); SELECT(*x,*y,result);
   int side=*x,slot=*y; SETPOS(commonDst,0,0,0); SETPOS(b42s,side,slot,result); func_ov002_022b8430(MSG,message_card(b42s),message_card(commonDst)); MESSAGE(7,command==45); return 1; }
  case 39: { int *x=&args.values[0],*y=&args.values[1]; int i; for(i=0;i<5;i++) if((*y>>i)&1) { Entry *p=func_ov002_022a6324(BASE,*x,0,i); if(p && p->f0) { p->fc=Ov002_GetRawCardIdAt(*x,i,0); p->f10=32; } } SELECT(*x,2,0); MESSAGE(22,(u16)*x|((unsigned)(u16)*y<<16)); return 1; }
  case 49: { int a=(int)args.values[0],b=(int)args.values[1],c=(int)args.values[2]; func_ov002_0229f9a4((void *)data_ov002_022d11bc,a,(uint32_t)b,c); return 1; }
  case 50: { int *a=&args.values[0]; func_ov002_022ac2fc((void *)data_ov002_022d11bc,a[1]); return 1; }
- case 46: { int a=(int)args.values[0],b=(int)args.values[1],c=(int)args.values[2]; func_ov002_022a8084(BASE,a,b,c); return 1; }
- case 47: { int *x=&args.values[0],*y=&args.values[1]; SELECT(*x,*y,0); func_ov002_022a8190(BASE,args.values[2]); MODE(5,5); return 1; }
+ case 46: { int a=(int)args.values[0],b=(int)args.values[1],c=(int)args.values[2]; func_ov002_022a8084(&BOARD,a,b,c); return 1; }
+ case 47: { int *x=&args.values[0],*y=&args.values[1]; SELECT(*x,*y,0); func_ov002_022a8190(&BOARD,args.values[2]); MODE(5,5); return 1; }
  case 19: { int a=(int)args.values[0]; SELECT(a,13,0); MESSAGE(20,0); return 1; }
  case 21: { int a=(int)args.values[0],b=(int)args.values[1]; Entry *p=func_ov002_022a6324(BASE,a,b,0); b21=p->fa; Bits *pos=&b21; pos->d^=1; func_ov002_022a6480(BASE,pos); return 1; }
  case 16: { int a=(int)args.values[0]; I(data_ov002_022d17f0+a*0xcc,0xb4)=16; MESSAGE(21,a); return 1; }
