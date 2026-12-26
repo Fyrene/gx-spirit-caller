@@ -41,7 +41,7 @@ frame_units += func_ov002_02256084 func_ov002_022562f0 func_ov002_022563f0
 frame_units += func_ov002_022564dc func_ov002_022565c4 func_ov002_02256720
 frame_units += func_ov002_0225680c func_ov002_022568a8 func_ov002_02256a50
 frame_units += func_ov002_02256ac8 func_ov002_02256bd8 func_ov002_02256cf0
-frame_units += func_ov002_02256e1c func_ov002_0225702c func_ov002_02259774
+frame_units += func_ov002_02256e1c func_ov002_0225702c pick/func_ov002_02259774
 
 # func_ov002_0229
 frame_units += func_ov002_0229cd5c func_ov002_0229d184 func_ov002_0229d2ec

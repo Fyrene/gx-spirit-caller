@@ -9,7 +9,7 @@ extern void func_ov002_021ae400(int,int);
 extern int func_ov002_021ae664(int);
 extern void func_ov002_021deb28(int,int);
 extern void func_ov002_022592ec(int);
-extern void Ov002_AiPickTarget(int,int,int (*)(int,int,int));
+#include "../pick/target.h"
 extern int Ov002_FilterAttackTribute(int,int,int);
 extern int Ov002_RecheckAttackChoices(void);
 extern void func_ov002_0226b22c(int,int,int,int);

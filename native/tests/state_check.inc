@@ -8,6 +8,11 @@ extern int func_ov002_022537f8(void);
 extern int func_ov002_02256108(void);
 extern int func_ov002_0228dbe4(int, int);
 
+extern int func_ov002_022647c8(int);
+extern int func_ov002_022648c8(int);
+extern int func_ov002_021b3e5c(int, int, int, int);
+extern int func_ov002_021b3e94(int, int, int, int);
+
 static int check_state_providers(Ov002Duel *d, LegacyEvents *events)
 {
     const Ov002Battle old_battle = gOv002_Battle;
@@ -25,6 +30,20 @@ static int check_state_providers(Ov002Duel *d, LegacyEvents *events)
     for (int side = 0; side < 2; ++side) {
         memset(d, 0, sizeof *d);
         Ov002Player *p = &d->players[side];
+        d->battleStep = 77;
+        d->unk1d24 = 99;
+        VERIFY(func_ov002_022647c8(side) && d->scanIndex == 2);
+        d->scanIndex = 1;
+        VERIFY(func_ov002_022648c8(side) && d->scanIndex == 2);
+        VERIFY(d->unk1d24 == 99 && d->battleStep == 77);
+        p->slots[11].chain = 6;
+        d->nodes[6] = (Ov002Node){.kind=2, .pair=0x17b0, .value=4, .next=7};
+        d->nodes[7] = (Ov002Node){.kind=1, .pair=0x17b0, .value=4, .next=8};
+        d->nodes[8] = (Ov002Node){.kind=6, .pair=0x17b0, .value=4};
+        VERIFY(func_ov002_021b3e5c(side,11,0x17b0,1) == 1);
+        VERIFY(func_ov002_021b3e94(side,11,0x17b0,4) == 2);
+        VERIFY(!func_ov002_021b3e94(1-side,11,0x17b0,4));
+        p->slots[11].chain = 0;
         q->count = 0;
         for (int repeat = 0; repeat < 2; ++repeat) {
             Ov002_QueueSetDuelFlag(2, 1);
