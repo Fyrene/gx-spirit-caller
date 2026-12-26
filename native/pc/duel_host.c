@@ -124,6 +124,11 @@ int pc_begin_duel(PcSoundDriver sound) {
     pc_reset_vblank_clock();
     pc_reset_display();
     pc_reset_duel_scene();
+    if (pc_scene_mode() == 2 && pc_current_scene() == Ov018_RunTitleScene) {
+        campaign_loaded = 1;
+        Touch_Init();
+        return 1;
+    }
     /* GXS1 can reconstruct the encounter, but lacks map state for a return. */
     campaign_loaded = (pc_scene_mode() == 4 && pc_current_scene() == Ov011_RunMapScene) ||
                       (pc_scene_mode() == 6 && pc_current_scene() == Ov012_RunRoomScene);
@@ -164,6 +169,13 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         return 1;
     if (!overlay_step) {
         SceneStep current = pc_current_scene();
+        if (current == Ov018_RunTitleScene) {
+            if (current() && !pc_finish_title()) {
+                fputs("Unsupported title exit\n", stderr);
+                abort();
+            }
+            return 0;
+        }
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene) {
             if (current() && !pc_finish_map_exit()) {
                 fprintf(stderr, "Unsupported map exit %d, choice %d\n",
@@ -225,6 +237,8 @@ int pc_end_duel(void) {
         if (pc_current_scene() == Ov003_RunJankenScene && gOv003_SceneState.scene.step)
             Ov003_FinishJanken();
         done = 1;
+        if (pc_current_scene() == Ov018_RunTitleScene && gSharedState.step > 0 && gSharedState.step <= 5)
+            pc_release_title();
         if (pc_current_scene() == Ov011_RunMapScene && gSharedState.step >= 2 && gSharedState.step < 4)
             Ov011_FreeMap();
         if (pc_current_scene() == Ov012_RunRoomScene && gSharedState.step >= 2 && gSharedState.step < 4)

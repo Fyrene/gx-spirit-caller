@@ -21,6 +21,35 @@ ont donné le même fichier. Les PE de diagnostic différaient dans
 les dates et la signature CodeView. Les ressources restent privées.
 
 
+## Entrée depuis le titre EUR
+
+Depuis native avec ROM absolu et les données privées préparées dans build,
+créer un nouveau dossier pour chaque essai.
+
+```sh
+make -j3 -f tests/title.mk title-run duel-windows
+python3 -B tests/title_reference.py "$ROM" build/ref-portrait portrait
+cd build
+python3 -B ../tests/compare_title.py "$ROM" portrait pc-portrait ref-portrait
+GX_TEST_BACKUP_NEW=pc-portrait/window.bin wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin --title
+```
+
+Le jeu commence sans les logos, au début de la scène 2. Le fichier
+de sauvegarde doit être neuf. Le profil français utilise le nom par
+défaut du jeu dans la fenêtre et le nom du firmware de test dans le
+comparateur. Le flux PCM avance même en mode silencieux. Z valide.
+Le scénario rejoint le dialogue en mer puis s'arrête explicitement à la
+scène 42 (création du personnage, tick 5877 sous Linux avec character).
+
+Le comparateur accepte aussi title et skip. Les deux exécutables lisent
+les mêmes entrées de compare.py. L'entrée en scène est à -7, la première
+image comparée à 0. Aucun décalage correctif. Sur portrait, les deux
+cibles concordent entre elles. Sur 1 530 images, 674 en haut et 1 431
+en bas correspondent à la DS. Premier écart de pixels dès 0, de phase
+à -6 et de compteur du script à 231 (DS 0, PC 4). Le compteur concorde
+sur 1 440 des 1 537 relevés. La comparaison signale les écarts DS sans
+exiger la parité, et échoue en cas de divergence Linux/Wine.
+
 ## Couleurs et largeurs du titre
 
 Depuis native avec WINCC et WINAR définis comme ci-dessous, lancer
@@ -36,17 +65,14 @@ fondus en place et hors place pour six intensités et vérifie les
 largeurs des deux choix dans les six langues. L’empreinte 897f192a
 provient d’une compilation de contrôle des huit unités originales.
 Le test Linux avec détection des opérations indéfinies en mode trap
-passe également. Le programme interactif ne lance pas encore le titre.
+passe également.
 L’unité complète pc/title/ov018_title.c compile sur les deux cibles
 avec les registres hôtes, les banques de sprites communes et les champs
 pointeurs natifs. Les 23 diagnostics GCC initiaux ont disparu.
 La table de phases, Ov018_RunTitleScene et gOv018_BgFiles sont compilés
 directement depuis les unités originales. Le test de ressources lit
 les quatre fichiers de chacun des dix ensembles de sprites européens.
-Forcer la liaison avec -Wl,-u,Ov018_RunTitleScene sur la commande du
-test de palette expose encore Save_DeleteAll sur les deux cibles. La fin
-du flux musical conditionne aussi la sortie du menu. Les tests isolés
-ne vérifient donc pas encore le parcours depuis le titre.
+La sortie utilise Save_DeleteAll sur la sauvegarde de test exclusive.
 
 Le test test-resources ouvre également les banques NCER françaises
 du menu et la banque européenne du tourbillon. Le lecteur commun
@@ -55,7 +81,7 @@ une vue sur les éléments de sprite. Les quatre cellules du menu
 totalisent 13 éléments. Les 44 cellules du tourbillon en ont 1 537.
 La limite de 32 éléments reste locale au dessin des animations de
 la carte et des scripts. Le test vérifie les lectures tronquées et
-la libération des deux banques. Le rendu du titre reste à réaliser.
+la libération des deux banques.
 La conversion non affine pc_cell_oams est commune aux scripts et au
 test du titre. Elle conserve l'ordre des éléments du fichier, arrondit
 les coordonnées au pixel et préserve le quatrième mot de chaque entrée
@@ -139,8 +165,8 @@ Pour jouer le pierre-feuille-ciseaux, passer à la place de host.gxh
 le fichier privé local-request.bin (GXJ1, 452 octets). Ce dernier contient
 la demande locale de scène 52, le compteur courant et un extrait de
 sauvegarde incluant le nom et le deck du joueur. Le jeu lit le deck adverse
-dans la ROM et décide de l'ordre des joueurs. La partie ne démarre pas
-encore au titre. Les autres modes de duel restent hors du périmètre de GXJ1.
+dans la ROM et décide de l'ordre des joueurs. Les autres modes de duel
+restent hors du périmètre de GXJ1.
 
 
 Le départ GXM1 (map.bin) précède l’ouverture de la carte en zone Ouest.

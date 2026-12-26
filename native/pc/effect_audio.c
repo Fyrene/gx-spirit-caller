@@ -234,7 +234,9 @@ static PcVoice *defer(int slot, unsigned key, int value, int flags) {
 PcSoundDriver pc_effect_driver(void) {
     return (PcSoundDriver){load,fade,defer,busy,gain};
 }
+static uint64_t silent_phase;
 void pc_effect_detach(void) {
+    silent_phase = 0;
     archive = info = fat = (Span){0};
     memset(pool,0,sizeof pool);
     memset(streams, 0, sizeof streams);
@@ -313,4 +315,13 @@ size_t pc_effect_mix(int16_t *mono, size_t count) {
 
 size_t pc_audio_stereo(int16_t *output, size_t frames) {
     return mix(output, frames, 1);
+}
+
+/* Advance a muted device by the DS display period, without rounding
+ * away the fractional sample on each frame. */
+void pc_audio_silent_tick(void) {
+    int16_t scratch[2 * 370];
+    silent_phase += (uint64_t)PC_EFFECT_HZ * 560190;
+    pc_audio_stereo(scratch, silent_phase / 33513982);
+    silent_phase %= 33513982;
 }

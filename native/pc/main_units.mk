@@ -139,3 +139,13 @@ main_pc += SysWork_ClearField0x810
 main_pc += effect_audio
 main_pc += save/starter data_020c59c4
 vpath data_020c59c4.c ../src/main/data
+main_pc += save/owner save/reset SysWork_Init
+main_pc += save/guest
+main_pc += Scene_LeaveTitle Scene_StartNewGame
+main_pc += Ov000_CmdPlayBGM Ov000_CmdStopBGM
+main_pc += Ov000_CmdSetBg Ov000_CmdSetBgImm Ov000_CmdWipe Ov000_CmdWaitWipe
+main_pc += Ov000_CmdSetBright Ov000_CmdSetBrightWait Ov000_CmdStopMapBGM Ov000_CmdSetBlackRoom
+main_pc += Ov000_RemoveBrightPlanes Ov000_StartWipe Ov000_IsWipeDone gOv000_WipeFiles story_files
+main_pc += Ov000_SetAcademyBackground Ov000_FindAcademyPlace
+$(OUT)/host/Ov000_StartWipe.o $(OUT)/win64/Ov000_StartWipe.o: CPPFLAGS += -include pc/game/ov000_story.h -include pc/display_regs.h
+$(foreach t,host win64,$(addprefix $(OUT)/$(t)/,Ov000_SetAcademyBackground.o Ov000_FindAcademyPlace.o story_files.o)): CPPFLAGS += -iquote pc/academy

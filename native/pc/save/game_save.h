@@ -1,5 +1,6 @@
 #pragma once
 #include "backup.h"
+#include <stdint.h>
 int Save_CheckBackup(void);
 int Save_Exists(void);
 int Save_Write(void);
@@ -11,3 +12,8 @@ void pc_save_detach(void);
 void Sleep_SetDisabled(int value);
 int Sleep_IsDisabled(void);
 int Save_SetStarterDeck(void);
+int Save_DeleteAll(void);
+int pc_set_owner(unsigned language, const uint16_t *name, unsigned count);
+int Save_GetConsoleLanguage(void);
+void Save_SetOwnerName(void);
+int Save_ResetData(void);

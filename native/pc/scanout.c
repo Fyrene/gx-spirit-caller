@@ -80,8 +80,13 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
     int size = control >> 14;
     int w = affine ? 128 << size : 256 << (size & 1);
     int h = affine ? w : 256 << (size >> 1);
-    if (affine && (control & 128))
-        return 0;
+    int bitmap = affine && (control & 128);
+    if (bitmap) {
+        static const int dimensions[][2] = {{128,128},{256,256},{512,256},{512,512}};
+        w = dimensions[size][0];
+        h = dimensions[size][1];
+        map = ((control >> 8) & 31) * 16384;
+    }
     int dx = 256, dy = 0, x0 = (int)half(io + 16 + 4 * layer) * 256,
         y0 = (y + (int)half(io + 18 + 4 * layer)) * 256;
     if (affine) {
@@ -97,6 +102,19 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
             continue;
         u &= w - 1;
         v &= h - 1;
+        if (bitmap) {
+            unsigned pixel = (unsigned)(v * w + u);
+            if (control & 4) {
+                unsigned direct = half(vram + ((map + 2 * pixel) & mask));
+                if (direct & 0x8000)
+                    put(line + x, direct & 32767, layer, control & 3, 0);
+            } else {
+                unsigned index = vram[(map + pixel) & mask];
+                if (index)
+                    put(line + x, half(host_palette + 1024 * engine + 2 * index), layer, control & 3, 0);
+            }
+            continue;
+        }
         unsigned entry =
             affine ? (v / 8) * (w / 8) + u / 8
                    : ((v / 256) * (w / 256) + u / 256) * 1024 + ((v / 8) & 31) * 32 + ((u / 8) & 31);

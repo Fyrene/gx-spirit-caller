@@ -6,6 +6,7 @@
 #include "game/scene2d.h"
 #include <stdint.h>
 #include <string.h>
+#include <stdio.h>
 
 extern void MATHi_CRC32InitTableRev(unsigned *, unsigned);
 extern void MATHi_CRC32UpdateRev(unsigned *, unsigned *, unsigned char *, unsigned);
@@ -198,4 +199,32 @@ int Save_Read(void) {
         return 1;
     }
     return 0;
+}
+
+/* EUR Save_DeleteAll. The host can only write the disposable device
+ * created exclusively in this process. Never promote a read-only mount. */
+extern int pc_init_guest_record(void);
+int Save_DeleteAll(void) {
+    if (!checked || !pc_backup_writable()) {
+        fputs("New game requires an exclusive test backup\n", stderr);
+        return 0;
+    }
+    if (!Save_ResetData() || !pc_init_guest_record())
+        return 0;
+    if (Save_Exists()) {
+        const Block blank = {0};
+        const uint32_t zero = 0;
+        for (unsigned i = 0; i < SLOTS; ++i)
+            if (!pc_backup_write(address(i), &blank, sizeof blank))
+                return 0;
+        if (!pc_backup_write(0x8000, &zero, sizeof zero))
+            return 0;
+        for (unsigned i = 0; i < 50; ++i)
+            if (!pc_backup_write(0x10000 + (i << 9), &zero, sizeof zero))
+                return 0;
+        if (!pc_backup_flush())
+            return 0;
+    }
+    slot = -1;
+    return 1;
 }

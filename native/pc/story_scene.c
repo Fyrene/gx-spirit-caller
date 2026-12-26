@@ -237,3 +237,28 @@ int pc_finish_map_exit(void) {
     set_mode(pc_scene_mode() + 1);
     return dispatch_mode() == 0;
 }
+
+extern void Scene_LeaveTitle(void);
+int pc_start_title(void) {
+    if (!Save_CheckBackup())
+        return 0;
+    gSharedState.version = 2;
+    if (!Save_ResetData())
+        return 0;
+    set_mode(2);
+    Scene_SetFunction(Ov018_RunTitleScene);
+    return 1;
+}
+
+int pc_finish_title(void) {
+    Scene_LeaveTitle();
+    int prior = pc_scene_mode();
+    if (prior != 3 && prior != 5)
+        return 0;
+    data_02102c64 = (MapRandom){gSharedState.frame, 0x5d588b656c078965ULL, 0x269ec3};
+    gSharedState.result = gSharedState.choice = 0;
+    memset(gSharedState.pad044, 0, sizeof gSharedState.pad044);
+    gSharedState.goalDuelist = 0;
+    set_mode(prior + 1);
+    return dispatch_mode() == 0;
+}

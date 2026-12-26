@@ -3,10 +3,26 @@
 #include "cell_set.h"
 #include "title/title_files.h"
 static int check_cells(void) {
+    extern unsigned char host_io[8192];
     extern unsigned char host_oam[];
     extern int data_02191e30[2];
     int before = duel_live_bytes(0);
     CHECK(!pc_title_files(6, 0) && !pc_title_files(0, 2));
+    unsigned prior[2], modes[2] = {0x201010, 0x201010};
+    memcpy(&prior[0], host_io, 4);
+    memcpy(&prior[1], host_io + 4096, 4);
+    memcpy(host_io, &modes[0], 4);
+    memcpy(host_io + 4096, &modes[1], 4);
+    pc_load_obj_image("Title/Uzu_E.LZncgr", VRAM_2D_SUB, 0);
+    memcpy(&modes[0], host_io, 4);
+    memcpy(&modes[1], host_io + 4096, 4);
+    CHECK(modes[0] == 0x201010 && modes[1] == 0x1010);
+    pc_load_obj_image("Title/StartObj_F.LZncgr", VRAM_2D_MAIN, 0);
+    memcpy(&modes[0], host_io, 4);
+    memcpy(&modes[1], host_io + 4096, 4);
+    CHECK(modes[0] == 0x1010 && modes[1] == 0x1010);
+    memcpy(host_io, &prior[0], 4);
+    memcpy(host_io + 4096, &prior[1], 4);
     unsigned checked = 0;
     for (unsigned language = 1; language < 6; ++language) {
         for (unsigned set = 0; set < 2; ++set) {

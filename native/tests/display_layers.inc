@@ -7,6 +7,35 @@ static int check_display_layers(void) {
     memcpy(colors, host_palette, sizeof colors);
     memset(host_io, 0, sizeof saved);
     memset(host_palette, 0, sizeof colors);
+    /* Mode 3 BG3 indexed bitmap and mode 5 BG2 direct bitmap. */
+    extern unsigned char host_vram[0xa4000];
+    unsigned char *main = host_vram + 0x4000, *sub = host_vram + 0x84000;
+    unsigned char a[4], b[4];
+    memcpy(a, main, 4);
+    memcpy(b, sub, 4);
+    host_io[0] = 3;
+    host_io[1] = 8;
+    host_io[14] = 128;
+    host_io[15] = host_io[0x31] = 1;
+    host_palette[2] = 31;
+    main[0] = 1;
+    main[1] = 0;
+    host_io[4096] = 5;
+    host_io[4097] = 4;
+    host_io[4096 + 12] = 132;
+    host_io[4096 + 13] = host_io[4096 + 0x21] = 1;
+    sub[0] = sub[2] = 7;
+    sub[1] = 128;
+    sub[3] = 0;
+    CHECK(pc_scan_main(&upper) && pc_scan_sub(&lower));
+    CHECK(upper.pixel[0][0].rgb555 == 31 && !upper.pixel[0][1].rgb555 && !upper.pixel[0][128].rgb555);
+    CHECK(lower.pixel[0][0] == 7 && !lower.pixel[0][1]);
+    host_io[15] |= 32;
+    CHECK(pc_scan_main(&upper) && upper.pixel[0][128].rgb555 == 31);
+    memcpy(main, a, 4);
+    memcpy(sub, b, 4);
+    memset(host_io, 0, sizeof saved);
+    memset(host_palette, 0, sizeof colors);
     /* Red geometry, green backdrop. Window 1 wraps, window 0 wins overlaps. */
     for (int y = 0; y < 192; y++)
         for (int x = 0; x < 256; x++)

@@ -63,3 +63,4 @@ int func_02029a88(PcScriptSprite *);
 int func_02029b6c(PcScriptSprite *,int,int,int,int);
 int func_02029c30(PcScriptSprite *,int,int);
 unsigned pc_sprite_frame(const struct PcCell *);
+void pc_load_obj_image(const char *name, int vram, unsigned offset);

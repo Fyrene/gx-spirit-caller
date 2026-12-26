@@ -10,7 +10,7 @@ extern void Mail_SendSpecial(int);
 extern DuelCardTables *gCardData;
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "starter line %d failed: %s\n", __LINE__, #x); return 1; } } while (0)
 int main(int argc, char **argv) {
-    CHECK(argc == 3 && card_open_eur(argv[1]));
+    CHECK((argc == 3 || argc == 4) && card_open_eur(argv[1]));
     FILE *f = fopen(argv[2], "rb");
     unsigned char expected[PC_SAVE_BYTES], actual[PC_SAVE_BYTES];
     CHECK(f && fread(expected, 1, sizeof expected, f) == sizeof expected && fgetc(f) == EOF && !fclose(f));
@@ -40,5 +40,22 @@ int main(int argc, char **argv) {
     printf("Starter deck %d, inventory differences %u\n", memcmp(actual+0xb00,expected+0xb00,292),differences);
     CHECK(!memcmp(actual+0xb00,expected+0xb00,292));
     CHECK(!differences);
+    if (argc == 4) {
+        f = fopen(argv[3], "rb");
+        CHECK(f && fread(expected, 1, sizeof expected, f) == sizeof expected && fgetc(f) == EOF && !fclose(f));
+        const uint16_t name[] = {'D','e','S','m','u','M','E'};
+        gSharedState.version = 2;
+        CHECK(!pc_set_owner(2, name, 11) && pc_set_owner(2, name, 7));
+        CHECK(Save_ResetData());
+        CHECK(gCardData == &previous && duel_live_bytes(0) == before);
+        pc_save_snapshot(actual);
+        unsigned changed = 0;
+        for (unsigned i = 0; i < PC_SAVE_BYTES; ++i) {
+            if (actual[i] != expected[i] && ++changed < 20)
+                printf("offset %x native %u DS %u\n", i, actual[i], expected[i]);
+        }
+        printf("Fresh title image differences %u, play time %u\n", changed, gSave.playTime);
+        CHECK(!gSave.playTime && !memcmp(actual+4, expected+4, PC_SAVE_BYTES-4));
+    }
     return 0;
 }

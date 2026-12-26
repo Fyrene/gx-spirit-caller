@@ -2,6 +2,9 @@
 #include "resources.h"
 #include <stdlib.h>
 #include <string.h>
+#include <nitro/gx_load.h>
+#include "game/scene2d.h"
+#include "display_regs.h"
 
 static unsigned word(const unsigned char *p) {
     unsigned x;
@@ -33,14 +36,38 @@ PcSpriteData pc_sprite_colors(const char *name) {
     return (PcSpriteData){block.file, block.data + offset, bytes};
 }
 
-PcSpriteData pc_sprite_picture(const char *name) {
+static PcSpriteData picture(const char *name, unsigned *layout) {
     PcSpriteData block = open_block(name, "RGCN", "RAHC");
     if (block.bytes < 24)
         abort();
     unsigned offset = word(block.data + 20), bytes = word(block.data + 16);
     if (offset < 24 || offset > block.bytes || bytes > block.bytes - offset)
         abort();
+    if (layout)
+        *layout = word(block.data + 8);
     return (PcSpriteData){block.file, block.data + offset, bytes};
+}
+PcSpriteData pc_sprite_picture(const char *name) {
+    return picture(name, NULL);
+}
+
+/* NNS_G2dLoadImage1DMapping updates only the target engine from the
+ * NCGR header. Plain GX_LoadOBJ calls retain the current mapping. */
+void pc_load_obj_image(const char *name, int vram, unsigned offset) {
+    unsigned mapping;
+    PcSpriteData image = picture(name, &mapping);
+    if ((mapping & ~SPRITE_MAPPING_MASK) || !(mapping & 16))
+        abort();
+    if (vram == VRAM_2D_MAIN) {
+        REG_DISPCNT = (REG_DISPCNT & ~SPRITE_MAPPING_MASK) | mapping;
+        GX_LoadOBJ(image.data, offset, image.bytes);
+    } else if (vram == VRAM_2D_SUB) {
+        REG_DB_DISPCNT = (REG_DB_DISPCNT & ~SPRITE_MAPPING_MASK) | mapping;
+        GXS_LoadOBJ(image.data, offset, image.bytes);
+    } else {
+        abort();
+    }
+    Task_InvokeLocked(image.file);
 }
 PcSpriteData pc_sprite_cells(const char *name) {
     return open_block(name, "RECN", "KBEC");

@@ -1,0 +1,56 @@
+"""Run identical controller inputs. Only the comparator reads the DS captures."""
+import filecmp
+from pathlib import Path
+import subprocess
+import sys
+import numpy as np
+from compare import CASES
+
+
+def run(rom, case, out):
+    count, keys = CASES[case]
+    if case == "touch":
+        raise ValueError("pad replay only")
+    out.mkdir(exist_ok=False)
+    pads = "".join(f"{keys.get(i, 0)}\n" for i in range(count)).encode()
+    for name, cmd in (("host", ["direct/host/title-run", str(rom)]),
+                      ("win", ["wine", "direct/win64/title-run.exe", "Z:" + str(rom)])):
+        base = out / name
+        with base.with_suffix(".log").open("xb") as log:
+            subprocess.run([*cmd, str(base)+".bin", str(base)+".raw", str(count)],
+                           stderr=log, input=pads, check=True)
+    if not filecmp.cmp(out/"host.raw", out/"win.raw", shallow=False):
+        raise ValueError("native pixels differ")
+
+
+def states(path):
+    return np.array([list(map(int, line.split()[1::2]))
+                     for line in path.read_text().splitlines() if line.startswith("tick ")])
+
+
+def compare(case, out, ref):
+    count = CASES[case][0]
+    pc = states(out/"host.log")
+    np.testing.assert_array_equal(pc, states(out/"win.log"))
+    np.testing.assert_array_equal(pc[:, 0], np.arange(-7, count))
+    ds = np.load(ref/"rows.npy")[-len(pc):]
+    np.testing.assert_array_equal(pc[:, 0], ds[:, 0])
+    for i, label in enumerate(["scene", "step", "result", "script"], 1):
+        if i == 4 and ds.shape[1] < 8:
+            continue
+        a, b = ds[:, 7 if i == 4 else i+1], pc[:, i]
+        diff = np.flatnonzero(a != b)
+        print(label, "equal", len(a)-len(diff), "/", len(a), "first (tick, DS, PC)",
+              [(int(pc[t, 0]), int(a[t]), int(b[t])) for t in diff[:1]])
+    shape = (count, 2, 192, 256)
+    truth = np.load(ref/"screens.npy", mmap_mode="r").reshape(shape)
+    raw = np.memmap(out/"host.raw", dtype="<u2", mode="r").reshape(count+7, 2, 192, 256)
+    d = np.array([np.sum(a != b, axis=(1, 2)) for a, b in zip(truth, raw[7:])])
+    print("upper/lower exact", (d == 0).sum(axis=0), "/", count,
+          "first mismatch", [next(iter(np.flatnonzero(x)), None) for x in d.T])
+
+
+if __name__ == "__main__":
+    _, path, case, dest, reference = sys.argv
+    run(Path(path).resolve(), case, Path(dest))
+    compare(case, Path(dest), Path(reference))

@@ -20,6 +20,14 @@ static int save_status(int *args) { (void)args; return Ov000_CmdGetWriteError();
 
 extern int Ov000_CmdWindow(int *), Ov000_CmdWinWait(void);
 extern int Ov000_CmdPlaySE(int *), Ov000_CmdStopSE(int *);
+extern int Ov000_CmdPlayBGM(int *), Ov000_CmdStopBGM(void);
+static int stop_music(int *args) { (void)args; return Ov000_CmdStopBGM(); }
+extern int Ov000_CmdSetBgImm(int *), Ov000_CmdWipe(int *), Ov000_CmdSetBright(int *);
+extern int Ov000_CmdWaitWipe(void), Ov000_CmdSetBrightWait(void), Ov000_CmdStopMapBGM(void);
+extern int Ov000_CmdSetBlackRoom(int *);
+static int wait_wipe(int *args) { (void)args; return Ov000_CmdWaitWipe(); }
+static int wait_bright(int *args) { (void)args; return Ov000_CmdSetBrightWait(); }
+static int stop_map_music(int *args) { (void)args; return Ov000_CmdStopMapBGM(); }
 extern int Ov000_CmdMoveToStructure(int *), Ov000_CmdWaitMoveToStructure(void);
 extern int Ov000_CmdStopMapWin(int *);
 static int wait_window(int *args) { (void)args; return Ov000_CmdWinWait(); }
@@ -35,6 +43,11 @@ CommandName gOv000_CommandNames[COMMANDS] = {
     [10] = {"WaitSelect", 0}, [11] = {"GetSelResult", 0},
     [16] = {"SaveGame", 0}, [17] = {"SetFold", 1}, [18] = {"GetWriteError", 0},
     [30] = {"Window", 1}, [31] = {"WinWait", 0}, [34] = {"PlaySE", 1}, [35] = {"StopSE", 1},
+    [32] = {"PlayBGM", 1}, [33] = {"StopBGM", 0},
+    [21] = {"SetBg", 3}, [22] = {"SetBgImm", 3},
+    [28] = {"Wipe", 2}, [29] = {"WaitWipe", 0},
+    [40] = {"SetBright", 3}, [42] = {"SetBrightWait", 0},
+    [48] = {"StopMapBGM", 0}, [49] = {"SetBlackRoom", 1},
     [43] = {"MoveToStructure", 1}, [44] = {"WaitMoveToStructure", 0}, [53] = {"StopMapWin", 1},
     [38] = {"SetFlag", 2}, [39] = {"GetFlag", 1}, [45] = {"SetNextMode", 1}
 };
@@ -47,6 +60,11 @@ StoryCommand pc_story_command(int index) {
         [10] = wait_select, [11] = selection,
         [16] = save_game, [17] = Ov000_CmdSetFold, [18] = save_status,
         [30] = Ov000_CmdWindow, [31] = wait_window, [34] = Ov000_CmdPlaySE, [35] = Ov000_CmdStopSE,
+        [32] = Ov000_CmdPlayBGM, [33] = stop_music,
+        [21] = Ov000_CmdSetBg, [22] = Ov000_CmdSetBgImm,
+        [28] = Ov000_CmdWipe, [29] = wait_wipe,
+        [40] = Ov000_CmdSetBright, [42] = wait_bright,
+        [48] = stop_map_music, [49] = Ov000_CmdSetBlackRoom,
         [43] = Ov000_CmdMoveToStructure, [44] = wait_arrival, [53] = Ov000_CmdStopMapWin,
         [38] = Ov000_CmdSetFlag, [39] = Ov000_CmdGetFlag, [45] = Ov000_CmdSetNextMode
     };

@@ -15,3 +15,7 @@ void Scene_Push(void);
 int Scene_Pop(void);
 int Scene_ReturnToPrevious(void);
 int Scene_ResumeSaved(void);
+int Ov018_RunTitleScene(void);
+int pc_start_title(void);
+int pc_finish_title(void);
+void pc_release_title(void);

@@ -156,8 +156,9 @@ static HWND create_window(void) {
 int main(int argc, char **argv) {
     const char *target = getenv("GX_TEST_BACKUP_NEW");
     const char *resume = argc >= 5 && !strncmp(argv[4], "--resume-test=", 14) ? argv[4] + 14 : NULL;
+    int title = argc >= 5 && !strcmp(argv[4], "--title");
     if (argc != 5 && argc != 6) {
-        fputs("gx-duel.exe ROM records scripts (handoff|--resume-test=FILE) [frame-limit]\n", stderr);
+        fputs("gx-duel.exe ROM records scripts (handoff|--title|--resume-test=FILE) [frame-limit]\n", stderr);
         return 2;
     }
     unsigned long limit = 0;
@@ -169,7 +170,7 @@ int main(int argc, char **argv) {
     }
     if (!duel_script_data_load(argv[3]) || !duel_check_input_contracts() ||
         !duel_records_load(argv[2]) || !card_open_eur(argv[1]) ||
-        !(resume ? pc_continue_test(resume) : pc_read_handoff(argv[4]))) {
+        !(title ? target != NULL : resume ? pc_continue_test(resume) : pc_read_handoff(argv[4]))) {
         fputs("Check EUR ROM, records, scripts, sfx.bin and private entry file\n", stderr);
         return 3;
     }
@@ -177,6 +178,8 @@ int main(int argc, char **argv) {
         fputs("Cannot create exclusive test backup. Use a new filename.\n", stderr);
         return 3;
     }
+    if (title && !pc_start_title())
+        return 3;
     fprintf(stderr, "Experimental campaign mode %d, test backup %s.\n",
             pc_scene_mode(), target ? "enabled" : "off");
     fputs("Z/X, arrows, Enter, Backspace, W/Q, S/A. Esc "
@@ -195,6 +198,12 @@ int main(int argc, char **argv) {
             pc_output_close();
             return 4;
         }
+        driver = pc_effect_driver();
+    }
+    if (title && !effects) {
+        void *sdat = func_02006c0c("sound/sound_data.sdat", 4, 0);
+        if (!sdat || !pc_effect_attach(sdat, card_length(sdat)) || atexit(pc_effect_detach))
+            return 4;
         driver = pc_effect_driver();
     }
     fputs(effects ? "One-shot effects and PCM streams\n" : "Audio disabled\n", stderr);
@@ -258,6 +267,8 @@ int main(int argc, char **argv) {
             quit = 2;
             break;
         }
+        if (title && !effects)
+            pc_audio_silent_tick();
         const PcDisplay *display = pc_visible_display();
         for (int y = 0; y < 192; y++)
             for (int x = 0; x < 256; x++) {

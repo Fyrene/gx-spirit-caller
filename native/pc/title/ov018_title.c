@@ -218,9 +218,7 @@ void Ov018_LoadSpriteGraphics(int set, int vram, int pictureOffset, int coloursO
     const SpriteFiles *files = pc_title_files(Ov018_GetSpriteLanguage(set), set);
     if (!files || vram != VRAM_2D_SUB || pictureOffset < 0 || coloursOffset < 0)
         abort();
-    PcSpriteData image = pc_sprite_picture(files->ncgr);
-    GXS_LoadOBJ(image.data, pictureOffset, image.bytes);
-    Task_InvokeLocked(image.file);
+    pc_load_obj_image(files->ncgr, vram, pictureOffset);
     PcSpriteData palette = pc_sprite_colors(files->nclr);
     PcScriptSprite target = {.screen = 1};
     func_02029c80(&target, palette.data, coloursOffset, palette.bytes);
@@ -998,7 +996,8 @@ int Ov018_RunTitle(void) {
                     tile++;
                 }
             }
-            Save_DeleteAll();
+            if (!Save_DeleteAll())
+                abort();
         }
         title->phaseTimer++;
         title->phaseDone = 1;
@@ -1221,22 +1220,35 @@ int Ov018_FadeOutTitle(void) {
     return 1;
 }
 
+/* A window close must not execute a pending menu selection. */
+void pc_release_title(void) {
+    VBlank_ClearCallback();
+    Ov018_FreeSpriteBanks(&gOv018_Title);
+    if (gOv018_Title.bgFile) {
+        Task_Invoke(gOv018_Title.bgFile);
+        gOv018_Title.bgFile = NULL;
+    }
+    SpriteList_Free(ENGINE_SUB);
+    Text_FreeFonts();
+}
+
 /* Last step: cleans up and loads the saved game or starts a new one. */
 int Ov018_FinishTitle(void) {
     Title *title = &gOv018_Title;
     int result;
 
-    Ov018_FreeSpriteBanks(&gOv018_Title);
+    pc_release_title();
     result = gSharedState.result;
     if (result == RESULT_NEW_GAME) {
         /* With a saved game, PHASE_ERASE has done it. */
         if (title->onlyNewGame == 1) {
-            Save_DeleteAll();
+            if (!Save_DeleteAll())
+                abort();
         }
     } else if (result == RESULT_CONTINUE) {
-        Save_Read();
+        if (!Save_Read())
+            abort();
     }
-    VBlank_ClearCallback();
     func_020379f8(1);
     return 1;
 }
