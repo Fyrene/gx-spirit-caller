@@ -83,8 +83,10 @@ card_assets.c, card_lookup.c et card_readers.c depuis native. Ces 13
 fonctions utilisent le même propriétaire DuelCardTables. Les interfaces
 du système de fichiers et de gestion mémoire restent à fournir lors
 de la liaison d'une application. Les déclarations FS et cache viennent
-des en-têtes du dépôt. La cible fx de duel_probe.mk vérifie le cycle
-de vie, les descriptions et les dialogues français avec la ROM privée.
+des en-têtes du dépôt. L’ancienne sonde fx de duel_probe.mk destinée aux
+dialogues français ne compile plus. Après retrait de l’import obsolète
+duel_hook, tests/duel_storage.c inclut le banc direct storage_check.c
+sans ses en-têtes ni son archive. Ne pas compter ce test comme réussi.
 Les outils duel_card_tables.py et duel_readers.py extraient les données
 de test et adaptent encore certains appelants de la sonde. Ils ne
 produisent plus les chargeurs ni les lecteurs C.
@@ -299,16 +301,19 @@ des structures ou des signatures.
 | 06744ddc0 | 1 461 | 189 |
 | b1ef2e508 | 1 487 | 168 |
 | 8bc9ef151 | 1 691 | 161 |
+| cb27401f1 | 1 694 | 158 |
+| 01101e007 | 2 222 | 156 |
+
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 177 externes sur Linux et 178 sur PE.
-Les deux éditeurs de liens signalent les mêmes 161 absences du jeu.
+À la dernière étape, nm relève 172 externes sur Linux et 173 sur PE.
+Les deux éditeurs de liens signalent les mêmes 156 absences du jeu.
 Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (71), l’affichage du duel (45), le stockage (14), les scripts
-(8), les services (9), les graphismes (6), le texte (4) et le son (4).
+le moteur (68), l’affichage du duel (45), le stockage (13), les scripts
+(8), les services (8), les graphismes (6), le texte (4) et le son (4).
 Le regroupement par préfixe est indicatif. Certaines fonctions de l’IA
-figurent dans la plage de l’affichage. Depuis 7ded957a8, 85 symboles
-ont été résolus et 60 autres sont devenus nécessaires.
+figurent dans la plage de l’affichage. Depuis 7ded957a8, 88 symboles
+ont été résolus et 58 autres sont devenus nécessaires.
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -321,13 +326,13 @@ Le parcours mixte utilise encore un répartiteur partiel et s’arrête
 avant 0229a98c (sortie 11). Le point d’entrée direct ne peut pas encore
 être lancé. Les répartiteurs de phase, de combat, de tour IA et
 d’écran 0229ade0 compilent. Des gestionnaires d’effets, le menu
-0229f9a4, les scripts et le transport Link_Send restent à raccorder.
+0229f9a4, les scripts et le transport multijoueur restent à raccorder.
 Aucun tour jouable ni aucune attaque en partie ne sont validés.
 
 ### Combat et choix de cartes
 
-À 8bc9ef151, l’archive de 1 738 objets contient 831 unités originales
-d’overlay, 89 de main, 816 du port C et deux objets de stockage.
+À 01101e007, l’archive de 2 267 objets contient 850 unités originales
+d’overlay, 90 de main, 1 325 du port C et deux objets de stockage.
 Les tests C utilisent les mêmes objets. Ils exercent les filtres de
 cible et de sacrifice, le changement de copie ou de compteur, l’attaque
 directe dans le contrôle des participants, deux enregistrements de dégâts
@@ -362,8 +367,8 @@ directes puis aux fournisseurs uniques. Elle exclut les routines du
 runtime reconnues. Les objets directs découverts par des chemins
 hypothétiques peuvent donc être plus nombreux que dans la liaison réelle.
 
-À 8bc9ef151, cette projection atteint 1 722 objets directs, 2 234
-candidats dont 757 sans alerte recensée et 197 noms sans résolution
+À 01101e007, cette projection avec --effects atteint 2 251 objets directs, 1 704
+candidats dont 516 sans alerte recensée et 190 noms sans résolution
 unique. Le relevé trouve les 234 gestionnaires de listes et les 104
 de la table 022c9ad0. Les quatre tables de décision de l’IA totalisent
 192 gestionnaires distincts. Le lecteur 02297158 passe une carte et un
@@ -381,18 +386,33 @@ Les quatre tables d’effets regroupent 1 706 enregistrements EUR de
 189 filtres, 500 contrôles d’activation, 125 débuts et 74 choix distincts.
 Le contrôle compare les cartes et les cinq rôles aux mots et aux
 relocalisations EUR. Les identifiants du catalogue sont propres au
-processus et ne doivent jamais être sérialisés. Seule la colonne des
-filtres a une table de fonctions. L’option --effects inclut aussi les
-autres rôles dans la projection. Sans elle, les 816 candidats visibles
-sous-estiment les dépendances des effets qui restent à raccorder.
+processus et ne doivent jamais être sérialisés. Les tables C lient les 189 filtres et
+les 500 contrôles d’activation. L’option --effects inclut les trois
+autres rôles dans la projection. Leurs identifiants ne suffisent pas
+pour les exécuter.
 
-Les deux cibles exercent la recherche 02257464 dans les quatre tables,
-le sous-type 0x23, les bornes, les masques des deux joueurs, l’exclusion
-d’une cible et le contrôle d’une carte avec et sans effet de type 1.
-Le test de masque appelle directement 021f198c. La liaison globale
-de Ov002_EffectFitsSlot attend encore 021b59b0, Ov002_CanActivateEffect,
-gCardData et Link_Send. La suite Linux passe aussi avec les contrôles
-AddressSanitizer et UndefinedBehaviorSanitizer dans la copie de travail.
+### Vérifier les listes et les rituels
+
+Depuis native avec la ROM privée, préparer les données séparément.
+
+```sh
+python3 -B duel_probe.py "$ROM"
+make -f pc.mk test-eur
+make -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" test-eur-windows
+```
+
+Ov002_EffectFitsSlot, Ov002_CanActivateEffect et Ov002_ListCards
+s’exécutent sur les deux cibles. Link_Send accepte le mode local et
+interrompt explicitement les modes réseau non pris en charge.
+Le test EUR contrôle 3 040 × 64 bits de catégorie. Sur un cimetière
+préparé pour chaque joueur, la liste 0x1935 passe de une à deux cartes
+avec l’effet précédent. Cette clé de script ne désigne pas une carte
+jouable dans la table EUR. Le monstre 4366 seul ne suffit pas au
+rituel 4677. Ajouter 4007 permet le sacrifice. Le contrôle vérifie
+aussi les lectures croisées aux positions 127 et 0 du tampon circulaire.
+Ces tests isolés passent sous Linux et Wine et sous Linux avec
+AddressSanitizer et UndefinedBehaviorSanitizer. Ils ne couvrent ni
+les 500 appels individuellement ni la résolution du rituel 02247b6c.
 
 ### Essai de migration hors compilation
 

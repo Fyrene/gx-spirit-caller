@@ -123,7 +123,6 @@ for p in sorted(root.glob('*.c')):
 print('typed gate callers',len(converted))
 for name in ('func_ov002_02215344','func_ov002_02221a38'):
     if name not in converted:raise ValueError(name)
-import duel_hook
 # An isolated test-only view. Preserve all keys and verify the original
 # relocation of each selected callback before constructing a host entry.
 table=(root/'data/data_ov002_022cad34.c').read_text()
