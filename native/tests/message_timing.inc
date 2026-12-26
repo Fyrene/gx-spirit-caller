@@ -1,6 +1,8 @@
 #include "message/states.h"
 static int check_message_timing(void) {
     PcSoundDriver d = {capture_voice, capture_fade, capture_delay, capture_busy};
+    void CardData_Free(void);
+    CHECK(exercise_card_tables());
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));
     BoardMessage m = {.mode = 21, .value = 5};
     CHECK(func_ov002_022bd1fc(&m) && m.pulseTarget == 5 && m.step == 1 && m.timer == 1);
@@ -71,14 +73,27 @@ static int check_message_timing(void) {
                 {10, 0x33, func_ov002_022bb9d8},
                 {11, 0x4b, func_ov002_022bbb18},
                 {20, 0x38, func_ov002_022bd080},
-                {22, 0x4a, func_ov002_022bd2c4}};
+                {22, 0x4a, func_ov002_022bd2c4},
+                {4, 0x1c, func_ov002_022baf44},
+                {5, 0x30, func_ov002_022bb074},
+                {6, 0x39, func_ov002_022bb294},
+                {7, 0x36, func_ov002_022bb4b8},
+                {13, 15, func_ov002_022bbe88},
+                {13, 15, func_ov002_022bbe88},
+                {14, 14, func_ov002_022bc0b8}};
     BoardMessage *board = &data_ov002_022d1b7c;
     BoardMessage saved = *board;
     for (unsigned i = 0; i < sizeof runs / sizeof runs[0]; i++) {
         board->mode = runs[i].mode;
         board->value = 1;
+        /* Request 37 packs magnitude, sign and post-change counter total. */
+        if (board->mode == 13)
+            board->value = runs[i - 1].mode == 13 ? 0x101 : 0x10001;
         board->card_id = 4007;
         board->selected = (BoardCard){0};
+        board->source = (BoardCard){.slot = 1};
+        board->destination = (BoardCard){.side = 1, .slot = 2};
+        board->variant = 0;
         board->timer = board->step = board->cooldown = 0;
         board->enabled = 1;
         int ticks = 0, opened = 0, closed = 0;
@@ -108,6 +123,7 @@ static int check_message_timing(void) {
 
     data_ov002_022d1af8.visible = visible;
     pc_sound_close();
+    CardData_Free();
     puts("EUR messages 21,23-26: pulse, timer, three effect slots, explicit Script_Close and cooldown "
          "OK");
     return 0;

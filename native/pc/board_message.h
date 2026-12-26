@@ -18,7 +18,8 @@ typedef struct {
     BoardCard active[2], previous[2];
     int reserved2;
     int position[3], from[3], to[3];
-    unsigned char motion[0xcc8-0xca4];
+    int motion[3];
+    int recentCards[5], nextCard;
     int cooldown, reserved3[2];
     int duration;
     int reservedState, pulse, pulseTarget, effectKind, effectSide, effectVisible;
