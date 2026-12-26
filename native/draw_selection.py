@@ -106,7 +106,6 @@ def widths():
         emit(n,hand_width.selection(root/(n+'.c'),source(n)))
 
 def controls():
-    main=root.parent/'main'
     s=source('func_ov002_022a74e0')
     s=once(s,'022a6fec(int,int,int)','022a6fec(void *,int,int)')
     s=s.replace('022a6fec((int)board','022a6fec(board')
@@ -117,17 +116,6 @@ def controls():
     s=source('func_ov002_022b52e4')
     s=once(s,'OS_SPrintf(name, data_ov002_022ccbc8, idx);','if ((unsigned)snprintf(name,sizeof name,data_ov002_022ccbc8,idx)>=sizeof name) abort();')
     emit('focus',s)
-    # Card text with no visible card still clears the original animation
-    # cells. Active pages must wait for the text renderer.
-    s=(main/'CardText_SetCard.c').read_text()
-    s=s[:s.index('    Text_SetLanguage(gSave.mode);')]+'    '+fail('card page')+'\n}\n'
-    emit('clear',s.replace('extern int Layer_GetMap','extern void *func_0201d4b4').replace('Layer_GetMap(', 'func_0201d4b4('))
-    s=(main/'func_0202d1d8.c').read_text()
-    table=(main/'data_020bea2c.c').read_text().split('const FramesAndTypes data_020bea2c = {')[1].split('},')[0]
-    if len(re.findall(r'-?\d+',table))!=20:raise ValueError('frames')
-    s=once(s,'extern Table data_020bea2c;', 'static const Table data_020bea2c={'+table+'}};')
-    s=s.replace('extern int Layer_GetMap','extern unsigned char *func_0201d4b4').replace('Layer_GetMap(', 'func_0201d4b4(')
-    emit('animation',s)
 
 if __name__=='__main__':
     import sys

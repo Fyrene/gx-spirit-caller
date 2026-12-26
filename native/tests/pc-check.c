@@ -239,6 +239,7 @@ int main(void)
     check_targets();
     check_control_sample();
     check_card_text();
+    check_card_selection();
     PcScriptSlot open = {0}, closed = {.flag0=1};
     unsigned command = 0xf0000000u;
     open.script = &command;

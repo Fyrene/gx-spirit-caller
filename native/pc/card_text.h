@@ -23,3 +23,15 @@ int CardText_Update(void);
 void CardText_StartPage(int next);
 void CardText_TurnPage(void);
 void pc_start_page(PcCardText *state, unsigned char *tiles, int next);
+
+typedef struct {
+    void *(*map)(int layer);
+    void (*language)(int);
+    void (*draw_name)(void);
+    void (*draw_data)(void);
+    void (*start_page)(int);
+} PcCardTextRender;
+void pc_set_card(PcCardText *state, int card, int language, const PcCardTextRender *render);
+void pc_card_indicator(uint16_t *map, int ticks, int enabled);
+void CardText_SetCard(int card);
+void func_0202d1d8(int enabled);
