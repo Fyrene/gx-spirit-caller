@@ -224,6 +224,22 @@ def audit(target, names, chain):
           len(owners), 'providers,', count, 'call boundaries')
 
 
+def check_coverage(rows, callbacks, pairs, bound):
+    """Report each gap and reject losses even when totals stay unchanged."""
+    expected = set(rows) - {'None'}
+    if len(rows) != 1706 or len(expected) != 608 or callbacks != expected:
+        raise ValueError(('resolver census', expected - callbacks, callbacks - expected))
+    pending = {'Start': {'Ov002_StartCocoonOfEvolution'},
+               'Choose': {'func_ov002_02242570'}}
+    for index, role in enumerate(('Start', 'Choose')):
+        required = {pair[index] for pair in pairs}
+        missing = required - bound[role]
+        for name in sorted(missing):
+            print('unbound', role, name)
+        if missing - pending[role]:
+            raise ValueError((role, 'lost callbacks', missing - pending[role]))
+
+
 if __name__ == '__main__':
     registry = Path('pc/resolve/registry.inc').read_text()
     names = re.findall(r'^GX_RESOLVE\((\w+)\)$', registry, re.M)
@@ -267,6 +283,7 @@ if __name__ == '__main__':
         if 'None' not in bound[role] or not bound[role] <= required:
             raise ValueError((role, 'invalid bindings'))
         print(role, len(bound[role]) - 1, 'of', len(required) - 1)
+    check_coverage(rows, dispatch | set(names), pairs, bound)
     print(sum(a in bound['Start'] and b in bound['Choose'] for a, b in pairs),
           'of', len(pairs), 'rows with both phases covered')
     for target in ('host', 'win64'):

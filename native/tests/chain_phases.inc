@@ -777,9 +777,17 @@ static int check_phase_return(PcTrigger *t, PcTrigger *prev, unsigned test) {
             .card={.id=t->id,.index=3,.player=side}};
     }
     if (test == 3) {
+        /* Exercise the EUR activation guard before opening the list.
+         * A second monster of the wrong attribute cannot pay the cost. */
+        REQUIRE(!Ov002_CanActivateEffect(t, NULL));
+        player->grave[0] = (Ov002CardWord){.id=4041,.index=1,.player=side};
+        player->graveCount = 1;
+        REQUIRE(!Ov002_CanActivateEffect(t, NULL));
+        player->grave[1] = (Ov002CardWord){.id=4007,.index=2,.player=side};
         player->graveCount = 2;
-        for (int i = 0; i < 2; ++i)
-            player->grave[i] = (Ov002CardWord){.id=4041,.index=i+1,.player=side};
+        REQUIRE(!Ov002_CanActivateEffect(t, NULL));
+        player->grave[1].id = 4041;
+        REQUIRE(Ov002_CanActivateEffect(t, NULL));
     }
     if (test == 4) {
         player->deckCount = 1;
