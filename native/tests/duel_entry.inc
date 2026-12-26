@@ -16,24 +16,16 @@ static int record_face(void *arg, const PcFace *f) {
             stats->hash = (stats->hash ^ (unsigned)f->vertex[i].clip[j]) * 16777619u;
     return 1;
 }
-extern int func_ov002_0229a98c(void);
+#include "duel_host.h"
 extern int data_ov002_022ce950[];
 extern int Card_GetAttack(int), Card_GetDefence(int);
 
 /* Recorded handoff from RPS, outside the game. Only button pulses after
  * startup. No command, AI response, seed correction or board edit. */
 static int check_duel_entry(const char *path) {
-    FILE *f = fopen(path, "rb");
-    CHECK(f && fread((unsigned char *)&gSharedState + offsetof(SharedState, random), 1, 556, f) == 556);
-    CHECK(fread((unsigned char *)&gSave + 4, 1, 4, f) == 4 && fgetc(f) == EOF && !fclose(f));
-    CHECK((unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2);
-    gSharedState.unkb84 = 21;
-    const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
-    CHECK(pc_sound_open(audio, card_length(audio), observer()));
-    CHECK(func_ov002_0229a19c());
-    CHECK(func_ov002_0229a7e8());
+    CHECK(pc_read_handoff(path));
+    CHECK(pc_begin_duel(observer()));
     CHECK(data_02194340.users == 2 && data_ov002_022ce950[514] == 3);
-    Touch_Init();
     Ov002Duel *duel = &data_ov002_022cf16c;
     CHECK(((uintptr_t)duel & 7) == 0);
     enum { accept = 1, back = 2, right = 16, left = 32 };
@@ -54,8 +46,7 @@ static int check_duel_entry(const char *path) {
         unsigned keys = 0;
         if (next < sizeof inputs / sizeof inputs[0] && i == inputs[next].tick + delay)
             keys = inputs[next++].buttons;
-        pc_sample_controls(keys, 0, 0, 0);
-        CHECK(!func_ov002_0229a98c());
+        CHECK(!pc_duel_step(keys, 0, 0, 0));
         CHECK(pc_geometry_front());
         const PcGeometryFrame *front = pc_geometry_front();
         size_t bad;
@@ -67,7 +58,8 @@ static int check_duel_entry(const char *path) {
         int snapshot = i == 500 || i == 800 || i == 1500 || i == 2400 || i == 2715 || i == 2800;
         if (snapshot || getenv("GX_ALL_3D")) {
             static PcSurface surface;
-            if (!pc_render_geometry(&surface, front, memory, &bad)) {
+            static PcScreen sub;
+            if (!pc_present_duel(&surface, &sub, &bad)) {
                 fprintf(stderr, "raster tick %d word %zu\n", i, bad);
                 return 1;
             }
@@ -93,11 +85,6 @@ static int check_duel_entry(const char *path) {
                 }
             CHECK(!file || !fclose(file));
             printf("3D %d nonzero alpha %u checksum %08x\n", i, pixels, sum);
-            static PcScreen sub;
-            if (!pc_scan_sub(&sub)) {
-                fprintf(stderr, "sub tick %d failed\n", i);
-                return 1;
-            }
             sum = 2166136261u;
             file = NULL;
             if (snapshot && getenv("GX_DUMP_3D")) {
@@ -155,13 +142,7 @@ static int check_duel_entry(const char *path) {
         if (hit && !resolved && duel->battleStep == 1 && duel->selectionKind == 3 &&
             duel->selectionActive)
             resolved = i;
-        LoadQueue_Run(1);
-        pc_vblank();
-        gSharedState.frame++;
-        pc_move_resident_textures();
-        int n = 0;
-        while (func_02010b08() || func_0200c594() || LoadQueue_Run(2))
-            CHECK(++n < 512);
+        CHECK(pc_finish_tick());
     }
     printf("triangles %u quads %u clip %08x\n", stats.count[0], stats.count[1], stats.hash);
     CHECK(stats.count[0] && stats.count[1]);
@@ -175,15 +156,7 @@ static int check_duel_entry(const char *path) {
           hit > 2600 + delay);
     CHECK(duel->players[0].slots[2].card.id == 4915 && duel->players[1].slots[2].card.id == 4060);
     CHECK(duel->players[0].lifePoints == 8000 && duel->players[1].lifePoints == 8000);
-    VBlank_ClearCallback();
-    CHECK(ScriptPlayer_Finish());
-    Object3d_Finish();
-    pc_geometry_release();
-    pc_release_duel_tables();
-    Text_FreeFonts();
-    pc_sound_close();
-    for (int group = 0; group < 3; group++)
-        duel_release_group(group);
+    CHECK(pc_end_duel());
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     return 0;
 }

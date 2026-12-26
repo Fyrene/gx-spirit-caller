@@ -19,12 +19,12 @@ cd "$temp/tree/native"
 test "$(git rev-parse HEAD)" = "$rev"
 test ! -e build
 printf 'Clean tree %s\n' "$rev"
-make --no-print-directory -j3 -f pc.mk test test-windows >"$temp/log" 2>&1 || {
+make --no-print-directory -j3 -f pc.mk test test-windows duel-windows >"$temp/log" 2>&1 || {
     tail -n 30 "$temp/log" >&2
     exit 1
 }
 grep 'original readers' "$temp/log"
-file build/direct/win64/pc-check.exe
+file build/direct/win64/pc-check.exe build/direct/win64/gx-duel.exe
 printf 'Direct archive members '
 ar t build/direct/win64/libgxpc.a | wc -l
 if grep -Ei '(^|[[:space:]/])python[0-9.]*([[:space:]]|$)' "$temp/log"; then

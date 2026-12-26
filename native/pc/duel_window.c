@@ -1,0 +1,236 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "card.h"
+#include "records.h"
+#include "script_data.h"
+#include "duel_host.h"
+#include "game/ov002_duel.h"
+extern Ov002Duel data_ov002_022cf16c;
+extern unsigned char host_io[8192];
+
+static PcScreen sub;
+static PcSurface main_screen;
+static unsigned image[384][256];
+static unsigned keys;
+static int touched, tx, ty, quit;
+static BITMAPINFO format;
+
+/* This development window runs without audio. Report an unavailable
+ * voice to the real sound manager instead of claiming playback. */
+static PcVoice *no_output(const PcSoundRecord *r, unsigned k, int i, int v, int f) {
+    (void)r;
+    (void)k;
+    (void)i;
+    (void)v;
+    (void)f;
+    return NULL;
+}
+static PcVoice *no_defer(int i, unsigned k, int v, int f) { return no_output(NULL, k, i, v, f); }
+static int no_busy(const PcVoice *v) {
+    if (v)
+        abort();
+    return 0;
+}
+static void invalid_voice(PcVoice *v, int n) {
+    (void)v;
+    (void)n;
+    abort();
+}
+
+static unsigned map_key(WPARAM key) {
+    switch (key) {
+    case 'Z':
+        return 1;
+    case 'X':
+        return 2;
+    case VK_BACK:
+        return 4;
+    case VK_RETURN:
+        return 8;
+    case VK_RIGHT:
+        return 16;
+    case VK_LEFT:
+        return 32;
+    case VK_UP:
+        return 64;
+    case VK_DOWN:
+        return 128;
+    case 'W':
+        return 256;
+    case 'Q':
+        return 512;
+    case 'S':
+        return 1024;
+    case 'A':
+        return 2048;
+    default:
+        return 0;
+    }
+}
+
+static LRESULT CALLBACK window_proc(HWND win, UINT msg, WPARAM k, LPARAM l) {
+    switch (msg) {
+    case WM_KEYDOWN:
+        if (k == VK_ESCAPE)
+            quit = 1;
+        keys |= map_key(k);
+        return 0;
+    case WM_KEYUP:
+        keys &= ~map_key(k);
+        return 0;
+    case WM_KILLFOCUS:
+        keys = 0;
+        touched = 0;
+        return 0;
+    case WM_LBUTTONDOWN:
+    case WM_MOUSEMOVE:
+        if (k & MK_LBUTTON) {
+            int x = (short)LOWORD(l), y = (short)HIWORD(l);
+            touched = x >= 0 && x < 512 && y >= 384 && y < 768;
+            if (touched) {
+                tx = x / 2;
+                ty = (y - 384) / 2;
+                SetCapture(win);
+            }
+        }
+        return 0;
+    case WM_LBUTTONUP:
+        ReleaseCapture();
+        touched = 0;
+        return 0;
+    case WM_CAPTURECHANGED:
+        touched = 0;
+        return 0;
+    case WM_PAINT: {
+        PAINTSTRUCT paint;
+        HDC dc = BeginPaint(win, &paint);
+        SetStretchBltMode(dc, COLORONCOLOR);
+        int n =
+            StretchDIBits(dc, 0, 0, 512, 768, 0, 0, 256, 384, image, &format, DIB_RGB_COLORS, SRCCOPY);
+        EndPaint(win, &paint);
+        if (n <= 0) {
+            fputs("Windows display transfer failed\n", stderr);
+            quit = 2;
+        }
+        return 0;
+    }
+    case WM_CLOSE:
+        quit = 1;
+        return 0;
+    default:
+        return DefWindowProcA(win, msg, k, l);
+    }
+}
+static unsigned rgb(unsigned v) {
+    unsigned r = v & 31, g = (v >> 5) & 31, b = (v >> 10) & 31;
+    return (r * 255 / 31 << 16) | (g * 255 / 31 << 8) | (b * 255 / 31);
+}
+static HWND create_window(void) {
+    HINSTANCE instance = GetModuleHandleA(NULL);
+    WNDCLASSA wc = {.lpfnWndProc = window_proc,
+                    .hInstance = instance,
+                    .lpszClassName = "GXNativeDuel",
+                    .hCursor = LoadCursorA(NULL, IDC_ARROW)};
+    if (!RegisterClassA(&wc))
+        return NULL;
+    format.bmiHeader = (BITMAPINFOHEADER){.biSize = sizeof(BITMAPINFOHEADER),
+                                          .biWidth = 256,
+                                          .biHeight = -384,
+                                          .biPlanes = 1,
+                                          .biBitCount = 32,
+                                          .biCompression = BI_RGB};
+    RECT rect = {0, 0, 512, 768};
+    DWORD style = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    if (!AdjustWindowRect(&rect, style, FALSE))
+        return NULL;
+    return CreateWindowA(wc.lpszClassName, "GX Spirit Caller | duel EUR | sans audio",
+                         style | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left,
+                         rect.bottom - rect.top, NULL, NULL, instance, NULL);
+}
+int main(int argc, char **argv) {
+    if (argc != 5 && argc != 6) {
+        fputs("gx-duel.exe ROM records scripts handoff [frame-limit]\n", stderr);
+        return 2;
+    }
+    unsigned long limit = 0;
+    if (argc == 6) {
+        char *end;
+        limit = strtoul(argv[5], &end, 10);
+        if (!limit || *end || limit > 1000000)
+            return 2;
+    }
+    if (!duel_script_data_load(argv[3]) || !duel_check_input_contracts() ||
+        !duel_records_load(argv[2]) || !card_open_eur(argv[1]) || !pc_read_handoff(argv[4])) {
+        fputs("Check EUR ROM, records, scripts, sfx.bin and private RPS handoff\n", stderr);
+        return 3;
+    }
+    fputs("Experimental duel only, no audio or saving. Z/X, arrows, Enter, Backspace, W/Q, S/A. Esc "
+          "exits.\n",
+          stderr);
+    PcSoundDriver muted = {no_output, invalid_voice, no_defer, no_busy, invalid_voice};
+    if (!pc_begin_duel(muted))
+        return 4;
+    HWND win = create_window();
+    if (!win) {
+        fprintf(stderr, "Window creation failed %lu\n", GetLastError());
+        return 5;
+    }
+    LARGE_INTEGER freq, now;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&now);
+    double next = (double)now.QuadPart;
+    unsigned frame = 0;
+    MSG msg;
+    while (!quit) {
+        while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessageA(&msg);
+        }
+        if (quit)
+            break;
+        QueryPerformanceCounter(&now);
+        if (now.QuadPart < next) {
+            Sleep(1);
+            continue;
+        }
+        double period = freq.QuadPart * (355.0 * 263 * 6 / 33513982.0);
+        if (now.QuadPart - next > period)
+            next = (double)now.QuadPart;
+        next += period;
+        ++frame;
+        int finished = pc_duel_step(keys, touched, tx, ty);
+        size_t bad = 0;
+        if (!pc_present_duel(&main_screen, &sub, &bad)) {
+            fprintf(stderr, "Display unsupported at tick %u, list word %zu\n", frame, bad);
+            quit = 2;
+            break;
+        }
+        int top = (host_io[0x305] & 128) ? 0 : 192;
+        for (int y = 0; y < 192; y++)
+            for (int x = 0; x < 256; x++) {
+                image[y + top][x] = rgb(main_screen.pixel[y][x].rgb555);
+                image[y + 192 - top][x] = rgb(sub.pixel[y][x]);
+            }
+        InvalidateRect(win, NULL, FALSE);
+        UpdateWindow(win);
+        if (!pc_finish_tick()) {
+            quit = 2;
+            break;
+        }
+        if (limit && (keys || frame % 100 == 0 || frame == limit)) {
+            const Ov002Duel *d = &data_ov002_022cf16c;
+            printf("tick %u keys %u turn %u side %d phase %d hand %u field %u/%u battle %u action %d\n",
+                   frame, keys, d->turnCount, d->turnPlayer, d->phase, d->players[0].handCount,
+                   d->players[0].slots[2].card.id, d->players[1].slots[2].card.id, d->battleStep,
+                   d->selectedAction);
+            fflush(stdout);
+        }
+        if (finished || frame == limit)
+            break;
+    }
+    DestroyWindow(win);
+    fprintf(stderr, "Closed after %u frames\n", frame);
+    return !pc_end_duel() || quit == 2;
+}

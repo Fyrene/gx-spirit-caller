@@ -122,3 +122,16 @@ $(OUT)/host/first-shuffle: $(OUT)/host/first_shuffle.o $(OUT)/host/libgxpc.a
 $(OUT)/win64/first-shuffle.exe: $(OUT)/win64/first_shuffle.o $(OUT)/win64/libgxpc.a
 	$(WINCC) $(LDFLAGS) $^ -lm -o $@
 -include $(OUT)/host/first_shuffle.d $(OUT)/win64/first_shuffle.d
+
+.PHONY: duel-windows
+duel-windows: $(OUT)/win64/gx-duel.exe
+$(OUT)/win64/gx-duel.exe: $(OUT)/win64/duel_window.o $(OUT)/win64/libgxpc.a
+	$(WINCC) $(LDFLAGS) $^ -lm -luser32 -lgdi32 -o $@
+-include $(OUT)/win64/duel_window.d
+
+.PHONY: test-window-keys
+$(OUT)/win64/window-keys.exe: tests/window_keys.c
+	@mkdir -p $(@D)
+	$(WINCC) $(CFLAGS) $< -luser32 -o $@
+test-window-keys: $(OUT)/win64/window-keys.exe $(OUT)/win64/gx-duel.exe
+	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(OUT)/win64/gx-duel.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath build/duel-records.bin)" "Z:$(abspath build/pc-scripts.bin)" "Z:$(abspath $(SHUFFLE_SETUP))"

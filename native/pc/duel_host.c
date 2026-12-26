@@ -1,0 +1,71 @@
+#include "duel_host.h"
+#include "game/scene2d.h"
+#include "card.h"
+#include "resources.h"
+#include "duel_video.h"
+#include "controls.h"
+#include "script_lifecycle.h"
+#include "script_request.h"
+#include "texture_queue.h"
+#include <stdio.h>
+#include <string.h>
+extern int func_ov002_0229a98c(void);
+extern unsigned char host_vram[], host_tex_palette[];
+
+/* Only the private RPS snapshot uses this partial legacy layout. */
+int pc_read_handoff(const char *path) {
+    unsigned char data[560];
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return 0;
+    int valid = fread(data, 1, sizeof data, f) == sizeof data && fgetc(f) == EOF && !ferror(f);
+    if (fclose(f) || !valid)
+        return 0;
+    memcpy((unsigned char *)&gSharedState + offsetof(SharedState, random), data, 556);
+    memcpy((unsigned char *)&gSave + 4, data + 556, 4);
+    gSharedState.unkb84 = 21; /* first duel, recorded separately in the EUR trace */
+    return (unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2;
+}
+int pc_begin_duel(PcSoundDriver sound) {
+    const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
+    if (!audio || !pc_sound_open(audio, card_length(audio), sound))
+        return 0;
+    if (!func_ov002_0229a19c() || !func_ov002_0229a7e8())
+        return 0;
+    Touch_Init();
+    return 1;
+}
+int pc_duel_step(unsigned buttons, int touched, int x, int y) {
+    pc_sample_controls(buttons, touched, x, y);
+    return func_ov002_0229a98c();
+}
+int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
+    const PcGeometryFrame *frame = pc_geometry_front();
+    PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
+    return frame && pc_render_geometry(main_screen, frame, memory, bad_word) && pc_scan_sub(sub_screen);
+}
+int pc_finish_tick(void) {
+    LoadQueue_Run(1);
+    pc_vblank();
+    gSharedState.frame++;
+    gSave.playTime++;
+    pc_move_resident_textures();
+    /* The host still drains all ready uploads without a scanline limit. */
+    int n = 0;
+    while (func_02010b08() || func_0200c594() || LoadQueue_Run(2))
+        if (++n >= 512)
+            return 0;
+    return 1;
+}
+int pc_end_duel(void) {
+    VBlank_ClearCallback();
+    int done = ScriptPlayer_Finish();
+    Object3d_Finish();
+    pc_geometry_release();
+    pc_release_duel_tables();
+    Text_FreeFonts();
+    pc_sound_close();
+    for (int group = 0; group < 3; group++)
+        duel_release_group(group);
+    return done;
+}
