@@ -1,5 +1,47 @@
 # Modules PC en C et C++
 
+## Exécutable Windows reproductible
+
+Dans native, avec Zig dans ZIG et les mêmes options et versions d’outils
+sur les deux machines, exécuter les commandes suivantes.
+
+```sh
+export WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar"
+export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+make -j3 -f pc/release.mk release-windows
+sha256sum build/direct/win64/gx-duel-release.exe
+```
+
+La commande relie les objets du jeu avec -s et conserve le PE de
+diagnostic habituel. Le lancement et les ressources sont identiques.
+Pour comparer deux répertoires, utiliser exactement la même valeur
+de SOURCE_DATE_EPOCH. Au commit c9e0610a2, les liaisons du clone
+propre et les deux liaisons locales avec la date de cette révision
+ont donné le même fichier. Les PE de diagnostic différaient dans
+les dates et la signature CodeView. Les ressources restent privées.
+
+
+## Couleurs et largeurs du titre
+
+Depuis native avec WINCC et WINAR définis comme ci-dessous, lancer
+`make -j2 -f tests/title.mk title-test`. Les deux cibles lient les
+objets de libgxpc.a. Sept fichiers proviennent directement de
+src/overlay018. Le huitième, pc/title/Ov018_Rgb555ToHsv.c, remplace
+trois décalages signés potentiellement négatifs par des multiplications
+par 256. Les huit unités emploient l’en-tête du projet via -iquote
+pour éviter l’ancien en-tête dépendant de build/shared.h.
+
+Le test balaie les 32 768 couleurs par groupes de 32, compare les
+fondus en place et hors place pour six intensités et vérifie les
+largeurs des deux choix dans les six langues. L’empreinte 897f192a
+provient d’une compilation de contrôle des huit unités originales.
+Le test Linux avec détection des opérations indéfinies en mode trap
+passe également. Le programme interactif ne lance pas encore le titre.
+Avec les en-têtes PC, la compilation stricte de ov018_title.c signale
+23 erreurs sous GCC. Il reste à raccorder les animations de cellules,
+l’allocateur et les pointeurs de texte et de tuiles, ainsi qu’à remplacer
+les accès directs aux registres vidéo.
+
 ## Contrôles isolés de la carte et du script EUR
 
 Depuis native, après préparation des ressources et des captures indiquée
