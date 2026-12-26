@@ -1,0 +1,21 @@
+"""Check the three EUR return-only hooks and the full duel core table."""
+from pathlib import Path
+import sys, re
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from overlay_paths import OverlayPaths,word
+
+overlay = OverlayPaths(Path(sys.argv[1]).read_bytes(),2)
+symbols = Path('../config/eur/arm9/overlays/ov002/symbols.txt').read_text()
+for address in (0x022ab3e0,0x022b8098,0x022bdb84):
+    entry = f'func_ov002_{address:08x} kind:function(arm,size=0x4) addr:0x{address:08x}'
+    if entry not in symbols or word(overlay.data,address-overlay.base) != 0xe12fff1e:
+        raise ValueError(entry)
+table = Path('pc/core_table.c').read_text().split('= {',1)[1].split('}',1)[0]
+values = [int(x.strip().removeprefix('func_ov002_'),16) for x in table.split(',')]
+if len(values)!=4 or values[-1]!=0:
+    raise ValueError(values)
+for i,value in enumerate(values):
+    pos = overlay.names['data_ov002_022ca988']+4*i
+    if value != word(overlay.data,pos-overlay.base) or overlay.refs.get(pos,0)!=value:
+        raise ValueError((hex(pos),hex(value)))
+print('EUR core dispatch 4/4, return-only hooks 3/3')
