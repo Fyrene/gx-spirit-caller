@@ -1,5 +1,13 @@
+#include "life_hud.h"
+extern int data_ov002_022cd73c[];
+extern const int data_ov002_022cc92c[3];
+#include "records.h"
 #include "game/scene2d.h"
 #include "resources.h"
+#include "graphics.h"
+#include "menu/menu.h"
+extern u8 host_obj_tiles[2][0x40000], extended_obj[2][8192], host_palette[2048];
+int func_ov002_0229d01c(void *, int, int);
 #include "card.h"
 #include <stdio.h>
 #include <string.h>
@@ -14,7 +22,7 @@
     } while (0)
 extern int exercise_card_tables(void);
 int main(int argc, char **argv) {
-    CHECK(argc == 2 && card_open());
+    CHECK(argc == 3 && duel_records_load(argv[2]) && card_open());
     FILE *rom = fopen(argv[1], "rb");
     CHECK(rom && exercise_card_tables());
     unsigned char expected[0x640];
@@ -34,7 +42,22 @@ int main(int argc, char **argv) {
         CHECK(fread(expected, 1, n, rom) == n);
         void *p = Card_LoadSmallPicture(id);
         CHECK(*mark == 0x93 && duel_block_length(p) == n && !memcmp(p, expected, n));
+        BackgroundLoad obj;
+        GraphicsLoad_Init(&obj);
+        obj.file = p;
+        obj.layer = 4;
+        obj.tileOffset = 0x280;
+        obj.paletteOffset = -1;
+        PcSpriteView view;
+        CHECK(pc_graphics_load(&obj, &view) && view.count == 1 && view.data == (u8 *)p + n - 1028);
+        CHECK(!memcmp(host_obj_tiles[0] + 0x280, expected + n - 1024, 1024));
         Task_Invoke(p);
+        int slot = index % 7;
+        int tile = func_ov002_0229d01c(NULL, slot, index ? id : 0);
+        CHECK(tile == 0x12800 + slot * 1024 &&
+              !memcmp(host_obj_tiles[1] + tile, expected + n - 1024, 1024));
+        if (!index)
+            CHECK(!memcmp(extended_obj[1], expected + 28, 512));
         checked++;
     }
     fclose(rom);
@@ -54,11 +77,83 @@ int main(int argc, char **argv) {
     memset(&load, 0xff, sizeof load);
     CHECK(!GraphicsLoad_Init(&load) && !load.file && !load.layer && load.width == 32 &&
           load.height == 32);
+    load.file = b;
+    load.layer = 9;
+    load.tileOffset = 0x1ffff;
+    load.paletteOffset = -1;
+    CHECK(!pc_graphics_load(&load, NULL));
+    load.tileOffset = 0;
+    ((u8 *)a)[20] = 0;
+    ((u8 *)a)[21] = 0;
+    load.file = a;
+    CHECK(!pc_graphics_load(&load, NULL));
     Task_Invoke(a);
     duel_free(b);
     card_submit();
+    /* EUR dialog_base: 256 colours, three rows of 32 tiles. */
+    extern u8 host_io[8192], host_vram[0xa4000];
+    for (int screen = 0; screen < 2; screen++) {
+        u16 control = 0x1e80;
+        memcpy(host_io + 4096 * screen + 12, &control, 2);
+        GraphicsLoad_Init(&load);
+        load.file = File_Load("duel2d/dialog_base.LZ5bg", 4, 0);
+        load.layer = 2 + screen * 5;
+        CHECK(duel_block_length(load.file) == 6904);
+        CHECK(!GraphicsLoad_Run(&load));
+        u8 *memory = host_vram + screen * 0x80000;
+        const u8 *src = load.file;
+        CHECK(!memcmp(memory + 0xf000, src + 568, 192));
+        CHECK(!memcmp(memory, src + 760, 6144));
+        CHECK(!memcmp(host_palette + screen * 1024, src + 28, 512));
+        Task_Invoke(load.file);
+    }
+    PcMenu *menu = pc_menu_state();
+    menu->mode = -1;
+    func_ov002_0229f7e8(menu);
+    CHECK(!memcmp(menu->palette, host_palette + 0x740, 32));
+    func_ov002_022ac03c(menu);
+    CHECK(data_ov002_022cc92c[0] == 'n' && data_ov002_022cc92c[1] == 's' &&
+          data_ov002_022cc92c[2] == 'a');
+    const char *phases[] = {"dp", "sp", "m1", "bp", "m2", "ep"};
+    extern void *GraphicsFile_GetSpriteTiles(void *);
+    for (int local = 0; local < 2; local++) {
+        data_ov002_022cd73c[1] = local;
+        PcLifeHud hud = {.enabled = 1, .visible = 1, .first = local, .character = {1, 2}};
+        for (int phase = 0; phase < 6; phase++) {
+            hud.first = phase % 2;
+            func_ov002_022b3448(&hud, phase);
+            char path[96];
+            snprintf(path, sizeof path, "duel2d/MOBJ/phase_s_%s.LZ5bg", phases[phase]);
+            void *file = File_Load(path, 4, 0);
+            u8 *tiles = GraphicsFile_GetSpriteTiles(file);
+            for (int i = 0; i < 10; i++)
+                CHECK(!memcmp(host_obj_tiles[0] + 0x2980 + i * 128, tiles + 128 * ((i % 2) * 5 + i / 2),
+                              128));
+            Task_Invoke(file);
+        }
+        for (int side = 0; side < 2; side++) {
+            for (int kind = 0; kind < 3; kind++) {
+                func_ov002_022b32c8(&hud, side, kind);
+                CHECK(hud.portrait[side] == kind);
+                char path[96];
+                snprintf(path, sizeof path, "duel2d/MOBJ/chr_%03d%c.LZ5bg", side + 1, "nsa"[kind]);
+                void *file = File_Load(path, 4, 0);
+                u8 *tiles = GraphicsFile_GetSpriteTiles(file);
+                CHECK(!memcmp(host_obj_tiles[0] + (side == local ? 0x400 : 0x1400), tiles, 0x1000));
+                Task_Invoke(file);
+            }
+        }
+        func_ov002_022b36f0(&hud, local, 1);
+        CHECK(hud.timer[local] == 60 && hud.portrait[local] == 1);
+        for (int frame = 0; frame < 59; frame++)
+            func_ov002_022b394c(&hud);
+        CHECK(hud.timer[local] == 1 && hud.portrait[local] == 1);
+        func_ov002_022b394c(&hud);
+        CHECK(!hud.timer[local] && !hud.portrait[local]);
+    }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
-    printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups OK\n", checked,
-           n);
+    printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
+           "banks, portraits, timers and phases OK\n",
+           checked, n);
     return 0;
 }

@@ -3,9 +3,17 @@
 
 typedef struct {
     int enabled, visible, progress, first, second, unused, frames;
-    int slide[2], life[2], unknown[2], portrait[2], timer[2];
+    int slide[2], life[2], character[2], portrait[2], timer[2];
     int delta[2], change[2], scale, mode, delay, reserved, held, countdown;
 } PcLifeHud;
 
 _Static_assert(offsetof(PcLifeHud,life) == 0x24 && offsetof(PcLifeHud,scale) == 0x54 &&
                offsetof(PcLifeHud,countdown) == 0x68, "shared duel HUD");
+_Static_assert(offsetof(PcLifeHud,character)==0x2c && offsetof(PcLifeHud,portrait)==0x34 &&
+               offsetof(PcLifeHud,timer)==0x3c, "portrait state");
+void func_ov002_022b32c8(PcLifeHud *, int, int);
+void func_ov002_022b3448(PcLifeHud *, int);
+void func_ov002_022b394c(PcLifeHud *);
+extern PcLifeHud data_ov002_022d1af8;
+void func_ov002_022b36f0(PcLifeHud *,int,int);
+void func_ov002_022b3784(PcLifeHud *, int, int, int);

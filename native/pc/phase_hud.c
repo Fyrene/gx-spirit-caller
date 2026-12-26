@@ -6,24 +6,23 @@
 #include <stdlib.h>
 
 #include "phase_names.h"
-typedef struct { int active, enabled, unused, player; } PhaseHud;
+#include "life_hud.h"
 extern int data_ov002_022cd73c[];
 extern char data_ov002_022ccaf8[], data_ov002_022ccb18[];
 extern void *duel_file_load(const char *, int, int);
 extern void duel_free(void *);
 extern void *GraphicsFile_GetSpriteTiles(void *);
 
-void func_ov002_022b3448(char *self, int kind)
+void func_ov002_022b3448(PcLifeHud *hud, int kind)
 {
-    const PhaseHud *hud = (const PhaseHud *)self;
-    if (!hud->enabled || hud->player < 0 || kind == 7) return;
+    if (!hud->visible || hud->first < 0 || kind == 7) return;
     if ((unsigned)kind >= 6) abort();
 
     BackgroundLoad cfg;
     GraphicsLoad_Init(&cfg);
     char path[96];
     int n = snprintf(path, sizeof path, data_ov002_022ccaf8, data_ov002_022ca778.v[kind],
-                     hud->player == (data_ov002_022cd73c[1] ^ 1));
+                     hud->first == (data_ov002_022cd73c[1] ^ 1));
     if (n < 0 || (size_t)n >= sizeof path) abort();
     cfg.file = duel_file_load(path, 4, 0);
     cfg.layer = 4;

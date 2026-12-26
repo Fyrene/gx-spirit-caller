@@ -1,3 +1,4 @@
+#include "life_hud.h"
 /* 022bdb18/022bdd44/022bdb88. Use one native slot type for allocation,
  * lookup and release. The owner keeps a spare word after its 16 slots. */
 #include "board_message.h"
@@ -122,7 +123,6 @@ waiting:
 /* 022bb074 shares the native effect pool with movement and placement. */
 extern int Card_GetFrame(int);
 extern char data_ov002_022ccfd8[], data_ov002_022ccfec[];
-extern int data_ov002_022d1af8[];
 static unsigned activation_kind(int frame)
 {
     switch (frame) {
@@ -147,7 +147,7 @@ int pc_activation_message(BoardMessage *msg, BoardSound sound)
             (unsigned)snprintf(msg->frame_path,sizeof msg->frame_path,
                               "%s",data_ov002_022ccfec) >= sizeof msg->frame_path) abort();
         if (on_board) sound(0x41,-1,0,1);
-        data_ov002_022d1af8[1] = 0;
+        data_ov002_022d1af8.visible = 0;
         msg->off_board = !on_board;
         msg->step = 1;
         msg->timer = 0;
@@ -162,7 +162,7 @@ int pc_activation_message(BoardMessage *msg, BoardSound sound)
         msg->timer = 0;
         break;
     case 2:
-        data_ov002_022d1af8[1] = 1;
+        data_ov002_022d1af8.visible = 1;
         msg->off_board = 0;
         msg->cooldown = 12;
         msg->mode = 0;

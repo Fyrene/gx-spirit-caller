@@ -554,3 +554,10 @@ Le test charge les tables via CardData_Load, vérifie les 1 460 miniatures
 par lecture indépendante dans la ROM et contrôle les marques en mémoire.
 Il teste aussi la décompression et les durées de vie de deux copies du
 curseur. La sauvegarde sur disque et l'affichage en jeu restent à vérifier.
+
+Le test requiert aussi build/duel-records.bin pour les noms de ressources.
+Il vérifie le transfert vers les deux banques OBJ, les tuiles et palettes
+de dialog_base, les portraits et leurs compteurs ainsi que les six phases.
+Les miniatures compactes conservent la taille de la première image avec
+palette. La lecture se borne à chaque bloc présent dans le fichier.
+Les vues de métadonnées de sprites empruntent la mémoire du fichier.

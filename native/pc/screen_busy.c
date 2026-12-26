@@ -9,7 +9,6 @@ extern char data_ov002_022d1410[];
 extern BoardMessage data_ov002_022d1b7c;
 extern unsigned short data_ov002_022d1a9c;
 extern int data_ov002_022d11bc[];
-extern PcLifeHud data_ov002_022d1af8;
 extern int data_ov002_022d1400[];
 
 int Ov002_IsScreenCommandBusy(int arg) {

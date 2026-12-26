@@ -236,3 +236,14 @@ for i, (path, tile) in enumerate(files):
             word(overlay.data, pos+4-overlay.base) != int(tile,16)):
         raise ValueError((i, path, tile))
 print('EUR menu strip paths and tile offsets 14/14')
+
+# The EUR function only compares two values and returns. No draw or call follows.
+pos = 0x022b3434 - overlay.base
+if [word(overlay.data, pos + i * 4) for i in range(5)] != [
+        0xe5901004, 0xe3510000, 0x1590000c, 0x13500000, 0xe12fff1e]:
+    raise ValueError('unexpected EUR display guards')
+if any(0x022cc92c + i * 4 in overlay.refs or
+       word(overlay.data, 0x022cc92c + i * 4 - overlay.base) != ord(ch)
+       for i, ch in enumerate('nsa')):
+    raise ValueError('unexpected portrait suffix table')
+print('EUR 022b3434 guards and 3 scalar portrait suffixes OK')

@@ -1,0 +1,11 @@
+#pragma once
+#include "game/scene2d.h"
+#include <stddef.h>
+/* 0201e4cc returns an interior pointer when the caller requests sprite
+ * metadata. A borrowed view is valid only while the file is alive. */
+typedef struct {
+    const u8 *data;
+    u16 count;
+    u8 type, subtype, flags;
+} PcSpriteView;
+int pc_graphics_load(BackgroundLoad *load, PcSpriteView *view);

@@ -81,7 +81,7 @@ static int upload_text_bg(const BackgroundLoad *b) {
     return upload_text_map(b,NULL,0);
 }
 
-static u16 sample_text_bg(int s,int layer,int x,int y,unsigned control) {
+static inline u16 sample_text_bg(int s,int layer,int x,int y,unsigned control) {
     const u8 *io=host_io+s*4096,*mem=host_vram+s*0x80000;
     unsigned limit=s?0x20000:0x80000;
     unsigned map=((control>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);

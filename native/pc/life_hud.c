@@ -1,10 +1,12 @@
 /* EUR 022b394c. The animated life totals remain separate from the
  * authoritative player values until the command finishes. */
 #include "life_hud.h"
-extern void func_ov002_022b36f0(void *,int,int);
-extern void func_ov002_022b32c8(void *,int,int);
-extern void func_ov002_022b3434(void *,int);
-extern void func_ov002_022b3448(void *,int);
+/* EUR 022b3434 has two guards and no subsequent action in this release. */
+static void func_ov002_022b3434(PcLifeHud *hud, int unused) {
+    (void)unused;
+    if (hud->visible == 0) return;
+    if (hud->first == 0) return;
+}
 extern unsigned int Touch_IsHeld(void);
 extern int func_ov002_021ca6f8(int player);
 extern int data_ov002_022cd73c[];
