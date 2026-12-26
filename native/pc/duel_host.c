@@ -1,4 +1,5 @@
 #include "duel_host.h"
+#include "story_scene.h"
 #include "duel_scene.h"
 #include "deck_catalog.h"
 #include "janken/entry.h"
@@ -27,6 +28,10 @@ int pc_read_handoff(const char *path) {
         return 0;
     uint32_t metadata[8];
     size_t count = fread(data, 1, sizeof data, f);
+    if (count == 544 && !memcmp(data, "GXS1", 4)) {
+        int ok = !ferror(f) && feof(f);
+        return !fclose(f) && ok && pc_read_map_exit(data, count);
+    }
     if (count == 452 && !memcmp(data, "GXJ1", 4)) {
         int ok = !ferror(f) && feof(f);
         return !fclose(f) && ok && pc_read_duel_request(data, count);
@@ -104,7 +109,11 @@ int pc_begin_duel(PcSoundDriver sound) {
     pc_reset_vblank_clock();
     pc_reset_display();
     pc_reset_duel_scene();
-    Scene_SetFunction(Duel_RunScene);
+    if (pc_scene_mode() == 4) {
+        if (!pc_finish_tick() || !pc_finish_map_exit())
+            return 0;
+    } else
+        Scene_SetFunction(Duel_RunScene);
     overlay_step = NULL;
     /* GXJ1 is captured when scene 52 is requested. Main_RunLoop still
      * completes the issuing frame before dispatching the new callback. */

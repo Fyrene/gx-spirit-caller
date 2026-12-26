@@ -1,0 +1,127 @@
+#include "story_scene.h"
+#include "janken/entry.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+extern int data_02102aa0;
+extern int Scene_LeaveMapOrRoom(void);
+extern int SysWork_GetNextScene(void);
+extern char *SysWork_GetStoryEvent(void);
+extern int Duelist_ChooseDeck(int, int);
+
+extern const int data_020b4a0c[8];
+/* EUR mode is an integer index. Only the callback resolved from it is
+ * a host pointer. Stack records live in Save and contain no addresses. */
+typedef struct {
+    int mode, result, choice, extra;
+} SceneRecord;
+typedef struct {
+    SceneRecord entries[8];
+    unsigned count;
+} SceneStack;
+enum { MODE = 0xb64, STACK = 0x9b8, EVENT = 0x81c };
+_Static_assert(sizeof(SceneStack) == 132 && STACK + sizeof(SceneStack) == 0xa3c,
+               "EUR return stack");
+_Static_assert(offsetof(SharedState, step) == MODE + 8 &&
+               offsetof(SharedState, result) == 0x3c, "EUR scene result and mode");
+
+static unsigned char *stack_bytes(void) { return (unsigned char *)&gSave + STACK; }
+static int read_int(const void *src) {
+    int n;
+    memcpy(&n, src, sizeof n);
+    return n;
+}
+int pc_scene_mode(void) { return read_int((const char *)&gSharedState + MODE); }
+static void set_mode(int mode) { memcpy((char *)&gSharedState + MODE, &mode, sizeof mode); }
+
+void Scene_Push(void) {
+    SceneStack stack;
+    memcpy(&stack, stack_bytes(), sizeof stack);
+    if (stack.count >= 8) {
+        fputs("Scene stack full\n", stderr);
+        abort();
+    }
+    stack.entries[stack.count++] = (SceneRecord){pc_scene_mode(), gSharedState.result,
+        gSharedState.choice, read_int(gSharedState.pad044)};
+    memcpy(stack_bytes(), &stack, sizeof stack);
+}
+int Scene_Pop(void) {
+    SceneStack stack;
+    memcpy(&stack, stack_bytes(), sizeof stack);
+    if (!stack.count)
+        return -1;
+    if (stack.count > 8)
+        abort();
+    SceneRecord prior = stack.entries[--stack.count];
+    gSharedState.result = prior.result;
+    gSharedState.choice = prior.choice;
+    memcpy(gSharedState.pad044, &prior.extra, sizeof prior.extra);
+    memcpy(stack_bytes(), &stack, sizeof stack);
+    return prior.mode;
+}
+
+/* The main dispatcher owns mode lookup. Refuse unmigrated callbacks. */
+static int dispatch_mode(void) {
+    int mode = pc_scene_mode();
+    if (mode != 52) {
+        fprintf(stderr, "Native scene %d unavailable\n", mode);
+        return -1;
+    }
+    Scene_SetFunction(Duel_RunScene);
+    return 0;
+}
+void Scene_Reset(void) {
+    memset(stack_bytes() + offsetof(SceneStack, count), 0, sizeof(unsigned));
+    set_mode(0);
+    Scene_SetFunction(dispatch_mode);
+}
+
+/* Alternate story setup (EUR 020125ac), both players under CPU control. */
+void func_020125ac(int unused) {
+    (void)unused;
+    gSharedState.duelStep = 0;
+    gSharedState.unkbbc[0] = 1;
+    gSharedState.unkbbc[1] = 0x26;
+    gSharedState.unkbc4[0] = -1;
+    gSharedState.unkbc4[1] = Duelist_ChooseDeck(0x26, 0);
+    gSharedState.timedDuel = 0;
+    gSharedState.timeLimit = -1;
+    gSharedState.random = 0;
+    gSharedState.player = 0;
+    gSharedState.firstPlayer = 2;
+    gSharedState.controls[0] = gSharedState.controls[1] = 1;
+    gSharedState.duelType = 0;
+    gSharedState.unkb84 = 1;
+}
+
+/* GXS1 contains the last map display, before Scene_LeaveMapOrRoom.
+ * No selected deck, first player, duel seed or destination mode. */
+int pc_read_map_exit(const unsigned char *bytes, size_t length) {
+    if (length != 544 || memcmp(bytes, "GXS1", 4) || read_int(bytes + 20) != 4 ||
+        read_int(bytes + 40) != 1 || read_int(bytes + 204) < 0 || read_int(bytes + 204) >= 8 ||
+        !bytes[56] || bytes[56] > 95 || (bytes[66] & 31) ||
+        (unsigned)read_int(bytes + 68) >= (unsigned)data_020b4a0c[7] ||
+        !memchr(bytes + 209, 0, sizeof gSave.name))
+        return 0;
+    gSharedState = (SharedState){0};
+    gSave = (Save){0};
+    memcpy((char *)&gSharedState + offsetof(SharedState, frame), bytes + 4, 16);
+    set_mode(read_int(bytes + 20));
+    data_02102aa0 = read_int(bytes + 24);
+    memcpy(&gSave, bytes + 28, 8);
+    memcpy(SysWork_GetStoryEvent(), bytes + 36, 32);
+    memcpy((char *)&gSave + offsetof(Save, chapter), bytes + 68, 8);
+    memcpy(stack_bytes(), bytes + 76, sizeof(SceneStack));
+    memcpy((char *)&gSave + offsetof(Save, name) - 1, bytes + 208, 44);
+    memcpy((char *)&gSave + offsetof(Save, deckNameLanguage), bytes + 252, 292);
+    return 1;
+}
+
+/* Local case 4 of Scene_Run and Scene_StartNext. */
+int pc_finish_map_exit(void) {
+    if (pc_scene_mode() != 4 || SysWork_GetNextScene() != 1 || !Scene_LeaveMapOrRoom())
+        return 0;
+    set_mode(pc_scene_mode() + 1);
+    return dispatch_mode() == 0;
+}

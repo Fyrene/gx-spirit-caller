@@ -220,5 +220,11 @@ static int check_duel_entry(const char *path) {
         puts("Main scene recorded defeat once and reset the local duel step");
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
+    if (getenv("GX_EXPECT_STACK")) {
+        /* Unwind the two captured modes only after the live board was released. */
+        CHECK(Scene_Pop() == 4 && gSharedState.result == 1 && gSharedState.choice == 2);
+        CHECK(Scene_Pop() == 6 && gSharedState.result == 1 && gSharedState.choice == 2);
+        CHECK(Scene_Pop() == -1);
+    }
     return 0;
 }

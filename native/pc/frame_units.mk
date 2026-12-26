@@ -276,3 +276,5 @@ frame_units += Duelist_ChooseDeck Deck_ChooseForPerson Deck_FindByName Duelist_G
 frame_units += data_020b4b1c data_020b4a0c func_02011a94 func_020aaddc
 frame_units += janken/entry
 frame_units += links/send_top
+frame_units += story_scene Scene_LeaveMapOrRoom Scene_FollowStoryFromMapOrRoom Duel_SetUpStory
+frame_units += SysWork_GetNextScene SysWork_SetNextScene

@@ -20,7 +20,9 @@ def capture(rom,out):
     state=[]
     introduction=[]
     before=[]
+    previous=None
     def observe(tick,core):
+        nonlocal previous
         t=tick-START
         if 43000 <= t < 44000:
             ram=core.retro_get_memory_data(2)
@@ -29,13 +31,22 @@ def capture(rom,out):
             def read_word(offset):
                 return ctypes.c_uint32.from_address(ram+offset).value
             shared=0x1040ac
+            save=0x104f4c
+            block=lambda addr,n: ctypes.string_at(ram+addr,n)
+            if read_word(shared+0xb64)==4 and not before:
+                previous=(t, b'GXS1'+block(shared+0x38,16)+block(shared+0xb64,4)+
+                          block(0x102aa0,4)+block(save,8)+block(save+0x81c,32)+
+                          block(save+0x928,8)+block(save+0x9b8,132)+
+                          block(save+0xa3c,44)+block(save+0xb00,292))
             if read_word(shared+0xb64)==52:
                 if not before:
                     if read_word(shared+0xba0)!=0 or read_word(shared+0xc48)!=2:
                         raise ValueError('missing initial local duel request')
                     # Initial request only, before the decks or first player are decided.
-                    block=lambda addr,n: ctypes.string_at(ram+addr,n)
-                    save=0x104f4c
+                    if previous is None or previous[0] != t-1:
+                        raise ValueError('no preceding map exit')
+                    (out/'map-exit.bin').write_bytes(previous[1])
+                    (out/'scene-stack.bin').write_bytes(block(save+0x9b8,132))
                     entry=(b'GXJ1'+block(shared+0x38,4)+block(shared+0xb84,0x48)+
                            block(shared+0xc38,20)+block(save,8)+block(save+0x928,8)+
                            block(save+0xa3c,44)+block(save+0xb00,292))

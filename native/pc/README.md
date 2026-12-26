@@ -26,6 +26,18 @@ sauvegarde incluant le nom et le deck du joueur. Le jeu lit le deck adverse
 dans la ROM et décide de l'ordre des joueurs. La partie ne démarre pas
 encore au titre. Les autres modes de duel restent hors du périmètre de GXJ1.
 
+
+Le point de départ le plus ancien de ce programme est map-exit.bin
+(GXS1, 544 octets). Il contient le dernier état avant la sortie de carte,
+dont l’événement, la pile des scènes et les données privées du joueur.
+Il ne fournit ni le deck adverse ni le premier joueur. Le programme
+exécute la sortie de carte, le choix du deck et la demande de duel.
+Pour ce parcours, utiliser map-exit.bin à la place de local-request.bin
+et définir GX_EXPECT_STACK=eur-pixels/scene-stack.bin pour les tests C
+ci-dessous. La fenêtre utilise seulement map-exit.bin et les ressources
+normales. Les tests vérifient également la pile après la transition,
+puis la dépilent séparément après libération du plateau. La carte ne se
+relance pas encore après le duel.
 Les commandes suivantes se lancent depuis native avec les ressources
 préparées. La première commande utilise l'oracle EUR indépendant de test
 pour produire la capture privée et les références. On peut la sauter si
