@@ -97,19 +97,24 @@ for start, count in [(0x022c8ff0,4), (0x022c9010,5)]:
 print('EUR short AI tables 9/9')
 
 for table, start, count in [('data/data_ov002_022cad34',0x022cad34,391),
+                            ('data_ov002_022c86b8',0x022c86b8,93),
+                            ('data_ov002_022c89a0',0x022c89a0,202),
                             ('data_ov002_022c9038',0x022c9038,67),
                             ('data_ov002_022c9250',0x022c9250,87),
                             ('data_ov002_022c9508',0x022c9508,185),
                             ('data_ov002_022c9ad0',0x022c9ad0,276)]:
     source = Path('../src/overlay002',table+'.c').read_text()
     entries = re.findall(r'\{\s*(0x[0-9a-f]+),\s*(\w+)\s*\}',source)
-    if table.startswith('data_ov002_022c9'):
-        native = Path('pc/ai', table+'.c').read_text()
+    if not table.startswith('data/'):
+        folder = 'pc/replies' if table.startswith('data_ov002_022c8') else 'pc/ai'
+        native = Path(folder, table+'.c').read_text()
         actual = re.findall(r'\{ (0x[0-9a-f]+), test_(\w+) \}', native)
         if entries != actual:
             raise ValueError(('native AI', table))
         for _, name in entries:
-            adapter = Path('pc/ai',name+'.c').read_text().split('int test_'+name+'(')[1]
+            files = [Path(root, name+'.c') for root in ('pc/ai', 'pc/replies')]
+            adapter_file, = [f for f in files if f.is_file()]
+            adapter = adapter_file.read_text().split('int test_'+name+'(')[1]
             if 'return '+name+'(' not in adapter:
                 raise ValueError(('adapter',name))
     if len(entries)!=count:

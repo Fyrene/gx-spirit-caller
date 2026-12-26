@@ -32,9 +32,9 @@ int func_ov002_02297158(int player, const PcAiEntry *rec) {
             int ok;
             card.id = (u16)id;
             card.side = (u16)side;
-            card.zone = (u16)i;
-            card.code = (u16)(s->player + (s->index << 1));
-            card.flip = (u16)(side != player);
+            card.slot = (u16)i;
+            card.index = (u16)(s->player + (s->index << 1));
+            card.flag14 = (u16)(side != player);
             if (slot->active != 0) {
                 ok = func_ov002_021fc1a0(&card, 0);
             } else {
@@ -58,9 +58,9 @@ int func_ov002_02297158(int player, const PcAiEntry *rec) {
                 Ov002CardWord *s = data_ov002_022cf16c.players[player & 1].hand;
                 card.id = s[index].id;
                 card.side = (u16)player;
-                card.zone = 11;
-                card.flip = 0;
-                card.code = (u16)(s[index].player + (s[index].index << 1));
+                card.slot = 11;
+                card.flag14 = 0;
+                card.index = (u16)(s[index].player + (s[index].index << 1));
             }
             if (func_ov002_021fc3e8(&card, 0) && !func_ov002_02297050((struct Card97050 *)&card) && handler(&card, NULL)) {
                 data_ov002_022cf16c.selectionPlayer = player;

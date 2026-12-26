@@ -1,7 +1,7 @@
 #pragma once
 /* 02297158 passes a card and NULL for both hand and field tests.
  * Keep the private card views local to the original translation units. */
-typedef struct PcAiCard PcAiCard;
+typedef struct PcTrigger PcAiCard;
 
 typedef int PcAiTest(PcAiCard *, PcAiCard *);
 PcAiTest test_Ov002_AiUsesAmazonArcher;

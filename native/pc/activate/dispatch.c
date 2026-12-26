@@ -514,3 +514,12 @@ int Ov002_CanActivateEffect(void *card, void *context)
     return pc_can_activate(&data_ov002_022cf16c, &event, card, context,
                            checks[entry->canActivate], pc_slot_tests[entry->fitsSlot]);
 }
+
+/* 02257594 calls the raw canActivate column. Unlike the full activation
+ * gate it does not run a slot search or change the active list owner. */
+int func_ov002_02257594(void *card, void *context)
+{
+    const PcEffect *entry = func_ov002_02257464(card);
+    if (!entry || entry->canActivate == Activate_None) return 1;
+    return checks[entry->canActivate](card, context);
+}

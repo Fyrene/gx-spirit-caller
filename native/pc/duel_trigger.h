@@ -1,7 +1,7 @@
 #ifndef GX_PC_TRIGGER_H
 #define GX_PC_TRIGGER_H
 #include "duel.h"
-typedef struct {
+typedef struct PcTrigger {
     u16 id;
     union {
         u16 location;
