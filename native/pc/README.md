@@ -16,8 +16,8 @@ Le test C entre dans Ov000_UpdateStory après WaitText, à partir de
 l’état du script à 43371. Il compare 17 mises à jour jusqu’au retour
 du script, dont la position et le temps de déplacement du portrait.
 Des contrôles distincts couvrent la police LC12, les fondus et la
-recherche de chemin dans cinq grilles. Le lien entre la fin de ce
-script et la sortie de carte GXS1 reste à réaliser dans la fenêtre.
+recherche de chemin dans cinq grilles. Le parcours GXM1 ci-dessous
+exécute ce même script depuis la rencontre sur la carte.
 Les branches absentes du répartiteur de commandes arrêtent le programme.
 
 Le test de carte lance Ov011_InitMap. Le lecteur C ouvre directement
@@ -58,8 +58,8 @@ sélectionnées dans pc/frame_units.mk entrent dans cette partie du port.
 
 Le programme gx-duel.exe ouvre le premier duel depuis une capture privée
 prise avant ou après le pierre-feuille-ciseaux. Il affiche les deux
-écrans 256 × 192 à l’échelle 2. La campagne, le son et la sauvegarde ne
-sont pas accessibles dans cette fenêtre. La comparaison avec la DS reste
+écrans 256 × 192 à l’échelle 2. Seul un segment de la campagne est
+accessible, sans son ni sauvegarde. La comparaison avec la DS reste
 en cours. Les gestionnaires d’effets absents provoquent un arrêt explicite.
 
 Depuis native sur Fedora avec ZIG défini en chemin absolu,
@@ -81,7 +81,36 @@ dans la ROM et décide de l'ordre des joueurs. La partie ne démarre pas
 encore au titre. Les autres modes de duel restent hors du périmètre de GXJ1.
 
 
-Le point de départ le plus ancien de ce programme est map-exit.bin
+Le départ GXM1 (map.bin) précède l’ouverture de la carte en zone Ouest.
+Il contient le début de la sauvegarde EUR, les compteurs et l’état des
+générateurs aléatoires. Le lecteur ignore l’adresse de l’ancien script.
+Il ne reçoit aucune image, aucun trajet et aucun résultat de combat.
+Seule la sortie vers le duel local est prise en charge. Les autres
+sorties arrêtent explicitement la fenêtre. Lancer les commandes suivantes
+depuis native avec les fichiers privés préparés comme ci-dessous.
+Le dossier de capture doit être neuf. L’oracle est réservé aux tests.
+
+```sh
+python3 -B tests/map_reference.py "$ROM" build/map-ref
+(cd build && wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin map-ref/map.bin)
+python3 -B tests/compare_map.py build/map-ref
+export RESOURCE_DIR=build SHUFFLE_SETUP=build/map-ref/map.bin
+export GX_TEST_JANKEN=1 GX_MAP_KEYS=map-ref/keys.txt
+export GX_EXPECT_STACK=eur-pixels/scene-stack.bin GX_EXPECT_REQUEST=eur-pixels/eur-entry.bin
+GX_MAP_TRACE=h.txt GX_MAP_SCREENS=h.raw make -f pc.mk test-entry
+GX_MAP_TRACE=w.txt GX_MAP_SCREENS=w.raw make -f pc.mk test-entry-windows
+python3 -B tests/compare_map.py build/map-ref build/h build/w
+make -f pc.mk test-window-keys
+unset GX_MAP_KEYS GX_EXPECT_STACK GX_EXPECT_REQUEST GX_TEST_JANKEN SHUFFLE_SETUP
+```
+
+Le comparateur garde le premier affichage DS pour chaque compteur logique.
+Les pauses pendant les chargements sont visibles dans map.txt. Aucun
+recalage sur les pixels du port. Le test clavier envoie les touches à la
+fenêtre depuis un processus séparé. Il vérifie l’invocation, le tour de
+l’adversaire, l’attaque puis la reprise après destruction de la carte.
+
+Le départ plus tardif utilise map-exit.bin
 (GXS1, 544 octets). Il contient le dernier état avant la sortie de carte,
 dont l’événement, la pile des scènes et les données privées du joueur.
 Il ne fournit ni le deck adverse ni le premier joueur. Le programme

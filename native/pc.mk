@@ -98,6 +98,9 @@ test-resources: $(OUT)/host/resource-eur
 	cd "$(RESOURCE_DIR)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath build/duel-records.bin)" "$(abspath build/pc-scripts.bin)"
 test-resources-windows: $(OUT)/win64/resource-eur.exe
 	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(ROM))" "Z:$(abspath build/duel-records.bin)" "Z:$(abspath build/pc-scripts.bin)"
+$(OUT)/host/resource-eur: $(OUT)/host/map_replay.o
+$(OUT)/win64/resource-eur.exe: $(OUT)/win64/map_replay.o
+-include $(OUT)/host/map_replay.d $(OUT)/win64/map_replay.d
 $(OUT)/host/resource-eur: $(OUT)/host/resource_eur.o $(OUT)/host/resource_tables.o $(OUT)/host/frame_vram_test.o $(OUT)/host/gfd.o $(OUT)/host/g3_test.o $(OUT)/host/libgxpc.a
 	$(CC) $(LDFLAGS) $^ -lm -o $@
 $(OUT)/win64/resource-eur.exe: $(OUT)/win64/resource_eur.o $(OUT)/win64/resource_tables.o $(OUT)/win64/frame_vram_test.o $(OUT)/win64/gfd.o $(OUT)/win64/g3_test.o $(OUT)/win64/libgxpc.a

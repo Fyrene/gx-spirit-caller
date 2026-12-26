@@ -63,6 +63,12 @@ void Ov011_FreeMap(void) {
     SpriteSet_Free(gOv011_RadarAnimations, gOv011_RadarSprites, gOv011_RadarLoaded);
     SpriteSet_Free(gOv011_EventAnimations, gOv011_EventSprites, gOv011_EventLoaded);
     Ov000_FreeScript();
+    if (gOv000_Script.state.text) {
+        Task_InvokeLocked(gOv000_Script.state.text);
+        gOv000_Script.state.text = 0;
+    }
+    for (int i = 0; i < PORTRAITS; ++i)
+        Ov000_FreePortrait(&gOv000_Portraits[i]);
     Ov000_FreeScriptTexts();
     Ov000_FreeBlockList();
     Ov011_FreeHitMap();

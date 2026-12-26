@@ -2,6 +2,12 @@
 #include "game/ov000_story.h"
 
 int Ov000_FreePortrait(Portrait *portrait) {
+    if (portrait->coloursFile) {
+        Task_InvokeLocked(portrait->coloursFile);
+        portrait->coloursFile = 0;
+        portrait->coloursWaiting = 0;
+    }
+    portrait->colours = 0;
     if (portrait->loaded[0] == 0) {
         return 0;
     }

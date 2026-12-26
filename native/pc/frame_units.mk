@@ -395,3 +395,7 @@ frame_units += Ov000_ShowButton Ov000_ShowFinger Ov000_StopLoopSound
 frame_units += Ov011_AnimateEvents Ov011_OnVBlank Ov011_ShowChoiceText gOv011_ButtonLooks
 frame_units += ov011_button_state ov011_choice ov011_fields ov011_goal ov011_highlight ov011_paths
 frame_units += ov011_phases ov011_picture ov011_place_people ov011_scene ov011_sound ov011_window
+frame_units += Ov000_CmdDrawText Ov000_CmdWaitText Ov000_CmdBustupSet Ov000_CmdBustupExp
+frame_units += Ov000_CmdName Ov000_CmdNameIdx Ov000_CmdSelect Ov000_CmdWaitSelect Ov000_CmdGetSelResult
+frame_units += Ov000_LoadPortrait Ov000_SetExpression Ov000_GetScriptText Ov000_IsTextDone
+frame_units += Ov000_GetDuelistName Duelist_GetShortName func_02019494 story_portrait

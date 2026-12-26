@@ -28,6 +28,13 @@ int pc_read_handoff(const char *path) {
         return 0;
     uint32_t metadata[8];
     size_t count = fread(data, 1, sizeof data, f);
+    if (count == sizeof data && !memcmp(data, "GXM1", 4)) {
+        unsigned char entry[PC_MAP_ENTRY_SIZE];
+        memcpy(entry, data, count);
+        int ok = fread(entry + count, 1, sizeof entry - count, f) == sizeof entry - count &&
+                 fgetc(f) == EOF && !ferror(f);
+        return !fclose(f) && ok && pc_read_map_entry(entry, sizeof entry);
+    }
     if (count == 544 && !memcmp(data, "GXS1", 4)) {
         int ok = !ferror(f) && feof(f);
         return !fclose(f) && ok && pc_read_map_exit(data, count);
@@ -110,6 +117,10 @@ int pc_begin_duel(PcSoundDriver sound) {
     pc_reset_display();
     pc_reset_duel_scene();
     if (pc_scene_mode() == 4) {
+        if (pc_current_scene() == Ov011_RunMapScene) {
+            Touch_Init();
+            return pc_finish_tick();
+        }
         if (!pc_finish_tick() || !pc_finish_map_exit())
             return 0;
     } else
@@ -127,6 +138,14 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         return 1;
     if (!overlay_step) {
         SceneStep current = pc_current_scene();
+        if (current == Ov011_RunMapScene) {
+            if (current() && !pc_finish_map_exit()) {
+                fprintf(stderr, "Unsupported map exit %d, choice %d\n",
+                        gSharedState.result, gSharedState.choice);
+                abort();
+            }
+            return 0;
+        }
         if (!current || current() != 0) {
             fputs("Unsupported pre-duel scene transition\n", stderr);
             abort();
@@ -180,6 +199,8 @@ int pc_end_duel(void) {
         if (pc_current_scene() == Ov003_RunJankenScene && gOv003_SceneState.scene.step)
             Ov003_FinishJanken();
         done = 1;
+        if (pc_current_scene() == Ov011_RunMapScene && gSharedState.step >= 2 && gSharedState.step < 4)
+            Ov011_FreeMap();
     } else if (pc_result_ready()) {
         Scene_SetFunction(Duel_RunScene);
         done = pc_current_scene()() == 1;

@@ -1,14 +1,16 @@
 #include "story_scene.h"
 #include "janken/entry.h"
+#include "game/ov011_core.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 extern int data_02102aa0;
 extern int Scene_LeaveMapOrRoom(void);
-extern int SysWork_GetNextScene(void);
-extern char *SysWork_GetStoryEvent(void);
 extern int Duelist_ChooseDeck(int, int);
+_Static_assert(offsetof(Save, deckNameLanguage) + 292 == PC_MAP_ENTRY_SIZE - 56,
+               "EUR save through the active deck");
+_Static_assert(offsetof(MapRandom, increment) == 16, "two 64-bit RNG words");
 
 extern const int data_020b4a0c[8];
 /* EUR mode is an integer index. Only the callback resolved from it is
@@ -34,6 +36,30 @@ static int read_int(const void *src) {
 }
 int pc_scene_mode(void) { return read_int((const char *)&gSharedState + MODE); }
 static void set_mode(int mode) { memcpy((char *)&gSharedState + MODE, &mode, sizeof mode); }
+
+/* GXM1 captures a private EUR scene boundary. The stale ARM script
+ * address has no owner after the previous scene has finished. */
+int pc_read_map_entry(const unsigned char *p, size_t length) {
+    if (length != PC_MAP_ENTRY_SIZE || memcmp(p, "GXM1", 4))
+        return 0;
+    const unsigned char *save = p + 56;
+    if (!(save[4] & 7) || (save[4] & 7) > 5 || !(save[0x8dc] & 15) || (save[0x8dc] & 15) > AREAS ||
+        (unsigned)read_int(save + STACK + 128) >= 8 ||
+        (unsigned)read_int(save + 0x928) >= (unsigned)data_020b4a0c[7] ||
+        !memchr(save + 0xa3d, 0, sizeof gSave.name) || (unsigned)read_int(p + 28) > 95)
+        return 0;
+    gSharedState = (SharedState){0};
+    gSave = (Save){0};
+    memcpy(&gSave, save, length - 56);
+    SCRIPT_WORK()->scriptRef = 0;
+    memcpy((char *)&gSharedState + offsetof(SharedState, extraFrames), p + 4, 28);
+    data_02102aa0 = read_int(p + 32);
+    data_02102c64 = (MapRandom){0};
+    memcpy(&data_02102c64, p + 36, 20);
+    set_mode(4);
+    Scene_SetFunction(Ov011_RunMapScene);
+    return 1;
+}
 
 void Scene_Push(void) {
     SceneStack stack;

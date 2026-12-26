@@ -38,10 +38,35 @@ int main(int argc, char **argv) {
     int request = getenv("GX_TEST_JANKEN") != NULL;
     if (defeat + extended + request > 1)
         return 2;
+    /* The map input comes from the private test recording. The child
+     * still receives only window messages, including held directions. */
+    unsigned map[2048], frames = 0;
+    if (getenv("GX_MAP_KEYS")) {
+        FILE *stream = fopen(getenv("GX_MAP_KEYS"), "r");
+        if (!stream || !request)
+            return 2;
+        unsigned button;
+        while (fscanf(stream, "%u", &button) == 1) {
+            if (frames == sizeof map / sizeof *map)
+                return 2;
+            switch (button) {
+            case 0: map[frames++] = 0; break;
+            case 1: map[frames++] = 'Z'; break;
+            case 16: map[frames++] = VK_RIGHT; break;
+            case 32: map[frames++] = VK_LEFT; break;
+            case 64: map[frames++] = VK_UP; break;
+            case 128: map[frames++] = VK_DOWN; break;
+            default: return 2;
+            }
+        }
+        if (!feof(stream) || fclose(stream) || !frames || map[0] || map[frames - 1])
+            return 2;
+    }
+    unsigned board_offset = 100 * ((frames + 99) / 100);
     char cmd[4096];
     int n = snprintf(cmd, sizeof cmd, "\"%s\" \"%s\" \"%s\" \"%s\" \"%s\" %u", argv[1], argv[2],
                      argv[3], argv[4], argv[5],
-                     request    ? 4300u
+                     request    ? 4300u + board_offset
                      : defeat   ? 16500u
                      : extended ? 8600u
                                 : 3500u);
@@ -115,12 +140,23 @@ int main(int argc, char **argv) {
             continue;
         unsigned tick, keys, turn, side, phase, hand, a, b, battle, action;
         if (request && sscanf(line, "opening %u keys %u", &tick, &keys) == 2) {
+            if (tick < frames) {
+                unsigned next = map[tick];
+                if (down != next) {
+                    if (down && !post(&t, WM_KEYUP, down))
+                        return 6;
+                    if (next && !post(&t, WM_KEYDOWN, next))
+                        return 7;
+                    down = next;
+                }
+                continue;
+            }
             if (down && keys) {
                 if (!post(&t, WM_KEYUP, down))
                     return 6;
                 down = 0;
             }
-            if (tick == 111 + 90 * opening) {
+            if (tick == frames + 111 + 90 * opening) {
                 if (!post(&t, WM_KEYDOWN, 'Z'))
                     return 7;
                 down = 'Z';
@@ -156,7 +192,7 @@ int main(int argc, char **argv) {
         if (at < limit) {
             struct Pulse pulse = defeat && at >= common ? decline[at - common] : input[at];
             if (request)
-                pulse.tick += 600;
+                pulse.tick += 600 + board_offset;
             if (tick != pulse.tick)
                 continue;
             ++at;

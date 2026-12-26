@@ -6,16 +6,31 @@ Script gOv000_Script;
 Portrait gOv000_Portraits[PORTRAITS];
 extern int Ov000_CmdGetFlag(int *), Ov000_CmdSetFlag(int *), Ov000_CmdSetNextMode(int *);
 extern int Ov000_CmdBustupMove(int *), Ov000_CmdWaitMove(int *);
+extern int Ov000_CmdDrawText(int *), Ov000_CmdBustupSet(int *), Ov000_CmdBustupExp(int *);
+extern int Ov000_CmdName(int *), Ov000_CmdNameIdx(int *), Ov000_CmdSelect(int *);
+extern int Ov000_CmdWaitText(void), Ov000_CmdWaitSelect(void), Ov000_CmdGetSelResult(void);
+
+static int wait_text(int *args) { (void)args; return Ov000_CmdWaitText(); }
+static int wait_select(int *args) { (void)args; return Ov000_CmdWaitSelect(); }
+static int selection(int *args) { (void)args; return Ov000_CmdGetSelResult(); }
 
 /* EUR command indices and arities. No emulated addresses or generic
  * successful fallback for commands still missing from the port. */
 CommandName gOv000_CommandNames[COMMANDS] = {
+    [1] = {"DrawText", 2}, [2] = {"WaitText", 0},
+    [3] = {"BustupSet", 2}, [4] = {"BustupExp", 2},
     [5] = {"BustupMove", 4}, [6] = {"WaitMove", 1},
+    [7] = {"Name", 2}, [8] = {"NameIdx", 2}, [9] = {"Select", 3},
+    [10] = {"WaitSelect", 0}, [11] = {"GetSelResult", 0},
     [38] = {"SetFlag", 2}, [39] = {"GetFlag", 1}, [45] = {"SetNextMode", 1}
 };
 StoryCommand pc_story_command(int index) {
     static const StoryCommand calls[COMMANDS] = {
+        [1] = Ov000_CmdDrawText, [2] = wait_text,
+        [3] = Ov000_CmdBustupSet, [4] = Ov000_CmdBustupExp,
         [5] = Ov000_CmdBustupMove, [6] = Ov000_CmdWaitMove,
+        [7] = Ov000_CmdName, [8] = Ov000_CmdNameIdx, [9] = Ov000_CmdSelect,
+        [10] = wait_select, [11] = selection,
         [38] = Ov000_CmdSetFlag, [39] = Ov000_CmdGetFlag, [45] = Ov000_CmdSetNextMode
     };
     if ((unsigned)index >= COMMANDS || !calls[index]) {

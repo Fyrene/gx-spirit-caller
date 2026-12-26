@@ -252,6 +252,7 @@ typedef struct {
     void *loaded[2];                /* 0x68 */
     void *coloursFile;
     PaletteData *colours;
+    PaletteData pendingPalette;
     int pictureOffset, paletteOffset;                       /* 0x78 */
     int x, y;                       /* 0x80: from the middle of the screen, 12 fraction bits */
     int startX, startY, deltaX, deltaY;                     /* of a move */
