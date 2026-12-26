@@ -299,7 +299,18 @@ static int check_camera_script(void) {
     CHECK(pc_update_camera(p, &pools) && p->priority == 2 && p->up.y == 4096);
     const unsigned *program = parts[0].commands;
     CHECK(p->state.pc == program + 10 && p->eye.y == 5632 && p->eye.z == 16);
-    CHECK(func_02023a68(p) && func_02023574(p) && !func_02023574(p));
+    /* Independent DS views at 44048 and 44049, models-oracle.log.
+        Both are at the initial wait. Compare whole view, not pixels. */
+    const int expected[12] = {4096, 0, 0, 0, 12, 4096, 0, -4096, 12, 0, -8, -90113};
+    for (int i = 0; i < 2; i++) {
+        if (i) {
+            Script_CountFrame();
+            CHECK(pc_update_camera(p, &pools));
+        }
+        CHECK(func_02023a68(p));
+        CHECK(!memcmp(camera_view(), expected, sizeof expected));
+    }
+    CHECK(func_02023574(p) && !func_02023574(p));
     unsigned cmd[] = {0x20000000, 0x21000000, 0x22000000, 0xfffe,     16,         0x24000000,
                       0,          0,          0x27000000, 0x28000003, 0x29000000, 0x1000c,
                       0x30002,    0x23010004, 6,          16,         0xf0000000};
@@ -710,6 +721,83 @@ static int check_scripts(const char *path, const char *invalid) {
     puts("EUR scripts 79/81 populated, 312 parts, focus command and typed operands OK");
     return 0;
 }
+#include "model_loader.h"
+static int duel_model_check(const void *data, size_t bytes) {
+    const Source *s = data;
+    const char *p = data;
+    Result *d = duel_model_open(data, bytes);
+    if (!d)
+        return 0;
+    int ok = d->f20 == s->f38 && d->f24 == s->f48 && d->f28 == s->f50 && d->f2c == s->f58 &&
+             d->f30 == s->f5c && !memcmp(d->f00, p + s->f24, s->f20 * 88) &&
+             !memcmp(d->f08, p + s->f34, s->f30 * 104) && !memcmp(d->f0c, p + s->f3c, s->f38 * 4);
+    for (int i = 0; i < s->f28; i++) {
+        const int *r = (const int *)(p + s->f2c) + 2 * i;
+        E8 *e = (E8 *)d->f04 + i;
+        ok &= e->v == p + r[0] && e->hi == r[1];
+    }
+    for (int i = 0; i < s->f40; i++)
+        ok &= ((unsigned char *)d->f14)[i] == (unsigned char)((const unsigned *)(p + s->f44))[i];
+    for (int i = 0; i < s->f48; i++) {
+        const Src_0200b250 *r = (const Src_0200b250 *)(p + s->f4c) + i;
+        Dst_0200b250 *e = (Dst_0200b250 *)d->f18 + i;
+        ok &= e->w8 == p + r->w8 && e->w10 == p + r->w10 && e->w18 == UINT32_MAX && e->w1c == r->w18;
+    }
+    for (int i = 0; i < s->f50; i++) {
+        const int *r = (const int *)(p + s->f54) + 2 * i;
+        DestEntry_0200b2f4 *e = (DestEntry_0200b2f4 *)d->f1c + i;
+        ok &= e->f0 == p + r[0] && e->f4 == (unsigned)r[1] && e->f8 == UINT32_MAX;
+    }
+    duel_model_close(d);
+    return ok;
+}
+
+static int check_models(void) {
+    char path[64], previous[64] = {0}, member[136];
+    unsigned archives = 0, models = 0, files = 0, size, crc;
+    int baseline = duel_live_bytes(0);
+    void *buf = NULL;
+    FILE *f = fopen("archive-check.txt", "r");
+    CHECK(f);
+    while (fscanf(f, "%63s %135s %u %x", path, member, &size, &crc) == 4) {
+        if (strcmp(previous, path)) {
+            if (buf)
+                duel_free(buf);
+            strcpy(previous, path);
+            buf = duel_file_load(path, 4, 0);
+            CHECK(buf);
+            archives++;
+        }
+        size_t length = duel_block_length(buf), n;
+        CHECK(length > 16 && !duel_arc_member(buf, length - 1, member, &n));
+        CHECK(!duel_arc_member(buf, length, "ARC:/missing.file", &n));
+        const unsigned char *p = duel_arc_member(buf, length, member, &n);
+        CHECK(p && size == n);
+        unsigned actual = ~0u;
+        for (size_t i = 0; i < n; i++) {
+            actual ^= p[i];
+            for (unsigned j = 0; j < 8; j++)
+                actual = (actual >> 1) ^ ((0u - (actual & 1)) & 0xedb88320u);
+        }
+        CHECK(~actual == crc);
+        int before = duel_live_bytes(0);
+        CHECK(!duel_model_open(p, n < 95 ? n : 95));
+        if (n >= 4 && !memcmp(p, "YIMD", 4)) {
+            CHECK(duel_model_check(p, n));
+            models++;
+        } else
+            CHECK(!duel_model_open(p, n));
+        CHECK(duel_live_bytes(0) == before);
+        files++;
+    }
+    if (buf)
+        duel_free(buf);
+    CHECK(feof(f) && !ferror(f) && !fclose(f));
+    CHECK(archives == 362 && files == 918 && models == 362 && duel_live_bytes(0) == baseline);
+    puts("EUR 362 NARC archives, 918 payload CRCs, 362 decoded YIMD models and cleanup OK");
+    return 0;
+}
+
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) && card_open());
     FILE *rom = fopen(argv[1], "rb");
@@ -964,6 +1052,7 @@ int main(int argc, char **argv) {
     CHECK(!check_frame_vram());
     CHECK(!check_g3());
     CHECK(!check_camera_script());
+    CHECK(!check_models());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

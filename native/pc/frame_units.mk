@@ -185,3 +185,4 @@ frame_units += script_camera
 frame_units += frame_vram NNS_GfdFreeFrmPlttVram NNS_GfdFreeFrmTexVram
 frame_units += geometry_global MTX_Inverse43.legacy matrix_copy
 frame_units += geometry_init duel_gx_io
+frame_units += model_archive model_loader func_0200b35c
