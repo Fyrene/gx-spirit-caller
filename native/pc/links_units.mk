@@ -70,3 +70,4 @@ frame_units += links/func_ov002_021ae638 func_ov002_0226b00c func_02030608
 frame_units += links/promote links/respond
 frame_units += links/reply links/continue_reply links/reaction
 include pc/replies_units.mk
+frame_units += links/inbox links/poll Ov002_ReceiveCommand func_ov002_0227aa50

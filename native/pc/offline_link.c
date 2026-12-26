@@ -19,3 +19,26 @@ int Link_Send(int channel, void *data, int bytes)
         return 0;
     }
 }
+
+/* Original Link_Receive and Link_IsConnected return zero in local mode.
+ * A wireless backend must supply both operations before enabling a link. */
+int Link_Receive(int channel, void *destination)
+{
+    (void)destination;
+    int mode = func_02032634();
+    if (mode == 1 || mode == 2) {
+        fprintf(stderr, "Unsupported wireless receive mode %d, channel %d\n", mode, channel);
+        abort();
+    }
+    return 0;
+}
+
+int Link_IsConnected(void)
+{
+    int mode = func_02032634();
+    if (mode == 1 || mode == 2) {
+        fprintf(stderr, "Unsupported wireless connection mode %d\n", mode);
+        abort();
+    }
+    return 0;
+}
