@@ -306,17 +306,19 @@ des structures ou des signatures.
 | a028bf4ed | 2 244 | 140 |
 | 8cfdf00a9 | 2 267 | 132 |
 | 932853711 | 2 277 | 128 |
+| 9c08dea0f | 2 346 | 126 |
+| d5ee5077a | 2 364 | 115 |
 
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 144 externes sur Linux et 145 sur PE.
-Les deux éditeurs de liens signalent les mêmes 128 absences du jeu.
+À la dernière étape, nm relève 131 externes sur Linux et 132 sur PE.
+Les deux éditeurs de liens signalent les mêmes 115 absences du jeu.
 Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (42), l’affichage du duel (45), le stockage (12), les scripts
+le moteur (29), l’affichage du duel (45), le stockage (12), les scripts
 (8), les services (7), les graphismes (6), le texte (4) et le son (4).
 Le regroupement par préfixe est indicatif. Certaines fonctions de l’IA
-figurent dans la plage de l’affichage. Depuis 7ded957a8, 98 symboles
-ont été résolus et 40 autres sont devenus nécessaires.
+figurent dans la plage de l’affichage. Depuis 7ded957a8, 101 symboles
+ont été résolus et 30 autres sont devenus nécessaires.
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -332,10 +334,27 @@ d’écran 0229ade0 compilent. Des gestionnaires d’effets, le menu
 0229f9a4, les scripts et le transport multijoueur restent à raccorder.
 Aucun tour jouable ni aucune attaque en partie ne sont validés.
 
+### Requêtes et invocations de l’IA
+
+Les 23 opérations de 0226a928 utilisent le même état de duel. Les références
+EUR des 13 filtres de la main et du terrain restent des entiers dans les
+données. Seul le registre de fonctions de pc/request les convertit en
+rappels typés. Les appels non reconnus s’arrêtent explicitement. Le test
+supplémentaire `make -f pc.mk test-request-dispatch` échoue encore à la
+liaison sur 42 symboles, dont le menu 0229f9a4 et les services de scripts.
+
+Les cibles test-eur et test-eur-windows exercent directement 0227f03c et
+0226b73c, les deux modes de départ de la main et le tirage aléatoire.
+Elles testent aussi les décisions d’invocation 02285e28 et 022864d0, les
+cinq emplacements de monstres des deux joueurs, les statistiques après
+sacrifice, les quatre matériaux de fusion et le refus d’un mauvais matériau.
+Les essais d’invocation restaurent les deux rangées sans écraser les autres
+emplacements. Ces contrôles isolés ne valident pas le déroulement d’un tour.
+
 ### Combat et choix de cartes
 
-À 932853711, l’archive de 2 323 objets contient 856 unités originales
-d’overlay, 90 de main, 1 375 du port C et deux objets de stockage.
+À d5ee5077a, l’archive de 2 408 objets contient 893 unités originales
+d’overlay, 92 de main, 1 421 du port C et deux objets de stockage.
 Les tests C utilisent les mêmes objets. Ils exercent les filtres de
 cible et de sacrifice, le changement de copie ou de compteur, l’attaque
 directe dans le contrôle des participants, deux enregistrements de dégâts
@@ -404,8 +423,8 @@ directes puis aux fournisseurs uniques. Elle exclut les routines du
 runtime reconnues. Les objets directs découverts par des chemins
 hypothétiques peuvent donc être plus nombreux que dans la liaison réelle.
 
-À 932853711, cette projection avec --effects atteint 2 307 objets directs, 1 644
-candidats dont 481 sans alerte recensée et 187 noms sans résolution
+À d5ee5077a, cette projection avec --effects atteint 2 391 objets directs, 1 558
+candidats dont 431 sans alerte recensée et 186 noms sans résolution
 unique. Le relevé trouve les 234 gestionnaires de listes et les 104
 de la table 022c9ad0. Les quatre tables de décision de l’IA totalisent
 192 gestionnaires distincts. Le lecteur 02297158 passe une carte et un
