@@ -9,3 +9,4 @@ typedef struct {
     u8 type, subtype, flags;
 } PcSpriteView;
 int pc_graphics_load(BackgroundLoad *load, PcSpriteView *view);
+int upload_text_map(const BackgroundLoad *load, u16 *output, size_t cells);

@@ -63,7 +63,7 @@ static void banner(int index, int double_layer)
         duel_free(file);
     }
     if (!double_layer && index==3) Sound_PlayEffect(0x87,-1,0,1);
-    unsigned mode = pc_banner_mode();
+    unsigned mode = pc_field_layout();
     int x = mode % 2 ? -12 : 12;
     int y = mode / 2 ? 72 : 88;
     struct Mtx22 matrix;

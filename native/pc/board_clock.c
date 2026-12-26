@@ -2,7 +2,7 @@
  * in the pair of routines originally called by 022a8c90. */
 #include "game/scene2d.h"
 #include <nnsys/g2d.h>
-#include <string.h>
+#include "field_draw.h"
 
 extern unsigned char data_ov002_022d0f98[];
 extern int data_ov002_022cd73c[];
@@ -11,12 +11,6 @@ extern int pc_turn_frames(void);
 extern const int data_ov002_022ca510[];
 typedef struct { u32 attributes; u16 tile, padding; } ClockSprite;
 
-static unsigned orientation(void)
-{
-    u32 settings;
-    memcpy(&settings,(const char *)&gSave+sizeof gSave.playTime,sizeof settings);
-    return (settings >> 3) & 3;
-}
 
 static void place(ClockSprite *sprite,int x,int y)
 {
@@ -41,7 +35,7 @@ static void draw_time(int x,int y,int seconds,int blink,int show_tens)
 void pc_draw_clock(void)
 {
     if (!gSharedState.timedDuel) return;
-    unsigned mode = orientation();
+    unsigned mode = pc_field_layout();
     int x = mode&1 ? 0 : 224;
     int offset = mode&1 ? 2 : 9;
     int y = 40 - (mode/2)*16;
@@ -61,7 +55,7 @@ void pc_draw_clock(void)
 
 void func_ov002_022b02d4(int *selection)
 {
-    unsigned mode = orientation();
+    unsigned mode = pc_field_layout();
     int x = mode&1 ? 231 : 0;
     int y = mode&2 ? 0 : 16;
     ClockSprite sprite = {.attributes=0x80002000u};

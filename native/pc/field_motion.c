@@ -13,7 +13,7 @@ void func_0208e2f4(volatile u16 *, int, int);
 #define SUB_BG3 (*(volatile u16 *)(host_io + 0x100e))
 #define SUB_BLEND (*(volatile u16 *)(host_io + 0x1050))
 
-unsigned pc_banner_mode(void) {
+unsigned pc_field_layout(void) {
     u32 options;
     memcpy(&options, (const unsigned char *)&gSave + sizeof gSave.playTime, sizeof options);
     return (options >> 3) & 3;
@@ -27,7 +27,7 @@ void func_ov002_022aacbc(PcFieldMenu *menu, int index) {
 void func_ov002_022a4a30(PcFieldSequence *p) {
     struct Mtx22 m;
     int mode, x, y;
-    mode = pc_banner_mode();
+    mode = pc_field_layout();
     x = mode % 2 ? -12 : 12;
     y = mode / 2 ? 72 : 88;
     if (p->step < 16) {
@@ -71,7 +71,7 @@ void func_ov002_022a4ed8(PcFieldSequence *p) {
     struct Mtx22 m1, m2;
     int mode, x, y;
     u32 bits;
-    mode = pc_banner_mode();
+    mode = pc_field_layout();
     x = mode % 2 ? -12 : 12;
     y = mode / 2 ? 72 : 88;
     ++p->step;

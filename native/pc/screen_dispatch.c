@@ -36,7 +36,7 @@ extern void func_ov002_022a60f4(char *,int,int,int);
 extern void *func_ov002_022a6324(char *,int,int,int);
 extern void func_ov002_022a63d0(char *,int,Bits *),func_ov002_022a6480(void *,Bits *),func_ov002_022a6500(char *,int,Bits *,Bits *),func_ov002_022a6860(char *,int,Bits *,Bits *),func_ov002_022a68ec(char *,Bits *,Bits *);
 extern void func_ov002_022a6c34(Obj *,int,int,int);
-extern void func_ov002_022a82d4(char *,int),func_ov002_022aab4c(char *,int);
+extern void func_ov002_022a82d4(char *,int);
 extern void func_ov002_022ac2fc(struct TextState *,int),func_ov002_022ae9c0(struct AEObj *,u16),func_ov002_022b005c(void *,int,int);
 extern void func_ov002_022b3720(struct state_ov002_022b3720_t *,int,int),func_ov002_022b3760(int *,int,int);
 static BoardCard message_card(Bits b) {
