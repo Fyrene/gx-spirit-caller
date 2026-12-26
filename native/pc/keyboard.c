@@ -18,3 +18,10 @@ void duel_keys_update(unsigned short held)
     buttons = held;
     Keys_Update();
 }
+
+PcKeys pc_read_keys(void)
+{
+    PcKeys keys;
+    memcpy(&keys,gKeys+0x50,sizeof keys);
+    return keys;
+}

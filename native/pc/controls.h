@@ -15,3 +15,4 @@ int Touch_IsHeldRaw(void);
 unsigned Touch_IsPressed(void);
 unsigned Touch_IsReleased(void);
 int Touch_IsPressedTwice(void);
+PcKeys pc_read_keys(void);
