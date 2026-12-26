@@ -37,10 +37,16 @@ largeurs des deux choix dans les six langues. L’empreinte 897f192a
 provient d’une compilation de contrôle des huit unités originales.
 Le test Linux avec détection des opérations indéfinies en mode trap
 passe également. Le programme interactif ne lance pas encore le titre.
-Avec les en-têtes PC, la compilation stricte de ov018_title.c signale
-23 erreurs sous GCC. Il reste à raccorder les animations de cellules,
-l’allocateur et les pointeurs de texte et de tuiles, ainsi qu’à remplacer
-les accès directs aux registres vidéo.
+L’unité complète pc/title/ov018_title.c compile sur les deux cibles
+avec les registres hôtes, les banques de sprites communes et les champs
+pointeurs natifs. Les 23 diagnostics GCC initiaux ont disparu.
+La table de phases, Ov018_RunTitleScene et gOv018_BgFiles sont compilés
+directement depuis les unités originales. Le test de ressources lit
+les quatre fichiers de chacun des dix ensembles de sprites européens.
+Forcer la liaison avec -Wl,-u,Ov018_RunTitleScene sur la commande du
+test de palette expose encore Save_DeleteAll et func_020379f8. La fin
+du flux musical conditionne aussi la sortie du menu. Les tests isolés
+ne vérifient donc pas encore le parcours depuis le titre.
 
 Le test test-resources ouvre également les banques NCER françaises
 du menu et la banque européenne du tourbillon. Le lecteur commun
