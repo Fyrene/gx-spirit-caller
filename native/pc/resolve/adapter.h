@@ -13,3 +13,24 @@ struct PcTrigger;
         (void)trigger;                              \
         return name();                              \
     }
+
+/* Two-record callbacks use the actual previous link, including NULL at
+ * the base. Effects that mutate a required link must never invent one. */
+#include <stddef.h>
+_Noreturn void pc_missing_link(const char *resolver);
+#define GX_RECORDS(name, required)                                      \
+    int pc_call_##name(struct PcTrigger *t, struct PcTrigger *prev) {    \
+        void *record = t, *context = prev;                              \
+        if ((required) && !prev) {                                     \
+            pc_missing_link(#name);                                     \
+        }                                                               \
+        return name(record, context);                                   \
+    }
+
+/* Only for original callbacks forwarding the integer to a check that
+ * explicitly ignores it, as in pc/activate/check_* adapters. */
+#define GX_CONTEXT_FLAG(name)                                           \
+    int pc_call_##name(struct PcTrigger *t, struct PcTrigger *prev) {    \
+        void *record = t;                                               \
+        return name(record, prev != NULL);                              \
+    }

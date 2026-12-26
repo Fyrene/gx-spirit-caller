@@ -33,7 +33,7 @@ def signatures(path, target):
     return functions
 
 
-def audit(target, names):
+def audit(target, names, chain):
     base = Path('build/direct') / target
     # Restrict providers to current archive members, never stale build objects.
     members = subprocess.check_output(['ar', 't', base/'libgxpc.a'], text=True).splitlines()
@@ -58,6 +58,7 @@ def audit(target, names):
     bss = {s[0]: int(s[2], 16) for s in map(str.split, symbols.splitlines()) if s[1] == 'B'}
     duel = bss['data_ov002_022cf16c']
     aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
+               'data_ov002_022cd73c': bss['data_ov002_022cd744'] - 8,
                'data_ov002_022cdc78': bss['data_ov002_022ce288'] - 0x610,
                'data_ov002_022cdc88': bss['data_ov002_022ce288'] - 0x600,
                'data_ov002_022cf26c': duel + 0x100, 'data_ov002_022cf288': duel + 0x11c,
@@ -93,7 +94,8 @@ def audit(target, names):
     for obj in sorted(callers):
         unit = ir[source(obj)]
         name = Path(obj).stem
-        if obj in selected and unit.get('pc_call_' + name) != ('define', 'i32', 'ptr'):
+        signature = ('define', 'i32', 'ptr') + (('ptr',) if name in chain else ())
+        if obj in selected and unit.get('pc_call_' + name) != signature:
             raise ValueError((target, name, 'bad adapter'))
         if 'abort' in uses[obj] and unit.get('abort') != ('declare', 'void'):
             raise ValueError((target, name, 'bad abort declaration'))
@@ -110,6 +112,8 @@ def audit(target, names):
 if __name__ == '__main__':
     registry = Path('pc/resolve/registry.inc').read_text()
     names = re.findall(r'^GX_RESOLVE\((\w+)\)$', registry, re.M)
+    chain = re.findall(r'^GX_CHAIN\((\w+)\)$', registry, re.M)
+    names.extend(chain)
     if not names or sorted(names) != sorted(p.stem for p in Path('pc/resolve').glob('*.c')):
         raise ValueError('invalid or duplicate registry entry')
     rows = re.findall(r'\{ 0x[0-9a-f]+, Resolve_(\w+),', Path('pc/effects/catalog.c').read_text())
@@ -118,4 +122,4 @@ if __name__ == '__main__':
         raise ValueError('duplicate or unknown callback')
     print(len(dispatch | set(names)), 'callbacks,', sum(r in names for r in rows), 'registry rows')
     for target in ('host', 'win64'):
-        audit(target, names)
+        audit(target, names, chain)

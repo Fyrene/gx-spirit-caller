@@ -1284,7 +1284,18 @@ Le cinquième lot ajoute 30 résolveurs pour 70 entrées. Sur les 42 unités
 inchangées et six avec une déclaration corrigée par unité. Les tests
 resolver_requests.inc vérifient les deux issues du pile ou face,
 la valeur 700 du Masque de Faiblesse et les demandes de pioche.
-Les 170 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le sixième lot ajoute 30 résolveurs pour 147 entrées. GX_CHAIN transmet
+les deux pointeurs. Six fonctions reçoivent le maillon précédent avec
+GX_RECORDS. Trois exigent sa présence. Les quinze utilisateurs de
+GX_CONTEXT_FLAG transmettent une indication de présence aux contrôles
+021ff3bc, 021ff400, 0220b258 et 022013d4 qui ignorent cet entier.
+Ne pas utiliser cet adaptateur si la fonction lit le maillon précédent.
+Neuf paramètres inutilisés ont été retirés hors build avec Coccinelle.
+Deux autres fonctions indiquent explicitement le premier argument ignoré.
+Les tests resolver_chain.inc contrôlent notamment la modification du
+maillon précédent et la désactivation de la case avant la commande 0x43.
+
+Les 200 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

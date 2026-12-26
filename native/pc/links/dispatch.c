@@ -1,4 +1,5 @@
 #include "dispatch.h"
+#include "resolve/adapter.h"
 #include "trigger_actions.h"
 #include "summon.h"
 #include "effects/effects.h"
@@ -7,8 +8,10 @@
 #include <string.h>
 
 #define GX_RESOLVE(name) int pc_call_##name(PcTrigger *);
+#define GX_CHAIN(name) int pc_call_##name(PcTrigger *, PcTrigger *);
 #include "resolve/registry.inc"
 #undef GX_RESOLVE
+#undef GX_CHAIN
 
 void func_ov002_0226af38(int, int, int);
 int func_ov002_0220e988(PcTrigger *, PcTrigger *);
@@ -18,6 +21,11 @@ int func_ov002_0223fd2c(struct S0223fd2c *);
 static _Noreturn void unbound(const char *phase, int handler, PcTrigger *card, PcTrigger *previous) {
     fprintf(stderr, "Unbound %s handler %d for %u, previous %u\n", phase, handler, card->id,
             previous ? previous->id : 0);
+    abort();
+}
+
+_Noreturn void pc_missing_link(const char *resolver) {
+    fprintf(stderr, "%s requires a previous link\n", resolver);
     abort();
 }
 
@@ -70,8 +78,10 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
         return 0;
     switch (e->resolve) {
 #define GX_RESOLVE(name) case Resolve_##name: return pc_call_##name(card);
+#define GX_CHAIN(name) case Resolve_##name: return pc_call_##name(card, previous);
 #include "resolve/registry.inc"
 #undef GX_RESOLVE
+#undef GX_CHAIN
     case Resolve_func_ov002_022157e4: return func_ov002_022157e4(card);
     case Resolve_func_ov002_0220e75c: return func_ov002_0220e75c(card);
     case Resolve_func_ov002_022123fc: return func_ov002_022123fc(card);
