@@ -16,7 +16,7 @@ static int check_menu_update(void) {
     SharedState shared = gSharedState;
     Ov002Duel *d = &data_ov002_022cf16c;
     int answer = d->dialogResult, winner = d->winner, kind = d->duelKind, link = data_0219b2b8;
-    PcSoundDriver driver = {capture_voice, capture_fade, capture_delay, capture_busy};
+    PcSoundDriver driver = observer();
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, driver));
     Touch_Init();
     state[-2] = 0;

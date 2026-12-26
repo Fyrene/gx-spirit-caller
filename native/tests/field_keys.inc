@@ -10,7 +10,7 @@ static int check_field_keys(void) {
     int local = data_ov002_022cd73c[1], active = data_ov002_022d1a9c[0];
     u8 *opts = (u8 *)&gSave + sizeof gSave.playTime, old = *opts;
     u32 field = gSharedState.unkb84;
-    PcSoundDriver d = {capture_voice, capture_fade, capture_delay, capture_busy};
+    PcSoundDriver d = observer();
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));
     data_ov002_022d1a9c[0] = 0;
     memset(b, 0, sizeof *b);

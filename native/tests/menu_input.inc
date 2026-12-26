@@ -3,7 +3,7 @@ static int check_menu_input(void) {
     int *busy = (int *)(data_ov002_022d0f2c + 0xd4), delay = *busy;
     PcMenu *m = pc_menu_state(), saved = *m;
     PcSliderState *s = pc_menu_slider(m), old = *s;
-    PcSoundDriver d = {capture_voice, capture_fade, capture_delay, capture_busy};
+    PcSoundDriver d = observer();
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));
     Touch_Init();
     *m = (PcMenu){.mode = 1, .selection = 0, .options = 2, .cancel = 1};

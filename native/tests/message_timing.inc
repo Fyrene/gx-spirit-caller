@@ -1,6 +1,6 @@
 #include "message/states.h"
 static int check_message_timing(void) {
-    PcSoundDriver d = {capture_voice, capture_fade, capture_delay, capture_busy};
+    PcSoundDriver d = observer();
     void CardData_Free(void);
     CHECK(exercise_card_tables());
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));

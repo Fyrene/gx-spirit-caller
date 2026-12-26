@@ -6,6 +6,7 @@ static struct {
     const PcSoundRecord *records;
     unsigned first, end;
     PcVoice *music[4];
+    PcVoice *effects[24];
     int current, status;
     PcSoundDriver driver;
 } sound = {.current = -1};
@@ -15,7 +16,7 @@ static unsigned word(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | 
 int pc_sound_open(const void *data, size_t size, PcSoundDriver driver) {
     const uint8_t *h = data;
     if (sound.records || !h || size < 20 || word(h) != 0x130 || word(h + 4) > size - 20 ||
-        !driver.load || !driver.defer || !driver.fade || !driver.busy_except)
+        !driver.load || !driver.defer || !driver.fade || !driver.busy_except || !driver.move_gain)
         return 0;
     unsigned first = h[8] | h[9] << 8, end = first + (h[10] | h[11] << 8);
     size_t offset = (size_t)word(h + 12) + word(h + 16);
@@ -29,6 +30,11 @@ int pc_sound_open(const void *data, size_t size, PcSoundDriver driver) {
     return 1;
 }
 void pc_sound_close(void) {
+    for (int i = 0; i < 24; i++) {
+        if (sound.effects[i] && sound.effects[i]->state >= 0)
+            sound.driver.fade(sound.effects[i], 0);
+        sound.effects[i] = NULL;
+    }
     for (int i = 0; i < 4; i++) {
         PcVoice *v = sound.music[i];
         if (v && v->state >= 0)
@@ -64,6 +70,11 @@ int Sound_PlayEffect(int id, int slot, int value, int flags) {
         return 0;
     PcVoice *v =
         sound.driver.load(&sound.records[key & 65535], key | 0x1000000, slot, value, flags | 0x1400);
+    if (v) {
+        if (v->state < 4 || v->state >= 28)
+            abort();
+        sound.effects[v->state - 4] = v;
+    }
     return v ? v->state + 1 : 0;
 }
 /* 0203724c */
@@ -228,3 +239,70 @@ int Sound_PlayMusic(int id, int flags, int value, int fade) {
     }
     return v->state + 1;
 }
+
+/* EUR 020364c4, Sound_FindEntry and 02037dc0. Numeric handles identify
+   a track or alias. Never recover pointers from a 32-bit operand.
+   The backend owns stable slots until close, including released voices. */
+static int control(unsigned id, int gain, int frames, int fade) {
+    if (!sound.records)
+        abort();
+    unsigned mode = id - 0x8f00000u;
+    if (fade && mode > 5 && mode < 16)
+        return 0;
+    if (id > 65535 && !(id & 0x8000000))
+        return 0;
+    int matched = mode <= 5;
+    for (int i = 0; i < 28; i++) {
+        PcVoice *v = i < 4 ? sound.music[i] : sound.effects[i - 4];
+        if (!v || v->state < 0)
+            continue;
+        unsigned kind = (v->key >> 24) & 3, key = v->key & 65535;
+        switch (mode) {
+        case 0:
+            if (fade ? kind != 0 : kind & 1)
+                continue;
+            break;
+        case 1:
+            if (kind != 1)
+                continue;
+            break;
+        case 2:
+            if (kind != 3)
+                continue;
+            break;
+        case 3:
+            if (!(kind & 1))
+                continue;
+            break;
+        case 4:
+            break;
+        case 5:
+            if (!(kind & 1))
+                continue;
+            if (key >= sound.end)
+                abort();
+            unsigned attr = sound.records[key].attr;
+            if (fade ? (attr & 16) : !(attr & 128))
+                continue;
+            break;
+        default:
+            if (key != (uint16_t)id && v->alias != (uint16_t)id)
+                continue;
+        }
+        matched = 1;
+        if (fade)
+            sound.driver.fade(v, frames);
+        else {
+            /* 02037d28 stores the requested gain even for deferred voices.
+               Backend applies channel and master levels for its device. */
+            v->gain = (uint8_t)gain;
+            if (((v->key >> 20) & 15) == 5 || !(v->flags & 0x6000))
+                sound.driver.move_gain(v, frames);
+            if (mode > 5)
+                break;
+        }
+    }
+    return matched;
+}
+int Sound_FadeOut(unsigned id, int frames) { return control(id, 0, frames, 1); }
+int func_02037dc0(int id, int gain, int frames) { return control(id, gain, frames, 0); }
