@@ -15,9 +15,11 @@ static unsigned ink(const Byte *p, int x, int y, int wide) {
 }
 typedef struct {
     uint16_t top, below;
-    uint8_t rank, layer, second, semi, behind;
+    uint8_t rank, layer, second, semi, behind, mask;
 } Pixel;
 static void put(Pixel *p, unsigned color, int layer, int priority, int semi) {
+    if (!(p->mask & (1u << layer)))
+        return;
     int rank = priority * 5 + (layer == 4 ? 0 : layer + 1);
     if (rank >= p->rank) {
         if (rank < p->behind) {
@@ -36,6 +38,8 @@ static void put(Pixel *p, unsigned color, int layer, int priority, int semi) {
     p->semi = semi;
 }
 static unsigned blend(const Pixel *p, const Byte *io) {
+    if (!(p->mask & 32))
+        return p->top;
     unsigned control = half(io + 0x50);
     unsigned effect = (control >> 6) & 3;
     if (p->semi && (control & (256u << p->second)))
@@ -176,13 +180,44 @@ static int objects(Pixel *line, unsigned display, int y, int engine) {
     }
     return 1;
 }
+/* WIN0 precedes WIN1. The second coordinate is excluded, including
+ * when the interval wraps around the eight-bit display coordinate. */
+static int inside(const Byte *bounds, int value) {
+    int first = bounds[1], last = bounds[0];
+    return first <= last ? value >= first && value < last : value >= first || value < last;
+}
+static Byte window_mask(const Byte *io, unsigned display, int x, int y) {
+    if (!(display & 0x6000))
+        return 63;
+    for (unsigned w = 0; w < 2; w++)
+        if ((display & (0x2000u << w)) && inside(io + 0x40 + 2 * w, x) && inside(io + 0x44 + 2 * w, y))
+            return io[0x48 + w] & 63;
+    return io[0x4a] & 63;
+}
+static unsigned master(unsigned rgb, unsigned control) {
+    unsigned mode = control >> 14, amount = control & 31;
+    if (!amount || (mode != 1 && mode != 2))
+        return rgb;
+    if (amount > 16)
+        amount = 16;
+    unsigned result = 0;
+    for (int shift = 0; shift <= 10; shift += 5) {
+        unsigned c = (rgb >> shift) & 31;
+        if (mode == 1)
+            c += ((31 - c) * amount) >> 4;
+        else
+            c -= (c * amount) >> 4;
+        result |= c << shift;
+    }
+    return result;
+}
 static int scan(PcScreen *out, PcSurface *geometry) {
     int engine = !geometry;
     const Byte *io = host_io + engine * 4096;
     unsigned display = word(io);
     if ((display & 7) != 0 && (display & 7) != 5)
         return 0;
-    if (display & 0xe000)
+    if (display & 0x8000) /* OBJ window needs its own coverage pass. */
         return 0;
     for (int y = 0; y < 192; y++) {
         Pixel line[256];
@@ -190,7 +225,8 @@ static int scan(PcScreen *out, PcSurface *geometry) {
             line[x] = (Pixel){.top = half(host_palette + engine * 1024) & 32767,
                               .rank = 255,
                               .behind = 255,
-                              .layer = 5};
+                              .layer = 5,
+                              .mask = window_mask(io, display, x, y)};
         for (int layer = 3; layer >= 0; layer--) {
             if (!(display & (256u << layer)))
                 continue;
@@ -205,11 +241,13 @@ static int scan(PcScreen *out, PcSurface *geometry) {
         }
         if ((display & 4096) && !objects(line, display, y, engine))
             return 0;
-        for (int x = 0; x < 256; x++)
+        for (int x = 0; x < 256; x++) {
+            unsigned rgb = master(blend(line + x, io), half(io + 0x6c));
             if (geometry)
-                geometry->pixel[y][x].rgb555 = blend(line + x, io);
+                geometry->pixel[y][x].rgb555 = rgb;
             else
-                out->pixel[y][x] = blend(line + x, io);
+                out->pixel[y][x] = rgb;
+        }
     }
     return 1;
 }
