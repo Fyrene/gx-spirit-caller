@@ -1340,7 +1340,14 @@ contrôlent les montants et les destinataires des modifications de PV,
 dont les 800 points de dégâts de Dragon’s Gunfire et les 200 points
 récupérés par Marie the Fallen One.
 
-Les 265 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le neuvième lot ajoute 35 résolveurs pour 82 entrées. Il compile 19
+unités originales directement et conserve 16 adaptations en C. Le test
+resolver_zone.inc distingue les retours en main et dans le paquet par
+la commande 0x40. Il vérifie le propriétaire, la destination et le rejet
+d’une copie périmée pour les deux joueurs. Il vérifie aussi le retour
+depuis le cimetière par 0x3f et les états de sélection de trois effets.
+
+Les 300 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

@@ -44,6 +44,8 @@ def audit(target, names, chain):
     support = """
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
     links/destroy_slot Ov002_TryDestroySlot func_ov002_0220e518
+    Ov002_QueueMoveCopyHandToDeck func_ov002_0220e650 func_ov002_0226aef0 func_ov002_0226afb4
+    links/Ov002_GetGravePositionByWord links/func_ov002_021d7d0c links/func_ov002_021d5d48 links/return_slots
     Ov002_QueueMoveCopyGraveToDeck Ov002_QueueRemoveFromPlayByDeckCopy
     Ov002_QueueShowTargetAtDeckTop Ov002_QueueSwapSlots
     func_ov002_021ae680 func_ov002_021d8840 func_ov002_0226af94 func_ov002_0226aff0
@@ -72,6 +74,7 @@ def audit(target, names, chain):
                'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
                'data_ov002_022cf1a4': duel + 0x38, 'data_ov002_022cf1a8': duel + 0x3c,
                'data_ov002_022cf1a2': duel + 0x36,
+               'data_ov002_022cf180': duel + 0x14,
                'data_ov002_022cf16c': duel, 'data_ov002_022cf178': duel + 12,
                'data_ov002_022cf17c': duel + 16, 'data_ov002_022d016c': duel + 0x1000}
     callers = selected | helpers

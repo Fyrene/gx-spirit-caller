@@ -83,3 +83,5 @@ frame_units += func_ov002_021ae680 func_ov002_021d8840 func_ov002_0226af94 func_
 frame_units += func_ov002_0226b0b0 func_ov002_0226b0f0 func_ov002_0226b11c
 frame_units += func_ov002_0226b194 func_ov002_0226b204
 frame_units += func_ov002_0226b0d0
+frame_units += Ov002_QueueMoveCopyHandToDeck func_ov002_0220e650 func_ov002_0226aef0 func_ov002_0226afb4
+frame_units += links/Ov002_GetGravePositionByWord links/func_ov002_021d7d0c links/func_ov002_021d5d48 links/return_slots
