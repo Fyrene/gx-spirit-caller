@@ -12,6 +12,7 @@
 #include "battle/target.h"
 #include "battle/ai.h"
 #include "ai/tests.h"
+#include "effects/effects.h"
 #include "card_list.h"
 #include "game/ov002_selection.h"
 int func_ov002_02259a94(int,int,int);
@@ -92,6 +93,37 @@ int check_duel_storage(void) {
     VERIFY(func_ov002_021e71a4()==1 && !events->chain_active && !events->secondary_count);
     memset(events,0,sizeof *events);
     Ov002Duel *d=&data_ov002_022cf16c;
+    PcTrigger query={.id=0x130f,.mode=1};
+    const PcEffect *entry=func_ov002_02257464(&query);
+    VERIFY(entry && entry->fitsSlot==Fit_func_ov002_021f198c);
+    VERIFY(!func_ov002_02257c88(&query) && !func_ov002_02257cdc(&query));
+    PcFit *face_down=fit_func_ov002_021f198c;
+    d->players[0].slots[0].card.id=1;
+    d->players[1].slots[10].card.id=2;
+    d->players[0].slots[3].card.id=3;
+    d->players[0].slots[3].flags=4;
+    VERIFY(func_ov002_02257750(&query,face_down)==(1u|(1u<<26)));
+    VERIFY(pc_count_slots(&query,face_down,0,0,10,1)==1);
+    VERIFY(pc_count_slots(&query,face_down,0,0,10,0)==2);
+    events->fit_flag=1;
+    VERIFY(Ov002_CountSlotsWhere(&query,face_down)==2 && !events->fit_flag);
+    VERIFY(func_ov002_02257888(&query,face_down,0x0a01)==1);
+    d->players[1].slots[10].active=1;
+    VERIFY(func_ov002_02257750(&query,face_down)==1);
+    memset(d->players,0,sizeof d->players);
+    query=(PcTrigger){.id=0x0fee};
+    entry=func_ov002_02257464(&query);
+    VERIFY(entry && func_ov002_02257c88(&query) && func_ov002_02257cdc(&query));
+    query.mode=2;
+    query.kind=0x23;
+    VERIFY(func_ov002_02257464(&query)==entry);
+    query.kind=0;
+    VERIFY(!func_ov002_02257464(&query));
+    query.id=0x0fe0;
+    entry=func_ov002_02257464(&query);
+    VERIFY(entry && entry->resolve==Resolve_Ov002_ResolveKuriboh && func_ov002_02257d94(&query));
+    VERIFY(func_ov002_0225753c(0xfb6) && func_ov002_0225753c(0x1b4e));
+    VERIFY(!func_ov002_0225753c(0xfb5) && !func_ov002_0225753c(0x1b4f));
     TargetFilter filters[]={func_ov002_02267f40,func_ov002_02267f90};
     for (unsigned i=0;i<2;i++) {
         d->selectionDone=d->actionRunning=d->selectionCard=1;
@@ -103,7 +135,9 @@ int check_duel_storage(void) {
         VERIFY(!pc_target_filter(d->selectionKind,d->selectionFilter));
     }
     Ov002Battle *b=&gOv002_Battle;
-    uint16_t indices[]={0,1};
+    /* Card_GetIndex accepts every 13-bit ID from 4000 onward.
+     * Other IDs in the scoring fixtures use property record zero. */
+    uint16_t indices[8192-4000]={0,1};
     uint32_t properties[][2]={{4000,0},{4001,0}};
     DuelCardTables fixture={.indices=indices,.properties=properties};
     DuelCardTables *saved=gCardData;
@@ -129,6 +163,17 @@ int check_duel_storage(void) {
         VERIFY(!target(player,0,0) && !target(1-player,0,0));
         VERIFY(!target(1-player,3,2) && !tribute(player,4,1));
         Ov002Player *own=&d->players[player], *other=&d->players[1-player];
+        extern int Ov002_GetSlotController(int side, int index, int mode);
+        own->slots[2].card.player=player;
+        VERIFY(Ov002_GetSlotController(player,2,0)==player);
+        own->slots[2].flags=1;
+        VERIFY(Ov002_GetSlotController(player,2,0)==1-player);
+        own->slots[2].chain=1;
+        d->nodes[1]=(Ov002Node){.pair=0x11cf,.kind=1,.value=player};
+        VERIFY(Ov002_GetSlotController(player,2,0)==player);
+        VERIFY(Ov002_GetSlotController(player,2,1)==1-player);
+        own->slots[2]=(Ov002Slot){0};
+        d->nodes[1]=(Ov002Node){0};
         own->slots[0].card.id=4000;
         own->slots[1].card.id=4001;
         other->slots[3].card.id=4001;

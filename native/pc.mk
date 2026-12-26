@@ -20,6 +20,7 @@ UNITS := card_assets card_lookup card_readers reaction reaction_text reaction_st
 include pc/frame_units.mk
 include pc/list_units.mk
 include pc/ai_units.mk
+include pc/fit_units.mk
 include pc/frame_providers.mk
 include pc/command_units.mk
 UNITS += $(frame_units)
@@ -41,7 +42,7 @@ objects_$(1) := $$(addprefix $$(OUT)/$(1)/,$$(addsuffix .o,$$(UNITS)))
 $$(OUT)/$(1)/%.o: pc/%.S
 	@mkdir -p $$(@D)
 	$($(2)) -c $$< -o $$@
-$$(OUT)/$(1)/%.o: %.c pc.mk pc/ai_units.mk pc/list_units.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
+$$(OUT)/$(1)/%.o: %.c pc.mk pc/fit_units.mk pc/ai_units.mk pc/list_units.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
 $$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))

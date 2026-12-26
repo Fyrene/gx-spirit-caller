@@ -150,3 +150,36 @@ native_limits = [(int(key,16),int(n)) for key,n in
 if len(raw)!=396 or list(struct.iter_unpack('<HH', raw[:392]))!=native_limits:
     raise ValueError('Deck limits')
 print('Main source deck limits 98/98')
+
+catalog = Path('pc/effects/catalog.c').read_text()
+bindings = dict(re.findall(r'\[Fit_(\w+)\] = (\w+),', Path('pc/effects/filters.c').read_text()))
+seen = set()
+for base,count in [(0x022be1ac,193),(0x022bf3c4,224),(0x022c08c4,477),(0x022c357c,812)]:
+    block = catalog.split(f'data_ov002_{base:08x}[] = {{',1)[1].split('};',1)[0]
+    records = re.findall(r'\{ (0x\w+), Resolve_(\w+), Fit_(\w+), Activate_(\w+), Start_(\w+), Choose_(\w+) \}',block)
+    if len(records)!=count:
+        raise ValueError(hex(base))
+    previous = 0
+    for i,(key,*handlers) in enumerate(records):
+        pos = base + i * 24
+        if not previous < int(key,16) == word(overlay.data,pos-overlay.base):
+            raise ValueError((hex(pos),key))
+        previous = int(key,16)
+        for column,handler in enumerate(handlers,1):
+            slot = pos + column * 4
+            addr = 0 if handler=='None' else addresses[handler]
+            if word(overlay.data,slot-overlay.base)!=addr or overlay.refs.get(slot,0)!=addr:
+                raise ValueError((hex(slot),handler))
+        test = handlers[1]
+        if test!='None':
+            seen.add(test)
+            direct = test=='func_ov002_021e8a18'
+            if bindings[test]!=(test if direct else 'fit_'+test):
+                raise ValueError(test)
+            if not direct:
+                unit = Path('pc/fits',test+'.c').read_text()
+                if f'return {test}(card, side, slot);' not in unit:
+                    raise ValueError(test)
+    print(f'EUR {base:08x} {count}/{count} including all five roles')
+if len(seen)!=189 or seen!=bindings.keys():
+    raise ValueError('Slot test coverage')
