@@ -1314,7 +1314,17 @@ le refus de détruire 1645, la sélection du combattant adverse, le gain
 de 1 000 PV pour Soul Taker et la défausse des deux cartes du dessus
 du deck adverse pour Assault on GHQ.
 
-Les 233 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le huitième lot ajoute 32 résolveurs pour 109 entrées, dont 13 sources
+C inchangées. Les signatures de sept délégations à un argument ont été
+adaptées hors build avec Coccinelle. Une huitième délégation placée
+dans un switch a été corrigée manuellement. Le calcul des PV 02210104
+est partagé par le dispatch et les appels internes. Son second argument
+est inutilisé comme celui de 0220e74c. Les tests resolver_life.inc
+contrôlent les montants et les destinataires des modifications de PV,
+dont les 800 points de dégâts de Dragon’s Gunfire et les 200 points
+récupérés par Marie the Fallen One.
+
+Les 265 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

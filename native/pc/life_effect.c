@@ -8,8 +8,11 @@ extern void func_ov002_021e2c5c(void);
 #include "links/trigger_actions.h"
 extern void Ov002_QueueGainLifePoints(int,int);
 
-int pc_life_effect(PcTrigger *card)
+/* Original callers forward an unused second argument. Keep the native
+ * trigger pointer intact, including across calls from other resolvers. */
+int func_ov002_02210104(PcTrigger *card, int unused)
 {
+    (void)unused;
     int changes[2];
     int side = card->side;
     int other = side ^ 1;
@@ -21,4 +24,9 @@ int pc_life_effect(PcTrigger *card)
     if (changes[other] > 0) Ov002_QueueGainLifePoints(other,changes[other]);
     func_ov002_021e2c5c();
     return 0;
+}
+
+int pc_life_effect(PcTrigger *card)
+{
+    return func_ov002_02210104(card, 0);
 }

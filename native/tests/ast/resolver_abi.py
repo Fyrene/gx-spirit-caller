@@ -49,6 +49,7 @@ def audit(target, names, chain):
     func_ov002_021ae680 func_ov002_021d8840 func_ov002_0226af94 func_ov002_0226aff0
     func_ov002_0226b0b0 func_ov002_0226b0f0 func_ov002_0226b11c
     func_ov002_0226b194 func_ov002_0226b204
+    func_ov002_0226b0d0 life_effect
     """.split()
     helpers = {str(base/(name+'.o')) for name in support}
     if not helpers.issubset(objects):
@@ -65,6 +66,8 @@ def audit(target, names, chain):
                'data_ov002_022cf26c': duel + 0x100, 'data_ov002_022cf288': duel + 0x11c,
                'data_ov002_022d0e6c': duel + 0x1d00,
                'data_ov002_022cd42c': bss['gOv002_Battle'] + 56,
+               'data_ov002_022cd424': bss['gOv002_Battle'] + 48,
+               'gOv002_BattleSides': bss['gOv002_Battle'] + 44,
                'gOv002_Battle': bss['gOv002_BattleSides'] - 44,
                'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
                'data_ov002_022cf1a4': duel + 0x38, 'data_ov002_022cf1a8': duel + 0x3c,
