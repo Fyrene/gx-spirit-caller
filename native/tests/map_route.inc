@@ -42,6 +42,41 @@ static int check_grid(void) {
         SpriteList_Send(ENGINE_MAIN);
         REQUIRE((host_oam[1] & 2) == 0 && gOv011_People.people[2].blink == (unsigned)(1 - frame));
     }
+    const void *sounds = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
+    REQUIRE(sounds && pc_sound_open(sounds, card_length(sounds), observer()));
+    pc_load_cell_set(&gOv011_RadarAnimations, &gOv011_RadarCells, gOv011_RadarSprites,
+        5, 0x4000, 0x60, ENGINE_MAIN, &gOv011_MapFiles.files[FILES_RADAR], 0, 96, gOv011_RadarLoaded);
+    map->area = AREA_CENTRE;
+    map->view = VIEW_AREA;
+    for (int i = 1; i < PEOPLE; ++i)
+        Ov011_SetPersonPresent(i, i == 2);
+    Ov011_SetPersonFound(2, 0);
+    Ov011_SetPersonPosition(2, FX(120), FX(80));
+    Ov011_SetTarget(FX(45), FX(80));
+    Ov011_UpdateRadar();
+    REQUIRE(map->signal == SIGNAL_WEAK && map->targetSlot == 2 && map->targetDistance == 75);
+    REQUIRE(Sound_GetStatus(SOUND_SEARCH) && observed_pitch == 256 && pitch_frames == 1);
+    SpriteList_Clear(ENGINE_MAIN);
+    Ov011_DrawRadar();
+    SpriteList_Send(ENGINE_MAIN);
+    int16_t matrix[4];
+    for (int i = 0; i < 4; ++i)
+        memcpy(matrix + i, host_oam + 6 + 8 * i, 2);
+    REQUIRE(matrix[0] == (COSINE((u16)(map->arrowAngle + 0x4000)) >> 4));
+    REQUIRE(matrix[1] == (SINE((u16)(map->arrowAngle + 0x4000)) >> 4));
+    REQUIRE(matrix[2] == (-SINE((u16)(map->arrowAngle + 0x4000)) >> 4) && matrix[3] == matrix[0]);
+    Ov011_SetTarget(FX(85), FX(80));
+    Ov011_UpdateRadar();
+    REQUIRE(map->signal == SIGNAL_STRONG && !map->searchTimer);
+    Ov011_SetTarget(FX(119), FX(80));
+    for (int i = 1; i < SEARCH_FRAMES; ++i) {
+        Ov011_UpdateRadar();
+        REQUIRE(!Ov011_IsPersonFound(2) && map->searchTimer == (unsigned)i);
+    }
+    Ov011_UpdateRadar();
+    REQUIRE(Ov011_IsPersonFound(2) && !map->searchTimer && !Sound_GetStatus(SOUND_SEARCH));
+    SpriteSet_Free(gOv011_RadarAnimations, gOv011_RadarSprites, gOv011_RadarLoaded);
+    pc_sound_close();
     SpriteSet_Free(gOv011_PersonAnimations, gOv011_PersonSprites, gOv011_PersonLoaded);
     SpriteSet_Free(gOv011_EventAnimations, gOv011_EventSprites, gOv011_EventLoaded);
     SpriteList_Free(ENGINE_MAIN);

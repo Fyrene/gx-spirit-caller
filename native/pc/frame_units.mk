@@ -328,3 +328,4 @@ frame_units += ov011_places ov011_pen ov011_buttons Ov011_AddPlaceSprites.sp1p2 
 frame_units += Ov000_IsButtonPressed Ov000_IsPenOnButton Ov000_SetButtonState
 frame_units += MapPlace_GetOpenNow MapPlace_GetBit func_0201b6c4 Time_GetPartOfDay Time_GetSlot
 frame_units += SysWork_GetNextMapMark SysWork_GetWeekday SysWork_GetTimeSlot StoryEvent_SetTrigger
+frame_units += ov011_radar SpriteList_SetAffine SpriteList_MakeMatrix func_0208bf8c.legacy

@@ -92,3 +92,11 @@ void SpriteList_Send(int which) {
     atomic_thread_fence(memory_order_release);
     p->send(p->output, 0, sizeof p->output);
 }
+
+/* SpriteList_GetAffine returns a group of four OAM entries. Sending
+ * sprites updates the first six bytes of each, leaving the matrix intact. */
+char *SpriteList_GetAffine(int which, int index) {
+    if ((unsigned)index >= 32)
+        abort();
+    return (char *)pool(which)->output + 32 * index;
+}

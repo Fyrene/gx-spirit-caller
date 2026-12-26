@@ -730,7 +730,7 @@ extern int GraphicsFile_GetMapEntrySize(void *file);           /* the size of an
 extern int CellAnimation_GetFrame(CellAnimation *sprite);            /* its frame */
 extern int CellAnimation_GetFrameCount(CellAnimation *sprite);            /* the number of frames */
 extern void SpriteList_MakeMatrix(int scaleX, int scaleY, int angle, int *matrix);
-extern void *SpriteList_SetAffine(int engine, int affine, int scaleX, int scaleY, int angle, int *matrix);
+extern char *SpriteList_SetAffine(int engine, int affine, int scaleX, int scaleY, int angle, int *matrix);
 
 /* <nitro/fx.h> has its own integer types and cannot be included here. */
 extern int FX_Atan2Idx(int y, int x);           /* an angle; 0x10000 is a full turn */

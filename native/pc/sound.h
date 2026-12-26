@@ -13,6 +13,9 @@ typedef struct PcVoice {
     struct PcVoice *partner;
     uint16_t alias;
     uint8_t gain;
+    uint8_t mode;
+    int16_t pitch;
+    void (*move_pitch)(struct PcVoice *, int target, unsigned frames);
 } PcVoice;
 /* Backend owns the playback resources. Slots 0..3 are music, 4..27 effects.
    A failed load returns NULL. A released voice has negative state. */
@@ -31,3 +34,5 @@ int Sound_PlayMusic(int, int, int, int);
 int Sound_PlayEffect(int, int, int, int);
 int Sound_FadeOut(unsigned id, int frames);
 int func_02037dc0(int id, int gain, int frames);
+int Sound_GetStatus(int id);
+int Sound_SetPitch(int id, int target, int frames, int relative);

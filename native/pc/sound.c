@@ -77,6 +77,51 @@ int Sound_PlayEffect(int id, int slot, int value, int flags) {
     }
     return v ? v->state + 1 : 0;
 }
+/* EUR Sound_FindEntry uses a 16-bit ID or alias. Native callers keep
+ * PcVoice pointers out of the integer ID interface. */
+static PcVoice *find_voice(unsigned id) {
+    if (id > 65535 && !(id & 0x8000000))
+        return NULL;
+    for (int i = 0; i < 28; ++i) {
+        PcVoice *v = i < 4 ? sound.music[i] : sound.effects[i - 4];
+        if (v && v->state >= 0 && ((uint16_t)v->key == (uint16_t)id || v->alias == (uint16_t)id))
+            return v;
+    }
+    return NULL;
+}
+int Sound_GetStatus(int id) {
+    PcVoice *v = find_voice(id);
+    if (!v)
+        return 0;
+    unsigned flags = v->flags;
+    if ((flags & 1) && !(flags & 0x400))
+        return v->mode == 3 ? 0x40 : 0x20;
+    if (flags & 0x2000)
+        return 4;
+    if (flags & 0x4000)
+        return 8;
+    if (flags & 0x800)
+        return 1;
+    return (flags & 0x400) ? 0x13 : 3;
+}
+int Sound_SetPitch(int id, int target, int frames, int relative) {
+    PcVoice *v = find_voice(id);
+    if (!v || ((v->key >> 20) & 15) == 4)
+        return 0;
+    if (relative)
+        target += v->pitch;
+    if (!frames) {
+        v->pitch = (int16_t)target;
+        if (v->flags & 0x6000)
+            return 1;
+    }
+    if (!v->move_pitch || (unsigned)frames > UINT16_MAX) {
+        fprintf(stderr, "Unsupported pitch request for voice %d\n", id);
+        abort();
+    }
+    v->move_pitch(v, target, (unsigned)frames);
+    return 1;
+}
 /* 0203724c */
 int pc_sound_select(void) {
     int priority = -1, special = -1, count = 0, selected = -1, last = -1;

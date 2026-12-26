@@ -2,6 +2,13 @@
 /* Observe service calls without opening an output device. */
 static PcVoice voices[5];
 static int loads, delays, fades, level, fade_frames, load_flags, fail_voice;
+static int observed_pitch, pitch_frames;
+static void capture_pitch(PcVoice *v, int target, unsigned frames) {
+    if (v->state < 0)
+        abort();
+    observed_pitch = target;
+    pitch_frames = (int)frames;
+}
 static PcVoice *capture_voice(const PcSoundRecord *record, unsigned key, int slot, int value,
                               int flags) {
     if (!record || ((key >> 20) & 15) != (record->kind & 15))
@@ -13,6 +20,7 @@ static PcVoice *capture_voice(const PcSoundRecord *record, unsigned key, int slo
         return NULL;
     int i = slot < 0 ? 4 : slot & 3;
     voices[i] = (PcVoice){.key = key, .state = i, .priority = record->priority};
+    voices[i].move_pitch = capture_pitch;
     return &voices[i];
 }
 static PcVoice *capture_delay(int i, unsigned key, int value, int flags) {
@@ -56,6 +64,10 @@ static int check_sound(void) {
         CHECK((voices[4].key & 0x901ffff) == (0x9000000u | (unsigned)i));
     }
     CHECK(loads == 205 && voices[4].key == 0x93000cc);
+    CHECK(Sound_GetStatus(204) == 3 && !Sound_GetStatus(203));
+    CHECK(Sound_SetPitch(204, -30, 0, 0) && voices[4].pitch == -30 && observed_pitch == -30);
+    CHECK(Sound_SetPitch(204, 70, 2, 1) && observed_pitch == 40 && pitch_frames == 2);
+    CHECK(!Sound_SetPitch(203, 10, 1, 0));
     fail_voice = 1;
     CHECK(!Sound_PlayEffect(49, -1, 0, 1) && !Sound_PlayMusic(38, 0x800, 0, 0));
     fail_voice = 0;
