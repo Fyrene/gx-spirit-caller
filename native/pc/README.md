@@ -1376,7 +1376,15 @@ destructions et les 800 points de Clay Charge ainsi que la relance de
 Needle Wall. Le contrôle ABI lit la liste complète de Make et vérifie
 chaque membre de l’archive octet par octet pour écarter les objets périmés.
 
-Les 405 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le treizième lot ajoute 30 résolveurs pour 85 entrées. Les déplacements
+vers la main et le cimetière utilisent pc_move_trigger_slots avec un
+pointeur natif et un masque de 32 bits. Le test resolver_slot_moves.inc
+contrôle notamment les cases incluses et exclues de Chimeratech, les
+deux camps du Sphinx, les effets sur le maillon précédent et le passage
+sur 16 bits des points de vie de Sebek. Il distingue les commandes mises
+en file et les sorties anticipées.
+
+Les 435 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après
