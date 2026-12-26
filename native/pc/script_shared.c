@@ -1,5 +1,6 @@
 #include "game/scene2d.h"
 #include "script_request.h"
+#include "script_player.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,7 +10,11 @@ typedef struct {
     unsigned frame, random;
     uint16_t values[32];
     ScriptItem items[256];
+#ifdef GX_DIRECT
+    PcScriptState command;
+#else
     char reserved[0x68];
+#endif
     int count;
     void *paths[PC_SCRIPT_PATHS];
     Requests queue;
@@ -17,10 +22,15 @@ typedef struct {
 
 PcScriptShared gScriptShared;
 _Static_assert(offsetof(PcScriptShared,items)==0x48, "original script item readers");
+#ifndef GX_DIRECT
 _Static_assert(offsetof(PcScriptShared,count)==0x10b0, "item count");
+#endif
 
 int Script_InitShared(int count)
 {
+#ifdef GX_DIRECT
+    if ((unsigned)count>1) abort(); /* EUR has one shared command slot. */
+#endif
     memset(&gScriptShared,0,sizeof gScriptShared);
     gScriptShared.count=count;
     gScriptShared.random=(uint16_t)gSharedState.frame;
@@ -115,5 +125,43 @@ int Rand_Next(void)
 {
     gScriptShared.random=gScriptShared.random*0x343fdu+0x269ec3u;
     return (gScriptShared.random>>16)&0x7fff;
+}
+#endif
+
+#ifdef GX_DIRECT
+/* 02021c30, 02021cbc and 02021bac share the one command object that
+ * follows the 256 item records. Its stack contains native pointers. */
+void *func_02021c30(const void *commands)
+{
+    if (!gScriptShared.count || gScriptShared.command.pc || !commands) return NULL;
+    gScriptShared.command=(PcScriptState){.pc=(unsigned *)commands};
+    return &gScriptShared.command;
+}
+int func_02021cbc(void *ptr)
+{
+    PcScriptState *state=ptr;
+    if (!state->pc) return 0;
+    state->pc=NULL;
+    return 1;
+}
+int func_02021bac(void)
+{
+    if (gScriptShared.count && gScriptShared.command.pc)
+        func_02021cbc(&gScriptShared.command);
+    return 1;
+}
+/* 02023188 advances the end index, leaving the start index fixed. */
+int func_02023188(void)
+{
+    Requests *queue=&gScriptShared.queue;
+    while (queue->start!=queue->end) {
+        Request *entry=&queue->entries[queue->start];
+        if (entry->data) {
+            Task_Invoke(entry->data);
+            entry->data=NULL;
+        }
+        queue->end=(queue->end+1)%PC_REQUEST_COUNT;
+    }
+    return 1;
 }
 #endif

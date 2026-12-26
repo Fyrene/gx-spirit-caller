@@ -353,6 +353,27 @@ static int check_draw(void) {
          "(no raster)");
     return 0;
 }
+#include "script_providers.h"
+#include "script_request.h"
+static int check_shared_commands(void) {
+    extern int Script_InitShared(int);
+    unsigned n;
+    const PcScriptPart *light = duel_script_parts(0, &n);
+    CHECK(light && n == 67);
+    CHECK(Script_InitShared(1));
+    PcScriptState *state = func_02021c30(light[2].commands);
+    CHECK(state && state->pc == light[2].commands && !func_02021c30(light[3].commands));
+    state->values[31] = 22;
+    state->stack[3] = state->pc;
+    CHECK(func_02021cbc(state) && !func_02021cbc(state));
+    CHECK(func_02021c30(light[3].commands) == state && !state->values[31] && !state->stack[3]);
+    CHECK(func_02021bac() && !state->pc);
+    Request r = {.name = "page", .data = Task_PostLocked(48, 8, 0)};
+    CHECK(func_02022b74(&r) && duel_pending(0)->data == r.data);
+    CHECK(func_02023188() && !duel_pending(0) && !duel_live_bytes(0));
+    puts("Shared command slot reset and pending request release OK");
+    return 0;
+}
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -743,6 +764,7 @@ int main(int argc, char **argv) {
     CHECK(!check_texture_queue());
     CHECK(!check_tracks());
     CHECK(!check_draw());
+    CHECK(!check_shared_commands());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

@@ -259,3 +259,31 @@ for i,(name, tile) in enumerate(rows):
             word(overlay.data,pos+4-overlay.base) != int(tile,16)):
         raise ValueError((i,name,tile))
 print('EUR HUD references and offsets 11/11')
+
+# Compare the native tables with complete call sequences in original sources.
+# Does not establish compatibility of the pointed-to objects.
+bindings = Path("pc/script_providers.c").read_text()
+source = Path("../src/main")
+for name, module, prefix, count in (
+        ("init", "ScriptPlayer_Update", "void *Script_Open(", 6),
+        ("create", "Script_CreateObjects", "int Script_CreateObjects(", 7),
+        ("release", "ScriptPlayer_Update", "int Script_Close(", 7),
+        ("finish", "ScriptPlayer_Update", "int Script_Close(", 7),
+        ("update", "Script_UpdateAll", "int Script_UpdateAll(", 6),
+        ("draw", "Script_DrawAll", "int Script_DrawAll(", 6)):
+    body = (source / (module + ".c")).read_text().split(prefix,1)[1].split("\n}",1)[0]
+    calls = re.findall(r'\b(func_020[0-9a-f]{5})\(', body)
+    calls = [f for f in calls if f not in ("func_020211a4","func_0202142c")]
+    if name=="draw":
+        calls = calls[2:-2]
+    elif name=="release":
+        calls = calls[:7]
+    elif name=="finish":
+        calls = calls[7:]
+    table = re.search(r'\.'+name+r'\s*=\s*\{([^}]+)\}',bindings).group(1)
+    actual = re.findall(r'func_020[0-9a-f]{5}|NULL',table)
+    if len(calls)!=count or actual != ["NULL"]*(7-count)+calls:
+        raise ValueError((name,calls,actual))
+if not re.search(r"\.shutdown\s*=\s*func_02023188", bindings) or "func_02023188();" not in (source / "ScriptPlayer_Finish.c").read_text():
+    raise ValueError("ScriptPlayer_Finish shutdown")
+print("Script tables match 40 original calls across seven kinds")

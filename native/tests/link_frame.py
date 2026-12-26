@@ -27,7 +27,9 @@ def candidates(path):
 def group(name):
     if name.startswith(("data_", "gCard", "gManual", "gKeys", "gSave", "gShared", "gSin")):
         return "storage"
-    if name.startswith(("Script", "Object3d", "pc_script_", "duel_script_", "func_02024")):
+    if (name.startswith(("Script", "Object3d", "pc_script_", "duel_script_")) or
+            (re.fullmatch(r"func_020[0-9a-f]{5}", name) and
+             "func_02023274" <= name <= "func_0202a998")):
         return "scripts"
     if name.startswith(("G3", "Graphics", "MTX_", "func_0208", "func_02005")):
         return "graphics"
