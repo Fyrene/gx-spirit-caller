@@ -9,9 +9,8 @@ typedef union {
 extern char data_ov002_022d1910[];
 extern char data_ov002_022d1410[];
 extern short data_ov002_022cccc0[][3];
-int func_ov002_022b84c0(void *p, int *x, int *y) {
+int pc_focus_kind(void) {
     CardValue c;
-    (void)p;
     int kind;
     char *base = data_ov002_022d1410;
     memcpy(&c.raw, data_ov002_022d1910 + 0x90, sizeof c.raw);
@@ -22,7 +21,12 @@ int func_ov002_022b84c0(void *p, int *x, int *y) {
     } else {
         kind = data_ov002_022cccc0[c.b.slot][0];
     }
-    switch (kind) {
+    return kind;
+}
+
+int func_ov002_022b84c0(void *p, int *x, int *y) {
+    (void)p;
+    switch (pc_focus_kind()) {
     case 0:
     default:
         *x = 0x17000;

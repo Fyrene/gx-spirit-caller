@@ -1234,6 +1234,7 @@ static const PcScriptPools model_pools = {
 static int run_camera(void *o) { return pc_update_camera(o, &model_pools); }
 static int run_light(void *o) { return pc_update_light(o, &model_pools); }
 static int run_card(void *o) { return pc_update_card(o, &model_pools); }
+#include "focus_draw.inc"
 static int check_first_script(unsigned budget) {
     extern int Script_InitShared(int);
     CHECK(Script_InitShared(1) && func_02023274(1) && func_02023f7c(1) && func_02024430(112));
@@ -1313,6 +1314,8 @@ static int check_first_script(unsigned budget) {
                 CHECK(func_02010b08());
     }
     player->current = 0;
+    if (budget == 4)
+        CHECK(!check_focus_draw(slot));
     pc_release_parts(slot, &model_pools);
     pc_release_parts(other, &model_pools);
     *other = (PcScriptSlot){0};
