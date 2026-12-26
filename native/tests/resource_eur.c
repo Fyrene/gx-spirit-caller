@@ -1237,6 +1237,7 @@ static int run_camera(void *o) { return pc_update_camera(o, &model_pools); }
 static int run_light(void *o) { return pc_update_light(o, &model_pools); }
 static int run_card(void *o) { return pc_update_card(o, &model_pools); }
 #include "focus_draw.inc"
+static int check_message_timing(void);
 static int check_first_script(unsigned budget, int integrated) {
     extern int Script_InitShared(int);
     unsigned key = gSharedState.unkb84, language = gSave.language;
@@ -1348,6 +1349,8 @@ static int check_first_script(unsigned budget, int integrated) {
     if (budget == 4)
         CHECK(!check_focus_draw(slot));
     if (integrated) {
+        if (budget == 9)
+            CHECK(!check_message_timing());
         CHECK(Script_Close(slot) && player->users == 1 && other->script);
         CHECK(Script_Close(other) && !player->users && !player->state);
         CHECK(ScriptPlayer_Finish());
@@ -1445,6 +1448,7 @@ static int check_menu_update(void);
 #include "result_draw.inc"
 #include "menu_input.inc"
 #include "menu_update.inc"
+#include "message_timing.inc"
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));

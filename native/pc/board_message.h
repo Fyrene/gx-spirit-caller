@@ -21,7 +21,7 @@ typedef struct {
     unsigned char motion[0xcc8-0xca4];
     int cooldown, reserved3[2];
     int duration;
-    unsigned char state[0xcf0-0xcd8];
+    int reservedState, pulse, pulseTarget, effectKind, effectSide, effectVisible;
     int off_board, reserved4;
     int overlap, unknown, offsets[3], variant;
     unsigned char animation[0xd30-0xd10];
