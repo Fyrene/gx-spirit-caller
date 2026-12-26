@@ -26,6 +26,15 @@ extern int Card_GetAttack(int), Card_GetDefence(int);
  * startup. No command, AI response, seed correction or board edit. */
 static int check_duel_entry(const char *path) {
     CHECK(pc_read_handoff(path));
+    if (getenv("GX_EXPECT_SETUP")) {
+        FILE *reference = fopen(getenv("GX_EXPECT_SETUP"), "rb");
+        unsigned char expected[556];
+        CHECK(reference && fread(expected, sizeof expected, 1, reference) == 1 && !fclose(reference));
+        CHECK(!memcmp(expected, (unsigned char *)&gSharedState + offsetof(SharedState, random), sizeof expected));
+        CHECK(gSharedState.opponentLevel == 3 && gSharedState.deckNameLanguages[1] == 3);
+        CHECK(!strcmp(gSharedState.deckNames[1], "Bug Bug 64"));
+        puts("ROM deck, level, name and 556-byte opening state matched");
+    }
     const char *defeat = getenv("GX_TEST_DEFEAT");
     int held = defeat && !strcmp(defeat,"hold");
     if (defeat && !held)

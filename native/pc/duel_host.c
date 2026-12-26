@@ -1,5 +1,6 @@
 #include "duel_host.h"
 #include "duel_scene.h"
+#include "deck_catalog.h"
 #include "game/scene2d.h"
 #include "card.h"
 #include "card_genre.h"
@@ -22,10 +23,22 @@ int pc_read_handoff(const char *path) {
     if (!f)
         return 0;
     uint32_t metadata[8];
-    int valid = fread(data, 1, sizeof data, f) == sizeof data;
-    size_t extra = fread(metadata, 1, sizeof metadata, f);
-    valid = valid && (!extra || (extra == sizeof metadata && !memcmp(metadata, "GXH1", 4))) &&
-            fgetc(f) == EOF && !ferror(f);
+    size_t count = fread(data, 1, sizeof data, f);
+    int compact = count == 328 && !memcmp(data, "GXH2", 4);
+    size_t extra;
+    if (compact) {
+        memcpy(metadata, data, sizeof metadata);
+        extra = sizeof metadata;
+        /* Only the human deck is stored. Restore the result and language
+         * words after the gap left for the ROM deck. */
+        memcpy(data + 548, data + 316, 12);
+        memmove(data, data + 32, 284);
+        memset(data + 284, 0, 264);
+    } else
+        extra = fread(metadata, 1, sizeof metadata, f);
+    int valid = (compact || (count == sizeof data &&
+                 (!extra || (extra == sizeof metadata && !memcmp(metadata, "GXH1", 4))))) &&
+                fgetc(f) == EOF && !ferror(f);
     if (fclose(f) || !valid)
         return 0;
     memcpy((unsigned char *)&gSharedState + offsetof(SharedState, random), data, 556);
@@ -44,6 +57,20 @@ int pc_read_handoff(const char *path) {
         fputs("Partial handoff. Missing portrait state, using the original first-duel field.\n",
               stderr);
         gSharedState.unkb84 = 21;
+    }
+    if (compact) {
+        int id = gSharedState.unkbc4[1];
+        PcDuelDeck opponent;
+        if (gSharedState.player != 0 || gSharedState.controls[0] != 0 ||
+            gSharedState.controls[1] != 1 || gSharedState.unkbc4[0] != 0 ||
+            !pc_load_catalog_deck(id, &opponent, gSharedState.deckNames[1])) {
+            fprintf(stderr, "Cannot load local opponent deck %d\n", id);
+            return 0;
+        }
+        memcpy((unsigned char *)&gSharedState + offsetof(SharedState, random) +
+                   offsetof(PcDuelSetup, decks[1]), &opponent, sizeof opponent);
+        gSharedState.deckNameLanguages[1] = gSave.language;
+        gSharedState.opponentLevel = Deck_GetLevel(id);
     }
 
     return (unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2;

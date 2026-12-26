@@ -1020,3 +1020,24 @@ s’arrête avant Scene_ReturnToPrevious. Le compteur utilisé pour la prochaine
 graine reste local à l’exécution autonome. Le fichier de reprise ne contient
 ni pile des scènes ni compteur global au retour du pierre-feuille-ciseaux.
 Aucune sauvegarde sur disque n’est modifiée.
+
+### Reprise locale avec paquet adverse lu en jeu
+
+Depuis native avec ROM en chemin absolu, RESOURCE_DIR=build et les
+fichiers privés déjà préparés :
+
+```sh
+python3 -B tests/local_handoff.py build/host.gxh build/local.gxh
+export SHUFFLE_SETUP=build/local.gxh
+GX_EXPECT_SETUP=host.gxh GX_TEST_DEFEAT=1 make -f pc.mk test-entry test-entry-windows
+GX_TEST_DEFEAT=1 make -f pc.mk test-window-keys
+(cd build && wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin local.gxh)
+```
+
+Le fichier privé GXH2 (328 octets) conserve le paquet du joueur, les
+contrôles, le premier joueur, la langue, la graine et les identifiants.
+Le jeu charge le paquet adverse depuis la ROM et lit son niveau et son
+nom. Seul le test utilise host.gxh pour vérifier les 556 octets obtenus.
+Les deux reprises ont donné les mêmes 320 images initiales par écran sur
+Linux et Wine aux deux compteurs. La progression avant le duel et
+l’inventaire du joueur restent à intégrer.

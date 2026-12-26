@@ -1,5 +1,7 @@
 #include "deck_catalog.h"
 #include "resources.h"
+#include "duel_card_tables.h"
+#include <string.h>
 
 extern char *GameText_Get(int id);
 extern int Duelist_GetForPerson(int person);
@@ -358,4 +360,26 @@ int Deck_Load(PcDuelDeck *out, const char *path) {
     int ok = pc_decode_deck(out, src, duel_block_length(src));
     duel_free(src);
     return ok;
+}
+
+/* Local Duel_RunScene catalog path. At the standalone boundary the
+ * previous scene has no text owner, so supply the original temporary
+ * work area with host-sized pointers. GameText_Get streams the name. */
+int pc_load_catalog_deck(int id, PcDuelDeck *out, char name[26]) {
+    if (id <= 0 || id >= Deck_GetCount())
+        return 0;
+    PcDuelDeck deck;
+    if (!Deck_Load(&deck, Deck_GetFile(id)))
+        return 0;
+    DuelCardTables *previous = gCardData, temporary;
+    if (!previous)
+        CardData_SetWork(&temporary);
+    const char *text = Deck_GetName(id);
+    size_t length = strlen(text);
+    if (length < 26) {
+        memcpy(name, text, length + 1);
+        *out = deck;
+    }
+    gCardData = previous;
+    return length < 26;
 }
