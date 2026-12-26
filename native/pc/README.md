@@ -1285,6 +1285,34 @@ compteur. Sur 38 compteurs, au moins une valeur de jeu change avant
 l’incrément suivant. À 248, la phase vaut 7 à l’image DS 44 293,
 puis 0 à 44 294. Le PC observe 0 en sortie de mise à jour.
 
+Troisième attaque et défausse
+-----------------------------
+
+Le parcours étendu conserve toutes les entrées et les contrôles du
+deuxième combat. Depuis native avec les mêmes variables GXM1, utiliser
+un dossier de référence neuf. Le dernier zéro de chaque fichier indique
+la fin de sa mesure.
+
+```sh
+python3 -B tests/dice_reference.py "$ROM" build/third-ref --third
+export GX_CONTINUE_KEYS=../tests/map-dice.txt GX_AFTER_DICE=../tests/map-third.txt
+GX_BOARD_TRACE=h3 make -f pc.mk test-entry >build/host3.log 2>&1
+GX_BOARD_TRACE=w3 make -f pc.mk test-entry-windows >build/win3.log 2>&1
+python3 -B tests/compare_dice.py build/third-ref build/host3.log build/win3.log build/h3 build/w3 --third
+unset GX_CONTINUE_KEYS GX_AFTER_DICE
+```
+
+Le test appelle le moteur avec les touches du joueur. Sur les deux
+cibles et dans la capture EUR, la cible 4060 est enregistrée à 12 301,
+la sélection de défausse commence à 13 608 et la carte 4346 fait
+passer les PV adverses de 7 200 à 7 800 à 14 337. Le joueur reprend
+la main au tour d’indice 10. À 15 000, il a six cartes et 8 000 PV.
+Sur 14 614 compteurs communs, les douze champs de jeu concordent
+14 540 fois et les treize champs avec horloge 14 027 fois. Sur les
+17 paires d’images, 13 écrans inférieurs sont exacts, aucun supérieur.
+Le test externe par messages clavier Win32 s’arrête au parcours
+précédent. Cette extension utilise le point d’entrée de test C.
+
 Résolveurs d’effets
 -------------------
 

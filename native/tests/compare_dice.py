@@ -6,21 +6,25 @@ import numpy as np
 fields = "clock turn phase kind active action id hand LP0 LP1 request type reply".split()
 
 
-def native(file):
+def native(file, limit):
     with file.open() as stream:
         rows = [list(map(int, row.split()[1:])) for row in stream if row.startswith('board ')]
-    if [row[0] for row in rows] != list(range(1, 9601)):
+    if [row[0] for row in rows] != list(range(1, limit + 1)):
         raise ValueError(f'incomplete native run {file}')
     return np.array(rows)
 
 
-def compare(out, host, wine, host_prefix, wine_prefix):
-    pc = native(host)
-    np.testing.assert_array_equal(pc, native(wine))
+def compare(out, host, wine, host_prefix, wine_prefix, third=False):
+    limit = 15000 if third else 9600
+    pc = native(host, limit)
+    np.testing.assert_array_equal(pc, native(wine, limit))
     states = np.loadtxt(out / 'states.txt', dtype=int, ndmin=2)
     sent = np.loadtxt(out / 'inputs.txt', dtype=int, ndmin=2)
-    if len(sent) != 43 or not np.all(sent[:, 0] == sent[:, 3] + 1):
+    if len(sent) != (64 if third else 43) or not np.all(sent[:, 0] == sent[:, 3] + 1):
         raise ValueError('incomplete or missed input timing')
+    if third:
+        keys = np.loadtxt(Path(__file__).with_name('map-third.txt'), dtype=int)
+        np.testing.assert_array_equal(sent[43:, :2], keys)
     # Keep the first observed physical frame for each board counter.
     _, indices = np.unique(states[:, 1], return_index=True)
     ds = states[indices]
@@ -57,6 +61,12 @@ def compare(out, host, wine, host_prefix, wine_prefix):
     for update in (8414, 8689, 9035, 9123):
         sample = ds[ds[:, 1] == update, 3:]
         np.testing.assert_array_equal(sample, pc[update-1:update, 2:])
+    if third:
+        # First attack target of turn 8, discard prompt, AI recovery,
+        # then player control. Include the main-loop clock here.
+        for update in (12301, 13608, 14337, 15000):
+            sample = ds[ds[:, 1] == update, 2:]
+            np.testing.assert_array_equal(sample, pc[update-1:update, 1:])
     samples = 0
     for i, (t, update, *_) in enumerate(ds):
         path = out / f'{update}-{t}.npy'
@@ -68,9 +78,11 @@ def compare(out, host, wine, host_prefix, wine_prefix):
                 for p in (host_prefix, wine_prefix)]
         np.testing.assert_array_equal(a, b)
         print('pixels', update, (ref != a).sum(axis=(1, 2)), 'state differences', diff[i].sum())
-    if samples != 11:
+    if samples != (17 if third else 11):
         raise ValueError('incomplete display samples')
 
 
 if __name__ == '__main__':
-    compare(*map(Path, sys.argv[1:]))
+    if len(sys.argv) not in (6, 7) or (len(sys.argv) == 7 and sys.argv[6] != '--third'):
+        raise SystemExit('compare_dice.py EUR HOST WINE HOST_PREFIX WINE_PREFIX [--third]')
+    compare(*map(Path, sys.argv[1:6]), third=len(sys.argv) == 7)

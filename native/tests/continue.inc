@@ -15,7 +15,8 @@ static int trace_board(Ov002Duel *d, int tick) {
     CHECK(pc_present_duel(&upper, &lower, &bad));
     switch (tick) {
     case 354: case 584: case 1234: case 1493: case 2500: case 2715:
-    case 3185: case 8414: case 8689: case 9035: case 9123: {
+    case 3185: case 8414: case 8689: case 9035: case 9123:
+    case 11400: case 12300: case 12700: case 13900: case 14400: case 15000: {
         char name[256];
         int length = snprintf(name, sizeof name, "%s-%d.raw", prefix, tick);
         CHECK(length > 0 && (size_t)length < sizeof name);
@@ -68,5 +69,42 @@ static int continue_campaign(Ov002Duel *duel, const char *path) {
     CHECK(request && request < reply && reply < damage && damage < resume);
     CHECK(duel->turnCount == 6 && duel->players[0].lifePoints == 8000 &&
           duel->players[1].lifePoints == 7200 && duel->selectedId == 4815);
+    const char *path_after = getenv("GX_AFTER_DICE");
+    if (path_after) {
+        CHECK(tick == 9600);
+        keys = fopen(path_after, "r");
+        CHECK(keys);
+        int third_target = 0, discard = 0, recovery = 0;
+        while (fscanf(keys, "%d %u", &next, &buttons) == 2) {
+            CHECK(next > tick && next <= 15000 && buttons <= 1023);
+            while (tick < next) {
+                unsigned pad = ++tick == next ? buttons : 0;
+                int done = pc_duel_step(pad, 0, 0, 0);
+                CHECK(!done && !trace_board(duel, tick));
+                if (!third_target && duel->turnCount == 8 && duel->phase == 3 &&
+                    duel->selectedAction == 11 && duel->selectedId == 4060)
+                    third_target = tick;
+                if (third_target && !discard && duel->turnCount == 8 &&
+                    duel->selectionKind == 9 && duel->selectionActive)
+                    discard = tick;
+                if (discard && !recovery && duel->turnCount == 9 &&
+                    duel->selectedId == 4346 && duel->players[1].lifePoints == 7800)
+                    recovery = tick;
+                if (pad || tick % 100 == 0 || done)
+                    fprintf(stderr, "after %d %u turn %u phase %u sel %d/%d action %d id %d hand %u LP %u/%u\n",
+                            tick, pad, duel->turnCount, duel->phase, duel->selectionKind,
+                            duel->selectionActive, duel->selectedAction, duel->selectedId,
+                            duel->players[0].handCount, duel->players[0].lifePoints,
+                            duel->players[1].lifePoints);
+                CHECK(pc_finish_tick());
+            }
+        }
+        CHECK(feof(keys) && !fclose(keys));
+        CHECK(tick == 15000 && third_target && discard > third_target && recovery > discard);
+        CHECK(duel->turnCount == 10 && duel->phase == 0 && duel->selectionActive &&
+              duel->selectionKind == 1 && duel->players[0].handCount == 6 &&
+              duel->players[0].lifePoints == 8000 && duel->players[1].lifePoints == 7800);
+        printf("third target %d discard prompt %d recovery %d\n", third_target, discard, recovery);
+    }
     return 0;
 }

@@ -6,7 +6,7 @@ import numpy as np
 from door_reference import START, reference, walk_keys
 
 
-def capture(rom, directory):
+def capture(rom, directory, third=False):
     out = directory.resolve()
     out.mkdir()
     keys = walk_keys()
@@ -21,6 +21,12 @@ def capture(rom, directory):
     for line in Path(__file__).with_name('map-dice.txt').read_text().splitlines():
         at, key = map(int, line.split())
         controls.append((at, key))
+    if third:
+        for line in Path(__file__).with_name('map-third.txt').read_text().splitlines():
+            at, key = map(int, line.split())
+            if at <= controls[-1][0]:
+                raise ValueError('non-increasing input')
+            controls.append((at, key))
     rows, sent = [], []
     index = 0
     previous = -1
@@ -54,10 +60,12 @@ def capture(rom, directory):
         rows.append((t, update, word(0x1040e4), *(word(base + off) for off in offsets),
                      word(base + 0x1db0) & 65535))
 
-    for tick, pixels, _ in reference.run(rom, START + 55000, events, observe):
+    limit = 60000 if third else 55000
+    for tick, pixels, _ in reference.run(rom, START + limit, events, observe):
         if rows and rows[-1][0] == tick - START:
             update = rows[-1][1]
-            if update in (354, 584, 1234, 1493, 2500, 2715, 3185, 8414, 8689, 9035, 9123):
+            if update in (354, 584, 1234, 1493, 2500, 2715, 3185, 8414, 8689, 9035, 9123,
+                          11400, 12300, 12700, 13900, 14400, 15000):
                 np.save(out / f'{update}-{tick - START}.npy', pixels)
     np.savetxt(out / 'states.txt', rows, fmt='%d')
     np.savetxt(out / 'inputs.txt', sent, fmt='%d')
@@ -65,4 +73,6 @@ def capture(rom, directory):
 
 
 if __name__ == '__main__':
-    capture(sys.argv[1], Path(sys.argv[2]))
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != '--third'):
+        raise SystemExit('dice_reference.py ROM DIRECTORY [--third]')
+    capture(sys.argv[1], Path(sys.argv[2]), len(sys.argv) == 4)
