@@ -52,7 +52,6 @@ build/$(1)/encounter/duel-main.o: build/duel-main.S
 build/$(1)/encounter/func_ov002_0229ec04.o: build/pile-abi/func_ov002_0229ec04.c duel_card_tables.h encounter.mk
 	@mkdir -p $$(@D)
 	$$(ZIG) cc -target $(1) -O2 -fPIC -fno-strict-aliasing -Isdk34 -I../libs/nitro/include -I. $$(sdk) $$(enc_defs) -c $$< -o $$@
-build/$(1)/encounter/pc/field_draw.o: private pc_defs += -DgSinCosTable=data_020bef80
 build/$(1)/encounter/pc/board_navigation.o: private pc_defs += $$(enc_defs)
 build/$(1)/encounter/pc/life_hud.o: private pc_defs += -DTouch_IsHeld=func_02006194
 build/$(1)/encounter/pc/script_shared.o: private pc_defs += -DTask_Invoke=duel_free

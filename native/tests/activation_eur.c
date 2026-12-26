@@ -17,6 +17,7 @@ static unsigned char genres[1460][8];
 #define REQUIRE(expr) do { if (!(expr)) { fprintf(stderr,"EUR activation line %d\n",__LINE__); return 1; } } while (0)
 
 #include "attack_eur.inc"
+#include "rotation_eur.inc"
 int main(void)
 {
     FILE *f=fopen("build/card-lookup.bin","rb");
@@ -98,6 +99,7 @@ int main(void)
         memset(p,0,sizeof *p);
     }
     REQUIRE(!check_attacks());
+    REQUIRE(!check_rotations());
     gCardData=NULL;
     duel_mount_genre(NULL,0);
     puts("EUR 194560 genre bits, effect target nested grave list and ritual for both players OK");

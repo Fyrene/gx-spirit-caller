@@ -3,7 +3,7 @@
 #include "game/scene2d.h"
 #include <string.h>
 
-extern const short gSinCosTable[];
+#include "rotation.h"
 extern unsigned char data_ov002_022d0f7c[], data_ov002_022d0f98[];
 extern int NNS_G2dEntryOamManagerOam(void *,const void *,int);
 extern u16 NNS_G2dEntryOamManagerAffine(void *,const void *);
@@ -28,7 +28,7 @@ void pc_draw_field(PcFieldSequence *sequence)
     case 2: func_ov002_022a4250(&sequence->state); break;
     case 5: {
         int angle = (tick >= 32 ? 32 : tick) * 64;
-        int y = ((gSinCosTable[angle*2+1] * 128) >> 12) - 32;
+        int y = ((pc_cosine(angle) * 128) >> 12) - 32;
         sprite.attr = 0xc0002000;
         sprite.tile = 0x7593;
         if (y - 40 > -64) {

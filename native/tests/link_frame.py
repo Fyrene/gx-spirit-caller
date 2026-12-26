@@ -48,7 +48,7 @@ def check(archive, compiler, out, providers):
     log = out / (target + ".log")
     with tempfile.TemporaryDirectory(dir=out) as work:
         command = compiler + ["-nostartfiles", "-Wl,-e," + ROOT, "-Wl,-u," + ROOT,
-                              str(archive), "-o", str(Path(work) / "link-only.exe")]
+                              str(archive), "-lm", "-o", str(Path(work) / "link-only.exe")]
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 text=True, env=dict(os.environ, LC_ALL="C"))
     log.write_text(result.stdout)

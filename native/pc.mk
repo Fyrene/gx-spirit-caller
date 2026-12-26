@@ -47,14 +47,14 @@ objects_$(1) := $$(addprefix $$(OUT)/$(1)/,$$(addsuffix .o,$$(UNITS)))
 $$(OUT)/$(1)/%.o: pc/%.S
 	@mkdir -p $$(@D)
 	$($(2)) -c $$< -o $$@
-$$(OUT)/$(1)/%.o: %.c pc.mk pc/activate_units.mk pc/fit_units.mk pc/ai_units.mk pc/list_units.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/request_units.mk pc/trial_units.mk pc/links_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
+$$(OUT)/$(1)/%.o: %.c pc.mk pc/activate_units.mk pc/fit_units.mk pc/ai_units.mk pc/list_units.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/request_units.mk pc/trial_units.mk pc/links_units.mk pc/replies_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
 $$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))
 	$($(3)) rcs $$@.tmp $$^
 	mv $$@.tmp $$@
 $$(OUT)/$(1)/pc-check$(4): $$(OUT)/$(1)/pc-check.o $$(OUT)/$(1)/storage_check.o $$(OUT)/$(1)/storage_view.o $$(OUT)/$(1)/libgxpc.a
-	$($(2)) $$(LDFLAGS) $$^ -o $$@
+	$($(2)) $$(LDFLAGS) $$^ -lm -o $$@
 -include $$(objects_$(1):.o=.d) $$(OUT)/$(1)/pc-check.d $$(OUT)/$(1)/storage_check.d $$(OUT)/$(1)/storage_view.d
 endef
 $(eval $(call platform,host,CC,AR,))
@@ -67,13 +67,13 @@ test-eur: $(OUT)/host/activation-eur
 test-eur-windows: $(OUT)/win64/activation-eur.exe
 	$(WINE) $<
 $(OUT)/host/activation-eur: $(OUT)/host/activation_eur.o $(OUT)/host/storage_view.o $(OUT)/host/libgxpc.a
-	$(CC) $(LDFLAGS) $^ -o $@
+	$(CC) $(LDFLAGS) $^ -lm -o $@
 $(OUT)/win64/activation-eur.exe: $(OUT)/win64/activation_eur.o $(OUT)/win64/storage_view.o $(OUT)/win64/libgxpc.a
-	$(WINCC) $(LDFLAGS) $^ -o $@
+	$(WINCC) $(LDFLAGS) $^ -lm -o $@
 -include $(OUT)/host/activation_eur.d $(OUT)/win64/activation_eur.d
 
 # Full integration gate, including the original command and screen dispatchers.
 .PHONY: test-request-dispatch
 test-request-dispatch: $(OUT)/host/request_dispatch.o $(OUT)/host/storage_view.o $(OUT)/host/libgxpc.a
-	$(CC) $^ -o $(OUT)/host/request-dispatch
+	$(CC) $^ -lm -o $(OUT)/host/request-dispatch
 	$(OUT)/host/request-dispatch

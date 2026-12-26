@@ -5,9 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct { const char *v[6]; } PhaseNames;
+#include "phase_names.h"
 typedef struct { int active, enabled, unused, player; } PhaseHud;
-extern PhaseNames data_ov002_022ca778, data_ov002_022ca760;
 extern int data_ov002_022cd73c[];
 extern char data_ov002_022ccaf8[], data_ov002_022ccb18[];
 extern void *duel_file_load(const char *, int, int);

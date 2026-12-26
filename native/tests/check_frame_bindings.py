@@ -210,3 +210,17 @@ for i,values in enumerate(records):
     if word(overlay.data,0x022cacc0+4*i-overlay.base)!=(monster | spell<<13 | level<<26):
         raise ValueError(('ritual',i))
 print('EUR 500 activation bindings and 29 ritual records OK')
+
+phase_names = Path('pc/phase_names.c').read_text()
+for start in (0x022ca760, 0x022ca778):
+    name = f'data_ov002_{start:08x}'
+    body = phase_names.split(name+' = {{', 1)[1].split('}};', 1)[0]
+    refs = re.findall(r'data_ov002_([0-9a-f]{8})', body)
+    if len(refs) != 6:
+        raise ValueError((name, refs))
+    for i, target in enumerate(refs):
+        pos = start + 4*i
+        if (overlay.refs.get(pos) != int(target, 16) or
+                word(overlay.data, pos-overlay.base) != int(target, 16)):
+            raise ValueError((name, i, target))
+print('EUR phase name references 12/12')
