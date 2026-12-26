@@ -590,11 +590,11 @@ Les vues de métadonnées de sprites empruntent la mémoire du fichier.
 ### Scripts et ouverture du duel en C direct
 
 La commande script_pack.py prépare uniquement build/pc-scripts.bin
-depuis la ROM privée. Ce fichier de 159 384 octets reste local. Le lecteur
-C valide le CRC, les 3 886 sites de relocalisation et les bornes des
-tables avant de publier les références. Les 81 emplacements correspondent
-aux deux scripts initiaux, aux 78 références d’effets dont deux vides et
-à la vue de carte. Les tests de ressources distinguent un opérande valide
+depuis la ROM privée. Ce fichier de 185 760 octets reste local. Le lecteur
+C valide le CRC, les 4 013 sites de relocalisation et les bornes des
+tables avant de publier les références. Sur 83 emplacements, 81 sont actifs
+dont les deux scripts du plateau, les effets, la vue de carte et les deux
+scripts de combat. Les tests de ressources distinguent un opérande valide
 de la copie de son contenu à une autre adresse.
 
 Les tests isolés exercent les trois types de duel, le titre de manche
@@ -745,7 +745,7 @@ La dernière comparaison des sept séquences complètes date de a33c25e6d
 sur le parcours mixte. Les tests directs comparent séparément les deux
 instantanés de l’ouverture à la référence EUR.
 
-## Boucle 0229a98c au jalon a7af67df7
+## Boucle 0229a98c au jalon f566dd340
 
 Les deux cibles suivantes utilisent les mêmes archives que les tests EUR.
 
@@ -755,12 +755,13 @@ make -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" test-re
 ```
 
 Depuis 7ded957a8, le nombre d’objets atteints depuis la boucle passe de
-681 à 2 837. Les deux liaisons signalent encore deux symboles du jeu
-sur les 186 manquants au départ. Il reste le gestionnaire des messages
-022b595c et G3_SwapBuffers.
-Ces fonctions peuvent appeler à leur tour d’autres fournisseurs absents.
-La liaison de test PE signale aussi WinMain. Le PE pc-check.exe est
-un programme de test. La branche directe ne lance pas encore le jeu.
+681 à 2 859. La commande `python3 -B tests/link_frame.py` utilise les
+deux archives et un main de test pour le démarrage standard du runtime.
+La référence volatile force la liaison de la boucle sans l'appeler.
+Sur les deux cibles, les 186 symboles manquants sont résolus. Cette
+mesure exclut les branches indirectes sans référence statique et les
+initialisations 0229a19c et 0229a7e8. Le PE pc-check.exe est un
+programme de test. La branche directe ne lance pas encore le jeu.
 
 Les tables 022cad34 et 022c9ad0 disposent de leurs 234 et 104 fournisseurs
 dans l’archive. La couverture des symboles ne garantit ni la compatibilité
@@ -797,7 +798,7 @@ du jeu restent à établir.
 
 ### Menus, messages et scripts des effets
 
-Depuis le changement beb13bb42, régénérer le fichier de données local
+Depuis le changement ee248df95, régénérer le fichier de données local
 avec la commande suivante avant de lancer test-resources et
 test-resources-windows.
 
@@ -809,8 +810,10 @@ Les scripts passent parfois au bloc suivant sans saut. Les seules
 relocalisations laissaient 92 intervalles absents. Le sixième élément
 d'une liste menait ainsi à un mot nul au lieu du test à 020d4080.
 La préparation vérifie maintenant chaque octet entre 020ce438 inclus et
-020e0e70 exclu dans l'image EUR décompressée. Le CRC du paquet est
-9ea36295. Les 336 sites supplémentaires complètent les 3 550 précédents.
+020e0e70 exclu dans l'image EUR décompressée. La même vérification sur
+le second script du plateau, de 020e5cc8 à 020e65ac exclu, restaure
+240 octets et 18 références dont la suite à 020e5ebc. Le CRC du paquet
+est 09cc3192. Le test des effets de combat vérifie aussi 54 références.
 
 Les essais isolés chargent les tables de cartes et les deux scripts du
 plateau. Les modes 3 à 11, 13, 14, 16, 18 à 20 et 22 à 25 attendent la
@@ -825,3 +828,23 @@ Il atteint 19 lignes et 773 DP. Pour les lignes de continuation, le jeu EUR
 lit un indice non signé à 022a2260. Avec le bit 0x8000, la mise à jour
 sort de la sauvegarde et atteint le tampon audio. Le port marque uniquement
 les lignes principales. Cet écart volontaire évite une écriture hors limites.
+
+### Plateau et affichage de l'attaque
+
+Les deux tests de ressources exécutent 022b595c et l'ouverture 26
+pendant 152 cycles, puis deux requêtes 12. Les cartes, les positions
+et la perte de 500 points proviennent du test. La sélection du modèle
+4007 est confirmée par le script aux cycles 4 et 9. Les dégâts sont
+affichés au cycle 88 et les séquences se terminent aux cycles 182 et
+212. Les variantes isolées conservent le contrôle du modèle incorrect
+pendant 18 cycles. Elles terminent 12 cycles plus tôt après déblocage.
+Les 614 lignes de modèles donnent 117 888 appels de contrôle et
+16 160 déplacements. Les 28 voix logiques utilisent un pilote de test
+sans sortie audio.
+
+Appeler pc_geometry_begin avant les soumissions 3D et pc_geometry_release
+à la fermeture. G3_SwapBuffers publie une image de commandes avec les
+matrices, les matériaux, le tri et la profondeur. Les listes restent
+valides jusqu'à l'échange suivant. Les essais comptent 16 719 listes
+sur 546 échanges. Les pixels 3D restent à produire. Aucun de ces
+résultats ne valide encore une attaque jouée au clavier.
