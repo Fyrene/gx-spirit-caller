@@ -1,3 +1,32 @@
+/* Test-only samples after the game step and before display completion. */
+static int trace_board(Ov002Duel *d, int tick) {
+    const char *prefix = getenv("GX_BOARD_TRACE");
+    if (!prefix)
+        return 0;
+    fprintf(stderr, "board %d %u %u %u %d %d %d %d %u %d %d %d %d %u\n", tick,
+            gSharedState.frame, d->turnCount, d->phase, d->selectionKind, d->selectionActive,
+            d->selectedAction, d->selectedId, d->players[0].handCount, d->players[0].lifePoints,
+            d->players[1].lifePoints, d->requestActive, d->requestKind, d->replyValues[0]);
+    /* Every display must be submitted, including the one before a sample.
+     * The display visible during this update was published at the last blank. */
+    static PcSurface upper;
+    static PcScreen lower;
+    size_t bad;
+    CHECK(pc_present_duel(&upper, &lower, &bad));
+    switch (tick) {
+    case 354: case 584: case 1234: case 1493: case 2500: case 2715:
+    case 3185: case 8414: case 8689: case 9035: case 9123: {
+        char name[256];
+        int length = snprintf(name, sizeof name, "%s-%d.raw", prefix, tick);
+        CHECK(length > 0 && (size_t)length < sizeof name);
+        FILE *file = fopen(name, "wb");
+        CHECK(file && fwrite(pc_visible_display(), sizeof(PcDisplay), 1, file) == 1 && !fclose(file));
+        break;
+    }
+    }
+    return 0;
+}
+
 /* Continue after the first battle with the same pad interface as the window. */
 static int continue_campaign(Ov002Duel *duel, const char *path) {
     FILE *keys = fopen(path, "r");
@@ -11,6 +40,7 @@ static int continue_campaign(Ov002Duel *duel, const char *path) {
             ++tick;
             unsigned pad = tick == next ? buttons : 0;
             int done = pc_duel_step(pad, 0, 0, 0);
+            CHECK(!trace_board(duel, tick));
             if (duel->requestActive && duel->requestKind == 22 && !request)
                 request = tick;
             if (request && !reply && data_ov002_022ce288.result == 0x7f &&

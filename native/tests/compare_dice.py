@@ -1,0 +1,58 @@
+"""Compare field values and RGB555 at identical reported update numbers."""
+from pathlib import Path
+import sys
+import numpy as np
+
+fields = "clock turn phase kind active action id hand LP0 LP1 request type reply".split()
+
+
+def native(file):
+    with file.open() as stream:
+        rows = [list(map(int, row.split()[1:])) for row in stream if row.startswith('board ')]
+    if [row[0] for row in rows] != list(range(1, 9601)):
+        raise ValueError(f'incomplete native run {file}')
+    return np.array(rows)
+
+
+def compare(out, host, wine, host_prefix, wine_prefix):
+    pc = native(host)
+    np.testing.assert_array_equal(pc, native(wine))
+    states = np.loadtxt(out / 'states.txt', dtype=int, ndmin=2)
+    sent = np.loadtxt(out / 'inputs.txt', dtype=int, ndmin=2)
+    if len(sent) != 43 or not np.all(sent[:, 0] == sent[:, 3] + 1):
+        raise ValueError('incomplete or missed input timing')
+    # Keep the first observed physical frame for each board counter.
+    _, indices = np.unique(states[:, 1], return_index=True)
+    ds = states[indices]
+    ds = ds[(ds[:, 1] > 0) & (ds[:, 1] <= len(pc))]
+    if not len(ds):
+        raise ValueError('no shared updates')
+    actual = pc[ds[:, 1] - 1]
+    diff = ds[:, 2:] != actual[:, 1:]
+    print('shared', len(ds), 'exact', (~diff.any(axis=1)).sum(),
+          'excluding clock', (~diff[:, 1:].any(axis=1)).sum())
+    for col, name in enumerate(fields):
+        found = np.flatnonzero(diff[:, col])
+        if len(found):
+            i = found[0]
+            print(name, len(found), 'first', ds[i, 1], 'EUR/PC', ds[i, col + 2], actual[i, col + 1])
+    for update in (8414, 8689, 9035, 9123):
+        sample = ds[ds[:, 1] == update, 3:]
+        np.testing.assert_array_equal(sample, pc[update-1:update, 2:])
+    samples = 0
+    for i, (t, update, *_) in enumerate(ds):
+        path = out / f'{update}-{t}.npy'
+        if not path.exists():
+            continue
+        samples += 1
+        ref = np.load(path).reshape(2, 192, 256)
+        a, b = [np.fromfile(f'{p}-{update}.raw', '<u2').reshape(ref.shape)
+                for p in (host_prefix, wine_prefix)]
+        np.testing.assert_array_equal(a, b)
+        print('pixels', update, (ref != a).sum(axis=(1, 2)), 'state differences', diff[i].sum())
+    if samples != 11:
+        raise ValueError('incomplete display samples')
+
+
+if __name__ == '__main__':
+    compare(*map(Path, sys.argv[1:]))

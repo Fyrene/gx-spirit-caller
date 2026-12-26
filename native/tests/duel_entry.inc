@@ -80,6 +80,7 @@ static int check_duel_entry(const char *path) {
         if (next < sizeof inputs / sizeof inputs[0] && i == inputs[next].tick + delay)
             keys = inputs[next++].buttons;
         CHECK(!pc_duel_step(keys, 0, 0, 0));
+        CHECK(!trace_board(duel, i));
         if (getenv("GX_TEST_JANKEN") && (keys || i % 100 == 0)) {
             Ov002Player *p = duel->players;
             fprintf(stderr, "t %d k%u turn%u phase%u selection %d/%d action %d id%d hand", i, keys,

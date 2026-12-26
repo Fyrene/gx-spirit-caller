@@ -1221,3 +1221,28 @@ neuf décalages et un dégradé rouge. Sur le haut des deux séries précédente
 Avec les deux paramètres EUR, il descend de 8 661 773 à 6 262 904.
 Les totaux du bas restent inchangés. Les cartes en main posent encore
 problème, notamment au compteur 300.
+
+Comparaison indépendante du deuxième combat
+--------------------------------------------
+
+Avec les variables GXM1 ci-dessus encore définies, lancer depuis native
+vers un nouveau répertoire privé. La trace soumet chaque affichage.
+
+```sh
+python3 -B tests/dice_reference.py "$ROM" build/dice-ref
+export GX_CONTINUE_KEYS=../tests/map-dice.txt
+GX_BOARD_TRACE=h make -f pc.mk test-entry >build/host.log 2>&1
+GX_BOARD_TRACE=w make -f pc.mk test-entry-windows >build/win.log 2>&1
+python3 -B tests/compare_dice.py build/dice-ref build/host.log build/win.log build/h build/w
+unset GX_CONTINUE_KEYS
+```
+
+Les 9 600 états et les onze paires d’images échantillonnées concordent
+entre Linux et Wine. Sur 9 346 compteurs également observés sur EUR,
+9 298 ont les mêmes douze champs de duel. Première différence de phase
+à 248. La valeur 5 apparaît à 8 415 sur PC, à 8 416 sur EUR. Demande,
+fin du lancer, dégâts et reprise concordent à 8 414, 8 689, 9 035 et
+9 123. Les échantillons ont huit écrans inférieurs exacts et aucun
+supérieur exact. L’horloge est en retard de trois ou quatre unités.
+Examiner les deux initialisations synchrones dans pc_start_board et
+la transition depuis Duel_RunScene avant de modifier la cadence.
