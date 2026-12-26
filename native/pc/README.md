@@ -1,5 +1,50 @@
 # Modules PC en C et C++
 
+## Duel interactif Windows
+
+Le programme gx-duel.exe ouvre le premier duel depuis la capture privée
+effectuée à la sortie du pierre-feuille-ciseaux. Il affiche les deux
+écrans 256 × 192 à l’échelle 2. La campagne, le son et la sauvegarde ne
+sont pas accessibles dans cette fenêtre. La comparaison avec la DS reste
+en cours. Les gestionnaires d’effets absents provoquent un arrêt explicite.
+
+Depuis native sur Fedora avec ZIG défini en chemin absolu,
+
+```sh
+make -j3 -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" duel-windows
+export ROM="$(realpath ../../../orig/baserom_eur.nds)"
+python3 -B tests/prepare_duel.py "$ROM"
+python3 -B tests/pack_handoff.py build/replay/native/build/duel-start.bin build/play02-linux.log build/host.gxh
+cd build
+wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin host.gxh
+```
+
+Le compilateur lit les unités C versionnées. Python prépare uniquement les
+ressources privées. Le fichier host.gxh (592 octets) réunit la capture
+native de 560 octets et les métadonnées de la trace de la même partie.
+Ces fichiers privés préexistants ne sont pas fournis par le dépôt.
+L’ancienne capture seule laisse les portraits incomplets. Sur Windows,
+placer le PE, sfx.bin, duel-records.bin, pc-scripts.bin
+et la capture dans un dossier
+privé puis lancer depuis ce dossier dans PowerShell
+
+```powershell
+.\gx-duel.exe "D:\jeux\baserom_eur.nds" duel-records.bin pc-scripts.bin host.gxh
+```
+
+Les flèches déplacent le curseur. Z valide et X revient ou ouvre les
+phases. Entrée et Retour arrière correspondent à Start et Select.
+W et Q actionnent R et L. S et A actionnent X et Y. Le clic gauche
+sur l’écran inférieur commande le stylet. Échap quitte sans enregistrer.
+
+La cible test-window-keys ouvre son propre processus sous Wine et lui
+envoie quinze appuis clavier. À 3812551a8, l’attaque est observée à
+l’image 3 100 et le choix revient à 3 400. Le jeu ne reçoit aucun ordre
+interne du test. La limite optionnelle en cinquième argument ferme la
+fenêtre après le nombre d’images demandé et active la trace de diagnostic.
+
+## Compilation et tests des modules
+
 Depuis native, GNU Make et un compilateur C11 et C++17 suffisent pour la cible
 hôte. Les deux commandes suivantes n’utilisent ni Python, ni ROM, ni
 fichiers C intermédiaires. La seconde requiert MinGW-w64 et Wine.
@@ -897,3 +942,34 @@ Les deux monstres restent sur le terrain et chaque joueur garde 8 000 PV.
 Le test vide les transferts en attente à chaque image, observe le son et
 conserve les listes 3D. La cadence des transferts, les pixels et le son
 restent à vérifier. Le test ne démarre pas au titre et ne lit pas le clavier.
+
+## Comparaison des écrans à l’ouverture du duel
+
+Depuis native, après préparation des ressources et de host.gxh, utiliser
+le banc de référence externe de door_reference avec la ROM EUR privée.
+Le répertoire de capture, les traces et les images restent sous build.
+
+```sh
+make -f pc.mk build/direct/host/resource-eur
+python3 -B tests/duel_pixels.py "$ROM" build/eur-pixels-127
+(cd build && direct/host/resource-eur "$ROM" duel-records.bin pc-scripts.bin host.gxh host.raw)
+python3 -B tests/compare_opening.py build/eur-pixels-127 build/host.raw
+```
+
+Pour isoler le décalage de graine, la commande suivante utilise uniquement
+les données issues de la DS et sa trace privée correspondante. Refaire les
+deux dernières commandes avec eur.gxh et eur.raw pour ce test isolé.
+
+```sh
+python3 -B tests/pack_handoff.py build/eur-pixels-127/eur-entry.bin build/boot-oracle.log build/eur.gxh
+```
+
+À 3812551a8, 320 images natives sans entrée et 341 images EUR partagent
+308 valeurs du compteur de script. Le comparateur conserve toutes les
+répétitions. Sur 318 paires, les deux tailles de main concordent toujours.
+Avec le compteur natif 43592, 2 écrans du haut et 59 du bas correspondent
+pixel par pixel. Avec 43557 en test isolé, les comptes sont 2 et 79.
+La première différence observable arrive au compteur 6 (image EUR 44050).
+La référence ne couvre pas 3 à 5. À 300, le placement et la luminosité des
+cartes en main restent incorrects. Les tailles de main ne suffisent pas
+à vérifier les identifiants des cartes ou l’état complet du moteur.
