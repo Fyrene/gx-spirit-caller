@@ -138,8 +138,8 @@ deux chemins avant le chargement.
 Phase principale et sélection
 -----------------------------
 
-pc/main_units.mk recense 66 unités originales compilées directement et
-treize adaptations C maintenues ici. main_phase.c conserve les transitions
+pc/main_units.mk recense les unités originales et les adaptations
+partagées avec la sonde mixte. main_phase.c conserve les transitions
 du moteur. zone_actions.c manipule les pointeurs natifs des cartes. Les
 appels encore absents (IA, combat et menus) interrompent la sonde.
 
@@ -167,8 +167,8 @@ globale échoue tant que les deux chronologies ne concordent pas.
 Pose de carte et effets
 -----------------------
 
-Au commit 1bbdc36e1, les 662 objets de l’archive comprennent 503 unités
-de src/overlay002, 55 de src/main, 102 du port C et deux objets de stockage. La compilation de ces
+Au commit cbfb4316f, les 744 objets de l’archive comprennent 563 unités
+de src/overlay002, 57 de src/main, 122 du port C et deux objets de stockage. La compilation de ces
 fichiers est indépendante de la reconstruction. L’exécution de la
 sonde de duel nécessite encore les ressources privées et la liaison
 mixte. Les fichiers de jeu, les références et les traces restent locaux.
@@ -266,7 +266,9 @@ de document. Ajouter --list pour les chemins de dépendances par objet.
 
 Seule la deuxième commande lit la ROM EUR. Elle contrôle la table des
 quatre entrées et les quatre fonctions qui retournent immédiatement,
-dont le rappel des files d’envoi et de réception. Le premier contrôle
+dont le rappel des files d’envoi et de réception. Elle vérifie également
+les six phases et leur sentinelle, les deux filtres de préparation
+et les 82 références des trois listes de fin de phase. Le premier contrôle
 vérifie 313 destinations pour 7 040 octets de données héritées.
 
 Le dernier test tente les deux liaisons depuis func_ov002_0229a98c.
@@ -286,13 +288,17 @@ des structures ou des signatures.
 | 25c7bf69d | 485 | 166 |
 | a9cd260b5 | 491 | 163 |
 | 1bbdc36e1 | 498 | 156 |
+| 455856de5 avec les six phases | 618 | 192 |
+| 16180756d avec les trois listes | 665 | 194 |
+| a676f1c7b | 668 | 191 |
+| cbfb4316f | 681 | 186 |
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 170 externes sur Linux et 171 sur PE.
-Les deux éditeurs de liens signalent les mêmes 156 absences du jeu.
+À la dernière étape, nm relève 201 externes sur Linux et 202 sur PE.
+Les deux éditeurs de liens signalent les mêmes 186 absences du jeu.
 Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (79), l’affichage du duel (36), le stockage (12), les scripts
-(8), les services (8), les graphismes (6), le texte (4) et le son (3).
+le moteur (103), l’affichage du duel (37), le stockage (13), les scripts
+(8), les services (12), les graphismes (6), le texte (4) et le son (3).
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -303,7 +309,8 @@ propriétaire, même si l’autre joueur tente de la prendre en main.
 
 Le parcours mixte utilise encore un répartiteur partiel et s’arrête
 avant 0229a98c (sortie 11). Le point d’entrée direct ne peut pas encore
-être lancé. Les appels à 021b08a8, au moteur d’effets, aux commandes
+être lancé. La boucle locale 021b08a8 est compilée. Ov002_RunBattleStep,
+le tour de l’IA 02299c9c, les effets, les commandes
 d’écran 0229ade0 et au menu 0229f9a4 restent à raccorder. Le transport
 attend Link_Send. Aucune attaque jouable n’est validée.
 
@@ -317,3 +324,37 @@ huit conversions vers int. Elle a conservé la taille passée en troisième
 argument. Les 78 autres gestionnaires sont restés inchangés.
 Le C coïncide avec la version manuelle à une ligne vide près. Les tests
 passent sur les deux cibles. La règle expérimentale reste hors du build.
+
+### Inventaire Clang facultatif
+
+    LLVM_ROOT=/usr/lib64/rocm/llvm bash tests/ast/check.sh
+
+Utiliser une installation de développement LLVM avec clang++, llvm-config,
+LibTooling et les bibliothèques partagées clang-cpp et LLVM. Essai sous
+ROCm LLVM 20. Le contrôle s’exécute depuis native. Il ne modifie aucun
+fichier source. Il écrit dans build/ast-review les diagnostics, les
+déclarations, les appels, les conversions et les champs pointeurs.
+contracts.tsv énumère les noms dont les types divergent. Les différences
+de signe, de structures locales et de prototypes exigent une relecture.
+
+Sur les 3 788 unités EUR, Clang a produit 3 726 arbres exploitables.
+Les 62 unités en erreur restent exclues. Les 750 conversions pointeur
+vers entier et 568 dans l’autre sens sont des candidats à examiner.
+Le relevé compte aussi 95 conversions de pointeurs impliquant des fonctions
+et 18 champs de rappel. Ces catégories peuvent se recouvrir.
+
+Les trois listes de fin de phase contiennent 75 fonctions distinctes.
+Avant adaptation, 30 unités compilaient, dont deux avec un paramètre
+joueur pris pour un pointeur. Les 45 autres échouaient sur chaque cible.
+La règle vérifie 44 délégations à un appel direct, avec types, arguments
+et constantes bornées. Elle refuse les 31 autres cas. Une adaptation
+manuelle utilise Ov002Player pour 02263b54. Le contrôle compare les
+propositions en mémoire au C relu et versionné. Aucun résultat de l’outil
+ne sert d’entrée au build.
+
+Le test C exerce les trois décomptes 02264fcc, 02264fe4 et 02264ffc sur
+les deux côtés, les 256 indices de liste et le passage des cinq cibles
+locales au tampon circulaire de 128 entrées. L’indice stocké par 021afb64
+occupe quatre octets. Le test vérifie que le compteur voisin reste intact.
+La construction de la liste complète attend notamment la table des 391
+fonctions 022cad34 et la sélection adverse 0227f03c.
