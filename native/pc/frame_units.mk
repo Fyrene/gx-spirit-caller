@@ -37,3 +37,4 @@ frame_units += func_ov002_02264e14 func_ov002_02265014 func_ov002_022650c0
 frame_units += func_ov002_02265130
 frame_units += end_countdown Card_IsSpirit Ov002_QueueRemoveSlotEffectByKind
 frame_units += Ov002_QueueSetLifePoints Ov002_ScanPlayerBackRowEffects func_0202ed04 func_ov002_0226ae0c
+frame_units += data_ov002_022c834c data_ov002_022c8368

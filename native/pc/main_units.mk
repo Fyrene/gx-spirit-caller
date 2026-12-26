@@ -98,3 +98,4 @@ main_units += func_ov002_021ba38c
 main_pc += slot_counter
 main_pc += target_filter zone_context hand_departure
 main_pc += spell_immunity
+main_pc += prompt_text

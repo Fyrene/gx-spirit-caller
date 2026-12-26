@@ -1,3 +1,4 @@
+#include "../prompt_text.h"
 #include "screen.h"
 #include "../command_queue.h"
 #include "../../duel_card_tables.h"
@@ -34,17 +35,23 @@ void Ov002_CommandShowPrompt(void)
             if (n<0 || (size_t)n>=sizeof text) abort();
             pc_show_prompt_text(2,text,3);
         } else if (id==0x8c) {
-            const char *format=DialogText_Get(id);
-            const char *name=Card_GetName(arg);
-            if (!format) format="";
-            const char *token=strstr(format,"%s");
-            int n=token ? snprintf(text,sizeof text,"%.*s%s%s",(int)(token-format),format,name,token+2)
-                        : snprintf(text,sizeof text,"%s",format);
-            if (n<0 || (size_t)n>=sizeof text) abort();
+            pc_expand_text(text,DialogText_Get(id),"%s",Card_GetName(arg));
             pc_show_prompt_text(1,text,0);
         } else {
             func_ov002_021ae400(data_ov002_022cd73c[1],id);
         }
     }
     if (!func_ov002_021ae7a8()) queue->active=0;
+}
+
+/* 021ae4bc passes the card record index as the fourth argument of
+ * screen command 49, which returns 1 after the menu has opened. */
+int func_ov002_021ae4bc(int message,int index)
+{
+    char text[256];
+    if ((unsigned)index>=256) abort();
+    int id=data_ov002_022cf16c.records[index].id;
+    pc_expand_text(text,DialogText_Get(message),"%s",Card_GetName(id));
+    pc_show_prompt_text(1,text,index);
+    return 1;
 }

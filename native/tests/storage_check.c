@@ -1,3 +1,4 @@
+#include "prompt_text.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -41,6 +42,13 @@ extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd
 #define VERIFY(x) do { if (!(x)) return __LINE__; } while (0)
 #include "end_countdown.inc"
 int check_duel_storage(void) {
+    char message[256];
+    pc_expand_text(message,"[%s] %s","%s","100% %d");
+    VERIFY(!strcmp(message,"[100% %d] %s"));
+    pc_expand_text(message,NULL,"%s","none");
+    VERIFY(!message[0]);
+    pc_expand_text(message,"cost %d","%d","500");
+    VERIFY(!strcmp(message,"cost 500"));
     int countdown_error=check_countdowns();
     if (countdown_error) return countdown_error;
     unsigned char src[12]={0,1,2,3,4,5,6,7,8,9,10,11},dst[14];

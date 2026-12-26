@@ -1,3 +1,4 @@
+#include "prompt_text.h"
 #include "target_filter.h"
 /* Full phase from 02267fd4, with the same slot iteration and queue order. */
 #include "standby.h"
@@ -16,35 +17,17 @@ static void request_target(const StandbyActions *actions, TargetFilter filter)
     actions->select_target(filter);
 }
 
-/* Ov002_FormatText and 0229cf10 each expand only the first matching
- * token. A card name is data, never a printf format. */
-static void expand(char out[256], const char *format, const char *token, const char *value)
-{
-    const char *pos = strstr(format, token);
-    size_t prefix = pos ? (size_t)(pos - format) : strlen(format);
-    size_t insert = pos ? strlen(value) : 0;
-    size_t suffix = pos ? strlen(pos + 2) : 0;
-    if (prefix + insert + suffix >= 256) {
-        fputs("Standby message exceeds 255 bytes\n", stderr);
-        abort();
-    }
-    memcpy(out, format, prefix);
-    memcpy(out + prefix, value, insert);
-    if (pos) memcpy(out + prefix + insert, pos + 2, suffix);
-    out[prefix + insert + suffix] = 0;
-}
-
 void pc_ask_card(const StandbyActions *actions, int message, int id, int cost)
 {
     char name[256], complete[256], number[16];
-    expand(name, DialogText_Get(message), "%s", Card_GetName(id));
+    pc_expand_text(name, DialogText_Get(message), "%s", Card_GetName(id));
     if (!actions->ask) {
         fputs("Unbound standby question Ov002_AskYesNo\n", stderr);
         abort();
     }
     if (message == 0xe8) {
         snprintf(number, sizeof number, "%d", cost);
-        expand(complete, name, "%d", number);
+        pc_expand_text(complete, name, "%d", number);
         actions->ask(complete);
     } else {
         actions->ask(name);
