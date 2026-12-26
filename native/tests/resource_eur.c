@@ -1237,9 +1237,18 @@ static int run_camera(void *o) { return pc_update_camera(o, &model_pools); }
 static int run_light(void *o) { return pc_update_light(o, &model_pools); }
 static int run_card(void *o) { return pc_update_card(o, &model_pools); }
 #include "focus_draw.inc"
-static int check_first_script(unsigned budget) {
+static int check_first_script(unsigned budget, int integrated) {
     extern int Script_InitShared(int);
-    CHECK(Script_InitShared(1) && func_02023274(1) && func_02023f7c(1) && func_02024430(112));
+    unsigned key = gSharedState.unkb84, language = gSave.language;
+    BoardMessage *board = &data_ov002_022d1b7c;
+    if (integrated) {
+        gSharedState.unkb84 = 21; /* EUR duel-setup at 43409 */
+        gSave.language = 3;
+        CHECK(ScriptPlayer_Init());
+        CHECK(ScriptPlayer_SetOption(2, 1) && ScriptPlayer_SetObjectLimit(3, 112));
+    } else {
+        CHECK(Script_InitShared(1) && func_02023274(1) && func_02023f7c(1) && func_02024430(112));
+    }
     Context objects[112] = {0};
     gObject3dState.objects = objects;
     gObject3dState.count = 112;
@@ -1253,27 +1262,47 @@ static int check_first_script(unsigned budget) {
     unsigned count;
     const PcScriptPart *parts = duel_script_parts(0, &count);
     CHECK(count == 67 && !slot->count);
-    slot->script = duel_script_header(0);
-    pc_create_parts(slot, parts, count, &model_pools);
     PcScriptSlot *other = slot + 1;
-    parts = duel_script_parts(1, &count);
-    CHECK(count == 12 && !other->count);
-    other->script = duel_script_header(1);
-    pc_create_parts(other, parts, count, &model_pools);
+    if (integrated) {
+        extern void *duel_path_at(unsigned);
+        extern int Script_GetSharedValue(int);
+        CHECK(!other->count && !player->users);
+        func_ov002_022b5590(board);
+        CHECK(player->users == 2 && player->state == 1);
+        CHECK(board->scripts[0] == slot && slot->count == 67);
+        CHECK(board->scripts[1] == other && other->count == 12);
+        CHECK(Script_GetSharedValue(6) == 43 && !Script_GetSharedValue(7));
+        CHECK(Script_GetSharedValue(4) == 3);
+        for (int j=0;j<69;j++) {
+            CHECK(duel_path_at(j) == board->paths[j].name);
+            CHECK(!board->paths[j].name[0] && board->paths[j].id == -1);
+        }
+        CHECK(board->first == -1 && board->card_id == -1 && board->enabled == 1);
+        CHECK(board->focus == 62 && board->active[1].side && board->active[1].slot == 31);
+    } else {
+        slot->script = duel_script_header(0);
+        pc_create_parts(slot, parts, count, &model_pools);
+        parts = duel_script_parts(1, &count);
+        CHECK(count == 12 && !other->count);
+        other->script = duel_script_header(1);
+        pc_create_parts(other, parts, count, &model_pools);
+    }
+
     /* Isolated board inputs captured at 44039 before script frame 1. */
     extern int Script_SetSharedValue(unsigned, unsigned);
     const unsigned inputs[24] = {
         [0] = 1, [2] = 26, [3] = 1, [4] = 3, [6] = 43, [10] = 40, [11] = 40, [23] = 8};
     for (unsigned j = 0; j < 24; j++)
-        CHECK(Script_SetSharedValue(j, inputs[j]));
+        if (!integrated || (j!=4 && j!=6 && j!=7))
+            CHECK(Script_SetSharedValue(j, inputs[j]));
     pc_bind_geometry(count_geometry);
     for (int frame = 1; frame <= 2; frame++) {
-        CHECK(pc_update_scripts(player, &ops));
+        CHECK(integrated ? ScriptPlayer_Update() : pc_update_scripts(player, &ops));
         Object3d_Update();
-        CHECK(pc_draw_scripts(player, &ops));
+        CHECK(integrated ? ScriptPlayer_Draw() : pc_draw_scripts(player, &ops));
         Object3d_Draw();
         CHECK(pc_pending_uploads() == (frame == 1 ? 9 : 9 - budget));
-        if (getenv("GX_MODEL_TRACE")) {
+        if (integrated && getenv("GX_MODEL_TRACE")) {
             printf("budget %u pending %u\n", budget, pc_pending_uploads());
             /* The EUR observer reads camera record 0 at 0218fd10.
              * The active GX matrix may now belong to the last model. */
@@ -1318,10 +1347,20 @@ static int check_first_script(unsigned budget) {
     player->current = 0;
     if (budget == 4)
         CHECK(!check_focus_draw(slot));
-    pc_release_parts(slot, &model_pools);
-    pc_release_parts(other, &model_pools);
-    *other = (PcScriptSlot){0};
-    *slot = (PcScriptSlot){0};
+    if (integrated) {
+        CHECK(Script_Close(slot) && player->users == 1 && other->script);
+        CHECK(Script_Close(other) && !player->users && !player->state);
+        CHECK(ScriptPlayer_Finish());
+        CHECK(!slot->script && !other->script);
+        *board = (BoardMessage){0};
+        gSave.language = language;
+        gSharedState.unkb84 = key;
+    } else {
+        pc_release_parts(slot, &model_pools);
+        pc_release_parts(other, &model_pools);
+        *other = (PcScriptSlot){0};
+        *slot = (PcScriptSlot){0};
+    }
     while (func_02010b08()) {
     }
     for (int i = 0; i < 3; i++)
@@ -1522,7 +1561,7 @@ int main(int argc, char **argv) {
         BoardMessage *message = &data_ov002_022d1b7c;
         message->mode = -1;
         message->waiting = 1;
-        message->before_mode[sizeof message->before_mode - 8] = 42;
+        message->flag = 42;
         PcFieldSequence start = {0};
         pc_open_round(&start, 1, 0, unexpected_close);
         if (type) {
@@ -1534,7 +1573,7 @@ int main(int argc, char **argv) {
         }
         CHECK(start.state == 2 && !start.step && !start.timer);
         CHECK(message->mode == 0x1a && !message->waiting &&
-              message->before_mode[sizeof message->before_mode - 8] == 42);
+              message->flag == 42);
         for (int frame = 1; frame <= 104; frame++) {
             CHECK(start.state == 2 && !hud->enabled);
             pc_animate_start(&start, trace_effect);
@@ -1669,7 +1708,10 @@ int main(int argc, char **argv) {
     CHECK(!check_hud_turn());
     CHECK(!check_life_draw());
     for (unsigned budget = 0; budget <= 9; budget++)
-        CHECK(!check_first_script(budget));
+        CHECK(!check_first_script(budget, 0));
+    for (unsigned budget = 0; budget <= 9; budget++)
+        CHECK(!check_first_script(budget, 1));
+    puts("EUR board: 69 paths, two Script_Open/Start calls, production update, draw and release OK");
     puts("EUR opening: 67+12 script parts, 10 upload budgets and two updates each OK");
     CHECK(!check_bg_pool());
     CHECK(!check_bg_draw());

@@ -2,6 +2,7 @@
 #include "board_message.h"
 #include <stddef.h>
 
+_Static_assert(offsetof(BoardMessage,flag)+8==offsetof(BoardMessage,mode),"round transition guard");
 _Static_assert(sizeof(BoardCard)==2 && offsetof(BoardMessage, mode)==0xc54+8 &&
                offsetof(BoardMessage, from)==0xc8c+8 && offsetof(BoardMessage, offsets)==0xd00+8 &&
                offsetof(BoardMessage, effects)==0xd50+8 && sizeof(BoardMessage)==0xd88,

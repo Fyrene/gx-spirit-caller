@@ -69,10 +69,12 @@ int func_ov002_022bbcb4(char *owner)
         func_ov002_022b867c(owner,dst.side,dst.slot,dst.index,msg->to);
         msg->to[1] += dst.slot == 11 ? 29 : 2;
         func_ov002_022bdb88(data_ov002_022d28fc,0x49,flags,msg->from,msg->to);
-        if ((unsigned)snprintf(msg->primary_path,sizeof msg->primary_path,
-                              data_ov002_022cd000,msg->card_id) >= sizeof msg->primary_path ||
-            (unsigned)snprintf(msg->secondary_path,sizeof msg->secondary_path,
-                              "%s",data_ov002_022cd07c) >= sizeof msg->secondary_path) abort();
+        BoardPath *primary = &msg->paths[BOARD_PRIMARY];
+        BoardPath *secondary = &msg->paths[BOARD_SECONDARY];
+        if ((unsigned)snprintf(primary->name,sizeof primary->name,
+                              data_ov002_022cd000,msg->card_id) >= sizeof primary->name ||
+            (unsigned)snprintf(secondary->name,sizeof secondary->name,
+                              "%s",data_ov002_022cd07c) >= sizeof secondary->name) abort();
         msg->step = 1;
         msg->timer = 0;
     }
@@ -140,10 +142,12 @@ int pc_activation_message(BoardMessage *msg, BoardSound sound)
         unsigned flags = activation_kind(Card_GetFrame(msg->card_id));
         if (msg->selected.slot == 14) flags |= 0x100;
         func_ov002_022bdb88(data_ov002_022d28fc,effect,flags,msg->position,NULL);
-        if ((unsigned)snprintf(msg->activation_path,sizeof msg->activation_path,
-                              data_ov002_022ccfd8,msg->card_id) >= sizeof msg->activation_path ||
-            (unsigned)snprintf(msg->frame_path,sizeof msg->frame_path,
-                              "%s",data_ov002_022ccfec) >= sizeof msg->frame_path) abort();
+        BoardPath *activation = &msg->paths[BOARD_ACTIVATION];
+        BoardPath *frame = &msg->paths[BOARD_FRAME];
+        if ((unsigned)snprintf(activation->name,sizeof activation->name,
+                              data_ov002_022ccfd8,msg->card_id) >= sizeof activation->name ||
+            (unsigned)snprintf(frame->name,sizeof frame->name,
+                              "%s",data_ov002_022ccfec) >= sizeof frame->name) abort();
         if (on_board) sound(0x41,-1,0,1);
         data_ov002_022d1af8.visible = 0;
         msg->off_board = !on_board;

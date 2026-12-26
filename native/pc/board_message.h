@@ -3,16 +3,18 @@
 #include <stdint.h>
 
 typedef struct { uint16_t side:1, slot:5, index:8, rest:2; } BoardCard;
+typedef struct { char name[32]; int id, value; } BoardPath;
+enum { BOARD_ACTIVATION=58, BOARD_FRAME=59, BOARD_PRIMARY=67, BOARD_SECONDARY=68 };
 typedef struct {
     void *scripts[2];
-    unsigned char prefix[0x924-8];
-    char activation_path[40], frame_path[40];
-    unsigned char before_move[0xa8c-0x974];
-    char primary_path[40], secondary_path[40];
-    unsigned char before_mode[0xc54-0xadc];
+    int status[3];
+    BoardPath paths[69];
+    char slots[10][32];
+    int ids[2][3];
+    int first, second, index, pending, stage, enabled, flag, other;
     int mode, value, card_id, step, timer;
     BoardCard selected, source, destination;
-    unsigned char reserved[6];
+    uint16_t reserved, focus, reserved2a;
     BoardCard active[2], previous[2];
     int reserved2;
     int position[3], from[3], to[3];
@@ -30,6 +32,7 @@ typedef struct {
     unsigned char end[0xd74-0xd5c];
 } BoardMessage;
 typedef void (*CloseBoardEffect)(void *);
+void func_ov002_022b5590(BoardMessage *);
 void pc_set_message(BoardMessage *msg, int mode, int value, const BoardCard cursor[2],
                     CloseBoardEffect close_effect);
 typedef struct { void *script; int id; } BoardEffect;
