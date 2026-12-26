@@ -52,7 +52,7 @@ void func_02003f70(TextState *ctx, char *text, char *a2, int x, int y, int size,
     default:
         abort();
     }
-    if (!widths)
+    if (!widths && !advance)
         abort();
     ctx->rest = 0;
     ctx->full = 0;

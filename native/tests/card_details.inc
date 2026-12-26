@@ -15,19 +15,23 @@ static int check_details(void) {
     u8 seen[1460] = {0};
     for (int screen = 0; screen < 2; screen++) {
         u8 *io = host_io + 4096 * screen;
-        io[0] = io[14] = 0;
+        io[0] = io[12] = io[14] = 0;
+        io[13] = 14;
         io[15] = 15;
+        u16 *names = (u16 *)(host_vram + screen * 0x80000 + 0x7000);
         u16 *map = (u16 *)(host_vram + screen * 0x80000 + 0x7800);
-        gCardText.foreground = screen * 5 + 3;
-        gCardText.x = gCardText.y = -1;
+        CardText_Init(screen * 5 + 2, screen * 5 + 3);
+        CardText_SetVisible(1);
         for (int id = 3999; id < 7040; id++) {
             unsigned index = Card_GetIndex(id);
             CHECK(index < 1460);
             if (index % 2 != (unsigned)screen || seen[index])
                 continue;
             seen[index] = 1;
-            gCardText.id = id;
-            CardText_DrawData();
+            CardText_SetCard(id);
+            CHECK(gCardText.id == id && gCardText.enabled && gCardText.phase == 1 &&
+                  !(gCardText.width & 7));
+            CHECK(names[31] >= 17 && names[31] <= 48);
             CHECK(map[0x580 / 2] == 0x2107 && map[0x584 / 2] == 0x10f3);
             if (Card_IsMonster(id)) {
                 CHECK(map[0x59c / 2] == 0x10d1 && map[0x59c / 2 + 0x30] == 0x10f2);
@@ -42,6 +46,20 @@ static int check_details(void) {
     }
     CHECK(monsters && other && monsters + other == 1460);
     printf("EUR French card data: %d monsters and %d others, both engines OK\n", monsters, other);
+    gSave.language = 0;
+    CardData_Load(0);
+    Text_SetLanguage(0);
+    unsigned ruby_count = 0;
+    for (int id = 4000; id < 7040; id++) {
+        if (!Card_GetIndex(id))
+            continue;
+        gCardText.id = id;
+        CardText_DrawName();
+        ruby_count++;
+        CHECK(!(gCardText.width & 7));
+    }
+    CHECK(ruby_count == 1459);
+    printf("%u Japanese EUR names and ruby OK\n", ruby_count);
     duel_mount_genre(NULL, 0);
     Task_Invoke(genre);
     Text_FreeFonts();
