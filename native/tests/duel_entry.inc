@@ -29,6 +29,10 @@ static int check_duel_entry(const char *path) {
     int delay = getenv("GX_DELAY_DRAW") ? 17 : 0;
     size_t next = 0;
     int draw = 0, summoned = 0, ai = 0, returned = 0, target = 0, hit = 0, resolved = 0;
+    extern unsigned char host_vram[], host_tex_palette[];
+    PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
+    unsigned formats = 0, hash = 2166136261u;
+    size_t samples = 0;
     for (int i = 1; i <= 3200; i++) {
         unsigned keys = 0;
         if (next < sizeof inputs / sizeof inputs[0] && i == inputs[next].tick + delay)
@@ -36,6 +40,24 @@ static int check_duel_entry(const char *path) {
         pc_sample_controls(keys, 0, 0, 0);
         CHECK(!func_ov002_0229a98c());
         CHECK(pc_geometry_front());
+        const PcGeometryFrame *front = pc_geometry_front();
+        for (size_t batch = 0; batch < front->count; batch++) {
+            const PcGeometryBatch *b = &front->batches[batch];
+            unsigned fmt = (b->texture >> 26) & 7;
+            if (!fmt)
+                continue;
+            formats |= 1u << fmt;
+            int w = 8 << ((b->texture >> 20) & 7), h = 8 << ((b->texture >> 23) & 7);
+            for (int j = 0; j < 3; j++) {
+                int s = j == 0 ? 0 : j == 1 ? w/2 : w-1;
+                int t = j == 0 ? 0 : j == 1 ? h/2 : h-1;
+                PcTexel texel;
+                CHECK(pc_texel(memory, b->texture, b->palette, s, t, &texel));
+                hash ^= texel.rgb555 | ((unsigned)texel.alpha << 16);
+                hash *= 16777619u;
+                samples++;
+            }
+        }
         int monster = duel->players[0].slots[2].card.id;
         int foe = duel->players[1].slots[2].card.id;
         if (i >= 300 && i < 350 + delay)
@@ -63,6 +85,8 @@ static int check_duel_entry(const char *path) {
         while (func_02010b08() || func_0200c594())
             CHECK(++n < 512);
     }
+    printf("texture probes %zu formats %x hash %08x\n", samples, formats, hash);
+    CHECK(formats == 0x76);
     printf("delay %d draw %d summon %d AI %d return %d target %d damage step %d resumed %d\n", delay,
            draw, summoned, ai, returned, target, hit, resolved);
     printf("4915 base ATK %d vs 4060 base DEF %d, LP %d/%d\n", Card_GetAttack(4915),
