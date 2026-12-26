@@ -13,3 +13,4 @@ int duel_owns_transfer(const void *address,size_t length);
 void *duel_try_allocate(int size,int alignment,int group);
 void *duel_try_load(const char *path,int alignment,int group);
 void duel_retain(void *address);
+void duel_release_group(unsigned group);

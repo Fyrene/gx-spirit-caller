@@ -1,0 +1,16 @@
+#pragma once
+#include "game/scene2d.h"
+/* TextState already contains the three native pointers. Keep the settings
+ * before it and the font array after it as independent storage. */
+typedef struct {
+    int language;
+    u32 shadow, colour;
+    u8 *widths[5], *lc;
+} PcFont;
+extern PcFont gTextSettings;
+typedef void (*PcDrawGlyph)(TextState *, int, char *, int, int, int);
+void Text_SetPadding(TextState *, unsigned, unsigned);
+void Text_Layout(TextState *, char *, char *, int, int, int, PcDrawGlyph);
+void func_02003f70(TextState *, char *, char *, int, int, int, PcDrawGlyph);
+void func_020048c0(TextState *, signed char *, char *, int, int, int, PcDrawGlyph);
+#define PC_TEXT_CUSTOM_SPACE (1u << 24)
