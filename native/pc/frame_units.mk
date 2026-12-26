@@ -207,3 +207,5 @@ frame_units += data/data_020c6a4c data/data_020c6b58 data/data_020c6d6c data/dat
 frame_units += focus_draw func_020216bc
 frame_units += script_bg
 frame_units += bg_draw
+frame_units += bg_input
+frame_units += bg_update

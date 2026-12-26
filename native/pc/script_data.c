@@ -232,3 +232,21 @@ const char *duel_path_ref(const unsigned *operand, int n) {
         abort();
     return path;
 }
+
+/* 02027180 uses eight serialized words per background. Only the name
+ * is a relocation. The current opening has no background objects. */
+const unsigned *duel_bg_at(const unsigned *site,int index) {
+    const unsigned char *base=duel_command_ref(site);
+    if(!base||index<0||((uintptr_t)base&3))return NULL;
+    size_t off=(uintptr_t)base-(uintptr_t)duel_commands;
+    if(off>stream_size || (size_t)index>=(stream_size-off)/32)return NULL;
+    const unsigned *r=(const unsigned *)(base+32u*index);
+    const char *path=duel_command_ref(r);
+    if(r[0]&&!path)return NULL;
+    if(path){
+        size_t start=(uintptr_t)path-(uintptr_t)duel_commands;
+        if(start>=stream_size || !memchr(path,0,stream_size-start))return NULL;
+    }
+    if((r[1]&255)>1 || ((r[1]>>8)&255)>3 || (r[7]&~15u))return NULL;
+    return r;
+}

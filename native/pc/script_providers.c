@@ -40,3 +40,7 @@ int func_0202359c(void *camera) {
 int func_02024630(void *card) {
     return pc_update_card(card, &pc_script_pools);
 }
+#include "script_bg.h"
+int func_02027180(void *bg) {
+    return pc_update_bg(bg, &pc_script_pools);
+}

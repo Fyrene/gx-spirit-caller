@@ -27,3 +27,10 @@ int func_02027ddc(PcScriptBg *);
 int func_02027ee4(PcScriptBg *);
 int func_02028024(PcScriptBg *);
 void func_02027ed4(void *);
+#include "script_lifecycle.h"
+int func_0202813c(PcScriptBg *, const void *, unsigned, unsigned);
+int func_0202838c(PcScriptBg *);
+int func_02028238(PcScriptBg *, int, int);
+int func_020278dc(PcScriptBg *, const PcBgInput *);
+int func_02027e44(PcScriptBg *);
+int pc_update_bg(PcScriptBg *, const PcScriptPools *);

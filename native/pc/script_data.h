@@ -31,3 +31,4 @@ enum PcCardTable {
     PC_TABLE_COUNT
 };
 const unsigned *pc_table_operand(enum PcCardTable);
+const unsigned *duel_bg_at(const unsigned *site,int index);

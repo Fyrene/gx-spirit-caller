@@ -102,7 +102,8 @@ static int check_bg_draw(void) {
         host_vram[0] ^= 1;
         host_vram[0xf000] ^= 1;
         memset(end - 512, 0xaa, 512);
-        CHECK(pc_graphics_load(&only, NULL) && !memcmp(end - 512, (unsigned char *)load.file + 28, 512));
+        CHECK(pc_graphics_load(&only, NULL) &&
+              !memcmp(end - 512, (unsigned char *)load.file + 28, 512));
         CHECK(host_vram[0] == (tile ^ 1) && host_vram[0xf000] == (cell ^ 1));
         host_vram[0] = tile;
         host_vram[0xf000] = cell;
@@ -128,5 +129,96 @@ static int check_bg_draw(void) {
     host_io[4099] = sub;
     CHECK(!duel_live_bytes(0));
     puts("EUR BG scroll and fade: eight layers and E/F/G/FG/H palettes OK");
+    return 0;
+}
+
+static int check_bg_input(void) {
+    extern int Script_InitShared(int);
+    extern unsigned char host_io[];
+    unsigned script[] = {0xf0000000};
+    char path[] = "duel2d/dialog_base.LZ5bg";
+    for (int i = 0; i < 8; i++) {
+        CHECK(Script_InitShared(1) && func_02026fd8(1));
+        PcScriptBg *o = func_020270d0(script);
+        o->layer = i;
+        o->state.values[4] = 71;
+        PcBgInput r = {
+            .name = path, .colors = 1, .offset = 0x4060, .flags = 2, .position = {.x = -48, .y = 32}};
+        CHECK(func_020278dc(o, &r) && o->busy && o->motion.id == -1);
+        CHECK(o->state.pc == script && o->state.values[4] == 71 && o->x == 125 && o->y == 2);
+        const Request *q = duel_pending(0);
+        CHECK(q && q->arg == o && q->sub == &o->target && q->type == 1 &&
+              !strcmp((char *)q->name, path));
+        CHECK(q->sub->a == 96 && !q->sub->b && q->sub->mode == i + (i >= 4));
+        unsigned short ctrl;
+        memcpy(&ctrl, host_io + 4096 * (i / 4) + 8 + 2 * (i % 4), 2);
+        CHECK((ctrl & 0x1fbc) == (0x88 | ((i % 4) << 9)));
+        CHECK(func_02028238(o, 16, 0) && o->palette && !o->animate && !o->duration);
+        CHECK(q->sub->a == 96 && q->sub->b == -1 && q->arg == o && q->callback);
+        unsigned char *p = host_palette + 1024 * (i / 4);
+        CHECK(p[0] == 255 && p[1] == 127 && p[510] == 255 && p[511] == 127);
+        q->callback(q->arg);
+        CHECK(!o->busy);
+        CHECK(func_02028238(o, -16, 4) && o->animate);
+        CHECK(func_02027738(o) && !memcmp(p, o->palette, 512));
+        CHECK(func_02027738(o) && func_02027738(o) && !p[0] && !p[1] && !p[510] && !p[511]);
+        CHECK(func_02028238(o, 0, -1) && !o->palette && !o->animate);
+        CHECK(Script_InitShared(1) && func_02027048() && !duel_live_bytes(0));
+    }
+    puts(
+        "EUR background requests: cursor, callback, palette cancellation and fades on eight layers OK");
+    return 0;
+}
+static int check_bg_commands(const PcScriptPools *pools) {
+    extern int Script_InitShared(int), Script_SetPath(int, void *);
+    extern unsigned char host_io[];
+    char path[] = "duel2d/dialog_base.LZ5bg";
+    for (unsigned side = 0; side < 2; side++) {
+        unsigned cmds[] = {0x74000001 + side * 4,
+                           0x78000003,
+                           0x75000001,
+                           0x76000000,
+                           0xfffe0003,
+                           0,
+                           0x4e020006,
+                           0x6e000000,
+                           0x6c000000,
+                           4,
+                           8,
+                           0x00020001,
+                           3,
+                           0x6d000000,
+                           0x00040010,
+                           0x6b000000,
+                           0,
+                           0,
+                           0,
+                           0xf0000000};
+        CHECK(Script_InitShared(1) && func_02026fd8(1) && Script_SetPath(6, path));
+        PcScriptBg *o = func_020270d0(cmds);
+        o->active = o->loaded = o->input.colors = 1;
+        o->motion.id = -1;
+        unsigned char *p = host_palette + 1024 * side;
+        memset(p, 0xcc, 16);
+        CHECK(pc_update_bg(o, pools) && o->busy && o->state.pc == cmds + 7 && o->state.timer == 1);
+        CHECK(o->input.name == path && o->position.x == 48 && o->position.y == -32 &&
+              o->motion.vector.y == -32);
+        CHECK((host_io[4096 * side + 10] & 3) == 3 && (host_io[4096 * side + 1] & 2));
+        CHECK(pc_update_bg(o, pools) && o->state.pc == cmds + 7 && o->state.timer == 2 && p[4] == 0xcc);
+        const Request *q = duel_pending(0);
+        CHECK(q && q->callback && q->arg == o);
+        q->callback(q->arg);
+        CHECK(pc_update_bg(o, pools) && !o->busy && o->state.pc == cmds + 19 && o->state.timer == 1);
+        CHECK(o->animate && o->palette && o->duration == 4 && o->value == 16);
+        CHECK(p[3] == 0xcc && p[12] == 0xcc);
+        for (int i = 4; i < 12; i += 2)
+            CHECK(p[i] == 0x41 && p[i + 1] == 0x0c);
+        unsigned release[] = {0x77000000, 0x0003ffff, 4, 0x73000000, 0xf0000000};
+        o->state.pc = release;
+        CHECK(pc_update_bg(o, pools) && !o->active && !o->palette && o->state.pc == release + 4);
+        CHECK(o->position.x == -16 && o->position.y == 48 && o->position.z == 64);
+        CHECK(Script_InitShared(1) && func_02027048() && !duel_live_bytes(0));
+    }
+    puts("BG commands: blocked cursor, callback, 32-bit size, motion and release on both engines OK");
     return 0;
 }
