@@ -894,6 +894,82 @@ static void count_geometry(unsigned dma, const void *ptr, unsigned bytes) {
         abort();
     model_calls++;
 }
+#include "script_providers.h"
+static unsigned shape_words[144], shape_n;
+static void shape_sink(unsigned dma, const void *p, unsigned bytes) {
+    if (dma != 3 || !bytes || (bytes & 3) || bytes > sizeof shape_words)
+        abort();
+    memcpy(shape_words, p, bytes);
+    shape_n = bytes / 4;
+}
+static int check_shapes(void) {
+    extern int Script_InitShared(int);
+    CHECK(Script_InitShared(1) && func_02024430(1));
+    unsigned count;
+    const PcScriptPart *parts = duel_script_parts(3, &count);
+    CHECK(count >= 2 && parts[1].kind == 3);
+    PcCardObject *o = func_02024574(parts[1].commands);
+    CHECK(o);
+    unsigned *base = o->state.pc;
+    pc_bind_geometry(shape_sink);
+    CHECK(pc_load_shape_command(o) && o->state.pc == base + 2 && o->shape.texture_address == 94208);
+    CHECK(func_02025678(o) && shape_n && o->scale.x == 4096);
+    unsigned textured = 0, vertices = 0;
+    for (int i = 0; i < 17; i++) {
+        PcCardShape s;
+        CHECK(pc_decode_card_shape(base + 1, i, &s) && s.mode == 1 && s.count == (i >= 14 ? 3 : 1));
+        CHECK(func_020258c4(o, &s));
+        if (s.texture) {
+            textured++;
+            const Request *req = duel_pending(0);
+            CHECK(req && req->arg == o && req->callback && func_02025880(o));
+            if (!i) {
+                CHECK(!strcmp((const char *)req->name, "/duel3d/field_3d.5tx") && req->a == 196608 &&
+                      req->b == 10752);
+                shape_n = 0;
+                o->flags |= 256;
+                o->attributes[3] = UINT16_MAX;
+                CHECK(func_02025678(o) && !shape_n);
+                req->callback(req->arg);
+                CHECK(!func_02025880(o));
+            }
+        }
+        shape_n = 0;
+        CHECK(func_02025678(o) && shape_n > 23 && shape_words[0] == 0x11 && shape_words[1] == 0x1c);
+        CHECK(shape_words[shape_n - 3] == 0x41 && shape_words[shape_n - 2] == 0x12 &&
+              shape_words[shape_n - 1] == 1);
+        unsigned cursor = shape_n - 3 - 4 * s.count * (s.texture ? 5 : 3);
+        for (int k = 0; k < 4 * s.count; k++) {
+            if (s.texture) {
+                CHECK(shape_words[cursor++] == 0x22);
+                int u = (s.uv[k].u * (8 << s.us)) >> 8;
+                int v = (s.uv[k].v * (8 << s.vs)) >> 8;
+                CHECK(shape_words[cursor++] == ((uint16_t)u | ((unsigned)v << 16)));
+            }
+            CHECK(shape_words[cursor++] == 0x23);
+            CHECK(shape_words[cursor++] == (s.vertices[k].x | ((unsigned)s.vertices[k].y << 16)));
+            CHECK(shape_words[cursor++] == s.vertices[k].z);
+            vertices++;
+        }
+    }
+    CHECK(textured == 5 && vertices == 92);
+    CHECK(func_020245e8(o));
+    parts = duel_script_parts(75, &count);
+    CHECK(count && parts[0].kind == 3);
+    o = func_02024574((const unsigned *)parts[0].commands + 1);
+    CHECK(o);
+    base = o->state.pc;
+    CHECK(pc_load_shape_command(o) && o->state.pc == base + 4 && o->shape.texture_address == 0x5800 &&
+          o->shape.palette == 10752);
+    o->flags |= 8;
+    o->rotation = (PcCardVector){{1024, -512, 4095}};
+    CHECK(func_02025678(o) && shape_words[5] == 0x1a && shape_words[15] == 0x1a &&
+          shape_words[25] == 0x1a && shape_words[35] == 0x1b && shape_words[39] == 0x19);
+    pc_bind_geometry(NULL);
+    CHECK(func_020244e8() && Script_InitShared(0));
+    puts("EUR 40/41: 17 shapes, 92 vertices, 5 texture paths, offsets, rotations and callback OK");
+    return 0;
+}
 static int check_model_controls(void) {
     int used = duel_live_bytes(0);
     Context o = {0};
@@ -1366,6 +1442,7 @@ int main(int argc, char **argv) {
     CHECK(!check_camera_script());
     CHECK(!check_models());
     CHECK(!check_model_controls());
+    CHECK(!check_shapes());
     CHECK(!check_card_input());
     CHECK(!check_pool());
     CHECK(!check_commands());

@@ -20,10 +20,29 @@ typedef struct {
     PcCardVector position;
     int extra;
 } PcCardInput;
+typedef struct {
+    uint16_t x, y, z;
+} PcCardVertex;
+typedef struct {
+    int16_t u, v;
+} PcCardUV;
+typedef struct {
+    short mode, count;
+    const PcCardVertex *vertices;
+    const PcCardUV *uv;
+    const char *texture;
+    unsigned char format, us, vs, texflags;
+    int texture_address, palette;
+    PcCardVector position;
+    unsigned options;
+} PcCardShape;
 
 typedef struct {
     PcScriptState state;
-    PcCardInput input;
+    union {
+        PcCardInput input;
+        PcCardShape shape;
+    };
     void *resources[4];
     Context *target;
     short index;
