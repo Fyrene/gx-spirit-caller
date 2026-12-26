@@ -283,3 +283,7 @@ frame_units += story_commands Ov000_StepScript Ov000_GetScript Ov000_IsScriptPau
 frame_units += Ov000_IsScriptDone Ov000_PauseScript Ov000_CmdGetFlag Ov000_CmdSetFlag
 frame_units += Ov000_CmdSetNextMode Ov000_CmdBustupMove Ov000_CmdWaitMove
 frame_units += Ov000_MovePortrait Ov000_UpdatePortrait Ov000_IsPortraitMoving
+frame_units += map_scene ov011_walk_grid map_bgdt GraphicsFile_FindBlock
+frame_units += Ov000_InitRouteFinder Ov000_SearchRoute Ov000_InitSearch Ov000_FreeSearch
+frame_units += Ov000_BuildRoute Ov000_PopOpenNode Ov000_PushOpenNode Ov000_ResortOpenNodes
+frame_units += Ov000_IsOpenListEmpty Ov000_FindNode Ov000_FindOrAddNode Ov000_GetParentNode Ov000_IsGoal

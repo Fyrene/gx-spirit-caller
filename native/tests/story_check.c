@@ -6,10 +6,13 @@
 #include <string.h>
 
 #define REQUIRE(x) do { if (!(x)) {fprintf(stderr, "check failed at %d: %s\n", __LINE__, #x); return 1;} } while (0)
+#include <stdlib.h>
+#include "map_route.inc"
 _Static_assert(sizeof(Instruction) == 12 && sizeof(ScriptWork) == 32, "EUR formats");
 int main(int argc, char **argv) {
     unsigned char bytes[8760];
     REQUIRE(argc == 3 && card_open_eur(argv[1]));
+    REQUIRE(!check_grid());
     FILE *f = fopen(argv[2], "rb");
     REQUIRE(f && fread(bytes, sizeof bytes, 1, f) && fgetc(f) == EOF && !fclose(f));
     REQUIRE(pc_read_map_exit(bytes, 544));
