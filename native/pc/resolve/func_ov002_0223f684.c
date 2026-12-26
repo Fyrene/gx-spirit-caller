@@ -12,7 +12,7 @@ int func_ov002_0223f684(PcTrigger *self, PcTrigger *previous) {
         void *card = self, *context = previous;
         return func_ov002_0228df3c(card, context, self->id);
     }
-    return func_ov002_0223f5b4(self, 0);
+    return func_ov002_0223f5b4(self, previous);
 }
 
 GX_RECORDS(func_ov002_0223f684, 0)

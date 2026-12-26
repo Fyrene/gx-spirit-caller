@@ -128,6 +128,12 @@ int check_resolver_forward(void) {
         {0x1536, 0}, {0x1aa9, 0}, {0x1294, 2}, {0x161c, 3}, {0x138a, 3},
         {0x1616, 2}, {0x168f, 2}, {0x19c0, 1}, {0x0fff, 3}, {0x1842, 2},
         {0x1624, 3}, {0x1280, 1}, {0x1388, 1}, {0x1a1c, 1}, {0x1503, 1},
+        {0x12c6, 0}, {0x192e, 0}, {0x146b, 0}, {0x1231, 0}, {0x1200, 1},
+        {0x1391, 0}, {0x146f, 3}, {0x14ee, 0}, {0x188d, 0}, {0x185d, 3},
+        {0x1907, 0}, {0x13a8, 3}, {0x1835, 3}, {0x1870, 3}, {0x1790, 3},
+        {0x0fee, 0}, {0x12cd, 0}, {0x14c9, 1}, {0x1969, 2}, {0x1aef, 3},
+        {0x1afd, 3}, {0x1ab0, 1}, {0x1817, 1}, {0x1951, 2}, {0x11cf, 1},
+        {0x13c7, 2}, {0x15ee, 3}, {0x17c5, 2}, {0x1810, 3}, {0x1a28, 2},
     };
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
@@ -171,7 +177,8 @@ int check_resolver_forward(void) {
                 PcTrigger *old_owner = pc_swap_list_owner(t);
                 int failed = i < total + 30 ? check_phase(t, prev) :
                              i < total + 60 ? check_phase_cost(t, prev) :
-                             check_phase_list(t, prev, i - total - 60);
+                             i < total + 90 ? check_phase_list(t, prev, i - total - 60) :
+                             check_phase_slots(t, prev, i - total - 90);
                 pc_swap_list_owner(old_owner);
                 if (failed) fprintf(stderr, "phase %04x side %u\n", id, side);
                 REQUIRE(!failed);
@@ -277,6 +284,7 @@ int check_resolver_forward(void) {
     puts("EUR 25 starts and 5 choices, both sides OK");
     puts("EUR 22 starts and 8 choices, costs, previous link and target records, both sides OK");
     puts("EUR 15 starts and 15 choices, hand costs, lists and repeated targets, both sides OK");
+    puts("EUR 16 starts and 14 choices, slot filters, repeated picks and grave targets, both sides OK");
     return 0;
 }
 #undef REQUIRE

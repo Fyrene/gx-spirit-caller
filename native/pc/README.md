@@ -1458,8 +1458,12 @@ Le troisième lot couvre 15 débuts et 15 choix. Le test Seismic Shockwave
 sélectionne trois zones adverses distinctes, rejette chaque doublon et
 contrôle les trois commandes. Les essais de défausse vérifient les bits
 des requêtes, et celui de la liste de trois cartes contrôle leurs copies
-et leur ordre de sortie. Sur 1 706 lignes, 1 382 ont désormais les deux
-étapes couvertes selon le relevé statique.
+et leur ordre de sortie. Le quatrième lot ajoute 16 débuts et 14 choix.
+Riryoku sélectionne deux monstres actifs de camps opposés. Le test
+contrôle les numéros de copie et le rejet du doublon. Water Dragon
+désigne deux Hydrogeddon puis un Oxygeddon dans le cimetière.
+Le relevé statique couvre 81 débuts sur 125 et 44 choix sur 74.
+Sur 1 706 lignes, 1 519 ont les deux étapes couvertes ou absentes.
 Les autres débuts et choix provoquent toujours un arrêt explicite.
 Pour inventorier ces deux groupes, passer Start ou Choose à
 tests/ast/resolver_graph.py avec les objets de référence disponibles.

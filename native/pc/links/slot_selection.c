@@ -10,11 +10,18 @@ extern u16 Ov002_GetTargetSlot(void *, int);
 extern int func_ov002_021e7584(void *, int, int);
 extern int func_ov002_021ea2b4(void *, int, int);
 extern PcFit func_ov002_02244b08;
+extern PcFit func_ov002_0223fd74, func_ov002_02244cd8;
+extern PcFit func_ov002_02244e24, func_ov002_021fa0ec, func_ov002_021e8a18;
 extern int func_ov002_02210bf0(void *, int, int);
 
 /* Only the EUR identifier belongs in the packed duel. The filter
  * and its current chain owner are both native pointers. */
 static const struct { int reference; PcFit *filter; } bindings[] = {
+    {0x0223fd74, func_ov002_0223fd74},
+    {0x021fa0ec, func_ov002_021fa0ec},
+    {0x02244cd8, func_ov002_02244cd8},
+    {0x02244e24, func_ov002_02244e24},
+    {0x021e8a18, func_ov002_021e8a18},
     {0x022575c8, Ov002_EffectFitsSlot},
     {0x021ea390, fit_func_ov002_021ea390},
     {0x02244b08, func_ov002_02244b08},

@@ -8,7 +8,7 @@
 
 extern char *Card_GetTypeName(int);
 extern void func_ov002_021ae400(int, int);
-void func_ov002_0223e21c(PcTrigger *self, int unused1) {
+void func_ov002_0223e21c(PcTrigger *self, PcTrigger *unused1) {
     (void)unused1;
     int player = self->side ^ self->flag14;
     char buf[256];

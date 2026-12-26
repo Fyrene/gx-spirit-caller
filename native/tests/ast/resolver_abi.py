@@ -75,6 +75,8 @@ def audit(target, names, chain):
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
     links/destroy
+    func_ov002_0223fd74 func_ov002_02244e24 func_ov002_021fa0ec func_ov002_0220cdd4
+    links/func_ov002_0223e1b4 links/func_ov002_02244cd8 links/func_ov002_0220898c
     func_ov002_0226ae30 func_ov002_0226ae50 func_ov002_021ae70c func_ov002_0226aea8
     Ov002_RemoveDeckTopFromPlay Ov002_SendSlotsWithoutSourceId
     func_ov002_0226b158 func_ov002_021d8770 links/func_ov002_02244b08

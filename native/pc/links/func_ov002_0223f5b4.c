@@ -5,7 +5,7 @@
 #include "trigger_actions.h"
 #include "list_owner.h"
 extern int Ov002_IsTargetPicked(void);
-int func_ov002_0223f5b4(PcTrigger *self, int arg1) {
+int func_ov002_0223f5b4(PcTrigger *self, PcTrigger *arg1) {
     switch (data_ov002_022ce288.second_result) {
     case 0:
         if (Ov002_CountFittingSlots(self) == 0) return 1;
