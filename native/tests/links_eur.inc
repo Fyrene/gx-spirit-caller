@@ -12,6 +12,7 @@ void func_ov002_021d1b70(void);
 #include "resolver_steps.inc"
 #include "resolver_moves.inc"
 #include "resolver_contracts.inc"
+#include "resolver_requests.inc"
 static int check_trigger_links(void) {
     PcCommandQueue *q = &data_ov002_022ce950, old_queue = *q;
     LegacyEvents *events = &data_ov002_022ce288, old_events = *events;
@@ -120,6 +121,7 @@ static int check_trigger_links(void) {
     REQUIRE(!check_resolver_steps());
     REQUIRE(!check_resolver_moves());
     REQUIRE(!check_resolver_contracts());
+    REQUIRE(!check_resolver_requests());
     *events = old_events;
     *q = old_queue;
     data_ov002_022cd300 = old_selection;

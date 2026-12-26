@@ -1278,7 +1278,13 @@ de prototypes ont été préparées ponctuellement avec Coccinelle, contrôlées
 par diff et versionnées. Les 26 autres fonctions retenues sont incluses
 sans modification. Les tests resolver_contracts.inc vérifient notamment
 les points de vie, les durées et le refus d’une cible remplacée.
-Les 140 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le cinquième lot ajoute 30 résolveurs pour 70 entrées. Sur les 42 unités
+étudiées, 37 compilent strictement sur les deux cibles. Onze de ces
+37 présentent un désaccord de signature. Le lot conserve 24 unités
+inchangées et six avec une déclaration corrigée par unité. Les tests
+resolver_requests.inc vérifient les deux issues du pile ou face,
+la valeur 700 du Masque de Faiblesse et les demandes de pioche.
+Les 170 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après
