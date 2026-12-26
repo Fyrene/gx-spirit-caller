@@ -1,4 +1,9 @@
 #pragma once
+#ifdef GX_DIRECT
+enum { PC_FOCUS_SCRIPT=80, PC_SCRIPT_COUNT=81 };
+#else
+enum { PC_SCRIPT_COUNT=80 };
+#endif
 #include "script_player.h"
 
 typedef struct { const void *commands; unsigned kind; } PcScriptPart;

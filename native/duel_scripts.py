@@ -4,7 +4,7 @@ from bisect import bisect_right
 from pathlib import Path
 import re,struct,zlib
 
-def generate(image,base,rom):
+def generate(image,base,rom,*,binary=None):
     cfg=Path('../config/eur/arm9')
     labels={int(a,16):n for n,a in re.findall(r'^(\w+) kind:data\(any\) addr:(\w+)',
                                               (cfg/'symbols.txt').read_text(),re.M)}
@@ -22,7 +22,11 @@ def generate(image,base,rom):
     headers=(0x020e0e70,0x020e5c60)
     roots=set()
     checks=[]
-    for h,count in zip(headers,(67,12)):
+    if binary is not None:
+        headers+=(0x020ce380,)
+    initial=[]
+    for h,count in zip(headers,(67,12,1)):
+        initial.append((0,[]))
         if (word(h),word(h+4+count*8))!=(0xf1000000,0xf0000000) or h+8+count*8 not in labels:
             raise ValueError(labels[h])
         for i in range(count):
@@ -30,6 +34,7 @@ def generate(image,base,rom):
             addr=word(pos)
             if (pos,'load',addr,'main') not in refs[bounds[bisect_right(bounds,pos)-1]]: raise ValueError(hex(pos))
             roots.add(addr)
+            initial[-1][1].append((addr,word(pos+4)))
             part=f'{labels[h]}.parts[{i}]'
             checks.append(f'if ({part}.commands!={labels[addr]} || {part}.kind!={word(pos+4)}) return 0;')
     # The first light command has its own label but falls through into 1858.
@@ -87,6 +92,10 @@ def generate(image,base,rom):
             raise ValueError('split relocation')
         if struct.unpack_from('<I',buf,start)[0]!=dst:raise ValueError('packed operand')
     asm+=['#ifndef _WIN32','.section .note.GNU-stack,"",@progbits','#endif']
+    if binary is not None:
+        import script_pack
+        script_pack.write(binary,buf,initial[:2]+effects+initial[2:],offsets,edges,ends,word)
+        return
     out=Path('build')
     (out/'duel-commands.S').write_text('\n'.join(asm)+'\n')
     (out/'duel-commands.bin').write_bytes(buf)

@@ -2,15 +2,13 @@
 /* 022bdb18/022bdd44/022bdb88. Use one native slot type for allocation,
  * lookup and release. The owner keeps a spare word after its 16 slots. */
 #include "board_message.h"
-#include "script_player.h"
+#include "script_data.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 typedef struct { BoardEffect slots[16]; int last; } BoardEffects;
-typedef struct { unsigned *resource; int count; } Definition;
-extern Definition data_ov002_022cd090[78];
 extern BoardEffect data_ov002_022d28fc[];
 extern char data_ov002_022d1410[], data_ov002_022cd000[], data_ov002_022cd07c[];
 extern void *Script_Open(unsigned *);
@@ -31,7 +29,7 @@ void func_ov002_022bdd44(void *opaque)
 void *func_ov002_022bdb88(BoardEffect *slots, int id, unsigned flags, int *from, int *to)
 {
     if ((unsigned)id >= 78) abort();
-    const Definition *def = &data_ov002_022cd090[id];
+    const PcEffectDefinition *def = &data_ov002_022cd090[id];
     unsigned i = 0;
     while (i < 16 && slots[i].script) ++i;
     if (i == 16) return NULL;

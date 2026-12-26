@@ -33,8 +33,8 @@ void *Script_Open(unsigned *script)
     unsigned slot=0,index=0,count=0;
     while (slot<8 && p->slots[slot].script) ++slot;
     if (!script || slot==8) return NULL;
-    while (index<80 && script!=duel_script_header(index)) ++index;
-    if (index==80 || (*script>>24)!=0xf1) return NULL;
+    while (index<PC_SCRIPT_COUNT && script!=duel_script_header(index)) ++index;
+    if (index==PC_SCRIPT_COUNT || (*script>>24)!=0xf1) return NULL;
     const PcScriptPart *parts=duel_script_parts(index,&count);
     if (!parts || count>128) return NULL;
     for (unsigned i=0;i<count;i++) {

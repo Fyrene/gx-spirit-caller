@@ -166,3 +166,4 @@ frame_units += sprite_list duel_oam affine func_0202bb40
 frame_units += field_motion
 frame_units += hud_load Layer_SetSpriteMapping Layer_GetSpriteMapping data_ov002_022ca790
 frame_units += func_0201174c func_020196d8 character_params Story_GetChapter SysWork_GetStoryEvent MTX_ScaleApply22.legacy
+frame_units += script_data

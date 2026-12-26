@@ -37,8 +37,43 @@ static int trace_effect(int id, int channel, int volume, int flags) {
     return 0;
 }
 extern int exercise_card_tables(void);
+/* Resource identity checked before the game opens any slots. */
+#include "script_data.h"
+static int check_scripts(const char *path, const char *invalid) {
+    unsigned n, active = 0, parts = 0;
+    CHECK(!duel_script_header(0) && !duel_script_data_load(invalid));
+    CHECK(duel_script_data_load(path) && duel_check_input_contracts());
+    CHECK(!duel_script_header(81) && !duel_script_parts(81, &n));
+    for (unsigned i = 0; i < 81; i++) {
+        const PcScriptPart *list = duel_script_parts(i, &n);
+        unsigned *header = duel_script_header(i);
+        CHECK((list != NULL) == (n != 0) && (header != NULL) == (n != 0));
+        if (i >= 2 && i < 80)
+            CHECK(data_ov002_022cd090[i - 2].resource == header);
+        if (!header)
+            continue;
+        CHECK(*header == 0xf1000000u);
+        for (unsigned j = 0; j < i; j++)
+            CHECK(header != duel_script_header(j));
+        active++;
+        parts += n;
+        for (unsigned j = 0; j < n; j++)
+            CHECK(list[j].commands && list[j].kind < 7);
+    }
+    CHECK(active == 79 && parts == 312);
+    const PcScriptPart *focus = duel_script_parts(PC_FOCUS_SCRIPT, &n);
+    CHECK(n == 1 && focus[0].kind == 3);
+    const unsigned *cmd = focus[0].commands;
+    unsigned copy = cmd[1];
+    CHECK(copy == 0x020ce1c0 && !duel_command_ref(&copy) && !duel_command_ref(cmd));
+    CHECK(duel_input_at(cmd + 1, 9) && !duel_input_at(cmd + 1, 10) && !duel_config_at(cmd + 1, 0));
+    CHECK(!duel_script_data_load(invalid) && duel_script_data_load(path));
+    CHECK(duel_script_parts(PC_FOCUS_SCRIPT, &n) == focus && duel_command_ref(cmd + 1));
+    puts("EUR scripts 79/81 populated, 312 parts, focus command and typed operands OK");
+    return 0;
+}
 int main(int argc, char **argv) {
-    CHECK(argc == 3 && duel_records_load(argv[2]) && card_open());
+    CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) && card_open());
     FILE *rom = fopen(argv[1], "rb");
     CHECK(rom && exercise_card_tables());
     unsigned char expected[0x640];
@@ -167,7 +202,8 @@ int main(int argc, char **argv) {
             }
         }
         CHECK(start.state == 2 && !start.step && !start.timer);
-        CHECK(message->mode == 0x1a && !message->waiting && message->before_mode[sizeof message->before_mode - 8] == 42);
+        CHECK(message->mode == 0x1a && !message->waiting &&
+              message->before_mode[sizeof message->before_mode - 8] == 42);
         for (int frame = 1; frame <= 104; frame++) {
             CHECK(start.state == 2 && !hud->enabled);
             pc_animate_start(&start, trace_effect);
@@ -188,7 +224,8 @@ int main(int argc, char **argv) {
         CHECK(last_id == (state == 6 ? 0x8d : state == 7 ? 0x8b : 0x8c));
         CHECK(!result.state && hud->visible && !duel_live_bytes(0));
     }
-    puts("EUR chapter boundary, three modes, title 114, start 104, results 138 and effect requests OK (no audio)");
+    puts("EUR chapter boundary, three modes, title 114, start 104, results 138 and effect requests OK "
+         "(no audio)");
     card_begin_batch();
     void *a = File_Load("/duel2d/cursor.LZ5bg", 4, 0);
     void *b = duel_file_load("duel2d/cursor.LZ5bg", 4, 2);

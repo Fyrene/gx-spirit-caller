@@ -1,0 +1,59 @@
+"""Prepare private EUR script data. No generated sources or native addresses."""
+import hashlib
+from pathlib import Path
+import struct
+import zlib
+
+
+def write(path, buf, scripts, offsets, edges, ends, word):
+    def record(*words):
+        return struct.pack('<'+'I'*len(words), *words)
+
+    if len(scripts) != 81:
+        raise ValueError('script count')
+    data = bytearray(b'GXS1') + record(len(buf), len(edges)) + buf
+    for site, (owner, target) in sorted(edges.items()):
+        data += record(offsets[owner]+site-owner, target, offsets[target])
+    for count, parts in scripts:
+        if not count <= len(parts) <= 128:
+            raise ValueError('script size')
+        data += record(count, len(parts))
+        for addr, kind in parts:
+            data += record(offsets[addr], kind)
+    configs = 0x020cdd30
+    if ends[configs]-configs != 17*44+4 or word(configs+17*44):
+        raise ValueError('card configuration stride')
+    data += record(offsets[configs])
+    for key, tail in ((0x020ce1c0,8),(0x020df2a4,0),(0x020dcfc0,0)):
+        count, remainder = divmod(ends[key]-key-tail,44)
+        if remainder:
+            raise ValueError('model input stride')
+        for i in range(count):
+            for j in range(7):
+                site = key+i*44+j*4
+                if j>=2 and not word(site):
+                    continue
+                owner, dst = edges[site]
+                name = buf[offsets[dst]:offsets[dst]+ends[dst]-dst]
+                if owner!=key or 0 not in name or not name[0] or (not j and not name.startswith(b'/effect/')):
+                    raise ValueError(hex(site))
+        data += record(offsets[key], count)
+    path.write_bytes(data)
+    print('bytes, commands, edges, parts, active headers, CRC', len(data), len(buf),
+          len(edges), sum(len(p) for _,p in scripts), sum(bool(p) for _,p in scripts),
+          hex(zlib.crc32(data)), scripts[-1])
+
+
+if __name__ == '__main__':
+    import sys
+    import duel_scripts
+    from overlay_data import backwards
+    rom = Path(sys.argv[1]).read_bytes()
+    if hashlib.sha1(rom).hexdigest() != Path('../gx-spirit-caller_eur.sha1').read_text().split()[0]:
+        raise SystemExit('Wrong EUR dump')
+    start, _, base, size = struct.unpack_from('<4I',rom,32)
+    compressed = rom[start:start+size]
+    extra, = struct.unpack_from('<I', compressed, size-4)
+    image = backwards(compressed, size+extra)
+    Path('build').mkdir(exist_ok=True)
+    duel_scripts.generate(image,base,rom,binary=Path('build/pc-scripts.bin'))

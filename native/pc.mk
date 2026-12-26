@@ -87,9 +87,9 @@ test-request-dispatch: $(OUT)/host/request_dispatch.o $(OUT)/host/storage_view.o
 RESOURCE_DIR ?= build/replay/native/build
 .PHONY: test-resources test-resources-windows
 test-resources: $(OUT)/host/resource-eur
-	cd "$(RESOURCE_DIR)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath build/duel-records.bin)"
+	cd "$(RESOURCE_DIR)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath build/duel-records.bin)" "$(abspath build/pc-scripts.bin)"
 test-resources-windows: $(OUT)/win64/resource-eur.exe
-	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(ROM))" "Z:$(abspath build/duel-records.bin)"
+	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(ROM))" "Z:$(abspath build/duel-records.bin)" "Z:$(abspath build/pc-scripts.bin)"
 $(OUT)/host/resource-eur: $(OUT)/host/resource_eur.o $(OUT)/host/resource_tables.o $(OUT)/host/libgxpc.a
 	$(CC) $(LDFLAGS) $^ -lm -o $@
 $(OUT)/win64/resource-eur.exe: $(OUT)/win64/resource_eur.o $(OUT)/win64/resource_tables.o $(OUT)/win64/libgxpc.a
