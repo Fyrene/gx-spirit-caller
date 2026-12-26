@@ -32,6 +32,16 @@ sans sortie audio. L’ouverture complète d’une vue dépend de la seconde
 étape Ov011_StartMap. L’entrée directe dans une zone reste regroupée
 avec Ov011_OpenView dans pc/ov011_view.c.
 
+Le chargement de la fenêtre, sa montée, les textes avec ou sans nom et
+les menus sur BG0 et BG3 sont testés séparément. Les tests des noms
+utilisent les cinq langues européennes. Les horaires de présence proviennent
+des 30 720 octets du tableau de la ROM EUR. Le test de placement exerce
+huit phases, les deux types de journée et seize créneaux horaires, avec
+des graines de test. Il vérifie que les personnages placés sont éligibles
+et que les deux exécutables donnent les mêmes résultats. L’ordre exact
+du tirage en partie reste à comparer à la DS. Les messages spéciaux
+restent en mémoire et ne sont pas enregistrés dans un fichier.
+
 L’audit compile les unités des overlays 0 et 11 séparément et écrit
 les diagnostics dans build/story-audit. Les fichiers .objects et .tsv
 distinguent les objets accessibles et les références sans fournisseur.

@@ -12,12 +12,14 @@
 #undef CHECK
 #include "map_route.inc"
 #include "story_services.inc"
+#include "schedule.inc"
 _Static_assert(sizeof(Instruction) == 12 && sizeof(ScriptWork) == 32, "EUR formats");
 int main(int argc, char **argv) {
     unsigned char bytes[8760];
     REQUIRE(argc == 3 && card_open_eur(argv[1]));
     REQUIRE(!check_sound());
     REQUIRE(!check_grid());
+    REQUIRE(!check_schedule());
     REQUIRE(!check_story_services());
     FILE *f = fopen(argv[2], "rb");
     REQUIRE(f && fread(bytes, sizeof bytes, 1, f) && fgetc(f) == EOF && !fclose(f));

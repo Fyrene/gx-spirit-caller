@@ -23,4 +23,5 @@ int card_frame_stalled(void);
 #ifdef GX_DIRECT
 int card_open_eur(const char *path);
 int card_overlay_data(unsigned id, unsigned offset, void *data, size_t bytes);
+int card_main_data(unsigned address, void *data, size_t bytes);
 #endif

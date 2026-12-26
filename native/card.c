@@ -356,6 +356,27 @@ static int unpack_overlay(const unsigned char *src, size_t packed, unsigned char
     return dst == prefix;
 }
 
+/* Data-only reads for tables linked into the compressed EUR main image.
+ * The caller receives a copy. No instruction or function pointer is mapped. */
+int card_main_data(unsigned address, void *data, size_t bytes) {
+    if (!eur_rom || !data || !bytes)
+        return 0;
+    unsigned start = get32(eur_rom + 32), base = get32(eur_rom + 40);
+    unsigned packed = get32(eur_rom + 44);
+    if (packed < 8 || start > EUR_SIZE || packed > EUR_SIZE - start || address < base)
+        return 0;
+    size_t size = (size_t)packed + get32(eur_rom + start + packed - 4);
+    size_t offset = address - base;
+    if (size > 4 * 1024 * 1024 || offset > size || bytes > size - offset)
+        return 0;
+    unsigned char *image = malloc(size);
+    int ok = image && unpack_overlay(eur_rom + start, packed, image, size);
+    if (ok)
+        memcpy(data, image + offset, bytes);
+    free(image);
+    return ok;
+}
+
 int card_overlay_data(unsigned id, unsigned offset, void *data, size_t bytes) {
     if (!eur_rom || id >= EUR_OVERLAYS || !data || !bytes)
         return 0;

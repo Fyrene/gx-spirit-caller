@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include <string.h>
+#include "map_schedule.h"
 
 _Static_assert(offsetof(SystemWork, day) == 0x8d4 && offsetof(SystemWork, openPlaces) == 0x8f4 &&
                offsetof(SystemWork, mapMarks) == 0x8fc && offsetof(SystemWork, playerX) == 0x908,
@@ -23,7 +24,7 @@ _Static_assert(sizeof(DuelistRecord) == 24, "EUR duelist record");
 int pc_map_tables_load(void) {
     enum { begin = 0x3034, end = 0x3591 };
     unsigned char data[end - begin];
-    if (!card_overlay_data(11, 0x92d4, data, sizeof data))
+    if (!pc_load_schedule() || !card_overlay_data(11, 0x92d4, data, sizeof data))
         return 0;
     MapArea areas[AREAS];
     memcpy(areas, data + (0x334a - begin), sizeof areas);

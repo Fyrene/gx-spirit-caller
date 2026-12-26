@@ -4,7 +4,7 @@ import sys
 import struct
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from prepare import read_file, unpack
-from overlay_data import overlay
+from overlay_data import backwards, overlay
 
 root = Path(sys.argv[1])
 rows = []
@@ -106,7 +106,32 @@ for source in range(5):
         island.append([source + 1, target + 1, distance, *(v for point in points for v in point)])
 
 walks = None
+start, _, arm_base, size = struct.unpack_from("<4I", rom, 32)
+packed = rom[start:start + size]
+arm = backwards(packed, size + struct.unpack_from("<I", packed, size - 4)[0])
+schedule = arm[0x020b6ec4 - arm_base:0x020be6c4 - arm_base]
+if data[0x021d18b0 - base:0x021d18b4 - base] != bytes.fromhex("1e ff 2f e1"):
+    raise ValueError("EUR VBlank tail no longer returns immediately")
+
+first_schedule = None
 for path in sys.argv[3:]:
+    samples = [r.split()[1:] for r in Path(path).read_text().splitlines() if r.startswith("schedule ")]
+    if first_schedule is not None and samples != first_schedule:
+        raise ValueError("Different placements on the two hosts")
+    first_schedule = samples
+    if len(samples) != 8 * 2 * 16:
+        raise ValueError("incomplete schedule coverage")
+    for i, row in enumerate(samples):
+        phase, weekend, slot, score = map(int, row[:4])
+        if (phase, weekend, slot) != (i // 32, i // 16 % 2, i % 16):
+            raise ValueError(row)
+        for pair in row[4:]:
+            person, area = map(int, pair.split("/"))
+            at = ((phase * 96 + person) * 2 + weekend) * 20
+            first, last = struct.unpack_from("<hh", schedule, at)
+            if not first <= score <= last or schedule[at + 4 + slot] != area:
+                raise ValueError((i, pair, score, first, last))
+    print(path, "256 schedule cases verified against EUR tables")
     actual_walks = [tuple(map(int, line.split()[1:])) for line in Path(path).read_text().splitlines()
                     if line.startswith("walk ")]
     if len(actual_walks) != 25 or (walks is not None and walks != actual_walks):
