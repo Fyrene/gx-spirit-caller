@@ -4,13 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct {
-    unsigned *pc;
-    int timer;
-    short values[32];
-    unsigned *active[4];
-    unsigned *stack[4];
-} ScriptState;
+typedef PcScriptState ScriptState;
 
 extern int Script_CountFrame(void), ScriptObject_RunCommand(void *);
 extern int ScriptObject_ReadOperand(void *,int,int), ScriptObject_Compare(void *,unsigned,int,int);

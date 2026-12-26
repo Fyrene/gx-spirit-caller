@@ -30,13 +30,6 @@ static unsigned *target(const unsigned *address) {
     s=s.replace('s->stack[i] = s->pc +','if (i==4) abort();\n            s->stack[i] = s->pc +')
     s=once(s,'s->pc = s->stack[i];','if (i<0) abort();\n            s->pc = s->stack[i];')
     (out/'script-command.c').write_text('#include <stdint.h>\n#include <stddef.h>\n#include <stdlib.h>\n#include <stdio.h>\n'+s)
-    s=(main/'ScriptObject_GetValue.c').read_text()
-    s=once(s,'return p[4];','if ((unsigned)i>=32) abort(); return p[(sizeof(void *)+4)/2];')
-    (out/'script-read.c').write_text('#include <stdlib.h>\n'+s)
     s=(main/'ScriptObject_Calculate.c').read_text()
     if s.count('value << 8')!=2:raise ValueError('trigonometric commands')
     (out/'script-math.c').write_text(s.replace('value << 8','(unsigned)value << 8'))
-
-def request(main,once):
-    s=(main/'func_020215ec.c').read_text()
-    return once(s[s.index('int func_020215ec('):],'slot->flags','slot->unk8')

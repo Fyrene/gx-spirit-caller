@@ -30,32 +30,10 @@ s=once(s,'func_0208e2f4(u16 *','func_0208e2f4(volatile u16 *')
 (out/'duel-init.c').write_text(aliases+regs(s,[0x304,0x50,0x1050,0x540,0,0,8,8,0x1000,0x1000,0x1000,0x1000,0x1000]))
 (out/'duel-vblank.c').write_text(regs((ov/'func_ov002_0229a0a4.c').read_text(),[32,48,0x1020,0x1030]))
 
-# Only re-export bound entry points after adapting the player layout.
-s=(main/'ScriptPlayer_Update.c').read_text()
-for name in ('ScriptPlayer_Update','ScriptPlayer_Draw','Script_Open','Script_Close','func_0202142c'):
-    s,n=re.subn(r'^(int |void \*)'+name+r'\(',r'static \g<0>',s,flags=re.M)
-    if n!=1:raise ValueError(name)
-init=(main/'ScriptPlayer_Init.c').read_text()
-init=once(init,'extern int  data_02194340[];','')
-init=once(init,'int *p = data_02194340;', 'int *p = data_02194340.sizes;')
-init=once(init,'Fill32(0, p, 0x30f4);','Fill32(0, &data_02194340, sizeof data_02194340);')
-init=once(init,'p[i + 6]', 'p[i]')
-init=once(init,'Script_InitShared(p[6])','Script_InitShared(p[0])')
 import script_update
 import script_assets
 script_assets.generate(main,out)
 (out/'script-camera.c').write_text(script_update.camera(main,once))
-s=script_update.player(main,duel_script_pool.dispatcher(main,s,once),once)
-(out/'duel-player.c').write_text(s+'\n'+init+'''
-void duel_close_effect(void *slot) { Script_Close(slot); }
-int duel_player_ready(void) {
-    Player *p=&data_02194340;
-    if(p->options[2]!=1 || p->sizes[3]!=112 || p->slots[7].entries[127].ptr) return 0;
-    for(int i=0;i<7;i++) if(i!=3 && p->sizes[i]!=data_020c6878[i]) return 0;
-    return 1;
-}
-''')
-
 import object_update
 object_update.generate(main,out,once)
 import object_native

@@ -86,3 +86,6 @@ main_pc += card_selection
 main_pc += script_request script_shared card_focus card_focus_update
 main_pc += board_storage
 main_pc += deck_write
+main_pc += script_owner script_frame
+main_pc += script_lifecycle
+main_units += func_02021c28

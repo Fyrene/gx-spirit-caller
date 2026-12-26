@@ -38,3 +38,18 @@ static void check_requests(void)
         CHECK(pc_cancel_request(&r,&q) && !r.entries[0].arg);
     }
 }
+
+static void check_slot_layout(void)
+{
+    PcScriptState first={.timer=77},last={.timer=88};
+    PcScriptSlot slot={.count=3,.entries={{3,&first,NULL},{1,&first,NULL},{3,&last,NULL}}};
+    CHECK(Script_FindObject(&slot,3,1)==&last);
+    CHECK(!Script_FindObject(&slot,3,2));
+    CHECK(Script_SetCloseCallback(&slot,release_request,&first));
+    CHECK(slot.callback==release_request && slot.arg==&first);
+    extern void ScriptObject_SetValue(void *,int,int);
+    ScriptObject_SetValue(&first,0,0xffff);
+    ScriptObject_SetValue(&last,31,0x8000);
+    CHECK(ScriptObject_GetValue(&first,0)==-1 && ScriptObject_GetValue(&last,31)==-32768);
+    CHECK(!last.values[0] && !first.values[31] && first.timer==77 && last.timer==88);
+}

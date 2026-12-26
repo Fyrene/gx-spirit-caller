@@ -1,6 +1,7 @@
 /* 022bdb18/022bdd44/022bdb88. Use one native slot type for allocation,
  * lookup and release. The owner keeps a spare word after its 16 slots. */
 #include "board_message.h"
+#include "script_player.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,9 +13,6 @@ extern Definition data_ov002_022cd090[78];
 extern BoardEffect data_ov002_022d28fc[];
 extern char data_ov002_022d1410[], data_ov002_022cd000[], data_ov002_022cd07c[];
 extern void *Script_Open(unsigned *);
-extern int Script_Start(void *);
-extern int Script_SetCloseCallback(void *, void (*)(void *), void *);
-extern void *Script_FindObject(void *, int, int);
 extern void ScriptObject_SetValue(void *, int, int);
 extern void *func_ov002_022a6324(char *, int, int, int);
 extern int func_ov002_022b867c(char *, int, int, int, void *);
@@ -56,14 +54,6 @@ void *func_ov002_022bdb88(BoardEffect *slots, int id, unsigned flags, int *from,
     return slot->script;
 }
 
-/* The command pointer and timer precede the 16-bit script variables. */
-int func_02022260(void *object, int index, unsigned value)
-{
-    struct Variables { void *command; int timer; uint16_t values[32]; };
-    if ((unsigned)index >= 32) abort();
-    ((struct Variables *)object)->values[index] = value;
-    return 1;
-}
 
 /* 022bbcb4. Source/destination flags use separate nibbles. */
 static unsigned move_flags(BoardCard card)

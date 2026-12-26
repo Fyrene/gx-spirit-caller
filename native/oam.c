@@ -1,4 +1,10 @@
+#ifdef GX_DIRECT
+#include "game/scene2d.h"
+#include <string.h>
+extern unsigned char host_oam[2048];
+#else
 #include "host2d.h"
+#endif
 #include <limits.h>
 
 _Static_assert(sizeof(SpriteManager)==28 && sizeof(Sprite)==8,"OAM ABI");

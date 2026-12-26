@@ -1,6 +1,6 @@
 #include "card_focus.h"
 #include "card_text.h"
-extern void *Script_FindObject(void *,int,int);
+#include "script_player.h"
 extern void ScriptObject_SetValue(void *,int,int);
 
 void func_ov002_022b53c4(PcCardFocus *focus)

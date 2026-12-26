@@ -10,3 +10,5 @@ frame_units += func_ov002_022a9b6c func_ov002_022a9cac func_ov002_022aecd0
 frame_units += func_ov002_022b36f0 func_ov002_022b3c5c func_ov002_022b4380 func_ov002_022b4950
 frame_units += func_ov002_021b0a30 func_ov002_021b0930 func_ov002_021b05d0 ov002_021aeaf8
 frame_units += func_ov002_021ae754 func_ov002_021ae7a8 core_table
+frame_units += oam ScriptObject_Compare ScriptObject_ReadOperand
+frame_units += data_020c6878
