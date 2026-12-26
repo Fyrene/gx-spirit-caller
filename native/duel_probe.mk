@@ -38,7 +38,7 @@ model-inventory: model_sdk = $(foreach view,object-nodes object-draw duel-textur
 model-inventory: model_views = $(addprefix build/,$(addsuffix .c,gx-camera gx-lights duel-camera duel-fade duel-object object-instance object-update object-f13c object-f2ac object-f4b4 object-f684)) object_gx.c
 model-inventory: shared-inventory
 shared-inventory: build/affine.inc fixture layouts build/screen-abi/func_ov002_0229ade0.c
-	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c $(model_sdk) --support $(model_views) $(if $(query_variant),affine.c duel_script_data.c build/duel-light-data.S build/duel-commands.S build/duel-paths.c ../src/main/gTextPalette.c build/duel_background.c build/duel_genre.c build/selection-dispatch.c build/duel-steps.c card_lookup.c card_assets.c card_readers.c tests/card_storage.c build/GameText_Get.c build/duel-main.S build/deck-random.c $(addprefix build/script-,$(addsuffix .c,model pose material archive))) $(pools) pc/command_hook.c fit_handler.c $(if $(model_views),$(filter-out build/camera_scene.c,$(camera)),$(camera)) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c $(if $(model_views),model_memory.c,mi34.c) runtime_div.c build/duel_storage.S
+	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c $(model_sdk) --support $(model_views) $(if $(query_variant),affine.c duel_script_data.c build/duel-light-data.S build/duel-commands.S build/duel-paths.c ../src/main/gTextPalette.c build/duel_background.c pc/card_genre.c build/selection-dispatch.c build/duel-steps.c card_lookup.c card_assets.c card_readers.c tests/card_storage.c build/GameText_Get.c build/duel-main.S build/deck-random.c $(addprefix build/script-,$(addsuffix .c,model pose material archive))) $(pools) pc/command_hook.c fit_handler.c $(if $(model_views),$(filter-out build/camera_scene.c,$(camera)),$(camera)) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c $(if $(model_views),model_memory.c,mi34.c) runtime_div.c build/duel_storage.S
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
@@ -83,7 +83,7 @@ slot_family += func_ov002_021b0b0c func_ov002_021b0b54
 common += card_assets.c card_lookup.c $(addprefix build/width-abi/,$(addsuffix .c,func_ov002_021b0bdc func_ov002_0229cfa0 func_ov002_0229cd88 func_ov002_0229cdb8 Ov002_FormatText func_ov002_0229cf10 func_ov002_0229cde8))
 
 query_out ?= build/shared34
-query_variant ?= --variant build/width-abi --variant build/pile-abi
+query_variant ?= --variant build/width-abi --variant build/pile-abi --variant pc/genre
 .PHONY: width-baseline
 width-baseline: query_out = build/pre-width
 width-baseline: query_variant =
@@ -97,7 +97,7 @@ width-report:
 	$(MAKE) -f duel_probe.mk shared-inventory
 	python3 -B duel_causes.py
 
-common += ../src/main/IsValue12D3Or147E.c build/duel_genre.c build/width-abi/func_ov002_021b87f8.c ../src/overlay002/Ov002_CanActivateRoyalOppression.c
+common += ../src/main/IsValue12D3Or147E.c pc/card_genre.c pc/genre/func_ov002_021b87f8.c ../src/overlay002/Ov002_CanActivateRoyalOppression.c
 
 slot_family += Ov002_CountSlotsWhere func_ov002_02257888
 

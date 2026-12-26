@@ -14,6 +14,7 @@ typedef struct {
     };
     union {
         u16 rest[7];
+        struct { u16 ritual_pad, ritual_index, ritual_count, ritual_flags; };
         struct { u16 target_count:8, target_base:8; u16 target_slots[5], extra; };
     };
     u32 value;

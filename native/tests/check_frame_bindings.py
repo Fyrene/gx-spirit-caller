@@ -183,3 +183,25 @@ for base,count in [(0x022be1ac,193),(0x022bf3c4,224),(0x022c08c4,477),(0x022c357
     print(f'EUR {base:08x} {count}/{count} including all five roles')
 if len(seen)!=189 or seen!=bindings.keys():
     raise ValueError('Slot test coverage')
+
+activation = Path('pc/activate/dispatch.c').read_text()
+expected = set(re.findall(r', Activate_(\w+),', catalog)) - {'None'}
+actual = re.findall(r'\[Activate_(\w+)\] = check_(\w+),',activation)
+if len(expected)!=500 or len(actual)!=500 or set(actual)!={(fn,fn) for fn in expected}:
+    raise ValueError('Activation bindings')
+for name in expected:
+    file = Path('pc/activate',name+'.c')
+    if not file.is_file():
+        file = file.with_name('check_'+file.name)
+    body = file.read_text().split('int check_'+name+'(')[1]
+    if 'return '+name+'(' not in body:
+        raise ValueError(('activation',name))
+ritual = Path('pc/activate/func_ov002_02247ad8.c').read_text()
+records = re.findall(r'^    \{ (\d+), (\d+), (\d+) \},',ritual,re.M)
+if len(records)!=29:
+    raise ValueError('Ritual record count')
+for i,values in enumerate(records):
+    monster,spell,level = map(int,values)
+    if word(overlay.data,0x022cacc0+4*i-overlay.base)!=(monster | spell<<13 | level<<26):
+        raise ValueError(('ritual',i))
+print('EUR 500 activation bindings and 29 ritual records OK')

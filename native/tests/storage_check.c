@@ -63,6 +63,7 @@ extern void Ov002_PutOnTopOfDeck(int,const int *);
 extern unsigned char data_ov002_022cf17c[],data_ov002_022cf180[];
 extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd744[];
 #define VERIFY(x) do { if (!(x)) return __LINE__; } while (0)
+#include "activation_table.inc"
 #include "end_countdown.inc"
 #include "card_list_check.inc"
 int check_duel_storage(void) {
@@ -147,6 +148,8 @@ int check_duel_storage(void) {
     DuelCardTables fixture={.indices=indices,.properties=properties};
     DuelCardTables *saved=gCardData;
     gCardData=&fixture;
+    int activation_result=activation_table_check(d,events);
+    if (activation_result) return activation_result;
     for (int player=0; player<2; ++player) {
         data_ov002_022cd73c[1]=player;
         d->selectionDone=d->actionRunning=d->selectionCard=1;

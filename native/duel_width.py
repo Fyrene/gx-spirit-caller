@@ -95,8 +95,6 @@ for p in sorted(root.glob('*.c')):
     s=s.replace('022a8694(int unused0)','022a8694(char *unused0)')
     if p.stem=='func_ov002_022bca80':
         s=s.replace('func_02037dc0(int modeArg, void *arg1, void *arg2)','func_02037dc0(int modeArg, int arg1, int arg2)')
-    if p.stem=='func_ov002_021b87f8':
-        s=s.replace('Card_HasGenre(void *arg0','Card_HasGenre(int arg0')
     if p.stem=='Ov002_CanActivateOrderToCharge':
         s=s.replace('OrderToCharge(int x)','OrderToCharge(void *x)')
     if p.stem=='func_ov002_022b5180':
@@ -135,26 +133,3 @@ for p in sorted(root.glob('*.c')):
     s=duel_selection.adapt(p,s,targets)
     if before!=s:publish(p,s)
 print('list argument declarations',len(converted))
-# Immutable CARD_Genre records are mounted by the owner of CardData.
-# Keep the ID lookup, record size and bit test from the original sources.
-main=root.parent/'main'
-read=(main/'Card_ReadGenres.c').read_text()
-lookup=read[read.index('    off ='):read.index('    FS_InitFile')]
-if 'Card_GetIndex(arg0) << 3' not in lookup:raise ValueError('genre layout')
-has=(main/'Card_HasGenre.c').read_text()
-has=has[has.index('int Card_HasGenre'):].replace('void *arg0','int arg0')
-Path('build/duel_genre.c').write_text('''#include <stdlib.h>
-#include <string.h>
-extern unsigned short Card_GetIndex(int);
-static const unsigned char *genre;
-int duel_mount_genre(const void *data, size_t size) {
-    genre = data && size == 1460*8 ? data : NULL;
-    return genre!=NULL;
-}
-void Card_ReadGenres(int arg0,unsigned *out) {
-    if(!genre || arg0<0 || arg0>=7040)abort();
-    int off;
-'''+lookup+'''    if((unsigned)off>=1460*8)abort();
-    memcpy(out,genre+off,8);
-}
-'''+has)

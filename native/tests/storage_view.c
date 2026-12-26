@@ -9,3 +9,14 @@ int read_battle_side(void)
     memcpy(&side,gOv002_BattleSides,sizeof side);
     return side;
 }
+
+/* The ritual controller and old slot readers share the same 128 words. */
+extern unsigned short data_ov002_022ce720[];
+void write_target_word(int i, unsigned short value)
+{
+    data_ov002_022ce720[i]=value;
+}
+unsigned short read_target_word(int i)
+{
+    return data_ov002_022ce720[i];
+}

@@ -1546,3 +1546,11 @@ int pc_count_slots(void *card, PcFit *test, int side, int first, int last, int s
 int func_ov002_02257888(void *card, PcFit *test, int target);
 int Ov002_CountSlotsWhere(void *card, PcFit *test);
 int func_ov002_02257a44(void *card);
+int Ov002_CanActivateEffect(void *card, void *context);
+int Ov002_EffectFitsSlot(void *card, int side, int slot);
+int Ov002_CountFittingSlotsOf(void *card, int side);
+int Ov002_CountFittingSlots(void *card);
+int Ov002_GetFittingSlots(void *card);
+int func_ov002_022576d8(void *card);
+int func_ov002_0225764c(void *card, int side, int slot);
+int func_ov002_021b59b0(PcTrigger *card);

@@ -12,10 +12,14 @@ typedef struct {
     int pending;
     unsigned owner_handle;
     u32 primary_count;
-    unsigned char before_chain[0x598 - 0x494];
+    u32 list_start;
+    u16 list_ring[128];
     int chain_active, chain_step;
     int resolving, resolution_step;
-    int result, target, attempt;
+    union {
+        struct { int result, target, attempt; };
+        struct { int ritual_step, ritual_remaining, ritual_minimum; };
+    };
     int first_result, second_result, callback_step;
     int fit_flag;
     int immunity_blocked;
