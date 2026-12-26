@@ -113,6 +113,12 @@ int Save_CheckBackup(void) {
 }
 int Save_Exists(void) { return checked && slot >= 0; }
 
+void pc_restore_snapshot(const unsigned char bytes[PC_SAVE_BYTES]) {
+    memcpy(&gSave, bytes, sizeof gSave);
+    memcpy(&pc_mail, bytes + offsetof(Image, mail), sizeof pc_mail);
+    memcpy(tail, bytes + offsetof(Image, tail), sizeof tail);
+}
+
 /* Capture the persistent fields independently of the current file device. */
 void pc_save_snapshot(unsigned char bytes[PC_SAVE_BYTES]) {
     memcpy(bytes, &gSave, sizeof gSave);
@@ -185,9 +191,7 @@ int Save_Read(void) {
             continue;
         if (!find_recipes(&image))
             return 0;
-        memcpy(&gSave, &image.scene, sizeof gSave);
-        pc_mail = image.mail;
-        memcpy(tail, image.tail, sizeof tail);
+        pc_restore_snapshot((const unsigned char *)&image);
         sequence = h.sequence;
         slot = (int)n;
         return 1;

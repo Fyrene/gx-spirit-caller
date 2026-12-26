@@ -1,5 +1,6 @@
 #include "duel_host.h"
 #include "story_scene.h"
+#include "save/backup.h"
 #include "duel_scene.h"
 #include "deck_catalog.h"
 #include "janken/entry.h"
@@ -29,12 +30,13 @@ int pc_read_handoff(const char *path) {
         return 0;
     uint32_t metadata[8];
     size_t count = fread(data, 1, sizeof data, f);
-    if (count == sizeof data && !memcmp(data, "GXM1", 4)) {
-        unsigned char entry[PC_MAP_ENTRY_SIZE];
+    if (count == sizeof data && (!memcmp(data, "GXM1", 4) || !memcmp(data, "GXM2", 4))) {
+        unsigned char entry[56 + PC_SAVE_BYTES];
+        size_t length = data[3] == '2' ? sizeof entry : PC_MAP_ENTRY_SIZE;
         memcpy(entry, data, count);
-        int ok = fread(entry + count, 1, sizeof entry - count, f) == sizeof entry - count &&
+        int ok = fread(entry + count, 1, length - count, f) == length - count &&
                  fgetc(f) == EOF && !ferror(f);
-        return !fclose(f) && ok && pc_read_map_entry(entry, sizeof entry);
+        return !fclose(f) && ok && pc_read_map_entry(entry, length);
     }
     if (count == 544 && !memcmp(data, "GXS1", 4)) {
         int ok = !ferror(f) && feof(f);

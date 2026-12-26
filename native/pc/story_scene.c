@@ -42,7 +42,8 @@ static void set_mode(int mode) { memcpy((char *)&gSharedState + MODE, &mode, siz
 /* GXM1 captures a private EUR scene boundary. The stale ARM script
  * address has no owner after the previous scene has finished. */
 int pc_read_map_entry(const unsigned char *p, size_t length) {
-    if (length != PC_MAP_ENTRY_SIZE || memcmp(p, "GXM1", 4))
+    int full = length == 56 + PC_SAVE_BYTES && !memcmp(p, "GXM2", 4);
+    if (!full && (length != PC_MAP_ENTRY_SIZE || memcmp(p, "GXM1", 4)))
         return 0;
     const unsigned char *save = p + 56;
     if (!(save[4] & 7) || (save[4] & 7) > 5 || !(save[0x8dc] & 15) || (save[0x8dc] & 15) > AREAS ||
@@ -51,8 +52,9 @@ int pc_read_map_entry(const unsigned char *p, size_t length) {
         !memchr(save + 0xa3d, 0, sizeof gSave.name) || (unsigned)read_int(p + 28) > 95)
         return 0;
     gSharedState = (SharedState){0};
-    gSave = (Save){0};
-    memcpy(&gSave, save, length - 56);
+    unsigned char image[PC_SAVE_BYTES] = {0};
+    memcpy(image, save, length - 56);
+    pc_restore_snapshot(image);
     SCRIPT_WORK()->scriptRef = 0;
     memcpy((char *)&gSharedState + offsetof(SharedState, extraFrames), p + 4, 28);
     data_02102aa0 = read_int(p + 32);

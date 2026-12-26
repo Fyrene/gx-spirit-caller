@@ -84,7 +84,7 @@ def frame():
     rgb=np.frombuffer(buf,"<u2").reshape(h,pitch//2)[:,:w]
     return (rgb>>11)|((rgb>>1)&992)|((rgb&31)<<10)
 
-def run(rom,limit,events,observe=None):
+def run(rom,limit,events,observe=None,*,backup_output=None):
     # This core writes its backup one level above the ROM directory.
     # Isolate both levels so a SaveGame test cannot change the next boot.
     with tempfile.TemporaryDirectory(dir="build") as scratch:
@@ -101,6 +101,10 @@ def run(rom,limit,events,observe=None):
             yield from capture(rom,limit,events,directory,observe)
         finally:
             os.chdir(previous)
+        if backup_output is not None:
+            # Only the disposable device created in this invocation.
+            with Path(backup_output).open("xb") as target:
+                target.write((Path(scratch)/"private-eur.dsv").read_bytes()[:0x40000])
 
 def capture(rom,limit,events,directory,observe=None):
     global pressed,pointer

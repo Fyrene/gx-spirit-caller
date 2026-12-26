@@ -14,12 +14,12 @@ def capture(rom, out):
     keys.update({42775: 1, 42785: 1})
     keys.update({i: 1 for i in range(43100, 44000, 90)})
     events = {START + t: (k, 0, 0, 0) for t, k in keys.items()}
-    entry = None
+    entry = full_entry = None
     rows, images, samples = [], [], []
     last = None
 
     def observe(tick, core):
-        nonlocal last, entry
+        nonlocal last, entry, full_entry
         t = tick - START
         if t < 19000:
             return
@@ -44,6 +44,8 @@ def capture(rom, out):
             # Only serialized data and scalars, never an overlay's live objects.
             entry = (b'GXM1' + block(shared + 0x30, 28) + block(0x102aa0, 4)
                      + block(0x102c64, 20) + block(save, 0xc24))
+            # Keep the complete pre-encounter player image for save comparisons.
+            full_entry = b'GXM2' + entry[4:56] + block(save, 0x1b0c)
             rows.clear()
             samples.clear()
             images.clear()
@@ -64,6 +66,7 @@ def capture(rom, out):
     if not entry or rows[-1][0] != 43408:
         raise ValueError("Missing normal map entry or exit")
     (out / 'map.bin').write_bytes(entry)
+    (out / 'map-full.bin').write_bytes(full_entry)
     np.savetxt(out / 'map.txt', np.asarray(rows, dtype=np.int64), fmt='%d')
     np.savez_compressed(out / 'frames.npz', ticks=samples, frames=images)
     print('Map', len(rows), 'updates,', len(samples), 'pairs')

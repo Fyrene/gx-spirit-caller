@@ -6,10 +6,17 @@ import numpy as np
 from door_reference import START, reference, walk_keys
 
 
-def capture(rom, directory, third=False, flip=False, result=False, late=False, held=False):
+def capture(rom, directory, third=False, flip=False, result=False, late=False, held=False, home=False):
     flip = flip or result
     out = directory.resolve()
     out.mkdir()
+    if home:
+        from save_reference import SaveTrace
+        trace = SaveTrace(out)
+        keys_after = {}
+        for line in Path(__file__).with_name('return-room.txt').read_text().splitlines():
+            at, key = map(int, line.split())
+            keys_after[90275 + at] = key
     keys = walk_keys()
     keys.update({i: 16 for i in range(42651, 42666)})
     keys.update({i: 64 for i in range(42690, 42697)})
@@ -75,6 +82,11 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False, h
                             word(shared + 0x3c), word(shared + 0x40), word(shared + 0x44),
                             word(save + 0xa38), word(save + 0x8dc), word(shared + 0xc38),
                             word(0x2d0f2c), word(0x197434), word(0x2cf16c + 0x1d18)))
+            if home and word(shared + 0x38) >= 90274:
+                trace.observe(t, core)
+                key = keys_after.pop(word(shared + 0x38) + 1, None)
+                if key is not None:
+                    events[tick + 1] = (key, 0, 0, 0)
             if mode != 52:
                 return
         if word(0x2d0f2c) != 2:
@@ -119,7 +131,14 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False, h
 
     limit = 93000 if result else 75000 if flip else 60000 if third else 55000
     map_clocks, map_frames = [], []
-    for tick, pixels, _ in reference.run(rom, START + limit, events, observe):
+    backup = out / 'device.bin' if home else None
+    for tick, pixels, _ in reference.run(rom, START + limit, events, observe, backup_output=backup):
+        if home and trace.rows:
+            clock = trace.rows[-1][1]
+            if 90275 <= clock <= 91400 and (clock - 90275) % 25 == 0:
+                target = out / f'camp-{clock}.npy'
+                if not target.exists():
+                    np.save(target, pixels)
         if held and returns and returns[-1][2] == 4:
             clock = returns[-1][1]
             if 90155 <= clock <= 90274 and (not map_clocks or clock != map_clocks[-1]):
@@ -144,10 +163,15 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False, h
         np.savetxt(out / 'return.txt', returns, fmt='%d')
         np.savetxt(out / 'keys.txt', samples, fmt='%d')
     print(len(rows), len(sent), rows[-1])
+    if home:
+        trace.finish()
 
 
 if __name__ == '__main__':
     option = sys.argv[3:]
+    if option == ['--home']:
+        capture(sys.argv[1], Path(sys.argv[2]), result=True, held=True, home=True)
+        sys.exit(0)
     if len(sys.argv) < 3 or option not in ([], ['--third'], ['--flip'], ['--result'], ['--late'], ['--held']):
         raise SystemExit('dice_reference.py ROM DIRECTORY [--third|--flip|--result|--late|--held]')
     capture(sys.argv[1], Path(sys.argv[2]), option == ['--third'], option == ['--flip'],

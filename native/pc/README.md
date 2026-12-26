@@ -110,7 +110,7 @@ sélectionnées dans pc/frame_units.mk entrent dans cette partie du port.
 Le programme gx-duel.exe ouvre le premier duel depuis une capture privée
 prise avant ou après le pierre-feuille-ciseaux. Il affiche les deux
 écrans 256 × 192 à l’échelle 2. Seul un segment de la campagne est
-accessible, sans son ni sauvegarde. La comparaison avec la DS reste
+accessible, sans son, avec sauvegarde de test facultative. La comparaison avec la DS reste
 en cours. Les gestionnaires d’effets absents provoquent un arrêt explicite.
 
 Depuis native sur Fedora avec ZIG défini en chemin absolu,
@@ -1746,4 +1746,54 @@ avec les fenêtres partagées de la carte. A confirme et B annule. Les deux
 exécutables comparent leurs fichiers après chaque scénario. L'écriture
 doit avoir lieu pendant SaveGame à l'instruction 29, entre les deux
 changements de SetFold. Le test rouvre le fichier en lecture seule.
-La référence DS de cette séquence reste à mesurer.
+Le parcours intégré ci-dessous utilise la référence DS indépendante.
+
+### Retour au dortoir et reprise
+
+Depuis native, définir ROM et ZIG avec des chemins absolus, WINCC et WINAR
+comme au début de ce document. Préparer les fichiers privés du duel et les
+captures d'entrée eur-pixels selon la procédure du chapitre sur la carte.
+Les captures utilisent un dossier neuf et une copie du support vierge
+de test. Les deux premières commandes sont inutiles si la nouvelle capture
+map-ref contient déjà map-full.bin et keys.txt.
+
+```sh
+python3 -B tests/map_reference.py "$ROM" build/map-ref
+python3 -B tests/compare_map.py build/map-ref
+python3 -B tests/dice_reference.py "$ROM" build/return-eur --home
+bash tests/return_room.sh map-ref eur-pixels build/return-eur
+```
+
+La référence part du titre. Le port part de la carte Ouest avant la
+rencontre. GXM2 fournit les mêmes compteurs et l'image complète du joueur,
+avec boîte aux lettres et collection. GXM1 ne contient que les 3 108
+premiers octets. Le jeu choisit le deck, dispute le duel et lance
+SYSMSG_GOHOME après la défaite. Dans la chambre, sélectionner le lit puis
+Sauvegarder et confirmer. Le banc de tests utilise return-room.txt pour
+ces entrées. Le script EUR appelle SaveGame au compteur 91 153. La DS
+passe plusieurs rafraîchissements au même compteur pendant l'écriture.
+
+Pour essayer la fenêtre Windows sous Wine, depuis build, choisir un
+nouveau chemin privé à chaque partie. Un nom déjà utilisé est refusé.
+
+```sh
+session=$(mktemp -d session.XXXXXX)
+GX_TEST_BACKUP_NEW="$session/partie.bin" wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin map-ref/map-full.bin
+wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin "--resume-test=$session/partie.bin"
+```
+
+Utiliser uniquement les fichiers bruts de test de 256 Kio. Le second
+lancement lit un fichier existant et reprend après le choix Continuer.
+Pour sauvegarder à nouveau, définir GX_TEST_BACKUP_NEW avec un autre nom.
+Sans cette option le jeu ne dispose pas de support pour écrire et le
+gestionnaire d'erreur de lecture peut interrompre la partie.
+
+Sur les 1 114 compteurs suivant la première fenêtre de retour, 1 109
+états concordent. Les 45 paires d'images prélevées tous les 25 compteurs
+concordent pixel par pixel. Les 17 octets différents dans les parties
+jouées se répartissent entre le temps de jeu (158 rafraîchissements),
+une référence de script ARM sans propriétaire et les données utilisateur
+DWC avec leur CRC. Le test de codec séparé lit les 6 924 octets capturés
+pendant l'écriture DS et reproduit les deux blocs compressés de 1 140
+octets à l'identique. Aucun octet de la sortie DS ne sert à corriger
+la partie native.
