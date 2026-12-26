@@ -635,8 +635,8 @@ Les vues de métadonnées de sprites empruntent la mémoire du fichier.
 ### Scripts et ouverture du duel en C direct
 
 La commande script_pack.py prépare uniquement build/pc-scripts.bin
-depuis la ROM privée. Ce fichier de 267 468 octets reste local. Le lecteur
-C valide le CRC, les 5 690 sites de relocalisation et les bornes des
+depuis la ROM privée. Ce fichier de 267 596 octets reste local. Le lecteur
+C valide le CRC, les 5 694 sites de relocalisation et les bornes des
 tables avant de publier les références. Sur 83 emplacements, 81 sont actifs
 dont les deux scripts du plateau, les effets, la vue de carte et les deux
 scripts de combat. Les tests de ressources distinguent un opérande valide
@@ -858,7 +858,7 @@ La préparation vérifie maintenant chaque octet entre 020ce438 inclus et
 020e0e70 exclu dans l'image EUR décompressée. La même vérification sur
 le second script du plateau, de 020e5cc8 à 020e65ac exclu, restaure
 240 octets et 18 références dont la suite à 020e5ebc. Le CRC du paquet
-est aa5c9b65. Le test des effets de combat vérifie aussi 54 références.
+est c5daf689. Le test des effets de combat vérifie aussi 54 références.
 
 Les essais isolés chargent les tables de cartes et les deux scripts du
 plateau. Les modes 3 à 11, 13, 14, 16, 18 à 20 et 22 à 25 attendent la
@@ -973,3 +973,41 @@ La première différence observable arrive au compteur 6 (image EUR 44050).
 La référence ne couvre pas 3 à 5. À 300, le placement et la luminosité des
 cartes en main restent incorrects. Les tailles de main ne suffisent pas
 à vérifier les identifiants des cartes ou l’état complet du moteur.
+
+### Duel direct, sortie et paquets EUR
+
+Depuis native, utiliser un chemin absolu vers la ROM EUR pour ROM.
+Le fichier privé host.gxh provient du passage après pierre-feuille-ciseaux.
+La préparation ne contient aucun code du jeu. Avec MinGW et Wine ou
+les variables WINCC et WINAR définies pour Zig comme indiqué plus haut :
+
+```sh
+export RESOURCE_DIR=build SHUFFLE_SETUP=build/host.gxh
+python3 -B tests/prepare_duel.py "$ROM"
+make -j3 -f pc.mk duel-windows test test-windows
+for target in test-resources test-resources-windows; do
+    GX_TEST_DECKS=deck-output.bin make -f pc.mk "$target" &&
+    python3 -B tests/compare_decks.py "$ROM" build/deck-output.bin || exit 1
+done
+for choice in 1 second cancel; do
+    GX_TEST_RECRUIT="$choice" make -f pc.mk test-entry test-entry-windows || exit 1
+done
+for mode in 1 hold; do
+    GX_TEST_DEFEAT="$mode" make -f pc.mk test-entry test-entry-windows || exit 1
+done
+(cd build && wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin host.gxh)
+```
+
+La boucle de prévisualisation 020ce390 à 020ce420 ajoute 80 octets
+et quatre références au paquet. Relancer la préparation après mise à jour.
+Les tests comparent les 144 lignes à la table ARM9 et les 141 paquets
+aux fichiers YDC. Les lignes 56, 99 et 105 désignent deck/011.ydc,
+absent sur EUR. Deck_Load renvoie zéro sans modifier la destination.
+Ce contrôle ne remplace pas encore le passage privé des deux paquets.
+
+Rat Géant peut recruter 4358, choisir 4522 ou renoncer. En renonçant
+puis en passant, le joueur perd au douzième tour. Le mode hold maintient
+la musique 43 pour vérifier que la scène attend. Sans sortie sonore,
+0229ab6c termine le fondu, restitue les 556 octets et avance le temps.
+Le test clavier de la fenêtre sous Wine avec 52 appuis a terminé le duel
+à 15130 puis quitté à 15146. Le retour à la campagne reste à raccorder.
