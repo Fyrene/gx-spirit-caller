@@ -61,6 +61,8 @@ def audit(target, names, chain):
     providers, uses = read_objects(objects)
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
+    links/func_ov002_0228df3c links/func_ov002_0228c700 links/func_ov002_0228c81c
+    links/func_ov002_0228d9ec links/func_ov002_0228da54 func_ov002_0228db98 func_ov002_0228d898
     func_ov002_0223de04
     links/func_ov002_0223e21c links/func_ov002_0223f5b4
     links/target_write Ov002_AddTarget func_ov002_021d86fc
@@ -110,6 +112,7 @@ def audit(target, names, chain):
     aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
                'data_ov002_022cd73c': bss['data_ov002_022cd744'] - 8,
                'data_ov002_022cd524': bss['gOv002_Battle'] + 0x130,
+               'data_ov002_022cf1ac': duel + 0x40,
                'data_ov002_022ce884': bss['data_ov002_022ce288'] + 0x5fc,
                'gOv002_Battle': bss['data_ov002_022cd524'] - 0x130,
                'data_ov002_022cdc78': bss['data_ov002_022ce288'] - 0x610,
@@ -133,6 +136,8 @@ def audit(target, names, chain):
                'data_ov002_022cf180': duel + 0x14,
                'data_ov002_022cf16c': duel, 'data_ov002_022cf178': duel + 12,
                'data_ov002_022cf17c': duel + 16, 'data_ov002_022d016c': duel + 0x1000}
+    if bss['data_ov002_022cd708'] != bss['data_ov002_022cd524'] + 0x1e4:
+        raise ValueError((target, 'AI target score layout'))
     callers = selected | helpers
     needs = set().union(*(uses[obj] for obj in callers))
     # DR01 contains three contiguous token ID arrays (2, 4 and 3 u32s).
@@ -199,6 +204,9 @@ if __name__ == '__main__':
     prior = re.findall(r'^GX_PREVIOUS\((\w+)\)$', Path('pc/resolve/phases.inc').read_text(), re.M)
     phases.extend(('Start', name) for name in prior)
     chain.extend(prior)
+    linked = re.findall(r'^GX_CHOICE_LINK\((\w+)\)$', Path('pc/resolve/phases.inc').read_text(), re.M)
+    phases.extend(('Choose', name) for name in linked)
+    chain.extend(linked)
     adapters = names + [name for role, name in phases]
     if not names or sorted(adapters) != sorted(p.stem for p in Path('pc/resolve').glob('*.c')):
         raise ValueError('invalid or duplicate registry entry')
@@ -212,5 +220,24 @@ if __name__ == '__main__':
         if not re.search(r'\b' + role + '_' + name + r'\b', catalog):
             raise ValueError((role, name, 'unknown phase callback'))
     print(len(phases), 'phase adapters')
+    # Count dispatch coverage separately from behavior. A missing phase
+    # in the EUR record is intentional and requires no callback.
+    code = Path('pc/links/dispatch.c').read_text()
+    pairs = re.findall(r'\bStart_(\w+), Choose_(\w+) ', catalog)
+    if len(pairs) != 1706:
+        raise ValueError('incomplete EUR phase census')
+    bound = {'Start': set(re.findall(r'e->start == Start_(\w+)', code)),
+             'Choose': set(re.findall(r'case Choose_(\w+):', code))}
+    for role, name in phases:
+        if name in bound[role]:
+            raise ValueError((role, name, 'duplicate binding'))
+        bound[role].add(name)
+    for index, role in enumerate(('Start', 'Choose')):
+        required = {pair[index] for pair in pairs}
+        if 'None' not in bound[role] or not bound[role] <= required:
+            raise ValueError((role, 'invalid bindings'))
+        print(role, len(bound[role]) - 1, 'of', len(required) - 1)
+    print(sum(a in bound['Start'] and b in bound['Choose'] for a, b in pairs),
+          'of', len(pairs), 'rows with both phases covered')
     for target in ('host', 'win64'):
         audit(target, adapters, chain)

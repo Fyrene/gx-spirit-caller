@@ -40,6 +40,7 @@ static int check_target_write(void) {
 #include "dialog_text.h"
 #include "duel_card_tables.h"
 #include "links/slot_selection.h"
+#include "links/dispatch.h"
 #include <nitro/g2.h>
 
 static int check_pick_prompt(void) {
@@ -57,11 +58,11 @@ static int check_pick_prompt(void) {
         PcTrigger *t = &events->entries[32];
         *t = (PcTrigger){.id=0x13e9,.side=side,.slot=6,.mode=2};
         PcTrigger *old = pc_swap_list_owner(t);
-        REQUIRE(func_ov002_0223f5b4(t, 0) == 1 && !d->selectionKind);
+        REQUIRE(pc_chain_dispatch(t, NULL, 1) == 1 && !d->selectionKind);
         Ov002Slot *slot = &d->players[other].slots[2];
         slot->card = (Ov002CardWord){.id=5019,.index=3,.player=other};
         slot->active = 1;
-        REQUIRE(!func_ov002_0223f5b4(t, 0));
+        REQUIRE(!pc_chain_dispatch(t, NULL, 1));
         REQUIRE(d->selectionKind == 8 && d->selectionFilter == 0x022575c8);
         REQUIRE(pc_slot_filter(d->selectionFilter) == Ov002_EffectFitsSlot);
         REQUIRE(menu->active && menu->mode == 0 && events->second_result == 1);
@@ -81,20 +82,34 @@ static int check_pick_prompt(void) {
         REQUIRE(!memcmp(tiles, base + 64, sizeof tiles));
         d->selectionDone = 1;
         d->selectedAction = 0;
-        REQUIRE(!func_ov002_0223f5b4(t, 0) && !events->second_result && !q->count);
-        REQUIRE(!func_ov002_0223f5b4(t, 0) && !d->selectionDone);
+        REQUIRE(!pc_chain_dispatch(t, NULL, 1) && !events->second_result && !q->count);
+        REQUIRE(!pc_chain_dispatch(t, NULL, 1) && !d->selectionDone);
         d->selectionDone = 1;
         d->selectedAction = 11;
         d->selectedPlayer = other;
         d->selectedArea = 0;
         d->selectedIndex = 2;
-        REQUIRE(func_ov002_0223f5b4(t, 0) == 1);
+        REQUIRE(pc_chain_dispatch(t, NULL, 1) == 1);
         REQUIRE(Ov002_IsTargetStillThere(t, 0, NULL) && q->count == 1);
         d->records[6+other].count = 1;
         func_ov002_0223de04(t, other, 2, 6+other);
         REQUIRE(t->target_slots[1] == t->target_slots[0]);
         REQUIRE(!Ov002_IsTargetStillThere(t, 1, NULL) && q->count == 2);
         REQUIRE(q->entries[1].flags == 2 && q->entries[1].id == 6 + other);
+        /* Same field via the AI branch, two cards sharing this choice. */
+        data_ov002_022cd744[side] = 1;
+        for (unsigned id = 0x13e3; id <= 0x13e9; id += 6) {
+            *t = (PcTrigger){.id=id,.side=side,.slot=6,.mode=2};
+            *q = (PcCommandQueue){.active=1};
+            d->selectionKind = 0;
+            events->second_result = 0;
+            REQUIRE(pc_chain_dispatch(t, NULL, 1) == 1);
+            REQUIRE(!d->selectionKind && t->target_count == 1 && q->count == 1);
+            int position;
+            REQUIRE(Ov002_IsTargetStillThere(t, 0, &position));
+            REQUIRE((unsigned)position == (other | 0x200));
+        }
+        data_ov002_022cd744[side] = 0;
         pc_swap_list_owner(old);
     }
     data_ov002_022cd744[0] = controllers[0];
