@@ -174,3 +174,4 @@ frame_units += card_pool data_020be754
 frame_units += script_command script_calculate script_dispatch
 frame_units += texture_queue
 frame_units += object_update object_modes
+frame_units += geometry_state

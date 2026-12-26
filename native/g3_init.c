@@ -8,11 +8,7 @@ void MTX_Identity33_(int *m) { identity(m,9,3); }
 void MTX_Identity43_(int *m) { identity(m,12,3); }
 void MTX_Identity44_(int *m) { identity(m,16,4); }
 void G3X_InitMtxStack(void) {
-    int m[12];
-    MTX_Identity43_(m);
-    camera_identity(3);
-    camera_identity(0);
-    camera_load(2,m,12);
+    camera_reset_stacks(1);
 }
 void G3X_SetClearColor(int rgb,int alpha,short depth,int id,int fog) {
     unsigned value=(unsigned)rgb|((unsigned)alpha<<16)|((unsigned)id<<24)|(fog?0x8000:0);

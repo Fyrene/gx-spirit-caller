@@ -7,9 +7,9 @@
 static _Thread_local int projection[16],view[12],vectors[9],active_mode;
 void camera_load(int mode,const int *values,ptrdiff_t count) {
     if (mode==0 && count==16) memcpy(projection,values,sizeof projection);
-    else if (mode==2 && count==12) {
+    else if ((mode==1 || mode==2) && count==12) {
         memcpy(view,values,sizeof view);
-        memcpy(vectors,values,sizeof vectors);
+        if (mode==2) memcpy(vectors,values,sizeof vectors);
     }
     else abort();
     active_mode=mode;
@@ -69,4 +69,45 @@ void MI_Copy36B(const void *src,void *dst) {
     if (dst==camera_command_port()) { multiply(src,0x1a,3); return; }
     /* The ARM routine loads then stores three words at a time. */
     for (int i=0;i<36;i+=12) memmove((char *)dst+i,(const char *)src+i,12);
+}
+
+/* Position and direction matrices share stack indices. A mode-1 load
+ * changes only position. The projection stack has one saved matrix. */
+typedef struct { int position[12], direction[9]; } ViewSlot;
+static _Thread_local ViewSlot slots[32];
+static _Thread_local int saved_projection[16];
+static _Thread_local unsigned projection_depth, view_depth;
+
+void camera_push_projection(void) {
+    if (projection_depth) abort();
+    memcpy(saved_projection,projection,sizeof projection);
+    projection_depth=1;
+}
+void camera_restore_projection(void) {
+    if (!projection_depth) abort();
+    memcpy(projection,saved_projection,sizeof projection);
+    projection_depth=0;
+}
+void camera_store_view(unsigned slot) {
+    if (slot>=32) abort();
+    memcpy(slots[slot].position,view,sizeof view);
+    memcpy(slots[slot].direction,vectors,sizeof vectors);
+}
+void camera_restore_view(unsigned slot) {
+    if (slot>=32) abort();
+    memcpy(view,slots[slot].position,sizeof view);
+    memcpy(vectors,slots[slot].direction,sizeof vectors);
+}
+void camera_push_view(void) {
+    if (view_depth>=31) abort();
+    camera_store_view(view_depth++);
+}
+void camera_reset_stacks(int reset_projection) {
+    static const int identity[12]={4096,0,0,0,4096,0,0,0,4096};
+    camera_identity(3);
+    if (projection_depth) camera_restore_projection();
+    if (reset_projection) camera_identity(0);
+    if (view_depth) camera_restore_view(0);
+    view_depth=0;
+    camera_load(2,identity,12);
 }

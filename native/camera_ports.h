@@ -9,3 +9,11 @@ const int *camera_texture(void);
 int *camera_command_port(void);
 unsigned *camera_status_port(void);
 const int *camera_vectors(void);
+
+/* Matrix state for the native geometry pass. */
+void camera_push_projection(void);
+void camera_restore_projection(void);
+void camera_store_view(unsigned slot);
+void camera_restore_view(unsigned slot);
+void camera_push_view(void);
+void camera_reset_stacks(int reset_projection);

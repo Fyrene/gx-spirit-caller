@@ -60,6 +60,36 @@ static int check_page_image(const char *path, const u8 *tiles, const u8 *palette
 }
 #include "card_focus.h"
 #include "camera_ports.h"
+#include <nitro/g3.h>
+static int check_geometry_state(void) {
+    extern u8 host_io[8192];
+    extern void func_0208e890(void);
+    int projection[16] = {7}, position[12] = {31}, direction[12] = {65};
+    camera_load(0, projection, 16);
+    camera_push_projection();
+    camera_identity(0);
+    host_io[0x440] = 2;
+    G3_LoadMtx43(direction);
+    host_io[0x440] = 1;
+    G3_LoadMtx43(position);
+    camera_store_view(5);
+    camera_push_view();
+    host_io[0x61] = 0x35;
+    memset(host_io + 0x4a4, 0xff, 12);
+    func_0208e890();
+    CHECK(host_io[0x61] == 5 && read32(host_io + 0x440) == 2 && read32(host_io + 0x4a4) == 0x1f0080);
+    CHECK(!read32(host_io + 0x4a8) && !read32(host_io + 0x4ac));
+    CHECK(!memcmp(projection, camera_projection(), 64) && camera_view()[0] == 4096 &&
+          camera_vectors()[4] == 4096);
+    camera_restore_view(5);
+    CHECK(!memcmp(position, camera_view(), 48) && !memcmp(direction, camera_vectors(), 36));
+    func_0208e890();
+    CHECK(!memcmp(projection, camera_projection(), 64));
+    G3X_InitMtxStack();
+    CHECK(camera_projection()[0] == 4096 && camera_projection()[15] == 4096);
+    puts("Geometry reset preserves projection, separates position and vector loads OK");
+    return 0;
+}
 static int check_focus_layers(void) {
     extern u8 host_io[8192];
     memset(host_io + 12, 255, 4);
@@ -633,6 +663,7 @@ int main(int argc, char **argv) {
     CHECK(!check_tracks());
     CHECK(!check_pool());
     CHECK(!check_commands());
+    CHECK(!check_geometry_state());
     CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
     printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
            "banks, portraits, timers and phases OK\n",
