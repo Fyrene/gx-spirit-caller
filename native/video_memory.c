@@ -239,3 +239,27 @@ unsigned char *pc_main_bg_slot(unsigned slot) {
     return host_vram+(mask==16?0x80000:0x90000)+slot*8192;
 }
 #endif
+
+#ifdef GX_DIRECT
+void GX_LoadOBJPltt(const void *src,unsigned offset,unsigned bytes) {
+    MIi_CpuCopyFast(src,range(host_palette+0x200,512,offset,bytes),bytes);
+}
+void GXS_LoadOBJPltt(const void *src,unsigned offset,unsigned bytes) {
+    MIi_CpuCopyFast(src,range(host_palette+0x600,512,offset,bytes),bytes);
+}
+static int loading_sub_obj;
+void func_0208f284(void) {
+    if (loading_sub_obj || (*control(8)&0x87)!=0x83) abort();
+    loading_sub_obj=256;
+    GX_SetBankForLCDC(loading_sub_obj);
+}
+void GXS_LoadOBJExtPltt(const void *src,unsigned offset,unsigned bytes) {
+    if (!loading_sub_obj) abort();
+    MIi_CpuCopyFast(src,range(extended_obj[1],sizeof extended_obj[1],offset,bytes),bytes);
+}
+void func_0208f1c4(void) {
+    if (!loading_sub_obj) abort();
+    GX_SetBankForSubOBJExtPltt(loading_sub_obj);
+    loading_sub_obj=0;
+}
+#endif

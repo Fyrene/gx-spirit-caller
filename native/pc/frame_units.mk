@@ -222,3 +222,4 @@ frame_units += game_text menu/result Palette_MakeGradient data_ov002_022ca528
 frame_units += menu/open
 frame_units += menu/list menu/list_focus
 frame_units += sprite_image data/data_020c68f8 data/data_020c68fc
+frame_units += sprite_palette sprite_data data/data_020c6958

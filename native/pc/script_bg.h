@@ -34,3 +34,5 @@ int func_02028238(PcScriptBg *, int, int);
 int func_020278dc(PcScriptBg *, const PcBgInput *);
 int func_02027e44(PcScriptBg *);
 int pc_update_bg(PcScriptBg *, const PcScriptPools *);
+unsigned short *pc_fade_colors(const unsigned short *, unsigned, int, int, int);
+void pc_read_palette(unsigned short *, unsigned, const unsigned char *);

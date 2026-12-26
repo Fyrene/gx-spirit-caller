@@ -29,25 +29,30 @@ int func_0202813c(PcScriptBg *o, const void *src, unsigned offset, unsigned byte
     }
     return 1;
 }
-int func_0202838c(PcScriptBg *o) {
-    unsigned count = (!o->loaded || o->input.colors == 1) ? 256 : 16;
+unsigned short *pc_fade_colors(const unsigned short *palette, unsigned count, int amount,
+                               int duration, int step) {
     unsigned short *out = Task_PostLocked(count * 2, 4, 0);
-    int half = o->duration / 2;
+    int half = duration / 2;
     if (half <= 0)
         abort();
-    int phase = o->counter > half ? o->duration - o->counter : o->counter;
-    int amount = abs(o->value);
-    int white = o->value >= 0 ? amount * 31 : 0;
+    int phase = step > half ? duration - step : step;
+    int white = amount >= 0 ? amount * 31 : 0;
+    amount = abs(amount);
     for (unsigned i = 0; i < count; i++) {
         unsigned color = 0;
         for (int shift = 0; shift <= 10; shift += 5) {
-            int channel = (o->palette[i] >> shift) & 31;
+            int channel = (palette[i] >> shift) & 31;
             int target = (channel * (16 - amount) + white) / 16;
             int value = (target * phase + channel * (half - phase)) / half;
             color |= (value & 31) << shift;
         }
         out[i] = color;
     }
+    return out;
+}
+int func_0202838c(PcScriptBg *o) {
+    unsigned count = (!o->loaded || o->input.colors == 1) ? 256 : 16;
+    unsigned short *out = pc_fade_colors(o->palette, count, o->value, o->duration, o->counter);
     func_0202813c(o, out, o->loaded ? o->input.palette : 0, count * 2);
     Task_InvokeLocked(out);
     if (++o->counter >= o->duration)
