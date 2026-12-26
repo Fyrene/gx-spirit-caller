@@ -1,8 +1,9 @@
 #include "script_player.h"
 #include "chain.h"
 /* Exercise the production C modules against unmodified readers and
- * writers from overlay 2, with a separate test-owned duel state. */
+ * writers from overlay 2, with the shared duel state. */
 #include "../pc/duel.h"
+#include "../pc/deck_write.h"
 #include "activation.h"
 #include "duel_trigger.h"
 #include "board_message.h"
@@ -16,8 +17,8 @@ DuelCardTables *gCardData;
 #include <stdio.h>
 #include <stdlib.h>
 
-Ov002Duel data_ov002_022cf16c;
-struct { int mode, player; } data_ov002_022cd73c;
+extern int check_duel_storage(void);
+extern struct { int mode, player; } data_ov002_022cd73c;
 
 extern void func_ov002_022592b8(int kind);
 extern int func_ov002_0225929c(void);
@@ -195,11 +196,10 @@ static void check_activation(void)
     CHECK(pc_can_activate(&duel, &active, &inner, NULL, NULL, NULL));
 }
 
-/* Test-owned board and XYZ tables. The actual position and message
+/* Test-owned XYZ tables with the common board. The actual position and message
  * routines run against both sides with nonzero hand scroll. */
 short data_ov002_022ccc5c[16][3], data_ov002_022ccc5e[16][3], data_ov002_022ccc60[16][3];
-_Alignas(8) char data_ov002_022d17f0[2*0xcc], data_ov002_022d1910[0x100];
-_Alignas(8) char data_ov002_022d1410[0x400];
+extern char data_ov002_022d17f0[];
 static void *closed;
 static void record_close(void *effect) { closed = effect; }
 
@@ -236,6 +236,20 @@ static void check_board_message(void)
 int main(void)
 {
     CHECK(sizeof(void *)==8);
+    int storage_error=check_duel_storage();
+    if (storage_error) fprintf(stderr,"storage_check.c line %d\n",storage_error);
+    CHECK(!storage_error);
+    for (int side=0;side<2;side++) {
+        Ov002CardWord card={.id=4350,.player=side};
+        Ov002Player *player=&data_ov002_022cf16c.players[side];
+        CHECK((uintptr_t)&card>UINT32_MAX);
+        Ov002_AddToExtraDeck(side,&card);
+        Ov002_PutOnBottomOfDeck(side,&card);
+        CHECK(player->deckCount==1 && player->extraCount==1);
+        CHECK(!memcmp(player->deck,&card,sizeof card));
+        CHECK(!memcmp(player->extra,&card,sizeof card));
+    }
+    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
     check_materials();
     check_targets();
     check_control_sample();

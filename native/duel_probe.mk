@@ -42,7 +42,7 @@ shared-inventory: build/affine.inc fixture layouts build/screen-abi/func_ov002_0
 
 inventory: fixture
 	python3 -Bu duel_audit.py --out build/duel34 --zig "$(ZIG)" --closure --sdk-support host_fx.c --support matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c
-common += tests/duel_storage.c build/duel_storage.S $(addprefix ../src/overlay002/,$(addsuffix .c,func_ov002_021ae7b8 func_ov002_0229cd5c Ov002_CountInGrave Ov002_CopyCardWord Ov002_PutOnTopOfDeck))
+common += tests/duel_storage.c tests/storage_view.c build/duel_storage.S $(addprefix ../src/overlay002/,$(addsuffix .c,func_ov002_021ae7b8 func_ov002_0229cd5c Ov002_CountInGrave Ov002_CopyCardWord Ov002_PutOnTopOfDeck))
 common += fit_handler.c build/selection-pair.c build/width-abi/Ov002_EffectFitsSlot.c build/width-abi/func_ov002_0225764c.c $(addprefix build/slot-abi/,Ov002_CountFittingSlotsOf.c Ov002_FitsSlotDesertSunlight.c Ov002_FitsSlotMindHaxorz.c Ov002_FitsSlotBlastHeldByATribute.c)
 
 camera = build/matrix_commands.c matrix_copy.c camera_ports.c build/camera_scene.c build/G3i_OrthoW_.c build/G3i_PerspectiveW_.c build/G3i_LookAt_.c
