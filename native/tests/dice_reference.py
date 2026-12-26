@@ -6,7 +6,7 @@ import numpy as np
 from door_reference import START, reference, walk_keys
 
 
-def capture(rom, directory, third=False, flip=False, result=False, late=False):
+def capture(rom, directory, third=False, flip=False, result=False, late=False, held=False):
     flip = flip or result
     out = directory.resolve()
     out.mkdir()
@@ -40,6 +40,8 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False):
     rows, sent = [], []
     flips = []
     returns = []
+    samples = []
+    holds = []
     index = 0
     previous = -1
 
@@ -54,6 +56,16 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False):
 
         def word(addr):
             return ctypes.c_uint32.from_address(ram + addr).value
+
+        if result and t >= 74000:
+            # EUR gKeys + 0x50 aliases SharedState + 0xb50. Snapshot
+            # after physical display ticks, including duplicate counters.
+            address = 0x104bac + 0x50
+            keys = [ctypes.c_uint16.from_address(ram + address + 2*i).value
+                    for i in range(7)]
+            samples.append((t, word(0x197434), word(0x1040e4), *keys))
+            if t % 1000 == 0:
+                print('pad trace', t, len(samples), flush=True)
 
         if result and t >= 87000:
             shared, save = 0x1040ac, 0x104f4c
@@ -74,6 +86,12 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False):
         if index < len(controls) and update + 1 >= controls[index][0]:
             at, key = controls[index]
             events[tick + 1] = (key, 0, 0, 0)
+            if held and at > 30000:
+                # A separate physical-duration experiment. Never change the
+                # start of the pulse or infer acceptance from the pad event.
+                for delta in (1, 2):
+                    events[tick + 1 + delta] = (key, 0, 0, 0)
+                    holds.append((at + delta, key, t + 1 + delta))
             sent.append((at, key, t + 1, update))
             index += 1
         base = 0x2cf16c
@@ -112,13 +130,16 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False):
     if flip:
         np.savetxt(out / 'flip.txt', flips, fmt='%d')
     if result:
+        if held:
+            np.savetxt(out / 'holds.txt', holds, fmt='%d')
         np.savetxt(out / 'return.txt', returns, fmt='%d')
+        np.savetxt(out / 'keys.txt', samples, fmt='%d')
     print(len(rows), len(sent), rows[-1])
 
 
 if __name__ == '__main__':
     option = sys.argv[3:]
-    if len(sys.argv) < 3 or option not in ([], ['--third'], ['--flip'], ['--result'], ['--late']):
-        raise SystemExit('dice_reference.py ROM DIRECTORY [--third|--flip|--result|--late]')
+    if len(sys.argv) < 3 or option not in ([], ['--third'], ['--flip'], ['--result'], ['--late'], ['--held']):
+        raise SystemExit('dice_reference.py ROM DIRECTORY [--third|--flip|--result|--late|--held]')
     capture(sys.argv[1], Path(sys.argv[2]), option == ['--third'], option == ['--flip'],
-            option in (['--result'], ['--late']), option == ['--late'])
+            option in (['--result'], ['--late'], ['--held']), option == ['--late'], option == ['--held'])

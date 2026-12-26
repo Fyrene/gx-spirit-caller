@@ -222,9 +222,11 @@ static int check_duel_entry(const char *path) {
             CHECK(!play_map_result(duel, match));
     }
     if (match) {
+        trace_return();
         CHECK(pc_resume_campaign() && !pc_result_ready());
         CHECK(pc_scene_mode() == 4 && pc_current_scene() == Ov011_RunMapScene);
         CHECK(!gSharedState.step && gSharedState.result == 1 && gSharedState.choice == 2);
+        trace_return();
     }
     if (!match)
         CHECK(pc_end_duel());
@@ -250,6 +252,8 @@ static int check_duel_entry(const char *path) {
         for (int tick = 0; tick < 120; ++tick) {
             size_t bad = 0;
             CHECK(pc_scene_mode() == 4 && gSharedState.step == (tick < 2 ? tick : 2));
+            if (tick < 3 || tick == 119)
+                trace_return();
             if (tick < 3 || tick == 119)
                 fprintf(stderr, "resume %d mode %d step %d frame %d\n", tick, pc_scene_mode(),
                         gSharedState.step, gSharedState.frame);

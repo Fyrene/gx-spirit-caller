@@ -1,10 +1,31 @@
 /* Continue the West encounter through the result, using pad inputs only. */
+#include "controls.h"
+#include "story_scene.h"
+
+/* EUR trace boundary only. The save's stack depth follows eight records. */
+static void trace_return(void) {
+    if (!getenv("GX_RESULT_TRACE"))
+        return;
+    extern char *GetSystemWork(void);
+    const unsigned char *system = (const unsigned char *)GetSystemWork();
+    fprintf(stderr, "transition %d %d %d %d %d %d %d %u %u %u\n",
+            gSharedState.frame, pc_scene_mode(), gSharedState.step, gSharedState.duelResult,
+            gSharedState.duelStep, gSharedState.result, gSharedState.choice,
+            read32((const unsigned char *)&gSave + 0xa38), read32(system + 0x8d0),
+            gSharedState.random);
+}
+
 static int play_map_result(Ov002Duel *d, const char *path) {
     FILE *stream = fopen(path, "r");
     CHECK(stream);
     int tick = 30000, next, finished = 0;
     unsigned keys;
     const char *late = getenv("GX_RESULT_LATE");
+    const char *duration = getenv("GX_RESULT_HELD");
+    int held = duration && !strcmp(duration, "1");
+    int release = 0;
+    unsigned previous = 0;
+    CHECK(!(held && late && !strcmp(late, "1")));
     while (!finished && fscanf(stream, "%d %u", &next, &keys) == 2) {
         if (late && !strcmp(late, "1") && next == 40000) {
             CHECK(keys == 2);
@@ -12,8 +33,20 @@ static int play_map_result(Ov002Duel *d, const char *path) {
         }
         CHECK(next > tick && next <= 60000 && keys <= 1023);
         while (!finished && tick < next) {
-            unsigned pad = ++tick == next ? keys : 0;
+            ++tick;
+            if (tick == next) {
+                CHECK(tick >= release);
+                previous = keys;
+                release = tick + (held ? 3 : 1);
+            }
+            unsigned pad = tick < release ? previous : 0;
             finished = pc_duel_step(pad, 0, 0, 0);
+            if (getenv("GX_RESULT_TRACE")) {
+                PcKeys sample = pc_read_keys();
+                fprintf(stderr, "sample %d %d %u %u %u %u %u %u %u\n", tick, gSharedState.frame,
+                        sample.previous, sample.current, sample.pressed, sample.repeat, sample.rapid,
+                        sample.repeat_count, sample.rapid_count);
+            }
             if (pad || finished || getenv("GX_RESULT_TRACE"))
                 fprintf(stderr, "result %d %u turn %u phase %u sel %d/%d id %d LP %u/%u step %d winner %d\n",
                         tick, pad, d->turnCount, d->phase, d->selectionKind, d->selectionActive,

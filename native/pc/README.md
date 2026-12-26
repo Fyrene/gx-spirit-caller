@@ -42,6 +42,15 @@ Avec les en-têtes PC, la compilation stricte de ov018_title.c signale
 l’allocateur et les pointeurs de texte et de tuiles, ainsi qu’à remplacer
 les accès directs aux registres vidéo.
 
+Le test test-resources ouvre également les banques NCER françaises
+du menu et la banque européenne du tourbillon. Le lecteur commun
+pc_cell_parts valide les offsets et les longueurs avant de prêter
+une vue sur les éléments de sprite. Les quatre cellules du menu
+totalisent 13 éléments. Les 44 cellules du tourbillon en ont 1 537.
+La limite de 32 éléments reste locale au dessin des animations de
+la carte et des scripts. Le test vérifie les lectures tronquées et
+la libération des deux banques. Le rendu du titre reste à réaliser.
+
 ## Contrôles isolés de la carte et du script EUR
 
 Depuis native, après préparation des ressources et des captures indiquée
@@ -1380,7 +1389,7 @@ avec rendu. L’application Win32 utilise la même reprise. La vérification
 ci-dessous passe par le contrôleur C sous Linux et Wine. La sauvegarde
 reste en mémoire.
 
-Depuis native avec les variables GXM1, lancer les deux essais séparément.
+Depuis native avec les variables GXM1, lancer ces trois essais.
 La seconde séquence retarde uniquement la touche B de 40 000 à 40 005.
 Les traces détaillées des deux cibles doivent rester séparées dans le
 journal grâce à la synchronisation de sortie de GNU Make.
@@ -1389,22 +1398,41 @@ journal grâce à la synchronisation de sortie de GNU Make.
 export GX_CONTINUE_KEYS=../tests/map-dice.txt GX_AFTER_DICE=../tests/map-third.txt
 export GX_FLIP_KEYS=../tests/map-flip.txt GX_MAP_RESULT=../tests/map-result.txt
 export GX_RESULT_TRACE=1
-for k in 0 1; do
+for k in 0 1 2; do
     option=--result
-    if test "$k" = 1; then option=--late; fi
+    late=0
+    held=0
+    if test "$k" = 1; then option=--late; late=1; fi
+    if test "$k" = 2; then option=--held; held=1; fi
     python3 -B tests/dice_reference.py "$ROM" "build/ref-$k" "$option" || exit 1
-    GX_RESULT_LATE=$k make -j3 --output-sync=target -f pc.mk test-entry test-entry-windows >"build/match-$k.log" 2>&1 || exit 1
+    GX_RESULT_LATE=$late GX_RESULT_HELD=$held make -j3 --output-sync=target -f pc.mk test-entry test-entry-windows >"build/match-$k.log" 2>&1 || exit 1
     python3 -B tests/compare_result.py "build/ref-$k" "build/match-$k.log" || exit 1
 done
 unset GX_CONTINUE_KEYS GX_AFTER_DICE GX_FLIP_KEYS GX_MAP_RESULT GX_RESULT_TRACE
 ```
 
-Les deux variantes sur PC terminent le duel au compteur 46 029,
+Les trois variantes sur PC terminent le duel au compteur 46 029,
 avec 0 et 8 400 PV. La première séquence sur DS reste au tour
 d’indice 28 avec 700 PV. Le compteur 40 000 présente deux états
 successifs sur DS. À 40 623, le PC passe au tour 27 avant la DS.
 Le comparateur affiche les divergences et vérifie l’identité Linux/Wine
 et les touches, sans exiger une parité DS encore absente.
+
+Les observations en fin d’image montrent que les impulsions brèves
+peuvent manquer dans la mémoire des touches de la DS. À 40 000, B
+est présent. Les deux appuis sur Droite à 40 060 et 40 120 sont absents.
+Dans le deuxième essai, B manque à 40 005 et les deux directions
+sont présentes. Une lecture en fin d’image peut manquer un état
+transitoire du moteur.
+
+Le troisième essai maintient chaque touche trois images physiques sur DS
+et trois mises à jour sur PC à partir de map-result.txt. Les instants
+d’envoi initiaux restent inchangés. La défaite intervient à 46 029
+sur les deux plateformes. Sur 15 708 compteurs communs, 15 632 concordent
+pour les sept champs observés. Le comparateur vérifie dix valeurs à six
+instants de l’horloge, dont le passage du mode 52 au mode 4 à 90 154,
+la profondeur de pile 2 puis 1 et la nouvelle graine 24 618. Il ne
+compare pas encore les pixels de la carte au retour.
 
 
 Retournement après attaque
