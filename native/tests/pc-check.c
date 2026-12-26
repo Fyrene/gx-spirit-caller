@@ -1,6 +1,6 @@
 /* Exercise the production C modules against unmodified readers and
  * writers from overlay 2, with a separate test-owned duel state. */
-#include "duel.h"
+#include "../pc/duel.h"
 #include "activation.h"
 #include "duel_trigger.h"
 #include "board_message.h"
