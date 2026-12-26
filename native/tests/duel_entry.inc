@@ -1,5 +1,19 @@
 #include "duel_video.h"
 #include "controls.h"
+#include "mesh.h"
+typedef struct {
+    unsigned count[2], hash;
+} FaceStats;
+static int record_face(void *arg, const PcFace *f) {
+    FaceStats *stats = arg;
+    if (f->count != 3 && f->count != 4)
+        return 0;
+    stats->count[f->count - 3]++;
+    for (unsigned i = 0; i < f->count; i++)
+        for (int j = 0; j < 4; j++)
+            stats->hash = (stats->hash ^ (unsigned)f->vertex[i].clip[j]) * 16777619u;
+    return 1;
+}
 extern int func_ov002_0229a98c(void);
 extern int data_ov002_022ce950[];
 extern int Card_GetAttack(int), Card_GetDefence(int);
@@ -29,6 +43,7 @@ static int check_duel_entry(const char *path) {
     int delay = getenv("GX_DELAY_DRAW") ? 17 : 0;
     size_t next = 0;
     int draw = 0, summoned = 0, ai = 0, returned = 0, target = 0, hit = 0, resolved = 0;
+    FaceStats stats = {0};
     extern unsigned char host_vram[], host_tex_palette[];
     PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
     unsigned formats = 0, hash = 2166136261u;
@@ -41,6 +56,13 @@ static int check_duel_entry(const char *path) {
         CHECK(!func_ov002_0229a98c());
         CHECK(pc_geometry_front());
         const PcGeometryFrame *front = pc_geometry_front();
+        size_t bad;
+        if (!pc_mesh(front, record_face, &stats, &bad)) {
+            fprintf(stderr, "mesh tick %d word %zu op %x\n", i, bad,
+                    bad < front->length ? front->words[bad] : 0);
+            return 1;
+        }
+
         for (size_t batch = 0; batch < front->count; batch++) {
             const PcGeometryBatch *b = &front->batches[batch];
             unsigned fmt = (b->texture >> 26) & 7;
@@ -49,8 +71,8 @@ static int check_duel_entry(const char *path) {
             formats |= 1u << fmt;
             int w = 8 << ((b->texture >> 20) & 7), h = 8 << ((b->texture >> 23) & 7);
             for (int j = 0; j < 3; j++) {
-                int s = j == 0 ? 0 : j == 1 ? w/2 : w-1;
-                int t = j == 0 ? 0 : j == 1 ? h/2 : h-1;
+                int s = j == 0 ? 0 : j == 1 ? w / 2 : w - 1;
+                int t = j == 0 ? 0 : j == 1 ? h / 2 : h - 1;
                 PcTexel texel;
                 CHECK(pc_texel(memory, b->texture, b->palette, s, t, &texel));
                 hash ^= texel.rgb555 | ((unsigned)texel.alpha << 16);
@@ -85,6 +107,8 @@ static int check_duel_entry(const char *path) {
         while (func_02010b08() || func_0200c594())
             CHECK(++n < 512);
     }
+    printf("triangles %u quads %u clip %08x\n", stats.count[0], stats.count[1], stats.hash);
+    CHECK(stats.count[0] && stats.count[1]);
     printf("texture probes %zu formats %x hash %08x\n", samples, formats, hash);
     CHECK(formats == 0x76);
     printf("delay %d draw %d summon %d AI %d return %d target %d damage step %d resumed %d\n", delay,

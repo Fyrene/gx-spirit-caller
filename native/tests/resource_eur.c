@@ -152,6 +152,7 @@ static int check_text_layers(void) {
 #include "card_model.h"
 #include "model_instance.h"
 #include "texels.inc"
+#include "mesh.inc"
 static int check_texture_queue(void) {
     extern u8 host_io[8192], host_vram[0xa4000], host_tex_palette[65536];
     CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
@@ -1716,6 +1717,7 @@ int main(int argc, char **argv) {
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     CHECK(!check_texture_queue());
     CHECK(!check_texels());
+    CHECK(!check_mesh());
     CHECK(!check_tracks());
     CHECK(!check_draw());
     CHECK(!check_shared_commands());
