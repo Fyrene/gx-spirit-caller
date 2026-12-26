@@ -14,7 +14,9 @@
 #undef GX_CHAIN
 
 #define GX_PHASE(role, name) int pc_call_##name(PcTrigger *);
+#define GX_PREVIOUS(name) int pc_call_##name(PcTrigger *, PcTrigger *);
 #include "resolve/phases.inc"
+#undef GX_PREVIOUS
 #undef GX_PHASE
 
 void func_ov002_0226af38(int, int, int);
@@ -63,7 +65,9 @@ int pc_chain_dispatch(PcTrigger *card, PcTrigger *previous, int second) {
 #define GX_PHASE(role, name) GX_##role(name)
 #define GX_Start(name) case Start_##name: return pc_call_##name(card);
 #define GX_Choose(name)
+#define GX_PREVIOUS(name) case Start_##name: return pc_call_##name(card, previous);
 #include "resolve/phases.inc"
+#undef GX_PREVIOUS
 #undef GX_Start
 #undef GX_Choose
 #undef GX_PHASE
@@ -74,7 +78,9 @@ int pc_chain_dispatch(PcTrigger *card, PcTrigger *previous, int second) {
 #define GX_PHASE(role, name) GX_##role(name)
 #define GX_Start(name)
 #define GX_Choose(name) case Choose_##name: return pc_call_##name(card);
+#define GX_PREVIOUS(name)
 #include "resolve/phases.inc"
+#undef GX_PREVIOUS
 #undef GX_Start
 #undef GX_Choose
 #undef GX_PHASE

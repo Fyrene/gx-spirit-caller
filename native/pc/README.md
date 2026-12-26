@@ -1437,11 +1437,17 @@ couvrent le refus sans offrande, l’annulation et la sélection du monstre
 4366 après huit niveaux offerts. La pose sur le terrain reste à vérifier.
 
 Les 608 résolveurs sur 608 sont enregistrés. Pour les étapes précédentes,
-28 débuts sur 125 et 6 choix sur 74 sont raccordés à ce stade.
+50 débuts sur 125 et 14 choix sur 74 sont raccordés à ce stade.
 Le premier lot de 30 fonctions reprend les unités C entières.
 Les tests passent par la table EUR pour les deux camps. Ils vérifient
 notamment le choix du joueur de Mooyan Curry et, pour Clay Charge,
 les commandes de retournement avant et après les 30 temps d’attente.
+Le deuxième lot associe 11 unités inchangées et 19 adaptées. Il vérifie
+les coûts de 1 000, 2 000 et 3 500 points, la transmission de la valeur
+du maillon précédent pour Serial Spell et les cibles des deux joueurs.
+Les cinq premières cibles sont dans le déclencheur. À la sixième,
+Ov002_AddTarget enregistre le curseur de la liste circulaire. Le test
+contrôle cette transition et le rejet des copies devenues obsolètes.
 Les autres débuts et choix provoquent toujours un arrêt explicite.
 Pour inventorier ces deux groupes, passer Start ou Choose à
 tests/ast/resolver_graph.py avec les objets de référence disponibles.

@@ -1,0 +1,31 @@
+#include "../../../src/overlay002/ov002_core.h"
+
+typedef unsigned short u16;
+
+extern int func_ov002_021f3458(struct Ov002Self *self);
+extern int func_ov002_021f4a84(struct Ov002Self *self, void *arg1);
+extern int check_func_ov002_021ff3bc(void *, void *);
+extern void Ov002_QueueLoseLifePointsAsCost(int a, int b);
+
+int Ov002_StartForestGuardGreenBaboon(struct Ov002Self *self, void *arg1) {
+    u16 s2 = *(u16 *)((char *)self + 2);
+    unsigned int xorval = self->b0 ^ (((unsigned int)s2 << 17) >> 31);
+
+    int called = func_ov002_021f3458(self);
+
+    if (check_func_ov002_021ff3bc(self, arg1) == 0)
+        return -1;
+
+    int off = (xorval & 1) * 0x868;
+    int count = *(int *)((char *)data_ov002_022cf16c + off);
+    if (count <= called)
+        return -1;
+
+    int r = func_ov002_021f4a84(self, arg1);
+    if (r == 1)
+        Ov002_QueueLoseLifePointsAsCost(xorval, called);
+    return r;
+}
+
+#include "adapter.h"
+GX_RECORDS(Ov002_StartForestGuardGreenBaboon, 0)

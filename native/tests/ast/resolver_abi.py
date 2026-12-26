@@ -108,6 +108,7 @@ def audit(target, names, chain):
     aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
                'data_ov002_022cd73c': bss['data_ov002_022cd744'] - 8,
                'data_ov002_022cd524': bss['gOv002_Battle'] + 0x130,
+               'data_ov002_022ce884': bss['data_ov002_022ce288'] + 0x5fc,
                'gOv002_Battle': bss['data_ov002_022cd524'] - 0x130,
                'data_ov002_022cdc78': bss['data_ov002_022ce288'] - 0x610,
                'data_ov002_022cdc88': bss['data_ov002_022ce288'] - 0x600,
@@ -193,6 +194,9 @@ if __name__ == '__main__':
     names.extend(chain)
     phases = re.findall(r'^GX_PHASE\((Start|Choose), (\w+)\)$',
                         Path('pc/resolve/phases.inc').read_text(), re.M)
+    prior = re.findall(r'^GX_PREVIOUS\((\w+)\)$', Path('pc/resolve/phases.inc').read_text(), re.M)
+    phases.extend(('Start', name) for name in prior)
+    chain.extend(prior)
     adapters = names + [name for role, name in phases]
     if not names or sorted(adapters) != sorted(p.stem for p in Path('pc/resolve').glob('*.c')):
         raise ValueError('invalid or duplicate registry entry')
