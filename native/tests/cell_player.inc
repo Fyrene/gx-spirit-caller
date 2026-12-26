@@ -1,4 +1,5 @@
 #include "script_providers.h"
+#include "cell_oam.h"
 static int check_cells(void) {
     extern unsigned char host_oam[];
     extern int data_02191e30[2];
@@ -15,6 +16,22 @@ static int check_cells(void) {
         for (unsigned i = 0; i < n; ++i) {
             CHECK(pc_cell_parts(bank, i, &cell));
             total += cell.count;
+            Sprite obj[129];
+            memset(obj, 0xa5, sizeof obj);
+            CHECK(cell.count <= 128);
+            CHECK(pc_cell_oams(obj, 0, cell, 0, 0) == 0);
+            CHECK(obj[0].attr01 == 0xa5a5a5a5u);
+            CHECK(pc_cell_oams(obj, 32, cell, 0, 0) == (cell.count < 32 ? cell.count : 32));
+            CHECK(obj[32].attr01 == 0xa5a5a5a5u);
+            CHECK(pc_cell_oams(obj, 128, cell, 128 * 4096 - 2048, -2049) == cell.count);
+            CHECK(obj[cell.count].attr01 == 0xa5a5a5a5u);
+            for (unsigned j = 0; j < cell.count; ++j) {
+                unsigned short original[3];
+                memcpy(original, cell.data + 6 * j, 6);
+                CHECK((obj[j].attr01 & 65535) == ((original[0] & 0xff00) | ((original[0] - 1) & 255)));
+                CHECK((obj[j].attr01 >> 16) == ((original[1] & 0xfe00) | ((original[1] + 128) & 511)));
+                CHECK(obj[j].attr2 == original[2] && obj[j].affine == 0xa5a5);
+            }
             if (cell.count) {
                 PcSpriteData truncated = bank;
                 truncated.bytes = (unsigned)(cell.data - bank.data) + cell.count * 6 - 1;

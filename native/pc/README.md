@@ -50,6 +50,11 @@ totalisent 13 éléments. Les 44 cellules du tourbillon en ont 1 537.
 La limite de 32 éléments reste locale au dessin des animations de
 la carte et des scripts. Le test vérifie les lectures tronquées et
 la libération des deux banques. Le rendu du titre reste à réaliser.
+La conversion non affine pc_cell_oams est commune aux scripts et au
+test du titre. Elle conserve l'ordre des éléments du fichier, arrondit
+les coordonnées au pixel et préserve le quatrième mot de chaque entrée
+OAM pour la matrice. Le test vérifie les capacités 0, 32 et 128 sur
+les deux banques, avec des décalages fractionnaires positifs et négatifs.
 
 ## Contrôles isolés de la carte et du script EUR
 

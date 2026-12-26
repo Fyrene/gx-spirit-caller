@@ -1,5 +1,6 @@
 #include "script_sprite.h"
 #include "cell_set.h"
+#include "cell_oam.h"
 #include "resources.h"
 #include "game/scene2d.h"
 #include <nitro/gx_load.h>
@@ -198,6 +199,22 @@ int pc_cell_parts(PcSpriteData cells, unsigned index, PcCellParts *out) {
     return 1;
 }
 
+/* Translation commutes with wrapping to the 9/8-bit hardware coordinates.
+ * Round once in unsigned arithmetic, including negative half pixels. */
+unsigned pc_cell_oams(Sprite *out, unsigned capacity, PcCellParts cell, int x, int y) {
+    unsigned count = cell.count < capacity ? cell.count : capacity;
+    unsigned dx = ((unsigned)x + 2048) >> 12;
+    unsigned dy = ((unsigned)y + 2048) >> 12;
+    for (unsigned i = 0; i < count; ++i) {
+        const u8 *part = cell.data + 6 * i;
+        unsigned attr = word(part);
+        out[i].attr01 = (attr & 0xfe00ff00u) | ((attr + dy) & 255) |
+                        ((((attr >> 16) + dx) & 511) << 16);
+        out[i].attr2 = half(part + 4);
+    }
+    return count;
+}
+
 /* SpriteList_AddAnimation with the non-affine arguments supplied by
  * 02029a88. The vertical test uses the original signed cell offset before
  * element translation. A cell contributes at most 32 parts in reverse. */
@@ -206,10 +223,8 @@ static Sprite *add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int 
     PcCellParts cell;
     if (!pc_cell_parts(a->cells, index, &cell))
         abort();
-    unsigned count = cell.count;
-    const u8 *parts = cell.data;
-    if (count > 32)
-        count = 32;
+    Sprite parts[32];
+    unsigned count = pc_cell_oams(parts, 32, cell, 0, 0);
     int dx = 0, dy = 0;
     if (translate && a->type) {
         int k = a->type == 2 ? 4 : 12;
@@ -222,18 +237,18 @@ static Sprite *add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int 
     unsigned palette = o->set.palette >> (o->set.palette >= 512 ? 9 : 5);
     Sprite *last = NULL;
     while (count) {
-        const u8 *part = parts + 6 * --count;
-        int y = origin_y + (signed char)part[0];
+        const Sprite *part = &parts[--count];
+        int y = origin_y + (signed char)part->attr01;
         if (translate && (y <= -64 || y >= 192))
             continue;
-        int x = origin_x + half(part + 2);
+        int x = origin_x + (int)(part->attr01 >> 16);
         Sprite *s = SpriteList_Add(engine, o->slot);
         if (!s)
             abort();
         last = s;
-        s->attr01 = (word(part) & 0xfe00e300u) | ((y + dy) & 255) | ((unsigned)((x + dx) & 511) << 16) |
+        s->attr01 = (part->attr01 & 0xfe00e300u) | ((y + dy) & 255) | ((unsigned)((x + dx) & 511) << 16) |
                     ((unsigned)o->blend << 10);
-        unsigned attr = half(part + 4);
+        unsigned attr = part->attr2;
         s->attr2 = ((attr + tile) & 1023) | ((o->priority & 3) << 10) |
                    ((((attr >> 12) + palette) & 15) << 12);
     }
