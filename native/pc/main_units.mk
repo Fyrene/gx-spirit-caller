@@ -100,3 +100,12 @@ main_pc += slot_counter
 main_pc += target_filter zone_context hand_departure
 main_pc += spell_immunity
 main_pc += prompt_text
+
+# Overlay 18, without the historical generated compatibility header in game/.
+title_units := title/Ov018_Rgb555ToHsv Ov018_HsvToRgb555 Ov018_BrightenColours Ov018_DarkenColours
+title_units += gOv018_ContinueWidths gOv018_NewGameWidths
+title_units += gOv018_SelectedContinueWidths gOv018_SelectedNewGameWidths
+main_pc += $(title_units)
+vpath Ov018_%.c ../src/overlay018
+vpath gOv018_%.c ../src/overlay018
+$(foreach t,host win64,$(addprefix $(OUT)/$(t)/,$(addsuffix .o,$(title_units)))): CPPFLAGS += -iquote ../include
