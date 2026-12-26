@@ -1327,6 +1327,38 @@ Sur 14 614 compteurs communs, les douze champs de jeu concordent
 Le test externe par messages clavier Win32 s’arrête au parcours
 précédent. Cette extension utilise le point d’entrée de test C.
 
+Retournement après attaque
+----------------------------
+
+Avec les variables GXM1 du test précédent, exécuter depuis native ce
+relevé facultatif. La référence EUR démarre au titre. Le test C part
+de la carte Ouest et utilise les mêmes commandes de duel.
+
+```sh
+python3 -B tests/dice_reference.py "$ROM" build/flip-ref --flip
+export GX_CONTINUE_KEYS=../tests/map-dice.txt GX_AFTER_DICE=../tests/map-third.txt
+export GX_FLIP_KEYS=../tests/map-flip.txt GX_FLIP_TRACE=1
+GX_BOARD_TRACE=hf make -f pc.mk test-entry >build/hostf.log 2>&1
+GX_BOARD_TRACE=wf make -f pc.mk test-entry-windows >build/winf.log 2>&1
+python3 -B tests/compare_dice.py build/flip-ref build/hostf.log build/winf.log build/hf build/wf --flip
+python3 -B tests/compare_flip.py build/flip-ref build/hostf.log build/winf.log
+unset GX_CONTINUE_KEYS GX_AFTER_DICE GX_FLIP_KEYS GX_FLIP_TRACE
+```
+
+La carte 4507 est posée à 27 313 puis retournée par l’attaque à
+28 601. L’effet est mis en file à 28 845 et retire la cible 4768
+à 29 509. Le cimetière du joueur contient 4507 dès 29 588 sur PC
+et à 29 589 sur DS. Sur les 14 652 compteurs communs après 15 000,
+14 647 concordent pour les emplacements, cimetières et files observés.
+La carte 5418 reste couverte uniquement par les tests isolés.
+
+Sur 30 000 mises à jour, les deux cibles produisent les mêmes traces
+et les mêmes 23 paires d’images échantillonnées. Par rapport à la DS,
+29 135 des 29 266 compteurs communs concordent pour les douze champs
+de jeu, 27 995 avec l’horloge. Dix-neuf écrans inférieurs sont exacts.
+Tous les échantillons de l’écran supérieur diffèrent.
+
+
 Résolveurs d’effets
 -------------------
 

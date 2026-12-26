@@ -69,3 +69,12 @@ int read_name_language(int side) {
 }
 
 #include "resolver_forward.inc"
+
+void trace_flip_events(unsigned out[4]) {
+    const LegacyEvents *events = &data_ov002_022ce288;
+    out[0] = events->primary_count;
+    out[1] = events->secondary_count;
+    out[2] = out[3] = 0;
+    if (out[0]) memcpy(out + 2, events->entries, sizeof *out);
+    if (out[1]) memcpy(out + 3, events->entries + 32, sizeof *out);
+}

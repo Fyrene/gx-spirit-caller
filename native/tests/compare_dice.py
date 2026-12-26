@@ -14,17 +14,21 @@ def native(file, limit):
     return np.array(rows)
 
 
-def compare(out, host, wine, host_prefix, wine_prefix, third=False):
-    limit = 15000 if third else 9600
+def compare(out, host, wine, host_prefix, wine_prefix, third=False, flip=False):
+    third = third or flip
+    limit = 30000 if flip else 15000 if third else 9600
     pc = native(host, limit)
     np.testing.assert_array_equal(pc, native(wine, limit))
     states = np.loadtxt(out / 'states.txt', dtype=int, ndmin=2)
     sent = np.loadtxt(out / 'inputs.txt', dtype=int, ndmin=2)
-    if len(sent) != (64 if third else 43) or not np.all(sent[:, 0] == sent[:, 3] + 1):
+    if len(sent) != (102 if flip else 64 if third else 43) or not np.all(sent[:, 0] == sent[:, 3] + 1):
         raise ValueError('incomplete or missed input timing')
     if third:
         keys = np.loadtxt(Path(__file__).with_name('map-third.txt'), dtype=int)
-        np.testing.assert_array_equal(sent[43:, :2], keys)
+        np.testing.assert_array_equal(sent[43:64, :2], keys)
+    if flip:
+        keys = np.loadtxt(Path(__file__).with_name('map-flip.txt'), dtype=int)
+        np.testing.assert_array_equal(sent[64:, :2], keys)
     # Keep the first observed physical frame for each board counter.
     _, indices = np.unique(states[:, 1], return_index=True)
     ds = states[indices]
@@ -78,11 +82,12 @@ def compare(out, host, wine, host_prefix, wine_prefix, third=False):
                 for p in (host_prefix, wine_prefix)]
         np.testing.assert_array_equal(a, b)
         print('pixels', update, (ref != a).sum(axis=(1, 2)), 'state differences', diff[i].sum())
-    if samples != (17 if third else 11):
+    if samples != (23 if flip else 17 if third else 11):
         raise ValueError('incomplete display samples')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (6, 7) or (len(sys.argv) == 7 and sys.argv[6] != '--third'):
-        raise SystemExit('compare_dice.py EUR HOST WINE HOST_PREFIX WINE_PREFIX [--third]')
-    compare(*map(Path, sys.argv[1:6]), third=len(sys.argv) == 7)
+    option = sys.argv[6:]
+    if len(sys.argv) < 6 or option not in ([], ['--third'], ['--flip']):
+        raise SystemExit('compare_dice.py EUR HOST WINE HOST_PREFIX WINE_PREFIX [--third|--flip]')
+    compare(*map(Path, sys.argv[1:6]), third=option == ['--third'], flip=option == ['--flip'])

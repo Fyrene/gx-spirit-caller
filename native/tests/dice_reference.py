@@ -6,7 +6,8 @@ import numpy as np
 from door_reference import START, reference, walk_keys
 
 
-def capture(rom, directory, third=False):
+def capture(rom, directory, third=False, flip=False, result=False, late=False):
+    flip = flip or result
     out = directory.resolve()
     out.mkdir()
     keys = walk_keys()
@@ -21,13 +22,24 @@ def capture(rom, directory, third=False):
     for line in Path(__file__).with_name('map-dice.txt').read_text().splitlines():
         at, key = map(int, line.split())
         controls.append((at, key))
-    if third:
-        for line in Path(__file__).with_name('map-third.txt').read_text().splitlines():
+    extra = ['map-third.txt'] if third or flip else []
+    if flip:
+        extra.append('map-flip.txt')
+    if result:
+        extra.append('map-result.txt')
+    for name in extra:
+        for line in Path(__file__).with_name(name).read_text().splitlines():
             at, key = map(int, line.split())
             if at <= controls[-1][0]:
                 raise ValueError('non-increasing input')
-            controls.append((at, key))
+            if late and name == 'map-result.txt' and at == 40000:
+                assert key == 2
+                at += 5
+            if name != 'map-result.txt' or key:
+                controls.append((at, key))
     rows, sent = [], []
+    flips = []
+    returns = []
     index = 0
     previous = -1
 
@@ -43,6 +55,16 @@ def capture(rom, directory, third=False):
         def word(addr):
             return ctypes.c_uint32.from_address(ram + addr).value
 
+        if result and t >= 87000:
+            shared, save = 0x1040ac, 0x104f4c
+            mode = word(shared + 0xb64)
+            returns.append((t, word(shared + 0x38), mode, word(shared + 0xb6c),
+                            word(shared + 0xb9c), word(shared + 0xba0),
+                            word(shared + 0x3c), word(shared + 0x40), word(shared + 0x44),
+                            word(save + 0xa38), word(save + 0x8dc), word(shared + 0xc38),
+                            word(0x2d0f2c), word(0x197434), word(0x2cf16c + 0x1d18)))
+            if mode != 52:
+                return
         if word(0x2d0f2c) != 2:
             return
         update = word(0x197434)
@@ -59,20 +81,44 @@ def capture(rom, directory, third=False):
                    12, 0, 0x868, 0x1d90, 0x1d98)
         rows.append((t, update, word(0x1040e4), *(word(base + off) for off in offsets),
                      word(base + 0x1db0) & 65535))
+        if flip and update > 15000:
+            def slot(side, index):
+                offset = base + side * 0x868 + 0x30 + index * 20
+                return word(offset) & 8191, word(offset + 8) & 65535
 
-    limit = 60000 if third else 55000
+            def grave(side, card):
+                player = base + side * 0x868
+                n = word(player + 20)
+                if n > 110:
+                    raise ValueError('bad grave length')
+                return sum((word(player + 0x418 + i * 4) & 8191) == card for i in range(n))
+
+            queue = 0x2ce288
+            primary, secondary = word(queue + 0x490), word(queue + 0x480)
+            flips.append((t, update, *slot(0, 2), *slot(1, 2), *slot(1, 3),
+                          grave(0, 4507), grave(1, 4768), primary, secondary,
+                          word(queue) if primary else 0, word(queue + 0x300) if secondary else 0))
+
+    limit = 93000 if result else 75000 if flip else 60000 if third else 55000
     for tick, pixels, _ in reference.run(rom, START + limit, events, observe):
         if rows and rows[-1][0] == tick - START:
             update = rows[-1][1]
             if update in (354, 584, 1234, 1493, 2500, 2715, 3185, 8414, 8689, 9035, 9123,
-                          11400, 12300, 12700, 13900, 14400, 15000):
+                          11400, 12300, 12700, 13900, 14400, 15000,
+                          27400, 28700, 29200, 29400, 29600, 30000):
                 np.save(out / f'{update}-{tick - START}.npy', pixels)
     np.savetxt(out / 'states.txt', rows, fmt='%d')
     np.savetxt(out / 'inputs.txt', sent, fmt='%d')
+    if flip:
+        np.savetxt(out / 'flip.txt', flips, fmt='%d')
+    if result:
+        np.savetxt(out / 'return.txt', returns, fmt='%d')
     print(len(rows), len(sent), rows[-1])
 
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != '--third'):
-        raise SystemExit('dice_reference.py ROM DIRECTORY [--third]')
-    capture(sys.argv[1], Path(sys.argv[2]), len(sys.argv) == 4)
+    option = sys.argv[3:]
+    if len(sys.argv) < 3 or option not in ([], ['--third'], ['--flip'], ['--result'], ['--late']):
+        raise SystemExit('dice_reference.py ROM DIRECTORY [--third|--flip|--result|--late]')
+    capture(sys.argv[1], Path(sys.argv[2]), option == ['--third'], option == ['--flip'],
+            option in (['--result'], ['--late']), option == ['--late'])
