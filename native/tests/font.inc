@@ -1,4 +1,5 @@
 #include "font.h"
+#include "glyph.inc"
 typedef struct {
     int count, code[16], x[16], y[16], size[16];
 } Letters;
@@ -57,6 +58,7 @@ static int check_font(void) {
             CHECK(!out.count && Text_IsFull(t));
         }
     }
+    CHECK(!check_glyph());
     Text_LoadHalfWidthFonts(0x26);
     CHECK(gTextSettings.widths[1] && gTextSettings.widths[2] && !gTextSettings.widths[4]);
     Text_LoadHalfWidthFonts(0x24);

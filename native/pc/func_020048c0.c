@@ -1,6 +1,7 @@
 #include "font.h"
 #include <stdlib.h>
 extern int func_02004684(unsigned char *p);
+/* A terminal NUL has no second byte. The punctuation reader requires a full pair. */
 
 /* Wrap to the next line, then draw there or stop. A plain `if (stopLine) break;`
    compiles to the opposite branch order, so the jump to drawGlyph is needed. */
@@ -13,7 +14,7 @@ extern int func_02004684(unsigned char *p);
 #define SKIP_CHAR(p)                                                                                   \
     do {                                                                                               \
         p += 2;                                                                                        \
-    } while (*p == '@')
+    } while (*p == '@' && p[1])
 
 void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int y, int size,
                    PcDrawGlyph draw) {
@@ -109,6 +110,8 @@ void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int 
                 NEW_LINE();
             }
         } else {
+            if (!text[1])
+                abort();
             code = ((unsigned char)ch << 8) | (unsigned char)text[1];
             step = advance;
             next = text + 2;
@@ -118,7 +121,7 @@ void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int 
             } else if (x + size + size + baseX + padX > ctx->width * 8) {
                 scan = text;
                 SKIP_CHAR(scan);
-                if (func_02004684((unsigned char *)scan)) {
+                if (*scan < 0 && func_02004684((unsigned char *)scan)) {
                     NEW_LINE();
                 } else if (code == 0x8169 || code == 0x8175) {
                     NEW_LINE();
@@ -129,15 +132,15 @@ void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int 
                     SKIP_CHAR(scan);
                     if (*scan != 0) {
                         SKIP_CHAR(scan);
-                        if (func_02004684((unsigned char *)scan)) {
+                        if (*scan < 0 && func_02004684((unsigned char *)scan)) {
                             NEW_LINE();
                         }
                     }
                 } else {
                     SKIP_CHAR(scan);
-                    if (func_02004684((unsigned char *)scan)) {
+                    if (*scan < 0 && func_02004684((unsigned char *)scan)) {
                         SKIP_CHAR(scan);
-                        if (func_02004684((unsigned char *)scan)) {
+                        if (*scan < 0 && func_02004684((unsigned char *)scan)) {
                             NEW_LINE();
                         }
                     }
@@ -148,9 +151,9 @@ void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int 
                     SKIP_CHAR(scan);
                     if (*scan != 0) {
                         SKIP_CHAR(scan);
-                        if (func_02004684((unsigned char *)scan)) {
+                        if (*scan < 0 && func_02004684((unsigned char *)scan)) {
                             SKIP_CHAR(scan);
-                            if (func_02004684((unsigned char *)scan)) {
+                            if (*scan < 0 && func_02004684((unsigned char *)scan)) {
                                 NEW_LINE();
                             }
                         }
