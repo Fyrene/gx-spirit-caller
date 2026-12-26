@@ -61,9 +61,9 @@ $$(OUT)/$(1)/%.o: %.c pc.mk pc/activate_units.mk pc/fit_units.mk pc/ai_units.mk 
 $$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))
 	$($(3)) rcs $$@.tmp $$^
 	mv $$@.tmp $$@
-$$(OUT)/$(1)/pc-check$(4): $$(OUT)/$(1)/pc-check.o $$(OUT)/$(1)/sprite_pools.o $$(OUT)/$(1)/storage_check.o $$(OUT)/$(1)/storage_view.o $$(OUT)/$(1)/libgxpc.a
+$$(OUT)/$(1)/pc-check$(4): $$(OUT)/$(1)/pc-check.o $$(OUT)/$(1)/card_text_suite.o $$(OUT)/$(1)/sprite_pools.o $$(OUT)/$(1)/storage_check.o $$(OUT)/$(1)/storage_view.o $$(OUT)/$(1)/libgxpc.a
 	$($(2)) $$(LDFLAGS) $$^ -lm -o $$@
--include $$(objects_$(1):.o=.d) $$(OUT)/$(1)/pc-check.d $$(OUT)/$(1)/storage_check.d $$(OUT)/$(1)/storage_view.d $$(OUT)/$(1)/sprite_pools.d
+-include $$(objects_$(1):.o=.d) $$(OUT)/$(1)/pc-check.d $$(OUT)/$(1)/card_text_suite.d $$(OUT)/$(1)/storage_check.d $$(OUT)/$(1)/storage_view.d $$(OUT)/$(1)/sprite_pools.d
 endef
 $(eval $(call platform,host,CC,AR,))
 $(eval $(call platform,win64,WINCC,WINAR,.exe))

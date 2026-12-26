@@ -1,4 +1,3 @@
-#include "card_text.h"
 #include "duel_card_tables.h"
 #include <nitro/fs.h>
 #include <stdlib.h>

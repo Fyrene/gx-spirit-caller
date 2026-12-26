@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include "game/scene2d.h"
 
 /* Shared by the text engine and the duel HUD. Keep the scalar prefix
  * compatible with the remaining layer and tile adapters. The text cursor
@@ -7,11 +8,10 @@
 typedef struct {
     int active, id, width, start, end, phase, more, x, y;
     int enabled, mode, dirty;
-    int reserved[3];
-    unsigned speed, reserved2[4], flags, unknown;
-    int8_t *text;
-    int reserved3, ticks, background, foreground;
+    TextState description;
+    int ticks, background, foreground;
 } PcCardText;
+int CardText_Draw(void);
 extern PcCardText gCardText;
 PcCardText *CardText_GetState(void);
 void CardText_Init(int background, int foreground);

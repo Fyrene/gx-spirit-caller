@@ -236,7 +236,7 @@ static void check_board_message(void)
 #include "material_override.inc"
 #include "target_check.inc"
 #include "control_check.inc"
-#include "card_text_check.inc"
+extern void check_card_text_suite(void);
 #include "hand_write_check.inc"
 #include "script_request_check.inc"
 #include "sprite_list.h"
@@ -313,8 +313,7 @@ int main(void)
     check_targets();
     check_control_sample();
     check_video_layers();
-    check_card_text();
-    check_card_selection();
+    check_card_text_suite();
     check_requests();
     check_slot_layout();
     PcScriptSlot open = {0}, closed = {.flag0=1};

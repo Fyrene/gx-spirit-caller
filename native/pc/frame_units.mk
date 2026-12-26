@@ -202,3 +202,5 @@ frame_units += glyph
 frame_units += card_details Card_GetIconName data_020be9e8 data_020bead0 data_020be9ac data_020be9c4
 frame_units += card_name card_ruby data_020b4680 data/data_020c6a24 data/data_020c6a38
 frame_units += life_draw func_020a991c data/data_02102aa0
+frame_units += card_description LocalizedFile_Open Card_GetKindName
+frame_units += data/data_020c6a4c data/data_020c6b58 data/data_020c6d6c data/data_020c6d70

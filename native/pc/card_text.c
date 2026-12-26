@@ -5,9 +5,10 @@
 #include <string.h>
 
 _Static_assert(offsetof(PcCardText, enabled)==0x24, "card selection flag");
-_Static_assert(offsetof(PcCardText, ticks)==0x64, "tile animation");
-_Static_assert(offsetof(PcCardText, background)==0x68, "layer selector");
-_Static_assert(sizeof(PcCardText)==0x70, "legacy text state consumers");
+_Static_assert(offsetof(PcCardText, description)==0x30, "shared text prefix");
+_Static_assert(offsetof(PcCardText, ticks)==0x30+sizeof(TextState), "native text endpoint");
+_Static_assert(offsetof(PcCardText, background)==offsetof(PcCardText, ticks)+4,"layer selector");
+_Static_assert(offsetof(PcCardText, foreground)==offsetof(PcCardText, ticks)+8,"layer pair");
 
 PcCardText gCardText;
 
