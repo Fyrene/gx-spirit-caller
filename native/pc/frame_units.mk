@@ -172,3 +172,4 @@ frame_units += text_palette
 frame_units += focus_layers focus_switch g3_init camera_ports
 frame_units += card_pool data_020be754
 frame_units += script_command script_calculate script_dispatch
+frame_units += texture_queue

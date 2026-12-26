@@ -5,7 +5,6 @@
 #include <string.h>
 
 extern unsigned char host_io[8192];
-extern void GX_LoadBGPltt(const void *, unsigned, unsigned);
 extern char data_020c6ca8[], data_020c6cc0[], data_020c6cdc[];
 extern int Layer_GetPlaneBit(int), Layer_IsOnSubEngine(int), Link_GetKind(void);
 extern void *func_0201d530(int), *func_0201d4b4(int);

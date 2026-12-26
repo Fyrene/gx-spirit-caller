@@ -15,7 +15,7 @@ static void check_materials(void)
         CHECK(m.entries2[i].index == -1);
         CHECK(pc_override_palette(&m, i, i+20));
         CHECK(m.entries[i].texture.w8 == bytes && m.entries[i].texture.w10 == bytes+1);
-        CHECK(m.entries[i].texture.w18 == i+10 && m.entries2[i].palette.f8 == i+20);
+        CHECK(m.entries[i].texture.w18 == i+10u && m.entries2[i].palette.f8 == i+20u);
         CHECK(m.entries2[i].palette.f0 == bytes+2);
     }
     CHECK(!pc_override_texture(&m, 8, 0, &src) && !pc_override_palette(&m, 8, 0));

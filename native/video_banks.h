@@ -25,7 +25,7 @@ void GX_SetBankForSubOBJExtPltt(int n) { banks(n,256,3,0); }
 void GX_SetBankForTex(int n) { banks(n,15,3,1); }
 void GX_SetBankForTexPltt(int n) { banks(n,112,3,1); }
 
-#ifdef GX_MAP_QUEUE
+#if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
 /* Overlay 2 uses contiguous A+B texture memory and E palette memory.
  * Switch only the selected banks, preserving the other engine's mappings. */
 static unsigned tex_mask,tex_pal_mask;

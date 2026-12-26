@@ -118,6 +118,51 @@ static int check_text_layers(void) {
     return 0;
 }
 #include "card_pool.h"
+#include "texture_queue.h"
+static int check_texture_queue(void) {
+    extern u8 host_io[8192], host_vram[0xa4000], host_tex_palette[65536];
+    CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
+    char *pixels = Task_PostLocked(0x4040, 8, 0);
+    char *colors = Task_PostLocked(32, 8, 0);
+    for (int i = 0; i < 0x4040; i++)
+        pixels[i] = i * 13;
+    memset(colors, 0x73, 32);
+    Dst_0200b250 tex = {.a = 3, .w8 = pixels, .wc = 0x4040};
+    DestEntry_0200b2f4 pal = {.f0 = colors, .f4 = 32};
+    Context a = {.model = {.f18 = &tex, .f1c = &pal, .f24 = 1, .f28 = 1}};
+    CHECK(func_0201083c(&a) && a.refs == 3 && a.active);
+    CHECK(func_02010b08() && a.refs == 2 && a.active);
+    CHECK(func_02010b08() && a.refs == 1 && a.active);
+    CHECK(func_02010b08() && !a.refs && !a.active && !func_02010b08());
+    CHECK(tex.w18 == 0x18000 && !memcmp(pixels, host_vram + tex.w18, 0x4040));
+    CHECK(pal.f8 == 0x3000 && !memcmp(colors, host_tex_palette + pal.f8, 32));
+    CHECK(host_io[0x240] == 0x83 && host_io[0x241] == 0x8b && host_io[0x244] == 0x83);
+    Dst_0200b250 other = tex;
+    DestEntry_0200b2f4 otherpal = pal;
+    other.w18 = otherpal.f8 = 0;
+    Context b = {.model = {.f18 = &other, .f1c = &otherpal, .f24 = 1, .f28 = 1}};
+    CHECK(func_0201083c(&b) && !b.refs && !func_02010b08());
+    CHECK(other.w18 == tex.w18 && otherpal.f8 == pal.f8);
+    CHECK(func_020109a8(&a) && func_020109a8(&b));
+    char *codes = Task_PostLocked(32, 8, 0);
+    memset(codes, 0x58, 32);
+    Dst_0200b250 compressed = {.a = 5, .w8 = pixels, .wc = 64, .w10 = codes, .w14 = 32};
+    Context c = {.model = {.f18 = &compressed, .f24 = 1}};
+    for (int iteration = 0; iteration < 130; iteration++) {
+        CHECK(func_0201083c(&c) && c.refs == 2 && c.active);
+        CHECK(func_02010b08() && func_02010b08() && !c.refs && !c.active);
+        CHECK(!compressed.w18 && !memcmp(host_vram, pixels, 64) &&
+              !memcmp(host_vram + 0x20000, codes, 32));
+        CHECK(func_020109a8(&c));
+    }
+    Task_InvokeLocked(codes);
+    CHECK(func_0201083c(&a) && a.refs == 3 && func_02010a98(&a));
+    Task_InvokeLocked(colors);
+    Task_InvokeLocked(pixels);
+    CHECK(func_02010b08() && func_02010b08() && func_02010b08() && !func_02010b08());
+    puts("3D texture split upload, palette, reuse and cancellation OK");
+    return 0;
+}
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -205,12 +250,12 @@ static int check_commands(void) {
         CHECK(func_02022260(&object, 0, 1));
         CHECK(!pc_run_command(&object, &card) && object.pc == start + 4 && *object.pc == 0x41000003);
     }
-    extern int Script_SetSharedValue(unsigned,unsigned);
-    CHECK(Script_SetSharedValue(6,0xffff)); /* F900063D reads shared variable 6. */
+    extern int Script_SetSharedValue(unsigned, unsigned);
+    CHECK(Script_SetSharedValue(6, 0xffff)); /* F900063D reads shared variable 6. */
     for (int j = 55; j <= 58; j += 3) {
         start = (unsigned *)list[j].commands;
         PcScriptState object = {.pc = start};
-        CHECK(((start[0]>>24)==0x10));
+        CHECK(((start[0] >> 24) == 0x10));
         CHECK(pc_run_command(&object, &card) == 1 && object.stack[0] == start + 2);
         CHECK(object.values[14] == -1 && object.pc - 1 == duel_command_ref(start + 1));
     }
@@ -505,6 +550,7 @@ int main(int argc, char **argv) {
         CHECK(!hud.timer[local] && !hud.portrait[local]);
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
+    CHECK(!check_texture_queue());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
