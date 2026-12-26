@@ -310,3 +310,9 @@ print('EUR texture slots 5/5 and search references 7/7')
 if word(image,0x0201e7e0-base)!=0xe12fff1e:
     raise ValueError("0201e7e0 is not a return-only hook in this image")
 print("EUR sprite hook 0201e7e0 BX LR verified")
+
+for address, side in ((0x022cc7cc,b"player"),(0x022cc7e8,b"enemy")):
+    path = b"/Duel2D/Phase_"+side+b".LZ5bg\0"
+    if overlay.data[address-overlay.base:address-overlay.base+len(path)]!=path:
+        raise ValueError(("phase buttons",hex(address)))
+print("EUR phase paths 2/2")

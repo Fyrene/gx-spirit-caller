@@ -12,7 +12,27 @@ extern int data_ov002_022cd744[];
             return 1;                                                                                  \
         }                                                                                              \
     } while (0)
+extern unsigned short data_ov002_022d1a9c[];
+extern void func_ov002_0229f788(void *);
+static int check_menu_close(void) {
+    extern unsigned char data_ov002_022d0f2c[];
+    int prev[4];
+    memcpy(prev, data_ov002_022d0f2c + 0xc8, sizeof prev);
+    for (int i = 0; i < 4; i++) {
+        int menu[19] = {1, i == 1 ? 12 : i == 2 ? 32 : 7};
+        int root[4] = {0, 0, 0, i == 3 ? 22 : 2};
+        memcpy(data_ov002_022d0f2c + 0xc8, root, sizeof root);
+        func_ov002_0229f788(menu);
+        memcpy(root, data_ov002_022d0f2c + 0xc8, sizeof root);
+        REQUIRE(menu[17] == 1 && root[3] == (i == 0 ? 16 : i == 3 ? 22 : 2));
+        REQUIRE(!data_ov002_022d1a9c[0] && (data_ov002_022d1a9c[1] & 62) == 62);
+    }
+    memcpy(data_ov002_022d0f2c + 0xc8, prev, sizeof prev);
+    puts("EUR menu: four closure modes OK");
+    return 0;
+}
 int main(void) {
+    REQUIRE(!check_menu_close());
     Ov002Duel *d = &data_ov002_022cf16c;
     PcCommandQueue *q = &data_ov002_022ce950;
     for (int side = 0; side < 2; side++) {

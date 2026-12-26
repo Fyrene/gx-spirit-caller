@@ -212,3 +212,4 @@ frame_units += bg_update
 # Original four-byte return hook, checked against the EUR main image.
 vpath func_0201e7e0.legacy.c ../libs/nitro
 frame_units += script_sprite func_0201e7e0.legacy
+frame_units += phase_buttons func_ov002_0229f788
