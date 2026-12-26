@@ -113,8 +113,12 @@ static int check_focus_layers(void) {
 static int check_text_layers(void) {
     extern u8 host_io[8192], host_vram[0xa4000];
     extern int data_0219b2b8;
+    extern u8 host_obj_tiles[2][0x40000];
+    u8 texture[0x8000];
+    memcpy(texture, host_vram, sizeof texture);
     for (int screen = 0; screen < 2; screen++) {
-        u8 *io = host_io + 4096 * screen, *vram = host_vram + screen * 0x80000;
+        u8 *io = host_io + 4096 * screen;
+        u8 *vram = screen ? host_vram + 0x80000 : host_obj_tiles[0];
         io[0] = 0;
         io[12] = io[14] = 0;
         io[13] = 14;
@@ -144,6 +148,7 @@ static int check_text_layers(void) {
         }
     }
     data_0219b2b8 = 0;
+    CHECK(!memcmp(texture, host_vram, sizeof texture));
     puts("EUR page indicators on two engines, three link modes OK");
     return 0;
 }
@@ -1466,9 +1471,12 @@ static int check_menu_update(void);
 #include "message_timing.inc"
 #include "video_entry.inc"
 #include "duel_entry.inc"
+#include "opening_pixels.inc"
 int main(int argc, char **argv) {
-    CHECK((argc == 4 || argc == 5) && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
+    CHECK((argc == 4 || argc == 5 || argc == 6) && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
+    if (argc == 6)
+        return opening_pixels(argv[4],argv[5]);
     if (argc == 5)
         return check_duel_entry(argv[4]);
     CHECK(!check_sound());
@@ -1743,6 +1751,9 @@ int main(int argc, char **argv) {
     CHECK(!check_cursor());
     CHECK(!check_hud_turn());
     CHECK(!check_life_draw());
+    /* Restore the duel layout after the standalone dialog test used
+     * BG2 at 0xf000, outside the 32 KiB F+G mapping. */
+    pc_prepare_focus_layers();
     for (unsigned budget = 0; budget <= 9; budget++)
         CHECK(!check_first_script(budget, 0));
     for (unsigned budget = 0; budget <= 9; budget++)

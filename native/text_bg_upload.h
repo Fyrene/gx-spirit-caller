@@ -1,5 +1,8 @@
 /* The source may be released immediately after GraphicsLoad_Run. Store
  * text-mode cells and tiles in video memory, never in the scrolling cache. */
+#ifdef GX_DIRECT
+#include "pc/bg_banks.h"
+#endif
 static unsigned text_banks[2];
 extern u8 host_sub_bg_ext[0x8000];
 static u8 *ext_slot(int s,unsigned slot) {
@@ -58,12 +61,18 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
         b->paletteOffset< -1 || (b->useExtendedPalette && !bg[8])) return 0;
     size_t start=pos+28+((width*height*2+3)&~3u);
     size_t limit=s?0x20000:0x80000;
+#ifdef GX_DIRECT
+    limit=pc_bg_length(s);
+#endif
     size_t tiles=((ctrl>>2)&15)*0x4000+(s?0:((word(io)>>24)&7)*65536);
     size_t map=((ctrl>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
     unsigned pal=b->paletteOffset<0?0:b->paletteOffset,base=b->tileOffset/stride;
     if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit || map+2048>limit ||
         pal+colors*2>(b->useExtendedPalette?8192u:512u)) return 0;
     u8 *mem=host_vram+s*0x80000;
+#ifdef GX_DIRECT
+    mem=pc_bg_base(s);
+#endif
     /* GraphicsLoad_WriteMap retains a 32-cell pitch even for narrow sheets. */
     if (output && (b->map || b->x || b->y || width>32 || 32*height!=cells)) return 0;
     if (b->map==0) {
@@ -95,6 +104,10 @@ static int upload_text_bg(const BackgroundLoad *b) {
 static inline u16 sample_text_bg(int s,int layer,int x,int y,unsigned control) {
     const u8 *io=host_io+s*4096,*mem=host_vram+s*0x80000;
     unsigned limit=s?0x20000:0x80000;
+#ifdef GX_DIRECT
+    mem=pc_bg_base(s);
+    limit=pc_bg_length(s);
+#endif
     unsigned map=((control>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
     unsigned pos=map+(x>>8)*2048+2*(y/8*32+(x&255)/8);
     if (pos+2>limit) return 65535;

@@ -50,6 +50,9 @@ static int check_bg_draw(void) {
     extern unsigned func_0208cc08(void);
     unsigned char saved[10], main = host_io[3], sub = host_io[4099];
     memcpy(saved, host_io + 0x240, 10);
+    /* This standalone map at 0xf000 uses A while E/F/G supply palettes. */
+    GX_SetBankForLCDC(0x60);
+    GX_SetBankForBG(1);
     unsigned short palette[256];
     for (unsigned i = 0; i < 256; i++)
         palette[i] = 0x4210;

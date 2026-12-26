@@ -1,4 +1,6 @@
 #include "scanout.h"
+#include "bg_banks.h"
+#include "graphics.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -64,7 +66,9 @@ static unsigned blend(const Pixel *p, const Byte *io) {
 }
 static int origin(const Byte *p) { return (int)((word(p) & 0xfffffff) ^ 0x8000000) - 0x8000000; }
 static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
-    const Byte *vram = host_vram + 0x80000;
+    int engine = io != host_io;
+    const Byte *vram = pc_bg_base(engine);
+    size_t mask = pc_bg_length(engine) - 1;
     unsigned control = half(io + 8 + layer * 2);
     unsigned map = ((control >> 8) & 31) * 2048, tiles = ((control >> 2) & 15) * 16384;
     int affine = layer >= 2 && (display & 7) == 5;
@@ -92,26 +96,28 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
         unsigned entry =
             affine ? (v / 8) * (w / 8) + u / 8
                    : ((v / 256) * (w / 256) + u / 256) * 1024 + ((v / 8) & 31) * 32 + ((u / 8) & 31);
-        unsigned cell = half(vram + ((map + 2 * entry) & 0x1ffff));
-        unsigned tile = (tiles + (cell & 1023) * (wide ? 64 : 32)) & 0x1ffff;
+        unsigned cell = half(vram + ((map + 2 * entry) & mask));
+        unsigned tile = (tiles + (cell & 1023) * (wide ? 64 : 32)) & mask;
         int color = ink(vram + tile, cell & 1024 ? 7 - u : u, cell & 2048 ? 7 - v : v, wide);
         if (!color)
             continue;
         unsigned slot = layer < 2 && (control & 8192) ? layer + 2 : layer;
-        const Byte *pal = host_palette + 1024;
+        const Byte *pal = host_palette + engine * 1024;
         if (wide && (display & (1u << 30)))
-            pal = host_sub_bg_ext + 8192 * slot + 512 * (cell >> 12);
+            pal = (engine ? host_sub_bg_ext + 8192 * slot : pc_main_bg_slot(slot)) + 512 * (cell >> 12);
         else if (!wide)
             pal += 32 * (cell >> 12);
         put(line + x, half(pal + 2 * color), layer, control & 3, 0);
     }
     return 1;
 }
-static int objects(Pixel *line, unsigned display, int y) {
+static int objects(Pixel *line, unsigned display, int y, int engine) {
+    if (!engine && pc_fg_background())
+        return 1;
     static const Byte shapes[3][4][2] = {{{8, 8}, {16, 16}, {32, 32}, {64, 64}},
                                          {{16, 8}, {32, 8}, {32, 16}, {64, 32}},
                                          {{8, 16}, {8, 32}, {16, 32}, {32, 64}}};
-    const Byte *oam = host_oam + 1024;
+    const Byte *oam = host_oam + engine * 1024;
     unsigned boundary = (display & 16) ? 32u << ((display >> 20) & 3) : 32;
     for (int i = 0; i < 128; i++) {
         const Byte *obj = oam + 8 * i;
@@ -146,12 +152,12 @@ static int objects(Pixel *line, unsigned display, int y) {
             unsigned stride = wide ? 64 : 32;
             unsigned tile = (c & 1023) * boundary + (v / 8) * ((display & 16) ? w / 8 * stride : 1024) +
                             (u / 8) * stride;
-            int color = ink(host_obj_tiles[1] + (tile & 0x1ffff), u, v, wide);
+            int color = ink(host_obj_tiles[engine] + (tile & (engine ? 0x1ffff : 0x3ffff)), u, v, wide);
             if (!color)
                 continue;
-            const Byte *pal = host_palette + 1536;
+            const Byte *pal = host_palette + 512 + engine * 1024;
             if (wide && (display >> 31))
-                pal = extended_obj[1] + 512 * (c >> 12);
+                pal = extended_obj[engine] + 512 * (c >> 12);
             else if (!wide)
                 pal += 32 * (c >> 12);
             int rank = 5 * ((c >> 10) & 3);
@@ -170,8 +176,9 @@ static int objects(Pixel *line, unsigned display, int y) {
     }
     return 1;
 }
-int pc_scan_sub(PcScreen *out) {
-    const Byte *io = host_io + 4096;
+static int scan(PcScreen *out, PcSurface *geometry) {
+    int engine = !geometry;
+    const Byte *io = host_io + engine * 4096;
     unsigned display = word(io);
     if ((display & 7) != 0 && (display & 7) != 5)
         return 0;
@@ -180,15 +187,32 @@ int pc_scan_sub(PcScreen *out) {
     for (int y = 0; y < 192; y++) {
         Pixel line[256];
         for (int x = 0; x < 256; x++)
-            line[x] = (Pixel){
-                .top = half(host_palette + 1024) & 32767, .rank = 255, .behind = 255, .layer = 5};
-        for (int layer = 3; layer >= 0; layer--)
-            if ((display & (256u << layer)) && !bg(line, io, display, layer, y))
+            line[x] = (Pixel){.top = half(host_palette + engine * 1024) & 32767,
+                              .rank = 255,
+                              .behind = 255,
+                              .layer = 5};
+        for (int layer = 3; layer >= 0; layer--) {
+            if (!(display & (256u << layer)))
+                continue;
+            if (!layer && geometry && (display & 8)) {
+                for (int x = 0; x < 256; x++) {
+                    PcTexel sample = geometry->pixel[y][x];
+                    if (sample.alpha)
+                        put(line + x, sample.rgb555, 0, io[8] & 3, 0);
+                }
+            } else if (!bg(line, io, display, layer, y))
                 return 0;
-        if ((display & 4096) && !objects(line, display, y))
+        }
+        if ((display & 4096) && !objects(line, display, y, engine))
             return 0;
         for (int x = 0; x < 256; x++)
-            out->pixel[y][x] = blend(line + x, io);
+            if (geometry)
+                geometry->pixel[y][x].rgb555 = blend(line + x, io);
+            else
+                out->pixel[y][x] = blend(line + x, io);
     }
     return 1;
 }
+
+int pc_scan_sub(PcScreen *out) { return scan(out, NULL); }
+int pc_scan_main(PcSurface *geometry) { return scan(NULL, geometry); }

@@ -7,6 +7,9 @@
 #include <string.h>
 
 #include "video_transfer.h"
+#ifdef GX_DIRECT
+#include "pc/bg_banks.h"
+#endif
 void *MI_CpuFill8(void *dst,int value,int bytes) {
     if (bytes<0) abort();
     return transfer_MI_CpuFill8(dst,value,bytes);
@@ -38,6 +41,10 @@ static void *background(int sub,unsigned layer,int tiles) {
     size_t base=sub?0x80000:((display>>(tiles?24:27))&7)*0x10000;
     size_t offset=tiles?((ctrl>>2)&15)*0x4000:((ctrl>>8)&31)*0x800;
     if (sub) return range(host_vram+base,0x20000,offset,1);
+#ifdef GX_DIRECT
+    if (pc_fg_background())
+        return range(pc_bg_base(0), pc_bg_length(0), base+offset, 1);
+#endif
     return range(host_vram,0x80000,base+offset,1);
 }
 unsigned short *G2S_GetBG0ScrPtr(void) { return background(1,0,0); }

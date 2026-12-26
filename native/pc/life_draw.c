@@ -113,8 +113,10 @@ void func_ov002_022b4588(PcLifeHud *hud) {
         turn = 99;
     for (int cursor = pos + 25; turn; turn /= 10, cursor -= 7)
         emit(0x2000, cursor, 42, 0x400 | ((0x2400 + turn % 10 * 64) / 32));
-    emit(0xc0004000, pos, 18, 0xf000);
-    emit(0xc0004000, pos, 0, 0xf000);
+    /* 022b4588 keeps the digit's priority when changing palette and
+     * clearing only the low ten tile bits. The border follows the portrait. */
+    emit(0xc0004000, pos, 18, 0xf400);
+    emit(0xc0004000, pos, 0, 0xf400);
     u32 pair = ((progress > 128) ^ (hud->first == player)) ? 0x7a6e69c9 : 0x459e3519;
     memcpy(host_palette + 0x3fc, &pair, 4);
 }

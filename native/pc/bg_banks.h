@@ -1,0 +1,16 @@
+#pragma once
+#include <stddef.h>
+/* When A+B contain textures the main engine can switch F+G between
+ * its 32 KiB background and OBJ views. Neither view aliases the atlas. */
+extern unsigned char host_io[8192], host_obj_tiles[2][0x40000], host_vram[0xa4000];
+static inline int pc_fg_background(void) { return host_io[0x245] == 0x81 && host_io[0x246] == 0x89; }
+static inline unsigned char *pc_bg_base(int sub) {
+    if (sub)
+        return host_vram + 0x80000;
+    return pc_fg_background() ? host_obj_tiles[0] : host_vram;
+}
+static inline size_t pc_bg_length(int sub) {
+    if (sub)
+        return 0x20000;
+    return pc_fg_background() ? 0x8000 : 0x80000;
+}

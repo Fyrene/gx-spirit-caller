@@ -18,12 +18,29 @@ int pc_read_handoff(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f)
         return 0;
-    int valid = fread(data, 1, sizeof data, f) == sizeof data && fgetc(f) == EOF && !ferror(f);
+    uint32_t metadata[8];
+    int valid = fread(data, 1, sizeof data, f) == sizeof data;
+    size_t extra = fread(metadata, 1, sizeof metadata, f);
+    valid = valid && (!extra || (extra == sizeof metadata && !memcmp(metadata, "GXH1", 4))) &&
+            fgetc(f) == EOF && !ferror(f);
     if (fclose(f) || !valid)
         return 0;
     memcpy((unsigned char *)&gSharedState + offsetof(SharedState, random), data, 556);
     memcpy((unsigned char *)&gSave + 4, data + 556, 4);
-    gSharedState.unkb84 = 21; /* first duel, recorded separately in the EUR trace */
+    if (extra) {
+        gSharedState.unkb84 = metadata[1];
+        gSave.looks = metadata[2];
+        memcpy(gSharedState.unkbbc, metadata + 3, sizeof gSharedState.unkbbc);
+        memcpy(gSharedState.unkbc4, metadata + 5, sizeof gSharedState.unkbc4);
+        if (metadata[7] != UINT32_MAX)
+            gSharedState.opponentLevel = (int)metadata[7];
+    } else {
+        /* Compatibility with the original, unextended first-duel fixture. */
+        fputs("Partial handoff. Missing portrait state, using the original first-duel field.\n",
+              stderr);
+        gSharedState.unkb84 = 21;
+    }
+
     return (unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2;
 }
 int pc_begin_duel(PcSoundDriver sound) {
@@ -42,7 +59,8 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
     const PcGeometryFrame *frame = pc_geometry_front();
     PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
-    return frame && pc_render_geometry(main_screen, frame, memory, bad_word) && pc_scan_sub(sub_screen);
+    return frame && pc_render_geometry(main_screen, frame, memory, bad_word) &&
+           pc_scan_main(main_screen) && pc_scan_sub(sub_screen);
 }
 int pc_finish_tick(void) {
     LoadQueue_Run(1);
