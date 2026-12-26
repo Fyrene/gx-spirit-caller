@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <limits.h>
 #include <nitro/fx_div.h>
-#include "game/ov000_story.h"
+#include "game/ov000_core.h"
 static _Thread_local int64_t quotient;
 
 static int64_t divide(int64_t n, int d) {

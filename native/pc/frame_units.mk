@@ -175,3 +175,4 @@ frame_units += script_command script_calculate script_dispatch
 frame_units += texture_queue
 frame_units += object_update object_modes
 frame_units += geometry_state
+frame_units += object_camera object_draw object_rotation object_fade object_nodes ortho host_fx func_020110c4 func_02011178 func_020111e4 func_020115a8.legacy func_020115e0 MTX_Concat43.legacy

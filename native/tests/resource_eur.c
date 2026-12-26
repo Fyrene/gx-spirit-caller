@@ -272,6 +272,87 @@ static int check_tracks(void) {
     puts("3D update: parent gating, five channels, loops, reverse steps and deferred release OK");
     return 0;
 }
+#include "object_draw.h"
+static Context *callbacks[8];
+static unsigned draws;
+static void note_draw(Context *o, int n) {
+    if (n || draws >= 8)
+        abort();
+    callbacks[draws++] = o;
+}
+static int check_draw(void) {
+    Camera *main = func_02010f84(0, 0), *sub = func_02010f84(1, 1);
+    CHECK(main && sub && main != sub && main == func_02011098(0) && sub == func_02011098(1));
+    CHECK(!func_02011098(2) && !func_02010f84(1, -1));
+    CHECK(!main->fb0 && sub->fb0 && main->f68 == 0x8fb2 && sub->f68 == 0xa000);
+    ModelNode *nodes = Task_PostLocked(3 * sizeof *nodes, 8, 0);
+    for (int i = 0; i < 3; i++) {
+        nodes[i] = (ModelNode){.parent = -1,
+                               .child = -1,
+                               .pose = {.sx = 4096, .sy = 4096, .sz = 4096, .tx = (i + 1) * 4096}};
+    }
+    nodes[0].parent = 1;
+    nodes[0].child = 2;
+    Mtx values[6] = {0}, other[6] = {0};
+    int ids[] = {0, 1, 2};
+    Context objects[2] = {0};
+    Context *a = objects + 1, *b = objects;
+    a->model = (Result){.f08 = nodes, .f0c = ids, .f10 = values, .f20 = 3};
+    a->x = 4096;
+    a->sx = a->sy = a->sz = 4096;
+    a->on = a->live = 1;
+    a->draw = note_draw;
+    *b = *a;
+    b->model.f10 = other;
+    b->f7c.mode = 1;
+    gObject3dState = (PcObject3dState){.count = 2, .objects = objects};
+    data_02186a58 = (FadeState){.active = 1, .duration = 2, .start = 0, .end = 16};
+    Object3d_Draw();
+    CHECK(draws == 2 && callbacks[0] == a && callbacks[1] == b);
+    CHECK(data_02186a58.value == 8 && data_02186a58.active);
+    CHECK(values[0].m[9] == 8192 && values[2].m[9] == 16384 && values[4].m[9] == 16384);
+    CHECK(!values[1].m[9] && values[1].m[0] == 4096);
+    CHECK(camera_projection()[15] == 0x400000 && !memcmp(&sub->view, &sub->normal, sizeof(Mtx)));
+    for (int i = 0; i < 12; i++)
+        CHECK(sub->view.m[i] == camera_projection()[i / 3 * 4 + i % 3]);
+    b->active = 1;
+    a->model.f10 = NULL;
+    a->rz = 0x4000;
+    Object3d_Draw();
+    CHECK(draws == 3 && callbacks[2] == a && !data_02186a58.active && data_02186a58.value == 16);
+    camera_restore_view(0);
+    CHECK(camera_view()[9] == 4096 && camera_view()[10] == 4096 && camera_vectors()[1] == 4096);
+    camera_restore_view(1);
+    CHECK(camera_view()[9] == 4096 && camera_view()[10] == 12288);
+    a->rz = 0;
+    a->model.f10 = values;
+    PoseTrack tracks[3] = {0};
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 9; j++)
+            tracks[i].channel[j] = (PoseChannel){.stride = 1, .period = 2, .base = (j % 3) * 2};
+    int scale[] = {4096, 8192, 4096, 4096, 4096, 4096}, rotation[6] = {0},
+        translation[] = {0, 42, 0, 0, 0, 0};
+    PoseData anim = {.frames = 2,
+                     .scale = scale,
+                     .rotation = rotation,
+                     .translation = translation,
+                     .tracks = tracks};
+    a->f80 = &anim;
+    a->simpleflags.on = 1;
+    a->simpleflags.value = 1;
+    Object3d_Draw();
+    CHECK(draws == 4 && values[0].m[9] == 4096 + 42 && values[0].m[0] == 8192 &&
+          values[1].m[0] == 4096);
+    CHECK(values[2].m[9] == 4096 + 126 && values[4].m[9] == 4096 + 42);
+    Task_InvokeLocked(nodes);
+    *main = *sub = (Camera){0};
+    gObject3dState = (PcObject3dState){0};
+    memset(callbacks, 0, sizeof callbacks);
+    draws = 0;
+    puts("3D draw traversal: 2 cameras, static and animated nodes, callbacks, fade and matrix slots OK "
+         "(no raster)");
+    return 0;
+}
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -661,6 +742,7 @@ int main(int argc, char **argv) {
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     CHECK(!check_texture_queue());
     CHECK(!check_tracks());
+    CHECK(!check_draw());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());
