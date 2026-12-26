@@ -13,6 +13,21 @@ static int check_menu_list(void) {
         backup[i] = *slot;
         *slot = ids[i];
     }
+    int kinds[] = {1, 5, 6, 0x29, 0x48, 8};
+    for (int run = 0; run < 6; run++) {
+        int kind = kinds[run];
+        data_ov002_022cdc78.phase = kind;
+        data_ov002_022cdc78.count = run + 3;
+        pc_open_list(m, kind);
+        CHECK(m->active && m->mode == -kind && m->count == run + 3);
+        CHECK(m->options == (run >= 3 ? 3 : 1));
+        CHECK(slider->active == (run >= 4));
+        if (slider->active) {
+            CHECK(slider->page == 6 && slider->end == run - 3 && slider->selected == -1);
+            CHECK(slider->enabled && slider->extent == 22 && slider->min == 24 && slider->max == 144);
+        }
+    }
+    puts("EUR six list layouts and slider threshold OK");
     func_ov002_022ac0c0(m);
     CHECK(m->entries && !m->ids);
     for (int mode = 0; mode < 8; mode++) {

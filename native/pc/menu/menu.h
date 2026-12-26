@@ -29,8 +29,11 @@ typedef struct {
 typedef struct {
     int x, y;
     int unkC, choice, mode, value, selected, unk20;
-    uint8_t active, unk25[7];
-    int offset, min, max, unk38, position, start, end, unk48;
+    uint8_t active, reserved[3];
+    int extent, offset, min, max;
+    uint8_t enabled, padding[3];
+    int position, start, end, page;
+
 } PcSliderState;
 typedef struct {
     int x, y;
@@ -39,6 +42,11 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
+void func_ov002_022ac2fc(PcMenu *,int);
+void pc_open_list(PcMenu *,int);
+void func_ov002_0229f9a4(PcMenu *,int,uintptr_t,unsigned);
+void func_ov002_0229f788(void *);
+void pc_close_menu(PcMenu *,void (*switch_focus)(int));
 void func_ov002_022b1570(PcMenu *);
 void func_ov002_0229f088(PcMenuButton *,int,int,int,int,int);
 void func_ov002_022a04b0(PcMenu *,int);

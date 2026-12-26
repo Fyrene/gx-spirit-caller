@@ -212,10 +212,12 @@ frame_units += bg_update
 # Original four-byte return hook, checked against the EUR main image.
 vpath func_0201e7e0.legacy.c ../libs/nitro
 frame_units += script_sprite func_0201e7e0.legacy
-frame_units += phase_buttons func_ov002_0229f788
+frame_units += phase_buttons menu/close
 frame_units += battle/flip
 frame_units += menu/panels
 frame_units += menu/heading
 frame_units += menu/sort menu/markers func_ov002_022ac610 Card_WasObtained func_0202bb30 gCardTableLength
 frame_units += menu/selection func_ov002_022a0f8c
 frame_units += game_text menu/result Palette_MakeGradient data_ov002_022ca528
+frame_units += menu/open
+frame_units += menu/list menu/list_focus

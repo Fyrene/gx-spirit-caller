@@ -11,14 +11,13 @@ extern int data_ov002_022cd73c[];
 extern int data_ov002_022ca9b4;
 extern void func_ov002_021ae400(int player,int id);
 extern int func_ov002_021ae7a8(void);
-extern unsigned char data_ov002_022d11bc[];
-extern void func_ov002_0229f9a4(void *menu,int mode,uintptr_t text,int option);
+#include "../menu/menu.h"
 
 /* The string overloads of command 49 (021ae4a0 and Ov002_AskYesNo)
  * forward their arguments unchanged. Never narrow the text to int. */
 void pc_show_prompt_text(int mode,const char *text,int option)
 {
-    func_ov002_0229f9a4(data_ov002_022d11bc,mode,(uintptr_t)text,option);
+    func_ov002_0229f9a4(pc_menu_state(),mode,(uintptr_t)text,option);
 }
 
 void Ov002_CommandShowPrompt(void)
