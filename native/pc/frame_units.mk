@@ -278,3 +278,8 @@ frame_units += janken/entry
 frame_units += links/send_top
 frame_units += story_scene Scene_LeaveMapOrRoom Scene_FollowStoryFromMapOrRoom Duel_SetUpStory
 frame_units += SysWork_GetNextScene SysWork_SetNextScene
+vpath Ov000_%.c pc ../src/overlay000
+frame_units += story_commands Ov000_StepScript Ov000_GetScript Ov000_IsScriptPaused
+frame_units += Ov000_IsScriptDone Ov000_PauseScript Ov000_CmdGetFlag Ov000_CmdSetFlag
+frame_units += Ov000_CmdSetNextMode Ov000_CmdBustupMove Ov000_CmdWaitMove
+frame_units += Ov000_MovePortrait Ov000_UpdatePortrait Ov000_IsPortraitMoving

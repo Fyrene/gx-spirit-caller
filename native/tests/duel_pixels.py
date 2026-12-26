@@ -38,6 +38,24 @@ def capture(rom,out):
                           block(0x102aa0,4)+block(save,8)+block(save+0x81c,32)+
                           block(save+0x928,8)+block(save+0x9b8,132)+
                           block(save+0xa3c,44)+block(save+0xb00,292))
+                if 43369 <= t <= 43408:
+                    vm=0x1c7c8c
+                    code=read_word(vm+0x1f54)
+                    if 0x02000000 <= code <= 0x023ffd00:
+                        import hashlib
+                        digest=hashlib.sha256(block(code-0x02000000,59*12)).hexdigest()
+                        portrait=0x1c9c18
+                        with (out/'story.txt').open('a' if t>43369 else 'w') as log:
+                            print(t, digest, read_word(vm+0x1f58), read_word(vm+0x1f5c),
+                                  read_word(save+0x820), read_word(save+0x838),
+                                  read_word(save+0x8ec), read_word(save+0x8dc),
+                                  read_word(0x105884), read_word(portrait+0x80),
+                                  read_word(portrait+0x84),read_word(portrait+0x98),
+                                  read_word(portrait+0x9c),file=log)
+                        if t==43371:
+                            (out/'before-command.bin').write_bytes(previous[1]+
+                                block(vm,0x1f54)+block(vm+0x1f58,8)+block(save+0x8dc,20)+
+                                block(0x105884,128)+block(portrait+0x78,40))
             if read_word(shared+0xb64)==52:
                 if not before:
                     if read_word(shared+0xba0)!=0 or read_word(shared+0xc48)!=2:
