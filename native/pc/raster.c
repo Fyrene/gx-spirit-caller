@@ -174,10 +174,14 @@ static int face(void *context, const PcFace *f) {
             if (h.val[X] > r.val[X])
                 r = h;
         }
-        if (l.val[X] >= r.val[X])
+        /* Edge intersections retain subpixel precision. The horizontal
+         * interpolator starts at the first covered integer column and
+         * ends at the first excluded column, before viewport clipping. */
+        int first = (int)ceil(l.val[X]), end = (int)ceil(r.val[X]);
+        if (first >= end)
             continue;
-        for (int x = (int)fmax(0, ceil(l.val[X])); x < 256 && x < r.val[X]; x++) {
-            Point p = mix(l, r, (x - l.val[X]) / (r.val[X] - l.val[X]));
+        for (int x = first < 0 ? 0 : first; x < 256 && x < end; x++) {
+            Point p = mix(l, r, (double)(x - first) / (end - first));
             if (!fragment(pass, f, x, y, p))
                 return 0;
         }

@@ -27,6 +27,9 @@ static int check_raster_grid(void) {
         CHECK(!surface.pixel[96][x-1].alpha && surface.pixel[96][x+127].alpha == 31);
         CHECK(!surface.pixel[96][x+128].alpha);
         CHECK(surface.pixel[96][128].rgb555 == (dx < 2 ? 16 : 15));
+        /* At column 67 the first unit of red shifts with the covered
+         * span. Interpolating from fractional X misses this transition. */
+        CHECK(surface.pixel[96][67].rgb555 == (dx < 2 ? 1 : 0));
     }
     puts("Subpixel grid, integer sample coverage and interpolated red ramp OK");
     return 0;

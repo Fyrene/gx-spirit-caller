@@ -25,6 +25,8 @@ static int read_waits(const char *path, unsigned *waits, unsigned *length) {
 
 static int opening_pixels(const char *path, const char *out) {
     CHECK(pc_read_handoff(path) && pc_begin_duel(observer()));
+    if (getenv("GX_TEST_JANKEN"))
+        CHECK(!play_janken());
     FILE *f = fopen(out, "wb");
     CHECK(f);
     static PcSurface main_image;
