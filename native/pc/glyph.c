@@ -114,3 +114,38 @@ void Text_DrawWithOutline(TextState *a0, char *a1, char *a2, int a3, int a4, int
     Text_SetPadding(a0, 1, 1);
     Text_Layout(a0, a1, a2, a3, a4, a5, Text_DrawGlyph);
 }
+
+/* 020028b8 and the 02003f1c dispatch. Expand each nonzero nibble into
+ * a pixel in the active 16-colour bank. Transparent ink keeps the old
+ * pixel, including the previous bank. Do not read a word past a row. */
+static void draw_indexed(TextState *t, const u8 *source, char *tiles, int x, int y, int size) {
+    if (x < 0 || y < 0 || y + size > (int)t->height * 8)
+        abort();
+    for (int row = 0; row < size; row++) {
+        unsigned py = y + row;
+        for (int col = 0; col < size; col++) {
+            unsigned px = x + col;
+            unsigned ink = (source[(row * size + col) / 2] >> (4 * (col & 1))) & 15;
+            if (!ink)
+                continue;
+            size_t index = (py / 8 * t->width + px / 8) * 64 + py % 8 * 8 + px % 8;
+            if (index >= 64 * t->width * t->height)
+                abort();
+            ((u8 *)tiles)[index] = (gTextSettings.colour << 4) | ink;
+        }
+    }
+}
+static void indexed_auto(TextState *t, int code, char *out, int x, int y, int size) {
+    draw_indexed(t, glyph(code, size), out, x, y, size);
+}
+static void indexed_jp(TextState *t, int code, char *out, int x, int y, int size) {
+    draw_indexed(t, code < 128 ? glyph(code, size) : func_020038c0(code, size), out, x, y, size);
+}
+void func_02005188(TextState *t, char *text, char *out, int x, int y, int size) {
+    gTextSettings.colour = t->colour;
+    Text_Layout(t, text, out, x, y, size, indexed_auto);
+}
+void func_020051cc(TextState *t, char *text, char *out, int x, int y, int size) {
+    gTextSettings.colour = t->colour;
+    func_020048c0(t, (signed char *)text, out, x, y, size, indexed_jp);
+}

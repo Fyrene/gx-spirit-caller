@@ -92,3 +92,24 @@ void func_ov002_022a0654(PcMenu *m) {
                 for (int x = 0; x < 4; x++)
                     map[32 * (m->row + y) + 4 + 4 * i + x] = 0x42e1 + 4 * i + x + y * 24;
 }
+
+extern char data_ov002_022cbd84[], data_ov002_022cbda0[];
+void func_ov002_022a0d10(PcMenu *m, int count) {
+    upload(data_ov002_022cbd84, 8, 0xc440, 0x600, 0, 0, m->icons, 96);
+    BackgroundLoad b;
+    GraphicsLoad_Init(&b);
+    b.file = File_Load(data_ov002_022cbda0, 4, 0);
+    b.layer = 9;
+    b.tileOffset = 0xc980;
+    b.paletteOffset = -1;
+    GraphicsLoad_Run(&b);
+    Task_Invoke(b.file);
+    if ((unsigned)m->row > 28 || count > 28 - m->row)
+        abort();
+    u16 *map = G2S_GetBG3ScrPtr() + 32 * (m->row + 2);
+    memcpy(map, m->icons, 64);
+    int i = 0;
+    for (; i < count; i++)
+        memcpy(map + (i + 1) * 32, m->icons + 32, 64);
+    memcpy(map + (i + 1) * 32, m->icons + 64, 64);
+}

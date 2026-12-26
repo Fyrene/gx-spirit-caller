@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include <stddef.h>
 
 typedef struct {
     int f0, f4, kind, x, y, offset, state, value;
@@ -44,6 +45,10 @@ void func_ov002_022a0654(PcMenu *);
 void func_ov002_022a07f4(PcMenu *);
 void func_ov002_022a096c(PcMenu *);
 void func_ov002_022a0ac4(PcMenu *);
+void func_ov002_022a0d10(PcMenu *,int);
+void func_ov002_022a0e60(PcMenu *,uintptr_t);
+int func_ov002_022a0c1c(PcMenu *);
+void pc_menu_plain_text(char *,size_t,const char *);
 PcMenu *pc_menu_state(void);
 PcSliderState *pc_menu_slider(PcMenu *menu);
 void pc_draw_menu_slider(PcMenu *menu);

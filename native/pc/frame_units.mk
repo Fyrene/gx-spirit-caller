@@ -215,3 +215,4 @@ frame_units += script_sprite func_0201e7e0.legacy
 frame_units += phase_buttons func_ov002_0229f788
 frame_units += battle/flip
 frame_units += menu/panels
+frame_units += menu/heading

@@ -4,6 +4,7 @@ static unsigned further_pages;
 extern int Card_IsMonster(int);
 extern unsigned Card_GetIcon(int);
 extern unsigned short Card_GetIndex(int);
+#include "heading.inc"
 static int check_details(void) {
     extern u8 host_io[8192], host_vram[0xa4000];
     unsigned language = gSave.language;
@@ -11,6 +12,7 @@ static int check_details(void) {
     CardData_Load(3);
     Text_LoadHalfWidthFonts(0x24);
     Text_SetLanguage(3);
+    CHECK(!check_heading());
     void *genre = File_Load("bin/CARD_Genre.bin", 4, 0);
     CHECK(duel_mount_genre(genre, duel_block_length(genre)));
     int monsters = 0, other = 0;

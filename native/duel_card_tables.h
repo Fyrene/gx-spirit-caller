@@ -21,7 +21,7 @@ void CardData_SetWork(DuelCardTables *);
 void CardData_Load(int);
 void CardData_Free(void);
 char *Card_GetName(int);
-char *DialogText_Get(int);
+#include "pc/dialog_text.h"
 unsigned short Card_GetIndex(int);
 void *Card_GetData(int id);
 unsigned int Card_GetId(int index);

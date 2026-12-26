@@ -17,3 +17,5 @@ void func_020048c0(TextState *, signed char *, char *, int, int, int, PcDrawGlyp
 void Text_DrawGlyph(TextState *, int, char *, int, int, int);
 void func_02003c68(TextState *, int, char *, int, int, int);
 const u8 *func_020038c0(int code, int size);
+void func_02005188(TextState *,char *,char *,int,int,int);
+void func_020051cc(TextState *,char *,char *,int,int,int);
