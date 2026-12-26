@@ -5,6 +5,59 @@ extern void Ov011_InitGrid(WalkGrid *, u32, u32);
 static int check_grid(void) {
     int live = duel_live_bytes(0);
     MapWork *map = &data_ov011_021d4000.work;
+    REQUIRE(pc_map_tables_load());
+    REQUIRE(!card_overlay_data(11, 0xa29f, map, 2));
+    REQUIRE(!card_overlay_data(24, 0, map, 1));
+    Ov011_ClearPeople();
+    for (int i = 0; i < PEOPLE; ++i) {
+        REQUIRE(Ov011_AddPerson() == i);
+        Ov011_SetPersonIcon(i, 64 * i, 32 * i);
+        Ov011_SetPersonPosition(i, FX(20 + i), FX(80 - i));
+        MapPerson *person = &gOv011_People.people[i];
+        REQUIRE(person->x == FX(20 + i) && person->y == FX(80 - i));
+        REQUIRE(person->iconTiles == (u32)i * 64 && person->iconPalette == (u32)i * 32);
+        REQUIRE(person->addFigure == Ov011_AddPersonSprites && person->addEvent == Ov011_AddEventSprites);
+    }
+    REQUIRE(Ov011_AddPerson() == -1);
+    Ov011_SortPeople();
+    for (int i = 0; i < PEOPLE; ++i)
+        REQUIRE(gOv011_People.people[i].order == (u32)i + 18);
+    SpriteList_Create(ENGINE_MAIN);
+    pc_load_cell_set(&gOv011_PersonAnimations, &gOv011_PersonCells, gOv011_PersonSprites,
+        4, 0, 0, ENGINE_MAIN, &gOv011_MapFiles.files[FILES_PERSON], 0, 64, gOv011_PersonLoaded);
+    pc_load_cell_set(&gOv011_EventAnimations, &gOv011_EventCells, gOv011_EventSprites,
+        1, 0xdd80, 0x160, ENGINE_MAIN, &gOv011_MapFiles.files[FILES_EVENT], 0, 64, gOv011_EventLoaded);
+    Ov011_SetPersonKind(1, SLOT_EVENT);
+    for (int i = 2; i < PEOPLE; ++i)
+        Ov011_SetPersonAnimation(i, FIGURE_DUELIST);
+    CellAnimation *appear = gOv011_PersonSprites[FIGURE_APPEARS];
+    REQUIRE(CellAnimation_GetFrameCount(appear) > 1);
+    CellAnimation_SetFrame(appear, CellAnimation_GetFrameCount(appear) - 1);
+    REQUIRE(Ov011_IsPersonAnimationOver(FIGURE_APPEARS));
+    Ov011_RestartPersonAnimation(FIGURE_APPEARS);
+    REQUIRE(!Ov011_IsPersonAnimationOver(FIGURE_APPEARS) && !CellAnimation_GetFrame(appear));
+    for (int frame = 0; frame < 2; ++frame) {
+        SpriteList_Clear(ENGINE_MAIN);
+        Ov011_DrawPeople();
+        SpriteList_Send(ENGINE_MAIN);
+        REQUIRE((host_oam[1] & 2) == 0 && gOv011_People.people[2].blink == (unsigned)(1 - frame));
+    }
+    SpriteSet_Free(gOv011_PersonAnimations, gOv011_PersonSprites, gOv011_PersonLoaded);
+    SpriteSet_Free(gOv011_EventAnimations, gOv011_EventSprites, gOv011_EventLoaded);
+    SpriteList_Free(ENGINE_MAIN);
+    Ov011_ClearPeople();
+    REQUIRE(Duelist_GetState(0x49) == Duelist_GetState(0x2d));
+    for (int area = 1; area <= AREAS; ++area) {
+        map->area = area;
+        MapArea *record = &gOv011_Areas[area - 1];
+        for (int i = 0; i < record->count; ++i) {
+            int x, y, ex, ey;
+            Ov011_GetSlotPosition(PLACE_SLOT + i, &x, &y);
+            Ov011_GetSlotEntrance(PLACE_SLOT + i, &ex, &ey);
+            printf("place %d %d %d %d %d %d %d\n", area, i, Ov011_GetSlotPlace(PLACE_SLOT + i),
+                   x >> 12, y >> 12, ex >> 12, ey >> 12);
+        }
+    }
     REQUIRE(pc_create_map_finder(map) && !pc_create_map_finder(map));
     RouteFinder *f = map->pathFinder;
     REQUIRE(f && f->bucketCount == 512);

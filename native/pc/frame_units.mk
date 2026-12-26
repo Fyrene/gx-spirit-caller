@@ -315,3 +315,7 @@ frame_units += map_names ov011_area_paths ov011_hit_map ov011_map_tables gOv011_
 frame_units += gOv011_MapFiles gOv011_PlaceFiles gOv011_NorthFiles gOv011_PlacePictures gOv011_SpotPictures
 frame_units += Ov011_LoadPlaceSprites
 frame_units += Ov011_GetPlayerPicture
+vpath Ov011_%.c pc ../src/overlay011
+vpath data_ov011_%.c ../src/overlay011
+frame_units += map_records ov011_people ov011_draw_people ov011_person_animation
+frame_units += Ov011_AddEventSprites.sp1p2 Ov011_AddPersonSprites.sp1p2 data_ov011_021d3fcc

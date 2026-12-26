@@ -223,10 +223,6 @@ typedef struct {
     u32 paletteLoaded : 1, : 23;    /* of the icons */
 } People;                           /* 0x1a0 bytes */
 extern People gOv011_People;
-/* Members of the first person that have addresses of their own; the next is PERSON_WORDS on. */
-#define PERSON_WORDS (sizeof(MapPerson) / 4)
-extern int gOv011_PeopleY[];
-extern u32 gOv011_PeopleIconTiles[], gOv011_PeopleIconPalettes[];
 
 /* ScriptWork.flags */
 #define SCRIPT_FLAGS_NO_WINDOW 0x3e000      /* with one of these the window stays closed */
@@ -384,20 +380,12 @@ typedef struct {
     u8 colours[AREA_PLACES];        /* 0x4a: in the hit map */
     PixelPoint entrances[AREA_PLACES];      /* 0x52 */
 } MapArea;                          /* 0x72 bytes */
-extern const MapArea gOv011_Areas[AREAS];
-/* The same table, but counted from AREA_CENTRE = 1, and its members by themselves. The code uses
- * all these addresses. */
-extern const MapArea gOv011_AreasFrom1[];
-extern const u8 gOv011_AreaPlaces[][sizeof(MapArea)];               /* counted from 1 */
-extern const u16 gOv011_PlaceX[], gOv011_PlaceY[];                  /* centres */
-extern const u8 gOv011_PlaceColours[];
-#define PLACE_X(area, index) \
-    (((const u16 (*)[sizeof(MapArea) / 2])gOv011_PlaceX)[area][(index) * 2])
-#define PLACE_Y(area, index) \
-    (((const u16 (*)[sizeof(MapArea) / 2])gOv011_PlaceY)[area][(index) * 2])
-#define PLACE_COLOUR(area, index) \
-    (((const u8 (*)[sizeof(MapArea)])gOv011_PlaceColours)[area][index])
-extern const MapArea gOv011_WestArea;
+int pc_map_tables_load(void);
+extern MapArea gOv011_Areas[AREAS];
+#define PLACE_X(area, index) (gOv011_Areas[area].centres[index].x)
+#define PLACE_Y(area, index) (gOv011_Areas[area].centres[index].y)
+#define PLACE_COLOUR(area, index) (gOv011_Areas[area].colours[index])
+#define gOv011_WestArea (gOv011_Areas[AREA_WEST - 1])
 
 /* More about the areas. Most tables start at AREA_CENTRE. */
 /* {width, height} for the island and the areas, in tiles of 8 pixels. The code uses the addresses
@@ -425,7 +413,7 @@ typedef struct {
 } ZoomCentres;
 extern const ZoomCentres gOv011_ZoomCentres;
 extern const MapPoint gOv011_AreaEntrances[AREAS];      /* pixels: from the island */
-extern const MapPoint gOv011_IslandPositions[AREAS];    /* pixels: of the areas */
+extern MapPoint gOv011_IslandPositions[AREAS];
 typedef struct {
     u8 next[AREAS][4];              /* AREA_ */
 } NextAreas;
@@ -437,10 +425,10 @@ typedef struct {
     /* from, to: see gOv011_RouteSections */
     signed char sections[AREAS][AREAS][ROUTE_SECTIONS];
 } AreaRoutes;
-extern const AreaRoutes gOv011_AreaRoutes;
-extern const MapPoint gOv011_RouteSections[][6];    /* pixels; x = -1 ends one */
+extern AreaRoutes gOv011_AreaRoutes;
+extern MapPoint gOv011_RouteSections[6][6];
 extern const u8 gOv011_FirstPlaces[];       /* PLACE_ */
-extern const u8 gOv011_SpotTexts[], gOv011_PlaceTexts[];    /* by area, from the island */
+extern u8 gOv011_SpotTexts[1 + AREAS], gOv011_PlaceTexts[1 + AREAS];
 
 /* Pictures of places and spots for the upper screen. */
 typedef struct {
@@ -661,7 +649,6 @@ extern u32 Ov011_IsPersonFound(int slot);
 extern void Ov011_SortPeople(void);
 extern void Ov011_LoadPersonIcon(MapPerson *person, int onlyPalette);
 extern void Ov011_DrawPeople(void);
-extern void func_ov011_021d12bc(MapPerson *person);         /* empty */
 extern void func_ov011_021d18b0(void);                      /* empty */
 
 /* The walk to a goal */

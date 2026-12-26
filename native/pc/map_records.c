@@ -1,0 +1,64 @@
+#include "game/ov011_core.h"
+#include "card.h"
+#include <stdlib.h>
+#include <string.h>
+
+People gOv011_People;
+MapArea gOv011_Areas[AREAS];
+MapPoint gOv011_IslandPositions[AREAS], gOv011_RouteSections[6][6];
+AreaRoutes gOv011_AreaRoutes;
+u8 gOv011_SpotTexts[1 + AREAS], gOv011_PlaceTexts[1 + AREAS];
+
+_Static_assert(sizeof(MapArea) == 114 && offsetof(MapArea, centres) == 42 &&
+               offsetof(MapArea, entrances) == 82, "EUR area record");
+_Static_assert(sizeof(MapPoint) == 4 && sizeof(AreaRoutes) == 125, "EUR routes");
+_Static_assert(sizeof(DuelistRecord) == 24, "EUR duelist record");
+
+/* Little-endian EUR overlay 11. The interval has no host pointers.
+ * The relative offsets are local to this reader. */
+int pc_map_tables_load(void) {
+    enum { begin = 0x3034, end = 0x3591 };
+    unsigned char data[end - begin];
+    if (!card_overlay_data(11, 0x92d4, data, sizeof data))
+        return 0;
+    MapArea areas[AREAS];
+    memcpy(areas, data + (0x334a - begin), sizeof areas);
+    for (int i = 0; i < AREAS; ++i)
+        if (areas[i].count > AREA_PLACES)
+            return 0;
+    AreaRoutes routes;
+    memcpy(&routes, data + (0x323c - begin), sizeof routes);
+    for (int i = 0; i < AREAS; ++i)
+        for (int j = 0; j < AREAS; ++j) {
+            const signed char *s = routes.sections[i][j];
+            if (s[ROUTE_SECTIONS - 1])
+                return 0;
+            for (int k = 0; k < ROUTE_SECTIONS && s[k]; ++k)
+                if (s[k] < -6 || s[k] > 6)
+                    return 0;
+        }
+    MapPoint sections[6][6];
+    memcpy(sections, data + (0x32ba - begin), sizeof sections);
+    for (int i = 0; i < 6; ++i) {
+        int n = 0;
+        while (n < 6 && sections[i][n].x != -1)
+            ++n;
+        if (n < 2 || n == 6)
+            return 0;
+    }
+    gOv011_AreaRoutes = routes;
+    memcpy(gOv011_Areas, areas, sizeof areas);
+    memcpy(gOv011_RouteSections, sections, sizeof sections);
+    memcpy(gOv011_IslandPositions, data, sizeof gOv011_IslandPositions);
+    memcpy(gOv011_SpotTexts, data + (0x3583 - begin), sizeof gOv011_SpotTexts);
+    memcpy(gOv011_PlaceTexts, data + (0x358b - begin), sizeof gOv011_PlaceTexts);
+    return 1;
+}
+
+extern int Duelist_GetPerson(int);
+DuelistRecord *Duelist_GetState(int id) {
+    int person = Duelist_GetPerson(id);
+    if (person < 1 || person > 86)
+        abort();
+    return (DuelistRecord *)(GetSystemWork() + (person - 1) * sizeof(DuelistRecord));
+}

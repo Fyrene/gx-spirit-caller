@@ -63,17 +63,29 @@ for area, name in enumerate(("Area", "Tyuou", "Nisi", "Minami", "Higasi", "Kita"
     hits.append(f"hit {area} {digest:08x}")
 
 pictures = []
+places = []
+if data[0x021d12bc - base:0x021d12c0 - base] != bytes.fromhex("1e ff 2f e1"):
+    raise ValueError("Unexpected EUR per-person hook")
 for area in range(1, 6):
     start = 0x021d3188 - base + (area - 1) * 16
     for spot, pic in enumerate(data[start:start + 16], 1):
         if pic:
             pictures.append(("picture", area, spot, pic))
     record = 0x021d334a - base + (area - 1) * 114
+    for i in range(data[record]):
+        centre = struct.unpack_from("<HH", data, record + 42 + 4 * i)
+        entrance = struct.unpack_from("<HH", data, record + 82 + 4 * i)
+        places.append((area, i, data[record + 1 + i], *centre, *entrance))
     for colour in data[record + 74:record + 74 + data[record]]:
         pic = data[0x021d305f - base + area * 8 + (colour & 15)]
         pictures.append(("building", area, colour, pic))
 
 for path in sys.argv[3:]:
+    actual_places = [tuple(map(int, line.split()[1:])) for line in Path(path).read_text().splitlines()
+                     if line.startswith("place ")]
+    if actual_places != places:
+        raise ValueError((path, actual_places, places))
+    print(path, len(places), "EUR place IDs, centres and entrances verified")
     actual_pics = [(k, int(a), int(s), int(p)) for k, a, s, p in
                    (line.split() for line in Path(path).read_text().splitlines()
                     if line.startswith(("picture ", "building ")))]

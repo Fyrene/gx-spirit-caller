@@ -310,6 +310,12 @@ void CellAnimation_SetActive(CellAnimation *sprite, int active) {
     publish_cell(cell);
 }
 int CellAnimation_IsPlaying(CellAnimation *sprite) { return sprite->control.active; }
+int CellAnimation_GetFrame(CellAnimation *sprite) {
+    return pc_sprite_frame(((SceneCell *)sprite)->player);
+}
+int CellAnimation_GetFrameCount(CellAnimation *sprite) {
+    return ((SceneCell *)sprite)->player->seq.first;
+}
 void func_0207fce8(CellAnimation *sprite) {
     SceneCell *cell = (SceneCell *)sprite;
     NNS_G2dResetAnimCtrlState(&cell->player->ctrl);

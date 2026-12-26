@@ -318,6 +318,74 @@ static int mount_directory(PcNitroFs *fs,unsigned id,const char *prefix){
     }
     return 0;
 }
+/* AYXP overlay data access. The decompressed bytes are temporary. Only
+ * the requested data interval is returned, never an executable mapping. */
+static const unsigned char *eur_rom;
+
+static int unpack_overlay(const unsigned char *src, size_t packed, unsigned char *out, size_t size) {
+    if (packed < 8 || packed > size || get32(src + packed - 4) != size - packed)
+        return 0;
+    unsigned trailer = get32(src + packed - 8);
+    size_t header = trailer >> 24, compressed = trailer & 0xffffff;
+    if (header < 8 || header > compressed || compressed > packed)
+        return 0;
+    size_t prefix = packed - compressed, pos = packed - header, dst = size;
+    memcpy(out, src, prefix);
+    while (pos > prefix) {
+        unsigned mask = src[--pos];
+        for (unsigned bit = 128; bit && pos > prefix; bit >>= 1) {
+            if (mask & bit) {
+                if (pos - prefix < 2)
+                    return 0;
+                pos -= 2;
+                unsigned pair = get16(src + pos);
+                size_t length = (pair >> 12) + 3, distance = (pair & 4095) + 3;
+                if (length > dst - prefix || distance > size - dst)
+                    return 0;
+                while (length--) {
+                    --dst;
+                    out[dst] = out[dst + distance];
+                }
+            } else {
+                if (dst == prefix)
+                    return 0;
+                out[--dst] = src[--pos];
+            }
+        }
+    }
+    return dst == prefix;
+}
+
+int card_overlay_data(unsigned id, unsigned offset, void *data, size_t bytes) {
+    if (!eur_rom || id >= EUR_OVERLAYS || !data || !bytes)
+        return 0;
+    unsigned table = get32(eur_rom + 80);
+    if (table > EUR_SIZE - EUR_OVERLAYS * 32 || get32(eur_rom + 84) < (id + 1) * 32)
+        return 0;
+    const unsigned char *record = eur_rom + table + id * 32;
+    unsigned size = get32(record + 8), file = get32(record + 24), flags = get32(record + 28);
+    if (get32(record) != id || file >= EUR_OVERLAYS || size > 0x400000 ||
+        offset > size || bytes > size - offset)
+        return 0;
+    const unsigned char *range = eur_rom + get32(eur_rom + 72) + 8 * file;
+    unsigned start = get32(range), end = get32(range + 4);
+    if (end > EUR_SIZE || end <= start)
+        return 0;
+    if (!(flags & 0x1000000)) {
+        if (size != end - start)
+            return 0;
+        memcpy(data, eur_rom + start + offset, bytes);
+        return 1;
+    }
+    if ((flags & 0xffffff) != end - start)
+        return 0;
+    unsigned char *decoded = malloc(size);
+    int ok = decoded && unpack_overlay(eur_rom + start, end - start, decoded, size);
+    if (ok)
+        memcpy(data, decoded + offset, bytes);
+    free(decoded);
+    return ok;
+}
 int card_open_eur(const char *path) {
     if (!path || count || !read_effect_sizes())
         return 0;
@@ -351,6 +419,8 @@ int card_open_eur(const char *path) {
         count = 0;
         free(image);
     }
+    if (ok)
+        eur_rom = image;
     return ok;
 }
 #endif
