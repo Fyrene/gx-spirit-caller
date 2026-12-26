@@ -38,6 +38,12 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
+void func_ov002_0229f088(PcMenuButton *,int,int,int,int,int);
+void func_ov002_022a04b0(PcMenu *,int);
+void func_ov002_022a0654(PcMenu *);
+void func_ov002_022a07f4(PcMenu *);
+void func_ov002_022a096c(PcMenu *);
+void func_ov002_022a0ac4(PcMenu *);
 PcMenu *pc_menu_state(void);
 PcSliderState *pc_menu_slider(PcMenu *menu);
 void pc_draw_menu_slider(PcMenu *menu);

@@ -1394,6 +1394,7 @@ static int check_models(void) {
 #include "board_graphics.inc"
 #include "field_marks.inc"
 #include "phase_buttons.inc"
+#include "panels.inc"
 #include "field_map.inc"
 #include "arrow.inc"
 #include "font.inc"
@@ -1676,6 +1677,7 @@ int main(int argc, char **argv) {
     CHECK(!check_bg_commands(&model_pools));
     CHECK(!check_sprite_commands_pool());
     CHECK(!check_phase_buttons());
+    CHECK(!check_panels());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

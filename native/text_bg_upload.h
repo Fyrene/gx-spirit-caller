@@ -51,8 +51,10 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     /* Mode 5 BG2/3 use 256-colour extended tiled maps when bit 7 is clear. */
     int extended=l>=2 && (word(io)&7)==5;
     if (bg[8]>1 || (extended ? (ctrl&0x80) || !bg[8] : !!(ctrl&BG_256_COLOURS)!=bg[8]) || !width || !height ||
-        width>32 || height>32 || width*height*2!=word(bg+12) || b->x+width>32 ||
-        b->y+height>32 || b->tileOffset<0 || b->tileOffset%stride || bytes%stride ||
+        width>127 || height>127 || width*height*2!=word(bg+12) ||
+        /* A tiles-only sheet need not fit a 32x32 screen. */
+        (b->map==0 && (b->x+width>32 || b->y+height>32)) ||
+        b->tileOffset<0 || b->tileOffset%stride || bytes%stride ||
         b->paletteOffset< -1 || (b->useExtendedPalette && !bg[8])) return 0;
     size_t start=pos+28+((width*height*2+3)&~3u);
     size_t limit=s?0x20000:0x80000;
@@ -62,7 +64,8 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit || map+2048>limit ||
         pal+colors*2>(b->useExtendedPalette?8192u:512u)) return 0;
     u8 *mem=host_vram+s*0x80000;
-    if (output && (b->map || b->x || b->y || width!=32 || width*height!=cells)) return 0;
+    /* GraphicsLoad_WriteMap retains a 32-cell pitch even for narrow sheets. */
+    if (output && (b->map || b->x || b->y || width>32 || 32*height!=cells)) return 0;
     if (b->map==0) {
         unsigned bank=pal/(bg[8]?512:32);
         for (unsigned i=0;i<width*height;i++) {
@@ -71,7 +74,7 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
         }
         for (unsigned i=0;i<width*height;i++) {
             u16 cell=half(bg+28+i*2)+base+(bank<<12);
-            if (output) output[i]=cell;
+            if (output) output[(i/width)*32+i%width]=cell;
             else memcpy(mem+map+2*((b->y+i/width)*32+b->x+i%width),&cell,2);
         }
     }

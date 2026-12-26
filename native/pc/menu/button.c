@@ -29,7 +29,8 @@ void func_ov002_0229f41c(PcMenuButton *obj) {
     int y, x;
     if (obj->f0 == 0 || obj->kind == 15)
         return;
-    if ((unsigned)obj->kind > 17) abort();
+    if ((unsigned)obj->kind > 17)
+        abort();
     func_ov002_0229f2f8(obj, &width, &height);
     if (IsActive(obj))
         frame = !(obj->state & 4);
@@ -50,4 +51,31 @@ void func_ov002_0229f41c(PcMenuButton *obj) {
             tile++;
         }
     }
+}
+
+#include "game/scene2d.h"
+#include <stdio.h>
+extern char data_ov002_022cba58[], data_ov002_022cbb58[];
+/* The filename column starts one word before the palette column on
+ * EUR. Use the typed table rather than subtracting from a host address. */
+void func_ov002_0229f088(PcMenuButton *button, int x, int y, int kind, int tiles, int value) {
+    if ((unsigned)kind > 17)
+        abort();
+    *button = (PcMenuButton){.f0 = 1, .kind = kind, .x = x, .y = y, .offset = tiles, .value = value};
+    if (kind == 15)
+        return;
+    const char *suffix = kind ? data_ov002_022ca3dc.kinds[kind - 1].name : data_ov002_022cba58;
+    char path[64];
+    int n = snprintf(path, sizeof path, data_ov002_022cbb58, suffix);
+    if (n < 0 || (size_t)n >= sizeof path)
+        abort();
+    BackgroundLoad b;
+    GraphicsLoad_Init(&b);
+    b.file = File_Load(path, 4, 0);
+    b.layer = kind >= 16 ? 7 : 8;
+    b.map = -1;
+    b.tileOffset = tiles;
+    b.paletteOffset = -1;
+    GraphicsLoad_Run(&b);
+    Task_Invoke(b.file);
 }
