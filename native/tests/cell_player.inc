@@ -1,0 +1,72 @@
+#include "script_providers.h"
+static int check_cells(void) {
+    extern unsigned char host_oam[];
+    extern int data_02191e30[2];
+    int before = duel_live_bytes(0);
+    PcObjSet input = {.cells = "map/Menu_Cursor.LZNCER",
+                      .animations = "map/Menu_Cursor.LZNANR",
+                      .picture = "map/Menu_Cursor.LZNCGR",
+                      .colors = "map/Menu_Cursor.LZNCLR",
+                      .count = 2,
+                      .tile = 256,
+                      .palette = 32,
+                      .position = {.x = 1600, .y = 1152}};
+    PcScriptSlot *slot = Script_GetCurrent(), save = *slot;
+    SpriteList_Create(3);
+    for (int e = 0; e < 2; e++) {
+        int old = data_02191e30[e];
+        data_02191e30[e] = e * 2;
+        PcScriptSprite o = {.screen = e}, other = {.screen = e};
+        CHECK(func_020296cc(&o, &input, -1));
+        CHECK(o.active && o.visible && !o.single && o.mask == ~0u);
+        CHECK(o.animations[0] && o.animations[1] && !o.animations[2]);
+        CHECK(host_obj_tiles[e][256] == 0x11 && host_palette[512 + 1024 * e + 32] == 0x1f);
+        *slot = (PcScriptSlot){.count = 1, .entries = {{.type = 5, .ptr = &o}}};
+        CHECK(func_020296cc(&other, &input, 0));
+        CHECK(other.animations[0] != o.animations[0] && other.files[1] == o.files[1]);
+        CHECK(func_02029c30(&o, 1, 0));
+        o.priority = 2;
+        o.blend = 1;
+        SpriteList_Clear(e + 1);
+        CHECK(func_02029204(&o));
+        SpriteList_Send(e + 1);
+        u16 attrs[3];
+        memcpy(attrs, host_oam + 1024 * e, 6);
+        /* SpriteList_AddAnimation submits parts in reverse, SpriteList_LinkEntry prepends
+         * each one. The transferred order therefore matches the NCER. */
+        CHECK(attrs[0] == 0x448 && attrs[1] == 0x414f && attrs[2] == 0x1800 + (e ? 2 : 8));
+        for (int i = 1; i < 8; i++) {
+            memcpy(attrs, host_oam + 1024 * e + i * 8, 6);
+            CHECK(attrs[0] == 0x4448);
+            CHECK(attrs[1] == 0x8000 + 100 + 240 - i * 32);
+            CHECK(attrs[2] == 0x1801 + (e ? 2 : 8));
+        }
+        memcpy(attrs, host_oam + 1024 * e + 8 * 8, 6);
+
+        CHECK(attrs[0] == 0x8448 && attrs[1] == 108 && attrs[2] == 0x1803 + (e ? 2 : 8));
+        for (unsigned i = 1; i <= 80; i++) {
+            CHECK(func_020299c4(&o));
+            CHECK(pc_sprite_frame(o.animations[0]) == i / 4 % 10 && !pc_sprite_frame(o.animations[1]));
+        }
+        CHECK(func_020298f8(&o));
+        CHECK(func_02029b6c(&other, 1, 0, -1, 1));
+        for (int i = 0; i < 8; i++)
+            CHECK(func_020299c4(&other));
+        CHECK(pc_sprite_frame(other.animations[0]) == 1 && pc_sprite_frame(other.animations[1]) == 1);
+        CHECK(func_02029b6c(&other, 0, 0, 1, 0));
+        for (int i = 0; i < 8; i++) {
+            CHECK(func_020299c4(&other));
+            CHECK(pc_sprite_frame(other.animations[1]) == (unsigned)(i + 1) / 4 % 2);
+        }
+        SpriteList_Clear(e + 1);
+        CHECK(func_02029204(&other));
+        SpriteList_Send(e + 1);
+        CHECK(func_020298f8(&other));
+        SpriteList_Free(e + 1);
+        data_02191e30[e] = old;
+    }
+    *slot = save;
+    CHECK(before == duel_live_bytes(0));
+    puts("EUR cursor: NCER/NANR, two independent tracks, 192 ticks, retained shared banks OK");
+    return 0;
+}

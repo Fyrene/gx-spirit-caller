@@ -2,9 +2,11 @@
 #include "sprite_list.h"
 #include "sprite_image.inc"
 #include "sprite_palette.inc"
+#include "cell_player.inc"
 static int check_sprite_commands_pool(void) {
     CHECK(!check_single_sprite());
     CHECK(!check_sprite_palette());
+    CHECK(!check_cells());
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern unsigned char host_io[], host_oam[];
     extern int data_02191e30[2];

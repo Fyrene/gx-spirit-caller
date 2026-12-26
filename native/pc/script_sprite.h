@@ -9,7 +9,7 @@ typedef struct {
 } PcObjInput;
 typedef struct {
     const char *picture, *colors, *cells, *animations;
-    unsigned char mode;
+    unsigned char mode, count;
     unsigned tile, palette;
     PcMotionVector position;
     unsigned flags;
@@ -21,9 +21,9 @@ typedef struct {
     const unsigned *record;
     short frame;
     PcRequestTarget target;
-    void *cells;
-    int count;
-    void *animations[24], *files[2];
+    struct PcCell *animations[24];
+    void *files[2];
+    unsigned short paused[24], repeat[24];
     unsigned mask;
     PcMotionVector position;
     PcMotionState motion;
@@ -47,3 +47,12 @@ typedef struct {
     unsigned bytes;
 } PcSpriteData;
 PcSpriteData pc_sprite_colors(const char *name);
+PcSpriteData pc_sprite_picture(const char *);
+PcSpriteData pc_sprite_cells(const char *);
+PcSpriteData pc_sprite_sequences(const char *);
+int func_020296cc(PcScriptSprite *,const PcObjSet *,int);
+int func_020299c4(PcScriptSprite *);
+int func_02029a88(PcScriptSprite *);
+int func_02029b6c(PcScriptSprite *,int,int,int,int);
+int func_02029c30(PcScriptSprite *,int,int);
+unsigned pc_sprite_frame(const struct PcCell *);

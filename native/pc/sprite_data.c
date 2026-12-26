@@ -32,3 +32,19 @@ PcSpriteData pc_sprite_colors(const char *name) {
         abort();
     return (PcSpriteData){block.file, block.data + offset, bytes};
 }
+
+PcSpriteData pc_sprite_picture(const char *name) {
+    PcSpriteData block = open_block(name, "RGCN", "RAHC");
+    if (block.bytes < 24)
+        abort();
+    unsigned offset = word(block.data + 20), bytes = word(block.data + 16);
+    if (offset < 24 || offset > block.bytes || bytes > block.bytes - offset)
+        abort();
+    return (PcSpriteData){block.file, block.data + offset, bytes};
+}
+PcSpriteData pc_sprite_cells(const char *name) {
+    return open_block(name, "RECN", "KBEC");
+}
+PcSpriteData pc_sprite_sequences(const char *name) {
+    return open_block(name, "RNAN", "KNBA");
+}
