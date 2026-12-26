@@ -259,7 +259,7 @@ typedef struct {
     u32 flags;                      /* SCRIPT_FLAG_ */
     u32 duelist : 8, : 6;           /* 0x14 */
     u32 ownCard : 16, : 2;          /* cards and pack that a text can name */
-    u32 yourCard : 16, yourPack : 8, : 8;   /* 0x18 */
+    u32 yourCard : 16, yourPack : 8, noEvent : 1, chapterLoaded : 1, : 6;
     u32 place : 8;                  /* 0x1c: of the map, PLACE_ + PLACE_NUMBER */
     u32 duelPlace : 8, duelKind : 5, : 11;
 } ScriptWork;                       /* 0x20 bytes */

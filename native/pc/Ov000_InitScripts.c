@@ -9,6 +9,7 @@ static DuelCardTables scriptCards;
 static PcPackTables scriptPacks;
 void Ov000_InitScripts(void) {
     pc_load_script_index();
+    pc_load_story_rewards();
     Fill32(0, &gOv000_Script, sizeof(Script));
     Ov000_LoadScriptTexts(gSave.language);
     Ov000_InitPortraits();

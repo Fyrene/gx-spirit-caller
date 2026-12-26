@@ -25,6 +25,7 @@ int main(int argc, char **argv) {
     REQUIRE(!check_story_code());
     REQUIRE(!check_story_services());
     REQUIRE(!check_chapters());
+    REQUIRE(!check_encounter());
     FILE *f = fopen(argv[2], "rb");
     REQUIRE(f && fread(bytes, sizeof bytes, 1, f) && fgetc(f) == EOF && !fclose(f));
     REQUIRE(pc_read_map_exit(bytes, 544));

@@ -372,3 +372,15 @@ frame_units += func_02016cd8 func_02017018 func_020172a0 func_0201762c func_0201
 frame_units += func_02017afc func_02017be0 func_02017d18 func_02017df0 func_02017ea8 func_0201816c
 frame_units += func_020181d0 func_02018358 func_020186b0 func_020186c8
 frame_units += Ov000_GetMenuChoice
+frame_units += func_0201bf04 func_0201bf4c func_0201bea8 StoryEvent_Prepare
+frame_units += StoryEvent_CheckGoHome StoryEvent_CheckGoToSchool SysWork_GetPointDistance
+frame_units += func_0201b82c Ov000_HasDuelScript func_02019820 func_020198ec Duelist_GetDuelCount
+frame_units += func_020197ac func_02019858 func_02019898 func_02018dcc func_02018d98
+frame_units += func_02019f94 func_0201a0e0 Duelist_GetMissingItems Duelist_ListClosetItems
+frame_units += ov011_script SysWork_IsVisitEventSeen
+vpath func_02008c10.legacy.c ../libs/nitro
+frame_units += story_rewards func_02008c10.legacy PlayerTitle_CheckRecipes Recipe_UnlockOfDuelist
+frame_units += Mail_CheckThirtyDuels func_02018e00 func_020198bc Duelist_GiveClosetItem Closet_AddItem
+frame_units += Duelist_PickCard Duelist_PickCardOfKind data_020b5e20 Duelist_IsFirstMeeting Duelist_SetMet
+frame_units += Story_PrepareScript func_02013a64 func_0201bfb4 func_0201a3a0 Duelist_IsValid
+frame_units += StoryEvent_HandleDuelEnd data/data_020c5d90

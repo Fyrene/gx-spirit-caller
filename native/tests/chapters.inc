@@ -1,4 +1,30 @@
 extern void func_020186c8(int *event);
+static int check_encounter(void) {
+    Save saved = gSave;
+    gSave = (Save){.chapter = 1, .part = 1, .language = 1};
+    int live = duel_live_bytes(0);
+    SysWork_SetDuelist(69);
+    StoryEvent_SetTrigger(6);
+    ScriptWork preview;
+    REQUIRE(!func_0201bf04(&preview));
+    REQUIRE(preview.flags == SCRIPT_FLAG_100 && !SCRIPT_WORK()->flags);
+    REQUIRE(Story_PrepareScript() == (char *)SCRIPT_WORK());
+    REQUIRE(SCRIPT_WORK()->nextScene == 1 && SCRIPT_WORK()->duelist == 69 &&
+            SYSTEM_WORK()->storyStep == 2 && SYSTEM_WORK()->showWindow);
+    Instruction *code = pc_take_story_code();
+    REQUIRE(code && duel_block_length(code) == 59 * sizeof *code);
+    void *reference = File_Load("BSC/U69_S0000_FASTINP.bysc", 4, 0);
+    REQUIRE(duel_block_length(reference) == duel_block_length(code) &&
+            !memcmp(reference, code, duel_block_length(code)));
+    Task_InvokeLocked(reference);
+    Ov000_StartScript(code);
+    REQUIRE(Ov000_GetScript() == code && !Ov000_IsScriptDone());
+    Ov000_FreeScript();
+    REQUIRE(live == duel_live_bytes(0));
+    gSave = saved;
+    return 0;
+}
+
 static int chapter_decision(int chapter, int part, int delay, int trigger, int place, int person,
                             int day, int ready) {
     gSave = (Save){.chapter = chapter, .part = part};
