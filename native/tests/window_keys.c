@@ -108,6 +108,16 @@ int main(int argc, char **argv) {
     if (n < 0 || (size_t)n >= sizeof cmd)
         return 2;
     SECURITY_ATTRIBUTES security = {sizeof security, NULL, TRUE};
+    /* The trace child waits only for completion of this frame's posts.
+     * Its keyboard state still comes exclusively from window messages. */
+    HANDLE ack = NULL;
+    if (stop) {
+        ack = CreateEventA(&security, FALSE, FALSE, NULL);
+        char value[32];
+        if (!ack || snprintf(value, sizeof value, "%llu", (unsigned long long)(UINT_PTR)ack) < 1 ||
+            !SetEnvironmentVariableA("GX_WINDOW_TRACE_ACK", value))
+            return 3;
+    }
     HANDLE reader, writer;
     if (!CreatePipe(&reader, &writer, &security, 0) ||
         !SetHandleInformation(reader, HANDLE_FLAG_INHERIT, 0))
@@ -121,6 +131,7 @@ int main(int argc, char **argv) {
     if (!CreateProcessA(argv[1], cmd, NULL, NULL, TRUE, 0, NULL, NULL, &si, &child))
         return 4;
     CloseHandle(writer);
+    if (ack) SetEnvironmentVariableA("GX_WINDOW_TRACE_ACK", NULL);
     CloseHandle(child.hThread);
     Target t = {child.dwProcessId, NULL};
     static const struct Pulse {
@@ -185,6 +196,7 @@ int main(int argc, char **argv) {
                         return 7;
                     down = next;
                 }
+                if (ack && !SetEvent(ack)) return 9;
                 continue;
             }
             if (down && keys) {
@@ -198,6 +210,7 @@ int main(int argc, char **argv) {
                 down = 'Z';
                 ++opening;
             }
+            if (ack && !SetEvent(ack)) return 9;
             continue;
         }
         if (stop) {
@@ -209,6 +222,7 @@ int main(int argc, char **argv) {
                 if (requested && !active && value == 5 && !roll) roll = board;
                 if (roll && life == 8000 && foe == 7200 && !damaged) damaged = board;
                 if (damaged && selected && menu == 3 && id == 4815 && !resumed) resumed = board;
+                if (!SetEvent(ack)) return 9;
                 continue;
             }
         }
@@ -257,6 +271,7 @@ int main(int argc, char **argv) {
         }
     }
     CloseHandle(reader);
+    if (ack) CloseHandle(ack);
     DWORD code = 1;
     if (WaitForSingleObject(child.hProcess, 10000) == WAIT_OBJECT_0)
         GetExitCodeProcess(child.hProcess, &code);

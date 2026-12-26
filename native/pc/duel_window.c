@@ -182,6 +182,10 @@ int main(int argc, char **argv) {
     double next = (double)now.QuadPart;
     unsigned frame = 0;
     const int trace = limit && getenv("GX_WINDOW_TRACE");
+    /* Optional external trace reader. An acknowledgement carries no
+     * input data and is never requested during interactive play. */
+    const char *event = trace ? getenv("GX_WINDOW_TRACE_ACK") : NULL;
+    HANDLE ack = event ? (HANDLE)(UINT_PTR)strtoull(event, NULL, 10) : NULL;
     unsigned board_tick = 0;
     int reported = 0;
     MSG msg;
@@ -236,6 +240,11 @@ int main(int argc, char **argv) {
         if (limit && pc_duel_stage() < 3) {
             printf("opening %u keys %u step %u\n", frame, keys, pc_duel_stage());
             fflush(stdout);
+            if (ack && WaitForSingleObject(ack, 10000) != WAIT_OBJECT_0) {
+                fputs("Opening trace acknowledgement failed\n", stderr);
+                quit = 2;
+                break;
+            }
             continue;
         }
         if (limit && (trace || keys || frame % 100 == 0 || frame == limit)) {
@@ -250,6 +259,11 @@ int main(int argc, char **argv) {
                        d->players[0].lifePoints, d->players[1].lifePoints,
                        d->selectionActive, d->selectionKind, d->selectedId);
             fflush(stdout);
+            if (ack && WaitForSingleObject(ack, 10000) != WAIT_OBJECT_0) {
+                fputs("Board trace acknowledgement failed\n", stderr);
+                quit = 2;
+                break;
+            }
         }
         if (limit && finished && !reported) {
             const Ov002Duel *d = &data_ov002_022cf16c;
@@ -262,6 +276,7 @@ int main(int argc, char **argv) {
         if (frame == limit)
             break;
     }
+    if (ack) CloseHandle(ack);
     DestroyWindow(win);
     fprintf(stderr, "Closed after %u frames\n", frame);
     return !pc_end_duel() || quit == 2;

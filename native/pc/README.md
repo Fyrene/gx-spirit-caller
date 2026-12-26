@@ -123,7 +123,12 @@ Le lancer vient du moteur de jeu. Les tests isolés de 4815 et 4816
 fournissent séparément les réponses 1 et 6 pour les deux camps.
 Le mode GX_WINDOW_TRACE ajoute une ligne de diagnostic par mise à jour
 aux lancements avec limite d’images. Le programme externe envoie les
-42 pressions à la fenêtre du processus enfant. Le comparateur utilise
+42 pressions à la fenêtre du processus enfant. Pour le parcours prolongé,
+un événement Win32 hérité confirme que le pilote a fini d’envoyer les
+messages clavier avant le prochain relevé. Sans cet acquittement,
+deux touches étaient restées enfoncées une image de trop sous Wine.
+Ce signal ne transporte aucune touche et reste inactif en jeu interactif.
+Le comparateur utilise
 le dossier produit par tests/dice_reference.py (ici build/dice-ref).
 Il contrôle les touches réellement reçues et douze champs de jeu dont
 les PV et les demandes de dé. L’horloge système et les pixels restent
