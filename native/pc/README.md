@@ -590,8 +590,8 @@ Les vues de métadonnées de sprites empruntent la mémoire du fichier.
 ### Scripts et ouverture du duel en C direct
 
 La commande script_pack.py prépare uniquement build/pc-scripts.bin
-depuis la ROM privée. Ce fichier de 185 760 octets reste local. Le lecteur
-C valide le CRC, les 4 013 sites de relocalisation et les bornes des
+depuis la ROM privée. Ce fichier de 267 468 octets reste local. Le lecteur
+C valide le CRC, les 5 690 sites de relocalisation et les bornes des
 tables avant de publier les références. Sur 83 emplacements, 81 sont actifs
 dont les deux scripts du plateau, les effets, la vue de carte et les deux
 scripts de combat. Les tests de ressources distinguent un opérande valide
@@ -695,7 +695,7 @@ Chaque état compare les 12 composantes de la vue enregistrée et
 sur neuf entre ces mises à jour reproduit les 228 valeurs du second
 état. Cette mesure ne règle pas la cadence du jeu.
 
-Le test couvre aussi 167 modèles supplémentaires, les 49 entrées de
+Le test couvre aussi 717 modèles supplémentaires, les 49 entrées de
 terrain, les marques de fusion et de sacrifice, les palettes du curseur
 et les flèches des deux joueurs. Il lit la mémoire des sprites et des
 fonds. Une attaque en partie reste à vérifier.
@@ -813,7 +813,7 @@ La préparation vérifie maintenant chaque octet entre 020ce438 inclus et
 020e0e70 exclu dans l'image EUR décompressée. La même vérification sur
 le second script du plateau, de 020e5cc8 à 020e65ac exclu, restaure
 240 octets et 18 références dont la suite à 020e5ebc. Le CRC du paquet
-est 09cc3192. Le test des effets de combat vérifie aussi 54 références.
+est aa5c9b65. Le test des effets de combat vérifie aussi 54 références.
 
 Les essais isolés chargent les tables de cartes et les deux scripts du
 plateau. Les modes 3 à 11, 13, 14, 16, 18 à 20 et 22 à 25 attendent la
@@ -863,3 +863,37 @@ compare les 9 692 octets Linux et Wine, puis les champs et empreintes DS.
 Le compteur naturel de la capture vaut 43 592 au lieu de 43 557. La cible
 échoue sur le générateur et les deux paquets. Le contrôle isolé à compteur
 égal réussit. Ses données restent dans OUT et ne modifient pas le jeu.
+
+### Entrée et attaque depuis la capture privée du premier duel
+
+À 49b678b51, régénérer les données de modèles avec la ROM EUR.
+La table contient 614 enregistrements de 44 octets. Le symbole interne
+020f18f4 ne termine pas la table. Depuis native avec ZIG en chemin absolu,
+les données de test habituelles et le fichier SHUFFLE_SETUP du mélange,
+
+```sh
+python3 -B script_pack.py ../../../orig/baserom_eur.nds
+make -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" test-entry test-entry-windows
+GX_DELAY_DRAW=1 make -f pc.mk test-entry
+```
+
+Le test recharge 556 octets à partir du générateur et un mot de sauvegarde.
+Le champ unkb84 vaut 21 d’après la trace EUR. Les autres champs absents
+restent à leur valeur initiale. Les deux initialisations 0229a19c et
+0229a7e8 précèdent 3 200 appels à 0229a98c. Le banc fournit uniquement
+les boutons après le démarrage. Le jeu choisit les actions adverses.
+
+| Observation | Linux et Wine | Linux avec décalage |
+|---|---:|---:|
+| Sixième carte | 354 | 371 |
+| Invocation 4915 | 584 | 601 |
+| Carte adverse 4060 | 1501 | 1518 |
+| Retour au joueur | 1695 | 1712 |
+| Sélection de cible | 2500 | 2517 |
+| Étape de combat 7 | 2715 | 2732 |
+| Reprise du choix | 2960 | 2977 |
+
+Les deux monstres restent sur le terrain et chaque joueur garde 8 000 PV.
+Le test vide les transferts en attente à chaque image, observe le son et
+conserve les listes 3D. La cadence des transferts, les pixels et le son
+restent à vérifier. Le test ne démarre pas au titre et ne lit pas le clavier.
