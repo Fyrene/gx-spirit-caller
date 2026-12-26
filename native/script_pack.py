@@ -39,6 +39,21 @@ def write(path, buf, scripts, offsets, edges, ends, word):
                     raise ValueError(hex(site))
         data += record(offsets[key], count)
     data += record(*(word(address) for address in range(0x020be724, 0x020be754, 4)))
+    # Card and camera rows are numeric records. Words at the end of
+    # some rows resemble addresses, but the game reads component bytes.
+    for address, count, stride, padding in ((0x020c8e84, 56, 36, 8),
+                                           (0x020c9694, 614, 24, 4)):
+        sentinel = address + count * stride
+        if (word(address - 4) != count or word(sentinel) != 65535 or
+                ends[address] != sentinel + stride + padding or
+                any(word(site) for site in range(sentinel + stride, ends[address], 4))):
+            raise ValueError("EUR card view table")
+        keys = [word(a) & 65535 for a in range(address, sentinel, stride)]
+        if keys != sorted(set(keys)):
+            raise ValueError("Unsorted EUR card views")
+        for site in range(address, sentinel + stride, 4):
+            data += record(word(site))
+    assert len(data) == 176196
     path.write_bytes(data)
     print('bytes, commands, edges, parts, active headers, CRC', len(data), len(buf),
           len(edges), sum(len(p) for _,p in scripts), sum(bool(p) for _,p in scripts),

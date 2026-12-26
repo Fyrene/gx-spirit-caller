@@ -1,8 +1,10 @@
 #include "message/states.h"
+#include "board_views.inc"
 static int check_message_timing(void) {
     PcSoundDriver d = observer();
     void CardData_Free(void);
     CHECK(exercise_card_tables());
+    CHECK(!check_views());
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));
     BoardMessage m = {.mode = 21, .value = 5};
     CHECK(func_ov002_022bd1fc(&m) && m.pulseTarget == 5 && m.step == 1 && m.timer == 1);
@@ -86,6 +88,7 @@ static int check_message_timing(void) {
                 {18, 0x3d, func_ov002_022bccec},
                 {19, 0x1a, func_ov002_022bced8},
                 {3, 50, func_ov002_022bade4},
+                {15, 60, func_ov002_022bc4fc},
                 {17, 0x15, func_ov002_022bca80},
                 {27, 76, func_ov002_022bd9c0},
                 {27, 76, func_ov002_022bd9c0},
@@ -144,6 +147,10 @@ static int check_message_timing(void) {
             CHECK(Script_GetSharedValue(20) == 2 && board->effect_index == 1);
         }
         int mode = board->mode;
+        if (mode == 15) {
+            board->flag = board->other = 0;
+            board->card_id = 0x10f0;
+        }
         if (mode == 17) {
             int music = 38;
             memcpy(data_ov002_022d0f2c + 0xd8, &music, sizeof music);
@@ -220,6 +227,17 @@ static int check_message_timing(void) {
         if (i < 3)
             CHECK(closed == (i == 2 ? 166 : 256) && ticks == closed + 17);
         CHECK(data_02194340.users == 2 && data_ov002_022d1af8.visible);
+        if (mode == 15) {
+            CHECK(board->enabled && board->flag == 0x10f0 && board->other == 240);
+            CHECK(board->motion[0] == 1 && Script_GetSharedValue(8) == 1 && ticks == 152);
+            CHECK((voices[4].key & 65535) == 0x9c && level == 30);
+            board->mode = 15;
+            board->step = board->timer = board->card_id = 0;
+            for (int n = 1; n < 92; n++)
+                CHECK(func_ov002_022bc4fc(board));
+            CHECK(!func_ov002_022bc4fc(board) && !board->flag && !board->other);
+            CHECK(board->enabled && !Script_GetSharedValue(8));
+        }
         if (mode == 17) {
             CHECK(moves == gains + 1 && move_frames == 30 && second);
             CHECK(ticks == 576 && closed == 259 && !pc_effect_active(22));
@@ -256,8 +274,8 @@ static int check_message_timing(void) {
     CHECK(Script_SetSharedValue(20, mask));
     pc_set_board_music(old_music);
     int restored;
-    memcpy(&restored,data_ov002_022d0f2c+0xd8,sizeof restored);
-    CHECK(restored==old_music);
+    memcpy(&restored, data_ov002_022d0f2c + 0xd8, sizeof restored);
+    CHECK(restored == old_music);
     gSharedState.duelType = type;
     gSharedState.duelResult = prior;
     data_ov002_022cf16c.fieldSpell = field;

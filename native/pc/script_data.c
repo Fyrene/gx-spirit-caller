@@ -1,12 +1,13 @@
 /* EUR command streams are immutable. Only explicit operand sites in the
  * pack can denote references. Script IDs are stable for the process. */
 #include "script_data.h"
+#include "message/views.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { bytes = 159384, stream_size = 109520, edge_count = 3886, part_count = 312 };
+enum { bytes = 176196, stream_size = 109520, edge_count = 3886, part_count = 312 };
 static _Alignas(16) unsigned char duel_commands[stream_size];
 static struct {
     unsigned offset, word;
@@ -69,7 +70,8 @@ static int unpack(const unsigned char *buf) {
             parts[used++] = (PcScriptPart){duel_commands + offset, kind};
         }
     }
-    if (used != part_count || end - p != 28 + sizeof lights)
+    if (used != part_count ||
+        end - p != 28 + sizeof lights + sizeof data_020c8e84 + sizeof data_020c9694)
         return 0;
     unsigned offset = next(&p);
     if (offset > stream_size - 17 * 44 || offset % 4)
@@ -86,6 +88,13 @@ static int unpack(const unsigned char *buf) {
     for (unsigned i = 0; i < 4; i++)
         if (lights.indices[i] != i)
             return 0;
+    p += sizeof lights;
+    memcpy(data_020c8e84,p,sizeof data_020c8e84);
+    p += sizeof data_020c8e84;
+    memcpy(data_020c9694,p,sizeof data_020c9694);
+    if(data_020c8e84[56].id!=-1 || data_020c9694[614].id!=-1)
+        return 0;
+
     return duel_check_input_contracts();
 }
 
@@ -103,7 +112,7 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == 0x9ea36295u;
+        ok = ~crc == 0x171a1e44u;
         if (ok && !loaded)
             ok = loaded = unpack(buf);
     }

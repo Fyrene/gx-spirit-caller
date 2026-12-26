@@ -537,3 +537,64 @@ int func_ov002_022bd9c0(BoardMessage *s) {
     s->timer++;
     return 1;
 }
+
+#include "views.h"
+int func_ov002_022bc4fc(BoardMessage *s) {
+    switch (s->step) {
+    case 0:
+        data_ov002_022d1af8.visible = 0;
+        s->enabled = 0;
+        return advance(s);
+    case 1: {
+        if (s->timer == 1 && !s->card_id)
+            Sound_PlayEffect(0x8f, -1, 0, 1);
+        if (s->timer < 30)
+            break;
+        if (s->card_id) {
+            func_ov002_022bdb88(data_ov002_022d28fc, 0x3c, 0, NULL, NULL);
+            card_path(s->paths + 61, s->card_id);
+            frame_path(s->paths + 62);
+        }
+        const BoardTerrain *entry = func_ov002_022bdf30(s->card_id);
+        if (!entry)
+            entry = func_ov002_022bdf30(0);
+        s->motion[0] = (int16_t)entry->idx;
+        Script_SetSharedValue(8, s->motion[0]);
+        int sound = func_ov002_022bc2b4(s->flag);
+        if (sound) {
+            Sound_FadeOut(sound, 15);
+            if (!s->other && func_ov002_022bc2b4(s->card_id))
+                func_02037dc0(pc_board_music(), 0, 15);
+            s->other = 0;
+        } else
+            func_02037dc0(pc_board_music(), 0, 15);
+        if (s->card_id)
+            Sound_PlayEffect(0x8f, -1, 0, 1);
+        return advance(s);
+    }
+    case 2: {
+        if (s->card_id && s->timer == 45)
+            Sound_PlayEffect(0x90, -1, 0, 1);
+        if (s->timer < (s->card_id ? 90 : 30))
+            break;
+        s->flag = s->card_id;
+        int sound = func_ov002_022bc2b4(s->flag);
+        if (sound) {
+            Sound_PlayEffect(sound, -1, 30, 1);
+            s->other = 240;
+        } else
+            func_02037dc0(pc_board_music(), 127, 15);
+        return advance(s);
+    }
+    case 3:
+        if (s->timer >= 30)
+            return advance(s);
+        break;
+    case 4:
+        data_ov002_022d1af8.visible = 1;
+        s->enabled = 1;
+        return end_message(s);
+    }
+    s->timer++;
+    return 1;
+}

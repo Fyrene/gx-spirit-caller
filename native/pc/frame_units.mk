@@ -239,3 +239,5 @@ frame_units += cell_player sprite_draw SequenceEdgeHandle_.legacy_sp3 NNS_G2dRes
 frame_units += sprite_update
 frame_units += board_start func_0201ab80 Story_GetPart Texture_Load
 frame_units += menu/actions func_ov002_022ae374
+frame_units += message/views Array_FindSorted func_0202bcb0 data/data_020c9690 data/data_020c8e80
+frame_units += data/data_020c7ac0 data/data_020c7ac4
