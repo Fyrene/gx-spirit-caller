@@ -1,5 +1,6 @@
 #include "dialog_text.h"
 #include "card_list.h"
+#include "menu_result.inc"
 #include "menu_list.inc"
 static int check_heading(void) {
     PcMenu menu = {0};
@@ -56,6 +57,7 @@ static int check_heading(void) {
     func_ov002_022a10fc(&menu, 1);
     CHECK(G2S_GetBG2ScrPtr()[6 * 32 + 3] == 177);
     CHECK(!check_menu_list());
+    CHECK(!check_result());
     *a = sa;
     *b = sb;
     data_ov002_022cdc78 = prev;

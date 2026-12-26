@@ -218,3 +218,4 @@ frame_units += menu/panels
 frame_units += menu/heading
 frame_units += menu/sort menu/markers func_ov002_022ac610 Card_WasObtained func_0202bb30 gCardTableLength
 frame_units += menu/selection func_ov002_022a0f8c
+frame_units += game_text menu/result Palette_MakeGradient data_ov002_022ca528

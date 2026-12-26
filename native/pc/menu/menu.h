@@ -39,6 +39,7 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
+void func_ov002_022b1570(PcMenu *);
 void func_ov002_0229f088(PcMenuButton *,int,int,int,int,int);
 void func_ov002_022a04b0(PcMenu *,int);
 void func_ov002_022a0654(PcMenu *);
