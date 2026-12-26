@@ -700,8 +700,23 @@ terrain, les marques de fusion et de sacrifice, les palettes du curseur
 et les flèches des deux joueurs. Il lit la mémoire des sprites et des
 fonds. Une attaque en partie reste à vérifier.
 
-À e4e5b2a32, la liaison directe de 0229a98c atteint 2 739 objets.
-Les 37 symboles manquants concernent l’affichage du duel (17), les scripts
-(12), le texte (3), le son (3), le service de liaison et G3_SwapBuffers.
-Le PE pc-check.exe exécute des tests. Le point d’entrée du jeu complet
-reste à relier.
+À 5ac04171d, la liaison directe de 0229a98c atteint 2 771 objets.
+Les 24 symboles manquants concernent l’affichage du duel (13), les scripts
+(7), le son (3) et G3_SwapBuffers. Le PE pc-check.exe exécute des tests.
+Le point d’entrée du jeu complet reste à relier.
+
+Les cibles test-resources et test-resources-windows contrôlent les
+1 460 notices françaises (384 deuxièmes pages et 52 pages suivantes).
+Elles déclenchent la pagination directement. Elles vérifient aussi les
+noms japonais, les compteurs de tour et les six modes de secousse des
+points de vie. Le test de la lettre A compare 65 536 pixels décodés
+séparément à partir de la ROM. Le fichier fw_r1616l.bin est absent de
+cette édition EUR.
+
+Le test de gros plan utilise les objets 46 à 48 du script d’ouverture.
+Il compare les commandes GX de trois quadrilatères et neuf cas masqués.
+Les tests des huit fonds utilisent des objets isolés et contrôlent les
+priorités, le défilement, les fondus et la libération des mouvements.
+La comparaison des deux états de 228 champs reste distincte du contrôle
+des pixels. Le rendu 3D complet, le son et le premier tour par les
+entrées normales restent à valider.
