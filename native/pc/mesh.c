@@ -79,6 +79,7 @@ int pc_mesh(const PcGeometryFrame *frame, PcFaceSink sink, void *arg, size_t *er
         size_t depth = 0;
         memcpy(view.position, b->view, sizeof view.position);
         memcpy(view.direction, b->vectors, sizeof view.direction);
+        a.face.material = b;
         a.face.texture = b->texture;
         a.face.palette = b->palette;
         a.face.polygon = b->polygon;

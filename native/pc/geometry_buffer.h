@@ -8,6 +8,7 @@ typedef struct {
     unsigned dma, polygon, texture, palette, diffuse, specular, color, mode, viewport;
     int projection[16], view[12], vectors[9], uv[16];
     ViewSlot slots[32];
+    unsigned light_direction[4], light_color[4];
 } PcGeometryBatch;
 
 typedef struct {

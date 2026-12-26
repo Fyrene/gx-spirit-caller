@@ -1,5 +1,6 @@
 #include "geometry_buffer.h"
 #include "model_instance.h"
+#include "script_light.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -52,6 +53,10 @@ static void submit(unsigned channel, const void *data, unsigned bytes) {
     b->color = reg(0x480);
     b->mode = reg(0x440) & 3;
     b->viewport = reg(0x580);
+    for (unsigned i = 0; i < 4; i++) {
+        b->light_direction[i] = pc_lights[i].direction;
+        b->light_color[i] = pc_lights[i].color;
+    }
     memcpy(b->projection, camera_projection(), sizeof b->projection);
     memcpy(b->view, camera_view(), sizeof b->view);
     memcpy(b->vectors, camera_vectors(), sizeof b->vectors);

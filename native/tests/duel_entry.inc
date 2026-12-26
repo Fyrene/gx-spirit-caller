@@ -1,6 +1,7 @@
 #include "duel_video.h"
 #include "controls.h"
 #include "mesh.h"
+#include "raster.h"
 typedef struct {
     unsigned count[2], hash;
 } FaceStats;
@@ -61,6 +62,35 @@ static int check_duel_entry(const char *path) {
             fprintf(stderr, "mesh tick %d word %zu op %x\n", i, bad,
                     bad < front->length ? front->words[bad] : 0);
             return 1;
+        }
+        if (i == 500 || i == 800 || i == 1500 || i == 2400 || i == 2715 || i == 2800) {
+            static PcSurface surface;
+            if (!pc_render_geometry(&surface, front, memory, &bad)) {
+                fprintf(stderr, "raster tick %d word %zu\n", i, bad);
+                return 1;
+            }
+            unsigned pixels = 0, sum = 2166136261u;
+            FILE *file = NULL;
+            if (getenv("GX_DUMP_3D")) {
+                char name[48];
+                snprintf(name, sizeof name, "duel-3d-%04d.ppm", i);
+                file = fopen(name, "wb");
+                CHECK(file && fprintf(file, "P6\n256 192\n255\n") > 0);
+            }
+            for (int y = 0; y < 192; y++)
+                for (int x = 0; x < 256; x++) {
+                    PcTexel c = surface.pixel[y][x];
+                    if (c.alpha)
+                        pixels++;
+                    sum = (sum ^ (c.rgb555 | ((unsigned)c.alpha << 16))) * 16777619u;
+                    if (file)
+                        for (int channel = 0; channel < 3; channel++) {
+                            unsigned v = (c.rgb555 >> (channel * 5)) & 31;
+                            CHECK(fputc(v * 255 / 31, file) != EOF);
+                        }
+                }
+            CHECK(!file || !fclose(file));
+            printf("3D %d nonzero alpha %u checksum %08x\n", i, pixels, sum);
         }
 
         for (size_t batch = 0; batch < front->count; batch++) {

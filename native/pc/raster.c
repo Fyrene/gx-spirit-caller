@@ -1,0 +1,198 @@
+#include "raster.h"
+#include <math.h>
+#include <string.h>
+/* Host raster stage for the fixed-function model lists. Keep subpixel
+ * coordinates through clipping. Interpolate attributes using reciprocal w. */
+enum { X, Y, Z, W, U, V, R, G, B, CHANNELS };
+typedef struct {
+    double val[CHANNELS];
+} Point;
+typedef struct {
+    PcSurface *surface;
+    const PcGeometryFrame *frame;
+    PcTextureMemory memory;
+    int translucent;
+} Pass;
+
+static int signed10(unsigned x) { return (int)((x & 1023) ^ 512) - 512; }
+static int ch(unsigned col, int c) { return (col >> (c * 5)) & 31; }
+static void shade(Point *p, const PcVertex *v, const PcFace *f) {
+    for (int i = 0; i < 3; i++)
+        p->val[R + i] = ch(v->lit ? v->specular >> 16 : v->color, i);
+    if (!v->lit)
+        return;
+    for (int i = 0; i < 4; i++) {
+        if (!(f->polygon & (1u << i)))
+            continue;
+        unsigned l = f->material->light_direction[i], color = f->material->light_color[i];
+        double dot = 0;
+        for (int k = 0; k < 3; k++)
+            dot -= signed10(l >> (10 * k)) * (double)v->normal[k] / 262144;
+        double half = (dot + v->normal[2] / 512.0) * 0.5;
+        double spec = half > 0 ? fmax(0, 2 * half * half - 1) : 0;
+        if (v->specular & 32768)
+            spec = 0; /* G3X_InitTable clears the shininess LUT. */
+        for (int k = 0; k < 3; k++)
+            p->val[R + k] += floor(ch(color, k) *
+                                   (ch(v->diffuse >> 16, k) + ch(v->diffuse, k) * fmax(0, dot) +
+                                    ch(v->specular, k) * spec) /
+                                   32);
+    }
+    for (int i = 0; i < 3; i++)
+        p->val[R + i] = fmin(31, p->val[R + i]);
+}
+
+static Point mix(Point a, Point b, double t) {
+    for (int k = 0; k < CHANNELS; k++)
+        a.val[k] += (b.val[k] - a.val[k]) * t;
+    return a;
+}
+static int clip(Point *in, Point *out, int n, int axis, int sign) {
+    int count = 0;
+    Point a = in[n - 1];
+    double da = a.val[W] + sign * a.val[axis];
+    for (int i = 0; i < n; i++) {
+        Point b = in[i];
+        double db = b.val[W] + sign * b.val[axis];
+        if ((da < 0) != (db < 0)) {
+            if (count == 16)
+                return -1;
+            out[count++] = mix(a, b, da / (da - db));
+        }
+        if (db >= 0) {
+            if (count == 16)
+                return -1;
+            out[count++] = b;
+        }
+        a = b;
+        da = db;
+    }
+    return count;
+}
+
+static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p) {
+    PcSurface *s = pass->surface;
+    unsigned attr = f->polygon;
+    double w = 1 / p.val[W];
+    unsigned z =
+        (unsigned)fmin(16777215, fmax(0, pass->frame->w_buffer ? w : (1 + p.val[Z]) * 8388608));
+    unsigned old = s->depth[y][x];
+    if ((attr & 0x4000) ? fabs((double)old - z) > 512 : z >= old)
+        return 1;
+    PcTexel sample;
+    int u = (int)floor(p.val[U] * w / 16), v = (int)floor(p.val[V] * w / 16);
+    if (!pc_texel(pass->memory, f->texture, f->palette, u, v, &sample))
+        return 0;
+    unsigned alpha = (((attr >> 16 & 31) + 1) * (sample.alpha + 1) - 1) >> 5;
+    if (!alpha)
+        return 1;
+    unsigned id = attr >> 24 & 63;
+    if (alpha < 31 && s->blended[y][x] == id)
+        return 1;
+    PcTexel *dst = &s->pixel[y][x];
+    unsigned rgb = 0;
+    for (int k = 0; k < 3; k++) {
+        unsigned c = (unsigned)fmin(31, fmax(0, p.val[R + k] * w));
+        unsigned tex = ch(sample.rgb555, k);
+        unsigned value = ((c + 1) * (tex + 1) - 1) >> 5;
+        if (alpha < 31 && dst->alpha && (pass->frame->display & 8))
+            value = (value * (alpha + 1) + ch(dst->rgb555, k) * (31 - alpha)) >> 5;
+        rgb |= value << (5 * k);
+    }
+    if (alpha == 31 || (attr & 0x800))
+        s->depth[y][x] = z;
+    s->blended[y][x] = alpha == 31 ? 255 : id;
+    dst->rgb555 = rgb;
+    if (alpha > dst->alpha)
+        dst->alpha = alpha;
+    return 1;
+}
+
+static int face(void *context, const PcFace *f) {
+    Pass *pass = context;
+    unsigned fmt = f->texture >> 26 & 7, alpha = f->polygon >> 16 & 31;
+    if ((alpha < 31 || fmt == 1 || fmt == 6) != pass->translucent)
+        return 1;
+    if (!alpha || ((f->polygon >> 4) & 3))
+        return 0;
+    Point a[16], b[16];
+    int n = (int)f->count;
+    for (int i = 0; i < n; i++) {
+        const PcVertex *v = f->vertex + i;
+        for (int k = 0; k < 4; k++)
+            a[i].val[k] = v->clip[k];
+        a[i].val[U] = v->uv[0];
+        a[i].val[V] = v->uv[1];
+        shade(&a[i], v, f);
+    }
+    for (int axis = 2; axis >= 0; axis--) {
+        n = clip(a, b, n, axis, 1);
+        if (n <= 0)
+            return !n;
+        n = clip(b, a, n, axis, -1);
+        if (n <= 0)
+            return !n;
+    }
+    int left = f->viewport & 255, bottom = f->viewport >> 8 & 255;
+    int width = (int)(f->viewport >> 16 & 255) - left + 1,
+        height = (int)(f->viewport >> 24) - bottom + 1;
+    if (width <= 0 || height <= 0)
+        return 0;
+    double ymin = 192, ymax = 0, area = 0;
+    for (int i = 0; i < n; i++) {
+        double *p = a[i].val;
+        if (p[W] <= 0)
+            return 1;
+        double inv = 1 / p[W];
+        for (int j = 0; j < CHANNELS; j++)
+            p[j] *= inv;
+        p[W] = inv;
+        p[X] = left + (p[X] + 1) * width / 2;
+        p[Y] = 192 - bottom - (p[Y] + 1) * height / 2;
+        ymin = fmin(ymin, p[Y]);
+        ymax = fmax(ymax, p[Y]);
+    }
+    for (int i = 0; i < n; i++) {
+        double *p = a[i].val, *q = a[(i + 1) % n].val;
+        area += p[X] * q[Y] - q[X] * p[Y];
+    }
+    if (!area || !(f->polygon & (area < 0 ? 128 : 64)))
+        return 1;
+    for (int y = (int)fmax(0, ceil(ymin - .5)); y < 192 && y + .5 < ymax; y++) {
+        Point l = {0}, r = {0};
+        l.val[X] = 1e9;
+        r.val[X] = -1e9;
+        for (int i = 0; i < n; i++) {
+            Point p = a[i], q = a[(i + 1) % n];
+            if ((p.val[Y] <= y + .5) == (q.val[Y] <= y + .5))
+                continue;
+            Point h = mix(p, q, (y + .5 - p.val[Y]) / (q.val[Y] - p.val[Y]));
+            if (h.val[X] < l.val[X])
+                l = h;
+            if (h.val[X] > r.val[X])
+                r = h;
+        }
+        if (l.val[X] >= r.val[X])
+            continue;
+        for (int x = (int)fmax(0, ceil(l.val[X] - .5)); x < 256 && x + .5 < r.val[X]; x++) {
+            Point p = mix(l, r, (x + .5 - l.val[X]) / (r.val[X] - l.val[X]));
+            if (!fragment(pass, f, x, y, p))
+                return 0;
+        }
+    }
+    return 1;
+}
+int pc_render_geometry(PcSurface *s, const PcGeometryFrame *f, PcTextureMemory m, size_t *error) {
+    PcTexel clear = {f->clear & 32767, f->clear >> 16 & 31};
+    memset(s->blended, 255, sizeof s->blended);
+    for (int y = 0; y < 192; y++)
+        for (int x = 0; x < 256; x++) {
+            s->pixel[y][x] = clear;
+            s->depth[y][x] = f->depth * 512 + (f->depth == 32767 ? 511 : 0);
+        }
+    Pass pass = {s, f, m, 0};
+    if (!pc_mesh(f, face, &pass, error))
+        return 0;
+    pass.translucent = 1;
+    return pc_mesh(f, face, &pass, error);
+}

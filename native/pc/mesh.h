@@ -9,6 +9,7 @@ typedef struct {
 } PcVertex;
 typedef struct {
     unsigned texture, palette, polygon, viewport, count;
+    const PcGeometryBatch *material;
     PcVertex vertex[4];
 } PcFace;
 typedef int (*PcFaceSink)(void *, const PcFace *);
