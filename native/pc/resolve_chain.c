@@ -6,13 +6,12 @@
 #include <stdlib.h>
 struct node; struct Node; struct Self; struct Ov002Self2; struct Card;
 extern int data_ov002_022cd73c[];
-extern u32 Ov002_MoveSlotsByEffect(void *, u32, int, int);
 
 static int move_by_effect(PcTrigger *card, int player, int index)
 {
     if ((unsigned)index > 10) return 0;
     u32 mask = 1u << (index + player*16);
-    return (Ov002_MoveSlotsByEffect(card,mask,14,10) & mask) != 0;
+    return (pc_move_trigger_slots(card,mask,14,10) & mask) != 0;
 }
 
 #define FIELD(p,i) (&duel->players[(p)&1].slots[i])

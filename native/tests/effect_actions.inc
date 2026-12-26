@@ -54,6 +54,63 @@ static int check_effect_actions(void) {
         REQUIRE(q->count && q->entries[0].number == (owner | 0x34) &&
                 q->entries[0].kind == 2 && !q->entries[0].id);
     }
+    static const u16 spells[] = {0x10f6, 0x10f7, 0x14f5, 0x1a0e};
+    for (int side = 0; side < 2; ++side) {
+        for (unsigned n = 0; n < sizeof spells / sizeof spells[0]; ++n) {
+            memset(duel, 0, sizeof *duel);
+            memset(&data_ov002_022ce288, 0, sizeof data_ov002_022ce288);
+            *q = (PcCommandQueue){.active = 1};
+            duel->turnPlayer = side;
+            PcTrigger *self = &data_ov002_022ce288.entries[32];
+            *self = (PcTrigger){.id = spells[n], .side = side, .slot = 5};
+            for (int p = 0; p < 2; p++)
+                duel->players[p].slots[2] = (Ov002Slot){
+                    .card = {.id = 5019, .index = 1, .player = p}, .active = 1};
+            REQUIRE(!pc_resolve_effect(self, NULL));
+            int both = n == 0 || n == 3;
+            u32 mask = both ? 0x40004u : 4u << (16 * (1 - side));
+            REQUIRE(duel->leavingSlots == mask);
+            int damage = 0, departed = 0;
+            for (unsigned i = 0; i < q->count; ++i) {
+                PcCommand cmd = q->entries[i];
+                if ((cmd.number & 0x7fff) == 0x31) {
+                    REQUIRE(cmd.kind == 2 && (cmd.id & 255) == 14);
+                    REQUIRE((cmd.number >> 15) == (both && !departed ? side : 1 - side));
+                    ++departed;
+                } else if ((cmd.number & 0x7fff) == 0x25) {
+                    REQUIRE((cmd.number >> 15) == 1 - side && cmd.flags == self->id);
+                    REQUIRE((n == 3 && !departed) || (n == 2 && departed == 1));
+                    damage += cmd.kind;
+                }
+            }
+            REQUIRE(departed == 1 + both);
+            REQUIRE(damage == (n == 2 ? 1000 : n == 3 ? 300 : 0));
+        }
+        /* 1147 exists in the effect table, outside the playable EUR
+         * collection. Exercise the two-target resolver by its table role. */
+        memset(duel, 0, sizeof *duel);
+        *q = (PcCommandQueue){.active = 1};
+        PcTrigger *self = &data_ov002_022ce288.entries[32];
+        *self = (PcTrigger){.id = 0x1147, .side = side, .mode = 1, .target_count = 2};
+        for (int p = 0; p < 2; ++p) {
+            duel->players[p].slots[1] = (Ov002Slot){
+                .card = {.id = 0xfd6, .player = p, .index = 1}, .active = 1};
+            self->target_slots[p] = p | (1 << 1) | ((2 + p) << 5);
+        }
+        ++duel->records[2 + side].count;
+        REQUIRE(!pc_resolve_effect(self, NULL));
+        REQUIRE(duel->leavingSlots == (2u << (16 * (1 - side))));
+        *q = (PcCommandQueue){.active = 1};
+        *self = (PcTrigger){.id = 0x1a0e, .side = side, .flag5 = 1};
+        self[1] = (PcTrigger){.id = 0x156e, .side = 1 - side};
+        REQUIRE(Ov002_DealEffectDamage(self, 1 - side, 300) && !self->flag5);
+        REQUIRE(q->count && q->entries[0].number == (0x25 | (side << 15)));
+        unsigned before = q->count;
+        self->flag5 = 1;
+        self[1].id = 0x198f;
+        REQUIRE(!Ov002_DealEffectDamage(self, side, 300) && q->count == before);
+    }
+    puts("EUR destruction: owner, opponent, order and conditional damage OK");
     puts("EUR effect commands: cost, three counter effects, replaced target and position on both sides OK");
     return 0;
 }

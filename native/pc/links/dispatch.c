@@ -65,20 +65,19 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
     if (!e || e->resolve == Resolve_None)
         return 0;
     switch (e->resolve) {
+    case Resolve_func_ov002_0220e75c: return func_ov002_0220e75c(card);
+    case Resolve_func_ov002_022123fc: return func_ov002_022123fc(card);
+    case Resolve_Ov002_ResolveBlastHeldByATribute: return Ov002_ResolveBlastHeldByATribute(card);
+    case Resolve_Ov002_ResolveGrandConvergence: return Ov002_ResolveGrandConvergence(card);
     case Resolve_Ov002_ResolveCounterCleaner: return Ov002_ResolveCounterCleaner(card);
     case Resolve_Ov002_ResolveEternalDread: return Ov002_ResolveEternalDread(card);
     case Resolve_Ov002_ResolveFeatherShot: return Ov002_ResolveFeatherShot(card);
     case Resolve_func_ov002_0221af10: return func_ov002_0221af10(card);
     case Resolve_func_ov002_02227ce8: return func_ov002_02227ce8(card);
-    default: break;
+    case Resolve_func_ov002_02212c64: return func_ov002_02212c64(card);
+    case Resolve_func_ov002_02218068: return func_ov002_02218068(card);
+    case Resolve_func_ov002_02210104: return pc_life_effect(card);
+    case Resolve_func_ov002_0220e988: return func_ov002_0220e988(card, previous);
+    default: unbound("resolution", e->resolve, card, previous);
     }
-    if (e->resolve == Resolve_func_ov002_02212c64)
-        return func_ov002_02212c64(card);
-    if (e->resolve == Resolve_func_ov002_02218068)
-        return func_ov002_02218068(card);
-    if (e->resolve == Resolve_func_ov002_02210104)
-        return pc_life_effect(card);
-    if (e->resolve == Resolve_func_ov002_0220e988)
-        return func_ov002_0220e988(card, previous);
-    unbound("resolution", e->resolve, card, previous);
 }

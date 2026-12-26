@@ -5,7 +5,7 @@
 extern void func_ov002_0220eb00(void *,int *);
 extern void func_ov002_021e2b3c(void);
 extern void func_ov002_021e2c5c(void);
-extern int Ov002_DealEffectDamage(void *,int,int);
+#include "links/trigger_actions.h"
 extern void Ov002_QueueGainLifePoints(int,int);
 
 int pc_life_effect(PcTrigger *card)
