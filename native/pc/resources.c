@@ -1,0 +1,54 @@
+#include "resources.h"
+#include "card.h"
+#include "game/scene2d.h"
+unsigned short Card_GetIndex(int);
+#include <nitro/fs.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+/* NitroFS keeps decompressed animation data pinned. File_Load callers own
+ * an independent, writable copy with the original heap group lifetime. */
+void *File_Load(const char *path, int alignment, int group) {
+    void *data = func_02006c0c(path, alignment, group);
+    size_t length = data ? card_length(data) : 0;
+    if (!length || length > INT32_MAX) {
+        fprintf(stderr, "Unavailable resource %s\n", path);
+        abort();
+    }
+    return memcpy(Task_PostLocked((int)length, alignment, group), data, length);
+}
+void *duel_file_load(const char *path, int alignment, int group) {
+    return File_Load(path, alignment, group);
+}
+void Task_Invoke(void *block) { Task_InvokeLocked(block); }
+void duel_free(void *block) { Task_InvokeLocked(block); }
+
+int GraphicsLoad_Init(BackgroundLoad *load) {
+    *load = (BackgroundLoad){.width = 32, .height = 32};
+    return 0;
+}
+
+/* The base of the EUR discovery flags is within the save's card data.
+ * The next BSS labels are interior references, not independent arrays. */
+enum { PictureCount = 1460, MarkBase = 0xf6c - offsetof(Save, cardCounts) };
+_Static_assert(MarkBase + PictureCount <= sizeof(gSave.cardCounts), "picture marks");
+extern int File_Read(void *, void *, int);
+void *Card_LoadSmallPicture(int id) {
+    _Alignas(4) unsigned char file[0x48];
+    if ((unsigned)id >= 7040)
+        abort();
+    int index = Card_GetIndex(id);
+    if (index >= PictureCount)
+        abort();
+    int offset = index * 0x434 + (index ? 0x20c : 0);
+    int size = index ? 0x434 : 0x640;
+    FS_InitFile(file);
+    if (!FS_OpenFile(file, "card/CARD_5bg26.bin") || !FS_SeekFile(file, offset, 0))
+        abort();
+    void *picture = Task_PostLocked(size, 4, 0);
+    if (File_Read(file, picture, size) != size || !FS_CloseFile(file))
+        abort();
+    gSave.cardCounts[MarkBase + index] |= 2;
+    return picture;
+}

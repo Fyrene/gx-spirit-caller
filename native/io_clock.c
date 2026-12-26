@@ -46,7 +46,11 @@ void func_02091768(int millis) {
     elapsed+=((uint64_t)millis*MS>>6)<<6;
     card_progress();
 }
+#ifdef GX_DIRECT
+#include "pc/sector_read.inc"
+#else
 #include "build/read_card.inc"
+#endif
 // A synchronous command already occupies its issuing display interval.
 // Suspend the foreground loop only for subsequent crossed VBlanks.
 static unsigned stalled;

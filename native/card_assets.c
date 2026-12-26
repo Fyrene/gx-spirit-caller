@@ -1,6 +1,9 @@
 /* CardData_SetWork, CardData_Load and CardData_Free from src/main.
  * Keep the original release order and the language-independent load. */
 #include "card_assets.h"
+#ifdef GX_DIRECT
+#include <nitro/mi.h>
+#endif
 
 void CardData_SetWork(DuelCardTables *work)
 {

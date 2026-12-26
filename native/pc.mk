@@ -23,6 +23,7 @@ include pc/trial_units.mk
 include pc/links_units.mk
 frame_units += scene_storage scene_owner
 include pc/menu_units.mk
+frame_units += resources card duel_heap io_clock lz File_Read
 include pc/list_units.mk
 include pc/ai_units.mk
 include pc/fit_units.mk
@@ -81,3 +82,16 @@ $(OUT)/win64/activation-eur.exe: $(OUT)/win64/activation_eur.o $(OUT)/win64/stor
 test-request-dispatch: $(OUT)/host/request_dispatch.o $(OUT)/host/storage_view.o $(OUT)/host/libgxpc.a
 	$(CC) $^ -lm -o $(OUT)/host/request-dispatch
 	$(OUT)/host/request-dispatch
+
+# Prepared private archive plus independent, original EUR bytes.
+RESOURCE_DIR ?= build/replay/native/build
+.PHONY: test-resources test-resources-windows
+test-resources: $(OUT)/host/resource-eur
+	cd "$(RESOURCE_DIR)" && "$(abspath $<)" "$(abspath $(ROM))"
+test-resources-windows: $(OUT)/win64/resource-eur.exe
+	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(ROM))"
+$(OUT)/host/resource-eur: $(OUT)/host/resource_eur.o $(OUT)/host/resource_tables.o $(OUT)/host/libgxpc.a
+	$(CC) $(LDFLAGS) $^ -lm -o $@
+$(OUT)/win64/resource-eur.exe: $(OUT)/win64/resource_eur.o $(OUT)/win64/resource_tables.o $(OUT)/win64/libgxpc.a
+	$(WINCC) $(LDFLAGS) $^ -lm -o $@
+-include $(foreach target,host win64,$(addprefix $(OUT)/$(target)/,resource_eur.d resource_tables.d))

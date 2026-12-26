@@ -539,3 +539,18 @@ locales au tampon circulaire de 128 entrées. L’indice stocké par 021afb64
 occupe quatre octets. Le test vérifie que le compteur voisin reste intact.
 La construction de la liste complète attend notamment la table des 391
 fonctions 022cad34 et la sélection adverse 0227f03c.
+
+### Lecture des ressources du duel
+
+Le test prend la ROM EUR privée et les fichiers story-card.bin et sfx.bin
+préparés dans build/replay/native/build. RESOURCE_DIR permet de changer
+ce répertoire. Depuis native avec MinGW-w64 et Wine, lancer
+
+```sh
+make -f pc.mk ROM=/chemin/vers/baserom_eur.nds test-resources test-resources-windows
+```
+
+Le test charge les tables via CardData_Load, vérifie les 1 460 miniatures
+par lecture indépendante dans la ROM et contrôle les marques en mémoire.
+Il teste aussi la décompression et les durées de vie de deux copies du
+curseur. La sauvegarde sur disque et l'affichage en jeu restent à vérifier.

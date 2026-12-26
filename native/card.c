@@ -14,7 +14,7 @@ static unsigned epoch=1;
 // Immutable decoded buffers can remain pinned by x64 sprite references.
 // A new overlay still issues the first NitroFS read of each resource.
 void card_next_overlay(void) { epoch++; }
-#ifdef GX_MAP_QUEUE
+#if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
 /* Invalidate the NitroFS request, retaining the pinned host address until
  * the next read has been checked byte for byte by card_reload. */
 void card_release_file(void *file) {
@@ -28,7 +28,11 @@ void card_release_file(void *file) {
 }
 #endif
 extern const char *const data_020be77c[8];
+#ifdef GX_DIRECT
+#include "game/scene2d.h"
+#else
 extern unsigned char data_02104f4c[];
+#endif
 static int same_name(const char *a,const char *b) {
     while (*a && *b) {
         unsigned x=(unsigned char)*a++,y=(unsigned char)*b++;
@@ -43,7 +47,11 @@ static int find(const char *path) {
     if (*path=='/') path++;
     char local[64];
     if (strchr(path,'#')) {
+#ifdef GX_DIRECT
+        unsigned lang=gSave.language;
+#else
         unsigned lang=data_02104f4c[4]&7;
+#endif
         if (!data_020be77c[lang] || strlen(path)>=sizeof local) return -1;
         strcpy(local,path);
         *strchr(local,'#')=*data_020be77c[lang];
@@ -69,7 +77,7 @@ int card_open(void) {
     fclose(snd);
     if (!valid) return 0;
     for (unsigned i=0;i<n;i++) if (effects[i]>0x100000) return 0;
-#ifdef GX_MAP_QUEUE
+#if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
     FILE *f=fopen("story-card.bin","rb");
 #else
     FILE *f=fopen("card.bin","rb");
@@ -136,6 +144,9 @@ int func_01ff8000(int *pos,int offset,void *buf,int len) {
     }
     return 0;
 }
+#ifdef GX_DIRECT
+#define func_02038ad4 File_Read
+#endif
 extern int func_02038ad4(void *,void *,int);
 void *func_02006c0c(const char *path,int alignment,int flags) {
     (void)flags;
@@ -195,7 +206,7 @@ int card_reload(const char *path) {
 }
 size_t card_length(const void *ptr) {
     if (ptr) for (unsigned i=0;i<count;i++) if (entries[i].cache==ptr) return entries[i].decoded;
-#ifdef GX_MAP_QUEUE
+#if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
     extern size_t duel_block_length(const void *);
     return duel_block_length(ptr);
 #else
@@ -208,10 +219,13 @@ unsigned script_file(const char *path,int align,int flags) {
     return find(path)+1;
 }
 void *card_handle(unsigned id) { return id && id<=count?entries[id-1].cache:NULL; }
+#ifndef GX_DIRECT
 void Task_InvokeLocked(void *p) { (void)p; } // cache lifetime is the process
 // 021b31f4 clears the pair as a 16-byte pointer array on x64.
 _Alignas(16) struct MessageTable data_ov000_021c9d58;
+#endif
 const char *const data_020be77c[8]={"JPN","ENG","GER","FRA","ITA","SPA"};
+#ifndef GX_DIRECT
 const char data_ov000_021c739c[]="BSC/SCR_Indx%s.bin";
 char data_ov000_021c73b0[]="BSC/SCR_Text%s.LZ.bin";
 const char data_ov000_021c73c8[]="BSC/SCR_Text%s.bin";
@@ -231,3 +245,4 @@ int card_bind_properties(uint16_t *ids) {
     card_bind_tables(ids,(uint32_t (*)[2])entries[n].data);
     return 1;
 }
+#endif
