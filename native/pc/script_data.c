@@ -250,3 +250,35 @@ const unsigned *duel_bg_at(const unsigned *site,int index) {
     if((r[1]&255)>1 || ((r[1]>>8)&255)>3 || (r[7]&~15u))return NULL;
     return r;
 }
+
+const char *duel_sprite_path(const unsigned *site) {
+    const char *path = duel_command_ref(site);
+    if (!path)
+        return NULL;
+    size_t start = (uintptr_t)path - (uintptr_t)duel_commands;
+    if (start >= stream_size || !memchr(path, 0, stream_size - start))
+        return NULL;
+    return path;
+}
+
+/* 0202884c. Both record formats store names as relocated words. The
+ * selector determines how many words carry names, even when the stride
+ * coincides with an unrelated table such as a model descriptor. */
+const unsigned *duel_sprite_at(const unsigned *site, int index, int animated) {
+    const unsigned char *base = duel_command_ref(site);
+    if (!base || index < 0 || ((uintptr_t)base & 3))
+        return NULL;
+    size_t offset = (uintptr_t)base - (uintptr_t)duel_commands;
+    unsigned names = animated ? 4 : 1;
+    unsigned stride = (names + 7) * 4;
+    if (offset > stream_size || (size_t)index >= (stream_size - offset) / stride)
+        return NULL;
+    const unsigned *record = (const unsigned *)(base + stride * (unsigned)index);
+    for (unsigned i = 0; i < names; i++)
+        if (record[i] && !duel_sprite_path(record+i))
+            return NULL;
+    unsigned kind = record[names] & 255, count = (record[names] >> 8) & 255;
+    if (kind > 1 || count > (animated ? 24u : 11u))
+        return NULL;
+    return record;
+}

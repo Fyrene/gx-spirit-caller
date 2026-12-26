@@ -32,3 +32,5 @@ enum PcCardTable {
 };
 const unsigned *pc_table_operand(enum PcCardTable);
 const unsigned *duel_bg_at(const unsigned *site,int index);
+const unsigned *duel_sprite_at(const unsigned *site,int index,int animated);
+const char *duel_sprite_path(const unsigned *site);

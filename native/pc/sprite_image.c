@@ -13,17 +13,18 @@ void func_020296b8(void *context) {
 }
 
 int func_02029624(PcScriptSprite *o) {
-    if (o->image.name) {
+    const char *name = o->single ? o->image.name : o->set.picture;
+    if (name) {
         Request r = {.type = 2,
                      .a = o->target.a,
                      .b = o->target.b,
                      .sub = &o->target,
                      .callback = func_020296b8,
                      .arg = o};
-        size_t n = strlen(o->image.name);
+        size_t n = strlen(name);
         if (n >= sizeof r.name)
             abort();
-        memcpy(r.name, o->image.name, n + 1);
+        memcpy(r.name, name, n + 1);
         if (r.a >= 0 || r.b >= 0) {
             func_02022b74(&r);
             o->busy = 1;
