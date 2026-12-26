@@ -1,5 +1,6 @@
 #include "game/ov011_core.h"
 #include "scene_allocator.h"
+#include "story_window.inc"
 extern int pc_create_map_finder(MapWork *);
 extern void Ov011_InitGrid(WalkGrid *, u32, u32);
 
@@ -39,6 +40,7 @@ static int check_grid(void) {
     REQUIRE(map->scroll.y == FX(25) && REG_VIEWPORT == 0xbfff0000u && !(REG_POWCNT1 & LCD_SWAP));
     REQUIRE((REG_DISPCNT & SPRITE_MAPPING_MASK) == SPRITE_MAPPING_1D_128K);
     REQUIRE((REG_DB_DISPCNT & SPRITE_MAPPING_MASK) == SPRITE_MAPPING_1D_128K);
+    REQUIRE(!check_story_window());
     void *allocation = scene_allocate(&gOv011_Allocator, 32);
     REQUIRE(allocation && map->allocator.alignment == 4);
     scene_release(&map->allocator, allocation);

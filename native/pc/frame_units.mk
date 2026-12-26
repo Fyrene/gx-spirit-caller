@@ -334,3 +334,13 @@ frame_units += Ov011_AnimatePeople ov011_view
 frame_units += scene_allocator Ov011_InitMap Ov000_ClearBackground Ov000_ClearBlockList Ov000_FreeBlockList
 frame_units += Ov011_StartMap ov011_input Ov000_InitScripts Ov000_LoadScriptTexts Ov000_FreeScriptTexts
 frame_units += story_texts data/data_020c6b1c data/data_020c6b30
+vpath func_ov011_021d18b0.legacy.c ../libs/nitro
+frame_units += Ov000_SendPortraitColours Ov000_SendPortraits Layer_GetSpriteEngine func_ov011_021d18b0.legacy
+frame_units += Ov000_LoadWindowGraphics Ov000_LoadWindowFrame Ov000_InitWindow data_020b4748
+frame_units += story_window_data Ov000_DrawBackButton gOv000_TextIconFiles gOv000_CursorFiles
+frame_units += Ov000_LoadMenuGraphics Ov000_LoadMenuGraphicsOnBg0 gOv000_ButtonFiles gOv000_ButtonFilesOnBg0
+frame_units += gOv000_BackButtonPlaces gOv000_BackButtonPlacesOnBg0 gOv000_BackButtonSizes
+frame_units += gOv000_BackButtonDraws gOv000_BackButtonAnimations gOv000_MenuPictures gOv000_MenuPicturesOnBg0
+frame_units += Ov000_InitLabel Ov000_SetLabelPosition gOv000_LabelPosition gOv000_LabelPositionOnBg0
+frame_units += Ov000_SetWindowOpen Ov000_ShowWindow Ov000_FreeWindow Ov000_SendGraphics
+frame_units += Ov000_InitButton Ov000_SetButtonDraw Ov000_SetButtonAnimation Ov000_DrawChosenLabel Ov000_SetLabelText

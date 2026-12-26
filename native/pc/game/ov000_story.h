@@ -596,7 +596,12 @@ typedef struct {
     int unk38[2];
     CellAnimation *cursors[2];      /* 0x40 */
     CellAnimation *buttons[WINDOW_BUTTONS];
-    void *cursorsLoaded[2];         /* 0x68 */
+    void *cursorsLoaded[2];
+    /* A native bank owns its animation players. Keep them alive even
+     * when another set overwrites the DS scratch bank pointers. */
+    AnimationBank *buttonAnimations;
+    CellBank *buttonCells;
+    void *buttonsLoaded[2];
     int unk70[2];
     Label label;                    /* 0x78: the chosen line, half transparent */
     char choicesCopy[0xa8];         /* 0x9c */
@@ -679,7 +684,7 @@ extern Story gOv000_Story;
 extern int Layer_GetMappingOfEngine(int engine);           /* how much larger than 32 bytes the steps of the
                                                  * sprite tiles are, as a shift */
 #define SOUND_NEXT 0x9b
-#define WINDOW_DOWN SCROLL_Y(-64)               /* scrolling: the window is 64 pixels lower */
+#define WINDOW_DOWN SCROLL_Y(512u - 64u)
 extern void Ov000_SetCursorSounds(u32 kind);
 extern void Ov000_SetWindowStyle(u32 style);
 extern u32 Ov000_GetWindowStyle(void);
