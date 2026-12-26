@@ -132,10 +132,36 @@ static int check_grid(void) {
     Ov011_FreeHitMap();
     REQUIRE(!map->hitMapFile && !map->hitMap && !map->hitMapTiles);
     Ov011_FreeHitMap();
-    char **paths = gOv011_WalkMapPaths.walkMaps + 1;
+    map->view = VIEW_ISLAND;
+    for (int from = 1; from <= AREAS; ++from) {
+        map->playerArea = from;
+        for (int to = 1; to <= AREAS; ++to) {
+            map->area = to;
+            Ov011_ClearPath();
+            Ov011_FindPathToArea(to);
+            REQUIRE(Ov011_HasPath() == (from != to));
+            if (from == to)
+                continue;
+            Vec3 start, end;
+            REQUIRE(map->path && map->path->count >= 2 && map->path->count <= 32);
+            Ov000_GetPathPoint(&start, map->path, 0);
+            Ov000_GetPathPoint(&end, map->path, PATH_END);
+            REQUIRE(start.x == FX(gOv011_IslandPositions[from - 1].x));
+            REQUIRE(start.y == FX(gOv011_IslandPositions[from - 1].y));
+            REQUIRE(end.x == FX(gOv011_IslandPositions[to - 1].x));
+            REQUIRE(end.y == FX(gOv011_IslandPositions[to - 1].y));
+            printf("island %d %d %d", from, to, Ov011_GetPathLength());
+            for (int j = 0; j < map->path->count; ++j) {
+                const Vec3 *v = &map->path->points[j].position;
+                printf(" %d %d", v->x >> 12, v->y >> 12);
+            }
+            puts("");
+        }
+    }
+    map->view = VIEW_AREA;
     for (int i = 0; i < 5; i++) {
-        Ov011_LoadWalkGrid(32, 32, paths[i]);
-        Ov011_SetWalkGridColours(i + 1 == AREA_SOUTH ? 9 : 13);
+        map->area = i + 1;
+        Ov011_PrepareWalkGrid();
         REQUIRE(grid->count == 1024 && grid->tiles);
         int src = -1, dst = -1;
         unsigned hash = 2166136261u;
@@ -163,9 +189,19 @@ static int check_grid(void) {
                 prev = x + y * 32;
             }
             REQUIRE(prev == dst);
+            map->playerX = FX(8 + (src % 32) * 16);
+            map->playerY = FX(8 + (src / 32) * 16);
+            int goal[] = {FX(8 + (dst % 32) * 16), FX(8 + (dst / 32) * 16)};
+            Ov011_FindPathToPoint(goal);
+            REQUIRE(Ov011_HasPath() && Ov011_GetPathLength() > 0);
+            Vec3 end;
+            Ov000_GetPathPoint(&end, map->path, PATH_END);
+            REQUIRE(end.x == goal[0] && end.y == goal[1]);
         }
     }
     Ov011_FreeWalkGrid();
+    Ov000_FreePath(map->path);
+    map->path = NULL;
     REQUIRE(!grid->tiles);
     Ov000_FreeSearch(&f->search);
     if (f->search.route)

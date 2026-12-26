@@ -319,3 +319,8 @@ vpath Ov011_%.c pc ../src/overlay011
 vpath data_ov011_%.c ../src/overlay011
 frame_units += map_records ov011_people ov011_draw_people ov011_person_animation
 frame_units += Ov011_AddEventSprites.sp1p2 Ov011_AddPersonSprites.sp1p2 data_ov011_021d3fcc
+frame_units += ov011_path gOv011_AreaDistances VEC_Add VEC_Subtract MTX_Concat44.legacy MTX_TransApply44.legacy
+frame_units += Ov000_InitPath Ov000_CreatePath Ov000_ReservePathPoints Ov000_FreePath
+frame_units += Ov000_AddPathPoint Ov000_AppendPathPoint Ov000_FinishPath Ov000_FindPathTangents
+frame_units += Ov000_FindStartTangent Ov000_FindEndTangent Ov000_SmoothPathTangents Ov000_ScalePathTangents
+frame_units += Ov000_GetPathPoint Ov000_FindPathPoint Ov000_FindCurvePoint Ov000_GetPathLength Ov000_MeasurePath

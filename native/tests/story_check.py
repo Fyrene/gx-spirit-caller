@@ -80,7 +80,37 @@ for area in range(1, 6):
         pic = data[0x021d305f - base + area * 8 + (colour & 15)]
         pictures.append(("building", area, colour, pic))
 
+island = []
+for source in range(5):
+    for target in range(5):
+        if source == target:
+            continue
+        index = source * 5 + target
+        distance = struct.unpack_from("<i", data, 0x021d31d8 - base + index * 4)[0]
+        sections = struct.unpack_from("<5b", data, 0x021d323c - base + index * 5)
+        points = []
+        for section in sections:
+            if not section:
+                break
+            offset = 0x021d32ba - base + (abs(section) - 1) * 24
+            segment = []
+            for x, y in struct.iter_unpack("<hh", data[offset:offset + 24]):
+                if x == -1:
+                    break
+                segment.append((x, y))
+            if section < 0:
+                segment.reverse()
+            if points and points[-1] != segment[0]:
+                raise ValueError("Disconnected island route")
+            points.extend(segment[1:] if points else segment)
+        island.append([source + 1, target + 1, distance, *(v for point in points for v in point)])
+
 for path in sys.argv[3:]:
+    routes = [list(map(int, line.split()[1:])) for line in Path(path).read_text().splitlines()
+              if line.startswith("island ")]
+    if routes != island:
+        raise ValueError("Island route coordinates or distance differ from EUR")
+    print(path, len(island), "directed island routes verified")
     actual_places = [tuple(map(int, line.split()[1:])) for line in Path(path).read_text().splitlines()
                      if line.startswith("place ")]
     if actual_places != places:
