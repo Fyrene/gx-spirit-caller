@@ -273,6 +273,34 @@ static int check_tracks(void) {
     return 0;
 }
 #include "object_draw.h"
+#include "script_camera.h"
+#include "script_providers.h"
+static int check_camera_draw(void) {
+    extern struct M43 data_02186b00;
+    Camera *s = func_02010f84(0, 0), *other = func_02010f84(1, 1);
+    Camera copy = *other;
+    PcCameraScript p = {.eye = {.z = 256}, .offset = {.x = -128, .y = 64}, .up = {.y = 4096}};
+    Camera before = *s;
+    CHECK(before.f68 == 0x8fb2);
+    CHECK(func_02023a68(&p) && !memcmp(s, &before, sizeof before));
+    p.active = 1;
+    CHECK(func_02023a68(&p) && p.eye.z == 256 && p.offset.x == -128);
+    const int view[] = {4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 2048, -1024, -4096};
+    CHECK(!memcmp(view, camera_view(), 48) && !memcmp(view, s->view.m, 48) &&
+          !memcmp(view, s->normal.m, 48));
+    CHECK(s->f60 == -2048 && s->f64 == 1024 && s->f68 == 4096 && s->f6c == -2048 && s->f70 == 1024 &&
+          s->f74 == 0);
+    CHECK(camera_projection()[5] == 7094 && camera_projection()[11] == -4096 &&
+          camera_projection()[14] == -512);
+    p.eye.x = 256;
+    p.eye.z = 0;
+    CHECK(func_02023a68(&p) && !memcmp(other, &copy, sizeof copy));
+    const int inverse[] = {0, 0, -4096, 0, 4096, 0, 4096, 0, 0, 0, 0, 0};
+    CHECK(!memcmp(inverse, pc_script_camera_matrix(), 48) && !memcmp(inverse, data_02186b00.m, 48));
+    CHECK(camera_view()[2] == 4096 && camera_view()[6] == -4096 && camera_texture()[15] == 4096);
+    puts("camera: inactive, two axes, translation, perspective, script and object rotations OK");
+    return 0;
+}
 static Context *callbacks[8];
 static unsigned draws;
 static void note_draw(Context *o, int n) {
@@ -881,6 +909,7 @@ int main(int argc, char **argv) {
     CHECK(!check_shared_commands());
     CHECK(!check_lights());
     CHECK(!check_screen_scripts());
+    CHECK(!check_camera_draw());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

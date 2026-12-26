@@ -18,9 +18,20 @@ typedef struct {
     int count;
     void *paths[PC_SCRIPT_PATHS];
     Requests queue;
+#ifdef GX_DIRECT
+    int camera[12];
+#endif
 } PcScriptShared;
 
 PcScriptShared gScriptShared;
+#ifdef GX_DIRECT
+#include "script_camera.h"
+int func_02023214(const int matrix[12]) {
+    memcpy(gScriptShared.camera,matrix,sizeof gScriptShared.camera);
+    return 1;
+}
+const int *pc_script_camera_matrix(void) { return gScriptShared.camera; }
+#endif
 _Static_assert(offsetof(PcScriptShared,items)==0x48, "original script item readers");
 #ifndef GX_DIRECT
 _Static_assert(offsetof(PcScriptShared,count)==0x10b0, "item count");
