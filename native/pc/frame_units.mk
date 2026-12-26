@@ -5,6 +5,9 @@ frame_units += func_ov002_021ae7b8 func_ov002_021ae89c func_ov002_021aea58
 frame_units += func_ov002_021ba834 func_ov002_0229e5a0
 frame_units += field_setup func_ov002_0229e128 func_ov002_022b2fbc
 frame_units += duel_video object_pool vblank
+frame_units += func_ov002_021aea7c func_ov002_021af5a0 func_ov002_021aeb00
+frame_units += func_ov002_021aeb5c puzzle_line duel_start
+
 frame_units += field_keys func_ov002_0229e010
 frame_units += menu/result_draw func_ov002_022b2660 Player_GetNextLevelExp data_020b4bd4
 frame_units += field_status field_caption GraphicsFile_GetBackgroundTiles

@@ -61,6 +61,13 @@ def generate(image,base,rom,*,binary=None):
         # incoming pointer, e.g. 020e5ebc in the face-up preview.
         if (word(0x020e65a4), word(0x020e65a8)) != (0xf8000000, 0x020e64e8):
             raise ValueError("EUR board detail loop")
+        # Model 64 has a label inside the 44-byte record. The table
+        # continues up to the separate guard animation descriptors.
+        if ends[0x020f0de0] != 0x020f18f4 or ends[0x020f18f4] != 0x020f7768:
+            raise ValueError("EUR monster models")
+        streams += ((0x020f0de0, 0x020f7768),)
+        # 020ef022 is also an interior label in the path for model 519.
+        streams += ((0x020e65b0, 0x020f08ed),)
         streams += ((ends[headers[1]], 0x020e65ac),)
     for start,end in streams:
         todo.extend(k for k in bounds if start<=k<end)

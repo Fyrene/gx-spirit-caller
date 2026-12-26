@@ -11,6 +11,22 @@ def write(path, buf, scripts, offsets, edges, ends, word, rom):
 
     if len(scripts) != 83:
         raise ValueError('script count')
+    # The second symbol starts at byte 20 of model 64. Check every
+    # non-null word in the seven reference columns against the EUR map.
+    for i in range(614):
+        row = 0x020f0de0 + 44*i
+        for j in range(7):
+            site = row + 4*j
+            target = word(site)
+            if j >= 2 and not target:
+                continue
+            if not 0x020e65b0 <= target < 0x020f08ed or edges[site][1] != target:
+                raise ValueError(f"model {i} reference outside name block at {site:x}")
+            begin = offsets[target]
+            limit = min(begin + 32, begin + 0x020f08ed - target)
+            if not buf[begin] or 0 not in buf[begin:limit]:
+                raise ValueError(f"model {i} invalid reference {site:x}")
+    print("EUR checked 614 monster model descriptors")
     data = bytearray(b'GXS2') + record(len(buf), len(edges)) + buf
     for site, (owner, target) in sorted(edges.items()):
         data += record(offsets[owner]+site-owner, target, offsets[target])

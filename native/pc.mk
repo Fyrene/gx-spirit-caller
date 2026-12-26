@@ -107,6 +107,13 @@ $(OUT)/win64/resource-eur.exe: $(OUT)/win64/resource_eur.o $(OUT)/win64/resource
 # The comparison writes only to OUT. Its reference and starting state are private.
 SHUFFLE_LOG ?= build/queue-eur.log
 SHUFFLE_SETUP ?= $(RESOURCE_DIR)/duel-start.bin
+.PHONY: test-entry test-entry-windows
+test-entry: $(OUT)/host/resource-eur
+	cd "$(RESOURCE_DIR)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath build/duel-records.bin)" "$(abspath build/pc-scripts.bin)" "$(abspath $(SHUFFLE_SETUP))"
+test-entry-windows: $(OUT)/win64/resource-eur.exe
+	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(ROM))" "Z:$(abspath build/duel-records.bin)" "Z:$(abspath build/pc-scripts.bin)" "Z:$(abspath $(SHUFFLE_SETUP))"
+
+
 .PHONY: test-shuffle
 test-shuffle: $(OUT)/host/first-shuffle $(OUT)/win64/first-shuffle.exe
 	python3 -B tests/check_shuffle.py "$(SHUFFLE_LOG)" --direct "$(OUT)" "$(SHUFFLE_SETUP)"

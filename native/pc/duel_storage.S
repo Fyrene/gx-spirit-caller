@@ -77,6 +77,9 @@ SPACE(data_ov002_022ce95c, 2)
 SPACE(data_ov002_022ce95e, 2058)
 SPACE(data_ov002_022cf168, 4)
 
+/* The queue ends here. Ov002D016c is an interior view at +0x1000
+ * whose host alignment is eight. Keep the full duel allocation contiguous. */
+.balign 8
 SPACE(data_ov002_022cf16c, 4)
 SPACE(data_ov002_022cf170, 4)
 SPACE(data_ov002_022cf174, 4)

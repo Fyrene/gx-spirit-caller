@@ -1,0 +1,85 @@
+#include "duel_video.h"
+#include "controls.h"
+extern int func_ov002_0229a98c(void);
+extern int data_ov002_022ce950[];
+extern int Card_GetAttack(int), Card_GetDefence(int);
+
+/* Recorded handoff from RPS, outside the game. Only button pulses after
+ * startup. No command, AI response, seed correction or board edit. */
+static int check_duel_entry(const char *path) {
+    FILE *f = fopen(path, "rb");
+    CHECK(f && fread((unsigned char *)&gSharedState + offsetof(SharedState, random), 1, 556, f) == 556);
+    CHECK(fread((unsigned char *)&gSave + 4, 1, 4, f) == 4 && fgetc(f) == EOF && !fclose(f));
+    CHECK((unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2);
+    gSharedState.unkb84 = 21;
+    const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
+    CHECK(pc_sound_open(audio, card_length(audio), observer()));
+    CHECK(func_ov002_0229a19c());
+    CHECK(func_ov002_0229a7e8());
+    CHECK(data_02194340.users == 2 && data_ov002_022ce950[514] == 3);
+    Touch_Init();
+    Ov002Duel *duel = &data_ov002_022cf16c;
+    CHECK(((uintptr_t)duel & 7) == 0);
+    enum { accept = 1, back = 2, right = 16, left = 32 };
+    static const struct {
+        int tick, buttons;
+    } inputs[] = {{350, accept}, {480, left},    {500, left},    {520, accept},  {570, accept},
+                  {820, back},   {865, right},   {900, accept},  {2000, accept}, {2140, back},
+                  {2190, right}, {2240, accept}, {2440, accept}, {2490, accept}, {2600, accept}};
+    int delay = getenv("GX_DELAY_DRAW") ? 17 : 0;
+    size_t next = 0;
+    int draw = 0, summoned = 0, ai = 0, returned = 0, target = 0, hit = 0, resolved = 0;
+    for (int i = 1; i <= 3200; i++) {
+        unsigned keys = 0;
+        if (next < sizeof inputs / sizeof inputs[0] && i == inputs[next].tick + delay)
+            keys = inputs[next++].buttons;
+        pc_sample_controls(keys, 0, 0, 0);
+        CHECK(!func_ov002_0229a98c());
+        CHECK(pc_geometry_front());
+        int monster = duel->players[0].slots[2].card.id;
+        int foe = duel->players[1].slots[2].card.id;
+        if (i >= 300 && i < 350 + delay)
+            CHECK(duel->players[0].handCount == 5);
+        if (!draw && duel->players[0].handCount == 6)
+            draw = i;
+        if (draw && !summoned && monster == 4915 && duel->phase == 2)
+            summoned = i;
+        if (summoned && !ai && duel->turnCount == 1 && duel->turnPlayer == 1 && foe == 4060)
+            ai = i;
+        if (ai && !returned && duel->turnCount == 2 && !duel->turnPlayer && !duel->phase)
+            returned = i;
+        if (returned && !target && duel->phase == 3 && duel->selectionKind == 7 &&
+            duel->selectionActive)
+            target = i;
+        if (target && !hit && duel->selectedAction == 11 && duel->battleStep == 7)
+            hit = i;
+        if (hit && !resolved && duel->battleStep == 1 && duel->selectionKind == 3 &&
+            duel->selectionActive)
+            resolved = i;
+        pc_vblank();
+        gSharedState.frame++;
+        pc_move_resident_textures();
+        int n = 0;
+        while (func_02010b08() || func_0200c594())
+            CHECK(++n < 512);
+    }
+    printf("delay %d draw %d summon %d AI %d return %d target %d damage step %d resumed %d\n", delay,
+           draw, summoned, ai, returned, target, hit, resolved);
+    printf("4915 base ATK %d vs 4060 base DEF %d, LP %d/%d\n", Card_GetAttack(4915),
+           Card_GetDefence(4060), duel->players[0].lifePoints, duel->players[1].lifePoints);
+    CHECK(next == sizeof inputs / sizeof inputs[0] && draw == 354 + delay && resolved > hit &&
+          hit > 2600 + delay);
+    CHECK(duel->players[0].slots[2].card.id == 4915 && duel->players[1].slots[2].card.id == 4060);
+    CHECK(duel->players[0].lifePoints == 8000 && duel->players[1].lifePoints == 8000);
+    VBlank_ClearCallback();
+    CHECK(ScriptPlayer_Finish());
+    Object3d_Finish();
+    pc_geometry_release();
+    pc_release_duel_tables();
+    Text_FreeFonts();
+    pc_sound_close();
+    for (int group = 0; group < 3; group++)
+        duel_release_group(group);
+    CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
+    return 0;
+}

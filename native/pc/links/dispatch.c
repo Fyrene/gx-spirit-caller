@@ -5,6 +5,7 @@
 #include <string.h>
 
 void func_ov002_0226af38(int, int, int);
+int func_ov002_0220e988(PcTrigger *, PcTrigger *);
 struct S0223fd2c;
 int func_ov002_0223fd2c(struct S0223fd2c *);
 
@@ -57,5 +58,7 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
         return 0;
     if (e->resolve == Resolve_func_ov002_02210104)
         return pc_life_effect(card);
+    if (e->resolve == Resolve_func_ov002_0220e988)
+        return func_ov002_0220e988(card, previous);
     unbound("resolution", e->resolve, card, previous);
 }

@@ -1114,7 +1114,7 @@ static int check_card_input(void) {
     }
     CHECK(loaded == 295 && missing == 3 && absent == 1 && model_calls);
     unsigned effect_calls = model_calls;
-    const int sizes[] = {29, 18, 56, 64, 14, 1, 2, 4};
+    const int sizes[] = {29, 18, 56, 614, 14, 1, 2, 4};
     unsigned models = 0, tracks = 0, shapes = 0;
     for (int i = 0; i < PC_TABLE_COUNT; i++) {
         const unsigned *site = pc_table_operand(i);
@@ -1152,7 +1152,7 @@ static int check_card_input(void) {
             models++;
         }
     }
-    CHECK(models == 167 && tracks == 79 && shapes == 6);
+    CHECK(models == 717 && tracks == 629 && shapes == 6);
     PcCardInput plane, guard, pose;
     CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 0, &plane));
     CHECK(pc_decode_card_track(pc_table_operand(PC_GUARD), 0, &guard));
@@ -1463,9 +1463,12 @@ static int check_menu_update(void);
 #include "menu_update.inc"
 #include "message_timing.inc"
 #include "video_entry.inc"
+#include "duel_entry.inc"
 int main(int argc, char **argv) {
-    CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
+    CHECK((argc == 4 || argc == 5) && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
+    if (argc == 5)
+        return check_duel_entry(argv[4]);
     CHECK(!check_sound());
     CHECK(!check_font());
     FILE *rom = fopen(argv[1], "rb");

@@ -25,3 +25,8 @@ int pc_board_music(void) {
 void pc_set_board_music(int id) {
     memcpy(data_ov002_022d0f2c + 0xd8, &id, sizeof id);
 }
+
+extern void func_ov002_022bdb18(PcBoardEffects *owner);
+void pc_reset_board_effects(void) {
+    func_ov002_022bdb18(&data_ov002_022d28fc);
+}

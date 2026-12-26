@@ -6,3 +6,5 @@ void Object3d_Init(int count);
 void Object3d_Finish(void);
 void pc_bind_duel_tables(int language);
 void pc_release_duel_tables(void);
+int func_ov002_0229a7e8(void);
+const char *Puzzle_GetFile(int id);

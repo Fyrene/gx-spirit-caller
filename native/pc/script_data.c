@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { bytes = 185760, stream_size = 112000, edge_count = 4013, part_count = 336 };
+enum { bytes = 267468, stream_size = 173584, edge_count = 5690, part_count = 336 };
 static _Alignas(16) unsigned char duel_commands[stream_size];
 static struct {
     unsigned offset, word;
@@ -122,7 +122,7 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == 0x09cc3192u;
+        ok = ~crc == 0xaa5c9b65u;
         if (ok && !loaded)
             ok = loaded = unpack(buf);
     }
@@ -165,7 +165,7 @@ static const struct {
     unsigned address, count, role;
 } tables[PC_TABLE_COUNT] = {
     [PC_MAGIC] = {0x020deda8, 29, MODEL},       [PC_RESULTS] = {0x020e0668, 18, MODEL},
-    [PC_MONSTERS] = {0x020e5190, 56, MODEL},    [PC_PLANES] = {0x020f0de0, 64, MODEL | TRACK},
+    [PC_MONSTERS] = {0x020e5190, 56, MODEL},    [PC_PLANES] = {0x020f0de0, 614, MODEL | TRACK},
     [PC_GUARD] = {0x020f7768, 14, TRACK},       [PC_FLOAT] = {0x020f79d0, 1, TRACK},
     [PC_EXTRA_SHAPES] = {0x020d6a00, 2, SHAPE}, [PC_PLANE_SHAPES] = {0x020e5bb0, 4, SHAPE}};
 const unsigned *pc_table_operand(enum PcCardTable t) {
