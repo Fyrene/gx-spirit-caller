@@ -21,6 +21,9 @@ include pc/frame_units.mk
 include pc/request_units.mk
 include pc/trial_units.mk
 include pc/links_units.mk
+# VPATH rules affect which translation unit is selected. Keep them out
+# of the membership-only lists so changes to these still recompile C.
+vpath func_ov002_0229cd%.legacy.c ../libs/nitro
 frame_units += scene_storage scene_owner
 include pc/menu_units.mk
 frame_units += resources card duel_heap io_clock lz File_Read
@@ -35,6 +38,10 @@ UNITS += controls touch Touch_GetPoint Touch_GetReleasePoint Touch_GetStartPoint
 UNITS += duel_storage records duel_records video_memory func_ov002_021ae7b8 Ov002_CopyCardWord
 UNITS += Touch_IsPressed Touch_IsReleased Touch_IsPressedTwice Touch_IsDoubleTapped Bits_Count
 $(OUT)/host/lists/%.o $(OUT)/win64/lists/%.o: CPPFLAGS += -iquote $(OV)
+# Collect these before the automatic header dependencies are included.
+# A changed list or removal from the resolver directory must rebuild
+# both archives even when the remaining objects are older than the archive.
+unit_lists := $(filter %.mk,$(MAKEFILE_LIST)) pc/resolve
 vpath %.c pc $(OV) ../src/main tests
 .PHONY: all windows test test-windows
 all: $(OUT)/host/pc-check
@@ -55,11 +62,12 @@ $$(OUT)/$(1)/%.o: pc/%.S
 $$(OUT)/$(1)/g3_test.o: tests/g3_init.c pc.mk
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
-$$(OUT)/$(1)/%.o: %.c pc.mk pc/activate_units.mk pc/fit_units.mk pc/ai_units.mk pc/list_units.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/request_units.mk pc/trial_units.mk pc/links_units.mk pc/replies_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
+$$(OUT)/$(1)/%.o: %.c pc.mk pc/frame_units.mk
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
-$$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))
-	$($(3)) rcs $$@.tmp $$^
+$$(OUT)/$(1)/libgxpc.a: $$(objects_$(1)) $$(unit_lists)
+	$$(RM) $$@.tmp
+	$($(3)) rcsD $$@.tmp $$(filter %.o,$$^)
 	mv $$@.tmp $$@
 $$(OUT)/$(1)/pc-check$(4): $$(OUT)/$(1)/pc-check.o $$(OUT)/$(1)/card_text_suite.o $$(OUT)/$(1)/sprite_pools.o $$(OUT)/$(1)/storage_check.o $$(OUT)/$(1)/storage_view.o $$(OUT)/$(1)/libgxpc.a
 	$($(2)) $$(LDFLAGS) $$^ -lm -o $$@

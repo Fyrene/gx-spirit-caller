@@ -215,6 +215,22 @@ d'origine. Il ne contient pas le jeu complet. L'archive peut contenir
 des références externes vers les autres modules du jeu. Les tests de
 parcours mixte sont décrits dans [COMPARAISON.md](../COMPARAISON.md).
 
+Les listes de modules de pc.mk déclenchent la reconstruction des archives.
+Les fichiers sources et leurs dépendances .d déclenchent la compilation.
+Les directives vpath restent dans pc.mk et pc/frame_units.mk, qui peuvent
+modifier la sélection des sources. Utiliser un OUT distinct pour changer
+de compilateur ou d’options. GNU ar et Zig ar acceptent le mode rcsD.
+
+Essai isolé sur debce9dd2 avec le nouveau Makefile, trois tâches en parallèle.
+Simuler la modification de pc/links_units.mk avec make -W sur les deux
+archives passe de 7 414 compilations prévues à zéro, en 3,75 s pour
+réassembler les deux archives. Retirer Ov002_ResolveAcidTrapHole.c dans
+le clone fait passer chacune de 3 712 à 3 711 membres, même avec un ancien
+fichier .tmp. Le rétablir et le recompiler demande deux compilations en
+3,60 s et restitue les deux archives octet pour octet. Un changement
+d’adapter.h prévoit 504 compilations, contre deux pour registry.inc.
+Ces durées ne comprennent ni la liaison des exécutables ni les tests.
+
 ## Frontière de migration
 
 Les sources de ce répertoire sont maintenues directement. Les unités

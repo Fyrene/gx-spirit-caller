@@ -53,7 +53,6 @@ frame_units += func_ov002_02274ae0
 frame_units += func_ov002_02275ab4
 frame_units += links/func_ov002_021c2850 Ov002_QueueRemoveFromPlayByGraveCopy Ov002_TributeHandCard
 # Both EUR functions are single bx lr instructions, provided by the original SDK sources.
-vpath func_ov002_0229cd%.legacy.c ../libs/nitro
 frame_units += func_ov002_0229cd4c.legacy func_ov002_0229cd50.legacy
 frame_units += links/func_ov002_022555a4 links/func_ov002_02255e54
 frame_units += links/func_ov002_021cb30c
