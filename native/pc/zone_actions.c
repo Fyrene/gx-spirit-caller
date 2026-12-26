@@ -67,8 +67,8 @@ int pc_zone_actions(int player, int area, unsigned index, const ZoneContext *con
             return context->filter(player, area, index);
         break;
     case 8: case 10:
-        if (context->filter && slot <= 10) {
-            if (context->filter(context->source, player, slot)) return 0x800;
+        if (context->slot_filter && slot <= 10) {
+            if (context->slot_filter(context->source, player, slot)) return 0x800;
             duel->unk1d80 = 9;
         }
         break;

@@ -1,5 +1,7 @@
 #ifdef GX_DIRECT
 #include "battle/target.h"
+#include "links/slot_selection.h"
+#include "list_owner.h"
 #else
 #include "target_filter.h"
 #define pc_battle_target_filter pc_target_filter
@@ -24,7 +26,13 @@ int func_ov002_02259420(int player, int area, unsigned index)
         context.previous = (ReactionCard *)&data_ov002_022ce288.entries[32 + count - 1];
     }
     if (duel->selectionActive && duel->selectionKind >= 7 && duel->selectionFilter) {
-        context.filter=pc_battle_target_filter(duel->selectionKind,duel->selectionFilter);
+#ifdef GX_DIRECT
+        if (duel->selectionKind == 8 || duel->selectionKind == 10) {
+            context.source = pc_list_owner();
+            context.slot_filter = pc_slot_filter(duel->selectionFilter);
+        } else
+#endif
+            context.filter = pc_battle_target_filter(duel->selectionKind, duel->selectionFilter);
     }
     return pc_zone_actions(player, area, index, &context);
 }

@@ -1366,7 +1366,17 @@ retrait de Strike Ninja et le passage du paquet au cimetière après une
 réponse de sélection. Ces tests appellent le moteur avec des états
 préparés. Ils ne mesurent pas la fréquence de ces effets en campagne.
 
-Les 373 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le douzième lot ajoute 32 résolveurs pour 58 entrées. Les sélections
+de type 8 utilisent le déclencheur courant et les filtres typés PcFit.
+Seule la référence EUR du filtre est stockée dans la structure du duel.
+Le test resolver_slot_picker.inc compare sélection locale et choix de
+l’IA avec trois effets, pour chaque joueur, et contrôle le refus d’une
+case vide. Le test resolver_field_filter.inc vérifie notamment les deux
+destructions et les 800 points de Clay Charge ainsi que la relance de
+Needle Wall. Le contrôle ABI lit la liste complète de Make et vérifie
+chaque membre de l’archive octet par octet pour écarter les objets périmés.
+
+Les 405 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

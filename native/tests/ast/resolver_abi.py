@@ -33,17 +33,37 @@ def signatures(path, target):
     return functions
 
 
+def archive_objects(target, base):
+    # GNU ar loses the directory prefix. Multiple legitimate units have
+    # identical basenames, and incremental builds may leave stale copies.
+    # Ask Make for complete paths in link order, then check every byte.
+    rule = 'audit-paths:\n\t@$(info $(objects_' + target + ')):\n'
+    paths = subprocess.check_output(
+        ['make', '-s', '--no-print-directory', '-f', 'pc.mk', '-f', '-', 'audit-paths'],
+        input=rule, text=True).split()
+    objects = list(dict.fromkeys(paths))  # Make's $^ discards repeated paths.
+    archive = base/'libgxpc.a'
+    members = subprocess.check_output(['ar', 'tO', archive], text=True).splitlines()
+    with archive.open('rb') as stream:
+        for obj, line in zip(objects, members, strict=True):
+            name, offset = line.rsplit(None, 1)
+            stream.seek(int(offset, 16) - 12)
+            size = int(stream.read(10))
+            if (Path(obj).name != name or stream.read(2) != b'`\n' or
+                    stream.read(size) != Path(obj).read_bytes()):
+                raise ValueError((archive, obj, 'rebuild archive before audit'))
+    return objects
+
+
 def audit(target, names, chain):
     base = Path('build/direct') / target
-    # Restrict providers to current archive members, never stale build objects.
-    members = subprocess.check_output(['ar', 't', base/'libgxpc.a'], text=True).splitlines()
-    members = set(members)
-    objects = sorted(str(p) for p in base.rglob('*.o') if p.name in members)
+    objects = archive_objects(target, base)
     providers, uses = read_objects(objects)
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
     links/destroy_slot Ov002_TryDestroySlot func_ov002_0220e518
+    links/slot_selection links/func_ov002_0228fa1c func_ov002_0228de58
     Ov002_CountMonstersInDeck Ov002_CountOwnedOnFieldAndInGrave Ov002_QueueRemoveFromPlayByDeckId
     Ov002_QueueRemoveFromPlayInBattleBuffer Ov002_QueueRemoveFromPlayOrSendToGrave
     links/Ov002_QueueMoveCopyDeckToGrave links/Ov002_QueueMoveCopyDeckToHand
@@ -67,6 +87,7 @@ def audit(target, names, chain):
     duel = bss['data_ov002_022cf16c']
     aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
                'data_ov002_022cd73c': bss['data_ov002_022cd744'] - 8,
+               'data_ov002_022cd524': bss['gOv002_Battle'] + 0x130,
                'data_ov002_022cdc78': bss['data_ov002_022ce288'] - 0x610,
                'data_ov002_022cdc88': bss['data_ov002_022ce288'] - 0x600,
                'data_ov002_022cf26c': duel + 0x100, 'data_ov002_022cf288': duel + 0x11c,

@@ -1,0 +1,59 @@
+#include "slot_selection.h"
+#include "effects/effects.h"
+#include "list_owner.h"
+#include "target_filter.h"
+
+extern int data_ov002_022cd744[];
+extern u16 Ov002_GetTargetSlot(void *, int);
+
+/* Only the EUR identifier belongs in the packed duel. The filter
+ * and its current chain owner are both native pointers. */
+static const struct { int reference; PcFit *filter; } bindings[] = {
+    {0x0225764c, func_ov002_0225764c},
+    {0x021e961c, fit_func_ov002_021e961c},
+    {0x021e96a0, fit_func_ov002_021e96a0},
+    {0x021e9e58, fit_func_ov002_021e9e58}
+};
+
+PcFit *pc_slot_filter(int reference) {
+    for (unsigned i = 0; i < sizeof bindings / sizeof *bindings; ++i)
+        if (reference == bindings[i].reference) return bindings[i].filter;
+    pc_unknown_target_filter(8, reference);
+}
+
+void Ov002_StartSlotSelection(int player, int card, PcFit *filter) {
+    if (data_ov002_022cd744[player] == 1) {
+        func_ov002_0228fa1c(player, card, filter);
+        return;
+    }
+    for (unsigned i = 0; i < sizeof bindings / sizeof *bindings; ++i) {
+        if (bindings[i].filter != filter) continue;
+        Ov002Duel *duel = &data_ov002_022cf16c;
+        duel->selectionKind = 8;
+        duel->selectionFilter = bindings[i].reference;
+        duel->actionRunning = 0;
+        duel->selectionDone = 0;
+        duel->selectionPlayer = player;
+        duel->selectionCard = card;
+        return;
+    }
+    pc_unknown_target_filter(8, 0);
+}
+
+/* The previous chain entry is the record preceding the owner, never
+ * an integer address read from the serialized owner word. */
+int func_ov002_0228dc90(int player, int slot) {
+    PcTrigger *owner = pc_list_owner();
+    PcTrigger *chain = &data_ov002_022ce288.entries[32];
+    for (unsigned i = 1; i < 16; ++i) {
+        if (owner != &chain[i]) continue;
+        PcTrigger *previous = &chain[i - 1];
+        if (previous->side == player) return 0;
+        for (int j = 0; j < previous->target_count; ++j) {
+            unsigned target = Ov002_GetTargetSlot(previous, j);
+            if ((target & 255) == (unsigned)player && target >> 8 == (unsigned)slot) return 1;
+        }
+        break;
+    }
+    return 0;
+}

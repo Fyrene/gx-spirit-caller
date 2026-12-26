@@ -9,6 +9,8 @@ extern PcCommandQueue data_ov002_022ce950;
 #define REQUIRE(expr) do { if (!(expr)) { fprintf(stderr, "EUR forward line %d\n", __LINE__); return 1; } } while (0)
 
 #include "resolver_transfer.inc"
+#include "resolver_slot_picker.inc"
+#include "resolver_field_filter.inc"
 
 int check_resolver_forward(void) {
     static const struct ResolverCase { u16 id, mode; } cases[] = {
@@ -30,7 +32,15 @@ int check_resolver_forward(void) {
         {0x19ec,0}
     };
     const unsigned first = sizeof cases / sizeof *cases;
-    const unsigned total = first + sizeof transfers / sizeof *transfers;
+    static const struct ResolverCase fields[] = {
+        {0x15e4,0},{0x1853,0},{0x198b,0},{0x1a05,1},{0x184e,0},{0x139e,2},
+        {0x12e2,0},{0x1545,1},{0x19dc,0},{0x17f9,0},{0x1918,1},{0x1490,3},
+        {0x1a60,2},{0x12f5,0},{0x1387,1},{0x143d,0},{0x1507,3},{0x157a,0},
+        {0x15ef,0},{0x15f5,0},{0x1492,0},{0x178f,3},{0x1877,1},{0x18b5,1},
+        {0x1adf,3},{0x1b02,0}
+    };
+    const unsigned second = first + sizeof transfers / sizeof *transfers;
+    const unsigned total = second + sizeof fields / sizeof *fields;
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -45,7 +55,8 @@ int check_resolver_forward(void) {
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = 1 - side;
         for (unsigned i = 0; i < total; ++i) {
-            struct ResolverCase item = i < first ? cases[i] : transfers[i - first];
+            struct ResolverCase item = i < first ? cases[i] :
+                i < second ? transfers[i - first] : fields[i - second];
             unsigned id = item.id;
             memset(d, 0, sizeof *d);
             memset(events, 0, sizeof *events);
@@ -62,6 +73,12 @@ int check_resolver_forward(void) {
             *prev = (PcTrigger){.id = 5019, .side = other, .slot = 2, .index = 6 + other};
             const PcEffect *e = func_ov002_02257464(t);
             REQUIRE(e && e->resolve != Resolve_None);
+            if (i >= second) {
+                PcTrigger *old_owner = pc_swap_list_owner(t);
+                REQUIRE(!check_field_filter(t, prev));
+                pc_swap_list_owner(old_owner);
+                continue;
+            }
             if (i >= first) {
                 REQUIRE(!check_transfer(t, prev));
                 continue;
@@ -114,6 +131,7 @@ int check_resolver_forward(void) {
             if (id == 0x12da) REQUIRE(prev->target_slots[0] == 1 && !t->target_slots[0]);
         }
     }
+    REQUIRE(!check_slot_picker());
     gOv002_Battle = saved;
     *d = old_duel;
     *events = old_events;
@@ -121,7 +139,7 @@ int check_resolver_forward(void) {
     *menu = old_menu;
     *slider = old_slider;
     data_ov002_022cd300 = selection;
-    puts("EUR forwarding and transfers: 73 effects, 74 cases, both sides OK");
+    puts("EUR forwarding, transfers and field filters: 99 effects, 100 cases, both sides OK");
     return 0;
 }
 #undef REQUIRE

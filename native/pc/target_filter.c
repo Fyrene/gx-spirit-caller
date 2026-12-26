@@ -16,6 +16,11 @@ TargetFilter pc_target_filter(int kind,int reference)
         for (size_t i=0;i<sizeof bindings/sizeof *bindings;i++)
             if (bindings[i].reference==reference) return bindings[i].filter;
     }
+    pc_unknown_target_filter(kind, reference);
+}
+
+_Noreturn void pc_unknown_target_filter(int kind, int reference)
+{
     fprintf(stderr,"Unbound target filter, request %d reference %08x\n",kind,(unsigned)reference);
     abort();
 }

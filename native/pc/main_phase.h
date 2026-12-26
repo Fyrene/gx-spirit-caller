@@ -1,6 +1,7 @@
 #ifndef GX_PC_MAIN_PHASE_H
 #define GX_PC_MAIN_PHASE_H
 #include "standby.h"
+#include "fits/fits.h"
 
 typedef struct {
     int (*computer_turn)(void);
@@ -10,7 +11,9 @@ typedef struct {
 
 typedef struct { u32 words[6]; } ReactionCard;
 typedef struct {
-    int local, source;
+    int local;
+    struct PcTrigger *source;
+    PcFit *slot_filter;
     ReactionCard *previous;
     TargetFilter filter;
 } ZoneContext;

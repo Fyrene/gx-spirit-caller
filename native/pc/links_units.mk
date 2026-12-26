@@ -89,3 +89,4 @@ frame_units += Ov002_CountMonstersInDeck Ov002_CountOwnedOnFieldAndInGrave Ov002
 frame_units += Ov002_QueueRemoveFromPlayInBattleBuffer Ov002_QueueRemoveFromPlayOrSendToGrave
 frame_units += links/Ov002_QueueMoveCopyDeckToGrave links/Ov002_QueueMoveCopyDeckToHand
 frame_units += func_ov002_021ba748 func_ov002_021e16a4 links/transfer
+frame_units += links/slot_selection links/func_ov002_0228fa1c func_ov002_0228de58
