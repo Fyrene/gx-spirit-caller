@@ -233,6 +233,7 @@ static void check_board_message(void)
 #include "target_check.inc"
 #include "control_check.inc"
 #include "card_text_check.inc"
+#include "hand_write_check.inc"
 #include "script_request_check.inc"
 int main(void)
 {
@@ -251,6 +252,7 @@ int main(void)
         CHECK(!memcmp(player->extra,&card,sizeof card));
     }
     memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    check_draw_destinations();
     check_materials();
     check_targets();
     check_control_sample();

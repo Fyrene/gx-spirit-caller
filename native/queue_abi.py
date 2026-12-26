@@ -1,5 +1,4 @@
 """Native copy boundary shared by offline, link and battle-slot code."""
-from pathlib import Path
 import re
 
 def copy_view(s):
@@ -13,17 +12,3 @@ def copy_view(s):
     s,n=re.subn(r'extern void '+fn+r'\([^;]+\);','extern void '+fn+'(void *,const void *,int);',s)
     if n!=1:raise ValueError('copy declaration')
     return ''.join(line.replace('(int)','') if fn+'(' in line else line for line in s.splitlines(True))
-
-if __name__=='__main__':
-    root=Path('../src/overlay002')
-    out=Path('build')
-    def once(s,k,v):
-        if s.count(k)!=1:raise ValueError(k)
-        return s.replace(k,v)
-    def source(name):return (root/(name+'.c')).read_text()
-    s=source('Ov002_AddToHand').replace('int arg0, int arg1','int arg0, const int *arg1').replace('(int)arg1','(const int *)arg1')
-    s=once(s,'#include "ov002_core.h"','#include "../src/overlay002/ov002_core.h"')
-    # No return value in the extra-deck branch. This caller only tests
-    # the actual hand path. Reject the other path instead of inventing one.
-    s=once(s,'        Ov002_AddToExtraDeck(arg1->flag13, (const int *)arg1);','        abort(); /* unsupported extra deck transfer */')
-    (out/'queue-hand.c').write_text('#include <stdlib.h>\n'+s)

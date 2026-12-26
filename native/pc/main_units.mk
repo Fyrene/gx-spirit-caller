@@ -93,3 +93,6 @@ main_pc += layers link_mode
 main_pc += screen_busy
 main_pc += queue_copy
 main_pc += command_transport trigger_insert trigger_promote
+main_pc += hand_write
+main_units += func_ov002_021ba38c
+main_pc += slot_counter
