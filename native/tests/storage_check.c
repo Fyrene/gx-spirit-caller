@@ -65,6 +65,7 @@ extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd
 #define VERIFY(x) do { if (!(x)) return __LINE__; } while (0)
 #include "state_check.inc"
 #include "activation_table.inc"
+#include "flip.inc"
 #include "end_countdown.inc"
 #include "card_list_check.inc"
 int check_duel_storage(void) {
@@ -149,6 +150,8 @@ int check_duel_storage(void) {
     DuelCardTables fixture={.indices=indices,.properties=properties};
     DuelCardTables *saved=gCardData;
     gCardData=&fixture;
+    int flip_error=check_flip(d);
+    if (flip_error) return flip_error;
     int state_error=check_state_providers(d,events);
     if (state_error) return state_error;
     int activation_result=activation_table_check(d,events);

@@ -1,6 +1,5 @@
 #include "ai.h"
-typedef unsigned short u16;
-struct Node { u16 id; u16 owner:1; u16 slot:5; u16 category:6; u16 mode:2; u16 rest:2; u16 p4:6; u16 index:9; u16 last:1; u16 tail[7]; int f20; };
+#include "flip.h"
 extern const PcAiEntry data_ov002_022c9ad0[];
 extern int func_ov002_021afbc4(void);
 extern int func_ov002_021afbd4(int idx);
@@ -11,20 +10,9 @@ extern int Ov002_CountSpellsAndTraps(int a);
 extern int Ov002_CanChangeBattlePosition(int,int);
 extern int Ov002_CanFlipSummon(int a,int b);
 extern int Ov002_ListCards(int ctx,int card_id,int arg2);
-extern int Ov002_CountFittingSlotsOf(struct Node *self,int side);
 extern void func_ov002_02259774(int bit0,int val5,int val8,int flag);
 extern void func_ov002_02259ee8(int arg0,int arg1,int arg2,int arg3);
 extern int func_ov002_02280980(int arg0);
-
-static inline int CountTargets(int player, int slot, int id, Ov002CardWord *entry, int opponent) {
-    struct Node n = {0};
-    n.id = id;
-    n.owner = player;
-    n.slot = slot;
-    n.index = entry->index * 2 + entry->player;
-    n.mode = 1;
-    return Ov002_CountFittingSlotsOf(&n, opponent);
-}
 
 int func_ov002_02297d68(int player) {
     Ov002Player *owner = &data_ov002_022cf16c.players[player & 1];
