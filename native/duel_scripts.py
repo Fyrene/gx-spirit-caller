@@ -47,6 +47,15 @@ def generate(image,base,rom,*,binary=None):
     # Data labels also mark loop targets reached by falling through from
     # a different label. Preserve the whole interval, including back edges.
     streams=((headers[0]+8+67*8,headers[1]),)
+    if binary is not None:
+        # Scripts fall through data labels even when no relocation points
+        # into the following block. Preserve the entire EUR effect region
+        # through the boundary with the first board script header.
+        first = min(p for _,parts in effects for p,_ in parts)
+        last = max(p for _,parts in effects for p,_ in parts)
+        if (first, last) != (0x020ce438, 0x020e0e4c):
+            raise ValueError("EUR effect region")
+        streams += ((first,headers[0]),)
     for start,end in streams:
         todo.extend(k for k in bounds if start<=k<end)
     commands=set()

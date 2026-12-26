@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { bytes = 150712, stream_size = 104880, edge_count = 3550, part_count = 312 };
+enum { bytes = 159384, stream_size = 109520, edge_count = 3886, part_count = 312 };
 static _Alignas(16) unsigned char duel_commands[stream_size];
 static struct {
     unsigned offset, word;
@@ -103,7 +103,7 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == 0x5ff4c9fdu;
+        ok = ~crc == 0x9ea36295u;
         if (ok && !loaded)
             ok = loaded = unpack(buf);
     }
