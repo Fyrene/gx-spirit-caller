@@ -12,6 +12,17 @@ static int check_trigger_links(void) {
     PcTrigger *old_owner = pc_swap_list_owner(NULL);
     Ov002Duel *d = &data_ov002_022cf16c;
     Ov002Selection old_selection = data_ov002_022cd300;
+    memset(events, 0, sizeof *events);
+    events->primary_count = 3;
+    events->entries[0].id = 4009;
+    events->entries[1] = (PcTrigger){.id = 0x1300, .value = 0x12345678};
+    events->entries[2].id = 0x1517;
+    REQUIRE(func_ov002_021e72a8() && events->primary_count == 2 && events->secondary_count == 1);
+    REQUIRE(events->chain_active && !events->chain_step && events->entries[32].id == 0x1300 &&
+            events->entries[32].value == 0x12345678 && events->entries[1].id == 0x1517);
+    REQUIRE(func_ov002_021e72a8() && events->primary_count == 1 && events->entries[32].id == 0x1517);
+    REQUIRE(func_ov002_021e72a8() && !events->chain_active && !events->secondary_count &&
+            events->primary_count == 1 && events->entries[0].id == 4009);
     for (int side = 0; side < 2; side++) {
         memset(q, 0, sizeof *q);
         memset(events, 0, sizeof *events);

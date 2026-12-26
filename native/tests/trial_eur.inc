@@ -1,3 +1,4 @@
+#include "links/posture.h"
 #include "trial/summon.h"
 #include "trial/fusion.h"
 int func_ov002_0226eb48(int, int);
@@ -49,6 +50,12 @@ static int check_summon_trials(void) {
         u16 cost = (2 << 8) | side;
         Ov002Player before[2];
         memcpy(before, d->players, sizeof before);
+        /* 0227b174 floors the opposing score at 1500. A 1200 attacker
+           misses it by 300, above the normal margin of 100. */
+        REQUIRE(func_ov002_022862cc(side, 4009, 0, 1, &cost, 0) == 1);
+        REQUIRE(!memcmp(before, d->players, sizeof before) && cost == ((2 << 8) | side));
+        REQUIRE(func_ov002_022862cc(side, 4007, 0, 0, NULL, 1) == 0);
+        REQUIRE(!memcmp(before, d->players, sizeof before));
         func_ov002_02286110(side, 4009, 1, &cost, &stats);
         REQUIRE(stats.attack == 1200 && stats.defense == 1000 &&
                 !memcmp(before, d->players, sizeof before));
