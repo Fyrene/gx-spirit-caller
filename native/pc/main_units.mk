@@ -62,3 +62,4 @@ main_units += func_ov002_0229a060 data_ov002_022ca370
 main_pc += field_entry
 main_units += func_ov002_022a51cc data_ov002_022cbe28
 main_pc += material_override
+main_pc += field_draw

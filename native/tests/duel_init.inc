@@ -1,3 +1,4 @@
+#include "../../../../../pc/field_draw.h"
 #include "../../../../../pc/board_message.h"
 /* The isolated probe has no scanline clock. Exercise both original
  * upload providers to exhaustion, as in the unrestricted main loop. */
@@ -643,6 +644,9 @@ static void verify_script_pool(void) {
         }
         extern void duel_tick_timer(void);
         extern void func_ov002_022a5984(int *);
+        extern unsigned char data_ov002_022d0f7c[];
+        extern void NNS_G2dApplyOamManagerToHW(void *);
+        extern void NNS_G2dResetOamManagerBuffer(void *);
         for(unsigned tick=1;tick<90;tick++) {
             duel_tick_timer();
             CHECK(!func_ov002_021b0a30());
@@ -817,8 +821,9 @@ static void verify_script_pool(void) {
                         /* Negative control only. Hold the transfer service,
                          * never write to the model or script state. */
                         unsigned hold = getenv("GX_TEST_DEFER_UPLOAD") ? 64 : 0;
-                        for (unsigned tick=44483; tick<=(getenv("GX_TEST_RESOLVE") ? 44899u : getenv("GX_TEST_PLACE") ? 44650u : 44638u); ++tick) {
+                        for (unsigned tick=44483; tick<=(getenv("GX_TEST_ACTIVATION") ? 44735u : getenv("GX_TEST_RESOLVE") ? 44899u : getenv("GX_TEST_PLACE") ? 44650u : 44638u); ++tick) {
                             step_choice_controls((tick-43100)%90==0);
+                            func_ov002_022a5984(data_ov002_022d1400);
                             BoardMessage *msg = (BoardMessage *)data_ov002_022d1b7c;
                             switch (msg->mode) {
                             case 0: break;
@@ -839,7 +844,16 @@ static void verify_script_pool(void) {
                             int transfers = hold ? 0 : finish_model_uploads();
                             if (transfers) printf("model transfers %u %d\n",tick,transfers);
                             CHECK(!func_ov002_021b0a30());
-                            func_ov002_022a5984(data_ov002_022d1400);
+                            PcFieldSequence sequence;
+                            memcpy(&sequence,data_ov002_022d1400,sizeof sequence);
+                            pc_draw_field(&sequence);
+                            memcpy(data_ov002_022d1400,&sequence,sizeof sequence);
+                            NNS_G2dApplyOamManagerToHW(data_ov002_022d0f7c);
+                            NNS_G2dApplyOamManagerToHW(data_ov002_022d0f98);
+                            NNS_G2dResetOamManagerBuffer(data_ov002_022d0f7c);
+                            NNS_G2dResetOamManagerBuffer(data_ov002_022d0f98);
+                            if (getenv("GX_TEST_RESOLVE"))
+                                printf("field %u %d %d\n",tick,sequence.state,sequence.step);
                             extern void trace_hand_action(unsigned,const void *,const BoardMessage *,int,int);
                             trace_hand_action(tick,data_ov002_022ce950,msg,
                                               getenv("GX_TEST_RESOLVE")!=NULL,duel_active_scripts());
