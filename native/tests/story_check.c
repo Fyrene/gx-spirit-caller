@@ -13,6 +13,7 @@
 #include "map_route.inc"
 #include "story_services.inc"
 #include "schedule.inc"
+#include "story_code.inc"
 _Static_assert(sizeof(Instruction) == 12 && sizeof(ScriptWork) == 32, "EUR formats");
 int main(int argc, char **argv) {
     unsigned char bytes[8760];
@@ -20,6 +21,7 @@ int main(int argc, char **argv) {
     REQUIRE(!check_sound());
     REQUIRE(!check_grid());
     REQUIRE(!check_schedule());
+    REQUIRE(!check_story_code());
     REQUIRE(!check_story_services());
     FILE *f = fopen(argv[2], "rb");
     REQUIRE(f && fread(bytes, sizeof bytes, 1, f) && fgetc(f) == EOF && !fclose(f));
@@ -35,7 +37,7 @@ int main(int argc, char **argv) {
     memcpy(&vm->state.pc, bytes + 8568, 4);
     memcpy(data_02105884, bytes + 8592, 128);
     REQUIRE(vm->state.pc == 22 && vm->state.sp == 5 && data_02105884[0] == 0);
-    vm->state.code = File_Load("BSC/U69_S0000_FASTINP.bysc", 4, 0);
+    vm->state.code = Story_LoadDuelistScript(SCRIPT_WORK()->duelist, SCRIPT_FASTINP);
     REQUIRE(duel_block_length(vm->state.code) == 59 * sizeof(Instruction));
     Portrait *p = gOv000_Portraits;
     REQUIRE(Ov000_InitPortraits());

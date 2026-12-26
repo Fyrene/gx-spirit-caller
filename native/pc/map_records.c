@@ -8,6 +8,8 @@
 _Static_assert(offsetof(SystemWork, day) == 0x8d4 && offsetof(SystemWork, openPlaces) == 0x8f4 &&
                offsetof(SystemWork, mapMarks) == 0x8fc && offsetof(SystemWork, playerX) == 0x908,
                "SystemWork save layout");
+_Static_assert(offsetof(SystemWork, chapter) + 12 == offsetof(Save, chapter) &&
+               offsetof(SystemWork, spiritDuel) + 12 == 0x938, "EUR story continuation");
 People gOv011_People;
 MapArea gOv011_Areas[AREAS];
 MapPoint gOv011_IslandPositions[AREAS], gOv011_RouteSections[6][6];

@@ -222,6 +222,12 @@ typedef struct {
     u32 : 7;
     u32 reserved904;
     int playerX, playerY;
+    u32 reserved910[2];
+    int storyStep;
+    int chapter, part;
+    unsigned chapterDelay;
+    int chapterLocked;
+    int spiritDuel;
 } SystemWork;
 #define SYSTEM_WORK() ((SystemWork *)GetSystemWork())
 

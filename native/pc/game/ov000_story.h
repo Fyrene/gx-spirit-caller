@@ -431,7 +431,11 @@ enum {
     SCRIPT_PLZCARD2, SCRIPT_GETBCLOTH, SCRIPT_GETNCLOTH, SCRIPT_REGIST
 };
 extern const char *gOv000_ScriptNames[];        /* as above, without SCRIPT_ */
-extern const u16 gOv000_DuelistChapters[][16];  /* 100 * chapter + part of its scripts */
+extern u16 gOv000_DuelistChapters[94][16];  /* 100 * chapter + part of its scripts */
+extern void *Ov000_LoadScriptByName(const char *name);
+extern void *Ov000_LoadChapterScript(int number);
+extern void *Ov000_LoadScript(int chapter, int part, int duelist, int kind);
+extern int Ov000_HasScript(int chapter, int part, int duelist, int kind);
 extern const char gOv000_ScriptFormat[], gOv000_ChapterScriptFormat[];
 extern const char gOv000_ScriptFolderFormat[], gOv000_NoEventScript[];
 extern const char gOv000_DuelistScriptFormat[], gOv000_PlainScriptFormat[];

@@ -3,10 +3,12 @@
 #include <nitro/mi.h>
 
 #include "game/ov000_story.h"
+#include "story_code.h"
 
 static DuelCardTables scriptCards;
 static PcPackTables scriptPacks;
 void Ov000_InitScripts(void) {
+    pc_load_script_index();
     Fill32(0, &gOv000_Script, sizeof(Script));
     Ov000_LoadScriptTexts(gSave.language);
     Ov000_InitPortraits();
