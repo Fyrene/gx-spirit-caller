@@ -1,3 +1,4 @@
+#include "../request/request.h"
 #include "target.h"
 
 int Ov002_FilterAttackTarget(int player, int area, int index);
@@ -9,5 +10,7 @@ TargetFilter pc_battle_target_filter(int kind, int reference)
         return Ov002_FilterAttackTarget;
     if (kind == 7 && reference == PC_ATTACK_TRIBUTE)
         return Ov002_FilterAttackTribute;
+    TargetFilter request = pc_request_filter(kind, reference);
+    if (request) return request;
     return pc_target_filter(kind, reference);
 }
