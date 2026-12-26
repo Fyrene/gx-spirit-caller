@@ -1327,6 +1327,44 @@ Sur 14 614 compteurs communs, les douze champs de jeu concordent
 Le test externe par messages clavier Win32 s’arrête au parcours
 précédent. Cette extension utilise le point d’entrée de test C.
 
+Retour sur la carte après une défaite
+-------------------------------------
+
+Seul le départ GXM1 charge une carte complète. Après le fondu,
+Duel_RunScene comptabilise la défaite puis Scene_ReturnToPrevious
+dépile le mode 4 et rappelle Ov011_RunMapScene. Le test vérifie les
+556 octets, le bilan du joueur, la pile et 120 mises à jour de la carte
+avec rendu. L’application Win32 utilise la même reprise. La vérification
+ci-dessous passe par le contrôleur C sous Linux et Wine. La sauvegarde
+reste en mémoire.
+
+Depuis native avec les variables GXM1, lancer les deux essais séparément.
+La seconde séquence retarde uniquement la touche B de 40 000 à 40 005.
+Les traces détaillées des deux cibles doivent rester séparées dans le
+journal grâce à la synchronisation de sortie de GNU Make.
+
+```sh
+export GX_CONTINUE_KEYS=../tests/map-dice.txt GX_AFTER_DICE=../tests/map-third.txt
+export GX_FLIP_KEYS=../tests/map-flip.txt GX_MAP_RESULT=../tests/map-result.txt
+export GX_RESULT_TRACE=1
+for k in 0 1; do
+    option=--result
+    if test "$k" = 1; then option=--late; fi
+    python3 -B tests/dice_reference.py "$ROM" "build/ref-$k" "$option" || exit 1
+    GX_RESULT_LATE=$k make -j3 --output-sync=target -f pc.mk test-entry test-entry-windows >"build/match-$k.log" 2>&1 || exit 1
+    python3 -B tests/compare_result.py "build/ref-$k" "build/match-$k.log" || exit 1
+done
+unset GX_CONTINUE_KEYS GX_AFTER_DICE GX_FLIP_KEYS GX_MAP_RESULT GX_RESULT_TRACE
+```
+
+Les deux variantes sur PC terminent le duel au compteur 46 029,
+avec 0 et 8 400 PV. La première séquence sur DS reste au tour
+d’indice 28 avec 700 PV. Le compteur 40 000 présente deux états
+successifs sur DS. À 40 623, le PC passe au tour 27 avant la DS.
+Le comparateur affiche les divergences et vérifie l’identité Linux/Wine
+et les touches, sans exiger une parité DS encore absente.
+
+
 Retournement après attaque
 ----------------------------
 

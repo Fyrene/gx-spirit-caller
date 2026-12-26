@@ -2,6 +2,7 @@
 #include "game/ov003_core.h"
 #include "deck_catalog.h"
 #include "duel_scene.h"
+#include "story_scene.h"
 #include "resources.h"
 #include <string.h>
 #include <stdio.h>
@@ -121,6 +122,6 @@ int Duel_RunScene(void) {
         return 0;
     }
     if (gSharedState.duelStep == 3 && pc_commit_duel_result())
-        return 1;
+        return Scene_ReturnToPrevious() ? 0 : 1;
     return -1;
 }

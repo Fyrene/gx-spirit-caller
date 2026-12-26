@@ -20,6 +20,7 @@ static int record_face(void *arg, const PcFace *f) {
 extern int data_ov002_022ce950[];
 extern int Card_GetAttack(int), Card_GetDefence(int);
 #include "defeat.inc"
+#include "map_result.inc"
 #include "recruit.inc"
 #include "janken_route.inc"
 #include "continue.inc"
@@ -39,6 +40,12 @@ static int check_duel_entry(const char *path) {
         puts("ROM deck, level, name and 556-byte opening state matched");
     }
     const char *defeat = getenv("GX_TEST_DEFEAT");
+    const char *match = getenv("GX_MAP_RESULT");
+    if (match) {
+        CHECK(!defeat && getenv("GX_FLIP_KEYS") && getenv("GX_AFTER_DICE") &&
+              getenv("GX_CONTINUE_KEYS") && getenv("GX_MAP_KEYS"));
+        fail_voice = 1;
+    }
     int held = defeat && !strcmp(defeat,"hold");
     if (defeat && !held)
         fail_voice = 1;
@@ -211,9 +218,17 @@ static int check_duel_entry(const char *path) {
     if (getenv("GX_CONTINUE_KEYS")) {
         CHECK(request && !defeat && !getenv("GX_TEST_RECRUIT"));
         CHECK(!continue_campaign(duel, getenv("GX_CONTINUE_KEYS")));
+        if (match)
+            CHECK(!play_map_result(duel, match));
     }
-    CHECK(pc_end_duel());
-    if (defeat && !held) {
+    if (match) {
+        CHECK(pc_resume_campaign() && !pc_result_ready());
+        CHECK(pc_scene_mode() == 4 && pc_current_scene() == Ov011_RunMapScene);
+        CHECK(!gSharedState.step && gSharedState.result == 1 && gSharedState.choice == 2);
+    }
+    if (!match)
+        CHECK(pc_end_duel());
+    if ((defeat && !held) || match) {
         extern char *GetSystemWork(void);
         extern int pc_commit_duel_result(void);
         const unsigned char *system = (const unsigned char *)GetSystemWork();
@@ -228,10 +243,27 @@ static int check_duel_entry(const char *path) {
         CHECK(!pc_commit_duel_result());
         puts("Main scene recorded defeat once and reset the local duel step");
     }
+    if (match) {
+        static PcSurface main_screen;
+        static PcScreen sub_screen;
+        CHECK(pc_finish_tick());
+        for (int tick = 0; tick < 120; ++tick) {
+            size_t bad = 0;
+            CHECK(pc_scene_mode() == 4 && gSharedState.step == (tick < 2 ? tick : 2));
+            if (tick < 3 || tick == 119)
+                fprintf(stderr, "resume %d mode %d step %d frame %d\n", tick, pc_scene_mode(),
+                        gSharedState.step, gSharedState.frame);
+            CHECK(!pc_duel_step(0, 0, 0, 0));
+            CHECK(pc_present_duel(&main_screen, &sub_screen, &bad));
+            CHECK(pc_finish_tick());
+        }
+        CHECK(pc_end_duel());
+    }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     if (getenv("GX_EXPECT_STACK")) {
         /* Unwind the two captured modes only after the live board was released. */
-        CHECK(Scene_Pop() == 4 && gSharedState.result == 1 && gSharedState.choice == 2);
+        if (!match)
+            CHECK(Scene_Pop() == 4 && gSharedState.result == 1 && gSharedState.choice == 2);
         CHECK(Scene_Pop() == 6 && gSharedState.result == 1 && gSharedState.choice == 2);
         CHECK(Scene_Pop() == -1);
     }

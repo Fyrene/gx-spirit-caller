@@ -90,12 +90,33 @@ int Scene_Pop(void) {
 /* The main dispatcher owns mode lookup. Refuse unmigrated callbacks. */
 static int dispatch_mode(void) {
     int mode = pc_scene_mode();
+    /* EUR data_020c3bc0[4] selects entry 14 of data_020c4204.
+     * Scene_Run's case 4 exits through pc_finish_map_exit. */
+    if (mode == 4) {
+        Scene_SetFunction(Ov011_RunMapScene);
+        return 0;
+    }
     if (mode != 52) {
         fprintf(stderr, "Native scene %d unavailable\n", mode);
         return -1;
     }
     Scene_SetFunction(Duel_RunScene);
     return 0;
+}
+
+/* EUR 02000ef8. The PC scene function is the resolved callback,
+ * not the packed ARM address from the request table. */
+int Scene_ReturnToPrevious(void) {
+    switch (pc_scene_mode()) {
+    case 0x16: case 0x1c: case 0x20: case 0x34: case 0x36:
+        set_mode(Scene_Pop());
+        if (dispatch_mode() != 0)
+            abort();
+        memset((unsigned char *)&gSharedState + MODE + sizeof(int), 0, sizeof(int));
+        return 1;
+    default:
+        return 0;
+    }
 }
 void Scene_Reset(void) {
     memset(stack_bytes() + offsetof(SceneStack, count), 0, sizeof(unsigned));

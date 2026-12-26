@@ -10,4 +10,5 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y);
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word);
 int pc_finish_tick(void);
 int pc_end_duel(void);
+int pc_resume_campaign(void);
 int pc_result_ready(void);

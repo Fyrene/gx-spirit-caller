@@ -19,6 +19,7 @@
 #include "duel_exit.h"
 extern unsigned char host_vram[], host_tex_palette[], host_io[8192];
 static SceneStep overlay_step;
+static int campaign_loaded;
 
 /* Only the private RPS snapshot uses this partial legacy layout. */
 int pc_read_handoff(const char *path) {
@@ -121,6 +122,8 @@ int pc_begin_duel(PcSoundDriver sound) {
     pc_reset_vblank_clock();
     pc_reset_display();
     pc_reset_duel_scene();
+    /* GXS1 can reconstruct the encounter, but lacks map state for a return. */
+    campaign_loaded = pc_scene_mode() == 4 && pc_current_scene() == Ov011_RunMapScene;
     if (pc_scene_mode() == 4) {
         if (pc_current_scene() == Ov011_RunMapScene) {
             Touch_Init();
@@ -136,6 +139,21 @@ int pc_begin_duel(PcSoundDriver sound) {
     if (gSharedState.duelStep == 0)
         return pc_finish_tick();
     return Duel_RunScene() == 0 && pc_start_board();
+}
+
+/* Finish the cleanup tick, then let main dispatch the result. Raw
+ * post-Janken snapshots have no campaign stack and end at handoff. */
+int pc_resume_campaign(void) {
+    if (!pc_result_ready() || !campaign_loaded || pc_scene_mode() != 52)
+        return 0;
+    if (!pc_finish_tick())
+        abort();
+    Scene_SetFunction(Duel_RunScene);
+    if (pc_current_scene()() != 0 || pc_current_scene() != Ov011_RunMapScene)
+        abort();
+    overlay_step = NULL;
+    pc_reset_duel_scene();
+    return 1;
 }
 int pc_duel_step(unsigned buttons, int touched, int x, int y) {
     pc_sample_controls(buttons, touched, x, y);
@@ -208,7 +226,10 @@ int pc_end_duel(void) {
             Ov011_FreeMap();
     } else if (pc_result_ready()) {
         Scene_SetFunction(Duel_RunScene);
-        done = pc_current_scene()() == 1;
+        int result = pc_current_scene()();
+        /* Closing a partial map-exit replay may select the parent callback.
+         * Do not run that callback without the complete map snapshot. */
+        done = result == 1 || (result == 0 && pc_current_scene() == Ov011_RunMapScene);
     } else
         done = pc_release_board();
     pc_sound_close();

@@ -217,6 +217,14 @@ int main(int argc, char **argv) {
                 printf("handoff %u\n", frame);
                 fflush(stdout);
             }
+            if (pc_resume_campaign()) {
+                if (!pc_finish_tick()) {
+                    quit = 2;
+                    break;
+                }
+                reported = 0;
+                continue;
+            }
             break;
         }
         size_t bad = 0;
