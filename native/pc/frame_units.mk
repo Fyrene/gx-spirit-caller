@@ -11,6 +11,7 @@ frame_units += Card_Give Card_SetNew Card_SetObtained
 frame_units += menu/update
 frame_units += message/state_1fc message/state_428 message/state_5a4
 frame_units += message/state_804 message/state_940 func_ov002_022bc2b4
+frame_units += message/field_effects
 frame_units += func_ov002_022aaf8c func_ov002_022aafe4 func_ov002_022ab038
 frame_units += func_ov002_0229d154 func_ov002_022a85a4 func_ov002_022a8ca8
 frame_units += func_ov002_022b0198 func_ov002_0229a49c func_ov002_022b50a4
