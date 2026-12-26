@@ -17,3 +17,15 @@ void Ov000_InitScripts(void) {
     PackText_SetWork(&scriptPacks);
     data_ov000_021c8c40.state.isDone = 1;
 }
+
+/* Release the script-owned allocations before either shared scene closes. */
+void pc_release_story_script(void) {
+    Ov000_FreeScript();
+    if (gOv000_Script.state.text) {
+        Task_InvokeLocked(gOv000_Script.state.text);
+        gOv000_Script.state.text = 0;
+    }
+    for (int i = 0; i < PORTRAITS; ++i)
+        Ov000_FreePortrait(&gOv000_Portraits[i]);
+    Ov000_FreeScriptTexts();
+}

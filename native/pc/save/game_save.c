@@ -113,23 +113,28 @@ int Save_CheckBackup(void) {
 }
 int Save_Exists(void) { return checked && slot >= 0; }
 
+/* Capture the persistent fields independently of the current file device. */
+void pc_save_snapshot(unsigned char bytes[PC_SAVE_BYTES]) {
+    memcpy(bytes, &gSave, sizeof gSave);
+    memcpy(bytes + offsetof(Image, mail), &pc_mail, sizeof pc_mail);
+    memcpy(bytes + offsetof(Image, tail), tail, sizeof tail);
+}
+
 /* Save_Write saves the current callback without pushing it. Two successive
  * sectors carry the same sequence, even across the end of the ring. */
 int Save_Write(void) {
     if (!checked || !pc_backup_writable())
         return 0;
     Scene_RecordCurrent();
-    Image image;
-    memcpy(&image.scene, &gSave, sizeof gSave);
-    image.mail = pc_mail;
-    memcpy(image.tail, tail, sizeof tail);
+    unsigned char image[PC_SAVE_BYTES];
+    pc_save_snapshot(image);
     _Alignas(4) unsigned char packed[PC_SAVE_BYTES];
     unsigned char *data = packed;
     Block h = {MAGIC, ++sequence, 0, 0};
-    h.size = func_02094b24((unsigned char *)&image, sizeof image, packed);
+    h.size = func_02094b24(image, sizeof image, packed);
     if (!h.size) {
         h.size = sizeof image;
-        data = (unsigned char *)&image;
+        data = image;
     }
     h.crc = Save_GetChecksum(data, h.size);
     for (int copy = 0; copy < 2; ++copy) {

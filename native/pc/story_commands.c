@@ -18,6 +18,13 @@ static int selection(int *args) { (void)args; return Ov000_CmdGetSelResult(); }
 static int save_game(int *args) { (void)args; return Ov000_CmdSaveGame(); }
 static int save_status(int *args) { (void)args; return Ov000_CmdGetWriteError(); }
 
+extern int Ov000_CmdWindow(int *), Ov000_CmdWinWait(void);
+extern int Ov000_CmdPlaySE(int *), Ov000_CmdStopSE(int *);
+extern int Ov000_CmdMoveToStructure(int *), Ov000_CmdWaitMoveToStructure(void);
+extern int Ov000_CmdStopMapWin(int *);
+static int wait_window(int *args) { (void)args; return Ov000_CmdWinWait(); }
+static int wait_arrival(int *args) { (void)args; return Ov000_CmdWaitMoveToStructure(); }
+
 /* EUR command indices and arities. No emulated addresses or generic
  * successful fallback for commands still missing from the port. */
 CommandName gOv000_CommandNames[COMMANDS] = {
@@ -27,6 +34,8 @@ CommandName gOv000_CommandNames[COMMANDS] = {
     [7] = {"Name", 2}, [8] = {"NameIdx", 2}, [9] = {"Select", 3},
     [10] = {"WaitSelect", 0}, [11] = {"GetSelResult", 0},
     [16] = {"SaveGame", 0}, [17] = {"SetFold", 1}, [18] = {"GetWriteError", 0},
+    [30] = {"Window", 1}, [31] = {"WinWait", 0}, [34] = {"PlaySE", 1}, [35] = {"StopSE", 1},
+    [43] = {"MoveToStructure", 1}, [44] = {"WaitMoveToStructure", 0}, [53] = {"StopMapWin", 1},
     [38] = {"SetFlag", 2}, [39] = {"GetFlag", 1}, [45] = {"SetNextMode", 1}
 };
 StoryCommand pc_story_command(int index) {
@@ -37,6 +46,8 @@ StoryCommand pc_story_command(int index) {
         [7] = Ov000_CmdName, [8] = Ov000_CmdNameIdx, [9] = Ov000_CmdSelect,
         [10] = wait_select, [11] = selection,
         [16] = save_game, [17] = Ov000_CmdSetFold, [18] = save_status,
+        [30] = Ov000_CmdWindow, [31] = wait_window, [34] = Ov000_CmdPlaySE, [35] = Ov000_CmdStopSE,
+        [43] = Ov000_CmdMoveToStructure, [44] = wait_arrival, [53] = Ov000_CmdStopMapWin,
         [38] = Ov000_CmdSetFlag, [39] = Ov000_CmdGetFlag, [45] = Ov000_CmdSetNextMode
     };
     if ((unsigned)index >= COMMANDS || !calls[index]) {

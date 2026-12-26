@@ -7,6 +7,9 @@
 #include "script_data.h"
 #include "duel_host.h"
 #include "game/ov002_duel.h"
+#include "story_scene.h"
+#include "save/backup.h"
+#include <string.h>
 extern Ov002Duel data_ov002_022cf16c;
 
 static PcScreen sub;
@@ -149,8 +152,10 @@ static HWND create_window(void) {
                          rect.bottom - rect.top, NULL, NULL, instance, NULL);
 }
 int main(int argc, char **argv) {
+    const char *target = getenv("GX_TEST_BACKUP_NEW");
+    const char *resume = argc >= 5 && !strncmp(argv[4], "--resume-test=", 14) ? argv[4] + 14 : NULL;
     if (argc != 5 && argc != 6) {
-        fputs("gx-duel.exe ROM records scripts handoff [frame-limit]\n", stderr);
+        fputs("gx-duel.exe ROM records scripts (handoff|--resume-test=FILE) [frame-limit]\n", stderr);
         return 2;
     }
     unsigned long limit = 0;
@@ -161,11 +166,18 @@ int main(int argc, char **argv) {
             return 2;
     }
     if (!duel_script_data_load(argv[3]) || !duel_check_input_contracts() ||
-        !duel_records_load(argv[2]) || !card_open_eur(argv[1]) || !pc_read_handoff(argv[4])) {
-        fputs("Check EUR ROM, records, scripts, sfx.bin and private RPS handoff\n", stderr);
+        !duel_records_load(argv[2]) || !card_open_eur(argv[1]) ||
+        !(resume ? pc_continue_test(resume) : pc_read_handoff(argv[4]))) {
+        fputs("Check EUR ROM, records, scripts, sfx.bin and private entry file\n", stderr);
         return 3;
     }
-    fputs("Experimental duel only, no audio or saving. Z/X, arrows, Enter, Backspace, W/Q, S/A. Esc "
+    if (target && !pc_backup_create(target)) {
+        fputs("Cannot create exclusive test backup. Use a new filename.\n", stderr);
+        return 3;
+    }
+    fprintf(stderr, "Experimental campaign mode %d, no audio, test backup %s.\n",
+            pc_scene_mode(), target ? "enabled" : "off");
+    fputs("Z/X, arrows, Enter, Backspace, W/Q, S/A. Esc "
           "exits.\n",
           stderr);
     PcSoundDriver muted = {no_output, invalid_voice, no_defer, no_busy, invalid_voice};
@@ -281,5 +293,8 @@ int main(int argc, char **argv) {
     if (ack) CloseHandle(ack);
     DestroyWindow(win);
     fprintf(stderr, "Closed after %u frames\n", frame);
-    return !pc_end_duel() || quit == 2;
+    int done = pc_end_duel();
+    if (target && !pc_backup_close())
+        return 1;
+    return !done || quit == 2;
 }

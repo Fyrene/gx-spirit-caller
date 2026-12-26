@@ -309,7 +309,7 @@ extern void Ov000_SetPortraitTalking(Portrait *portrait, u32 talking);
 
 /* The .bysc scripts in /BSC are programs for a small stack machine, as from a compiler like that of
  * PL/0. They call the commands below by number; the game has the names of those as well. */
-typedef struct {
+typedef struct Instruction {
     int op;                         /* OP_... */
     int a, b;
 } Instruction;
@@ -392,6 +392,7 @@ StoryCommand pc_story_command(int index);
 
 extern void *Ov000_GetScript(void);
 extern void Ov000_FreeScript(void);
+void pc_release_story_script(void);
 extern void Ov000_PauseScript(u32 paused);
 extern u32 Ov000_IsScriptPaused(void);
 extern void Ov000_StepScript(void);

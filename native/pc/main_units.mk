@@ -117,3 +117,21 @@ vpath data_020c3f94.c ../src/main/data
 main_pc += save/story Ov000_HasTextLeft Ov000_CmdGetWriteError
 main_pc += Ov000_CmdSetFold
 main_pc += save/mail
+
+# Overlay 12 shares the story interpreter, cells and display banks with the map.
+vpath Ov012_%.c ../src/overlay012
+vpath gOv012_%.c ../src/overlay012
+main_pc += ov012_room room_paths Ov012_FadeOut Ov012_FinishRoom Ov012_OnVBlank Ov012_RunRoomScene
+main_pc += gOv012_ButtonAnimations gOv012_ButtonCallbacks gOv012_ButtonPositions gOv012_ButtonSizes
+main_pc += gOv012_CameraPoints gOv012_MapPicturePaths gOv012_NextObjects gOv012_ObjectMenus
+main_pc += gOv012_OutlinePositions gOv012_RoomFiles gOv012_RoomSteps
+main_pc += FX_Atan2.legacy data_020c2f80 SysWork_CanSleep
+main_pc += Ov000_ApplyCameraAngles Ov000_ChooseCamera Ov000_FindCameraAngles Ov000_InitCamera
+main_pc += Ov000_SetCameraAngles Ov000_SetCameraCallback Ov000_SetCameraMode Ov000_SetCameraPosition
+main_pc += Ov000_SetCameraTarget Ov000_SetCameraView Ov000_StartCameraMove Ov000_StepCameraMove
+main_pc += Ov000_GetMenuPhase Ov000_SetMenuChoice Ov000_StopEffect
+main_pc += func_ov000_021aaec4 func_ov000_021aaeb8 func_ov000_021aaea0 func_ov000_021af3d0
+$(OUT)/host/Ov000_StopEffect.o $(OUT)/win64/Ov000_StopEffect.o: CPPFLAGS += -include pc/game/ov000_story.h -include pc/display_regs.h
+main_pc += Ov000_CmdWindow Ov000_CmdWinWait Ov000_CmdPlaySE Ov000_CmdStopSE
+main_pc += Ov000_CmdMoveToStructure Ov000_CmdWaitMoveToStructure Ov000_CmdStopMapWin
+main_pc += SysWork_ClearField0x810

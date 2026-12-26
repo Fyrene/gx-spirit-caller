@@ -26,6 +26,7 @@ extern int Card_GetAttack(int), Card_GetDefence(int);
 #include "continue.inc"
 
 extern int check_save_script(const char *file);
+extern int replay_room(const char *file, const char *keys);
 extern int replay_map(const char *keys);
 /* Recorded handoff from RPS, outside the game. Only button pulses after
  * startup. No command, AI response, seed correction or board edit. */
@@ -50,7 +51,14 @@ static int check_duel_entry(const char *path) {
     int held = defeat && !strcmp(defeat,"hold");
     if (defeat && !held)
         fail_voice = 1;
+    const char *room = getenv("GX_ROOM_SAVE");
     CHECK(pc_begin_duel(observer()));
+    if (room && !match) {
+        CHECK(!replay_room(room, getenv("GX_ROOM_KEYS")));
+        CHECK(pc_end_duel());
+        CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
+        return 0;
+    }
     if (getenv("GX_TEST_SAVE_SCRIPT"))
         return check_save_script(getenv("GX_TEST_SAVE_SCRIPT"));
     if (getenv("GX_MAP_KEYS"))
@@ -274,6 +282,8 @@ static int check_duel_entry(const char *path) {
             CHECK(pc_finish_tick());
         }
         CHECK(!images || !fclose(images));
+        if (room)
+            CHECK(!replay_room(room, getenv("GX_ROOM_KEYS")));
         CHECK(pc_end_duel());
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
@@ -281,7 +291,8 @@ static int check_duel_entry(const char *path) {
         /* Unwind the two captured modes only after the live board was released. */
         if (!match)
             CHECK(Scene_Pop() == 4 && gSharedState.result == 1 && gSharedState.choice == 2);
-        CHECK(Scene_Pop() == 6 && gSharedState.result == 1 && gSharedState.choice == 2);
+        if (!room)
+            CHECK(Scene_Pop() == 6 && gSharedState.result == 1 && gSharedState.choice == 2);
         CHECK(Scene_Pop() == -1);
     }
     return 0;

@@ -737,10 +737,7 @@ extern char *SpriteList_SetAffine(int engine, int affine, int scaleX, int scaleY
 extern int FX_Atan2Idx(int y, int x);           /* an angle; 0x10000 is a full turn */
 
 /* Random numbers */
-typedef struct {
-    unsigned long long state, multiplier, increment;
-} MapRandom;
-extern MapRandom data_02102c64;
+#include "scene_random.h"
 
 /* The length of a line, from its two sides. */
 static inline int Ov011_GetLength(int dx, int dy) {

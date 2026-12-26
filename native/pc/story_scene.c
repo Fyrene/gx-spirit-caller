@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "save/game_save.h"
+extern void SysWork_ClearField0x810(void);
 
 extern int data_02102aa0;
 extern int Scene_LeaveMapOrRoom(void);
@@ -121,12 +123,45 @@ static int dispatch_mode(void) {
         Scene_SetFunction(Ov011_RunMapScene);
         return 0;
     }
+    if (mode == 6) {
+        Scene_SetFunction(Ov012_RunRoomScene);
+        return 0;
+    }
     if (mode != 52) {
         fprintf(stderr, "Native scene %d unavailable\n", mode);
         return -1;
     }
     Scene_SetFunction(Duel_RunScene);
     return 0;
+}
+
+/* Continue branch of Scene_LeaveTitle and Scene_Run. This private
+ * test entry starts after the title choice, with a read-only device.
+ * Limit it to the two scene types whose lifecycle the host owns. */
+int pc_continue_test(const char *file) {
+    if (!pc_backup_open_readonly(file))
+        return 0;
+    int loaded = Save_CheckBackup() && Save_Exists() && Save_Read();
+    if (!pc_backup_close() || !loaded)
+        return 0;
+    const unsigned char *save = (const unsigned char *)&gSave;
+    if (!gSave.language || gSave.language > 5 || !(save[0x8dc] & 15) ||
+        (save[0x8dc] & 15) > AREAS || (unsigned)read_int(save + STACK + 128) >= 8 ||
+        (unsigned)gSave.chapter >= (unsigned)data_020b4a0c[7] ||
+        !memchr(gSave.name, 0, sizeof gSave.name))
+        return 0;
+    SysWork_ClearField0x810();
+    if (!Scene_ResumeSaved())
+        set_mode(5);
+    int prior = pc_scene_mode();
+    if (prior != 3 && prior != 5)
+        return 0;
+    data_02102c64 = (MapRandom){gSharedState.frame, 0x5d588b656c078965ULL, 0x269ec3};
+    gSharedState.result = gSharedState.choice = 0;
+    memset(gSharedState.pad044, 0, sizeof gSharedState.pad044);
+    gSharedState.goalDuelist = 0;
+    set_mode(prior + 1);
+    return dispatch_mode() == 0;
 }
 
 /* EUR 02000ef8. The PC scene function is the resolved callback,
@@ -190,10 +225,13 @@ int pc_read_map_exit(const unsigned char *bytes, size_t length) {
     return 1;
 }
 
-/* Local case 4 of Scene_Run and Scene_StartNext. */
+/* Scene_Run cases 4 and 6. The story handler has priority over the
+ * selected object. Returning home pops the caller saved at the door. */
 int pc_finish_map_exit(void) {
-    if (pc_scene_mode() != 4 || SysWork_GetNextScene() != 1 || !Scene_LeaveMapOrRoom())
+    int mode = pc_scene_mode();
+    if (mode != 4 && mode != 6)
         return 0;
+    Scene_LeaveMapOrRoom();
     set_mode(pc_scene_mode() + 1);
     return dispatch_mode() == 0;
 }

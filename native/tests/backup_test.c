@@ -54,10 +54,41 @@ static int create_test(const char *file, const char *map, int damage) {
     return 0;
 }
 
+/* This uses an independent snapshot taken while the DS was writing.
+ * Re-encode the loaded state without advancing its scene or sequence. */
+extern unsigned func_02094b24(unsigned char *, unsigned, unsigned char *);
+static int check_oracle(const char *device, const char *image) {
+    unsigned char expected[PC_SAVE_BYTES], actual[PC_SAVE_BYTES];
+    _Alignas(4) unsigned char packed[PC_SAVE_BYTES];
+    FILE *f = fopen(image, "rb");
+    CHECK(f && fread(expected, sizeof expected, 1, f) && fgetc(f) == EOF && !fclose(f));
+    CHECK(pc_backup_open_readonly(device) && Save_CheckBackup() && Save_Exists());
+    CHECK(Save_Read() && !Save_Write());
+    pc_save_snapshot(actual);
+    CHECK(!memcmp(expected, actual, sizeof actual));
+    unsigned size = func_02094b24(actual, sizeof actual, packed);
+    CHECK(size && size < sizeof packed);
+    unsigned crc = Save_GetChecksum(packed, size);
+    for (unsigned copy = 0; copy < 2; copy++) {
+        unsigned header[4], base = 0x20000 + copy * 0x4000;
+        CHECK(pc_backup_read(base, header, sizeof header));
+        CHECK(header[0] == 0x59474454 && header[1] == 1000000001u);
+        CHECK(header[2] == size && header[3] == crc);
+        CHECK(pc_backup_read(base + sizeof header, expected, size));
+        CHECK(!memcmp(expected, packed, size));
+    }
+    CHECK(pc_backup_close());
+    printf("EUR captured write: %u bytes, two matching payloads of %u bytes CRC %08x\n",
+           (unsigned)sizeof actual, size, crc);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     unsigned char check[] = "123456789";
     CHECK(Save_GetChecksum(check, 9) == 0xcbf43926u);
     CHECK(argc == 4 || argc == 5);
+    if (!strcmp(argv[1], "oracle") && argc == 4)
+        return check_oracle(argv[2], argv[3]);
     int damage = atoi(argv[3]);
     CHECK(damage == 0 || damage == 1 || damage == 2 || damage == 8);
     if (!strcmp(argv[1], "create") && argc == 5)
