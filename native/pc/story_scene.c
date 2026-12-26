@@ -9,6 +9,7 @@ extern void SysWork_ClearField0x810(void);
 
 extern int data_02102aa0;
 extern int Scene_LeaveMapOrRoom(void);
+extern int Scene_LeaveAcademy(void);
 extern int Duelist_ChooseDeck(int, int);
 _Static_assert(offsetof(Save, deckNameLanguage) + 292 == PC_MAP_ENTRY_SIZE - 56,
                "EUR save through the active deck");
@@ -127,6 +128,10 @@ static int dispatch_mode(void) {
     }
     if (mode == 6) {
         Scene_SetFunction(Ov012_RunRoomScene);
+        return 0;
+    }
+    if (mode == 8) {
+        Scene_SetFunction(Ov013_RunAcademyScene);
         return 0;
     }
     if (mode == 42) {
@@ -268,13 +273,17 @@ int pc_read_map_exit(const unsigned char *bytes, size_t length) {
     return 1;
 }
 
-/* Scene_Run cases 4 and 6. The story handler has priority over the
- * selected object. Returning home pops the caller saved at the door. */
+/* Scene_Run cases 4, 6 and 8. Story handlers run before the menu return. */
 int pc_finish_map_exit(void) {
     int mode = pc_scene_mode();
-    if (mode != 4 && mode != 6)
+    if (mode == 8) {
+        if (Scene_LeaveAcademy())
+            set_mode(Scene_Pop() - 1);
+    } else if (mode == 4 || mode == 6) {
+        Scene_LeaveMapOrRoom();
+    } else {
         return 0;
-    Scene_LeaveMapOrRoom();
+    }
     set_mode(pc_scene_mode() + 1);
     return dispatch_mode() == 0;
 }

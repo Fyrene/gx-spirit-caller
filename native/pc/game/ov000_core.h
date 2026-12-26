@@ -204,7 +204,7 @@ typedef struct {
     char pad8e4[4];
     u32 firstSpirit : 8;            /* 0x8e8: the script command GetFirstSpirit gives it */
     u32 allIcons : 1;               /* a guess: the map shows the icon of every duelist it can */
-    u32 : 2;
+    u32 metSeiko : 1, : 1;          /* first store visit with clerk 2 */
     u32 mapMusic : 8;               /* not 0: the music of the map */
     u32 showWindow : 1;             /* the script of the story starts with the window */
     u32 hideWindow : 1;             /* or without it */
@@ -222,7 +222,7 @@ typedef struct {
     u32 : 11;
     u32 staysUp : 1;                /* a guess: no sleep tonight, because of the story */
     u32 : 7;
-    u32 reserved904;
+    u32 preLists;                   /* 0x904: pending pack completion scripts */
     int playerX, playerY;
     u32 reserved910[2];
     int storyStep;

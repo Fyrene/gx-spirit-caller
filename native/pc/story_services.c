@@ -3,6 +3,7 @@
 #include <string.h>
 
 char *STD_CopyString(char *dst, const char *src) { return strcpy(dst, src); }
+char *STD_ConcatenateString(char *dst, const char *src) { return strcat(dst, src); }
 
 extern int story_file_exists(const char *);
 int File_Exists(const char *path) { return story_file_exists(path); }

@@ -37,14 +37,17 @@ def sleep(rom, out, source):
     original = source.read_bytes()
     keys = dict(CASES["skip"][1])
     keys.update({510:16, 526:16, 542:1, 616:128, 645:1})
-    keys.update({t:1 for t in range(740, 4600, 90)})
+    keys.update({t:1 for t in range(740, 4980, 90)})
+    keys[5150] = 2  # Leave the Academy using B.
     traces = []
     for target in ("host", "win"):
-        play(rom, out, target, keys, 4780, source)
+        play(rom, out, target, keys, 5500, source)
         lines = (out / (target+".log")).read_text().splitlines()
         for event in ("calendar 203 day 1 time 229 pack 0/0 CRC eec9bca8",
                       "calendar 787 day 2 time 0 pack 4/50 CRC 29f66c23",
                       "transition 1588 frame 1595 mode 4 stage 0 first 0",
+                      "transition 4976 frame 4983 mode 8 stage 0 first 0",
+                      "transition 5180 frame 5187 mode 4 stage 0 first 0",
                       "backup name DeSmuMa looks 52008442 chapter 3/2 points 513"):
             if event not in lines:
                 raise ValueError((target, event))

@@ -183,7 +183,8 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
             }
             return 0;
         }
-        if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene) {
+        if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
+            current == Ov013_RunAcademyScene) {
             if (current() && !pc_finish_map_exit()) {
                 fprintf(stderr, "Unsupported map exit %d, choice %d\n",
                         gSharedState.result, gSharedState.choice);
@@ -252,6 +253,8 @@ int pc_end_duel(void) {
             Ov011_FreeMap();
         if (pc_current_scene() == Ov012_RunRoomScene && gSharedState.step >= 2 && gSharedState.step < 4)
             Ov012_FreeRoom();
+        if (pc_current_scene() == Ov013_RunAcademyScene && gSharedState.step >= 1 && gSharedState.step < 4)
+            Ov013_FreeAcademy();
     } else if (pc_result_ready()) {
         Scene_SetFunction(Duel_RunScene);
         int result = pc_current_scene()();

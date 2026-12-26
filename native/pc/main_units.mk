@@ -157,6 +157,7 @@ main_pc += Ov000_RemoveBrightPlanes Ov000_StartWipe Ov000_IsWipeDone gOv000_Wipe
 main_pc += Ov000_SetAcademyBackground Ov000_FindAcademyPlace
 $(OUT)/host/Ov000_StartWipe.o $(OUT)/win64/Ov000_StartWipe.o: CPPFLAGS += -include pc/game/ov000_story.h -include pc/display_regs.h
 $(foreach t,host win64,$(addprefix $(OUT)/$(t)/,Ov000_SetAcademyBackground.o Ov000_FindAcademyPlace.o story_files.o)): CPPFLAGS += -iquote pc/academy
+include pc/academy/units.mk
 
 # Whole units from overlays 5 and 14. Private copies only for host ABI and diagnostics.
 keyboard_units := Ov005_CloseKeyboard Ov005_DrawKeys Ov005_EraseLetter Ov005_FinishKeyboard

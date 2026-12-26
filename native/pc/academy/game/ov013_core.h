@@ -13,11 +13,12 @@
 #ifndef GAME_OV013_CORE_H_
 #define GAME_OV013_CORE_H_
 
-#include "game/scene2d.h"
+#include "game/ov000_story.h"
 #include "card_storage.h"
 #include <nitro/g3.h>
 #include <nnsys/g3d_glb.h>
 #include <nnsys/gfd.h>
+#include "display_regs.h"
 
 /* Texts of the game. */
 enum {
@@ -69,18 +70,13 @@ enum {
     STEP_ROOM_SCRIPT
 };
 
-/* Something that overlay 0 calls once a frame, if it is active. */
-typedef struct Ov000Task {
-    u32 flags;
-    int unk04, unk08, unk0c;
-    void (*callback)(struct Ov000Task *task);
-} Ov000Task;                        /* 0x14 bytes */
+/* Overlay 0 owns the native button callback and its host-sized arguments. */
 
 typedef struct {
     char pad000[0x70];
     Allocator allocator;            /* 0x070: also gOv013_Allocator */
     char pad080[0xa4];
-    Ov000Task tasks[1];             /* 0x124 */
+    Ov000Button tasks[1];
     char pad138[4];
     int scrollX, scrollY;           /* 0x13c: of BG1 of both screens */
     char pad144[0xc];
@@ -97,7 +93,7 @@ typedef struct {
     int script;                     /* 0x178: the next one */
     u32 cameBack : 1, : 31;         /* 0x17c: from a scene that began here, like the shop */
     char pad180[4];
-    char menuText[0x84];            /* 0x184: also gOv013_MenuText; the size is not certain */
+    char menuText[0x84];            /* checked before appending each menu choice */
     void *unk208;                   /* freed at the end; not set here */
     void *newBackground;            /* 0x20c: for the next vertical blank; not set here */
     char pad210[0x388];
@@ -127,26 +123,27 @@ extern char gOv013_PathSave[], gOv013_PathSleep[];
 
 /* The two backgrounds, and other files of the room and the map that are not used here. */
 typedef struct {
-    char *paths[2];
-} BackgroundPaths;
-typedef struct {
-    int unk00[8];
-    BackgroundPaths backgrounds;    /* 0x20 */
-    int unk28[15];
+    unsigned int f00, f04, f08, f0c, f10;
+    unsigned char params[12];
+    const char *backgrounds[2];
+    unsigned int unk28[3];
+    const char *roomFiles[12];
 } AcademyFiles;
 extern const AcademyFiles data_ov013_021cb750;
 
 /* The menus of the objects in the player's room. */
 typedef struct {
-    signed int size : 8;            /* as for Ov000_OpenMenu; -1: no menu */
-    signed int heading : 8;         /* TEXT_ROOM_HEADINGS + this */
-    signed int choices : 8;         /* TEXT_ROOM_CHOICES + this */
-    signed int : 8;
+    signed char size, heading, choices, unused;
 } RoomMenu;
 typedef struct {
     RoomMenu menus[6];
+    const char *walkFiles[6];
+    int unk30[24];
+    const char *testFiles[4];
+    int unka0[10];
+    const char *mapFiles[5][8];
 } RoomMenus;
-extern RoomMenus data_ov013_021cb7b4;
+extern const RoomMenus data_ov013_021cb7b4;
 
 /* The steps, in order. */
 extern int Ov013_InitAcademy(void);
@@ -166,26 +163,7 @@ extern int Ov013_GetPlacePicture(int place);
 extern void Ov013_GoToPlace(int place, int atOnce);
 extern int Ov013_StartPlaceScript(void);
 
-/* The work of the game system; only what this scene uses. */
-typedef struct {
-    char pad000[0x900];
-    u32 places : 8;                 /* 0x900: a bit for each PLACE_ that is open */
-    u32 : 1;
-    u32 keepMusic : 2;
-    u32 noFade : 1;                 /* scenes start and end without a fade */
-    u32 : 20;
-    u32 preLists;                   /* 0x904: a bit for each time SCRIPT_PRE_LIST has to run */
-} SystemWork;
-#define SYSTEM_WORK() ((SystemWork *)GetSystemWork())
-
-/* What a script talks about, at 0x810 of the same work. */
-typedef struct {
-    void *script;
-    char pad04[0x14];
-    u32 : 16, number : 8, : 8;      /* 0x18 */
-} ScriptWork;
-extern char *SysWork_GetStoryEvent(void);
-#define SCRIPT_WORK() ((ScriptWork *)SysWork_GetStoryEvent())
+/* SystemWork and ScriptWork are shared with the room and map. */
 
 extern u32 Academy_GetOpenPlaces(void);                 /* SystemWork.places */
 extern int Store_GetClerk(void);                 /* CLERK_... in the store now */
@@ -207,75 +185,12 @@ enum {
     SCRIPT_CL_TU_1 = 0x40000, SCRIPT_CL_TU_2 = 0x80000, SCRIPT_CL_TU_3 = 0x100000
 };
 
-extern int func_0201be98(void);                 /* not 0: the story goes on here */
-extern int func_0201bf4c(void);                 /* the same; the difference is not known */
-extern char *Story_PrepareScript(void);               /* prepares its script */
-extern int SysWork_GetNextScene(void);                 /* not 0: another scene follows, like a duel */
 extern void Duelist_SetPosition(int duelist, int x, int y);   /* 0 is the player: the place on the map */
 extern void SysWork_SetArea(int value);
 extern void SysWork_SetPlace(u32 place);           /* where the player is now */
 #define ACADEMY_FIRST_PLACE 0x75
-extern void StoryEvent_SetTrigger(int value);
-extern int SysWork_GetPartOfDay(void);                 /* the part of the day: 0 to 2 */
-extern void Text_LoadFonts(int fonts);           /* loads fonts, one bit for each */
 extern char *STD_ConcatenateString(char *dest, const char *src); /* adds to a string */
 
-/* The main 3D engine: it is set up, but nothing uses it here. */
-#define REG_DISP3DCNT (*(volatile u16 *)0x04000060)
-#define REG_SWAP_BUFFERS (*(volatile u32 *)0x04000540)
-#define REG_VIEWPORT (*(volatile u32 *)0x04000580)
-
-/* Overlay 0; 0x40 of these flags is not known. */
-extern struct {
-    char pad000[0x140];
-    u32 flags;
-} gOv000_DefaultCamera;
-
-/* Screens are 0 (main engine, here the lower one) and 1. */
-extern void Ov000_InitScreens(void);          /* starts what is below, up to Ov000_UpdateScreens */
-extern void Ov000_ShowPlanes(int screen, int planes);    /* shows layers */
-extern void Ov000_HidePlanes(int screen, int planes);    /* hides layers */
-extern void Ov000_AddBlendPlanes(int screen, int planes, int behind);    /* mixes layers */
-extern void Ov000_RemoveBlendPlanes(int screen, int planes, int behind);    /* no longer */
-extern void Ov000_SetBlendWeights(int screen, int weight, int behindWeight);
-extern void Ov000_FadeIn(int white, int frames);     /* fades in */
-extern void Ov000_FadeOut(int white, int frames);     /* fades out */
-extern int Ov000_IsFadeOver(void);           /* the fade is over */
-extern void Ov000_UpdateScreens(void);          /* writes all that to the registers */
-
-extern void Ov000_ClearBlockList(void);
-extern void Ov000_FreeBlockList(void);
-extern void Ov000_DrawButton(Ov000Task *task);   /* calls it */
-extern void Ov000_SetCursorSounds(u32 value);
-extern void Ov000_HideTimeBar(u32 value);
-extern void Ov000_InitWindow(void);
-extern int Ov000_OpenWindow(void);
-extern void Ov000_RunWindowFree(void);
-extern void Ov000_SetNameColour(u32 value);
-extern void Ov000_DrawText(char *text, int unk1);      /* a text in the window */
-/* Opens a menu with 2 + size choices, in one text with line breaks. */
-extern void Ov000_OpenMenu(u32 size, char *heading, char *choices, u32 mode);
-extern int Ov000_IsMenuDone(void);           /* the player has chosen */
-extern u32 Ov000_GetMenuChoice(void);           /* the choice from 1; 0: back */
-extern void Ov000_ShowFinger(u32 value);
-extern void Ov000_SetMenuPlanes(u32 value);
-extern void Ov000_SetMenuTiles(int value);
-extern int Ov000_IsWindowMoving(void);           /* the window still moves */
-extern void func_ov000_021af3d0(u32 value);
-extern void Ov000_ShowWindow(void);           /* shows the window */
-extern void Ov000_HideWindow(void);          /* hides it */
-extern void Ov000_ClearBackground(void);
-extern void Ov000_SetBackground(int unk0, int picture, int partOfDay);  /* a picture of a place */
-extern void Ov000_SendGraphics(void);
-extern void Ov000_InitScripts(void);          /* starts the scripts */
-extern void Ov000_StartScript(void *script);  /* runs one */
-extern void Ov000_RunScriptFile(const char *path);  /* loads and runs one */
-extern int Ov000_IsScriptDone(void);           /* no script runs */
-extern void Ov000_UpdateStory(void);          /* one frame of the script and the window */
-extern char *Ov000_FillInNames(char *text);   /* a copy with the names filled in */
-extern void Ov000_SetScriptMenuBack(int value);
-extern void Ov000_SendPortraits(void);
-extern void Ov000_SetPlace(int value);
-extern void Ov000_PlayPlaceMusic(void);          /* the music for the part of the day */
+/* Overlay 0 and the video registers are declared by the common headers above. */
 
 #endif /* GAME_OV013_CORE_H_ */

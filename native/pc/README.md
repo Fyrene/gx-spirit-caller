@@ -94,7 +94,7 @@ Pour la branche Dormir, depuis native, après le parcours --home.
 
 ```sh
 make -j3 -f tests/title.mk day-test title-run
-cd build
+make -j3 -f tests/title.mk day-test title-run academy-test ROM="$ROM"
 python3 -B ../tests/next_day.py "$ROM" lendemain essai/host.bin
 ```
 
@@ -104,8 +104,12 @@ la table de l'overlay 0 EUR. Il ne valide pas toutes les scènes.
 Le test C vérifie trois journées, les livraisons, les groupes de dix
 raretés et les appels de la machine de script. La reprise du soir
 passe du jour 1 au jour 2 au tick 787 puis au chapitre 3/2 sur la carte.
-Les 4 780 entrées et les traces concordent sous Linux et Wine.
-L'entrée suivante dans l'Académie demande la scène 8 au tick 4 976.
+Le test entre à l'Académie au tick 4 976. La touche B ramène le joueur
+sur la carte au tick 5 180. Les 5 500 entrées et les traces concordent
+sous Linux et Wine. Le test isolé academy-test contrôle les tables de
+tutoriels et d'énigmes, les récompenses déjà annoncées et les chemins
+de la boutique. Choisir les boosters dans cette boutique demande la
+scène 24, encore absente à ce jalon.
 La comparaison DS du lendemain reste à faire.
 
 Le comparateur accepte aussi title et skip. Les deux exécutables lisent

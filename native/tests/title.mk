@@ -32,3 +32,12 @@ $(OUT)/host/day-test: tests/day.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/day-test.exe: tests/day.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: academy-test
+academy-test: $(OUT)/host/academy-test $(OUT)/win64/academy-test.exe
+	cd build && "$(abspath $(OUT)/host/academy-test)" "$(abspath $(ROM))"
+	cd build && $(WINE) "$(abspath $(OUT)/win64/academy-test.exe)" "Z:$(abspath $(ROM))"
+$(OUT)/host/academy-test: tests/academy.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/academy-test.exe: tests/academy.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@

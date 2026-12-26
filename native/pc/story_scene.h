@@ -5,6 +5,8 @@ int pc_read_map_entry(const unsigned char *, size_t);
 int Ov011_RunMapScene(void);
 void Ov011_FreeMap(void);
 int Ov012_RunRoomScene(void);
+int Ov013_RunAcademyScene(void);
+void Ov013_FreeAcademy(void);
 void Ov012_FreeRoom(void);
 int pc_read_map_exit(const unsigned char *bytes, size_t length);
 int pc_continue_test(const char *file);
