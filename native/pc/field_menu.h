@@ -10,7 +10,9 @@ typedef int (*PcMarkSound)(int, int, int, int);
 typedef struct {
     char pad0[0x578];
     int timer;
-    char space[0x24];
+    char space[0x14];
+    unsigned short cursor;
+    char cursorTail[14];
     PcFieldMarks marks;
     unsigned short chain[16];
     int chainCount, chainTimer;
@@ -23,8 +25,8 @@ _Static_assert(offsetof(PcFieldMenu, phase) == 0x620 && offsetof(PcFieldMenu, un
                "field menu layout");
 void func_ov002_022a8668(PcFieldMenu *menu, int a, int b);
 void func_ov002_022aacbc(PcFieldMenu *, int);
-_Static_assert(offsetof(PcFieldMenu, marks) == 0x5a0 && offsetof(PcFieldMenu, chain) == 0x5c4 &&
-                   offsetof(PcFieldMenu, chainTimer) == 0x5e8,
+_Static_assert(offsetof(PcFieldMenu, cursor) == 0x590 && offsetof(PcFieldMenu, marks) == 0x5a0 &&
+                   offsetof(PcFieldMenu, chain) == 0x5c4 && offsetof(PcFieldMenu, chainTimer) == 0x5e8,
                "field marks layout");
 void func_ov002_022a7e00(PcFieldMarks *, int, int, int, int);
 void func_ov002_022a7f54(PcFieldMarks *, int, int, int, int);
@@ -34,3 +36,4 @@ void func_ov002_022a8084(PcFieldMenu *, int, int, int);
 void func_ov002_022a8190(PcFieldMenu *, int);
 void func_ov002_022a822c(char *);
 void func_ov002_022a8530(char *);
+void func_ov002_022a9144(void *board);

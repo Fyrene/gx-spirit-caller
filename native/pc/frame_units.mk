@@ -195,3 +195,4 @@ frame_units += func_ov002_0229da84 func_ov002_0229db44 func_ov002_0229ec04
 frame_units += func_ov002_0229d5c0 func_ov002_0229e85c func_ov002_022b84c0
 frame_units += field_marks
 frame_units += field_map data_ov002_022cc154
+frame_units += FX_Atan2Idx.legacy data_020c3084 attack_arrow
