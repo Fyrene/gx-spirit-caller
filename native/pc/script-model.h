@@ -16,6 +16,7 @@ typedef struct {
  unsigned int alpha:5; unsigned int id:6; unsigned int pad11:10; unsigned int mode:4; unsigned int b25:1; unsigned int pad26:3; unsigned int b29:1; unsigned int b30:1; unsigned int b31:1;
 } F7c;
 
+#include "object_tracks.h"
 typedef struct Context {
     Result model;
     int x,y,z,rx,ry,rz,sx,sy,sz;
@@ -30,7 +31,16 @@ typedef struct Context {
     union {struct {int b,c,d;}; struct {unsigned enabled,scale,hidden;};};
     union {unsigned flags2; F7c f7c; struct {unsigned unused28:28,armed:1,tail:3;}; struct {unsigned low:26,cached:1,cached2:1,high:4;};
         struct {unsigned alpha:5,id:6,rest:5,mode:5,b21:8,animate:1,b30:1,ownlights:1;} poly;};
-    void *f80; struct SimpleFlags {unsigned on:1,b1:1,b2:1,b3:1,b4:1,loop:1; signed int value:16,rest84:10;} simpleflags; void *f88,*f8c,*f90,*f94,*f98; int textureMode; void *fa0,*fa4,*fa8;
+    union { void *f80; int *simple; }; struct SimpleFlags {unsigned on:1,b1:1,b2:1,b3:1,b4:1,loop:1; signed int value:16,rest84:10;} simpleflags;
+    union {
+        struct {void *f88,*f8c,*f90,*f94,*f98; int textureMode; void *fa0,*fa4,*fa8;};
+        struct {
+            AnimData *animdata; AnimEntry *animentries;
+            TileData *tiledata; TileEntry *tileentries;
+            TrackDataA *trackdataA; int trackMode; TrackEntry *trackentriesA;
+            TrackDataB *trackdataB; TrackEntry *trackentriesB;
+        };
+    };
     int padac[4];
     struct {Dst_0200b250 texture; union {int value,index;};} entries[8];
     union {
@@ -39,7 +49,7 @@ typedef struct Context {
     };
     int index2;
     union {struct {unsigned mask,mask2;};struct {int global8,global10;};};
-    void *f274; int reserved278; void *f27c,*f280;
+    void *f274; int reserved278; union { void *f27c; struct Context *parent; }; void *f280;
 } Context;
 
 /* EUR 0200bff4 and 0200c23c operate on independent, decoded overrides. */

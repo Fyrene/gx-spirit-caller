@@ -163,6 +163,85 @@ static int check_texture_queue(void) {
     puts("3D texture split upload, palette, reuse and cancellation OK");
     return 0;
 }
+#include "object_update.h"
+static Context *released;
+static int release_object(Context *object) {
+    released = object;
+    return 1;
+}
+static int check_tracks(void) {
+    Context objects[2] = {0}, *o = objects + 1;
+    gObject3dState = (PcObject3dState){.count = 2, .objects = objects};
+    o->parent = objects;
+    objects->active = 1;
+    int simple = 3;
+    o->simple = &simple;
+    unsigned short limits[] = {0, 2}, durations[] = {1, 2};
+    Anim anim = {.count = 2, .lengths = durations}, *animations[5];
+    for (int i = 0; i < 5; i++)
+        animations[i] = &anim;
+    AnimGroup group = {.count = 5, .anims = animations}, *groups[] = {&group};
+    AnimData data = {1, groups};
+    AnimEntry sequence = {0};
+    o->animdata = &data;
+    o->animentries = &sequence;
+    Cell cell = {2, 2}, *cells[13];
+    for (int i = 0; i < 13; i++)
+        cells[i] = &cell;
+    TileGroup grid = {.count = 13, .cells = cells}, *grids[] = {&grid};
+    TileData tiledata = {1, grids};
+    TileEntry tiles = {0};
+    o->tiledata = &tiledata;
+    o->tileentries = &tiles;
+    TrackA ta = {.count = 2, .length = 4, .lengths = limits}, *at[] = {&ta};
+    TrackB tb = {.count = 2, .length = 4, .lengths = limits}, *bt[] = {&tb};
+    TrackDataA a = {1, at};
+    TrackDataB b = {1, bt};
+    TrackEntry x = {0}, y = {0};
+    o->trackdataA = &a;
+    o->trackdataB = &b;
+    o->trackentriesA = &x;
+    o->trackentriesB = &y;
+    CHECK(func_0200f044(o, 1, 0, 1) && func_0200f13c(o, 1, 0, 1));
+    CHECK(func_0200f2ac(o, 1, 0, 1) && func_0200f4b4(o, 1, 0, 1) && func_0200f684(o, 1, 0, 1));
+    Object3d_Update();
+    CHECK(!o->simpleflags.value && !x.done && !y.done && !sequence.flags.done && !tiles.flags.done);
+    objects->active = 0;
+    for (int frame = 1; frame <= 12; frame++) {
+        Object3d_Update();
+        CHECK(o->simpleflags.value == frame % 3);
+        for (int i = 0; i < 5; i++) {
+            CHECK(sequence.values[i].index == (frame % 3 != 0));
+            CHECK(sequence.values[i].tick == (frame % 3 == 2));
+        }
+        for (int i = 0; i < 13; i++)
+            CHECK(tiles.values[i].value == frame % 4);
+        CHECK(x.pos.tick == frame % 4 && x.pos.index == (frame % 4 >= 2));
+        CHECK(x.pos.tick == y.pos.tick && x.pos.index == y.pos.index);
+    }
+    CHECK(func_0200f044(o, 4, 0, 1) && func_0200f13c(o, 4, 0, 1));
+    CHECK(func_0200f2ac(o, 4, 0, 1) && func_0200f4b4(o, 4, 0, 1) && func_0200f684(o, 4, 0, 1));
+    for (int frame = 0; frame < 2; frame++) {
+        Object3d_Update();
+        CHECK(o->simpleflags.value == 2 && tiles.values[12].value == 3);
+        CHECK(sequence.values[4].index == 1 && sequence.values[4].tick == 1);
+        CHECK(x.pos.tick == 4 && y.pos.tick == 4 && x.pos.index == 1 && y.pos.index == 1);
+    }
+    CHECK(func_0200f4b4(o, 6, 1, 0) && func_0200f684(o, 6, 2, 0));
+    CHECK(!x.pos.index && y.pos.index == 1);
+    o->release = release_object;
+    o->self = o;
+    CHECK(func_0200f01c(o));
+    Object3d_Update();
+    Object3d_Update();
+    CHECK(!released && o->releaseCount == 2);
+    Object3d_Update();
+    CHECK(released == o && !o->flags && !o->release && !o->trackdataA);
+    released = NULL;
+    gObject3dState = (PcObject3dState){0};
+    puts("3D update: parent gating, five channels, loops, reverse steps and deferred release OK");
+    return 0;
+}
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -551,6 +630,7 @@ int main(int argc, char **argv) {
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     CHECK(!check_texture_queue());
+    CHECK(!check_tracks());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
