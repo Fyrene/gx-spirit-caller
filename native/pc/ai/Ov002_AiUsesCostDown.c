@@ -6,7 +6,16 @@ extern int Card_IsMonster(int x);
 extern int Card_IsSpecialSummonOnly(int a);
 extern int Ov002_CountFreeMonsterZones(int arg0);
 extern int func_ov002_02292da4(void);
-extern int func_ov002_0228d544(int side, int (*predicate)(void), int flag, int mode);
+
+static int allow_discard(int player, int zone, int index)
+{
+    (void)player;
+    (void)zone;
+    (void)index;
+    return func_ov002_02292da4();
+}
+
+extern int func_ov002_0228d544(int side, int (*predicate)(int, int, int), int flag, int mode);
 extern int func_ov002_021c38c4(int side, int index);
 extern int func_ov002_0227d660(int side, int arg);
 int Ov002_AiUsesCostDown(Self *self) {
@@ -14,7 +23,7 @@ int Ov002_AiUsesCostDown(Self *self) {
     int i;
 
         if (!((data_ov002_022cf16c.players[self->side & 1].slots[11].flags >> 17) & 1)) {
-            excluded = func_ov002_0228d544(self->side, func_ov002_02292da4, 1, 1);
+            excluded = func_ov002_0228d544(self->side, allow_discard, 1, 1);
             if (excluded < 0) return 0;
             i = 0;
             if ((unsigned)i < data_ov002_022cf16c.players[self->side & 1].handCount) do {

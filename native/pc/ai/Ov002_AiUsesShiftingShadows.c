@@ -1,41 +1,20 @@
-struct Card {
-    unsigned short id;
-    unsigned short side:1;
-    unsigned short slot:5;
-    unsigned short category:6;
-    unsigned short mode:2;
-    unsigned short rest:2;
-};
-struct Word { unsigned id:13; unsigned rest:19; };
-struct Entry { struct Word card; char pad[16]; };
-struct Player { char pad[48]; struct Entry cards[5]; char tail[2004]; };
-extern char data_ov002_022cf16c[];
-extern int func_ov002_02291160(struct Card *self, int unused1);
-int Ov002_AiUsesShiftingShadows(struct Card *self, int unused1) {
-    int i;
-    struct Entry *cards;
-    unsigned offset;
-    int side;
-    struct Player *player;
-    if (self->mode == 0) return func_ov002_02291160(self, unused1);
-    side = self->side;
-    player = &((struct Player *)data_ov002_022cf16c)[side & 1];
-    cards = player->cards;
-    for (i=0, offset=0; i<5; i++, cards++, offset+=0x14) {
+#include "../battle/ai.h"
+#include "tests.h"
+#include "predicates.h"
 
-        if (cards->card.id) {
-            char *p;
-            p = (char *)player + offset;
-            if (*(unsigned short *)(p+0x38) == 0 && ((*(unsigned *)(p+0x40) >> 8) & 1)) return 1;
-        }
+int Ov002_AiUsesShiftingShadows(PcAiCard *self, int arg)
+{
+    if (self->mode == 0) return func_ov002_02291160(self, arg);
+    const Ov002Slot *cards = data_ov002_022cf16c.players[self->side].slots;
+    for (int i = 0; i < 5; ++i) {
+        if (cards[i].card.id && !cards[i].active && ((cards[i].flags >> 8) & 1))
+            return 1;
     }
     return 0;
 }
 
-#include "tests.h"
-
 int test_Ov002_AiUsesShiftingShadows(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return Ov002_AiUsesShiftingShadows((void *)card, 0);
+    return Ov002_AiUsesShiftingShadows(card, 0);
 }

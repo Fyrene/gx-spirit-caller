@@ -138,3 +138,15 @@ for i,(card,area,test,action) in enumerate(entries):
         if word(overlay.data,p-overlay.base)!=value or (field>=2 and overlay.refs.get(p)!=value):
             raise ValueError((i,field,hex(value)))
 print('EUR special summons 27/27 including 54 callbacks')
+
+# The two labels are the two halfwords of one record, not two arrays.
+import struct
+limit_source = Path('../src/main/data/data_020be820.s').read_text()
+raw = bytes(int(b,16) for line in limit_source.splitlines() if '.byte' in line
+            for b in re.findall(r'0x[0-9a-f]{2}', line))
+limits = Path('pc/ai/Card_GetDeckLimit.c').read_text()
+native_limits = [(int(key,16),int(n)) for key,n in
+                 re.findall(r'\{ (0x[0-9a-f]+), (\d+) \}', limits)]
+if len(raw)!=396 or list(struct.iter_unpack('<HH', raw[:392]))!=native_limits:
+    raise ValueError('Deck limits')
+print('Main source deck limits 98/98')
