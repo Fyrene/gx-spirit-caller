@@ -47,7 +47,7 @@ restants. Les principales transformations sont regroupées ci-dessous.
 | Moteur de duel | duel_boot.py, turn_views.py, draw_selection.py, queue_abi.py | Remplacer les vues partielles par les fonctions complètes et déclarations partagées. Garder les erreurs explicites dans la sonde. |
 | Structures et rappels | duel_width.py, hand_width.py, duel_fits.py, duel_selection.py, screen_abi.py | Séparer les mots sérialisés des pointeurs hôtes et typer chaque famille de rappels. |
 | Fichiers et affichage | duel_hud.py, duel_graphics.py, duel_field.py, affine_abi.py | Maintenir les chargeurs en C et centraliser les accès aux registres et transferts. |
-| Scripts et 3D | object_native.py, object_command.py | Les répartiteurs de mise à jour et de dessin sont dans pc/script_player.c. Migrer les propriétaires, les allocations et les commandes GX restantes. |
+| Scripts et 3D | object_native.py, object_command.py | Le cycle de vie et les répartiteurs sont en C dans pc/script_*.c. Raccorder les tables de rappels, les pools et les commandes GX restantes. |
 | Édition de liens | probe_dce.py, shuffle_units.mk | Remplacer la spécialisation LLVM des branches partielles par une liaison ordinaire des fournisseurs réels. |
 
 Les contrôles des ressources, la lecture de métadonnées EUR et les
@@ -167,8 +167,8 @@ globale échoue tant que les deux chronologies ne concordent pas.
 Pose de carte et effets
 -----------------------
 
-L’archive contient 301 objets distincts, dont 230 issus de
-src/overlay002, 23 de src/main et 48 du port. La compilation de ces
+Au commit 1bbdc36e1, les 662 objets de l’archive comprennent 503 unités
+de src/overlay002, 55 de src/main, 102 du port C et deux objets de stockage. La compilation de ces
 fichiers est indépendante de la reconstruction. L’exécution de la
 sonde de duel nécessite encore les ressources privées et la liaison
 mixte. Les fichiers de jeu, les références et les traces restent locaux.
@@ -257,7 +257,63 @@ Exporter ZIG si nécessaire. Le script Bash teste HEAD dans un clone
 local temporaire avec caches vierges. Les deux analyses utilisent les
 archives du répertoire courant construites par les commandes en tête
 de document. Ajouter --list pour les chemins de dépendances par objet.
-Les 79 objets atteignables depuis la boucle du duel demandent encore
-174 symboles externes, toutes branches confondues. La table complète
-du moteur et la boucle sont compilées dans l’archive directe. Le jeu
-mixte s’arrête explicitement avant la boucle 0229a98c (sortie 11).
+
+### Mesurer les dépendances du moteur
+
+    python3 -B tests/check_record_layout.py
+    python3 -B tests/check_frame_bindings.py "$ROM"
+    python3 -B tests/link_frame.py
+
+Seule la deuxième commande lit la ROM EUR. Elle contrôle la table des
+quatre entrées et les quatre fonctions qui retournent immédiatement,
+dont le rappel des files d’envoi et de réception. Le premier contrôle
+vérifie 313 destinations pour 7 040 octets de données héritées.
+
+Le dernier test tente les deux liaisons depuis func_ov002_0229a98c.
+Il renvoie 1 tant que la liaison échoue. Les chemins de dépendances
+figurent dans build/frame-link/{host,win64}.tsv. Ajouter au besoin
+`--mixed build/x86_64-linux-gnu/navigation.a` pour inventorier les
+symboles de même nom dans le banc mixte. Cette archive reste exclue
+de la liaison. La présence d’un nom ne garantit pas la compatibilité
+des structures ou des signatures.
+
+| Révision ou étape | Objets accessibles | Manquants après liaison |
+| --- | ---: | ---: |
+| 3d383c822 | 79 | 172 |
+| 5c9859db4 avant répartition complète | 331 | 117 |
+| File raccordée au répartiteur complet | 392 | 218 |
+| 8d86d0405 avec les gestionnaires | 464 | 186 |
+| 25c7bf69d | 485 | 166 |
+| a9cd260b5 | 491 | 163 |
+| 1bbdc36e1 | 498 | 156 |
+
+Le relevé initial de 174 comptait aussi les références au runtime.
+À la dernière étape, nm relève 170 externes sur Linux et 171 sur PE.
+Les deux éditeurs de liens signalent les mêmes 156 absences du jeu.
+Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
+le moteur (79), l’affichage du duel (36), le stockage (12), les scripts
+(8), les services (8), les graphismes (6), le texte (4) et le son (3).
+
+Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
+la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
+les effets et les destinations de pioche avec une petite table de test.
+Dans la ROM EUR, l’appel à 021c37c4 conserve le nombre de cartes du deck
+supplémentaire renvoyé par 021ba1e8. La carte Fusion retourne chez son
+propriétaire, même si l’autre joueur tente de la prendre en main.
+
+Le parcours mixte utilise encore un répartiteur partiel et s’arrête
+avant 0229a98c (sortie 11). Le point d’entrée direct ne peut pas encore
+être lancé. Les appels à 021b08a8, au moteur d’effets, aux commandes
+d’écran 0229ade0 et au menu 0229f9a4 restent à raccorder. Le transport
+attend Link_Send. Aucune attaque jouable n’est validée.
+
+### Essai de migration hors compilation
+
+Sur un clone de 25c7bf69d, Clang LibTooling 20 a reconnu les deux
+paramètres pointeurs de la copie 0229cd70 dans MoveSlot,
+ShuffleMonsterSlots et SwapSlots. La règle vérifiait les signatures,
+les appels directs et le type de chaque opérande avant de retirer
+huit conversions vers int. Elle a conservé la taille passée en troisième
+argument. Les 78 autres gestionnaires sont restés inchangés.
+Le C coïncide avec la version manuelle à une ligne vide près. Les tests
+passent sur les deux cibles. La règle expérimentale reste hors du build.
