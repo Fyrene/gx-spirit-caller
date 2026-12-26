@@ -30,6 +30,28 @@ static int post(Target *t, unsigned message, unsigned key) {
     return t->pid == pid && PostMessageA(t->handle, message, key, 0);
 }
 
+/* Match the board test's first 15 presses, then read the existing
+ * second attack recording. No injection of board state or RNG. */
+typedef struct { unsigned tick, key; } RecordedKey;
+static int read_board(RecordedKey *keys, size_t capacity, size_t *length, unsigned *end) {
+    FILE *stream = fopen(getenv("GX_CONTINUE_KEYS"), "r");
+    if (!stream) return 0;
+    unsigned tick, mask, last = 3200;
+    while (fscanf(stream, "%u %u", &tick, &mask) == 2) {
+        if (*end || tick <= last + 1 || tick > 40000 || *length == capacity) break;
+        last = tick;
+        if (!mask) {
+            *end = tick;
+            continue;
+        }
+        unsigned key = mask == 1 ? 'Z' : mask == 2 ? 'X' : mask == 16 ? VK_RIGHT : 0;
+        if (!key) break;
+        keys[(*length)++] = (RecordedKey){tick, key};
+    }
+    int valid = feof(stream) && *end == 9600 && *length == 42;
+    return !fclose(stream) && valid;
+}
+
 int main(int argc, char **argv) {
     if (argc != 6)
         return 2;
@@ -63,10 +85,23 @@ int main(int argc, char **argv) {
             return 2;
     }
     unsigned board_offset = 100 * ((frames + 99) / 100);
+    RecordedKey recorded[96] = {
+        {350,'Z'}, {480,VK_LEFT}, {500,VK_LEFT}, {520,'Z'}, {570,'Z'},
+        {820,'X'}, {865,VK_RIGHT}, {900,'Z'}, {2000,'Z'}, {2140,'X'},
+        {2190,VK_RIGHT}, {2240,'Z'}, {2440,'Z'}, {2490,'Z'}, {2600,'Z'}
+    };
+    size_t recorded_count = 15;
+    unsigned stop = 0, board = 0;
+    int roll = 0, requested = 0, damaged = 0, resumed = 0;
+    if (getenv("GX_CONTINUE_KEYS") &&
+        (!frames || !getenv("GX_WINDOW_TRACE") ||
+         !read_board(recorded, sizeof recorded / sizeof *recorded, &recorded_count, &stop)))
+        return 2;
     char cmd[4096];
     int n = snprintf(cmd, sizeof cmd, "\"%s\" \"%s\" \"%s\" \"%s\" \"%s\" %u", argv[1], argv[2],
                      argv[3], argv[4], argv[5],
-                     request    ? 4300u + board_offset
+                     stop       ? stop + 600 + board_offset
+                     : request  ? 4300u + board_offset
                      : defeat   ? 16500u
                      : extended ? 8600u
                                 : 3500u);
@@ -106,6 +141,7 @@ int main(int argc, char **argv) {
     size_t limit = defeat     ? common + sizeof decline / sizeof decline[0]
                    : extended ? sizeof input / sizeof input[0]
                               : 15;
+    if (stop) limit = recorded_count;
     unsigned finished = 0, handoff = 0;
     unsigned opening = 0;
     int outcome = 0;
@@ -164,6 +200,18 @@ int main(int argc, char **argv) {
             }
             continue;
         }
+        if (stop) {
+            int active, kind, selected, menu, id;
+            unsigned value;
+            if (sscanf(line, "board %u request %d/%d reply %u LP %d/%d selection %d/%d id %d",
+                       &board, &active, &kind, &value, &life, &foe, &selected, &menu, &id) == 9) {
+                if (active && kind == 22 && !requested) requested = board;
+                if (requested && !active && value == 5 && !roll) roll = board;
+                if (roll && life == 8000 && foe == 7200 && !damaged) damaged = board;
+                if (damaged && selected && menu == 3 && id == 4815 && !resumed) resumed = board;
+                continue;
+            }
+        }
         if (sscanf(line,
                    "tick %u keys %u turn %u side %u phase %u hand %u field %u/%u battle %u action %u",
                    &tick, &keys, &turn, &side, &phase, &hand, &a, &b, &battle, &action) != 10)
@@ -190,8 +238,15 @@ int main(int argc, char **argv) {
             down = 0;
         }
         if (at < limit) {
-            struct Pulse pulse = defeat && at >= common ? decline[at - common] : input[at];
-            if (request)
+            struct Pulse pulse;
+            if (stop) {
+                /* The tick line precedes its board line. Post a key for
+                 * the following update, one after the current update. */
+                if (recorded[at].tick != board + 2) continue;
+                pulse = (struct Pulse){tick, recorded[at].key};
+            } else
+                pulse = defeat && at >= common ? decline[at - common] : input[at];
+            if (request && !stop)
                 pulse.tick += 600 + board_offset;
             if (tick != pulse.tick)
                 continue;
@@ -210,6 +265,12 @@ int main(int argc, char **argv) {
            summon, ai, back, hit, resume);
     if (request && opening != 5)
         return 8;
+    if (stop) {
+        printf("board %u dice %d roll-five %d damage %d resumed %d\n",
+               board, requested, roll, damaged, resumed);
+        if (board < stop || !requested || roll <= requested || damaged <= roll ||
+            resumed <= damaged || resumed > (int)stop) return 9;
+    }
     if (extended)
         printf("lost %d recruited %d returned %d\n", lost, recruited, returned);
     if (defeat)

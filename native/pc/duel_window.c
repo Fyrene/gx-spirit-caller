@@ -181,6 +181,8 @@ int main(int argc, char **argv) {
     QueryPerformanceCounter(&now);
     double next = (double)now.QuadPart;
     unsigned frame = 0;
+    const int trace = limit && getenv("GX_WINDOW_TRACE");
+    unsigned board_tick = 0;
     int reported = 0;
     MSG msg;
     while (!quit) {
@@ -236,12 +238,17 @@ int main(int argc, char **argv) {
             fflush(stdout);
             continue;
         }
-        if (limit && (keys || frame % 100 == 0 || frame == limit)) {
+        if (limit && (trace || keys || frame % 100 == 0 || frame == limit)) {
             const Ov002Duel *d = &data_ov002_022cf16c;
             printf("tick %u keys %u turn %u side %d phase %d hand %u field %u/%u battle %u action %d\n",
                    frame, keys, d->turnCount, d->turnPlayer, d->phase, d->players[0].handCount,
                    d->players[0].slots[2].card.id, d->players[1].slots[2].card.id, d->battleStep,
                    d->selectedAction);
+            if (trace)
+                printf("board %u request %d/%d reply %u LP %d/%d selection %d/%d id %d\n",
+                       ++board_tick, d->requestActive, d->requestKind, d->replyValues[0],
+                       d->players[0].lifePoints, d->players[1].lifePoints,
+                       d->selectionActive, d->selectionKind, d->selectedId);
             fflush(stdout);
         }
         if (limit && finished && !reported) {

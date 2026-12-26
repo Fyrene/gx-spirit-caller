@@ -103,6 +103,8 @@ python3 -B tests/compare_map.py build/map-ref build/h build/w
 GX_CONTINUE_KEYS=../tests/map-dice.txt make -f pc.mk test-entry
 GX_CONTINUE_KEYS=../tests/map-dice.txt make -f pc.mk test-entry-windows
 make -f pc.mk test-window-keys
+GX_WINDOW_TRACE=1 GX_CONTINUE_KEYS=../tests/map-dice.txt make -f pc.mk test-window-keys >build/window.log 2>&1
+python3 -B tests/compare_window.py build/dice-ref build/window.log
 unset GX_MAP_KEYS GX_EXPECT_STACK GX_EXPECT_REQUEST GX_TEST_JANKEN SHUFFLE_SETUP
 ```
 
@@ -119,7 +121,13 @@ mesure. Le test vérifie le lancer demandé par la carte 4815, la réponse
 5 du moteur, les points de vie 8 000 / 7 200 et la reprise de la sélection.
 Le lancer vient du moteur de jeu. Les tests isolés de 4815 et 4816
 fournissent séparément les réponses 1 et 6 pour les deux camps.
-La comparaison avec la console reste à faire pour cette seconde attaque.
+Le mode GX_WINDOW_TRACE ajoute une ligne de diagnostic par mise à jour
+aux lancements avec limite d’images. Le programme externe envoie les
+42 pressions à la fenêtre du processus enfant. Le comparateur utilise
+le dossier produit par tests/dice_reference.py (ici build/dice-ref).
+Il contrôle les touches réellement reçues et douze champs de jeu dont
+les PV et les demandes de dé. L’horloge système et les pixels restent
+mesurés séparément par tests/compare_dice.py.
 
 Le départ plus tardif utilise map-exit.bin
 (GXS1, 544 octets). Il contient le dernier état avant la sortie de carte,
