@@ -2,6 +2,28 @@
 extern int pc_create_map_finder(MapWork *);
 extern void Ov011_InitGrid(WalkGrid *, u32, u32);
 
+static int follow_map_path(MapWork *map, Vec3 end) {
+    int time = Ov011_GetPathTime();
+    REQUIRE(time > 0);
+    int previous = SysWork_GetTime();
+    Ov011_StartWalking();
+    Ov011_ScrollToPlayer();
+    int frames = 0;
+    while (!Ov011_HasArrived()) {
+        int before = map->pathTime;
+        Ov011_MovePlayer();
+        Ov011_UpdateScroll();
+        REQUIRE(map->pathTime > before && ++frames <= 512);
+        REQUIRE(map->playerX == gOv011_People.people[0].x && map->playerY == gOv011_People.people[0].y);
+    }
+    REQUIRE(map->pathTime == PATH_END && map->playerX == end.x && map->playerY == end.y);
+    Ov011_EndWalking();
+    Ov011_SpendPathTime();
+    REQUIRE(SysWork_GetTime() == (previous + time > 255 ? 255 : previous + time));
+    printf("walk %d %d %d %d\n", map->view, map->area, frames, time);
+    return 0;
+}
+
 static int check_grid(void) {
     int live = duel_live_bytes(0);
     MapWork *map = &data_ov011_021d4000.work;
@@ -211,10 +233,15 @@ static int check_grid(void) {
     REQUIRE(!map->hitMapFile && !map->hitMap && !map->hitMapTiles);
     Ov011_FreeHitMap();
     map->view = VIEW_ISLAND;
+    pc_load_cell_set(&gOv011_PersonAnimations, &gOv011_PersonCells, gOv011_PersonSprites,
+        4, 0, 0, ENGINE_MAIN, &gOv011_MapFiles.files[FILES_PERSON], 0, 64, gOv011_PersonLoaded);
     for (int from = 1; from <= AREAS; ++from) {
         map->playerArea = from;
         for (int to = 1; to <= AREAS; ++to) {
             map->area = to;
+            map->playerArea = from;
+            sys->time = 0;
+            Ov011_PlacePlayer();
             Ov011_ClearPath();
             Ov011_FindPathToArea(to);
             REQUIRE(Ov011_HasPath() == (from != to));
@@ -234,6 +261,7 @@ static int check_grid(void) {
                 printf(" %d %d", v->x >> 12, v->y >> 12);
             }
             puts("");
+            REQUIRE(!follow_map_path(map, end));
         }
     }
     map->view = VIEW_AREA;
@@ -275,9 +303,13 @@ static int check_grid(void) {
             Vec3 end;
             Ov000_GetPathPoint(&end, map->path, PATH_END);
             REQUIRE(end.x == goal[0] && end.y == goal[1]);
+            sys->time = 0;
+            REQUIRE(!follow_map_path(map, end));
         }
     }
     Ov011_FreeWalkGrid();
+    SpriteSet_Free(gOv011_PersonAnimations, gOv011_PersonSprites, gOv011_PersonLoaded);
+    *sys = saved;
     Ov000_FreePath(map->path);
     map->path = NULL;
     REQUIRE(!grid->tiles);

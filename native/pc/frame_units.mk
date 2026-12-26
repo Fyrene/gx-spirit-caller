@@ -329,3 +329,5 @@ frame_units += Ov000_IsButtonPressed Ov000_IsPenOnButton Ov000_SetButtonState
 frame_units += MapPlace_GetOpenNow MapPlace_GetBit func_0201b6c4 Time_GetPartOfDay Time_GetSlot
 frame_units += SysWork_GetNextMapMark SysWork_GetWeekday SysWork_GetTimeSlot StoryEvent_SetTrigger
 frame_units += ov011_radar SpriteList_SetAffine SpriteList_MakeMatrix func_0208bf8c.legacy
+frame_units += ov011_player ov011_scroll ov011_time_bar Ov011_GetBarY Ov000_GetTimeBarHeight
+frame_units += Ov011_AnimatePeople ov011_view

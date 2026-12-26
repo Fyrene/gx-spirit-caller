@@ -105,7 +105,17 @@ for source in range(5):
             points.extend(segment[1:] if points else segment)
         island.append([source + 1, target + 1, distance, *(v for point in points for v in point)])
 
+walks = None
 for path in sys.argv[3:]:
+    actual_walks = [tuple(map(int, line.split()[1:])) for line in Path(path).read_text().splitlines()
+                    if line.startswith("walk ")]
+    if len(actual_walks) != 25 or (walks is not None and walks != actual_walks):
+        raise ValueError("Movement duration or time cost differs across targets")
+    for (_, target, distance, *_), (view, area, frames, cost) in zip(island, actual_walks[:20], strict=True):
+        if view or area != target or cost != distance * 255 // (3072 * 4096) or not 0 < frames <= 512:
+            raise ValueError("Island movement disagrees with EUR travel cost")
+    walks = actual_walks
+    print(path, len(walks), "complete movements including the area paths")
     routes = [list(map(int, line.split()[1:])) for line in Path(path).read_text().splitlines()
               if line.startswith("island ")]
     if routes != island:

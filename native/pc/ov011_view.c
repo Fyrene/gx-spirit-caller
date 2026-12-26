@@ -1,0 +1,89 @@
+#include "game/ov011_core.h"
+
+/* Shows the island or the chosen area: picture, hit map, buildings, window, people and music.
+ * keepPlayer: the player has a position already. keepPlace: so has the touched place. */
+void Ov011_ChangeView(int view, int keepPlayer, int keepPlace) {
+    MapWork *map = &gOv011_Map;
+
+    switch (view) {
+    case VIEW_AREA:
+        map->view = VIEW_AREA;
+        map->highlight = 0;
+        map->spot = 0;
+        if (keepPlace == 0) {
+            map->touchedPlace = 0;
+        }
+        Ov011_HideHighlight();
+        Ov011_LoadBackground(map->view);
+        Ov011_LoadHitMap();
+        Ov011_KeepIslandScroll();
+        Ov011_ClearPath();
+        Ov011_LoadPlaceSprites(map->area);
+        Ov011_FindOpenPlaces(map->area);
+        if (map->scriptScene) {
+            Ov000_SetWindowStyle(0);
+        } else {
+            Ov000_SetWindowStyle(1);
+        }
+        Ov000_SetMenuLoader(Ov000_LoadMenuGraphics);
+        Ov000_SetMenuPlanes(12);
+        Ov011_ResetWindow();
+        if (keepPlayer == 0) {
+            Ov011_PlacePlayer();
+        }
+        Ov011_CentreOnTarget();
+        GX_SetGraphicsMode(1, 0, 0);
+        Ov011_ChooseSpot(1);
+        break;
+    case VIEW_ISLAND:
+        map->view = VIEW_ISLAND;
+        map->highlight = 0;
+        Ov011_HideHighlight();
+        Ov011_LoadBackground(map->view);
+        Ov011_LoadHitMap();
+        Ov011_KeepIslandScroll();
+        if (keepPlayer == 0) {
+            Ov011_PlacePlayer();
+        }
+        Ov011_CentreOnTarget();
+        Ov011_ClearPath();
+        GX_SetGraphicsMode(1, 3, 0);
+        Ov000_SetWindowStyle(0);
+        Ov000_SetMenuLoader(Ov000_LoadMenuGraphicsOnBg0);
+        Ov000_SetMenuPlanes(5);
+        Ov011_ResetWindow();
+        break;
+    }
+    Ov011_PrepareWalkGrid();
+    Ov011_PlacePeople();
+    map->menuButton = 0;
+    map->confirmed = 0;
+    Ov011_ResetButtons();
+    Ov011_StartMusic();
+    map->keyScrollY = 0;
+    map->keyScrollX = 0;
+}
+
+void Ov011_OpenView(int view) {
+    Ov011_OpenViewWithPlayer(view, 0);
+}
+
+void Ov011_OpenViewWithPlayer(int view, int keepPlayer) {
+    Ov011_ChangeView(view, keepPlayer, 0);
+}
+
+/* Opens an area with the player at a point of it, in pixels. */
+void Ov011_EnterAreaAt(int area, int x, int y) {
+    data_ov011_021d4000.work.playerArea = area;
+    data_ov011_021d4000.work.area = data_ov011_021d4000.work.playerArea;
+    Ov011_OpenView(VIEW_AREA);
+    x = FX(x);
+    y = FX(y);
+    data_ov011_021d4000.work.playerX = x;
+    data_ov011_021d4000.work.playerY = y;
+    data_ov011_021d4000.work.pathTime = PATH_END;
+    data_ov011_021d4000.work.hasPath = 0;
+    data_ov011_021d4000.work.targetX = x;
+    data_ov011_021d4000.work.targetY = y;
+    Ov011_CentreOnTarget();
+}
