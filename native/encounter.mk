@@ -39,10 +39,10 @@ build/$(1)/encounter/duel-light-data.o: build/duel-main.S
 build/$(1)/encounter/duel-commands.o: build/duel-main.S
 	@mkdir -p $$(@D)
 	$$(ZIG) cc -target $(1) -c build/duel-commands.S -o $$@
-build/$(1)/encounter/duel-scalars.o: build/duel-main.S
+build/$(1)/encounter/duel-scalars.o: pc/records.S
 	@mkdir -p $$(@D)
-	$$(ZIG) cc -target $(1) -c build/duel_records.S -o $$@
-build/$(1)/encounter/duel_records.o: build/duel-main.S
+	$$(ZIG) cc -target $(1) -c pc/records.S -o $$@
+build/$(1)/encounter/duel_records.o: pc/records.h
 build/$(1)/encounter/duel_storage.o: pc/duel_storage.S
 	@mkdir -p $$(@D)
 	$$(ZIG) cc -target $(1) -c $$< -o $$@

@@ -1,3 +1,6 @@
+#include "records.h"
+#include <stdio.h>
+#include <stdlib.h>
 /* EUR 0229a98c. Keep this unit outside the live scene table until every
  * required provider links and the display owners agree on x64 layout. */
 #include "game/scene2d.h"
@@ -53,6 +56,10 @@ static void draw_board_clock(void *board)
 int func_ov002_0229a98c(void)
 {
     int result = 0;
+    if (!duel_records_ready()) {
+        fputs("Duel frame requires validated DR01 resources\n",stderr);
+        abort();
+    }
     func_ov002_0229a49c();
     for (int i=0; i<=gSharedState.extraFrames && i<=4; ++i) {
         if (i) {

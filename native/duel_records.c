@@ -1,8 +1,11 @@
 // Load only verified scalar tables and strings. Keep pointer tables in native C.
-#include "build/duel_records.h"
+#include "pc/records.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+
+static int loaded;
+int duel_records_ready(void) { return loaded; }
 
 int duel_records_load(const char *path) {
     FILE *f=fopen(path,"rb");
@@ -21,5 +24,6 @@ int duel_records_load(const char *path) {
     }
     if (~crc!=header[2]) return 0;
     memcpy(duel_records,tmp,sizeof tmp);
+    loaded=1;
     return 1;
 }

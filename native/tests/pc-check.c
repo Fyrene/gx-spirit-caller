@@ -196,9 +196,9 @@ static void check_activation(void)
     CHECK(pc_can_activate(&duel, &active, &inner, NULL, NULL, NULL));
 }
 
-/* Test-owned XYZ tables with the common board. The actual position and message
+/* Test coordinates in the shared XYZ table. The actual position and message
  * routines run against both sides with nonzero hand scroll. */
-short data_ov002_022ccc5c[16][3], data_ov002_022ccc5e[16][3], data_ov002_022ccc60[16][3];
+extern short data_ov002_022ccc5c[][3];
 extern char data_ov002_022d17f0[];
 static void *closed;
 static void record_close(void *effect) { closed = effect; }
@@ -226,6 +226,7 @@ static void check_board_message(void)
     closed = NULL;
     pc_set_message(&msg,17,0,cursor,record_close);
     CHECK(!closed);
+    data_ov002_022ccc5c[11][0] = 0;
 }
 
 #include "material_override.inc"

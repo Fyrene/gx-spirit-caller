@@ -21,7 +21,7 @@ include pc/frame_units.mk
 include pc/frame_providers.mk
 UNITS += $(frame_units)
 UNITS += controls touch Touch_GetPoint Touch_GetReleasePoint Touch_GetStartPoint Touch_IsHeld
-UNITS += duel_storage video_memory func_ov002_021ae7b8 Ov002_CopyCardWord
+UNITS += duel_storage records duel_records video_memory func_ov002_021ae7b8 Ov002_CopyCardWord
 UNITS += Touch_IsPressed Touch_IsReleased Touch_IsPressedTwice Touch_IsDoubleTapped Bits_Count
 vpath %.c pc $(OV) ../src/main tests
 .PHONY: all windows test test-windows
@@ -34,7 +34,7 @@ test-windows: windows
 
 define platform
 objects_$(1) := $$(addprefix $$(OUT)/$(1)/,$$(addsuffix .o,$$(UNITS)))
-$$(OUT)/$(1)/duel_storage.o: pc/duel_storage.S
+$$(OUT)/$(1)/%.o: pc/%.S
 	@mkdir -p $$(@D)
 	$($(2)) -c $$< -o $$@
 $$(OUT)/$(1)/%.o: %.c pc.mk pc/frame_providers.mk pc/frame_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
