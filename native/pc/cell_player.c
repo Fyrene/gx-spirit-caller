@@ -273,6 +273,9 @@ struct AnimationBank {
     unsigned count;
     SceneCell sprites[];
 };
+int pc_bank_cell(const AnimationBank *bank, unsigned index, PcCellParts *parts) {
+    return bank && bank->count && pc_cell_parts(bank->sprites[0].player->cells, index, parts);
+}
 static void publish_cell(SceneCell *cell) {
     PcCell *a = cell->player;
     cell->view.cell = half(a->element);

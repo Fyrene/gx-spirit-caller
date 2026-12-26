@@ -1,10 +1,11 @@
 #include "script_providers.h"
 #include "cell_oam.h"
+#include "cell_set.h"
 static int check_cells(void) {
     extern unsigned char host_oam[];
     extern int data_02191e30[2];
     int before = duel_live_bytes(0);
-    const char *names[] = {"Title/StartObj_F.LZncer", "Title/Uzu_E.LZncer"};
+    char *names[] = {"Title/StartObj_F.LZncer", "Title/Uzu_E.LZncer"};
     for (unsigned file = 0; file < 2; ++file) {
         PcSpriteData bank = pc_sprite_cells(names[file]);
         CHECK(bank.bytes >= 8);
@@ -42,6 +43,31 @@ static int check_cells(void) {
         printf("Title NCER %s cells %u parts %u\n", names[file], n, total);
         Task_InvokeLocked(bank.file);
         CHECK(duel_live_bytes(0) == before);
+        SpriteFiles files = {.ncer = names[file],
+            .nanr = file ? "Title/Uzu_E.LZnanr" : "Title/StartObj_F.LZnanr"};
+        AnimationBank *animation;
+        CellBank *cells;
+        CellAnimation *sprites[24] = {0};
+        void *loaded[2];
+        pc_load_cell_set(&animation, &cells, sprites, 24, 0, 0, ENGINE_SUB, &files, 0, 0, loaded);
+        CHECK(!pc_bank_cell(animation, n, &cell));
+        unsigned peak = 0, changes = 0;
+        int previous = -1;
+        for (unsigned tick = 0; tick < (file ? 180 : 4); ++tick) {
+            if (file)
+                NNS_G2dTickCellAnimation(sprites[0], 4096);
+            int index = file ? sprites[0]->cell : (int)tick;
+            CHECK(pc_bank_cell(animation, index, &cell));
+            Sprite output[128];
+            CHECK(pc_cell_oams(output, 128, cell, 128 * 4096, 96 * 4096) == cell.count);
+            if (cell.count > peak) peak = cell.count;
+            changes += index != previous;
+            previous = index;
+        }
+        printf("Title player %s runs %u peak %u\n", names[file], changes, peak);
+        CHECK(changes == (file ? 43u : 4u) && peak == (file ? 62u : 4u));
+        SpriteSet_Free(animation, sprites, loaded);
+        CHECK(!sprites[0] && !loaded[0] && !loaded[1] && duel_live_bytes(0) == before);
     }
     PcObjSet input = {.cells = "map/Menu_Cursor.LZNCER",
                       .animations = "map/Menu_Cursor.LZNANR",
