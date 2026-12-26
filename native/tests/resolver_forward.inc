@@ -11,6 +11,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_transfer.inc"
 #include "resolver_slot_picker.inc"
 #include "resolver_field_filter.inc"
+#include "links/trigger_actions.h"
 #include "resolver_slot_moves.inc"
 
 int check_resolver_forward(void) {
@@ -141,6 +142,24 @@ int check_resolver_forward(void) {
                 REQUIRE(!pc_resolve_effect(t, prev));
             }
             if (id == 0x12da) REQUIRE(prev->target_slots[0] == 1 && !t->target_slots[0]);
+        }
+        for (unsigned cost = 0; cost < 2; ++cost) {
+            memset(d, 0, sizeof *d);
+            memset(events, 0, sizeof *events);
+            *q = (PcCommandQueue){.active = 1};
+            d->turnPlayer = side;
+            d->players[side].slots[2] = (Ov002Slot){.active = 1,
+                .card = {.id = 5019, .index = 3, .player = side}};
+            PcTrigger *effect = &events->entries[32];
+            *effect = (PcTrigger){.id = 0x18f8, .side = side, .slot = 3};
+            REQUIRE(!Ov002_TributeSlot(effect, side, 1));
+            REQUIRE(!q->count && !d->leavingSlots);
+            if (cost) func_ov002_021deb28(side, 2);
+            else REQUIRE(Ov002_TributeSlot(effect, side, 2));
+            REQUIRE(d->leavingSlots == (4u << (16 * side)));
+            /* QueueSlotDeparture uses command 46 for a tribute (flag 1000). */
+            REQUIRE(q->count == 1 && q->entries[0].number == (0x46 | side << 15));
+            REQUIRE(q->entries[0].kind == 2 && q->entries[0].id == 14);
         }
     }
     REQUIRE(!check_slot_picker());
