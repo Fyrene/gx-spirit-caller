@@ -9,7 +9,7 @@ def generate(main,out,once):
         s=s.replace('o->data','((Data *)o->f'+field+')').replace('o->count','((unsigned *)o->f'+field+')')
         if n=='f4b4':s=s.replace('char pad6[10];','char pad6[18];')
         if n=='f684':s=s.replace('char pad6[6];','char pad6[10];')
-        (out/('object-'+n+'.c')).write_text('#include "script-model.h"\n'+s)
+        (out/('object-'+n+'.c')).write_text('#include "pc/script-model.h"\n'+s)
     s=(main/'Object3d_Update.c').read_text()
     a=s.index('typedef struct Obj {')
     b=s.index('extern int func_0200f13c')
@@ -22,7 +22,7 @@ def generate(main,out,once):
     control=control[control.index('int func_0200f044('):].replace('Obj_0200f044 *o','Context *o')
     for name in ('b1','b2','b3','b4','on','f5','val'):
         control=control.replace('o->'+name,'o->simpleflags.'+{'f5':'loop','val':'value'}.get(name,name))
-    s='''#include "script-model.h"
+    s='''#include "pc/script-model.h"
 #include "duel-object-state.h"
 extern int func_020109a8(Context *),func_02010a98(Context *);
 typedef Context Obj;

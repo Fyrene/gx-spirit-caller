@@ -60,7 +60,7 @@ import object_update
 object_update.generate(main,out,once)
 import object_native
 object_native.generate(main,out,once)
-s='#include "script-model.h"\n'+(main/'Object3d_Init.c').read_text()
+s='#include "pc/script-model.h"\n'+(main/'Object3d_Init.c').read_text()
 s=s.replace('* 0x284','* sizeof(Context)').replace('Task_PostLocked(n, 4','Task_PostLocked(n, _Alignof(Context)')
 s=once(s,'extern S8 gObject3dState;', 'S8 gObject3dState;')
 duel_script_pool.generate(main,out,once,s)

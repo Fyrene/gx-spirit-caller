@@ -35,7 +35,7 @@ def generate(main,out,once):
     d=d.replace('*(int *)((char *)p + 0x98)','p->f98').replace('*(int *)((char *)p + 0x9c)','p->textureMode')
     s+=once(d,'return (int)p;', 'return p;')
     (out/'object-instance.c').write_text('''
-#include "script-model.h"
+#include "pc/script-model.h"
 #include "duel-object-state.h"
 #include <stdlib.h>
 extern void Task_InvokeLocked(void *);
@@ -50,7 +50,7 @@ extern int func_0200ae70(void *),func_0200af08(void *),func_0200af24(void *),fun
     material=source('func_0200cf88.sp1p2')
     typedefs=material[material.index('typedef struct {\n    char pad[0x40]'):material.index('typedef struct { char pad[0x18]; Texture')]
     s=material[:material.index('typedef struct { s8 format;')]+'''
-#include "script-model.h"
+#include "pc/script-model.h"
 #include "duel-object-state.h"
 #include <stdlib.h>
 #include <string.h>

@@ -4,40 +4,7 @@ def generate(main,out,once):
     def src(n):
         return (main/f'func_0200{n}.c').read_text()
     u=src('b384')
-    s=u[:u.index('extern void *Task_PostLocked')]
-    s=once(s,'int v, hi;', 'const char *v; int hi;')
-    s=once(s,'int w8,wc,w10,w14,w18,w1c; } Dst_', 'const char *w8; int wc; const char *w10; int w14,w18,w1c; } Dst_')
-    s=once(s,'int f0,f4,f8;', 'const char *f0; int f4,f8;')
-    source=(main/'func_020265e4.c').read_text()
-    flags=source[source.index('typedef struct {\n unsigned int b0:4'):source.index('typedef struct { char pad[0x34]')]
-    (out/'script-model.h').write_text('#pragma once\n'+s+flags+"""
-typedef struct Context {
-    Result model;
-    int x,y,z,rx,ry,rz,sx,sy,sz;
-    void (*draw)(struct Context *,int);
-    int (*release)(struct Context *);
-    struct Context *self;
-    union {unsigned flags; F60 f60; struct {unsigned on:1,active:1,live:1,reset:1,mid:17,releaseCount:4,refs:5,upper:2;};
-        struct {unsigned a:5,noalpha:1,scalealpha:1,lights:1,depth:1,fog:1,b10:1,owncull:1,b12:1,
-            c0:1,c1:1,c2:1,c3:1,lightmask:4,rest:9,cull:2;} material;};
-    unsigned short colors[4];
-    int a;
-    union {struct {int b,c,d;}; struct {unsigned enabled,scale,hidden;};};
-    union {unsigned flags2; F7c f7c; struct {unsigned unused28:28,armed:1,tail:3;}; struct {unsigned low:26,cached:1,cached2:1,high:4;};
-        struct {unsigned alpha:5,id:6,rest:5,mode:5,b21:8,animate:1,b30:1,ownlights:1;} poly;};
-    void *f80; struct SimpleFlags {unsigned on:1,b1:1,b2:1,b3:1,b4:1,loop:1; signed int value:16,rest84:10;} simpleflags; void *f88,*f8c,*f90,*f94,*f98; int textureMode; void *fa0,*fa4,*fa8;
-    int padac[4];
-    struct {Dst_0200b250 texture; union {int value,index;};} entries[8];
-    union {
-        struct {DestEntry_0200b2f4 palette; union {int value,index;};} entries2[8];
-        struct {int prior[47]; unsigned addr; int index; unsigned addr2;};
-    };
-    int index2;
-    union {struct {unsigned mask,mask2;};struct {int global8,global10;};};
-    void *f274; int reserved278; void *f27c,*f280;
-} Context;
-""")
-    s='''#include "script-model.h"
+    s='''#include "pc/script-model.h"
 #include <stdint.h>
 #include <string.h>
 extern void *Task_PostLocked(int,int,int);

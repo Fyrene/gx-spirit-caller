@@ -25,7 +25,7 @@ def generate(main,out,once):
     with (out/'duel-camera.c').open('a') as f:
         f.write('''
 #include "duel-object-state.h"
-#include "script-model.h"
+#include "pc/script-model.h"
 extern unsigned char host_io[8192];
 '''+types+regs(s))
     src=source('func_0200cb50')
@@ -42,7 +42,7 @@ extern unsigned char host_io[8192];
 #include <nitro/g3.h>
 #include <stddef.h>
 #include <stdlib.h>
-#include "script-model.h"
+#include "pc/script-model.h"
 extern unsigned char host_io[8192];
 extern size_t duel_block_length(const void *);
 '''+shared+anim+decl+tracks+'''

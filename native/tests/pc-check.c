@@ -226,9 +226,11 @@ static void check_board_message(void)
     CHECK(!closed);
 }
 
+#include "material_override.inc"
 int main(void)
 {
     CHECK(sizeof(void *)==8);
+    check_materials();
     PcTrigger entries[2];
     u32 count = 0;
     CHECK(pc_insert_trigger(entries, 2, &count, 0, 0xfffe18ec, 511, 9) == PC_INSERTED);

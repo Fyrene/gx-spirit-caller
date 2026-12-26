@@ -16,7 +16,7 @@ def generate(main,out,once):
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "script-model.h"
+#include "pc/script-model.h"
 extern void DC_FlushRange(const void *,unsigned);
 typedef Dst_0200b250 Query;
 typedef DestEntry_0200b2f4 Other;
