@@ -42,6 +42,9 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
+int func_ov002_022afcf0(PcSliderState *);
+void func_ov002_022a19a8(PcMenu *);
+void func_ov002_022a1e60(PcMenu *);
 void func_ov002_022ac2fc(PcMenu *,int);
 void pc_open_list(PcMenu *,int);
 int pc_sprite_label(char *,unsigned,int,unsigned);

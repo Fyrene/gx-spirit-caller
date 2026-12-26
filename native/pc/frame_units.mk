@@ -4,6 +4,7 @@ frame_units := duel_frame board_clock gDepthBufferW sound
 frame_units += field_keys func_ov002_0229e010
 frame_units += menu/result_draw func_ov002_022b2660 Player_GetNextLevelExp data_020b4bd4
 frame_units += field_status field_caption GraphicsFile_GetBackgroundTiles
+frame_units += menu/menu_input menu/slider func_ov002_0229f160 func_ov002_0229f3b4
 frame_units += func_ov002_022aaf8c func_ov002_022aafe4 func_ov002_022ab038
 frame_units += func_ov002_0229d154 func_ov002_022a85a4 func_ov002_022a8ca8
 frame_units += func_ov002_022b0198 func_ov002_0229a49c func_ov002_022b50a4
