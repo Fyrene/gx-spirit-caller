@@ -139,9 +139,44 @@ const void *duel_command_ref(const void *operand) {
     }
     return NULL;
 }
+/* Exact EUR symbol spans divided by the original 44-byte stride, excluding
+ * trailing padding. 020f0de0 is shared by model creation and track swaps. */
+enum { MODEL = 1, TRACK = 2, SHAPE = 4 };
+static const struct {
+    unsigned address, count, role;
+} tables[PC_TABLE_COUNT] = {
+    [PC_MAGIC] = {0x020deda8, 29, MODEL},       [PC_RESULTS] = {0x020e0668, 18, MODEL},
+    [PC_MONSTERS] = {0x020e5190, 56, MODEL},    [PC_PLANES] = {0x020f0de0, 64, MODEL | TRACK},
+    [PC_GUARD] = {0x020f7768, 14, TRACK},       [PC_FLOAT] = {0x020f79d0, 1, TRACK},
+    [PC_EXTRA_SHAPES] = {0x020d6a00, 2, SHAPE}, [PC_PLANE_SHAPES] = {0x020e5bb0, 4, SHAPE}};
+const unsigned *pc_table_operand(enum PcCardTable t) {
+    if (!loaded || (unsigned)t >= PC_TABLE_COUNT)
+        return NULL;
+    for (unsigned i = 0; i < edge_count; i++)
+        if (edges[i].word == tables[t].address)
+            return (const unsigned *)(duel_commands + edges[i].offset);
+    return NULL;
+}
+static const unsigned *extra_record(const unsigned *site, int n, unsigned role) {
+    const unsigned char *base = duel_command_ref(site);
+    if (!base)
+        return NULL;
+    for (unsigned i = 0; i < PC_TABLE_COUNT; i++) {
+        if (*site != tables[i].address || !(tables[i].role & role))
+            continue;
+        if ((unsigned)n >= tables[i].count ||
+            tables[i].count * 44 > (size_t)(duel_commands + stream_size - base))
+            return NULL;
+        return (const unsigned *)(base + 44 * n);
+    }
+    return NULL;
+}
+const unsigned *duel_track_at(const unsigned *operand, int n) {
+    return extra_record(operand, n, TRACK);
+}
 const void *duel_config_at(const unsigned *operand, int n) {
     if (!configs || (unsigned)n >= 17 || duel_command_ref(operand) != configs)
-        return NULL;
+        return extra_record(operand, n, SHAPE);
     return configs + n * 44;
 }
 
@@ -150,7 +185,7 @@ const unsigned *duel_input_at(const unsigned *operand, int n) {
     for (size_t i = 0; i < sizeof model_inputs / sizeof *model_inputs; i++)
         if (base == model_inputs[i].base && n >= 0 && n < model_inputs[i].count)
             return (const unsigned *)base + 11 * n;
-    return NULL;
+    return extra_record(operand, n, MODEL);
 }
 
 int duel_check_input_contracts(void) {
@@ -185,30 +220,6 @@ int duel_check_input_contracts(void) {
     return coverage == 15;
 }
 
-/* Distinct monplane tables for command 60. EUR symbol boundaries give
- * 0xb14, 0x268 and 0x30 bytes, including 20, 0 and 4 bytes of padding. */
-const unsigned *duel_track_at(const unsigned *operand, int n) {
-    const unsigned *base = duel_command_ref(operand);
-    if (!base)
-        return NULL;
-    unsigned count;
-    switch (*operand) {
-    case 0x020f0de0:
-        count = 64;
-        break;
-    case 0x020f7768:
-        count = 14;
-        break;
-    case 0x020f79d0:
-        count = 1;
-        break;
-    default:
-        return NULL;
-    }
-    if ((unsigned)n >= count)
-        return NULL;
-    return base + 11 * n;
-}
 const char *duel_path_ref(const unsigned *operand, int n) {
     const unsigned *table = duel_command_ref(operand);
     if (!table || n < 0)

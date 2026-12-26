@@ -447,6 +447,7 @@ static int check_draw(void) {
     int scale[] = {4096, 8192, 4096, 4096, 4096, 4096}, rotation[6] = {0},
         translation[] = {0, 42, 0, 0, 0, 0};
     PoseData anim = {.frames = 2,
+                     .track_count = 3,
                      .scale = scale,
                      .rotation = rotation,
                      .translation = translation,
@@ -785,7 +786,7 @@ static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
     unsigned count = read32(p + 24), at = read32(p + 28);
     if (!memcmp(p, "YICA", 4)) {
         PoseData *d = open_pose(p, n);
-        CHECK(d && (unsigned)d->frames == count && (unsigned)d->reserved == read32(p + 52));
+        CHECK(d && (unsigned)d->frames == count && (unsigned)d->track_count == read32(p + 52));
         CHECK((void *)d->scale == p + read32(p + 32) && (void *)d->rotation == p + read32(p + 40));
         CHECK((void *)d->translation == p + read32(p + 48) && (void *)d->tracks == p + read32(p + 56));
         o.f80 = d;
@@ -1101,6 +1102,83 @@ static int check_card_input(void) {
         }
     }
     CHECK(loaded == 295 && missing == 3 && absent == 1 && model_calls);
+    unsigned effect_calls = model_calls;
+    const int sizes[] = {29, 18, 56, 64, 14, 1, 2, 4};
+    unsigned models = 0, tracks = 0, shapes = 0;
+    for (int i = 0; i < PC_TABLE_COUNT; i++) {
+        const unsigned *site = pc_table_operand(i);
+        CHECK(site && !duel_track_at(site, sizes[i]) && !duel_input_at(site, sizes[i]) &&
+              !duel_config_at(site, sizes[i]));
+        for (int j = 0; j < sizes[i]; j++) {
+            PcCardInput input;
+            PcCardShape shape;
+            int model = pc_decode_card_input(site, j, &input);
+            int track = pc_decode_card_track(site, j, &input);
+            int geometry = pc_decode_card_shape(site, j, &shape);
+            CHECK(model == (i <= PC_PLANES) && track == (i >= PC_PLANES && i <= PC_FLOAT) &&
+                  geometry == (i >= PC_EXTRA_SHAPES));
+            if (geometry) {
+                shapes++;
+                continue;
+            }
+            if (track)
+                tracks++;
+            if (!model)
+                continue;
+            PcCardObject *obj = func_02024574(initial[2].commands);
+            CHECK(obj);
+            int ok = func_02025fe4(obj, &input, -1, -1);
+            if (!ok)
+                fprintf(stderr, "Missing model %d/%d %s\n", i, j, input.file);
+            CHECK(ok && obj->target);
+            while (obj->target->active)
+                CHECK(func_02010b08());
+            Object3d_Update();
+            Object3d_Draw();
+            CHECK(func_020245e8(obj));
+            for (int k = 0; k < 3; k++)
+                Object3d_Update();
+            models++;
+        }
+    }
+    CHECK(models == 167 && tracks == 79 && shapes == 6);
+    PcCardInput plane, guard, pose;
+    CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 0, &plane));
+    CHECK(pc_decode_card_track(pc_table_operand(PC_GUARD), 0, &guard));
+    CHECK(pc_decode_card_track(pc_table_operand(PC_FLOAT), 0, &pose));
+    PcCardObject *swap = func_02024574(initial[2].commands);
+    CHECK(swap && func_02025fe4(swap, &plane, -1, -1));
+    while (swap->target->active)
+        CHECK(func_02010b08());
+    /* m4007 has four nodes. A single-track pose cannot replace its original. */
+    void *old_pose = swap->target->f80;
+    CHECK(old_pose && !func_02026b38(swap, 1, 1, &pose) && swap->target->f80 == old_pose);
+    CHECK(func_02026b38(swap, -1, 5, &plane) && swap->target->animdata && swap->target->f80);
+    Object3d_Update();
+    Object3d_Draw();
+    CHECK(func_020245e8(swap));
+    for (int k = 0; k < 3; k++)
+        Object3d_Update();
+    CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 1, &plane));
+    swap = func_02024574(initial[2].commands);
+    CHECK(swap && func_02025fe4(swap, &plane, -1, -1));
+    while (swap->target->active)
+        CHECK(func_02010b08());
+    CHECK(func_02026b38(swap, 0, 4, &guard) && func_02026b38(swap, 1, 1, &pose));
+    CHECK(swap->target->pose_archive == swap->resources[2] &&
+          swap->target->texture_archive == swap->resources[1]);
+    func_0202695c(swap, 0, 1, 0);
+    Object3d_Update();
+    Object3d_Draw();
+    CHECK(func_02026d50(swap, 1, 1) && !swap->target->f80 && !swap->resources[2]);
+    CHECK(func_02026d50(swap, 0, 4) && !swap->target->animdata && !swap->resources[1]);
+    CHECK(func_02026b38(swap, -1, 5, &plane) && swap->target->animdata && !swap->target->f80);
+    Object3d_Update();
+    Object3d_Draw();
+    CHECK(func_020245e8(swap));
+    for (int k = 0; k < 3; k++)
+        Object3d_Update();
+    printf("EUR extension %u models, %u track descriptors, %u shapes OK\n", models, tracks, shapes);
     PcScriptSlot *slot = Script_GetCurrent();
     const PcScriptPools pool = {.create = {[3] = func_02024574}, .release = {[3] = func_020245e8}};
     CHECK(pc_replace_script(slot, duel_script_header(4), &pool));
@@ -1147,7 +1225,7 @@ static int check_card_input(void) {
     CHECK(func_020244e8() && duel_live_bytes(0) == before);
     printf("EUR 42/43: %u loaded, %u missing files, %u incomplete, %u animated lists and shared parent "
            "OK\n",
-           loaded, missing, absent, model_calls);
+           loaded, missing, absent, effect_calls);
     return 0;
 }
 static const PcScriptPools model_pools = {
@@ -1174,6 +1252,11 @@ static int check_first_script(unsigned budget) {
     CHECK(count == 67 && !slot->count);
     slot->script = duel_script_header(0);
     pc_create_parts(slot, parts, count, &model_pools);
+    PcScriptSlot *other = slot + 1;
+    parts = duel_script_parts(1, &count);
+    CHECK(count == 12 && !other->count);
+    other->script = duel_script_header(1);
+    pc_create_parts(other, parts, count, &model_pools);
     /* Isolated board inputs captured at 44039 before script frame 1. */
     extern int Script_SetSharedValue(unsigned, unsigned);
     const unsigned inputs[24] = {
@@ -1231,6 +1314,8 @@ static int check_first_script(unsigned budget) {
     }
     player->current = 0;
     pc_release_parts(slot, &model_pools);
+    pc_release_parts(other, &model_pools);
+    *other = (PcScriptSlot){0};
     *slot = (PcScriptSlot){0};
     while (func_02010b08()) {
     }
@@ -1302,7 +1387,8 @@ static int check_models(void) {
 }
 
 int main(int argc, char **argv) {
-    CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) && card_open());
+    CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
+          !card_open_eur(argv[3]) && card_open_eur(argv[1]));
     FILE *rom = fopen(argv[1], "rb");
     CHECK(rom && exercise_card_tables());
     unsigned char expected[0x640];
@@ -1561,7 +1647,7 @@ int main(int argc, char **argv) {
     CHECK(!check_card_input());
     for (unsigned budget = 0; budget <= 9; budget++)
         CHECK(!check_first_script(budget));
-    puts("EUR opening: 67 script parts, 10 upload budgets and two updates each OK");
+    puts("EUR opening: 67+12 script parts, 10 upload budgets and two updates each OK");
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

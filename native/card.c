@@ -8,7 +8,11 @@
 #include <string.h>
 
 typedef struct { char name[64]; int start,size; size_t decoded; uint8_t *data,*cache; unsigned epoch; } Entry;
+#ifdef GX_DIRECT
+static Entry entries[5152];
+#else
 static Entry entries[4096];
+#endif
 static uint32_t count;
 static unsigned epoch=1;
 // Immutable decoded buffers can remain pinned by x64 sprite references.
@@ -68,7 +72,7 @@ void card_effect(unsigned id) {
     card_open_cost(effects[id]);
     for (unsigned pos=0;pos<effects[id];pos+=512) card_sector_cost();
 }
-int card_open(void) {
+static int read_effect_sizes(void) {
     FILE *snd=fopen("sfx.bin","rb");
     if (!snd) return 0;
     unsigned n;
@@ -77,6 +81,11 @@ int card_open(void) {
     fclose(snd);
     if (!valid) return 0;
     for (unsigned i=0;i<n;i++) if (effects[i]>0x100000) return 0;
+    return 1;
+}
+static int validate_game_text(void);
+int card_open(void) {
+    if (!read_effect_sizes()) return 0;
 #if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
     FILE *f=fopen("story-card.bin","rb");
 #else
@@ -100,8 +109,11 @@ int card_open(void) {
     fclose(f);
     // The original 0202c0c0 scratch buffer has a fixed size.
     if (!ok) return 0;
+    return validate_game_text();
+}
+static int validate_game_text(void) {
     int idx=find("bin/GAME_Indx_F.bin"),txt=find("bin/GAME_Text_F.bin");
-    if (!ok || idx<0 || txt<0 || entries[idx].size!=9640) return 0;
+    if (idx<0 || txt<0 || entries[idx].size!=9640) return 0;
     const unsigned *off=(const unsigned *)entries[idx].data;
     for (int i=0;i<2409;i++) {
         unsigned a=off[i],b=off[i+1];
@@ -244,5 +256,101 @@ int card_bind_properties(uint16_t *ids) {
     if (n<0 || entries[n].size!=1460*8) return 0;
     card_bind_tables(ids,(uint32_t (*)[2])entries[n].data);
     return 1;
+}
+#endif
+
+#ifdef GX_DIRECT
+/* Native AYXP mount. Keep the original file offsets for the sector clock.
+ * A file's raw span belongs to the one read-only image for the entire
+ * process. Decompression and writable copies use the normal file API. */
+enum { EUR_SIZE = 128*1024*1024, EUR_FOLDERS=47, EUR_FILES=5152, EUR_OVERLAYS=24 };
+typedef struct {
+    unsigned char *image;
+    unsigned fnt, names, fat, ranges;
+    unsigned char visited[EUR_FOLDERS], seen[EUR_FILES];
+} PcNitroFs;
+static unsigned get16(const unsigned char *p){return p[0]|((unsigned)p[1]<<8);}
+static unsigned get32(const unsigned char *p){return get16(p)|(get16(p+2)<<16);}
+static int mount_directory(PcNitroFs *fs,unsigned id,const char *prefix){
+    if (id >= EUR_FOLDERS || fs->visited[id])
+        return 0;
+    fs->visited[id] = 1;
+    const unsigned char *names = fs->image + fs->fnt;
+    const unsigned char *dir = names + 8 * id;
+    unsigned pos = get32(dir), file = get16(dir + 4);
+    size_t length = strlen(prefix);
+    while (pos < fs->names) {
+        unsigned tag = names[pos++], n = tag & 127;
+        if (!tag)
+            return 1;
+        char path[64];
+        if (!n || length + n + 2 > sizeof path || n > fs->names - pos || memchr(names + pos, 0, n) ||
+            memchr(names + pos, '/', n))
+            return 0;
+        memcpy(path, prefix, length);
+        memcpy(path + length, names + pos, n);
+        pos += n;
+        if (tag & 128) {
+            if (fs->names - pos < 2)
+                return 0;
+            unsigned child = get16(names + pos);
+            pos += 2;
+            path[length + n] = '/';
+            path[length + n + 1] = 0;
+            if (child < 0xf000 || !mount_directory(fs, child - 0xf000, path))
+                return 0;
+        } else {
+            if (file < EUR_OVERLAYS || file >= EUR_FILES + EUR_OVERLAYS ||
+                fs->seen[file - EUR_OVERLAYS])
+                return 0;
+            fs->seen[file - EUR_OVERLAYS] = 1;
+            const unsigned char *range = fs->image + fs->fat + 8 * file++;
+            unsigned start = get32(range), end = get32(range + 4);
+            if (start >= end || end > EUR_SIZE)
+                return 0;
+            path[length + n] = 0;
+            Entry *e = entries + count++;
+            memcpy(e->name, path, length + n + 1);
+            e->start = start;
+            e->size = end - start;
+            e->data = fs->image + start;
+        }
+    }
+    return 0;
+}
+int card_open_eur(const char *path) {
+    if (!path || count || !read_effect_sizes())
+        return 0;
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return 0;
+    PcNitroFs fs = {0};
+    if (fseek(f, 0, SEEK_END) || ftell(f) != EUR_SIZE || fseek(f, 0, SEEK_SET)) {
+        fclose(f);
+        return 0;
+    }
+    unsigned char *image = fs.image = malloc(EUR_SIZE);
+    int ok = image && fread(image, 1, EUR_SIZE, f) == EUR_SIZE && !memcmp(image + 12, "AYXP", 4);
+    fclose(f);
+    if (ok) {
+        fs.fnt = get32(image + 64);
+        fs.names = get32(image + 68);
+        fs.fat = get32(image + 72);
+        fs.ranges = get32(image + 76);
+        ok = fs.names >= 8 * EUR_FOLDERS && fs.names <= EUR_SIZE && fs.fnt <= EUR_SIZE - fs.names &&
+             fs.ranges == 8 * (EUR_FILES + EUR_OVERLAYS) && fs.fat <= EUR_SIZE - fs.ranges &&
+             get16(image + fs.fnt + 6) == EUR_FOLDERS && mount_directory(&fs, 0, "") &&
+             count == EUR_FILES;
+        for (int i = 0; ok && i < EUR_FOLDERS; i++)
+            ok = fs.visited[i] != 0;
+        if (ok)
+            ok = validate_game_text();
+    }
+    if (!ok) {
+        memset(entries, 0, sizeof entries);
+        count = 0;
+        free(image);
+    }
+    return ok;
 }
 #endif

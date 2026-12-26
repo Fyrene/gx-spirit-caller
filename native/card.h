@@ -20,3 +20,6 @@ void card_sector_cost(void);
 void card_expand_cost(unsigned bytes);
 void card_finish_frame(void);
 int card_frame_stalled(void);
+#ifdef GX_DIRECT
+int card_open_eur(const char *path);
+#endif

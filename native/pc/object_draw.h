@@ -35,7 +35,7 @@ typedef struct {
 typedef struct {
     int frames;
     int *scale, *rotation, *translation;
-    int reserved;
+    int track_count;
     PoseTrack *tracks;
 } PoseData;
 void func_02011178(Mtx *, Mtx *);

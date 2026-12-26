@@ -300,14 +300,23 @@ int func_02026b38(PcCardObject *o, int idx, unsigned flags, const PcCardInput *i
     Context *t = o->target;
     size_t bytes;
     if ((flags & 1) && (!t->f80 || !(flags & 128))) {
+        PoseData *replacement = NULL;
+        if (info->animations[0]) {
+            void *data = archive_member(*slot, info->animations[0], &bytes);
+            if (!data || !(replacement = open_pose(data, bytes)))
+                return 0;
+            if ((size_t)replacement->track_count <
+                duel_block_length(t->model.f08) / sizeof(ModelNode)) {
+                func_0200af08(replacement);
+                return 0;
+            }
+        }
         if (t->f80) {
             detach_track(t, 0);
             o->animation &= ~1u;
         }
         if (info->animations[0]) {
-            void *data = archive_member(*slot, info->animations[0], &bytes);
-            if (!data || !(t->f80 = open_pose(data, bytes)))
-                return 0;
+            t->f80 = replacement;
             t->pose_archive = *slot;
             duel_retain(*slot);
             o->animation |= 1;

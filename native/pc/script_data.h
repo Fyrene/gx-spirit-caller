@@ -16,5 +16,18 @@ typedef struct {
     short direction[4][3];
 } PcLightDefaults;
 const PcLightDefaults *pc_light_defaults(void);
-const unsigned *duel_track_at(const unsigned *operand,int n);
-const char *duel_path_ref(const unsigned *operand,int n);
+const unsigned *duel_track_at(const unsigned *operand, int n);
+const char *duel_path_ref(const unsigned *operand, int n);
+/* Packed record families. Return an actual relocation site for validation. */
+enum PcCardTable {
+    PC_MAGIC,
+    PC_RESULTS,
+    PC_MONSTERS,
+    PC_PLANES,
+    PC_GUARD,
+    PC_FLOAT,
+    PC_EXTRA_SHAPES,
+    PC_PLANE_SHAPES,
+    PC_TABLE_COUNT
+};
+const unsigned *pc_table_operand(enum PcCardTable);

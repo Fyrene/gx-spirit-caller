@@ -12,7 +12,7 @@ _Static_assert(sizeof(ModelNode) == 104 && offsetof(ModelNode, pose) == 72 && si
 static NodePose sample_pose(const PoseData *data, int index, int frame) {
     int v[9];
     const int *tables[] = {data->scale, data->rotation, data->translation};
-    if (frame < 0)
+    if (frame < 0 || (unsigned)index >= (unsigned)data->track_count)
         abort();
     for (int i = 0; i < 9; i++) {
         const PoseChannel *c = &data->tracks[index].channel[i];
