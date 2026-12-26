@@ -39,8 +39,31 @@ static int check_defeat(Ov002Duel *duel, int delay, int held) {
     CHECK(data_ov002_022cd73c[137] == 2 && data_ov002_022cd73c[138] == 1);
     if (held) {
         CHECK(!finished && Sound_GetCurrentMusic() == 43);
+        CHECK(!pc_result_ready());
     } else {
         CHECK(finished > result && Sound_GetCurrentMusic() < 42);
+        extern int SysWork_GetTime(void);
+        extern unsigned char host_io[];
+        int before = SysWork_GetTime();
+        for (unsigned frame = 1; frame <= 16; ++frame) {
+            CHECK(!pc_result_ready() && pc_duel_step(0, 0, 0, 0));
+            if (frame == 16)
+                break;
+            CHECK(!pc_result_ready());
+            CHECK((read32(host_io + 0x6c) & 65535) == (0x8000 | frame));
+            CHECK((read32(host_io + 0x106c) & 65535) == (0x8000 | frame));
+            static PcSurface upper;
+            static PcScreen sub;
+            size_t bad = 0;
+            CHECK(pc_present_duel(&upper, &sub, &bad) && pc_finish_tick());
+        }
+        CHECK(pc_result_ready() &&
+              !memcmp((unsigned char *)&gSharedState + offsetof(SharedState, random),
+                      data_ov002_022cd73c, 556));
+        CHECK(!((read32(host_io + 0x6c) | read32(host_io + 0x106c)) & 65535));
+        CHECK(SysWork_GetTime() == (before > 233 ? 255 : before + 22));
+        CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
+        puts("Duel returned 556 bytes after fade, time and cleanup OK");
     }
     return 0;
 }

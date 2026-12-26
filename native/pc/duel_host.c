@@ -10,7 +10,7 @@
 #include "texture_queue.h"
 #include <stdio.h>
 #include <string.h>
-extern int func_ov002_0229a98c(void);
+#include "duel_exit.h"
 extern unsigned char host_vram[], host_tex_palette[];
 
 /* Only the private RPS snapshot uses this partial legacy layout. */
@@ -51,14 +51,20 @@ int pc_begin_duel(PcSoundDriver sound) {
     const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
     if (!audio || !pc_sound_open(audio, card_length(audio), sound))
         return 0;
-    if (!func_ov002_0229a19c() || !func_ov002_0229a7e8())
+    pc_reset_duel_scene();
+    if (func_ov002_0229ad88() || data_ov002_022d0f2c.step != 1)
+        return 0;
+    if (func_ov002_0229ad88() || data_ov002_022d0f2c.step != 2)
         return 0;
     Touch_Init();
     return 1;
 }
 int pc_duel_step(unsigned buttons, int touched, int x, int y) {
     pc_sample_controls(buttons, touched, x, y);
-    return func_ov002_0229a98c();
+    if (pc_result_ready())
+        return 1;
+    func_ov002_0229ad88();
+    return data_ov002_022d0f2c.step == 3;
 }
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
     const PcGeometryFrame *frame = pc_geometry_front();
@@ -79,7 +85,7 @@ int pc_finish_tick(void) {
             return 0;
     return 1;
 }
-int pc_end_duel(void) {
+int pc_release_board(void) {
     VBlank_ClearCallback();
     int done = ScriptPlayer_Finish();
     Object3d_Finish();
@@ -87,8 +93,12 @@ int pc_end_duel(void) {
     pc_geometry_release();
     pc_release_duel_tables();
     Text_FreeFonts();
-    pc_sound_close();
     for (int group = 0; group < 3; group++)
         duel_release_group(group);
+    return done;
+}
+int pc_end_duel(void) {
+    int done = pc_result_ready() || pc_release_board();
+    pc_sound_close();
     return done;
 }

@@ -182,6 +182,7 @@ int main(int argc, char **argv) {
     QueryPerformanceCounter(&now);
     double next = (double)now.QuadPart;
     unsigned frame = 0;
+    int reported = 0;
     MSG msg;
     while (!quit) {
         while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
@@ -201,6 +202,13 @@ int main(int argc, char **argv) {
         next += period;
         ++frame;
         int finished = pc_duel_step(keys, touched, tx, ty);
+        if (pc_result_ready()) {
+            if (limit) {
+                printf("handoff %u\n", frame);
+                fflush(stdout);
+            }
+            break;
+        }
         size_t bad = 0;
         if (!pc_present_duel(&main_screen, &sub, &bad)) {
             fprintf(stderr, "Display unsupported at tick %u, list word %zu\n", frame, bad);
@@ -227,7 +235,15 @@ int main(int argc, char **argv) {
                    d->selectedAction);
             fflush(stdout);
         }
-        if (finished || frame == limit)
+        if (limit && finished && !reported) {
+            const Ov002Duel *d = &data_ov002_022cf16c;
+            printf("finished %u winner %d result %d/%d LP %d/%d step %d\n", frame, d->winner,
+                   d->players[0].result, d->players[1].result, d->players[0].lifePoints,
+                   d->players[1].lifePoints, d->duelStep);
+            reported = 1;
+            fflush(stdout);
+        }
+        if (frame == limit)
             break;
     }
     DestroyWindow(win);

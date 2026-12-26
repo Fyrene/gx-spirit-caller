@@ -34,9 +34,15 @@ int main(int argc, char **argv) {
     if (argc != 6)
         return 2;
     int extended = getenv("GX_TEST_RECRUIT") != NULL;
+    int defeat = getenv("GX_TEST_DEFEAT") != NULL;
+    if (defeat && extended)
+        return 2;
     char cmd[4096];
     int n = snprintf(cmd, sizeof cmd, "\"%s\" \"%s\" \"%s\" \"%s\" \"%s\" %u", argv[1], argv[2],
-                     argv[3], argv[4], argv[5], extended ? 8600u : 3500u);
+                     argv[3], argv[4], argv[5],
+                     defeat     ? 16500u
+                     : extended ? 8600u
+                                : 3500u);
     if (n < 0 || (size_t)n >= sizeof cmd)
         return 2;
     SECURITY_ATTRIBUTES security = {sizeof security, NULL, TRUE};
@@ -55,16 +61,27 @@ int main(int argc, char **argv) {
     CloseHandle(writer);
     CloseHandle(child.hThread);
     Target t = {child.dwProcessId, NULL};
-    static const struct {
+    static const struct Pulse {
         unsigned tick, key;
-    } input[] = {{300, 'Z'},       {500, VK_LEFT},   {600, VK_LEFT}, {700, 'Z'},  {800, 'Z'},
-                 {1000, 'X'},      {1100, VK_RIGHT}, {1200, 'Z'},    {2200, 'Z'}, {2400, 'X'},
-                 {2500, VK_RIGHT}, {2600, 'Z'},      {2800, 'Z'},    {2900, 'Z'}, {3000, 'Z'},
-                 {3600, 'X'}, {3700, VK_RIGHT}, {3800, 'Z'}, {4000, 'X'}, {4100, VK_RIGHT}, {4200, 'Z'},
-                 {4900, 'Z'}, {5100, 'X'}, {5200, VK_RIGHT}, {5300, 'Z'}, {5500, 'X'},
-                 {5600, VK_RIGHT}, {5700, 'Z'}, {5900, 'X'}, {6000, VK_RIGHT}, {6100, 'Z'},
-                 {6300, 'Z'}, {7500, 'Z'}, {7800, 'Z'}, {8100, 'Z'}};
-    size_t limit = extended ? sizeof input / sizeof input[0] : 15;
+    } input[] = {{300, 'Z'},       {500, VK_LEFT},   {600, VK_LEFT}, {700, 'Z'},       {800, 'Z'},
+                 {1000, 'X'},      {1100, VK_RIGHT}, {1200, 'Z'},    {2200, 'Z'},      {2400, 'X'},
+                 {2500, VK_RIGHT}, {2600, 'Z'},      {2800, 'Z'},    {2900, 'Z'},      {3000, 'Z'},
+                 {3600, 'X'},      {3700, VK_RIGHT}, {3800, 'Z'},    {4000, 'X'},      {4100, VK_RIGHT},
+                 {4200, 'Z'},      {4900, 'Z'},      {5100, 'X'},    {5200, VK_RIGHT}, {5300, 'Z'},
+                 {5500, 'X'},      {5600, VK_RIGHT}, {5700, 'Z'},    {5900, 'X'},      {6000, VK_RIGHT},
+                 {6100, 'Z'},      {6300, 'Z'},      {7500, 'Z'},    {7800, 'Z'},      {8100, 'Z'}};
+    static const struct Pulse decline[] = {
+        {7500, 'X'},       {8100, 'Z'},       {8300, 'X'},  {8400, VK_RIGHT}, {8500, VK_RIGHT},
+        {8600, 'Z'},       {8800, 'Z'},       {10400, 'Z'}, {10600, 'X'},     {10700, VK_RIGHT},
+        {10800, VK_RIGHT}, {10900, 'Z'},      {11100, 'Z'}, {12700, 'Z'},     {12900, 'X'},
+        {13000, VK_RIGHT}, {13100, VK_RIGHT}, {13200, 'Z'}, {13400, 'Z'},     {15100, 'Z'}};
+    size_t common = sizeof input / sizeof input[0] - 3;
+    size_t limit = defeat     ? common + sizeof decline / sizeof decline[0]
+                   : extended ? sizeof input / sizeof input[0]
+                              : 15;
+    unsigned finished = 0, handoff = 0;
+    int outcome = 0;
+
     int lost = 0, recruited = 0, returned = 0;
 
     size_t at = 0, length = 0;
@@ -85,6 +102,14 @@ int main(int argc, char **argv) {
         length = 0;
         puts(line);
         fflush(stdout);
+        int winner, r0, r1, life, foe, step;
+        if (sscanf(line, "finished %u winner %d result %d/%d LP %d/%d step %d", &finished, &winner, &r0,
+                   &r1, &life, &foe, &step) == 7) {
+            outcome = winner == 2 && !r0 && r1 == 1 && !life && foe == 8000 && step == 3;
+            continue;
+        }
+        if (sscanf(line, "handoff %u", &handoff) == 1)
+            continue;
         unsigned tick, keys, turn, side, phase, hand, a, b, battle, action;
         if (sscanf(line,
                    "tick %u keys %u turn %u side %u phase %u hand %u field %u/%u battle %u action %u",
@@ -111,8 +136,12 @@ int main(int argc, char **argv) {
                 return 6;
             down = 0;
         }
-        if (at < limit && tick == input[at].tick) {
-            down = input[at++].key;
+        if (at < limit) {
+            struct Pulse pulse = defeat && at >= common ? decline[at - common] : input[at];
+            if (tick != pulse.tick)
+                continue;
+            ++at;
+            down = pulse.key;
             if (!post(&t, WM_KEYDOWN, down))
                 return 7;
         }
@@ -126,5 +155,8 @@ int main(int argc, char **argv) {
            summon, ai, back, hit, resume);
     if (extended)
         printf("lost %d recruited %d returned %d\n", lost, recruited, returned);
+    if (defeat)
+        return code || !resume || !lost || recruited || !outcome || !finished || finished >= 16500 ||
+               down || at < limit - 1 || handoff != finished + 16;
     return code || !resume || at != limit || down || (extended && !returned);
 }
