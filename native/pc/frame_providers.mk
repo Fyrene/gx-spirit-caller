@@ -108,3 +108,4 @@ frame_units += Ov002_TakeNextCardIndex Ov002_WriteSlotFlag Ov002_SetPlayerFlag O
 frame_units += Ov002_RecordSlotAttack Ov002_AppendStoredCommand card_attribute effect_walk
 frame_units += command_hook queue_flag Ov002_GetRawCardIdAt
 frame_units += func_ov002_021b009c Ov002_Random Ov002_ShuffleDeck
+frame_units += receive_command func_ov002_021b1488

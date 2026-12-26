@@ -63,7 +63,7 @@ main_pc += field_entry
 main_units += func_ov002_022a51cc data_ov002_022cbe28
 main_pc += material_override
 main_pc += field_draw
-main_units += func_ov002_021d677c func_ov002_02245cc8 func_ov002_02245f18 func_ov002_021b1458
+main_units += func_ov002_021d677c func_ov002_02245cc8 func_ov002_02245f18
 main_pc += chain_response
 
 main_pc += resolve_chain target_check
@@ -92,3 +92,4 @@ main_units += func_02021c28
 main_pc += layers link_mode
 main_pc += screen_busy
 main_pc += queue_copy
+main_pc += command_transport trigger_insert trigger_promote

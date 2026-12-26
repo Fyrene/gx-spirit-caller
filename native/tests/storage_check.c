@@ -4,7 +4,11 @@
 #include "game/ov002_duel.h"
 #include "game/ov002_battle.h"
 #include "effect_walk.h"
+#include "commands/screen.h"
+#include "chain.h"
 #include "command_queue.h"
+extern LegacyEvents data_ov002_022ce288;
+extern int func_ov002_021e71a4(void);
 extern PcCommandQueue data_ov002_022ce950;
 extern int Ov002_GetRawCardIdAt(int,int,int);
 extern void Ov002_ShuffleDeck(int);
@@ -33,6 +37,21 @@ extern unsigned char data_ov002_022cf17c[],data_ov002_022cf180[];
 extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd744[];
 #define VERIFY(x) do { if (!(x)) return __LINE__; } while (0)
 int check_duel_storage(void) {
+    unsigned char src[12]={0,1,2,3,4,5,6,7,8,9,10,11},dst[14];
+    for (int n=0;n<=10;n++) {
+        memset(dst,0xff,sizeof dst);
+        func_ov002_0229cd70(dst+1,src+1,n);
+        VERIFY(dst[0]==0xff && !memcmp(dst+1,src+1,n) && dst[n+1]==0xff);
+    }
+    LegacyEvents *events=&data_ov002_022ce288;
+    events->primary_count=17;
+    for (int i=0;i<17;i++) events->entries[i].id=i+1;
+    VERIFY(func_ov002_021e71a4()==1 && events->primary_count==2);
+    VERIFY(events->secondary_count==16 && events->entries[47].id==16);
+    VERIFY(func_ov002_021e71a4()==1 && events->primary_count==0);
+    VERIFY(events->secondary_count==2 && events->entries[33].id==17);
+    VERIFY(func_ov002_021e71a4()==1 && !events->chain_active && !events->secondary_count);
+    memset(events,0,sizeof *events);
     Ov002Duel *d=&data_ov002_022cf16c;
     Ov002Battle *b=&gOv002_Battle;
     int link=2,zero=0;

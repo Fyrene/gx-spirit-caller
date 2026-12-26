@@ -35,7 +35,6 @@ def generate(ov,out,once,steps):
     write('mask',once(source('Ov002_GetSpellImmunityMask'),'slot + (unsigned int)p','p + slot'))
     # Dispatch tables contain ARM addresses. Stop at the first call needing
     # a relocated callback or a link packet, never return a default result.
-    write('link',once(source('021b1570'),'func_ov002_0229cd1c(buf, i * 2);',stop('link send')))
     write('query',once(source('021b59b0'),'if (func_ov002_02257a44((int)self)) return 6;',stop('effect query')))
     # The node from 022555a4 is an address all the way through filtering.
     # Only masks, slot indices and flags stay 32-bit.
