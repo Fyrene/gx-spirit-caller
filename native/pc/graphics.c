@@ -79,7 +79,11 @@ int pc_graphics_load(BackgroundLoad *b, PcSpriteView *view) {
                 return 0;
             break;
         case 0x54444742:
-            if (at == 16 || at != 16u + word(file + 20) || !upload_text_bg(b))
+            if (at == 16 || at != 16u + word(file + 20) || size < 28)
+                return 0;
+            /* GraphicsLoad_LoadBackground checks these destinations independently.
+             * PALT was already transferred even if both BGDT destinations are off. */
+            if ((b->map != -1 || b->tileOffset != -1) && !upload_text_bg(b))
                 return 0;
             break;
         case 0x444a424f:

@@ -231,3 +231,11 @@ void GX_EndLoadBGExtPltt(void) {
     loading_bg=0;
 }
 #endif
+
+#ifdef GX_DIRECT
+unsigned char *pc_main_bg_slot(unsigned slot) {
+    unsigned mask=func_0208cc08();
+    if(slot>=4 || (mask!=16 && !(mask&(slot<2?32u:64u)))) abort();
+    return host_vram+(mask==16?0x80000:0x90000)+slot*8192;
+}
+#endif

@@ -1,9 +1,17 @@
 /* The source may be released immediately after GraphicsLoad_Run. Store
  * text-mode cells and tiles in video memory, never in the scrolling cache. */
 static unsigned text_banks[2];
-static u8 main_ext[0x8000];
 extern u8 host_sub_bg_ext[0x8000];
-static u8 *ext_bank(int s) { return s ? host_sub_bg_ext : main_ext; }
+static u8 *ext_slot(int s,unsigned slot) {
+    if(slot>=4) abort();
+    if(s) return host_sub_bg_ext+8192*slot;
+#ifdef GX_DIRECT
+    return pc_main_bg_slot(slot);
+#else
+    static u8 main_ext[0x8000];
+    return main_ext+8192*slot;
+#endif
+}
 
 /* GraphicsLoad_Run dispatches PALT independently of the following block.
  * A BGDT palette can be routed to OBJ and conversely. */
@@ -23,7 +31,7 @@ static int upload_palette_only(const BackgroundLoad *b) {
     if (bytes>block-12 || offset>limit || bytes>limit-offset) return 0;
     u8 *dst=host_palette+sub*1024+obj*512;
     if (b->useExtendedPalette)
-        dst=obj?extended_obj[sub]:ext_bank(sub)+8192*b->extendedSlot;
+        dst=obj?extended_obj[sub]:ext_slot(sub,b->extendedSlot);
     memcpy(dst+offset,p+28,bytes);
     return 1;
 }
@@ -70,7 +78,7 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     if (!b->keepTiles) memcpy(mem+tiles+b->tileOffset,p+start,bytes);
     /* The SDK sign-extends the three-bit slot before testing it. */
     if (b->paletteOffset>=0 && b->extendedSlot<4) {
-        u8 *palette=b->useExtendedPalette?ext_bank(s)+8192*b->extendedSlot:host_palette+s*1024;
+        u8 *palette=b->useExtendedPalette?ext_slot(s,b->extendedSlot):host_palette+s*1024;
         memcpy(palette+pal,p+28,colors*2);
     }
     text_banks[s]|=1u<<l;
@@ -97,7 +105,7 @@ static inline u16 sample_text_bg(int s,int layer,int x,int y,unsigned control) {
     if (bpp==4) ink+=(entry>>12)*16;
     else if (word(io)&(1u<<30)) {
         int slot=layer<2 && (control&0x2000)?layer+2:layer;
-        palette=ext_bank(s)+8192*slot;
+        palette=ext_slot(s,slot);
         ink+=(entry>>12)*256;
     }
     return half(palette+2*ink)&0x7fff;

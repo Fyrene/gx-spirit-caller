@@ -74,6 +74,16 @@ static int check_bg_draw(void) {
     o.value = -16;
     o.layer = 2;
     int masks[] = {16, 32, 64, 96};
+    BackgroundLoad load;
+    GraphicsLoad_Init(&load);
+    load.file = duel_file_load("duel2d/dialog_base.LZ5bg", 4, 0);
+    unsigned short ctrl = 0x1e80, prev;
+    memcpy(&prev, host_io + 12, 2);
+    memcpy(host_io + 12, &ctrl, 2);
+    GX_SetGraphicsMode(1, 0, 0);
+    load.layer = 2;
+    load.useExtendedPalette = 1;
+    load.paletteOffset = 0x1e00;
     for (int i = 0; i < 4; i++) {
         int mask = masks[i];
         GX_SetBankForBGExtPltt(mask);
@@ -81,6 +91,21 @@ static int check_bg_draw(void) {
         o.input.palette = 0x1e00;
         unsigned char *end = host_vram + (mask == 16 ? 0x80000 : 0x90000) + 8192 * (o.slot + 1);
         memset(end - 512, 0xaa, 512);
+        load.extendedSlot = o.slot;
+        CHECK(pc_graphics_load(&load, NULL));
+        CHECK(!memcmp(end - 512, (unsigned char *)load.file + 28, 512));
+        CHECK(pc_main_bg_slot(o.slot) + 8192 == end);
+        CHECK(host_io[3] & 64);
+        BackgroundLoad only = load;
+        only.map = only.tileOffset = -1;
+        unsigned char tile = host_vram[0], cell = host_vram[0xf000];
+        host_vram[0] ^= 1;
+        host_vram[0xf000] ^= 1;
+        memset(end - 512, 0xaa, 512);
+        CHECK(pc_graphics_load(&only, NULL) && !memcmp(end - 512, (unsigned char *)load.file + 28, 512));
+        CHECK(host_vram[0] == (tile ^ 1) && host_vram[0xf000] == (cell ^ 1));
+        host_vram[0] = tile;
+        host_vram[0xf000] = cell;
         for (int j = 0; j < 3; j++) {
             o.counter = j;
             CHECK(func_02027738(&o));
@@ -92,6 +117,8 @@ static int check_bg_draw(void) {
                 CHECK(host_io[0x246] == 0x8c);
         }
     }
+    memcpy(host_io + 12, &prev, 2);
+    duel_free(load.file);
     GX_SetBankForSubBGExtPltt(128);
     o.layer = 7;
     o.counter = 1;
