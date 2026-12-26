@@ -1,6 +1,9 @@
 #include "request.h"
 #include <stdio.h>
 #include <stdlib.h>
+int func_ov002_0221beac(int, int, int);
+int func_ov002_022476e8(int, int, int);
+int func_ov002_022477a0(int, int, int);
 int func_ov002_022107b4(int, int, int);
 int func_ov002_0221292c(int, int, int);
 int func_ov002_02213654(int, int, int);
@@ -46,6 +49,10 @@ static const struct {
     {0x022107b4, 7, func_ov002_022107b4},
     {0x0221292c, 7, func_ov002_0221292c},
     {0x02213654, 7, func_ov002_02213654},
+    {0x0221beac, 7, func_ov002_0221beac},
+    {0x0221beac, 9, func_ov002_0221beac},
+    {0x022476e8, 9, func_ov002_022476e8},
+    {0x022477a0, 9, func_ov002_022477a0},
     {0x02229dcc, 7, func_ov002_02229dcc},
     {0x0222ca78, 7, func_ov002_0222ca78},
     {0x0223ba28, 7, func_ov002_0223ba28},

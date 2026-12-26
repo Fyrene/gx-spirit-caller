@@ -107,3 +107,5 @@ frame_units += links/func_ov002_021ae6a4 links/func_ov002_021afffc links/func_ov
 frame_units += links/func_ov002_021d8010 links/func_ov002_021ea2b4 links/func_ov002_021f1e94
 frame_units += links/func_ov002_02221ab8 func_ov002_0225792c func_ov002_0226af58
 frame_units += func_ov002_0226b174 links/effect_filters
+frame_units += func_ov002_02210bf0
+frame_units += func_ov002_021ae78c

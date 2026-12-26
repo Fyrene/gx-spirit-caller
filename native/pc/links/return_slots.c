@@ -70,3 +70,8 @@ int func_ov002_021de528(PcTrigger *self, int player, int slot) {
     u32 mask = 1u << (slot + player * 16);
     return pc_move_trigger_slots(self, mask, Card_IsFusion(card->id) ? 12 : 13, 2) != 0;
 }
+
+int func_ov002_021dec10(PcTrigger *a, int b) {
+    int r = pc_move_trigger_slots(a, b, 0xe, 0x1000);
+    return b & r;
+}

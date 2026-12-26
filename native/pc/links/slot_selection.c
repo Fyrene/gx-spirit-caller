@@ -9,6 +9,7 @@ extern int data_ov002_022cd744[];
 extern u16 Ov002_GetTargetSlot(void *, int);
 extern int func_ov002_021e7584(void *, int, int);
 extern int func_ov002_021ea2b4(void *, int, int);
+extern int func_ov002_02210bf0(void *, int, int);
 
 /* Only the EUR identifier belongs in the packed duel. The filter
  * and its current chain owner are both native pointers. */
@@ -16,6 +17,9 @@ static const struct { int reference; PcFit *filter; } bindings[] = {
     {0x0225764c, func_ov002_0225764c},
     {0x021e7584, func_ov002_021e7584},
     {0x021e961c, fit_func_ov002_021e961c},
+    {0x021ebf40, fit_func_ov002_021ebf40},
+    {0x021ef92c, fit_Ov002_FitsSlotMagicalDimension},
+    {0x02210bf0, func_ov002_02210bf0},
     {0x021e96a0, fit_func_ov002_021e96a0},
     {0x021ebe88, fit_func_ov002_021ebe88},
     {0x021ea2b4, func_ov002_021ea2b4},
@@ -28,7 +32,7 @@ PcFit *pc_slot_filter(int reference) {
     pc_unknown_target_filter(8, reference);
 }
 
-void Ov002_StartSlotSelection(int player, int card, PcFit *filter) {
+static void select_slot(int kind, int player, int card, PcFit *filter) {
     if (data_ov002_022cd744[player] == 1) {
         func_ov002_0228fa1c(player, card, filter);
         return;
@@ -36,7 +40,7 @@ void Ov002_StartSlotSelection(int player, int card, PcFit *filter) {
     for (unsigned i = 0; i < sizeof bindings / sizeof *bindings; ++i) {
         if (bindings[i].filter != filter) continue;
         Ov002Duel *duel = &data_ov002_022cf16c;
-        duel->selectionKind = 8;
+        duel->selectionKind = kind;
         duel->selectionFilter = bindings[i].reference;
         duel->actionRunning = 0;
         duel->selectionDone = 0;
@@ -44,7 +48,15 @@ void Ov002_StartSlotSelection(int player, int card, PcFit *filter) {
         duel->selectionCard = card;
         return;
     }
-    pc_unknown_target_filter(8, 0);
+    pc_unknown_target_filter(kind, 0);
+}
+
+void Ov002_StartSlotSelection(int player, int card, PcFit *filter) {
+    select_slot(8, player, card, filter);
+}
+
+void func_ov002_022593a8(int player, int card, PcFit *filter) {
+    select_slot(10, player, card, filter);
 }
 
 /* The Spy only examines the opponent and the hand area. The common

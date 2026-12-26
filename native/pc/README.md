@@ -1432,7 +1432,12 @@ Machine, une seule des trois entrées de la chaîne est admissible et
 fusion sur terrain vide contrôlent le refus, sans démontrer la réussite
 de toutes les invocations ni l’exactitude des choix de l’IA.
 
-Les 603 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le dernier lot ajoute cinq résolveurs. Pour le rituel 4677, les essais
+couvrent le refus sans offrande, l’annulation et la sélection du monstre
+4366 après huit niveaux offerts. La pose sur le terrain reste à vérifier.
+
+Les 608 résolveurs sur 608 sont enregistrés. Pour les étapes précédentes,
+3 débuts sur 125 et 1 choix sur 74 sont raccordés à ce stade.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

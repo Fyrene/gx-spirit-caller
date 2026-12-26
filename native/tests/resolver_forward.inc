@@ -18,6 +18,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_prompts.inc"
 #include "resolver_equipment.inc"
 #include "resolver_fusion.inc"
+#include "resolver_ritual.inc"
 
 int check_resolver_forward(void) {
     static const struct ResolverCase { u16 id, mode; } cases[] = {
@@ -101,7 +102,11 @@ int check_resolver_forward(void) {
         {0x123b,0},{0x1a32,0},{0x1369,1},{0x1920,0},{0x1362,0},{0x1a7e,1},
         {0x149c,3},{0x13eb,0},{0x156e,0}
     };
-    const unsigned total = eighth + sizeof fusion / sizeof *fusion;
+    const unsigned ninth = eighth + sizeof fusion / sizeof *fusion;
+    static const struct ResolverCase rituals[] = {
+        {0x1245,0},{0x13ed,0},{0x1470,0},{0x1678,0},{0x0fb6,3}
+    };
+    const unsigned total = ninth + sizeof rituals / sizeof *rituals;
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -123,7 +128,8 @@ int check_resolver_forward(void) {
                 i < fifth ? choices[i - fourth] :
                 i < sixth ? discards[i - fifth] :
                 i < seventh ? prompts[i - sixth] :
-                i < eighth ? equipment[i - seventh] : fusion[i - eighth];
+                i < eighth ? equipment[i - seventh] :
+                i < ninth ? fusion[i - eighth] : rituals[i - ninth];
             unsigned id = item.id;
             memset(d, 0, sizeof *d);
             memset(events, 0, sizeof *events);
@@ -147,7 +153,8 @@ int check_resolver_forward(void) {
                     i < fifth ? check_hand_filter(t, prev) :
                     i < sixth ? check_discard(t, prev) :
                     i < seventh ? check_prompts(t, prev) :
-                    i < eighth ? check_equipment(t, prev) : check_fusion(t, prev);
+                    i < eighth ? check_equipment(t, prev) :
+                    i < ninth ? check_fusion(t, prev) : check_ritual(t, prev);
                 if (failed) fprintf(stderr, "effect %04x side %u\n", id, side);
                 REQUIRE(!failed);
                 pc_swap_list_owner(old_owner);
@@ -231,7 +238,7 @@ int check_resolver_forward(void) {
     *menu = old_menu;
     *slider = old_slider;
     data_ov002_022cd300 = selection;
-    puts("EUR forwarding through fusion: 297 effects, 298 cases, both sides OK");
+    puts("EUR forwarding through rituals: 302 effects, 303 cases, both sides OK");
     return 0;
 }
 #undef REQUIRE

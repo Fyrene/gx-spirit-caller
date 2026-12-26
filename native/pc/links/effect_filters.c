@@ -48,3 +48,31 @@ int func_ov002_0223ba28(int player, int area, int index) {
     if (player == (p->side ^ p->flag14)) return func_ov002_0223b864(player, area, index);
     return 0;
 }
+
+extern int Card_IsMonster(int);
+extern int func_ov002_021ca440(int, int);
+
+int func_ov002_0221beac(int side, int kind, int slot) {
+    PcTrigger *state = pc_list_owner();
+    int card;
+    int flag;
+    if (side == state->side && kind == 0xb) {
+        card = data_ov002_022cf16c.players[side & 1].hand[slot].id;
+        flag = 0;
+        switch (state->target_base) {
+        case 0:
+            if (Card_IsMonster(card) && func_ov002_021ca440(side, card)) flag = 1;
+            else flag = 0;
+            break;
+        case 1:
+            flag = Card_IsMonster(card) == 0;
+            break;
+        case 2:
+            if (Card_IsMonster(card) == 0 && slot != state->target_slots[1]) flag = 1;
+            else flag = 0;
+            break;
+        }
+        if (flag) return 0x800;
+    }
+    return 0;
+}

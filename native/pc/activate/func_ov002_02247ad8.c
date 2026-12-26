@@ -1,18 +1,53 @@
-/* Activation and tribute eligibility, EUR 02246e5c through 02247ad8.
- * Resolution 02247b6c is a separate operation. */
-#include "../list_owner.h"
-
-_Static_assert(sizeof(PcTrigger)==24 && offsetof(PcTrigger,ritual_count)==10,"ritual fields");
-_Static_assert(offsetof(LegacyEvents,list_start)==0x494 &&
-               offsetof(LegacyEvents,list_ring)==0x498 &&
-               offsetof(LegacyEvents,ritual_remaining)==0x5ac &&
-               offsetof(LegacyEvents,ritual_minimum)==0x5b0,"shared ritual state");
+/* The ritual summons: which monster a ritual card may summon, which cards may
+ * be offered for it, and the steps of the ritual itself. The table of ritual
+ * monsters belongs to this file: only these functions use it, and four of
+ * them walk it. */
+typedef unsigned int u32;
+typedef unsigned short u16;
 
 typedef struct {
     u32 id : 13;       /* the monster */
     u32 ritual : 13;   /* the ritual card that summons it */
     u32 level : 6;
 } Ritual;
+
+typedef struct { u32 id : 13; u32 side : 1; u32 : 8; u32 index : 8; u32 : 2; } Card;
+typedef struct { Card card; char pad4[4]; u16 faceUp; char pada[10]; } Entry;
+typedef struct {
+    char pad0[12];
+    u32 count;
+    char pad10[32];
+    Entry entries[12];
+    Card hand[80];
+    char pad260[1544];
+} Player;
+typedef struct { u32 count; char pad4[2148]; } PlayerCount;
+typedef struct {
+    struct { u16 faceUp; char pad2[18]; } entries[12];
+    char padf0[1912];
+} PlayerFaceUp;   /* the .faceUp fields of the entries, under their own symbol */
+
+typedef struct RitualRequest {
+    u16 id;
+    u16 side : 1; u16 : 15;
+    u16 : 2; u16 blocked : 1; u16 : 13;
+    u16 pad6;
+    u16 index;         /* the chosen entry of the table */
+    u16 count;         /* cards offered so far */
+    u16 flags;
+} Request;
+
+typedef struct {
+    char pad0[0x48c];
+    u32 owner_handle; /* Packed field only. PC list owner is kept separately. */
+    char pad490[4];
+    u32 start;
+    u16 ring[128];
+    char pad598[0x10];
+    int state, remaining, minimum;
+} Game;
+typedef struct { char pad[0xd70]; int side, kind, index; } Selection;
+typedef struct { int pad, side; } Owner;
 
 Ritual data_ov002_022cacc0[29] = {
     { 4362, 4679, 7 },
@@ -46,8 +81,22 @@ Ritual data_ov002_022cacc0[29] = {
     { 0, 0, 0 },
 };
 
+extern Game data_ov002_022ce288;
+extern Selection data_ov002_022d016c;
+extern Owner data_ov002_022cd73c;
+extern int data_ov002_022cd744[];
+extern Player data_ov002_022cf16c[];
+extern PlayerCount data_ov002_022cf178[];
+extern PlayerFaceUp data_ov002_022cf1a4[];
+extern u16 data_ov002_022ce720[];
+
 extern int Card_IsMonster(int x);
+extern int Card_IsToken(int unused0);
+extern void func_ov002_021ae400(int a, int b);
+extern int func_ov002_021ae78c(int x, int y);
+extern void func_ov002_021b0c04(int self, int arg1);
 extern int Ov002_CardHasAttribute(int id, int kind);
+extern u32 Ov002_FindCard(u32 key);
 extern int Ov002_CountActiveCards(int id);
 extern int Ov002_IsZoneUsable(int a, int b);
 extern int Ov002_FindFreeMonsterZone(int arg0);
@@ -56,14 +105,36 @@ extern int Ov002_IsCardProhibited(int a, int b);
 extern int Ov002_IsUnaffectedBySpell(int a, int b, int c);
 extern int func_ov002_021c38c4(int side, int index);
 extern int Ov002_CountInHand(int arg0, int arg1);
+extern int Ov002_FindInHandById(int player, int arg1);
 extern int Ov002_GetSlotLevel(int player, int slot);
 extern int Ov002_CanSpecialSummon(int a);
 extern int func_ov002_021ca3f0(int arg0, int arg1);
+extern void Ov002_TributeHandCard(int player, int index, int flag);
+extern int func_ov002_021dec10(Request *a, int b);
+extern void Ov002_QueueDeckShuffle(int arg0);
+extern void func_ov002_02259324(int arg0);
+extern int Ov002_IsTargetPicked(void);
+extern void func_ov002_0227adb8(int side, void *p, int c, int d);
+typedef int (*TargetFilter)(int, int, int);
+extern void Ov002_AiPickTarget(int player, int kind, TargetFilter callback);
+extern int pc_request_reference(TargetFilter);
+struct PcTrigger;
+extern struct PcTrigger *pc_list_owner(void);
+#include <stddef.h>
+_Static_assert(sizeof(Player) == 0x868 && sizeof(Entry) == 20, "duel player");
+_Static_assert(offsetof(Request, index) == 8 && offsetof(Request, count) == 10 &&
+               offsetof(Request, flags) == 12, "ritual trigger");
+_Static_assert(offsetof(Game, start) == 0x494 && offsetof(Game, ring) == 0x498 &&
+               offsetof(Game, state) == 0x5a8 && offsetof(Game, remaining) == 0x5ac &&
+               offsetof(Game, minimum) == 0x5b0, "ritual state");
+extern int func_ov002_0229ade0(int command, int a, int b, int c);
 
-#define ROW(s) data_ov002_022cf16c.players[(s) & 1]
+#define ROW(s) data_ov002_022cf16c[(s) & 1]
+#define ARR(s) ROW(s).hand
+#define VALUE(p) ((p)->index * 2 + (p)->side)
 
 int func_ov002_02247670(int *arr, int n, int target, int budget);
-int func_ov002_022477e8(PcTrigger *req, int index);
+int func_ov002_022477e8(Request *req, int index);
 
 /* May the ritual card arg0 summon table entry arg1? */
 int func_ov002_02246e5c(int arg0, int arg1) {
@@ -84,15 +155,15 @@ int func_ov002_02246e5c(int arg0, int arg1) {
 int func_ov002_02246ecc(int arg0, int arg1) {
     unsigned int i = 0;
 
-    if ((unsigned)i < ROW(arg0).handCount) {
+    if (i < data_ov002_022cf178[arg0 & 1].count) {
         do {
-            if (data_ov002_022cacc0[arg1].id == ROW(arg0).hand[i].id) {
-                if (!Ov002_IsCardProhibited(ROW(arg0).hand[i].id, -1)) {
+            if (data_ov002_022cacc0[arg1].id == data_ov002_022cf16c[arg0 & 1].hand[i].id) {
+                if (!Ov002_IsCardProhibited(data_ov002_022cf16c[arg0 & 1].hand[i].id, -1)) {
                     return 1;
                 }
             }
             i++;
-        } while ((unsigned)i < ROW(arg0).handCount);
+        } while (i < data_ov002_022cf16c[arg0 & 1].count);
     }
     return 0;
 }
@@ -101,11 +172,12 @@ int func_ov002_02246f68(int arg0, int arg1) {
     int sum = 0;
     unsigned int i = 0;
     int id;
-    Ov002CardWord *p;
-    Ov002Player *s;
+    Card *p;
+    Player *s;
 
-    if (i < ROW(arg0).handCount) {
-        s = &ROW(arg0);
+    /* .count of this row; the member form swaps two registers. */
+    if (i < *(u32 *)((char *)data_ov002_022cf178 + (arg0 & 1) * 0x868)) {
+        s = data_ov002_022cf16c + (arg0 & 1);
         p = s->hand;
         do {
             id = p->id;
@@ -113,12 +185,12 @@ int func_ov002_02246f68(int arg0, int arg1) {
                 if (id == arg1) {
                     arg1 = -1;
                 } else {
-                    sum += func_ov002_021c38c4(arg0, p->index * 2 + p->player);
+                    sum += func_ov002_021c38c4(arg0, p->index * 2 + p->side);
                 }
             }
             i++;
             p++;
-        } while (i < s->handCount);
+        } while (i < s->count);
     }
     return sum;
 }
@@ -131,30 +203,30 @@ int func_ov002_0224701c(int arg0) {
         for (j = 0; j < 5; j++) {
             if (Ov002_CanTribute(arg0, i, j) == 0) continue;
             if (Ov002_IsUnaffectedBySpell(i, j, 0) != 0) continue;
-            if (arg0 != i && ROW(i).slots[j].active == 0) continue;
+            if (arg0 != i && ROW(i).entries[j].faceUp == 0) continue;
             sum += Ov002_GetSlotLevel(i, j);
         }
     }
     return sum;
 }
 
-int func_ov002_022470c4(PcTrigger *arg, int side, int type, int slot) {
+int func_ov002_022470c4(Request *arg, int side, int type, int slot) {
     int index;
-    int id = data_ov002_022cacc0[arg->ritual_index].id;
-    int target = data_ov002_022ce288.ritual_remaining;
+    int id = data_ov002_022cacc0[arg->index].id;
+    int target = data_ov002_022ce288.remaining;
     int total;
-    int budget = data_ov002_022ce288.ritual_minimum;
+    int budget = data_ov002_022ce288.minimum;
     int value;
     int n;
     int i,j,k;
     int values[42];
     if (type == 11) {
-        Ov002CardWord *p = ROW(side).hand;
+        Card *p = data_ov002_022cf16c[side & 1].hand;
         int cid = p[slot].id;
-        index = p[slot].index*2 + p[slot].player;
+        index = p[slot].index*2 + p[slot].side;
         value = func_ov002_021c38c4(side,index);
         if (side != arg->side) return 0;
-        if (arg->ritual_count == 0) {
+        if (arg->count == 0) {
             if (Ov002_FindFreeMonsterZone(arg->side)<0) return 0;
         }
         if (Card_IsMonster(cid)==0) return 0;
@@ -163,15 +235,15 @@ int func_ov002_022470c4(PcTrigger *arg, int side, int type, int slot) {
         }
     } else {
         if (type+slot <= 4) {
-            Ov002CardWord *p = &ROW(side).slots[type + slot].card;
-            index=p->index*2+p->player;
+            Card *p = &data_ov002_022cf16c[side & 1].entries[type + slot].card;
+            index=p->index*2+p->side;
             value=Ov002_GetSlotLevel(side,type+slot);
             if (Ov002_CanTribute(arg->side,side,type+slot)==0) return 0;
             if (Ov002_IsUnaffectedBySpell(side,type+slot,0)!=0) return 0;
             if (side != arg->side) {
-                if (ROW(side).slots[type + slot].active==0) return 0;
+                if (data_ov002_022cf1a4[side & 1].entries[type + slot].faceUp==0) return 0;
             }
-            if (arg->ritual_count == 0) {
+            if (arg->count == 0) {
                 if (Ov002_FindFreeMonsterZone(arg->side)<0) {
                     if (side != arg->side || Ov002_IsZoneUsable(side,type+slot)==0) return 0;
                 }
@@ -179,8 +251,8 @@ int func_ov002_022470c4(PcTrigger *arg, int side, int type, int slot) {
         } else return 0;
     }
     if (value == 0) return 0;
-    for (i=0;i<arg->ritual_count;i++) {
-        if (index == data_ov002_022ce288.list_ring[(data_ov002_022ce288.list_start+i)&127]) return 0;
+    for (i=0;i<arg->count;i++) {
+        if (index == data_ov002_022ce288.ring[(data_ov002_022ce288.start+i)&127]) return 0;
     }
     if (arg->id==0x1698 || arg->id==0x1716 || arg->id==0x19d9) budget=1;
     if (value>=target) {
@@ -190,28 +262,28 @@ int func_ov002_022470c4(PcTrigger *arg, int side, int type, int slot) {
     target-=value;
     n=0;
     i=0;
-    if ((unsigned)i < ROW(arg->side).handCount) do {
-        int cid=ROW(arg->side).hand[i].id;
+    if ((u32)i < data_ov002_022cf178[arg->side & 1].count) do {
+        int cid=data_ov002_022cf16c[arg->side & 1].hand[i].id;
         int idx;
         if (type==11 && slot==i) continue;
         if (Card_IsMonster(cid)==0) continue;
         if (cid==id) { id=-1; continue; }
-        idx=ROW(arg->side).hand[i].index*2+ROW(arg->side).hand[i].player;
-        for (j=0;j<arg->ritual_count;j++) {
-            if (idx==data_ov002_022ce288.list_ring[(data_ov002_022ce288.list_start+j)&127]) { idx=0; break; }
+        idx=data_ov002_022cf16c[arg->side & 1].hand[i].index*2+data_ov002_022cf16c[arg->side & 1].hand[i].side;
+        for (j=0;j<arg->count;j++) {
+            if (idx==data_ov002_022ce288.ring[(data_ov002_022ce288.start+j)&127]) { idx=0; break; }
         }
         if (idx!=0 && n<42) values[n++]=func_ov002_021c38c4(arg->side,idx);
-    } while ((unsigned)++i<ROW(arg->side).handCount);
+    } while ((u32)++i<data_ov002_022cf16c[arg->side & 1].count);
     total=type+slot;
     for (j=0;j<2;j++) {
         for (k=0;k<5;k++) {
             if (Ov002_CanTribute(arg->side,j,k)==0) continue;
             if (Ov002_IsUnaffectedBySpell(j,k,0)!=0) continue;
             if (side==j && k==total) continue;
-            if (side!=j && ROW(j).slots[k].active==0) continue;
-            index=ROW(j).slots[k].card.index*2+ROW(j).slots[k].card.player;
-            for (i=0;i<arg->ritual_count;i++) {
-                if (index==data_ov002_022ce288.list_ring[(data_ov002_022ce288.list_start+i)&127]) { index=0; break; }
+            if (side!=j && data_ov002_022cf16c[j & 1].entries[k].faceUp==0) continue;
+            index=data_ov002_022cf16c[j & 1].entries[k].card.index*2+data_ov002_022cf16c[j & 1].entries[k].card.side;
+            for (i=0;i<arg->count;i++) {
+                if (index==data_ov002_022ce288.ring[(data_ov002_022ce288.start+i)&127]) { index=0; break; }
             }
             if (index!=0 && n<42) values[n++]=Ov002_GetSlotLevel(j,k);
         }
@@ -242,10 +314,10 @@ int func_ov002_02247670(int *arr, int n, int target, int budget) {
 
 int func_ov002_022476e8(int arg0, int arg1, int arg2) {
     int i;
-    if (arg0 == pc_list_owner()->side && arg1 == 0xb) {
+    if (arg0 == ((Request *)pc_list_owner())->side && arg1 == 0xb) {
         for (i = 0; data_ov002_022cacc0[i].id; i++) {
             if (data_ov002_022cacc0[i].id == ROW(arg0).hand[arg2].id) {
-                if (func_ov002_022477e8(pc_list_owner(), i) != 0) {
+                if (func_ov002_022477e8((Request *)pc_list_owner(), i) != 0) {
                     return 0x800;
                 }
             }
@@ -255,25 +327,25 @@ int func_ov002_022476e8(int arg0, int arg1, int arg2) {
 }
 
 int func_ov002_022477a0(int arg0, int arg1, int arg2) {
-    return func_ov002_022470c4(pc_list_owner(), arg0, arg1, arg2) != 0 ? 0x800 : 0;
+    return func_ov002_022470c4((Request *)pc_list_owner(), arg0, arg1, arg2) != 0 ? 0x800 : 0;
 }
 
 int func_ov002_022477d8(void) {
-    return data_ov002_022ce288.ritual_remaining;
+    return data_ov002_022ce288.remaining;
 }
 
-int func_ov002_022477e8(PcTrigger *req, int index) {
+int func_ov002_022477e8(Request *req, int index) {
     int side, id, value, sum;
     int i, j;
     if (func_ov002_02246e5c(req->id, index) == 0) return 0;
     if (func_ov002_02246ecc(req->side, index) == 0) return 0;
     if (func_ov002_021ca3f0(req->side, data_ov002_022cacc0[index].id) == 0) return 0;
-    req->ritual_index = index;
-    data_ov002_022ce288.ritual_remaining = data_ov002_022cacc0[index].level;
-    data_ov002_022ce288.ritual_minimum = 0xff;
+    req->index = index;
+    data_ov002_022ce288.remaining = data_ov002_022cacc0[index].level;
+    data_ov002_022ce288.minimum = 0xff;
     if (Ov002_FindFreeMonsterZone(req->side) < 0) {
         for (i = 0; i < 5; i++) {
-            if (ROW(req->side).slots[i].card.id != 0) {
+            if (data_ov002_022cf16c[req->side & 1].entries[i].card.id != 0) {
                 if (func_ov002_022470c4(req, req->side, 0, i) != 0) {
                     if (Ov002_IsZoneUsable(req->side, i) != 0) return 1;
                 }
@@ -285,13 +357,13 @@ int func_ov002_022477e8(PcTrigger *req, int index) {
         id = data_ov002_022cacc0[index].id;
         for (side = 0; side < 2; side++) {
             for (j = 0; j < 5; j++) {
-                if (ROW(side).slots[j].card.id != 0) {
+                if (data_ov002_022cf16c[side & 1].entries[j].card.id != 0) {
                     if (func_ov002_022470c4(req, side, 0, j) != 0) return 1;
                 }
             }
         }
         i = 0;
-        if ((unsigned)i < ROW(req->side).handCount) {
+        if ((u32)i < data_ov002_022cf178[req->side & 1].count) {
             do {
                 value = ROW(req->side).hand[i].id;
                 if (Card_IsMonster(value) != 0) {
@@ -299,7 +371,7 @@ int func_ov002_022477e8(PcTrigger *req, int index) {
                     else if (func_ov002_022470c4(req, req->side, 0xb, i) != 0) return 1;
                 }
                 i++;
-            } while ((unsigned)i < ROW(req->side).handCount);
+            } while ((u32)i < ROW(req->side).count);
         }
     } else {
         sum = func_ov002_02246f68(req->side, data_ov002_022cacc0[index].id);
@@ -310,7 +382,7 @@ int func_ov002_022477e8(PcTrigger *req, int index) {
 }
 
 /* Can this player perform any ritual at all? */
-int func_ov002_02247ad8(PcTrigger *arg0) {
+int func_ov002_02247ad8(Request *arg0) {
     int i;
     if (Ov002_CanSpecialSummon(arg0->side) == 0) {
         return 0;
@@ -324,6 +396,138 @@ int func_ov002_02247ad8(PcTrigger *arg0) {
         }
     }
     return 0;
+}
+
+int func_ov002_02247b6c(Request *self) {
+    Card *slots;
+    unsigned int n;
+    int id;
+    int player;
+    int result;
+    int i;
+    int index;
+    int kind;
+    int amount;
+    int j;
+    int side;
+    int bits;
+    if (self->blocked) return 0;
+    switch (data_ov002_022ce288.state) {
+    case 0x80:
+        data_ov002_022ce288.remaining = 0;
+        self->flags = 0;
+        if (func_ov002_02247ad8(self) == 0) return 0;
+        id = self->id;
+        if (id == 0x1698 || id == 0x1716 || id == 0x19d9) {
+            side = self->side;
+            if (data_ov002_022cd744[side] == 1) {
+                n = 0;
+                if (n < data_ov002_022cf178[side & 1].count) do {
+                    if (func_ov002_022476e8(side, 0xb, n) != 0) {
+                        id = ARR(self->side)[n].id;
+                        for (i = 0; data_ov002_022cacc0[i].id; i++) {
+                            if (data_ov002_022cacc0[i].id == id) self->index = i;
+                        }
+                        return 0x7e;
+                    }
+                    n++;
+                    side = self->side;
+                } while (n < ROW(side).count);
+            } else {
+                func_ov002_021ae400(side, 0x11e);
+                func_ov002_02259324(pc_request_reference(func_ov002_022476e8));
+            }
+            return 0x7f;
+        }
+        for (i = 0; data_ov002_022cacc0[i].ritual; i++) {
+            if (data_ov002_022cacc0[i].ritual == id) { self->index = i; break; }
+        }
+        return 0x7e;
+    case 0x7f:
+        if (Ov002_IsTargetPicked() != 0) {
+            side = self->side;
+            id = ARR(side)[data_ov002_022d016c.index].id;
+            for (i = 0; data_ov002_022cacc0[i].id; i++) {
+                if (data_ov002_022cacc0[i].id == id) self->index = i;
+            }
+            return 0x7e;
+        }
+        return 0x80;
+    case 0x7e:
+        data_ov002_022ce288.remaining = data_ov002_022cacc0[self->index].level;
+        data_ov002_022ce288.minimum = 0xff;
+        self->count = 0;
+        if (data_ov002_022cd744[self->side] == 0)
+            func_ov002_021ae78c(0xcf, data_ov002_022ce288.remaining);
+        return 0x7d;
+    case 0x7d:
+        side = self->side;
+        if (data_ov002_022cd744[side] == 1)
+            Ov002_AiPickTarget(side, self->id, func_ov002_022477a0);
+        else func_ov002_02259324(pc_request_reference(func_ov002_022477a0));
+        return 0x7c;
+    case 0x7c:
+        if (Ov002_IsTargetPicked() != 0) {
+            kind = data_ov002_022d016c.kind;
+            if (kind == 0xb) {
+                side = data_ov002_022d016c.side;
+                index = data_ov002_022d016c.index;
+                amount = func_ov002_021c38c4(self->side, VALUE(&ARR(self->side)[index]));
+
+                slots = ARR(side);
+                func_ov002_0229ade0(0x28, side, 0xb, VALUE(&slots[index]));
+                data_ov002_022ce720[(data_ov002_022ce288.start + self->count) & 0x7f] = VALUE(&slots[index]);
+                self->count++;
+                self->flags |= 1 << slots[index].side;
+            } else {
+                player = data_ov002_022d016c.side;
+                j = kind + data_ov002_022d016c.index;
+                amount = Ov002_GetSlotLevel(player, j);
+
+                func_ov002_0229ade0(0x28, player, j, VALUE(&ROW(player).entries[j].card));
+                data_ov002_022ce720[(data_ov002_022ce288.start + self->count) & 0x7f] = VALUE(&ROW(player).entries[j].card);
+                self->count++;
+                if (Card_IsToken(ROW(player).entries[j].card.id) == 0)
+                    self->flags |= 1 << ROW(player).entries[j].card.side;
+            }
+            result = data_ov002_022ce288.remaining - amount;
+            if (result < 0) result = 0;
+            data_ov002_022ce288.remaining = result;
+            data_ov002_022ce288.minimum = amount < data_ov002_022ce288.minimum ? amount : data_ov002_022ce288.minimum;
+            return data_ov002_022ce288.remaining == 0 ? 0x64 : 0x7d;
+        }
+        func_ov002_0229ade0(0x29, 0, 0, 0);
+        data_ov002_022ce288.remaining = data_ov002_022cacc0[self->index].level;
+        data_ov002_022ce288.minimum = 0xff;
+        self->count = 0;
+        return 0x7d;
+    case 0x64:
+        bits = 0;
+        for (j = 0; j < self->count; j++) {
+            result = Ov002_FindCard(data_ov002_022ce288.ring[(data_ov002_022ce288.start + j) & 0x7f]);
+            i = (unsigned char)((u16)result >> 8);
+            if ((u32)i <= 0xa) bits |= 1 << (i + ((unsigned char)result << 4));
+            else Ov002_TributeHandCard((unsigned char)result, (u16)((u32)result >> 16), 1);
+        }
+        func_ov002_021dec10(self, bits);
+        return 0x63;
+    case 0x63:
+        i = Ov002_FindInHandById(self->side, data_ov002_022cacc0[self->index].id);
+        side = self->side;
+        func_ov002_0227adb8(side, &ARR(side)[i], 1, 1);
+        if (self->side == data_ov002_022cd73c.side) func_ov002_021b0c04(0x24, 1);
+        return 0x62;
+    case 0x62:
+        if (Ov002_CountActiveCards(0x19da) != 0) {
+            side = self->side;
+            if (self->flags & (1 << side)) Ov002_QueueDeckShuffle(side);
+            side = 1 - self->side;
+            if (self->flags & (1 << side)) Ov002_QueueDeckShuffle(side);
+        }
+        return 0;
+    default:
+        return 0;
+    }
 }
 
 #include "checks.h"
