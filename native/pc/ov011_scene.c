@@ -27,7 +27,11 @@ int Ov011_UpdateMap(void) {
     }
     Ov011_UpdateScript();
     Ov011_UpdateScroll();
-    Ov011_ZoomIntoArea(map->viewTimer);
+    /* The timer also drives the brightness of a text BG in area mode.
+     * Only island BG3 uses an affine highlight. ChangeView clears and
+     * hides it until the first choice after STEP_ZOOM_OUT. */
+    if (map->view == VIEW_ISLAND && !(map->step == STEP_ZOOM_OUT && !map->highlight))
+        Ov011_ZoomIntoArea(map->viewTimer);
     Ov000_UpdateStory();
     Ov011_DrawWeekday();
     Ov011_UpdateTimeBar();

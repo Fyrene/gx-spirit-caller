@@ -24,14 +24,17 @@ int main(int argc, char **argv) {
     static PcSurface main_screen;
     static PcScreen sub;
     int count = atoi(argv[4]);
-    CHECK(count > 0 && count <= 20000);
+    CHECK(count > 0 && count <= 100000);
     for (int tick = -7; tick < count; ++tick) {
         unsigned pad = 0;
         if (tick >= 0)
             CHECK(scanf("%u", &pad) == 1 && pad <= 1023);
         fprintf(stderr, "tick %d mode %d step %d result %d pc %d\n", tick, pc_scene_mode(),
                 gSharedState.step, gSharedState.result, gOv000_Script.state.pc);
+        int mode = pc_scene_mode();
         CHECK(!pc_duel_step(pad, 0, 0, 0));
+        if (mode == 42 && pc_scene_mode() != mode)
+            fprintf(stderr, "creation %d %.20s %08x\n", tick, gSave.name, (unsigned)gSave.looks);
         CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);
         size_t bad = 0;
         CHECK(pc_present_duel(&main_screen, &sub, &bad));
@@ -39,7 +42,7 @@ int main(int argc, char **argv) {
         CHECK(pc_finish_tick());
     }
     CHECK(!fclose(frames));
-    CHECK(pc_scene_mode() == 4 && pc_end_duel());
+    CHECK(pc_end_duel());
     pc_effect_detach();
     CHECK(pc_backup_close());
     return 0;

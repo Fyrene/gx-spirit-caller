@@ -47,7 +47,7 @@ static const u8 *glyph(int code, int size) {
         abort();
     const u8 *base = gTextSettings.widths[size / 2 - 4];
     size_t len = size * size / 2, offset = 128 + len * code;
-    if (!base || offset + len > duel_block_length(base))
+    if (!base || offset + len > pc_font_bytes(base))
         abort();
     return base + offset;
 }

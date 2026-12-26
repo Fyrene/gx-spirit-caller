@@ -320,6 +320,25 @@ void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimatio
         Task_InvokeLocked(colors.file);
     }
 }
+
+/* Overlays 5 and 14 pass one animation destination. An NCER may
+ * have many cells, but these NANRs must have only one sequence. */
+void SpriteSet_Load(AnimationBank **animations, CellBank **cells, CellAnimation **sprites,
+                    int picture, int palette, int engine, SpriteFiles *files, int extended,
+                    int size, void **loaded) {
+    pc_load_cell_set(animations, cells, sprites, 1, picture, palette, engine, files,
+                     extended, size > 0 ? size : 0, loaded);
+}
+
+/* Hair and face retain the file until VBlank. Both refer to its
+ * palette at byte 40, so reject other NCLR layouts here. */
+void *SpriteFile_LoadPalette(void **colours, char *path) {
+    PcSpriteData p = pc_sprite_colors(path);
+    if (p.data != (unsigned char *)p.file + 40 || p.bytes < EXTENDED_PALETTE_SIZE)
+        abort();
+    *colours = (unsigned char *)p.file + 24;
+    return p.file;
+}
 void SpriteSet_Free(AnimationBank *bank, CellAnimation **sprites, void **loaded) {
     for (unsigned i = 0; i < bank->count; ++i) {
         if (sprites[i] != &bank->sprites[i].view)

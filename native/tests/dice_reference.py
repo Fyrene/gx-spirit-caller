@@ -3,7 +3,8 @@ import ctypes
 from pathlib import Path
 import sys
 import numpy as np
-from door_reference import START, reference, walk_keys
+from door_reference import START, reference
+from map_reference import opening_keys
 
 
 def capture(rom, directory, third=False, flip=False, result=False, late=False, held=False, home=False):
@@ -17,11 +18,7 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False, h
         for line in Path(__file__).with_name('return-room.txt').read_text().splitlines():
             at, key = map(int, line.split())
             keys_after[90275 + at] = key
-    keys = walk_keys()
-    keys.update({i: 16 for i in range(42651, 42666)})
-    keys.update({i: 64 for i in range(42690, 42697)})
-    keys.update({42775: 1, 42785: 1})
-    keys.update({i: 1 for i in range(43100, 44000, 90)})
+    keys = opening_keys()
     events = {START + t: (k, 0, 0, 0) for t, k in keys.items()}
     controls = [(350, 1), (480, 32), (500, 32), (520, 1), (570, 1), (820, 2),
                 (865, 16), (900, 1), (2000, 1), (2140, 2), (2190, 16), (2240, 1),

@@ -176,6 +176,13 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
             }
             return 0;
         }
+        if (current == Ov014_RunCharaMakeScene) {
+            if (current() && !pc_finish_creation()) {
+                fputs("Unsupported character creation return\n", stderr);
+                abort();
+            }
+            return 0;
+        }
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene) {
             if (current() && !pc_finish_map_exit()) {
                 fprintf(stderr, "Unsupported map exit %d, choice %d\n",
@@ -239,6 +246,8 @@ int pc_end_duel(void) {
         done = 1;
         if (pc_current_scene() == Ov018_RunTitleScene && gSharedState.step > 0 && gSharedState.step <= 5)
             pc_release_title();
+        if (pc_current_scene() == Ov014_RunCharaMakeScene)
+            pc_release_creation();
         if (pc_current_scene() == Ov011_RunMapScene && gSharedState.step >= 2 && gSharedState.step < 4)
             Ov011_FreeMap();
         if (pc_current_scene() == Ov012_RunRoomScene && gSharedState.step >= 2 && gSharedState.step < 4)

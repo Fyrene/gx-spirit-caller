@@ -14,7 +14,7 @@ static void mono(TextState *t, int code, char *tiles, int x, int y, int size, in
     int index = full ? pc_glyph_index(code) : code;
     int step = 1 + (full && size != 8);
     const u8 *sheet = gTextSettings.mono[group][full];
-    if (!sheet || index < 0 || ((size_t)index + 1) * step * size > duel_block_length(sheet))
+    if (!sheet || index < 0 || ((size_t)index + 1) * step * size > pc_font_bytes(sheet))
         abort();
     const u8 *src = sheet + index * step * size;
     unsigned ink = outline ? gTextSettings.shadow : gTextSettings.colour;

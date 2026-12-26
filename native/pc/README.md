@@ -38,8 +38,12 @@ Le jeu commence sans les logos, au début de la scène 2. Le fichier
 de sauvegarde doit être neuf. Le profil français utilise le nom par
 défaut du jeu dans la fenêtre et le nom du firmware de test dans le
 comparateur. Le flux PCM avance même en mode silencieux. Z valide.
-Le scénario rejoint le dialogue en mer puis s'arrête explicitement à la
-scène 42 (création du personnage, tick 5877 sous Linux avec character).
+Le scénario passe par la création du personnage et revient à la carte.
+Pour vérifier le clavier, remplacer portrait par character dans les
+deux commandes Python et choisir deux dossiers neufs. Le comparateur
+contrôle aussi le tick de retour, le nom et l'apparence par rapport
+à la sauvegarde indépendante. Le script de test emploie le nom du
+firmware de référence. Les touches de la fenêtre restent libres.
 
 Le comparateur accepte aussi title et skip. Les deux exécutables lisent
 les mêmes entrées de compare.py. L'entrée en scène est à -7, la première

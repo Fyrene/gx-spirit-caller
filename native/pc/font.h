@@ -1,5 +1,7 @@
 #pragma once
 #include "game/scene2d.h"
+#include <stddef.h>
+size_t pc_font_bytes(const u8 *sheet);
 /* TextState already contains the three native pointers. Keep the settings
  * before it and the font array after it as independent storage. */
 typedef struct {

@@ -6,13 +6,18 @@ import numpy as np
 from door_reference import START, reference, walk_keys
 
 
-def capture(rom, out):
-    out.mkdir(parents=True, exist_ok=False)
+def opening_keys():
     keys = walk_keys()
     keys.update({i: 16 for i in range(42651, 42666)})
     keys.update({i: 64 for i in range(42690, 42697)})
     keys.update({42775: 1, 42785: 1})
     keys.update({i: 1 for i in range(43100, 44000, 90)})
+    return keys
+
+
+def capture(rom, out):
+    out.mkdir(parents=True, exist_ok=False)
+    keys = opening_keys()
     events = {START + t: (k, 0, 0, 0) for t, k in keys.items()}
     entry = full_entry = None
     rows, images, samples = [], [], []

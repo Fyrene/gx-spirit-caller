@@ -129,12 +129,29 @@ static int dispatch_mode(void) {
         Scene_SetFunction(Ov012_RunRoomScene);
         return 0;
     }
+    if (mode == 42) {
+        pc_init_creation();
+        Scene_SetFunction(Ov014_RunCharaMakeScene);
+        return 0;
+    }
     if (mode != 52) {
         fprintf(stderr, "Native scene %d unavailable\n", mode);
         return -1;
     }
     Scene_SetFunction(Duel_RunScene);
     return 0;
+}
+
+/* Scene_Run case 42 pops the caller and compensates for the subsequent
+ * dispatcher increment. Scene_Pop also restores its result and choice. */
+int pc_finish_creation(void) {
+    if (pc_scene_mode() != 42)
+        return 0;
+    int mode = Scene_Pop();
+    if (mode < 0)
+        return 0;
+    set_mode(mode);
+    return dispatch_mode() == 0;
 }
 
 /* Continue branch of Scene_LeaveTitle and Scene_Run. This private

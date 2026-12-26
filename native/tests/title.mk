@@ -1,4 +1,6 @@
 include pc.mk
+.PHONY: creation-objects
+creation-objects: $(call creation_objects,$(keyboard_units) $(creation_units))
 .PHONY: title-test
 title-test: $(OUT)/host/title-test $(OUT)/win64/title-test.exe
 	$(OUT)/host/title-test
@@ -13,4 +15,11 @@ title-run: $(OUT)/host/title-run $(OUT)/win64/title-run.exe
 $(OUT)/host/title-run: tests/title_run.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/title-run.exe: tests/title_run.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: creation-test
+creation-test: $(OUT)/host/creation-test $(OUT)/win64/creation-test.exe
+$(OUT)/host/creation-test: tests/creation_direct.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/creation-test.exe: tests/creation_direct.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@

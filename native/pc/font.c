@@ -1,36 +1,76 @@
 #include "font.h"
 #include "resources.h"
+#include "card.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 TextState gTextState;
 PcFont gTextSettings;
+/* Text_LoadFontsTo borrows caller memory. Check each sheet against its
+ * own length, including when several share one backing buffer. */
+static struct { const u8 *start; size_t length; } borrowed[9][2];
+size_t pc_font_bytes(const u8 *sheet) {
+    for (unsigned i = 0; i < 9; ++i)
+        for (unsigned j = 0; j < 2; ++j)
+            if (borrowed[i][j].start == sheet)
+                return borrowed[i][j].length;
+    return duel_block_length(sheet);
+}
 void Text_FreeFonts(void) {
     duel_release_group(2);
+    memset(borrowed, 0, sizeof borrowed);
     memset(gTextSettings.widths, 0, sizeof gTextSettings.widths);
     gTextSettings.lc = NULL;
     memset(gTextSettings.full, 0, sizeof gTextSettings.full);
     memset(gTextSettings.mono, 0, sizeof gTextSettings.mono);
 }
 /* EUR data_020b46e0. Each bit requests a pair of native pointers. */
-void Text_LoadFonts(int mask) {
+static void load_fonts(int mask, int columns, unsigned char *memory, size_t capacity) {
     static const int sizes[] = {8,10,12,14,16,8,10,12,16};
-    Text_FreeFonts();
+    size_t used = 0;
     for (int i = 0; i < 9; ++i) {
         if (!(mask & (1 << i)))
             continue;
         int size = sizes[i];
-        for (int full = 0; full < 2; ++full) {
+        for (int full = 0; full < columns; ++full) {
             char path[32];
+            u8 **slot;
             if (i < 5) {
                 snprintf(path, sizeof path, "/font/fw_r%02d%02d%c.bin", size, size, full ? 'a' : 'l');
-                (full ? gTextSettings.full : gTextSettings.widths)[i] = File_Load(path, 4, 2);
+                slot = &(full ? gTextSettings.full : gTextSettings.widths)[i];
             } else {
                 snprintf(path, sizeof path, "/LCFont/%s%02d.LZbin", full ? "LC" : "lc_latin", size);
-                gTextSettings.mono[i - 5][full] = File_Load(path, 4, 2);
+                slot = &gTextSettings.mono[i - 5][full];
             }
+            if (*slot)
+                continue;
+            if (!memory) {
+                *slot = File_Load(path, 4, 2);
+                continue;
+            }
+            const void *data = func_02006c0c(path, 4, 0);
+            size_t bytes = data ? card_length(data) : 0;
+            if (!bytes || used > capacity || bytes > capacity - used)
+                abort();
+            *slot = memcpy(memory + used, data, bytes);
+            borrowed[i][full].start = *slot;
+            borrowed[i][full].length = bytes;
+            used = (used + bytes + 3u) & ~(size_t)3;
         }
     }
+}
+void Text_LoadFonts(int mask) {
+    Text_FreeFonts();
+    load_fonts(mask, 2, NULL, 0);
+}
+void Text_LoadFontsTo(int mask, char *memory, int size) {
+    if (!memory || size <= 0 || ((uintptr_t)memory & 3))
+        abort();
+    load_fonts(mask, 2, (unsigned char *)memory, (size_t)size);
+}
+void func_02001b18(int mask) {
+    Text_FreeFonts();
+    load_fonts(mask, 1, NULL, 0);
 }
 void Text_LoadHalfWidthFonts(int mask) {
     Text_FreeFonts();

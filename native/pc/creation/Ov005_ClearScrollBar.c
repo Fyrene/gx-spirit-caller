@@ -1,0 +1,8 @@
+#include "game/ov005_core.h"
+#include <nitro/mi.h>
+
+int Ov005_ClearScrollBar(ScrollBar *unused) {
+    (void)unused;
+    Fill32(0, &gOv005_ScrollBar, sizeof(ScrollBar));
+    return 1;
+}

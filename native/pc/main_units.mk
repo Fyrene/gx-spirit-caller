@@ -149,3 +149,37 @@ main_pc += Ov000_RemoveBrightPlanes Ov000_StartWipe Ov000_IsWipeDone gOv000_Wipe
 main_pc += Ov000_SetAcademyBackground Ov000_FindAcademyPlace
 $(OUT)/host/Ov000_StartWipe.o $(OUT)/win64/Ov000_StartWipe.o: CPPFLAGS += -include pc/game/ov000_story.h -include pc/display_regs.h
 $(foreach t,host win64,$(addprefix $(OUT)/$(t)/,Ov000_SetAcademyBackground.o Ov000_FindAcademyPlace.o story_files.o)): CPPFLAGS += -iquote pc/academy
+
+# Whole units from overlays 5 and 14. Private copies only for host ABI and diagnostics.
+keyboard_units := Ov005_CloseKeyboard Ov005_DrawKeys Ov005_EraseLetter Ov005_FinishKeyboard
+keyboard_units += Ov005_GetPageLetters Ov005_GetWidthBefore Ov005_InitKeyboard Ov005_IsTextEntered
+keyboard_units += Ov005_MakeKanjiPage Ov005_OpenKeyboard Ov005_PressButton Ov005_PressKey
+keyboard_units += Ov005_RunKeyboard Ov005_RunKeyboardScene Ov005_SetKeyboardFontMemory
+keyboard_units += Ov005_SetKeyboardText Ov005_TrimText Ov005_UpdateDialog Ov005_UpdateKeyboard
+keyboard_units += Ov005_AddDialogSprites gOv005_JapaneseLetters gOv005_KanaOfKeys
+keyboard_units += gOv005_KanjiPageEdge gOv005_KanjiRanges creation/gOv005_KeyboardButtons gOv005_KeyboardState
+keyboard_units += Ov005_SetUpKeyScrollBar Ov005_UpdateScrollBar gOv005_KeyScrollBarAreas gOv005_ScrollBar
+keyboard_units += creation/Ov005_ClearScrollBar creation/Ov005_CloseDialog creation/Ov005_DrawKeyboardText
+keyboard_units += creation/Ov005_IsReleaseInRect creation/Ov005_IsTouchInRect creation/Ov005_IsTextAllowed
+keyboard_units += creation/Ov005_LoadKeyboardGraphics creation/Ov005_OpenDialog creation/Ov005_PulseColours
+keyboard_units += creation/Ov005_AddKeyboardSprites creation/Ov005_ReadKeyboardInput creation/gOv005_KeyboardColours
+
+creation_units := Ov014_AddDialogSprites creation/Ov014_AddPlayerSprites Ov014_FinishCharaMake Ov014_FinishMenu
+creation_units += Ov014_FreePlayerSprites Ov014_GetLooks Ov014_InitMenu creation/Ov014_InitPlayer
+creation_units += Ov014_LoadFace Ov014_LoadHair Ov014_OpenDialog Ov014_RunCharaMakeScene
+creation_units += Ov014_SendPlayerPalettes Ov014_UpdateCharaMake Ov014_UpdateDialog Ov014_UpdatePlayer
+creation_units += gOv014_CharaMakeSteps gOv014_Menu creation/avatar gOv014_Player
+keyboard_units += creation/keyboard Ov005_GetScrollThumbPosition gOv005_KeyboardSteps
+keyboard_units += gOv005_LetterAt gOv005_LetterDollar gOv005_LetterSpace gOv005_LetterZ
+keyboard_units += gOv005_LetterZero gOv005_TextBack
+vpath gOv005_%.c ../src/overlay005/data
+creation_units += creation/Ov014_CloseDialog creation/Ov014_PulseColours creation/ov014_menu creation/Ov014_InitCharaMake
+
+vpath Ov005_%.c ../src/overlay005
+vpath gOv005_%.c ../src/overlay005
+vpath Ov014_%.c ../src/overlay014
+vpath gOv014_%.c ../src/overlay014
+main_pc += $(creation_units) $(keyboard_units)
+creation_objects = $(foreach t,host win64,$(addprefix $(OUT)/$(t)/,$(addsuffix .o,$(1))))
+$(call creation_objects,$(keyboard_units)): CPPFLAGS += -iquote ../include -include game/ov005_local.h -include pc/display_regs.h
+$(call creation_objects,$(creation_units)): CPPFLAGS += -iquote pc/creation -include pc/creation/game/ov014_core.h -include pc/display_regs.h
