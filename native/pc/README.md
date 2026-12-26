@@ -28,9 +28,15 @@ le défilement et le coût horaire sont exercés sur ces trajets et dans les
 cinq zones. Les durées mesurées sont comparées entre Linux et Wine.
 Elles n’ont pas été synchronisées à une capture de déplacement sur DS.
 Le test du radar observe la demande de changement de hauteur du son,
-sans sortie audio. L’ouverture complète d’une vue dépend de la seconde
-étape Ov011_StartMap. L’entrée directe dans une zone reste regroupée
-avec Ov011_OpenView dans pc/ov011_view.c.
+sans sortie audio.
+
+Le test de scène appelle Ov011_RunMapScene depuis l’étape zéro avec une
+sauvegarde de test au chapitre 1. Deux pressions sur A ouvrent le Centre.
+A, Bas, Bas, A sélectionnent le dortoir. Le test compose les deux écrans
+pendant les mises à jour et vérifie la demande de chambre, la libération
+du chercheur de chemin et le bilan des allocations du groupe 0.
+Linux et Wine sortent au tick 278. Ce test finit avant la chambre.
+La comparaison visuelle de la carte avec la DS reste à faire.
 
 Le chargement de la fenêtre, sa montée, les textes avec ou sans nom et
 les menus sur BG0 et BG3 sont testés séparément. Les tests des noms

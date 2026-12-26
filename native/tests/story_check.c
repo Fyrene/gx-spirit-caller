@@ -15,6 +15,7 @@
 #include "schedule.inc"
 #include "story_code.inc"
 #include "chapters.inc"
+#include "map_scene.inc"
 _Static_assert(sizeof(Instruction) == 12 && sizeof(ScriptWork) == 32, "EUR formats");
 int main(int argc, char **argv) {
     unsigned char bytes[8760];
@@ -91,5 +92,6 @@ int main(int argc, char **argv) {
     duel_free(vm->state.code);
     vm->state.code = NULL;
     REQUIRE(live == duel_live_bytes(0));
+    REQUIRE(!check_map_scene());
     return 0;
 }

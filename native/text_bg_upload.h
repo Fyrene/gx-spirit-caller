@@ -56,12 +56,17 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     unsigned left=b->useArea?b->left:0,top=b->useArea?b->top:0;
     unsigned right=b->useArea?b->right:width,bottom=b->useArea?b->bottom:height;
     if (left>right || right>width || top>bottom || bottom>height) return 0;
-    /* Mode 5 BG2/3 use 256-colour extended tiled maps when bit 7 is clear. */
-    int extended=l>=2 && (word(io)&7)==5;
+    unsigned mode=word(io)&7;
+    /* The loader also stages 4-bit text menus before switching modes. */
+    int extended=bg[8] && ((l>=2 && mode==5) || (l==3 && mode==3));
+    /* GraphicsLoad_LoadBackground splits text rectangles at 32-cell
+     * boundaries. A software destination still has its own 32-cell pitch. */
+    unsigned columns=!output && !extended && (ctrl&0x4000)?2:1;
+    unsigned rows=!output && !extended && (ctrl&0x8000)?2:1;
     if (bg[8]>1 || (extended ? (ctrl&0x80) || !bg[8] : !!(ctrl&BG_256_COLOURS)!=bg[8]) || !width || !height ||
         width>127 || height>127 || width*height*2!=word(bg+12) ||
         /* A tiles-only sheet need not fit a 32x32 screen. */
-        (b->map==0 && (b->x+right-left>32 || b->y+bottom-top>32)) ||
+        (b->map==0 && (b->x+right-left>32*columns || b->y+bottom-top>32*rows)) ||
         b->tileOffset<0 || b->tileOffset%stride || bytes%stride ||
         b->paletteOffset< -1 || (b->useExtendedPalette && !bg[8])) return 0;
     size_t start=pos+28+((width*height*2+3)&~3u);
@@ -73,7 +78,8 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     size_t map=((ctrl>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
     unsigned pal=b->paletteOffset<0?0:b->paletteOffset,base=b->tileOffset/stride;
     unsigned paletteBytes=b->unk20?(unsigned)b->unk20:colors*2;
-    if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit || map+2048>limit ||
+    if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit ||
+        (b->map==0 && !output && map+2048*columns*rows>limit) ||
         paletteBytes>pos-28 || paletteBytes+pal>(b->useExtendedPalette?8192u:512u)) return 0;
     u8 *mem=host_vram+s*0x80000;
 #ifdef GX_DIRECT
@@ -92,7 +98,9 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
         for (unsigned y=top;y<bottom;y++) {
             for (unsigned x=left;x<right;x++) {
                 u16 cell=half(bg+28+2*(y*width+x))+base+(bank<<12);
-                unsigned dst=(b->y+y-top)*32+b->x+x-left;
+                unsigned dx=b->x+x-left,dy=b->y+y-top;
+                unsigned block=(dy/32)*columns+dx/32;
+                unsigned dst=block*1024+(dy%32)*32+dx%32;
                 if (output) output[dst]=cell;
                 else memcpy(mem+map+2*dst,&cell,2);
             }

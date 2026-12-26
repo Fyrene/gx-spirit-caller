@@ -75,7 +75,7 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
     size_t mask = pc_bg_length(engine) - 1;
     unsigned control = half(io + 8 + layer * 2);
     unsigned map = ((control >> 8) & 31) * 2048, tiles = ((control >> 2) & 15) * 16384;
-    int affine = layer >= 2 && (display & 7) == 5;
+    int affine = (layer >= 2 && (display & 7) == 5) || (layer == 3 && (display & 7) == 3);
     int wide = affine || ((control & 128) != 0);
     int size = control >> 14;
     int w = affine ? 128 << size : 256 << (size & 1);
@@ -215,7 +215,7 @@ static int scan(PcScreen *out, PcSurface *geometry) {
     int engine = !geometry;
     const Byte *io = host_io + engine * 4096;
     unsigned display = word(io);
-    if ((display & 7) != 0 && (display & 7) != 5)
+    if ((display & 7) != 0 && (display & 7) != 3 && (display & 7) != 5)
         return 0;
     if (display & 0x8000) /* OBJ window needs its own coverage pass. */
         return 0;
