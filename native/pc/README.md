@@ -296,16 +296,18 @@ des structures ou des signatures.
 | 243d39369 | 890 | 181 |
 | f4751ff71 | 1 211 | 170 |
 | eb100e686 | 1 258 | 164 |
+| 06744ddc0 | 1 461 | 189 |
+| b1ef2e508 | 1 487 | 168 |
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 180 externes sur Linux et 181 sur PE.
-Les deux éditeurs de liens signalent les mêmes 164 absences du jeu.
+À la dernière étape, nm relève 184 externes sur Linux et 185 sur PE.
+Les deux éditeurs de liens signalent les mêmes 168 absences du jeu.
 Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (70), l’affichage du duel (45), le stockage (18), les scripts
+le moteur (78), l’affichage du duel (45), le stockage (14), les scripts
 (8), les services (9), les graphismes (6), le texte (4) et le son (4).
 Le regroupement par préfixe est indicatif. Certaines fonctions de l’IA
 figurent dans la plage de l’affichage. Depuis 7ded957a8, 82 symboles
-ont été résolus et 60 autres sont devenus nécessaires.
+ont été résolus et 64 autres sont devenus nécessaires.
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -323,8 +325,8 @@ Aucun tour jouable ni aucune attaque en partie ne sont validés.
 
 ### Combat et choix de cartes
 
-À eb100e686, l’archive de 1 311 objets contient 802 unités originales
-d’overlay, 87 de main, 420 du port C et deux objets de stockage.
+À b1ef2e508, l’archive de 1 536 objets contient 824 unités originales
+d’overlay, 87 de main, 623 du port C et deux objets de stockage.
 Les tests C utilisent les mêmes objets. Ils exercent les filtres de
 cible et de sacrifice, le changement de copie ou de compteur, l’attaque
 directe dans le contrôle des participants, deux enregistrements de dégâts
@@ -335,7 +337,7 @@ et 02259ac0 vérifient la sélection de la copie et du joueur.
 
 Le contrôle EUR compare les 25 entrées de combat et d’IA, les deux
 filtres, les neuf petites entrées IA, les 391 entrées de listes, les
-276 de 022c9ad0 et les 27 invocations spéciales avec leurs 54 rappels.
+615 des tables 022c9038, 022c9250, 022c9508 et 022c9ad0 et les 27 invocations spéciales avec leurs 54 rappels.
 Il contrôle les tables sources, sans conclure que chaque branche
 est exécutable. Pour les listes, Clang vérifie les 234 définitions
 void(int,int,int). Dix sont compilées depuis les sources DS, 188
@@ -359,14 +361,26 @@ directes puis aux fournisseurs uniques. Elle exclut les routines du
 runtime reconnues. Les objets directs découverts par des chemins
 hypothétiques peuvent donc être plus nombreux que dans la liaison réelle.
 
-À eb100e686, cette projection atteint 1 295 objets directs, 2 670
-candidats dont 945 sans alerte recensée et 203 noms sans résolution
-unique. Pour 022c9ad0, sur 104 gestionnaires, un est déjà fourni, 29
-sont sans alerte, 73 nécessitent un examen et un manque à l’inventaire.
-Il faut vérifier les contrats de rappel, en particulier le nombre
-d’arguments et les entiers qui désignent des adresses, avant liaison.
-Viennent ensuite les tables d’effets, le stockage des menus, les scripts
-et les services matériels. Refaire le relevé après chaque lot.
+À b1ef2e508, cette projection atteint 1 520 objets directs, 2 449
+candidats dont 862 sans alerte recensée et 198 noms sans résolution
+unique. Le relevé trouve les 234 gestionnaires de listes et les 104
+de la table 022c9ad0. Les quatre tables de décision de l’IA totalisent
+192 gestionnaires distincts. Le lecteur 02297158 passe une carte et un
+second argument nul. Les adaptateurs de pc/ai sont réservés à ce
+contrat. 161 incluent directement leur unité C d’origine. Les tests
+couvrent notamment le décompte des noms équivalents, le seuil de 500
+points de vie, les deux modes de Shifting Shadows et les limites de deck.
+Le sélecteur 0228c864 ne tire aucun nombre aléatoire avec zéro ou une
+cible. Le test à deux cibles vérifie la graine après un seul tirage et
+le choix selon les scores de 0228d95c. Ces tests isolés ne démontrent
+pas l’exécution des 192 gestionnaires dans un duel.
+
+Les quatre tables d’effets regroupent 1 706 enregistrements EUR de
+24 octets. Les cinq rôles demandent respectivement 608 résolutions,
+189 filtres, 500 contrôles d’activation, 125 débuts et 74 choix distincts.
+La recherche 02257464 et ses lecteurs doivent partager les mêmes champs
+sur x64. Les entiers du second argument de plusieurs gestionnaires
+restent à distinguer des pointeurs de carte avant leur raccordement.
 
 ### Essai de migration hors compilation
 
