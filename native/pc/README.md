@@ -1073,3 +1073,13 @@ EUR. Avec les deux paramètres EUR, le banc observe 319 dessins pour
 Les compteurs 9 à 23 correspondent sur les deux écrans dans cet essai.
 Le premier écart subsiste à 6, avec 4 449 pixels en haut. La position des
 cartes et le rythme des transferts ne sont pas encore fidèles.
+
+Le rasteriseur calcule la couverture sur une grille de 1/16 de pixel,
+échantillonne les positions entières et arrondit la composante de couleur
+interpolée. Le test raster_grid.inc utilise un quadrilatère indépendant,
+neuf décalages et un dégradé rouge. Sur le haut des deux séries précédentes
+à cadence native, le total de pixels différents descend de 10 370 696
+à 8 622 072 (graine native) et de 10 034 207 à 7 916 777 (graine EUR).
+Avec les deux paramètres EUR, il descend de 8 661 773 à 6 262 904.
+Les totaux du bas restent inchangés. Les cartes en main posent encore
+problème, notamment au compteur 300.

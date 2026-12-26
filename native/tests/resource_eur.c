@@ -1479,6 +1479,7 @@ static int check_menu_update(void);
 #include "duel_entry.inc"
 #include "opening_pixels.inc"
 #include "display_layers.inc"
+#include "raster_grid.inc"
 int main(int argc, char **argv) {
     CHECK((argc == 4 || argc == 5 || argc == 6) && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
@@ -1488,6 +1489,7 @@ int main(int argc, char **argv) {
         return check_duel_entry(argv[4]);
     CHECK(!check_display_layers());
     CHECK(!check_sound());
+    CHECK(!check_raster_grid());
     CHECK(!check_font());
     FILE *rom = fopen(argv[1], "rb");
     CHECK(rom && exercise_card_tables());

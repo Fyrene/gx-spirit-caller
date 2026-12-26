@@ -92,7 +92,7 @@ static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p) {
     PcTexel *dst = &s->pixel[y][x];
     unsigned rgb = 0;
     for (int k = 0; k < 3; k++) {
-        unsigned c = (unsigned)fmin(31, fmax(0, p.val[R + k] * w));
+        unsigned c = (unsigned)fmin(31, fmax(0, round(p.val[R + k] * w)));
         unsigned tex = ch(sample.rgb555, k);
         unsigned value = ((c + 1) * (tex + 1) - 1) >> 5;
         if (alpha < 31 && dst->alpha && (pass->frame->display & 8))
@@ -147,8 +147,10 @@ static int face(void *context, const PcFace *f) {
         for (int j = 0; j < CHANNELS; j++)
             p[j] *= inv;
         p[W] = inv;
-        p[X] = left + (p[X] + 1) * width / 2;
-        p[Y] = 192 - bottom - (p[Y] + 1) * height / 2;
+        /* Project to the 1/16-pixel grid before edge setup. Sample at
+         * integer scan positions with the right and bottom edges open. */
+        p[X] = floor((left + (p[X] + 1) * width / 2) * 16) / 16;
+        p[Y] = floor((192 - bottom - (p[Y] + 1) * height / 2) * 16) / 16;
         ymin = fmin(ymin, p[Y]);
         ymax = fmax(ymax, p[Y]);
     }
@@ -158,15 +160,15 @@ static int face(void *context, const PcFace *f) {
     }
     if (!area || !(f->polygon & (area < 0 ? 128 : 64)))
         return 1;
-    for (int y = (int)fmax(0, ceil(ymin - .5)); y < 192 && y + .5 < ymax; y++) {
+    for (int y = (int)fmax(0, ceil(ymin)); y < 192 && y < ymax; y++) {
         Point l = {0}, r = {0};
         l.val[X] = 1e9;
         r.val[X] = -1e9;
         for (int i = 0; i < n; i++) {
             Point p = a[i], q = a[(i + 1) % n];
-            if ((p.val[Y] <= y + .5) == (q.val[Y] <= y + .5))
+            if ((p.val[Y] <= y) == (q.val[Y] <= y))
                 continue;
-            Point h = mix(p, q, (y + .5 - p.val[Y]) / (q.val[Y] - p.val[Y]));
+            Point h = mix(p, q, (y - p.val[Y]) / (q.val[Y] - p.val[Y]));
             if (h.val[X] < l.val[X])
                 l = h;
             if (h.val[X] > r.val[X])
@@ -174,8 +176,8 @@ static int face(void *context, const PcFace *f) {
         }
         if (l.val[X] >= r.val[X])
             continue;
-        for (int x = (int)fmax(0, ceil(l.val[X] - .5)); x < 256 && x + .5 < r.val[X]; x++) {
-            Point p = mix(l, r, (x + .5 - l.val[X]) / (r.val[X] - l.val[X]));
+        for (int x = (int)fmax(0, ceil(l.val[X])); x < 256 && x < r.val[X]; x++) {
+            Point p = mix(l, r, (x - l.val[X]) / (r.val[X] - l.val[X]));
             if (!fragment(pass, f, x, y, p))
                 return 0;
         }
