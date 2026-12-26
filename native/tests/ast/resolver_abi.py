@@ -62,6 +62,8 @@ def audit(target, names, chain):
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
+    func_ov002_021d873c func_ov002_021e7584 func_ov002_0226ad24
+    func_ov002_0226afd0 func_ov002_0226b1b4 func_ov002_0226b298
     Ov002_QueueMoveCopyToSlotWithEffects func_ov002_021afba0
     func_ov002_0226b274 func_ov002_0226ada4 func_ov002_0226b13c
     Ov002_QueueSwapDecksAndGraves func_ov002_0227b960 func_ov002_02290c9c
@@ -107,6 +109,7 @@ def audit(target, names, chain):
                'gOv002_BattleSides': bss['gOv002_Battle'] + 44,
                'gOv002_Battle': bss['gOv002_BattleSides'] - 44,
                'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
+               'data_ov002_022d0f0c': duel + 0x1da0,
                'data_ov002_022ce588': bss['data_ov002_022ce288'] + 32 * 24,
                'data_ov002_022ce088': bss['data_ov002_022cdc78'] + 0x410,
                'data_ov002_022cd300': bss['data_ov002_022cd31c'] - 0x1c,
@@ -133,6 +136,12 @@ def audit(target, names, chain):
             continue
         if name == 'abort' and not providers[name]:
             continue  # Checked below against the C runtime prototype.
+        if name == 'memcpy' and not providers[name]:
+            # GCC lowers the halfword staging loop to libc at -O2.
+            sources = {source(obj) for obj in callers if name in uses[obj]}
+            if sources != {Path('../src/overlay002/func_ov002_0226b1b4.c')}:
+                raise ValueError((target, name, sources))
+            continue
         if len(providers[name]) != 1:
             raise ValueError((target, name, providers[name]))
         obj, = providers[name]
@@ -153,6 +162,8 @@ def audit(target, names, chain):
             raise ValueError((target, name, 'bad adapter'))
         if 'abort' in uses[obj] and unit.get('abort') != ('declare', 'void'):
             raise ValueError((target, name, 'bad abort declaration'))
+        if 'memcpy' in uses[obj] and 'memcpy' in unit:
+            raise ValueError((target, name, 'unexpected explicit memcpy in unoptimized IR'))
         for fn in sorted(uses[obj] & owners.keys()):
             declaration = unit.get(fn)
             definition = ir[owners[fn]].get(fn)

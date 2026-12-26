@@ -1403,7 +1403,17 @@ notamment une copie suspendue de Fire Darts avec trois réponses préparées
 et 1 100 dégâts. Le test de Royal Tribute applique les indicateurs
 d’ouverture de main en conservant la file pour inspecter les commandes.
 
-Les 506 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le seizième lot ajoute 31 résolveurs pour 156 entrées. Les messages de
+choix distinguent les indices du dictionnaire EUR des chaînes natives.
+Le filtre 021e7584 exclut les cases déjà sélectionnées. Les commandes de
+déplacement conservent le pointeur du déclencheur et le masque des cases.
+Le test resolver_prompts.inc reprend Painful Choice après le classement
+des cinq cartes. Il contrôle le destinataire, les six valeurs transmises
+et la conservation de la valeur suivante. Il vérifie aussi la réponse
+unique de D.D. Designator, la reprise de Last Will et les trois drapeaux
+du maillon précédent pour Solemn Judgment.
+
+Les 537 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

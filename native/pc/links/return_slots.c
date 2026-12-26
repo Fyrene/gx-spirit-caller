@@ -36,3 +36,13 @@ void func_ov002_021deb28(int player, int slot) {
     PcTrigger cost = {.side = player};
     Ov002_TributeSlot(&cost, player, slot);
 }
+
+int Ov002_SendSlotToGrave(PcTrigger *self, int player, int slot) {
+    u32 mask = 1u << (slot + player * 16);
+    return (Ov002_SendSlotsToGrave(self, mask) & mask) != 0;
+}
+
+int func_ov002_021ded54(PcTrigger *self, int player, int slot, int other, int dest) {
+    u32 mask = 1u << (slot + player * 16);
+    return (pc_move_trigger_slots(self, mask, dest, player != other ? 0x40000 : 0) & mask) != 0;
+}

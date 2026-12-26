@@ -15,6 +15,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_slot_moves.inc"
 #include "resolver_hand_filter.inc"
 #include "resolver_discard.inc"
+#include "resolver_prompts.inc"
 
 int check_resolver_forward(void) {
     static const struct ResolverCase { u16 id, mode; } cases[] = {
@@ -71,7 +72,16 @@ int check_resolver_forward(void) {
         {0x164a,1},{0x14ef,1},{0x16c4,3},{0x1774,2},{0x17bc,3},{0x1a02,3},
         {0x183e,0},{0x1935,0}
     };
-    const unsigned total = fifth + sizeof discards / sizeof *discards;
+    const unsigned sixth = fifth + sizeof discards / sizeof *discards;
+    static const struct ResolverCase prompts[] = {
+        {0x1544,2},{0x137f,0},{0x1a80,1},{0x153f,1},{0x132f,0},{0x159a,0},
+        {0x1979,0},{0x1436,3},{0x18e0,1},{0x1938,1},{0x15e8,0},{0x1769,0},
+        {0x16d3,0},{0x1581,0},{0x1315,2},{0x1513,0},{0x1519,1},{0x13f5,2},
+        {0x140a,0},{0x16df,0},{0x1b44,2},{0x19c0,1},{0x0fee,0},{0x1a18,0},
+        {0x143c,0},{0x15cf,3},{0x15d3,3},{0x15b0,3},{0x12fd,0},{0x12fb,0},
+        {0x15b8,2}
+    };
+    const unsigned total = sixth + sizeof prompts / sizeof *prompts;
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -90,7 +100,8 @@ int check_resolver_forward(void) {
                 i < second ? transfers[i - first] :
                 i < third ? fields[i - second] :
                 i < fourth ? moves[i - third] :
-                i < fifth ? choices[i - fourth] : discards[i - fifth];
+                i < fifth ? choices[i - fourth] :
+                i < sixth ? discards[i - fifth] : prompts[i - sixth];
             unsigned id = item.id;
             memset(d, 0, sizeof *d);
             memset(events, 0, sizeof *events);
@@ -111,7 +122,8 @@ int check_resolver_forward(void) {
                 PcTrigger *old_owner = pc_swap_list_owner(t);
                 int failed = i < third ? check_field_filter(t, prev) :
                     i < fourth ? check_moves(t, prev) :
-                    i < fifth ? check_hand_filter(t, prev) : check_discard(t, prev);
+                    i < fifth ? check_hand_filter(t, prev) :
+                    i < sixth ? check_discard(t, prev) : check_prompts(t, prev);
                 if (failed) fprintf(stderr, "effect %04x side %u\n", id, side);
                 REQUIRE(!failed);
                 pc_swap_list_owner(old_owner);
@@ -195,7 +207,7 @@ int check_resolver_forward(void) {
     *menu = old_menu;
     *slider = old_slider;
     data_ov002_022cd300 = selection;
-    puts("EUR forwarding, transfers, filters, moves and discards: 200 effects, 201 cases, both sides OK");
+    puts("EUR forwarding, transfers, filters, moves, discards and prompts: 231 effects, 232 cases, both sides OK");
     return 0;
 }
 #undef REQUIRE
