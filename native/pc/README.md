@@ -321,6 +321,13 @@ des structures ou des signatures.
 | 6b528c448 | 2 652 | 49 |
 | 921fb220b | 2 656 | 48 |
 | 05114e323 | 2 658 | 47 |
+| 1b684828e | 2 661 | 46 |
+| d70c76e0b | 2 664 | 45 |
+| e8ddfbcf4 | 2 665 | 44 |
+| 06c9d8011 | 2 678 | 43 |
+| cbfc23263 | 2 679 | 73 |
+| a1e7df4cc | 2 680 | 67 |
+| 2935f457a | 2 685 | 61 |
 
 
 Le relevé initial de 174 comptait aussi les références au runtime.
@@ -572,7 +579,7 @@ Les vues de métadonnées de sprites empruntent la mémoire du fichier.
 ### Scripts et ouverture du duel en C direct
 
 La commande script_pack.py prépare uniquement build/pc-scripts.bin
-depuis la ROM privée. Ce fichier de 150 664 octets reste local. Le lecteur
+depuis la ROM privée. Ce fichier de 150 712 octets reste local. Le lecteur
 C valide le CRC, les 3 550 sites de relocalisation et les bornes des
 tables avant de publier les références. Les 81 emplacements correspondent
 aux deux scripts initiaux, aux 78 références d’effets dont deux vides et
@@ -587,9 +594,22 @@ les deux moteurs, initialisent les matrices et vérifient la réutilisation
 des 112 objets de carte et la libération des six canaux. Le passage complet
 à la vue 3D dépend encore des gestionnaires de scripts.
 
-À 05114e323 la liaison de 0229a98c manque de 47 fournisseurs sur les deux
-cibles. Depuis 7ded957a8, 153 des 186 absences initiales ont disparu et
-14 nouvelles sont apparues. La compilation directe produit pc-check.exe,
+Le paquet GXS2 ajoute 48 octets de données d’éclairage. Régénérer le
+paquet privé avec la commande ci-dessus pour remplacer la première version.
+L’interpréteur atteint la commande 0x42 après 35 mises à jour dans le
+test de temporisation. Trois scripts EUR (24, 68, 70) exercent la luminosité.
+Les tests de déplacement partagent le même code entre les cartes et les
+deux moteurs d’écran. Ils vérifient aussi les fenêtres et les mélanges.
+La file de textures passe 130 cycles de chargement et libération.
+Les contrôles du dessin 3D portent sur les rappels et les matrices de la
+hiérarchie des objets. Le rendu des pixels reste à vérifier.
+
+À cbfc23263, les tables de commandes et de gestion des objets exposent
+les dépendances individuelles de chaque gestionnaire. Cette mesure plus
+fine explique la hausse du nombre de symboles manquants.
+À 2935f457a la liaison de 0229a98c manque de 61 fournisseurs sur les deux
+cibles. Depuis 7ded957a8, 159 des 186 absences initiales ont disparu et
+34 nouvelles sont apparues. La compilation directe produit pc-check.exe,
 un exécutable de tests. Le jeu complet et le premier tour jouable restent
 à valider. Les sept séquences visuelles exactes sur chaque cible datent du
 parcours mixte de a33c25e6d, qui s’arrête avant la boucle de duel.
