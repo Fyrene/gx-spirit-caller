@@ -17,3 +17,4 @@ int Ov002_ResolveGrandConvergence(PcTrigger *);
 int Ov002_ResolveBlastHeldByATribute(PcTrigger *);
 int Ov002_DealEffectDamage(PcTrigger *, int, int);
 int func_ov002_022157e4(PcTrigger *);
+int func_ov002_021d5a08(PcTrigger *, int, int, u16, u16, u16);

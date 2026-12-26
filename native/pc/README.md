@@ -1266,6 +1266,11 @@ commande, par exemple un index de carte périmé. Cela ne valide pas
 tous les effets en jeu. Le deuxième lot ajoute 30 résolveurs associés à
 59 entrées. Le test resolver_steps.inc contrôle les deux camps et plusieurs
 reprises après une demande de dé, un parcours de cimetière et un mélange.
+Le troisième lot raccorde 30 résolveurs, soit 44 entrées, et 16 fonctions
+partagées. Les deux effets de dé et deux effets de combat utilisent le
+même fournisseur de modification des caractéristiques. Le test
+resolver_moves.inc couvre notamment quatre chemins du cimetière vers
+le deck, la présentation de la première carte et les requêtes de choix.
 Pour rejouer les contrôles depuis native après
 les deux builds, avec ZIG et les ressources privées déjà configurés :
 

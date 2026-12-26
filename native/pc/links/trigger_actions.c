@@ -51,8 +51,8 @@ extern void Ov002_QueueCommand(u16, u16, u16, u16);
 extern void func_ov002_0226b258(int, int);
 
 /* 021d5a08 uses the same protection descriptor as position changes. */
-static int func_ov002_021d5a08(PcTrigger *self, int player, int slot,
-                               u16 id, u16 kind, u16 amount) {
+int func_ov002_021d5a08(PcTrigger *self, int player, int slot,
+                        u16 id, u16 kind, u16 amount) {
     ProtectionCard card = {.f0 = self->id, .flag0 = self->side, .field = self->slot};
     if (func_ov002_021c1e44(&card, player, slot))
         return 0;

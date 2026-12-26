@@ -41,18 +41,36 @@ def audit(target, names):
     objects = sorted(str(p) for p in base.rglob('*.o') if p.name in members)
     providers, uses = read_objects(objects)
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
+    support = """
+    Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
+    Ov002_QueueMoveCopyGraveToDeck Ov002_QueueRemoveFromPlayByDeckCopy
+    Ov002_QueueShowTargetAtDeckTop Ov002_QueueSwapSlots
+    func_ov002_021ae680 func_ov002_021d8840 func_ov002_0226af94 func_ov002_0226aff0
+    func_ov002_0226b0b0 func_ov002_0226b0f0 func_ov002_0226b11c
+    func_ov002_0226b194 func_ov002_0226b204
+    """.split()
+    helpers = {str(base/(name+'.o')) for name in support}
+    if not helpers.issubset(objects):
+        raise ValueError('resolver helper not built in ' + target)
     if not selected.issubset(objects):
         raise ValueError('registry not built in ' + target)
     symbols = subprocess.check_output(['nm', '-g', '-P', base/'duel_storage.o'], text=True)
     bss = {s[0]: int(s[2], 16) for s in map(str.split, symbols.splitlines()) if s[1] == 'B'}
     duel = bss['data_ov002_022cf16c']
     aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
+               'data_ov002_022cdc78': bss['data_ov002_022ce288'] - 0x610,
+               'data_ov002_022cdc88': bss['data_ov002_022ce288'] - 0x600,
+               'data_ov002_022cf26c': duel + 0x100, 'data_ov002_022cf288': duel + 0x11c,
+               'data_ov002_022d0e6c': duel + 0x1d00,
+               'data_ov002_022cd42c': bss['gOv002_Battle'] + 56,
+               'gOv002_Battle': bss['gOv002_BattleSides'] - 44,
                'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
                'data_ov002_022cf1a4': duel + 0x38, 'data_ov002_022cf1a8': duel + 0x3c,
                'data_ov002_022cf16c': duel, 'data_ov002_022cf178': duel + 12,
                'data_ov002_022cf17c': duel + 16, 'data_ov002_022d016c': duel + 0x1000}
-    needs = set().union(*(uses[obj] for obj in selected))
-    paths = {source(obj) for obj in selected}
+    callers = selected | helpers
+    needs = set().union(*(uses[obj] for obj in callers))
+    paths = {source(obj) for obj in callers}
     owners = {}
     for name in needs:
         if name.startswith(('__stack_chk_', '__imp_')):
@@ -62,7 +80,7 @@ def audit(target, names):
         if len(providers[name]) != 1:
             raise ValueError((target, name, providers[name]))
         obj, = providers[name]
-        if name.startswith('data_ov002_'):
+        if name.startswith(('data_ov002_', 'gOv002_')):
             if name not in aliases or bss.get(name) != aliases[name]:
                 raise ValueError((target, name, 'unchecked data layout'))
             continue
@@ -71,10 +89,10 @@ def audit(target, names):
     with ThreadPoolExecutor(3) as pool:
         ir = dict(zip(sorted(paths), pool.map(lambda p: signatures(p, target), sorted(paths))))
     count = 0
-    for obj in sorted(selected):
+    for obj in sorted(callers):
         unit = ir[source(obj)]
         name = Path(obj).stem
-        if unit.get('pc_call_' + name) != ('define', 'i32', 'ptr'):
+        if obj in selected and unit.get('pc_call_' + name) != ('define', 'i32', 'ptr'):
             raise ValueError((target, name, 'bad adapter'))
         if 'abort' in uses[obj] and unit.get('abort') != ('declare', 'void'):
             raise ValueError((target, name, 'bad abort declaration'))
@@ -84,7 +102,8 @@ def audit(target, names):
             if not declaration or not definition or definition[0] != 'define' or declaration[1:] != definition[1:]:
                 raise ValueError((target, name, fn, declaration, definition))
             count += 1
-    print(target, len(names), 'adapters,', len(owners), 'providers,', count, 'call boundaries')
+    print(target, len(names), 'adapters,', len(helpers), 'helpers,',
+          len(owners), 'providers,', count, 'call boundaries')
 
 
 if __name__ == '__main__':
