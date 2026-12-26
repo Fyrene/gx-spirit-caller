@@ -41,3 +41,7 @@ int replay_map(const char *keys) {
     REQUIRE(!trace || !fclose(trace));
     return 0;
 }
+
+#define CHECK REQUIRE
+#include "save_script.inc"
+#undef CHECK

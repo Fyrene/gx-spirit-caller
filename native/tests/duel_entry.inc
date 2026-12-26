@@ -25,6 +25,7 @@ extern int Card_GetAttack(int), Card_GetDefence(int);
 #include "janken_route.inc"
 #include "continue.inc"
 
+extern int check_save_script(const char *file);
 extern int replay_map(const char *keys);
 /* Recorded handoff from RPS, outside the game. Only button pulses after
  * startup. No command, AI response, seed correction or board edit. */
@@ -50,6 +51,8 @@ static int check_duel_entry(const char *path) {
     if (defeat && !held)
         fail_voice = 1;
     CHECK(pc_begin_duel(observer()));
+    if (getenv("GX_TEST_SAVE_SCRIPT"))
+        return check_save_script(getenv("GX_TEST_SAVE_SCRIPT"));
     if (getenv("GX_MAP_KEYS"))
         CHECK(!replay_map(getenv("GX_MAP_KEYS")));
     const int request = getenv("GX_TEST_JANKEN") != NULL;

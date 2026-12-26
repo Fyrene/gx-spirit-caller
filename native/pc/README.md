@@ -1739,3 +1739,11 @@ puis vérifie la rotation des huit blocs, le repli après corruption et le
 refus d'une image sans copie valide. Les 584 octets après la structure
 de scène sont conservés à la lecture. Cette vérification ne couvre pas
 l'ouverture du menu en campagne ni la comparaison avec une écriture DS.
+
+Avec ROM défini et les ressources privées préparées dans build, lancer
+`bash tests/save_script.sh`. Le test isolé charge BSC/SYSMSG_SAVE.bysc
+avec les fenêtres partagées de la carte. A confirme et B annule. Les deux
+exécutables comparent leurs fichiers après chaque scénario. L'écriture
+doit avoir lieu pendant SaveGame à l'instruction 29, entre les deux
+changements de SetFold. Le test rouvre le fichier en lecture seule.
+La référence DS de cette séquence reste à mesurer.

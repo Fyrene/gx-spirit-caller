@@ -10,6 +10,7 @@ extern int Ov000_CmdDrawText(int *), Ov000_CmdBustupSet(int *), Ov000_CmdBustupE
 extern int Ov000_CmdName(int *), Ov000_CmdNameIdx(int *), Ov000_CmdSelect(int *);
 extern int Ov000_CmdWaitText(void), Ov000_CmdWaitSelect(void), Ov000_CmdGetSelResult(void);
 extern int Ov000_CmdSaveGame(void), Ov000_CmdGetWriteError(void);
+extern int Ov000_CmdSetFold(int *);
 
 static int wait_text(int *args) { (void)args; return Ov000_CmdWaitText(); }
 static int wait_select(int *args) { (void)args; return Ov000_CmdWaitSelect(); }
@@ -25,7 +26,7 @@ CommandName gOv000_CommandNames[COMMANDS] = {
     [5] = {"BustupMove", 4}, [6] = {"WaitMove", 1},
     [7] = {"Name", 2}, [8] = {"NameIdx", 2}, [9] = {"Select", 3},
     [10] = {"WaitSelect", 0}, [11] = {"GetSelResult", 0},
-    [16] = {"SaveGame", 0}, [18] = {"GetWriteError", 0},
+    [16] = {"SaveGame", 0}, [17] = {"SetFold", 1}, [18] = {"GetWriteError", 0},
     [38] = {"SetFlag", 2}, [39] = {"GetFlag", 1}, [45] = {"SetNextMode", 1}
 };
 StoryCommand pc_story_command(int index) {
@@ -35,7 +36,7 @@ StoryCommand pc_story_command(int index) {
         [5] = Ov000_CmdBustupMove, [6] = Ov000_CmdWaitMove,
         [7] = Ov000_CmdName, [8] = Ov000_CmdNameIdx, [9] = Ov000_CmdSelect,
         [10] = wait_select, [11] = selection,
-        [16] = save_game, [18] = save_status,
+        [16] = save_game, [17] = Ov000_CmdSetFold, [18] = save_status,
         [38] = Ov000_CmdSetFlag, [39] = Ov000_CmdGetFlag, [45] = Ov000_CmdSetNextMode
     };
     if ((unsigned)index >= COMMANDS || !calls[index]) {

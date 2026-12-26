@@ -25,3 +25,9 @@ int Ov000_CmdSaveGame(void) {
     script->state.isSaved = Save_Write();
     return 1;
 }
+
+/* gSaveState word zero is a flag used by Main_RunLoop on lid closure.
+ * Keep it independent of the persistent player image. */
+static int sleep_disabled;
+void Sleep_SetDisabled(int value) { sleep_disabled = value; }
+int Sleep_IsDisabled(void) { return sleep_disabled; }
