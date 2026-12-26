@@ -6,6 +6,16 @@
 #include "game/ov000_core.h"
 #include "cell_set.h"
 
+/* FX in scene2d.h shifts a signed integer, including negative screen
+ * coordinates. Use the low 32 bits of the fixed-point product. */
+#undef FX
+#define FX(value) ((int)((u32)(value) * 4096u))
+extern int Ov000_InitPortraits(void);
+extern void Ov000_UpdateWindow(void);
+extern void Ov000_UpdatePortraits(void);
+extern void Ov000_DropRestOfText(void);
+extern void Ov000_SetPortraitsTalking(int portraits, int talking);
+
 typedef long long s64;
 #define FX_MUL(a, b) ((int)(((s64)(a) * (b) + 0x800) >> 12))
 extern int func_0208bfa8(int a, int b);         /* a / b with 12 fraction bits */
@@ -72,12 +82,7 @@ extern void Ov000_HsvToRgb(int *r, int *g, int *b, int h, int s, int v);
 /* Registers of the windows and of the effects of the planes */
 #define BLDCNT_EFFECT 0xc0          /* 0x80 and 0xc0 change the brightness */
 #define BLDCNT_BLEND 0x40
-#define REG_WIN1H (*(volatile u16 *)0x04000042)
-#define REG_WIN1V (*(volatile u16 *)0x04000046)
-#define REG_BLDALPHA (*(volatile u16 *)0x04000052)
-#define REG_DB_WIN1H (*(volatile u16 *)0x04001042)
-#define REG_DB_WIN1V (*(volatile u16 *)0x04001046)
-#define REG_DB_BLDALPHA (*(volatile u16 *)0x04001052)
+#include "display_regs.h"
 
 /* The two screens. Nothing here sets up the windows: Ov000_InitScreens clears them. */
 typedef struct {
@@ -121,11 +126,8 @@ typedef struct {
 } Screens;                          /* 0x5c bytes */
 extern Screens gOv000_Screens;
 /* Two parts of it that have a label of their own: the fade, and the states from `windows` on. */
-extern Fade gOv000_Fade;
-extern struct {
-    ScreenWindow windows[2];
-    int unk18[5];
-} data_ov000_021c7540[2];
+#define gOv000_Fade (gOv000_Screens.fade)
+#define data_ov000_021c7540 (gOv000_Screens.states)
 extern void Ov000_WriteScreenWindow(int screen, int window, int inside, int outside);
 extern void Ov000_WriteWindowMode(int screen, int mode);
 extern void Ov000_StopBrightnessEffect(int screen);
@@ -654,16 +656,16 @@ typedef struct {
 } Story;                            /* 0x2b4 bytes */
 extern Story gOv000_Story;
 /* Parts of it that have a label of their own */
-extern Background data_ov000_021c7594;
-extern StoryWindow data_ov000_021c75c4;
-extern CellBank *data_ov000_021c75c8;               /* window.iconCells */
-extern CellAnimation *data_ov000_021c75cc[ICONS];           /* window.icons */
-extern CellAnimation *data_ov000_021c7604[2];       /* window.cursors */
-extern CellAnimation *data_ov000_021c760c[WINDOW_BUTTONS];      /* window.buttons */
-extern Label data_ov000_021c763c;                   /* window.label */
-extern char data_ov000_021c7660[];                  /* window.choicesCopy */
-extern Ov000Button data_ov000_021c7718[BACK_BUTTONS];       /* window.backButton */
-extern TextState data_ov000_021c7770;               /* window.textState */
+#define data_ov000_021c7594 (gOv000_Story.background)
+#define data_ov000_021c75c4 (gOv000_Story.window)
+#define data_ov000_021c75c8 (gOv000_Story.window.iconCells)
+#define data_ov000_021c75cc (gOv000_Story.window.icons)
+#define data_ov000_021c7604 (gOv000_Story.window.cursors)
+#define data_ov000_021c760c (gOv000_Story.window.buttons)
+#define data_ov000_021c763c (gOv000_Story.window.label)
+#define data_ov000_021c7660 (gOv000_Story.window.choicesCopy)
+#define data_ov000_021c7718 (gOv000_Story.window.backButton)
+#define data_ov000_021c7770 (gOv000_Story.window.textState)
 /* Where the letters are in the layer when textTiles is 0 */
 #define NAME_TILES 0x20
 #define TEXT_TILES 0x4a0

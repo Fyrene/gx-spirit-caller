@@ -24,3 +24,6 @@ StoryCommand pc_story_command(int index) {
     }
     return calls[index];
 }
+
+Story gOv000_Story;
+Screens gOv000_Screens;

@@ -76,6 +76,12 @@ extern unsigned char host_io[0x2000];
 #define REG_SWAP_BUFFERS (*(volatile u32 *)(host_io+1344))
 #undef REG_VIEWPORT
 #define REG_VIEWPORT (*(volatile u32 *)(host_io+1408))
+#define REG_WIN1H (*(volatile u16 *)(host_io+0x42))
+#define REG_WIN1V (*(volatile u16 *)(host_io+0x46))
+#define REG_BLDALPHA (*(volatile u16 *)(host_io+0x52))
+#define REG_DB_WIN1H (*(volatile u16 *)(host_io+0x1042))
+#define REG_DB_WIN1V (*(volatile u16 *)(host_io+0x1046))
+#define REG_DB_BLDALPHA (*(volatile u16 *)(host_io+0x1052))
 
 /* Host backing for 2D scene memory after game/scene2d.h. */
 #include "bg_banks.h"

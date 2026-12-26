@@ -27,6 +27,8 @@ int main(int argc, char **argv) {
     vm->state.code = File_Load("BSC/U69_S0000_FASTINP.bysc", 4, 0);
     REQUIRE(duel_block_length(vm->state.code) == 59 * sizeof(Instruction));
     Portrait *p = gOv000_Portraits;
+    REQUIRE(Ov000_InitPortraits());
+    SpriteList_Create(2);
     memcpy(&p->pictureOffset, bytes + 8720, 8 * sizeof(int));
     memcpy(&p->flags, bytes + 8752, 4);
     memcpy((char *)p + offsetof(Portrait, flags) + 4, bytes + 8756, 4);
@@ -37,13 +39,35 @@ int main(int argc, char **argv) {
     for (int tick = 43372; !Ov000_IsScriptDone(); tick++) {
         REQUIRE(tick < 43410 && Ov000_GetScript() && !Ov000_IsScriptPaused());
         Ov000_StepScript();
-        Ov000_UpdatePortrait(p);
+        SpriteList_Clear(ENGINE_SUB);
+        Ov000_UpdatePortraits();
+        SpriteList_Send(ENGINE_SUB);
         printf("%d %d %d %d %u %u %u %u %u\n", tick, vm->state.sp, vm->state.pc,
                SCRIPT_WORK()->nextScene, SCRIPT_WORK()->duelPlace, SCRIPT_WORK()->duelist,
                (unsigned)p->x, (unsigned)p->y, p->moveTime);
     }
     REQUIRE(vm->state.pc == 0 && vm->state.sp == 1 && !Ov000_IsPortraitMoving(p));
-    SpriteSet_Free(p->animations, p->sprites, p->loaded);
+    REQUIRE(!Ov000_FreePortrait(p) && !Ov000_FreePortrait(p));
+    SpriteList_Clear(ENGINE_SUB);
+    SpriteList_Free(ENGINE_SUB);
+    Ov000_InitScreens();
+    Ov000_FadeOut(0, 16);
+    REQUIRE(gOv000_Screens.fade.left == 239);
+    for (int frame = 1; frame < 16; ++frame) {
+        REQUIRE(!Ov000_IsFadeOver());
+        Ov000_UpdateScreens();
+    }
+    REQUIRE(Ov000_IsFadeOver());
+    REQUIRE(gOv000_Screens.states[0].brightness == -15);
+    REQUIRE(gOv000_Screens.states[1].brightness == -15);
+    REQUIRE(*REG_MASTER_BRIGHT == *REG_DB_MASTER_BRIGHT);
+    REQUIRE(*REG_MASTER_BRIGHT == 0x800f);
+    Ov000_FadeIn(1, 16);
+    REQUIRE(gOv000_Fade.left == 239 && gOv000_Screens.states[0].brightness == 16);
+    REQUIRE(*REG_MASTER_BRIGHT == 0x4010 && *REG_DB_MASTER_BRIGHT == 0x4010);
+    for (int frame = 1; frame < 16; ++frame)
+        Ov000_UpdateScreens();
+    REQUIRE(Ov000_IsFadeOver());
     duel_free(vm->state.code);
     vm->state.code = NULL;
     REQUIRE(live == duel_live_bytes(0));
