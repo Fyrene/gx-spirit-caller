@@ -47,7 +47,7 @@ restants. Les principales transformations sont regroupées ci-dessous.
 | Moteur de duel | duel_boot.py, turn_views.py, draw_selection.py, queue_abi.py | Remplacer les vues partielles par les fonctions complètes et déclarations partagées. Garder les erreurs explicites dans la sonde. |
 | Structures et rappels | duel_width.py, hand_width.py, duel_fits.py, duel_selection.py, screen_abi.py | Séparer les mots sérialisés des pointeurs hôtes et typer chaque famille de rappels. |
 | Fichiers et affichage | duel_hud.py, duel_graphics.py, duel_field.py, affine_abi.py | Maintenir les chargeurs en C et centraliser les accès aux registres et transferts. |
-| Scripts et 3D | script_update.py, script_draw.py, object_native.py, object_command.py | Porter les deux répartiteurs complets, la durée de vie des modèles et les commandes GX. |
+| Scripts et 3D | object_native.py, object_command.py | Les répartiteurs de mise à jour et de dessin sont dans pc/script_player.c. Migrer les propriétaires, les allocations et les commandes GX restantes. |
 | Édition de liens | probe_dce.py, shuffle_units.mk | Remplacer la spécialisation LLVM des branches partielles par une liaison ordinaire des fournisseurs réels. |
 
 Les contrôles des ressources, la lecture de métadonnées EUR et les
@@ -167,8 +167,8 @@ globale échoue tant que les deux chronologies ne concordent pas.
 Pose de carte et effets
 -----------------------
 
-L'archive de ce jalon contient 195 objets distincts, dont 152 issus de
-src/overlay002, 10 de src/main et 33 du port. La compilation de ces
+L’archive contient 301 objets distincts, dont 230 issus de
+src/overlay002, 23 de src/main et 48 du port. La compilation de ces
 fichiers est indépendante de la reconstruction. L’exécution de la
 sonde de duel nécessite encore les ressources privées et la liaison
 mixte. Les fichiers de jeu, les références et les traces restent locaux.
@@ -222,6 +222,42 @@ lieu à 44649, le script se ferme à 44694, la commande se termine à
 44696 et la sélection reprend à 44703. En différant les transferts
 jusqu'à 44712, la sélection reprend à 44722. La carte 4890, copie 54,
 reste face cachée en zone 7 et la main contient cinq cartes. Ce test
-de durée de vie compare Linux à Wine. Il utilise la variante sans
-limite de balayage de la boucle de transfert. Le contrôle EUR à
-compteur égal atteint une autre branche et s'arrête dans 021e3dac.
+compare Linux à Wine avec une boucle de transfert sans limite de balayage.
+
+### Activation à compteur égal
+
+Après la construction mixte de placement-test, avec Wine configuré et
+la référence indépendante disponible, lancer depuis native dans Bash
+
+    (
+      export GX_TEST_PLACE=1 GX_TEST_HAND_INPUT=1 GX_TEST_MAIN=1
+      export GX_TEST_STANDBY=1 GX_TEST_REACTION=1 GX_TEST_SIXTH=1
+      export GX_TEST_QUEUE=1 GX_TEST_MATCHED=1 GX_TEST_RESOLVE=1
+      cd build/replay/native/build && ./placement-test && cd win64 && wine placement-test.exe
+    ) >build/obj-check.log 2>&1
+    python3 -Bu tests/meet_route.py ../../../orig/baserom_eur.nds --life >build/life-eur.log
+    python3 -B tests/compare_life.py build/{life-eur,obj-check}.log
+    python3 -B tests/compare_activation.py build/{queue-eur,obj-check}.log
+
+Les deux comparaisons signalent encore des écarts par un code de sortie 1.
+La file et le message divergent dès 44655. La valeur des points de vie,
+le nombre affiché et les compteurs de cimetière sont exacts sur 252 images.
+L’animation diffère de 44759 à 44761. La carte 4350 inflige 500 points
+par effet. Le moteur débite les points à 44819, la carte rejoint le
+cimetière à 44823 et la sélection reprend à 44839. Ce cas isolé ne
+valide ni une attaque ni un tour complet dans le parcours normal.
+
+### Vérifier la compilation directe
+
+    bash tests/check_pc_checkout.sh
+    python3 -B tests/direct_reach.py build/direct/host/libgxpc.a
+    python3 -B tests/direct_reach.py build/direct/win64/libgxpc.a
+
+Exporter ZIG si nécessaire. Le script Bash teste HEAD dans un clone
+local temporaire avec caches vierges. Les deux analyses utilisent les
+archives du répertoire courant construites par les commandes en tête
+de document. Ajouter --list pour les chemins de dépendances par objet.
+Les 79 objets atteignables depuis la boucle du duel demandent encore
+174 symboles externes, toutes branches confondues. La table complète
+du moteur et la boucle sont compilées dans l’archive directe. Le jeu
+mixte s’arrête explicitement avant la boucle 0229a98c (sortie 11).
