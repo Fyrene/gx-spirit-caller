@@ -1437,12 +1437,14 @@ static int check_models(void) {
 #include "field_map.inc"
 #include "arrow.inc"
 #include "font.inc"
+static int check_menu_update(void);
 #include "card_details.inc"
 #include "life_draw.inc"
 #include "sound.inc"
 #include "field_keys.inc"
 #include "result_draw.inc"
 #include "menu_input.inc"
+#include "menu_update.inc"
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));

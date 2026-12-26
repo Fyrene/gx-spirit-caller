@@ -61,6 +61,7 @@ static int check_heading(void) {
     CHECK(!check_menu_list());
     CHECK(!check_result());
     CHECK(!check_open_menu());
+    CHECK(!check_menu_update());
     CHECK(!check_actions());
     *a = sa;
     *b = sb;
