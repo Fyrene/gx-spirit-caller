@@ -292,13 +292,20 @@ des structures ou des signatures.
 | 16180756d avec les trois listes | 665 | 194 |
 | a676f1c7b | 668 | 191 |
 | cbfb4316f | 681 | 186 |
+| f3f058dc4 | 802 | 185 |
+| 243d39369 | 890 | 181 |
+| f4751ff71 | 1 211 | 170 |
+| eb100e686 | 1 258 | 164 |
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 201 externes sur Linux et 202 sur PE.
-Les deux éditeurs de liens signalent les mêmes 186 absences du jeu.
+À la dernière étape, nm relève 180 externes sur Linux et 181 sur PE.
+Les deux éditeurs de liens signalent les mêmes 164 absences du jeu.
 Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (103), l’affichage du duel (37), le stockage (13), les scripts
-(8), les services (12), les graphismes (6), le texte (4) et le son (3).
+le moteur (70), l’affichage du duel (45), le stockage (18), les scripts
+(8), les services (9), les graphismes (6), le texte (4) et le son (4).
+Le regroupement par préfixe est indicatif. Certaines fonctions de l’IA
+figurent dans la plage de l’affichage. Depuis 7ded957a8, 82 symboles
+ont été résolus et 60 autres sont devenus nécessaires.
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -309,10 +316,57 @@ propriétaire, même si l’autre joueur tente de la prendre en main.
 
 Le parcours mixte utilise encore un répartiteur partiel et s’arrête
 avant 0229a98c (sortie 11). Le point d’entrée direct ne peut pas encore
-être lancé. La boucle locale 021b08a8 est compilée. Ov002_RunBattleStep,
-le tour de l’IA 02299c9c, les effets, les commandes
-d’écran 0229ade0 et au menu 0229f9a4 restent à raccorder. Le transport
-attend Link_Send. Aucune attaque jouable n’est validée.
+être lancé. Les répartiteurs de phase, de combat, de tour IA et
+d’écran 0229ade0 compilent. Des gestionnaires d’effets, le menu
+0229f9a4, les scripts et le transport Link_Send restent à raccorder.
+Aucun tour jouable ni aucune attaque en partie ne sont validés.
+
+### Combat et choix de cartes
+
+À eb100e686, l’archive de 1 311 objets contient 802 unités originales
+d’overlay, 87 de main, 420 du port C et deux objets de stockage.
+Les tests C utilisent les mêmes objets. Ils exercent les filtres de
+cible et de sacrifice, le changement de copie ou de compteur, l’attaque
+directe dans le contrôle des participants, deux enregistrements de dégâts
+et leur redirection, sur les deux côtés. Le calcul complet et la chaîne
+d’effets ne sont pas liés. Les choix de Big Eye et Ancient Telescope
+sont contrôlés sur des decks de zéro à six cartes. Les appels 02259a94
+et 02259ac0 vérifient la sélection de la copie et du joueur.
+
+Le contrôle EUR compare les 25 entrées de combat et d’IA, les deux
+filtres, les neuf petites entrées IA, les 391 entrées de listes, les
+276 de 022c9ad0 et les 27 invocations spéciales avec leurs 54 rappels.
+Il contrôle les tables sources, sans conclure que chaque branche
+est exécutable. Pour les listes, Clang vérifie les 234 définitions
+void(int,int,int). Dix sont compilées depuis les sources DS, 188
+ajoutent seulement des paramètres explicitement ignorés, 36 nécessitent
+d’autres adaptations. Les cinq lecteurs du propriétaire de l’effet
+emploient un pointeur natif commun. Les contrôles imbriqués restaurent
+le propriétaire précédent. La table d’invocation partage les mêmes
+pointeurs typés entre le lecteur d’éligibilité et le choix de l’action.
+
+### Audit hors compilation
+
+    python3 -B tests/ast/list_contracts.py
+    python3 -B tests/ast/closure.py --out build/post-summon
+
+La première commande utilise Clang (LLVM_ROOT configurable). La seconde
+lit les deux inventaires COFF de build/raw34 et build/raw34/closure,
+l’inventaire build/ast-review/inventory.tsv et l’archive Windows locale.
+Elle écrit providers.tsv et blocked.tsv. Aucun ancien objet ne passe
+à l’éditeur de liens. L’exploration donne priorité aux définitions
+directes puis aux fournisseurs uniques. Elle exclut les routines du
+runtime reconnues. Les objets directs découverts par des chemins
+hypothétiques peuvent donc être plus nombreux que dans la liaison réelle.
+
+À eb100e686, cette projection atteint 1 295 objets directs, 2 670
+candidats dont 945 sans alerte recensée et 203 noms sans résolution
+unique. Pour 022c9ad0, sur 104 gestionnaires, un est déjà fourni, 29
+sont sans alerte, 73 nécessitent un examen et un manque à l’inventaire.
+Il faut vérifier les contrats de rappel, en particulier le nombre
+d’arguments et les entiers qui désignent des adresses, avant liaison.
+Viennent ensuite les tables d’effets, le stockage des menus, les scripts
+et les services matériels. Refaire le relevé après chaque lot.
 
 ### Essai de migration hors compilation
 
