@@ -8,11 +8,18 @@ typedef struct {
 typedef int (*PcMarkSound)(int, int, int, int);
 /* Shared field state used by 0229ade0 and 022a8668. */
 typedef struct {
-    char pad0[0x578];
+    char pad0[0x3e0];
+    struct {
+        char nodes[0xa4];
+        int count, base;
+        char tail[0x20];
+    } hands[2];
     int timer;
-    char space[0x14];
+    int missed;
+    unsigned int angle, opponentAngle, mask[2];
     unsigned short cursor;
-    char cursorTail[14];
+    unsigned short pad, pressed;
+    char cursorTail[10];
     PcFieldMarks marks;
     unsigned short chain[16];
     int chainCount, chainTimer;
@@ -37,3 +44,8 @@ void func_ov002_022a8190(PcFieldMenu *, int);
 void func_ov002_022a822c(char *);
 void func_ov002_022a8530(char *);
 void func_ov002_022a9144(void *board);
+_Static_assert(offsetof(PcFieldMenu, hands[1]) == 0x4ac && offsetof(PcFieldMenu, angle) == 0x580 &&
+                   offsetof(PcFieldMenu, pressed) == 0x594,
+               "field cursor layout");
+void func_ov002_022a96a8(void *);
+void func_ov002_022a9d9c(void *);

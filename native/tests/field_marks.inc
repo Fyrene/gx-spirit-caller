@@ -72,3 +72,53 @@ static int check_field_marks(void) {
     CHECK(!mark_tiles("/duel2d/operating.LZ5bg", 0xc980));
     return 0;
 }
+static int check_cursor(void) {
+    extern unsigned char data_ov002_022d0f2c[];
+    PcFieldMenu menu = {0};
+    const u8 *oam = host_oam + 1024;
+    int mode, old = data_ov002_022cd73c[1];
+    memcpy(&mode, data_ov002_022d0f2c + 0xd0, 4);
+    memset(data_ov002_022d0f2c + 0xd0, 0, 4);
+    data_ov002_022cd73c[1] = 0;
+    unsigned short saved = data_ov002_022d1a9c[0];
+    data_ov002_022d1a9c[0] = 0;
+    for (int side = 0; side < 2; side++) {
+        Ov002Slot *slot = &data_ov002_022cf16c.players[side].slots[1];
+        Ov002Slot prior = *slot;
+        slot->card = (Ov002CardWord){0};
+        menu.cursor = 0x4002 | side;
+        for (int angle = 0; angle <= 8; angle += 8) {
+            menu.angle = angle;
+            NNS_G2dInitOamManagerModule();
+            CHECK(NNS_G2dGetNewOamManagerInstance(data_ov002_022d0f98, 0, 128, 0, 32, 1));
+            func_ov002_022a9d9c(&menu);
+            NNS_G2dApplyOamManagerToHW(data_ov002_022d0f98);
+            CHECK(oam[4] == 4 && oam[5] == 4);
+            u16 color;
+            memcpy(&color, host_palette + 0x61e, 2);
+            CHECK(color == (angle  ? 0x7fff
+                            : side ? (31 | (24 << 5) | (28 << 10))
+                                   : ((31 << 5) | (30 << 10))));
+        }
+        slot->card = (Ov002CardWord){.id = 4007, .index = 49, .player = side};
+        menu.marks = (PcFieldMarks){0};
+        func_ov002_022a7e00(&menu.marks, side, 1, 0, 0);
+        for (int fade = 0; fade <= 1; fade++) {
+            if (fade)
+                func_ov002_022a7f54(&menu.marks, side, 1, 0, 0);
+            NNS_G2dInitOamManagerModule();
+            CHECK(NNS_G2dGetNewOamManagerInstance(data_ov002_022d0f98, 0, 128, 0, 32, 1));
+            func_ov002_022a96a8(&menu);
+            NNS_G2dApplyOamManagerToHW(data_ov002_022d0f98);
+            CHECK(oam[4] == 0x5d && oam[5] == 0x15);
+            CHECK((oam[1] & 7) == (fade ? 7 : 1));
+            if (fade)
+                CHECK(host_io[0x1052] == 16 && host_io[0x1053] == 0);
+        }
+        *slot = prior;
+    }
+    memcpy(data_ov002_022d0f2c + 0xd0, &mode, 4);
+    data_ov002_022cd73c[1] = old;
+    data_ov002_022d1a9c[0] = saved;
+    return 0;
+}

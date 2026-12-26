@@ -1653,6 +1653,7 @@ int main(int argc, char **argv) {
     CHECK(!check_field_marks());
     CHECK(!check_field_map());
     CHECK(!check_arrow());
+    CHECK(!check_cursor());
     for (unsigned budget = 0; budget <= 9; budget++)
         CHECK(!check_first_script(budget));
     puts("EUR opening: 67+12 script parts, 10 upload budgets and two updates each OK");
