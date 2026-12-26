@@ -21,6 +21,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_ritual.inc"
 #include "target_write.inc"
 #include "chain_phases.inc"
+#include "flip_damage.inc"
 
 int check_resolver_forward(void) {
     static const struct ResolverCase { u16 id, mode; } cases[] = {
@@ -291,6 +292,7 @@ int check_resolver_forward(void) {
     REQUIRE(!check_target_write());
     REQUIRE(!check_pick_prompt());
     REQUIRE(!check_slot_picker());
+    REQUIRE(!check_flip_damage());
     gOv002_Battle = saved;
     *d = old_duel;
     *events = old_events;

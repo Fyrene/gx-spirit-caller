@@ -1285,6 +1285,20 @@ compteur. Sur 38 compteurs, au moins une valeur de jeu change avant
 l’incrément suivant. À 248, la phase vaut 7 à l’image DS 44 293,
 puis 0 à 44 294. Le PC observe 0 en sortie de mise à jour.
 
+Effets au retournement
+----------------------
+
+Les tests test-resources et test-resources-windows appellent directement
+Ov002_TriggerAfterDamageEffects à l’étape 1 et func_ov002_02277e4c
+à l’étape 9, dans les deux camps. Après les dégâts, 4507 et 4568
+déclenchent la commande 0x61 puis un événement 21. Pour 5418,
+Card_GetFlipKind renvoie zéro et aucun événement n’est inséré.
+Le gestionnaire d’invocation Flip reconnaît 5418 dans sa propre liste
+et crée un événement 7, également observé pour 4507. Le filtre de
+5418 refuse le monstre allié et accepte le monstre adverse.
+Ces tests isolent les conditions d’entrée et le ciblage. Ils ne
+mesurent ni le rendu ni la résolution finale du maillon.
+
 Troisième attaque et défausse
 -----------------------------
 
