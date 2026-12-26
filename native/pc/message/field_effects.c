@@ -598,3 +598,138 @@ int func_ov002_022bc4fc(BoardMessage *s) {
     s->timer++;
     return 1;
 }
+
+extern int Card_IsToon(int);
+_Static_assert(offsetof(BoardMessage, modelId) == 0xd14 + 8 &&
+                   offsetof(BoardMessage, followCard) == 0xd2c + 8,
+               "summon animation fields");
+static int special_model(unsigned id) { return id - 0x1386 <= 2 || id - 0x19a3 <= 2; }
+static int popup_effect(int id) {
+    switch (id) {
+    case 0x129e:
+        return 64;
+    case 0x1386:
+        return 66;
+    case 0x1387:
+        return 67;
+    case 0x1388:
+        return 68;
+    case 0x154b:
+        return 69;
+    case 0x19a3:
+        return 70;
+    case 0x19a4:
+        return 71;
+    case 0x19a5:
+        return 72;
+    default:
+        return -1;
+    }
+}
+static const BoardPopup *summon_popup(BoardMessage *s) {
+    return func_ov002_022b94b8(s, s->modelId, 0, s->selected.side, s->selected.slot);
+}
+int func_ov002_022b95cc(BoardMessage *s) {
+    int id = s->modelId;
+    switch (s->step) {
+    case 0: {
+        Face face = selected(s->selected);
+        data_ov002_022d1af8.visible = 0;
+        s->modelId = face.active ? face.id : 0xfe0;
+        s->showingPopup = s->startPopup = 0;
+        s->hasPopup = summon_popup(s) != NULL;
+        s->showingModel = s->startModel = s->followCard = 0;
+        s->special = s->value == 2;
+        return advance(s);
+    }
+    case 1: {
+        if (s->timer < 15)
+            break;
+        int enabled =
+            s->value == 2 ? s->selected.side != data_ov002_022cd73c[1] : Card_IsToon(id) && s->hasPopup;
+        int msg = s->value == 2       ? 65
+                  : special_model(id) ? 29
+                  : Card_IsToon(id)   ? 16
+                  : s->value == 1     ? 59
+                                      : 62;
+        func_ov002_022bdb88(data_ov002_022d28fc, msg, enabled, s->position, NULL);
+        if (s->value == 2) {
+            card_path(s->paths + BOARD_ACTIVATION, id);
+            frame_path(s->paths + BOARD_FRAME);
+            s->step = 5;
+            s->timer = 1;
+            return 1;
+        }
+        return advance(s);
+    }
+    case 2: {
+        int delay = special_model(id) ? 72 : Card_IsToon(id) ? 24 : s->value == 1 ? 18 : 24;
+        if (s->timer == 30 && s->hasPopup && special_model(id))
+            Sound_PlayEffect(0x4f, -1, 0, 1);
+        if (s->timer == delay - 16 && s->hasPopup && !special_model(id))
+            func_02037dc0(pc_board_music(), 0, 15);
+        if (s->timer < delay)
+            break;
+        const BoardPopup *p = summon_popup(s);
+        if (!p) {
+            func_ov002_022b9420(s, id, 1, s->selected.side, s->selected.slot);
+            Sound_PlayEffect(s->value == 0 ? 0x4c : 0x4d, -1, 0, 1);
+            s->showingModel = s->startModel = 1;
+            s->step = 4;
+            s->timer = 1;
+            return 1;
+        }
+        void *camera = Script_FindObject(s->scripts[0], 1, 0);
+        for (int i = 0; i < 6; i++)
+            ScriptObject_SetValue(camera, 6 + i, p->camera[i]);
+        if (!special_model(id))
+            Sound_PlayEffect(0x28, -1, 0, 1);
+        int effect = popup_effect(id);
+        if (effect >= 0)
+            func_ov002_022bdb88(data_ov002_022d28fc, effect, 0, s->position, NULL);
+        s->startPopup = s->showingPopup = 1;
+        return advance(s);
+    }
+    case 3:
+        if ((unsigned)(id - 0x1386) <= 2) {
+            if (s->timer == 14)
+                func_02037dc0(pc_board_music(), 0, 15);
+            else if (s->timer == 30)
+                Sound_PlayEffect(0x29, -1, 0, 1);
+        }
+        if ((unsigned)(id - 0x19a3) <= 2 && s->timer == 1) {
+            func_02037dc0(pc_board_music(), 0, 15);
+            Sound_PlayEffect(0x2f, -1, 0, 1);
+        }
+        if (Script_GetSharedValue(1) & 2)
+            break;
+        func_02037dc0(pc_board_music(), 127, 15);
+        s->showingPopup = 0;
+        s->step = 6;
+        s->timer = 1;
+        return 1;
+    case 4:
+        if (s->timer < (Card_IsToon(id) ? 60 : 36))
+            break;
+        s->step = 6;
+        s->timer = 1;
+        return 1;
+    case 5:
+        if (s->timer == 16) {
+            s->followCard = 1;
+            Sound_PlayEffect(0x4d, -1, 0, 1);
+        } else if (s->timer == 63)
+            s->followCard = 0;
+        else if (s->timer == 75) {
+            s->special = 0;
+            Sound_PlayEffect(0x92, -1, 0, 1);
+        }
+        return wait_for(s, 65);
+    case 6:
+        data_ov002_022d1af8.visible = 1;
+        s->showingModel = s->startModel = s->followCard = s->special = 0;
+        return end_message(s);
+    }
+    s->timer++;
+    return 1;
+}

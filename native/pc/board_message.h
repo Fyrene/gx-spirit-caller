@@ -27,7 +27,8 @@ typedef struct {
     int reservedState, pulse, pulseTarget, effectKind, effectSide, effectVisible;
     int off_board, reserved4;
     int overlap, rotatingList, offsets[3], variant;
-    unsigned char animation[0xd30-0xd10];
+    int reserved10, modelId, showingPopup, startPopup, hasPopup;
+    int showingModel, startModel, followCard;
     int special, unused[2], waiting;
     int reserved40, tracking, reserved48, reserved4c;
     void *effects[2];

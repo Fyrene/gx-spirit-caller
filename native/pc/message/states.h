@@ -17,6 +17,7 @@ static inline int pc_effect_active(int id) {
             return 1;
     return 0;
 }
+int func_ov002_022b95cc(BoardMessage *);
 int func_ov002_022bd1fc(BoardMessage *);
 int func_ov002_022bd428(BoardMessage *);
 int func_ov002_022bd5a4(BoardMessage *);

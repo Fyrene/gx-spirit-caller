@@ -88,6 +88,7 @@ static int check_message_timing(void) {
                 {18, 0x3d, func_ov002_022bccec},
                 {19, 0x1a, func_ov002_022bced8},
                 {3, 50, func_ov002_022bade4},
+                {1, 65, func_ov002_022b95cc},
                 {15, 60, func_ov002_022bc4fc},
                 {17, 0x15, func_ov002_022bca80},
                 {27, 76, func_ov002_022bd9c0},
@@ -147,6 +148,18 @@ static int check_message_timing(void) {
             CHECK(Script_GetSharedValue(20) == 2 && board->effect_index == 1);
         }
         int mode = board->mode;
+        extern char data_ov002_022d1410[];
+        unsigned char before[20];
+        if (mode == 1) {
+            memcpy(before, data_ov002_022d1410, sizeof before);
+            int id = 4007;
+            data_ov002_022d1410[0] = 1;
+            memcpy(data_ov002_022d1410 + 12, &id, 4);
+            BoardCard cursor[2] = {{0}, {0}};
+            pc_set_message(board, 1, 2, cursor, pc_close_board_effect);
+            CHECK(board->special && !board->step && !board->timer);
+        }
+        int followed = 0;
         if (mode == 15) {
             board->flag = board->other = 0;
             board->card_id = 0x10f0;
@@ -174,6 +187,8 @@ static int check_message_timing(void) {
         while (board->mode) {
             CHECK(++ticks < 600);
             runs[i].tick(board);
+            if (mode == 1 && board->followCard)
+                followed++;
             if (mode == 17 && pc_effect_active(0x16))
                 second++;
             if (mode == 27 && ticks == 11) {
@@ -227,6 +242,12 @@ static int check_message_timing(void) {
         if (i < 3)
             CHECK(closed == (i == 2 ? 166 : 256) && ticks == closed + 17);
         CHECK(data_02194340.users == 2 && data_ov002_022d1af8.visible);
+        if (mode == 1) {
+            CHECK(followed == 47 && board->modelId == 4007 && board->hasPopup);
+            CHECK(!board->special && !board->followCard && !board->startModel);
+            CHECK(loads - at == 2 && ticks == closed + 2);
+            memcpy(data_ov002_022d1410, before, sizeof before);
+        }
         if (mode == 15) {
             CHECK(board->enabled && board->flag == 0x10f0 && board->other == 240);
             CHECK(board->motion[0] == 1 && Script_GetSharedValue(8) == 1 && ticks == 152);
