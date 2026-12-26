@@ -1251,8 +1251,11 @@ Résolveurs d’effets
 -------------------
 
 Le registre statique pc/resolve/registry.inc fournit les déclarations
-et les branches de résolution. Chaque unité de pc/resolve inclut la
-définition C d’origine et appelle directement son prototype local.
+et les branches de résolution. Les deux premiers lots incluent directement
+60 unités d’origine. La routine 0221e194 utilise le tableau typé du
+déclencheur pour traiter plusieurs zones. La vue originale déclarait un
+tableau à une seule case. Les tests couvrent une puis trois zones, dont
+le cas particulier de la carte 0x1aa9.
 Les deux fonctions sans paramètre ont un adaptateur distinct. Le build
 compile ces fichiers versionnés sans générer de code.
 
@@ -1260,7 +1263,10 @@ Le premier lot ajoute 31 résolveurs, soit 49 entrées EUR. Sur les deux
 plateformes, tests/resolver_batch.inc vérifie une branche par effet
 pour les deux camps. Neuf cas par camp portent sur une absence de
 commande, par exemple un index de carte périmé. Cela ne valide pas
-tous les effets en jeu. Pour rejouer les contrôles depuis native après
+tous les effets en jeu. Le deuxième lot ajoute 30 résolveurs associés à
+59 entrées. Le test resolver_steps.inc contrôle les deux camps et plusieurs
+reprises après une demande de dé, un parcours de cimetière et un mélange.
+Pour rejouer les contrôles depuis native après
 les deux builds, avec ZIG et les ressources privées déjà configurés :
 
 ```sh

@@ -47,6 +47,8 @@ def audit(target, names):
     bss = {s[0]: int(s[2], 16) for s in map(str.split, symbols.splitlines()) if s[1] == 'B'}
     duel = bss['data_ov002_022cf16c']
     aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
+               'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
+               'data_ov002_022cf1a4': duel + 0x38, 'data_ov002_022cf1a8': duel + 0x3c,
                'data_ov002_022cf16c': duel, 'data_ov002_022cf178': duel + 12,
                'data_ov002_022cf17c': duel + 16, 'data_ov002_022d016c': duel + 0x1000}
     needs = set().union(*(uses[obj] for obj in selected))
@@ -55,6 +57,8 @@ def audit(target, names):
     for name in needs:
         if name.startswith(('__stack_chk_', '__imp_')):
             continue
+        if name == 'abort' and not providers[name]:
+            continue  # Checked below against the C runtime prototype.
         if len(providers[name]) != 1:
             raise ValueError((target, name, providers[name]))
         obj, = providers[name]
@@ -72,6 +76,8 @@ def audit(target, names):
         name = Path(obj).stem
         if unit.get('pc_call_' + name) != ('define', 'i32', 'ptr'):
             raise ValueError((target, name, 'bad adapter'))
+        if 'abort' in uses[obj] and unit.get('abort') != ('declare', 'void'):
+            raise ValueError((target, name, 'bad abort declaration'))
         for fn in sorted(uses[obj] & owners.keys()):
             declaration = unit.get(fn)
             definition = ir[owners[fn]].get(fn)
