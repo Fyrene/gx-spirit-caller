@@ -205,3 +205,4 @@ frame_units += life_draw func_020a991c data/data_02102aa0
 frame_units += card_description LocalizedFile_Open Card_GetKindName
 frame_units += data/data_020c6a4c data/data_020c6b58 data/data_020c6d6c data/data_020c6d70
 frame_units += focus_draw func_020216bc
+frame_units += script_bg

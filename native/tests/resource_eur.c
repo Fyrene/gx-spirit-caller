@@ -602,6 +602,7 @@ static int check_screen_scripts(void) {
     puts("Screen effects: EUR brightness 24/68/70, four windows and deferred motion OK");
     return 0;
 }
+#include "script_bg.inc"
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -1667,6 +1668,7 @@ int main(int argc, char **argv) {
     for (unsigned budget = 0; budget <= 9; budget++)
         CHECK(!check_first_script(budget));
     puts("EUR opening: 67+12 script parts, 10 upload budgets and two updates each OK");
+    CHECK(!check_bg_pool());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());
