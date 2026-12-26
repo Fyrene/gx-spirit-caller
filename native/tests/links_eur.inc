@@ -1,3 +1,4 @@
+#include "links/reply.h"
 #include "links/dispatch.h"
 #include "game/ov002_selection.h"
 int func_ov002_021c3d84(int);
@@ -12,6 +13,39 @@ static int check_trigger_links(void) {
     PcTrigger *old_owner = pc_swap_list_owner(NULL);
     Ov002Duel *d = &data_ov002_022cf16c;
     Ov002Selection old_selection = data_ov002_022cd300;
+    extern int data_ov002_022cd73c[];
+    extern u32 data_ov002_022cdc68;
+    int old_local = data_ov002_022cd73c[1];
+    u32 old_flags = data_ov002_022cdc68;
+    for (int side = 0; side < 2; side++) {
+        data_ov002_022cd73c[1] = side;
+        for (int chain = 0; chain < 2; chain++) {
+            memset(d, 0, sizeof *d);
+            memset(events, 0, sizeof *events);
+            data_ov002_022cdc68 = 0;
+            events->reply_step = 2;
+            events->reply_chain = chain;
+            events->reactions.count = 1;
+            REQUIRE(pc_continue_reply(events, d) && !events->reactions.count);
+            REQUIRE(data_ov002_022cdc68 == (1u << 15));
+            d->dialogResult = d->selectionDone = 1;
+            REQUIRE(!pc_continue_reply(events, d) && events->reply_step == 3 && !d->selectionDone);
+            REQUIRE(!pc_continue_reply(events, d) && events->reply_step == 4 &&
+                    d->selectionKind == 4 + chain && d->selectionPlayer == side);
+            REQUIRE(!pc_continue_reply(events, d) && events->reply_step == 5);
+            events->reply_step = 4;
+            d->selectionDone = 1;
+            d->selectedAction = 1;
+            REQUIRE(!pc_continue_reply(events, d) && events->reply_step == 3 && d->actionRunning);
+            REQUIRE(!pc_continue_reply(events, d) && !d->actionRunning && events->reply_step == 4);
+            d->selectionDone = 1;
+            d->selectedAction = 3;
+            REQUIRE(!pc_continue_reply(events, d) && !d->selectionDone && events->reply_step == 10);
+            REQUIRE(pc_continue_reply(events, d) && data_ov002_022cdc68 == (2u << 15));
+        }
+    }
+    data_ov002_022cd73c[1] = old_local;
+    data_ov002_022cdc68 = old_flags;
     memset(events, 0, sizeof *events);
     events->primary_count = 3;
     events->entries[0].id = 4009;

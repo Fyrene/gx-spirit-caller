@@ -4,7 +4,7 @@
 extern int data_ov002_022cd73c[], data_ov002_022cd744[];
 extern u32 data_ov002_022cdc68;
 extern unsigned char data_ov002_022d1a9c[];
-int func_ov002_0228c330(int, PcTrigger *);
+#include "reply.h"
 static void show(const char *text, int mode) { pc_show_prompt_text(2, text, mode); }
 static int offer(PcTrigger *card, int side) {
     int preference;

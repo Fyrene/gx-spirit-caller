@@ -20,7 +20,7 @@ static _Noreturn void missing(const char *method)
     abort();
 }
 
-static void prompt(char text[REACTION_TEXT_SIZE], PcTrigger *card, int available)
+void pc_chain_prompt(char text[REACTION_TEXT_SIZE], PcTrigger *card, int available)
 {
     int length;
     if (!available) {
@@ -64,7 +64,7 @@ int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int
         } else {
             char text[REACTION_TEXT_SIZE];
             int available = func_ov002_02245f18(card,side,0);
-            prompt(text,card,available);
+            pc_chain_prompt(text,card,available);
             int mode = available ? func_ov002_02245f18(card,side,1)+1 : 0;
             if (*state == 5) mode = 3;
             if (pc_offer_message(preference,mode)) {

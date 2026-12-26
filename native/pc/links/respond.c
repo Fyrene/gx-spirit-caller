@@ -4,7 +4,7 @@ _Static_assert(offsetof(LegacyEvents, reactions.running) == 0x688 &&
                    offsetof(LegacyEvents, chain_active) == 0x598 &&
                    offsetof(LegacyEvents, resolving) == 0x5a0,
                "EUR response state");
-int func_ov002_022465d4(void);
+#include "reply.h"
 int func_ov002_021e4ba8(void);
 int func_ov002_021e3dac(void);
 int func_ov002_021e7418(void) {

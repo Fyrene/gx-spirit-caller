@@ -25,6 +25,7 @@ typedef struct {
     int immunity_blocked;
     unsigned char gap[0x5cc - 0x5c8];
     PcReactions reactions;
+    int reserved690, reply_step, reply_chain;
 } LegacyEvents;
 
 typedef struct {
@@ -36,6 +37,7 @@ typedef struct {
     int (*offer)(PcTrigger *, int);
 } PcChain;
 int pc_build_chain(LegacyEvents *events, PcChain *chain);
+void pc_chain_prompt(char text[REACTION_TEXT_SIZE], PcTrigger *card, int available);
 int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int controllers[2],
                       int preference, u32 *flags, int (*choose)(int, PcTrigger *),
                       void (*show)(const char *, int));
