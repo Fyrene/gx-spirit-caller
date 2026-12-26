@@ -95,7 +95,7 @@ enc_defs += -DTouch_IsPressed=func_02006164 -DTouch_GetPoint=func_02006110 -DTou
 enc_main += Touch_IsPressedTwice ov002_02259834
 enc_main += func_ov002_0229dd0c func_ov002_0229e010 func_ov002_022a16b0
 enc_main += func_ov002_022a16fc func_ov002_022a1784 func_ov002_022a1890 func_ov002_022a7054
-enc_main += func_ov002_022a8454 func_ov002_022a86ec func_ov002_022ae284 func_ov002_022ae414
+enc_main += func_ov002_022a8454 pc/board_navigation func_ov002_022ae284 func_ov002_022ae414
 enc_main += func_ov002_022ae430 func_ov002_022ae588 func_ov002_022ae744 func_ov002_022aea30
 enc_main += func_ov002_022aead0 func_ov002_022aeb60 func_ov002_022aebec func_ov002_022aec44
 enc_main += func_ov002_022aec74 func_ov002_022aed20 func_ov002_022b84c0

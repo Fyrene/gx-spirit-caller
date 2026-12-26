@@ -54,6 +54,8 @@ build/$(1)/encounter/func_ov002_0229ec04.o: build/pile-abi/func_ov002_0229ec04.c
 	@mkdir -p $$(@D)
 	$$(ZIG) cc -target $(1) -O2 -fPIC -fno-strict-aliasing -Isdk34 -I../libs/nitro/include -I. $$(sdk) $$(enc_defs) -c $$< -o $$@
 build/$(1)/encounter/pc/field_draw.o: private pc_defs += -DgSinCosTable=data_020bef80
+build/$(1)/encounter/pc/board_navigation.o: private pc_defs += $$(enc_defs)
+build/$(1)/encounter/pc/script_shared.o: private pc_defs += -DTask_Invoke=duel_free
 build/$(1)/encounter/pc/%.o: pc/%.c $$(wildcard pc/*.h) ../include/game/ov002_duel.h encounter.mk
 	@mkdir -p $$(@D)
 	$$(ZIG) cc -target $(1) -O2 -fno-strict-aliasing $$(pc_defs) -I. -I../include -I../libs/nitro/include -c $$< -o $$@

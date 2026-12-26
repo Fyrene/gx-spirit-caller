@@ -1,0 +1,102 @@
+# Direct dependencies of 0229a98c. Whole units also compiled by the mixed build.
+# See tests/direct_reach.py for linkage coverage. No implicit ABI validation.
+
+# func_ov002_021b
+frame_units += func_ov002_021b0f24 func_ov002_021b1cf0 func_ov002_021b2ebc
+frame_units += func_ov002_021b30ac func_ov002_021b314c func_ov002_021b3240
+frame_units += func_ov002_021b3314 func_ov002_021b34f4 func_ov002_021b3618
+frame_units += func_ov002_021b3774 func_ov002_021b3cb0 func_ov002_021b3d2c
+frame_units += func_ov002_021b3e28 func_ov002_021b3f0c func_ov002_021b3f5c
+frame_units += func_ov002_021b4098 func_ov002_021b40dc func_ov002_021b41e8
+frame_units += func_ov002_021b4254 func_ov002_021b78b8 func_ov002_021b9000
+frame_units += func_ov002_021b9e00 func_ov002_021badb0
+
+# func_ov002_021c
+frame_units += func_ov002_021c988c
+
+# func_ov002_021d
+frame_units += func_ov002_021d50fc func_ov002_021d600c func_ov002_021d6258
+frame_units += func_ov002_021d8904 func_ov002_021d9144 func_ov002_021d91e0
+frame_units += func_ov002_021d93e0 func_ov002_021de41c
+
+# func_ov002_021e
+frame_units += func_ov002_021e2b3c func_ov002_021e2bd4 func_ov002_021e2c5c
+frame_units += func_ov002_021e30b4
+
+# func_ov002_021f
+frame_units += func_ov002_021f3458 func_ov002_021f3ba0 func_ov002_021fca38
+frame_units += func_ov002_021fd270 func_ov002_021fd81c
+
+# func_ov002_0224
+frame_units += func_ov002_02244fe4
+
+# func_ov002_0225
+frame_units += func_ov002_02253748 func_ov002_022538bc func_ov002_022539a0
+frame_units += func_ov002_02253ea4 func_ov002_02254154 func_ov002_022547c4
+frame_units += func_ov002_02254a84 func_ov002_02254d94 func_ov002_022550b8
+frame_units += func_ov002_02255148 func_ov002_022551d4 func_ov002_02255344
+frame_units += func_ov002_02255454 func_ov002_0225585c func_ov002_022558ec
+frame_units += func_ov002_02255998 func_ov002_02255c04 func_ov002_02255d70
+frame_units += func_ov002_02256084 func_ov002_022562f0 func_ov002_022563f0
+frame_units += func_ov002_022564dc func_ov002_022565c4 func_ov002_02256720
+frame_units += func_ov002_0225680c func_ov002_022568a8 func_ov002_02256a50
+frame_units += func_ov002_02256ac8 func_ov002_02256bd8 func_ov002_02256cf0
+frame_units += func_ov002_02256e1c func_ov002_0225702c func_ov002_02259774
+
+# func_ov002_0229
+frame_units += func_ov002_0229cd5c func_ov002_0229d184 func_ov002_0229d2ec
+frame_units += func_ov002_0229d32c func_ov002_0229d890 func_ov002_0229da1c
+frame_units += func_ov002_0229da60 func_ov002_0229dbc8 func_ov002_0229dd0c
+frame_units += func_ov002_0229e194 func_ov002_0229e844 func_ov002_0229ea40
+
+# func_ov002_022a
+frame_units += func_ov002_022a16b0 func_ov002_022a16fc func_ov002_022a1784
+frame_units += func_ov002_022a1890 func_ov002_022a60f4 func_ov002_022a6324
+frame_units += func_ov002_022a6e04 func_ov002_022a7054 func_ov002_022a82d4
+frame_units += func_ov002_022a8454 board_navigation func_ov002_022ae284
+frame_units += func_ov002_022ae414 func_ov002_022ae430 func_ov002_022ae588
+frame_units += func_ov002_022ae744 func_ov002_022ae9c0 func_ov002_022aea30
+frame_units += func_ov002_022aead0 func_ov002_022aeb60 func_ov002_022aebec
+frame_units += func_ov002_022aec44 func_ov002_022aec74 func_ov002_022aed20
+
+# main
+frame_units += Card_GetAttack Card_GetAttackOrUnknown Card_GetAttribute
+frame_units += Card_GetFlipKind Card_GetFrame Card_GetIcon
+frame_units += Card_GetKind Card_GetMaxCounters Card_GetSpellSpeed
+frame_units += Card_GetType Card_IsAmazoness Card_IsArchfiend
+frame_units += Card_IsEffectMonster Card_IsHarpie Card_IsMonster
+frame_units += Card_IsToon GraphicsFile_FindBlock GraphicsFile_GetSpriteTiles
+frame_units += IsValue12D3Or147E Link_GetKind ScriptObject_SetValue
+frame_units += func_02030ea4 func_020312a0 func_02031764
+
+# overlay
+frame_units += Ov002_AddPlayerEffect Ov002_CanTribute Ov002_CountActiveCards
+frame_units += Ov002_CountActiveCardsExceptSides Ov002_CountActiveCardsOf Ov002_CountActiveMonstersIncludingBattle
+frame_units += Ov002_CountActiveMonstersOfIncludingBattle Ov002_CountFaceUpCards Ov002_CountFaceUpCardsOf
+frame_units += Ov002_CountFaceUpCardsOfExcept Ov002_CountFaceUpMonstersOfAttribute Ov002_CountFaceUpMonstersOfAttributeExcept
+frame_units += Ov002_CountFaceUpMonstersOfType Ov002_CountFaceUpMonstersOfTypeExcept Ov002_CountFaceUpSlotMatches
+frame_units += Ov002_CountFieldCardsIncludingBattle Ov002_CountFreeMonsterZones Ov002_CountInGrave
+frame_units += Ov002_CountInGraveByType Ov002_CountMonstersWithFilters Ov002_CountOtherFaceUpMonstersWithSameId
+frame_units += Ov002_CountSpellsAndTrapsWithFilters Ov002_CountTributableMonstersExcept Ov002_DestroySlotByCardId
+frame_units += Ov002_DrawCards Ov002_FindCopyByCardId Ov002_FindFaceUpSpellOrTrap
+frame_units += Ov002_FindFreeMonsterZone Ov002_FindFreeMonsterZoneUncapped Ov002_FindFreeSpellZone
+frame_units += Ov002_FindInDeckById Ov002_FindInHand Ov002_FindInHandById
+frame_units += Ov002_GetBattleCardIdBeforeAliases Ov002_GetCardWord Ov002_GetSlotAttack.legacy_sp3
+frame_units += Ov002_GetSlotAttributeMask Ov002_GetSlotCardId Ov002_GetSlotCounterBelowLimit
+frame_units += Ov002_GetSlotEffectValue Ov002_GetSlotLevel Ov002_GetSlotType
+frame_units += Ov002_GetSlotTypeExceptSerial Ov002_GetTrapImmunityMask Ov002_HasFaceUpToonWorld
+frame_units += Ov002_IsCardActiveAt Ov002_IsCardProhibited Ov002_IsControlChangeBlocked
+frame_units += Ov002_IsFieldSpell Ov002_IsHandOpen Ov002_IsNormalMonsterInSlot
+frame_units += Ov002_IsSlotProhibited Ov002_IsTrapMonster Ov002_IsUnaffectedBySpell
+frame_units += Ov002_IsUnaffectedByTrap Ov002_IsZoneEmptyAndUsable Ov002_IsZoneFreeIncludingBattle
+frame_units += Ov002_QueueAddSlotEffect Ov002_QueueCardActivation Ov002_QueueChangePosition
+frame_units += Ov002_QueueDrawCards Ov002_QueueGainLifePoints Ov002_QueueHandShuffle
+frame_units += Ov002_QueueLoseLifePointsByEffect Ov002_QueueMoveSlot Ov002_QueueRemoveSlotEffect
+frame_units += Ov002_QueueRemoveSlotEffectByPair Ov002_QueueSendCardId Ov002_QueueSetHandOpen
+frame_units += Ov002_QueueSetSlotCounter Ov002_QueueSetSlotCounterByAddition Ov002_QueueShowActiveCardEffects
+frame_units += Ov002_QueueShowCardEffect Ov002_QueueShowHandCard Ov002_QueueUpdateEffectNode
+frame_units += Ov002_QueueUpdateEffectNodeToClear Ov002_RecheckSlotLinks Ov002_SendSlotToGraveByCardId
+frame_units += Ov002_ShouldOpenHand Ov002_SlotHasAttribute Ov002_SlotHasEffectValue
+frame_units += Ov002_SlotMatchesCardId Ov002_TriggerControlChangeEffects Ov002_UnlinkViserDesOnControlChange
+frame_units += data_ov002_022be184 data_ov002_022ca390 data_ov002_022ca468
+frame_units += data_ov002_022ca470
