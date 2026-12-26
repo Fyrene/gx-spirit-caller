@@ -23,9 +23,9 @@ def generate(image,base,rom,*,binary=None):
     roots=set()
     checks=[]
     if binary is not None:
-        headers+=(0x020ce380,)
+        headers+=(0x020ce380,0x020cd040,0x020cd460)
     initial=[]
-    for h,count in zip(headers,(67,12,1)):
+    for h,count in zip(headers,(67,12,1,20,4)):
         initial.append((0,[]))
         if (word(h),word(h+4+count*8))!=(0xf1000000,0xf0000000) or h+8+count*8 not in labels:
             raise ValueError(labels[h])
@@ -55,7 +55,8 @@ def generate(image,base,rom,*,binary=None):
         last = max(p for _,parts in effects for p,_ in parts)
         if (first, last) != (0x020ce438, 0x020e0e4c):
             raise ValueError("EUR effect region")
-        streams += ((first,headers[0]),)
+        streams += ((first,headers[0]), (ends[headers[3]],headers[4]),
+                    (ends[headers[4]],0x020cd9c0))
     for start,end in streams:
         todo.extend(k for k in bounds if start<=k<end)
     commands=set()
@@ -103,7 +104,7 @@ def generate(image,base,rom,*,binary=None):
     asm+=['#ifndef _WIN32','.section .note.GNU-stack,"",@progbits','#endif']
     if binary is not None:
         import script_pack
-        script_pack.write(binary,buf,initial[:2]+effects+initial[2:],offsets,edges,ends,word)
+        script_pack.write(binary,buf,initial[:2]+effects+initial[2:],offsets,edges,ends,word,rom)
         return
     out=Path('build')
     (out/'duel-commands.S').write_text('\n'.join(asm)+'\n')

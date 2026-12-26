@@ -719,7 +719,7 @@ static int check_scripts(const char *path, const char *invalid) {
     unsigned n, active = 0, parts = 0;
     CHECK(!duel_script_header(0) && !duel_script_data_load(invalid));
     CHECK(duel_script_data_load(path) && duel_check_input_contracts());
-    CHECK(!duel_script_header(81) && !duel_script_parts(81, &n));
+    CHECK(PC_SCRIPT_COUNT==83 && !duel_script_header(83) && !duel_script_parts(83, &n));
     for (unsigned i = 0; i < 81; i++) {
         const PcScriptPart *list = duel_script_parts(i, &n);
         unsigned *header = duel_script_header(i);
@@ -737,6 +737,15 @@ static int check_scripts(const char *path, const char *invalid) {
             CHECK(list[j].commands && list[j].kind < 7);
     }
     CHECK(active == 79 && parts == 312);
+    for(unsigned i=PC_SUPPORT_SCRIPT;i<PC_SCRIPT_COUNT;i++) {
+        const PcScriptPart *list=duel_script_parts(i,&n);
+        CHECK(list && n==(i==PC_SUPPORT_SCRIPT?20:4) && *duel_script_header(i)==0xf1000000u);
+        for(unsigned j=0;j<n;j++) CHECK(list[j].commands && list[j].kind==3);
+        for(unsigned j=0;j<i;j++) CHECK(duel_script_header(j)!=duel_script_header(i));
+        active++;
+        parts+=n;
+    }
+    CHECK(active==81 && parts==336);
     const PcScriptPart *focus = duel_script_parts(PC_FOCUS_SCRIPT, &n);
     CHECK(n == 1 && focus[0].kind == 3);
     const unsigned *cmd = focus[0].commands;
@@ -745,7 +754,7 @@ static int check_scripts(const char *path, const char *invalid) {
     CHECK(duel_input_at(cmd + 1, 9) && !duel_input_at(cmd + 1, 10) && !duel_config_at(cmd + 1, 0));
     CHECK(!duel_script_data_load(invalid) && duel_script_data_load(path));
     CHECK(duel_script_parts(PC_FOCUS_SCRIPT, &n) == focus && duel_command_ref(cmd + 1));
-    puts("EUR scripts 79/81 populated, 312 parts, focus command and typed operands OK");
+    puts("EUR scripts 81/83 populated, 336 parts, focus, supports and battle cut-in OK");
     return 0;
 }
 #include "model_loader.h"

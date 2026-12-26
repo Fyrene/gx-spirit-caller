@@ -30,10 +30,12 @@ typedef struct {
     int reserved10, modelId, showingPopup, startPopup, hasPopup;
     int showingModel, startModel, followCard;
     int special, unused[2], waiting;
-    int reserved40, tracking, reserved48, reserved4c;
+    int answered, tracking, hit[2];
     void *effects[2];
     int effect_index;
-    unsigned char end[0xd74-0xd5c];
+    int attackEffect[2], strength[2], attackSound[2];
+    /* Native handles replace the two EUR integers preceding the path tick. */
+    void *cutIn, *supports;
 } BoardMessage;
 typedef void (*CloseBoardEffect)(void *);
 void func_ov002_022b5590(BoardMessage *);

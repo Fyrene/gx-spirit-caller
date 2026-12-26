@@ -10,7 +10,7 @@ _Alignas(16) PcBoardEffects data_ov002_022d28fc;
 
 _Static_assert(sizeof(PcFieldSequence)==16,"sequence storage");
 _Static_assert(sizeof(PcLifeHud)==108,"life HUD storage");
-_Static_assert(sizeof(BoardMessage)==3464,"message initialization span");
+_Static_assert(sizeof(BoardMessage)==3480,"message initialization span");
 _Static_assert(sizeof(PcBoardEffects)==264,"native effect slots and cursor");
 
 #include <string.h>

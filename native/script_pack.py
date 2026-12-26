@@ -5,11 +5,11 @@ import struct
 import zlib
 
 
-def write(path, buf, scripts, offsets, edges, ends, word):
+def write(path, buf, scripts, offsets, edges, ends, word, rom):
     def record(*words):
         return struct.pack('<'+'I'*len(words), *words)
 
-    if len(scripts) != 81:
+    if len(scripts) != 83:
         raise ValueError('script count')
     data = bytearray(b'GXS2') + record(len(buf), len(edges)) + buf
     for site, (owner, target) in sorted(edges.items()):
@@ -53,7 +53,21 @@ def write(path, buf, scripts, offsets, edges, ends, word):
             raise ValueError("Unsorted EUR card views")
         for site in range(address, sentinel + stride, 4):
             data += record(word(site))
-    assert len(data) == 176196
+    # Preserve the 24-byte rows. Resolve only the three timing references
+    # per attack after checking them against the overlay relocation file.
+    from overlay_data import overlay
+    base, image = overlay(rom, 2)
+    relocations = Path('../config/eur/arm9/overlays/ov002/relocs.txt').read_text()
+    begin = 0x022cce28
+    for row in range(begin, begin + 18 * 24, 24):
+        for site in range(row + 12, row + 24, 4):
+            target, = struct.unpack_from('<I', image, site - base)
+            if not 0x022ccbdc <= target < 0x022ccc1c:
+                raise ValueError(hex(target))
+            if f'from:0x{site:08x} kind:load to:0x{target:08x} module:overlay(2)' not in relocations:
+                raise ValueError(hex(site))
+    data += image[begin - base:begin - base + 18 * 24]
+    print('combat timing references', 18 * 3)
     path.write_bytes(data)
     print('bytes, commands, edges, parts, active headers, CRC', len(data), len(buf),
           len(edges), sum(len(p) for _,p in scripts), sum(bool(p) for _,p in scripts),
