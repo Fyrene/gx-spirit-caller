@@ -211,6 +211,9 @@ void pc_reset_camera_banks(void) {
 #endif
 
 #ifdef GX_DIRECT
+/* E or F+G back the main extended palette. Neither overlaps sub BG
+ * bank C, whose logical view already occupies host_vram[0x80000..]. */
+_Alignas(16) unsigned char host_main_bg_ext[2][0x8000];
 static unsigned loading_bg;
 unsigned func_0208cc08(void) {
     unsigned mask=0;
@@ -227,10 +230,10 @@ void GX_BeginLoadBGExtPltt(void) {
 }
 void GX_LoadBGExtPltt(const void *src,unsigned offset,unsigned bytes) {
     if (!loading_bg) abort();
-    unsigned base=loading_bg==16?0x80000:0x90000;
+    unsigned char *base=host_main_bg_ext[loading_bg!=16];
     unsigned first=loading_bg==64?0x4000:0;
     unsigned length=(loading_bg==32 || loading_bg==64)?0x4000:0x8000;
-    MIi_CpuCopyFast(src,range(host_vram+base+first,length,offset-first,bytes),bytes);
+    MIi_CpuCopyFast(src,range(base+first,length,offset-first,bytes),bytes);
 }
 void GX_EndLoadBGExtPltt(void) {
     if (!loading_bg) abort();
@@ -243,7 +246,7 @@ void GX_EndLoadBGExtPltt(void) {
 unsigned char *pc_main_bg_slot(unsigned slot) {
     unsigned mask=func_0208cc08();
     if(slot>=4 || (mask!=16 && !(mask&(slot<2?32u:64u)))) abort();
-    return host_vram+(mask==16?0x80000:0x90000)+slot*8192;
+    return host_main_bg_ext[mask!=16]+slot*8192;
 }
 #endif
 

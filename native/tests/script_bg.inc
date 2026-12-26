@@ -47,6 +47,7 @@ static int check_bg_pool(void) {
 #include <nitro/gx.h>
 static int check_bg_draw(void) {
     extern unsigned char host_vram[], host_sub_bg_ext[], host_io[];
+    extern unsigned char host_main_bg_ext[2][0x8000];
     extern unsigned func_0208cc08(void);
     unsigned char saved[10], main = host_io[3], sub = host_io[4099];
     memcpy(saved, host_io + 0x240, 10);
@@ -92,7 +93,10 @@ static int check_bg_draw(void) {
         GX_SetBankForBGExtPltt(mask);
         o.slot = mask == 32 ? 1 : 3;
         o.input.palette = 0x1e00;
-        unsigned char *end = host_vram + (mask == 16 ? 0x80000 : 0x90000) + 8192 * (o.slot + 1);
+        unsigned char *end = host_main_bg_ext[mask != 16] + 8192 * (o.slot + 1);
+        unsigned char *sub_tile = host_vram + (mask == 16 ? 0x80000 : 0x90000) + 8192 * (o.slot + 1) - 512;
+        unsigned char saved_tile[512];
+        memcpy(saved_tile, sub_tile, sizeof saved_tile);
         memset(end - 512, 0xaa, 512);
         load.extendedSlot = o.slot;
         CHECK(pc_graphics_load(&load, NULL));
@@ -120,6 +124,7 @@ static int check_bg_draw(void) {
             if (mask & 64)
                 CHECK(host_io[0x246] == 0x8c);
         }
+        CHECK(!memcmp(saved_tile, sub_tile, sizeof saved_tile));
     }
     memcpy(host_io + 12, &prev, 2);
     duel_free(load.file);
