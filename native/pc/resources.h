@@ -7,3 +7,5 @@ void duel_free(void *block);
 int duel_live_bytes(unsigned group);
 size_t duel_block_length(const void *block);
 void *Card_LoadSmallPicture(int id);
+void Card_SetMark(int id, int bit, int enabled);
+int Card_HasMark(int id, int bit);

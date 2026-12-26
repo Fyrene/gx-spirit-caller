@@ -498,9 +498,9 @@ cat build/duel-win64/summary.json
   guidé garde son ancien traitement des entrées. Les registres de luminosité
   utilisent la routine Nitro d’origine. Les tampons ont un alignement de
   16 octets pour les lectures vectorielles du PE.
-- `affine.c` remplace les deux routines Thumb de rotation et d’échelle.
-  `affine_build.py` adapte la destination et l’arithmétique 32 bits de la
-  fonction Nitro. Tests sur mémoire hôte et registres BG. Les appels qui
+- `matrix22.c` porte la rotation et l’échelle. `affine.c` contient directement
+  la fonction Nitro adaptée aux pointeurs natifs et à l’arithmétique 32 bits.
+  Tests sur mémoire hôte et registres BG. Les appels qui
   tronquent encore une adresse (dont `022a51e0`) et le rendu affine des
   pixels restent à traiter. Une résolution de symbole ne valide pas son ABI.
 - `abi.tsv` rapproche les prototypes explicites des définitions pour les

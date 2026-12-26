@@ -16,8 +16,7 @@ extern void *data_ov002_022cbe28[6];
 extern char data_ov002_022cbf50[],data_ov002_022cbf68[],data_ov002_022cbfec[],data_ov002_022cc008[];
 extern unsigned char data_ov002_022d0f2c[],data_ov002_022d0fd4[],data_ov002_022d0fe4[];
 extern unsigned char host_io[8192];
-extern void func_0208b0f0(int *,int,int);
-extern void G2x_SetBGyAffine_(uintptr_t,const int *,int,int,int,int);
+#include <nitro/fx_mtx.h>
 
 static void load_tiles(void *file, int layer, int offset, int palette)
 {
@@ -68,16 +67,16 @@ static void banner(int index, int double_layer)
     unsigned mode = (options >> 3) & 3;
     int x = mode % 2 ? -12 : 12;
     int y = mode / 2 ? 72 : 88;
-    int matrix[4];
+    struct Mtx22 matrix;
     if (double_layer) {
-        func_0208b0f0(matrix,0x1000,0x1000);
-        G2x_SetBGyAffine_((uintptr_t)data_ov002_022d0fd4,matrix,128,16,-x,-y);
-        func_0208b0f0(matrix,0x2000,0x2000);
-        G2x_SetBGyAffine_((uintptr_t)data_ov002_022d0fe4,matrix,128,16,-x,-y);
+        func_0208b0f0(&matrix,0x1000,0x1000);
+        G2x_SetBGyAffine_((uintptr_t)data_ov002_022d0fd4,&matrix,128,16,-x,-y);
+        func_0208b0f0(&matrix,0x2000,0x2000);
+        G2x_SetBGyAffine_((uintptr_t)data_ov002_022d0fe4,&matrix,128,16,-x,-y);
         func_02037208(0x89,-1,0,1);
     } else {
-        func_0208b0f0(matrix,0xc00,0xc00);
-        G2x_SetBGyAffine_((uintptr_t)(host_io+0x1030),matrix,128,16,-x,-y);
+        func_0208b0f0(&matrix,0xc00,0xc00);
+        G2x_SetBGyAffine_((uintptr_t)(host_io+0x1030),&matrix,128,16,-x,-y);
         G2x_SetBlendAlpha_(host_io+0x1050,8,63,0,16);
         *(volatile u32 *)(host_io+0x1000) |= 8u << 8;
     }

@@ -49,6 +49,27 @@ void *Card_LoadSmallPicture(int id) {
     void *picture = Task_PostLocked(size, 4, 0);
     if (File_Read(file, picture, size) != size || !FS_CloseFile(file))
         abort();
-    gSave.cardCounts[MarkBase + index] |= 2;
+    Card_SetMark(id, 1, 1);
     return picture;
+}
+
+/* The discovery marks also change when screen commands reveal cards. */
+static u8 *card_mark(int id, int bit) {
+    if ((unsigned)id >= 7040 || (unsigned)bit >= 8)
+        abort();
+    unsigned index = Card_GetIndex(id);
+    if (index >= PictureCount)
+        abort();
+    return &gSave.cardCounts[MarkBase + index];
+}
+void Card_SetMark(int id, int bit, int enabled) {
+    u8 *mark = card_mark(id, bit);
+    if (enabled)
+        *mark |= 1u << bit;
+    else
+        *mark &= ~(1u << bit);
+}
+int Card_HasMark(int id, int bit) {
+    u8 mark = *card_mark(id, bit);
+    return !!(mark & (1u << bit));
 }

@@ -1,0 +1,89 @@
+/* EUR SpriteList. The output has 128 eight-byte entries. The pending
+ * nodes are twelve bytes each and the transfer callback is native. */
+#include "sprite_list.h"
+#include "resources.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdatomic.h>
+#include <nitro/mi.h>
+typedef struct {
+    uint32_t output[128][2];
+    PcSpriteNode nodes[128];
+    uint16_t head;
+    int16_t slots[32];
+    int kind;
+    void (*send)(void *, int, unsigned);
+} SpritePool;
+_Static_assert(sizeof(PcSpriteNode) == 12 && offsetof(SpritePool, head) == 0xa00 &&
+                   offsetof(SpritePool, send) == 0xa48 && sizeof(SpritePool) == 0xa50,
+               "sprite list x64");
+extern void *data_02103d6c[2];
+void GX_LoadOAM(void *, int, unsigned);
+void GXS_LoadOAM(void *, int, unsigned);
+static SpritePool *pool(int which) {
+    if (which < 1 || which > 2 || !data_02103d6c[which - 1])
+        abort();
+    return data_02103d6c[which - 1];
+}
+void SpriteList_HideAll(int which) {
+    SpritePool *p = pool(which);
+    MIi_CpuClearFast(0xc0, p->output, sizeof p->output);
+}
+void SpriteList_Clear(int which) {
+    SpritePool *p = pool(which);
+    for (int i = 0; i < 32; i++)
+        p->slots[i] = -1;
+    p->head = 0;
+    SpriteList_HideAll(which);
+}
+void SpriteList_Init(int which) {
+    SpritePool *p = pool(which);
+    memset(p, 0, sizeof *p);
+    SpriteList_Clear(which);
+    p->kind = which;
+    p->send = which == 1 ? GX_LoadOAM : GXS_LoadOAM;
+}
+void SpriteList_Create(int flags) {
+    for (int i = 0; i < 2; i++)
+        if (flags & (1 << i)) {
+            if (data_02103d6c[i])
+                abort();
+            data_02103d6c[i] = Task_PostLocked(sizeof(SpritePool), _Alignof(SpritePool), 1);
+            SpriteList_Init(i + 1);
+        }
+}
+void SpriteList_Free(int which) {
+    if (which != 1 && which != 2)
+        return;
+    Task_InvokeLocked(data_02103d6c[which - 1]);
+    data_02103d6c[which - 1] = NULL;
+}
+void SpriteList_LinkEntry(int index, int slot, int which) {
+    SpritePool *p = pool(which);
+    if ((unsigned)index >= 128 || (unsigned)slot >= 32)
+        abort();
+    p->nodes[index].next = p->slots[slot];
+    p->slots[slot] = index;
+}
+PcSpriteNode *SpriteList_Add(int which, int slot) {
+    SpritePool *p = pool(which);
+    if (p->head >= 128)
+        return NULL;
+    SpriteList_LinkEntry(p->head, slot, which);
+    return &p->nodes[p->head++];
+}
+void SpriteList_Send(int which) {
+    SpritePool *p = pool(which);
+    unsigned count = 0;
+    for (int i = 0; i < 32; i++) {
+        int idx = p->slots[i];
+        while (idx != -1) {
+            if ((unsigned)idx >= p->head || count >= 128)
+                abort();
+            memcpy(p->output[count++], &p->nodes[idx], 6);
+            idx = p->nodes[idx].next;
+        }
+    }
+    atomic_thread_fence(memory_order_release);
+    p->send(p->output, 0, sizeof p->output);
+}

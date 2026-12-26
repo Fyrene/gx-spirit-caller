@@ -14,10 +14,6 @@ build/duel_records.S build/duel_records.h &: duel_data.py $(addprefix $(OV2_CONF
 	mkdir -p build
 	python3 -B duel_data.py
 
-build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
-	mkdir -p build
-	python3 -B affine_build.py
-duel-audit duel-abi: build/affine.inc
 DUEL_MAIN = 300bc 3058c 30608 30808 30c7c 215d8 21650 21660 23d44 25880 2bcb0 2e358 2e42c 2e5ac 2e60c 2e6f4 2e79c 2e864 2e8ec 2eac8 2ed04 2ed90 2ee40 2ef08 2ef38 2effc 2f050 2f164 2f1d8 2f218 2f2e4 2f3e8 2f410 2f430 2f46c 2f4cc 2f500 2f59c 2f5cc 2f620 2f9e8 30b84 30ea4 310d8 31208 312a0 31358 31470 3158c 315e8 31684 31764 317c0 317e0 31838
 DUEL_MAIN += 21b38 22234 2224c 216b0 216bc 22260 22270
 TOUCH = touch.c $(addprefix ../src/main/func_020061,10.c 2c.c 48.c 64.c 7c.c 94.c)
@@ -36,7 +32,7 @@ duel-audit: $(DUEL_SUPPORT) build/duel_records.h build/scene2d.h build/shared.h
 ABI_SRC = $(addprefix build/duel-abi/func_ov002_,021ba1a0.c 021ba1e8.c 021ae400.c 021ae484.c 021ae4a0.c 0229ade0.c 021b0bdc.c)
 LOCATOR = build/text-abi/func_ov002_021b9b64.c ../src/overlay002/func_ov002_021b947c.c ../src/overlay002/func_ov002_021c93f0.c
 UNIT_SRC = ../src/overlay002/func_ov002_021b0b0c.c ../src/overlay002/func_ov002_021b0b54.c $(LOCATOR) $(filter-out %0229ade0.c,$(ABI_SRC)) ../src/overlay002/func_ov002_021b91c4.c tests/duel_units.c $(DUEL_SUPPORT) $(addprefix ../src/overlay002/func_ov002_,022a16b0.c 022a1890.c 0223b3cc.c 022b84c0.c 021ae7b8.c 021b00e8.c 0229cd5c.c 022b2660.c)
-UNIT_DEPS = ../libs/nitro/func_0208e2f4.legacy.c build/affine.inc nitro/fx_mtx.h ../src/main/func_02005f2c.c game/newgame.h build/duel_records.h $(UNIT_SRC) build/scene2d.h build/shared.h card_context.h host2d.h nitro/mi.h nitro/g2.h nitro/gx.h nitro/gx_load.h nnsys/g2d.h duel_common.mk
+UNIT_DEPS = ../libs/nitro/func_0208e2f4.legacy.c nitro/fx_mtx.h ../src/main/func_02005f2c.c game/newgame.h build/duel_records.h $(UNIT_SRC) build/scene2d.h build/shared.h card_context.h host2d.h nitro/mi.h nitro/g2.h nitro/gx.h nitro/gx_load.h nnsys/g2d.h duel_common.mk
 build/duel-units: $(UNIT_DEPS)
 	$(CC) $(FLAGS) -fPIE -pie $(UNIT_SRC) -o $@
 build/duel-units.exe: $(UNIT_DEPS)
@@ -74,5 +70,5 @@ duel-text: build/duel-text build/duel-text.exe build/shared.h build/scene2d.h $(
 	cd build && ./duel-text && wine ./duel-text.exe
 
 .PHONY: duel-combined
-duel-combined: $(ABI_SRC) $(TEXT_FORMAT) build/dialog_lookup.c $(DUEL_SUPPORT) build/affine.inc build/duel_records.h build/scene2d.h build/shared.h build/native
+duel-combined: $(ABI_SRC) $(TEXT_FORMAT) build/dialog_lookup.c $(DUEL_SUPPORT) build/duel_records.h build/scene2d.h build/shared.h build/native
 	python3 -B duel_audit.py --variant build/duel-abi --variant build/text-abi --include build/duel-abi --closure --host-exports build/native --zig "$(ZIG)" --out build/duel-combined --support $(DUEL_SUPPORT) build/dialog_lookup.c

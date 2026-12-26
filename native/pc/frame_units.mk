@@ -162,3 +162,4 @@ frame_units += func_ov002_0229049c func_ov002_0228dd28 func_ov002_0228deec func_
 frame_units += func_ov002_0226b2b8
 frame_units += state/node_counts func_ov002_021b3dd0
 frame_units += graphics portraits
+frame_units += sprite_list duel_oam affine func_0202bb40

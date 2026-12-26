@@ -239,6 +239,46 @@ static void check_board_message(void)
 #include "card_text_check.inc"
 #include "hand_write_check.inc"
 #include "script_request_check.inc"
+#include "sprite_list.h"
+#include "nitro/fx_mtx.h"
+extern int check_pools(void);
+extern int func_02028754(void);
+extern unsigned char host_io[8192],host_oam[2048];
+static void check_transfers(void) {
+    CHECK(check_pools());
+    SpriteList_Create(3);
+    SpriteList_Add(1,0)->lo=1234;
+    SpriteList_Add(2,31)->lo=5678;
+    ScriptPlayer_SetOption(0,0);
+    CHECK(func_02028754());
+    ScriptPlayer_SetOption(0,1);
+    CHECK(func_02028754());
+    uint32_t words[2];
+    memcpy(words,host_oam,4);
+    memcpy(words+1,host_oam+1024,4);
+    CHECK(words[0]==1234 && words[1]==5678);
+    CHECK(func_02028754());
+    memcpy(words,host_oam,4);
+    memcpy(words+1,host_oam+1024,4);
+    CHECK(words[0]==192 && words[1]==192);
+    SpriteList_Free(1);
+    SpriteList_Free(2);
+    ScriptPlayer_SetOption(0,0);
+}
+static void check_affine(void) {
+    struct Mtx22 m;
+    uint32_t reg[4];
+    func_0208b0f0(&m,3072,3072);
+    G2x_SetBGyAffine_(0x04001030,&m,128,16,-12,-88);
+    memcpy(reg,host_io+0x1030,sizeof reg);
+    CHECK(reg[0]==192 && reg[1]==192u<<16);
+    CHECK((int32_t)reg[2]==23*256 && (int32_t)reg[3]==-62*256);
+    MTX_Rot22_(&m,4096,0);
+    G2x_SetBGyAffine_((uintptr_t)reg,&m,128,16,0,0);
+    CHECK(reg[0]==256u<<16 && reg[1]==0xff00);
+    CHECK(reg[2]==112*256 && reg[3]==144*256);
+    puts("BG affine scale, rotation, registers and shadow passed");
+}
 int main(void)
 {
     CHECK(sizeof(void *)==8);
@@ -309,6 +349,8 @@ int main(void)
         CHECK(pc_offer_message(0, mode) == (mode >= 2));
         CHECK(pc_offer_message(1, mode) == (mode >= 2));
     }
+    check_transfers();
+    check_affine();
     puts("PC x64 input, selection, hands, effects and reactions, both players, original readers OK");
     return 0;
 }

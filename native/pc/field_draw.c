@@ -9,7 +9,7 @@ extern int NNS_G2dEntryOamManagerOam(void *,const void *,int);
 extern u16 NNS_G2dEntryOamManagerAffine(void *,const void *);
 extern void func_ov002_022a3b84(PcFieldSequence *);
 extern void func_ov002_022a4250(int *);
-extern void func_0208b0f0(int *,int,int);
+#include <nitro/fx_mtx.h>
 
 typedef struct { u32 attr; u16 tile, pad; } FieldSprite;
 _Static_assert(sizeof(FieldSprite)==8,"OAM entry");
@@ -51,9 +51,9 @@ void pc_draw_field(PcFieldSequence *sequence)
         int width = wide ? 64 : 32;
         sprite.attr = (wide ? 0xc0000000u : 0xc0004000u) | 0x2000;
         if (tick < 16 || tick > 80) {
-            int matrix[4];
-            func_0208b0f0(matrix,0x1000,0x10000/(tick<16 ? tick+1 : 97-tick));
-            u32 slot = NNS_G2dEntryOamManagerAffine(data_ov002_022d0f98,matrix);
+            struct Mtx22 matrix;
+            func_0208b0f0(&matrix,0x1000,0x10000/(tick<16 ? tick+1 : 97-tick));
+            u32 slot = NNS_G2dEntryOamManagerAffine(data_ov002_022d0f98,&matrix);
             sprite.attr = (sprite.attr & 0xc1fffcff) | 0x100 | (slot << 25);
         }
         for (int k=0; k<2; ++k) {

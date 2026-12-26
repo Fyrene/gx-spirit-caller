@@ -47,11 +47,8 @@ $(eval $(call platform,x86_64-windows-gnu))
 navigation: room-init fixture build/story-card.bin build/archive-check.txt build/x86_64-linux-gnu/navigation.a build/x86_64-windows-gnu/navigation.a
 	cp build/duel-commands.bin build/duel-records.bin build/story-card.bin build/archive-check.txt build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/
 	cp build/duel-commands.bin build/duel-records.bin build/story-card.bin build/archive-check.txt build/areas.bin build/placement.bin build/spot_paths.bin build/pictures.bin build/area_paths.bin build/routes.bin build/replay/native/build/win64/
-build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
-	python3 -B affine_build.py
 affine_objects = build/x86_64-linux-gnu/affine.o build/x86_64-windows-gnu/affine.o
 $(affine_objects): sdk := -I. $(sdk)
-$(affine_objects): build/affine.inc
 vpath gOv011_ButtonLooks.c ../src/overlay011
 build/x86_64-linux-gnu/SpriteList_MakeMatrix.o build/x86_64-windows-gnu/SpriteList_MakeMatrix.o: sdk += -DgSinCosTable=data_020bef80
 build/x86_64-linux-gnu/grid_owner.o build/x86_64-windows-gnu/grid_owner.o: map_host.h

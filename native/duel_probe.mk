@@ -1,5 +1,5 @@
 include g3.mk
-common = mi34.c runtime_div.c ../src/main/SpriteList_HideAll.c tests/duel_fx.c matrix22.c matrix33.c oam.c duel_records.c build/duel_records.S ../src/overlay002/func_ov002_0229d258.c $(addprefix ../src/main/,Duel_GetDeck.c Duel_SetDeck.c Array_RemoveDuplicates.c func_02037c54.c func_02037ca0.c MTX_ScaleApply22.legacy.c MTX_Inverse43.legacy.c MTX_Concat43.legacy.c func_02024368.c)
+common = mi34.c runtime_div.c tests/duel_fx.c matrix22.c matrix33.c oam.c duel_records.c build/duel_records.S ../src/overlay002/func_ov002_0229d258.c $(addprefix ../src/main/,Duel_GetDeck.c Duel_SetDeck.c Array_RemoveDuplicates.c func_02037c54.c func_02037ca0.c MTX_ScaleApply22.legacy.c MTX_Inverse43.legacy.c MTX_Concat43.legacy.c func_02024368.c)
 sdk = -I../include -I../libs/nitro/include -I../libs/runtime/include
 flags = -fno-strict-aliasing -O1
 checked = -fsanitize=undefined -fno-sanitize-recover=all -fPIE
@@ -29,15 +29,13 @@ fx-win: fixture build/commands-x86_64-windows-gnu.obj
 layouts:
 	mkdir -p build
 	python3 -B layout_shared.py "$(ZIG)"
-build/affine.inc: affine_build.py ../libs/nitro/G2x_SetBGyAffine_.legacy.c
-	python3 -B affine_build.py
 # After navigation, count the native model providers in the same closure.
 # Keep the SDK include order local to units with hardware declarations.
 .PHONY: model-inventory
 model-inventory: model_sdk = $(foreach view,object-nodes object-draw duel-textures,--sdk-support build/$(view).c)
 model-inventory: model_views = $(addprefix build/,$(addsuffix .c,gx-camera gx-lights duel-camera duel-fade duel-object object-instance object-update object-f13c object-f2ac object-f4b4 object-f684)) object_gx.c
 model-inventory: shared-inventory
-shared-inventory: build/affine.inc fixture layouts build/screen-abi/func_ov002_0229ade0.c
+shared-inventory: fixture layouts build/screen-abi/func_ov002_0229ade0.c
 	python3 -Bu duel_audit.py -j 6 --out $(query_out) --variant build/screen-abi --variant build/slot-abi $(query_variant) --include sdk34 --zig "$(ZIG)" --closure --sdk-support host_fx.c $(model_sdk) --support $(model_views) $(if $(query_variant),affine.c duel_script_data.c build/duel-light-data.S build/duel-commands.S build/duel-paths.c ../src/main/gTextPalette.c build/duel_background.c pc/card_genre.c build/selection-dispatch.c build/duel-steps.c card_lookup.c card_assets.c card_readers.c tests/card_storage.c build/GameText_Get.c build/duel-main.S build/deck-random.c $(addprefix build/script-,$(addsuffix .c,model pose material archive))) $(pools) pc/command_hook.c fit_handler.c $(if $(model_views),$(filter-out build/camera_scene.c,$(camera)),$(camera)) matrix22.c matrix33.c oam.c build/duel_records.S duel_records.c $(if $(model_views),model_memory.c,mi34.c) runtime_div.c build/duel_storage.S
 
 inventory: fixture
@@ -66,8 +64,8 @@ common += tests/duel_cards.c pc/reaction_text.c pc/reaction.c ../src/overlay002/
 slot_family = Ov002_CountActiveCards Ov002_CountActiveCardsOf Ov002_GetSlotCardId Ov002_GetSlotEffectValue Ov002_GetSlotType Ov002_GetSlotTypeExceptSerial Ov002_GetTrapImmunityMask Ov002_IsCardActiveAt Ov002_IsCardProhibited Ov002_IsFieldSpell Ov002_SlotHasEffectValue func_ov002_021b3240 func_ov002_021b34f4 func_ov002_021b3618 func_ov002_021b3c10 func_ov002_021b9000 func_ov002_021c1ef0 func_ov002_021ec094
 common += $(addprefix ../src/overlay002/,$(addsuffix .c,$(slot_family))) build/slot-abi/Ov002_GetSpellImmunityMask.c build/slot-abi/Ov002_AiRepliesWithCollectedPower.c ../src/main/Card_HasSameName.c ../src/main/Card_IsEffectMonster.c
 
-pools = duel_heap.c duel_oam.c $(addprefix build/duel-pools/SpriteList_,Create.c Free.c Init.c Send.c) $(addprefix ../src/main/SpriteList_,Clear.c LinkEntry.c Add.c)
-common += $(pools) tests/duel_pools.c
+pools = duel_heap.c duel_oam.c pc/sprite_list.c
+common += $(pools) tests/duel_pools.c tests/sprite_pools.c
 pools += $(addprefix build/duel-pools/func_0200,bca8.c bce4.c bd20.c bd58.c bb5c.c) build/script-color.c build/script-texture.c
 
 common += build/slot-abi/func_ov002_02215344.c build/slot-abi/func_ov002_02221a38.c pc/command_hook.c

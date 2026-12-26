@@ -51,6 +51,11 @@ int main(int argc, char **argv) {
         PcSpriteView view;
         CHECK(pc_graphics_load(&obj, &view) && view.count == 1 && view.data == (u8 *)p + n - 1028);
         CHECK(!memcmp(host_obj_tiles[0] + 0x280, expected + n - 1024, 1024));
+        void func_0202bb40(int, int);
+        func_0202bb40(id, 1);
+        CHECK(*mark == 0x97 && Card_HasMark(id, 2));
+        func_0202bb40(id, 0);
+        CHECK(*mark == 0x93 && !Card_HasMark(id, 2) && Card_HasMark(id, 1));
         Task_Invoke(p);
         int slot = index % 7;
         int tile = func_ov002_0229d01c(NULL, slot, index ? id : 0);

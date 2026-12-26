@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 extern int Script_InitShared(int);
-extern void func_02005e20(int),func_02005ca0(int);
+#include "sprite_list.h"
 
 static _Noreturn void missing(const char *op,unsigned kind)
 {
@@ -95,14 +95,3 @@ int ScriptPlayer_Finish(void)
 
 int Script_UpdateAll(PcScriptPlayer *p) { return pc_update_scripts(p,&pc_script_ops); }
 int Script_DrawAll(PcScriptPlayer *p) { return pc_draw_scripts(p,&pc_script_ops); }
-
-int func_02028754(void)
-{
-    if (func_020211a4(0)) {
-        func_02005e20(1);
-        func_02005e20(2);
-        func_02005ca0(1);
-        func_02005ca0(2);
-    }
-    return 1;
-}
