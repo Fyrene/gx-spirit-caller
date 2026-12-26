@@ -1,0 +1,8 @@
+#pragma once
+int func_ov002_0229a19c(void);
+void func_ov002_0229a0a4(void);
+void pc_vblank(void);
+void Object3d_Init(int count);
+void Object3d_Finish(void);
+void pc_bind_duel_tables(int language);
+void pc_release_duel_tables(void);

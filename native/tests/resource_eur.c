@@ -1462,6 +1462,7 @@ static int check_menu_update(void);
 #include "menu_input.inc"
 #include "menu_update.inc"
 #include "message_timing.inc"
+#include "video_entry.inc"
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
@@ -1752,6 +1753,7 @@ int main(int argc, char **argv) {
     CHECK(!check_commands());
     CHECK(!check_geometry_state());
     CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
+    CHECK(!check_video_entry());
     printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
            "banks, portraits, timers and phases OK\n",
            checked, n);

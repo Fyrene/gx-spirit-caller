@@ -80,3 +80,11 @@ int Card_HasMark(int id, int bit) {
     u8 mark = *card_mark(id, bit);
     return !!(mark & (1u << bit));
 }
+
+void Card_ClearNewMarks(void) {
+    extern const int gCardTableLength;
+    if (gCardTableLength != PictureCount)
+        abort();
+    for (int i=0;i<gCardTableLength;i++)
+        gSave.cardCounts[MarkBase+i] &= ~8u;
+}
