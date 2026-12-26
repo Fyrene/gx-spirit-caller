@@ -213,7 +213,7 @@ int Ov002_CanActivateEffect(void *card, void *context)
 _Static_assert(offsetof(LegacyEvents, reactions.blocked) == 0x5d8, "EUR reaction lock");
 void func_ov002_021b12bc(void)
 {
-    static const PcCardActions actions = {0};
+    static const PcCardActions actions = {.field_effect=pc_field_effect};
     pc_card_action(&data_ov002_022cf16c, &data_ov002_022ce288.reactions.blocked, &actions);
 }
 
@@ -333,11 +333,20 @@ static int dispatch_trigger(PcTrigger *card, PcTrigger *previous, int second)
 _Static_assert(offsetof(LegacyEvents,resolving)==0x5a0 &&
                offsetof(LegacyEvents,callback_step)==0x5bc &&
                offsetof(LegacyEvents,reactions.reserved)==0x67c, "EUR chain steps");
+static int offer_response(PcTrigger *card, int side)
+{
+    int preference;
+    memcpy(&preference,data_ov002_022d1a9c+0x38,sizeof preference);
+    return pc_chain_response(card,side,&data_ov002_022ce288,data_ov002_022cd744,
+                             preference,chain.flags,NULL,NULL);
+}
+
 int func_ov002_021e3dac(void)
 {
     chain.flags = (u32 *)(data_ov002_022cd968 + 0x300);
     chain.local_player = data_ov002_022cd73c[1];
     chain.highlight = highlight_trigger;
     chain.dispatch = dispatch_trigger;
+    chain.offer = offer_response;
     return pc_build_chain(&data_ov002_022ce288,&chain);
 }

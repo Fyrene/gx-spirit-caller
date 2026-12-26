@@ -821,7 +821,7 @@ static void verify_script_pool(void) {
                         /* Negative control only. Hold the transfer service,
                          * never write to the model or script state. */
                         unsigned hold = getenv("GX_TEST_DEFER_UPLOAD") ? 64 : 0;
-                        for (unsigned tick=44483; tick<=(getenv("GX_TEST_ACTIVATION") ? 44735u : getenv("GX_TEST_RESOLVE") ? 44899u : getenv("GX_TEST_PLACE") ? 44650u : 44638u); ++tick) {
+                        for (unsigned tick=44483; tick<=(getenv("GX_TEST_ACTIVATION") ? 44739u : getenv("GX_TEST_RESOLVE") ? 44899u : getenv("GX_TEST_PLACE") ? 44650u : 44638u); ++tick) {
                             step_choice_controls((tick-43100)%90==0);
                             func_ov002_022a5984(data_ov002_022d1400);
                             BoardMessage *msg = (BoardMessage *)data_ov002_022d1b7c;

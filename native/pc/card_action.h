@@ -11,4 +11,6 @@ typedef struct {
     void (*confirm)(void);
 } PcCardActions;
 void pc_card_action(Ov002Duel *duel, int *blocked, const PcCardActions *actions);
+void pc_hand_effect(Ov002Duel *, int *blocked, void *context);
+void pc_field_effect(void *context);
 #endif

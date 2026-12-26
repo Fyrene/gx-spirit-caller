@@ -11,7 +11,7 @@ extern void func_ov002_021e311c(u32 packed, int index);
 extern void func_ov002_021e3354(u32 packed, int index, void *context);
 extern int Ov002_QueueChangePosition(int, int, int, int, int, int);
 
-static void hand_effect(Ov002Duel *duel, int *blocked, void *context)
+void pc_hand_effect(Ov002Duel *duel, int *blocked, void *context)
 {
     if (duel->selectedId == 0xfee) {
         func_ov002_022583b4(1, 0, NULL);
@@ -58,7 +58,7 @@ void pc_card_action(Ov002Duel *duel, int *blocked, const PcCardActions *ops)
         switch (area) {
         case 11:
             if (Card_IsMonster(duel->selectedId))
-                hand_effect(duel, blocked, NULL);
+                pc_hand_effect(duel, blocked, NULL);
             else
                 func_ov002_022583b4(1, 0, NULL);
             return;
@@ -81,4 +81,27 @@ void pc_card_action(Ov002Duel *duel, int *blocked, const PcCardActions *ops)
         break;
     }
     duel->selectionDone = 0;
+}
+
+/* 02258168. A face-down card is visible during dispatch only. */
+extern void func_ov002_021d677c(int player, int index);
+void pc_field_effect(void *context)
+{
+    Ov002Duel *d = &data_ov002_022cf16c;
+    int side = d->selectedPlayer;
+    int index = d->selectedArea + d->selectedIndex;
+    if ((unsigned)index >= 12) missing("invalid field slot");
+    Ov002Slot *slot = &d->players[side & 1].slots[index];
+    unsigned saved = slot->active;
+    unsigned mode = saved ? 3 : 0;
+    if (!saved) {
+        func_ov002_021d677c(side,index);
+        slot->active = 1;
+    }
+    u32 packed = ((u32)side << 31) | ((u32)(side != d->selectionPlayer) << 24)
+               | (mode << 21) | ((u32)index << 16) | (d->selectedId & 0xffff);
+    if (context) func_ov002_021e3354(packed,d->selectedCopy & 0xffff,context);
+    else func_ov002_021e311c(packed,d->selectedCopy & 0xffff);
+    slot->active = saved;
+    d->selectionDone = 0;
 }

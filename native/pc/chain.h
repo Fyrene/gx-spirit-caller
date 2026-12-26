@@ -31,4 +31,7 @@ typedef struct {
     int (*offer)(PcTrigger *, int);
 } PcChain;
 int pc_build_chain(LegacyEvents *events, PcChain *chain);
+int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int controllers[2],
+                      int preference, u32 *flags, int (*choose)(int, PcTrigger *),
+                      void (*show)(const char *, int));
 #endif
