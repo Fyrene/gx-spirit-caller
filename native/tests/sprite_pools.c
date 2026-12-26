@@ -14,6 +14,9 @@ extern unsigned char host_oam[2048];
 int check_pools(void) {
     for (int cycle = 0; cycle < 8; cycle++) {
         void *temp = Task_PostLocked(37, 32, 0);
+        EXPECT(duel_owns_transfer(temp, 37));
+        EXPECT(duel_owns_transfer((char *)temp + 14, 23));
+        EXPECT(!duel_owns_transfer((char *)temp + 37, 1));
         EXPECT(!((uintptr_t)temp % 32));
         SpriteList_Create(3);
         EXPECT(duel_live_bytes(1) == 2 * 0xa50 && duel_live_bytes(0) == 37);

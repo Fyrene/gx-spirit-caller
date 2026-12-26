@@ -240,11 +240,23 @@ static void check_board_message(void)
 #include "hand_write_check.inc"
 #include "script_request_check.inc"
 #include "sprite_list.h"
+#include "resources.h"
+#include "nitro/mi.h"
 #include "nitro/fx_mtx.h"
 extern int check_pools(void);
 extern int func_02028754(void);
 extern unsigned char host_io[8192],host_oam[2048];
 static void check_transfers(void) {
+    unsigned *scratch = Task_PostLocked(32, 8, 1);
+    MIi_CpuClearFast(0x12345678, scratch, 32);
+    struct Mtx22 scale;
+    func_0208b0f0(&scale,4096,4096);
+    G2x_SetBGyAffine_((uintptr_t)(scratch+2),&scale,0,0,3,4);
+    CHECK(scratch[0]==0x12345678 && scratch[2]==256 && scratch[3]==(256u<<16));
+    CHECK(scratch[4]==3*256 && scratch[5]==4*256 && scratch[7]==0x12345678);
+    if ((uintptr_t)scratch>=0x04000000 && (uintptr_t)scratch<0x08000000)
+        puts("Host block in legacy address range OK");
+    Task_InvokeLocked(scratch);
     CHECK(check_pools());
     SpriteList_Create(3);
     SpriteList_Add(1,0)->lo=1234;

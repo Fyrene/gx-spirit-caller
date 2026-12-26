@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdatomic.h>
-#include <nitro/mi.h>
 typedef struct {
     uint32_t output[128][2];
     PcSpriteNode nodes[128];
@@ -27,7 +26,8 @@ static SpritePool *pool(int which) {
 }
 void SpriteList_HideAll(int which) {
     SpritePool *p = pool(which);
-    MIi_CpuClearFast(0xc0, p->output, sizeof p->output);
+    for (int i = 0; i < 128; ++i)
+        p->output[i][0] = p->output[i][1] = 0xc0;
 }
 void SpriteList_Clear(int which) {
     SpritePool *p = pool(which);

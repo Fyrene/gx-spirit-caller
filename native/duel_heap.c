@@ -51,3 +51,16 @@ size_t duel_block_length(const void *address) {
         if (b->address==address) return (size_t)b->size;
     return 0;
 }
+
+/* A host heap allocation can be below 4 GiB, even in a 64-bit process.
+ * Interior pointers include views of tile and palette blocks. */
+int duel_owns_transfer(const void *address,size_t length) {
+    uintptr_t at=(uintptr_t)address;
+    for (const Block *b=live;b;b=b->next) {
+        uintptr_t offset=at-(uintptr_t)b->address;
+        if (offset >= (size_t)b->size) continue;
+        if (length>(size_t)b->size-offset) abort();
+        return 1;
+    }
+    return 0;
+}

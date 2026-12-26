@@ -10,9 +10,16 @@ static void *range(unsigned char *buf,size_t cap,size_t offset,size_t n) {
     if (offset>cap || n>cap-offset) abort();
     return buf+offset;
 }
+#ifdef GX_DIRECT
+#include "pc/resources.h"
+#endif
 static void *resolve(const void *ptr,size_t n) {
     uintptr_t address=(uintptr_t)ptr;
     if (address>UINT32_MAX) return (void *)ptr;
+#ifdef GX_DIRECT
+    if (address>=0x04000000 && address<0x08000000 && duel_owns_transfer(ptr,n))
+        return (void *)ptr;
+#endif
 #define REGION(a,b) if (address>=(a) && address-(a)<sizeof(b)) return range(b,sizeof(b),address-(a),n)
     REGION(0x04000000,host_io);
     REGION(0x05000000,host_palette);

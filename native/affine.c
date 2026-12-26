@@ -1,10 +1,19 @@
 #include "nitro/fx_mtx.h"
+#ifdef GX_DIRECT
+#include "pc/resources.h"
+#endif
 #include <stdlib.h>
 #include <string.h>
 extern u8 host_io[0x2000];
 // A bg transform can target shadow storage or an actual BG2/BG3 register block.
 static void store_affine(uintptr_t address,const u32 reg[4]) {
     if (address>=0x04000000 && address<0x08000000) {
+#ifdef GX_DIRECT
+        if (duel_owns_transfer((void *)address,16)) {
+            memcpy((void *)address, reg, 16);
+            return;
+        }
+#endif
         if (address!=0x04000020 && address!=0x04000030 &&
             address!=0x04001020 && address!=0x04001030) abort();
         memcpy(host_io+(address-0x04000000),reg,16);
