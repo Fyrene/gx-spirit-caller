@@ -1,3 +1,4 @@
+#include "../menu/reply_value.h"
 #include "target.h"
 extern int func_ov002_021be384(int,int,int);
 extern void Ov002_QueueCommand(unsigned short,unsigned short,unsigned short,unsigned short);
@@ -14,7 +15,7 @@ extern int Ov002_FilterAttackTribute(int,int,int);
 extern int Ov002_RecheckAttackChoices(void);
 extern void func_ov002_0226b22c(int,int,int,int);
 typedef struct { char pad[0xd2c]; int fd2c; unsigned int fd30; char rest[0x48]; } Control; extern Control data_ov002_022d016c; extern unsigned char gOv002_Battle[], gOv002_AttackSnapshot[];
-extern unsigned char data_ov002_022cf1ac[],data_ov002_022cf1a4[],data_ov002_022d0e6c[];
+extern unsigned char data_ov002_022cf1ac[],data_ov002_022cf1a4[];
 extern int data_ov002_022cd744[];
 #define S(o) (*(int *)((unsigned char *)&data_ov002_022d016c+(o)))
 #define D(o) (*(int *)(gOv002_Battle+(o)))
@@ -68,7 +69,7 @@ int Ov002_PayMonsterAttackCost(int a) {
         func_ov002_0226b22c(a,D(0x1c),1,S(0xd44));
         data_ov002_022d016c.fd30++; return 0;
     case 201:
-        if(*(unsigned short *)(data_ov002_022d0e6c+0xb2)==0)
+        if(func_ov002_0226b3f0()==0)
             func_ov002_021df7cc(a,data_ov002_022cf16c.players[a&1].lifePoints>>1);
         return 1;
     }

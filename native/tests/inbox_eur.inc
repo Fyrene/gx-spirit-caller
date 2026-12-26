@@ -1,3 +1,4 @@
+#include "menu/reply_value.h"
 #include "links/inbox.h"
 static int check_duel_inbox(void) {
     PcDuelInbox *in = &data_ov002_022cd968, old = *in;
@@ -34,6 +35,7 @@ static int check_duel_inbox(void) {
         *in = (PcDuelInbox){.command = 31, .payload = {1, 2, 3, 4, 5, 6, 7, 9}, .flags = 1u << 15};
         REQUIRE(pc_receive_duel_packet(18, NULL) && in->flags == 0x200 &&
                 !memcmp(d->replyValues, in->payload, 16));
+        REQUIRE(func_ov002_0226b3f0() == 2);
         *in = (PcDuelInbox){.command = 21, .flags = 1u << 15};
         Ov002Selection prompt = {
             .player = side, .card = 4009, .phase = 4, .part1 = 42, .list = {1, 2, 3}};

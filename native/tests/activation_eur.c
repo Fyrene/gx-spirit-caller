@@ -18,6 +18,7 @@ static unsigned char genres[1460][8];
 
 #include "attack_eur.inc"
 #include "rotation_eur.inc"
+#include "menu_eur.inc"
 int main(void)
 {
     FILE *f=fopen("build/card-lookup.bin","rb");
@@ -100,6 +101,7 @@ int main(void)
     }
     REQUIRE(!check_attacks());
     REQUIRE(!check_rotations());
+    REQUIRE(!check_menu_owner());
     gCardData=NULL;
     duel_mount_genre(NULL,0);
     puts("EUR 194560 genre bits, effect target nested grave list and ritual for both players OK");

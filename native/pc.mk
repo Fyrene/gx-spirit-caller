@@ -22,6 +22,7 @@ include pc/request_units.mk
 include pc/trial_units.mk
 include pc/links_units.mk
 frame_units += scene_storage scene_owner
+include pc/menu_units.mk
 include pc/list_units.mk
 include pc/ai_units.mk
 include pc/fit_units.mk
@@ -44,6 +45,9 @@ test-windows: windows
 
 define platform
 objects_$(1) := $$(addprefix $$(OUT)/$(1)/,$$(addsuffix .o,$$(UNITS)))
+$$(OUT)/$(1)/menu/%.o: pc/menu/%.cpp pc.mk pc/menu_units.mk
+	@mkdir -p $$(@D)
+	$($(2)) $$(CPPFLAGS) $$(filter-out -std=c11,$$(CFLAGS)) -std=c++17 -fno-exceptions -fno-rtti -nostdinc++ -MMD -MP -c $$< -o $$@
 $$(OUT)/$(1)/%.o: pc/%.S
 	@mkdir -p $$(@D)
 	$($(2)) -c $$< -o $$@

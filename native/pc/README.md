@@ -1,6 +1,6 @@
-# Modules PC en C
+# Modules PC en C et C++
 
-Depuis native, GNU Make et un compilateur C11 suffisent pour la cible
+Depuis native, GNU Make et un compilateur C11 et C++17 suffisent pour la cible
 hôte. Les deux commandes suivantes n’utilisent ni Python, ni ROM, ni
 fichiers C intermédiaires. La seconde requiert MinGW-w64 et Wine.
 

@@ -1,0 +1,58 @@
+#pragma once
+#include <stdint.h>
+
+typedef struct {
+    int f0, f4, kind, x, y, offset, state, value;
+} PcMenuButton;
+
+/* 022d11bc. The two arrays are native pointers. Keep everything after
+ * them in the same typed prefix in update, hit testing and drawing. */
+typedef struct {
+    int active, mode;
+    uint32_t bits;
+    int mask, choice, selection, invalid, cancel, index, count;
+    int scroll, f2c, row, f34, fade, f3c, f40, closing, redraw;
+    int total, f50, f54, f58, f5c, cursor, sort;
+    int *entries;
+    int f6c;
+    int *ids;
+    uint16_t palette[16];
+    union {
+        char work[256];
+        uint16_t icons[128];
+    };
+    int options;
+    PcMenuButton buttons[3];
+} PcMenu;
+
+typedef struct {
+    int x, y;
+    int unkC, choice, mode, value, selected, unk20;
+    uint8_t active, unk25[7];
+    int offset, min, max, unk38, position, start, end, unk48;
+} PcSliderState;
+typedef struct {
+    int x, y;
+} PcMenuPoint;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+PcMenu *pc_menu_state(void);
+PcSliderState *pc_menu_slider(PcMenu *menu);
+void pc_draw_menu_slider(PcMenu *menu);
+void func_ov002_022a2f58(PcMenu *);
+void func_ov002_022a2b2c(PcMenu *);
+void func_ov002_0229f7e8(PcMenu *);
+void func_ov002_0229f41c(PcMenuButton *);
+void func_ov002_0229f354(PcMenuPoint *, PcMenuButton *);
+void func_ov002_022ad7e4(PcMenu *menu);
+void func_ov002_022a2a40(PcMenuPoint *out, PcMenu *menu, int index);
+int func_ov002_022abf88(PcMenu *menu, int index);
+int func_ov002_022abfc0(PcMenu *menu, int index);
+int func_ov002_022abff4(PcMenu *menu, int index);
+int func_ov002_022ac028(PcMenu *menu, int index);
+void func_ov002_022ac03c(PcMenu *menu);
+#ifdef __cplusplus
+}
+#endif

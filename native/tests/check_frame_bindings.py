@@ -224,3 +224,15 @@ for start in (0x022ca760, 0x022ca778):
                 word(overlay.data, pos-overlay.base) != int(target, 16)):
             raise ValueError((name, i, target))
 print('EUR phase name references 12/12')
+
+strip = Path('pc/menu/strip_assets.c').read_text()
+files = re.findall(r'\{data_ov002_([0-9a-f]{8}),\s*(0x[0-9a-f]+)\}', strip)
+if len(files) != 14:
+    raise ValueError(files)
+for i, (path, tile) in enumerate(files):
+    pos = 0x022cc658 + 8*i
+    if (overlay.refs.get(pos) != int(path,16) or
+            word(overlay.data, pos-overlay.base) != int(path,16) or
+            word(overlay.data, pos+4-overlay.base) != int(tile,16)):
+        raise ValueError((i, path, tile))
+print('EUR menu strip paths and tile offsets 14/14')

@@ -1,3 +1,4 @@
+#include "menu/menu.h"
 #include "records.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,7 +12,7 @@
 
 extern int data_ov002_022d1014[], data_ov002_022d1ae4[];
 extern PcFieldSequence data_ov002_022d1400;
-extern unsigned char data_ov002_022d11bc[], data_ov002_022d1410[];
+extern unsigned char data_ov002_022d1410[];
 extern unsigned char data_ov002_022d1a9c[], data_ov002_022d1a48[];
 extern PcLifeHud data_ov002_022d1af8;
 extern BoardMessage data_ov002_022d1b7c;
@@ -35,7 +36,6 @@ extern void Object3d_Update(void), Object3d_Draw(void);
 extern int func_ov002_021b0a30(void);
 extern void func_ov002_022a85a4(char *);
 extern void pc_draw_clock(void);
-extern void func_ov002_022a2f58(void *);
 extern void func_ov002_022af304(void *);
 extern void func_ov002_022a8ca8(void *);
 extern void func_ov002_022b02d4(int *);
@@ -70,7 +70,7 @@ int func_ov002_0229a98c(void)
         duel_tick_timer();
         func_ov002_0229d154(data_ov002_022d1014);
         func_ov002_022a5984(&data_ov002_022d1400);
-        func_ov002_022a215c(data_ov002_022d11bc);
+        func_ov002_022a215c(pc_menu_state());
         func_ov002_022b0198(data_ov002_022d1ae4);
         func_ov002_022a86ec(data_ov002_022d1410);
         func_ov002_022aed20(data_ov002_022d1a9c);
@@ -87,7 +87,7 @@ int func_ov002_0229a98c(void)
     }
     draw_board_clock(data_ov002_022d1410);
     pc_draw_field(&data_ov002_022d1400);
-    func_ov002_022a2f58(data_ov002_022d11bc);
+    func_ov002_022a2f58(pc_menu_state());
     func_ov002_022af304(data_ov002_022d1a9c);
     func_ov002_022a8ca8(data_ov002_022d1410);
     func_ov002_022b02d4(data_ov002_022d1ae4);
