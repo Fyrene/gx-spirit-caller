@@ -19,12 +19,17 @@ static int record_face(void *arg, const PcFace *f) {
 #include "duel_host.h"
 extern int data_ov002_022ce950[];
 extern int Card_GetAttack(int), Card_GetDefence(int);
+#include "defeat.inc"
 #include "recruit.inc"
 
 /* Recorded handoff from RPS, outside the game. Only button pulses after
  * startup. No command, AI response, seed correction or board edit. */
 static int check_duel_entry(const char *path) {
     CHECK(pc_read_handoff(path));
+    const char *defeat = getenv("GX_TEST_DEFEAT");
+    int held = defeat && !strcmp(defeat,"hold");
+    if (defeat && !held)
+        fail_voice = 1;
     CHECK(pc_begin_duel(observer()));
     CHECK(data_02194340.users == 2 && data_ov002_022ce950[514] == 3);
     Ov002Duel *duel = &data_ov002_022cf16c;
@@ -157,7 +162,7 @@ static int check_duel_entry(const char *path) {
           hit > 2600 + delay);
     CHECK(duel->players[0].slots[2].card.id == 4915 && duel->players[1].slots[2].card.id == 4060);
     CHECK(duel->players[0].lifePoints == 8000 && duel->players[1].lifePoints == 8000);
-    if (getenv("GX_TEST_RECRUIT"))
+    if (defeat || getenv("GX_TEST_RECRUIT"))
         CHECK(!check_recruit(duel, delay));
     CHECK(pc_end_duel());
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));

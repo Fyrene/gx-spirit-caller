@@ -9,7 +9,8 @@ static int check_recruit(Ov002Duel *duel, int delay) {
                   {4450, 2},  {4510, 16}, {4570, 1}, {4750, 2}, {4810, 16}, {4870, 1}, {5060, 2},
                   {5120, 16}, {5180, 1},  {5350, 1}, {6550, 1}, {6800, 1},  {7050, 1}};
     size_t next = 0;
-    const char *choice = getenv("GX_TEST_RECRUIT");
+    const char *defeat = getenv("GX_TEST_DEFEAT");
+    const char *choice = defeat ? "cancel" : getenv("GX_TEST_RECRUIT");
     int cancel = !strcmp(choice, "cancel"), alternate = !strcmp(choice, "second");
     unsigned expected = alternate ? 4522 : 4358;
     int declined = 0;
@@ -60,6 +61,8 @@ static int check_recruit(Ov002Duel *duel, int delay) {
         CHECK(player->lifePoints == 7900 && duel->players[1].lifePoints == 8000 &&
               !player->slots[2].card.id && player->deckCount == 32);
         printf("declined at %d, deck unchanged\n", declined);
+        if (defeat)
+            return check_defeat(duel, delay + 700, !strcmp(defeat, "hold"));
         return 0;
     }
     CHECK(!declined && data_ov002_022cdc78.index == alternate);
