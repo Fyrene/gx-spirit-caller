@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { bytes = 150664, stream_size = 104880, edge_count = 3550, part_count = 312 };
+enum { bytes = 150712, stream_size = 104880, edge_count = 3550, part_count = 312 };
 static _Alignas(16) unsigned char duel_commands[stream_size];
 static struct {
     unsigned offset, word;
@@ -24,6 +24,9 @@ static struct {
 } scripts[PC_SCRIPT_COUNT];
 PcEffectDefinition data_ov002_022cd090[78];
 static int loaded;
+static PcLightDefaults lights;
+_Static_assert(sizeof lights == 48, "EUR light records");
+const PcLightDefaults *pc_light_defaults(void) { return loaded ? &lights : NULL; }
 
 static unsigned next(const unsigned char **p) {
     uint32_t n;
@@ -34,7 +37,7 @@ static unsigned next(const unsigned char **p) {
 
 static int unpack(const unsigned char *buf) {
     const unsigned char *p = buf + 4, *end = buf + bytes;
-    if (memcmp(buf, "GXS1", 4) || next(&p) != stream_size || next(&p) != edge_count)
+    if (memcmp(buf, "GXS2", 4) || next(&p) != stream_size || next(&p) != edge_count)
         return 0;
     memcpy(duel_commands, p, stream_size);
     p += stream_size;
@@ -66,7 +69,7 @@ static int unpack(const unsigned char *buf) {
             parts[used++] = (PcScriptPart){duel_commands + offset, kind};
         }
     }
-    if (used != part_count || end - p != 28)
+    if (used != part_count || end - p != 28 + sizeof lights)
         return 0;
     unsigned offset = next(&p);
     if (offset > stream_size - 17 * 44 || offset % 4)
@@ -79,6 +82,10 @@ static int unpack(const unsigned char *buf) {
         model_inputs[i].base = duel_commands + base;
         model_inputs[i].count = (int)count;
     }
+    memcpy(&lights, p, sizeof lights);
+    for (unsigned i = 0; i < 4; i++)
+        if (lights.indices[i] != i)
+            return 0;
     return duel_check_input_contracts();
 }
 
@@ -96,7 +103,7 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == 0xd00c5ccbu;
+        ok = ~crc == 0x5ff4c9fdu;
         if (ok && !loaded)
             ok = loaded = unpack(buf);
     }

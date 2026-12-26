@@ -10,3 +10,9 @@ const void *duel_command_ref(const void *operand);
 const void *duel_config_at(const unsigned *operand, int n);
 const unsigned *duel_input_at(const unsigned *operand, int n);
 int duel_check_input_contracts(void);
+typedef struct {
+    unsigned short colors[4];
+    unsigned indices[4];
+    short direction[4][3];
+} PcLightDefaults;
+const PcLightDefaults *pc_light_defaults(void);

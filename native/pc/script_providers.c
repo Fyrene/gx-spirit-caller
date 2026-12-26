@@ -22,3 +22,8 @@ const PcScriptOps pc_script_ops = {.update = {NULL, func_0202359c, func_020240bc
                                    .start = Script_Start,
                                    .pause = func_0202142c,
                                    .reference = duel_command_ref};
+
+#include "script_light.h"
+int func_020240bc(void *light) {
+    return pc_update_light(light,&pc_script_pools);
+}

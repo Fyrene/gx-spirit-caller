@@ -11,7 +11,7 @@ def write(path, buf, scripts, offsets, edges, ends, word):
 
     if len(scripts) != 81:
         raise ValueError('script count')
-    data = bytearray(b'GXS1') + record(len(buf), len(edges)) + buf
+    data = bytearray(b'GXS2') + record(len(buf), len(edges)) + buf
     for site, (owner, target) in sorted(edges.items()):
         data += record(offsets[owner]+site-owner, target, offsets[target])
     for count, parts in scripts:
@@ -38,6 +38,7 @@ def write(path, buf, scripts, offsets, edges, ends, word):
                 if owner!=key or 0 not in name or not name[0] or (not j and not name.startswith(b'/effect/')):
                     raise ValueError(hex(site))
         data += record(offsets[key], count)
+    data += record(*(word(address) for address in range(0x020be724, 0x020be754, 4)))
     path.write_bytes(data)
     print('bytes, commands, edges, parts, active headers, CRC', len(data), len(buf),
           len(edges), sum(len(p) for _,p in scripts), sum(bool(p) for _,p in scripts),

@@ -374,6 +374,41 @@ static int check_shared_commands(void) {
     puts("Shared command slot reset and pending request release OK");
     return 0;
 }
+#include "script_light.h"
+static int check_lights(void) {
+    extern int Script_InitShared(int), Script_SetSharedValue(unsigned, unsigned);
+    extern u8 host_io[8192];
+    unsigned count;
+    const PcScriptPart *parts = duel_script_parts(0, &count);
+    CHECK(count == 67 && parts[1].kind == 2);
+    const PcScriptPools light = {.create = {[2] = func_02024024}, .release = {[2] = func_020240a0}};
+    CHECK(func_02023f7c(1));
+    for (int mode = 0; mode < 3; mode++) {
+        CHECK(Script_InitShared(1) && Script_SetSharedValue(6, mode == 1 ? 24 : mode == 2 ? 53 : 0));
+        PcLightScript *o = func_02024024(parts[1].commands);
+        CHECK(o && !func_02024024(parts[1].commands));
+        for (int i = 0; i < 4; i++) {
+            CHECK(o->slots[i].color == 32767);
+            for (int j = 0; j < 3; j++)
+                CHECK(o->slots[i].direction[j] ==
+                      (pc_light_defaults()->direction[i][j] > 0 ? 2365 : -2365));
+        }
+        CHECK(pc_update_light(o, &light) && o->state.timer == 1);
+        CHECK((o->slots[0].direction[2] > 2365) == (mode == 2));
+        CHECK((o->slots[1].direction[2] < -2365) == (mode == 1));
+        CHECK(func_020242d4(o));
+        for (unsigned i = 0; i < 4; i++) {
+            CHECK((pc_lights[i].direction >> 30) == i);
+            CHECK(pc_lights[i].color == ((i << 30) | o->slots[i].color));
+        }
+        CHECK(read32(host_io + 0x4c8) == pc_lights[3].direction &&
+              read32(host_io + 0x4cc) == pc_lights[3].color);
+        CHECK(func_020240a0(o) && !func_020240a0(o));
+    }
+    CHECK(func_02023fec() && !duel_live_bytes(0));
+    puts("EUR light player: four lights, shared variable 6 branches 0/24/53 and packed output OK");
+    return 0;
+}
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -765,6 +800,7 @@ int main(int argc, char **argv) {
     CHECK(!check_tracks());
     CHECK(!check_draw());
     CHECK(!check_shared_commands());
+    CHECK(!check_lights());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());
