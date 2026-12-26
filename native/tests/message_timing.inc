@@ -86,9 +86,18 @@ static int check_message_timing(void) {
                 {18, 0x3d, func_ov002_022bccec},
                 {19, 0x1a, func_ov002_022bced8},
                 {3, 50, func_ov002_022bade4},
+                {17, 0x15, func_ov002_022bca80},
+                {27, 76, func_ov002_022bd9c0},
+                {27, 76, func_ov002_022bd9c0},
+                {27, 76, func_ov002_022bd9c0},
                 {14, 14, func_ov002_022bc0b8}};
     BoardMessage *board = &data_ov002_022d1b7c;
     BoardMessage saved = *board;
+    extern unsigned char data_ov002_022d0f2c[];
+    int old_music = pc_board_music(), result = 0;
+    int type = gSharedState.duelType, prior = gSharedState.duelResult;
+    int field = data_ov002_022cf16c.fieldSpell;
+    PcLifeHud hud = data_ov002_022d1af8;
     extern int Script_GetSharedValue(int), Script_SetSharedValue(unsigned, unsigned);
     extern char data_ov002_022ccfd8[], data_ov002_022ccfec[];
     int version = gSharedState.version, mask = Script_GetSharedValue(20);
@@ -135,6 +144,22 @@ static int check_message_timing(void) {
             CHECK(Script_GetSharedValue(20) == 2 && board->effect_index == 1);
         }
         int mode = board->mode;
+        if (mode == 17) {
+            int music = 38;
+            memcpy(data_ov002_022d0f2c + 0xd8, &music, sizeof music);
+            CHECK(pc_board_music() == music && Sound_PlayMusic(music, 1, 0, 0));
+            board->value = 0;
+        }
+        if (mode == 27) {
+            board->value = ++result;
+            gSharedState.duelType = result;
+            gSharedState.duelResult = result;
+            data_ov002_022d1af8.enabled = 1;
+            data_ov002_022d1af8.countdown = 0;
+            data_ov002_022cf16c.fieldSpell = 0x10f0;
+            CHECK(Sound_PlayEffect(0x9c, -1, 0, 1));
+        }
+        int gains = moves, second = 0;
         int at = loads;
         if (mode == 18 && board->value == 5)
             CHECK(gSharedState.version);
@@ -142,6 +167,12 @@ static int check_message_timing(void) {
         while (board->mode) {
             CHECK(++ticks < 600);
             runs[i].tick(board);
+            if (mode == 17 && pc_effect_active(0x16))
+                second++;
+            if (mode == 27 && ticks == 11) {
+                CHECK(voices[4].state < 0);
+                CHECK(Sound_GetCurrentMusic() == 41 + result);
+            }
             if (pc_effect_active(runs[i].id))
                 opened++;
             pc_collect_effects(data_ov002_022d28fc);
@@ -155,10 +186,50 @@ static int check_message_timing(void) {
             if (opened && !pc_effect_active(runs[i].id) && !closed)
                 closed = ticks;
         }
+        if (mode == 17 || mode == 27) {
+            int pending = mode == 17 ? 22 : 76;
+            CHECK(data_02194340.users == 3 && pc_effect_active(pending));
+            BoardEffect *slot = NULL;
+            for (int j = 0; j < 16; j++)
+                if (data_ov002_022d28fc[j].id == pending && data_ov002_022d28fc[j].script)
+                    slot = &data_ov002_022d28fc[j];
+            CHECK(slot);
+            int elapsed = 0;
+            while (slot->script && elapsed < 420) {
+                CHECK(ScriptPlayer_Update());
+                Object3d_Update();
+                CHECK(ScriptPlayer_Draw());
+                Object3d_Draw();
+                int transfers = 0;
+                while (func_02010b08() || func_0200c594())
+                    CHECK(++transfers < 512);
+                elapsed++;
+            }
+            if (mode == 17)
+                CHECK(!slot->script && elapsed < 420);
+            else {
+                /* Effect 76 loops via F8. Observe persistence before fixture teardown. */
+                CHECK(slot->script && Script_IsOpen(slot->script) && !closed && elapsed == 420);
+                CHECK(Script_Close(slot->script) && !slot->script);
+                closed = ticks + elapsed;
+            }
+            printf("EUR effect %d: %d post-message updates, teardown=%d\n", pending, elapsed,
+                   mode == 27);
+        }
         CHECK(opened && closed && board->cooldown == 12);
         if (i < 3)
             CHECK(closed == (i == 2 ? 166 : 256) && ticks == closed + 17);
         CHECK(data_02194340.users == 2 && data_ov002_022d1af8.visible);
+        if (mode == 17) {
+            CHECK(moves == gains + 1 && move_frames == 30 && second);
+            CHECK(ticks == 576 && closed == 259 && !pc_effect_active(22));
+            CHECK(loads - at == 8);
+        }
+        if (mode == 27) {
+            CHECK(!board->enabled && data_ov002_022d1af8.countdown);
+            CHECK((voices[4].key & 65535) == 0x5e);
+            CHECK(ticks == (result == 1 ? 282 : result == 2 ? 322 : 302));
+        }
         if (mode == 3)
             CHECK(!board->waiting && !board->tracking && !board->overlap);
         if (mode == 18)
@@ -178,10 +249,19 @@ static int check_message_timing(void) {
             }
             CHECK(loads - at == 2 && ticks == closed + 17);
         }
-        printf("EUR message %d: script closed at %d, finished at %d\n", runs[i].mode, closed, ticks);
+        printf("EUR message %d: script %s at %d, finished at %d\n", runs[i].mode,
+               mode == 27 ? "released by test" : "closed", closed, ticks);
     }
     *board = saved;
     CHECK(Script_SetSharedValue(20, mask));
+    pc_set_board_music(old_music);
+    int restored;
+    memcpy(&restored,data_ov002_022d0f2c+0xd8,sizeof restored);
+    CHECK(restored==old_music);
+    gSharedState.duelType = type;
+    gSharedState.duelResult = prior;
+    data_ov002_022cf16c.fieldSpell = field;
+    data_ov002_022d1af8 = hud;
     gSharedState.version = version;
     for (int i = 0; i < 6; i++)
         *(Ov002CardWord *)func_ov002_021afb90(i) = cards[i];

@@ -455,3 +455,85 @@ int func_ov002_022bced8(BoardMessage *s) {
     }
     return restore_hud(s);
 }
+
+extern int data_ov002_022ccc48[5];
+int func_ov002_022bca80(BoardMessage *s) {
+    switch (s->step) {
+    case 0:
+        data_ov002_022d1af8.visible = 0;
+        return advance(s);
+    case 1:
+        if (s->timer == 8)
+            func_02037dc0(pc_board_music(), 0, 30);
+        if (s->timer == 39)
+            Sound_PlayEffect(0x2d, -1, 0, 1);
+        if (s->timer >= 45) {
+            func_ov002_022bdb88(data_ov002_022d28fc, 0x15, 0, NULL, NULL);
+            for (int i = 0; i < 5; i++)
+                card_path(&s->paths[BOARD_ACTIVATION + i], data_ov002_022ccc48[i]);
+            return advance(s);
+        }
+        break;
+    case 2:
+        if (s->timer >= 55 && s->timer <= 115 && (s->timer - 55) % 15 == 0)
+            Sound_PlayEffect(0x52, -1, 0, 1);
+        if (s->timer == 190)
+            Sound_PlayEffect(0x50, -1, 0, 1);
+        if (!pc_effect_active(0x15)) {
+            func_ov002_022bdb88(data_ov002_022d28fc, 0x16, 0, NULL, NULL);
+            return advance(s);
+        }
+        break;
+    case 3:
+        if (s->timer == 225)
+            Sound_PlayEffect(0x51, -1, 0, 1);
+        if (s->timer >= 300)
+            return advance(s);
+        break;
+    case 4:
+        if (s->timer >= 15)
+            return advance(s);
+        break;
+    case 5:
+        data_ov002_022d1af8.visible = 1;
+        return end_message(s);
+    }
+    s->timer++;
+    return 1;
+}
+void func_ov002_022b3898(PcLifeHud *hud) {
+    if (!hud->enabled)
+        return;
+    int type = gSharedState.duelType;
+    if (((type == 1 || type == 2) && gSharedState.duelResult) || type == 3) {
+        hud->countdown = 1;
+        func_ov002_022b35d8(hud, gSharedState.duelResult, 0);
+        Sound_PlayEffect(0x5e, -1, 0, 1);
+    }
+}
+int func_ov002_022bd9c0(BoardMessage *s) {
+    switch (s->step) {
+    case 0:
+        s->enabled = 0;
+        return advance(s);
+    case 1:
+        if (s->timer == 10) {
+            Sound_FadeOut(func_ov002_022bc2b4(data_ov002_022cf16c.fieldSpell), 0);
+            Sound_PlayMusic(s->value == 1 ? 42 : s->value == 2 ? 43 : 44, 1, 0, -1);
+        }
+        if (s->timer == 40)
+            func_ov002_022bdb88(data_ov002_022d28fc, 76,
+                                s->value == 1   ? 0
+                                : s->value == 2 ? 1
+                                                : 2,
+                                NULL, NULL);
+        if (s->timer >= 300 + 20 * ((s->value == 2) - (s->value == 1)))
+            return advance(s);
+        break;
+    case 2:
+        func_ov002_022b3898(&data_ov002_022d1af8);
+        return end_message(s);
+    }
+    s->timer++;
+    return 1;
+}

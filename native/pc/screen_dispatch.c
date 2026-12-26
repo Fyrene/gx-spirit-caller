@@ -140,8 +140,9 @@ int func_ov002_0229ade0(int command, int first, int second, int third) {
  case 59: { int *a=&args.values[0];unsigned int v=a[2];int val=(unsigned char)v; if((unsigned char)((u16)v>>8))val=5; MESSAGE(18,val);return 1; }
  case 60: MESSAGE(19,0);return 1;
  case 6: { int *a=&args.values[0];MESSAGE(15,0);SETCARD(a[0]);func_ov002_022aab4c(BASE,a[0]);return 1; }
- case 61: { int a=(int)args.values[0];int mode=-1; switch(a) {case 0:if(I(gSharedState,0xbb4)>0){I(gSharedState,0xbb4)=0;mode=7;}break;case 1:mode=8;break;case 2:mode=9;break;}if(mode>=0){if(I(ROOT,0xc8))func_ov002_0229a414(0);MODE(mode,0);} {int v=func_ov002_02299d34();I(ROOT,0xd8)=v;Sound_PlayMusic(v,1,0,-1);}return 1; }
- case 8: { int v=func_ov002_02299d34();I(ROOT,0xd8)=v;Sound_PlayMusic(v,1,0,-1);return 1; }
+ case 61: { int a=(int)args.values[0];int mode=-1; switch(a) {case 0:if(I(gSharedState,0xbb4)>0){I(gSharedState,0xbb4)=0;mode=7;}break;case 1:mode=8;break;case 2:mode=9;break;}if(mode>=0){if(I(ROOT,0xc8))func_ov002_0229a414(0);MODE(mode,0);} }
+ /* fall through */
+ case 8: { int v=func_ov002_02299d34();pc_set_board_music(v);Sound_PlayMusic(v,1,0,-1);return 1; }
  default:return 0;
  }
 }

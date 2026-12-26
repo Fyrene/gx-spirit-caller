@@ -2,6 +2,8 @@
 #define GX_PC_BOARD_MESSAGE_H
 #include <stdint.h>
 
+int pc_board_music(void);
+void pc_set_board_music(int);
 typedef struct { uint16_t side:1, slot:5, index:8, rest:2; } BoardCard;
 typedef struct { char name[32]; int id, value; } BoardPath;
 enum { BOARD_ACTIVATION=58, BOARD_FRAME=59, BOARD_PRIMARY=67, BOARD_SECONDARY=68 };

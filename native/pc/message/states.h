@@ -39,3 +39,5 @@ int func_ov002_022bade4(BoardMessage *);
 int func_ov002_022bc798(BoardMessage *);
 int func_ov002_022bccec(BoardMessage *);
 int func_ov002_022bced8(BoardMessage *);
+int func_ov002_022bca80(BoardMessage *);
+int func_ov002_022bd9c0(BoardMessage *);
