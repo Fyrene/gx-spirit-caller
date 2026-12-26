@@ -1,0 +1,109 @@
+#include "records.h"
+#include "effects/effects.h"
+#include "list_owner.h"
+#include "game/ov002_battle.h"
+#include "command_queue.h"
+#include "menu/menu.h"
+#include "game/ov002_selection.h"
+extern PcCommandQueue data_ov002_022ce950;
+#define REQUIRE(expr) do { if (!(expr)) { fprintf(stderr, "EUR forward line %d\n", __LINE__); return 1; } } while (0)
+
+int check_resolver_forward(void) {
+    static const struct { u16 id, mode; } cases[] = {
+        {0x1a6c,3},{0x12bb,1},{0x1a38,0},{0x1944,0},{0x1a1a,0},{0x1768,0},
+        {0x166a,0},{0x15a5,0},{0x1817,1},{0x14de,3},{0x12ba,0},{0x1546,0},
+        {0x1421,3},{0x167b,0},{0x12d2,0},{0x12da,0},{0x138d,0},{0x14fd,2},
+        {0x1530,1},{0x16fe,1},{0x1837,1},{0x190a,2},{0x1a1e,3},{0x1a50,1},
+        {0x1571,2},{0x1b27,0},{0x19cb,2},{0x133b,2},{0x14cc,1},{0x17d5,1},
+        {0x17d7,1},{0x15dc,1},{0x1968,2},{0x19c2,1},{0x1a1c,1},{0x1a98,0},
+        {0x1710,0}
+    };
+    REQUIRE(duel_records_ready());
+    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &data_ov002_022cf16c;
+    LegacyEvents *events = &data_ov002_022ce288;
+    Ov002Battle saved = gOv002_Battle;
+    Ov002Duel old_duel = *d;
+    LegacyEvents old_events = *events;
+    PcMenu *menu = pc_menu_state(), old_menu = *menu;
+    PcSliderState *slider = pc_menu_slider(menu), old_slider = *slider;
+    Ov002Selection selection = data_ov002_022cd300;
+    PcCommandQueue old_queue = *q;
+    for (unsigned side = 0; side < 2; ++side) {
+        unsigned other = 1 - side;
+        for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
+            unsigned id = cases[i].id;
+            memset(d, 0, sizeof *d);
+            memset(events, 0, sizeof *events);
+            *menu = old_menu;
+            *slider = old_slider;
+            data_ov002_022cd300 = selection;
+            events->result = 128;
+            *q = (PcCommandQueue){.active = 1};
+            d->turnPlayer = side;
+            gOv002_Battle = (Ov002Battle){.player = side, .other = other, .slot = 2, .otherSlot = 2};
+            PcTrigger *t = &events->entries[32], *prev = t - 1;
+            *t = (PcTrigger){.id = id, .side = side, .slot = 2, .index = 6 + side,
+                             .mode = cases[i].mode};
+            *prev = (PcTrigger){.id = 5019, .side = other, .slot = 2, .index = 6 + other};
+            const PcEffect *e = func_ov002_02257464(t);
+            REQUIRE(e && e->resolve != Resolve_None);
+            if (id == 0x1421) {
+                t->target_slots[0] = 1;
+                d->players[side].slots[2] = (Ov002Slot){.active = 1,
+                    .card = {.id = id, .player = side, .index = 3}};
+            }
+            if (id == 0x1944) {
+                d->players[other].deckCount = 2;
+                d->players[other].deck[0].id = 5019;
+                d->players[other].deck[1].id = 4568;
+            }
+            int state = pc_resolve_effect(t, prev);
+            int expected = id == 0x1768 || id == 0x1817 ? 0x78 :
+                id == 0x166a || id == 0x12d2 || id == 0x1710 ||
+                id == 0x1530 || id == 0x133b || id == 0x15dc ? 0x7f : 0;
+            REQUIRE(state == expected);
+            if (state == 0x78) REQUIRE(pc_menu_state()->active);
+            if (id == 0x1944 || id == 0x17d5 || id == 0x15dc) {
+                unsigned player = id == 0x1944 ? other : side;
+                REQUIRE(q->count == (id == 0x1944 ? 2u : 1u));
+                for (unsigned j = 0; j < q->count; ++j)
+                    REQUIRE(q->entries[j].number == (0x55 | player << 15) && q->entries[j].kind == 1);
+            } else if (id == 0x1421 || id == 0x1a98) {
+                unsigned player = id == 0x1421 ? other : side;
+                REQUIRE(q->count == 1 && q->entries[0].number == (0x25 | player << 15));
+                REQUIRE(q->entries[0].kind == (id == 0x1421 ? 500 : 2000));
+            } else if (id == 0x1a38) {
+                REQUIRE(q->count == 2 && q->entries[0].number == 0x2a);
+            } else {
+                REQUIRE(!q->count);
+            }
+            if (id == 0x166a || id == 0x12d2 || id == 0x1710) {
+                unsigned count = id == 0x166a ? 3 : id == 0x1710 ? 2 : 4;
+                extern unsigned data_ov002_022be154[], data_ov002_022be144[], data_ov002_022be13c[];
+                const unsigned *cards = id == 0x166a ? data_ov002_022be154 :
+                                        id == 0x1710 ? data_ov002_022be13c : data_ov002_022be144;
+                for (unsigned k = 0; k < count; ++k) {
+                    events->result = state;
+                    REQUIRE(pc_resolve_effect(t, prev) == 0x7f);
+                    REQUIRE(cards[k] && data_ov002_022cd300.card == cards[k]);
+                    REQUIRE(data_ov002_022cd300.player == (id == 0x166a ? other : side));
+                }
+                REQUIRE(pc_resolve_effect(t, prev) == 0x7e);
+                events->result = 0x7e;
+                REQUIRE(!pc_resolve_effect(t, prev));
+            }
+            if (id == 0x12da) REQUIRE(prev->target_slots[0] == 1 && !t->target_slots[0]);
+        }
+    }
+    gOv002_Battle = saved;
+    *d = old_duel;
+    *events = old_events;
+    *q = old_queue;
+    *menu = old_menu;
+    *slider = old_slider;
+    data_ov002_022cd300 = selection;
+    puts("EUR forwarding: 36 effects, both sides OK");
+    return 0;
+}
+#undef REQUIRE

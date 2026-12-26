@@ -17,6 +17,8 @@ static int check_details(void) {
     CHECK(!check_field_status());
     void *genre = File_Load("bin/CARD_Genre.bin", 4, 0);
     CHECK(duel_mount_genre(genre, duel_block_length(genre)));
+    extern int check_resolver_forward(void);
+    CHECK(!check_resolver_forward());
     int monsters = 0, other = 0;
     u8 seen[1460] = {0};
     for (int screen = 0; screen < 2; screen++) {

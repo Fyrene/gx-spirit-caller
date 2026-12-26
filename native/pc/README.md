@@ -1347,7 +1347,17 @@ la commande 0x40. Il vérifie le propriétaire, la destination et le rejet
 d’une copie périmée pour les deux joueurs. Il vérifie aussi le retour
 depuis le cimetière par 0x3f et les états de sélection de trois effets.
 
-Les 300 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le dixième lot ajoute 36 résolveurs pour 48 entrées. Sur les 75 candidats
+analysés, 24 unités passent directement les deux compilations et le
+contrôle des signatures. Douze autres appelaient huit fonctions avec un
+argument en trop. Ces appels ont été adaptés hors build avec Coccinelle.
+Le test resolver_forward.inc utilise les ressources EUR pour charger le
+texte des menus. Ses 37 cas vérifient notamment les trois listes de jetons
+(deux, trois et quatre cartes), les pioches, les dégâts et le propriétaire
+de la carte. Les cas qui s’arrêtent sur une condition initiale ne couvrent
+pas la suite de l’effet.
+
+Les 336 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après
@@ -1355,6 +1365,7 @@ les deux builds, avec ZIG et les ressources privées déjà configurés :
 
 ```sh
 make -f pc.mk test-eur test-eur-windows
+make -f pc.mk test-resources test-resources-windows
 python3 -B tests/ast/resolver_abi.py
 python3 -B tests/ast/resolver_graph.py >build/resolver-graph.tsv
 ```

@@ -67,3 +67,5 @@ void write_deck_language(int side, signed char language) {
 int read_name_language(int side) {
     return data_02104c78[side];
 }
+
+#include "resolver_forward.inc"

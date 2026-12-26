@@ -79,6 +79,15 @@ def audit(target, names, chain):
                'data_ov002_022cf17c': duel + 16, 'data_ov002_022d016c': duel + 0x1000}
     callers = selected | helpers
     needs = set().union(*(uses[obj] for obj in callers))
+    # DR01 contains three contiguous token ID arrays (2, 4 and 3 u32s).
+    records = subprocess.check_output(['nm', '-g', '-P', base/'records.o'], text=True)
+    layout = {s[0]: int(s[2], 16) for s in map(str.split, records.splitlines()) if s[1] == 'B'}
+    for suffix, offset in [('13c', 92), ('144', 100), ('154', 116), ('160', 128)]:
+        label = 'data_ov002_022be' + suffix
+        if layout[label] != layout['duel_records'] + offset or label in bss:
+            raise ValueError((target, label, 'unexpected record span'))
+        bss[label] = layout[label]
+        aliases[label] = layout['duel_records'] + offset
     paths = {source(obj) for obj in callers}
     owners = {}
     for name in needs:
