@@ -81,8 +81,8 @@ void MI_Copy36B(const void *src,void *dst) {
 
 /* Position and direction matrices share stack indices. A mode-1 load
  * changes only position. The projection stack has one saved matrix. */
-typedef struct { int position[12], direction[9]; } ViewSlot;
 static _Thread_local ViewSlot slots[32];
+void camera_snapshot_slots(ViewSlot out[32]) { memcpy(out, slots, sizeof slots); }
 static _Thread_local int saved_projection[16];
 static _Thread_local unsigned projection_depth, view_depth;
 

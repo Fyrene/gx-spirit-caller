@@ -49,7 +49,8 @@ def check(archive, compiler, out, providers):
     target = archive.parent.name
     log = out / (target + ".log")
     with tempfile.TemporaryDirectory(dir=out) as work:
-        command = compiler + ["-nostartfiles", "-Wl,-e," + ROOT, "-Wl,-u," + ROOT,
+        command = compiler + ["-Wl,-u," + ROOT,
+                              str(Path(__file__).with_name("frame_link.c")),
                               str(archive), "-lm", "-o", str(Path(work) / "link-only.exe")]
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 text=True, env=dict(os.environ, LC_ALL="C"))

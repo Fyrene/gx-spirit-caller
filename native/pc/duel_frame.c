@@ -40,7 +40,7 @@ extern void func_ov002_022ab3e4(void *);
 extern void func_ov002_022b50a4(PcLifeHud *);
 extern void func_ov002_022b540c(void *);
 extern int Sound_GetCurrentMusic(void);
-extern void G3_SwapBuffers(int sort, int depth);
+#include "geometry_buffer.h"
 
 /* 022a8c90 forwards the board pointer to the first routine only.
  * The second routine reads the save and the shared clock. */

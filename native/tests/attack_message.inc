@@ -2,6 +2,7 @@
 #include "commands/screen.h"
 #include "message/attack.h"
 #include "field_draw.h"
+#include "geometry_buffer.inc"
 static int check_attack_message(int first, int direct, int integrated) {
     extern char data_ov002_022d1410[];
     BoardMessage *s = &data_ov002_022d1b7c, saved = *s;
@@ -52,6 +53,7 @@ static int check_attack_message(int first, int direct, int integrated) {
             Object3d_Update();
             CHECK(ScriptPlayer_Draw());
             Object3d_Draw();
+            CHECK(!swap_board());
             pc_move_resident_textures();
             int transfers = 0;
             while (func_02010b08() || func_0200c594())
@@ -99,6 +101,8 @@ static int check_attack_message(int first, int direct, int integrated) {
         CHECK(ScriptPlayer_Draw());
         Object3d_Draw();
         if (integrated)
+            CHECK(!swap_board());
+        if (integrated)
             pc_move_resident_textures();
         int transfers = 0;
         while (func_02010b08() || func_0200c594())
@@ -129,8 +133,14 @@ static int check_board_attacks(void) {
     void CardData_Free(void);
     CHECK(exercise_card_tables());
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));
+    CHECK(!check_exchange());
+    pc_geometry_begin();
     CHECK(!check_attack_message(0, 1, 1));
     CHECK(!check_attack_message(1, 0, 1));
+    CHECK(swaps == 152 + 182 + 212 && submitted >= swaps);
+    printf("EUR board geometry: %u lists over %u swaps\n", submitted, swaps);
+    pc_geometry_release();
+    pc_bind_geometry(count_geometry);
     pc_sound_close();
     CardData_Free();
     return 0;
