@@ -181,3 +181,4 @@ frame_units += script_light
 vpath func_0208e29c.legacy.c ../libs/nitro
 frame_units += script_screen script_motion Vector_Interpolate script_shake func_0208e29c.legacy
 frame_units += camera_projection camera_lookat VEC_CrossProduct.legacy VEC_DotProduct.legacy func_0208bfa8.legacy
+frame_units += script_camera

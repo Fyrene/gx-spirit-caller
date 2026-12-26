@@ -11,3 +11,5 @@ typedef struct {
 } PcCameraScript;
 int func_02023214(const int matrix[12]);
 const int *pc_script_camera_matrix(void);
+int pc_update_camera(PcCameraScript *, const PcScriptPools *);
+int pc_allocate_cameras(int);

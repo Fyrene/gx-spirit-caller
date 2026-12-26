@@ -31,3 +31,7 @@ int func_020240bc(void *light) {
 int func_0202a320(void *screen) {
     return pc_update_screen(screen,&pc_script_pools);
 }
+#include "script_camera.h"
+int func_0202359c(void *camera) {
+    return pc_update_camera(camera, &pc_script_pools);
+}

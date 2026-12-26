@@ -275,6 +275,46 @@ static int check_tracks(void) {
 #include "object_draw.h"
 #include "script_camera.h"
 #include "script_providers.h"
+static int check_camera_script(void) {
+    extern int Script_InitShared(int), Script_CountFrame(void);
+    extern u8 host_io[8192], host_vram[0xa4000], host_sub_bg_ext[0x8000];
+    const PcScriptPools pools = {.create = {[1] = func_020234f8}, .release = {[1] = func_02023574}};
+    CHECK(Script_InitShared(1) && pc_allocate_cameras(1));
+    unsigned n;
+    const PcScriptPart *parts = duel_script_parts(0, &n);
+    CHECK(parts && n && parts[0].kind == 1);
+    PcCameraScript *p = func_020234f8(parts[0].commands);
+    CHECK(p && !func_020234f8(parts[0].commands));
+    CHECK(pc_update_camera(p, &pools) && p->priority == 2 && p->up.y == 4096);
+    const unsigned *program = parts[0].commands;
+    CHECK(p->state.pc == program + 10 && p->eye.y == 5632 && p->eye.z == 16);
+    CHECK(func_02023a68(p) && func_02023574(p) && !func_02023574(p));
+    unsigned cmd[] = {0x20000000, 0x21000000, 0x22000000, 0xfffe,     16,         0x24000000,
+                      0,          0,          0x27000000, 0x28000003, 0x29000000, 0x1000c,
+                      0x30002,    0x23010004, 6,          16,         0xf0000000};
+    CHECK(func_020234f8(cmd) == p);
+    memset(host_io + 16, 255, 16);
+    memset(host_io + 4112, 255, 16);
+    host_io[1] = 0x3f;
+    host_vram[123] = host_sub_bg_ext[0x7fff] = host_obj_tiles[1][31] = 255;
+    CHECK(pc_update_camera(p, &pools));
+    CHECK(!host_vram[123] && !host_sub_bg_ext[0x7fff] && !host_obj_tiles[1][31]);
+    for (int i = 0; i < 16; i++)
+        CHECK(!host_io[16 + i] && !host_io[4112 + i]);
+    CHECK(host_io[1] == 0x21 && (host_io[8] & 3) == 3 && (host_io[4099] & 192) == 192);
+    CHECK(host_io[0x240] == 0x83 && host_io[0x241] == 0x8b && host_io[0x248] == 0x82 &&
+          host_io[0x249] == 0x83);
+    CHECK(read32(host_io + 0x350) == 0x3f0c0c41);
+    CHECK(p->eye.x == -32 && p->eye.z == 256 && p->move_eye.active);
+    for (int i = 1; i <= 4; i++) {
+        Script_CountFrame();
+        CHECK(pc_update_camera(p, &pools) && p->eye.x == -32 + 32 * i && func_02023a68(p));
+    }
+    CHECK(!p->move_eye.active && func_02023574(p) && func_02023478());
+    CHECK(!(host_io[1] & 1) && read32(host_io + 0x350) == 0x3f1f0000);
+    puts("EUR camera 0, reset both engines, clear color, movement and reuse OK");
+    return 0;
+}
 static int check_camera_draw(void) {
     extern struct M43 data_02186b00;
     Camera *s = func_02010f84(0, 0), *other = func_02010f84(1, 1);
@@ -381,7 +421,6 @@ static int check_draw(void) {
          "(no raster)");
     return 0;
 }
-#include "script_providers.h"
 #include "script_request.h"
 static int check_shared_commands(void) {
     extern int Script_InitShared(int);
@@ -910,6 +949,7 @@ int main(int argc, char **argv) {
     CHECK(!check_lights());
     CHECK(!check_screen_scripts());
     CHECK(!check_camera_draw());
+    CHECK(!check_camera_script());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

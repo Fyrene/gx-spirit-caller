@@ -167,3 +167,38 @@ static int release_main_banks(unsigned allowed,unsigned mode) {
 int func_0208cf58(void) { return release_main_banks(127,1); }
 int func_0208cf44(void) { return release_main_banks(115,2); }
 #endif
+
+#ifdef GX_DIRECT
+/* Screen_Reset releases all graphics bank owners to LCDC. Preserve
+ * disabled banks and the separate ARM7 mapping of C/D. */
+void Screen_Reset(void) {
+    unsigned released = 0;
+    for (unsigned i=0;i<9;i++) {
+        unsigned mode = *control(i) & 0x87;
+        if (mode > 0x80 && !((i==2 || i==3) && mode==0x82))
+            released |= 1u<<i;
+    }
+    GX_SetBankForLCDC(released);
+    display_bits(0,0xc0000000u,0);
+    display_bits(1,0xc0000000u,0);
+    GX_SetGraphicsMode(1,0,0);
+    GXS_SetGraphicsMode(0);
+    memset(host_io+0x10,0,16);
+    memset(host_io+0x1010,0,16);
+}
+void pc_reset_camera_banks(void) {
+    Screen_Reset();
+    GX_SetBankForLCDC(0x1ff);
+    MIi_CpuClearFast(0,host_vram,sizeof host_vram);
+    func_0208cc90();
+    GX_SetBankForBG(0x60);
+    GX_SetBankForTex(3);
+    GX_SetBankForTexPltt(0x10);
+    GX_SetBankForSubBG(4);
+    GX_SetBankForSubOBJ(8);
+    GX_SetBankForSubBGExtPltt(0x80);
+    GX_SetBankForSubOBJExtPltt(0x100);
+    GX_SetGraphicsMode(1,0,1);
+    GXS_SetGraphicsMode(0);
+}
+#endif

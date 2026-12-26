@@ -45,6 +45,10 @@ static void transfer_MIi_CpuClearFast(uint32_t value,void *dst,size_t bytes) {
         memset(host_obj_tiles,0,sizeof host_obj_tiles);
         memset(extended_obj,0,sizeof extended_obj);
         memset(host_tex_palette,0,sizeof host_tex_palette);
+#ifdef GX_DIRECT
+        extern unsigned char host_sub_bg_ext[0x8000];
+        memset(host_sub_bg_ext,0,0x8000);
+#endif
     }
     for (size_t i=0;i<bytes;i+=4) memcpy(out+i,&value,4);
 }

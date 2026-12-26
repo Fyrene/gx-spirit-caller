@@ -19,9 +19,27 @@ void GX_SetBankForBGExtPltt(int n) { banks(n,112,4,1); }
 void GX_SetBankForOBJ(int n) { banks(n,115,2,1); }
 void GX_SetBankForOBJExtPltt(int n) { banks(n,96,5,0); }
 void GX_SetBankForSubBG(int n) { banks(n&4,4,4,0); banks(n&~4,384,1,0); }
-void GX_SetBankForSubBGExtPltt(int n) { banks(n,128,2,0); }
+void GX_SetBankForSubBGExtPltt(int n) {
+    banks(n,128,2,0);
+#ifdef GX_DIRECT
+    if (n) host_io[0x1003]|=64;
+    else {
+        host_io[0x1003]&=~64u;
+        if (*control(7)==0x82) GX_SetBankForLCDC(128);
+    }
+#endif
+}
 void GX_SetBankForSubOBJ(int n) { banks(n&8,8,4,0); banks(n&~8,256,2,0); }
-void GX_SetBankForSubOBJExtPltt(int n) { banks(n,256,3,0); }
+void GX_SetBankForSubOBJExtPltt(int n) {
+    banks(n,256,3,0);
+#ifdef GX_DIRECT
+    if (n) host_io[0x1003]|=128;
+    else {
+        host_io[0x1003]&=~128u;
+        if (*control(8)==0x83) GX_SetBankForLCDC(256);
+    }
+#endif
+}
 void GX_SetBankForTex(int n) { banks(n,15,3,1); }
 void GX_SetBankForTexPltt(int n) { banks(n,112,3,1); }
 
