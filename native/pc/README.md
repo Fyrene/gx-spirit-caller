@@ -700,9 +700,9 @@ terrain, les marques de fusion et de sacrifice, les palettes du curseur
 et les flèches des deux joueurs. Il lit la mémoire des sprites et des
 fonds. Une attaque en partie reste à vérifier.
 
-À 5ac04171d, la liaison directe de 0229a98c atteint 2 771 objets.
-Les 24 symboles manquants concernent l’affichage du duel (13), les scripts
-(7), le son (3) et G3_SwapBuffers. Le PE pc-check.exe exécute des tests.
+À efc8c8fca, la liaison directe de 0229a98c atteint 2 794 objets.
+Les 12 symboles manquants concernent l’affichage du duel (6), les scripts
+(2), le son (3) et G3_SwapBuffers. Le PE pc-check.exe exécute des tests.
 Le point d’entrée du jeu complet reste à relier.
 
 Les cibles test-resources et test-resources-windows contrôlent les
@@ -720,3 +720,27 @@ priorités, le défilement, les fondus et la libération des mouvements.
 La comparaison des deux états de 228 champs reste distincte du contrôle
 des pixels. Le rendu 3D complet, le son et le premier tour par les
 entrées normales restent à valider.
+
+### Fenêtres et listes de duel
+
+Les commandes 49 et 50 utilisent le même propriétaire de fenêtre que
+le dessin et le contrôle tactile. Les textes GAME emploient soit deux
+lectures du fichier, soit les tables chargées dans DuelCardTables.
+Les tests de ressources comparent cinq libellés et les tuiles du bilan
+entre ces deux chemins. Ils couvrent les 14 autres modes de fenêtre,
+le refus d’une réponse, les récompenses, six listes, huit tris stables,
+16 défilements et le seuil de six cartes. Un observateur vérifie les
+demandes de changement de vue à la fermeture en test isolé.
+
+Les tests vérifient les attributs de 48 sprites simples sur les deux
+écrans, en 16 et 256 couleurs. Ils contrôlent la mise en file de deux
+chargements et appellent leurs rappels séparément. Le transfert en jeu
+et les sprites animés restent à vérifier.
+
+À efc8c8fca, la cible test-request-dispatch attend Sound_PlayEffect,
+Sound_PlayMusic, func_0202884c et func_02029204. Les deux derniers
+pilotent la mise à jour et le dessin des sprites de script. L’audit
+élargi aux tables d’effets compte encore 103 dépendances sans fournisseur.
+La dernière comparaison des sept séquences complètes date de a33c25e6d
+sur le parcours mixte. Les tests directs comparent séparément les deux
+instantanés de l’ouverture à la référence EUR.
