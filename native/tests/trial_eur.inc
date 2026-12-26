@@ -1,0 +1,99 @@
+#include "trial/summon.h"
+#include "trial/fusion.h"
+int func_ov002_0226eb48(int, int);
+
+static int check_summon_trials(void) {
+    Ov002Duel *d = &data_ov002_022cf16c;
+    PcCommandQueue *q = &data_ov002_022ce950;
+    PcCommandQueue old = *q;
+    REQUIRE((uintptr_t)&pc_fusion_work + sizeof pc_fusion_work == (uintptr_t)data_ov002_022ce93c);
+    REQUIRE((uintptr_t)&pc_fusion_work == (uintptr_t)&data_ov002_022ce288 + 0x69c);
+    for (int side = 0; side < 2; side++) {
+        memset(d, 0, sizeof *d);
+        memset(q, 0, sizeof *q);
+        unsigned char bytes[202] = {0};
+        for (int owner = 0; owner < 2; owner++)
+            for (int i = 0; i < 5; i++)
+                d->players[owner].slots[i] = (Ov002Slot){.card = {.id = 4007 + i, .player = owner},
+                                                         .chain = i,
+                                                         .counter = 100 * owner + i,
+                                                         .flags = 1234 + i};
+        func_ov002_02285984(bytes + 1, side);
+        memset(d, 0, sizeof *d);
+        d->players[side].slots[5].serial = 123;
+        func_ov002_022859b4(bytes + 1, side);
+        REQUIRE(!bytes[0] && !bytes[201] && d->players[side].slots[5].serial == 123);
+        for (int owner = 0; owner < 2; owner++)
+            for (int i = 0; i < 5; i++) {
+                const Ov002Slot *s = &d->players[owner].slots[i];
+                REQUIRE(s->card.player == owner && s->card.id == 4007 + i && s->chain == i &&
+                        s->counter == (unsigned)(100 * owner + i) && s->flags == (unsigned)(1234 + i));
+            }
+        memset(d, 0, sizeof *d);
+        d->turnPlayer = side;
+        d->phase = 3;
+        d->players[0].lifePoints = d->players[1].lifePoints = 8000;
+        Ov002Player *p = &d->players[side];
+        int mode = -1;
+        REQUIRE(func_ov002_022864d0(side, &mode) == -1 && mode == -1);
+        REQUIRE(func_ov002_02285e28(side, -1) == -1);
+        REQUIRE(!func_ov002_02281a74(side));
+        REQUIRE(func_ov002_0227d82c(side, 0) == -1);
+        Ov002CardStats stats = {0};
+        func_ov002_02286110(side, 4007, 0, NULL, &stats);
+        REQUIRE(stats.attack == 3000 && stats.defense == 2500 && !p->slots[0].card.id);
+        p->slots[2] = (Ov002Slot){.active = 1, .card = {.id = 4007, .player = side}};
+        p->slots[4] = (Ov002Slot){.active = 1, .card = {.id = 4009, .player = side}};
+        REQUIRE(func_ov002_02280d18(side, side, -1, 1, 0) == 4);
+        REQUIRE(func_ov002_02280d18(side, side, 4, 1, 0) == 2);
+        u16 cost = (2 << 8) | side;
+        Ov002Player before[2];
+        memcpy(before, d->players, sizeof before);
+        func_ov002_02286110(side, 4009, 1, &cost, &stats);
+        REQUIRE(stats.attack == 1200 && stats.defense == 1000 &&
+                !memcmp(before, d->players, sizeof before));
+        memset(p->slots, 0, sizeof p->slots);
+        p->hand[0] = (Ov002CardWord){.id = 4009, .index = 3, .player = side};
+        p->handCount = 1;
+        d->records[6 + side].id = 4009;
+        REQUIRE(func_ov002_0226eb48(side, 6 + side) & 0x10);
+        REQUIRE(func_ov002_022864d0(side, &mode) == 0);
+        REQUIRE(mode == 0 || mode == 1);
+        REQUIRE(!p->slots[0].card.id && p->hand[0].id == 4009 && p->handCount == 1);
+        d->turnCount = 1;
+        memcpy(before, d->players, sizeof before);
+        REQUIRE(func_ov002_02285e28(side, 1) == -1);
+        REQUIRE(func_ov002_02285e28(side, 0) == 0);
+        REQUIRE(!memcmp(before, d->players, sizeof before));
+        int entries[4];
+        for (int i = 0; i < 4; ++i) {
+            Ov002CardWord copy = {.player = side, .index = 12 + i};
+            d->records[2 * (12 + i) + side].id = i == 3 ? 0x18f9 : 0x18a6 + i;
+            memcpy(&entries[i], &copy, sizeof copy);
+        }
+        REQUIRE(func_ov002_0223bcb4(0x19ef, 4, entries));
+        REQUIRE(pc_fusion_work.id == 0x19ef && pc_fusion_work.count == 4);
+        d->records[30 + side].id = 4007;
+        REQUIRE(!func_ov002_0223bcb4(0x19ef, 4, entries));
+        p->deckCount = 1;
+        p->deck[0] = p->hand[0];
+        memset(q, 0, sizeof *q);
+        Ov002_QueueSendDeckTop(side, 3, 0, 1);
+        REQUIRE(q->count && q->entries[0].number == (0x56 | (side << 15)) && q->entries[0].kind == 1 &&
+                q->entries[0].id == 1);
+        Ov002Node node = {.kind = 2, .pair = 0x1598};
+        REQUIRE(func_ov002_02256150(&node, NULL));
+        node.pair = 0;
+        REQUIRE(!func_ov002_02256150(&node, NULL));
+        p->slots[0] = (Ov002Slot){.card = {.id = 0x1596, .player = side}, .active = 1, .chain = 4};
+        d->nodes[4] = (Ov002Node){.kind = 2, .pair = 0x1598};
+        d->flags = 1;
+        d->battleStep = 8;
+        REQUIRE(!func_ov002_022561e0());
+        d->battleStep = 9;
+        REQUIRE(func_ov002_022561e0() == 1);
+    }
+    *q = old;
+    puts("EUR AI summons, tributes, both monster rows, deck limits and effect nodes OK");
+    return 0;
+}

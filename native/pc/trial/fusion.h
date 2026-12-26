@@ -1,0 +1,10 @@
+#pragma once
+/* The selection helpers at 0223b584 and 0223b5cc share the six words
+   before the five material slots. Both views alias the EUR event pool. */
+typedef struct {
+    int id, field6a0, count, value, field6ac, forbid_substitute;
+} PcFusionWork;
+_Static_assert(sizeof(PcFusionWork) == 24, "EUR fusion parameters");
+extern PcFusionWork pc_fusion_work;
+extern int data_ov002_022ce93c[5];
+int func_ov002_0223bcb4(int id, int count, int *entries);
