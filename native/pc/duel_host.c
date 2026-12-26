@@ -1,6 +1,7 @@
 #include "duel_host.h"
 #include "game/scene2d.h"
 #include "card.h"
+#include "card_genre.h"
 #include "resources.h"
 #include "duel_video.h"
 #include "controls.h"
@@ -44,6 +45,9 @@ int pc_read_handoff(const char *path) {
     return (unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2;
 }
 int pc_begin_duel(PcSoundDriver sound) {
+    const void *genre = func_02006c0c("bin/CARD_Genre.bin", 4, 0);
+    if (!genre || !duel_mount_genre(genre, card_length(genre)))
+        return 0;
     const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
     if (!audio || !pc_sound_open(audio, card_length(audio), sound))
         return 0;
@@ -79,6 +83,7 @@ int pc_end_duel(void) {
     VBlank_ClearCallback();
     int done = ScriptPlayer_Finish();
     Object3d_Finish();
+    duel_mount_genre(NULL, 0);
     pc_geometry_release();
     pc_release_duel_tables();
     Text_FreeFonts();

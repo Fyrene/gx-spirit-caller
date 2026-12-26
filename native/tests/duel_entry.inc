@@ -19,6 +19,7 @@ static int record_face(void *arg, const PcFace *f) {
 #include "duel_host.h"
 extern int data_ov002_022ce950[];
 extern int Card_GetAttack(int), Card_GetDefence(int);
+#include "recruit.inc"
 
 /* Recorded handoff from RPS, outside the game. Only button pulses after
  * startup. No command, AI response, seed correction or board edit. */
@@ -156,6 +157,8 @@ static int check_duel_entry(const char *path) {
           hit > 2600 + delay);
     CHECK(duel->players[0].slots[2].card.id == 4915 && duel->players[1].slots[2].card.id == 4060);
     CHECK(duel->players[0].lifePoints == 8000 && duel->players[1].lifePoints == 8000);
+    if (getenv("GX_TEST_RECRUIT"))
+        CHECK(!check_recruit(duel, delay));
     CHECK(pc_end_duel());
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     return 0;

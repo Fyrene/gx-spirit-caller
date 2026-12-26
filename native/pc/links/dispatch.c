@@ -1,4 +1,5 @@
 #include "dispatch.h"
+#include "summon.h"
 #include "effects/effects.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -25,6 +26,10 @@ int pc_chain_dispatch(PcTrigger *card, PcTrigger *previous, int second) {
     if (!second) {
         if (e->start == Start_None)
             return 1;
+        if (e->start == Start_func_ov002_021f4a84)
+            return func_ov002_021f4a84(card, previous);
+        if (e->start == Start_func_ov002_021f634c)
+            return func_ov002_021f634c(card, previous);
         unbound("start", e->start, card, previous);
     }
     switch (e->choose) {
@@ -56,6 +61,8 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
     const PcEffect *e = func_ov002_02257464(card);
     if (!e || e->resolve == Resolve_None)
         return 0;
+    if (e->resolve == Resolve_func_ov002_02218068)
+        return func_ov002_02218068(card);
     if (e->resolve == Resolve_func_ov002_02210104)
         return pc_life_effect(card);
     if (e->resolve == Resolve_func_ov002_0220e988)

@@ -71,3 +71,4 @@ frame_units += links/promote links/respond
 frame_units += links/reply links/continue_reply links/reaction
 include pc/replies_units.mk
 frame_units += links/inbox links/poll Ov002_ReceiveCommand func_ov002_0227aa50
+frame_units += links/summon links/activation_ai func_ov002_0227adb8
