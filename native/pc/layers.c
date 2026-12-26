@@ -35,3 +35,15 @@ void *func_0201d530(int layer)
     default: return NULL;
     }
 }
+
+/* Layer_SetScroll. OBJ selectors 4 and 9 have no BG scroll registers. */
+void Layer_SetScroll(unsigned layer, unsigned x, unsigned y)
+{
+    extern unsigned char host_io[8192];
+    if (layer >= 9 || layer == 4) return;
+    unsigned offset = (layer >= 5 ? 4096 : 0) + 16 + (layer % 5) * 4;
+    host_io[offset] = x;
+    host_io[offset + 1] = (x >> 8) & 1;
+    host_io[offset + 2] = y;
+    host_io[offset + 3] = (y >> 8) & 1;
+}

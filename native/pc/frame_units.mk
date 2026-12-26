@@ -167,3 +167,5 @@ frame_units += field_motion
 frame_units += hud_load Layer_SetSpriteMapping Layer_GetSpriteMapping data_ov002_022ca790
 frame_units += func_0201174c func_020196d8 character_params Story_GetChapter SysWork_GetStoryEvent MTX_ScaleApply22.legacy
 frame_units += script_data
+frame_units += card_visible gTextPalette Layer_GetPlaneBit Layer_IsOnSubEngine data/data_020c6ca8 data/data_020c6cc0 data/data_020c6cdc
+frame_units += text_palette

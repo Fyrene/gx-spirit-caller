@@ -39,6 +39,62 @@ static int trace_effect(int id, int channel, int volume, int flags) {
 extern int exercise_card_tables(void);
 /* Resource identity checked before the game opens any slots. */
 #include "script_data.h"
+#include "card_text.h"
+static unsigned read32(const u8 *src) {
+    unsigned value;
+    memcpy(&value, src, 4);
+    return value;
+}
+static int check_page_image(const char *path, const u8 *tiles, const u8 *palette) {
+    u8 *p = duel_file_load(path, 4, 0);
+    size_t len = duel_block_length(p);
+    CHECK(p && len >= 60 && !memcmp(p + 16, "PALT", 4));
+    size_t off = 16u + (size_t)read32(p + 20);
+    CHECK(off + 28 <= len && !memcmp(p + off, "BGDT", 4));
+    CHECK(read32(p + 24) == 16 && !memcmp(p + 28, palette, 32));
+    size_t start = off + 28 + ((read32(p + off + 12) + 3u) & ~3u);
+    unsigned bytes = read32(p + off + 24);
+    CHECK(bytes && bytes <= 0x1e00 && start + bytes <= len && !memcmp(p + start, tiles, bytes));
+    duel_free(p);
+    return 0;
+}
+static int check_text_layers(void) {
+    extern u8 host_io[8192], host_vram[0xa4000];
+    extern int data_0219b2b8;
+    for (int screen = 0; screen < 2; screen++) {
+        u8 *io = host_io + 4096 * screen, *vram = host_vram + screen * 0x80000;
+        io[0] = 0;
+        io[12] = io[14] = 0;
+        io[13] = 14;
+        io[15] = 15;
+        for (int mode = 0; mode < 3; mode++) {
+            data_0219b2b8 = mode;
+            gCardText.background = screen * 5 + 2;
+            gCardText.foreground = screen * 5 + 3;
+            io[1] = 0x1f;
+            memset(vram, 0xff, 0x8000);
+            CardText_SetVisible(1);
+            CHECK(io[1] == 0x13 && io[28] == 252 && io[29] == 1 && !io[30] && !io[31]);
+            CHECK(gCardText.active && gCardText.id == -1 && !gCardText.enabled);
+            CHECK(!memcmp(host_palette + 1024 * screen, pc_text_palette(), 32));
+            CHECK(!memcmp(host_palette + 1024 * screen + 32, pc_text_palette(), 32));
+            CHECK(!vram[0] && !vram[31] && !vram[0x7000] && !vram[0x7dff] && vram[0x7e00] == 255);
+            u8 *pal = host_palette + 1024 * screen;
+            CHECK(!check_page_image("/Duel2D/page_lr.LZ5bg", vram + 0x5200, pal + 0x80));
+            if (mode)
+                CHECK(!check_page_image(mode == 2 ? "/Duel2D/wf_icons16.LZ5bg"
+                                                  : "/Duel2D/wl_icons16.LZ5bg",
+                                        vram + 32, pal + 0xa0));
+            else
+                CHECK(vram[32] == 255);
+            CardText_SetVisible(0);
+            CHECK(!gCardText.active);
+        }
+    }
+    data_0219b2b8 = 0;
+    puts("EUR page indicators on two engines, three link modes OK");
+    return 0;
+}
 static int check_scripts(const char *path, const char *invalid) {
     unsigned n, active = 0, parts = 0;
     CHECK(!duel_script_header(0) && !duel_script_data_load(invalid));
@@ -315,6 +371,7 @@ int main(int argc, char **argv) {
         CHECK(!hud.timer[local] && !hud.portrait[local]);
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
+    CHECK(!check_text_layers() && !duel_live_bytes(0));
     printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
            "banks, portraits, timers and phases OK\n",
            checked, n);

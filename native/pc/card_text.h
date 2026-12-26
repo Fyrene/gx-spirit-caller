@@ -35,3 +35,4 @@ void pc_set_card(PcCardText *state, int card, int language, const PcCardTextRend
 void pc_card_indicator(uint16_t *map, int ticks, int enabled);
 void CardText_SetCard(int card);
 void func_0202d1d8(int enabled);
+const unsigned short *pc_text_palette(void);
