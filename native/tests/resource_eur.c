@@ -58,6 +58,28 @@ static int check_page_image(const char *path, const u8 *tiles, const u8 *palette
     duel_free(p);
     return 0;
 }
+#include "card_focus.h"
+#include "camera_ports.h"
+static int check_focus_layers(void) {
+    extern u8 host_io[8192];
+    memset(host_io + 12, 255, 4);
+    memset(host_io + 0x44c, 255, 4);
+    memset(host_io + 0x60, 255, 2);
+    pc_prepare_focus_layers();
+    CHECK(host_io[0x245] == 0x81 && host_io[0x246] == 0x89);
+    CHECK((read32(host_io) & 0xf000f) == 0x10008 && read32(host_io + 12) == 0x0f400e40);
+    CHECK((read32(host_io + 0x60) & 65535) == 0xcffd);
+    CHECK(read32(host_io + 0x350) == 0x3f1f0000 && (read32(host_io + 0x354) & 65535) == 32767);
+    CHECK(read32(host_io + 0x580) == 0xbfff0000 && !read32(host_io + 0x44c));
+    for (int i = 0; i < 16; i++) {
+        CHECK(camera_projection()[i] == (i % 5 == 0 ? 4096 : 0));
+        CHECK(camera_texture()[i] == (i % 5 == 0 ? 4096 : 0));
+        if (i < 12)
+            CHECK(camera_view()[i] == (i < 9 && i % 4 == 0 ? 4096 : 0));
+    }
+    puts("Focus display registers, banks and initial matrices OK");
+    return 0;
+}
 static int check_text_layers(void) {
     extern u8 host_io[8192], host_vram[0xa4000];
     extern int data_0219b2b8;
@@ -371,7 +393,7 @@ int main(int argc, char **argv) {
         CHECK(!hud.timer[local] && !hud.portrait[local]);
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
-    CHECK(!check_text_layers() && !duel_live_bytes(0));
+    CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
     printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
            "banks, portraits, timers and phases OK\n",
            checked, n);
