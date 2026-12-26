@@ -57,6 +57,12 @@ def generate(image,base,rom,*,binary=None):
             raise ValueError("EUR effect region")
         streams += ((first,headers[0]), (ends[headers[3]],headers[4]),
                     (ends[headers[4]],0x020cd9c0))
+        # The card list preview runs directly into the conditional at
+        # 020ce3cc. Its two arms both return to the loop at 020ce400.
+        if (ends[headers[2]], word(0x020ce3cc), word(0x020ce408)) != (
+                0x020ce390, 0xfb002020, 0x020ce3cc):
+            raise ValueError("EUR list preview loop")
+        streams += ((ends[headers[2]], 0x020ce420),)
         # The second board script also falls through labels without any
         # incoming pointer, e.g. 020e5ebc in the face-up preview.
         if (word(0x020e65a4), word(0x020e65a8)) != (0xf8000000, 0x020e64e8):

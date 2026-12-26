@@ -617,6 +617,12 @@ static int check_pool(void) {
     unsigned n;
     const PcScriptPart *focus = duel_script_parts(PC_FOCUS_SCRIPT, &n);
     CHECK(n == 1 && focus && !duel_live_bytes(0));
+    const unsigned *preview = focus->commands;
+    CHECK(preview[15] == 0xfb002020 && preview[16] == 1);
+    CHECK(duel_command_ref(preview + 17) == preview + 23);
+    CHECK(duel_command_ref(preview + 22) == preview + 28);
+    CHECK(duel_command_ref(preview + 27) == preview + 28);
+    CHECK(duel_command_ref(preview + 30) == preview + 15);
     CHECK(Script_InitShared(0) && func_02024430(112));
     PcCardPool *pool = &data_0219a8ec;
     CHECK(pool->work.mode == 5 && pool->work.width == 128 && pool->work.height == 128);

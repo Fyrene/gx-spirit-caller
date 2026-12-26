@@ -75,6 +75,12 @@ int pc_mesh(const PcGeometryFrame *frame, PcFaceSink sink, void *arg, size_t *er
         *error = b->start;
         if (b->start > frame->length || b->length > frame->length - b->start)
             return 0;
+        /* A display list may select texture coordinates, load identity,
+         * then return to the position/vector stack before drawing. */
+        static const int identity[16] = {4096, 0, 0, 0, 0, 4096, 0, 0, 0, 0, 4096, 0, 0, 0, 0, 4096};
+        const int *uv_matrix = b->uv;
+        unsigned matrix_mode = b->mode;
+
         ViewSlot view, saved[32];
         size_t depth = 0;
         memcpy(view.position, b->view, sizeof view.position);
@@ -103,6 +109,16 @@ int pc_mesh(const PcGeometryFrame *frame, PcFaceSink sink, void *arg, size_t *er
             switch (op) {
             case 0:
                 break;
+            case 0x10:
+                if (v > 3)
+                    return 0;
+                matrix_mode = v;
+                break;
+            case 0x15:
+                if (matrix_mode != 3)
+                    return 0;
+                uv_matrix = identity;
+                break;
             case 0x11:
                 if (depth == 32)
                     return 0;
@@ -124,7 +140,7 @@ int pc_mesh(const PcGeometryFrame *frame, PcFaceSink sink, void *arg, size_t *er
                 int m[12];
                 memcpy(m, p, op == 0x19 ? 48 : 36);
                 multiply(view.position, m, op == 0x19 ? 4 : 3);
-                if (b->mode == 2)
+                if (matrix_mode == 2)
                     multiply(view.direction, m, 3);
                 break;
             }
@@ -156,7 +172,7 @@ int pc_mesh(const PcGeometryFrame *frame, PcFaceSink sink, void *arg, size_t *er
                 if (mode > 1)
                     return 0;
                 for (unsigned k = 0; k < 2; k++)
-                    a.vertex.uv[k] = mode ? dot(uv, b->uv + k, 4, 4) : uv[k];
+                    a.vertex.uv[k] = mode ? dot(uv, uv_matrix + k, 4, 4) : uv[k];
                 break;
             }
             case 0x23:
