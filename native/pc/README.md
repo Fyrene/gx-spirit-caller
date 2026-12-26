@@ -559,15 +559,21 @@ fonctions 022cad34 et la sélection adverse 0227f03c.
 
 ### Lecture des ressources du duel
 
-Le test prend la ROM EUR privée et les fichiers story-card.bin et sfx.bin
-préparés dans build/replay/native/build. RESOURCE_DIR permet de changer
-ce répertoire. Depuis native avec MinGW-w64 et Wine, lancer
+Depuis native, avec MinGW-w64 et Wine, préparer les données privées
+puis lancer les deux tests avec les mêmes fichiers. La première commande
+Python produit seulement duel-records.bin, pc-scripts.bin, sfx.bin et
+archive-check.txt dans build. Elle ne modifie aucune source.
 
 ```sh
-python3 -B script_pack.py /chemin/vers/baserom_eur.nds
-python3 -B tests/archive_inventory.py /chemin/vers/baserom_eur.nds build/replay/native/build/archive-check.txt
-make -f pc.mk ROM=/chemin/vers/baserom_eur.nds test-resources test-resources-windows
+export ROM=/chemin/vers/baserom_eur.nds
+python3 -B tests/prepare_duel.py "$ROM"
+make -f pc.mk RESOURCE_DIR=build test-resources test-resources-windows
 ```
+
+Le lecteur C ouvre directement la ROM EUR et ses 5 152 fichiers.
+Il vérifie le code AYXP et les tables de noms et de plages.
+Le test peut fonctionner sans story-card.bin. Le fichier sfx.bin sert
+à comptabiliser les lectures. La restitution sonore reste à intégrer.
 
 Le test charge les tables via CardData_Load, vérifie les 1 460 miniatures
 par lecture indépendante dans la ROM et contrôle les marques en mémoire.
@@ -640,7 +646,7 @@ de la caméra utilisent les mêmes objets que les tests gfd et g3.
 
 L’inventaire indépendant archive-check.txt contient les tailles et CRC
 des 918 fichiers de 362 archives. Si RESOURCE_DIR change, placer ce fichier
-dans le même répertoire que story-card.bin. Le test décode et libère
+dans le même répertoire que sfx.bin. Le test décode et libère
 362 modèles, puis vérifie les quatre lecteurs d’animations sur 261 YICA,
 74 YITA et 189 et 32 fichiers des deux variantes YIMA. Chaque animation
 passe une mise à jour Object3d_Update. Le test ne démontre pas encore
@@ -668,3 +674,34 @@ déclarées. Le test vérifie ces échecs. La sortie de géométrie alimente
 un collecteur de test. La rasterisation et la fidélité des images du duel
 restent à établir. À ce jalon les deux éditeurs de liens atteignent
 2 721 objets et signalent 54 symboles manquants pour 0229a98c.
+
+
+### Ouverture du duel et plateau
+
+Les deux scripts initiaux exécutent 67 et 12 éléments avec les entrées
+de l’état EUR enregistré à 44039. Pour vérifier les deux premiers états
+dans un test isolé, utiliser la commande suivante après préparation.
+Le premier appel requiert l’oracle externe de test et une ROM privée.
+
+```sh
+python3 -B tests/meet_route.py "$ROM" --models --script-inputs >build/reference.log 2>&1
+GX_MODEL_TRACE=1 make -f pc.mk RESOURCE_DIR=build test-resources >build/opening-host.log 2>&1
+GX_MODEL_TRACE=1 make -f pc.mk RESOURCE_DIR=build test-resources-windows >build/opening-wine.log 2>&1
+python3 -B tests/compare_models.py --opening build/reference.log build/opening-host.log build/opening-wine.log
+```
+
+Chaque état compare les 12 composantes de la vue enregistrée et
+18 champs de chacun des 12 objets. Seul le passage de quatre transferts
+sur neuf entre ces mises à jour reproduit les 228 valeurs du second
+état. Cette mesure ne règle pas la cadence du jeu.
+
+Le test couvre aussi 167 modèles supplémentaires, les 49 entrées de
+terrain, les marques de fusion et de sacrifice, les palettes du curseur
+et les flèches des deux joueurs. Il lit la mémoire des sprites et des
+fonds. Une attaque en partie reste à vérifier.
+
+À e4e5b2a32, la liaison directe de 0229a98c atteint 2 739 objets.
+Les 37 symboles manquants concernent l’affichage du duel (17), les scripts
+(12), le texte (3), le son (3), le service de liaison et G3_SwapBuffers.
+Le PE pc-check.exe exécute des tests. Le point d’entrée du jeu complet
+reste à relier.

@@ -1,0 +1,29 @@
+"""Prepare only private data used by the direct Linux and PE resource tests."""
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from duel_data import pack
+from events import sound_ranges
+from prepare import read_file, word
+
+
+def main(path):
+    rom = Path(path).read_bytes()
+    expected = Path('../gx-spirit-caller_eur.sha1').read_text().split()[0]
+    if hashlib.sha1(rom).hexdigest() != expected:
+        raise SystemExit('Expected EUR dump')
+    Path('build').mkdir(exist_ok=True)
+    pack(rom)
+    sound_ranges(rom, read_file, word)
+    del rom
+    subprocess.run([sys.executable, '-B', 'script_pack.py', path], check=True)
+    subprocess.run([sys.executable, '-B', 'tests/archive_inventory.py', path,
+                    'build/archive-check.txt'], check=True)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
