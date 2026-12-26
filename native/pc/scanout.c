@@ -1,0 +1,194 @@
+#include "scanout.h"
+#include <string.h>
+#include <stdlib.h>
+
+typedef uint8_t Byte;
+extern Byte host_io[8192], host_palette[2048], host_vram[0xa4000], host_oam[2048];
+extern Byte host_obj_tiles[2][0x40000], extended_obj[2][8192], host_sub_bg_ext[0x8000];
+static unsigned half(const Byte *p) { return p[0] | ((unsigned)p[1] << 8); }
+static unsigned word(const Byte *p) { return half(p) | (half(p + 2) << 16); }
+static unsigned ink(const Byte *p, int x, int y, int wide) {
+    unsigned at = (y & 7) * 8 + (x & 7);
+    return wide ? p[at] : (p[at >> 1] >> ((at & 1) * 4)) & 15;
+}
+typedef struct {
+    uint16_t top, below;
+    uint8_t rank, layer, second, semi, behind;
+} Pixel;
+static void put(Pixel *p, unsigned color, int layer, int priority, int semi) {
+    int rank = priority * 5 + (layer == 4 ? 0 : layer + 1);
+    if (rank >= p->rank) {
+        if (rank < p->behind) {
+            p->behind = rank;
+            p->below = color & 32767;
+            p->second = layer;
+        }
+        return;
+    }
+    p->behind = p->rank;
+    p->below = p->top;
+    p->second = p->layer;
+    p->top = color & 32767;
+    p->layer = layer;
+    p->rank = rank;
+    p->semi = semi;
+}
+static unsigned blend(const Pixel *p, const Byte *io) {
+    unsigned control = half(io + 0x50);
+    unsigned effect = (control >> 6) & 3;
+    if (p->semi && (control & (256u << p->second)))
+        effect = 1;
+    else if (!(control & (1u << p->layer)))
+        return p->top;
+    if (!effect || (effect == 1 && !(control & (256u << p->second))))
+        return p->top;
+    int a = io[0x52] & 31, b = io[0x53] & 31, c = io[0x54] & 31;
+    if (a > 16)
+        a = 16;
+    if (b > 16)
+        b = 16;
+    if (c > 16)
+        c = 16;
+    unsigned out = 0;
+    for (int shift = 0; shift <= 10; shift += 5) {
+        int v = (p->top >> shift) & 31, w = (p->below >> shift) & 31;
+        if (effect == 1)
+            v = (a * v + b * w) >> 4;
+        if (effect == 2)
+            v += ((31 - v) * c) >> 4;
+        if (effect == 3)
+            v -= (v * c) >> 4;
+        out |= (v > 31 ? 31 : v) << shift;
+    }
+    return out;
+}
+static int origin(const Byte *p) { return (int)((word(p) & 0xfffffff) ^ 0x8000000) - 0x8000000; }
+static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
+    const Byte *vram = host_vram + 0x80000;
+    unsigned control = half(io + 8 + layer * 2);
+    unsigned map = ((control >> 8) & 31) * 2048, tiles = ((control >> 2) & 15) * 16384;
+    int affine = layer >= 2 && (display & 7) == 5;
+    int wide = affine || ((control & 128) != 0);
+    int size = control >> 14;
+    int w = affine ? 128 << size : 256 << (size & 1);
+    int h = affine ? w : 256 << (size >> 1);
+    if (affine && (control & 128))
+        return 0;
+    int dx = 256, dy = 0, x0 = (int)half(io + 16 + 4 * layer) * 256,
+        y0 = (y + (int)half(io + 18 + 4 * layer)) * 256;
+    if (affine) {
+        const Byte *matrix = io + 0x20 + 16 * (layer - 2);
+        dx = (int16_t)half(matrix);
+        dy = (int16_t)half(matrix + 4);
+        x0 = origin(matrix + 8) + y * (int16_t)half(matrix + 2);
+        y0 = origin(matrix + 12) + y * (int16_t)half(matrix + 6);
+    }
+    for (int x = 0; x < 256; x++) {
+        int u = (x0 + x * dx) >> 8, v = (y0 + x * dy) >> 8;
+        if (affine && !(control & 8192) && ((unsigned)u >= (unsigned)w || (unsigned)v >= (unsigned)h))
+            continue;
+        u &= w - 1;
+        v &= h - 1;
+        unsigned entry =
+            affine ? (v / 8) * (w / 8) + u / 8
+                   : ((v / 256) * (w / 256) + u / 256) * 1024 + ((v / 8) & 31) * 32 + ((u / 8) & 31);
+        unsigned cell = half(vram + ((map + 2 * entry) & 0x1ffff));
+        unsigned tile = (tiles + (cell & 1023) * (wide ? 64 : 32)) & 0x1ffff;
+        int color = ink(vram + tile, cell & 1024 ? 7 - u : u, cell & 2048 ? 7 - v : v, wide);
+        if (!color)
+            continue;
+        unsigned slot = layer < 2 && (control & 8192) ? layer + 2 : layer;
+        const Byte *pal = host_palette + 1024;
+        if (wide && (display & (1u << 30)))
+            pal = host_sub_bg_ext + 8192 * slot + 512 * (cell >> 12);
+        else if (!wide)
+            pal += 32 * (cell >> 12);
+        put(line + x, half(pal + 2 * color), layer, control & 3, 0);
+    }
+    return 1;
+}
+static int objects(Pixel *line, unsigned display, int y) {
+    static const Byte shapes[3][4][2] = {{{8, 8}, {16, 16}, {32, 32}, {64, 64}},
+                                         {{16, 8}, {32, 8}, {32, 16}, {64, 32}},
+                                         {{8, 16}, {8, 32}, {16, 32}, {32, 64}}};
+    const Byte *oam = host_oam + 1024;
+    unsigned boundary = (display & 16) ? 32u << ((display >> 20) & 3) : 32;
+    for (int i = 0; i < 128; i++) {
+        const Byte *obj = oam + 8 * i;
+        unsigned a = half(obj), b = half(obj + 2), c = half(obj + 4);
+        if ((a >> 14) == 3 || (a & 768) == 512)
+            continue;
+        const Byte *size = shapes[a >> 14][b >> 14];
+        int w = size[0], h = size[1], scale = (a & 768) == 768 ? 2 : 1, wide = (a >> 13) & 1;
+        int row = (y - (int)a) & 255;
+        if (row >= h * scale)
+            continue;
+        if (a & 2048)
+            return 0;
+        const Byte *m = oam + 32 * ((b >> 9) & 31) + 6;
+        for (int col = 0; col < w * scale; col++) {
+            unsigned x = (b + col) & 511;
+            if (x >= 256)
+                continue;
+            int u = col, v = row;
+            if (a & 256) {
+                int i = col - w * scale / 2, j = row - h * scale / 2;
+                u = (((int16_t)half(m) * i + (int16_t)half(m + 8) * j) >> 8) + w / 2;
+                v = (((int16_t)half(m + 16) * i + (int16_t)half(m + 24) * j) >> 8) + h / 2;
+                if ((unsigned)u >= (unsigned)w || (unsigned)v >= (unsigned)h)
+                    continue;
+            } else {
+                if (b & 4096)
+                    u = w - 1 - u;
+                if (b & 8192)
+                    v = h - 1 - v;
+            }
+            unsigned stride = wide ? 64 : 32;
+            unsigned tile = (c & 1023) * boundary + (v / 8) * ((display & 16) ? w / 8 * stride : 1024) +
+                            (u / 8) * stride;
+            int color = ink(host_obj_tiles[1] + (tile & 0x1ffff), u, v, wide);
+            if (!color)
+                continue;
+            const Byte *pal = host_palette + 1536;
+            if (wide && (display >> 31))
+                pal = extended_obj[1] + 512 * (c >> 12);
+            else if (!wide)
+                pal += 32 * (c >> 12);
+            int rank = 5 * ((c >> 10) & 3);
+            if (line[x].layer == 4) {
+                if (rank < line[x].rank) {
+                    line[x].rank = rank;
+                    line[x].top = half(pal + 2 * color) & 32767;
+                    line[x].semi = !!(a & 1024);
+                }
+                continue;
+            }
+            if (line[x].second == 4 && rank < line[x].rank)
+                line[x].behind = 255;
+            put(line + x, half(pal + 2 * color), 4, (c >> 10) & 3, !!(a & 1024));
+        }
+    }
+    return 1;
+}
+int pc_scan_sub(PcScreen *out) {
+    const Byte *io = host_io + 4096;
+    unsigned display = word(io);
+    if ((display & 7) != 0 && (display & 7) != 5)
+        return 0;
+    if (display & 0xe000)
+        return 0;
+    for (int y = 0; y < 192; y++) {
+        Pixel line[256];
+        for (int x = 0; x < 256; x++)
+            line[x] = (Pixel){
+                .top = half(host_palette + 1024) & 32767, .rank = 255, .behind = 255, .layer = 5};
+        for (int layer = 3; layer >= 0; layer--)
+            if ((display & (256u << layer)) && !bg(line, io, display, layer, y))
+                return 0;
+        if ((display & 4096) && !objects(line, display, y))
+            return 0;
+        for (int x = 0; x < 256; x++)
+            out->pixel[y][x] = blend(line + x, io);
+    }
+    return 1;
+}

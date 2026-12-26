@@ -2,6 +2,7 @@
 #include "controls.h"
 #include "mesh.h"
 #include "raster.h"
+#include "scanout.h"
 typedef struct {
     unsigned count[2], hash;
 } FaceStats;
@@ -92,6 +93,29 @@ static int check_duel_entry(const char *path) {
                 }
             CHECK(!file || !fclose(file));
             printf("3D %d nonzero alpha %u checksum %08x\n", i, pixels, sum);
+            static PcScreen sub;
+            if (!pc_scan_sub(&sub)) {
+                fprintf(stderr, "sub tick %d failed\n", i);
+                return 1;
+            }
+            sum = 2166136261u;
+            file = NULL;
+            if (snapshot && getenv("GX_DUMP_3D")) {
+                char name[48];
+                snprintf(name, sizeof name, "duel-sub-%04d.ppm", i);
+                file = fopen(name, "wb");
+                CHECK(file && fprintf(file, "P6\n256 192\n255\n") > 0);
+            }
+            for (int y = 0; y < 192; y++)
+                for (int x = 0; x < 256; x++) {
+                    unsigned c = sub.pixel[y][x];
+                    sum = (sum ^ c) * 16777619u;
+                    if (file)
+                        for (int j = 0; j < 3; j++)
+                            CHECK(fputc(((c >> (5 * j)) & 31) * 255 / 31, file) != EOF);
+                }
+            CHECK(!file || !fclose(file));
+            printf("2D %d checksum %08x\n", i, sum);
         }
 
         for (size_t batch = 0; batch < front->count; batch++) {
