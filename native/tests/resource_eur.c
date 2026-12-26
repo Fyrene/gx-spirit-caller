@@ -23,6 +23,19 @@ int func_ov002_0229d01c(void *, int, int);
             return 1;                                                                                  \
         }                                                                                              \
     } while (0)
+static void unexpected_close(void *slot) {
+    (void)slot;
+    abort();
+}
+static int sound_calls, last_id;
+static int trace_effect(int id, int channel, int volume, int flags) {
+    if (channel != -1 || volume || flags != 1)
+        abort();
+    last_id = id;
+    ++sound_calls;
+    card_effect(id);
+    return 0;
+}
 extern int exercise_card_tables(void);
 int main(int argc, char **argv) {
     CHECK(argc == 3 && duel_records_load(argv[2]) && card_open());
@@ -121,6 +134,61 @@ int main(int argc, char **argv) {
         func_ov002_022b303c(&display, 1);
         CHECK(display.visible && !duel_live_bytes(0));
     }
+    extern int func_0201174c(void);
+    extern char *SysWork_GetStoryEvent(void);
+    gSharedState.duelType = 0;
+    gSharedState.duelResult = 0;
+    SysWork_GetStoryEvent()[0x14] = 0x38;
+    gSave.chapter = 44;
+    CHECK(func_0201174c());
+    gSave.chapter = 45;
+    CHECK(!func_0201174c());
+    gSave.chapter = 44;
+    gSharedState.duelType = 3;
+    CHECK(!func_0201174c());
+    gSharedState.duelType = 0;
+    PcLifeHud *hud = &data_ov002_022d1af8;
+    *hud = (PcLifeHud){.visible = 1, .character = {1, 2}, .second = 0};
+    for (int type = 0; type < 3; type++) {
+        gSharedState.duelType = type;
+        hud->enabled = 0;
+        sound_calls = 0;
+        BoardMessage *message = &data_ov002_022d1b7c;
+        message->mode = -1;
+        message->waiting = 1;
+        message->before_mode[sizeof message->before_mode - 8] = 42;
+        PcFieldSequence start = {0};
+        pc_open_round(&start, 1, 0, unexpected_close);
+        if (type) {
+            for (int tick = 1; tick <= 114; tick++) {
+                CHECK(start.state == 1);
+                func_ov002_022a3b84(&start, trace_effect, unexpected_close);
+                CHECK(sound_calls == 1 && last_id == 0x8a);
+            }
+        }
+        CHECK(start.state == 2 && !start.step && !start.timer);
+        CHECK(message->mode == 0x1a && !message->waiting && message->before_mode[sizeof message->before_mode - 8] == 42);
+        for (int frame = 1; frame <= 104; frame++) {
+            CHECK(start.state == 2 && !hud->enabled);
+            pc_animate_start(&start, trace_effect);
+            CHECK(sound_calls == !!type + (frame >= 13));
+        }
+        CHECK(!start.state && hud->enabled && last_id == 136);
+    }
+    gSharedState.duelType = 0;
+    for (int state = 6; state <= 9; state++) {
+        PcFieldSequence result = {.state = state};
+        hud->visible = 0;
+        sound_calls = 0;
+        for (int tick = 1; tick <= 138; tick++) {
+            CHECK(result.state == state && !hud->visible);
+            pc_update_field(&result, trace_effect);
+            CHECK(sound_calls == (tick >= 5));
+        }
+        CHECK(last_id == (state == 6 ? 0x8d : state == 7 ? 0x8b : 0x8c));
+        CHECK(!result.state && hud->visible && !duel_live_bytes(0));
+    }
+    puts("EUR chapter boundary, three modes, title 114, start 104, results 138 and effect requests OK (no audio)");
     card_begin_batch();
     void *a = File_Load("/duel2d/cursor.LZ5bg", 4, 0);
     void *b = duel_file_load("duel2d/cursor.LZ5bg", 4, 2);
@@ -147,6 +215,8 @@ int main(int argc, char **argv) {
     duel_free(b);
     card_submit();
     /* EUR dialog_base: 256 colours, three rows of 32 tiles. */
+    GX_SetGraphicsMode(1, 0, 0);
+    GXS_SetGraphicsMode(0);
     extern u8 host_io[8192], host_vram[0xa4000];
     for (int screen = 0; screen < 2; screen++) {
         u16 control = 0x1e80;

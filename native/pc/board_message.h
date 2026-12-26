@@ -38,6 +38,8 @@ typedef int (*BoardSound)(int id, int channel, int volume, int flags);
 int pc_place_message(BoardMessage *msg, BoardSound sound);
 int pc_activation_message(BoardMessage *msg, BoardSound sound);
 extern BoardMessage data_ov002_022d1b7c;
+int pc_board_request(BoardMessage *,int,int,CloseBoardEffect);
+void pc_close_board_effect(void *);
 int func_ov002_022b809c(BoardMessage *,int,int);
 int func_ov002_022b8424(BoardMessage *,int);
 int func_ov002_022b8430(BoardMessage *,BoardCard,BoardCard);

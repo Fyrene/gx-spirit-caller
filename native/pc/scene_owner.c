@@ -15,3 +15,7 @@ _Static_assert(offsetof(Keys, held) == 0x50 + offsetof(PcKeys, current) &&
                    offsetof(Keys, repeatedFast) == 0x50 + offsetof(PcKeys, rapid) &&
                    0x50 + sizeof(PcKeys) <= 0x94,
                "EUR key readers");
+
+/* The system work starts after the three persistent header words. */
+_Static_assert(offsetof(Save,chapter)-0x91c==12,"EUR system work");
+char *GetSystemWork(void) {return (char *)&gSave+12;}

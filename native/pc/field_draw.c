@@ -7,8 +7,6 @@
 extern unsigned char data_ov002_022d0f7c[], data_ov002_022d0f98[];
 extern int NNS_G2dEntryOamManagerOam(void *,const void *,int);
 extern u16 NNS_G2dEntryOamManagerAffine(void *,const void *);
-extern void func_ov002_022a3b84(PcFieldSequence *);
-extern void func_ov002_022a4250(int *);
 #include <nitro/fx_mtx.h>
 
 typedef struct { u32 attr; u16 tile, pad; } FieldSprite;
@@ -24,8 +22,8 @@ void pc_draw_field(PcFieldSequence *sequence)
     int tick = sequence->step;
     FieldSprite sprite = {0};
     switch (sequence->state) {
-    case 1: func_ov002_022a3b84(sequence); break;
-    case 2: func_ov002_022a4250(&sequence->state); break;
+    case 1: func_ov002_022a3b84(sequence,Sound_PlayEffect,pc_close_board_effect); break;
+    case 2: pc_animate_start(sequence,Sound_PlayEffect); break;
     case 5: {
         int angle = (tick >= 32 ? 32 : tick) * 64;
         int y = ((pc_cosine(angle) * 128) >> 12) - 32;

@@ -54,6 +54,7 @@ build/$(1)/encounter/func_ov002_0229ec04.o: build/pile-abi/func_ov002_0229ec04.c
 	$$(ZIG) cc -target $(1) -O2 -fPIC -fno-strict-aliasing -Isdk34 -I../libs/nitro/include -I. $$(sdk) $$(enc_defs) -c $$< -o $$@
 build/$(1)/encounter/pc/board_navigation.o: private pc_defs += $$(enc_defs)
 build/$(1)/encounter/pc/life_hud.o: private pc_defs += -DTouch_IsHeld=func_02006194
+build/$(1)/encounter/pc/card_page.o: private pc_defs += -DSound_PlayEffect=func_02037208
 build/$(1)/encounter/pc/script_sprites.o: private pc_defs += -DSpriteList_Send=func_02005e20 -DSpriteList_Clear=func_02005ca0
 build/$(1)/encounter/pc/script_shared.o: private pc_defs += -DTask_Invoke=duel_free
 build/$(1)/encounter/pc/%.o: pc/%.c $$(wildcard pc/*.h) ../include/game/ov002_duel.h encounter.mk

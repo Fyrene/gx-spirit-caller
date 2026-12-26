@@ -2,7 +2,7 @@
 
 extern int Link_GetKind(void);
 extern void *func_0201d530(int layer);
-extern int func_02037208(int id, int channel, int volume, int flags);
+extern int Sound_PlayEffect(int id, int channel, int volume, int flags);
 
 void CardText_Init(int background, int foreground)
 {
@@ -25,6 +25,6 @@ void CardText_TurnPage(void)
 {
     if (CardText_HasMore() && !gCardText.phase) {
         CardText_StartPage(1);
-        func_02037208(0x35, -1, 0, 1);
+        Sound_PlayEffect(0x35, -1, 0, 1);
     }
 }

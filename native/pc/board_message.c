@@ -75,3 +75,14 @@ void pc_set_message(BoardMessage *msg, int mode, int value, const BoardCard curs
     }
     msg->waiting = 0;
 }
+
+#include <string.h>
+extern char data_ov002_022d1910[];
+/* 022b809c. The source cursor is packed. The destination owns two
+ * host script pointers before the message state. */
+int pc_board_request(BoardMessage *owner, int mode, int value, CloseBoardEffect close_effect) {
+    BoardCard cursor[2];
+    memcpy(cursor, data_ov002_022d1910 + 0x90, sizeof cursor);
+    pc_set_message(owner, mode, value, cursor, close_effect);
+    return 1;
+}

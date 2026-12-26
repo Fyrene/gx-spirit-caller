@@ -9,9 +9,9 @@
 
 extern void *duel_file_load(const char *, int, int);
 extern void duel_free(void *);
-extern int func_02037208(int,int,int,int);
-extern void func_ov002_0229a414(int), func_ov002_022a392c(PcFieldSequence *);
-extern void func_ov002_022a3f44(void), func_ov002_022a51cc(void);
+extern int Sound_PlayEffect(int,int,int,int);
+extern void func_ov002_0229a414(int);
+extern void func_ov002_022a51cc(void);
 extern void *data_ov002_022cbe10[];
 extern void *data_ov002_022cbe28[6];
 extern char data_ov002_022cbf50[],data_ov002_022cbf68[],data_ov002_022cbfec[],data_ov002_022cc008[];
@@ -62,7 +62,7 @@ static void banner(int index, int double_layer)
         load_tiles(file,layer,0,0x200);
         duel_free(file);
     }
-    if (!double_layer && index==3) func_02037208(0x87,-1,0,1);
+    if (!double_layer && index==3) Sound_PlayEffect(0x87,-1,0,1);
     unsigned mode = pc_banner_mode();
     int x = mode % 2 ? -12 : 12;
     int y = mode / 2 ? 72 : 88;
@@ -72,7 +72,7 @@ static void banner(int index, int double_layer)
         G2x_SetBGyAffine_((uintptr_t)data_ov002_022d0fd4,&matrix,128,16,-x,-y);
         func_0208b0f0(&matrix,0x2000,0x2000);
         G2x_SetBGyAffine_((uintptr_t)data_ov002_022d0fe4,&matrix,128,16,-x,-y);
-        func_02037208(0x89,-1,0,1);
+        Sound_PlayEffect(0x89,-1,0,1);
     } else {
         func_0208b0f0(&matrix,0xc00,0xc00);
         G2x_SetBGyAffine_((uintptr_t)(host_io+0x1030),&matrix,128,16,-x,-y);
@@ -83,12 +83,14 @@ static void banner(int index, int double_layer)
 
 void func_ov002_022a57b8(PcFieldSequence *state, unsigned mode, int index)
 {
+    if (mode==1 || mode==2) {
+        pc_open_round(state,mode,index,pc_close_board_effect);
+        return;
+    }
     state->state = mode;
     state->index = index;
     state->step = state->timer = 0;
     switch (mode) {
-    case 1: func_ov002_022a392c(state); break;
-    case 2: func_ov002_022a3f44(); break;
     case 3: banner(index,0); break;
     case 4: banner(index,1); break;
     case 6: case 7: case 8: case 9: func_ov002_022a51cc(); break;
@@ -108,7 +110,7 @@ void func_ov002_022a57b8(PcFieldSequence *state, unsigned mode, int index)
         void *file = duel_file_load(data_ov002_022cc008,4,0);
         load_tiles(file,9,0xb980,-1);
         duel_free(file);
-        func_02037208(0x57,-1,0,1);
+        Sound_PlayEffect(0x57,-1,0,1);
         break;
     }
     }
@@ -138,8 +140,8 @@ void func_ov002_022b3784(PcLifeHud *hud, int side, int value, int mode)
         duel_free(file);
     }
     switch (mode) {
-    case 1: case 2: func_02037208(0x39,-1,0,1); break;
-    case 3: func_02037208(0x4b,-1,0,1); break;
-    case 0: func_02037208(0x40,-1,0,1); break;
+    case 1: case 2: Sound_PlayEffect(0x39,-1,0,1); break;
+    case 3: Sound_PlayEffect(0x4b,-1,0,1); break;
+    case 0: Sound_PlayEffect(0x40,-1,0,1); break;
     }
 }

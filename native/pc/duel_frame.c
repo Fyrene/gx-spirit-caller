@@ -23,7 +23,6 @@ extern void func_ov002_0229a49c(void);
 #include "controls.h"
 extern void duel_tick_timer(void);
 extern void func_ov002_0229d154(int *);
-extern void func_ov002_022a5984(PcFieldSequence *);
 extern void func_ov002_022a215c(void *);
 extern void func_ov002_022b0198(int *);
 extern void func_ov002_022a86ec(void *);
@@ -67,7 +66,7 @@ int func_ov002_0229a98c(void)
         }
         duel_tick_timer();
         func_ov002_0229d154(data_ov002_022d1014);
-        func_ov002_022a5984(&data_ov002_022d1400);
+        pc_update_field(&data_ov002_022d1400,Sound_PlayEffect);
         func_ov002_022a215c(pc_menu_state());
         func_ov002_022b0198(data_ov002_022d1ae4);
         func_ov002_022a86ec(data_ov002_022d1410);
