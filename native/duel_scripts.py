@@ -57,6 +57,11 @@ def generate(image,base,rom,*,binary=None):
             raise ValueError("EUR effect region")
         streams += ((first,headers[0]), (ends[headers[3]],headers[4]),
                     (ends[headers[4]],0x020cd9c0))
+        # The second board script also falls through labels without any
+        # incoming pointer, e.g. 020e5ebc in the face-up preview.
+        if (word(0x020e65a4), word(0x020e65a8)) != (0xf8000000, 0x020e64e8):
+            raise ValueError("EUR board detail loop")
+        streams += ((ends[headers[1]], 0x020e65ac),)
     for start,end in streams:
         todo.extend(k for k in bounds if start<=k<end)
     commands=set()

@@ -45,3 +45,4 @@ int func_ov002_022bd9c0(BoardMessage *);
 int func_ov002_022bc4fc(BoardMessage *);
 int func_ov002_022b9544(BoardMessage *,int,int);
 int func_ov002_022b9da4(BoardMessage *);
+void func_ov002_022b595c(BoardMessage *);

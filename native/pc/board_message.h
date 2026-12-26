@@ -16,7 +16,9 @@ typedef struct {
     int first, second, index, pending, stage, enabled, flag, other;
     int mode, value, card_id, step, timer;
     BoardCard selected, source, destination;
-    uint16_t reserved, focus, reserved2a;
+    BoardCard priorChoice;
+    union { uint16_t focus; BoardCard detail; };
+    BoardCard cursor;
     BoardCard active[2], previous[2];
     int reserved2;
     int position[3], from[3], to[3];

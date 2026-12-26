@@ -113,8 +113,8 @@ static int check_message_timing(void) {
         entry->id = 4007 + i;
     }
     int list_size = 5;
-    CHECK(!check_attack_message(0,1));
-    CHECK(!check_attack_message(1,0));
+    CHECK(!check_attack_message(0,1,0));
+    CHECK(!check_attack_message(1,0,0));
     for (unsigned i = 0; i < sizeof runs / sizeof runs[0]; i++) {
         board->mode = runs[i].mode;
         board->value = 1;

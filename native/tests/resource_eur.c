@@ -1247,6 +1247,7 @@ static int run_light(void *o) { return pc_update_light(o, &model_pools); }
 static int run_card(void *o) { return pc_update_card(o, &model_pools); }
 #include "focus_draw.inc"
 static int check_message_timing(void);
+static int check_board_attacks(void);
 static int check_first_script(unsigned budget, int integrated) {
     extern int Script_InitShared(int);
     unsigned key = gSharedState.unkb84, language = gSave.language;
@@ -1358,6 +1359,8 @@ static int check_first_script(unsigned budget, int integrated) {
     if (budget == 4)
         CHECK(!check_focus_draw(slot));
     if (integrated) {
+        if (budget == 8)
+            CHECK(!check_board_attacks());
         if (budget == 9)
             CHECK(!check_message_timing());
         CHECK(Script_Close(slot) && player->users == 1 && other->script);

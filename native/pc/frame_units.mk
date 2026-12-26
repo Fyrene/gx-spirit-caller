@@ -243,3 +243,4 @@ frame_units += message/views Array_FindSorted func_0202bcb0 data/data_020c9690 d
 frame_units += data/data_020c7ac0 data/data_020c7ac4
 frame_units += message/attack data/data_ov002_022ccbdc
 frame_units += message/card_paths data/data_020c7b40 data/data_ov002_022cccbc
+frame_units += message/board_update
