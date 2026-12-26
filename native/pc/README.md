@@ -315,6 +315,12 @@ des structures ou des signatures.
 | 0d134e7c3 | 2 597 | 85 |
 | 2484b93c8 | 2 599 | 79 |
 | 1cfd8367c | 2 600 | 74 |
+| 86edce60b | 2 633 | 58 |
+| 7ef7c2ae8 | 2 643 | 52 |
+| 109d1883e | 2 644 | 50 |
+| 6b528c448 | 2 652 | 49 |
+| 921fb220b | 2 656 | 48 |
+| 05114e323 | 2 658 | 47 |
 
 
 Le relevé initial de 174 comptait aussi les références au runtime.
@@ -547,6 +553,7 @@ préparés dans build/replay/native/build. RESOURCE_DIR permet de changer
 ce répertoire. Depuis native avec MinGW-w64 et Wine, lancer
 
 ```sh
+python3 -B script_pack.py /chemin/vers/baserom_eur.nds
 make -f pc.mk ROM=/chemin/vers/baserom_eur.nds test-resources test-resources-windows
 ```
 
@@ -561,3 +568,28 @@ de dialog_base, les portraits et leurs compteurs ainsi que les six phases.
 Les miniatures compactes conservent la taille de la première image avec
 palette. La lecture se borne à chaque bloc présent dans le fichier.
 Les vues de métadonnées de sprites empruntent la mémoire du fichier.
+
+### Scripts et ouverture du duel en C direct
+
+La commande script_pack.py prépare uniquement build/pc-scripts.bin
+depuis la ROM privée. Ce fichier de 150 664 octets reste local. Le lecteur
+C valide le CRC, les 3 550 sites de relocalisation et les bornes des
+tables avant de publier les références. Les 81 emplacements correspondent
+aux deux scripts initiaux, aux 78 références d’effets dont deux vides et
+à la vue de carte. Les tests de ressources distinguent un opérande valide
+de la copie de son contenu à une autre adresse.
+
+Les tests isolés exercent les trois types de duel, le titre de manche
+(114 mises à jour quand il apparaît), le début (104) et les quatre
+résultats (138 chacun). Ils contrôlent les demandes de son sans lecture
+audio. Ils comparent les tuiles et palettes des indicateurs de page sur
+les deux moteurs, initialisent les matrices et vérifient la réutilisation
+des 112 objets de carte et la libération des six canaux. Le passage complet
+à la vue 3D dépend encore des gestionnaires de scripts.
+
+À 05114e323 la liaison de 0229a98c manque de 47 fournisseurs sur les deux
+cibles. Depuis 7ded957a8, 153 des 186 absences initiales ont disparu et
+14 nouvelles sont apparues. La compilation directe produit pc-check.exe,
+un exécutable de tests. Le jeu complet et le premier tour jouable restent
+à valider. Les sept séquences visuelles exactes sur chaque cible datent du
+parcours mixte de a33c25e6d, qui s’arrête avant la boucle de duel.
