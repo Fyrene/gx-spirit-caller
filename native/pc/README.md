@@ -1437,7 +1437,14 @@ couvrent le refus sans offrande, l’annulation et la sélection du monstre
 4366 après huit niveaux offerts. La pose sur le terrain reste à vérifier.
 
 Les 608 résolveurs sur 608 sont enregistrés. Pour les étapes précédentes,
-3 débuts sur 125 et 1 choix sur 74 sont raccordés à ce stade.
+28 débuts sur 125 et 6 choix sur 74 sont raccordés à ce stade.
+Le premier lot de 30 fonctions reprend les unités C entières.
+Les tests passent par la table EUR pour les deux camps. Ils vérifient
+notamment le choix du joueur de Mooyan Curry et, pour Clay Charge,
+les commandes de retournement avant et après les 30 temps d’attente.
+Les autres débuts et choix provoquent toujours un arrêt explicite.
+Pour inventorier ces deux groupes, passer Start ou Choose à
+tests/ast/resolver_graph.py avec les objets de référence disponibles.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

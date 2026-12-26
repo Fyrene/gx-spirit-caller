@@ -19,6 +19,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_equipment.inc"
 #include "resolver_fusion.inc"
 #include "resolver_ritual.inc"
+#include "chain_phases.inc"
 
 int check_resolver_forward(void) {
     static const struct ResolverCase { u16 id, mode; } cases[] = {
@@ -107,6 +108,14 @@ int check_resolver_forward(void) {
         {0x1245,0},{0x13ed,0},{0x1470,0},{0x1678,0},{0x0fb6,3}
     };
     const unsigned total = ninth + sizeof rituals / sizeof *rituals;
+    static const struct ResolverCase phases[] = {
+        {0x10f8, 0}, {0x19fe, 2}, {0x159b, 1}, {0x1300, 0}, {0x1282, 1},
+        {0x147f, 3}, {0x175a, 0}, {0x12a1, 2}, {0x10ac, 3}, {0x1766, 0},
+        {0x0fe0, 2}, {0x1119, 3}, {0x1174, 2}, {0x1190, 1}, {0x11a6, 3},
+        {0x1227, 1}, {0x12d2, 0}, {0x1446, 0}, {0x1449, 2}, {0x1386, 3},
+        {0x144f, 1}, {0x1527, 3}, {0x128e, 3}, {0x158a, 2}, {0x16be, 2},
+        {0x186a, 3}, {0x1415, 2}, {0x169d, 3}, {0x197d, 1}, {0x198b, 0},
+    };
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -120,7 +129,7 @@ int check_resolver_forward(void) {
     PcCommandQueue old_queue = *q;
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = 1 - side;
-        for (unsigned i = 0; i < total; ++i) {
+        for (unsigned i = 0; i < total + sizeof phases / sizeof *phases; ++i) {
             struct ResolverCase item = i < first ? cases[i] :
                 i < second ? transfers[i - first] :
                 i < third ? fields[i - second] :
@@ -129,7 +138,8 @@ int check_resolver_forward(void) {
                 i < sixth ? discards[i - fifth] :
                 i < seventh ? prompts[i - sixth] :
                 i < eighth ? equipment[i - seventh] :
-                i < ninth ? fusion[i - eighth] : rituals[i - ninth];
+                i < ninth ? fusion[i - eighth] : i < total ? rituals[i - ninth] :
+                phases[i - total];
             unsigned id = item.id;
             memset(d, 0, sizeof *d);
             memset(events, 0, sizeof *events);
@@ -144,6 +154,14 @@ int check_resolver_forward(void) {
             *t = (PcTrigger){.id = id, .side = side, .slot = 2, .index = 6 + side,
                              .mode = item.mode};
             *prev = (PcTrigger){.id = 5019, .side = other, .slot = 2, .index = 6 + other};
+            if (i >= total) {
+                PcTrigger *old_owner = pc_swap_list_owner(t);
+                int failed = check_phase(t, prev);
+                pc_swap_list_owner(old_owner);
+                if (failed) fprintf(stderr, "phase %04x side %u\n", id, side);
+                REQUIRE(!failed);
+                continue;
+            }
             const PcEffect *e = func_ov002_02257464(t);
             REQUIRE(e && e->resolve != Resolve_None);
             if (i >= second) {
@@ -239,6 +257,7 @@ int check_resolver_forward(void) {
     *slider = old_slider;
     data_ov002_022cd300 = selection;
     puts("EUR forwarding through rituals: 302 effects, 303 cases, both sides OK");
+    puts("EUR 25 starts and 5 choices, both sides OK");
     return 0;
 }
 #undef REQUIRE

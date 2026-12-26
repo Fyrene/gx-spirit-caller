@@ -47,8 +47,12 @@ if __name__ == '__main__':
     direct, _ = read_objects(['build/direct/win64/libgxpc.a'])
     risks, defs = inventory(Path('build/ast-review/inventory.tsv'))
     catalog = Path('pc/effects/catalog.c').read_text()
-    roots = sorted(set(re.findall(r'\{ 0x[0-9a-f]+, Resolve_(\w+),', catalog)) - {'None'})
-    if len(roots) != 608:
+    role = sys.argv[1] if len(sys.argv) > 1 else 'Resolve'
+    expected = {'Resolve': 608, 'Start': 125, 'Choose': 74}
+    if role not in expected:
+        raise ValueError('unknown callback role')
+    roots = sorted(set(re.findall(r'\b' + role + r'_(\w+)\b', catalog)) - {'None'})
+    if len(roots) != expected[role]:
         raise ValueError('unexpected EUR table')
     status = Counter()
     for root in roots:

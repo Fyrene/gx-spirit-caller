@@ -107,6 +107,7 @@ def audit(target, names, chain):
     aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
                'data_ov002_022cd73c': bss['data_ov002_022cd744'] - 8,
                'data_ov002_022cd524': bss['gOv002_Battle'] + 0x130,
+               'gOv002_Battle': bss['data_ov002_022cd524'] - 0x130,
                'data_ov002_022cdc78': bss['data_ov002_022ce288'] - 0x610,
                'data_ov002_022cdc88': bss['data_ov002_022ce288'] - 0x600,
                'data_ov002_022cf26c': duel + 0x100, 'data_ov002_022cf288': duel + 0x11c,
@@ -189,12 +190,20 @@ if __name__ == '__main__':
     names = re.findall(r'^GX_RESOLVE\((\w+)\)$', registry, re.M)
     chain = re.findall(r'^GX_CHAIN\((\w+)\)$', registry, re.M)
     names.extend(chain)
-    if not names or sorted(names) != sorted(p.stem for p in Path('pc/resolve').glob('*.c')):
+    phases = re.findall(r'^GX_PHASE\((Start|Choose), (\w+)\)$',
+                        Path('pc/resolve/phases.inc').read_text(), re.M)
+    adapters = names + [name for role, name in phases]
+    if not names or sorted(adapters) != sorted(p.stem for p in Path('pc/resolve').glob('*.c')):
         raise ValueError('invalid or duplicate registry entry')
     rows = re.findall(r'\{ 0x[0-9a-f]+, Resolve_(\w+),', Path('pc/effects/catalog.c').read_text())
     dispatch = set(re.findall(r'case Resolve_(\w+):', Path('pc/links/dispatch.c').read_text()))
     if set(names) & dispatch or set(names) - set(rows):
         raise ValueError('duplicate or unknown callback')
     print(len(dispatch | set(names)), 'callbacks,', sum(r in names for r in rows), 'registry rows')
+    catalog = Path('pc/effects/catalog.c').read_text()
+    for role, name in phases:
+        if not re.search(r'\b' + role + '_' + name + r'\b', catalog):
+            raise ValueError((role, name, 'unknown phase callback'))
+    print(len(phases), 'phase adapters')
     for target in ('host', 'win64'):
-        audit(target, names, chain)
+        audit(target, adapters, chain)

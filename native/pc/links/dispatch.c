@@ -13,6 +13,10 @@
 #undef GX_RESOLVE
 #undef GX_CHAIN
 
+#define GX_PHASE(role, name) int pc_call_##name(PcTrigger *);
+#include "resolve/phases.inc"
+#undef GX_PHASE
+
 void func_ov002_0226af38(int, int, int);
 int func_ov002_0220e988(PcTrigger *, PcTrigger *);
 struct S0223fd2c;
@@ -50,9 +54,25 @@ int pc_chain_dispatch(PcTrigger *card, PcTrigger *previous, int second) {
             return func_ov002_021f4a84(card, previous);
         if (e->start == Start_func_ov002_021f634c)
             return func_ov002_021f634c(card, previous);
-        unbound("start", e->start, card, previous);
+        switch (e->start) {
+#define GX_PHASE(role, name) GX_##role(name)
+#define GX_Start(name) case Start_##name: return pc_call_##name(card);
+#define GX_Choose(name)
+#include "resolve/phases.inc"
+#undef GX_Start
+#undef GX_Choose
+#undef GX_PHASE
+        default: unbound("start", e->start, card, previous);
+        }
     }
     switch (e->choose) {
+#define GX_PHASE(role, name) GX_##role(name)
+#define GX_Start(name)
+#define GX_Choose(name) case Choose_##name: return pc_call_##name(card);
+#include "resolve/phases.inc"
+#undef GX_Start
+#undef GX_Choose
+#undef GX_PHASE
     case Choose_None:
         return 1;
     case Choose_func_ov002_0223fd2c:
