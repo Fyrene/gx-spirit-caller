@@ -54,3 +54,14 @@ int Ov002_ResolveBlastHeldByATribute(PcTrigger *self) {
     func_ov002_021e2c5c();
     return 0;
 }
+
+/* The source-free removal uses the same descriptor as a tribute.
+ * Restore the original ID before returning to the active chain. */
+int Ov002_SendSlotWithoutSourceId(PcTrigger *self, int side, int slot) {
+    u32 mask = 1u << (slot + side * 16);
+    u16 saved = self->id;
+    self->id = 0;
+    int moved = (pc_move_trigger_slots(self, mask, 14, 0) & mask) != 0;
+    self->id = saved;
+    return moved;
+}

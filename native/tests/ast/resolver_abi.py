@@ -24,6 +24,19 @@ def signatures(path, target):
         text = out.read_text()
     functions = {}
     for line in text.splitlines():
+        # The target predicate table is data. Check both the array type
+        # and the full set of 189 non-null native function references.
+        if line.startswith('@pc_slot_tests = '):
+            if 'constant [190 x ptr]' not in line:
+                raise ValueError((path, 'unexpected target table type'))
+            if 'external ' in line:
+                functions['pc_slot_tests'] = ('declare', 'PcFit[190]')
+            else:
+                refs = re.findall(r'ptr @(\w+)', line)
+                if len(refs) != 189 or len(set(refs)) != 189 or line.count('ptr null') != 1:
+                    raise ValueError((path, 'invalid target predicates'))
+                functions['pc_slot_tests'] = ('define', 'PcFit[190]')
+            continue
         m = re.match(r'^(define|declare) (.*?)@(\w+)\(([^)]*)\)', line)
         if not m:
             continue
@@ -61,6 +74,10 @@ def audit(target, names, chain):
     providers, uses = read_objects(objects)
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
+    links/destroy
+    func_ov002_0226ae30 func_ov002_0226ae50 func_ov002_021ae70c func_ov002_0226aea8
+    Ov002_RemoveDeckTopFromPlay Ov002_SendSlotsWithoutSourceId
+    func_ov002_0226b158 func_ov002_021d8770 links/func_ov002_02244b08
     links/func_ov002_0228df3c links/func_ov002_0228c700 links/func_ov002_0228c81c
     links/func_ov002_0228d9ec links/func_ov002_0228da54 func_ov002_0228db98 func_ov002_0228d898
     func_ov002_0223de04
@@ -189,7 +206,11 @@ def audit(target, names, chain):
             definition = ir[owners[fn]].get(fn)
             if not declaration or not definition or definition[0] != 'define' or declaration[1:] != definition[1:]:
                 raise ValueError((target, name, fn, declaration, definition))
-            count += 1
+            if fn == 'pc_slot_tests':
+                if declaration != ('declare', 'PcFit[190]') or owners[fn] != Path('pc/effects/filters.c'):
+                    raise ValueError((target, name, fn, 'invalid predicate binding'))
+            else:
+                count += 1
     print(target, len(names), 'adapters,', len(helpers), 'helpers,',
           len(owners), 'providers,', count, 'call boundaries')
 

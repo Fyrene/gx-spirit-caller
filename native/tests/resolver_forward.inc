@@ -122,6 +122,12 @@ int check_resolver_forward(void) {
         {0x10f9, 0}, {0x1119, 3}, {0x1954, 1}, {0x1b2c, 2}, {0x198e, 0},
         {0x153d, 0}, {0x16cd, 1}, {0x18c5, 2}, {0x14dd, 2}, {0x156d, 2},
         {0x16cb, 1}, {0x183e, 0}, {0x1a1c, 1}, {0x124f, 0}, {0x15c6, 0},
+        {0x16dd, 0}, {0x1a67, 3}, {0x13f5, 0}, {0x14ea, 0}, {0x1421, 3},
+        {0x15b1, 3}, {0x138a, 3}, {0x144e, 1}, {0x198c, 3}, {0x16b2, 3},
+        {0x17af, 1}, {0x17d1, 1}, {0x193a, 2}, {0x1962, 3}, {0x17f4, 0},
+        {0x1536, 0}, {0x1aa9, 0}, {0x1294, 2}, {0x161c, 3}, {0x138a, 3},
+        {0x1616, 2}, {0x168f, 2}, {0x19c0, 1}, {0x0fff, 3}, {0x1842, 2},
+        {0x1624, 3}, {0x1280, 1}, {0x1388, 1}, {0x1a1c, 1}, {0x1503, 1},
     };
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
@@ -163,7 +169,9 @@ int check_resolver_forward(void) {
             *prev = (PcTrigger){.id = 5019, .side = other, .slot = 2, .index = 6 + other};
             if (i >= total) {
                 PcTrigger *old_owner = pc_swap_list_owner(t);
-                int failed = i < total + 30 ? check_phase(t, prev) : check_phase_cost(t, prev);
+                int failed = i < total + 30 ? check_phase(t, prev) :
+                             i < total + 60 ? check_phase_cost(t, prev) :
+                             check_phase_list(t, prev, i - total - 60);
                 pc_swap_list_owner(old_owner);
                 if (failed) fprintf(stderr, "phase %04x side %u\n", id, side);
                 REQUIRE(!failed);
@@ -268,6 +276,7 @@ int check_resolver_forward(void) {
     puts("EUR forwarding through rituals: 302 effects, 303 cases, both sides OK");
     puts("EUR 25 starts and 5 choices, both sides OK");
     puts("EUR 22 starts and 8 choices, costs, previous link and target records, both sides OK");
+    puts("EUR 15 starts and 15 choices, hand costs, lists and repeated targets, both sides OK");
     return 0;
 }
 #undef REQUIRE

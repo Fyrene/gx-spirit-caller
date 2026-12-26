@@ -216,3 +216,109 @@ static int check_phase_cost(PcTrigger *t, PcTrigger *prev) {
     data_ov002_022cd744[side] = controller;
     return 0;
 }
+
+static int check_phase_list(PcTrigger *t, PcTrigger *prev, unsigned test) {
+    Ov002Duel *d = &data_ov002_022cf16c;
+    int side = t->side, other = 1 - side;
+    PcCommandQueue *q = &data_ov002_022ce950;
+    int controller = data_ov002_022cd744[side];
+    data_ov002_022cd744[side] = test != 16;
+    const PcEffect *e = func_ov002_02257464(t);
+    REQUIRE(e);
+    int choice = 0;
+    switch (test) {
+    case 0: REQUIRE(e->start == Start_Ov002_StartCursedSealOfTheForbiddenSpell); break;
+    case 1: REQUIRE(e->start == Start_Ov002_StartMausoleumOfTheEmperor); break;
+    case 2: REQUIRE(e->start == Start_Ov002_StartReturnOfTheDoomed); break;
+    case 3: REQUIRE(e->start == Start_Ov002_StartSpellReproduction); break;
+    case 4: REQUIRE(e->start == Start_Ov002_StartTypeZeroMagicCrusher); break;
+    case 5: REQUIRE(e->start == Start_func_ov002_021f4a00); break;
+    case 6: REQUIRE(e->start == Start_func_ov002_021f6378); break;
+    case 7: REQUIRE(e->start == Start_func_ov002_021f677c); break;
+    case 8: REQUIRE(e->start == Start_func_ov002_021f8490); break;
+    case 9: REQUIRE(e->start == Start_func_ov002_021f8530); break;
+    case 10: REQUIRE(e->start == Start_func_ov002_021f92d0); break;
+    case 11: REQUIRE(e->start == Start_func_ov002_021f9434); break;
+    case 12: REQUIRE(e->start == Start_func_ov002_021fab74); break;
+    case 13: REQUIRE(e->start == Start_func_ov002_021fae4c); break;
+    case 14: REQUIRE(e->choose == Choose_Ov002_ChooseAbyssalDesignator); choice = 1; break;
+    case 15: REQUIRE(e->choose == Choose_Ov002_ChooseBookOfLife); choice = 1; break;
+    case 16: REQUIRE(e->choose == Choose_Ov002_ChooseSeismicShockwave); choice = 1; break;
+    case 17: REQUIRE(e->choose == Choose_func_ov002_0223fa20); choice = 1; break;
+    case 18: REQUIRE(e->choose == Choose_func_ov002_02241400); choice = 1; break;
+    case 19: REQUIRE(e->choose == Choose_func_ov002_02241bf8); choice = 1; break;
+    case 20: REQUIRE(e->choose == Choose_func_ov002_0224345c); choice = 1; break;
+    case 21: REQUIRE(e->choose == Choose_func_ov002_0224375c); choice = 1; break;
+    case 22: REQUIRE(e->choose == Choose_func_ov002_02244a74); choice = 1; break;
+    case 23: REQUIRE(e->start == Start_func_ov002_021f52f0); break;
+    case 24: REQUIRE(e->choose == Choose_Ov002_ChooseFlint); choice = 1; break;
+    case 25: REQUIRE(e->choose == Choose_Ov002_ChoosePitchBlackPowerStone); choice = 1; break;
+    case 26: REQUIRE(e->choose == Choose_func_ov002_02240650); choice = 1; break;
+    case 27: REQUIRE(e->choose == Choose_func_ov002_02241bc4); choice = 1; break;
+    case 28: REQUIRE(e->choose == Choose_func_ov002_02242e30); choice = 1; break;
+    case 29: REQUIRE(e->choose == Choose_func_ov002_02242e50); choice = 1; break;
+    default: return 1;
+    }
+    int expected = 1;
+    switch (test) {
+    case 11: case 15: case 17: case 20: case 24: expected = -1; break;
+    case 4: case 12: case 14: case 16: case 18: expected = 0; break;
+    case 19: {
+        static const u16 ids[] = {0x1288, 0x129b, 0x12b8};
+        Ov002Player *p = &d->players[side];
+        p->graveCount = 3;
+        for (unsigned i = 0; i < 3; ++i)
+            p->grave[i] = (Ov002CardWord){.id=ids[i], .index=i+1, .player=side};
+        break;
+    }
+    }
+    int result = pc_chain_dispatch(t, prev, choice);
+    if (result != expected) fprintf(stderr, "case %u got %d expected %d\n", test, result, expected);
+    REQUIRE(result == expected);
+    switch (test) {
+    case 4:
+        REQUIRE(pc_chain_dispatch(t, prev, choice) == 1);
+        /* fall through */
+    case 0: case 2: case 3: case 5: case 8: case 9: {
+        unsigned flags = test == 2 ? 0x11 : test == 3 ? 0x38 :
+                         test == 5 ? 0x10 : test == 8 ? 0x30 : 0x18;
+        REQUIRE(d->requestPlayer == side && d->requestKind == 2);
+        REQUIRE(d->requestValues[0] == (test == 3 ? 2 : 1));
+        REQUIRE(d->requestValues[1] == flags);
+        break;
+    }
+    case 16:
+        for (int i = 0; i < 3; ++i) {
+            REQUIRE(d->selectionKind == 10 && d->selectionFilter == 0x02244b08);
+            PcFit *fits = pc_slot_filter(d->selectionFilter);
+            REQUIRE(!fits(t, side, 5+i) && fits(t, other, 5+i));
+            d->selectedPlayer = other;
+            d->selectedArea = 5;
+            d->selectedIndex = i;
+            d->selectedAction = 11;
+            d->selectionDone = 1;
+            REQUIRE(!pc_chain_dispatch(t, prev, 1));
+            REQUIRE(!fits(t, other, 5+i));
+            REQUIRE(t->target_slots[i] == (other | ((5+i) << 8)));
+            REQUIRE(pc_chain_dispatch(t, prev, 1) == (i == 2));
+        }
+        REQUIRE(q->count == 3 && t->target_base == 3);
+        break;
+    case 18:
+        REQUIRE(d->requestKind == 13 && d->requestValues[0] == t->id);
+        d->replyValues[0] = 4;
+        REQUIRE(!pc_chain_dispatch(t, prev, 1) && t->target_slots[0] == 4);
+        REQUIRE(!pc_chain_dispatch(t, prev, 1) && d->requestPlayer == other);
+        REQUIRE(pc_chain_dispatch(t, prev, 1) == 1);
+        break;
+    case 19:
+        REQUIRE(q->count == 3 && t->target_count == 3);
+        for (unsigned i = 0; i < 3; ++i) {
+            REQUIRE(q->entries[i].kind == 14 && q->entries[i].id == 2*(i+1) + side);
+            REQUIRE(q->entries[i].flags == i + 1);
+        }
+        break;
+    }
+    data_ov002_022cd744[side] = controller;
+    return 0;
+}

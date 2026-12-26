@@ -1437,7 +1437,7 @@ couvrent le refus sans offrande, l’annulation et la sélection du monstre
 4366 après huit niveaux offerts. La pose sur le terrain reste à vérifier.
 
 Les 608 résolveurs sur 608 sont enregistrés. Pour les étapes précédentes,
-50 débuts sur 125 et 15 choix sur 74 sont raccordés à ce stade.
+65 débuts sur 125 et 30 choix sur 74 sont raccordés à ce stade.
 Le premier lot de 30 fonctions reprend les unités C entières.
 Les tests passent par la table EUR pour les deux camps. Ils vérifient
 notamment le choix du joueur de Mooyan Curry et, pour Clay Charge,
@@ -1454,6 +1454,12 @@ annulation et la copie sélectionnée. L’IA cible la même carte adverse
 pour 0x13e3 et 0x13e9. Ces cas locaux ne constituent pas une comparaison
 avec une DS. Le relevé de resolver_abi.py compte séparément les lignes
 dont le début et le choix sont raccordés ou absents dans la table EUR.
+Le troisième lot couvre 15 débuts et 15 choix. Le test Seismic Shockwave
+sélectionne trois zones adverses distinctes, rejette chaque doublon et
+contrôle les trois commandes. Les essais de défausse vérifient les bits
+des requêtes, et celui de la liste de trois cartes contrôle leurs copies
+et leur ordre de sortie. Sur 1 706 lignes, 1 382 ont désormais les deux
+étapes couvertes selon le relevé statique.
 Les autres débuts et choix provoquent toujours un arrêt explicite.
 Pour inventorier ces deux groupes, passer Start ou Choose à
 tests/ast/resolver_graph.py avec les objets de référence disponibles.
