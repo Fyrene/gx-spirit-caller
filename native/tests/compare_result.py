@@ -28,14 +28,39 @@ def compare_samples(directory, text, pc, pulses):
                   nearby[:, [1, 4, 5]].tolist(), 'PC', host[update - 30001, 3:5].tolist())
 
 
-def compare(directory, log):
+def compare_display(directory, host, wine):
+    with np.load(directory / 'return.npz') as video:
+        clocks = video['clocks']
+        np.testing.assert_array_equal(clocks, np.arange(90155, 90275))
+        expected = video['pixels'].reshape(120, 2, 192, 256)
+    a, b = [np.fromfile(path, '<u2').reshape(expected.shape) for path in (host, wine)]
+    np.testing.assert_array_equal(a, b)
+    errors = (a != expected).sum(axis=(2, 3))
+    print('return exact upper/lower', (errors == 0).sum(axis=0),
+          'pairs', (~errors.any(axis=1)).sum(), 'different pixels', errors.sum(axis=0))
+    for engine in range(2):
+        bad = np.flatnonzero(errors[:, engine])
+        if len(bad):
+            i = bad[0]
+            print('first difference', engine, clocks[i], errors[i, engine])
+
+
+    # Baseline from the first observed physical frame per clock.
+    np.testing.assert_array_equal(a[0], expected[0])
+    if (((errors == 0).sum(axis=0) < [113, 118]).any() or
+            (~errors.any(axis=1)).sum() < 112 or
+            (errors.sum(axis=0) > [46761, 30117]).any()):
+        raise ValueError('return display regression')
+
+
+def compare(directory, log, host=None, wine=None):
     text = log.read_text()
     rows = np.array([list(map(int, re.findall(r'\d+', s)))
                      for s in text.splitlines() if s.startswith('result ')], dtype=np.int64)
     if rows.shape != (2 * 16029, 11):
         raise ValueError(f'expected two complete result traces, got {rows.shape}')
-    pc, wine = np.split(rows, 2)
-    np.testing.assert_array_equal(pc, wine)
+    pc, windows = np.split(rows, 2)
+    np.testing.assert_array_equal(pc, windows)
     np.testing.assert_array_equal(pc[:, 0], np.arange(30001, 46030))
     sent = np.loadtxt(directory / 'inputs.txt', dtype=np.int64)
     np.testing.assert_array_equal(sent[:, 0], sent[:, 3] + 1)
@@ -79,6 +104,10 @@ def compare(directory, log):
         finished = returns[returns[:, 12] == 3]
         np.testing.assert_equal(finished[0, 13], pc[-1, 0])
         print('EUR result and map return match at', first[:, 0].tolist())
+    if host or wine:
+        if not host or not wine or not (directory / 'holds.txt').exists():
+            raise ValueError('return images require both native files and the held-input run')
+        compare_display(directory, host, wine)
 
 
 if __name__ == '__main__':

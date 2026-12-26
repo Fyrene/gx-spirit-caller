@@ -118,13 +118,22 @@ def capture(rom, directory, third=False, flip=False, result=False, late=False, h
                           word(queue) if primary else 0, word(queue + 0x300) if secondary else 0))
 
     limit = 93000 if result else 75000 if flip else 60000 if third else 55000
+    map_clocks, map_frames = [], []
     for tick, pixels, _ in reference.run(rom, START + limit, events, observe):
+        if held and returns and returns[-1][2] == 4:
+            clock = returns[-1][1]
+            if 90155 <= clock <= 90274 and (not map_clocks or clock != map_clocks[-1]):
+                map_clocks.append(clock)
+                map_frames.append(pixels.copy())
         if rows and rows[-1][0] == tick - START:
             update = rows[-1][1]
             if update in (354, 584, 1234, 1493, 2500, 2715, 3185, 8414, 8689, 9035, 9123,
                           11400, 12300, 12700, 13900, 14400, 15000,
                           27400, 28700, 29200, 29400, 29600, 30000):
                 np.save(out / f'{update}-{tick - START}.npy', pixels)
+    if held:
+        np.testing.assert_array_equal(map_clocks, np.arange(90155, 90275))
+        np.savez(out / 'return.npz', clocks=map_clocks, pixels=map_frames)
     np.savetxt(out / 'states.txt', rows, fmt='%d')
     np.savetxt(out / 'inputs.txt', sent, fmt='%d')
     if flip:

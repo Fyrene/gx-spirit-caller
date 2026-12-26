@@ -15,6 +15,15 @@ static void trace_return(void) {
             gSharedState.random);
 }
 
+/* Prime the display from the final board and all visible fade steps
+ * before capturing the map. Do not retain the last early combat frame. */
+static int render_exit_step(void) {
+    static PcSurface upper;
+    static PcScreen lower;
+    size_t bad = 0;
+    return pc_present_duel(&upper, &lower, &bad);
+}
+
 static int play_map_result(Ov002Duel *d, const char *path) {
     FILE *stream = fopen(path, "r");
     CHECK(stream);
@@ -41,6 +50,8 @@ static int play_map_result(Ov002Duel *d, const char *path) {
             }
             unsigned pad = tick < release ? previous : 0;
             finished = pc_duel_step(pad, 0, 0, 0);
+            if (getenv("GX_RETURN_SCREENS") && tick >= 46000)
+                CHECK(render_exit_step());
             if (getenv("GX_RESULT_TRACE")) {
                 PcKeys sample = pc_read_keys();
                 fprintf(stderr, "sample %d %d %u %u %u %u %u %u %u\n", tick, gSharedState.frame,
@@ -62,6 +73,8 @@ static int play_map_result(Ov002Duel *d, const char *path) {
     int before = SysWork_GetTime();
     for (unsigned frame = 1; frame <= 16; ++frame) {
         CHECK(!pc_result_ready() && pc_duel_step(0, 0, 0, 0));
+        if (frame < 16 && getenv("GX_RETURN_SCREENS"))
+            CHECK(render_exit_step());
         if (frame < 16)
             CHECK(!pc_result_ready() && pc_finish_tick());
     }

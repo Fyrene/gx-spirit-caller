@@ -248,6 +248,11 @@ static int check_duel_entry(const char *path) {
     if (match) {
         static PcSurface main_screen;
         static PcScreen sub_screen;
+        const char *path = getenv("GX_RETURN_SCREENS");
+        FILE *images = path ? fopen(path, "wb") : NULL;
+        CHECK(!path || images);
+        size_t handoff_word = 0;
+        CHECK(pc_present_duel(&main_screen, &sub_screen, &handoff_word));
         CHECK(pc_finish_tick());
         for (int tick = 0; tick < 120; ++tick) {
             size_t bad = 0;
@@ -258,9 +263,14 @@ static int check_duel_entry(const char *path) {
                 fprintf(stderr, "resume %d mode %d step %d frame %d\n", tick, pc_scene_mode(),
                         gSharedState.step, gSharedState.frame);
             CHECK(!pc_duel_step(0, 0, 0, 0));
+            if (images) {
+                CHECK(gSharedState.frame == 90155 + tick);
+                CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, images) == 1);
+            }
             CHECK(pc_present_duel(&main_screen, &sub_screen, &bad));
             CHECK(pc_finish_tick());
         }
+        CHECK(!images || !fclose(images));
         CHECK(pc_end_duel());
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));

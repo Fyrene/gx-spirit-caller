@@ -217,15 +217,11 @@ int main(int argc, char **argv) {
                 printf("handoff %u\n", frame);
                 fflush(stdout);
             }
-            if (pc_resume_campaign()) {
-                if (!pc_finish_tick()) {
-                    quit = 2;
-                    break;
-                }
-                reported = 0;
-                continue;
-            }
-            break;
+            if (!pc_resume_campaign())
+                break;
+            /* Scan the released display banks before the next VBlank.
+             * Otherwise the last duel image survives into the map. */
+            reported = 0;
         }
         size_t bad = 0;
         if (!pc_present_duel(&main_screen, &sub, &bad)) {

@@ -1431,8 +1431,29 @@ d’envoi initiaux restent inchangés. La défaite intervient à 46 029
 sur les deux plateformes. Sur 15 708 compteurs communs, 15 632 concordent
 pour les sept champs observés. Le comparateur vérifie dix valeurs à six
 instants de l’horloge, dont le passage du mode 52 au mode 4 à 90 154,
-la profondeur de pile 2 puis 1 et la nouvelle graine 24 618. Il ne
-compare pas encore les pixels de la carte au retour.
+la profondeur de pile 2 puis 1 et la nouvelle graine 24 618.
+
+Pour les images, partir des variables GXM1. Utiliser la capture
+--held contenant return.npz et des journaux séparés.
+
+```sh
+export GX_CONTINUE_KEYS=../tests/map-dice.txt GX_AFTER_DICE=../tests/map-third.txt
+export GX_FLIP_KEYS=../tests/map-flip.txt GX_MAP_RESULT=../tests/map-result.txt GX_RESULT_TRACE=1
+export GX_RESULT_HELD=1 GX_RESULT_LATE=0
+GX_RETURN_SCREENS=return-host.raw make -f pc.mk test-entry >build/return-host.log 2>&1
+GX_RETURN_SCREENS=return-win.raw make -f pc.mk test-entry-windows >build/return-win.log 2>&1
+cat build/return-host.log build/return-win.log >build/return-both.log
+python3 -B tests/compare_result.py build/ref-2 build/return-both.log build/return-host.raw build/return-win.raw
+unset GX_RESULT_HELD GX_RESULT_LATE
+unset GX_CONTINUE_KEYS GX_AFTER_DICE GX_FLIP_KEYS GX_MAP_RESULT GX_RESULT_TRACE
+```
+
+Le test réactive le rendu à partir de la confirmation finale, pendant
+le fondu et le retour. Il conserve le premier affichage DS par compteur,
+de 90 155 à 90 274. Linux et Wine produisent les mêmes pixels. Sur DS,
+113 écrans supérieurs et 118 inférieurs concordent, soit 112 paires
+exactes sur 120. Les premiers écarts surviennent à 90 166 en bas
+et 90 182 en haut. Aucun décalage temporel n’est appliqué.
 
 
 Retournement après attaque
