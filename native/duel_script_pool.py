@@ -108,7 +108,6 @@ def dispatcher(main,player,once):
     # The two C script headers contain native ScriptPart pointers. Their
     # terminator is checked in duel_script_data_load, not overlaid on the
     # high byte of a pointer. Command streams remain packed separately.
-    player=once(player,'void *ptr; int unk;', 'void *ptr; const void *unk;')
     player=once(player,'extern int Script_CreateObjects(void *slot, unsigned *p);',
         '''typedef struct { const void *commands; unsigned kind; } NativePart;
 extern const NativePart *duel_script_parts(unsigned,unsigned *);

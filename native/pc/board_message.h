@@ -33,6 +33,7 @@ typedef void (*CloseBoardEffect)(void *);
 void pc_set_message(BoardMessage *msg, int mode, int value, const BoardCard cursor[2],
                     CloseBoardEffect close_effect);
 typedef struct { void *script; int id; } BoardEffect;
+void pc_collect_effects(BoardEffect slots[16]);
 typedef int (*BoardSound)(int id, int channel, int volume, int flags);
 int pc_place_message(BoardMessage *msg, BoardSound sound);
 int pc_activation_message(BoardMessage *msg, BoardSound sound);

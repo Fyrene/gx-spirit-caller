@@ -77,3 +77,5 @@ main_units += Ov002_AddToActiveCardCounters Ov002_SetActiveCardFlag5 Ov002_Place
 main_units += Ov002_AddToExtraDeck Ov002_AddToGrave Ov002_AddToRemoved Ov002_InitMonsterSlot
 main_units += Ov002_PutOnBottomOfDeck Ov002_PutOnTopOfDeck func_ov002_021b27a4
 main_pc += life_hud
+main_pc += script_player
+main_pc += script_slots

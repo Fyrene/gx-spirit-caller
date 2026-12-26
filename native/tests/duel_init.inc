@@ -9,6 +9,15 @@ static int finish_model_uploads(void)
     while (func_02010b08() || func_0200c594()) CHECK(++transfers <= 512);
     return transfers;
 }
+static int step_board_scripts(void *slots)
+{
+    extern int ScriptPlayer_Update(void);
+    extern void Object3d_Update(void);
+    pc_collect_effects(slots);
+    CHECK(ScriptPlayer_Update());
+    Object3d_Update();
+    return finish_model_uploads();
+}
 static int record_board_sound(int id, int channel, int volume, int flags)
 {
     printf("sound request %d %d %d %d\n",id,channel,volume,flags);
@@ -539,17 +548,12 @@ static void verify_script_pool(void) {
             memcpy(&pc,slots[i],sizeof pc);
             CHECK(pc==start+1 && ScriptObject_GetValue(slots[i],2)==(int)(start[0]&65535));
         }
-        extern int duel_probe_effect(void *),duel_active_scripts(void),Script_CountFrame(void);
+        extern int duel_active_scripts(void);
         extern unsigned char data_ov002_022d28fc[];
         extern int duel_pending_matches(unsigned,void *,int,int,const char *);
         extern void *duel_path_at(unsigned);
         CHECK(duel_active_scripts()==7);
-        void *original[5];
-        for(unsigned i=0;i<5;i++){
-            memcpy(original+i,data_ov002_022d28fc+16*i,sizeof(void *));
-            CHECK(duel_probe_effect(original[i]));
-        }
-        CHECK(Script_CountFrame());
+        CHECK(step_board_scripts(data_ov002_022d28fc)==9);
         for(unsigned i=77;i<87;i++) {
             unsigned *at;
             memcpy(&at,slots[i],sizeof at);
@@ -559,8 +563,7 @@ static void verify_script_pool(void) {
             CHECK(duel_pending_matches(i,(void *)slots[85+i],0x5800+0x400*i,0x2a00,duel_path_at(67+i)));
         CHECK(duel_pending_matches(2,NULL,0,0,NULL));
         for(unsigned i=1;i<=8;i++) {
-            for(unsigned j=0;j<5;j++) CHECK(duel_probe_effect(original[j]));
-            CHECK(Script_CountFrame());
+            CHECK(step_board_scripts(data_ov002_022d28fc)==0);
             printf("group tick %u %d\n",i,duel_active_scripts());
         }
         CHECK(duel_active_scripts()==2);
@@ -586,12 +589,7 @@ static void verify_script_pool(void) {
                 CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c));
                 started++;
             } else CHECK(!mode);
-            for(unsigned j=0;j<16;j++) {
-                void *obj;
-                memcpy(&obj,data_ov002_022d28fc+16*j,sizeof obj);
-                if(obj) CHECK(duel_probe_effect(obj));
-            }
-            CHECK(Script_CountFrame());
+            step_board_scripts(data_ov002_022d28fc);
             unsigned hand=opponent[12],card;
             memcpy(&card,opponent+0x260,4);
             if(data_ov002_022ce950[0x808] || data_ov002_022ce950[0x80c])
@@ -702,12 +700,7 @@ static void verify_script_pool(void) {
                 memcpy(&mode,data_ov002_022d1b7c+8+0xc54,4);
                 if(mode==12) CHECK(!func_ov002_022bbcb4((char *)data_ov002_022d1b7c));
                 else CHECK(!mode);
-                for(unsigned j=0;j<16;j++) {
-                    void *obj;
-                    memcpy(&obj,data_ov002_022d28fc+16*j,sizeof obj);
-                    if(obj) CHECK(duel_probe_effect(obj));
-                }
-                CHECK(Script_CountFrame());
+                step_board_scripts(data_ov002_022d28fc);
                 CHECK(!func_ov002_021b0a30());
                 printf("sixth %u",t);
                 for(unsigned j=0;j<sizeof snapshot/sizeof *snapshot;j++) {
@@ -832,12 +825,9 @@ static void verify_script_pool(void) {
                             case 12: CHECK(!func_ov002_022bbcb4((char *)msg)); break;
                             default: fprintf(stderr,"Unbound board message %d\n",msg->mode); abort();
                             }
-                            for (unsigned j=0; j<16; ++j) {
-                                void *obj;
-                                memcpy(&obj,data_ov002_022d28fc+sizeof(BoardEffect)*j,sizeof obj);
-                                if (obj) CHECK(duel_probe_effect(obj));
-                            }
-                            CHECK(Script_CountFrame());
+                            extern int ScriptPlayer_Update(void);
+                            pc_collect_effects((BoardEffect *)data_ov002_022d28fc);
+                            CHECK(ScriptPlayer_Update());
                             extern void Object3d_Update(void);
                             Object3d_Update();
                             if (hold && msg->mode == 4) --hold;

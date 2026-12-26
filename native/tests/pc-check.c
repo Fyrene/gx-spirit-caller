@@ -1,3 +1,4 @@
+#include "script_player.h"
 #include "chain.h"
 /* Exercise the production C modules against unmodified readers and
  * writers from overlay 2, with a separate test-owned duel state. */
@@ -234,6 +235,16 @@ int main(void)
     CHECK(sizeof(void *)==8);
     check_materials();
     check_targets();
+    PcScriptSlot open = {0}, closed = {.flag0=1};
+    unsigned command = 0xf0000000u;
+    open.script = &command;
+    BoardEffect slots[16] = { [0]={&open, 2}, [15]={&closed, 48} };
+    pc_collect_effects(slots);
+    CHECK(slots[0].script == &open && slots[0].id == 2);
+    CHECK(!slots[15].script && !slots[15].id);
+    open.script = NULL;
+    pc_collect_effects(slots);
+    CHECK(!slots[0].script && !slots[0].id);
     PcTrigger entries[2];
     u32 count = 0;
     CHECK(pc_insert_trigger(entries, 2, &count, 0, 0xfffe18ec, 511, 9) == PC_INSERTED);
