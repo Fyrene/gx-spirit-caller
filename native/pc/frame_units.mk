@@ -182,3 +182,6 @@ vpath func_0208e29c.legacy.c ../libs/nitro
 frame_units += script_screen script_motion Vector_Interpolate script_shake func_0208e29c.legacy
 frame_units += camera_projection camera_lookat VEC_CrossProduct.legacy VEC_DotProduct.legacy func_0208bfa8.legacy
 frame_units += script_camera
+frame_units += frame_vram NNS_GfdFreeFrmPlttVram NNS_GfdFreeFrmTexVram
+frame_units += geometry_global MTX_Inverse43.legacy matrix_copy
+frame_units += geometry_init duel_gx_io

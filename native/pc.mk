@@ -52,6 +52,9 @@ $$(OUT)/$(1)/menu/%.o: pc/menu/%.cpp pc.mk pc/menu_units.mk
 $$(OUT)/$(1)/%.o: pc/%.S
 	@mkdir -p $$(@D)
 	$($(2)) -c $$< -o $$@
+$$(OUT)/$(1)/g3_test.o: tests/g3_init.c pc.mk
+	@mkdir -p $$(@D)
+	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
 $$(OUT)/$(1)/%.o: %.c pc.mk pc/activate_units.mk pc/fit_units.mk pc/ai_units.mk pc/list_units.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/request_units.mk pc/trial_units.mk pc/links_units.mk pc/replies_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
@@ -90,8 +93,8 @@ test-resources: $(OUT)/host/resource-eur
 	cd "$(RESOURCE_DIR)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath build/duel-records.bin)" "$(abspath build/pc-scripts.bin)"
 test-resources-windows: $(OUT)/win64/resource-eur.exe
 	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(ROM))" "Z:$(abspath build/duel-records.bin)" "Z:$(abspath build/pc-scripts.bin)"
-$(OUT)/host/resource-eur: $(OUT)/host/resource_eur.o $(OUT)/host/resource_tables.o $(OUT)/host/libgxpc.a
+$(OUT)/host/resource-eur: $(OUT)/host/resource_eur.o $(OUT)/host/resource_tables.o $(OUT)/host/frame_vram_test.o $(OUT)/host/gfd.o $(OUT)/host/g3_test.o $(OUT)/host/libgxpc.a
 	$(CC) $(LDFLAGS) $^ -lm -o $@
-$(OUT)/win64/resource-eur.exe: $(OUT)/win64/resource_eur.o $(OUT)/win64/resource_tables.o $(OUT)/win64/libgxpc.a
+$(OUT)/win64/resource-eur.exe: $(OUT)/win64/resource_eur.o $(OUT)/win64/resource_tables.o $(OUT)/win64/frame_vram_test.o $(OUT)/win64/gfd.o $(OUT)/win64/g3_test.o $(OUT)/win64/libgxpc.a
 	$(WINCC) $(LDFLAGS) $^ -lm -o $@
--include $(foreach target,host win64,$(addprefix $(OUT)/$(target)/,resource_eur.d resource_tables.d))
+-include $(foreach target,host win64,$(addprefix $(OUT)/$(target)/,resource_eur.d resource_tables.d frame_vram_test.d gfd.d g3_test.d))

@@ -274,12 +274,23 @@ static int check_tracks(void) {
 }
 #include "object_draw.h"
 #include "script_camera.h"
+extern int check_camera_vram(void), check_frame_vram(void), check_gfd(void), check_g3(void);
 #include "script_providers.h"
 static int check_camera_script(void) {
     extern int Script_InitShared(int), Script_CountFrame(void);
     extern u8 host_io[8192], host_vram[0xa4000], host_sub_bg_ext[0x8000];
     const PcScriptPools pools = {.create = {[1] = func_020234f8}, .release = {[1] = func_02023574}};
-    CHECK(Script_InitShared(1) && pc_allocate_cameras(1));
+    extern unsigned gG3dGlobal[];
+    memset(host_io + 0x360, 255, 96);
+    CHECK(Script_InitShared(1) && func_02023274(1));
+    CHECK((read32(host_io + 0x1000) & 0x300010) == 0x200010 && (read32(host_io) & 0x3010f) == 0x10108);
+    CHECK((host_io[8] & 3) == 2 && read32(host_io + 0x540) == 2 &&
+          read32(host_io + 0x580) == 0xbfff0000u);
+    CHECK(read32(host_io + 0x350) == 0x3f1f0000 && (read32(host_io + 0x60) & 65535) == 0x18);
+    CHECK(gG3dGlobal[0] == 0x17101610 && gG3dGlobal[0x260 / 4] == 0xfffff000u);
+    for (int i = 0; i < 96; i++)
+        CHECK(!host_io[0x360 + i]);
+    CHECK(!check_camera_vram());
     unsigned n;
     const PcScriptPart *parts = duel_script_parts(0, &n);
     CHECK(parts && n && parts[0].kind == 1);
@@ -949,6 +960,9 @@ int main(int argc, char **argv) {
     CHECK(!check_lights());
     CHECK(!check_screen_scripts());
     CHECK(!check_camera_draw());
+    CHECK(!check_gfd());
+    CHECK(!check_frame_vram());
+    CHECK(!check_g3());
     CHECK(!check_camera_script());
     CHECK(!check_pool());
     CHECK(!check_commands());

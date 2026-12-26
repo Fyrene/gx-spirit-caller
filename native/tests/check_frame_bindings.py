@@ -287,3 +287,22 @@ for name, module, prefix, count in (
 if not re.search(r"\.shutdown\s*=\s*func_02023188", bindings) or "func_02023188();" not in (source / "ScriptPlayer_Finish.c").read_text():
     raise ValueError("ScriptPlayer_Finish shutdown")
 print("Script tables match 40 original calls across seven kinds")
+
+# Confirm the fixed-width EUR texture descriptors and both search orders.
+from overlay_data import backwards
+import struct
+rom = Path(sys.argv[1]).read_bytes()
+start, _, base, size = struct.unpack_from('<4I', rom, 32)
+image = backwards(rom[start:start+size], size + word(rom,start+size-4))
+relocs = Path('../config/eur/arm9/relocs.txt').read_text()
+for i, offset in enumerate((0, 0x20000, 0x30000, 0x40000, 0x60000)):
+    row = struct.unpack_from('<4i2hi', image, 0x2102120-base+i*24)
+    if row != (-1,-1,0,int(i in (1,2)),i,-1,offset):
+        raise ValueError(('texture slot',i,row))
+for i, slot in enumerate((0,3,4,3,0,2,1)):
+    pos = 0x2102104 + i*4
+    address = 0x2102120 + 24*slot
+    if (word(image,pos-base)!=address or
+            f'from:0x{pos:08x} kind:load to:0x{address:08x} module:main' not in relocs):
+        raise ValueError(('texture reference',i))
+print('EUR texture slots 5/5 and search references 7/7')
