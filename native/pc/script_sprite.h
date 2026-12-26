@@ -26,3 +26,7 @@ typedef struct {
 int func_02029458(PcScriptSprite *);
 int func_020298f8(PcScriptSprite *);
 int func_02028754(void);
+int func_0202928c(PcScriptSprite *,const PcObjInput *);
+int func_020294c0(PcScriptSprite *);
+int func_02029624(PcScriptSprite *);
+void func_020296b8(void *);
