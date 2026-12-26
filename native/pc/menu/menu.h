@@ -15,7 +15,7 @@ typedef struct {
     int scroll, f2c, row, f34, fade, f3c, f40, closing, redraw;
     int total, f50, f54, f58, f5c, cursor, sort;
     int *entries;
-    int f6c;
+    int *scratch;
     int *ids;
     uint16_t palette[16];
     union {
@@ -44,6 +44,12 @@ void func_ov002_022a04b0(PcMenu *,int);
 void func_ov002_022a0654(PcMenu *);
 void func_ov002_022a07f4(PcMenu *);
 void func_ov002_022a096c(PcMenu *);
+void func_ov002_022ac0c0(PcMenu *);
+void func_ov002_022ac8f0(PcMenu *,int,int);
+void func_ov002_022ac9ec(PcMenu *,int);
+void func_ov002_022ac67c(PcMenu *);
+void func_ov002_022a10fc(PcMenu *,int);
+int func_ov002_022a0f8c(PcMenu *,int);
 void func_ov002_022a0ac4(PcMenu *);
 void func_ov002_022a0d10(PcMenu *,int);
 void func_ov002_022a0e60(PcMenu *,uintptr_t);

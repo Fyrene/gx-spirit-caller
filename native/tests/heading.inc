@@ -1,5 +1,6 @@
 #include "dialog_text.h"
 #include "card_list.h"
+#include "menu_list.inc"
 static int check_heading(void) {
     PcMenu menu = {0};
     u8 old[32];
@@ -39,6 +40,22 @@ static int check_heading(void) {
     func_ov002_022a0d10(&menu, lines);
     CHECK(!memcmp(menu.icons, G2S_GetBG3ScrPtr() + 6 * 32, 64));
     CHECK(!memcmp(menu.icons + 64, G2S_GetBG3ScrPtr() + (7 + lines) * 32, 64));
+    func_ov002_022a10fc(&menu, 0);
+    CHECK(G2S_GetBG2ScrPtr()[6 * 32 + 4] == 105);
+    *b |= 1u << 14;
+    func_ov002_022a10fc(&menu, 1);
+    CHECK(G2S_GetBG2ScrPtr()[6 * 32 + 4] == 105);
+    menu.mode = 12;
+    func_ov002_022a10fc(&menu, 3);
+    CHECK(G2S_GetBG2ScrPtr()[4 * 32 + 46] == 0x2281);
+    CHECK(G2S_GetBG2ScrPtr()[4 * 32 + 79] == 0x2284);
+    menu.mode = 5;
+    func_ov002_022a10fc(&menu, 1);
+    CHECK(G2S_GetBG2ScrPtr()[8 * 32 + 3] == 289);
+    menu.mode = 6;
+    func_ov002_022a10fc(&menu, 1);
+    CHECK(G2S_GetBG2ScrPtr()[6 * 32 + 3] == 177);
+    CHECK(!check_menu_list());
     *a = sa;
     *b = sb;
     data_ov002_022cdc78 = prev;

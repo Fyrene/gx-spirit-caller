@@ -70,3 +70,21 @@ void Text_WriteMap(TextState *p, unsigned short *dst, int val, int shift) {
         dst += 0x20 - p->width;
     }
 }
+
+/* Text_GetWidth.sp1p2 measures the normal layout with Text_SkipGlyph.
+ * Advance and control codes are handled by the layout before this callback. */
+static void Text_SkipGlyph(TextState *state, int code, char *tiles, int x, int y, int size) {
+    (void)state;
+    (void)code;
+    (void)tiles;
+    (void)x;
+    (void)y;
+    (void)size;
+}
+
+int Text_GetWidth(char *text, int size) {
+    TextState state;
+    Text_InitArea(&state, 128, 2);
+    Text_Layout(&state, text, NULL, 0, 0, size, Text_SkipGlyph);
+    return state.x;
+}
