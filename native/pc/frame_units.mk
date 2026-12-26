@@ -344,3 +344,5 @@ frame_units += gOv000_BackButtonDraws gOv000_BackButtonAnimations gOv000_MenuPic
 frame_units += Ov000_InitLabel Ov000_SetLabelPosition gOv000_LabelPosition gOv000_LabelPositionOnBg0
 frame_units += Ov000_SetWindowOpen Ov000_ShowWindow Ov000_FreeWindow Ov000_SendGraphics
 frame_units += Ov000_InitButton Ov000_SetButtonDraw Ov000_SetButtonAnimation Ov000_DrawChosenLabel Ov000_SetLabelText
+frame_units += Ov000_ClearName Ov000_DrawName Ov000_ClearText Ov000_DrawText
+frame_units += Ov000_FillInNames Ov000_GetTextLength2

@@ -58,3 +58,16 @@ void Text_DrawOwnWithOutline(TextState *t, char *s, char *tiles, int x, int y, i
     Text_SetPadding(t, 2, 2);
     Text_Layout(t, s, tiles, x, y, size, letter);
 }
+
+/* Both passes use the unexpanded LC glyph. The first selects the
+ * shadow colour exactly as func_02002c3c does with the shadow flag. */
+void Text_DrawOwnWithDropShadow(TextState *t, char *s, char *tiles, int x, int y, int size) {
+    t->fixed = 1;
+    gTextSettings.shadow = t->shadow;
+    gTextSettings.colour = t->shadow;
+    Text_SetPadding(t, 0, 0);
+    Text_Layout(t, s, tiles, x + 1, y + 1, size, letter);
+    gTextSettings.colour = t->colour;
+    Text_SetPadding(t, 1, 1);
+    Text_Layout(t, s, tiles, x, y, size, letter);
+}

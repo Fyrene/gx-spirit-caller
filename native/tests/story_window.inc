@@ -32,9 +32,48 @@ static int check_story_window(void) {
     StoryWindow *w = &gOv000_Story.window;
     REQUIRE(w->load() && w->frameFile && w->barFile && w->icons[0] && w->cursors[0]);
     CellAnimation *icon = w->icons[0], *cursor = w->cursors[0];
-    w->barHeight = 4;
-    Ov000_SendGraphics();
+    for (int frame = 0; frame < 24; ++frame) {
+        Ov000_UpdateWindow();
+        Ov000_SendGraphics();
+        REQUIRE(REG_DB_BG2OFS == REG_DB_BG3OFS);
+    }
+    REQUIRE(w->phase == WINDOW_OPEN && w->barHeight == 4);
     REQUIRE(!w->frameColoursWaiting && !w->barColoursWaiting && w->lastBarHeight == 4);
+    int language = gSave.language;
+    gSave.language = 1;
+    Text_LoadFonts(0x80);
+    char *tiles = Layer_GetTiles(LAYER_DB_BG3);
+    u16 *map = Layer_GetMap(LAYER_DB_BG3);
+    w->nameColour = 15;
+    Ov000_DrawName("A");
+    REQUIRE(map[MAP_AT(1, 15)] == NAME_TILES / 32);
+    REQUIRE(w->nameState.width == 12);
+    Ov000_DrawName(NULL);
+    for (int i = 0; i < 12 * 3 * TILE_SIZE; ++i)
+        REQUIRE(!tiles[NAME_TILES + i]);
+    for (int style = WINDOW_NAMED; style <= WINDOW_CENTRED; ++style) {
+        w->style = style;
+        Ov000_LoadWindowFrame(0);
+        Ov000_SendGraphics();
+        Ov000_DrawText("ABC", 0);
+        REQUIRE(w->textState.tiles == tiles + TEXT_TILES);
+        REQUIRE(map[style == WINDOW_NAMED ? MAP_AT(1, 18) : MAP_AT(0, 22)] == TEXT_TILES / 32);
+        for (int frame = 0; frame < 6; ++frame)
+            Ov000_UpdateWindow();
+        REQUIRE(Text_IsFinished(&w->textState) && !w->textRuns);
+        int ink = 0, shadow = 0;
+        for (int i = 0; i < 32 * 6 * TILE_SIZE; ++i) {
+            unsigned byte = (unsigned char)tiles[TEXT_TILES + i];
+            ink += (byte & 15) == 15 || (byte >> 4) == 15;
+            shadow += (byte & 15) == 5 || (byte >> 4) == 5;
+        }
+        REQUIRE(ink && shadow);
+        Ov000_DrawText(NULL, 0);
+        for (int i = 0; i < 32 * 6 * TILE_SIZE; ++i)
+            REQUIRE(!tiles[TEXT_TILES + i]);
+    }
+    Text_FreeFonts();
+    gSave.language = language;
     for (int i = 0; i < 3; ++i) {
         w->loadMenu(i);
         REQUIRE(w->buttons[7] && w->icons[0] == icon && w->cursors[0] == cursor);

@@ -7,6 +7,15 @@ static void record_letter(TextState *text, char *s, char *tiles, int x, int y, i
 
 static int check_story_services(void) {
     int live = duel_live_bytes(0);
+    for (int alignment = 4; alignment <= 32; alignment *= 2) {
+        void *back = Task_PostLocked(33, -alignment, 0);
+        void *front = Task_PostLocked(33, alignment, 0);
+        REQUIRE(front != back && !((uintptr_t)front % alignment) && !((uintptr_t)back % alignment));
+        REQUIRE(duel_live_bytes(0) == live + 66);
+        Task_InvokeLocked(back);
+        Task_InvokeLocked(front);
+        REQUIRE(duel_live_bytes(0) == live);
+    }
     int language = gSave.language;
     for (int lang = 1; lang <= 5; ++lang) {
         gSave.language = lang;
@@ -15,6 +24,32 @@ static int check_story_services(void) {
         REQUIRE(gOv000_Script.state.isDone && gOv000_ScriptTexts.offsets && gOv000_ScriptTexts.texts);
         GameText_Load(lang);
         REQUIRE(GameText_Get(1) && !data_ov011_021d4000.gameText.text);
+        ScriptWork saved = *SCRIPT_WORK();
+        char savedName[sizeof gSave.name], expected[256];
+        int savedLanguage = gSave.nameLanguage;
+        memcpy(savedName, gSave.name, sizeof savedName);
+        strcpy(gSave.name, "Fyrene");
+        gSave.nameLanguage = lang;
+        SCRIPT_WORK()->ownCard = 5019;
+        SCRIPT_WORK()->yourCard = 4568;
+        SCRIPT_WORK()->yourPack = 1;
+        CardData_Load(lang);
+        PackText_LoadNames(lang);
+        int length = snprintf(expected, sizeof expected, "Fyrene/%s/%s/%s/P",
+            Card_GetName(5019), Card_GetName(4568), PackText_GetName(1));
+        REQUIRE(length > 0 && length < (int)sizeof expected);
+        CardData_Free();
+        PackText_Free();
+        char *expanded = Ov000_FillInNames("PLAYER_NAME()/OWNCARD()/YOURCARD()/YOURPACK()/P");
+        REQUIRE(!strcmp(expanded, expected));
+        Task_InvokeLocked(expanded);
+        gSave.nameLanguage = 0;
+        expanded = Ov000_FillInNames("PLAYER_NAME()");
+        REQUIRE(!strcmp(expanded, GameText_Get(0x33)));
+        Task_InvokeLocked(expanded);
+        memcpy(gSave.name, savedName, sizeof savedName);
+        gSave.nameLanguage = savedLanguage;
+        *SCRIPT_WORK() = saved;
         PackText_LoadNames(lang);
         REQUIRE(PackText_GetName(1) && *PackText_GetName(1));
         PackText_LoadNames(-1);

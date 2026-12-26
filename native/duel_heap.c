@@ -18,6 +18,11 @@ int duel_live_bytes(unsigned group) {
 void *duel_try_allocate(int size,int alignment,int group) {
     /* NNS_FndAllocFromExpHeapEx reserves one aligned word for size zero. */
     if (!size) size=4;
+    /* In an expansion heap the sign selects the end of the arena.
+     * Independent host blocks have no shared end. Preserve alignment
+     * and group lifetime for both directions, including temporary text. */
+    if (alignment < 0 && alignment >= -32)
+        alignment = -alignment;
     if (size<=0 || alignment<=0 || alignment>32 || (alignment&(alignment-1))) abort();
     Block *b=malloc(sizeof *b+(size_t)size+alignment-1);
     if (!b) return NULL;
