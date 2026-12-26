@@ -3,6 +3,15 @@
 #include <string.h>
 #include "game/ov002_duel.h"
 #include "game/ov002_battle.h"
+#include "effect_walk.h"
+#include "command_queue.h"
+extern PcCommandQueue data_ov002_022ce950;
+extern int Ov002_GetRawCardIdAt(int,int,int);
+extern void Ov002_ShuffleDeck(int);
+extern void Ov002_QueueSetSlotFlag(int,int,int,int);
+static int stop_on_value(Ov002Node *node, void *context) {
+    return node->value==*(int *)context;
+}
 #define OFFSET(t,f,n) _Static_assert(offsetof(t,f)==n,#t "." #f)
 _Static_assert(sizeof(Ov002Player)==0x868 && sizeof(Ov002Duel)==0x1dc0,"duel");
 _Static_assert(sizeof(Ov002Battle)==0x130 && sizeof(Ov002CardWord)==4,"battle");
@@ -14,6 +23,11 @@ OFFSET(Ov002Battle,sides,0x2c);
 OFFSET(Ov002Battle,damage,0x9c);
 extern void func_ov002_021ae7b8(void);
 extern int Ov002_CountInGrave(int,unsigned);
+extern int Ov002_FindInDeck(int,int), Ov002_FindInExtraDeck(int,int);
+extern int Ov002_FindInGrave(int,int), Ov002_FindInRemoved(unsigned,unsigned);
+extern void Ov002_MoveGraveCopyToEnd(int,int), Ov002_MoveRemovedCopyToEnd(int,u16);
+extern int Ov002_TakeNextCardIndex(int);
+extern void Ov002_WriteSlotFlag(int,int,int,int);
 extern void Ov002_PutOnTopOfDeck(int,const int *);
 extern unsigned char data_ov002_022cf17c[],data_ov002_022cf180[];
 extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd744[];
@@ -45,6 +59,58 @@ int check_duel_storage(void) {
         p->grave[0].id=p->grave[2].id=first;
         p->grave[1].id=second;
         VERIFY(Ov002_CountInGrave(side,first)==2 && Ov002_CountInGrave(side,second)==1);
+        VERIFY(Ov002_GetLowestSteelScorpionValue(side,4)==0);
+        unsigned i=1+side*3;
+        p->slots[4].chain=i;
+        d->nodes[i]=(Ov002Node){.pair=0x1130,.value=95,.next=i+1};
+        d->nodes[i+1]=(Ov002Node){.pair=0x1131,.value=1,.next=i+2};
+        d->nodes[i+2]=(Ov002Node){.pair=0x1130,.value=49+side};
+        int target=1;
+        VERIFY(func_ov002_021b42e4(side,4,stop_on_value,&target)==&d->nodes[i+1]);
+        VERIFY(Ov002_GetLowestSteelScorpionValue(side,4)==49+side);
+        p->nextIndex=126;
+        p->lastIndex=63;
+        VERIFY(Ov002_TakeNextCardIndex(side)==126 && p->nextIndex==127);
+        VERIFY(Ov002_TakeNextCardIndex(side)==127 && p->nextIndex==65);
+        Ov002_WriteSlotFlag(side,4,21,1);
+        VERIFY(p->slots[4].flags==(1u<<21));
+        Ov002_WriteSlotFlag(side,4,21,0);
+        VERIFY(!p->slots[4].flags);
+        int key=2*(71+side)+side;
+        Ov002CardWord c={.id=31,.index=71+side,.player=side};
+        Ov002CardWord other=c;
+        other.player=!side;
+        p->deck[0]=p->extra[0]=p->grave[0]=p->removed[0]=other;
+        p->deck[1]=p->extra[1]=p->grave[1]=p->removed[1]=c;
+        p->grave[2]=p->removed[2]=other;
+        p->extraCount=2;
+        p->removedCount=3;
+        p->removedValues[1]=78;
+        p->removedValues[2]=90;
+        VERIFY(Ov002_FindInDeck(side,key)==1 && Ov002_FindInExtraDeck(side,key)==1);
+        VERIFY(Ov002_FindInDeck(side,key+2)==-1 && Ov002_FindInExtraDeck(side,key+2)==-1);
+        VERIFY(Ov002_FindInGrave(side,key)==1 && Ov002_FindInRemoved(side,key)==1);
+        Ov002_MoveGraveCopyToEnd(side,key);
+        Ov002_MoveRemovedCopyToEnd(side,key);
+        VERIFY(Ov002_FindInGrave(side,key)==2 && Ov002_FindInRemoved(side,key)==2);
+        VERIFY(p->removedValues[1]==90 && p->removedValues[2]==78);
+        VERIFY(p->removedCount==3 && p->graveCount==3);
+        VERIFY(Ov002_GetRawCardIdAt(side,13,0)==31);
+        VERIFY(Ov002_GetRawCardIdAt(side,14,2)==31);
+        d->randomSeed=1;
+        Ov002_ShuffleDeck(side);
+        VERIFY((u32)d->randomSeed==0xc823f683u);
+        VERIFY(Ov002_FindInDeck(side,key)==0);
+        VERIFY(Ov002_FindInExtraDeck(side,key)==1);
+        PcCommandQueue *q=&data_ov002_022ce950;
+        q->count=0;
+        Ov002_QueueSetSlotFlag(side,4,21,1);
+        Ov002_QueueSetSlotFlag(side,4,21,1);
+        VERIFY(q->count==1 && q->entries[0].number==(0x2a | (side<<15)));
+        VERIFY(q->entries[0].kind==4 && q->entries[0].id==21 && q->entries[0].flags==1);
+        Ov002_QueueSetSlotFlag(side,4,21,0);
+        VERIFY(q->count==2 && !q->entries[1].flags && !p->slots[4].flags);
+        q->count=0;
     }
     func_ov002_021ae7b8();
     VERIFY(!d->linked && d->phase==7 && !d->players[0].deckCount && !d->players[1].graveCount);

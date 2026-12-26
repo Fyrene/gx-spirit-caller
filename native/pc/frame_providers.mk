@@ -100,3 +100,11 @@ frame_units += Ov002_ShouldOpenHand Ov002_SlotHasAttribute Ov002_SlotHasEffectVa
 frame_units += Ov002_SlotMatchesCardId Ov002_TriggerControlChangeEffects Ov002_UnlinkViserDesOnControlChange
 frame_units += data_ov002_022be184 data_ov002_022ca390 data_ov002_022ca468
 frame_units += data_ov002_022ca470
+
+# Whole providers for command dispatch, including copy identity across zones.
+frame_units += Ov002_FindInDeck Ov002_FindInExtraDeck Ov002_FindInGrave Ov002_FindInRemoved
+frame_units += move_removed Ov002_MoveGraveCopyToEnd Ov002_SwapCardWords
+frame_units += Ov002_TakeNextCardIndex Ov002_WriteSlotFlag Ov002_SetPlayerFlag Ov002_SetDuelFlag
+frame_units += Ov002_RecordSlotAttack Ov002_AppendStoredCommand card_attribute effect_walk
+frame_units += command_hook queue_flag Ov002_GetRawCardIdAt
+frame_units += func_ov002_021b009c Ov002_Random Ov002_ShuffleDeck

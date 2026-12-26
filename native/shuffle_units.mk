@@ -8,8 +8,6 @@ build/shuffle-%.obj: build/screen-inline.c build/first-shuffle.c probe_dce.py
 	$(ZIG) cc -target $* -O2 -fno-strict-aliasing -S -emit-llvm build/screen-inline.c -o build/$*-screen-shuffle.ll
 	$(ZIG) cc -target $* -O2 -fno-strict-aliasing -I../include -I../libs/nitro/include -S -emit-llvm build/first-shuffle.c -o build/$*-first-shuffle.ll
 	python3 -B probe_dce.py build/$*-screen-shuffle.ll $@ func_ov002_021ae89c --link=build/$*-first-shuffle.ll
-build/command_hook.c: duel_hook.py ../libs/nitro/func_ov002_0229cd40.legacy.c
-	python3 -B duel_hook.py
 
 include pc/phase_units.mk
 queue_sources = pc/commands/draw_cards.c build/screen-inline.c pc/command_queue.c pc/command_activation.c pc/command_life.c $(addprefix $(screen_src)/Ov002_Command,GainLifePoints.c LoseLifePoints.c SetSlotFlag.c ClearSlotFlagOne.c MoveCardFromSlot.c) tests/queue_bridge.c $(screen_src)/Ov002_CommandStartDuel.c $(screen_src)/Ov002_EnterPhase.c $(addprefix $(screen_src)/,$(addsuffix .c,$(phase_units))) $(screen_src)/Ov002_CommandHighlightCard.c $(screen_src)/func_ov002_021b1254.c $(screen_src)/Ov002_CommandPlaceSpellOrTrap.c $(screen_src)/Ov002_CommandSetPlayerFlag.c
