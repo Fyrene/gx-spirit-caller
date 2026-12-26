@@ -1439,9 +1439,11 @@ static int check_models(void) {
 #include "font.inc"
 #include "card_details.inc"
 #include "life_draw.inc"
+#include "sound.inc"
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
+    CHECK(!check_sound());
     CHECK(!check_font());
     FILE *rom = fopen(argv[1], "rb");
     CHECK(rom && exercise_card_tables());

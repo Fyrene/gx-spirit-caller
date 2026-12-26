@@ -1,0 +1,230 @@
+#include "sound.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+static struct {
+    const PcSoundRecord *records;
+    unsigned first, end;
+    PcVoice *music[4];
+    int current, status;
+    PcSoundDriver driver;
+} sound = {.current = -1};
+static unsigned word(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
+/* EUR 02034d58. Offsets are relative to the body after the 20-byte header.
+   Caller retains the archive and driver until close. */
+int pc_sound_open(const void *data, size_t size, PcSoundDriver driver) {
+    const uint8_t *h = data;
+    if (sound.records || !h || size < 20 || word(h) != 0x130 || word(h + 4) > size - 20 ||
+        !driver.load || !driver.defer || !driver.fade || !driver.busy_except)
+        return 0;
+    unsigned first = h[8] | h[9] << 8, end = first + (h[10] | h[11] << 8);
+    size_t offset = (size_t)word(h + 12) + word(h + 16);
+    if (!end || end > 65536 || offset > word(h + 4) ||
+        end > (word(h + 4) - offset) / sizeof(PcSoundRecord))
+        return 0;
+    sound.records = (const PcSoundRecord *)(h + 20 + offset);
+    sound.first = first;
+    sound.end = end;
+    sound.driver = driver;
+    return 1;
+}
+void pc_sound_close(void) {
+    for (int i = 0; i < 4; i++) {
+        PcVoice *v = sound.music[i];
+        if (v && v->state >= 0)
+            sound.driver.fade(v, 0);
+        sound.music[i] = NULL;
+    }
+    sound.records = NULL;
+    sound.current = -1;
+    sound.status = 0;
+}
+/* 02034a84. Duel callers pass numeric IDs or packed handles only. Never
+   reinterpret a host address as the 32-bit handle on this interface. */
+static uint32_t resolve(unsigned id) {
+    if (!sound.records) {
+        fprintf(stderr, "Sound request %u requires an initialized SDAT driver\n", id);
+        abort();
+    }
+    if ((id & 65535) >= sound.end)
+        return 0;
+    if (id & 0x8000000)
+        return id;
+    if (id > 65535)
+        return 0;
+    const PcSoundRecord *r = &sound.records[id];
+    unsigned key = id | 0x8000000 | ((r->kind & 15) << 20);
+    if (id >= sound.first)
+        key |= (r->attr & 128) ? 0x3000000 : 0x1000000;
+    return key;
+}
+int Sound_PlayEffect(int id, int slot, int value, int flags) {
+    unsigned key = resolve(id);
+    if (!key)
+        return 0;
+    PcVoice *v =
+        sound.driver.load(&sound.records[key & 65535], key | 0x1000000, slot, value, flags | 0x1400);
+    return v ? v->state + 1 : 0;
+}
+/* 0203724c */
+int pc_sound_select(void) {
+    int priority = -1, special = -1, count = 0, selected = -1, last = -1;
+    for (int i = 0; i < 4; i++) {
+        PcVoice *v = sound.music[i];
+        if (!v)
+            continue;
+        if (v->state < 0) {
+            sound.music[i] = NULL;
+            continue;
+        }
+        last = i;
+        count++;
+        if (v->flags & 0x200)
+            special = i | ((v->flags & 0x400) ? 128 : 0);
+        else if (!(v->flags & 0x3003) && (selected < 0 || v->priority > priority)) {
+            priority = v->priority;
+            selected = i;
+        }
+    }
+    if (special >= 0 && (selected < 0 || !(special & 128)))
+        selected = special & 15;
+    if (selected < 0 && count == 1)
+        selected = last;
+    return sound.current = selected;
+}
+/* 02037b04 and Sound_GetCurrentMusic */
+static PcVoice *current(void) { return sound.current < 0 ? NULL : sound.music[sound.current]; }
+int Sound_GetCurrentMusic(void) {
+    PcVoice *v = current();
+    return v ? (int)(v->key & 65535) : -1;
+}
+/* 02037414 */
+static PcVoice *play(int id, int flags, int value, int fade, int options) {
+    sound.status = 0;
+    if (options & 0x20)
+        flags |= 0x600;
+    if (id == INT_MIN)
+        return NULL;
+    unsigned key = resolve(id < 0 ? -id : id) & ~0x1000000u;
+    if (!key)
+        return NULL;
+    if (fade < 0)
+        fade = 30;
+    if (value < 0)
+        value = sound.current < 0 ? 0 : 30;
+    pc_sound_select();
+    int last, slot, count;
+    for (int retry = 0;; retry++) {
+        int special = -1, mask = 0;
+        last = slot = -1;
+        count = 0;
+        for (int i = 0; i < 4; i++) {
+            PcVoice *v = sound.music[i];
+            if (!v)
+                slot = i;
+            else {
+                if (v->key == key && !(v->flags & 0x3403) && id >= 0) {
+                    sound.status = 0x80;
+                    return v;
+                }
+                if (v->flags & 0x2000)
+                    special = i;
+                else if (!(v->flags & 0x1003)) {
+                    mask |= 1 << i;
+                    last = i;
+                    count++;
+                }
+            }
+        }
+        if (!(options & 0x20) && special >= 0)
+            slot = special;
+        if (!retry && mask && !(flags & 0x800) && !(options & 0x80)) {
+            int released = 0;
+            for (int i = 0; i < 4; i++)
+                if (mask & (1 << i)) {
+                    PcVoice *v = sound.music[i];
+                    sound.driver.fade(v, fade);
+                    if (v->state < 0) {
+                        sound.music[i] = NULL;
+                        released = 1;
+                    }
+                }
+            if (released)
+                continue;
+        }
+        break;
+    }
+    if (count >= 2)
+        last = sound.current;
+    if ((options & 0x40) && slot >= 0)
+        goto create_slot;
+    if (slot >= 0 && last < 0)
+        goto load_slot;
+select_slot:
+    if (sound.current < 0)
+        slot = 0;
+    else {
+        if (flags & 0x2000) {
+            if (slot >= 0)
+                goto load_slot;
+            flags &= ~0x2000;
+        }
+        if (slot < 0)
+            return NULL;
+    }
+create_slot:
+    if (!(options & 1))
+        return NULL;
+    PcVoice *v = sound.driver.defer(slot, key, value, flags);
+    if (!v)
+        return NULL;
+    sound.current = slot;
+    sound.music[slot] = v;
+    sound.status = 2;
+    return v;
+load_slot:
+    v = sound.driver.load(&sound.records[key & 65535], key, slot | 0x8000, value, flags);
+    if (!v) {
+        if (!(flags & 0x800) && sound.driver.busy_except(NULL)) {
+            flags &= ~0x2000;
+            goto select_slot;
+        }
+        return NULL;
+    }
+    sound.current = slot;
+    sound.music[slot] = v;
+    sound.status = 1;
+    return v;
+}
+/* 02037378 and 02037780 */
+int Sound_PlayMusic(int id, int flags, int value, int fade) {
+    unsigned key = resolve(id);
+    if (!key)
+        return 0;
+    int partner = -1;
+    if (!(key & 0x1000000) && ((key >> 20) & 15) == 1) {
+        int b = sound.records[key & 65535].partner;
+        if (b != 255)
+            partner = b;
+    }
+    int link = partner >= 0 && !(flags & 0x8000);
+    PcVoice *old = current();
+    if (old && (old->flags & 0x200) && old->partner) {
+        sound.driver.fade(old->partner, -1);
+        old->partner = NULL;
+    }
+    PcVoice *v = play(id, flags, value, fade, 1 | (link && sound.current >= 0 ? 0x40 : 0));
+    if (!v)
+        return 0;
+    if (link && !(sound.status & 0x80)) {
+        PcVoice *q = play(-partner, 0x2601, value, fade, 0xa0);
+        if (!q)
+            return 0;
+        v->flags |= 0x100;
+        v->partner = q;
+        q->flags |= 0x200;
+        q->partner = v;
+        v = q;
+    }
+    return v->state + 1;
+}

@@ -83,8 +83,13 @@ $(OUT)/win64/activation-eur.exe: $(OUT)/win64/activation_eur.o $(OUT)/win64/stor
 # Full integration gate, including the original command and screen dispatchers.
 .PHONY: test-request-dispatch
 test-request-dispatch: $(OUT)/host/request_dispatch.o $(OUT)/host/storage_view.o $(OUT)/host/libgxpc.a
-	$(CC) $^ -lm -o $(OUT)/host/request-dispatch
+	$(CC) $(LDFLAGS) $^ -lm -o $(OUT)/host/request-dispatch
 	$(OUT)/host/request-dispatch
+.PHONY: test-request-dispatch-windows
+test-request-dispatch-windows: $(OUT)/win64/request_dispatch.o $(OUT)/win64/storage_view.o $(OUT)/win64/libgxpc.a
+	$(WINCC) $(LDFLAGS) $^ -lm -o $(OUT)/win64/request-dispatch.exe
+	$(WINE) $(OUT)/win64/request-dispatch.exe
+-include $(OUT)/host/request_dispatch.d $(OUT)/win64/request_dispatch.d
 
 # Prepared private archive plus independent, original EUR bytes.
 RESOURCE_DIR ?= build/replay/native/build
