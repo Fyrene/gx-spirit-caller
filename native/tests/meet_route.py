@@ -39,6 +39,9 @@ if exe.suffix=='.nds':
             if "--script-inputs" in sys.argv:
                 values = [read(0x19743c + i * 4) for i in range(16)]
                 print("inputs", t, frame, *(half for pair in values for half in (pair & 65535, pair >> 16)))
+                ring = read(0x18fd08)
+                print("transfers", t, frame, ring & 65535, ring >> 16, read(0x18fd0c) & 65535,
+                      read(0x1040c8), read(0x1040cc), read(0x1040dc), read(0x1040e4))
             print('view',t,frame,read(0x2d1408),*(read(0x18fd10+4*i) for i in range(12)))
             for i in range(count):
                 obj=start+i*0x284

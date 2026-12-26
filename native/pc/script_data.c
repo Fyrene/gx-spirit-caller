@@ -184,3 +184,40 @@ int duel_check_input_contracts(void) {
     }
     return coverage == 15;
 }
+
+/* Distinct monplane tables for command 60. EUR symbol boundaries give
+ * 0xb14, 0x268 and 0x30 bytes, including 20, 0 and 4 bytes of padding. */
+const unsigned *duel_track_at(const unsigned *operand, int n) {
+    const unsigned *base = duel_command_ref(operand);
+    if (!base)
+        return NULL;
+    unsigned count;
+    switch (*operand) {
+    case 0x020f0de0:
+        count = 64;
+        break;
+    case 0x020f7768:
+        count = 14;
+        break;
+    case 0x020f79d0:
+        count = 1;
+        break;
+    default:
+        return NULL;
+    }
+    if ((unsigned)n >= count)
+        return NULL;
+    return base + 11 * n;
+}
+const char *duel_path_ref(const unsigned *operand, int n) {
+    const unsigned *table = duel_command_ref(operand);
+    if (!table || n < 0)
+        abort();
+    size_t bytes_left = (duel_commands + stream_size) - (const unsigned char *)table;
+    if ((size_t)n >= bytes_left / 4)
+        abort();
+    const char *path = duel_command_ref(table + n);
+    if (table[n] && !path)
+        abort();
+    return path;
+}

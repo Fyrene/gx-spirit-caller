@@ -43,15 +43,14 @@ typedef struct Context {
     };
     int padac[4];
     struct {Dst_0200b250 texture; union {int value,index;};} entries[8];
-    union {
-        struct {DestEntry_0200b2f4 palette; union {int value,index;};} entries2[8];
-        struct {int prior[47]; unsigned addr; int index; unsigned addr2;};
-    };
+    struct {DestEntry_0200b2f4 palette; union {int value,index;};} entries2[8];
+    unsigned addr; int index; unsigned addr2;
     int index2;
     union {struct {unsigned mask,mask2;};struct {int global8,global10;};};
     void *f274; int reserved278; union { void *f27c; struct Context *parent; }; const unsigned **f280;
 #ifdef GX_DIRECT
     void *archive;
+    void *pose_archive, *texture_archive;
 #endif
 } Context;
 

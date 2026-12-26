@@ -14,7 +14,8 @@ const PcScriptPools pc_script_pools = {
     .finish = {func_02021bac, func_02023478, func_02023fec, func_020244e8, func_02027048, func_020286a0,
                func_0202a240},
     .shutdown = func_02023188};
-const PcScriptOps pc_script_ops = {.update = {NULL, func_0202359c, func_020240bc, func_02024630,
+extern int ScriptObject_RunCommand(void *);
+const PcScriptOps pc_script_ops = {.update = {ScriptObject_RunCommand, func_0202359c, func_020240bc, func_02024630,
                                               func_02027180, func_0202884c, func_0202a320},
                                    .draw = {NULL, func_02023a68, func_020242d4, func_02025678,
                                             func_02027738, func_02029204, func_0202a718},
@@ -34,4 +35,8 @@ int func_0202a320(void *screen) {
 #include "script_camera.h"
 int func_0202359c(void *camera) {
     return pc_update_camera(camera, &pc_script_pools);
+}
+#include "card_model.h"
+int func_02024630(void *card) {
+    return pc_update_card(card, &pc_script_pools);
 }

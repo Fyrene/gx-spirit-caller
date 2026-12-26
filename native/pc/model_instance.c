@@ -39,6 +39,10 @@ int func_0200ade8(Context *p) {
     func_0200b140(p->f8c);
     func_0200b15c(p->fa0);
     func_0200b178(p->fa8);
+    if (p->pose_archive)
+        Task_InvokeLocked(p->pose_archive);
+    if (p->texture_archive)
+        Task_InvokeLocked(p->texture_archive);
     if (p->archive)
         Task_InvokeLocked(p->archive);
     return 1;

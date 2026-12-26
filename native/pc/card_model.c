@@ -12,8 +12,7 @@ extern int ScriptObject_ReadOperand(void *, int, int);
 /* Each 44-byte source contains seven relocated words, not a sequence
  * of host pointers. Keep scalar words even when their bits resemble an
  * address in the original image. */
-int pc_decode_card_input(const unsigned *operand, int index, PcCardInput *out) {
-    const unsigned *p = duel_input_at(operand, index);
+static int decode_record(const unsigned *p, PcCardInput *out) {
     if (!p || !out)
         return 0;
     PcCardInput v = {
@@ -29,12 +28,17 @@ int pc_decode_card_input(const unsigned *operand, int index, PcCardInput *out) {
     *out = v;
     return 1;
 }
-static void *member(PcCardObject *o, const char *name, size_t *size) {
+int pc_decode_card_input(const unsigned *operand, int index, PcCardInput *out) {
+    return decode_record(duel_input_at(operand, index), out);
+}
+int pc_decode_card_track(const unsigned *operand, int index, PcCardInput *out) {
+    return decode_record(duel_track_at(operand, index), out);
+}
+static void *archive_member(void *archive, const char *name, size_t *size) {
     char path[32];
     int n = snprintf(path, sizeof path, "ARC:/%s", name);
     if (n < 0 || (size_t)n >= sizeof path)
         return NULL;
-    void *archive = o->resources[0];
     return duel_arc_member(archive, duel_block_length(archive), path, size);
 }
 static PcCardObject *related(int index) {
@@ -71,7 +75,7 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
         Script_SetSharedValue(28, 0);
     }
     size_t n;
-    o->resources[3] = member(o, in->model, &n);
+    o->resources[3] = archive_member(o->resources[0], in->model, &n);
     if (!o->resources[3])
         return 0;
     gObject3dState.flags = a;
@@ -79,7 +83,7 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
     for (int i = 0; i < 5; i++) {
         if (in->animations[i]) {
             size_t bytes;
-            if (!member(o, in->animations[i], &bytes)) {
+            if (!archive_member(o->resources[0], in->animations[i], &bytes)) {
                 fprintf(stderr, "Missing animation %s in %s\n", in->animations[i], in->file);
                 return 0;
             }
@@ -94,7 +98,7 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
     const char *const *names = in->animations;
     void *data;
     if (names[3]) {
-        data = member(o, names[3], &n);
+        data = archive_member(o->resources[0], names[3], &n);
         TrackDataA *anim = open_color(data, n);
         if (!anim)
             abort();
@@ -115,7 +119,7 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
     duel_retain(o->resources[0]);
     t->archive = o->resources[0];
     if (names[0]) {
-        data = member(o, names[0], &n);
+        data = archive_member(o->resources[0], names[0], &n);
         t->f80 = open_pose(data, n);
         if (!t->f80)
             abort();
@@ -124,7 +128,7 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
         func_0200f044(t, 1, 0, 1);
     }
     if (names[1]) {
-        data = member(o, names[1], &n);
+        data = archive_member(o->resources[0], names[1], &n);
         t->tiledata = open_material(data, n);
         if (!t->tiledata)
             abort();
@@ -134,7 +138,7 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
         func_0200f2ac(t, 1, 0, 1);
     }
     if (names[2]) {
-        data = member(o, names[2], &n);
+        data = archive_member(o->resources[0], names[2], &n);
         t->animdata = open_texture(data, n);
         if (!t->animdata)
             abort();
@@ -144,7 +148,7 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
         func_0200f13c(t, 1, 0, 1);
     }
     if (names[4]) {
-        data = member(o, names[4], &n);
+        data = archive_member(o->resources[0], names[4], &n);
         t->trackdataB = open_visibility(data, n);
         if (!t->trackdataB)
             abort();
@@ -232,5 +236,120 @@ int func_020265e4(PcCardObject *o) {
     p->f60.b17 = o->flags >> 12;
     p->f60.b7 = 1;
     p->f7c.mode = !!(o->flags & 16);
+    return 1;
+}
+
+/* 0202695c dispatches five different animation contracts. */
+void func_0202695c(PcCardObject *o, int mode, unsigned flags, int value) {
+    int flag = flags & 1;
+    if ((unsigned)mode > 2)
+        return;
+    for (unsigned i = 0; i < 5; i++) {
+        if (!(o->animation & (1u << i)))
+            continue;
+        for (int step = 0; step < (mode ? 1 : 2); step++) {
+            int op = mode ? 5 : step ? 1 : 6;
+            switch (i) {
+            case 0:
+                func_0200f044(o->target, op, value, flag);
+                break;
+            case 1:
+                func_0200f2ac(o->target, op, value, flag);
+                break;
+            case 2:
+                func_0200f13c(o->target, op, value, flag);
+                break;
+            case 3:
+                func_0200f4b4(o->target, op, value, flag);
+                break;
+            case 4:
+                func_0200f684(o->target, op, value, flag);
+                break;
+            }
+        }
+    }
+}
+static void detach_track(Context *t, int texture) {
+    void **owner = texture ? &t->texture_archive : &t->pose_archive;
+    if (texture) {
+        func_0200afc8(t->animdata);
+        t->animdata = NULL;
+    } else {
+        func_0200af08(t->f80);
+        t->f80 = NULL;
+    }
+    if (*owner)
+        Task_InvokeLocked(*owner);
+    *owner = NULL;
+}
+/* Main 02026b38/02026d50. Two replaceable archive slots follow the
+ * primary one. resources[3] is the model member, never an allocation. */
+int func_02026b38(PcCardObject *o, int idx, unsigned flags, const PcCardInput *info) {
+    if (idx < -1 || idx > 1)
+        abort();
+    void **slot = &o->resources[1 + idx];
+    if (o->borrowed)
+        *slot = related(o->index)->resources[1 + idx];
+    else if (idx >= 0) {
+        if (*slot)
+            Task_InvokeLocked(*slot);
+        *slot = duel_try_load(info->file, 4, 0);
+    }
+    if (!*slot)
+        return 0;
+    Context *t = o->target;
+    size_t bytes;
+    if ((flags & 1) && (!t->f80 || !(flags & 128))) {
+        if (t->f80) {
+            detach_track(t, 0);
+            o->animation &= ~1u;
+        }
+        if (info->animations[0]) {
+            void *data = archive_member(*slot, info->animations[0], &bytes);
+            if (!data || !(t->f80 = open_pose(data, bytes)))
+                return 0;
+            t->pose_archive = *slot;
+            duel_retain(*slot);
+            o->animation |= 1;
+            func_0200f044(t, 0, 0, 1);
+            func_0200f044(t, 1, 0, 1);
+        }
+    }
+    if ((flags & 4) && (!t->animdata || !(flags & 128))) {
+        if (t->animdata) {
+            detach_track(t, 1);
+            o->animation &= ~4u;
+        }
+        if (info->animations[2]) {
+            void *data = archive_member(*slot, info->animations[2], &bytes);
+            if (!data || !(t->animdata = open_texture(data, bytes)))
+                return 0;
+            if (t->animentries)
+                func_0200b140(t->animentries);
+            t->animentries = func_0200bce4(t->animdata->count);
+            t->texture_archive = *slot;
+            duel_retain(*slot);
+            o->animation |= 4;
+            func_0200f13c(t, 0, 0, 1);
+            func_0200f13c(t, 1, 0, 1);
+        }
+    }
+    return 1;
+}
+int func_02026d50(PcCardObject *o, int idx, unsigned flags) {
+    if (idx < -1 || idx > 1)
+        abort();
+    void **slot = &(o->borrowed ? related(o->index) : o)->resources[1 + idx];
+    if (!*slot)
+        return 1;
+    Context *t = o->target;
+    if ((flags & 1) && t->f80)
+        detach_track(t, 0);
+    if ((flags & 4) && t->animdata)
+        detach_track(t, 1);
+    if (!o->borrowed && idx >= 0) {
+        Task_InvokeLocked(*slot);
+        *slot = NULL;
+    }
     return 1;
 }

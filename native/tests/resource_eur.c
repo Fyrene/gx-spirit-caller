@@ -149,6 +149,8 @@ static int check_text_layers(void) {
 }
 #include "card_pool.h"
 #include "texture_queue.h"
+#include "card_model.h"
+#include "model_instance.h"
 static int check_texture_queue(void) {
     extern u8 host_io[8192], host_vram[0xa4000], host_tex_palette[65536];
     CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
@@ -166,6 +168,28 @@ static int check_texture_queue(void) {
     CHECK(func_02010b08() && !a.refs && !a.active && !func_02010b08());
     CHECK(tex.w18 == 0x18000 && !memcmp(pixels, host_vram + tex.w18, 0x4040));
     CHECK(pal.f8 == 0x3000 && !memcmp(colors, host_tex_palette + pal.f8, 32));
+    a.on = a.live = 1;
+    gObject3dState.objects = &a;
+    gObject3dState.count = 1;
+    unsigned moves[] = {0x67000000, 0, 0x19000, 0x68000000, 0, 0x3100, 0xf0000000};
+    PcCardObject card = {.state = {.pc = moves}, .target = &a};
+    const PcScriptPools pools = {0};
+    a.entries2[7].index = 39;
+    a.entries2[7].palette = pal;
+    CHECK(pc_update_card(&card, &pools) && a.cached && a.cached2 && card.state.pc == moves + 6);
+    CHECK(a.entries2[7].index == 39 && a.entries2[7].palette.f8 == 0x3000);
+    a.entries2[7] = a.entries2[0];
+    CHECK(a.addr == 0x19000 && a.addr2 == 0x3100);
+    pc_move_resident_textures();
+    CHECK(!a.cached && !a.cached2 && tex.w18 == 0x19000 && pal.f8 == 0x3100);
+    CHECK(!memcmp(host_vram + tex.w18, pixels, 0x4040) &&
+          !memcmp(colors, host_tex_palette + pal.f8, 32));
+    CHECK(func_0200c428(&a, 0, 16) && func_0200c594() && !func_0200c594() &&
+          host_tex_palette[0x3100] == 255);
+    CHECK(func_0200c428(&a, 0, 0) && func_0200c594() && func_0200c558(&a) &&
+          host_tex_palette[0x3100] == 0x73);
+    a.on = a.live = 0;
+    gObject3dState = (PcObject3dState){0};
     CHECK(host_io[0x240] == 0x83 && host_io[0x241] == 0x8b && host_io[0x244] == 0x83);
     Dst_0200b250 other = tex;
     DestEntry_0200b2f4 otherpal = pal;
@@ -1126,6 +1150,97 @@ static int check_card_input(void) {
            loaded, missing, absent, model_calls);
     return 0;
 }
+static const PcScriptPools model_pools = {
+    .create = {[1] = func_020234f8, [2] = func_02024024, [3] = func_02024574},
+    .release = {[1] = func_02023574, [2] = func_020240a0, [3] = func_020245e8}};
+static int run_camera(void *o) { return pc_update_camera(o, &model_pools); }
+static int run_light(void *o) { return pc_update_light(o, &model_pools); }
+static int run_card(void *o) { return pc_update_card(o, &model_pools); }
+static int check_first_script(unsigned budget) {
+    extern int Script_InitShared(int);
+    CHECK(Script_InitShared(1) && func_02023274(1) && func_02023f7c(1) && func_02024430(112));
+    Context objects[112] = {0};
+    gObject3dState.objects = objects;
+    gObject3dState.count = 112;
+    CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
+    const PcScriptOps ops = {.update = {[1] = run_camera, [2] = run_light, [3] = run_card},
+                             .draw = {[1] = func_02023a68, [2] = func_020242d4, [3] = func_02025678},
+                             .reference = duel_command_ref};
+    PcScriptPlayer *player = &data_02194340;
+    player->current = 0;
+    PcScriptSlot *slot = Script_GetCurrent();
+    unsigned count;
+    const PcScriptPart *parts = duel_script_parts(0, &count);
+    CHECK(count == 67 && !slot->count);
+    slot->script = duel_script_header(0);
+    pc_create_parts(slot, parts, count, &model_pools);
+    /* Isolated board inputs captured at 44039 before script frame 1. */
+    extern int Script_SetSharedValue(unsigned, unsigned);
+    const unsigned inputs[24] = {
+        [0] = 1, [2] = 26, [3] = 1, [4] = 3, [6] = 43, [10] = 40, [11] = 40, [23] = 8};
+    for (unsigned j = 0; j < 24; j++)
+        CHECK(Script_SetSharedValue(j, inputs[j]));
+    pc_bind_geometry(count_geometry);
+    for (int frame = 1; frame <= 2; frame++) {
+        CHECK(pc_update_scripts(player, &ops));
+        Object3d_Update();
+        CHECK(pc_draw_scripts(player, &ops));
+        Object3d_Draw();
+        CHECK(pc_pending_uploads() == (frame == 1 ? 9 : 9 - budget));
+        if (getenv("GX_MODEL_TRACE")) {
+            printf("budget %u pending %u\n", budget, pc_pending_uploads());
+            /* The EUR observer reads camera record 0 at 0218fd10.
+             * The active GX matrix may now belong to the last model. */
+            printf("view %d %d 0", frame - 1, frame);
+            for (int i = 0; i < 12; i++)
+                printf(" %u", (unsigned)func_02011098(0)->view.m[i]);
+            puts("");
+            for (int i = 0; i < 112; i++)
+                if (objects[i].on) {
+                    Context *t = &objects[i];
+                    unsigned anim;
+                    memcpy(&anim, &t->simpleflags, 4);
+                    unsigned fields[] = {t->x,
+                                         t->y,
+                                         t->z,
+                                         t->rx | ((unsigned)t->ry << 16),
+                                         t->rz,
+                                         t->sx,
+                                         t->sy,
+                                         t->sz,
+                                         t->flags,
+                                         t->colors[0] | ((unsigned)t->colors[1] << 16),
+                                         t->colors[2] | ((unsigned)t->colors[3] << 16),
+                                         t->a,
+                                         t->enabled,
+                                         t->scale,
+                                         t->hidden,
+                                         t->flags2,
+                                         anim,
+                                         !!t->parent};
+                    printf("model %d %d %d", frame - 1, frame, i);
+                    for (int k = 0; k < 18; k++)
+                        printf(" %u", fields[k]);
+                    puts("");
+                }
+        }
+        pc_move_resident_textures();
+        if (frame == 1)
+            for (unsigned i = 0; i < budget; i++)
+                CHECK(func_02010b08());
+    }
+    player->current = 0;
+    pc_release_parts(slot, &model_pools);
+    *slot = (PcScriptSlot){0};
+    while (func_02010b08()) {
+    }
+    for (int i = 0; i < 3; i++)
+        Object3d_Update();
+    pc_bind_geometry(NULL);
+    gObject3dState = (PcObject3dState){0};
+    CHECK(func_020244e8() && func_02023fec() && func_02023478() && !duel_live_bytes(0));
+    return 0;
+}
 static int check_models(void) {
     CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
     CHECK(func_02010f84(0, 0) && func_02010f84(1, 1));
@@ -1444,6 +1559,9 @@ int main(int argc, char **argv) {
     CHECK(!check_model_controls());
     CHECK(!check_shapes());
     CHECK(!check_card_input());
+    for (unsigned budget = 0; budget <= 9; budget++)
+        CHECK(!check_first_script(budget));
+    puts("EUR opening: 67 script parts, 10 upload budgets and two updates each OK");
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

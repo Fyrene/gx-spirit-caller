@@ -16,3 +16,5 @@ typedef struct {
     short direction[4][3];
 } PcLightDefaults;
 const PcLightDefaults *pc_light_defaults(void);
+const unsigned *duel_track_at(const unsigned *operand,int n);
+const char *duel_path_ref(const unsigned *operand,int n);

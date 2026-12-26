@@ -44,7 +44,12 @@ static void pc_update_script_slot(PcScriptPlayer *player,const PcScriptOps *ops)
         }
         if (entry->type == 0) {
             unsigned *old = state->pc;
+#ifdef GX_DIRECT
+            if (!ops->update[0]) abort();
+            while ((*state->pc >> 24) != 0xf0 && !ops->update[0](state)) {}
+#else
             while ((*state->pc >> 24) != 0xf0 && !ScriptObject_RunCommand(state)) {}
+#endif
             if (state->pc != old) state->timer = 0;
             else ++state->timer;
         } else dispatch(entry,ops->update);

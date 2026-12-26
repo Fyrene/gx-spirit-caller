@@ -770,3 +770,95 @@ int func_020109a8(Context *arg0) {
 
     return 1;
 }
+
+#include "card_pool.h"
+#include "game/scene2d.h"
+/* 0200fc78/0200fdc0 search by old VRAM address, unlike the normal
+ * source-key lookup. Preserve the typed host list after an address move. */
+static Node **by_address(unsigned addr, int palette, int compressed) {
+    State *s = &data_0218cbc8;
+    for (unsigned i = 0; i < (palette || compressed ? 1 : s->count); i++) {
+        Node **head = palette ? &s->other : compressed ? &s->special : s->heads + i;
+        for (Node *n = *head; n; n = n->next)
+            if (n->addr == addr)
+                return head;
+    }
+    abort();
+}
+static void relocate(unsigned prior, unsigned key, int palette, int compressed) {
+    Node **head = by_address(prior, palette, compressed);
+    Node *n = *head;
+    while (n->addr != prior)
+        n = n->next;
+    n->addr = key;
+    if (n == *head)
+        *head = n->next;
+    texture_unlink(n);
+    if (!*head || key < (*head)->addr) {
+        n->prev = NULL;
+        n->next = *head;
+        if (*head)
+            (*head)->prev = n;
+        *head = n;
+    } else
+        func_0200fa90(n, *head);
+}
+static Context *ready(int kind) {
+    if (!gObject3dState.objects)
+        return NULL;
+    for (int i = 0; i < gObject3dState.count; i++) {
+        Context *t = gObject3dState.objects + i;
+        if (!t->parent && !t->active && t->on && t->live &&
+            (kind == 0   ? t->cached
+             : kind == 1 ? t->cached2
+                         : t->armed))
+            return t;
+    }
+    return NULL;
+}
+int func_0200c0e4(void) {
+    Context *t = ready(0);
+    if (!t)
+        return 0;
+    Query *q = (Query *)t->model.f18 + t->index;
+    DC_FlushRange(q->w8, q->wc);
+    GX_BeginLoadTex();
+    GX_LoadTex(q->w8, t->addr, q->wc);
+    if (q->a == 5)
+        GX_LoadTex(q->w10, (t->addr >> 1) + 0x20000, q->w14);
+    GX_EndLoadTex();
+    relocate(q->w18, t->addr, 0, q->a == 5);
+    q->w18 = t->addr;
+    t->cached = 0;
+    return 1;
+}
+static int upload_palette(int move) {
+    Context *t = ready(move ? 1 : 2);
+    if (!t)
+        return 0;
+    Other *q = (Other *)t->model.f1c + (move ? t->index2 : t->reserved278);
+    DC_FlushRange(q->f0, q->f4);
+    GX_BeginLoadTexPltt();
+    GX_LoadTexPltt(q->f0, move ? t->addr2 : q->f8, q->f4);
+    GX_EndLoadTexPltt();
+    if (move) {
+        relocate(q->f8, t->addr2, 1, 0);
+        q->f8 = t->addr2;
+        t->cached2 = 0;
+    } else
+        t->armed = 0;
+    return 1;
+}
+int func_0200c2f8(void) { return upload_palette(1); }
+int func_0200c594(void) { return upload_palette(0); }
+/* Main_RunLoop, data_02103da4.f328 aliases the shared dirty word. */
+void pc_move_resident_textures(void) {
+    unsigned pending;
+    memcpy(&pending, gSharedState.pad020, sizeof pending);
+    if (pending) {
+        while (func_0200c0e4() || func_0200c2f8()) {
+        }
+        memset(gSharedState.pad020, 0, sizeof pending);
+    }
+}
+unsigned pc_pending_uploads(void) { return data_0218cbc8.countQ; }
