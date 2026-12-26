@@ -62,6 +62,12 @@ def audit(target, names, chain):
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
+    Ov002_QueueMoveCopyRemovedToDeck links/Ov002_DestroyDeckCard links/Ov002_DestroyExtraDeckCard
+    links/Ov002_PlaceDeckCardById Ov002_QueueMoveCardFromSlotToDeckInBattle Ov002_QueueRemoveFromPlayByGraveCopyWithFlags
+    links/func_ov002_021ae6a4 links/func_ov002_021afffc links/func_ov002_021d7ee4
+    links/func_ov002_021d8010 links/func_ov002_021ea2b4 links/func_ov002_021f1e94
+    links/func_ov002_02221ab8 func_ov002_0225792c func_ov002_0226af58
+    func_ov002_0226b174 links/effect_filters
     links/Ov002_ChangeEquipTarget
     func_ov002_021d873c func_ov002_021e7584 func_ov002_0226ad24
     func_ov002_0226afd0 func_ov002_0226b1b4 func_ov002_0226b298
@@ -110,6 +116,7 @@ def audit(target, names, chain):
                'gOv002_BattleSides': bss['gOv002_Battle'] + 44,
                'gOv002_Battle': bss['gOv002_BattleSides'] - 44,
                'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
+               'data_ov002_022ce720': bss['data_ov002_022ce288'] + 0x498,
                'data_ov002_022d0f0c': duel + 0x1da0,
                'data_ov002_022ce588': bss['data_ov002_022ce288'] + 32 * 24,
                'data_ov002_022ce088': bss['data_ov002_022cdc78'] + 0x410,

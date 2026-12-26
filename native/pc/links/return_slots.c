@@ -46,3 +46,27 @@ int func_ov002_021ded54(PcTrigger *self, int player, int slot, int other, int de
     u32 mask = 1u << (slot + player * 16);
     return (pc_move_trigger_slots(self, mask, dest, player != other ? 0x40000 : 0) & mask) != 0;
 }
+
+u32 Ov002_ReturnSlotsToDeck(PcTrigger *self, u32 mask) {
+    return pc_move_trigger_slots(self, mask, 13, 0);
+}
+
+int func_ov002_021dea04(PcTrigger *self, int player, int slot) {
+    u32 mask = 1u << (slot + player * 16);
+    return (pc_move_trigger_slots(self, mask, 13, 0x800000) & mask) != 0;
+}
+
+int func_ov002_021deac8(PcTrigger *self, int player, int slot) {
+    u32 mask = 1u << (slot + player * 16);
+    const Ov002CardWord *card = &data_ov002_022cf16c.players[player & 1].slots[slot].card;
+    int extra = card->player == (unsigned)player ? 0x40000 : 0;
+    return (pc_move_trigger_slots(self, mask, 13, extra) & mask) != 0;
+}
+
+extern int Card_IsFusion(int id);
+
+int func_ov002_021de528(PcTrigger *self, int player, int slot) {
+    const Ov002CardWord *card = &data_ov002_022cf16c.players[player & 1].slots[slot].card;
+    u32 mask = 1u << (slot + player * 16);
+    return pc_move_trigger_slots(self, mask, Card_IsFusion(card->id) ? 12 : 13, 2) != 0;
+}

@@ -8,6 +8,7 @@ extern int Ov002_CountListableCards(int, int, int);
 extern int data_ov002_022cd744[];
 extern u16 Ov002_GetTargetSlot(void *, int);
 extern int func_ov002_021e7584(void *, int, int);
+extern int func_ov002_021ea2b4(void *, int, int);
 
 /* Only the EUR identifier belongs in the packed duel. The filter
  * and its current chain owner are both native pointers. */
@@ -16,6 +17,8 @@ static const struct { int reference; PcFit *filter; } bindings[] = {
     {0x021e7584, func_ov002_021e7584},
     {0x021e961c, fit_func_ov002_021e961c},
     {0x021e96a0, fit_func_ov002_021e96a0},
+    {0x021ebe88, fit_func_ov002_021ebe88},
+    {0x021ea2b4, func_ov002_021ea2b4},
     {0x021e9e58, fit_func_ov002_021e9e58}
 };
 

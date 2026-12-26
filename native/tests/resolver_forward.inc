@@ -17,6 +17,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_discard.inc"
 #include "resolver_prompts.inc"
 #include "resolver_equipment.inc"
+#include "resolver_fusion.inc"
 
 int check_resolver_forward(void) {
     static const struct ResolverCase { u16 id, mode; } cases[] = {
@@ -91,7 +92,16 @@ int check_resolver_forward(void) {
         {0x1516,0},{0x15f7,0},{0x14c1,0},{0x1445,2},{0x149b,0},{0x135b,0},
         {0x1258,0},{0x1331,1},{0x198e,0}
     };
-    const unsigned total = seventh + sizeof equipment / sizeof *equipment;
+    const unsigned eighth = seventh + sizeof equipment / sizeof *equipment;
+    static const struct ResolverCase fusion[] = {
+        {0x1771,1},{0x192a,0},{0x1a26,1},{0x14c0,1},{0x19ef,1},{0x1af5,0},
+        {0x1b21,0},{0x1823,1},{0x130f,1},{0x13e9,2},{0x1849,0},{0x14fb,1},
+        {0x1488,1},{0x1197,1},{0x1379,0},{0x1764,0},{0x12a1,2},{0x12cd,0},
+        {0x15df,3},{0x169e,0},{0x179f,0},{0x1468,1},{0x17b2,1},{0x17af,1},
+        {0x123b,0},{0x1a32,0},{0x1369,1},{0x1920,0},{0x1362,0},{0x1a7e,1},
+        {0x149c,3},{0x13eb,0},{0x156e,0}
+    };
+    const unsigned total = eighth + sizeof fusion / sizeof *fusion;
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -112,7 +122,8 @@ int check_resolver_forward(void) {
                 i < fourth ? moves[i - third] :
                 i < fifth ? choices[i - fourth] :
                 i < sixth ? discards[i - fifth] :
-                i < seventh ? prompts[i - sixth] : equipment[i - seventh];
+                i < seventh ? prompts[i - sixth] :
+                i < eighth ? equipment[i - seventh] : fusion[i - eighth];
             unsigned id = item.id;
             memset(d, 0, sizeof *d);
             memset(events, 0, sizeof *events);
@@ -135,7 +146,8 @@ int check_resolver_forward(void) {
                     i < fourth ? check_moves(t, prev) :
                     i < fifth ? check_hand_filter(t, prev) :
                     i < sixth ? check_discard(t, prev) :
-                    i < seventh ? check_prompts(t, prev) : check_equipment(t, prev);
+                    i < seventh ? check_prompts(t, prev) :
+                    i < eighth ? check_equipment(t, prev) : check_fusion(t, prev);
                 if (failed) fprintf(stderr, "effect %04x side %u\n", id, side);
                 REQUIRE(!failed);
                 pc_swap_list_owner(old_owner);
@@ -219,7 +231,7 @@ int check_resolver_forward(void) {
     *menu = old_menu;
     *slider = old_slider;
     data_ov002_022cd300 = selection;
-    puts("EUR forwarding, transfers, filters, moves, discards, prompts and equipment: 264 effects, 265 cases, both sides OK");
+    puts("EUR forwarding through fusion: 297 effects, 298 cases, both sides OK");
     return 0;
 }
 #undef REQUIRE

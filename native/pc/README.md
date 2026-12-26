@@ -1423,7 +1423,16 @@ déjà lié reste à comparer avec la console. L’essai Coccinelle a porté
 sur 36 copies isolées, avec 23 fichiers modifiés et un témoin entier
 inchangé. Les sources relues sont compilées directement.
 
-Les 570 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le dix-huitième lot ajoute 33 résolveurs et 52 entrées. Les filtres
+de main et de fusion consultent le propriétaire courant de la liste.
+Le test resolver_fusion.inc contrôle les changements de joueur et de
+masque, ainsi que la sélection d’une autre carte. Pour Life Absorbing
+Machine, une seule des trois entrées de la chaîne est admissible et
+901 points donnent une commande de gain de 450 points. Les tests de
+fusion sur terrain vide contrôlent le refus, sans démontrer la réussite
+de toutes les invocations ni l’exactitude des choix de l’IA.
+
+Les 603 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

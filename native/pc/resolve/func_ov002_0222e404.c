@@ -1,0 +1,79 @@
+#include "game/ov002_duel.h"
+#include "adapter.h"
+
+struct Self { u16 id; u16 side:1; u16 rest:15; };
+struct Ov002Self;
+struct node;
+struct Node;
+struct State { char pad[0x5a8]; int state; int count; };
+extern struct State data_ov002_022ce288;
+
+#include "links/slot_selection.h"
+extern int Ov002_IsTargetStillThere(struct Node *, int, int *);
+extern u16 Ov002_GetTargetSlot(struct node *, int);
+extern int func_ov002_0225764c(void *, int, int);
+extern int Ov002_TributeSlot(void *, int, int);
+extern int Ov002_CountSlotsWhere(void *, PcFit *);
+extern void func_ov002_021e2b3c(void);
+extern void func_ov002_021e2c5c(void);
+extern void func_ov002_021ae400(int, int);
+extern int Ov002_IsTargetPicked(void);
+extern int Ov002_DestroySlot(void *, int, int);
+int func_ov002_0222e404(struct Self *self) {
+    PcFit *callback;
+    int limit;
+    int event;
+    switch (self->id) {
+    case 0x179f:
+        callback = fit_func_ov002_021e96a0;
+        event = 0x62;
+        limit = 1;
+        break;
+    case 0x17b8:
+        callback = fit_func_ov002_021ebe88;
+        event = 0x8e;
+        limit = 2;
+        break;
+    default: pc_bad_effect_id(__func__, self->id);
+    }
+    switch (data_ov002_022ce288.state) {
+    case 0x80: {
+        unsigned int packed;
+        int low, high;
+        if (Ov002_IsTargetStillThere((struct Node *)self, 0, 0) == 0) break;
+        packed = Ov002_GetTargetSlot((struct node *)self, 0);
+        low = packed & 0xff;
+        high = ((u16)packed >> 8) & 0xff;
+        if (func_ov002_0225764c(self, low, high) == 0) break;
+        if (Ov002_TributeSlot(self, low, high) == 0) break;
+        return Ov002_CountSlotsWhere(self, callback) ? 0x7f : 0;
+    }
+    case 0x7f: {
+        int r = Ov002_CountSlotsWhere(self, callback);
+        if (r == 0) return 0;
+        func_ov002_021e2b3c();
+        data_ov002_022ce288.count = 0;
+        return 0x7e;
+    }
+    case 0x7e:
+        if (data_ov002_022ce288.count == 0) func_ov002_021ae400(self->side, event);
+        Ov002_StartSlotSelection(self->side, self->id, callback);
+        return 0x7d;
+    case 0x7d:
+        if (Ov002_IsTargetPicked()) {
+            Ov002_DestroySlot(self, data_ov002_022cf16c.selectedPlayer,
+                              data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex);
+            if (++data_ov002_022ce288.count < limit) return 0x7e;
+            return 0x7c;
+        }
+        return data_ov002_022ce288.count ? 0x7c : 0x7e;
+    case 0x7c:
+        func_ov002_021e2c5c();
+        return 0;
+    }
+    return 0;
+}
+
+#include "adapter.h"
+
+GX_TRIGGER(func_ov002_0222e404)
