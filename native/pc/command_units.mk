@@ -1,7 +1,7 @@
 # Complete command handlers. Keep this list independent of the mixed test dispatcher.
 frame_units += Ov002_CommandAddSlotEffect Ov002_CommandCalculateBattleDamage Ov002_CommandCancelBattleDamage
 frame_units += Ov002_CommandChangePosition Ov002_CommandChangeTurn Ov002_CommandCreateMonster
-frame_units += Ov002_CommandCycleHandHighlight Ov002_CommandDeckShuffle Ov002_CommandDestroyCard
+frame_units += commands/Ov002_CommandCycleHandHighlight Ov002_CommandDeckShuffle Ov002_CommandDestroyCard
 frame_units += Ov002_CommandDestroyInBattle Ov002_CommandFlipCard Ov002_CommandFlipDeckTopDisplay
 frame_units += Ov002_CommandHandShuffle Ov002_CommandHighlightCard Ov002_CommandLinkSlots
 frame_units += Ov002_CommandLoseDuel Ov002_CommandRemoveSlotEffect Ov002_CommandResetAttacks
