@@ -44,6 +44,7 @@ extern "C" {
 #endif
 void func_ov002_022ac2fc(PcMenu *,int);
 void pc_open_list(PcMenu *,int);
+int pc_sprite_label(char *,unsigned,int,unsigned);
 void func_ov002_0229f9a4(PcMenu *,int,uintptr_t,unsigned);
 void func_ov002_0229f788(void *);
 void pc_close_menu(PcMenu *,void (*switch_focus)(int));

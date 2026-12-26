@@ -8,19 +8,23 @@ extern const u8 data_ov002_022ca528[28];
 extern char data_ov002_022cc8a8[], data_ov002_022cc8c4[];
 extern int Link_GetKind(void);
 
-/* The label source is 16x2 tiles. Each destination sprite consumes
- * four columns of both rows before advancing to the next sprite. */
-int func_ov002_022b1494(char *text, unsigned offset, int font) {
-    char *tiles = Task_PostLocked(1024, 4, 0);
-    Text_InitArea(&gTextState, 16, 2);
-    memset(tiles, 0, 1024);
+/* 022b1494 and 022af1f0 upload labels in groups of four columns.
+ * Each sprite consumes both rows before advancing to the next group. */
+int pc_sprite_label(char *text, unsigned offset, int font, unsigned groups) {
+    unsigned row = groups * 128;
+    char *tiles = Task_PostLocked(row * 2, 4, 0);
+    Text_InitArea(&gTextState, groups * 4, 2);
+    memset(tiles, 0, row * 2);
     Text_DrawWithOutline(&gTextState, text, tiles, 1, 2, font);
-    for (unsigned i = 0; i < 4; i++) {
+    for (unsigned i = 0; i < groups; i++) {
         GXS_LoadOBJ(tiles + i * 128, offset + i * 256, 128);
-        GXS_LoadOBJ(tiles + 512 + i * 128, offset + i * 256 + 128, 128);
+        GXS_LoadOBJ(tiles + row + i * 128, offset + i * 256 + 128, 128);
     }
     Task_InvokeLocked(tiles);
     return gTextState.x;
+}
+int func_ov002_022b1494(char *text, unsigned offset, int font) {
+    return pc_sprite_label(text, offset, font, 4);
 }
 static void upload(const char *path, int tile, int palette) {
     BackgroundLoad b;

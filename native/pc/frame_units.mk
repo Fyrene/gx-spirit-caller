@@ -226,3 +226,4 @@ frame_units += sprite_palette sprite_data data/data_020c6958
 frame_units += cell_player sprite_draw SequenceEdgeHandle_.legacy_sp3 NNS_G2dResetAnimCtrlState.legacy func_020a6d48 Layer_GetSpriteLayer
 frame_units += sprite_update
 frame_units += board_start func_0201ab80 Story_GetPart Texture_Load
+frame_units += menu/actions func_ov002_022ae374

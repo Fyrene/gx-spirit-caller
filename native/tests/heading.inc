@@ -1,5 +1,6 @@
 #include "dialog_text.h"
 #include "card_list.h"
+#include "actions.inc"
 #include "menu_open.inc"
 #include "menu_result.inc"
 #include "menu_list.inc"
@@ -60,6 +61,7 @@ static int check_heading(void) {
     CHECK(!check_menu_list());
     CHECK(!check_result());
     CHECK(!check_open_menu());
+    CHECK(!check_actions());
     *a = sa;
     *b = sb;
     data_ov002_022cdc78 = prev;
