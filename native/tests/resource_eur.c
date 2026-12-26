@@ -1441,6 +1441,7 @@ static int check_models(void) {
 #include "life_draw.inc"
 #include "sound.inc"
 #include "field_keys.inc"
+#include "result_draw.inc"
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
@@ -1707,6 +1708,7 @@ int main(int argc, char **argv) {
     CHECK(!check_field_marks());
     CHECK(!check_field_map());
     CHECK(!check_field_keys());
+    CHECK(!check_result_draw());
     CHECK(!check_arrow());
     CHECK(!check_cursor());
     CHECK(!check_hud_turn());
