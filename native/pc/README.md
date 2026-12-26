@@ -1271,6 +1271,16 @@ partagées. Les deux effets de dé et deux effets de combat utilisent le
 même fournisseur de modification des caractéristiques. Le test
 resolver_moves.inc couvre notamment quatre chemins du cimetière vers
 le deck, la présentation de la première carte et les requêtes de choix.
+Le quatrième lot ajoute 35 résolveurs pour 48 entrées. Sur 50 candidats,
+48 ont compilé strictement sous Linux et 49 en PE. Parmi les 48, quinze
+avaient des déclarations incompatibles avec le fournisseur. Neuf adaptations
+de prototypes ont été préparées ponctuellement avec Coccinelle, contrôlées
+par diff et versionnées. Les 26 autres fonctions retenues sont incluses
+sans modification. Les tests resolver_contracts.inc vérifient notamment
+les points de vie, les durées et le refus d’une cible remplacée.
+Les 140 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Chaque cas testé couvre une branche et deux camps. Les autres branches
+et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après
 les deux builds, avec ZIG et les ressources privées déjà configurés :
 

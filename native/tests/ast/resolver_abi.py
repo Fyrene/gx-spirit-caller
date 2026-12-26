@@ -66,6 +66,7 @@ def audit(target, names):
                'gOv002_Battle': bss['gOv002_BattleSides'] - 44,
                'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
                'data_ov002_022cf1a4': duel + 0x38, 'data_ov002_022cf1a8': duel + 0x3c,
+               'data_ov002_022cf1a2': duel + 0x36,
                'data_ov002_022cf16c': duel, 'data_ov002_022cf178': duel + 12,
                'data_ov002_022cf17c': duel + 16, 'data_ov002_022d016c': duel + 0x1000}
     callers = selected | helpers
