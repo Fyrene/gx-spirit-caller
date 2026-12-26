@@ -13,6 +13,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_field_filter.inc"
 #include "links/trigger_actions.h"
 #include "resolver_slot_moves.inc"
+#include "resolver_hand_filter.inc"
 
 int check_resolver_forward(void) {
     static const struct ResolverCase { u16 id, mode; } cases[] = {
@@ -50,7 +51,16 @@ int check_resolver_forward(void) {
         {0x1370,1},{0x1489,1},{0x149e,0},{0x1528,3},{0x1527,3},{0x16be,2},
         {0x17c6,3},{0x18f8,3},{0x1a20,1},{0x1a28,2},{0x1a7a,1},{0x1aca,1}
     };
-    const unsigned total = third + sizeof moves / sizeof *moves;
+    const unsigned fourth = third + sizeof moves / sizeof *moves;
+    static const struct ResolverCase choices[] = {
+        {0x1476,3},{0x15d0,1},{0x153b,3},{0x12ca,0},{0x192b,0},{0x19ad,0},
+        {0x1889,0},{0x1a7c,0},{0x14b3,0},{0x1847,3},{0x198d,0},{0x18d9,0},
+        {0x1908,0},{0x0fd6,2},{0x14c4,1},{0x1b1f,0},{0x1326,0},{0x14f0,0},
+        {0x1a67,3},{0x1391,0},{0x14e2,2},{0x13f9,1},{0x17a7,0},{0x17ca,0},
+        {0x12dc,1},{0x172a,1},{0x15dd,1},{0x1643,1},{0x18b2,1},{0x1a63,1},
+        {0x1a1f,1},{0x1522,2},{0x1969,2}
+    };
+    const unsigned total = fourth + sizeof choices / sizeof *choices;
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -67,7 +77,8 @@ int check_resolver_forward(void) {
         for (unsigned i = 0; i < total; ++i) {
             struct ResolverCase item = i < first ? cases[i] :
                 i < second ? transfers[i - first] :
-                i < third ? fields[i - second] : moves[i - third];
+                i < third ? fields[i - second] :
+                i < fourth ? moves[i - third] : choices[i - fourth];
             unsigned id = item.id;
             memset(d, 0, sizeof *d);
             memset(events, 0, sizeof *events);
@@ -86,7 +97,8 @@ int check_resolver_forward(void) {
             REQUIRE(e && e->resolve != Resolve_None);
             if (i >= second) {
                 PcTrigger *old_owner = pc_swap_list_owner(t);
-                int failed = i < third ? check_field_filter(t, prev) : check_moves(t, prev);
+                int failed = i < third ? check_field_filter(t, prev) :
+                    i < fourth ? check_moves(t, prev) : check_hand_filter(t, prev);
                 if (failed) fprintf(stderr, "effect %04x side %u\n", id, side);
                 REQUIRE(!failed);
                 pc_swap_list_owner(old_owner);
@@ -170,7 +182,7 @@ int check_resolver_forward(void) {
     *menu = old_menu;
     *slider = old_slider;
     data_ov002_022cd300 = selection;
-    puts("EUR forwarding, transfers, field filters and moves: 129 effects, 130 cases, both sides OK");
+    puts("EUR forwarding, transfers, field and hand filters and moves: 162 effects, 163 cases, both sides OK");
     return 0;
 }
 #undef REQUIRE

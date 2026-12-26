@@ -62,6 +62,9 @@ def audit(target, names, chain):
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
+    Ov002_QueueSwapDecksAndGraves func_ov002_0227b960 func_ov002_02290c9c
+    func_ov002_021ba654 func_ov002_02281c90
+    Ov002_QueueRemoveSlotEffectForCopy
     Ov002_QueueAddSlotEffectForCopy Ov002_QueueMoveCopyRemovedToGrave Ov002_QueueReorderDeckCardFromList
     Ov002_RemoveSlotAndKeepEffects func_ov002_021c9dac func_ov002_021d6c98
     func_ov002_0220e594 func_ov002_0226af78
@@ -102,6 +105,7 @@ def audit(target, names, chain):
                'gOv002_BattleSides': bss['gOv002_Battle'] + 44,
                'gOv002_Battle': bss['gOv002_BattleSides'] - 44,
                'data_ov002_022ce288': bss['data_ov002_022ce720'] - 0x498,
+               'data_ov002_022cd300': bss['data_ov002_022cd31c'] - 0x1c,
                'data_ov002_022cf1a4': duel + 0x38, 'data_ov002_022cf1a8': duel + 0x3c,
                'data_ov002_022cf1a2': duel + 0x36,
                'data_ov002_022cf180': duel + 0x14,

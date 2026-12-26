@@ -1384,7 +1384,16 @@ deux camps du Sphinx, les effets sur le maillon précédent et le passage
 sur 16 bits des points de vie de Sebek. Il distingue les commandes mises
 en file et les sorties anticipées.
 
-Les 435 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le quatorzième lot ajoute 33 résolveurs pour 85 entrées. Le filtre de
+main 022107b4 est appelé directement par l’IA et retrouvé par référence
+EUR pour une sélection locale de type 7. Le test resolver_hand_filter.inc
+vérifie notamment le joueur, la zone, la copie choisie et le lien précédent
+pour le filtre de Serial Spell. Le résolveur de Serial Spell reste à porter.
+La même suite vérifie le retour au paquet du Maillet magique, les deux
+pioches de Super Rajeunissement et le sacrifice puis les 750 dégâts
+d’Ectoplasmer. Les états préparés ne couvrent pas toutes les branches.
+
+Les 468 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

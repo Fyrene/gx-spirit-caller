@@ -3,6 +3,8 @@
 #include "list_owner.h"
 #include "target_filter.h"
 
+#include "resolve/adapter.h"
+extern int Ov002_CountListableCards(int, int, int);
 extern int data_ov002_022cd744[];
 extern u16 Ov002_GetTargetSlot(void *, int);
 
@@ -42,18 +44,32 @@ void Ov002_StartSlotSelection(int player, int card, PcFit *filter) {
 
 /* The previous chain entry is the record preceding the owner, never
  * an integer address read from the serialized owner word. */
-int func_ov002_0228dc90(int player, int slot) {
+static PcTrigger *previous_owner(void) {
     PcTrigger *owner = pc_list_owner();
     PcTrigger *chain = &data_ov002_022ce288.entries[32];
-    for (unsigned i = 1; i < 16; ++i) {
-        if (owner != &chain[i]) continue;
-        PcTrigger *previous = &chain[i - 1];
+    for (unsigned i = 1; i < 16; ++i)
+        if (owner == &chain[i]) return &chain[i - 1];
+    return NULL;
+}
+
+int func_ov002_022107b4(int player, int area, int index) {
+    PcTrigger *owner = pc_list_owner();
+    if (player != (owner->side ^ owner->flag14) || area != 11) return 0;
+    if (owner->id == 0x183e) {
+        owner = previous_owner();
+        if (!owner) pc_missing_link("Serial Spell hand filter");
+    }
+    return Ov002_CountListableCards(player, owner->id, index) ? 0x800 : 0;
+}
+
+int func_ov002_0228dc90(int player, int slot) {
+    PcTrigger *previous = previous_owner();
+    if (previous) {
         if (previous->side == player) return 0;
         for (int j = 0; j < previous->target_count; ++j) {
             unsigned target = Ov002_GetTargetSlot(previous, j);
             if ((target & 255) == (unsigned)player && target >> 8 == (unsigned)slot) return 1;
         }
-        break;
     }
     return 0;
 }
