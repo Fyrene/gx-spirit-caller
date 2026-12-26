@@ -5,6 +5,7 @@
 
 #include "game/ov000_core.h"
 #include "cell_set.h"
+#include "card_storage.h"
 
 /* FX in scene2d.h shifts a signed integer, including negative screen
  * coordinates. Use the low 32 bits of the fixed-point product. */
@@ -376,7 +377,6 @@ extern Script gOv000_Script;
 #define gOv000_ScriptWork gOv000_Script
 #define data_ov000_021c8c40 gOv000_Script
 #define data_ov000_021c8c8c gOv000_Script
-extern int gOv000_PackNamesWork[], gOv000_CardDataWork[];
 
 /* A command returns 0 when it has to run again in the next frame, or its result. */
 #define COMMANDS 54
@@ -413,10 +413,11 @@ extern void Ov000_PlayLoopSound(int sound);
 extern void Ov000_StopLoopSound(void);
 
 /* The files with scripts and their texts */
-extern struct {
+typedef struct {
     u32 *offsets;
     char *texts;
-} gOv000_ScriptTexts;
+} PcScriptTexts;
+extern PcScriptTexts gOv000_ScriptTexts;
 extern void Ov000_FreeScriptTexts(void);
 extern void Ov000_LoadScriptTexts(int language);
 extern char *Ov000_GetScriptText(int text);     /* from 1 */
@@ -446,7 +447,7 @@ extern void PackText_LoadNames(int language);        /* loads the names of the p
 extern void PackText_Free(void);                /* frees them */
 extern char *PackText_GetName(int pack);           /* and gives one */
 extern char *Duelist_GetShortName(int duelist);
-extern void PackText_SetWork(void *work);      /* of the names of the packs */
+extern void PackText_SetWork(PcPackTables *work);
 extern const char *const data_020be77c[];       /* "JPN", "ENG", ... by language, for the paths */
 
 /* What the commands use of main and of the map, overlay 11 */

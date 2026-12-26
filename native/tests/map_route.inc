@@ -133,6 +133,18 @@ static int check_grid(void) {
     REQUIRE(sys->playerX == 32 && sys->playerY == 80);
     Duelist_SetPosition(0x49, 42, 90);
     REQUIRE(Duelist_GetState(0x2d)->x == 42 && Duelist_GetState(0x2d)->y == 90);
+    {
+        int x, y;
+        Duelist_GetPosition(0, &x, &y);
+        REQUIRE(x == 32 && y == 80);
+        Duelist_GetPosition(0x2d, &x, &y);
+        REQUIRE(x == 42 && y == 90);
+        DuelistRecord *alias = Duelist_GetState(0x49);
+        unsigned saved = alias->location;
+        alias->location = 0x81;
+        REQUIRE(Duelist_GetArea(0x2d) == 0x81);
+        alias->location = saved;
+    }
     sys->openPlaces = 0x7fff;
     for (int time = 0; time <= 255; ++time) {
         sys->time = time;
@@ -145,6 +157,7 @@ static int check_grid(void) {
         map->area = area;
         MapArea *record = &gOv011_Areas[area - 1];
         SysWork_SetArea(area);
+        REQUIRE(Duelist_GetArea(0) == (u32)area);
         REQUIRE(sys->area == (u32)area && sys->time == 255);
         Ov011_FindOpenPlaces(area);
         REQUIRE(map->openPlaces == (1u << record->count) - 1);

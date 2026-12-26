@@ -6,6 +6,24 @@ static void record_letter(TextState *text, char *s, char *tiles, int x, int y, i
 }
 
 static int check_story_services(void) {
+    int live = duel_live_bytes(0);
+    int language = gSave.language;
+    for (int lang = 1; lang <= 5; ++lang) {
+        gSave.language = lang;
+        pc_bind_card_tables(&data_ov011_021d4000.gameText);
+        Ov000_InitScripts();
+        REQUIRE(gOv000_Script.state.isDone && gOv000_ScriptTexts.offsets && gOv000_ScriptTexts.texts);
+        GameText_Load(lang);
+        REQUIRE(GameText_Get(1) && !data_ov011_021d4000.gameText.text);
+        PackText_LoadNames(lang);
+        REQUIRE(PackText_GetName(1) && *PackText_GetName(1));
+        PackText_LoadNames(-1);
+        GameText_Free();
+        Ov000_FreeScriptTexts();
+        REQUIRE(!gOv000_ScriptTexts.offsets && !gOv000_ScriptTexts.texts);
+        REQUIRE(duel_live_bytes(0) == live);
+    }
+    gSave.language = language;
     TextState t = {0};
     char tiles[32] = {0}, message[] = "AB";
     Text_SetDelay(&t, 2);

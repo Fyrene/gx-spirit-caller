@@ -332,3 +332,5 @@ frame_units += ov011_radar SpriteList_SetAffine SpriteList_MakeMatrix func_0208b
 frame_units += ov011_player ov011_scroll ov011_time_bar Ov011_GetBarY Ov000_GetTimeBarHeight
 frame_units += Ov011_AnimatePeople ov011_view
 frame_units += scene_allocator Ov011_InitMap Ov000_ClearBackground Ov000_ClearBlockList Ov000_FreeBlockList
+frame_units += Ov011_StartMap ov011_input Ov000_InitScripts Ov000_LoadScriptTexts Ov000_FreeScriptTexts
+frame_units += story_texts data/data_020c6b1c data/data_020c6b30

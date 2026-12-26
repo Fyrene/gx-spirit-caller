@@ -55,7 +55,7 @@ def inventory(target, compiler):
         elif kind in ("T", "R", "D", "B", "C", "S") and not symbol.startswith("."):
             providers[symbol].add(owner)
 
-    for entry in ("Ov011_RunMapScene", "Ov000_UpdateStory", "Ov000_SearchRoute"):
+    for entry in ("Ov011_RunMapScene", "Ov011_StartMap", "Ov000_UpdateStory", "Ov000_SearchRoute"):
         seen = set()
         pending = [entry]
         missing = {}

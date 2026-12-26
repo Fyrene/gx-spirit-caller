@@ -24,6 +24,9 @@ int main(int argc, char **argv) {
     REQUIRE(pc_read_map_exit(bytes, 544));
     int live = duel_live_bytes(0);
     Script *vm = &gOv000_Script;
+    /* This independent snapshot contains the stack, bases, sp and pc.
+     * Do not inherit the idle state of the preceding resource test. */
+    *vm = (Script){0};
     memcpy(vm->stack, bytes + 544, sizeof vm->stack);
     memcpy(vm->state.bases, bytes + 8544, sizeof vm->state.bases);
     memcpy(&vm->state.sp, bytes + 8564, 4);

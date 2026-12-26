@@ -80,6 +80,20 @@ void Duelist_SetPosition(int duelist, int x, int y) {
     }
 }
 void SysWork_SetArea(int area) { SYSTEM_WORK()->area = area; }
+void Duelist_GetPosition(int duelist, int *x, int *y) {
+    if (!duelist) {
+        *x = SYSTEM_WORK()->playerX;
+        *y = SYSTEM_WORK()->playerY;
+    } else {
+        const DuelistRecord *state = Duelist_GetState(duelist);
+        *x = state->x;
+        *y = state->y;
+    }
+}
+
+u32 Duelist_GetArea(int duelist) {
+    return duelist ? Duelist_GetState(duelist)->location : SYSTEM_WORK()->area;
+}
 int SysWork_GetPartOfDay(void) { return Time_GetPartOfDay(SysWork_GetTime()); }
 int SysWork_GetWeekdayAfter(int days) { return (SYSTEM_WORK()->day + days) % 7; }
 int SysWork_HasMapMark(int event) {

@@ -338,7 +338,7 @@ enum { WALK_NOT, WALK_NOW, WALK_ARRIVED };  /* MapWork.walking */
 /* One object with two addresses: the code uses that of the whole and that of its second member, and
  * for some more members their own. They have to stay as they are to match. */
 typedef struct {
-    int gameText[15];               /* the loaded texts of the game */
+    DuelCardTables gameText;
     MapWork work;                   /* 0x3c */
 } MapScene;
 extern MapScene data_ov011_021d4000;
