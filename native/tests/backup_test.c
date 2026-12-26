@@ -1,6 +1,7 @@
 /* Isolated EUR command and storage contract. Each invocation is one process. */
 #include "game/ov000_story.h"
 #include "save/game_save.h"
+#include "save/mail.h"
 #include "story_scene.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +16,16 @@ static int create_test(const char *file, const char *map, int damage) {
     CHECK(pc_backup_create(file));
     CHECK(!pc_backup_write(PC_BACKUP_SIZE - 1, input, 2));
     CHECK(!Save_Write() && Save_CheckBackup() && !Save_Exists());
+    CHECK(!Mail_Get(0) && !Mail_TakeNew() && !Mail_HasUnread());
+    pc_mail.count = 2;
+    pc_mail.next = 1;
+    pc_mail.entries[79] = (PcMailEntry){12, 0, 0, 0x8003};
+    pc_mail.entries[0] = (PcMailEntry){9, 0, 0, 1};
+    CHECK(Mail_Get(0) == &pc_mail.entries[0] && Mail_Get(1) == &pc_mail.entries[79]);
+    CHECK(!Mail_Get(-1) && !Mail_Get(2));
+    CHECK(Mail_TakeNew() && !Mail_TakeNew() && Mail_HasUnread());
+    Mail_ClearDayMarks();
+    CHECK(Mail_Get(0)->flags == 4 && Mail_Get(1)->flags == 0x8006);
     char pending[] = "X";
     data_ov000_021c7770.rest = pending;
     CHECK(!pc_story_command(16)(NULL) && !Save_Exists());
@@ -58,6 +69,11 @@ int main(int argc, char **argv) {
     } else {
         CHECK(Save_CheckBackup() && Save_Exists() && Save_Read() && !Save_Write());
         CHECK(gSave.points == (damage == 2 ? 4u : 5u));
+        CHECK(Mail_Get(0) && Mail_Get(0)->kind == 9 && Mail_Get(0)->flags == 4);
+        CHECK(Mail_Get(1) && Mail_Get(1)->kind == 12 && Mail_Get(1)->flags == 0x8006);
+        CHECK(!Mail_TakeNew() && Mail_HasUnread());
+        Mail_Get(0)->flags |= 2;
+        CHECK(!Mail_HasUnread());
         CHECK(Scene_ResumeSaved() && pc_scene_mode() == 3);
         CHECK(gSharedState.result == 1 && gSharedState.choice == 2);
     }

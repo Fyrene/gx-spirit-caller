@@ -2,6 +2,7 @@
  * and asynchronous transfers. All on-disk fields retain their DS widths. */
 #include "game_save.h"
 #include "story_scene.h"
+#include "mail.h"
 #include "game/scene2d.h"
 #include <stdint.h>
 #include <string.h>
@@ -16,10 +17,14 @@ typedef struct { uint32_t magic, sequence, size, crc; } Block;
 typedef struct { char name[8]; uint16_t version, pad; } Header;
 typedef struct {
     Save scene;
-    unsigned char tail[PC_SAVE_BYTES - sizeof(Save)];
+    PcMailbox mail;
+    unsigned char tail[PC_SAVE_BYTES - sizeof(Save) - sizeof(PcMailbox)];
 } Image;
 _Static_assert(sizeof(Block) == 16 && sizeof(Header) == 12, "EUR backup headers");
 _Static_assert(sizeof(Save) == 0x18c4 && sizeof(Image) == PC_SAVE_BYTES, "EUR save extent");
+_Static_assert(sizeof(PcMailEntry) == 6 && offsetof(Image, mail) == 0x18c4 &&
+               offsetof(Image, mail.count) == 0x1aa4 && offsetof(Image, mail.next) == 0x1aa6,
+               "EUR mail ring");
 _Static_assert(offsetof(Save, cardCounts) - 16 == 0xc64, "recipe bitmap");
 static unsigned char tail[sizeof(((Image *)0)->tail)];
 static int slot = -1;
@@ -29,7 +34,6 @@ void pc_save_detach(void) {
     slot = -1;
     checked = 0;
     sequence = 1000000000u;
-    memset(tail, 0, sizeof tail);
 }
 enum { MAGIC = 0x59474454, SLOTS = 8 };
 static unsigned address(unsigned n) { return 0x20000 + (n << 14); }
@@ -117,6 +121,7 @@ int Save_Write(void) {
     Scene_RecordCurrent();
     Image image;
     memcpy(&image.scene, &gSave, sizeof gSave);
+    image.mail = pc_mail;
     memcpy(image.tail, tail, sizeof tail);
     _Alignas(4) unsigned char packed[PC_SAVE_BYTES];
     unsigned char *data = packed;
@@ -176,6 +181,7 @@ int Save_Read(void) {
         if (!find_recipes(&image))
             return 0;
         memcpy(&gSave, &image.scene, sizeof gSave);
+        pc_mail = image.mail;
         memcpy(tail, image.tail, sizeof tail);
         sequence = h.sequence;
         slot = (int)n;

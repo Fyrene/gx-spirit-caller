@@ -116,3 +116,4 @@ main_pc += MATHi_CRC32InitTableRev.legacy MATHi_CRC32UpdateRev.legacy
 vpath data_020c3f94.c ../src/main/data
 main_pc += save/story Ov000_HasTextLeft Ov000_CmdGetWriteError
 main_pc += Ov000_CmdSetFold
+main_pc += save/mail
