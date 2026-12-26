@@ -6,6 +6,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#define GX_RESOLVE(name) int pc_call_##name(PcTrigger *);
+#include "resolve/registry.inc"
+#undef GX_RESOLVE
+
 void func_ov002_0226af38(int, int, int);
 int func_ov002_0220e988(PcTrigger *, PcTrigger *);
 struct S0223fd2c;
@@ -65,6 +69,9 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
     if (!e || e->resolve == Resolve_None)
         return 0;
     switch (e->resolve) {
+#define GX_RESOLVE(name) case Resolve_##name: return pc_call_##name(card);
+#include "resolve/registry.inc"
+#undef GX_RESOLVE
     case Resolve_func_ov002_022157e4: return func_ov002_022157e4(card);
     case Resolve_func_ov002_0220e75c: return func_ov002_0220e75c(card);
     case Resolve_func_ov002_022123fc: return func_ov002_022123fc(card);

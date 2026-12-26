@@ -1,0 +1,95 @@
+"""Offline ABI check for the versioned resolver registry. No C generation."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import os
+import re
+import subprocess
+import tempfile
+from closure import read_objects
+
+
+def source(obj):
+    return Path(Path(obj).with_suffix('.d').read_text().replace('\\\n', ' ').split()[1])
+
+
+def signatures(path, target):
+    cc = [os.environ['ZIG'], 'cc']
+    if target == 'win64':
+        cc += ['-target', 'x86_64-windows-gnu']
+    args = ['-S', '-emit-llvm', '-O0', '-std=c11', '-DGX_DIRECT', '-I.', '-Ipc',
+            '-I../include', '-I../libs/nitro/include', str(path)]
+    with tempfile.TemporaryDirectory(dir='build') as folder:
+        out = Path(folder) / 'unit.ll'
+        subprocess.run(cc + args + ['-o', out], check=True)
+        text = out.read_text()
+    functions = {}
+    for line in text.splitlines():
+        m = re.match(r'^(define|declare) (.*?)@(\w+)\(([^)]*)\)', line)
+        if not m:
+            continue
+        kind, result, name, params = m.groups()
+        values = tuple(p.strip().split()[0] for p in params.split(',') if p.strip())
+        functions[name] = (kind, result.split()[-1], *values)
+    return functions
+
+
+def audit(target, names):
+    base = Path('build/direct') / target
+    # Restrict providers to current archive members, never stale build objects.
+    members = subprocess.check_output(['ar', 't', base/'libgxpc.a'], text=True).splitlines()
+    members = set(members)
+    objects = sorted(str(p) for p in base.rglob('*.o') if p.name in members)
+    providers, uses = read_objects(objects)
+    selected = {str(base/'resolve'/(name+'.o')) for name in names}
+    if not selected.issubset(objects):
+        raise ValueError('registry not built in ' + target)
+    symbols = subprocess.check_output(['nm', '-g', '-P', base/'duel_storage.o'], text=True)
+    bss = {s[0]: int(s[2], 16) for s in map(str.split, symbols.splitlines()) if s[1] == 'B'}
+    duel = bss['data_ov002_022cf16c']
+    aliases = {'data_ov002_022cd744': bss['data_ov002_022cd73c'] + 8,
+               'data_ov002_022cf16c': duel, 'data_ov002_022cf178': duel + 12,
+               'data_ov002_022cf17c': duel + 16, 'data_ov002_022d016c': duel + 0x1000}
+    needs = set().union(*(uses[obj] for obj in selected))
+    paths = {source(obj) for obj in selected}
+    owners = {}
+    for name in needs:
+        if name.startswith(('__stack_chk_', '__imp_')):
+            continue
+        if len(providers[name]) != 1:
+            raise ValueError((target, name, providers[name]))
+        obj, = providers[name]
+        if name.startswith('data_ov002_'):
+            if name not in aliases or bss.get(name) != aliases[name]:
+                raise ValueError((target, name, 'unchecked data layout'))
+            continue
+        owners[name] = source(obj)
+        paths.add(owners[name])
+    with ThreadPoolExecutor(3) as pool:
+        ir = dict(zip(sorted(paths), pool.map(lambda p: signatures(p, target), sorted(paths))))
+    count = 0
+    for obj in sorted(selected):
+        unit = ir[source(obj)]
+        name = Path(obj).stem
+        if unit.get('pc_call_' + name) != ('define', 'i32', 'ptr'):
+            raise ValueError((target, name, 'bad adapter'))
+        for fn in sorted(uses[obj] & owners.keys()):
+            declaration = unit.get(fn)
+            definition = ir[owners[fn]].get(fn)
+            if not declaration or not definition or definition[0] != 'define' or declaration[1:] != definition[1:]:
+                raise ValueError((target, name, fn, declaration, definition))
+            count += 1
+    print(target, len(names), 'adapters,', len(owners), 'providers,', count, 'call boundaries')
+
+
+if __name__ == '__main__':
+    registry = Path('pc/resolve/registry.inc').read_text()
+    names = re.findall(r'^GX_RESOLVE\((\w+)\)$', registry, re.M)
+    if not names or sorted(names) != sorted(p.stem for p in Path('pc/resolve').glob('*.c')):
+        raise ValueError('invalid or duplicate registry entry')
+    rows = re.findall(r'\{ 0x[0-9a-f]+, Resolve_(\w+),', Path('pc/effects/catalog.c').read_text())
+    dispatch = set(re.findall(r'case Resolve_(\w+):', Path('pc/links/dispatch.c').read_text()))
+    if set(names) & dispatch or set(names) - set(rows):
+        raise ValueError('duplicate or unknown callback')
+    print(len(dispatch | set(names)), 'callbacks,', sum(r in names for r in rows), 'registry rows')
+    for target in ('host', 'win64'):
+        audit(target, names)

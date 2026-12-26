@@ -1246,3 +1246,31 @@ fin du lancer, dégâts et reprise concordent à 8 414, 8 689, 9 035 et
 supérieur exact. L’horloge est en retard de trois ou quatre unités.
 Examiner les deux initialisations synchrones dans pc_start_board et
 la transition depuis Duel_RunScene avant de modifier la cadence.
+
+Résolveurs d’effets
+-------------------
+
+Le registre statique pc/resolve/registry.inc fournit les déclarations
+et les branches de résolution. Chaque unité de pc/resolve inclut la
+définition C d’origine et appelle directement son prototype local.
+Les deux fonctions sans paramètre ont un adaptateur distinct. Le build
+compile ces fichiers versionnés sans générer de code.
+
+Le premier lot ajoute 31 résolveurs, soit 49 entrées EUR. Sur les deux
+plateformes, tests/resolver_batch.inc vérifie une branche par effet
+pour les deux camps. Neuf cas par camp portent sur une absence de
+commande, par exemple un index de carte périmé. Cela ne valide pas
+tous les effets en jeu. Pour rejouer les contrôles depuis native après
+les deux builds, avec ZIG et les ressources privées déjà configurés :
+
+```sh
+make -f pc.mk test-eur test-eur-windows
+python3 -B tests/ast/resolver_abi.py
+python3 -B tests/ast/resolver_graph.py >build/resolver-graph.tsv
+```
+
+Le contrôle ABI utilise les types LLVM des appels et les positions des
+symboles partagés. Il ne prouve pas la compatibilité des champs internes.
+Le dernier outil requiert les inventaires historiques raw34 et ast-review
+et se limite à orienter les lots. Aucun de ces objets historiques ne
+participe à la liaison.

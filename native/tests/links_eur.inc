@@ -8,6 +8,7 @@ int func_ov002_02255e54(void);
 int func_ov002_0225490c(void);
 void func_ov002_021d1b70(void);
 #include "effect_actions.inc"
+#include "resolver_batch.inc"
 static int check_trigger_links(void) {
     PcCommandQueue *q = &data_ov002_022ce950, old_queue = *q;
     LegacyEvents *events = &data_ov002_022ce288, old_events = *events;
@@ -112,6 +113,7 @@ static int check_trigger_links(void) {
     }
     pc_swap_list_owner(old_owner);
     REQUIRE(!check_effect_actions());
+    REQUIRE(!check_resolver_batch());
     *events = old_events;
     *q = old_queue;
     data_ov002_022cd300 = old_selection;
