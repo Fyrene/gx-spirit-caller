@@ -10,3 +10,4 @@ unsigned Save_GetChecksum(unsigned char *data, unsigned length);
 void pc_save_detach(void);
 void Sleep_SetDisabled(int value);
 int Sleep_IsDisabled(void);
+int Save_SetStarterDeck(void);

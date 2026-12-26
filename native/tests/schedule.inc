@@ -1,7 +1,7 @@
 #include "map_schedule.h"
 static int check_schedule(void) {
     Save saved = gSave;
-    PcMailbox old = pc_mailbox;
+    PcMailbox old = pc_mail;
     MapRandom random = data_02102c64;
     gSave = (Save){0};
     REQUIRE(!card_main_data(0x1ffffff, &gSave, 1));
@@ -18,17 +18,17 @@ static int check_schedule(void) {
     gSave.anySpirit = 1u << 17;
     REQUIRE(Spirit_IsObtained(93) && !Spirit_IsObtained(92));
     gSave = (Save){0};
-    pc_mailbox = (PcMailbox){.index = 79, .count = 79};
-    pc_mailbox.open[3] = (1u << 17) | (1u << 18);
+    pc_mail = (PcMailbox){.next = 79, .count = 79};
+    pc_mail.open[3] = (1u << 17) | (1u << 18);
     unsigned char *sys = (unsigned char *)GetSystemWork();
     sys[0x8e6] = 15;
     REQUIRE(func_0201a3ec() && func_0201a3ec());
-    REQUIRE(pc_mailbox.count == 80 && !pc_mailbox.index && !PlayerTitle_IsUnlocked(10));
-    REQUIRE(pc_mailbox.events[79].id == 113 && pc_mailbox.events[79].value == 31);
+    REQUIRE(pc_mail.count == 80 && !pc_mail.next && !PlayerTitle_IsUnlocked(10));
+    REQUIRE(pc_mail.entries[79].kind == 113 && ((pc_mail.entries[79].flags >> 3) & 127) == 31);
     SYSTEM_WORK()->day = 6;
     sys[0x8f9] |= 8;
-    REQUIRE(func_0201a498() && func_0201a498() && pc_mailbox.index == 1);
-    REQUIRE(pc_mailbox.events[0].day == 6 && pc_mailbox.events[0].id == 114);
+    REQUIRE(func_0201a498() && func_0201a498() && pc_mail.next == 1);
+    REQUIRE(pc_mail.entries[0].detail == 6 && pc_mail.entries[0].kind == 114);
     REQUIRE(PlayerTitle_IsUnlocked(10) && gSave.newTitle);
     int chapters[] = {1, 3, 7, 18, 24, 34, 40, 45};
     int present = 0;
@@ -55,7 +55,7 @@ static int check_schedule(void) {
             REQUIRE(!Duelist_GetArea(id));
     }
     REQUIRE(present > 0);
-    pc_mailbox = old;
+    pc_mail = old;
     gSave = saved;
     data_02102c64 = random;
     return 0;

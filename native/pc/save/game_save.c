@@ -23,7 +23,8 @@ typedef struct {
 _Static_assert(sizeof(Block) == 16 && sizeof(Header) == 12, "EUR backup headers");
 _Static_assert(sizeof(Save) == 0x18c4 && sizeof(Image) == PC_SAVE_BYTES, "EUR save extent");
 _Static_assert(sizeof(PcMailEntry) == 6 && offsetof(Image, mail) == 0x18c4 &&
-               offsetof(Image, mail.count) == 0x1aa4 && offsetof(Image, mail.next) == 0x1aa6,
+               offsetof(Image, mail.count) == 0x1aa4 && offsetof(Image, mail.next) == 0x1aa6 &&
+               offsetof(Image, mail.open) == 0x1aa8 && sizeof(PcMailbox) == 500,
                "EUR mail ring");
 _Static_assert(offsetof(Save, cardCounts) - 16 == 0xc64, "recipe bitmap");
 static unsigned char tail[sizeof(((Image *)0)->tail)];

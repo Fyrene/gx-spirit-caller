@@ -1839,3 +1839,17 @@ de canaux distincts. L'ouverture du titre (48) dure 2 038 813 paires à
 Le mode 2, la réverbération, l'atténuation matérielle et la lecture différée
 restent à traiter. Les tests hors ligne ne vérifient ni la synchronisation
 du menu avec WinMM ni la fidélité acoustique à la DS.
+
+### Deck de départ et courrier de campagne
+
+Depuis native, avec IMAGE désignant l’image de 6 924 octets capturée dans
+la première chambre avant le premier duel et ROM la cartouche EUR privée,
+`make -f tests/starter.mk starter-test` compare le deck français de 292
+octets et les 2 296 octets de collection sur Linux et Wine. Le jeu charge
+deck/default.ydc et le texte 0x29, puis applique Card_Give à chaque carte.
+Le test compare la mémoire initialisée à l’image lue en lecture seule.
+
+Mail_Add et la lecture de sauvegarde emploient désormais la même boîte
+de 500 octets, y compris les quatre masques à 0x1aa8. Le test de sauvegarde
+croisé écrit un événement de campagne sur un fichier neuf et vérifie que
+sa répétition après relecture ne crée pas de doublon.

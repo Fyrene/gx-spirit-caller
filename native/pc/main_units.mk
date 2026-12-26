@@ -137,3 +137,5 @@ main_pc += Ov000_CmdWindow Ov000_CmdWinWait Ov000_CmdPlaySE Ov000_CmdStopSE
 main_pc += Ov000_CmdMoveToStructure Ov000_CmdWaitMoveToStructure Ov000_CmdStopMapWin
 main_pc += SysWork_ClearField0x810
 main_pc += effect_audio
+main_pc += save/starter data_020c59c4
+vpath data_020c59c4.c ../src/main/data

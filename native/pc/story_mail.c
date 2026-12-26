@@ -1,8 +1,12 @@
 #include "map_schedule.h"
 #include <stdlib.h>
 
-PcMailbox pc_mailbox;
-_Static_assert(sizeof(PcMailEvent) == 6 && sizeof(PcMailbox) == 500, "EUR mail ring");
+/* Mail_ResetOpen, initial event mask from EUR data_020b476c. */
+void Mail_ResetOpen(void) {
+    const uint32_t open[] = {0x0e7fff7e, 0xdf82100f, 0x03c39fff, 0x02ffe084};
+    for (unsigned i = 0; i < 4; ++i)
+        pc_mail.open[i] = open[i];
+}
 
 int PlayerTitle_IsUnlocked(int title) {
     if ((unsigned)title >= 64)
@@ -18,22 +22,20 @@ void PlayerTitle_Unlock(int title) {
 }
 
 void Mail_Add(int id, int value) {
-    PcMailbox *mail = &pc_mailbox;
-    if ((unsigned)id >= 128 || mail->index >= 80)
+    PcMailbox *mail = &pc_mail;
+    if ((unsigned)id >= 128 || mail->next >= MAIL_CAPACITY)
         abort();
     u32 mask = 1u << (id & 31);
     if (!(mail->open[id >> 5] & mask))
         return;
-    PcMailEvent *event = &mail->events[mail->index];
-    event->id = id;
-    event->day = SYSTEM_WORK()->day;
-    event->age = 0;
-    event->fresh = id != 0x79;
-    event->read = event->special = id == 0x79;
-    event->value = value;
-    if (mail->count < 80)
+    PcMailEntry *event = &mail->entries[mail->next];
+    event->kind = id;
+    event->detail = SYSTEM_WORK()->day;
+    event->extra = 0;
+    event->flags = (event->flags & 0xfc00) | ((value & 127) << 3) | (id == 0x79 ? 6 : 1);
+    if (mail->count < MAIL_CAPACITY)
         ++mail->count;
-    mail->index = (mail->index + 1) % 80;
+    mail->next = (mail->next + 1) % MAIL_CAPACITY;
     mail->open[id >> 5] &= ~mask;
     if (PlayerTitle_IsUnlocked(10))
         return;

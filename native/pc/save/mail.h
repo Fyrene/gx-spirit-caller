@@ -10,8 +10,10 @@ typedef struct {
 typedef struct {
     PcMailEntry entries[MAIL_CAPACITY];
     uint16_t count, next;
+    uint32_t open[4];
 } PcMailbox;
 extern PcMailbox pc_mail;
+void Mail_ResetOpen(void);
 int Mail_TakeNew(void);
 int Mail_HasUnread(void);
 void Mail_ClearDayMarks(void);

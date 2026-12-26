@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+extern void Mail_Add(int, int);
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "backup line %d: %s\n", __LINE__, #x); return 1; } } while (0)
 static int create_test(const char *file, const char *map, int damage) {
@@ -17,10 +18,13 @@ static int create_test(const char *file, const char *map, int damage) {
     CHECK(!pc_backup_write(PC_BACKUP_SIZE - 1, input, 2));
     CHECK(!Save_Write() && Save_CheckBackup() && !Save_Exists());
     CHECK(!Mail_Get(0) && !Mail_TakeNew() && !Mail_HasUnread());
-    pc_mail.count = 2;
-    pc_mail.next = 1;
+    Mail_ResetOpen();
+    pc_mail.count = 1;
+    pc_mail.next = 0;
     pc_mail.entries[79] = (PcMailEntry){12, 0, 0, 0x8003};
-    pc_mail.entries[0] = (PcMailEntry){9, 0, 0, 1};
+    CHECK(pc_mail.open[0] & (1u << 9));
+    Mail_Add(9, 0);
+    CHECK(pc_mail.count == 2 && pc_mail.next == 1 && pc_mail.entries[0].flags == 1);
     CHECK(Mail_Get(0) == &pc_mail.entries[0] && Mail_Get(1) == &pc_mail.entries[79]);
     CHECK(!Mail_Get(-1) && !Mail_Get(2));
     CHECK(Mail_TakeNew() && !Mail_TakeNew() && Mail_HasUnread());
@@ -100,6 +104,9 @@ int main(int argc, char **argv) {
     } else {
         CHECK(Save_CheckBackup() && Save_Exists() && Save_Read() && !Save_Write());
         CHECK(gSave.points == (damage == 2 ? 4u : 5u));
+        CHECK(pc_mail.open[0] == (0x0e7fff7e & ~(1u << 9)));
+        Mail_Add(9, 31);
+        CHECK(pc_mail.count == 2 && pc_mail.next == 1);
         CHECK(Mail_Get(0) && Mail_Get(0)->kind == 9 && Mail_Get(0)->flags == 4);
         CHECK(Mail_Get(1) && Mail_Get(1)->kind == 12 && Mail_Get(1)->flags == 0x8006);
         CHECK(!Mail_TakeNew() && Mail_HasUnread());
