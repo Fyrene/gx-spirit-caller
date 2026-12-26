@@ -645,3 +645,26 @@ dans le même répertoire que story-card.bin. Le test décode et libère
 74 YITA et 189 et 32 fichiers des deux variantes YIMA. Chaque animation
 passe une mise à jour Object3d_Update. Le test ne démontre pas encore
 le chargement par la commande 0x42 au sein du duel.
+
+### Géométrie et durée de vie des archives
+
+Depuis d1f9c47d4, les cibles test-resources et test-resources-windows
+exercent le dessin des cartes de type 3. Le lecteur indépendant se lance
+depuis native avec la même ROM privée.
+
+    python3 -B tests/model_lists.py ../../../orig/baserom_eur.nds
+
+Le flux statique comporte 2 548 listes, 3 733 188 octets et un CRC32
+de 32f73fea. Les commandes 0x40 et 0x41 passent par les 17 configurations
+de formes, avec 92 sommets et cinq chemins de texture. Le test distingue
+les demandes en attente et le rappel de fin. Pour 0x42 et 0x43, 295
+entrées chargent leur modèle et les lectures produisent 2 434 listes
+animées. Le modèle conserve l’archive tant que les pistes y accèdent,
+y compris pendant les mises à jour précédant sa destruction.
+
+Trois fichiers card00, card01 et card02 sont absents du dossier effect
+de la ROM EUR. L’archive e0009_back ne contient pas toutes les animations
+déclarées. Le test vérifie ces échecs. La sortie de géométrie alimente
+un collecteur de test. La rasterisation et la fidélité des images du duel
+restent à établir. À ce jalon les deux éditeurs de liens atteignent
+2 721 objets et signalent 54 symboles manquants pour 0229a98c.

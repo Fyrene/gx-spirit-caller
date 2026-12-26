@@ -36,6 +36,9 @@ if exe.suffix=='.nds':
             start=read(0x186afc)-0x02000000
             if count!=112 or not 0<=start<=size-count*0x284:raise ValueError('object pool')
             frame=read(0x197434)
+            if "--script-inputs" in sys.argv:
+                values = [read(0x19743c + i * 4) for i in range(16)]
+                print("inputs", t, frame, *(half for pair in values for half in (pair & 65535, pair >> 16)))
             print('view',t,frame,read(0x2d1408),*(read(0x18fd10+4*i) for i in range(12)))
             for i in range(count):
                 obj=start+i*0x284
