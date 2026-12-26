@@ -308,17 +308,42 @@ des structures ou des signatures.
 | 932853711 | 2 277 | 128 |
 | 9c08dea0f | 2 346 | 126 |
 | d5ee5077a | 2 364 | 115 |
+| bd9c3256e | 2 462 | 93 |
+| e835169a7 | 2 474 | 89 |
+| d853c2d4d | 2 480 | 88 |
+| 0dc3cb02f | 2 593 | 86 |
+| 0d134e7c3 | 2 597 | 85 |
+| 2484b93c8 | 2 599 | 79 |
+| 1cfd8367c | 2 600 | 74 |
 
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 131 externes sur Linux et 132 sur PE.
-Les deux éditeurs de liens signalent les mêmes 115 absences du jeu.
-Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (29), l’affichage du duel (45), le stockage (12), les scripts
-(8), les services (7), les graphismes (6), le texte (4) et le son (4).
-Le regroupement par préfixe est indicatif. Certaines fonctions de l’IA
-figurent dans la plage de l’affichage. Depuis 7ded957a8, 101 symboles
-ont été résolus et 30 autres sont devenus nécessaires.
+À 1cfd8367c, nm relève 92 externes sur Linux et 93 sur PE.
+Les deux éditeurs de liens signalent les mêmes 74 absences du jeu.
+Le démarrage CRT Windows réclame aussi WinMain. Le classement par
+préfixe donne 44 fonctions d’affichage du duel, 8 scripts, 7 services,
+6 fonctions graphiques, 4 de texte, 4 de son et un stockage de menu.
+Depuis 7ded957a8, 129 symboles ont été résolus et 17 autres sont devenus
+nécessaires. Ce décompte ne couvre pas les rappels indirects non liés.
+
+Le test de 0x10fe choisit la cible opposée et met en file la commande
+0x25 pour 500 dégâts. Il ne fait pas évoluer les points de vie. Les
+tests de réponse exercent les deux joueurs et les choix de posture,
+le refus et la reprise de sélection. Le décodage de huit commandes
+utilise des paquets en mémoire. Le transport hors ligne signale
+l’absence de connexion et refuse explicitement les modes sans fil.
+Les deux nouvelles tables de réponse de l’IA ont 93 et 202 entrées.
+Le contrôle EUR vérifie leurs mots et relocalisations. Les tests C
+appellent des prédicats avec et sans contexte et parcourent les tables
+avec un terrain vide. Tous les effets individuels restent à vérifier.
+
+Les champs de clavier, les victoires et les identifiants d’adversaires
+sont partagés dans la même allocation de scène. Les tests lisent
+les résultats par les consommateurs du jeu. Le stockage Save couvre
+la partie déclarée dans scene2d.h, sans persistance. Les angles de
+terrain et les deux matrices OAM utilisent la même quantification Q12.
+Les essais EUR vérifient les 4 096 couples de duel-fx.bin ainsi que les
+douze références de phase de duel-records.bin préparées par duel_probe.py.
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -341,7 +366,7 @@ EUR des 13 filtres de la main et du terrain restent des entiers dans les
 données. Seul le registre de fonctions de pc/request les convertit en
 rappels typés. Les appels non reconnus s’arrêtent explicitement. Le test
 supplémentaire `make -f pc.mk test-request-dispatch` échoue encore à la
-liaison sur 42 symboles, dont le menu 0229f9a4 et les services de scripts.
+liaison sur 38 symboles, dont le menu 0229f9a4 et les services de scripts.
 
 Les cibles test-eur et test-eur-windows exercent directement 0227f03c et
 0226b73c, les deux modes de départ de la main et le tirage aléatoire.
@@ -423,8 +448,8 @@ directes puis aux fournisseurs uniques. Elle exclut les routines du
 runtime reconnues. Les objets directs découverts par des chemins
 hypothétiques peuvent donc être plus nombreux que dans la liaison réelle.
 
-À d5ee5077a, cette projection avec --effects atteint 2 391 objets directs, 1 558
-candidats dont 431 sans alerte recensée et 186 noms sans résolution
+À 1cfd8367c, cette projection avec --effects atteint 2 602 objets directs, 1 334
+candidats dont 342 sans alerte recensée et 171 noms sans résolution
 unique. Le relevé trouve les 234 gestionnaires de listes et les 104
 de la table 022c9ad0. Les quatre tables de décision de l’IA totalisent
 192 gestionnaires distincts. Le lecteur 02297158 passe une carte et un
