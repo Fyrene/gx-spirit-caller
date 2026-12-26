@@ -22,6 +22,7 @@ extern int Card_GetAttack(int), Card_GetDefence(int);
 #include "defeat.inc"
 #include "recruit.inc"
 #include "janken_route.inc"
+#include "continue.inc"
 
 extern int replay_map(const char *keys);
 /* Recorded handoff from RPS, outside the game. Only button pulses after
@@ -206,6 +207,10 @@ static int check_duel_entry(const char *path) {
     CHECK(duel->players[0].lifePoints == 8000 && duel->players[1].lifePoints == 8000);
     if (defeat || getenv("GX_TEST_RECRUIT"))
         CHECK(!check_recruit(duel, delay));
+    if (getenv("GX_CONTINUE_KEYS")) {
+        CHECK(request && !defeat && !getenv("GX_TEST_RECRUIT"));
+        CHECK(!continue_campaign(duel, getenv("GX_CONTINUE_KEYS")));
+    }
     CHECK(pc_end_duel());
     if (defeat && !held) {
         extern char *GetSystemWork(void);

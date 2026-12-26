@@ -65,6 +65,7 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
     if (!e || e->resolve == Resolve_None)
         return 0;
     switch (e->resolve) {
+    case Resolve_func_ov002_022157e4: return func_ov002_022157e4(card);
     case Resolve_func_ov002_0220e75c: return func_ov002_0220e75c(card);
     case Resolve_func_ov002_022123fc: return func_ov002_022123fc(card);
     case Resolve_Ov002_ResolveBlastHeldByATribute: return Ov002_ResolveBlastHeldByATribute(card);

@@ -1,5 +1,7 @@
 #include "trigger_actions.h"
 #include "chain.h"
+#include "list_owner.h"
+#include "effects/effects.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -43,4 +45,36 @@ int func_ov002_021f49d0(PcTrigger *self) {
     int cost = func_ov002_021f3458(&card);
     Ov002_QueueLoseLifePointsAsCost(self->side ^ self->flag14, cost);
     return 1;
+}
+
+extern void Ov002_QueueCommand(u16, u16, u16, u16);
+extern void func_ov002_0226b258(int, int);
+
+/* 021d5a08 uses the same protection descriptor as position changes. */
+static int func_ov002_021d5a08(PcTrigger *self, int player, int slot,
+                               u16 id, u16 kind, u16 amount) {
+    ProtectionCard card = {.f0 = self->id, .flag0 = self->side, .field = self->slot};
+    if (func_ov002_021c1e44(&card, player, slot))
+        return 0;
+    Ov002_QueueCommand((player ? 0x8000 : 0) | 54, (u8)slot | ((u8)kind << 8), id, amount);
+    return 1;
+}
+
+/* Graceful Dice and Skull Dice share the roll. The fit predicate and
+ * the modifier command interpret the originating card independently. */
+int func_ov002_022157e4(PcTrigger *self) {
+    switch (data_ov002_022ce288.result) {
+    case 0x80:
+        func_ov002_0226b258(self->side, self->slot);
+        return 0x7f;
+    case 0x7f:
+        for (int side = 0; side < 2; ++side)
+            for (int slot = 0; slot < 5; ++slot)
+                if (func_ov002_0225764c(self, side, slot))
+                    func_ov002_021d5a08(self, side, slot, self->id, 2,
+                                        (u16)(data_ov002_022cf16c.replyValues[0] * 100));
+        return 0;
+    default:
+        return 0;
+    }
 }

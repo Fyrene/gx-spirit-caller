@@ -110,6 +110,29 @@ static int check_effect_actions(void) {
         self[1].id = 0x198f;
         REQUIRE(!Ov002_DealEffectDamage(self, side, 300) && q->count == before);
     }
+    for (int side = 0; side < 2; ++side) {
+        for (int skull = 0; skull < 2; ++skull) {
+            memset(duel, 0, sizeof *duel);
+            memset(&data_ov002_022ce288, 0, sizeof data_ov002_022ce288);
+            *q = (PcCommandQueue){.active = 1};
+            PcTrigger dice = {.id = 4815 + skull, .side = side, .slot = 7};
+            for (int p = 0; p < 2; ++p)
+                duel->players[p].slots[2] = (Ov002Slot){
+                    .card = {.id = 5019, .player = p}, .active = 1};
+            data_ov002_022ce288.result = 0x80;
+            REQUIRE(pc_resolve_effect(&dice, NULL) == 0x7f && !q->count);
+            REQUIRE(duel->requestActive && duel->requestKind == 22 && duel->requestPlayer == side &&
+                    duel->requestValues[0] == 7 && !duel->requestValues[1]);
+            duel->requestActive = 0;
+            duel->replyValues[0] = side ? 6 : 1;
+            data_ov002_022ce288.result = 0x7f;
+            REQUIRE(!pc_resolve_effect(&dice, NULL) && q->count == 1);
+            REQUIRE(q->entries[0].number == (54 | ((side ^ skull) << 15)) &&
+                    q->entries[0].kind == 0x202 && q->entries[0].id == dice.id &&
+                    q->entries[0].flags == (side ? 600 : 100));
+        }
+    }
+    puts("EUR dice: request, reply and modifier for both cards and sides OK");
     puts("EUR destruction: owner, opponent, order and conditional damage OK");
     puts("EUR effect commands: cost, three counter effects, replaced target and position on both sides OK");
     return 0;

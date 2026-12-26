@@ -100,6 +100,8 @@ export GX_EXPECT_STACK=eur-pixels/scene-stack.bin GX_EXPECT_REQUEST=eur-pixels/e
 GX_MAP_TRACE=h.txt GX_MAP_SCREENS=h.raw make -f pc.mk test-entry
 GX_MAP_TRACE=w.txt GX_MAP_SCREENS=w.raw make -f pc.mk test-entry-windows
 python3 -B tests/compare_map.py build/map-ref build/h build/w
+GX_CONTINUE_KEYS=../tests/map-dice.txt make -f pc.mk test-entry
+GX_CONTINUE_KEYS=../tests/map-dice.txt make -f pc.mk test-entry-windows
 make -f pc.mk test-window-keys
 unset GX_MAP_KEYS GX_EXPECT_STACK GX_EXPECT_REQUEST GX_TEST_JANKEN SHUFFLE_SETUP
 ```
@@ -109,6 +111,15 @@ Les pauses pendant les chargements sont visibles dans map.txt. Aucun
 recalage sur les pixels du port. Le test clavier envoie les touches à la
 fenêtre depuis un processus séparé. Il vérifie l’invocation, le tour de
 l’adversaire, l’attaque puis la reprise après destruction de la carte.
+
+Le fichier map-dice.txt prolonge ce test par les touches du joueur après
+la première attaque. Les colonnes donnent le numéro de mise à jour du
+duel et le masque des touches. Le dernier zéro indique la fin de la
+mesure. Le test vérifie le lancer demandé par la carte 4815, la réponse
+5 du moteur, les points de vie 8 000 / 7 200 et la reprise de la sélection.
+Le lancer vient du moteur de jeu. Les tests isolés de 4815 et 4816
+fournissent séparément les réponses 1 et 6 pour les deux camps.
+La comparaison avec la console reste à faire pour cette seconde attaque.
 
 Le départ plus tardif utilise map-exit.bin
 (GXS1, 544 octets). Il contient le dernier état avant la sortie de carte,
