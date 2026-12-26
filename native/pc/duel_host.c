@@ -1,4 +1,5 @@
 #include "duel_host.h"
+#include "duel_scene.h"
 #include "game/scene2d.h"
 #include "card.h"
 #include "card_genre.h"
@@ -12,6 +13,7 @@
 #include <string.h>
 #include "duel_exit.h"
 extern unsigned char host_vram[], host_tex_palette[];
+static SceneStep overlay_step;
 
 /* Only the private RPS snapshot uses this partial legacy layout. */
 int pc_read_handoff(const char *path) {
@@ -27,6 +29,8 @@ int pc_read_handoff(const char *path) {
     if (fclose(f) || !valid)
         return 0;
     memcpy((unsigned char *)&gSharedState + offsetof(SharedState, random), data, 556);
+    /* Both snapshot formats start at the return from overlay 3. */
+    gSharedState.duelStep = 2;
     memcpy((unsigned char *)&gSave + 4, data + 556, 4);
     if (extra) {
         gSharedState.unkb84 = metadata[1];
@@ -51,10 +55,13 @@ int pc_begin_duel(PcSoundDriver sound) {
     const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
     if (!audio || !pc_sound_open(audio, card_length(audio), sound))
         return 0;
-    pc_reset_duel_scene();
-    if (func_ov002_0229ad88() || data_ov002_022d0f2c.step != 1)
+    overlay_step = pc_request_duel_overlay();
+    if (!overlay_step)
         return 0;
-    if (func_ov002_0229ad88() || data_ov002_022d0f2c.step != 2)
+    pc_reset_duel_scene();
+    if (overlay_step() || data_ov002_022d0f2c.step != 1)
+        return 0;
+    if (overlay_step() || data_ov002_022d0f2c.step != 2)
         return 0;
     Touch_Init();
     return 1;
@@ -63,7 +70,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
     pc_sample_controls(buttons, touched, x, y);
     if (pc_result_ready())
         return 1;
-    func_ov002_0229ad88();
+    overlay_step();
     return data_ov002_022d0f2c.step == 3;
 }
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
@@ -98,7 +105,7 @@ int pc_release_board(void) {
     return done;
 }
 int pc_end_duel(void) {
-    int done = pc_result_ready() || pc_release_board();
+    int done = pc_result_ready() ? pc_commit_duel_result() : pc_release_board();
     pc_sound_close();
     return done;
 }

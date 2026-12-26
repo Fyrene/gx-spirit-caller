@@ -1011,3 +1011,12 @@ la musique 43 pour vérifier que la scène attend. Sans sortie sonore,
 0229ab6c termine le fondu, restitue les 556 octets et avance le temps.
 Le test clavier de la fenêtre sous Wine avec 52 appuis a terminé le duel
 à 15130 puis quitté à 15146. Le retour à la campagne reste à raccorder.
+
+À la reprise du fichier postérieur au pierre-feuille-ciseaux, le chargeur
+rétablit l’étape 2 de Duel_RunScene, absente du fichier. La demande locale
+passe à l’étape 3 et appelle le gestionnaire d’overlay typé. Après le fondu,
+pc_end_duel comptabilise le résultat une seule fois en mémoire, puis
+s’arrête avant Scene_ReturnToPrevious. Le compteur utilisé pour la prochaine
+graine reste local à l’exécution autonome. Le fichier de reprise ne contient
+ni pile des scènes ni compteur global au retour du pierre-feuille-ciseaux.
+Aucune sauvegarde sur disque n’est modifiée.

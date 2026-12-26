@@ -31,6 +31,7 @@ static int check_duel_entry(const char *path) {
     if (defeat && !held)
         fail_voice = 1;
     CHECK(pc_begin_duel(observer()));
+    CHECK(gSharedState.duelStep == 3);
     CHECK(data_02194340.users == 2 && data_ov002_022ce950[514] == 3);
     Ov002Duel *duel = &data_ov002_022cf16c;
     CHECK(((uintptr_t)duel & 7) == 0);
@@ -165,6 +166,21 @@ static int check_duel_entry(const char *path) {
     if (defeat || getenv("GX_TEST_RECRUIT"))
         CHECK(!check_recruit(duel, delay));
     CHECK(pc_end_duel());
+    if (defeat && !held) {
+        extern char *GetSystemWork(void);
+        extern int pc_commit_duel_result(void);
+        const unsigned char *system = (const unsigned char *)GetSystemWork();
+        CHECK(gSharedState.duelStep == 0 && gSharedState.duelResult == 2);
+        CHECK(gSharedState.random == (u16)gSharedState.frame);
+        CHECK(((read32(system + 0x8d0) >> 12) & 15) == 1);
+        if (gSharedState.unkbbc[1]) {
+            CHECK(gSharedState.unkbbc[1] == 69 && ((read32(system + 0x8d0) >> 4) & 255) == 69);
+            CHECK(system[64 * 24 + 0x15] == 1);
+            CHECK(((read32(system + 64 * 24 + 0x10) >> 4) & 255) == 1);
+        }
+        CHECK(!pc_commit_duel_result());
+        puts("Main scene recorded defeat once and reset the local duel step");
+    }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     return 0;
 }

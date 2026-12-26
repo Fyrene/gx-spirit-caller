@@ -258,3 +258,4 @@ frame_units += message/card_paths data/data_020c7b40 data/data_ov002_022cccbc
 frame_units += message/board_update
 frame_units += duel_exit func_ov002_0229ad88 SysWork_AddTime
 frame_units += deck_catalog Deck_GetCount Duelist_GetForPerson data_020be6c4
+frame_units += duel_scene Duelist_GetPerson Duelist_AddToRecord Duelist_CountDuel Duelist_GetDuelsToday Duelist_IsSpirit SysWork_SetDuelResult
