@@ -230,11 +230,13 @@ static void check_board_message(void)
 
 #include "material_override.inc"
 #include "target_check.inc"
+#include "control_check.inc"
 int main(void)
 {
     CHECK(sizeof(void *)==8);
     check_materials();
     check_targets();
+    check_control_sample();
     PcScriptSlot open = {0}, closed = {.flag0=1};
     unsigned command = 0xf0000000u;
     open.script = &command;

@@ -20,18 +20,9 @@ _Static_assert(offsetof(Ov002Duel,idle)==0x1d14 &&
                offsetof(Ov002Duel,selectedAction)==0x1d64, "EUR turn and selection");
 _Static_assert(sizeof(PcKeys)==16 && offsetof(PcKeys,pressed)==4, "key state");
 
-extern unsigned char gKeys[];
 extern int data_ov002_022cd73c[], data_ov002_022cd744[];
 extern unsigned char data_ov002_022cd968[];
 extern int func_ov002_021b08a8(void);
-void duel_keys_update(unsigned short held)
-{
-    PcKeys keys;
-    memcpy(&keys,gKeys+0x50,sizeof keys);
-    pc_keys_update(&keys,held);
-    memcpy(gKeys+0x50,&keys,sizeof keys);
-}
-
 void func_ov002_02259774(int player, int area, int index, int action)
 {
     Ov002CardWord card;
@@ -51,18 +42,6 @@ int func_ov002_021b0930(void)
     case TURN_REMOTE: fputs("Unbound remote turn\n",stderr); abort();
     }
     abort();
-}
-
-/* Context.timer from the top of each 0229a98c logical update. */
-extern unsigned char data_ov002_022d0f2c[];
-void duel_tick_timer(void)
-{
-    int timer;
-    memcpy(&timer,data_ov002_022d0f2c+0xd4,sizeof timer);
-    if (timer) {
-        --timer;
-        memcpy(data_ov002_022d0f2c+0xd4,&timer,sizeof timer);
-    }
 }
 
 /* The queue keeps its own historical projection of the same card word. */

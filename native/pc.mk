@@ -6,7 +6,7 @@ WINAR ?= x86_64-w64-mingw32-ar
 WINE ?= wine
 OUT ?= build/direct
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing
-CPPFLAGS += -I. -Ipc -I../include -I../libs/nitro/include
+CPPFLAGS += -DGX_DIRECT -I. -Ipc -I../include -I../libs/nitro/include
 OV := ../src/overlay002
 # The original selection request and status readers share the same
 # typed state as the port. They compile directly as separate units.
@@ -17,6 +17,10 @@ include pc/standby_units.mk
 include pc/phase_units.mk
 include pc/main_units.mk
 UNITS := card_assets card_lookup card_readers reaction reaction_text reaction_step duel_queries outcome input selection turn draw_phase discard $(DUEL) $(reaction_units) standby_checks $(standby_units) attack_checks attack_limits standby_slots standby_phase command_queue command_activation command_life Ov002_CommandGainLifePoints Ov002_CommandLoseLifePoints Ov002_CommandSetSlotFlag Ov002_CommandClearSlotFlagOne Ov002_CommandMoveCardFromSlot Ov002_DispatchCommand func_ov002_021e73a4 Ov002_CommandPlaceSpellOrTrap Ov002_CommandSetPlayerFlag Ov002_QueueCommand Ov002_EnterPhase $(phase_units) phase_hud $(main_units) $(main_pc)
+UNITS += duel_frame func_ov002_0229d154 func_ov002_022a85a4 board_clock func_ov002_022a8ca8
+UNITS += func_ov002_022b0198 func_ov002_0229a49c func_ov002_022b50a4 gDepthBufferW Sound_GetCurrentMusic
+UNITS += controls touch Touch_GetPoint Touch_GetReleasePoint Touch_GetStartPoint Touch_IsHeld
+UNITS += Touch_IsPressed Touch_IsReleased Touch_IsPressedTwice Touch_IsDoubleTapped Bits_Count
 vpath %.c pc $(OV) ../src/main tests
 .PHONY: all windows test test-windows
 all: $(OUT)/host/pc-check

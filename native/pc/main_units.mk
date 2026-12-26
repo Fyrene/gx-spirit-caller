@@ -79,3 +79,5 @@ main_units += Ov002_PutOnBottomOfDeck Ov002_PutOnTopOfDeck func_ov002_021b27a4
 main_pc += life_hud
 main_pc += script_player
 main_pc += script_slots
+main_pc += frame_clock
+main_pc += keyboard
