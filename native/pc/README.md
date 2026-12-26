@@ -108,8 +108,14 @@ Le test entre à l'Académie au tick 4 976. La touche B ramène le joueur
 sur la carte au tick 5 180. Les 5 500 entrées et les traces concordent
 sous Linux et Wine. Le test isolé academy-test contrôle les tables de
 tutoriels et d'énigmes, les récompenses déjà annoncées et les chemins
-de la boutique. Choisir les boosters dans cette boutique demande la
-scène 24, encore absente à ce jalon.
+de la boutique. Il charge également les noms et descriptions des
+26 boosters dans les cinq langues européennes, énumère 1 391 cartes
+et vérifie la commande, l’annulation, le total de 450 DP et le tirage
+de trois boosters sur deux lignes. Il utilise un inventaire de test en
+mémoire et contrôle les exemplaires 32 et 33 ainsi que la dernière
+carte de chaque booster. Il ne valide ni le paiement ni le crédit de
+la collection. Dans le parcours normal, la scène 24 s’arrête encore
+au tick 5 752 à l’entrée de la boutique.
 La comparaison DS du lendemain reste à faire.
 
 Le comparateur accepte aussi title et skip. Les deux exécutables lisent

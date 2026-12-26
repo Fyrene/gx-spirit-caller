@@ -1,6 +1,7 @@
 #include "academy/game/ov013_core.h"
 #include "card.h"
 #include "resources.h"
+#include "shop/game/ov008_core.h"
 #include <stdio.h>
 #include <string.h>
 extern int Tutorial_UpdateShown(void), Puzzle_UpdateShown(void);
@@ -14,6 +15,77 @@ int main(int argc, char **argv) {
     gSave.chapter = 3;
     pc_bind_card_tables(&gOv013_Scene.gameText);
     int before = duel_live_bytes(0);
+    PcPackTables texts;
+    PackText_SetWork(&texts);
+    CardData_Load(gSave.language);
+    int total = 0;
+    for (int language = 1; language <= 5; language++) {
+        PackText_Load(language);
+        for (int pack = 1; pack <= 26; pack++) {
+            CHECK(*PackText_GetName(pack) && *PackText_GetText(pack));
+            if (language != 1) continue;
+            int cards[60];
+            int n = Pack_ListCards(pack, cards, 60);
+            CHECK(n > 0 && n < 60 && cards[n] == 0);
+            CHECK(Pack_ListCards(pack, cards, n - 1) == -1);
+            for (int i = 0; i < n; i++) {
+                CHECK(!i || cards[i] > cards[i-1]);
+                CHECK(Card_GetPack(cards[i]) == (unsigned)pack);
+                CHECK(Card_GetRarity(cards[i]) <= 4);
+            }
+            total += n;
+        }
+    }
+    PackText_LoadNames(2);
+    CHECK(!texts.descriptions && *PackText_GetName(1));
+    PackText_Load(-1);
+    CHECK(total == 1391);
+    SysWork_SetTime(0);
+    gSave.shopDay = SysWork_GetDay();
+    gSave.packs[1].state = PACK_OLD; /* already on sale, unlike row zero */
+    gSave.packs[1].stock = 1;
+    gSave.packs[1].rarities[0] = 3;
+    Ov008_FindPacksOnSale();
+    Ov008_LoadPacks();
+    CHECK(gOv008_Shop.packCount >= 4 && gOv008_Shop.hadStock);
+    CHECK(gOv008_Shop.packs[0].stock == 50 && gOv008_Shop.packs[1].stock == 1);
+    CHECK(gOv008_Shop.packs[0].id == 1 && gOv008_Shop.packs[1].id == 2);
+    Ov008_OrderAll();
+    CHECK(gOv008_CopiesPage.total == 50 * PACK_PRICE);
+    CHECK(Ov008_GetOrderedCount(0) == 50);
+    CHECK(gOv008_CopiesPage.marks[0] == 0xffffffffu && gOv008_CopiesPage.marks[1] == 0x3ffff);
+    Ov008_OrderNone();
+    CHECK(gOv008_CopiesPage.total == 0);
+    gOv008_Shop.packs[0].ordered[0] = 1u << 31;
+    gOv008_Shop.packs[0].ordered[1] = 1;
+    gOv008_Shop.packs[0].rarities[1] = 1u << 30;
+    gOv008_Shop.packs[0].rarities[2] = 2;
+    gOv008_PackList.column = 1;
+    Ov008_OrderAll();
+    CHECK(gOv008_CopiesPage.total == 3 * PACK_PRICE);
+    gOv008_OpeningPage.count = 3;
+    for (int copy = 0; copy < 3; copy++) {
+        u16 hand[5];
+        CHECK(Ov008_GetBoughtPack(copy) == (copy == 2));
+        CHECK(Ov008_GetBoughtCopy(copy) == copy % 2);
+        Ov008_DealCards(hand, copy);
+        CHECK(Script_GetSharedValue(SHARED_RARITY) == copy + 1);
+        for (int i = 0; i < 5; i++) {
+            CHECK(Card_GetPack(hand[i]) == 1u + (copy == 2));
+            unsigned rarity = Card_GetRarity(hand[i]);
+            CHECK(i < 4 ? rarity == 0 : copy == 2 ? (rarity == 1 || rarity == 2)
+                                                  : rarity == 4u - copy);
+            for (int j = 0; j < i; j++) CHECK(hand[i] != hand[j]);
+        }
+    }
+    CHECK(!gOv008_Shop.packs[0].rarities[1] && !gOv008_Shop.packs[0].rarities[2]);
+    CHECK(!gOv008_Shop.packs[1].rarities[0]);
+    Ov008_RemoveBoughtCopies();
+    CHECK(gOv008_Shop.packs[0].stock == 48 && !gOv008_Shop.packs[1].stock);
+    CHECK(!Ov008_GetOrderedCount(0) && !Ov008_GetOrderedCount(1));
+    CardData_Free();
+    CHECK(duel_live_bytes(0) == before);
+    printf("packs 26 languages 5 cards %d OK\n", total);
     CHECK(Tutorial_UpdateShown());
     CHECK(Puzzle_UpdateShown());
     CHECK(!Tutorial_UpdateShown() && !Puzzle_UpdateShown());
