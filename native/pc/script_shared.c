@@ -6,7 +6,7 @@
 
 typedef struct { int id, values[3]; } ScriptItem;
 typedef struct {
-    unsigned frame, flags;
+    unsigned frame, random;
     uint16_t values[32];
     ScriptItem items[256];
     char reserved[0x68];
@@ -23,7 +23,7 @@ int Script_InitShared(int count)
 {
     memset(&gScriptShared,0,sizeof gScriptShared);
     gScriptShared.count=count;
-    gScriptShared.flags=(uint16_t)gSharedState.frame;
+    gScriptShared.random=(uint16_t)gSharedState.frame;
     for (int i=0;i<256;i++) gScriptShared.items[i].id=-1;
     return 1;
 }
@@ -108,3 +108,12 @@ int func_02022580(int i)
     gScriptShared.items[i].id=-1;
     return 1;
 }
+
+#ifdef GX_DIRECT
+/* Rand_Next (0202250c) uses the script seed, separate from Ov002_Random. */
+int Rand_Next(void)
+{
+    gScriptShared.random=gScriptShared.random*0x343fdu+0x269ec3u;
+    return (gScriptShared.random>>16)&0x7fff;
+}
+#endif

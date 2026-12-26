@@ -1,7 +1,7 @@
 /* ScriptPlayer_Update.c, Script_CreateObjects and ScriptPlayer_Finish.
  * Packed F1/F0 headers are decoded by the resource reader. Only the
  * returned part list contains pointers. */
-#include "script_lifecycle.h"
+#include "script_objects.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,14 +51,7 @@ void *Script_Open(unsigned *script)
             pc_script_pools.init[kind](p->sizes[kind]);
         }
     }
-    for (unsigned i=0;i<count;i++) {
-        PcScriptEntry *e=&s->entries[i];
-        e->type=parts[i].kind;
-        e->unk=parts[i].commands;
-        e->ptr=pc_script_pools.create[e->type](e->unk);
-        if (!e->ptr) missing("instance",e->type);
-    }
-    s->count=(int)count;
+    pc_create_parts(s,parts,count,&pc_script_pools);
     ++p->users;
     return s;
 }
@@ -68,11 +61,7 @@ int Script_Close(PcScriptSlot *s)
     PcScriptPlayer *p=&data_02194340;
     if (!p->state) return 1;
     if (!s->script) return 0;
-    for (int i=0;i<s->count;i++) {
-        PcScriptEntry *e=&s->entries[i];
-        if (e->type>=7 || !pc_script_pools.release[e->type]) missing("release",e->type);
-        pc_script_pools.release[e->type](e->ptr);
-    }
+    pc_release_parts(s,&pc_script_pools);
     if (s->callback) s->callback(s->arg);
     *s=(PcScriptSlot){0};
     if (!--p->users) {

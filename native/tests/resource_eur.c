@@ -173,6 +173,62 @@ static int check_pool(void) {
     puts("EUR 112 card slots, shared variables, 6 channels, owned and borrowed cleanup OK");
     return 0;
 }
+#include "script_command.h"
+static int check_commands(void) {
+    const PcScriptPools card = {.create = {[3] = func_02024574}, .release = {[3] = func_020245e8}};
+    CHECK(func_02024430(112));
+    PcScriptSlot *slot = Script_GetCurrent();
+    CHECK(pc_replace_script(NULL, duel_script_header(PC_FOCUS_SCRIPT), &card));
+    CHECK(slot->count == 1 && slot->unk8 == 8 && slot->entries[0].type == 3);
+    void *first = slot->entries[0].ptr;
+    CHECK(pc_replace_script(slot, duel_script_header(4), &card));
+    CHECK(slot->entries[0].ptr == first);
+    PcScriptState *s = first;
+    unsigned *start = s->pc;
+    CHECK(start[0] == 0xf2000023);
+    for (int tick = 0; tick < 35; tick++) {
+        s->timer = tick;
+        CHECK(pc_run_command(s, &card) == 1 && s->pc == start);
+    }
+    s->timer = 35;
+    CHECK(!pc_run_command(s, &card) && s->pc == start + 1 && *s->pc == 0x42000001 && !s->timer);
+    CHECK(duel_input_at(s->pc + 1, 173) && !duel_input_at(s->pc + 1, 174));
+    CHECK(!pc_replace_script(slot, start, &card) && slot->entries[0].ptr == first);
+    unsigned n;
+    const PcScriptPart *list = duel_script_parts(0, &n);
+    CHECK(n == 67 && list);
+    for (int j = 2; j <= 3; j++) {
+        start = (unsigned *)list[j].commands;
+        PcScriptState object = {.pc = start};
+        CHECK(pc_run_command(&object, &card) == 1 && object.pc == start + 2 &&
+              object.values[2] == j - 2);
+        CHECK(func_02022260(&object, 0, 1));
+        CHECK(!pc_run_command(&object, &card) && object.pc == start + 4 && *object.pc == 0x41000003);
+    }
+    extern int Script_SetSharedValue(unsigned,unsigned);
+    CHECK(Script_SetSharedValue(6,0xffff)); /* F900063D reads shared variable 6. */
+    for (int j = 55; j <= 58; j += 3) {
+        start = (unsigned *)list[j].commands;
+        PcScriptState object = {.pc = start};
+        CHECK(((start[0]>>24)==0x10));
+        CHECK(pc_run_command(&object, &card) == 1 && object.stack[0] == start + 2);
+        CHECK(object.values[14] == -1 && object.pc - 1 == duel_command_ref(start + 1));
+    }
+    unsigned frame = gSharedState.frame;
+    extern int Script_InitShared(int);
+    CHECK(Script_InitShared(0));
+    unsigned expected = (unsigned short)frame;
+    for (int i = 0; i < 20; i++) {
+        expected = expected * 214013u + 2531011u;
+        CHECK((unsigned)Rand_Next() == ((expected >> 16) & 32767));
+    }
+    CHECK(ScriptObject_Calculate(s, 12, 32, -64) && s->values[0] == -256);
+    CHECK(ScriptObject_Calculate(s, 11, 32, 128) && s->values[0] == -256);
+    CHECK(func_020244e8() && !duel_live_bytes(0));
+    *slot = (PcScriptSlot){0};
+    puts("EUR command wait 35, variable gates, two subroutine targets, slot replacement and RNG OK");
+    return 0;
+}
 static int check_scripts(const char *path, const char *invalid) {
     unsigned n, active = 0, parts = 0;
     CHECK(!duel_script_header(0) && !duel_script_data_load(invalid));
@@ -450,6 +506,7 @@ int main(int argc, char **argv) {
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     CHECK(!check_pool());
+    CHECK(!check_commands());
     CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
     printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
            "banks, portraits, timers and phases OK\n",
