@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { bytes = 180384, stream_size = 111760, edge_count = 3995, part_count = 336 };
+enum { bytes = 185304, stream_size = 111760, edge_count = 3995, part_count = 336 };
 static _Alignas(16) unsigned char duel_commands[stream_size];
 static struct {
     unsigned offset, word;
@@ -72,7 +72,8 @@ static int unpack(const unsigned char *buf) {
         }
     }
     if (used != part_count ||
-        end - p != 28 + sizeof lights + sizeof data_020c8e84 + sizeof data_020c9694 + 18*24)
+        end - p != 28 + sizeof lights + sizeof data_020c8e84 + sizeof data_020c9694 +
+                       sizeof data_020c7b44 + 18*24)
         return 0;
     unsigned offset = next(&p);
     if (offset > stream_size - 17 * 44 || offset % 4)
@@ -94,6 +95,11 @@ static int unpack(const unsigned char *buf) {
     p += sizeof data_020c8e84;
     memcpy(data_020c9694,p,sizeof data_020c9694);
     p += sizeof data_020c9694;
+    memcpy(data_020c7b44,p,sizeof data_020c7b44);
+    p += sizeof data_020c7b44;
+    for(int i=0;i<615;i++)
+        if(data_020c9694[i].id!=data_020c7b44[i].id)
+            return 0;
     if (!pc_load_attacks(p, end-p))
         return 0;
     if(data_020c8e84[56].id!=-1 || data_020c9694[614].id!=-1)
@@ -116,7 +122,7 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == 0x94215e11u;
+        ok = ~crc == 0x39cfed80u;
         if (ok && !loaded)
             ok = loaded = unpack(buf);
     }

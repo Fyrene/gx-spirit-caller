@@ -42,7 +42,8 @@ def write(path, buf, scripts, offsets, edges, ends, word, rom):
     # Card and camera rows are numeric records. Words at the end of
     # some rows resemble addresses, but the game reads component bytes.
     for address, count, stride, padding in ((0x020c8e84, 56, 36, 8),
-                                           (0x020c9694, 614, 24, 4)):
+                                           (0x020c9694, 614, 24, 4),
+                                           (0x020c7b44, 614, 8, 4)):
         sentinel = address + count * stride
         if (word(address - 4) != count or word(sentinel) != 65535 or
                 ends[address] != sentinel + stride + padding or
@@ -51,6 +52,10 @@ def write(path, buf, scripts, offsets, edges, ends, word, rom):
         keys = [word(a) & 65535 for a in range(address, sentinel, stride)]
         if keys != sorted(set(keys)):
             raise ValueError("Unsorted EUR card views")
+        if address == 0x020c9694:
+            model_keys = keys
+        elif address == 0x020c7b44 and keys != model_keys:
+            raise ValueError("Model and animation keys disagree")
         for site in range(address, sentinel + stride, 4):
             data += record(word(site))
     # Preserve the 24-byte rows. Resolve only the three timing references

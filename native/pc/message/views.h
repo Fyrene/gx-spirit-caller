@@ -22,3 +22,13 @@ const BoardView *func_ov002_022bddf0(int);
 const BoardPopup *func_ov002_022bde90(int);
 const BoardView *func_ov002_022b9420(BoardMessage *, int, int, int, int);
 const BoardPopup *func_ov002_022b94b8(BoardMessage *, int, int, int, int);
+typedef struct {
+    int16_t id;
+    uint8_t a, b, c, d;
+    uint16_t flags;
+} BoardAnimation;
+_Static_assert(sizeof(BoardAnimation) == 8, "card animation descriptor");
+extern BoardAnimation data_020c7b44[615];
+const BoardAnimation *func_ov002_022bdd54(int);
+const BoardAnimation *func_ov002_022b9388(int, int, int, int);
+int func_ov002_022b88c4(BoardMessage *, int, int, int, char *, int, int);

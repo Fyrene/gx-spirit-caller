@@ -57,3 +57,15 @@ const BoardPopup *func_ov002_022b94b8(BoardMessage *unused, int id, int fallback
         return row;
     return func_ov002_022bde90(0xfa7);
 }
+BoardAnimation data_020c7b44[615];
+extern int data_020c7b40;
+const BoardAnimation *func_ov002_022bdd54(int id) {
+    return lookup(func_0202bcb0(id), data_020c7b44, data_020c7b40, sizeof(BoardAnimation));
+}
+const BoardAnimation *func_ov002_022b9388(int id, int fallback, int side, int slot) {
+    id = model_id(id, side, slot);
+    const BoardAnimation *row = func_ov002_022bdd54(id);
+    if (!fallback || row)
+        return row;
+    return func_ov002_022bdd54(Card_IsMonster(id) ? 0xfe0 : 0x1362);
+}

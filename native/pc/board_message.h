@@ -9,7 +9,7 @@ typedef struct { char name[32]; int id, value; } BoardPath;
 enum { BOARD_ACTIVATION=58, BOARD_FRAME=59, BOARD_PRIMARY=67, BOARD_SECONDARY=68 };
 typedef struct {
     void *scripts[2];
-    int status[3];
+    int reservedHandles[2], tick;
     BoardPath paths[69];
     char slots[10][32];
     int ids[2][3];
