@@ -11,6 +11,9 @@
 #include "target_filter.h"
 #include "battle/target.h"
 #include "card_list.h"
+#include "game/ov002_selection.h"
+int func_ov002_02259a94(int,int,int);
+int func_ov002_02259ac0(int,int,int);
 void Ov002_ListCardsForBigEye(int,int,int);
 void Ov002_ListCardsForAncientTelescope(int,int,int);
 #include "battle/snapshot.h"
@@ -191,6 +194,17 @@ int check_duel_storage(void) {
             for (int j=0; j<limit; ++j)
                 VERIFY((data_ov002_022cdc88[j]&8191)==4200+j && data_ov002_022ce088[j]==13);
         }
+        int (*summon[])(int,int,int)={func_ov002_02259a94,func_ov002_02259ac0};
+        for (int action=0; action<2; ++action) {
+            int index=20+2*action+player;
+            d->records[index].id=4100+index;
+            d->selectionDone=1;
+            VERIFY(summon[action](player,4100+index,index)==1);
+            VERIFY(d->selectedCopy==index && d->selectedPlayer==player && d->selectionDone==0);
+            VERIFY(data_ov002_022cd300.index==index && data_ov002_022cd300.player==player);
+            VERIFY(data_ov002_022cd300.card==4100+index);
+        }
+        memset(&data_ov002_022cd300,0,sizeof data_ov002_022cd300);
         own->graveCount=3;
         own->grave[0].id=own->grave[2].id=4001;
         VERIFY(Ov002_CountInGraveWhere(player,is_test_card)==2);

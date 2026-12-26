@@ -109,3 +109,20 @@ for table, start, count in [('data/data_ov002_022cad34',0x022cad34,391),
             overlay.refs.get(pos+4)!=addresses[fn]):
             raise ValueError((table,i,card,fn))
     print(f'EUR {table} {len(entries)}/{count}, {len(set(f for _,f in entries))} handlers')
+
+summons = Path('pc/list_support/summon.c').read_text()
+bindings = {'test_packed':'func_ov002_022598ec',
+            'pc_summon_without_index':'func_ov002_02259a40',
+            'summon_packed':'func_ov002_02259a68'}
+entries = re.findall(r'\{\s*(0x[0-9a-f]+), (\d+), (\w+), (\w+) \}',summons)
+if len(entries)!=27:
+    raise ValueError('Special summons')
+for i,(card,area,test,action) in enumerate(entries):
+    pos = 0x022c819c + 16*i
+    expected = [int(card,16),int(area),addresses[bindings.get(test,test)],
+                addresses[bindings.get(action,action)]]
+    for field,value in enumerate(expected):
+        p = pos + field*4
+        if word(overlay.data,p-overlay.base)!=value or (field>=2 and overlay.refs.get(p)!=value):
+            raise ValueError((i,field,hex(value)))
+print('EUR special summons 27/27 including 54 callbacks')

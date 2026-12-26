@@ -1,9 +1,8 @@
+#include "../list_support/summon.h"
 #include "game/ov002_duel.h"
 
-typedef struct { int id; int kind; int (*test)(int, int); int (*action)(int, unsigned int); } Entry;
 typedef struct { u32 id:13; u32 player:1; u32 rest:18; } Card;
 typedef struct { int pad[3]; unsigned count; Card cards[256]; u16 kinds[256]; } Output;
-extern Entry data_ov002_022c819c[];
 extern char data_ov002_022ce288[];
 
 extern Output data_ov002_022cdc78;
@@ -12,7 +11,6 @@ extern void *Ov002_GetCardWord(int player, int kind, int extra);
 extern int Ov002_GetRawCardIdAt(int player, int kind, int extra);
 extern u32 Ov002_CountCardsInArea(u32 side, int kind);
 extern int func_ov002_021fd81c(u32 packed, u16 value, int extra);
-extern int func_ov002_02259a40(int a, unsigned int b);
 void func_ov002_02259b4c(int player, int unused, int kind) {
     (void)unused;
     int list[32];
@@ -61,7 +59,7 @@ void func_ov002_02259b4c(int player, int unused, int kind) {
                 data_ov002_022cdc78.count += data_ov002_022cdc78.count<255;
             } else {
                 int id=data_ov002_022c819c[index].id;
-                if(data_ov002_022c819c[index].action != func_ov002_02259a40) {
+                if(data_ov002_022c819c[index].action != pc_summon_without_index) {
                     int j;
                     for(j=Ov002_CountCardsInArea(player,kind)-1;j>=0;j--) {
                         if(id==Ov002_GetRawCardIdAt(player,kind,j)) {

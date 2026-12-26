@@ -164,3 +164,30 @@ frame_units += func_ov002_0223ba60 list_support/func_ov002_0223c72c
 frame_units += func_ov002_02259a40 func_ov002_0223b6ec
 frame_units += list_support/func_ov002_0223b864 func_ov002_021e7918
 frame_units += Card_IsFusionSubstitute func_0202f620
+
+# Special summons
+frame_units += list_support/summon list_support/func_ov002_02259ee8
+frame_units += Card_IsNinja list_support/Ov002_CanChangeControl
+frame_units += list_support/func_ov002_021c2330 list_support/func_ov002_02259a94
+frame_units += list_support/func_ov002_02259ac0 func_ov002_022598ec
+frame_units += list_support/func_ov002_02259914 func_ov002_02259990
+frame_units += func_ov002_022599e8 func_ov002_02259a68
+frame_units += func_ov002_02259aec
+
+# Summon checks
+frame_units += Ov002_FindInExtraDeckById list_support/func_ov002_0226f4dc
+frame_units += func_ov002_0226d6f4 func_ov002_0226d784
+frame_units += func_ov002_0226d864 func_ov002_0226d95c
+frame_units += list_support/func_ov002_0226d9e4 func_ov002_0226daec
+frame_units += list_support/func_ov002_0226db7c func_ov002_0226dbb0
+frame_units += func_ov002_0226dd10 func_ov002_0226de80
+frame_units += func_ov002_0226df10 func_ov002_0226df90
+frame_units += func_ov002_0226e038 func_ov002_0226e0ec
+frame_units += list_support/func_ov002_0226e580 list_support/func_ov002_0226e6e0
+
+frame_units += Ov002_GetSlotAttribute func_ov002_021b1200 func_ov002_021bbd54
+frame_units += func_ov002_0226d814 func_ov002_022705f8 func_ov002_022707b8
+frame_units += func_ov002_02270ba0 func_ov002_02270ca8 func_ov002_02271608
+frame_units += func_ov002_022717f8 list_support/func_ov002_0227548c
+frame_units += func_ov002_02275860 func_ov002_02275938.legacy_sp3 func_ov002_02275a14
+frame_units += func_0202f164 func_ov002_021c23ac
