@@ -40,3 +40,17 @@ for i,(key,name) in enumerate(bindings):
     if key!=name or overlay.refs.get(pos)!=int(key,16) or word(overlay.data,pos-overlay.base)!=int(key,16):
         raise ValueError((pos,key,name))
 print('EUR standby filters 2/2')
+
+end = Path('pc/end_tables.c').read_text()
+wrappers = dict(re.findall(r'static int (call_\w+)\(int player\) \{ .*?return func_ov002_([0-9a-f]+)\(',end))
+for base,count in [(0x022c841c,42),(0x022c8390,35),(0x022c8354,5)]:
+    block=end.split(f'data_ov002_{base:08x}[] = {{',1)[1].split('}',1)[0]
+    handlers=[x.strip() for x in block.split(',') if x.strip()]
+    if len(handlers)!=count:
+        raise ValueError((hex(base),len(handlers)))
+    for i,handler in enumerate(handlers):
+        value=int(wrappers.get(handler,handler.removeprefix('func_ov002_')),16)
+        pos=base+4*i
+        if overlay.refs.get(pos)!=value or word(overlay.data,pos-overlay.base)!=value:
+            raise ValueError((hex(pos),handler))
+print('EUR end phase lists 82/82')

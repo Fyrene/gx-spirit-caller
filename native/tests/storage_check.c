@@ -39,7 +39,10 @@ extern void Ov002_PutOnTopOfDeck(int,const int *);
 extern unsigned char data_ov002_022cf17c[],data_ov002_022cf180[];
 extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd744[];
 #define VERIFY(x) do { if (!(x)) return __LINE__; } while (0)
+#include "end_countdown.inc"
 int check_duel_storage(void) {
+    int countdown_error=check_countdowns();
+    if (countdown_error) return countdown_error;
     unsigned char src[12]={0,1,2,3,4,5,6,7,8,9,10,11},dst[14];
     for (int n=0;n<=10;n++) {
         memset(dst,0xff,sizeof dst);
