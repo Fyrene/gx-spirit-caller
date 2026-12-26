@@ -38,6 +38,11 @@ _Noreturn void pc_bad_effect_id(const char *resolver, unsigned id) {
     abort();
 }
 
+_Noreturn void pc_bad_target(const char *field, unsigned value) {
+    fprintf(stderr, "Invalid trigger %s (%u)\n", field, value);
+    abort();
+}
+
 /* 02257c54 and 02257ca8 use the same two trigger arguments, but a
    different column of the EUR card table. Missing records are allowed
    by the game. A present record without a ported callback must stop. */

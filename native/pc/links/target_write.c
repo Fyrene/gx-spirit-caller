@@ -1,0 +1,33 @@
+/* EUR 0223dad0 and 0223db04. The original one-element view of the
+ * variable output overlaps the five slots, overflow cursor and value.
+ * Use the object representation to keep the 24-byte record intact. */
+#include "trigger_actions.h"
+#include <stddef.h>
+#include <string.h>
+
+enum { start = offsetof(PcTrigger, target_slots), limit = (sizeof(PcTrigger) - start) / sizeof(u16) };
+_Static_assert(start == 8 && limit == 8 && sizeof(PcTrigger) == 24, "EUR target range");
+
+void func_ov002_0223dad0(PcTrigger *self, u16 value) {
+    unsigned index = self->target_base;
+    if (index >= limit) {
+        pc_bad_target("result cursor", index);
+    }
+    self->target_base = index + 1;
+    memcpy((unsigned char *)self + start + index * sizeof value, &value, sizeof value);
+}
+
+void func_ov002_0223db04(PcTrigger *self, unsigned side, unsigned slot) {
+    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Player *player = &d->players[side & 1];
+    if (slot >= sizeof player->slots / sizeof player->slots[0]) {
+        pc_bad_target("target slot", slot);
+    }
+    const Ov002CardWord *card = &player->slots[slot].card;
+    unsigned copy = card->index * 2u + card->player;
+    if (copy >= sizeof d->records / sizeof d->records[0]) {
+        pc_bad_target("target copy", copy);
+    }
+    u16 entry = (side & 1) | (slot << 1) | (copy << 5) | (d->records[copy].count << 14);
+    func_ov002_0223dad0(self, entry);
+}

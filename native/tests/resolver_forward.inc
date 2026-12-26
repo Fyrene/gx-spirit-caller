@@ -19,6 +19,7 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "resolver_equipment.inc"
 #include "resolver_fusion.inc"
 #include "resolver_ritual.inc"
+#include "target_write.inc"
 #include "chain_phases.inc"
 
 int check_resolver_forward(void) {
@@ -248,6 +249,7 @@ int check_resolver_forward(void) {
             REQUIRE(q->entries[0].kind == 2 && q->entries[0].id == 14);
         }
     }
+    REQUIRE(!check_target_write());
     REQUIRE(!check_slot_picker());
     gOv002_Battle = saved;
     *d = old_duel;

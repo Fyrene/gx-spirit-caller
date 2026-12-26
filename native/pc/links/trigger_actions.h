@@ -1,6 +1,10 @@
 #pragma once
 #include "duel_trigger.h"
 
+_Noreturn void pc_bad_target(const char *field, unsigned value);
+void Ov002_AddTarget(PcTrigger *, int, int);
+void func_ov002_0223dad0(PcTrigger *, u16);
+void func_ov002_0223db04(PcTrigger *, unsigned, unsigned);
 int Ov002_IsTargetStillThere(PcTrigger *, int, int *);
 int Ov002_TryChangePosition(PcTrigger *, int, int, int, int);
 int func_ov002_021f49d0(PcTrigger *);
