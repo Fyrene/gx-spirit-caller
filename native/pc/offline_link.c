@@ -42,3 +42,15 @@ int Link_IsConnected(void)
     }
     return 0;
 }
+
+/* The local game has no wireless signal. Radio modes need their own
+ * provider, as in Link_GetSignalStrength's original two-way dispatch. */
+int Link_GetSignalStrength(void)
+{
+    int mode = func_02032634();
+    if (mode == 1 || mode == 2) {
+        fprintf(stderr, "Wireless signal backend unavailable for mode %d\n", mode);
+        abort();
+    }
+    return 0;
+}

@@ -22,3 +22,8 @@ void func_ov002_022b3020(PcLifeHud *, int);
 void func_ov002_022b303c(PcLifeHud *, int);
 void func_ov002_022b31a4(PcLifeHud *);
 void func_ov002_022b35d8(PcLifeHud *, int, int);
+_Static_assert(offsetof(PcLifeHud,change)==0x4c && offsetof(PcLifeHud,slide)==0x1c,"life animation slots");
+void func_ov002_022b3fbc(PcLifeHud *,int);
+void func_ov002_022b4588(PcLifeHud *);
+void func_ov002_022b4df0(PcLifeHud *);
+void func_ov002_022b50a4(PcLifeHud *);

@@ -1392,6 +1392,7 @@ static int check_models(void) {
 #include "arrow.inc"
 #include "font.inc"
 #include "card_details.inc"
+#include "life_draw.inc"
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
@@ -1658,6 +1659,8 @@ int main(int argc, char **argv) {
     CHECK(!check_field_map());
     CHECK(!check_arrow());
     CHECK(!check_cursor());
+    CHECK(!check_hud_turn());
+    CHECK(!check_life_draw());
     for (unsigned budget = 0; budget <= 9; budget++)
         CHECK(!check_first_script(budget));
     puts("EUR opening: 67+12 script parts, 10 upload budgets and two updates each OK");
