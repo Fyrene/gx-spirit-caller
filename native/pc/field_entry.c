@@ -11,7 +11,7 @@ extern void duel_free(void *);
 extern int func_02037208(int,int,int,int);
 extern void func_ov002_0229a414(int), func_ov002_022a392c(int *);
 extern void func_ov002_022a3f44(void), func_ov002_022a51cc(void);
-extern char *data_ov002_022cbe10[];
+extern void *data_ov002_022cbe10[];
 extern void *data_ov002_022cbe28[6];
 extern char data_ov002_022cbf50[],data_ov002_022cbf68[],data_ov002_022cbfec[],data_ov002_022cc008[];
 extern unsigned char data_ov002_022d0f2c[],data_ov002_022d0fd4[],data_ov002_022d0fe4[];
@@ -55,7 +55,7 @@ static void banner(int index, int double_layer)
             n = snprintf(path,sizeof path,data_ov002_022cbf68,layer == 7 ? index : 1-index);
         else {
             if ((unsigned)index >= 6) abort();
-            n = snprintf(path,sizeof path,data_ov002_022cbf50,data_ov002_022cbe10[index]);
+            n = snprintf(path,sizeof path,data_ov002_022cbf50,(char *)data_ov002_022cbe10[index]);
         }
         if ((unsigned)n >= sizeof path) abort();
         void *file = duel_file_load(path,4,0);

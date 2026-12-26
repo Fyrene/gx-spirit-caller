@@ -136,9 +136,19 @@ frame_units += battle/Ov002_MoveSlotsByEffect Ov002_HasPiercingDamage
 frame_units += Ov002_CountActiveMonstersWithFlag18Of Ov002_GetSlotCardIdBeforeAliases
 frame_units += func_ov002_021c2568 func_0202f46c
 frame_units += func_ov002_021aa4a0 Ov002_CountInHandByType
-frame_units += Ov002_QueueSlotDeparture battle/Ov002_MarkLeavingSlots
+frame_units += state/Ov002_QueueSlotDeparture battle/Ov002_MarkLeavingSlots
 
 # Typed callbacks for the two short AI tables
 frame_units += battle/func_ov002_02291810 ov002_0229110c
 frame_units += battle/Ov002_AiUsesBeastSoulSwap battle/Ov002_AiUsesWildNaturesRelease
 frame_units += battle/Ov002_AiUsesSpiritualEarthArtKurogane battle/Ov002_AiUsesDeFusion
+
+# Original field and battle departures with a shared 32-bit event layout.
+frame_units += data_ov002_022cbe10 Ov002_QueueReverseDecks Ov002_QueueSetFieldSpell
+frame_units += state/Ov002_QueueSetDuelFlag state/Ov002_QueueSetPlayerFlag
+frame_units += state/func_ov002_021b2d4c state/func_ov002_021b3864 state/func_ov002_021fbf30
+frame_units += state/func_ov002_02256108 state/func_ov002_022537f8 state/func_ov002_02254efc
+frame_units += state/func_ov002_0228dbe4 state/func_ov002_021b0df8
+frame_units += Ov002_CanOpposingCardDestroySlot state/Ov002_QueueDependentDepartures state/func_ov002_021d9828 state/Ov002_SendBattleDestroyedMonster state/Ov002_QueueDestroyCardInBattleBuffer
+frame_units += func_ov002_02253928 func_ov002_021b36bc
+frame_units += state/func_ov002_021b4354 state/func_ov002_021d9778
