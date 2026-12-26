@@ -1447,6 +1447,7 @@ static int check_models(void) {
 
 #include "board_graphics.inc"
 #include "field_marks.inc"
+#include "field_setup.inc"
 #include "phase_buttons.inc"
 #include "panels.inc"
 #include "field_map.inc"
@@ -1725,6 +1726,7 @@ int main(int argc, char **argv) {
     CHECK(!check_card_input());
     CHECK(!check_board_graphics());
     CHECK(!check_field_marks());
+    CHECK(!check_field_setup());
     CHECK(!check_field_map());
     CHECK(!check_field_keys());
     CHECK(!check_result_draw());

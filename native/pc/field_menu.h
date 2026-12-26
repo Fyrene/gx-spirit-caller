@@ -6,9 +6,16 @@ typedef struct {
     int count, active, selected, timer;
 } PcFieldMarks;
 typedef int (*PcMarkSound)(int, int, int, int);
+typedef struct {
+    unsigned char cards[2][20];
+    unsigned short position;
+    short count;
+} PcFieldPile;
+_Static_assert(sizeof(PcFieldPile) == 44, "EUR two pile previews and count");
 /* Shared field state used by 0229ade0 and 022a8668. */
 typedef struct {
-    char pad0[0x3e0];
+    char zones[0x280];
+    PcFieldPile piles[2][4];
     struct {
         char nodes[0xa4];
         int count, base;

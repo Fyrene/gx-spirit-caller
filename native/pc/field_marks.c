@@ -8,7 +8,7 @@ extern unsigned short data_ov002_022d1a9c[];
 extern int func_ov002_022ae718(unsigned short *);
 extern void *func_ov002_021afb90(int);
 extern int Ov002_GetCardCopyAt(int, int, int);
-static void upload(const char *path, int tile, int palette, int extended) {
+void pc_upload_field_sprite(const char *path, int tile, int palette, int extended) {
     BackgroundLoad load;
     void *file = File_Load(path, 4, 0);
     GraphicsLoad_Init(&load);
@@ -23,7 +23,7 @@ static void upload(const char *path, int tile, int palette, int extended) {
 void func_ov002_022a7e00(PcFieldMarks *s, int a, int b, int c, int flag) {
     int value, i;
     if (!s->count)
-        upload(flag ? data_ov002_022cc2e0 : data_ov002_022cc2f8, 0xae80, -1, 1);
+        pc_upload_field_sprite(flag ? data_ov002_022cc2e0 : data_ov002_022cc2f8, 0xae80, -1, 1);
     if (flag) {
         s->selected = 0;
         s->count = s->count > c + 1 ? s->count : c + 1;
@@ -70,7 +70,7 @@ void func_ov002_022a7f54(PcFieldMarks *s, int a, int b, int c, int flag) {
     }
 }
 static void upload_chain(PcMarkSound sound) {
-    upload(data_ov002_022cc310, 0xb980, -1, 0);
+    pc_upload_field_sprite(data_ov002_022cc310, 0xb980, -1, 0);
     sound(0x36, -1, 0, 1);
 }
 void pc_chain_mark_add(PcFieldMenu *self, int side, int kind, int count, PcMarkSound sound) {
@@ -90,11 +90,11 @@ void pc_chain_mark_remove(PcFieldMenu *self, int count, PcMarkSound sound) {
 void func_ov002_022a822c(char *self) {
     (void)self;
     if (func_ov002_022ae718(data_ov002_022d1a9c))
-        upload(data_ov002_022cc32c, 0xb980, -1, 0);
+        pc_upload_field_sprite(data_ov002_022cc32c, 0xb980, -1, 0);
     else
-        upload(data_ov002_022cc348, 0xb980, 0x60, 0);
+        pc_upload_field_sprite(data_ov002_022cc348, 0xb980, 0x60, 0);
 }
 void func_ov002_022a8530(char *self) {
     (void)self;
-    upload(data_ov002_022cc364, 0xc980, -1, 0);
+    pc_upload_field_sprite(data_ov002_022cc364, 0xc980, -1, 0);
 }
