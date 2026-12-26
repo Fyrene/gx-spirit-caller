@@ -12,3 +12,4 @@ frame_units += func_ov002_021b0a30 func_ov002_021b0930 func_ov002_021b05d0 ov002
 frame_units += func_ov002_021ae754 func_ov002_021ae7a8 core_table
 frame_units += oam ScriptObject_Compare ScriptObject_ReadOperand
 frame_units += data_020c6878
+frame_units += matrix22

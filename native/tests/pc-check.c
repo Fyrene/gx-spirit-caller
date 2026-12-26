@@ -253,6 +253,7 @@ int main(void)
     check_materials();
     check_targets();
     check_control_sample();
+    check_video_layers();
     check_card_text();
     check_card_selection();
     check_requests();

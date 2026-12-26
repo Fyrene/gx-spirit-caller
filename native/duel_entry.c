@@ -10,7 +10,7 @@ extern int Duel_RunScene(void),scene_request_matches(int,int,int,unsigned);
 extern void *duel_alloc(int,int,int);
 extern int duel_live_bytes(unsigned);
 DuelCardTables *gCardData;
-int data_0219b2b8;
+extern int data_0219b2b8;
 
 void duel_flush(const void *p,unsigned n) {
     if (!p || !n) abort();

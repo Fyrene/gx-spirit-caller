@@ -6,7 +6,7 @@
 extern unsigned char gSave[],gSharedState[],data_02104cf8[],data_02104cb0[];
 extern int Duel_RunScene(void),scene_request_matches(int,int,int,unsigned),duel_live_bytes(unsigned);
 extern int Link_GetKind(void);
-int data_0219b2b8;
+extern int data_0219b2b8;
 #define REQUIRE(x) do { if(!(x)) {fprintf(stderr,"scene failure line %d\n",__LINE__);return 0;} }while(0)
 static void field(int off,unsigned value) {memcpy(gSharedState+off,&value,4);}
 static unsigned read_field(int off) {unsigned v;memcpy(&v,gSharedState+off,4);return v;}

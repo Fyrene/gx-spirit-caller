@@ -5,7 +5,7 @@ extern void func_ov002_022b36f0(void *,int,int);
 extern void func_ov002_022b32c8(void *,int,int);
 extern void func_ov002_022b3434(void *,int);
 extern void func_ov002_022b3448(void *,int);
-extern unsigned int func_02006194(void);
+extern unsigned int Touch_IsHeld(void);
 extern int func_ov002_021ca6f8(int player);
 extern int data_ov002_022cd73c[];
 extern unsigned short gKeys[];
@@ -24,7 +24,7 @@ void func_ov002_022b394c(PcLifeHud *self) {
         }
     }
     if (func_ov002_021ca6f8(data_ov002_022cd73c[1]) == 0) self->held=0;
-    else if (func_02006194()!=0 || gKeys[0x29]!=0) self->held=1;
+    else if (Touch_IsHeld()!=0 || gKeys[0x29]!=0) self->held=1;
     if (self->delay!=0) { self->delay--; return; }
     if (self->scale>128) {
         self->scale-=8;

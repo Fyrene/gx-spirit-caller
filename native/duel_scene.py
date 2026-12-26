@@ -57,6 +57,3 @@ static SceneService require_scene_service(SceneService fn,const char *name) {
     return fn;
 }
 '''+ '\n'.join(entries)+'\n'+src)
-    # The link dispatch switch consumes a single scalar, never a pointer.
-    link=(main/'func_02032634.c').read_text().replace('void *data_0219b2b8','int data_0219b2b8').replace('void *func_02032634','int func_02032634')
-    Path('build/link-kind.c').write_text(link)

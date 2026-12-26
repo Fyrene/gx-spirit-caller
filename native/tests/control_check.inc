@@ -26,3 +26,17 @@ static void check_control_sample(void)
     Touch_Init();
     CHECK(!Touch_IsHeld() && !Touch_IsPressedTwice());
 }
+
+static void check_video_layers(void)
+{
+    extern void *func_0201d4b4(int), *func_0201d530(int);
+    extern unsigned char host_obj_tiles[2][0x40000];
+    CHECK(!func_0201d4b4(4) && !func_0201d4b4(9) && !func_0201d530(10));
+    for (int layer=0;layer<4;layer++) {
+        CHECK(func_0201d4b4(layer) && func_0201d4b4(layer+5));
+        CHECK(func_0201d4b4(layer)!=func_0201d4b4(layer+5));
+        CHECK(func_0201d530(layer)!=func_0201d530(layer+5));
+    }
+    CHECK(func_0201d530(4)==host_obj_tiles[0]);
+    CHECK(func_0201d530(9)==host_obj_tiles[1]);
+}
