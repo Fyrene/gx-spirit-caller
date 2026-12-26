@@ -3,6 +3,29 @@ static int check_cells(void) {
     extern unsigned char host_oam[];
     extern int data_02191e30[2];
     int before = duel_live_bytes(0);
+    const char *names[] = {"Title/StartObj_F.LZncer", "Title/Uzu_E.LZncer"};
+    for (unsigned file = 0; file < 2; ++file) {
+        PcSpriteData bank = pc_sprite_cells(names[file]);
+        CHECK(bank.bytes >= 8);
+        unsigned n = bank.data[0] | bank.data[1] << 8;
+        CHECK(n == (file ? 44u : 4u));
+        PcCellParts cell;
+        CHECK(!pc_cell_parts(bank, n, &cell));
+        unsigned total = 0;
+        for (unsigned i = 0; i < n; ++i) {
+            CHECK(pc_cell_parts(bank, i, &cell));
+            total += cell.count;
+            if (cell.count) {
+                PcSpriteData truncated = bank;
+                truncated.bytes = (unsigned)(cell.data - bank.data) + cell.count * 6 - 1;
+                CHECK(!pc_cell_parts(truncated, i, &cell));
+            }
+        }
+        CHECK(total == (file ? 1537u : 13u));
+        printf("Title NCER %s cells %u parts %u\n", names[file], n, total);
+        Task_InvokeLocked(bank.file);
+        CHECK(duel_live_bytes(0) == before);
+    }
     PcObjSet input = {.cells = "map/Menu_Cursor.LZNCER",
                       .animations = "map/Menu_Cursor.LZNANR",
                       .picture = "map/Menu_Cursor.LZNCGR",

@@ -46,6 +46,13 @@ typedef struct {
     const unsigned char *data;
     unsigned bytes;
 } PcSpriteData;
+/* Borrowed NCER cell. The six-byte records belong to the loaded file.
+ * Drawing order, translation and per-engine limits belong to the caller. */
+typedef struct {
+    const unsigned char *data;
+    unsigned count;
+} PcCellParts;
+int pc_cell_parts(PcSpriteData cells, unsigned index, PcCellParts *out);
 PcSpriteData pc_sprite_colors(const char *name);
 PcSpriteData pc_sprite_picture(const char *);
 PcSpriteData pc_sprite_cells(const char *);

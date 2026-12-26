@@ -178,20 +178,36 @@ int func_020299c4(PcScriptSprite *o) {
     return 1;
 }
 
+/* NCER stores a byte offset from the end of the variable-stride table.
+ * Validate the whole table before resolving a single entry. */
+int pc_cell_parts(PcSpriteData cells, unsigned index, PcCellParts *out) {
+    if (!cells.data || cells.bytes < 8 || !out)
+        return 0;
+    unsigned stride = half(cells.data + 2) & 1 ? 16 : 8;
+    unsigned n = half(cells.data);
+    size_t records = word(cells.data + 4);
+    if (index >= n || records < 8 || records > cells.bytes ||
+        n > (cells.bytes - records) / stride)
+        return 0;
+    const u8 *entry = cells.data + records + stride * index;
+    size_t start = records + n * stride;
+    unsigned offset = word(entry + 4), count = half(entry);
+    if (offset > cells.bytes - start || count > (cells.bytes - start - offset) / 6)
+        return 0;
+    *out = (PcCellParts){cells.data + start + offset, count};
+    return 1;
+}
+
 /* SpriteList_AddAnimation with the non-affine arguments supplied by
  * 02029a88. The vertical test uses the original signed cell offset before
  * element translation. A cell contributes at most 32 parts in reverse. */
 static Sprite *add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int translate,
                      int origin_x, int origin_y) {
-    PcSpriteData cells = a->cells;
-    unsigned stride = half(cells.data + 2) & 1 ? 16 : 8;
-    unsigned n = half(cells.data);
-    size_t records = word(cells.data + 4);
-    if (index >= n)
+    PcCellParts cell;
+    if (!pc_cell_parts(a->cells, index, &cell))
         abort();
-    const u8 *entry = span(cells, records + stride * index, stride);
-    unsigned count = half(entry);
-    const u8 *parts = span(cells, records + n * stride + word(entry + 4), count * 6);
+    unsigned count = cell.count;
+    const u8 *parts = cell.data;
     if (count > 32)
         count = 32;
     int dx = 0, dy = 0;
