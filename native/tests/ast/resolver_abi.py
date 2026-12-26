@@ -75,6 +75,10 @@ def audit(target, names, chain):
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
     links/destroy
+    links/func_ov002_021f82b8 links/func_ov002_022423dc links/func_ov002_022410f0
+    links/func_ov002_02240ee4 func_ov002_02240efc func_ov002_02240f44
+    links/func_ov002_02240a10 links/func_ov002_022420ec links/func_ov002_02243508
+    links/func_ov002_021f8a14 links/func_ov002_021f9624
     links/func_ov002_02243d28
     func_ov002_0223fd74 func_ov002_02244e24 func_ov002_021fa0ec func_ov002_0220cdd4
     links/func_ov002_0223e1b4 links/func_ov002_02244cd8 links/func_ov002_0220898c
@@ -160,10 +164,10 @@ def audit(target, names, chain):
         raise ValueError((target, 'AI target score layout'))
     callers = selected | helpers
     needs = set().union(*(uses[obj] for obj in callers))
-    # DR01 contains four HERO Flash costs then three token arrays (2, 4 and 3 u32s).
+    # DR01 contains three fusion IDs, four HERO Flash costs and three token arrays.
     records = subprocess.check_output(['nm', '-g', '-P', base/'records.o'], text=True)
     layout = {s[0]: int(s[2], 16) for s in map(str.split, records.splitlines()) if s[1] == 'B'}
-    for suffix, offset in [('12c', 76), ('13c', 92), ('144', 100), ('154', 116), ('160', 128)]:
+    for suffix, offset in [('120', 64), ('12c', 76), ('13c', 92), ('144', 100), ('154', 116), ('160', 128)]:
         label = 'data_ov002_022be' + suffix
         if layout[label] != layout['duel_records'] + offset or label in bss:
             raise ValueError((target, label, 'unexpected record span'))

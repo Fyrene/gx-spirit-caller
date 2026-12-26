@@ -140,6 +140,12 @@ int check_resolver_forward(void) {
         {0x190a, 1}, {0x14dc, 3}, {0x1a98, 0}, {0x14e6, 0}, {0x1908, 0},
         {0x17ee, 1}, {0x183e, 0}, {0x1935, 0}, {0x1388, 1}, {0x12f3, 3},
         {0x1147, 1}, {0x1a58, 1}, {0x190a, 1}, {0x1295, 3}, {0x1936, 3},
+        {0x1a61, 2}, {0x16f9, 2}, {0x16c1, 1}, {0x1748, 3}, {0x14d7, 3},
+        {0x17da, 3}, {0x1a24, 2}, {0x1432, 0}, {0x18f8, 3}, {0x14e7, 2},
+        {0x1489, 1}, {0x162d, 0}, {0x18a3, 3}, {0x15f7, 0}, {0x1328, 0},
+        {0x1327, 0}, {0x140a, 0}, {0x12e7, 0}, {0x1430, 0}, {0x1623, 1},
+        {0x19af, 0}, {0x1aa2, 0}, {0x14a7, 0}, {0x18da, 0}, {0x15a5, 0},
+        {0x14be, 0}, {0x17a0, 0}, {0x14c2, 3}, {0x1b44, 2}, {0x133b, 2},
     };
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
@@ -185,7 +191,8 @@ int check_resolver_forward(void) {
                              i < total + 60 ? check_phase_cost(t, prev) :
                              i < total + 90 ? check_phase_list(t, prev, i - total - 60) :
                              i < total + 120 ? check_phase_slots(t, prev, i - total - 90) :
-                             check_phase_copy(t, prev, i - total - 120);
+                             i < total + 150 ? check_phase_copy(t, prev, i - total - 120) :
+                             check_phase_filter(t, prev, i - total - 150);
                 pc_swap_list_owner(old_owner);
                 if (failed) fprintf(stderr, "phase %04x side %u\n", id, side);
                 REQUIRE(!failed);
@@ -293,6 +300,7 @@ int check_resolver_forward(void) {
     puts("EUR 15 starts and 15 choices, hand costs, lists and repeated targets, both sides OK");
     puts("EUR 16 starts and 14 choices, slot filters, repeated picks and grave targets, both sides OK");
     puts("EUR 19 starts and 11 choices, spell copy, grave costs and repeated zone selection, both sides OK");
+    puts("EUR 14 starts and 16 choices, hand filters, zone filters and redirected targeting, both sides OK");
     return 0;
 }
 #undef REQUIRE

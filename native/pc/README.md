@@ -1468,8 +1468,14 @@ de Bubble Shuffle, trois zones distinctes avec Ojama King, la copie
 de Riryoku par Serial Spell et la restitution de son identifiant.
 Le test de Ra contrôle le coût de 7 999 points quand le joueur en a
 8 000. Ces cas isolés exercent des branches précises des effets.
-Le relevé statique couvre 100 débuts sur 125 et 55 choix sur 74.
-Sur 1 706 lignes, 1 586 ont les deux étapes couvertes ou absentes.
+Le sixième lot ajoute 14 débuts et 16 choix. Les filtres de la main
+lisent le propriétaire courant avec pc_list_owner. Pour le renvoi
+d’un sort, le test vérifie que le filtre utilise le maillon précédent
+puis que la carte active redevient propriétaire de la sélection.
+Deux autres essais contrôlent le choix de deux zones libres distinctes
+et celui de deux monstres alliés puis d’un adversaire.
+Le relevé statique couvre 114 débuts sur 125 et 71 choix sur 74.
+Sur 1 706 lignes, 1 662 ont les deux étapes couvertes ou absentes.
 Les autres débuts et choix provoquent toujours un arrêt explicite.
 Pour inventorier ces deux groupes, passer Start ou Choose à
 tests/ast/resolver_graph.py avec les objets de référence disponibles.

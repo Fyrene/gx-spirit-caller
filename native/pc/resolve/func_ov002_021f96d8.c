@@ -1,0 +1,40 @@
+#include "game/ov002_duel.h"
+
+struct St { u16 f0; u16 bit:1; u16 rest:15; u16 f4[4]; u16 fc; };
+struct State { char pad[0x5b4]; int step; };
+extern struct State data_ov002_022ce288;
+
+extern int data_ov002_022cd744[];
+
+extern void func_ov002_021ae400(int a, int b);
+#include "request/request.h"
+extern void func_ov002_022592ec(int arg0);
+extern int Ov002_IsTargetPicked(void);
+extern int Card_GetAttack(u32 id);
+extern int func_ov002_021f9624(int player, int kind, int idx);
+int func_ov002_021f96d8(struct St *p) {
+    switch (data_ov002_022ce288.step) {
+    case 0:
+        func_ov002_021ae400(p->bit, 0x3a);
+        if (data_ov002_022cd744[p->bit] == 1)
+            Ov002_AiPickTarget(p->bit, 2, func_ov002_021f9624);
+        else
+            func_ov002_022592ec(pc_request_reference(func_ov002_021f9624));
+        data_ov002_022ce288.step++;
+        return 0;
+    case 1:
+        if (Ov002_IsTargetPicked() != 0) {
+            int player = data_ov002_022cf16c.selectedPlayer;
+            int idx = data_ov002_022cf16c.selectedIndex;
+            func_ov002_021d7c40(player, idx);
+            p->fc = Card_GetAttack(data_ov002_022cf16c.players[(u32)player & 1].hand[idx].id);
+            return 1;
+        }
+        data_ov002_022ce288.step--;
+        return 0;
+    }
+    return 0;
+}
+
+#include "adapter.h"
+GX_TRIGGER(func_ov002_021f96d8)

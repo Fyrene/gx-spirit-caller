@@ -5,6 +5,8 @@ int func_ov002_0221beac(int, int, int);
 int func_ov002_022476e8(int, int, int);
 int func_ov002_022477a0(int, int, int);
 int func_ov002_022107b4(int, int, int);
+int func_ov002_021f9624(int, int, int);
+int func_ov002_021f8a14(int, int, int);
 int func_ov002_0221292c(int, int, int);
 int func_ov002_02213654(int, int, int);
 int func_ov002_02229dcc(int, int, int);
@@ -47,6 +49,8 @@ static const struct {
     TargetFilter filter;
 } filters[] = {
     {0x022107b4, 7, func_ov002_022107b4},
+    {0x021f9624, 7, func_ov002_021f9624},
+    {0x021f8a14, 7, func_ov002_021f8a14},
     {0x0221292c, 7, func_ov002_0221292c},
     {0x02213654, 7, func_ov002_02213654},
     {0x0221beac, 7, func_ov002_0221beac},
