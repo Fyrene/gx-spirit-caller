@@ -331,3 +331,4 @@ frame_units += SysWork_GetNextMapMark SysWork_GetWeekday SysWork_GetTimeSlot Sto
 frame_units += ov011_radar SpriteList_SetAffine SpriteList_MakeMatrix func_0208bf8c.legacy
 frame_units += ov011_player ov011_scroll ov011_time_bar Ov011_GetBarY Ov000_GetTimeBarHeight
 frame_units += Ov011_AnimatePeople ov011_view
+frame_units += scene_allocator Ov011_InitMap Ov000_ClearBackground Ov000_ClearBlockList Ov000_FreeBlockList

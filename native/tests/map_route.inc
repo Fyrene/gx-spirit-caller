@@ -1,4 +1,5 @@
 #include "game/ov011_core.h"
+#include "scene_allocator.h"
 extern int pc_create_map_finder(MapWork *);
 extern void Ov011_InitGrid(WalkGrid *, u32, u32);
 
@@ -27,7 +28,22 @@ static int follow_map_path(MapWork *map, Vec3 end) {
 static int check_grid(void) {
     int live = duel_live_bytes(0);
     MapWork *map = &data_ov011_021d4000.work;
-    REQUIRE(pc_map_tables_load());
+    REQUIRE(Ov011_InitMap() == 1);
+    REQUIRE(gOv000_Fade.step == 255 && Ov000_IsFadeOver() && !gOv000_Fade.out);
+    Ov000_FadeOut(0, 0);
+    REQUIRE(gOv000_Fade.step == 255 && Ov000_IsFadeOver() && gOv000_Fade.out);
+    Ov000_FadeIn(0, 0);
+    REQUIRE(gOv000_Screens.states[0].brightness == -16);
+    REQUIRE(map->highlight == 255 && map->playerArea == AREA_CENTRE && !map->path);
+    REQUIRE(map->playerX == FX(gOv011_IslandPositions[0].x) && map->playerY == FX(gOv011_IslandPositions[0].y));
+    REQUIRE(map->scroll.y == FX(25) && REG_VIEWPORT == 0xbfff0000u && !(REG_POWCNT1 & LCD_SWAP));
+    REQUIRE((REG_DISPCNT & SPRITE_MAPPING_MASK) == SPRITE_MAPPING_1D_128K);
+    REQUIRE((REG_DB_DISPCNT & SPRITE_MAPPING_MASK) == SPRITE_MAPPING_1D_128K);
+    void *allocation = scene_allocate(&gOv011_Allocator, 32);
+    REQUIRE(allocation && map->allocator.alignment == 4);
+    scene_release(&map->allocator, allocation);
+    SpriteList_Free(ENGINE_MAIN);
+    SpriteList_Free(ENGINE_SUB);
     REQUIRE(!card_overlay_data(11, 0xa29f, map, 2));
     REQUIRE(!card_overlay_data(24, 0, map, 1));
     Ov011_ClearPeople();

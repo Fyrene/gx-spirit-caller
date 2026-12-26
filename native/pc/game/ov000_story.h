@@ -114,6 +114,12 @@ typedef struct {
     u32 outside : 5, : 21;          /* the planes that are seen outside the windows */
 } ScreenState;                      /* 0x2c bytes */
 /* The fade of both screens */
+/* EUR _s32_div_f branches to .L_1f8 when r1 is zero, leaving the
+ * numerator in r0. Ov011_InitMap requests just such a one-update fade. */
+static inline int pc_fade_step(int frames) {
+    int numerator = (frames >> 1) + 255;
+    return frames ? numerator / frames : numerator;
+}
 typedef struct {
     u32 left : 8;                   /* 255 to 0 */
     u32 out : 2;

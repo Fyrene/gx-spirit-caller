@@ -20,6 +20,18 @@ recherche de chemin dans cinq grilles. Le lien entre la fin de ce
 script et la sortie de carte GXS1 reste à réaliser dans la fenêtre.
 Les branches absentes du répartiteur de commandes arrêtent le programme.
 
+Le test de carte lance Ov011_InitMap. Le lecteur C ouvre directement
+les tables de l’overlay 11 dans la ROM. Les 13 lieux, les 41 choix de
+fond, les six cartes tactiles et les coordonnées des 20 trajets entre
+zones sont comparés à une lecture indépendante. Le déplacement du joueur,
+le défilement et le coût horaire sont exercés sur ces trajets et dans les
+cinq zones. Les durées mesurées sont comparées entre Linux et Wine.
+Elles n’ont pas été synchronisées à une capture de déplacement sur DS.
+Le test du radar observe la demande de changement de hauteur du son,
+sans sortie audio. L’ouverture complète d’une vue dépend de la seconde
+étape Ov011_StartMap. L’entrée directe dans une zone reste regroupée
+avec Ov011_OpenView dans pc/ov011_view.c.
+
 L’audit compile les unités des overlays 0 et 11 séparément et écrit
 les diagnostics dans build/story-audit. Les fichiers .objects et .tsv
 distinguent les objets accessibles et les références sans fournisseur.
