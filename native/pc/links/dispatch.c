@@ -1,4 +1,5 @@
 #include "dispatch.h"
+#include "trigger_actions.h"
 #include "summon.h"
 #include "effects/effects.h"
 #include <stdlib.h>
@@ -26,6 +27,8 @@ int pc_chain_dispatch(PcTrigger *card, PcTrigger *previous, int second) {
     if (!second) {
         if (e->start == Start_None)
             return 1;
+        if (e->start == Start_func_ov002_021f49d0)
+            return func_ov002_021f49d0(card);
         if (e->start == Start_func_ov002_021f4a84)
             return func_ov002_021f4a84(card, previous);
         if (e->start == Start_func_ov002_021f634c)
@@ -61,6 +64,14 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
     const PcEffect *e = func_ov002_02257464(card);
     if (!e || e->resolve == Resolve_None)
         return 0;
+    switch (e->resolve) {
+    case Resolve_Ov002_ResolveCounterCleaner: return Ov002_ResolveCounterCleaner(card);
+    case Resolve_Ov002_ResolveEternalDread: return Ov002_ResolveEternalDread(card);
+    case Resolve_Ov002_ResolveFeatherShot: return Ov002_ResolveFeatherShot(card);
+    case Resolve_func_ov002_0221af10: return func_ov002_0221af10(card);
+    case Resolve_func_ov002_02227ce8: return func_ov002_02227ce8(card);
+    default: break;
+    }
     if (e->resolve == Resolve_func_ov002_02212c64)
         return func_ov002_02212c64(card);
     if (e->resolve == Resolve_func_ov002_02218068)

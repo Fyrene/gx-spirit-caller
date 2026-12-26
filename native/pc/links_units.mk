@@ -72,3 +72,5 @@ frame_units += links/reply links/continue_reply links/reaction
 include pc/replies_units.mk
 frame_units += links/inbox links/poll Ov002_ReceiveCommand func_ov002_0227aa50
 frame_units += links/summon links/activation_ai func_ov002_0227adb8
+frame_units += links/trigger_actions links/Ov002_ResolveCounterCleaner links/Ov002_ResolveEternalDread
+frame_units += links/Ov002_ResolveFeatherShot links/func_ov002_0221af10 links/func_ov002_02227ce8

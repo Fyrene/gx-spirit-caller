@@ -2,6 +2,7 @@
  * binding with 021e3dac. Original effect ordering is significant. */
 #include "chain.h"
 #include "list_owner.h"
+#include "links/trigger_actions.h"
 #include <stdlib.h>
 struct node; struct Node; struct Self; struct Ov002Self2; struct Card;
 extern int data_ov002_022cd73c[];
@@ -68,7 +69,6 @@ struct Card;
 extern int func_ov002_021fd928(struct Card *card);
 extern int func_ov002_021feb08(struct Self *self);
 extern unsigned short Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern u16 data_ov002_022ce720[];
 extern void func_ov002_0223e080(struct Node *self, int index);
 extern void func_ov002_02256f38(int card);
 extern int func_ov002_0225702c(void);
@@ -129,7 +129,7 @@ int pc_resolve_chain(LegacyEvents *events, PcChain *chain) {
    loc=Ov002_GetTargetSlot((struct node *)r,events->target);
    side=(u8)loc; index=(u8)((u16)loc>>8);
    j=events->target;
-   if (index<=4 && pc_target_present(duel,r,j,&loc,data_ov002_022ce720)) {
+   if (index<=4 && Ov002_IsTargetStillThere(r,j,&loc)) {
     id=Ov002_GetSlotCardId(side,index);
     if (pc_target_fits(r,side,index)) {
      if (events->attempt==0) {
