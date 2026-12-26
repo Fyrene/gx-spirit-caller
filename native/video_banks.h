@@ -15,7 +15,21 @@ static void banks(unsigned mask,unsigned allowed,unsigned mode,int sequential) {
 }
 void GX_SetBankForLCDC(int n) { banks(n,511,0,0); }
 void GX_SetBankForBG(int n) { banks(n,127,1,1); }
-void GX_SetBankForBGExtPltt(int n) { banks(n,112,4,1); }
+void GX_SetBankForBGExtPltt(int n) {
+#ifdef GX_DIRECT
+    if (n!=0 && n!=16 && n!=32 && n!=64 && n!=96) abort();
+    for (unsigned i=4;i<=6;i++)
+        if ((*control(i)&0x87)==0x84 && !(n&(1u<<i)))
+            *control(i)=0x80;
+    if (n) host_io[3]|=64;
+    else host_io[3]&=~64u;
+    // G always represents slots 2 and 3 even when F belongs to another owner.
+    banks(n&48,48,4,0);
+    if (n&64) *control(6)=0x8c;
+#else
+    banks(n,112,4,1);
+#endif
+}
 void GX_SetBankForOBJ(int n) { banks(n,115,2,1); }
 void GX_SetBankForOBJExtPltt(int n) { banks(n,96,5,0); }
 void GX_SetBankForSubBG(int n) { banks(n&4,4,4,0); banks(n&~4,384,1,0); }

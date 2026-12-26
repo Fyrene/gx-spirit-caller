@@ -202,3 +202,32 @@ void pc_reset_camera_banks(void) {
     GXS_SetGraphicsMode(0);
 }
 #endif
+
+#ifdef GX_DIRECT
+static unsigned loading_bg;
+unsigned func_0208cc08(void) {
+    unsigned mask=0;
+    for(unsigned i=4;i<=6;i++)
+        if ((*control(i)&0x87)==0x84) mask|=1u<<i;
+    return mask;
+}
+void GX_BeginLoadBGExtPltt(void) {
+    if (loading_bg) abort();
+    loading_bg=func_0208cc08();
+    if (!loading_bg) abort();
+    host_io[3]&=~64u;
+    GX_SetBankForLCDC(loading_bg);
+}
+void GX_LoadBGExtPltt(const void *src,unsigned offset,unsigned bytes) {
+    if (!loading_bg) abort();
+    unsigned base=loading_bg==16?0x80000:0x90000;
+    unsigned first=loading_bg==64?0x4000:0;
+    unsigned length=(loading_bg==32 || loading_bg==64)?0x4000:0x8000;
+    MIi_CpuCopyFast(src,range(host_vram+base+first,length,offset-first,bytes),bytes);
+}
+void GX_EndLoadBGExtPltt(void) {
+    if (!loading_bg) abort();
+    GX_SetBankForBGExtPltt(loading_bg);
+    loading_bg=0;
+}
+#endif

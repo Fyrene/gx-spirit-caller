@@ -1669,6 +1669,7 @@ int main(int argc, char **argv) {
         CHECK(!check_first_script(budget));
     puts("EUR opening: 67+12 script parts, 10 upload budgets and two updates each OK");
     CHECK(!check_bg_pool());
+    CHECK(!check_bg_draw());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());
