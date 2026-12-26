@@ -1,4 +1,8 @@
 #include "../pc/sprite_list.h"
+#include "game/scene2d.h"
+void test_sprite_write(int engine,int slot,unsigned attr) {
+    SpriteList_Add(engine,slot)->attr01=attr;
+}
 #include "../pc/resources.h"
 #include <stdio.h>
 #include <string.h>
@@ -25,10 +29,11 @@ int check_pools(void) {
             unsigned char *dest = host_oam + (engine - 1) * 1024;
             EXPECT(data_02103d6c[engine - 1]);
             for (int i = 0; i < 128; i++) {
-                PcSpriteNode *n = SpriteList_Add(engine, i % 32);
+                Sprite *n = SpriteList_Add(engine, i % 32);
                 EXPECT(n);
-                n->lo = engine * 10000 + i;
-                n->hi = 0x12340000 + i;
+                n->attr01 = engine * 10000 + i;
+                n->attr2 = i;
+                n->affine = 0x1234;
             }
             EXPECT(!SpriteList_Add(engine, 0));
             SpriteList_Send(engine);

@@ -269,10 +269,10 @@ for name, module, prefix, count in (
         ("create", "Script_CreateObjects", "int Script_CreateObjects(", 7),
         ("release", "ScriptPlayer_Update", "int Script_Close(", 7),
         ("finish", "ScriptPlayer_Update", "int Script_Close(", 7),
-        ("update", "Script_UpdateAll", "int Script_UpdateAll(", 6),
+        ("update", "Script_UpdateAll", "int Script_UpdateAll(", 7),
         ("draw", "Script_DrawAll", "int Script_DrawAll(", 6)):
     body = (source / (module + ".c")).read_text().split(prefix,1)[1].split("\n}",1)[0]
-    calls = re.findall(r'\b(func_020[0-9a-f]{5})\(', body)
+    calls = re.findall(r'\b(func_020[0-9a-f]{5}|ScriptObject_RunCommand)\(', body)
     calls = [f for f in calls if f not in ("func_020211a4","func_0202142c")]
     if name=="draw":
         calls = calls[2:-2]
@@ -281,7 +281,7 @@ for name, module, prefix, count in (
     elif name=="finish":
         calls = calls[7:]
     table = re.search(r'\.'+name+r'\s*=\s*\{([^}]+)\}',bindings).group(1)
-    actual = re.findall(r'func_020[0-9a-f]{5}|NULL',table)
+    actual = [entry.strip() for entry in table.rstrip().rstrip(',').split(',')]
     if len(calls)!=count or actual != ["NULL"]*(7-count)+calls:
         raise ValueError((name,calls,actual))
 if not re.search(r"\.shutdown\s*=\s*func_02023188", bindings) or "func_02023188();" not in (source / "ScriptPlayer_Finish.c").read_text():
@@ -306,3 +306,7 @@ for i, slot in enumerate((0,3,4,3,0,2,1)):
             f'from:0x{pos:08x} kind:load to:0x{address:08x} module:main' not in relocs):
         raise ValueError(('texture reference',i))
 print('EUR texture slots 5/5 and search references 7/7')
+
+if word(image,0x0201e7e0-base)!=0xe12fff1e:
+    raise ValueError("0201e7e0 is not a return-only hook in this image")
+print("EUR sprite hook 0201e7e0 BX LR verified")

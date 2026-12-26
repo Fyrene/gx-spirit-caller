@@ -259,8 +259,9 @@ static void check_transfers(void) {
     Task_InvokeLocked(scratch);
     CHECK(check_pools());
     SpriteList_Create(3);
-    SpriteList_Add(1,0)->lo=1234;
-    SpriteList_Add(2,31)->lo=5678;
+    extern void test_sprite_write(int,int,unsigned);
+    test_sprite_write(1,0,1234);
+    test_sprite_write(2,31,5678);
     ScriptPlayer_SetOption(0,0);
     CHECK(func_02028754());
     ScriptPlayer_SetOption(0,1);

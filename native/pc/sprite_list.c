@@ -5,6 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdatomic.h>
+#include "game/scene2d.h"
+typedef struct {
+    Sprite sprite;
+    int16_t next, pad;
+} PcSpriteNode;
 typedef struct {
     uint32_t output[128][2];
     PcSpriteNode nodes[128];
@@ -65,12 +70,12 @@ void SpriteList_LinkEntry(int index, int slot, int which) {
     p->nodes[index].next = p->slots[slot];
     p->slots[slot] = index;
 }
-PcSpriteNode *SpriteList_Add(int which, int slot) {
+Sprite *SpriteList_Add(int which, int slot) {
     SpritePool *p = pool(which);
     if (p->head >= 128)
         return NULL;
     SpriteList_LinkEntry(p->head, slot, which);
-    return &p->nodes[p->head++];
+    return &p->nodes[p->head++].sprite;
 }
 void SpriteList_Send(int which) {
     SpritePool *p = pool(which);

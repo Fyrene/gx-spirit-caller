@@ -603,6 +603,7 @@ static int check_screen_scripts(void) {
     return 0;
 }
 #include "script_bg.inc"
+#include "script_sprite.inc"
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -1672,6 +1673,7 @@ int main(int argc, char **argv) {
     CHECK(!check_bg_draw());
     CHECK(!check_bg_input());
     CHECK(!check_bg_commands(&model_pools));
+    CHECK(!check_sprite_commands_pool());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());
