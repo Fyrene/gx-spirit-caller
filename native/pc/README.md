@@ -1462,8 +1462,14 @@ et leur ordre de sortie. Le quatrième lot ajoute 16 débuts et 14 choix.
 Riryoku sélectionne deux monstres actifs de camps opposés. Le test
 contrôle les numéros de copie et le rejet du doublon. Water Dragon
 désigne deux Hydrogeddon puis un Oxygeddon dans le cimetière.
-Le relevé statique couvre 81 débuts sur 125 et 44 choix sur 74.
-Sur 1 706 lignes, 1 519 ont les deux étapes couvertes ou absentes.
+Le cinquième lot ajoute 19 débuts et 11 choix. Les essais vérifient
+les quatre coûts de HERO Flash dans l’ordre EUR, les deux sélections
+de Bubble Shuffle, trois zones distinctes avec Ojama King, la copie
+de Riryoku par Serial Spell et la restitution de son identifiant.
+Le test de Ra contrôle le coût de 7 999 points quand le joueur en a
+8 000. Ces cas isolés exercent des branches précises des effets.
+Le relevé statique couvre 100 débuts sur 125 et 55 choix sur 74.
+Sur 1 706 lignes, 1 586 ont les deux étapes couvertes ou absentes.
 Les autres débuts et choix provoquent toujours un arrêt explicite.
 Pour inventorier ces deux groupes, passer Start ou Choose à
 tests/ast/resolver_graph.py avec les objets de référence disponibles.

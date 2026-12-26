@@ -75,6 +75,7 @@ frame_units += links/trigger_actions links/Ov002_ResolveCounterCleaner links/Ov0
 frame_units += links/Ov002_ResolveFeatherShot links/func_ov002_0221af10 links/func_ov002_02227ce8
 frame_units += links/destroy
 frame_units += links/destroy_slot Ov002_TryDestroySlot func_ov002_0220e518
+frame_units += links/func_ov002_02243d28
 frame_units += func_ov002_0223fd74 func_ov002_02244e24 func_ov002_021fa0ec func_ov002_0220cdd4
 frame_units += links/func_ov002_0223e1b4 links/func_ov002_02244cd8 links/func_ov002_0220898c
 frame_units += func_ov002_0226ae30 func_ov002_0226ae50 func_ov002_021ae70c func_ov002_0226aea8
