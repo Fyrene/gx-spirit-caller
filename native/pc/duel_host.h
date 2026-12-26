@@ -5,6 +5,7 @@
 
 int pc_read_handoff(const char *path);
 int pc_begin_duel(PcSoundDriver sound);
+unsigned pc_duel_stage(void);
 int pc_duel_step(unsigned buttons, int touched, int x, int y);
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word);
 int pc_finish_tick(void);

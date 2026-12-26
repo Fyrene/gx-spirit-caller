@@ -2,8 +2,8 @@
 
 ## Duel interactif Windows
 
-Le programme gx-duel.exe ouvre le premier duel depuis la capture privée
-effectuée à la sortie du pierre-feuille-ciseaux. Il affiche les deux
+Le programme gx-duel.exe ouvre le premier duel depuis une capture privée
+prise avant ou après le pierre-feuille-ciseaux. Il affiche les deux
 écrans 256 × 192 à l’échelle 2. La campagne, le son et la sauvegarde ne
 sont pas accessibles dans cette fenêtre. La comparaison avec la DS reste
 en cours. Les gestionnaires d’effets absents provoquent un arrêt explicite.
@@ -18,6 +18,38 @@ python3 -B tests/pack_handoff.py build/replay/native/build/duel-start.bin build/
 cd build
 wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin host.gxh
 ```
+
+Pour jouer le pierre-feuille-ciseaux, passer à la place de host.gxh
+le fichier privé local-request.bin (GXJ1, 452 octets). Ce dernier contient
+la demande locale de scène 52, le compteur courant et un extrait de
+sauvegarde incluant le nom et le deck du joueur. Le jeu lit le deck adverse
+dans la ROM et décide de l'ordre des joueurs. La partie ne démarre pas
+encore au titre. Les autres modes de duel restent hors du périmètre de GXJ1.
+
+Les commandes suivantes se lancent depuis native avec les ressources
+préparées. La première commande utilise l'oracle EUR indépendant de test
+pour produire la capture privée et les références. On peut la sauter si
+le répertoire existe déjà. L'exécutable Windows ne charge aucune image
+ni aucun historique d'entrées de l'oracle.
+
+```sh
+python3 -B tests/duel_pixels.py "$ROM" build/eur-pixels
+export WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar"
+export RESOURCE_DIR=build SHUFFLE_SETUP=build/eur-pixels/local-request.bin
+export GX_TEST_JANKEN=1 GX_EXPECT_REQUEST=eur-pixels/eur-entry.bin
+GX_JANKEN_SCREENS=host.raw make -f pc.mk test-entry >build/j-host.log 2>&1
+GX_JANKEN_SCREENS=win.raw make -f pc.mk test-entry-windows >build/j-win.log 2>&1
+cat build/j-host.log build/j-win.log >build/j-both.log
+python3 -B tests/compare_janken.py build/boot-oracle.log build/j-both.log build/eur-pixels build/host.raw build/win.raw
+make -f pc.mk test-window-keys
+unset GX_TEST_JANKEN GX_EXPECT_REQUEST SHUFFLE_SETUP
+```
+
+Le journal indépendant boot-oracle.log sert à comparer 16 champs par
+mise à jour. La comparaison d'images porte sur les 546 mises à jour
+43441 à 43986 incluses, hors chargement et plateau. Le test de la fenêtre
+utilise les messages clavier Win32. Le test C contrôle également les
+556 octets du passage au plateau et les deux cimetières après le combat.
 
 Le compilateur lit les unités C versionnées. Python prépare uniquement les
 ressources privées. Le fichier host.gxh (592 octets) réunit la capture

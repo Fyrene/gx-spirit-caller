@@ -21,6 +21,7 @@ extern int data_ov002_022ce950[];
 extern int Card_GetAttack(int), Card_GetDefence(int);
 #include "defeat.inc"
 #include "recruit.inc"
+#include "janken_route.inc"
 
 /* Recorded handoff from RPS, outside the game. Only button pulses after
  * startup. No command, AI response, seed correction or board edit. */
@@ -40,6 +41,18 @@ static int check_duel_entry(const char *path) {
     if (defeat && !held)
         fail_voice = 1;
     CHECK(pc_begin_duel(observer()));
+    const int request = getenv("GX_TEST_JANKEN") != NULL;
+    const int attacker = request ? 5019 : 4915, defender = request ? 4568 : 4060;
+    if (request) {
+        CHECK(!play_janken());
+        CHECK(gSharedState.firstPlayer == 0 && gSharedState.random == 43557);
+        if (getenv("GX_EXPECT_REQUEST")) {
+            FILE *reference = fopen(getenv("GX_EXPECT_REQUEST"), "rb");
+            unsigned char expected[556];
+            CHECK(reference && fread(expected, sizeof expected, 1, reference) == 1 && !fclose(reference));
+            CHECK(!memcmp(expected, (unsigned char *)&gSharedState + offsetof(SharedState, random), sizeof expected));
+        }
+    }
     CHECK(gSharedState.duelStep == 3);
     CHECK(data_02194340.users == 2 && data_ov002_022ce950[514] == 3);
     Ov002Duel *duel = &data_ov002_022cf16c;
@@ -63,6 +76,16 @@ static int check_duel_entry(const char *path) {
         if (next < sizeof inputs / sizeof inputs[0] && i == inputs[next].tick + delay)
             keys = inputs[next++].buttons;
         CHECK(!pc_duel_step(keys, 0, 0, 0));
+        if (getenv("GX_TEST_JANKEN") && (keys || i % 100 == 0)) {
+            Ov002Player *p = duel->players;
+            fprintf(stderr, "t %d k%u turn%u phase%u selection %d/%d action %d id%d hand", i, keys,
+                    duel->turnCount, duel->phase, duel->selectionKind, duel->selectionActive,
+                    duel->selectedAction, duel->selectedId);
+            for (unsigned j = 0; j < p->handCount; ++j)
+                fprintf(stderr, " %u", p->hand[j].id);
+            fprintf(stderr, " slots %u/%u grave %u/%u\n", p->slots[2].card.id,
+                    p[1].slots[2].card.id, p->graveCount, p[1].graveCount);
+        }
         CHECK(pc_geometry_front());
         const PcGeometryFrame *front = pc_geometry_front();
         size_t bad;
@@ -144,9 +167,9 @@ static int check_duel_entry(const char *path) {
             CHECK(duel->players[0].handCount == 5);
         if (!draw && duel->players[0].handCount == 6)
             draw = i;
-        if (draw && !summoned && monster == 4915 && duel->phase == 2)
+        if (draw && !summoned && monster == attacker && duel->phase == 2)
             summoned = i;
-        if (summoned && !ai && duel->turnCount == 1 && duel->turnPlayer == 1 && foe == 4060)
+        if (summoned && !ai && duel->turnCount == 1 && duel->turnPlayer == 1 && foe == defender)
             ai = i;
         if (ai && !returned && duel->turnCount == 2 && !duel->turnPlayer && !duel->phase)
             returned = i;
@@ -166,11 +189,17 @@ static int check_duel_entry(const char *path) {
     CHECK(formats == 0x76);
     printf("delay %d draw %d summon %d AI %d return %d target %d damage step %d resumed %d\n", delay,
            draw, summoned, ai, returned, target, hit, resolved);
-    printf("4915 base ATK %d vs 4060 base DEF %d, LP %d/%d\n", Card_GetAttack(4915),
-           Card_GetDefence(4060), duel->players[0].lifePoints, duel->players[1].lifePoints);
+    printf("%d base ATK %d vs %d base DEF %d, LP %d/%d\n", attacker, Card_GetAttack(attacker),
+           defender, Card_GetDefence(defender), duel->players[0].lifePoints, duel->players[1].lifePoints);
     CHECK(next == sizeof inputs / sizeof inputs[0] && draw == 354 + delay && resolved > hit &&
           hit > 2600 + delay);
-    CHECK(duel->players[0].slots[2].card.id == 4915 && duel->players[1].slots[2].card.id == 4060);
+    if (request) {
+        CHECK(duel->players[0].slots[2].card.id == 5019 && !duel->players[1].slots[2].card.id);
+        CHECK(duel->players[0].graveCount == 5 && duel->players[1].graveCount == 1);
+        CHECK(duel->players[1].grave[0].id == 4568);
+    } else {
+        CHECK(duel->players[0].slots[2].card.id == 4915 && duel->players[1].slots[2].card.id == 4060);
+    }
     CHECK(duel->players[0].lifePoints == 8000 && duel->players[1].lifePoints == 8000);
     if (defeat || getenv("GX_TEST_RECRUIT"))
         CHECK(!check_recruit(duel, delay));

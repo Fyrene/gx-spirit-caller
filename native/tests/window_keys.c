@@ -35,12 +35,14 @@ int main(int argc, char **argv) {
         return 2;
     int extended = getenv("GX_TEST_RECRUIT") != NULL;
     int defeat = getenv("GX_TEST_DEFEAT") != NULL;
-    if (defeat && extended)
+    int request = getenv("GX_TEST_JANKEN") != NULL;
+    if (defeat + extended + request > 1)
         return 2;
     char cmd[4096];
     int n = snprintf(cmd, sizeof cmd, "\"%s\" \"%s\" \"%s\" \"%s\" \"%s\" %u", argv[1], argv[2],
                      argv[3], argv[4], argv[5],
-                     defeat     ? 16500u
+                     request    ? 4300u
+                     : defeat   ? 16500u
                      : extended ? 8600u
                                 : 3500u);
     if (n < 0 || (size_t)n >= sizeof cmd)
@@ -80,6 +82,7 @@ int main(int argc, char **argv) {
                    : extended ? sizeof input / sizeof input[0]
                               : 15;
     unsigned finished = 0, handoff = 0;
+    unsigned opening = 0;
     int outcome = 0;
 
     int lost = 0, recruited = 0, returned = 0;
@@ -111,19 +114,33 @@ int main(int argc, char **argv) {
         if (sscanf(line, "handoff %u", &handoff) == 1)
             continue;
         unsigned tick, keys, turn, side, phase, hand, a, b, battle, action;
+        if (request && sscanf(line, "opening %u keys %u", &tick, &keys) == 2) {
+            if (down && keys) {
+                if (!post(&t, WM_KEYUP, down))
+                    return 6;
+                down = 0;
+            }
+            if (tick == 111 + 90 * opening) {
+                if (!post(&t, WM_KEYDOWN, 'Z'))
+                    return 7;
+                down = 'Z';
+                ++opening;
+            }
+            continue;
+        }
         if (sscanf(line,
                    "tick %u keys %u turn %u side %u phase %u hand %u field %u/%u battle %u action %u",
                    &tick, &keys, &turn, &side, &phase, &hand, &a, &b, &battle, &action) != 10)
             continue;
-        if (a == 4915 && !turn)
+        if (a == (request ? 5019u : 4915u) && !turn)
             summon = 1;
         if (summon && turn == 1 && side == 1)
             ai = 1;
-        if (ai && turn == 2 && !side && b == 4060)
+        if (ai && turn == 2 && !side && b == (request ? 4568u : 4060u))
             back = 1;
         if (back && phase == 3 && battle >= 6 && action == 11)
             hit = 1;
-        if (hit && battle == 1 && phase == 3)
+        if (hit && battle == 1 && phase == 3 && (!request || (a == 5019 && !b)))
             resume = 1;
         if (resume && turn == 5 && side && !a)
             lost = 1;
@@ -138,6 +155,8 @@ int main(int argc, char **argv) {
         }
         if (at < limit) {
             struct Pulse pulse = defeat && at >= common ? decline[at - common] : input[at];
+            if (request)
+                pulse.tick += 600;
             if (tick != pulse.tick)
                 continue;
             ++at;
@@ -153,6 +172,8 @@ int main(int argc, char **argv) {
     CloseHandle(child.hProcess);
     printf("window exit %lu pulses %zu summon %d AI %d return %d combat %d resume %d\n", code, at,
            summon, ai, back, hit, resume);
+    if (request && opening != 5)
+        return 8;
     if (extended)
         printf("lost %d recruited %d returned %d\n", lost, recruited, returned);
     if (defeat)

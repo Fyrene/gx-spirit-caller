@@ -1,4 +1,5 @@
 #include "script_sprite.h"
+#include "cell_set.h"
 #include "resources.h"
 #include "game/scene2d.h"
 #include <nitro/gx_load.h>
@@ -180,18 +181,21 @@ int func_020299c4(PcScriptSprite *o) {
 /* SpriteList_AddAnimation with the non-affine arguments supplied by
  * 02029a88. The vertical test uses the original signed cell offset before
  * element translation. A cell contributes at most 32 parts in reverse. */
-static void add_cell(PcScriptSprite *o, const PcCell *a) {
+static void add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int translate,
+                     int origin_x, int origin_y) {
     PcSpriteData cells = a->cells;
     unsigned stride = half(cells.data + 2) & 1 ? 16 : 8;
     unsigned n = half(cells.data);
     size_t records = word(cells.data + 4);
-    const u8 *entry = span(cells, records + stride * half(a->element), stride);
+    if (index >= n)
+        abort();
+    const u8 *entry = span(cells, records + stride * index, stride);
     unsigned count = half(entry);
     const u8 *parts = span(cells, records + n * stride + word(entry + 4), count * 6);
     if (count > 32)
         count = 32;
     int dx = 0, dy = 0;
-    if (a->type) {
+    if (translate && a->type) {
         int k = a->type == 2 ? 4 : 12;
         dx = (short)half(a->element + k);
         dy = (short)half(a->element + k + 2);
@@ -202,10 +206,10 @@ static void add_cell(PcScriptSprite *o, const PcCell *a) {
     unsigned palette = o->set.palette >> (o->set.palette >= 512 ? 9 : 5);
     while (count) {
         const u8 *part = parts + 6 * --count;
-        int y = (o->position.y >> 4) + (signed char)part[0];
+        int y = origin_y + (signed char)part[0];
         if (y <= -64 || y >= 192)
             continue;
-        int x = (o->position.x >> 4) + half(part + 2);
+        int x = origin_x + half(part + 2);
         Sprite *s = SpriteList_Add(engine, o->slot);
         if (!s)
             abort();
@@ -219,6 +223,109 @@ static void add_cell(PcScriptSprite *o, const PcCell *a) {
 int func_02029a88(PcScriptSprite *o) {
     for (unsigned i = 0; i < o->set.count; i++)
         if ((o->mask & (1u << i)) && o->animations[i])
-            add_cell(o, o->animations[i]);
+            add_cell(o, o->animations[i], half(o->animations[i]->element), 1,
+                     o->position.x >> 4, o->position.y >> 4);
     return 1;
+}
+
+/* The public animation is the first member. The SDK controller and its
+ * relocated sequence remain owned by the same reader as script sprites.
+ * A cell index never holds an address. */
+typedef struct {
+    CellAnimation view;
+    PcCell *player;
+} SceneCell;
+struct AnimationBank {
+    unsigned count;
+    SceneCell sprites[];
+};
+static void publish_cell(SceneCell *cell) {
+    PcCell *a = cell->player;
+    cell->view.cell = half(a->element);
+    cell->view.cellBank = (void *)a->cells.data;
+    cell->view.control = (AnimationControl){.frame = a->ctrl.cur, .backwards = a->ctrl.dir,
+        .active = a->ctrl.active, .time = a->ctrl.fc, .speed = a->ctrl.len,
+        .mode = a->ctrl.mode, .sequence = a->ctrl.seg};
+}
+
+void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimation **sprites,
+                      size_t capacity, int picture, int palette, int engine,
+                      const SpriteFiles *files, int extended, int palette_size, void **loaded) {
+    if ((engine != ENGINE_MAIN && engine != ENGINE_SUB) || !files->ncer || !files->nanr ||
+        picture < 0 || palette < 0 || palette_size < 0)
+        abort();
+    PcScriptSprite o = {.screen = engine == ENGINE_SUB};
+    o.set = (PcObjSet){.cells = files->ncer, .animations = files->nanr,
+                       .picture = files->ncgr, .tile = picture, .flags = extended != 0};
+    load_set(&o);
+    if (!o.animations[0])
+        abort();
+    unsigned count = half(o.animations[0]->sequences.data);
+    if (count > capacity)
+        abort();
+    AnimationBank *bank = Task_PostLocked(sizeof *bank + count * sizeof(SceneCell), _Alignof(AnimationBank), 0);
+    bank->count = count;
+    for (unsigned i = 0; i < count; ++i) {
+        SceneCell *cell = &bank->sprites[i];
+        *cell = (SceneCell){.player = o.animations[i]};
+        publish_cell(cell);
+        sprites[i] = &cell->view;
+    }
+    *animations = bank;
+    *cells = sprites[0]->cellBank;
+    loaded[0] = o.files[0];
+    loaded[1] = o.files[1];
+    if (files->nclr && palette_size) {
+        PcSpriteData colors = pc_sprite_colors(files->nclr);
+        if ((unsigned)palette_size > colors.bytes)
+            abort();
+        func_02029c80(&o, colors.data, palette, palette_size);
+        Task_InvokeLocked(colors.file);
+    }
+}
+void SpriteSet_Free(AnimationBank *bank, CellAnimation **sprites, void **loaded) {
+    for (unsigned i = 0; i < bank->count; ++i) {
+        if (sprites[i] != &bank->sprites[i].view)
+            abort();
+        Task_InvokeLocked(bank->sprites[i].player);
+        sprites[i] = NULL;
+    }
+    Task_InvokeLocked(bank);
+    for (int i = 0; i < 2; ++i) {
+        Task_InvokeLocked(loaded[i]);
+        loaded[i] = NULL;
+    }
+}
+void CellAnimation_SetFrame(CellAnimation *sprite, u16 frame) {
+    SceneCell *cell = (SceneCell *)sprite;
+    set_frame(cell->player, frame);
+    publish_cell(cell);
+}
+void CellAnimation_SetActive(CellAnimation *sprite, int active) {
+    SceneCell *cell = (SceneCell *)sprite;
+    cell->player->ctrl.active = active;
+    publish_cell(cell);
+}
+int CellAnimation_IsPlaying(CellAnimation *sprite) { return sprite->control.active; }
+void func_0207fce8(CellAnimation *sprite) {
+    SceneCell *cell = (SceneCell *)sprite;
+    NNS_G2dResetAnimCtrlState(&cell->player->ctrl);
+    cell->player->ctrl.active = 1;
+    apply(cell->player);
+    publish_cell(cell);
+}
+void NNS_G2dTickCellAnimation(CellAnimation *sprite, int time) {
+    SceneCell *cell = (SceneCell *)sprite;
+    if (NNS_G2dTickAnimCtrl(&cell->player->ctrl, time))
+        apply(cell->player);
+    publish_cell(cell);
+}
+void pc_submit_cell(int engine, CellAnimation *sprite, unsigned offset, const int position[2],
+                    int order, int priority, unsigned picture, unsigned palette) {
+    SceneCell *cell = (SceneCell *)sprite;
+    if ((engine != ENGINE_SUB && engine != ENGINE_MAIN) || offset > 65535)
+        abort();
+    PcScriptSprite o = {.screen = engine == ENGINE_SUB, .slot = order, .priority = priority,
+                        .set = {.tile = picture, .palette = palette}};
+    add_cell(&o, cell->player, sprite->cell + offset, 0, position[0] >> 12, position[1] >> 12);
 }

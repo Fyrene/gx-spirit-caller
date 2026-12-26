@@ -1,0 +1,126 @@
+#include "entry.h"
+#include "game/ov003_core.h"
+#include "deck_catalog.h"
+#include "duel_scene.h"
+#include "resources.h"
+#include <string.h>
+#include <stdio.h>
+
+static SceneStep current_scene;
+void Scene_SetFunction(SceneStep step) {
+    current_scene = step;
+    gSharedState.step = gSharedState.part = 0;
+    memset(gSharedState.padb74, 0, sizeof gSharedState.padb74);
+}
+SceneStep pc_current_scene(void) { return current_scene; }
+void Memory_FreeGroups(void) {
+    for (unsigned i = 0; i < 3; ++i)
+        duel_release_group(i);
+}
+
+typedef struct {
+    u8 language;
+    char name[26];
+    u8 reserved;
+    PcDuelDeck cards;
+} SavedDeck;
+_Static_assert(sizeof(SavedDeck) == 292 && offsetof(Save, deckNameLanguage) == 0xb00,
+               "EUR saved deck");
+_Static_assert(offsetof(SharedState, nameLanguages) - offsetof(SharedState, unkb84) == 72 &&
+               offsetof(Save, looks) - offsetof(Save, name) == 39, "request data ranges");
+
+int pc_read_duel_request(const unsigned char *bytes, size_t length) {
+    if (length != 452 || memcmp(bytes, "GXJ1", 4))
+        return 0;
+    const u8 *p = bytes + 4;
+    SharedState state = {0};
+    Save save = {0};
+    memcpy(&state.frame, p, 4);
+    memcpy((u8 *)&state + offsetof(SharedState, unkb84), p + 4, 72);
+    memcpy((u8 *)&state + offsetof(SharedState, random), p + 76, 20);
+    memcpy(&save, p + 96, 8);
+    memcpy(&save.chapter, p + 104, 8);
+    memcpy((u8 *)&save + offsetof(Save, name) - 1, p + 112, 44);
+    memcpy((u8 *)&save + offsetof(Save, deckNameLanguage), p + 156, sizeof(SavedDeck));
+    if (state.player || state.duelType || state.duelStep || state.controls[0] != CONTROL_PLAYER ||
+        state.controls[1] != CONTROL_COMPUTER || state.firstPlayer != FIRST_PLAYER_WINNER ||
+        state.unkbbc[0] || state.unkbbc[1] <= 0 || state.unkbbc[1] > 95 || state.unkbc4[0] ||
+        state.unkbc4[1] <= 0 || state.unkbc4[1] >= Deck_GetCount() ||
+        !memchr(save.name, 0, sizeof save.name))
+        return 0;
+    gSharedState = state;
+    gSave = save;
+    Scene_SetFunction(Duel_RunScene);
+    return 1;
+}
+
+extern void pc_janken_card_work(void);
+static int prepare_local(void) {
+    SavedDeck saved;
+    memcpy(&saved, (const u8 *)&gSave + offsetof(Save, deckNameLanguage), sizeof saved);
+    if (!memchr(saved.name, 0, sizeof saved.name) || saved.cards.deckCount > 80 ||
+        saved.cards.extraCount > 31 || saved.cards.sideCount > 15)
+        return 0;
+    PcDuelSetup setup = {0};
+    memcpy(&setup, (const u8 *)&gSharedState + offsetof(SharedState, random), sizeof setup);
+    pc_janken_card_work();
+    CardData_Load(0);
+    gSharedState.deckNameLanguages[0] = saved.language;
+    strcpy(gSharedState.deckNames[0], saved.name);
+    setup.decks[0] = saved.cards;
+    strcpy(gSharedState.names[0], gSave.name);
+    gSharedState.nameLanguages[0] = gSave.nameLanguage;
+    int id = gSharedState.unkbc4[1];
+    if (!pc_load_catalog_deck(id, &setup.decks[1], gSharedState.deckNames[1])) {
+        CardData_Free();
+        return 0;
+    }
+    gSharedState.opponentLevel = Deck_GetLevel(id);
+    gSharedState.deckNameLanguages[1] = gSave.language;
+    const char *name = GameText_Get(gSharedState.unkbbc[1] + 0x578);
+    if (strlen(name) > 24) {
+        memcpy(gSharedState.names[1], name, 24);
+        memcpy(gSharedState.names[1] + 22, "..", 3);
+    } else
+        strcpy(gSharedState.names[1], name);
+    gSharedState.nameLanguages[1] = gSave.language;
+    if (!setup.seed)
+        setup.seed = (u16)gSharedState.frame;
+    memcpy((u8 *)&gSharedState + offsetof(SharedState, random), &setup, sizeof setup);
+    CardData_Free();
+    memset(gSharedState.padb90, 0, sizeof gSharedState.padb90);
+    memset(gSharedState.padbb8, 0, sizeof gSharedState.padbb8);
+    gSharedState.duelResult = 0;
+    return 1;
+}
+
+/* Local single-duel path of main/Duel_RunScene. Requests outside the
+ * supported mode are rejected before their overlays can run. */
+int Duel_RunScene(void) {
+    if (Link_GetKind() || gSharedState.duelType)
+        return -1;
+    if (!gSharedState.duelStep) {
+        if (!prepare_local())
+            return -1;
+        ++gSharedState.duelStep;
+    }
+    if (gSharedState.duelStep == 1) {
+        ++gSharedState.duelStep;
+        if (gSharedState.firstPlayer >= FIRST_PLAYER_WINNER) {
+            gOv003_SceneState = (JankenData){0};
+            gOv003_Janken = (Janken){0};
+            Scene_SetFunction(Ov003_RunJankenScene);
+            return 0;
+        }
+    }
+    if (gSharedState.duelStep == 2) {
+        SceneStep next = pc_request_duel_overlay();
+        if (!next)
+            return -1;
+        Scene_SetFunction(next);
+        return 0;
+    }
+    if (gSharedState.duelStep == 3 && pc_commit_duel_result())
+        return 1;
+    return -1;
+}

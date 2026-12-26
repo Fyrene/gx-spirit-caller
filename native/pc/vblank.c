@@ -43,8 +43,10 @@ void pc_finish_vblank_wait(void) {
 }
 void VBlank_SetCallback(void (*callback)(void)) { handler = callback; }
 void VBlank_ClearCallback(void) { handler = NULL; }
+static void pc_tick_display_clock(void);
 void pc_vblank(void) {
     ++elapsed;
+    pc_tick_display_clock();
     if (pending) {
         visible ^= 1;
         pending = 0;
@@ -65,4 +67,20 @@ void func_ov002_0229a0a4(void) {
             memset(command, 0, 4);
         }
     }
+}
+
+/* The SDK tick counter divides the bus clock by 64. Derive ticks from
+ * the same display clock as the rest of the local engine. */
+static unsigned long long cycles;
+static int ticking;
+void OS_InitTick(void) {
+    if (!ticking) {
+        cycles = 0;
+        ticking = 1;
+    }
+}
+unsigned long long OS_GetTick(void) { return cycles / 64; }
+static void pc_tick_display_clock(void) {
+    if (ticking)
+        cycles += 263u * 2130u;
 }

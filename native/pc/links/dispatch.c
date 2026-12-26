@@ -61,6 +61,8 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
     const PcEffect *e = func_ov002_02257464(card);
     if (!e || e->resolve == Resolve_None)
         return 0;
+    if (e->resolve == Resolve_func_ov002_02212c64)
+        return func_ov002_02212c64(card);
     if (e->resolve == Resolve_func_ov002_02218068)
         return func_ov002_02218068(card);
     if (e->resolve == Resolve_func_ov002_02210104)

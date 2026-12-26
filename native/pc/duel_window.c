@@ -200,7 +200,12 @@ int main(int argc, char **argv) {
             next = (double)now.QuadPart;
         next += period;
         ++frame;
+        unsigned stage = pc_duel_stage();
         int finished = pc_duel_step(keys, touched, tx, ty);
+        /* The two synchronous board initializers produce no display list.
+         * Keep the latched image until the first actual board update. */
+        if (stage < 3 && pc_duel_stage() == 3)
+            continue;
         if (pc_result_ready()) {
             if (limit) {
                 printf("handoff %u\n", frame);
@@ -225,6 +230,11 @@ int main(int argc, char **argv) {
         if (!pc_finish_tick()) {
             quit = 2;
             break;
+        }
+        if (limit && pc_duel_stage() < 3) {
+            printf("opening %u keys %u step %u\n", frame, keys, pc_duel_stage());
+            fflush(stdout);
+            continue;
         }
         if (limit && (keys || frame % 100 == 0 || frame == limit)) {
             const Ov002Duel *d = &data_ov002_022cf16c;

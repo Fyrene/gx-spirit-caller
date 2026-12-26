@@ -1,6 +1,9 @@
 #include "duel_host.h"
 #include "duel_scene.h"
 #include "deck_catalog.h"
+#include "janken/entry.h"
+#include "game/ov003_core.h"
+#include <stdlib.h>
 #include "game/scene2d.h"
 #include "card.h"
 #include "card_genre.h"
@@ -24,6 +27,10 @@ int pc_read_handoff(const char *path) {
         return 0;
     uint32_t metadata[8];
     size_t count = fread(data, 1, sizeof data, f);
+    if (count == 452 && !memcmp(data, "GXJ1", 4)) {
+        int ok = !ferror(f) && feof(f);
+        return !fclose(f) && ok && pc_read_duel_request(data, count);
+    }
     int compact = count == 328 && !memcmp(data, "GXH2", 4);
     size_t extra;
     if (compact) {
@@ -75,19 +82,13 @@ int pc_read_handoff(const char *path) {
 
     return (unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2;
 }
-int pc_begin_duel(PcSoundDriver sound) {
+static int pc_start_board(void) {
     const void *genre = func_02006c0c("bin/CARD_Genre.bin", 4, 0);
     if (!genre || !duel_mount_genre(genre, card_length(genre)))
         return 0;
-    const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
-    if (!audio || !pc_sound_open(audio, card_length(audio), sound))
+    overlay_step = pc_current_scene();
+    if (overlay_step != func_ov002_0229ad88)
         return 0;
-    overlay_step = pc_request_duel_overlay();
-    if (!overlay_step)
-        return 0;
-    pc_reset_vblank_clock();
-    pc_reset_display();
-    pc_reset_duel_scene();
     if (overlay_step() || data_ov002_022d0f2c.step != 1)
         return 0;
     if (overlay_step() || data_ov002_022d0f2c.step != 2)
@@ -95,18 +96,47 @@ int pc_begin_duel(PcSoundDriver sound) {
     Touch_Init();
     return 1;
 }
+unsigned pc_duel_stage(void) { return gSharedState.duelStep; }
+int pc_begin_duel(PcSoundDriver sound) {
+    const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
+    if (!audio || !pc_sound_open(audio, card_length(audio), sound))
+        return 0;
+    pc_reset_vblank_clock();
+    pc_reset_display();
+    pc_reset_duel_scene();
+    Scene_SetFunction(Duel_RunScene);
+    overlay_step = NULL;
+    /* GXJ1 is captured when scene 52 is requested. Main_RunLoop still
+     * completes the issuing frame before dispatching the new callback. */
+    if (gSharedState.duelStep == 0)
+        return pc_finish_tick();
+    return Duel_RunScene() == 0 && pc_start_board();
+}
 int pc_duel_step(unsigned buttons, int touched, int x, int y) {
     pc_sample_controls(buttons, touched, x, y);
     if (pc_result_ready())
         return 1;
+    if (!overlay_step) {
+        SceneStep current = pc_current_scene();
+        if (!current || current() != 0) {
+            fputs("Unsupported pre-duel scene transition\n", stderr);
+            abort();
+        }
+        if (pc_current_scene() == func_ov002_0229ad88 && !pc_start_board())
+            abort();
+        return 0;
+    }
     overlay_step();
     return data_ov002_022d0f2c.step == 3;
 }
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
     const PcGeometryFrame *frame = pc_geometry_front();
     PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
-    if (!frame || !pc_render_geometry(main_screen, frame, memory, bad_word) ||
-        !pc_scan_main(main_screen) || !pc_scan_sub(sub_screen))
+    if (!overlay_step)
+        memset(main_screen, 0, sizeof *main_screen);
+    else if (!frame || !pc_render_geometry(main_screen, frame, memory, bad_word))
+        return 0;
+    if (!pc_scan_main(main_screen) || !pc_scan_sub(sub_screen))
         return 0;
     pc_queue_display(main_screen, sub_screen, host_io[0x305] & 128);
     return 1;
@@ -136,7 +166,16 @@ int pc_release_board(void) {
     return done;
 }
 int pc_end_duel(void) {
-    int done = pc_result_ready() ? pc_commit_duel_result() : pc_release_board();
+    int done;
+    if (!overlay_step) {
+        if (pc_current_scene() == Ov003_RunJankenScene && gOv003_SceneState.scene.step)
+            Ov003_FinishJanken();
+        done = 1;
+    } else if (pc_result_ready()) {
+        Scene_SetFunction(Duel_RunScene);
+        done = pc_current_scene()() == 1;
+    } else
+        done = pc_release_board();
     pc_sound_close();
     return done;
 }

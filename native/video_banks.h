@@ -31,7 +31,17 @@ void GX_SetBankForBGExtPltt(int n) {
 #endif
 }
 void GX_SetBankForOBJ(int n) { banks(n,115,2,1); }
-void GX_SetBankForOBJExtPltt(int n) { banks(n,96,5,0); }
+void GX_SetBankForOBJExtPltt(int n) {
+#ifdef GX_DIRECT
+    if (n && n!=32 && n!=64) abort();
+    for (unsigned i=5;i<=6;++i)
+        if (*control(i)==0x85 && !(n&(1u<<i)))
+            GX_SetBankForLCDC(1u<<i);
+    if (n) host_io[3]|=128;
+    else host_io[3]&=~128u;
+#endif
+    banks(n,96,5,0);
+}
 void GX_SetBankForSubBG(int n) { banks(n&4,4,4,0); banks(n&~4,384,1,0); }
 void GX_SetBankForSubBGExtPltt(int n) {
     banks(n,128,2,0);

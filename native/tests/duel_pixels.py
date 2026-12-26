@@ -18,8 +18,32 @@ def capture(rom,out):
     frames=[]
     timing=[]
     state=[]
+    introduction=[]
+    before=[]
     def observe(tick,core):
         t=tick-START
+        if 43000 <= t < 44000:
+            ram=core.retro_get_memory_data(2)
+            if not ram or core.retro_get_memory_size(2)<0x2d3000:
+                raise ValueError('EUR main RAM absent')
+            def read_word(offset):
+                return ctypes.c_uint32.from_address(ram+offset).value
+            shared=0x1040ac
+            if read_word(shared+0xb64)==52:
+                if not before:
+                    if read_word(shared+0xba0)!=0 or read_word(shared+0xc48)!=2:
+                        raise ValueError('missing initial local duel request')
+                    # Initial request only, before the decks or first player are decided.
+                    block=lambda addr,n: ctypes.string_at(ram+addr,n)
+                    save=0x104f4c
+                    entry=(b'GXJ1'+block(shared+0x38,4)+block(shared+0xb84,0x48)+
+                           block(shared+0xc38,20)+block(save,8)+block(save+0x928,8)+
+                           block(save+0xa3c,44)+block(save+0xb00,292))
+                    (out/'local-request.bin').write_bytes(entry)
+                before.append([t,read_word(shared+0x38),read_word(shared+0xba0),
+                               read_word(shared+0xc48),read_word(0x102aa0),read_word(0x1cf6c0),
+                               *(read_word(0x1cf72c+4*i) for i in range(7)),
+                               *(read_word(0x1cf704+4*i) for i in range(4))])
         if t<44000:
             return
         ram=core.retro_get_memory_data(2)
@@ -39,11 +63,17 @@ def capture(rom,out):
                        read(0x1040e4),read(0x104f4c),read(0x2d0f30)))
         state.append((t,read(0x197434),read(0x1040e4),read(0x2cf16c+12),read(0x2cf16c+0x868+12)))
     for tick,img,_ in reference.run(rom,START+44380,events,observe):
+        if before and before[-1][0]==tick-START:
+            introduction.append(img.copy())
         if state and state[-1][0]==tick-START:
             frames.append(img.copy())
     if not state or len(frames)!=len(state):
         raise ValueError('no complete duel opening')
     np.save(out/'images.npy',np.array(frames,dtype='<u2'))
+    if not before or len(before)!=len(introduction):
+        raise ValueError('missing local duel request')
+    np.save(out/'janken.npy',np.array(introduction,dtype='<u2'))
+    np.savetxt(out/'janken.txt',np.array(before),fmt='%d')
     np.savetxt(out/'states.txt',np.array(state),fmt='%d')
     np.savetxt(out/'timing.txt',np.array(timing),fmt='%d')
     print('captured',len(state),state[0],state[-1])
