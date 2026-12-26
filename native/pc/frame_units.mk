@@ -42,3 +42,65 @@ frame_units += Ov002_GetTargetSlot Ov002_GetChosenListCard Ov002_CountListableCa
 frame_units += Ov002_CanSpecialSummon Ov002_CanSpecialSummonExceptSource func_ov002_02253638
 frame_units += card_index list_ai open_list find_card func_ov002_021aff4c
 frame_units += func_ov002_021afaf0 func_ov002_0228083c
+
+# Battle and AI dispatch
+frame_units += battle/Ov002_ChooseAttackTarget battle/Ov002_ChooseAttacker
+frame_units += Ov002_ClearFairyBoxLinks battle/Ov002_EndBattlePhase
+frame_units += Ov002_FinishAttack battle/Ov002_PayMonsterAttackCost
+frame_units += Ov002_PaySpellAttackCosts battle/Ov002_ResolveAttackDeclaration
+frame_units += Ov002_ResolveBattleDamage Ov002_ResolveBattleDestruction
+frame_units += Ov002_ResolveDamageCalculation battle/Ov002_StartBattlePhase
+frame_units += battle/Ov002_StartDamageStep Ov002_TriggerAfterDamageEffects
+frame_units += battle/func_ov002_02297b34 battle/func_ov002_022989bc
+frame_units += func_ov002_02299388 func_ov002_0229968c
+frame_units += battle/func_ov002_02299984 battle/func_ov002_02299a98
+frame_units += battle/func_ov002_02299b5c battle/func_ov002_02285dd0
+frame_units += battle/func_ov002_02297c80 battle/steps
+frame_units += battle/target Ov002_FilterAttackTarget
+frame_units += Ov002_FilterAttackTribute Ov002_RunBattleStep
+frame_units += func_ov002_02299c9c func_ov002_022592ec
+frame_units += func_ov002_02259324 data_ov002_022c8ff0
+frame_units += data_ov002_022c9010
+
+# Original helpers with complete provider chains
+frame_units += Ov002_CanDeclineAttackReplay Ov002_CanTributeForSummon Ov002_CancelAttackSelection
+frame_units += Ov002_ClearMonsterLinksToSlot Ov002_CountAttackTargets Ov002_CountCounters1439
+frame_units += Ov002_CountCounters1A90 Ov002_CountFreeMonsterZonesUncapped Ov002_CountFreeSpellZones
+frame_units += Ov002_CountMonstersIncludingBattle Ov002_CountRemovedMonstersExceptValue80 Ov002_CountSlotMatches
+frame_units += Ov002_CountSpellsAndTraps Ov002_GetBattleStatModifier Ov002_GetRemoveInsteadMask
+frame_units += Ov002_IsLastTurnBattle Ov002_IsSlotFaceUpWithoutFlags1Or2 Ov002_QueueChangeCountersByEffect
+frame_units += Ov002_QueueDeckShuffle Ov002_QueueLinkSlots Ov002_QueueMoveCopyToSlot
+frame_units += func_ov002_021b00e8 func_ov002_021b0b0c func_ov002_021b0b54
+frame_units += func_ov002_021b1fe8 func_ov002_021b20cc
+frame_units += func_ov002_021b218c func_ov002_021b27f8 func_ov002_021b29c0
+frame_units += func_ov002_021b2ab4 func_ov002_021b2be8 func_ov002_021b2e04
+frame_units += func_ov002_021b3014
+frame_units += func_ov002_021b41a4 func_ov002_021b422c func_ov002_021ba7c4
+frame_units += func_ov002_021c31d4 func_ov002_021c38c4 func_ov002_021c9be8
+frame_units += func_ov002_021cb174 func_ov002_021cb1c0 func_ov002_021df7cc
+frame_units += func_ov002_022628e4 func_ov002_02264ce4
+frame_units += func_ov002_02266220 func_ov002_022662e4 func_ov002_02266358
+frame_units += func_ov002_0226b034 func_ov002_0226b22c
+frame_units += func_ov002_022718f4 func_ov002_02271a78 func_ov002_0227c630
+frame_units += func_ov002_02281994 func_ov002_022819d4
+frame_units += func_ov002_02298f78
+
+# Stats and decisions
+frame_units += battle/Ov002_ComputeSlotLevel battle/Ov002_GetSlotAttributeWithPriority
+frame_units += battle/Ov002_ComputeCardStats battle/func_ov002_022979bc
+frame_units += battle/func_ov002_022974bc battle/func_ov002_02297c3c
+frame_units += battle/func_ov002_02297d68 battle/func_ov002_02297158
+frame_units += func_ov002_021afb90 func_ov002_02297050
+frame_units += func_ov002_02298768 func_ov002_0229979c
+
+# Attack target providers
+frame_units += func_ov002_021c2f90 func_ov002_021bd4ec
+frame_units += func_ov002_021bd274 func_ov002_021bc07c
+frame_units += func_0202f500 func_0202f4cc
+frame_units += Ov002_GetStatChangesFromSlots0To9 Card_IsAncientGear
+frame_units += Ov002_GetFieldSpellStatChanges data_ov002_022bdfec
+frame_units += Card_IsGravekeeper Ov002_CountMonstersInGrave
+frame_units += Ov002_CountFaceUpMonstersWhere Ov002_ComputeBaseCardStats
+frame_units += func_ov002_021bd57c Card_GetDefence
+frame_units += Card_IsGadget Card_IsDestinyHero
+frame_units += Ov002_GetSlotBaseAttack.legacy_sp3 battle/Ov002_CountInGraveWhere

@@ -1,4 +1,9 @@
+#ifdef GX_DIRECT
+#include "battle/target.h"
+#else
 #include "target_filter.h"
+#define pc_battle_target_filter pc_target_filter
+#endif
 #include "main_phase.h"
 #include "chain.h"
 #include <stdio.h>
@@ -19,7 +24,7 @@ int func_ov002_02259420(int player, int area, unsigned index)
         context.previous = (ReactionCard *)&data_ov002_022ce288.entries[32 + count - 1];
     }
     if (duel->selectionActive && duel->selectionKind >= 7 && duel->selectionFilter) {
-        context.filter=pc_target_filter(duel->selectionKind,duel->selectionFilter);
+        context.filter=pc_battle_target_filter(duel->selectionKind,duel->selectionFilter);
     }
     return pc_zone_actions(player, area, index, &context);
 }

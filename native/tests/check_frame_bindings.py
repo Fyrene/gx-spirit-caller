@@ -54,3 +54,28 @@ for base,count in [(0x022c841c,42),(0x022c8390,35),(0x022c8354,5)]:
         if overlay.refs.get(pos)!=value or word(overlay.data,pos-overlay.base)!=value:
             raise ValueError((hex(pos),handler))
 print('EUR end phase lists 82/82')
+
+# Compare compiled dispatch order against both the EUR words and relocations.
+addresses = {n: int(a,16) for n,a in re.findall(
+    r'^(\S+) kind:function.*?addr:0x([0-9a-f]+)', symbols, re.M)}
+steps = Path('pc/battle/steps.c').read_text()
+for table, start, count in [('gOv002_BattleSteps',0x022cb96c,15),
+                            ('data_ov002_022cb9dc',0x022cb9dc,10)]:
+    body = steps.split(table+'[])',1)[1].split('{',1)[1].split('}',1)[0]
+    handlers = [name.strip() for name in body.split(',')]
+    if len(handlers)!=count or handlers[-1]!='NULL':
+        raise ValueError(handlers)
+    for i, name in enumerate(handlers):
+        if name=='clear_fairy_box':
+            name='Ov002_ClearFairyBoxLinks'
+        value = addresses[name] if name!='NULL' else 0
+        pos = start + i*4
+        if word(overlay.data,pos-overlay.base)!=value or overlay.refs.get(pos,0)!=value:
+            raise ValueError((table,i,name,hex(value)))
+header = Path('pc/battle/target.h').read_text()
+for label, fn, pos in [('TARGET','Target',0x0225bce8), ('TRIBUTE','Tribute',0x0225c0ec)]:
+    value = addresses['Ov002_FilterAttack'+fn]
+    if (f'PC_ATTACK_{label} = 0x{value:08x}' not in header or
+        overlay.refs.get(pos)!=value or word(overlay.data,pos-overlay.base)!=value):
+        raise ValueError((label,hex(pos),hex(value)))
+print('EUR battle and AI dispatch 25/25, attack filters 2/2')

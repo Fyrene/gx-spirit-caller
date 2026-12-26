@@ -9,6 +9,16 @@
 #include "chain.h"
 #include "command_queue.h"
 #include "target_filter.h"
+#include "battle/target.h"
+#include "duel_card_tables.h"
+int Ov002_CountAttackTargets(int, int);
+int Ov002_CountInGraveWhere(int, int (*)(int));
+static int is_test_card(int id) { return id==4001; }
+extern int data_ov002_022cd73c[];
+void func_ov002_022592ec(int);
+void func_ov002_02259324(int);
+void Ov002_CancelAttackSelection(int, int);
+int Ov002_ClearFairyBoxLinks(void);
 extern LegacyEvents data_ov002_022ce288;
 extern int Ov002_GetSpellImmunityMask(int,int);
 extern int func_ov002_021e71a4(void);
@@ -81,6 +91,56 @@ int check_duel_storage(void) {
         VERIFY(!pc_target_filter(d->selectionKind,d->selectionFilter));
     }
     Ov002Battle *b=&gOv002_Battle;
+    uint16_t indices[]={0,1};
+    uint32_t properties[][2]={{4000,0},{4001,0}};
+    DuelCardTables fixture={.indices=indices,.properties=properties};
+    DuelCardTables *saved=gCardData;
+    gCardData=&fixture;
+    for (int player=0; player<2; ++player) {
+        data_ov002_022cd73c[1]=player;
+        d->selectionDone=d->actionRunning=d->selectionCard=1;
+        func_ov002_022592ec(PC_ATTACK_TARGET);
+        VERIFY(d->selectionKind==7 && d->selectionFilter==PC_ATTACK_TARGET);
+        VERIFY(d->selectionPlayer==player && !d->actionRunning && !d->selectionDone && !d->selectionCard);
+        d->selectionDone=d->actionRunning=d->selectionCard=1;
+        func_ov002_02259324(PC_ATTACK_TARGET);
+        VERIFY(d->selectionKind==9 && d->selectionFilter==PC_ATTACK_TARGET);
+        VERIFY(d->selectionPlayer==player && !d->actionRunning && !d->selectionDone && !d->selectionCard);
+        func_ov002_022592ec(PC_ATTACK_TRIBUTE);
+        VERIFY(d->selectionKind==7 && d->selectionFilter==PC_ATTACK_TRIBUTE);
+        b->player=player;
+        b->slot=0;
+        TargetFilter target=pc_battle_target_filter(7,PC_ATTACK_TARGET);
+        TargetFilter tribute=pc_battle_target_filter(7,PC_ATTACK_TRIBUTE);
+        VERIFY(target && tribute && target!=tribute);
+        VERIFY(target==pc_battle_target_filter(9,PC_ATTACK_TARGET));
+        VERIFY(!target(player,0,0) && !target(1-player,0,0));
+        VERIFY(!target(1-player,3,2) && !tribute(player,4,1));
+        Ov002Player *own=&d->players[player], *other=&d->players[1-player];
+        own->slots[0].card.id=4000;
+        own->slots[1].card.id=4001;
+        other->slots[3].card.id=4001;
+        VERIFY(target(1-player,1,2)==0x800 && Ov002_CountAttackTargets(player,0)==1);
+        VERIFY(!tribute(player,0,0) && tribute(player,0,1)==0x800);
+        VERIFY(!tribute(1-player,0,3));
+        own->graveCount=3;
+        own->grave[0].id=own->grave[2].id=4001;
+        VERIFY(Ov002_CountInGraveWhere(player,is_test_card)==2);
+        memset(own,0,sizeof *own);
+        memset(other,0,sizeof *other);
+        d->battleStep=4;
+        d->battleStepState=3;
+        b->unk18=0;
+        Ov002_CancelAttackSelection(player,2);
+        VERIFY(d->battleStep==1 && d->battleStepState==0);
+        d->players[player].slots[5].card.id=0x13f9;
+        VERIFY(Ov002_ClearFairyBoxLinks()==1);
+        d->players[player].slots[5].card.id=0;
+    }
+    gCardData=saved;
+    b->player=0;
+    data_ov002_022cd73c[1]=0;
+    memset(d,0,sizeof *d);
     int link=2,zero=0;
     memset(d,0xff,sizeof(*d));
     memset(b,0xff,sizeof(*b));
