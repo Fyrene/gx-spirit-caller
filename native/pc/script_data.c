@@ -8,24 +8,29 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { bytes = 267596, stream_size = 173664, edge_count = 5694, part_count = 336 };
-static _Alignas(16) unsigned char duel_commands[stream_size];
+/* Keep the original pack readable. A process binds one verified layout:
+ * live game objects retain pointers into this storage. */
+enum { base_bytes = 267596, shop_bytes = 271476, max_commands = 176528,
+       max_edges = 5768, max_parts = 348 };
+static size_t stream_size;
+static unsigned edge_count, script_count;
+static _Alignas(16) unsigned char duel_commands[max_commands];
 static struct {
     unsigned offset, word;
     const unsigned char *target;
-} edges[edge_count];
+} edges[max_edges];
 static struct {
     const unsigned char *base;
     int count;
 } model_inputs[3];
 static const unsigned char *configs;
-static PcScriptPart parts[part_count];
+static PcScriptPart parts[max_parts];
 static struct {
     unsigned begin, count;
     const PcScriptPart *parts;
 } scripts[PC_SCRIPT_COUNT];
 PcEffectDefinition data_ov002_022cd090[78];
-static int loaded;
+static size_t loaded;
 static PcLightDefaults lights;
 _Static_assert(sizeof lights == 48, "EUR light records");
 const PcLightDefaults *pc_light_defaults(void) { return loaded ? &lights : NULL; }
@@ -37,9 +42,15 @@ static unsigned next(const unsigned char **p) {
     return n;
 }
 
-static int unpack(const unsigned char *buf) {
+static int unpack(const unsigned char *buf, size_t bytes) {
+    int shop = bytes == shop_bytes;
+    stream_size = shop ? max_commands : 173664;
+    edge_count = shop ? max_edges : 5694;
+    script_count = shop ? PC_SCRIPT_COUNT : PC_SHOP_CARD;
+    unsigned part_count = shop ? max_parts : 336;
     const unsigned char *p = buf + 4, *end = buf + bytes;
-    if (memcmp(buf, "GXS2", 4) || next(&p) != stream_size || next(&p) != edge_count)
+    if (memcmp(buf, shop ? "GXS3" : "GXS2", 4) ||
+        next(&p) != stream_size || next(&p) != edge_count)
         return 0;
     memcpy(duel_commands, p, stream_size);
     p += stream_size;
@@ -53,7 +64,7 @@ static int unpack(const unsigned char *buf) {
         edges[i].target = duel_commands + target;
     }
     unsigned used = 0;
-    for (unsigned i = 0; i < PC_SCRIPT_COUNT; i++) {
+    for (unsigned i = 0; i < script_count; i++) {
         if (end - p < 8)
             return 0;
         unsigned count = next(&p), n = next(&p);
@@ -112,8 +123,10 @@ int duel_script_data_load(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f)
         return 0;
-    unsigned char *buf = malloc(bytes);
-    int ok = buf && fread(buf, 1, bytes, f) == bytes && fgetc(f) == EOF && !ferror(f);
+    unsigned char *buf = malloc(shop_bytes);
+    size_t bytes = buf ? fread(buf, 1, shop_bytes, f) : 0;
+    int ok = (bytes == base_bytes || bytes == shop_bytes) &&
+             fgetc(f) == EOF && !ferror(f) && (!loaded || loaded == bytes);
     fclose(f);
     if (ok) {
         uint32_t crc = UINT32_MAX;
@@ -122,27 +135,30 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == 0xc5daf689u;
-        if (ok && !loaded)
-            ok = loaded = unpack(buf);
+        ok = ~crc == (bytes == shop_bytes ? 0x620042b0u : 0xc5daf689u);
+        if (ok && !loaded) {
+            ok = unpack(buf, bytes);
+            if (ok)
+                loaded = bytes;
+        }
     }
     free(buf);
     return ok;
 }
 
 unsigned *duel_script_header(unsigned i) {
-    return loaded && i < PC_SCRIPT_COUNT && scripts[i].begin ? &scripts[i].begin : NULL;
+    return loaded && i < script_count && scripts[i].begin ? &scripts[i].begin : NULL;
 }
 const PcScriptPart *duel_script_parts(unsigned i, unsigned *count) {
-    if (!loaded || !count || i >= PC_SCRIPT_COUNT)
+    if (!loaded || !count || i >= script_count)
         return NULL;
     *count = scripts[i].count;
     return scripts[i].parts;
 }
 const void *duel_command_ref(const void *operand) {
     uintptr_t offset = (uintptr_t)operand - (uintptr_t)duel_commands;
-    size_t lo = 0, hi = sizeof edges / sizeof *edges;
-    if (!edges[0].target || offset > sizeof duel_commands - 4)
+    size_t lo = 0, hi = edge_count;
+    if (!edges[0].target || offset > stream_size - 4)
         return NULL;
     while (lo < hi) {
         size_t mid = lo + (hi - lo) / 2;
@@ -167,7 +183,10 @@ static const struct {
     [PC_MAGIC] = {0x020deda8, 29, MODEL},       [PC_RESULTS] = {0x020e0668, 18, MODEL},
     [PC_MONSTERS] = {0x020e5190, 56, MODEL},    [PC_PLANES] = {0x020f0de0, 614, MODEL | TRACK},
     [PC_GUARD] = {0x020f7768, 14, TRACK},       [PC_FLOAT] = {0x020f79d0, 1, TRACK},
-    [PC_EXTRA_SHAPES] = {0x020d6a00, 2, SHAPE}, [PC_PLANE_SHAPES] = {0x020e5bb0, 4, SHAPE}};
+    [PC_EXTRA_SHAPES] = {0x020d6a00, 2, SHAPE}, [PC_PLANE_SHAPES] = {0x020e5bb0, 4, SHAPE},
+    [PC_SHOP_BASE_MODELS] = {0x020f7e70, 2, MODEL},
+    [PC_SHOP_PACK_MODELS] = {0x020f83a0, 7, MODEL},
+    [PC_SHOP_SHAPES] = {0x020f7fe0, 7, SHAPE}};
 const unsigned *pc_table_operand(enum PcCardTable t) {
     if (!loaded || (unsigned)t >= PC_TABLE_COUNT)
         return NULL;
@@ -209,7 +228,7 @@ const unsigned *duel_input_at(const unsigned *operand, int n) {
 
 int duel_check_input_contracts(void) {
     unsigned coverage = 0;
-    for (size_t i = 0; i < sizeof edges / sizeof *edges; i++) {
+    for (size_t i = 0; i < edge_count; i++) {
         const unsigned *operand = (const unsigned *)(duel_commands + edges[i].offset);
         if (duel_command_ref(operand) != edges[i].target || duel_command_ref(&edges[i].word))
             return 0;

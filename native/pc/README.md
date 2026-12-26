@@ -966,13 +966,28 @@ Les vues de métadonnées de sprites empruntent la mémoire du fichier.
 
 ### Scripts et ouverture du duel en C direct
 
-La commande script_pack.py prépare uniquement build/pc-scripts.bin
+Sans option, script_pack.py prépare build/pc-scripts.bin
 depuis la ROM privée. Ce fichier de 267 596 octets reste local. Le lecteur
 C valide le CRC, les 5 694 sites de relocalisation et les bornes des
 tables avant de publier les références. Sur 83 emplacements, 81 sont actifs
 dont les deux scripts du plateau, les effets, la vue de carte et les deux
 scripts de combat. Les tests de ressources distinguent un opérande valide
 de la copie de son contenu à une autre adresse.
+
+Pour les quatre scripts de la boutique, créer un fichier distinct depuis
+native après avoir défini ROM et construit les deux cibles resource-eur.
+
+```sh
+python3 -B script_pack.py "$ROM" --shop build/shop-scripts.bin
+build/direct/host/resource-eur "$ROM" build/duel-records.bin build/shop-scripts.bin
+wine build/direct/win64/resource-eur.exe "Z:$(realpath "$ROM")" build/duel-records.bin build/shop-scripts.bin
+```
+
+Le format GXS3 occupe 271 476 octets, CRC 620042b0, avec 5 768 références
+et 348 parties. Chaque processus garde son format pour préserver les
+pointeurs actifs. Les tests chargent et libèrent les quatre scripts,
+exercent les neuf modèles avec Object3d et décodent sept géométries.
+La scène et ses animations complètes ne sont pas encore validées.
 
 Les tests isolés exercent les trois types de duel, le titre de manche
 (114 mises à jour quand il apparaît), le début (104) et les quatre

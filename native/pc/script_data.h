@@ -28,6 +28,9 @@ enum PcCardTable {
     PC_FLOAT,
     PC_EXTRA_SHAPES,
     PC_PLANE_SHAPES,
+    PC_SHOP_BASE_MODELS,
+    PC_SHOP_PACK_MODELS,
+    PC_SHOP_SHAPES,
     PC_TABLE_COUNT
 };
 const unsigned *pc_table_operand(enum PcCardTable);

@@ -728,11 +728,37 @@ static int check_commands(void) {
     puts("EUR command wait 35, variable gates, two subroutine targets, slot replacement and RNG OK");
     return 0;
 }
+static int check_shop_slots(void) {
+    int before = duel_live_bytes(0);
+    CHECK(ScriptPlayer_Init() && ScriptPlayer_SetOption(0, 1));
+    CHECK(ScriptPlayer_SetObjectLimit(3, 8));
+    PcScriptSlot *bg = Script_Open(duel_script_header(PC_SHOP_BACKGROUND));
+    CHECK(bg && bg->count == 4 && Script_Start(bg));
+    const unsigned views[] = {PC_SHOP_PACK, PC_SHOP_CARD, PC_SHOP_OPENING, PC_SHOP_PACK};
+    for (unsigned i = 0; i < sizeof views / sizeof *views; i++) {
+        unsigned n;
+        const PcScriptPart *parts = duel_script_parts(views[i], &n);
+        PcScriptSlot *slot = Script_Open(duel_script_header(views[i]));
+        CHECK(slot && slot != bg && slot->count == (int)n && Script_Start(slot));
+        CHECK(data_02194340.users == 2 && data_02194340.state == 1);
+        for (unsigned j = 0; j < n; j++) {
+            CHECK(slot->entries[j].type == 3 && slot->entries[j].ptr);
+            CHECK(slot->entries[j].unk == parts[j].commands);
+        }
+        CHECK(Script_Close(slot) && !slot->script && data_02194340.users == 1);
+        CHECK(bg->script == duel_script_header(PC_SHOP_BACKGROUND));
+    }
+    CHECK(Script_Close(bg) && !data_02194340.users && ScriptPlayer_Finish());
+    CHECK(duel_live_bytes(0) == before);
+    puts("EUR shop background, pack, card, opening, slot reuse and release OK");
+    return 0;
+}
 static int check_scripts(const char *path, const char *invalid) {
     unsigned n, active = 0, parts = 0;
     CHECK(!duel_script_header(0) && !duel_script_data_load(invalid));
     CHECK(duel_script_data_load(path) && duel_check_input_contracts());
-    CHECK(PC_SCRIPT_COUNT==83 && !duel_script_header(83) && !duel_script_parts(83, &n));
+    CHECK(PC_SHOP_CARD == 83 && PC_SCRIPT_COUNT == 87);
+    CHECK(!duel_script_header(87) && !duel_script_parts(87, &n));
     for (unsigned i = 0; i < 81; i++) {
         const PcScriptPart *list = duel_script_parts(i, &n);
         unsigned *header = duel_script_header(i);
@@ -750,7 +776,7 @@ static int check_scripts(const char *path, const char *invalid) {
             CHECK(list[j].commands && list[j].kind < 7);
     }
     CHECK(active == 79 && parts == 312);
-    for(unsigned i=PC_SUPPORT_SCRIPT;i<PC_SCRIPT_COUNT;i++) {
+    for(unsigned i=PC_SUPPORT_SCRIPT;i<PC_SHOP_CARD;i++) {
         const PcScriptPart *list=duel_script_parts(i,&n);
         CHECK(list && n==(i==PC_SUPPORT_SCRIPT?20:4) && *duel_script_header(i)==0xf1000000u);
         for(unsigned j=0;j<n;j++) CHECK(list[j].commands && list[j].kind==3);
@@ -767,7 +793,26 @@ static int check_scripts(const char *path, const char *invalid) {
     CHECK(duel_input_at(cmd + 1, 9) && !duel_input_at(cmd + 1, 10) && !duel_config_at(cmd + 1, 0));
     CHECK(!duel_script_data_load(invalid) && duel_script_data_load(path));
     CHECK(duel_script_parts(PC_FOCUS_SCRIPT, &n) == focus && duel_command_ref(cmd + 1));
-    puts("EUR scripts 81/83 populated, 336 parts, focus, supports and battle cut-in OK");
+    if (duel_script_header(PC_SHOP_CARD)) {
+        static const unsigned kinds[][4] = {{3,3,3}, {1,2,6,6}, {3,3,3}, {3,3}};
+        static const unsigned counts[] = {3,4,3,2};
+        for (unsigned i = PC_SHOP_CARD; i < PC_SCRIPT_COUNT; i++) {
+            const PcScriptPart *list = duel_script_parts(i, &n);
+            CHECK(list && n == counts[i-PC_SHOP_CARD] && *duel_script_header(i)==0xf1000000u);
+            for (unsigned j = 0; j < n; j++)
+                CHECK(list[j].commands && list[j].kind == kinds[i-PC_SHOP_CARD][j]);
+            for (unsigned j = 0; j < i; j++)
+                CHECK(duel_script_header(j) != duel_script_header(i));
+            active++;
+            parts += n;
+        }
+        CHECK(active == 85 && parts == 348);
+        puts("EUR scripts 85/87 populated, 348 parts including shop OK");
+    } else {
+        for (unsigned i = PC_SHOP_CARD; i < PC_SCRIPT_COUNT; i++)
+            CHECK(!duel_script_header(i) && !duel_script_parts(i, &n));
+        puts("EUR scripts 81/83 populated, 336 parts, focus, supports and battle cut-in OK");
+    }
     return 0;
 }
 #include "model_loader.h"
@@ -1127,10 +1172,15 @@ static int check_card_input(void) {
     }
     CHECK(loaded == 295 && missing == 3 && absent == 1 && model_calls);
     unsigned effect_calls = model_calls;
-    const int sizes[] = {29, 18, 56, 614, 14, 1, 2, 4};
+    const int sizes[PC_TABLE_COUNT] = {29, 18, 56, 614, 14, 1, 2, 4, 2, 7, 7};
+    int shop = duel_script_header(PC_SHOP_PACK) != NULL;
     unsigned models = 0, tracks = 0, shapes = 0;
     for (int i = 0; i < PC_TABLE_COUNT; i++) {
         const unsigned *site = pc_table_operand(i);
+        if (i >= PC_SHOP_BASE_MODELS && !shop) {
+            CHECK(!site);
+            continue;
+        }
         CHECK(site && !duel_track_at(site, sizes[i]) && !duel_input_at(site, sizes[i]) &&
               !duel_config_at(site, sizes[i]));
         for (int j = 0; j < sizes[i]; j++) {
@@ -1139,8 +1189,9 @@ static int check_card_input(void) {
             int model = pc_decode_card_input(site, j, &input);
             int track = pc_decode_card_track(site, j, &input);
             int geometry = pc_decode_card_shape(site, j, &shape);
-            CHECK(model == (i <= PC_PLANES) && track == (i >= PC_PLANES && i <= PC_FLOAT) &&
-                  geometry == (i >= PC_EXTRA_SHAPES));
+            CHECK(model == (i <= PC_PLANES || i == PC_SHOP_BASE_MODELS || i == PC_SHOP_PACK_MODELS));
+            CHECK(track == (i >= PC_PLANES && i <= PC_FLOAT));
+            CHECK(geometry == (i == PC_EXTRA_SHAPES || i == PC_PLANE_SHAPES || i == PC_SHOP_SHAPES));
             if (geometry) {
                 shapes++;
                 continue;
@@ -1165,7 +1216,7 @@ static int check_card_input(void) {
             models++;
         }
     }
-    CHECK(models == 717 && tracks == 629 && shapes == 6);
+    CHECK(models == (shop ? 726u : 717u) && tracks == 629 && shapes == (shop ? 13u : 6u));
     PcCardInput plane, guard, pose;
     CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 0, &plane));
     CHECK(pc_decode_card_track(pc_table_operand(PC_GUARD), 0, &guard));
@@ -1484,6 +1535,8 @@ static int check_menu_update(void);
 int main(int argc, char **argv) {
     CHECK((argc == 4 || argc == 5 || argc == 6) && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
+    if (duel_script_header(PC_SHOP_BACKGROUND))
+        CHECK(!check_shop_slots());
     if (argc == 6)
         return opening_pixels(argv[4],argv[5]);
     if (argc == 5)

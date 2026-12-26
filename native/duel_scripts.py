@@ -4,7 +4,7 @@ from bisect import bisect_right
 from pathlib import Path
 import re,struct,zlib
 
-def generate(image,base,rom,*,binary=None):
+def generate(image,base,rom,*,binary=None,shop=False):
     cfg=Path('../config/eur/arm9')
     labels={int(a,16):n for n,a in re.findall(r'^(\w+) kind:data\(any\) addr:(\w+)',
                                               (cfg/'symbols.txt').read_text(),re.M)}
@@ -24,8 +24,12 @@ def generate(image,base,rom,*,binary=None):
     checks=[]
     if binary is not None:
         headers+=(0x020ce380,0x020cd040,0x020cd460)
+    if shop:
+        if binary is None:
+            raise ValueError("shop requires a private data pack")
+        headers+=(0x020f84e0,0x020f85d0,0x020f8700,0x020f87d8)
     initial=[]
-    for h,count in zip(headers,(67,12,1,20,4)):
+    for h,count in zip(headers,(67,12,1,20,4,3,4,3,2)):
         initial.append((0,[]))
         if (word(h),word(h+4+count*8))!=(0xf1000000,0xf0000000) or h+8+count*8 not in labels:
             raise ValueError(labels[h])
@@ -75,6 +79,9 @@ def generate(image,base,rom,*,binary=None):
         # 020ef022 is also an interior label in the path for model 519.
         streams += ((0x020e65b0, 0x020f08ed),)
         streams += ((ends[headers[1]], 0x020e65ac),)
+        if shop:
+            # Sequential execution also crosses labels which aren't operands.
+            streams += tuple((ends[h], end) for h,end in zip(headers[5:], (*headers[6:],0x020f8a40)))
     for start,end in streams:
         todo.extend(k for k in bounds if start<=k<end)
     commands=set()
