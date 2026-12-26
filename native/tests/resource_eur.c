@@ -215,7 +215,7 @@ static int check_tracks(void) {
     AnimEntry sequence = {0};
     o->animdata = &data;
     o->animentries = &sequence;
-    Cell cell = {2, 2}, *cells[13];
+    Cell cell = {.width = 2, .height = 2}, *cells[13];
     for (int i = 0; i < 13; i++)
         cells[i] = &cell;
     TileGroup grid = {.count = 13, .cells = cells}, *grids[] = {&grid};
@@ -752,7 +752,95 @@ static int duel_model_check(const void *data, size_t bytes) {
     return ok;
 }
 
+#include "animation_loader.h"
+static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
+    Context o = {0};
+    CHECK(n >= 32 && !open_pose(p, 31) && !open_material(p, 31) && !open_texture(p, 31) &&
+          !open_color(p, 31));
+    gObject3dState = (PcObject3dState){.objects = &o, .count = 1};
+    unsigned count = read32(p + 24), at = read32(p + 28);
+    if (!memcmp(p, "YICA", 4)) {
+        PoseData *d = open_pose(p, n);
+        CHECK(d && (unsigned)d->frames == count && (unsigned)d->reserved == read32(p + 52));
+        CHECK((void *)d->scale == p + read32(p + 32) && (void *)d->rotation == p + read32(p + 40));
+        CHECK((void *)d->translation == p + read32(p + 48) && (void *)d->tracks == p + read32(p + 56));
+        o.f80 = d;
+        CHECK(func_0200f044(&o, 0, 0, 1) && func_0200f044(&o, 1, 0, 1));
+        Object3d_Update();
+        CHECK(o.simpleflags.value == (count > 1));
+        CHECK(func_0200af08(d));
+        tally[0]++;
+    } else if (!memcmp(p, "YITA", 4)) {
+        AnimData *d = o.animdata = open_texture(p, n);
+        CHECK(d && d->count == count);
+        o.animentries = func_0200bce4(count);
+        for (unsigned i = 0; i < count; i++) {
+            AnimGroup *g = d->groups[i];
+            CHECK(g->count == read32(p + at + 12 * i));
+            unsigned offset = read32(p + at + 12 * i + 8);
+            for (int j = 0; j < 5; j++) {
+                Anim *a = g->anims[j];
+                u8 *src = p + offset + j * 16;
+                CHECK(a->count == read32(src) && a->values == p + read32(src + 8) &&
+                      (void *)a->lengths == p + read32(src + 12));
+            }
+        }
+        CHECK(func_0200f13c(&o, 0, 0, 1) && func_0200f13c(&o, 1, 0, 1));
+        Object3d_Update();
+        for (unsigned i = 0; i < count; i++)
+            CHECK(o.animentries[i].flags.done == !!d->groups[i]->count);
+        CHECK(func_0200afc8(d) && func_0200b140(o.animentries));
+        tally[1]++;
+    } else if (p[6] == 0x67) {
+        TileData *d = o.tiledata = open_material(p, n);
+        CHECK(d && d->count == count && !open_color(p, n));
+        o.tileentries = func_0200bca8(count);
+        for (unsigned i = 0; i < count; i++) {
+            TileGroup *g = d->groups[i];
+            CHECK(g->count == read32(p + at + 16 * i));
+            if (!g->count)
+                continue;
+            unsigned offset = read32(p + at + 16 * i + 12);
+            for (int j = 0; j < 13; j++) {
+                Cell *c = g->cells[j];
+                u8 *src = p + offset + j * 8;
+                CHECK((c->width | ((unsigned)c->height << 16)) == read32(src) &&
+                      c->data == p + read32(src + 4));
+            }
+        }
+        CHECK(func_0200f2ac(&o, 0, 0, 1) && func_0200f2ac(&o, 1, 0, 1));
+        Object3d_Update();
+        for (unsigned i = 0; i < count; i++)
+            CHECK(o.tileentries[i].flags.done == !!d->groups[i]->count);
+        CHECK(func_0200af24(d) && func_0200b124(o.tileentries));
+        tally[2]++;
+    } else {
+        TrackDataA *d = o.trackdataA = open_color(p, n);
+        if (!d || d->count != count)
+            fprintf(stderr, "track %.4s type %x %x len %zu count %u at %u decoded %d\n", (char *)p,
+                    p[6], p[7], n, count, at, d ? (int)d->count : -1);
+        CHECK(d && d->count == count && !open_material(p, n));
+        o.trackentriesA = func_0200bd20(count);
+        for (unsigned i = 0; i < count; i++) {
+            TrackA *t = d->tracks[i];
+            u8 *src = p + at + 24 * i;
+            CHECK((unsigned)t->pad == read32(src));
+            if (t->pad)
+                CHECK(t->pad8 == p + read32(src + 8) && t->padc == p + read32(src + 12) &&
+                      (void *)t->lengths == p + read32(src + 16));
+        }
+        CHECK(func_0200f4b4(&o, 0, 0, 1) && func_0200f4b4(&o, 1, 0, 1));
+        Object3d_Update();
+        for (unsigned i = 0; i < count; i++)
+            CHECK(o.trackentriesA[i].done);
+        CHECK(func_0200b06c(d) && func_0200b15c(o.trackentriesA));
+        tally[3]++;
+    }
+    gObject3dState = (PcObject3dState){0};
+    return 0;
+}
 static int check_models(void) {
+    unsigned tally[4] = {0};
     char path[64], previous[64] = {0}, member[136];
     unsigned archives = 0, models = 0, files = 0, size, crc;
     int baseline = duel_live_bytes(0);
@@ -785,8 +873,10 @@ static int check_models(void) {
         if (n >= 4 && !memcmp(p, "YIMD", 4)) {
             CHECK(duel_model_check(p, n));
             models++;
-        } else
+        } else {
             CHECK(!duel_model_open(p, n));
+            CHECK(!check_animation((u8 *)p, n, tally));
+        }
         CHECK(duel_live_bytes(0) == before);
         files++;
     }
@@ -794,6 +884,8 @@ static int check_models(void) {
         duel_free(buf);
     CHECK(feof(f) && !ferror(f) && !fclose(f));
     CHECK(archives == 362 && files == 918 && models == 362 && duel_live_bytes(0) == baseline);
+    CHECK(tally[0] == 261 && tally[1] == 74 && tally[2] == 189 && tally[3] == 32);
+    puts("EUR 556 animations: decode, first update and release OK");
     puts("EUR 362 NARC archives, 918 payload CRCs, 362 decoded YIMD models and cleanup OK");
     return 0;
 }

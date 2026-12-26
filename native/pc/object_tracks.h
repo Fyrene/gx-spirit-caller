@@ -18,10 +18,12 @@ typedef struct {
 } TileEntry;
 typedef struct {
     unsigned short width, height;
+    void *data;
 } Cell;
 typedef struct {
     unsigned int count;
-    char pad[8];
+    int value;
+    unsigned short a, b;
     Cell **cells;
 } TileGroup;
 typedef struct {
@@ -36,7 +38,7 @@ typedef struct {
 } Anim;
 typedef struct {
     unsigned int count;
-    int pad;
+    unsigned short a, b;
     Anim **anims;
 } AnimGroup;
 typedef struct {
