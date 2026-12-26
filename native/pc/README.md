@@ -1723,3 +1723,19 @@ symboles partagés. Il ne prouve pas la compatibilité des champs internes.
 Le dernier outil requiert les inventaires historiques raw34 et ast-review
 et se limite à orienter les lots. Aucun de ces objets historiques ne
 participe à la liaison.
+
+### Sauvegarde EUR en test isolé
+
+Depuis native, avec le compilateur Win64 et le préfixe Wine de test configurés,
+exécuter `make -j2 -f tests/backup.mk backup-tests` puis
+`bash tests/backup_roundtrip.sh build/map287/map.bin`. Le script crée un
+répertoire privé unique dans build. Il faut un instantané GXM1 local.
+Chaque fichier inscriptible est créé exclusivement. La relecture dans un
+second processus ouvre le fichier en lecture seule.
+
+Le test appelle les commandes de scénario 16 et 18 directement, avec cinq
+valeurs de points de contrôle. Il compare les 256 Kio des deux plateformes,
+puis vérifie la rotation des huit blocs, le repli après corruption et le
+refus d'une image sans copie valide. Les 584 octets après la structure
+de scène sont conservés à la lecture. Cette vérification ne couvre pas
+l'ouverture du menu en campagne ni la comparaison avec une écriture DS.

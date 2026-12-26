@@ -109,3 +109,9 @@ main_pc += $(title_units)
 vpath Ov018_%.c ../src/overlay018
 vpath gOv018_%.c ../src/overlay018
 $(foreach t,host win64,$(addprefix $(OUT)/$(t)/,$(addsuffix .o,$(title_units)))): CPPFLAGS += -iquote ../include
+
+# Typed EUR save blocks and exclusive host device.
+main_pc += save/backup save/game_save save/pack save/match data_020c3f94
+main_pc += MATHi_CRC32InitTableRev.legacy MATHi_CRC32UpdateRev.legacy
+vpath data_020c3f94.c ../src/main/data
+main_pc += save/story Ov000_HasTextLeft Ov000_CmdGetWriteError

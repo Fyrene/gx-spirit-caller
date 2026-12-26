@@ -61,17 +61,20 @@ int pc_read_map_entry(const unsigned char *p, size_t length) {
     return 1;
 }
 
-void Scene_Push(void) {
+static void record_scene(int push) {
     SceneStack stack;
     memcpy(&stack, stack_bytes(), sizeof stack);
     if (stack.count >= 8) {
         fputs("Scene stack full\n", stderr);
         abort();
     }
-    stack.entries[stack.count++] = (SceneRecord){pc_scene_mode(), gSharedState.result,
+    stack.entries[stack.count] = (SceneRecord){pc_scene_mode(), gSharedState.result,
         gSharedState.choice, read_int(gSharedState.pad044)};
+    stack.count += push;
     memcpy(stack_bytes(), &stack, sizeof stack);
 }
+void Scene_RecordCurrent(void) { record_scene(0); }
+void Scene_Push(void) { record_scene(1); }
 int Scene_Pop(void) {
     SceneStack stack;
     memcpy(&stack, stack_bytes(), sizeof stack);
@@ -85,6 +88,28 @@ int Scene_Pop(void) {
     memcpy(gSharedState.pad044, &prior.extra, sizeof prior.extra);
     memcpy(stack_bytes(), &stack, sizeof stack);
     return prior.mode;
+}
+
+/* Scene_ResumeSaved reads the previous record's arguments and the next
+ * record's mode. The normal main dispatcher increments the mode later. */
+int Scene_ResumeSaved(void) {
+    SceneStack stack;
+    memcpy(&stack, stack_bytes(), sizeof stack);
+    if (!stack.count || stack.count >= 8)
+        return 0;
+    SceneRecord prior = stack.entries[stack.count - 1];
+    gSharedState.result = prior.result;
+    gSharedState.choice = prior.choice;
+    memcpy(gSharedState.pad044, &prior.extra, sizeof prior.extra);
+    int mode = stack.entries[stack.count].mode;
+    while (mode == 22 || mode == 54 || mode == 46 || mode == 56 || mode == 38) {
+        mode = Scene_Pop();
+        gSharedState.result = gSharedState.choice = 0;
+    }
+    if (mode < 0 || mode > 255)
+        return 0;
+    set_mode(mode - 1);
+    return mode >= 4;
 }
 
 /* The main dispatcher owns mode lookup. Refuse unmigrated callbacks. */

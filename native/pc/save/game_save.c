@@ -1,0 +1,185 @@
+/* Local single-player EUR block path. The file device replaces CARD locks
+ * and asynchronous transfers. All on-disk fields retain their DS widths. */
+#include "game_save.h"
+#include "story_scene.h"
+#include "game/scene2d.h"
+#include <stdint.h>
+#include <string.h>
+
+extern void MATHi_CRC32InitTableRev(unsigned *, unsigned);
+extern void MATHi_CRC32UpdateRev(unsigned *, unsigned *, unsigned char *, unsigned);
+extern unsigned func_02094b24(unsigned char *, unsigned, unsigned char *);
+extern int host_lz8(const uint8_t *, size_t, uint8_t *, size_t);
+extern char data_020c3f94[12];
+
+typedef struct { uint32_t magic, sequence, size, crc; } Block;
+typedef struct { char name[8]; uint16_t version, pad; } Header;
+typedef struct {
+    Save scene;
+    unsigned char tail[PC_SAVE_BYTES - sizeof(Save)];
+} Image;
+_Static_assert(sizeof(Block) == 16 && sizeof(Header) == 12, "EUR backup headers");
+_Static_assert(sizeof(Save) == 0x18c4 && sizeof(Image) == PC_SAVE_BYTES, "EUR save extent");
+_Static_assert(offsetof(Save, cardCounts) - 16 == 0xc64, "recipe bitmap");
+static unsigned char tail[sizeof(((Image *)0)->tail)];
+static int slot = -1;
+static unsigned sequence = 1000000000u; /* data_020c3f4c.saveCount */
+static int checked;
+void pc_save_detach(void) {
+    slot = -1;
+    checked = 0;
+    sequence = 1000000000u;
+    memset(tail, 0, sizeof tail);
+}
+enum { MAGIC = 0x59474454, SLOTS = 8 };
+static unsigned address(unsigned n) { return 0x20000 + (n << 14); }
+
+unsigned Save_GetChecksum(unsigned char *data, unsigned length) {
+    unsigned table[256], crc = ~0u;
+    MATHi_CRC32InitTableRev(table, 0xedb88320u);
+    MATHi_CRC32UpdateRev(table, &crc, data, length);
+    return ~crc;
+}
+
+/* Return -1 on I/O failure, zero on a malformed copy. Never decompress
+ * unchecked input into the live scene or clear a damaged file. */
+static int payload(unsigned n, const Block *h, Image *image) {
+    unsigned char bytes[PC_SAVE_BYTES];
+    if (h->magic != MAGIC || h->size < 4 || h->size > sizeof bytes)
+        return 0;
+    if (!pc_backup_read(address(n) + sizeof *h, bytes, h->size))
+        return -1;
+    if (Save_GetChecksum(bytes, h->size) != h->crc)
+        return 0;
+    if (h->size == sizeof bytes) {
+        memcpy(image, bytes, sizeof *image);
+        return 1;
+    }
+    return host_lz8(bytes, h->size, (unsigned char *)image, sizeof *image);
+}
+
+/* Save_CheckBackup. Only a fresh exclusive device can be formatted.
+ * The EUR destructive recovery branch is deliberately unavailable. */
+int Save_CheckBackup(void) {
+    Header header;
+    slot = -1;
+    checked = 0;
+    if (!pc_backup_read(0, &header, sizeof header))
+        return 0;
+    if (memcmp(header.name, data_020c3f94, 8) || (header.version & 0xf0) != 0x20) {
+        for (size_t i = 0; i < sizeof header; ++i)
+            if (((unsigned char *)&header)[i] != 0xff)
+                return 0;
+        memcpy(header.name, data_020c3f94, 8);
+        header.version = 0x20;
+        Block zero = {0};
+        if (!pc_backup_write(0, &header, sizeof header))
+            return 0;
+        for (unsigned i = 0; i < SLOTS; ++i)
+            if (!pc_backup_write(address(i), &zero, sizeof zero))
+                return 0;
+        checked = pc_backup_flush();
+        return checked;
+    }
+    unsigned newest = 0;
+    int valid = 0;
+    for (unsigned i = 0; i < SLOTS; ++i) {
+        Block h;
+        if (!pc_backup_read(address(i), &h, sizeof h))
+            return 0;
+        if (h.magic != MAGIC)
+            continue;
+        if (!valid) {
+            Image scratch;
+            valid = payload(i, &h, &scratch);
+            if (valid < 0)
+                return 0;
+        }
+        if (newest <= h.sequence) {
+            newest = h.sequence;
+            slot = (int)i;
+        }
+    }
+    if (!valid && slot >= 0) {
+        slot = -1;
+        return 0;
+    }
+    checked = 1;
+    return 1;
+}
+int Save_Exists(void) { return checked && slot >= 0; }
+
+/* Save_Write saves the current callback without pushing it. Two successive
+ * sectors carry the same sequence, even across the end of the ring. */
+int Save_Write(void) {
+    if (!checked || !pc_backup_writable())
+        return 0;
+    Scene_RecordCurrent();
+    Image image;
+    memcpy(&image.scene, &gSave, sizeof gSave);
+    memcpy(image.tail, tail, sizeof tail);
+    _Alignas(4) unsigned char packed[PC_SAVE_BYTES];
+    unsigned char *data = packed;
+    Block h = {MAGIC, ++sequence, 0, 0};
+    h.size = func_02094b24((unsigned char *)&image, sizeof image, packed);
+    if (!h.size) {
+        h.size = sizeof image;
+        data = (unsigned char *)&image;
+    }
+    h.crc = Save_GetChecksum(data, h.size);
+    for (int copy = 0; copy < 2; ++copy) {
+        slot = (slot + 1) % SLOTS;
+        unsigned base = address(slot);
+        if (!pc_backup_write(base, &h, sizeof h) ||
+            !pc_backup_write(base + sizeof h, data, h.size) || !pc_backup_flush())
+            return 0;
+    }
+    return 1;
+}
+
+/* Save_FindRecipes / Save_ReadRecipe. Keep invalid recipes untouched. */
+static int find_recipes(Image *image) {
+    uint32_t found[2] = {0};
+    for (unsigned i = 0; i < 50; ++i) {
+        uint32_t hdr[2], counts[3];
+        unsigned char record[0x124];
+        unsigned base = 0x10000 + (i << 9);
+        if (!pc_backup_read(base, hdr, sizeof hdr))
+            return 0;
+        if (hdr[0] != 0x59475243)
+            continue;
+        if (!pc_backup_read(base + sizeof hdr, record, sizeof record))
+            return 0;
+        memcpy(counts, record + 28, sizeof counts);
+        if (record[1] && counts[0] <= 80 && counts[2] <= 30 && counts[1] <= 15 &&
+            Save_GetChecksum(record, sizeof record) == hdr[1])
+            found[i / 32] |= 1u << (i % 32);
+    }
+    memcpy((unsigned char *)image + 0xc64, found, sizeof found);
+    return 1;
+}
+
+int Save_Read(void) {
+    if (!Save_Exists())
+        return 0;
+    for (int i = 0; i < SLOTS; ++i) {
+        unsigned n = (slot - i + SLOTS) % SLOTS;
+        Block h;
+        Image image;
+        if (!pc_backup_read(address(n), &h, sizeof h))
+            return 0;
+        int valid = payload(n, &h, &image);
+        if (valid < 0)
+            return 0;
+        if (!valid)
+            continue;
+        if (!find_recipes(&image))
+            return 0;
+        memcpy(&gSave, &image.scene, sizeof gSave);
+        memcpy(tail, image.tail, sizeof tail);
+        sequence = h.sequence;
+        slot = (int)n;
+        return 1;
+    }
+    return 0;
+}
