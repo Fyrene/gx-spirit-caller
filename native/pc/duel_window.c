@@ -197,7 +197,7 @@ int main(int argc, char **argv) {
         }
         driver = pc_effect_driver();
     }
-    fputs(effects ? "One-shot effects only\n" : "Audio disabled\n", stderr);
+    fputs(effects ? "One-shot effects and PCM streams\n" : "Audio disabled\n", stderr);
     if (!pc_begin_duel(driver))
         return 4;
     HWND win = create_window();

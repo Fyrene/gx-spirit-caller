@@ -44,7 +44,7 @@ La table de phases, Ov018_RunTitleScene et gOv018_BgFiles sont compilés
 directement depuis les unités originales. Le test de ressources lit
 les quatre fichiers de chacun des dix ensembles de sprites européens.
 Forcer la liaison avec -Wl,-u,Ov018_RunTitleScene sur la commande du
-test de palette expose encore Save_DeleteAll et func_020379f8. La fin
+test de palette expose encore Save_DeleteAll sur les deux cibles. La fin
 du flux musical conditionne aussi la sortie du menu. Les tests isolés
 ne vérifient donc pas encore le parcours depuis le titre.
 
@@ -1809,7 +1809,7 @@ pendant l'écriture DS et reproduit les deux blocs compressés de 1 140
 octets à l'identique. Aucun octet de la sortie DS ne sert à corriger
 la partie native.
 
-### Effets courts de la ROM EUR
+### Effets courts et flux stéréo de la ROM EUR
 
 Avec le même exécutable et les mêmes arguments, définir `GX_TEST_SFX=1`
 dans le processus du jeu pour activer la sortie WinMM. Par défaut le jeu
@@ -1817,7 +1817,7 @@ reste silencieux. L'ouverture du périphérique est obligatoire si l'option
 est activée. Le gestionnaire de sons conserve ses 24 voix d'effets. Il
 emprunte les données SDAT de la ROM ouverte, en vérifie les références
 SSAR, SBNK et SWAR et décode l'ADPCM à la demande. Le thread de la fenêtre
-alimente quatre blocs de 256 échantillons mono à 22 050 Hz. Un blocage du
+alimente quatre blocs de 256 paires stéréo à 22 050 Hz. Un blocage du
 rendu peut donc couper le son.
 
 Depuis native avec ROM, WINCC, WINAR et Wine configurés comme ci-dessus,
@@ -1827,6 +1827,15 @@ alimente en silence et ferme le périphérique deux fois sous Wine.
 
 Le test de régression couvre 101 des 156 effets, puis deux voix superposées,
 une variation de hauteur et un fondu. Les boucles, les séquences complexes et
-les musiques restent indisponibles. L'empreinte PCM compare les deux builds
+les musiques séquencées restent indisponibles. L'empreinte PCM compare les deux builds
 du port. Elle ne mesure pas la fidélité au son de la console. L'enveloppe,
 le volume, le changement de hauteur et leur chronologie restent à comparer.
+
+Le lecteur STRM emprunte les deux canaux PCM8 de chaque flux sans export.
+Il accepte un bloc sans boucle et suit la fréquence du fichier avec un
+compteur rationnel. Le test vérifie les neuf fins de flux et la présence
+de canaux distincts. L'ouverture du titre (48) dure 2 038 813 paires à
+22 050 Hz. Le mixeur prend en charge les modes 0, 1 et 3 de func_020379f8.
+Le mode 2, la réverbération, l'atténuation matérielle et la lecture différée
+restent à traiter. Les tests hors ligne ne vérifient ni la synchronisation
+du menu avec WinMM ni la fidélité acoustique à la DS.

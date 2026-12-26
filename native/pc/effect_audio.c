@@ -5,6 +5,22 @@
 
 typedef struct { const uint8_t *p; size_t n; } Span;
 static Span archive, info, fat;
+
+/* EUR 020379f8. Reverb owns the capture channel while active. WinMM
+ * uses the mixer's own storage, so attachment supplies the handle. */
+static int reverb = -1, capture = -1;
+static int history[2];
+int func_020379f8(int id) {
+    if (!archive.p || reverb >= 0)
+        return 0;
+    if (id != 0 && id != 1 && id != 3)
+        return 0;
+    if (id != capture) {
+        history[0] = history[1] = 0;
+        capture = id;
+    }
+    return 1;
+}
 static unsigned le16(const uint8_t *p) { return p[0] | p[1] << 8; }
 static unsigned le32(const uint8_t *p) { return le16(p) | (le16(p+2) << 16); }
 static Span part(Span s, size_t at, size_t n) {
@@ -43,7 +59,8 @@ static Span file(unsigned id, const char *tag) {
         return (Span){0};
     const uint8_t *row = fat.p+12+16*id;
     Span s = part(archive,le32(row),le32(row+4));
-    if (s.n < 24 || memcmp(s.p,tag,4) || le32(s.p+8) != s.n || memcmp(s.p+16,"DATA",4))
+    const char *chunk = !strcmp(tag, "STRM") ? "HEAD" : "DATA";
+    if (s.n < 24 || memcmp(s.p,tag,4) || le32(s.p+8) != s.n || memcmp(s.p+16,chunk,4))
         return (Span){0};
     return s;
 }
@@ -139,7 +156,57 @@ static void fade(PcVoice *v, int frames) {
     gain(v, frames);
     if (!e->gain_ticks) v->state = -1;
 }
+
+/* EUR STRM files are non-looping PCM8 with one planar stereo block.
+ * Keep borrowed channel pointers and a rational playback clock. */
+typedef struct {
+    Effect effect;
+    const int8_t *left, *right;
+    uint64_t phase;
+    unsigned rate, length;
+} Stream;
+static Stream streams[4];
+
+static PcVoice *load_stream(const PcSoundRecord *r, unsigned key, int slot, int flags) {
+    if (slot < 0x8000 || slot > 0x8003)
+        return NULL;
+    Span entry = record(7, le16(r->index), 8);
+    if (!entry.p || entry.p[4] > 127)
+        return NULL;
+    Span s = file(le16(entry.p), "STRM");
+    if (s.n < 104 || le32(s.p+20) != 80 || s.p[24] || s.p[25] || s.p[26] != 2 ||
+        !le16(s.p+28) || le32(s.p+32) || le32(s.p+40) != 104 || le32(s.p+44) != 1 ||
+        memcmp(s.p+96, "DATA", 4) || le32(s.p+100) != s.n-96)
+        return NULL;
+    unsigned length = le32(s.p+36);
+    if (!length || length > (s.n-104)/2 || le32(s.p+48) != length ||
+        le32(s.p+52) != length || le32(s.p+56) != length || le32(s.p+60) != length)
+        return NULL;
+    Stream *stream = &streams[slot & 3];
+    *stream = (Stream){
+        .effect = {.voice = {.state = slot & 3, .key = key, .priority = r->priority,
+                             .flags = flags, .gain = 127, .alias = 65535},
+                   .gain = 127, .volume = entry.p[4]},
+        .left = (const int8_t *)s.p + 104, .right = (const int8_t *)s.p + 104 + length,
+        .rate = le16(s.p+28), .length = length
+    };
+    return &stream->effect.voice;
+}
+
+static void advance_gain(Effect *e) {
+    if (e->gain_ticks) {
+        e->gain += (e->voice.gain-e->gain)/e->gain_ticks;
+        if (!--e->gain_ticks && e->stop) e->voice.state = -1;
+    }
+}
+
+static int16_t clamp_sample(int sample) {
+    return sample > 32767 ? 32767 : sample < -32768 ? -32768 : sample;
+}
+
 static PcVoice *load(const PcSoundRecord *r, unsigned key, int slot, int value, int flags) {
+    if ((r->kind & 15) == 4 && !value)
+        return load_stream(r, key, slot, flags);
     Effect fresh = {0};
     if (slot != -1 || value || !resolve(r,&fresh))
         return NULL;
@@ -170,8 +237,11 @@ PcSoundDriver pc_effect_driver(void) {
 void pc_effect_detach(void) {
     archive = info = fat = (Span){0};
     memset(pool,0,sizeof pool);
+    memset(streams, 0, sizeof streams);
+    capture = reverb = -1;
 }
-size_t pc_effect_mix(int16_t *mono, size_t count) {
+static size_t mix(int16_t *out, size_t count, int stereo) {
+    int ended = 0;
     size_t played = 0;
     for (size_t n = 0; n < count; ++n) {
         int total = 0;
@@ -185,10 +255,7 @@ size_t pc_effect_mix(int16_t *mono, size_t count) {
                 e->voice.state = -1;
                 continue;
             }
-            if (e->gain_ticks) {
-                e->gain += (e->voice.gain-e->gain)/e->gain_ticks;
-                if (!--e->gain_ticks && e->stop) e->voice.state = -1;
-            }
+            advance_gain(e);
             if (e->pitch_ticks) {
                 e->pitch += (e->voice.pitch-e->pitch)/e->pitch_ticks;
                 --e->pitch_ticks;
@@ -197,7 +264,53 @@ size_t pc_effect_mix(int16_t *mono, size_t count) {
             total += (int)(e->sample*e->gain*e->volume/(127.0*127.0));
             played = n+1;
         }
-        mono[n] = (int16_t)(total>32767 ? 32767 : total < -32768 ? -32768 : total);
+        int left = total, right = total;
+        for (int i = 0; i < 4; ++i) {
+            Stream *s = &streams[i];
+            Effect *e = &s->effect;
+            if (!s->length || e->voice.state < 0)
+                continue;
+            unsigned index = (unsigned)(s->phase / PC_EFFECT_HZ);
+            advance_gain(e);
+            double scale = 256.0 * e->gain * e->volume / (127.0 * 127.0);
+            left += (int)(s->left[index] * scale);
+            right += (int)(s->right[index] * scale);
+            s->phase += s->rate;
+            if (s->phase >= (uint64_t)s->length * PC_EFFECT_HZ || e->voice.state < 0) {
+                e->voice.state = -1;
+                ended = 1;
+            }
+            played = n + 1;
+        }
+        if (stereo) {
+        /* EUR 0208ac90 operates backwards on two planar buffers.
+         * A two-sample FIFO gives the same history across short writes. */
+        left = clamp_sample(left);
+        right = clamp_sample(right);
+        if (capture == 1) {
+            int delay = history[0];
+            history[0] = history[1];
+            history[1] = clamp_sample(left - right);
+            left += delay;
+            right -= delay;
+        } else if (capture == 3) {
+            left = right = (left + right + 1) >> 1;
+        }
+            out[2*n] = clamp_sample(left);
+            out[2*n+1] = clamp_sample(right);
+        } else {
+            out[n] = clamp_sample((left + right) / 2);
+        }
     }
+    if (ended)
+        pc_sound_select();
     return played;
+}
+
+size_t pc_effect_mix(int16_t *mono, size_t count) {
+    return mix(mono, count, 0);
+}
+
+size_t pc_audio_stereo(int16_t *output, size_t frames) {
+    return mix(output, frames, 1);
 }

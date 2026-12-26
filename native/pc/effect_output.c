@@ -10,7 +10,7 @@
 enum { BLOCKS = 4, SAMPLES = 256 };
 static HWAVEOUT device;
 static WAVEHDR buffers[BLOCKS];
-static int16_t pcm[BLOCKS][SAMPLES];
+static int16_t pcm[BLOCKS][SAMPLES * 2];
 static unsigned next, prepared;
 
 static int check(MMRESULT status, const char *operation) {
@@ -36,7 +36,7 @@ int pc_output_pump(void) {
         WAVEHDR *b = &buffers[next];
         if (b->dwFlags & WHDR_INQUEUE)
             break;
-        pc_effect_mix(pcm[next], SAMPLES);
+        pc_audio_stereo(pcm[next], SAMPLES);
         if (!check(waveOutWrite(device, b, sizeof *b), "Write"))
             return 0;
         next = (next + 1) % BLOCKS;
@@ -45,7 +45,7 @@ int pc_output_pump(void) {
 }
 
 int pc_output_open(void) {
-    WAVEFORMATEX fmt = {WAVE_FORMAT_PCM, 1, PC_EFFECT_HZ, PC_EFFECT_HZ * 2, 2, 16, 0};
+    WAVEFORMATEX fmt = {WAVE_FORMAT_PCM, 2, PC_EFFECT_HZ, PC_EFFECT_HZ * 4, 4, 16, 0};
     if (!check(waveOutOpen(&device, WAVE_MAPPER, &fmt, 0, 0, CALLBACK_NULL), "Open"))
         return 0;
     next = 0;
