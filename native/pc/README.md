@@ -1388,12 +1388,22 @@ Le quatorzième lot ajoute 33 résolveurs pour 85 entrées. Le filtre de
 main 022107b4 est appelé directement par l’IA et retrouvé par référence
 EUR pour une sélection locale de type 7. Le test resolver_hand_filter.inc
 vérifie notamment le joueur, la zone, la copie choisie et le lien précédent
-pour le filtre de Serial Spell. Le résolveur de Serial Spell reste à porter.
+pour le filtre de Serial Spell.
 La même suite vérifie le retour au paquet du Maillet magique, les deux
 pioches de Super Rajeunissement et le sacrifice puis les 750 dégâts
 d’Ectoplasmer. Les états préparés ne couvrent pas toutes les branches.
 
-Les 468 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le quinzième lot ajoute 38 résolveurs pour 88 entrées. Le joueur qui se
+défausse est un entier. La carte correspondante est retrouvée par la
+primitive de défausse. Les effets qui copient une carte passent par le
+même répartiteur natif. Le test resolver_discard.inc vérifie l’ordre des
+défausses et des pioches de Destruction de Carte, la sélection dans la
+main adverse et la restauration des identifiants après copie. Il couvre
+notamment une copie suspendue de Fire Darts avec trois réponses préparées
+et 1 100 dégâts. Le test de Royal Tribute applique les indicateurs
+d’ouverture de main en conservant la file pour inspecter les commandes.
+
+Les 506 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 int func_ov002_022107b4(int, int, int);
+int func_ov002_02216530(int, int, int);
 int func_ov002_0226b2b8(int, int, int);
 int func_ov002_0226bad0(int, int, int);
 int func_ov002_0226baf8(int, int, int);
@@ -38,6 +39,7 @@ static const struct {
     TargetFilter filter;
 } filters[] = {
     {0x022107b4, 7, func_ov002_022107b4},
+    {0x02216530, 7, func_ov002_02216530},
     {0x02270184, 7, func_ov002_02270184}, {0x022705f8, 7, func_ov002_022705f8},
     {0x02270ba0, 7, func_ov002_02270ba0}, {0x02270ca8, 7, func_ov002_02270ca8},
     {0x02270de8, 7, func_ov002_02270de8}, {0x02270fcc, 7, func_ov002_02270fcc},

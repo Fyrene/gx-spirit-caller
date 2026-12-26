@@ -42,6 +42,13 @@ void Ov002_StartSlotSelection(int player, int card, PcFit *filter) {
     pc_unknown_target_filter(8, 0);
 }
 
+/* The Spy only examines the opponent and the hand area. The common
+ * selection callback supplies an index even when no card test is needed. */
+int func_ov002_02216530(int player, int area, int index) {
+    (void)index;
+    return player != pc_list_owner()->side && area == 11 ? 0x800 : 0;
+}
+
 /* The previous chain entry is the record preceding the owner, never
  * an integer address read from the serialized owner word. */
 static PcTrigger *previous_owner(void) {

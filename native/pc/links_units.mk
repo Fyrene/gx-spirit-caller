@@ -96,3 +96,5 @@ frame_units += func_ov002_0220e594 func_ov002_0226af78
 frame_units += Ov002_QueueRemoveSlotEffectForCopy
 frame_units += Ov002_QueueSwapDecksAndGraves func_ov002_0227b960 func_ov002_02290c9c
 frame_units += func_ov002_021ba654 func_ov002_02281c90
+frame_units += Ov002_QueueMoveCopyToSlotWithEffects func_ov002_021afba0
+frame_units += func_ov002_0226b274 func_ov002_0226ada4 func_ov002_0226b13c
