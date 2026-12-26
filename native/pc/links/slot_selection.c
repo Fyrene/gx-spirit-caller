@@ -14,6 +14,7 @@ extern int func_ov002_02210bf0(void *, int, int);
 /* Only the EUR identifier belongs in the packed duel. The filter
  * and its current chain owner are both native pointers. */
 static const struct { int reference; PcFit *filter; } bindings[] = {
+    {0x022575c8, Ov002_EffectFitsSlot},
     {0x0225764c, func_ov002_0225764c},
     {0x021e7584, func_ov002_021e7584},
     {0x021e961c, fit_func_ov002_021e961c},

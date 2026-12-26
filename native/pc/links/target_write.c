@@ -31,3 +31,10 @@ void func_ov002_0223db04(PcTrigger *self, unsigned side, unsigned slot) {
     u16 entry = (side & 1) | (slot << 1) | (copy << 5) | (d->records[copy].count << 14);
     func_ov002_0223dad0(self, entry);
 }
+
+/* EUR 0223dc14 receives an explicit copy and always stores kind zero.
+ * It must not read the field slot as 0223db04 does. */
+void func_ov002_0223dc14(PcTrigger *self, unsigned side, unsigned slot, unsigned copy) {
+    u16 entry = (side & 1) | ((slot & 15) << 1) | ((copy & 511) << 5);
+    func_ov002_0223dad0(self, entry);
+}

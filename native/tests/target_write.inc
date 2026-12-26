@@ -36,3 +36,68 @@ static int check_target_write(void) {
     }
     return 0;
 }
+
+#include "dialog_text.h"
+#include "duel_card_tables.h"
+#include "links/slot_selection.h"
+#include <nitro/g2.h>
+
+static int check_pick_prompt(void) {
+    Ov002Duel *d = &data_ov002_022cf16c;
+    LegacyEvents *events = &data_ov002_022ce288;
+    PcCommandQueue *q = &data_ov002_022ce950;
+    PcMenu *menu = pc_menu_state();
+    int controllers[2] = {data_ov002_022cd744[0], data_ov002_022cd744[1]};
+    data_ov002_022cd744[0] = data_ov002_022cd744[1] = 0;
+    for (unsigned side = 0; side < 2; ++side) {
+        unsigned other = 1 - side;
+        memset(d, 0, sizeof *d);
+        *events = (LegacyEvents){0};
+        *q = (PcCommandQueue){.active=1};
+        PcTrigger *t = &events->entries[32];
+        *t = (PcTrigger){.id=0x13e9,.side=side,.slot=6,.mode=2};
+        PcTrigger *old = pc_swap_list_owner(t);
+        REQUIRE(func_ov002_0223f5b4(t, 0) == 1 && !d->selectionKind);
+        Ov002Slot *slot = &d->players[other].slots[2];
+        slot->card = (Ov002CardWord){.id=5019,.index=3,.player=other};
+        slot->active = 1;
+        REQUIRE(!func_ov002_0223f5b4(t, 0));
+        REQUIRE(d->selectionKind == 8 && d->selectionFilter == 0x022575c8);
+        REQUIRE(pc_slot_filter(d->selectionFilter) == Ov002_EffectFitsSlot);
+        REQUIRE(menu->active && menu->mode == 0 && events->second_result == 1);
+        /* Compare rendered tiles with a separate expansion of the EUR
+         * template. This is a local formatting test, not a DS capture. */
+        const char *fmt = DialogText_Get(0x45);
+        const char *at = strstr(fmt, "%s");
+        REQUIRE(at);
+        char expected[256];
+        int len = snprintf(expected, sizeof expected, "%.*s%s%s", (int)(at - fmt),
+                           fmt, Card_GetName(0x13ea), at + 2);
+        REQUIRE(len > 0 && (size_t)len < sizeof expected);
+        unsigned char tiles[0x7500];
+        unsigned char *base = G2S_GetBG2CharPtr();
+        memcpy(tiles, base + 64, sizeof tiles);
+        func_ov002_022a0e60(menu, (uintptr_t)expected);
+        REQUIRE(!memcmp(tiles, base + 64, sizeof tiles));
+        d->selectionDone = 1;
+        d->selectedAction = 0;
+        REQUIRE(!func_ov002_0223f5b4(t, 0) && !events->second_result && !q->count);
+        REQUIRE(!func_ov002_0223f5b4(t, 0) && !d->selectionDone);
+        d->selectionDone = 1;
+        d->selectedAction = 11;
+        d->selectedPlayer = other;
+        d->selectedArea = 0;
+        d->selectedIndex = 2;
+        REQUIRE(func_ov002_0223f5b4(t, 0) == 1);
+        REQUIRE(Ov002_IsTargetStillThere(t, 0, NULL) && q->count == 1);
+        d->records[6+other].count = 1;
+        func_ov002_0223de04(t, other, 2, 6+other);
+        REQUIRE(t->target_slots[1] == t->target_slots[0]);
+        REQUIRE(!Ov002_IsTargetStillThere(t, 1, NULL) && q->count == 2);
+        REQUIRE(q->entries[1].flags == 2 && q->entries[1].id == 6 + other);
+        pc_swap_list_owner(old);
+    }
+    data_ov002_022cd744[0] = controllers[0];
+    data_ov002_022cd744[1] = controllers[1];
+    return 0;
+}

@@ -61,6 +61,8 @@ def audit(target, names, chain):
     providers, uses = read_objects(objects)
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
+    func_ov002_0223de04
+    links/func_ov002_0223e21c links/func_ov002_0223f5b4
     links/target_write Ov002_AddTarget func_ov002_021d86fc
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
     func_ov002_021ae78c activate/func_ov002_02247ad8

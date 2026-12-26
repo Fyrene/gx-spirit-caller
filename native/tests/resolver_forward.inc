@@ -256,6 +256,7 @@ int check_resolver_forward(void) {
         }
     }
     REQUIRE(!check_target_write());
+    REQUIRE(!check_pick_prompt());
     REQUIRE(!check_slot_picker());
     gOv002_Battle = saved;
     *d = old_duel;
