@@ -1,4 +1,5 @@
 #include "card_genre.h"
+#include "duel_video.h"
 static unsigned description_continuations;
 static unsigned further_pages;
 extern int Card_IsMonster(int);
@@ -18,7 +19,23 @@ static int check_details(void) {
     void *genre = File_Load("bin/CARD_Genre.bin", 4, 0);
     CHECK(duel_mount_genre(genre, duel_block_length(genre)));
     extern int check_resolver_forward(void);
+    u8 saved_io[sizeof host_io];
+    memcpy(saved_io, host_io, sizeof host_io);
+    PcCardText saved_text = gCardText;
+    const void *sdat = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
+    CHECK(sdat && pc_sound_open(sdat, card_length(sdat), observer()));
+    int before_list = loads;
+    CHECK(ScriptPlayer_Init());
+    CHECK(ScriptPlayer_SetOption(2, 1) && ScriptPlayer_SetObjectLimit(3, 112));
+    Object3d_Init(112);
+    CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
     CHECK(!check_resolver_forward());
+    CHECK(loads > before_list);
+    CHECK(ScriptPlayer_Finish());
+    Object3d_Finish();
+    pc_sound_close();
+    memcpy(host_io, saved_io, sizeof host_io);
+    gCardText = saved_text;
     int monsters = 0, other = 0;
     u8 seen[1460] = {0};
     for (int screen = 0; screen < 2; screen++) {

@@ -1467,9 +1467,9 @@ static int check_models(void) {
 #include "arrow.inc"
 #include "font.inc"
 static int check_menu_update(void);
+#include "sound.inc"
 #include "card_details.inc"
 #include "life_draw.inc"
-#include "sound.inc"
 #include "field_keys.inc"
 #include "result_draw.inc"
 #include "menu_input.inc"

@@ -739,3 +739,135 @@ static int check_phase_filter(PcTrigger *t, PcTrigger *prev, unsigned test) {
     data_ov002_022cd744[side] = controller;
     return 0;
 }
+
+static int check_phase_return(PcTrigger *t, PcTrigger *prev, unsigned test) {
+    Ov002Duel *d = &data_ov002_022cf16c;
+    int side = t->side;
+    int controller = data_ov002_022cd744[side];
+    data_ov002_022cd744[side] = 0;
+    const PcEffect *e = func_ov002_02257464(t);
+    REQUIRE(e);
+    int choice = 0;
+    switch (test) {
+    case 0: REQUIRE(e->start == Start_Ov002_StartCardOfSanctity); break;
+    case 1: REQUIRE(e->start == Start_Ov002_StartSkullDescoveryKnight); break;
+    case 2: REQUIRE(e->start == Start_Ov002_StartSkullLair); break;
+    case 3: REQUIRE(e->start == Start_Ov002_StartStrikeNinja); break;
+    case 4: REQUIRE(e->start == Start_func_ov002_021f5824); break;
+    case 5: REQUIRE(e->start == Start_func_ov002_021f699c); break;
+    case 6: REQUIRE(e->start == Start_func_ov002_021f8180); break;
+    case 7: REQUIRE(e->start == Start_func_ov002_021f81a4); break;
+    case 8: REQUIRE(e->start == Start_func_ov002_021f980c); break;
+    case 9: REQUIRE(e->start == Start_func_ov002_021facbc); break;
+    case 10: REQUIRE(e->choose == Choose_func_ov002_02242ea8); choice = 1; break;
+    case 11: REQUIRE(e->choose == Choose_func_ov002_02243ae4); choice = 1; break;
+    default: return 1;
+    }
+    Ov002Player *player = &d->players[side];
+    PcReactions *r = &data_ov002_022ce288.reactions;
+    player->lifePoints = 8000;
+    if (test == 0) {
+        player->handCount = 1;
+        player->hand[0] = (Ov002CardWord){.id=5019,.index=4,.player=side};
+    }
+    if (test == 1) {
+        gOv002_Battle = (Ov002Battle){.player=0,.other=1,.slot=2,.otherSlot=2};
+        extern Ov002Slot gOv002_SavedBattleSlots[2];
+        gOv002_SavedBattleSlots[side] = (Ov002Slot){.active=1,.value=1,
+            .card={.id=t->id,.index=3,.player=side}};
+    }
+    if (test == 3) {
+        player->graveCount = 2;
+        for (int i = 0; i < 2; ++i)
+            player->grave[i] = (Ov002CardWord){.id=4041,.index=i+1,.player=side};
+    }
+    if (test == 4) {
+        player->deckCount = 1;
+        player->deck[0] = (Ov002CardWord){.id=5019,.index=4,.player=side};
+    }
+    if (test == 10) {
+        r->count = 1;
+        r->kind[0] = 6;
+        r->value[0] = ((1-side) << 9) | (1 << 10);
+        d->players[1-side].slots[1] = (Ov002Slot){.active=1,
+            .card={.id=5019,.index=4,.player=1-side}};
+    }
+    if (test == 11) {
+        for (int i = 0; i < 2; ++i)
+            d->players[1-side].slots[5+i].card = (Ov002CardWord){.id=0x10d6,.index=i+1,.player=1-side};
+    }
+    int result = pc_chain_dispatch(t, prev, choice);
+    PcCommandQueue *q = &data_ov002_022ce950;
+    static const int expected[] = {0,1,0,0,0,-1,0,1,0,-1,1,0};
+    REQUIRE(result == expected[test]);
+    switch (test) {
+    case 0:
+        REQUIRE(!pc_chain_dispatch(t, prev, 0));
+        REQUIRE(q->count == 1 && q->entries[0].number == (0x33 | side << 15));
+        REQUIRE(q->entries[0].kind == 11 && q->entries[0].flags == 8 + side);
+        break;
+    case 1: {
+        u32 event = (6u + side) | (side << 9) | (2u << 10) | (1u << 14) |
+                    (1u << 15) | (1u << 17) | (side << 18) | (14u << 19);
+        REQUIRE(r->kind[0] == 0x1b && r->value[0] == event);
+        REQUIRE(q->count == 1 && q->entries[0].number == (0x46 | side << 15));
+        REQUIRE(q->entries[0].kind == 2 && q->entries[0].id == 14);
+        break;
+    }
+    case 2:
+        REQUIRE(d->dialogResult == 1 && !pc_chain_dispatch(t, prev, 0));
+        break;
+    case 3:
+        REQUIRE(q->count == 2 && q->entries[0].id == 0x16b8 && q->entries[1].id == 0xfb6);
+        REQUIRE(data_ov002_022ce288.first_result == 1);
+        REQUIRE(!pc_chain_dispatch(t, prev, 0));
+        REQUIRE(data_ov002_022ce288.first_result == 2);
+        REQUIRE(pc_menu_state()->entries && pc_menu_state()->count == 2);
+        Task_InvokeLocked(pc_menu_state()->entries);
+        pc_menu_state()->entries = NULL;
+        d->dialogResult = 0;
+        REQUIRE(pc_chain_dispatch(t, prev, 0) == 1);
+        break;
+    case 4:
+        d->dialogResult = 0;
+        REQUIRE(!pc_chain_dispatch(t, prev, 0));
+        REQUIRE(t->target_slots[2] == 1 && pc_chain_dispatch(t, prev, 0) == 1);
+        REQUIRE(q->count >= 2 && q->entries[q->count-2].kind == 300);
+        REQUIRE(q->entries[q->count-2].number == (0x25 | side << 15));
+        break;
+    case 5: case 7:
+        REQUIRE(q->count == 1 && q->entries[0].id == 0xfb6);
+        break;
+    case 6: case 8:
+        REQUIRE(pc_chain_dispatch(t, prev, 0) == -1);
+        break;
+    case 10:
+        REQUIRE(t->target_slots[0] == 1 && q->count == 1);
+        REQUIRE(q->entries[0].number == (0x36 | (1-side) << 15));
+        REQUIRE(q->entries[0].kind == 0x201 && q->entries[0].id == 0x1518);
+        REQUIRE(q->entries[0].flags == 6 + side);
+        break;
+    case 11:
+        for (int i = 0; i < 2; ++i) {
+            REQUIRE(!pc_chain_dispatch(t, prev, 1));
+            REQUIRE(d->selectionFilter == 0x0223fd74);
+            PcFit *fits = pc_slot_filter(d->selectionFilter);
+            REQUIRE(fits(t, 1-side, 5+i));
+            d->selectedPlayer = 1-side;
+            d->selectedArea = 5;
+            d->selectedIndex = i;
+            d->selectedAction = 11;
+            d->selectionDone = 1;
+            REQUIRE(pc_chain_dispatch(t, prev, 1) == i);
+            REQUIRE(!fits(t, 1-side, 5+i));
+            if (!i) {
+                REQUIRE(!pc_chain_dispatch(t, prev, 1));
+                d->dialogResult = 1;
+            }
+        }
+        REQUIRE(t->target_base == 2);
+        break;
+    }
+    data_ov002_022cd744[side] = controller;
+    return 0;
+}

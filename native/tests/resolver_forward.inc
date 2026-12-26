@@ -146,6 +146,9 @@ int check_resolver_forward(void) {
         {0x1327, 0}, {0x140a, 0}, {0x12e7, 0}, {0x1430, 0}, {0x1623, 1},
         {0x19af, 0}, {0x1aa2, 0}, {0x14a7, 0}, {0x18da, 0}, {0x15a5, 0},
         {0x14be, 0}, {0x17a0, 0}, {0x14c2, 3}, {0x1b44, 2}, {0x133b, 2},
+        {0x1567, 0}, {0x1771, 1}, {0x1490, 3}, {0x16b9, 3},
+        {0x1599, 3}, {0x1482, 3}, {0x15d0, 1}, {0x15cf, 3},
+        {0x12a4, 2}, {0x13e3, 2}, {0x1518, 0}, {0x17e2, 1},
     };
     REQUIRE(duel_records_ready());
     PcCommandQueue *q = &data_ov002_022ce950;
@@ -192,7 +195,8 @@ int check_resolver_forward(void) {
                              i < total + 90 ? check_phase_list(t, prev, i - total - 60) :
                              i < total + 120 ? check_phase_slots(t, prev, i - total - 90) :
                              i < total + 150 ? check_phase_copy(t, prev, i - total - 120) :
-                             check_phase_filter(t, prev, i - total - 150);
+                             i < total + 180 ? check_phase_filter(t, prev, i - total - 150) :
+                             check_phase_return(t, prev, i - total - 180);
                 pc_swap_list_owner(old_owner);
                 if (failed) fprintf(stderr, "phase %04x side %u\n", id, side);
                 REQUIRE(!failed);
@@ -301,6 +305,7 @@ int check_resolver_forward(void) {
     puts("EUR 16 starts and 14 choices, slot filters, repeated picks and grave targets, both sides OK");
     puts("EUR 19 starts and 11 choices, spell copy, grave costs and repeated zone selection, both sides OK");
     puts("EUR 14 starts and 16 choices, hand filters, zone filters and redirected targeting, both sides OK");
+    puts("EUR 10 starts and 2 choices, battle and hand departures, costs and completion states, both sides OK");
     return 0;
 }
 #undef REQUIRE

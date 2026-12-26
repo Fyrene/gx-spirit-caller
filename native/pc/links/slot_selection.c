@@ -10,6 +10,7 @@ extern u16 Ov002_GetTargetSlot(void *, int);
 extern int func_ov002_021e7584(void *, int, int);
 extern int func_ov002_021ea2b4(void *, int, int);
 extern PcFit func_ov002_02244b08;
+extern PcFit func_ov002_021f6940;
 extern PcFit func_ov002_021f82b8;
 extern PcFit func_ov002_022423dc;
 extern PcFit func_ov002_022410f0;
@@ -36,6 +37,7 @@ static const struct { int reference; PcFit *filter; } bindings[] = {
     {0x02240a10, func_ov002_02240a10},
     {0x022420ec, func_ov002_022420ec},
     {0x02243508, func_ov002_02243508},
+    {0x021f6940, func_ov002_021f6940},
     {0x02243d28, func_ov002_02243d28},
     {0x021f27b4, fit_func_ov002_021f27b4},
     {0x021f208c, fit_func_ov002_021f208c},

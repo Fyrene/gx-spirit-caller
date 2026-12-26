@@ -1474,9 +1474,14 @@ d’un sort, le test vérifie que le filtre utilise le maillon précédent
 puis que la carte active redevient propriétaire de la sélection.
 Deux autres essais contrôlent le choix de deux zones libres distinctes
 et celui de deux monstres alliés puis d’un adversaire.
-Le relevé statique couvre 114 débuts sur 125 et 71 choix sur 74.
-Sur 1 706 lignes, 1 662 ont les deux étapes couvertes ou absentes.
-Les autres débuts et choix provoquent toujours un arrêt explicite.
+Le dernier lot ajoute dix débuts et deux choix. Pour Strike Ninja,
+le test place deux monstres TÉNÈBRES au cimetière, ouvre la liste
+avec les scripts 3D et un observateur de demandes sonores, vérifie
+les deux entrées et injecte le résultat d’annulation.
+Le relevé statique couvre 124 débuts sur 125 et 73 choix sur 74.
+Sur 1 706 lignes, 1 704 ont les deux étapes couvertes ou absentes.
+Le début de Cocoon of Evolution (0x0fee) et le choix 02242570
+(0x1445) provoquent toujours un arrêt explicite.
 Pour inventorier ces deux groupes, passer Start ou Choose à
 tests/ast/resolver_graph.py avec les objets de référence disponibles.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
