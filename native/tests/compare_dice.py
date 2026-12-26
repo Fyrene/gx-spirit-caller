@@ -31,6 +31,24 @@ def compare(out, host, wine, host_prefix, wine_prefix):
     diff = ds[:, 2:] != actual[:, 1:]
     print('shared', len(ds), 'exact', (~diff.any(axis=1)).sum(),
           'excluding clock', (~diff[:, 1:].any(axis=1)).sum())
+    # A physical DS frame can end inside a board update. Keep the
+    # first sample above as the primary comparison. Report changes
+    # within repeated counters separately without moving any inputs.
+    if ds[0, 1] != 1:
+        raise ValueError('missing first board update')
+    np.testing.assert_array_equal(ds[0, 2:], actual[0, 1:])
+    delta, counts = np.unique(ds[:, 2] - actual[:, 1], return_counts=True)
+    print('EUR minus PC clock', dict(zip(delta.tolist(), counts.tolist())))
+    _, last_indices = np.unique(states[::-1, 1], return_index=True)
+    last = states[::-1][last_indices]
+    last = last[(last[:, 1] > 0) & (last[:, 1] <= len(pc))]
+    np.testing.assert_array_equal(ds[:, 1], last[:, 1])
+    changed = (ds[:, 3:] != last[:, 3:]).any(axis=1)
+    print('gameplay changes within a counter', changed.sum())
+    if changed.any():
+        i = np.flatnonzero(changed)[0]
+        print('first split counter', ds[i, 1], 'physical ticks', ds[i, 0], last[i, 0],
+              'phase first/last/PC', ds[i, 4], last[i, 4], actual[i, 3])
     for col, name in enumerate(fields):
         found = np.flatnonzero(diff[:, col])
         if len(found):

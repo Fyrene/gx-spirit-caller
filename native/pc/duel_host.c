@@ -95,15 +95,20 @@ int pc_read_handoff(const char *path) {
     return (unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2;
 }
 static int pc_start_board(void) {
+    /* Duel_RunScene and both initialization steps run on separate
+     * Main_RunLoop iterations. Service their queues and VBlank even
+     * though no new display list is ready to present yet. */
+    if (!pc_finish_tick())
+        return 0;
     const void *genre = func_02006c0c("bin/CARD_Genre.bin", 4, 0);
     if (!genre || !duel_mount_genre(genre, card_length(genre)))
         return 0;
     overlay_step = pc_current_scene();
     if (overlay_step != func_ov002_0229ad88)
         return 0;
-    if (overlay_step() || data_ov002_022d0f2c.step != 1)
+    if (overlay_step() || data_ov002_022d0f2c.step != 1 || !pc_finish_tick())
         return 0;
-    if (overlay_step() || data_ov002_022d0f2c.step != 2)
+    if (overlay_step() || data_ov002_022d0f2c.step != 2 || !pc_finish_tick())
         return 0;
     Touch_Init();
     return 1;

@@ -23,8 +23,12 @@ static int play_janken(void) {
     for (int tick = 0; tick < 1600; ++tick) {
         int playing = pc_current_scene() == Ov003_RunJankenScene && d->scene.step == 1;
         unsigned key = playing && update >= 109 && (update - 109) % 90 == 0 ? KEY_A : 0;
+        int start_frame = gSharedState.frame;
         CHECK(!pc_duel_step(key, 0, 0, 0));
         if (gSharedState.duelStep == 3) {
+            CHECK(gSharedState.frame == start_frame + 3);
+            if (getenv("GX_EXPECT_STACK"))
+                CHECK(gSharedState.frame == 44109);
             CHECK(update && (unsigned)gSharedState.firstPlayer < 2);
             if (images)
                 CHECK(!fclose(images));

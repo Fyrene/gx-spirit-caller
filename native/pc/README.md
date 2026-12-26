@@ -1267,9 +1267,18 @@ entre Linux et Wine. Sur 9 346 compteurs également observés sur EUR,
 à 248. La valeur 5 apparaît à 8 415 sur PC, à 8 416 sur EUR. Demande,
 fin du lancer, dégâts et reprise concordent à 8 414, 8 689, 9 035 et
 9 123. Les échantillons ont huit écrans inférieurs exacts et aucun
-supérieur exact. L’horloge est en retard de trois ou quatre unités.
-Examiner les deux initialisations synchrones dans pc_start_board et
-la transition depuis Duel_RunScene avant de modifier la cadence.
+supérieur exact.
+
+Le passage de Duel_RunScene aux deux initialisations conserve maintenant
+une fin de boucle par appel, avec la file de chargement, le VBlank et
+la mise à jour des compteurs. La première mise à jour du plateau
+commence à 44 109. L’horloge concorde sur 9 016 compteurs et accuse
+un retard d’une unité sur 330. Les treize champs concordent sur 8 968
+compteurs contre zéro avant cette correction.
+Le comparateur garde la première observation physique de chaque
+compteur. Sur 38 compteurs, au moins une valeur de jeu change avant
+l’incrément suivant. À 248, la phase vaut 7 à l’image DS 44 293,
+puis 0 à 44 294. Le PC observe 0 en sortie de mise à jour.
 
 Résolveurs d’effets
 -------------------
