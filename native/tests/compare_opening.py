@@ -6,15 +6,19 @@ import numpy as np
 FRAME = np.dtype([("state", "<u4", (4,)), ("rgb", "<u2", (384, 256))])
 
 
-def compare(directory, dump):
+def compare(directory, dump, timing=False):
     states = np.loadtxt(directory / "states.txt", dtype=np.int64, ndmin=2)
     images = np.load(directory / "images.npy", mmap_mode="r")
     if states.shape != (len(images), 5) or images.shape[1:] != (384, 256):
         raise ValueError("inconsistent EUR capture")
-    if dump.stat().st_size != 320 * FRAME.itemsize:
+    draws = 320
+    if timing:
+        clock = np.loadtxt(directory / "timing.txt", dtype=np.int64, ndmin=2)
+        draws = 1 + np.count_nonzero(np.diff(clock[:, 5]))
+    if dump.stat().st_size != draws * FRAME.itemsize:
         raise ValueError("incomplete opening")
     host = np.memmap(dump, mode="r", dtype=FRAME)
-    if not np.array_equal(host["state"][:, 0], np.arange(1, 321)):
+    if not np.array_equal(host["state"][:, 0], np.arange(1, draws + 1)):
         raise ValueError("non-consecutive native capture")
     count = 0
     exact = np.zeros(2, dtype=int)
@@ -43,4 +47,4 @@ def compare(directory, dump):
 
 
 if __name__ == "__main__":
-    compare(Path(sys.argv[1]), Path(sys.argv[2]))
+    compare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] == ["--timing"])

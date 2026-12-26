@@ -16,6 +16,7 @@ def capture(rom,out):
     # End before manual draw. Do not change memory or match a host trace.
     events={START+t:(k,0,0,0) for t,k in keys.items()}
     frames=[]
+    timing=[]
     state=[]
     def observe(tick,core):
         t=tick-START
@@ -33,6 +34,9 @@ def capture(rom,out):
                 raise ValueError('unexpected duel')
             snapshot=ctypes.string_at(ram+0x104ce4,556)+ctypes.string_at(ram+0x104f50,4)
             (out/'eur-entry.bin').write_bytes(snapshot)
+        # Main_RunLoop counters at the end of this physical display.
+        timing.append((t,read(0x197434),read(0x1040d8),read(0x1040dc),
+                       read(0x1040e4),read(0x104f4c),read(0x2d0f30)))
         state.append((t,read(0x197434),read(0x1040e4),read(0x2cf16c+12),read(0x2cf16c+0x868+12)))
     for tick,img,_ in reference.run(rom,START+44380,events,observe):
         if state and state[-1][0]==tick-START:
@@ -41,6 +45,7 @@ def capture(rom,out):
         raise ValueError('no complete duel opening')
     np.save(out/'images.npy',np.array(frames,dtype='<u2'))
     np.savetxt(out/'states.txt',np.array(state),fmt='%d')
+    np.savetxt(out/'timing.txt',np.array(timing),fmt='%d')
     print('captured',len(state),state[0],state[-1])
 
 if __name__=='__main__':

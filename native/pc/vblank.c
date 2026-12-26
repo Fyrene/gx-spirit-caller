@@ -7,9 +7,21 @@ extern unsigned char data_ov002_022d0f2c[];
 /* Single-threaded video loop. A callback replacement during dispatch
  * takes effect on the next blank. No pointer is stored at SharedState+4. */
 static void (*handler)(void);
+/* VBlank_HandleInterrupt counts every display interval, including those
+ * elapsed while the game was still updating. Main_RunLoop consumes that
+ * count once after the wait. The overlay caps catch-up independently. */
+static unsigned elapsed;
+void pc_reset_vblank_clock(void) { elapsed = 0; }
+void pc_finish_vblank_wait(void) {
+    gSharedState.extraFrames = (int)elapsed - 1;
+    gSave.playTime += elapsed;
+    ++gSharedState.frame;
+    elapsed = 0;
+}
 void VBlank_SetCallback(void (*callback)(void)) { handler = callback; }
 void VBlank_ClearCallback(void) { handler = NULL; }
 void pc_vblank(void) {
+    ++elapsed;
     if (handler)
         handler();
 }

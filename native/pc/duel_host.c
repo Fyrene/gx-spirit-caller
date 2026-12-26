@@ -85,6 +85,7 @@ int pc_begin_duel(PcSoundDriver sound) {
     overlay_step = pc_request_duel_overlay();
     if (!overlay_step)
         return 0;
+    pc_reset_vblank_clock();
     pc_reset_duel_scene();
     if (overlay_step() || data_ov002_022d0f2c.step != 1)
         return 0;
@@ -109,8 +110,7 @@ int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_wo
 int pc_finish_tick(void) {
     LoadQueue_Run(1);
     pc_vblank();
-    gSharedState.frame++;
-    gSave.playTime++;
+    pc_finish_vblank_wait();
     pc_move_resident_textures();
     /* The host still drains all ready uploads without a scanline limit. */
     int n = 0;
