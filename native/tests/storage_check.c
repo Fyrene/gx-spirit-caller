@@ -93,6 +93,11 @@ int check_duel_storage(void) {
     VERIFY(func_ov002_021e71a4()==1 && !events->chain_active && !events->secondary_count);
     memset(events,0,sizeof *events);
     Ov002Duel *d=&data_ov002_022cf16c;
+    extern int Link_Send(int channel,void *data,int bytes);
+    extern int data_0219b2b8, Link_GetKind(void);
+    unsigned char packet[]={1,2,3};
+    VERIFY(!data_0219b2b8 && !Link_GetKind());
+    VERIFY(Link_Send(5,packet,sizeof packet)==0 && packet[0]==1 && packet[2]==3);
     PcTrigger query={.id=0x130f,.mode=1};
     const PcEffect *entry=func_ov002_02257464(&query);
     VERIFY(entry && entry->fitsSlot==Fit_func_ov002_021f198c);

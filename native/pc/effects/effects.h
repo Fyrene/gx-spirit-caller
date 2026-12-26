@@ -1545,3 +1545,4 @@ unsigned func_ov002_02257750(void *card, PcFit *test);
 int pc_count_slots(void *card, PcFit *test, int side, int first, int last, int skip_blocked);
 int func_ov002_02257888(void *card, PcFit *test, int target);
 int Ov002_CountSlotsWhere(void *card, PcFit *test);
+int func_ov002_02257a44(void *card);

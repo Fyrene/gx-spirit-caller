@@ -11,7 +11,6 @@
 #include "outcome.h"
 #include "reaction_step.h"
 #include "duel_card_tables.h"
-DuelCardTables *gCardData;
 #include "duel_commands.h"
 #include <string.h>
 #include "input.h"
