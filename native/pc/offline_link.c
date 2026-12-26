@@ -54,3 +54,15 @@ int Link_GetSignalStrength(void)
     }
     return 0;
 }
+
+/* Link_IsHost dispatches to Wireless_IsParent or the Wi-Fi peer table
+ * only when a link exists. The local branch in main returns zero. */
+int Link_IsHost(void)
+{
+    int mode = func_02032634();
+    if (mode == 1 || mode == 2) {
+        fprintf(stderr, "Wireless host role unavailable for mode %d\n", mode);
+        abort();
+    }
+    return 0;
+}

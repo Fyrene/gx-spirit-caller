@@ -259,3 +259,10 @@ frame_units += message/board_update
 frame_units += duel_exit func_ov002_0229ad88 SysWork_AddTime
 frame_units += deck_catalog Deck_GetCount Duelist_GetForPerson data_020be6c4
 frame_units += duel_scene Duelist_GetPerson Duelist_AddToRecord Duelist_CountDuel Duelist_GetDuelsToday Duelist_IsSpirit SysWork_SetDuelResult
+
+vpath Ov003_%.c ../src/overlay003
+vpath gOv003_%.c ../src/overlay003
+frame_units += janken/state gOv003_Janken gOv003_Buttons Ov003_ChooseHand Ov003_ChooseOrder Ov003_ReceiveMessage
+frame_units += janken/Ov003_IsTouchInRect janken/Ov003_IsReleaseInRect janken/Ov003_SendOrder
+frame_units += janken/Ov003_GetDeckName janken/Ov003_GetPlayerName janken/Ov003_GetPlayerTitle
+frame_units += janken/Ov003_HasSpirit janken/Ov003_WriteMap janken/Ov003_AddOrderText

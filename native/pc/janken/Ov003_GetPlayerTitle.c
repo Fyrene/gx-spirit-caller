@@ -1,0 +1,21 @@
+#include "game/ov003_core.h"
+
+#define TEXT_TITLES 0x76c           /* + 1 to 44 */
+
+/* 0 for a duelist, who has none. This looks at data_02104c68[side], not at the entry of
+ * SIDE_INDEX(side) as the other functions do. */
+char *Ov003_GetPlayerTitle(Janken *janken, int side) {
+    (void)janken;
+    int looks;
+
+    if (data_02104c68[side] != 0) {
+        return 0;
+    }
+    Text_SetLanguage(gSave.language);
+    if (side != SIDE_PLAYER) {
+        looks = gSharedState.opponentLooks;
+    } else {
+        looks = gSave.looks;
+    }
+    return GameText_Get(((looks & LOOKS_TITLE) >> LOOKS_TITLE_SHIFT) + TEXT_TITLES);
+}
