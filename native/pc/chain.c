@@ -1,6 +1,7 @@
 /* Native version of 021e3dac. The effect records remain 24 bytes.
  * Current and previous entries are full pointers throughout dispatch. */
 #include "chain.h"
+#include "list_owner.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -97,7 +98,7 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   }
   *chain->flags &= ~0x800; *chain->flags &= ~0x2000; events->first_result=0; events->second_result=0; events->chain_step++; return 1;
  case 2:
-  chain->owner=p;
+  chain->owner=p; pc_swap_list_owner(p);
   if(p->disabled || !func_ov002_02257c88(p)) { p->disabled=1; events->chain_step+=2; return 1; }
   if(remote(chain,p)) func_ov002_021b1570(0x1c,events->depth,p,24);
   events->chain_step++; events->callback_step=0;
@@ -110,7 +111,7 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   if(*chain->flags & 0x2000) { if(p->disabled) events->chain_step++; else events->chain_step=6; }
   return 1;
  case 4:
-  chain->owner=p;
+  chain->owner=p; pc_swap_list_owner(p);
   if(p->blocked || !func_ov002_02257cdc(p)) { p->blocked=1; events->chain_step+=2; return 1; }
   if(remote(chain,p)) func_ov002_021b1570(0x1a,events->depth,p,24);
   events->chain_step++; events->callback_step=0;

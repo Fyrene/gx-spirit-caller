@@ -1,3 +1,4 @@
+#include "list_owner.h"
 #include "script_player.h"
 #include "chain.h"
 /* Exercise the production C modules against unmodified readers and
@@ -164,11 +165,13 @@ static PcActivation active;
 static int calls, accept;
 static int check_presence(void *card, void *context)
 {
+    CHECK(pc_list_owner() == card);
     CHECK(active.owner == card);
     return *(int *)context;
 }
 static int check_slot(void *card, int side, int slot)
 {
+    CHECK(pc_list_owner() == card);
     CHECK(active.owner == card && slot < 11);
     CHECK(side != 0 || slot != 3);
     ++calls;
@@ -178,7 +181,8 @@ static void check_activation(void)
 {
     Ov002Duel duel = {0};
     int flag = 19, result = 0;
-    int outer, inner;
+    PcTrigger outer={0}, inner={0};
+    PcTrigger *before=pc_swap_list_owner(&outer);
     active = (PcActivation){ &outer, &flag };
     duel.players[0].slots[3].flags = 4;
     CHECK(!pc_can_activate(&duel, &active, &inner, &result, check_presence, check_slot));
@@ -193,6 +197,7 @@ static void check_activation(void)
     accept = 11;
     CHECK(!pc_can_activate(&duel, &active, &inner, NULL, NULL, check_slot));
     CHECK(calls == 42 && active.owner == &outer);
+    CHECK(pc_swap_list_owner(before)==&outer);
     CHECK(pc_can_activate(&duel, &active, &inner, NULL, NULL, NULL));
 }
 

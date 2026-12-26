@@ -18,12 +18,14 @@ include pc/phase_units.mk
 include pc/main_units.mk
 UNITS := card_assets card_lookup card_readers reaction reaction_text reaction_step duel_queries outcome input selection turn draw_phase discard $(DUEL) $(reaction_units) standby_checks $(standby_units) attack_checks attack_limits standby_slots standby_phase command_queue command_activation command_life Ov002_CommandGainLifePoints Ov002_CommandLoseLifePoints Ov002_CommandSetSlotFlag Ov002_CommandClearSlotFlagOne Ov002_CommandMoveCardFromSlot Ov002_DispatchCommand func_ov002_021e73a4 Ov002_CommandPlaceSpellOrTrap Ov002_CommandSetPlayerFlag Ov002_QueueCommand Ov002_EnterPhase $(phase_units) phase_hud $(main_units) $(main_pc)
 include pc/frame_units.mk
+include pc/list_units.mk
 include pc/frame_providers.mk
 include pc/command_units.mk
 UNITS += $(frame_units)
 UNITS += controls touch Touch_GetPoint Touch_GetReleasePoint Touch_GetStartPoint Touch_IsHeld
 UNITS += duel_storage records duel_records video_memory func_ov002_021ae7b8 Ov002_CopyCardWord
 UNITS += Touch_IsPressed Touch_IsReleased Touch_IsPressedTwice Touch_IsDoubleTapped Bits_Count
+$(OUT)/host/lists/%.o $(OUT)/win64/lists/%.o: CPPFLAGS += -iquote $(OV)
 vpath %.c pc $(OV) ../src/main tests
 .PHONY: all windows test test-windows
 all: $(OUT)/host/pc-check
@@ -38,7 +40,7 @@ objects_$(1) := $$(addprefix $$(OUT)/$(1)/,$$(addsuffix .o,$$(UNITS)))
 $$(OUT)/$(1)/%.o: pc/%.S
 	@mkdir -p $$(@D)
 	$($(2)) -c $$< -o $$@
-$$(OUT)/$(1)/%.o: %.c pc.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
+$$(OUT)/$(1)/%.o: %.c pc.mk pc/list_units.mk pc/command_units.mk pc/frame_providers.mk pc/frame_units.mk pc/main_units.mk pc/phase_units.mk pc/reaction_units.mk pc/standby_units.mk
 	@mkdir -p $$(@D)
 	$($(2)) $$(CPPFLAGS) $$(CFLAGS) -MMD -MP -c $$< -o $$@
 $$(OUT)/$(1)/libgxpc.a: $$(objects_$(1))

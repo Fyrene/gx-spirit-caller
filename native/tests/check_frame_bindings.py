@@ -95,3 +95,17 @@ for start, count in [(0x022c8ff0,4), (0x022c9010,5)]:
             overlay.refs.get(pos+4)!=addresses[fn]):
             raise ValueError((name,i,card,fn))
 print('EUR short AI tables 9/9')
+
+for table, start, count in [('data/data_ov002_022cad34',0x022cad34,391),
+                            ('data_ov002_022c9ad0',0x022c9ad0,276)]:
+    source = Path('../src/overlay002',table+'.c').read_text()
+    entries = re.findall(r'\{\s*(0x[0-9a-f]+),\s*(\w+)\s*\}',source)
+    if len(entries)!=count:
+        raise ValueError(table)
+    for i,(card,fn) in enumerate(entries):
+        pos = start+i*8
+        if (word(overlay.data,pos-overlay.base)!=int(card,16) or
+            word(overlay.data,pos+4-overlay.base)!=addresses[fn] or
+            overlay.refs.get(pos+4)!=addresses[fn]):
+            raise ValueError((table,i,card,fn))
+    print(f'EUR {table} {len(entries)}/{count}, {len(set(f for _,f in entries))} handlers')

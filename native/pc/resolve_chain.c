@@ -1,6 +1,7 @@
 /* EUR 021e4ba8. The trigger pool and the native owner share the chain
  * binding with 021e3dac. Original effect ordering is significant. */
 #include "chain.h"
+#include "list_owner.h"
 #include <stdlib.h>
 struct node; struct Node; struct Self; struct Ov002Self2; struct Card;
 extern int data_ov002_022cd73c[];
@@ -258,7 +259,7 @@ int pc_resolve_chain(LegacyEvents *events, PcChain *chain) {
   }
   events->resolution_step++; return 1;
  case 5:
-  chain->owner=r; events->result=0x80; events->target=0; events->attempt=0;
+  chain->owner=r; pc_swap_list_owner(r); events->result=0x80; events->target=0; events->attempt=0;
   if (func_ov002_021e2e38((struct Ov002Self2 *)r)) {
    func_ov002_021b1570(0x18,events->secondary_count-1,r,0x18);
   } else {

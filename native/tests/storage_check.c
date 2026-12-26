@@ -10,6 +10,9 @@
 #include "command_queue.h"
 #include "target_filter.h"
 #include "battle/target.h"
+#include "card_list.h"
+void Ov002_ListCardsForBigEye(int,int,int);
+void Ov002_ListCardsForAncientTelescope(int,int,int);
 #include "battle/snapshot.h"
 void func_ov002_021ab874(Ov002BattleCard *, Ov002BattleCard *, int);
 void func_ov002_021b0bdc(int,int);
@@ -168,6 +171,26 @@ int check_duel_storage(void) {
         func_ov002_021ab874(attacker,defender,600);
         VERIFY(b->damage[0].target==player && b->damage[0].targetSlot==2);
         memset(b,0,sizeof *b);
+        for (int count=0; count<=6; ++count) {
+            own->deckCount=count;
+            other->deckCount=6-count;
+            for (int index=0; index<6; ++index) {
+                own->deck[index].id=4100+index;
+                other->deck[index].id=4200+index;
+            }
+            data_ov002_022cdc78.count=0;
+            Ov002_ListCardsForBigEye(player,0x1051,0);
+            int limit=count<5?count:5;
+            VERIFY(data_ov002_022cdc78.count==limit);
+            for (int j=0; j<limit; ++j)
+                VERIFY((data_ov002_022cdc88[j]&8191)==4100+j && data_ov002_022ce088[j]==13);
+            data_ov002_022cdc78.count=0;
+            Ov002_ListCardsForAncientTelescope(player,0x12f4,0);
+            limit=count?6-count:5;
+            VERIFY(data_ov002_022cdc78.count==limit);
+            for (int j=0; j<limit; ++j)
+                VERIFY((data_ov002_022cdc88[j]&8191)==4200+j && data_ov002_022ce088[j]==13);
+        }
         own->graveCount=3;
         own->grave[0].id=own->grave[2].id=4001;
         VERIFY(Ov002_CountInGraveWhere(player,is_test_card)==2);
