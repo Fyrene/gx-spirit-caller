@@ -54,7 +54,7 @@ def generate(main,out,once):
     return '''
 #include <stdio.h>
 #include <stdlib.h>
-#include "script-request.h"
+#include "pc/script_request.h"
 extern int ScriptObject_ReadOperand(void *,int,int), ScriptObject_RunCommand(void *);
 extern int func_02022580(int),func_02022644(void *,State *,Vec *),func_0202290c(void *,State *,Vec *);
 extern void *func_02022290(int);

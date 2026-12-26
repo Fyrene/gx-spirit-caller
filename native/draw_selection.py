@@ -113,9 +113,6 @@ def controls():
     emit('column',once(source('func_ov002_022a6fec'),'022a6fec(s32 a','022a6fec(void *a'))
     emit('touch',once(source('func_ov002_022a8694'),'022a8694(int unused0)','022a8694(char *unused0)'))
     emit('signed',once(source('Ov002_CountEnabledCardsWithCounter'),'unsigned char *row;','char *row;'))
-    s=source('func_ov002_022b52e4')
-    s=once(s,'OS_SPrintf(name, data_ov002_022ccbc8, idx);','if ((unsigned)snprintf(name,sizeof name,data_ov002_022ccbc8,idx)>=sizeof name) abort();')
-    emit('focus',s)
 
 if __name__=='__main__':
     import sys

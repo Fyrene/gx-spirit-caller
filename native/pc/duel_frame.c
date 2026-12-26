@@ -14,7 +14,7 @@ extern PcLifeHud data_ov002_022d1af8;
 extern BoardMessage data_ov002_022d1b7c;
 extern BoardEffect data_ov002_022d28fc[];
 extern unsigned char data_ov002_022d0f7c[], data_ov002_022d0f98[];
-extern unsigned char data_ov002_022d1b64[];
+#include "card_focus.h"
 extern int gDepthBufferW, gManualSort;
 extern void func_ov002_0229a49c(void);
 #include "controls.h"
@@ -26,7 +26,6 @@ extern void func_ov002_022b0198(int *);
 extern void func_ov002_022a86ec(void *);
 extern void func_ov002_022aed20(void *);
 extern void func_ov002_022b394c(PcLifeHud *);
-extern void func_ov002_022b53c4(void *);
 extern void func_ov002_022b595c(BoardMessage *);
 extern int ScriptPlayer_Update(void), ScriptPlayer_Draw(void);
 extern void Object3d_Update(void), Object3d_Draw(void);
@@ -71,7 +70,7 @@ int func_ov002_0229a98c(void)
         /* EUR 022ab3e0 is a verified BX LR, as are 022b8098 and
          * 022bdb84 after the two final HUD draws below. */
         func_ov002_022b394c(&data_ov002_022d1af8);
-        func_ov002_022b53c4(data_ov002_022d1b64);
+        func_ov002_022b53c4(&data_ov002_022d1b64);
         func_ov002_022b595c(&data_ov002_022d1b7c);
         pc_collect_effects(data_ov002_022d28fc);
         ScriptPlayer_Update();
@@ -87,7 +86,7 @@ int func_ov002_0229a98c(void)
     func_ov002_022b02d4(data_ov002_022d1ae4);
     func_ov002_022ab3e4(data_ov002_022d1a48);
     func_ov002_022b50a4(&data_ov002_022d1af8);
-    func_ov002_022b540c(data_ov002_022d1b64);
+    func_ov002_022b540c(&data_ov002_022d1b64);
     ScriptPlayer_Draw();
     Object3d_Draw();
     NNS_G2dApplyOamManagerToHW(data_ov002_022d0f7c);

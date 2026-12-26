@@ -83,3 +83,4 @@ main_pc += frame_clock
 main_pc += keyboard
 main_pc += card_text card_page
 main_pc += card_selection
+main_pc += script_request script_shared card_focus card_focus_update

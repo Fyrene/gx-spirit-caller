@@ -46,6 +46,9 @@ for fragment,begin,stop in (
 with Path('build/duel_storage.S').open('w') as f:
     print('.bss\n.balign 16',file=f)
     for name,size in rows:
+        if name=="data_ov002_022d1b64":
+            if size!=12: raise ValueError("card focus layout")
+            continue  # pc/card_focus.c owns the native script pointer
         if name=='data_ov002_022d28fc':
             if size!=132:raise ValueError('effect slots')
             print('.balign 16',file=f)

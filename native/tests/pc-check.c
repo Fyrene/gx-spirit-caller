@@ -232,6 +232,7 @@ static void check_board_message(void)
 #include "target_check.inc"
 #include "control_check.inc"
 #include "card_text_check.inc"
+#include "script_request_check.inc"
 int main(void)
 {
     CHECK(sizeof(void *)==8);
@@ -240,6 +241,7 @@ int main(void)
     check_control_sample();
     check_card_text();
     check_card_selection();
+    check_requests();
     PcScriptSlot open = {0}, closed = {.flag0=1};
     unsigned command = 0xf0000000u;
     open.script = &command;

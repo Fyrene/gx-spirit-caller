@@ -1,4 +1,13 @@
 #include "../../../../../pc/field_draw.h"
+#include "../../../../../pc/script_request.h"
+static int duel_pending_matches(unsigned i,void *arg,int a,int b,const char *name)
+{
+    const Request *r=duel_pending(i);
+    if (!r) return !arg;
+    printf("request %u %x %x %s %d\n",i,r->a,r->b,(const char *)r->name,r->arg==arg);
+    return r->type==0 && r->arg==arg && r->a==a && r->b==b &&
+        !strcmp((const char *)r->name,name) && r->callback!=0;
+}
 #include "../../../../../pc/board_message.h"
 /* The isolated probe has no scanline clock. Exercise both original
  * upload providers to exhaustion, as in the unrestricted main loop. */
@@ -550,7 +559,6 @@ static void verify_script_pool(void) {
         }
         extern int duel_active_scripts(void);
         extern unsigned char data_ov002_022d28fc[];
-        extern int duel_pending_matches(unsigned,void *,int,int,const char *);
         extern void *duel_path_at(unsigned);
         CHECK(duel_active_scripts()==7);
         CHECK(step_board_scripts(data_ov002_022d28fc)==9);
