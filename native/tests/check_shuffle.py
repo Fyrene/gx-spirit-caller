@@ -7,11 +7,19 @@ root=Path('build')
 lines=Path(sys.argv[1]).read_text().splitlines()
 row,=[s.split() for s in lines if s.startswith('shuffle ')]
 setup=root/'replay/native/build/duel-start.bin'
+commands = [('linux',['build/shuffle']),('wine',['wine','build/shuffle.exe'])]
+if '--direct' in sys.argv:
+    if len(sys.argv) != 5 or sys.argv[2] != '--direct':
+        raise ValueError("expected --direct OUT SETUP")
+    root, setup = map(Path, sys.argv[3:])
+    commands = [('linux', [str(root/'host/first-shuffle')]),
+                ('wine', ['wine',str(root/'win64/first-shuffle.exe')])]
+    if setup.resolve() == (root/'matched-counter.bin').resolve(): raise ValueError("expected natural input")
 raw=setup.read_bytes()
 if len(raw)!=560:raise ValueError('bad fixture size')
 def run(path):
     outputs=[]
-    for platform,cmd in [('linux',['build/shuffle']),('wine',['wine','build/shuffle.exe'])]:
+    for platform,cmd in commands:
         dest=root/f'{path.stem}-{platform}.bin'
         subprocess.run([*cmd,str(path),str(dest)],check=True)
         outputs.append(dest.read_bytes())

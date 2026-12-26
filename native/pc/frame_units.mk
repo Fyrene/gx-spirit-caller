@@ -1,6 +1,8 @@
 # Whole units required by the EUR frame. Kept separate from the offline
 # mixed test archive until the menu and display owners have native storage.
 frame_units := duel_frame board_clock gDepthBufferW sound
+frame_units += func_ov002_021ae7b8 func_ov002_021ae89c func_ov002_021aea58
+frame_units += func_ov002_021ba834 func_ov002_0229e5a0
 frame_units += field_keys func_ov002_0229e010
 frame_units += menu/result_draw func_ov002_022b2660 Player_GetNextLevelExp data_020b4bd4
 frame_units += field_status field_caption GraphicsFile_GetBackgroundTiles

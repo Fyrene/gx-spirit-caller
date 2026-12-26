@@ -848,3 +848,18 @@ matrices, les matériaux, le tri et la profondeur. Les listes restent
 valides jusqu'à l'échange suivant. Les essais comptent 16 719 listes
 sur 546 échanges. Les pixels 3D restent à produire. Aucun de ces
 résultats ne valide encore une attaque jouée au clavier.
+
+### Mélange initial
+
+Avec les captures privées et les ressources préparées, lancer
+
+```sh
+make -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" test-shuffle
+```
+
+SHUFFLE_LOG indique le journal DS (build/queue-eur.log) et SHUFFLE_SETUP
+l’état initial natif (build/replay/native/build/duel-start.bin). Le test
+compare les 9 692 octets Linux et Wine, puis les champs et empreintes DS.
+Le compteur naturel de la capture vaut 43 592 au lieu de 43 557. La cible
+échoue sur le générateur et les deux paquets. Le contrôle isolé à compteur
+égal réussit. Ses données restent dans OUT et ne modifient pas le jeu.

@@ -103,3 +103,15 @@ $(OUT)/host/resource-eur: $(OUT)/host/resource_eur.o $(OUT)/host/resource_tables
 $(OUT)/win64/resource-eur.exe: $(OUT)/win64/resource_eur.o $(OUT)/win64/resource_tables.o $(OUT)/win64/frame_vram_test.o $(OUT)/win64/gfd.o $(OUT)/win64/g3_test.o $(OUT)/win64/libgxpc.a
 	$(WINCC) $(LDFLAGS) $^ -lm -o $@
 -include $(foreach target,host win64,$(addprefix $(OUT)/$(target)/,resource_eur.d resource_tables.d frame_vram_test.d gfd.d g3_test.d))
+
+# The comparison writes only to OUT. Its reference and starting state are private.
+SHUFFLE_LOG ?= build/queue-eur.log
+SHUFFLE_SETUP ?= $(RESOURCE_DIR)/duel-start.bin
+.PHONY: test-shuffle
+test-shuffle: $(OUT)/host/first-shuffle $(OUT)/win64/first-shuffle.exe
+	python3 -B tests/check_shuffle.py "$(SHUFFLE_LOG)" --direct "$(OUT)" "$(SHUFFLE_SETUP)"
+$(OUT)/host/first-shuffle: $(OUT)/host/first_shuffle.o $(OUT)/host/libgxpc.a
+	$(CC) $(LDFLAGS) $^ -lm -o $@
+$(OUT)/win64/first-shuffle.exe: $(OUT)/win64/first_shuffle.o $(OUT)/win64/libgxpc.a
+	$(WINCC) $(LDFLAGS) $^ -lm -o $@
+-include $(OUT)/host/first_shuffle.d $(OUT)/win64/first_shuffle.d
