@@ -17,3 +17,8 @@ void func_ov002_022b394c(PcLifeHud *);
 extern PcLifeHud data_ov002_022d1af8;
 void func_ov002_022b36f0(PcLifeHud *,int,int);
 void func_ov002_022b3784(PcLifeHud *, int, int, int);
+void func_ov002_022b3434(PcLifeHud *, int);
+void func_ov002_022b3020(PcLifeHud *, int);
+void func_ov002_022b303c(PcLifeHud *, int);
+void func_ov002_022b31a4(PcLifeHud *);
+void func_ov002_022b35d8(PcLifeHud *, int, int);

@@ -1,4 +1,4 @@
-"""Check the four EUR return-only hooks and the full duel core table."""
+"""Check the five EUR return-only hooks and the full duel core table."""
 from pathlib import Path
 import sys, re
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -6,7 +6,7 @@ from overlay_paths import OverlayPaths,word
 
 overlay = OverlayPaths(Path(sys.argv[1]).read_bytes(),2)
 symbols = Path('../config/eur/arm9/overlays/ov002/symbols.txt').read_text()
-for address in (0x0229cd40,0x022ab3e0,0x022b8098,0x022bdb84):
+for address in (0x0229cd40,0x022aacbc,0x022ab3e0,0x022b8098,0x022bdb84):
     entry = f'func_ov002_{address:08x} kind:function(arm,size=0x4) addr:0x{address:08x}'
     if entry not in symbols or word(overlay.data,address-overlay.base) != 0xe12fff1e:
         raise ValueError(entry)
@@ -18,7 +18,7 @@ for i,value in enumerate(values):
     pos = overlay.names['data_ov002_022ca988']+4*i
     if value != word(overlay.data,pos-overlay.base) or overlay.refs.get(pos,0)!=value:
         raise ValueError((hex(pos),hex(value)))
-print('EUR core dispatch 4/4, return-only hooks 4/4')
+print('EUR core dispatch 4/4, return-only hooks 5/5')
 
 turn = Path('pc/turn_table.c').read_text().split('= {',1)[1].split('}',1)[0]
 phases = [int(x.strip().removeprefix('func_ov002_'),16) for x in turn.split(',')]
@@ -247,3 +247,15 @@ if any(0x022cc92c + i * 4 in overlay.refs or
        for i, ch in enumerate('nsa')):
     raise ValueError('unexpected portrait suffix table')
 print('EUR 022b3434 guards and 3 scalar portrait suffixes OK')
+
+pictures = Path('../src/overlay002/data_ov002_022ca790.c').read_text()
+rows = re.findall(r'\{ data_ov002_([0-9a-f]{8}), (0x[0-9a-f]+) \}', pictures)
+if len(rows) != 11:
+    raise ValueError(rows)
+for i,(name, tile) in enumerate(rows):
+    pos = 0x022ca790 + 8*i
+    if (overlay.refs.get(pos) != int(name,16) or
+            word(overlay.data,pos-overlay.base) != int(name,16) or
+            word(overlay.data,pos+4-overlay.base) != int(tile,16)):
+        raise ValueError((i,name,tile))
+print('EUR HUD references and offsets 11/11')

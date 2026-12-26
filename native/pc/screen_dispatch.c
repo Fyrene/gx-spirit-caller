@@ -1,3 +1,5 @@
+#include "board_message.h"
+#include "field_draw.h"
 #include "life_hud.h"
 #include "commands/screen.h"
 #include "field_menu.h"
@@ -18,10 +20,9 @@ extern state_t data_ov002_022d1690[][4];
 extern PcFieldMenu data_ov002_022d1410;
 extern struct { char pad[0x20]; int flag; } data_ov002_022d1a48;
 extern struct { char pad[0x90]; Bits pos; char tail[0x5a]; u16 id; } data_ov002_022d1910;
-extern char gSharedState[],gOv002_Battle[],data_ov002_022ce950[],data_ov002_022d016c[],data_ov002_022d0f2c[],data_ov002_022d11bc[],data_ov002_022d17f0[],data_ov002_022d1a9c[],data_ov002_022d1ae4[],data_ov002_022d1b7c[];
+extern char gSharedState[],gOv002_Battle[],data_ov002_022ce950[],data_ov002_022d016c[],data_ov002_022d0f2c[],data_ov002_022d11bc[],data_ov002_022d17f0[],data_ov002_022d1a9c[],data_ov002_022d1ae4[];
 extern struct { int mode, player; } data_ov002_022cd73c;
 extern Card data_ov002_022d0250[];
-extern int data_ov002_022d1400[];
 extern void func_0202bb40(int,int);
 extern int Card_IsMonster(int),Card_IsPlacedByEffectOnly(int),Sound_PlayMusic(int,int,int,int);
 extern unsigned int Ov002_FindCard(u16);
@@ -32,29 +33,29 @@ extern int Ov002_GetRawCardIdAt(int,int,int),func_ov002_02299d34(void),func_ov00
 extern void func_ov002_0229a414(int),func_ov002_0229a68c(int,int);
 extern void func_ov002_0229e0bc(Obj *,int),func_ov002_0229e64c(state_t *);
 extern void func_ov002_0229f9a4(void *,int,uintptr_t,int);
-extern void func_ov002_022a57b8(int *,unsigned int,int);
 extern void func_ov002_022a60f4(char *,int,int,int);
 extern void *func_ov002_022a6324(char *,int,int,int);
 extern void func_ov002_022a63d0(char *,int,Bits *),func_ov002_022a6480(void *,Bits *),func_ov002_022a6500(char *,int,Bits *,Bits *),func_ov002_022a6860(char *,int,Bits *,Bits *),func_ov002_022a68ec(char *,Bits *,Bits *);
 extern void func_ov002_022a6c34(Obj *,int,int,int);
 extern void func_ov002_022a7e00(State *,int,int,int,int),func_ov002_022a7f54(State *,int,int,int,int);
 extern void func_ov002_022a822c(char *);
-extern void func_ov002_022a8084(char *,int,int,int),func_ov002_022a8190(char *,int),func_ov002_022a82d4(char *,int),func_ov002_022aab4c(char *,int),func_ov002_022aacbc(char *,int);
+extern void func_ov002_022a8084(char *,int,int,int),func_ov002_022a8190(char *,int),func_ov002_022a82d4(char *,int),func_ov002_022aab4c(char *,int);
 extern void func_ov002_022ac2fc(struct TextState *,int),func_ov002_022ae9c0(struct AEObj *,u16),func_ov002_022b005c(void *,int,int);
 extern void func_ov002_022b3720(struct state_ov002_022b3720_t *,int,int),func_ov002_022b3760(int *,int,int);
-extern int func_ov002_022b809c(char *,int,int),func_ov002_022b8424(char *,int);
-extern int func_ov002_022b8430(char *,Bits,Bits);
+static BoardCard message_card(Bits b) {
+    return (BoardCard){b.a,b.b,b.c,b.d|(b.e<<1)};
+}
 #define I(s,o) (*(int *)((s)+(o)))
 #define H(s,o) (*(u16 *)((s)+(o)))
 #define BOARD data_ov002_022d1410
 #define BASE ((char *)&BOARD)
-#define MSG data_ov002_022d1b7c
+#define MSG (&data_ov002_022d1b7c)
 #define ROOT data_ov002_022d0f2c
 #define GUI ((char *)&data_ov002_022d1af8)
 #define SELECT(a,b,c) func_ov002_022a60f4(BASE,a,b,c)
 #define MESSAGE(a,b) func_ov002_022b809c(MSG,a,b)
 #define SETCARD(a) func_ov002_022b8424(MSG,a)
-#define MODE(a,b) func_ov002_022a57b8(data_ov002_022d1400,a,b)
+#define MODE(a,b) func_ov002_022a57b8(&data_ov002_022d1400,a,b)
 #define SETPOS(pos,x,y,z) (pos).a=(x); (pos).b=(y); (pos).c=(z); (pos).d=0; (pos).e=0
 int func_ov002_0229ade0(int command, int first, int second, int third) {
  Args args = {{first, second, third}};
@@ -66,7 +67,7 @@ int func_ov002_0229ade0(int command, int first, int second, int third) {
   b24s=*(Bits *)&args.values[1];b24d=*(Bits *)&args.values[2];
   switch((u16)(v>>16)) {
    case 0: case 1: case 3: case 4:
-    if(b24d.b!=15) { func_ov002_022b8430(MSG,b24s,b24d); MESSAGE(12,0); SETCARD(card); func_ov002_022a6500(BASE,card,&b24s,&b24d); break; }
+    if(b24d.b!=15) { func_ov002_022b8430(MSG,message_card(b24s),message_card(b24d)); MESSAGE(12,0); SETCARD(card); func_ov002_022a6500(BASE,card,&b24s,&b24d); break; }
     /* fall through */
    case 2: case 5: case 6: case 7: case 8:
     func_ov002_022a6860(BASE,card,&b24s,&b24d); break;
@@ -90,7 +91,7 @@ int func_ov002_0229ade0(int command, int first, int second, int third) {
   if(aa) func_ov002_022a6c34((Obj *)BASE,x,y,bb);
   else {  b23.a=x; b23.b=y; b23.c=bb; b23.d=1; b23.e=0; data_ov002_022d1910.pos=b23; BOARD.timer=32; }
   { int delay=I(ROOT,0xd4); I(ROOT,0xd4)=delay<32?32:delay; } return 1; }
- case 5: { int *a=&args.values[0]; MODE(4,a[0]); func_ov002_022b3720((void *)GUI,a[0],7); func_ov002_022b005c(data_ov002_022d1ae4,a[0],7); func_ov002_022aacbc(BASE,7); SELECT(a[0],-1,0); I(ROOT,0xdc)=0x2a30; return 1; }
+ case 5: { int *a=&args.values[0]; MODE(4,a[0]); func_ov002_022b3720((void *)GUI,a[0],7); func_ov002_022b005c(data_ov002_022d1ae4,a[0],7); func_ov002_022aacbc(&BOARD,7); SELECT(a[0],-1,0); I(ROOT,0xdc)=0x2a30; return 1; }
  case 4: { int *x=&args.values[0],*y=&args.values[1]; if(args.values[1]==3) { BOARD.player=*x; BOARD.phase=1; BOARD.slot=-1; } else if(I(data_ov002_022d016c,0xcf8)==3) BOARD.phase=0;
   func_ov002_022b3720((void *)GUI,*x,*y); func_ov002_022b005c(data_ov002_022d1ae4,*x,*y); MODE(3,*y); SELECT(*x,-1,0); return 1; }
  case 9: { int a=(int)args.values[0]; BOARD.player=a; BOARD.phase=1; BOARD.slot=-1; return 1; }
@@ -103,7 +104,7 @@ int func_ov002_0229ade0(int command, int first, int second, int third) {
  case 42: case 45: { int *x=&args.values[0],*y=&args.values[1]; unsigned int packed=args.values[2]; int value=(u16)(packed>>16); int result=(u16)(Ov002_FindCard((u16)packed)>>16);
   if(command!=45)value=result;
   func_ov002_022a7f54((State *)BASE,*x,*y,value,command==45); SELECT(*x,*y,result);
-  int side=*x,slot=*y; SETPOS(commonDst,0,0,0); SETPOS(b42s,side,slot,result); func_ov002_022b8430(MSG,b42s,commonDst); MESSAGE(7,command==45); return 1; }
+  int side=*x,slot=*y; SETPOS(commonDst,0,0,0); SETPOS(b42s,side,slot,result); func_ov002_022b8430(MSG,message_card(b42s),message_card(commonDst)); MESSAGE(7,command==45); return 1; }
  case 39: { int *x=&args.values[0],*y=&args.values[1]; int i; for(i=0;i<5;i++) if((*y>>i)&1) { Entry *p=func_ov002_022a6324(BASE,*x,0,i); if(p && p->f0) { p->fc=Ov002_GetRawCardIdAt(*x,i,0); p->f10=32; } } SELECT(*x,2,0); MESSAGE(22,(u16)*x|((unsigned)(u16)*y<<16)); return 1; }
  case 49: { int a=(int)args.values[0],b=(int)args.values[1],c=(int)args.values[2]; func_ov002_0229f9a4((void *)data_ov002_022d11bc,a,(uint32_t)b,c); return 1; }
  case 50: { int *a=&args.values[0]; func_ov002_022ac2fc((void *)data_ov002_022d11bc,a[1]); return 1; }
@@ -118,12 +119,12 @@ int func_ov002_0229ade0(int command, int first, int second, int third) {
  case 14: { int *a=&args.values[0]; int *b=&args.values[1]; unsigned int v=a[2]; unsigned char mode=(u16)v>>8; if(!(v&255)) { switch(mode) {case 0:mode=1;break;case 1:mode=2;break;case 2:case 3:mode=3;break;case 4:mode=0;break;} func_ov002_022b3784(&data_ov002_022d1af8,a[0],*b,mode); } return 1; }
  case 2: { int *x=&args.values[0],*y=&args.values[1]; func_ov002_022b36f0(&data_ov002_022d1af8,data_ov002_022cd73c.player,*x==1?1:2); func_ov002_022b36f0(&data_ov002_022d1af8,data_ov002_022cd73c.player^1,*x==2?1:2); data_ov002_022d1af8.timer[1]=-1; data_ov002_022d1af8.timer[0]=-1; MESSAGE(27,*x); func_ov002_0229a68c(*x,*y); return 1; }
  case 32: { b32=*(Bits *)&args.values[0]; int card=args.values[1]; if(b32.b==13)b32.b=31; SELECT(b32.a,b32.b,b32.c); MODE(5,0); MESSAGE(5,0); SETCARD(card); if(Card_IsMonster(card)) { if(((Position *)&b32)->zone<16)func_0202bb40(card,1); } else func_0202bb40(card,1); if(((Position *)&b32)->side==data_ov002_022cd73c.player && func_ov002_0229a060(card))I(ROOT,0xcc)=1; return 1; }
- case 29: { int *a=&args.values[0]; int y=(unsigned char)a[1],z=(unsigned char)((u16)a[1]>>8); int card=data_ov002_022d0250[a[2]].value; SELECT(a[0],y,z); int side=a[0]; int slot=y, sub=z; SETPOS(commonDst,0,0,0); SETPOS(b29s,(u16)side,(unsigned char)slot,(unsigned char)sub); func_ov002_022b8430(MSG,b29s,commonDst); MESSAGE(10,0);SETCARD(card);return 1; }
+ case 29: { int *a=&args.values[0]; int y=(unsigned char)a[1],z=(unsigned char)((u16)a[1]>>8); int card=data_ov002_022d0250[a[2]].value; SELECT(a[0],y,z); int side=a[0]; int slot=y, sub=z; SETPOS(commonDst,0,0,0); SETPOS(b29s,(u16)side,(unsigned char)slot,(unsigned char)sub); func_ov002_022b8430(MSG,message_card(b29s),message_card(commonDst)); MESSAGE(10,0);SETCARD(card);return 1; }
  case 30: { int *a=&args.values[0]; int card=data_ov002_022d0250[a[2]].value;SELECT(a[0],a[1],0);MESSAGE(3,0);SETCARD(card);return 1; }
  case 28: { int a=(int)args.values[0],b=(int)args.values[1]; SELECT(a,b,0); MESSAGE(4,0); return 1; }
- case 34: { int a=args.values[0]; int x=(unsigned char)a,y=(unsigned char)((u16)a>>8),z,w=args.values[1]; z=(unsigned char)w; w=(unsigned char)((u16)w>>8); SELECT(x,y,0);MESSAGE(6,0);int x1=x,y1=y,z1=z,w1=w; SETPOS(b34d,(unsigned char)z1,(unsigned char)w1,0); SETPOS(b34s,(unsigned char)x1,(unsigned char)y1,0); func_ov002_022b8430(MSG,b34s,b34d);return 1; }
+ case 34: { int a=args.values[0]; int x=(unsigned char)a,y=(unsigned char)((u16)a>>8),z,w=args.values[1]; z=(unsigned char)w; w=(unsigned char)((u16)w>>8); SELECT(x,y,0);MESSAGE(6,0);int x1=x,y1=y,z1=z,w1=w; SETPOS(b34d,(unsigned char)z1,(unsigned char)w1,0); SETPOS(b34s,(unsigned char)x1,(unsigned char)y1,0); func_ov002_022b8430(MSG,message_card(b34s),message_card(b34d));return 1; }
  case 33: { int a=(int)args.values[0],b=(int)args.values[1],c=(int)args.values[2]; SELECT(a,b,c);MESSAGE(8,0);return 1; }
- case 31: { int *a=&args.values[0]; int y=(unsigned char)a[1],z=(unsigned char)((u16)a[1]>>8); int card=data_ov002_022d0250[a[2]].value; SELECT(a[0],y,z); int side=a[0]; unsigned char slot=y, sub=z; SETPOS(commonDst,0,0,0); SETPOS(b31s,(u16)side,(unsigned char)slot,(unsigned char)sub); func_ov002_022b8430(MSG,b31s,commonDst); MESSAGE(9,0);SETCARD(card);return 1; }
+ case 31: { int *a=&args.values[0]; int y=(unsigned char)a[1],z=(unsigned char)((u16)a[1]>>8); int card=data_ov002_022d0250[a[2]].value; SELECT(a[0],y,z); int side=a[0]; unsigned char slot=y, sub=z; SETPOS(commonDst,0,0,0); SETPOS(b31s,(u16)side,(unsigned char)slot,(unsigned char)sub); func_ov002_022b8430(MSG,message_card(b31s),message_card(commonDst)); MESSAGE(9,0);SETCARD(card);return 1; }
  case 36: data_ov002_022d1a48.flag=1; data_ov002_022d1910.id=65535; BOARD.first=-1;BOARD.second=-1;return 1;
  case 35: { int *a=&args.values[0]; int card=data_ov002_022d0250[a[2]].value; SELECT((unsigned char)a[0],(unsigned char)((u16)a[0]>>8),0);MESSAGE(14,a[1]);SETCARD(card);return 1; }
  case 37: { unsigned int a=(unsigned)args.values[0]; int delta=(int)args.values[1]; int x=(unsigned char)a,y=(unsigned char)((u16)a>>8); int magnitude=delta>=0?delta:-delta;int sign=delta<0?1:0; int count=0,type=0;

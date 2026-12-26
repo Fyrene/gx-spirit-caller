@@ -1,3 +1,4 @@
+#include "field_draw.h"
 #include "board_message.h"
 #include "life_hud.h"
 extern int func_ov002_022a1870(int *p);
@@ -9,7 +10,6 @@ extern char data_ov002_022d1410[];
 extern BoardMessage data_ov002_022d1b7c;
 extern unsigned short data_ov002_022d1a9c;
 extern int data_ov002_022d11bc[];
-extern int data_ov002_022d1400[];
 
 int Ov002_IsScreenCommandBusy(int arg) {
     switch (arg) {
@@ -24,13 +24,13 @@ int Ov002_IsScreenCommandBusy(int arg) {
     case 13: case 14:
         return func_ov002_022b3910(&data_ov002_022d1af8);
     case 4: case 5:
-        return func_ov002_022a3918(data_ov002_022d1400) || func_ov002_022b3910(&data_ov002_022d1af8);
+        return func_ov002_022a3918(&data_ov002_022d1400.state) || func_ov002_022b3910(&data_ov002_022d1af8);
     case 1:
-        return func_ov002_022a3918(data_ov002_022d1400) || data_ov002_022d1b7c.mode == 0x1a;
+        return func_ov002_022a3918(&data_ov002_022d1400.state) || data_ov002_022d1b7c.mode == 0x1a;
     case 2:
         return func_ov002_022b3910(&data_ov002_022d1af8) || data_ov002_022d1b7c.mode == 0x1b;
     case 32:
-        return func_ov002_022a3918(data_ov002_022d1400) || data_ov002_022d1b7c.mode == 5;
+        return func_ov002_022a3918(&data_ov002_022d1400.state) || data_ov002_022d1b7c.mode == 5;
     case 29:
         return data_ov002_022d1b7c.mode == 0xa;
     case 30:
@@ -56,13 +56,13 @@ int Ov002_IsScreenCommandBusy(int arg) {
     case 39:
         return data_ov002_022d1b7c.mode == 0x16;
     case 12:
-        return func_ov002_022a3918(data_ov002_022d1400) || data_ov002_022d1b7c.mode == 2;
+        return func_ov002_022a3918(&data_ov002_022d1400.state) || data_ov002_022d1b7c.mode == 2;
     case 51: case 52:
-        return func_ov002_022a3918(data_ov002_022d1400) || data_ov002_022d1b7c.mode == 1;
+        return func_ov002_022a3918(&data_ov002_022d1400.state) || data_ov002_022d1b7c.mode == 1;
     case 53:
         return data_ov002_022d1b7c.mode == 0x10;
     case 48: case 61:
-        return func_ov002_022a3918(data_ov002_022d1400);
+        return func_ov002_022a3918(&data_ov002_022d1400.state);
     case 55:
         return data_ov002_022d1b7c.mode == 0x18;
     case 56:
@@ -78,7 +78,7 @@ int Ov002_IsScreenCommandBusy(int arg) {
     case 6:
         return data_ov002_022d1b7c.mode == 0xf;
     case 47:
-        return func_ov002_022a3918(data_ov002_022d1400) || func_ov002_022a6cc4(data_ov002_022d1410);
+        return func_ov002_022a3918(&data_ov002_022d1400.state) || func_ov002_022a6cc4(data_ov002_022d1410);
     case 42: case 45:
         return data_ov002_022d1b7c.mode == 7;
     default:

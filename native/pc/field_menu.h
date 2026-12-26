@@ -13,3 +13,4 @@ _Static_assert(offsetof(PcFieldMenu,phase)==0x620 &&
                offsetof(PcFieldMenu,unk634)==0x634 &&
                sizeof(PcFieldMenu)==0x638,"field menu layout");
 void func_ov002_022a8668(PcFieldMenu *menu, int a, int b);
+void func_ov002_022aacbc(PcFieldMenu *,int);

@@ -2,7 +2,7 @@
  * authoritative player values until the command finishes. */
 #include "life_hud.h"
 /* EUR 022b3434 has two guards and no subsequent action in this release. */
-static void func_ov002_022b3434(PcLifeHud *hud, int unused) {
+void func_ov002_022b3434(PcLifeHud *hud, int unused) {
     (void)unused;
     if (hud->visible == 0) return;
     if (hud->first == 0) return;

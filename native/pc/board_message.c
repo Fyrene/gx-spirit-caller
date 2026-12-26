@@ -24,9 +24,9 @@ int func_ov002_022b8430(BoardMessage *msg, BoardCard first, BoardCard second)
     locate(msg, second, msg->to);
     return 1;
 }
-int func_ov002_022b8424(char *owner, int id)
+int func_ov002_022b8424(BoardMessage *owner, int id)
 {
-    ((BoardMessage *)owner)->card_id = id;
+    owner->card_id = id;
     return 1;
 }
 void pc_set_message(BoardMessage *msg, int mode, int value, const BoardCard cursor[2],

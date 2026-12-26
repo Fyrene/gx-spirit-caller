@@ -1,3 +1,4 @@
+#include "field_draw.h"
 /* 022a57b8, 022a4874 and 022a4c90. The two field banners share
  * the background/OBJ loader and the same native affine destinations. */
 #include "game/scene2d.h"
@@ -9,7 +10,7 @@
 extern void *duel_file_load(const char *, int, int);
 extern void duel_free(void *);
 extern int func_02037208(int,int,int,int);
-extern void func_ov002_0229a414(int), func_ov002_022a392c(int *);
+extern void func_ov002_0229a414(int), func_ov002_022a392c(PcFieldSequence *);
 extern void func_ov002_022a3f44(void), func_ov002_022a51cc(void);
 extern void *data_ov002_022cbe10[];
 extern void *data_ov002_022cbe28[6];
@@ -62,9 +63,7 @@ static void banner(int index, int double_layer)
         duel_free(file);
     }
     if (!double_layer && index==3) func_02037208(0x87,-1,0,1);
-    u32 options;
-    memcpy(&options,(const unsigned char *)&gSave+sizeof gSave.playTime,sizeof options);
-    unsigned mode = (options >> 3) & 3;
+    unsigned mode = pc_banner_mode();
     int x = mode % 2 ? -12 : 12;
     int y = mode / 2 ? 72 : 88;
     struct Mtx22 matrix;
@@ -82,11 +81,11 @@ static void banner(int index, int double_layer)
     }
 }
 
-void func_ov002_022a57b8(int *state, unsigned mode, int index)
+void func_ov002_022a57b8(PcFieldSequence *state, unsigned mode, int index)
 {
-    state[0] = mode;
-    state[1] = index;
-    state[2] = state[3] = 0;
+    state->state = mode;
+    state->index = index;
+    state->step = state->timer = 0;
     switch (mode) {
     case 1: func_ov002_022a392c(state); break;
     case 2: func_ov002_022a3f44(); break;

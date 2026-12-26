@@ -1,3 +1,6 @@
+#include "field_draw.h"
+extern int Layer_GetSpriteMapping(int);
+extern unsigned char data_ov002_022d0fd4[], data_ov002_022d0fe4[];
 #include "life_hud.h"
 extern int data_ov002_022cd73c[];
 extern const int data_ov002_022cc92c[3];
@@ -70,6 +73,54 @@ int main(int argc, char **argv) {
     void CardData_Free(void);
     CardData_Free();
     CHECK(!duel_live_bytes(0));
+    extern u8 host_io[8192];
+    for (int mode = 0; mode < 4; mode++) {
+        u8 *options = (u8 *)&gSave + 4;
+        *options = (*options & ~24) | (mode << 3);
+        CHECK(pc_banner_mode() == (unsigned)mode);
+        for (int kind = 0; kind < 3; kind++) {
+            int duration = kind == 2 ? 48 : kind ? 56 : 40;
+            PcFieldSequence seq = {.state = kind == 2 ? 4 : 3, .index = kind ? 3 : 0};
+            for (int frame = 1; frame <= duration; frame++) {
+                CHECK(seq.state);
+                if (kind == 2)
+                    func_ov002_022a4ed8(&seq);
+                else
+                    func_ov002_022a4a30(&seq);
+                int32_t matrix[4];
+                memcpy(matrix, data_ov002_022d0fe4, sizeof matrix);
+                if (frame == 1)
+                    CHECK(matrix[0] == (kind == 2 ? 480 : 136));
+                if (frame == 16) {
+                    CHECK(matrix[0] == 256 && matrix[1] == (256 << 16));
+                    CHECK(matrix[2] == (mode % 2 ? 12 : -12) * 256);
+                    CHECK(matrix[3] == (mode / 2 ? -72 : -88) * 256);
+                }
+                if (kind == 2 && frame == 47) {
+                    memcpy(matrix, data_ov002_022d0fd4, sizeof matrix);
+                    CHECK(matrix[0] == 480);
+                }
+            }
+            CHECK(!seq.state && !(host_io[0x1001] & 12));
+        }
+    }
+    gSave.language = 3;
+    PcLifeHud display = {.visible = 1, .character = {1, 2}, .second = 3};
+    Layer_SetSpriteMapping(4, 2);
+    Layer_SetSpriteMapping(9, 2);
+    func_ov002_022b3020(&display, 1);
+    CHECK(display.enabled && display.visible && display.held);
+    CHECK(Layer_GetSpriteMapping(4) == 0 && Layer_GetSpriteMapping(9) == 2);
+    CHECK((host_io[1] & 0x1e) == 0x10 && host_io[0x245] == 0x82 && host_io[0x246] == 0x8a);
+    func_ov002_022b303c(&display, 0);
+    CHECK(!display.visible && !(host_io[1] & 0x1e) && host_io[0x245] == 0x80 && host_io[0x246] == 0x80);
+    for (int type = 1; type <= 3; type++) {
+        gSharedState.duelType = type;
+        gSharedState.duelResult = type;
+        display.countdown = 1;
+        func_ov002_022b303c(&display, 1);
+        CHECK(display.visible && !duel_live_bytes(0));
+    }
     card_begin_batch();
     void *a = File_Load("/duel2d/cursor.LZ5bg", 4, 0);
     void *b = duel_file_load("duel2d/cursor.LZ5bg", 4, 2);

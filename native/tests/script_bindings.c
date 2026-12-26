@@ -19,7 +19,6 @@ const PcScriptPools pc_script_pools={
 };
 int duel_active_scripts(void) { return data_02194340.users; }
 extern int data_020c6878[];
-void duel_close_effect(void *slot) { Script_Close(slot); }
 int duel_player_ready(void) {
     PcScriptPlayer *p=&data_02194340;
     if(p->options[2]!=1 || p->sizes[3]!=112 || p->slots[7].entries[127].ptr) return 0;

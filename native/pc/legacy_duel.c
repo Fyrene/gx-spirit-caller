@@ -4,7 +4,6 @@
 #include "input.h"
 #include "activation.h"
 #include "card_action.h"
-#include "board_message.h"
 #include "chain.h"
 #include "reaction_step.h"
 #include "standby.h"
@@ -165,15 +164,6 @@ void func_ov002_021b12bc(void)
     pc_card_action(&data_ov002_022cf16c, &data_ov002_022ce288.reactions.blocked, &actions);
 }
 
-extern char data_ov002_022d1910[];
-extern void duel_close_effect(void *);
-int func_ov002_022b809c(char *owner, int mode, int value)
-{
-    BoardCard cursor[2];
-    memcpy(cursor, data_ov002_022d1910 + 0x90, sizeof cursor);
-    pc_set_message((BoardMessage *)owner, mode, value, cursor, duel_close_effect);
-    return 1;
-}
 
 /* 02257db4 tests handler identity without ever calling the ARM address. */
 static int highlight_trigger(PcTrigger *self)

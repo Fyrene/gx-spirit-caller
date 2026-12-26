@@ -152,7 +152,7 @@ int func_0208cc90(void) {
     return result;
 }
 
-#ifdef GX_MAP_QUEUE
+#if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
 /* resetBankForX_ for the two main engine owners. VRAMCNT retains the
  * selected bank and mode even when the layer itself is hidden. */
 static int release_main_banks(unsigned allowed,unsigned mode) {
