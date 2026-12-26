@@ -62,6 +62,10 @@ if exe.suffix=='.nds':
             if row!=getattr(observe,'last_core',None):
                 print('core',t,*row,flush=True)
                 observe.last_core=row
+        if 44648 <= t <= 44899 and '--life' in sys.argv and read(0x2d0f2c)==2:
+            print('life', t, *(read(address) for address in (0x2cf16c,0x2cf16c+0x868,
+                  0x2d1af8+0x24,0x2d1af8+0x28,0x2d1af8+0x54,0x2d1af8+0x5c,
+                  0x2cf180,0x2cf180+0x868)))
         if t>=43988 and '--queue' in sys.argv and read(0x2d0f2c)==2:
             print('queue',t,*(read(addr) for addr in
                 (0x2ce950,0x2ce954,0x2ce950+0x808,0x2ce950+0x80c,0x2ce950+0x810,

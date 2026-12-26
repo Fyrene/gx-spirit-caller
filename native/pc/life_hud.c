@@ -1,0 +1,76 @@
+/* EUR 022b394c. The animated life totals remain separate from the
+ * authoritative player values until the command finishes. */
+#include "life_hud.h"
+extern void func_ov002_022b36f0(void *,int,int);
+extern void func_ov002_022b32c8(void *,int,int);
+extern void func_ov002_022b3434(void *,int);
+extern void func_ov002_022b3448(void *,int);
+extern unsigned int func_02006194(void);
+extern int func_ov002_021ca6f8(int player);
+extern int data_ov002_022cd73c[];
+extern unsigned short gKeys[];
+
+void func_ov002_022b394c(PcLifeHud *self) {
+    int i;
+    if (self->enabled == 0) return;
+    if (self->visible != 0 && self->progress < 4) self->progress++;
+    else if (self->visible == 0 && self->progress > 0) self->progress--;
+    self->frames++;
+    if (self->visible != 0) {
+        for (i=0; i<2; i++) {
+            if (self->timer[i]>0) {
+                if (--self->timer[i]==0) func_ov002_022b32c8(self,i,0);
+            }
+        }
+    }
+    if (func_ov002_021ca6f8(data_ov002_022cd73c[1]) == 0) self->held=0;
+    else if (func_02006194()!=0 || gKeys[0x29]!=0) self->held=1;
+    if (self->delay!=0) { self->delay--; return; }
+    if (self->scale>128) {
+        self->scale-=8;
+        if (self->scale==128) self->delay=32;
+    } else if (self->scale==128 && (self->delta[0]!=0 || self->delta[1]!=0)) {
+        for (i=0;i<2;i++) {
+            int delta=self->delta[i];
+            if (delta!=0) {
+                int amount=delta>=0 ? delta : -delta;
+                if (amount>=100) amount=100;
+                if (delta>0) {
+                    if (self->mode!=0 || self->life[i]!=0) self->life[i]+=amount;
+                    self->delta[i]-=amount;
+                } else {
+                    int value=self->life[i]-amount;
+                    if (value<=0) {
+                        self->life[i]=0;
+                        self->delta[i]=0;
+                    } else {
+                        self->life[i]= value<0 ? 0 : value;
+                        self->delta[i]+=amount;
+                    }
+                }
+            }
+        }
+    } else if (self->scale!=0) {
+        if (self->mode==5) self->scale=0;
+        else self->scale-=16;
+        if (self->scale==0) { self->change[1]=0; self->change[0]=0; }
+    }
+    if (self->scale!=0) {
+        switch(self->mode) {
+        case 0:
+            for(i=0;i<2;i++) if(self->delta[i]!=0) func_ov002_022b36f0(self,i,1);
+            break;
+        case 1: case 2:
+            for(i=0;i<2;i++) if(self->delta[i]!=0) func_ov002_022b36f0(self,i,2);
+            break;
+        }
+    }
+    if (self->slide[0]!=0) {
+        if (self->slide[0]==128) func_ov002_022b3434(self,self->first);
+        self->slide[0]-=4;
+    }
+    if (self->slide[1]!=0) {
+        if (self->slide[1]==128) func_ov002_022b3448(self,self->second);
+        self->slide[1]-=8;
+    }
+}

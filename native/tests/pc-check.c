@@ -1,3 +1,4 @@
+#include "chain.h"
 /* Exercise the production C modules against unmodified readers and
  * writers from overlay 2, with a separate test-owned duel state. */
 #include "../pc/duel.h"
@@ -227,10 +228,12 @@ static void check_board_message(void)
 }
 
 #include "material_override.inc"
+#include "target_check.inc"
 int main(void)
 {
     CHECK(sizeof(void *)==8);
     check_materials();
+    check_targets();
     PcTrigger entries[2];
     u32 count = 0;
     CHECK(pc_insert_trigger(entries, 2, &count, 0, 0xfffe18ec, 511, 9) == PC_INSERTED);

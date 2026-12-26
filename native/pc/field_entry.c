@@ -115,3 +115,33 @@ void func_ov002_022a57b8(int *state, unsigned mode, int index)
     }
     }
 }
+
+#include "life_hud.h"
+extern char data_ov002_022ccb8c[], data_ov002_022ccba8[];
+
+/* 022b3784. The file handle is a pointer, not part of the saved HUD. */
+void func_ov002_022b3784(PcLifeHud *hud, int side, int value, int mode)
+{
+    if (!value) return;
+    if ((unsigned)side >= 2) abort();
+    hud->change[side] = value;
+    hud->mode = mode;
+    hud->scale = 256;
+    if (mode != 4) hud->delta[side] = value;
+    if (mode != 5) {
+        void *file = duel_file_load(mode ? data_ov002_022ccba8 : data_ov002_022ccb8c,4,0);
+        BackgroundLoad load;
+        GraphicsLoad_Init(&load);
+        load.file = file;
+        load.layer = 4;
+        load.tileOffset = 0x4780;
+        load.paletteOffset = 0;
+        GraphicsLoad_Run(&load);
+        duel_free(file);
+    }
+    switch (mode) {
+    case 1: case 2: func_02037208(0x39,-1,0,1); break;
+    case 3: func_02037208(0x4b,-1,0,1); break;
+    case 0: func_02037208(0x40,-1,0,1); break;
+    }
+}

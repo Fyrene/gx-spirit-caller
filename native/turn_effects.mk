@@ -109,3 +109,4 @@ enc_main += pc/standby_phase
 enc_main += pc/phase_hud
 include pc/main_units.mk
 enc_main += $(main_units) $(addprefix pc/,$(main_pc))
+enc_main += func_ov002_021e73a4

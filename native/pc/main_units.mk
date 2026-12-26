@@ -65,3 +65,15 @@ main_pc += material_override
 main_pc += field_draw
 main_units += func_ov002_021d677c func_ov002_02245cc8 func_ov002_02245f18 func_ov002_021b1458
 main_pc += chain_response
+
+main_pc += resolve_chain target_check
+main_units += func_ov002_0226af38 Ov002_MatchesArchfiendDieRoll Ov002_QueueFlipCard Ov002_QueueWait
+main_units += func_ov002_021b0c54 func_ov002_021e2e38 func_ov002_021e381c func_ov002_021fd928
+main_units += func_ov002_0223e080 func_ov002_02256f38 func_ov002_0226b258
+main_units += func_ov002_0220eb00 func_ov002_021b4270 Card_IsNormalMonster func_ov002_0226ad5c
+main_units += Ov002_DealEffectDamage
+main_pc += life_effect
+main_units += Ov002_AddToActiveCardCounters Ov002_SetActiveCardFlag5 Ov002_PlaceCardAt
+main_units += Ov002_AddToExtraDeck Ov002_AddToGrave Ov002_AddToRemoved Ov002_InitMonsterSlot
+main_units += Ov002_PutOnBottomOfDeck Ov002_PutOnTopOfDeck func_ov002_021b27a4
+main_pc += life_hud

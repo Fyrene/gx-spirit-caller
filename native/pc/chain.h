@@ -15,7 +15,7 @@ typedef struct {
     unsigned char before_chain[0x598 - 0x494];
     int chain_active, chain_step;
     int resolving, resolution_step;
-    int resolution_data[3];
+    int result, target, attempt;
     int first_result, second_result, callback_step;
     int fit_flag;
     unsigned char gap[0x5cc - 0x5c4];
@@ -34,4 +34,9 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain);
 int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int controllers[2],
                       int preference, u32 *flags, int (*choose)(int, PcTrigger *),
                       void (*show)(const char *, int));
+int pc_resolve_chain(LegacyEvents *events, PcChain *chain);
+int pc_target_fits(PcTrigger *card, int side, int index);
+int pc_resolve_effect(PcTrigger *card, PcTrigger *previous);
+int pc_target_present(const Ov002Duel *, const PcTrigger *, unsigned, int *, const u16 *);
+int pc_life_effect(PcTrigger *card);
 #endif

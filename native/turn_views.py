@@ -18,9 +18,6 @@ def generate(ov,out,once,steps):
         s+=source(n).replace('extern int Ov002_IsScreenCommandBusy(int arg);','')
     write('input',busy+source('021ca6f8').replace('extern int Ov002_IsScreenCommandBusy(int arg);',''))
     write('busy',s)
-    s=once(source('022b394c'),'int unused0, int unused1','void *unused0, int unused1')
-    s=once(s,'022b3434((int)self','022b3434(self')
-    write('hud','#define Touch_IsHeld func_02006194\n'+s)
     for n in ('0226a928',):
         s=source(n)
         mark='if (data_ov002_022d016c.active == 0) return 0;'
@@ -35,10 +32,6 @@ def generate(ov,out,once,steps):
         c=s.index('\n }',b)
         s=s[:b]+' '+stop('selection '+flag)+s[c+3:]
     write('selection',s)
-    s=source('021e73a4')
-    for n in ('021e4ba8',):
-        s=once(s,'return func_ov002_'+n+'();',stop(n))
-    write('effects',s)
     order=re.search(r'data_ov002_022ca998\[\]\)\(void\)=\{([^}]+)\}',steps)
     if not order or not order[1].startswith('func_ov002_02265bd8,func_ov002_02262994,func_ov002_02267fd4,'):raise ValueError('turn order')
 

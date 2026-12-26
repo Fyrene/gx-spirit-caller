@@ -9,9 +9,13 @@ typedef struct {
     };
     union {
         u16 copy_bits;
+        struct { u16 low:1, flag1:1, flag2:1, flag3:1, flag4:1, flag5:1, copy:9, spare:1; };
         struct { u16 blocked:1, lo:5, index:9, hi:1; };
     };
-    u16 rest[7];
+    union {
+        u16 rest[7];
+        struct { u16 target_count:8, target_base:8; u16 target_slots[5], extra; };
+    };
     u32 value;
 } PcTrigger;
 typedef enum { PC_INSERTED, PC_DUPLICATE, PC_FULL } PcInsertResult;

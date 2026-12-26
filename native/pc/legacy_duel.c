@@ -350,3 +350,46 @@ int func_ov002_021e3dac(void)
     chain.offer = offer_response;
     return pc_build_chain(&data_ov002_022ce288,&chain);
 }
+
+int func_ov002_02257d94(void *card)
+{
+    const Record *record = func_ov002_02257464(card);
+    return record && record->fields[0];
+}
+
+int pc_target_fits(PcTrigger *card, int side, int slot)
+{
+    const Record *record = func_ov002_02257464(card);
+    int result = 1;
+    if (record && record->fields[1]) {
+        data_ov002_022ce288.fit_flag = 1;
+        if (data_ov002_022cf16c.players[side & 1].slots[slot].flags & 4)
+            result = 0;
+        else if (record->fields[1] == 0x021e8a18)
+            result = func_ov002_021e8a18(card,side,slot);
+        else result = missing_fit(card,side,slot);
+    }
+    data_ov002_022ce288.fit_flag = 0;
+    return result;
+}
+
+extern void func_ov002_0226af38(int,int,int);
+int pc_resolve_effect(PcTrigger *card, PcTrigger *previous)
+{
+    if (card->flag5 && card < &data_ov002_022ce288.entries[47] && card[1].id == 0x1975) {
+        if (!card->flag2) func_ov002_0226af38(1-card->side,1,1);
+        card->flag3 = 1;
+        return 0;
+    }
+    const Record *record = func_ov002_02257464(card);
+    if (!record || !record->fields[0]) return 0;
+    if (record->fields[0] == 0x02210104) return pc_life_effect(card);
+    fprintf(stderr,"Unbound effect %08x card %u previous %u\n",
+            record->fields[0],card->id,previous ? previous->id : 0);
+    abort();
+}
+
+int func_ov002_021e4ba8(void)
+{
+    return pc_resolve_chain(&data_ov002_022ce288,&chain);
+}
