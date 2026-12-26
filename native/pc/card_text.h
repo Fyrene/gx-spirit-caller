@@ -36,3 +36,8 @@ void pc_card_indicator(uint16_t *map, int ticks, int enabled);
 void CardText_SetCard(int card);
 void func_0202d1d8(int enabled);
 const unsigned short *pc_text_palette(void);
+void CardText_DrawData(void);
+void CardText_DrawName(void);
+void CardText_LoadAttributePicture(int);
+void CardText_LoadIconPicture(int);
+void CardText_LoadEffectPicture(int,int);

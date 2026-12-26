@@ -1391,6 +1391,7 @@ static int check_models(void) {
 #include "field_map.inc"
 #include "arrow.inc"
 #include "font.inc"
+#include "card_details.inc"
 int main(int argc, char **argv) {
     CHECK(argc == 4 && !check_scripts(argv[3], argv[2]) && duel_records_load(argv[2]) &&
           !card_open_eur(argv[3]) && card_open_eur(argv[1]));
@@ -1439,6 +1440,7 @@ int main(int argc, char **argv) {
     }
     fclose(rom);
     CHECK(checked == 1460);
+    CHECK(!check_details());
     void CardData_Free(void);
     CardData_Free();
     CHECK(!duel_live_bytes(0));

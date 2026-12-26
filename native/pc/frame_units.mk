@@ -199,3 +199,4 @@ frame_units += FX_Atan2Idx.legacy data_020c3084 attack_arrow
 frame_units += field_cursor func_ov002_0229d9f8 func_ov002_022a6afc func_ov002_022a6bdc
 frame_units += font func_02003f70 func_020048c0 func_02004684
 frame_units += glyph
+frame_units += card_details Card_GetIconName data_020be9e8 data_020bead0 data_020be9ac data_020be9c4

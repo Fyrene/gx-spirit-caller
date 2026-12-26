@@ -2,8 +2,6 @@
 #include "card_text.h"
 
 extern void *func_0201d4b4(int layer);
-extern void CardText_DrawName(void);
-extern void CardText_DrawData(void);
 
 void func_0202d1d8(int enabled)
 {
