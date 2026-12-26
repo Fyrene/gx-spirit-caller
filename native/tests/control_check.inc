@@ -1,5 +1,5 @@
 #include "controls.h"
-unsigned char gKeys[0x94];
+extern unsigned char gKeys[0x94];
 static void check_control_sample(void)
 {
     int x,y;
@@ -12,6 +12,8 @@ static void check_control_sample(void)
     PcKeys keys;
     memcpy(&keys,gKeys+0x50,sizeof keys);
     CHECK(keys.current==1 && keys.pressed==1);
+    int read_scene_buttons(void);
+    CHECK(read_scene_buttons()==1);
     Keys_Update();
     Touch_Update();
     memcpy(&keys,gKeys+0x50,sizeof keys);

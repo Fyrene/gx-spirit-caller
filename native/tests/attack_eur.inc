@@ -11,6 +11,7 @@ extern int func_ov002_0227b0b8(int, int, int);
 #include "links_eur.inc"
 #include "replies_eur.inc"
 #include "inbox_eur.inc"
+#include "scene_eur.inc"
 static int check_attacks(void)
 {
     REQUIRE(!check_requests());
@@ -18,6 +19,7 @@ static int check_attacks(void)
     REQUIRE(!check_trigger_links());
     REQUIRE(!check_ai_replies());
     REQUIRE(!check_duel_inbox());
+    REQUIRE(!check_shared_scene());
     Ov002Duel *d = &data_ov002_022cf16c;
     REQUIRE((uintptr_t)&data_ov002_022cd71c == (uintptr_t)&data_ov002_022cd538 + sizeof(AttackStatsBank));
     REQUIRE(pc_battle_stats(0, 5) == &data_ov002_022cd538.cards[1][0]);

@@ -20,3 +20,21 @@ unsigned short read_target_word(int i)
 {
     return data_ov002_022ce720[i];
 }
+
+#include "game/scene2d.h"
+#include <stdint.h>
+#include <stddef.h>
+int read_scene_buttons(void) { return gKeys.held; }
+uintptr_t scene_owner_address(void) { return (uintptr_t)&gSharedState; }
+void set_scene_match(int opponent, int id)
+{
+    gSharedState.duelType = 1;
+    gSharedState.timeLimit = 600;
+    gSharedState.duelResult = 0;
+    gSharedState.unkbbc[opponent] = id;
+}
+int read_scene_result(void) { return gSharedState.duelResult; }
+
+static SharedState before_scene;
+void save_test_scene(void) { before_scene = gSharedState; }
+void restore_test_scene(void) { gSharedState = before_scene; }

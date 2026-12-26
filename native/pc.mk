@@ -21,6 +21,7 @@ include pc/frame_units.mk
 include pc/request_units.mk
 include pc/trial_units.mk
 include pc/links_units.mk
+frame_units += scene_storage scene_owner
 include pc/list_units.mk
 include pc/ai_units.mk
 include pc/fit_units.mk
