@@ -4,6 +4,7 @@ import sys
 import struct
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from prepare import read_file, unpack
+from overlay_data import overlay
 
 root = Path(sys.argv[1])
 rows = []
@@ -41,7 +42,48 @@ for x, y in outline:
     tiles[offset] |= (15 if (x, y) in ink else 5) << (4 * (x % 2))
 
 previous = None
+# Independently walk the six EUR BGDT files. Island hit testing returns
+# the remaining byte after the nibble shift, then GetTouchedSpot masks it.
+base, data = overlay(rom, 11)
+hits = []
+for area, name in enumerate(("Area", "Tyuou", "Nisi", "Minami", "Higasi", "Kita")):
+    width, height = struct.unpack_from("<BB", data, 0x021d2fc8 - base + 2 * area)
+    raw = unpack(read_file(rom, f"Map/{name}_Atari.LZ5bg", ignore_case=True))
+    block = raw.index(b"BGDT")
+    step = raw[block + 10]
+    tiles_start = block + 28 + ((struct.unpack_from("<I", raw, block + 12)[0] + 3) & ~3)
+    digest = 2166136261
+    for y in range(8 * height):
+        for x in range(8 * width):
+            entry = block + 28 + step * ((y // 8) * (64 if area else 32) + x // 8)
+            tile = struct.unpack_from("<H", raw, entry)[0] & 1023
+            pixel = tile * 64 + y % 8 * 8 + x % 8
+            value = raw[tiles_start + pixel] if area else raw[tiles_start + pixel // 2] >> (4 * (pixel % 2))
+            digest = ((digest ^ value) * 16777619) & 0xffffffff
+    hits.append(f"hit {area} {digest:08x}")
+
+pictures = []
+for area in range(1, 6):
+    start = 0x021d3188 - base + (area - 1) * 16
+    for spot, pic in enumerate(data[start:start + 16], 1):
+        if pic:
+            pictures.append(("picture", area, spot, pic))
+    record = 0x021d334a - base + (area - 1) * 114
+    for colour in data[record + 74:record + 74 + data[record]]:
+        pic = data[0x021d305f - base + area * 8 + (colour & 15)]
+        pictures.append(("building", area, colour, pic))
+
 for path in sys.argv[3:]:
+    actual_pics = [(k, int(a), int(s), int(p)) for k, a, s, p in
+                   (line.split() for line in Path(path).read_text().splitlines()
+                    if line.startswith(("picture ", "building ")))]
+    if sorted(actual_pics) != sorted(pictures):
+        raise ValueError((path, actual_pics, pictures))
+    print(path, len(pictures), "EUR spot and place pictures verified")
+    actual_hits = [s for s in Path(path).read_text().splitlines() if s.startswith("hit ")]
+    if actual_hits != hits:
+        raise ValueError((path, actual_hits, hits))
+    print(path, "six EUR hit maps verified")
     glyphs = [r[5:] for r in Path(path).read_text().splitlines() if r.startswith("mono ")]
     if glyphs != [tiles.hex()]:
         raise ValueError((path, glyphs, tiles.hex()))

@@ -309,3 +309,9 @@ frame_units += Ov000_TurnHue.sp1p2 Ov000_UpdateAmbience Ov000_UpdateBackground O
 frame_units += Ov000_UpdateLabel Ov000_UpdateMenu Ov000_UpdateScriptFades Ov000_UpdateStory
 frame_units += Ov000_UpdateWindow Ov000_WriteBackgroundPalettePath Ov000_WriteBackgroundPath
 frame_units += func_ov000_021ac810 func_ov000_021ac834 gOv000_MenuLayouts
+vpath gOv011_%.c ../src/overlay011
+vpath ov011_%.c pc ../src/overlay011
+frame_units += map_names ov011_area_paths ov011_hit_map ov011_map_tables gOv011_AreaWidths
+frame_units += gOv011_MapFiles gOv011_PlaceFiles gOv011_NorthFiles gOv011_PlacePictures gOv011_SpotPictures
+frame_units += Ov011_LoadPlaceSprites
+frame_units += Ov011_GetPlayerPicture

@@ -412,8 +412,14 @@ typedef struct {
 } OtherSizes;
 extern const FirstWidth gOv011_AreaWidths;
 extern const OtherSizes gOv011_AreaHeights;
-#define AREA_WIDTH(area) ((const u8 *)&gOv011_AreaWidths)[(area) * 2]
-#define AREA_HEIGHT(area) ((const u8 *)&gOv011_AreaHeights)[(area) * 2]
+static inline int pc_area_width(int area) {
+    return area ? gOv011_AreaHeights.areas[area - 1][0] : gOv011_AreaWidths.width;
+}
+static inline int pc_area_height(int area) {
+    return area ? gOv011_AreaHeights.areas[area - 1][1] : gOv011_AreaHeights.height;
+}
+#define AREA_WIDTH(area) pc_area_width(area)
+#define AREA_HEIGHT(area) pc_area_height(area)
 typedef struct {
     u8 centres[AREAS][2];
 } ZoomCentres;
@@ -443,14 +449,10 @@ typedef struct {
     char *unused[14];               /* 0x60: a 3D model with its animations, and an empty path */
 } PlacePictures;                    /* 0x98 bytes */
 extern const PlacePictures gOv011_PlacePictures;
-extern const u8 gOv011_PlacePicturesFrom1[][AREA_PLACES];   /* see Ov011_GetPlayerPicture */
 #define PLACE_PICTURE(area, index) gOv011_PlacePictures.pictures[area][index]
 #define AREA_SPOTS 16
 extern const u8 gOv011_SpotPictures[AREAS][AREA_SPOTS];
-/* The same with the area and the spot counted from 1. Without the - 0x11 in one piece the code
- * differs. */
-#define SPOT_PICTURE(area, spot) \
-    ((const u8 (*)[AREA_SPOTS])((const u8 *)gOv011_SpotPictures - 0x11))[area][spot]
+#define SPOT_PICTURE(area, spot) (gOv011_SpotPictures[(area) - 1][(spot) - 1])
 
 /* The places of the map: their area and the number there, both from 1. */
 typedef struct {
@@ -483,22 +485,20 @@ extern const MapFiles gOv011_MapFiles;
 extern const SpriteFiles gOv011_WeekdayFiles;
 extern const SpriteFiles gOv011_PlaceFiles[];       /* by area; the last is gOv011_NorthFiles */
 extern const SpriteFiles gOv011_NorthFiles;
-#define SPOT_PICTURES_AT_0 ((const u8 (*)[AREA_SPOTS])&gOv011_NorthFiles)   /* from area 1 */
 
 /* The tables of paths lie one behind the other, and the code reaches some from others. */
 extern char *gOv011_AreaPaths[];            /* the island with one area lighter */
 extern SceneStep gOv011_MapSteps[];
 extern char *gOv011_BackgroundPaths[];      /* the island, then the areas */
 extern char *gOv011_HitMapPaths[];          /* the same */
-extern char *gOv011_SpotPathsFrom1[];       /* an area with one spot lighter; both from 1 */
-#define SPOT_PATH(area, spot) (((char *(*)[10])gOv011_SpotPathsFrom1)[area][(spot) - 1])
+#define SPOT_PATH(area, spot) (gOv011_WalkMapPaths.spots[(area) - 1][(spot) - 1])
 typedef struct {
     char *walkMaps[1 + AREAS];      /* the first is not used */
     char *spots[AREAS][10];
 } WalkMapPaths;
 extern WalkMapPaths gOv011_WalkMapPaths;
-#define ISLAND_BACKGROUND_PATH gOv011_AreaPaths[10]     /* gOv011_BackgroundPaths[0] */
-#define ISLAND_HIT_MAP_PATH gOv011_AreaPaths[16]        /* gOv011_HitMapPaths[0] */
+#define ISLAND_BACKGROUND_PATH gOv011_BackgroundPaths[0]
+#define ISLAND_HIT_MAP_PATH gOv011_HitMapPaths[0]
 extern char data_ov011_021d3fcc[];          /* "FaceIcon/Face%03d.LZ5bg", by duelist */
 extern char gOv011_PathNoPerson[];          /* a script: nobody is here */
 

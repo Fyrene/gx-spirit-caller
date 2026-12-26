@@ -25,9 +25,61 @@ static int check_grid(void) {
         Ov011_GetPathTile(f, i, &x, &y);
         REQUIRE(x == i && y == i);
     }
-    char *paths[] = {"/Map/Tyuou_ArukiAtari.LZ5bg", "/Map/Nisi_ArukiAtari_2.LZ5bg",
-                     "/Map/Minami_ArukiAtari.LZ5bg", "/Map/Higasi_ArukiAtari.LZ5bg",
-                     "/Map/Kita_ArukiAtari.LZ5bg"};
+    for (int area = 1; area <= AREAS; ++area) {
+        Ov011_LoadPlaceSprites(area);
+        REQUIRE(map->placeLoaded[0] && map->placeLoaded[1] && gOv011_PlaceSprites[0]);
+        REQUIRE(map->placeCells && map->placeAnimations);
+    }
+    SpriteSet_Free(map->placeAnimations, map->placeSprites, map->placeLoaded);
+    REQUIRE(!map->placeLoaded[0] && !map->placeLoaded[1] && !map->placeSprites[0]);
+    map->placeAnimations = NULL;
+    map->placeCells = NULL;
+    for (int area = 0; area <= AREAS; ++area) {
+        map->view = area ? VIEW_AREA : VIEW_ISLAND;
+        map->area = area;
+        Ov011_LoadHitMap();
+        REQUIRE(map->hitMapFile && map->hitMap && map->hitMapTiles);
+        unsigned hash = 2166136261u;
+        for (int y = 0; y < 8 * AREA_HEIGHT(area); ++y)
+            for (int x = 0; x < 8 * AREA_WIDTH(area); ++x)
+                hash = (hash ^ Ov011_GetHitMapColour(x, y)) * 16777619u;
+        printf("hit %d %08x\n", area, hash);
+        if (area) {
+            int out_area, out_spot;
+            static const int counts[] = {0, 4, 7, 10, 4, 3};
+            int seen = 0;
+            for (int y = 0; y < 8 * AREA_HEIGHT(area); ++y) {
+                for (int x = 0; x < 8 * AREA_WIDTH(area); ++x) {
+                    int spot = Ov011_GetHitMapColour(x, y) & 15;
+                    if (!spot || (seen & (1 << spot)))
+                        continue;
+                    seen |= 1 << spot;
+                    map->playerX = FX(x);
+                    map->playerY = FX(y);
+                    int picture = Ov011_GetPlayerPicture(&out_area, &out_spot);
+                    REQUIRE(out_area == area && out_spot == spot);
+                    printf("picture %d %d %d\n", area, spot, picture);
+                }
+            }
+            REQUIRE(seen == (2 << counts[area]) - 2);
+            static const int colours[][4] = {{0}, {17,18}, {17,18,22}, {17,18,19}, {17,18,34}, {17,33}};
+            for (int i = 0; colours[area][i]; ++i) {
+                map->touchedPlace = colours[area][i];
+                int pic = Ov011_GetPlayerPicture(&out_area, &out_spot);
+                REQUIRE(out_area == area && out_spot == colours[area][i]);
+                printf("building %d %d %d\n", area, out_spot, pic);
+            }
+            map->touchedPlace = 0;
+        }
+        if (area)
+            for (int spot = 1; spot <= 10; ++spot)
+                if (SPOT_PATH(area, spot))
+                    REQUIRE(File_Exists(SPOT_PATH(area, spot)));
+    }
+    Ov011_FreeHitMap();
+    REQUIRE(!map->hitMapFile && !map->hitMap && !map->hitMapTiles);
+    Ov011_FreeHitMap();
+    char **paths = gOv011_WalkMapPaths.walkMaps + 1;
     for (int i = 0; i < 5; i++) {
         Ov011_LoadWalkGrid(32, 32, paths[i]);
         Ov011_SetWalkGridColours(i + 1 == AREA_SOUTH ? 9 : 13);
