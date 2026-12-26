@@ -72,6 +72,7 @@ def inventory(target, compiler):
                 seen.add(owner)
                 pending.extend(imports[owner])
         counts = Counter("archive" if "[" in owner else "candidate" for owner in seen)
+        (root / (entry + ".objects")).write_text("".join(o + "\n" for o in sorted(seen)))
         print(target, entry, dict(counts), dict(Counter(missing.values())))
         with (root / (entry + ".tsv")).open("w") as output:
             for name in sorted(missing):

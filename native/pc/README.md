@@ -1,5 +1,31 @@
 # Modules PC en C et C++
 
+## Contrôles isolés de la carte et du script EUR
+
+Depuis native, après préparation des ressources et des captures indiquée
+ci-dessous, utiliser le dossier contenant before-command.bin et story.txt.
+Ces tests nécessitent la ROM EUR privée et Wine sur Fedora.
+
+```sh
+export WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar"
+make -j3 -f tests/story.mk STORY_REF=build/eur-pixels story-test
+python3 -B tests/story_audit.py
+```
+
+Le test C entre dans Ov000_UpdateStory après WaitText, à partir de
+l’état du script à 43371. Il compare 17 mises à jour jusqu’au retour
+du script, dont la position et le temps de déplacement du portrait.
+Des contrôles distincts couvrent la police LC12, les fondus et la
+recherche de chemin dans cinq grilles. Le lien entre la fin de ce
+script et la sortie de carte GXS1 reste à réaliser dans la fenêtre.
+Les branches absentes du répartiteur de commandes arrêtent le programme.
+
+L’audit compile les unités des overlays 0 et 11 séparément et écrit
+les diagnostics dans build/story-audit. Les fichiers .objects et .tsv
+distinguent les objets accessibles et les références sans fournisseur.
+Ces objets d’audit ne sont jamais liés au jeu. Seules les unités
+sélectionnées dans pc/frame_units.mk entrent dans cette partie du port.
+
 ## Duel interactif Windows
 
 Le programme gx-duel.exe ouvre le premier duel depuis une capture privée

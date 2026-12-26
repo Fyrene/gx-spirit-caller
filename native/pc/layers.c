@@ -47,3 +47,7 @@ void Layer_SetScroll(unsigned layer, unsigned x, unsigned y)
     host_io[offset + 2] = y;
     host_io[offset + 3] = (y >> 8) & 1;
 }
+
+/* Keep the earlier EUR-address names for existing duel callers. */
+void *Layer_GetMap(int layer) { return func_0201d4b4(layer); }
+void *Layer_GetTiles(int layer) { return func_0201d530(layer); }

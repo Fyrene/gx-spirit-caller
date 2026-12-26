@@ -292,3 +292,20 @@ frame_units += Ov000_UpdatePortraits Ov000_IsTextRunning Ov000_DrawPortrait
 frame_units += Ov000_InitScreens Ov000_UpdateScreens Ov000_WriteScreenWindow Ov000_WriteWindowMode
 frame_units += Ov000_FadeIn Ov000_FadeOut Ov000_UpdateFade Ov000_IsFadeOver Ov000_SetBrightness
 frame_units += Ov000_AddBrightPlanes Ov000_StopBrightnessEffect
+frame_units += story_services Ov000_WriteBackgroundFilePath Ov000_AdjustBackground func_0201ab44
+frame_units += Layer_GetMappingOfEngine Ov000_GetLabelTiles
+vpath func_ov000_%.c ../src/overlay000
+vpath gOv000_%.c ../src/overlay000
+frame_units += mono_text Ov000_AddBlendPlanes Ov000_AddCursorSprite Ov000_AddButtonSprite
+frame_units += Ov000_ClearButtonChosen Ov000_CopyLine Ov000_DrawButton Ov000_DrawLabel
+frame_units += Ov000_DrawMenu Ov000_DrawMenuCursor Ov000_FindCentredX Ov000_GetLabelSize
+frame_units += Ov000_GetTextLength Ov000_HidePlanes Ov000_HsvToRgb Ov000_IsButtonChosen
+frame_units += Ov000_LoadBackground Ov000_LoadBackgroundPalette Ov000_LoadChosenBackground
+frame_units += Ov000_MoveMenuCursor Ov000_PlayCursorSound Ov000_ReadMenuInput Ov000_ReadTextKeys
+frame_units += Ov000_RemoveBlendPlanes Ov000_RemoveBrightPlanes Ov000_RgbToHsv Ov000_RunMenuLoader
+frame_units += Ov000_SetBackgroundBlend Ov000_SetBlendWeights Ov000_ShiftColours.sp1p2 Ov000_ShowLabel
+frame_units += Ov000_ShowPlanes Ov000_StartRisingEffect Ov000_StartSwingingEffect Ov000_SwingColours
+frame_units += Ov000_TurnHue.sp1p2 Ov000_UpdateAmbience Ov000_UpdateBackground Ov000_UpdateButton
+frame_units += Ov000_UpdateLabel Ov000_UpdateMenu Ov000_UpdateScriptFades Ov000_UpdateStory
+frame_units += Ov000_UpdateWindow Ov000_WriteBackgroundPalettePath Ov000_WriteBackgroundPath
+frame_units += func_ov000_021ac810 func_ov000_021ac834 gOv000_MenuLayouts

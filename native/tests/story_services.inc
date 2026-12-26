@@ -1,0 +1,42 @@
+static void record_letter(TextState *text, char *s, char *tiles, int x, int y, int size) {
+    tiles[text->cursor] = *s;
+    text->rest = s + 1;
+    text->x = x + text->cursor + 1;
+    text->y = y + size;
+}
+
+static int check_story_services(void) {
+    TextState t = {0};
+    char tiles[32] = {0}, message[] = "AB";
+    Text_SetDelay(&t, 2);
+    Text_StartTyping(&t, message, tiles, 5, 1, 12, record_letter);
+    REQUIRE(!Text_UpdateTyping(&t) && t.y == 13 && t.cursor == 1 && t.rest == message + 1);
+    REQUIRE(!Text_UpdateTyping(&t) && !Text_UpdateTyping(&t) && t.cursor == 1);
+    REQUIRE(!Text_UpdateTyping(&t) && t.y == 25 && t.cursor == 2 && !t.rest);
+    REQUIRE(Text_UpdateTyping(&t) && !strcmp(tiles, message));
+    REQUIRE(Layer_GetTiles(4) == host_obj_tiles[0] && Layer_GetTiles(9) == host_obj_tiles[1]);
+    REQUIRE(!Layer_GetMap(4) && !Layer_GetMap(9) && Layer_GetMap(0) != Layer_GetMap(5));
+    char path[128];
+    Ov000_WriteBackgroundFilePath(0, 69, 0, EFFECT_NONE, path, 0);
+    REQUIRE(File_Exists(path) && strstr(path, "b_bg69"));
+    Ov000_WriteBackgroundFilePath(BLACK_VARIANT, 1, 0, EFFECT_NONE, path, 0);
+    /* EUR has no bg2d directory. The original final check selects picture 1. */
+    REQUIRE(!File_Exists(gOv000_BlackBackground));
+    REQUIRE(File_Exists(path) && !strcmp(path, "BustupBG/b_bg01_a.LZ5bg"));
+    Label label = {.tiles = 64, .engine = ENGINE_MAIN};
+    REQUIRE(Ov000_GetLabelTiles(&label) == (char *)host_obj_tiles[0] + 64);
+    label.engine = ENGINE_SUB;
+    REQUIRE(Ov000_GetLabelTiles(&label) == (char *)host_obj_tiles[1] + 64);
+    Text_LoadFonts(0x80);
+    Text_SetLanguage(1);
+    Text_InitArea(&t, 2, 2);
+    Text_SetOwnColours(&t, 15, 5);
+    char glyph[128] = {0};
+    Text_DrawOwnWithOutline(&t, "A", glyph, 6, 2, 12);
+    printf("mono ");
+    for (unsigned i = 0; i < sizeof glyph; ++i)
+        printf("%02x", (u8)glyph[i]);
+    puts("");
+    Text_FreeFonts();
+    return 0;
+}

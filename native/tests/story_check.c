@@ -8,11 +8,13 @@
 #define REQUIRE(x) do { if (!(x)) {fprintf(stderr, "check failed at %d: %s\n", __LINE__, #x); return 1;} } while (0)
 #include <stdlib.h>
 #include "map_route.inc"
+#include "story_services.inc"
 _Static_assert(sizeof(Instruction) == 12 && sizeof(ScriptWork) == 32, "EUR formats");
 int main(int argc, char **argv) {
     unsigned char bytes[8760];
     REQUIRE(argc == 3 && card_open_eur(argv[1]));
     REQUIRE(!check_grid());
+    REQUIRE(!check_story_services());
     FILE *f = fopen(argv[2], "rb");
     REQUIRE(f && fread(bytes, sizeof bytes, 1, f) && fgetc(f) == EOF && !fclose(f));
     REQUIRE(pc_read_map_exit(bytes, 544));
@@ -36,11 +38,15 @@ int main(int argc, char **argv) {
     SpriteFiles files = {"/Bustup/bu069.LZNCER", "/Bustup/bu069.LZNANR", NULL, NULL};
     pc_load_cell_set(&p->animations, &p->cells, p->sprites, EXPRESSIONS * PARTS,
                      0, 0, ENGINE_SUB, &files, 0, 0, p->loaded);
+    int pos[2] = {FX(128), FX(96)};
+    SpriteList_Clear(ENGINE_SUB);
+    REQUIRE(SpriteList_AddAnimation(ENGINE_SUB, p->sprites[0], pos, 0, 0, NULL, 17, 0,
+                                    p->pictureOffset, p->paletteOffset, 0, 0));
+    SpriteList_Send(ENGINE_SUB);
     for (int tick = 43372; !Ov000_IsScriptDone(); tick++) {
         REQUIRE(tick < 43410 && Ov000_GetScript() && !Ov000_IsScriptPaused());
-        Ov000_StepScript();
         SpriteList_Clear(ENGINE_SUB);
-        Ov000_UpdatePortraits();
+        Ov000_UpdateStory();
         SpriteList_Send(ENGINE_SUB);
         printf("%d %d %d %d %u %u %u %u %u\n", tick, vm->state.sp, vm->state.pc,
                SCRIPT_WORK()->nextScene, SCRIPT_WORK()->duelPlace, SCRIPT_WORK()->duelist,

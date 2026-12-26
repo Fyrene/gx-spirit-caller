@@ -181,7 +181,7 @@ int func_020299c4(PcScriptSprite *o) {
 /* SpriteList_AddAnimation with the non-affine arguments supplied by
  * 02029a88. The vertical test uses the original signed cell offset before
  * element translation. A cell contributes at most 32 parts in reverse. */
-static void add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int translate,
+static Sprite *add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int translate,
                      int origin_x, int origin_y) {
     PcSpriteData cells = a->cells;
     unsigned stride = half(cells.data + 2) & 1 ? 16 : 8;
@@ -204,21 +204,24 @@ static void add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int tra
     unsigned shift = Layer_GetSpriteMapping(Layer_GetSpriteLayer(engine)) + 5;
     unsigned tile = o->set.tile >> shift;
     unsigned palette = o->set.palette >> (o->set.palette >= 512 ? 9 : 5);
+    Sprite *last = NULL;
     while (count) {
         const u8 *part = parts + 6 * --count;
         int y = origin_y + (signed char)part[0];
-        if (y <= -64 || y >= 192)
+        if (translate && (y <= -64 || y >= 192))
             continue;
         int x = origin_x + half(part + 2);
         Sprite *s = SpriteList_Add(engine, o->slot);
         if (!s)
             abort();
+        last = s;
         s->attr01 = (word(part) & 0xfe00e300u) | ((y + dy) & 255) | ((unsigned)((x + dx) & 511) << 16) |
                     ((unsigned)o->blend << 10);
         unsigned attr = half(part + 4);
         s->attr2 = ((attr + tile) & 1023) | ((o->priority & 3) << 10) |
                    ((((attr >> 12) + palette) & 15) << 12);
     }
+    return last;
 }
 int func_02029a88(PcScriptSprite *o) {
     for (unsigned i = 0; i < o->set.count; i++)
@@ -322,10 +325,34 @@ void NNS_G2dTickCellAnimation(CellAnimation *sprite, int time) {
 }
 void pc_submit_cell(int engine, CellAnimation *sprite, unsigned offset, const int position[2],
                     int order, int priority, unsigned picture, unsigned palette) {
+    pc_submit_cell_mode(engine, sprite, offset, position, order, priority, picture, palette, 0);
+}
+void pc_submit_cell_mode(int engine, CellAnimation *sprite, unsigned offset, const int position[2],
+                         int order, int priority, unsigned picture, unsigned palette, int mode) {
+    if ((unsigned)mode > 1)
+        abort();
     SceneCell *cell = (SceneCell *)sprite;
     if ((engine != ENGINE_SUB && engine != ENGINE_MAIN) || offset > 65535)
         abort();
     PcScriptSprite o = {.screen = engine == ENGINE_SUB, .slot = order, .priority = priority,
-                        .set = {.tile = picture, .palette = palette}};
+                        .blend = mode, .set = {.tile = picture, .palette = palette}};
     add_cell(&o, cell->player, sprite->cell + offset, 0, position[0] >> 12, position[1] >> 12);
+}
+
+/* Untransformed scene animations share the same cell reader and reverse
+ * submission as script sprites. Reject unsupported affine/OBJ modes. */
+void *SpriteList_AddAnimation(int engine, CellAnimation *sprite, int *position, int affine,
+        int doubleSize, void *matrix, int order, int priority, int picture, int palette,
+        int mode, int mosaic) {
+    (void)affine;
+    if (!sprite || !position || (engine != ENGINE_MAIN && engine != ENGINE_SUB) ||
+        matrix || doubleSize || (unsigned)mode > 1 || mosaic || picture < 0 || palette < 0) {
+        fputs("Unsupported SpriteList_AddAnimation arguments\n", stderr);
+        abort();
+    }
+    PcScriptSprite o = {.screen = engine == ENGINE_SUB, .slot = order, .priority = priority,
+                        .blend = mode, .set = {.tile = picture, .palette = palette}};
+    SceneCell *cell = (SceneCell *)sprite;
+    return add_cell(&o, cell->player, sprite->cell, 1,
+                    (position[0] + 2048) >> 12, (position[1] + 2048) >> 12);
 }

@@ -12,7 +12,7 @@ static inline int glyphOffset(int code, int firstLead, int offset) {
     return (lead - firstLead) * 188 + (trail + offset) - (trail >> 7);
 }
 
-static inline int glyphIndex(int code) {
+int pc_glyph_index(int code) {
     if (code < 0x8840) {
         return glyphOffset(code, 0x81, -0x40);
     } else if (code < 0x989f) {
@@ -27,7 +27,7 @@ static inline int glyphIndex(int code) {
 /* The half-width font loader also retains the first 4096 bytes of LC08
  * for ruby. Other monochrome sheets require the full font loader. */
 static void ruby_glyph(TextState *t, int code, char *tiles, int x, int y, int size) {
-    int index = glyphIndex(code);
+    int index = pc_glyph_index(code);
     if (size != 8 || gTextSettings.language || code < 0x80 || !gTextSettings.lc ||
         (unsigned)index >= 512 || x < 0 || y < 0 || x + 8 > (int)t->width * 8 ||
         y + 8 > (int)t->height * 8)

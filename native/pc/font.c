@@ -9,6 +9,28 @@ void Text_FreeFonts(void) {
     duel_release_group(2);
     memset(gTextSettings.widths, 0, sizeof gTextSettings.widths);
     gTextSettings.lc = NULL;
+    memset(gTextSettings.full, 0, sizeof gTextSettings.full);
+    memset(gTextSettings.mono, 0, sizeof gTextSettings.mono);
+}
+/* EUR data_020b46e0. Each bit requests a pair of native pointers. */
+void Text_LoadFonts(int mask) {
+    static const int sizes[] = {8,10,12,14,16,8,10,12,16};
+    Text_FreeFonts();
+    for (int i = 0; i < 9; ++i) {
+        if (!(mask & (1 << i)))
+            continue;
+        int size = sizes[i];
+        for (int full = 0; full < 2; ++full) {
+            char path[32];
+            if (i < 5) {
+                snprintf(path, sizeof path, "/font/fw_r%02d%02d%c.bin", size, size, full ? 'a' : 'l');
+                (full ? gTextSettings.full : gTextSettings.widths)[i] = File_Load(path, 4, 2);
+            } else {
+                snprintf(path, sizeof path, "/LCFont/%s%02d.LZbin", full ? "LC" : "lc_latin", size);
+                gTextSettings.mono[i - 5][full] = File_Load(path, 4, 2);
+            }
+        }
+    }
 }
 void Text_LoadHalfWidthFonts(int mask) {
     Text_FreeFonts();

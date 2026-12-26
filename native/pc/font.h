@@ -6,8 +6,10 @@ typedef struct {
     int language;
     u32 shadow, colour;
     u8 *widths[5], *lc;
+    u8 *full[5], *mono[4][2];
 } PcFont;
 extern PcFont gTextSettings;
+int pc_glyph_index(int code);
 typedef void (*PcDrawGlyph)(TextState *, int, char *, int, int, int);
 void Text_SetPadding(TextState *, unsigned, unsigned);
 void Text_Layout(TextState *, char *, char *, int, int, int, PcDrawGlyph);

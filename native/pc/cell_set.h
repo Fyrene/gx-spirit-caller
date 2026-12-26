@@ -7,4 +7,6 @@ void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimatio
                       const SpriteFiles *files, int extended, int palette_size, void **loaded);
 void pc_submit_cell(int engine, CellAnimation *sprite, unsigned offset, const int position[2],
                     int order, int priority, unsigned picture, unsigned palette);
+void pc_submit_cell_mode(int engine, CellAnimation *sprite, unsigned offset, const int position[2],
+                         int order, int priority, unsigned picture, unsigned palette, int mode);
 void NNS_G2dTickCellAnimation(CellAnimation *, int);
