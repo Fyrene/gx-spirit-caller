@@ -45,6 +45,30 @@ contrôle aussi le tick de retour, le nom et l'apparence par rapport
 à la sauvegarde indépendante. Le script de test emploie le nom du
 firmware de référence. Les touches de la fenêtre restent libres.
 
+Depuis native/build avec ROM absolu et les ressources privées préparées,
+ces commandes utilisent des chemins neufs. La dernière lance la fenêtre
+avec Continuer disponible. Toute écriture va vers la nouvelle copie.
+
+```sh
+python3 -B ../tests/opening_campaign.py "$ROM" essai --home
+python3 -B ../tests/opening_campaign.py "$ROM" reprise essai/host.bin
+GX_TEST_BACKUP_NEW=partie.bin wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin --title-test=essai/host.bin
+```
+
+Sans option le test s'arrête au premier tour du joueur. Avec --home,
+il rejoue 75 000 entrées sur chaque cible. Le compteur initial du titre
+diffère de celui de la DS. L'adversaire 69 est à (328,88) sur PC au lieu
+de (360,232). Les touches divergent donc à partir de 42 530, sans ajuster
+la graine. Le fichier title-return.txt contient les pressions après
+44 000, en ticks absolus. Le joueur termine ses tours et défausse.
+L'adversaire gagne au tour 12. La carte revient à 58 555 et le dortoir
+à 59 226 via le menu. Le test vérifie les deux blocs écrits au lit,
+compare les 6 924 octets entre cibles en signalant les écarts du profil
+invité local, puis recharge chaque fichier sur les deux cibles et sort
+du dortoir. Cette comparaison utilise les entrées de la boucle C sans
+fenêtre. La comparaison indépendante EUR depuis West reste séparée.
+
+
 Le comparateur accepte aussi title et skip. Les deux exécutables lisent
 les mêmes entrées de compare.py. L'entrée en scène est à -7, la première
 image comparée à 0. Aucun décalage correctif. Sur portrait, les deux

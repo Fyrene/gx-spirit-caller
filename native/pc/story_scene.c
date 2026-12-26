@@ -154,6 +154,34 @@ int pc_finish_creation(void) {
     return dispatch_mode() == 0;
 }
 
+static int valid_campaign(void) {
+    const unsigned char *save = (const unsigned char *)&gSave;
+    return gSave.language && gSave.language <= 5 && (save[0x8dc] & 15) &&
+           (save[0x8dc] & 15) <= AREAS && (unsigned)read_int(save + STACK + 128) < 8 &&
+           (unsigned)gSave.chapter < (unsigned)data_020b4a0c[7] &&
+           memchr(gSave.name, 0, sizeof gSave.name);
+}
+
+/* The Continue and Erase choices both operate on a private, exclusive
+ * copy. Never open the source device for writing, even on a failed read. */
+int pc_copy_campaign(const char *source, const char *target) {
+    if (!source || !target || !pc_backup_open_readonly(source))
+        return 0;
+    unsigned char *image = malloc(PC_BACKUP_SIZE);
+    int ok = image && pc_backup_read(0, image, PC_BACKUP_SIZE);
+    if (!pc_backup_close() || !ok || !pc_backup_create(target)) {
+        free(image);
+        return 0;
+    }
+    ok = pc_backup_write(0, image, PC_BACKUP_SIZE) && pc_backup_flush();
+    free(image);
+    if (!ok || !Save_CheckBackup() || !Save_Exists() || !Save_Read() || !valid_campaign()) {
+        pc_backup_close();
+        return 0;
+    }
+    return 1;
+}
+
 /* Continue branch of Scene_LeaveTitle and Scene_Run. This private
  * test entry starts after the title choice, with a read-only device.
  * Limit it to the two scene types whose lifecycle the host owns. */
@@ -163,11 +191,7 @@ int pc_continue_test(const char *file) {
     int loaded = Save_CheckBackup() && Save_Exists() && Save_Read();
     if (!pc_backup_close() || !loaded)
         return 0;
-    const unsigned char *save = (const unsigned char *)&gSave;
-    if (!gSave.language || gSave.language > 5 || !(save[0x8dc] & 15) ||
-        (save[0x8dc] & 15) > AREAS || (unsigned)read_int(save + STACK + 128) >= 8 ||
-        (unsigned)gSave.chapter >= (unsigned)data_020b4a0c[7] ||
-        !memchr(gSave.name, 0, sizeof gSave.name))
+    if (!valid_campaign())
         return 0;
     SysWork_ClearField0x810();
     if (!Scene_ResumeSaved())
@@ -268,6 +292,8 @@ int pc_start_title(void) {
 }
 
 int pc_finish_title(void) {
+    if (gSharedState.result == 1 && !valid_campaign())
+        return 0;
     Scene_LeaveTitle();
     int prior = pc_scene_mode();
     if (prior != 3 && prior != 5)

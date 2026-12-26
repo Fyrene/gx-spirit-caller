@@ -21,5 +21,6 @@ void pc_init_creation(void);
 void pc_release_creation(void);
 int pc_finish_creation(void);
 int pc_start_title(void);
+int pc_copy_campaign(const char *source, const char *target);
 int pc_finish_title(void);
 void pc_release_title(void);

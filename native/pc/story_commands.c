@@ -33,6 +33,21 @@ extern int Ov000_CmdStopMapWin(int *);
 static int wait_window(int *args) { (void)args; return Ov000_CmdWinWait(); }
 static int wait_arrival(int *args) { (void)args; return Ov000_CmdWaitMoveToStructure(); }
 
+extern int Ov000_CmdSetTimeMin(int *), Ov000_CmdSetDuelType(int *);
+extern int Ov000_CmdWaitBg(void), Ov000_CmdInitTarget(void);
+static int wait_bg(int *args) { (void)args; return Ov000_CmdWaitBg(); }
+static int init_target(int *args) { (void)args; return Ov000_CmdInitTarget(); }
+
+/* EUR 021b5798. One row per duel location, columns by part of day. */
+u8 gOv000_DuelPlaces[][3] = {
+    {0,1,2}, {3,4,5}, {6,7,8}, {9,10,11}, {12,13,14}, {15,16,17},
+    {18,18,18}, {19,20,21}, {22,23,24}, {25,26,27}, {28,29,30},
+    {31,32,33}, {34,35,36}, {37,38,39}, {40,41,42}, {43,43,43},
+    {44,44,44}, {45,45,45}, {46,46,46}, {47,47,47}, {48,48,48},
+    {50,51,52}, {53,53,53}, {55,56,57}, {58,58,58}, {59,59,59},
+    {60,60,60}, {61,61,61}, {62,62,62}, {63,63,63}, {64,64,64}
+};
+
 /* EUR command indices and arities. No emulated addresses or generic
  * successful fallback for commands still missing from the port. */
 CommandName gOv000_CommandNames[COMMANDS] = {
@@ -41,6 +56,8 @@ CommandName gOv000_CommandNames[COMMANDS] = {
     [5] = {"BustupMove", 4}, [6] = {"WaitMove", 1},
     [7] = {"Name", 2}, [8] = {"NameIdx", 2}, [9] = {"Select", 3},
     [10] = {"WaitSelect", 0}, [11] = {"GetSelResult", 0},
+    [13] = {"SetTimeMin", 1}, [20] = {"SetDuelType", 4},
+    [25] = {"WaitBg", 0}, [50] = {"InitTarget", 0},
     [16] = {"SaveGame", 0}, [17] = {"SetFold", 1}, [18] = {"GetWriteError", 0},
     [30] = {"Window", 1}, [31] = {"WinWait", 0}, [34] = {"PlaySE", 1}, [35] = {"StopSE", 1},
     [32] = {"PlayBGM", 1}, [33] = {"StopBGM", 0},
@@ -58,6 +75,8 @@ StoryCommand pc_story_command(int index) {
         [5] = Ov000_CmdBustupMove, [6] = Ov000_CmdWaitMove,
         [7] = Ov000_CmdName, [8] = Ov000_CmdNameIdx, [9] = Ov000_CmdSelect,
         [10] = wait_select, [11] = selection,
+        [13] = Ov000_CmdSetTimeMin, [20] = Ov000_CmdSetDuelType,
+        [25] = wait_bg, [50] = init_target,
         [16] = save_game, [17] = Ov000_CmdSetFold, [18] = save_status,
         [30] = Ov000_CmdWindow, [31] = wait_window, [34] = Ov000_CmdPlaySE, [35] = Ov000_CmdStopSE,
         [32] = Ov000_CmdPlayBGM, [33] = stop_music,

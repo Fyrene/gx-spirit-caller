@@ -156,9 +156,10 @@ static HWND create_window(void) {
 int main(int argc, char **argv) {
     const char *target = getenv("GX_TEST_BACKUP_NEW");
     const char *resume = argc >= 5 && !strncmp(argv[4], "--resume-test=", 14) ? argv[4] + 14 : NULL;
-    int title = argc >= 5 && !strcmp(argv[4], "--title");
+    const char *source = argc >= 5 && !strncmp(argv[4], "--title-test=", 13) ? argv[4]+13 : NULL;
+    int title = source || (argc >= 5 && !strcmp(argv[4], "--title"));
     if (argc != 5 && argc != 6) {
-        fputs("gx-duel.exe ROM records scripts (handoff|--title|--resume-test=FILE) [frame-limit]\n", stderr);
+        fputs("gx-duel.exe ROM records scripts (handoff|--title|--title-test=FILE|--resume-test=FILE) [frame-limit]\n", stderr);
         return 2;
     }
     unsigned long limit = 0;
@@ -174,8 +175,8 @@ int main(int argc, char **argv) {
         fputs("Check EUR ROM, records, scripts, sfx.bin and private entry file\n", stderr);
         return 3;
     }
-    if (target && !pc_backup_create(target)) {
-        fputs("Cannot create exclusive test backup. Use a new filename.\n", stderr);
+    if (target && !(source ? pc_copy_campaign(source, target) : pc_backup_create(target))) {
+        fputs("Cannot open test campaign. Check input and use an unused output name.\n", stderr);
         return 3;
     }
     if (title && !pc_start_title())

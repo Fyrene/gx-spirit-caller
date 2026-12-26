@@ -2,25 +2,34 @@
 #include "story_scene.h"
 #include "game/scene2d.h"
 #include "game/ov000_story.h"
+#include "game/ov011_core.h"
+#include "scene_random.h"
 #include "save/game_save.h"
 #include "effect_audio.h"
 #include "card.h"
 #include "records.h"
 #include "script_data.h"
 #include <stdio.h>
+#include "game/ov002_duel.h"
+#include <string.h>
+extern Ov002Duel data_ov002_022cf16c;
 #include <stdlib.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"title line %d failed: %s\n",__LINE__,#x);return 1; } } while (0)
 int main(int argc, char **argv) {
-    CHECK(argc == 5 && duel_script_data_load("pc-scripts.bin") && duel_check_input_contracts());
+    CHECK((argc == 5 || argc == 6) && duel_script_data_load("pc-scripts.bin") && duel_check_input_contracts());
     CHECK(duel_records_load("duel-records.bin") && card_open_eur(argv[1]));
-    CHECK(pc_backup_create(argv[2]));
+    CHECK(argc == 6 ? pc_copy_campaign(argv[5], argv[2]) : pc_backup_create(argv[2]));
     const uint16_t name[] = {'D','e','S','m','u','M','E'};
     CHECK(pc_set_owner(2, name, 7) && pc_start_title());
     void *sdat = func_02006c0c("sound/sound_data.sdat",4,0);
     CHECK(sdat && pc_effect_attach(sdat,card_length(sdat)));
     CHECK(pc_begin_duel(pc_effect_driver()));
-    FILE *frames = fopen(argv[3], "wb");
-    CHECK(frames);
+    FILE *frames = NULL;
+    if (strcmp(argv[3], "-")) {
+        frames = fopen(argv[3], "wb");
+        CHECK(frames);
+    }
+    unsigned board = 0;
     static PcSurface main_screen;
     static PcScreen sub;
     int count = atoi(argv[4]);
@@ -32,16 +41,65 @@ int main(int argc, char **argv) {
         fprintf(stderr, "tick %d mode %d step %d result %d pc %d\n", tick, pc_scene_mode(),
                 gSharedState.step, gSharedState.result, gOv000_Script.state.pc);
         int mode = pc_scene_mode();
-        CHECK(!pc_duel_step(pad, 0, 0, 0));
+        unsigned stage = pc_duel_stage();
+        if (mode == 4 && (pad || !gSharedState.step || tick % 30 == 0)) {
+            MapWork *m = &gOv011_Map;
+            fprintf(stderr, "map %d frame %u pad %u view %d area %u player %u spot %u phase %u step %u pos %d/%d target %d/%d goal %u signal %u slot %d rng %016llx chapter %u/%u\n",
+                    tick, (unsigned)gSharedState.frame, pad, m->view, m->area, m->playerArea,
+                    m->spot, m->phase, m->step, m->playerX, m->playerY, m->targetX, m->targetY,
+                    m->goalStep, m->signal, m->targetSlot, data_02102c64.state, gSave.chapter, gSave.part);
+        }
+        if (mode == 4 && gSharedState.step == 2 && tick % 300 == 0) {
+            for (int i = 1; i < PEOPLE; ++i) {
+                const MapPerson *person = &gOv011_People.people[i];
+                if (person->present)
+                    fprintf(stderr, "person %d slot %d kind %u id %u xy %d %d\n",
+                            tick, i, person->kind, person->duelist, person->x >> 12, person->y >> 12);
+            }
+        }
+        int finished = pc_duel_step(pad, 0, 0, 0);
+        if (mode != pc_scene_mode() || stage != pc_duel_stage())
+            fprintf(stderr, "transition %d frame %u mode %d stage %u first %u\n", tick,
+                    (unsigned)gSharedState.frame, pc_scene_mode(), pc_duel_stage(),
+                    (unsigned)gSharedState.firstPlayer);
+        if (stage < 3 && pc_duel_stage() == 3) {
+            board = 0;
+            continue;  /* pc_start_board already serviced its VBlanks. */
+        }
+        if (stage == 3) {
+            const Ov002Duel *duel = &data_ov002_022cf16c;
+            ++board;
+            if (pad || board == 1 || board % 100 == 0 || finished)
+                fprintf(stderr, "board %u tick %d pad %u turn %u side %d phase %d hand %u LP %d/%d request %d/%d\n",
+                        board, tick, pad, (unsigned)duel->turnCount, duel->turnPlayer, duel->phase,
+                        (unsigned)duel->players[0].handCount, duel->players[0].lifePoints,
+                        duel->players[1].lifePoints, duel->requestActive, duel->requestKind);
+            if (pad || board % 100 == 0) {
+                fprintf(stderr, "cards %u field %u/%u battle %u action %d hand", board,
+                        duel->players[0].slots[2].card.id, duel->players[1].slots[2].card.id,
+                        (unsigned)duel->battleStep, duel->selectedAction);
+                for (unsigned j = 0; j < duel->players[0].handCount; ++j)
+                    fprintf(stderr, " %u", duel->players[0].hand[j].id);
+                fputc('\n', stderr);
+            }
+        }
+        if (pc_result_ready()) {
+            CHECK(pc_resume_campaign());
+            fprintf(stderr, "campaign %d mode %d\n", tick, pc_scene_mode());
+        }
         if (mode == 42 && pc_scene_mode() != mode)
             fprintf(stderr, "creation %d %.20s %08x\n", tick, gSave.name, (unsigned)gSave.looks);
-        CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);
+        if (frames)
+            CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);
         size_t bad = 0;
         CHECK(pc_present_duel(&main_screen, &sub, &bad));
         pc_audio_silent_tick();
         CHECK(pc_finish_tick());
     }
-    CHECK(!fclose(frames));
+    if (Save_Exists())
+        fprintf(stderr, "backup name %.20s looks %08x chapter %u/%u points %u\n",
+                gSave.name, (unsigned)gSave.looks, gSave.chapter, gSave.part, gSave.points);
+    CHECK(!frames || !fclose(frames));
     CHECK(pc_end_duel());
     pc_effect_detach();
     CHECK(pc_backup_close());
