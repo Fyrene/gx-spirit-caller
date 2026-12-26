@@ -13,6 +13,7 @@
 #include "game/ov002_duel.h"
 #include <string.h>
 extern Ov002Duel data_ov002_022cf16c;
+extern unsigned short SysWork_GetDay(void);
 #include <stdlib.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"title line %d failed: %s\n",__LINE__,#x);return 1; } } while (0)
 int main(int argc, char **argv) {
@@ -30,6 +31,7 @@ int main(int argc, char **argv) {
         CHECK(frames);
     }
     unsigned board = 0;
+    int previous_day = -1;
     static PcSurface main_screen;
     static PcScreen sub;
     int count = atoi(argv[4]);
@@ -41,6 +43,13 @@ int main(int argc, char **argv) {
         fprintf(stderr, "tick %d mode %d step %d result %d pc %d\n", tick, pc_scene_mode(),
                 gSharedState.step, gSharedState.result, gOv000_Script.state.pc);
         int mode = pc_scene_mode();
+        if (mode == 6 && SysWork_GetDay() != previous_day) {
+            previous_day = SysWork_GetDay();
+            fprintf(stderr, "calendar %d day %d time %d pack %u/%u CRC %08x\n",
+                    tick, previous_day, SysWork_GetTime(), (unsigned)gSave.packs[0].state,
+                    (unsigned)gSave.packs[0].stock,
+                    Save_GetChecksum((unsigned char *)gSave.packs, sizeof gSave.packs));
+        }
         unsigned stage = pc_duel_stage();
         if (mode == 4 && (pad || !gSharedState.step || tick % 30 == 0)) {
             MapWork *m = &gOv011_Map;

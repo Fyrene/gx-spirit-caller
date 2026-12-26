@@ -90,6 +90,24 @@ La carte 4390 attaque la 4106. La cible quitte le terrain et le joueur
 atteint la deuxième phase principale. La référence de ce test est la
 boucle native sous Linux. Il reste à comparer ce duel à la DS.
 
+Pour la branche Dormir, depuis native, après le parcours --home.
+
+```sh
+make -j3 -f tests/title.mk day-test title-run
+cd build
+python3 -B ../tests/next_day.py "$ROM" lendemain essai/host.bin
+```
+
+Le contrôle statique compare le nom et le nombre d'arguments des
+48 commandes distinctes utilisées dans les 1 137 fichiers BSC avec
+la table de l'overlay 0 EUR. Il ne valide pas toutes les scènes.
+Le test C vérifie trois journées, les livraisons, les groupes de dix
+raretés et les appels de la machine de script. La reprise du soir
+passe du jour 1 au jour 2 au tick 787 puis au chapitre 3/2 sur la carte.
+Les 4 780 entrées et les traces concordent sous Linux et Wine.
+L'entrée suivante dans l'Académie demande la scène 8 au tick 4 976.
+La comparaison DS du lendemain reste à faire.
+
 Le comparateur accepte aussi title et skip. Les deux exécutables lisent
 les mêmes entrées de compare.py. L'entrée en scène est à -7, la première
 image comparée à 0. Aucun décalage correctif. Sur portrait, les deux

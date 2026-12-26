@@ -23,3 +23,12 @@ $(OUT)/host/creation-test: tests/creation_direct.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/creation-test.exe: tests/creation_direct.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: day-test
+day-test: $(OUT)/host/day-test $(OUT)/win64/day-test.exe
+	$(OUT)/host/day-test
+	$(WINE) $(OUT)/win64/day-test.exe
+$(OUT)/host/day-test: tests/day.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/day-test.exe: tests/day.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@

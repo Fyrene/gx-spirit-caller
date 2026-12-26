@@ -38,6 +38,18 @@ extern int Ov000_CmdWaitBg(void), Ov000_CmdInitTarget(void);
 static int wait_bg(int *args) { (void)args; return Ov000_CmdWaitBg(); }
 static int init_target(int *args) { (void)args; return Ov000_CmdInitTarget(); }
 
+extern int Ov000_CmdAddTime(int *), Ov000_CmdWaitTime(int *), Ov000_CmdWinWave(int *);
+extern int Ov000_CmdGotoNextDay(void);
+static int next_day(int *args) { (void)args; return Ov000_CmdGotoNextDay(); }
+extern int Ov000_CmdMapWarp(int *), Ov000_CmdGetFirstSpirit(void);
+extern int Ov000_CmdSetBgNow(void), Ov000_CmdRetBg(void), Ov000_CmdSetBgRoomBtm(void);
+extern int Ov000_CmdPlayLastBGM(void);
+static int first_spirit(int *args) { (void)args; return Ov000_CmdGetFirstSpirit(); }
+static int current_bg(int *args) { (void)args; return Ov000_CmdSetBgNow(); }
+static int restore_bg(int *args) { (void)args; return Ov000_CmdRetBg(); }
+static int room_bottom(int *args) { (void)args; return Ov000_CmdSetBgRoomBtm(); }
+static int last_music(int *args) { (void)args; return Ov000_CmdPlayLastBGM(); }
+
 /* EUR 021b5798. One row per duel location, columns by part of day. */
 u8 gOv000_DuelPlaces[][3] = {
     {0,1,2}, {3,4,5}, {6,7,8}, {9,10,11}, {12,13,14}, {15,16,17},
@@ -58,6 +70,11 @@ CommandName gOv000_CommandNames[COMMANDS] = {
     [10] = {"WaitSelect", 0}, [11] = {"GetSelResult", 0},
     [13] = {"SetTimeMin", 1}, [20] = {"SetDuelType", 4},
     [25] = {"WaitBg", 0}, [50] = {"InitTarget", 0},
+    [12] = {"AddTime", 1}, [23] = {"SetBgNow", 0}, [24] = {"SetBgRoomBtm", 0},
+    [14] = {"GotoNextDay", 0},
+    [27] = {"RetBg", 0}, [36] = {"PlayLastBGM", 0},
+    [46] = {"WaitTime", 1}, [47] = {"WinWave", 2},
+    [51] = {"MapWarp", 3}, [52] = {"GetFirstSpirit", 0},
     [16] = {"SaveGame", 0}, [17] = {"SetFold", 1}, [18] = {"GetWriteError", 0},
     [30] = {"Window", 1}, [31] = {"WinWait", 0}, [34] = {"PlaySE", 1}, [35] = {"StopSE", 1},
     [32] = {"PlayBGM", 1}, [33] = {"StopBGM", 0},
@@ -77,6 +94,11 @@ StoryCommand pc_story_command(int index) {
         [10] = wait_select, [11] = selection,
         [13] = Ov000_CmdSetTimeMin, [20] = Ov000_CmdSetDuelType,
         [25] = wait_bg, [50] = init_target,
+        [12] = Ov000_CmdAddTime, [23] = current_bg, [24] = room_bottom,
+        [14] = next_day,
+        [27] = restore_bg, [36] = last_music,
+        [46] = Ov000_CmdWaitTime, [47] = Ov000_CmdWinWave,
+        [51] = Ov000_CmdMapWarp, [52] = first_spirit,
         [16] = save_game, [17] = Ov000_CmdSetFold, [18] = save_status,
         [30] = Ov000_CmdWindow, [31] = wait_window, [34] = Ov000_CmdPlaySE, [35] = Ov000_CmdStopSE,
         [32] = Ov000_CmdPlayBGM, [33] = stop_music,
