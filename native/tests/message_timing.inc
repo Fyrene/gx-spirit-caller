@@ -80,15 +80,39 @@ static int check_message_timing(void) {
                 {7, 0x36, func_ov002_022bb4b8},
                 {13, 15, func_ov002_022bbe88},
                 {13, 15, func_ov002_022bbe88},
+                {16, 0x37, func_ov002_022bc798},
+                {16, 0x37, func_ov002_022bc798},
+                {18, 0x18, func_ov002_022bccec},
+                {18, 0x3d, func_ov002_022bccec},
+                {19, 0x1a, func_ov002_022bced8},
+                {3, 50, func_ov002_022bade4},
                 {14, 14, func_ov002_022bc0b8}};
     BoardMessage *board = &data_ov002_022d1b7c;
     BoardMessage saved = *board;
+    extern int Script_GetSharedValue(int), Script_SetSharedValue(unsigned, unsigned);
+    extern char data_ov002_022ccfd8[], data_ov002_022ccfec[];
+    int version = gSharedState.version, mask = Script_GetSharedValue(20);
+    Ov002CardWord cards[6];
+    for (int i = 0; i < 6; i++) {
+        Ov002CardWord *entry = func_ov002_021afb90(i);
+        cards[i] = *entry;
+        entry->id = 4007 + i;
+    }
+    int list_size = 5;
     for (unsigned i = 0; i < sizeof runs / sizeof runs[0]; i++) {
         board->mode = runs[i].mode;
         board->value = 1;
         /* Request 37 packs magnitude, sign and post-change counter total. */
         if (board->mode == 13)
             board->value = runs[i - 1].mode == 13 ? 0x101 : 0x10001;
+        if (board->mode == 16)
+            board->value = list_size++;
+        if (board->mode == 18) {
+            gSharedState.version = runs[i].id == 0x18;
+            board->value = gSharedState.version ? 5 : 1;
+        }
+        if (board->mode == 19)
+            board->value = 0;
         board->card_id = 4007;
         board->selected = (BoardCard){0};
         board->source = (BoardCard){.slot = 1};
@@ -96,6 +120,24 @@ static int check_message_timing(void) {
         board->variant = 0;
         board->timer = board->step = board->cooldown = 0;
         board->enabled = 1;
+        if (board->mode == 3) {
+            CHECK(Script_SetSharedValue(20, 0));
+            board->tracking = board->overlap = 1;
+            board->active[1] = (BoardCard){.side = 1, .slot = 1};
+            board->effects[1] = func_ov002_022bdb88(data_ov002_022d28fc, 50, 1, board->position, NULL);
+            CHECK(board->effects[1]);
+            CHECK(snprintf(board->paths[61 + 1].name, 32, data_ov002_022ccfd8, 4007) > 0);
+            CHECK(snprintf(board->paths[60].name, 32, "%s", data_ov002_022ccfec) > 0);
+            CHECK(runs[i].tick(board) && !board->step && !Script_GetSharedValue(20));
+            board->selected = board->active[1];
+            board->selected.index = 2;
+            CHECK(runs[i].tick(board) && board->step == 1 && board->waiting);
+            CHECK(Script_GetSharedValue(20) == 2 && board->effect_index == 1);
+        }
+        int mode = board->mode;
+        int at = loads;
+        if (mode == 18 && board->value == 5)
+            CHECK(gSharedState.version);
         int ticks = 0, opened = 0, closed = 0;
         while (board->mode) {
             CHECK(++ticks < 600);
@@ -117,9 +159,32 @@ static int check_message_timing(void) {
         if (i < 3)
             CHECK(closed == (i == 2 ? 166 : 256) && ticks == closed + 17);
         CHECK(data_02194340.users == 2 && data_ov002_022d1af8.visible);
+        if (mode == 3)
+            CHECK(!board->waiting && !board->tracking && !board->overlap);
+        if (mode == 18)
+            CHECK(loads - at == (board->value == 5 ? 6 : 1));
+        if (mode == 19)
+            CHECK(loads - at == 21);
+        if (mode == 16 && board->value == 6)
+            CHECK(strstr(board->paths[BOARD_FRAME + 2].name, "4012"));
+        if (mode == 16) {
+            int rotating = board->value == 6;
+            CHECK(board->rotatingList == rotating);
+            for (int j = 0; j < (rotating ? 3 : 5); j++) {
+                char path[32];
+                CHECK(snprintf(path, sizeof path, data_ov002_022ccfd8, 4007 + j + (rotating ? 3 : 0)) >
+                      0);
+                CHECK(!strcmp(board->paths[BOARD_FRAME + j].name, path));
+            }
+            CHECK(loads - at == 2 && ticks == closed + 17);
+        }
         printf("EUR message %d: script closed at %d, finished at %d\n", runs[i].mode, closed, ticks);
     }
     *board = saved;
+    CHECK(Script_SetSharedValue(20, mask));
+    gSharedState.version = version;
+    for (int i = 0; i < 6; i++)
+        *(Ov002CardWord *)func_ov002_021afb90(i) = cards[i];
 
     data_ov002_022d1af8.visible = visible;
     pc_sound_close();

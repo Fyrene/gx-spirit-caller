@@ -24,10 +24,10 @@ typedef struct {
     int duration;
     int reservedState, pulse, pulseTarget, effectKind, effectSide, effectVisible;
     int off_board, reserved4;
-    int overlap, unknown, offsets[3], variant;
+    int overlap, rotatingList, offsets[3], variant;
     unsigned char animation[0xd30-0xd10];
     int special, unused[2], waiting;
-    unsigned char tail[0xd50-0xd40];
+    int reserved40, tracking, reserved48, reserved4c;
     void *effects[2];
     int effect_index;
     unsigned char end[0xd74-0xd5c];

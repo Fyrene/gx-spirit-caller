@@ -1,4 +1,7 @@
 #include "states.h"
+#include "script_player.h"
+#include "game/scene2d.h"
+#include "game/ov002_duel.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -177,7 +180,6 @@ int func_ov002_022bd2c4(BoardMessage *s) {
     return 1;
 }
 
-#include "script_player.h"
 extern int func_ov002_022b867c(char *, int, int, int, void *);
 extern void ScriptObject_SetValue(void *, int, int);
 int func_ov002_022baf44(BoardMessage *s) { return pc_place_message(s, Sound_PlayEffect); }
@@ -326,4 +328,130 @@ int func_ov002_022bc0b8(BoardMessage *s) {
     }
     s->timer++;
     return 1;
+}
+
+extern int Script_GetSharedValue(int), Script_SetSharedValue(unsigned, unsigned);
+extern void *func_ov002_021afb90(int);
+_Static_assert(offsetof(BoardMessage, tracking) == 0xd44 + 8 &&
+                   offsetof(BoardMessage, effect_index) == 0xd58 + 16,
+               "native effect handles");
+int func_ov002_022bade4(BoardMessage *s) {
+    switch (s->step) {
+    case 0:
+        for (int i = 0; i < 2; i++) {
+            BoardCard c = s->active[i];
+            if (s->effects[i] && c.side == s->selected.side && c.slot == s->selected.slot) {
+                Script_SetSharedValue(20, Script_GetSharedValue(20) | (1u << i));
+                s->effect_index = i;
+                s->waiting = 1;
+                return advance(s);
+            }
+        }
+        break;
+    case 1:
+        if (s->timer == 24)
+            Sound_PlayEffect(0x44, -1, 0, 1);
+        if (!Script_IsOpen(s->effects[s->effect_index]))
+            return advance(s);
+        break;
+    case 2:
+        s->waiting = s->tracking = s->overlap = 0;
+        return end_message(s);
+    }
+    s->timer++;
+    return 1;
+}
+static void list_path(BoardMessage *s, int index, int slot) {
+    const Ov002CardWord *card = func_ov002_021afb90(index);
+    card_path(&s->paths[BOARD_FRAME + slot], card->id);
+}
+static int restore_hud(BoardMessage *s) {
+    if (s->step == 3 && s->timer >= 15)
+        return advance(s);
+    if (s->step == 4) {
+        data_ov002_022d1af8.visible = 1;
+        return end_message(s);
+    }
+    s->timer++;
+    return 1;
+}
+int func_ov002_022bc798(BoardMessage *s) {
+    int count = s->value;
+    switch (s->step) {
+    case 0:
+        data_ov002_022d1af8.visible = 0;
+        s->rotatingList = count > 5;
+        return advance(s);
+    case 1:
+        if (s->timer >= 45) {
+            int flags = s->rotatingList ? count | 0x100 : count > 5 ? 5 : count;
+            func_ov002_022bdb88(data_ov002_022d28fc, 0x37, flags, NULL, NULL);
+            if (s->rotatingList && count >= 3)
+                count = 3;
+            card_path(&s->paths[BOARD_ACTIVATION], s->card_id);
+            for (int i = 0; i < count; i++)
+                list_path(s, i, i);
+            return advance(s);
+        }
+        break;
+    case 2: {
+        int delay = s->rotatingList ? count * 20 + 60 : !count ? 75 : 105;
+        if (s->timer == 5)
+            Sound_PlayEffect(0x3d, -1, 0, 1);
+        else if (s->timer == delay)
+            Sound_PlayEffect(0x3e, -1, 0, 1);
+        int i = s->timer / 20;
+        if (s->rotatingList && count > 3 && s->timer % 20 == 0 && i >= 3 && i < count)
+            list_path(s, i, i % 3);
+        return wait_for(s, 0x37);
+    }
+    }
+    return restore_hud(s);
+}
+int func_ov002_022bccec(BoardMessage *s) {
+    int id = gSharedState.version ? 0x18 : 0x3d;
+    switch (s->step) {
+    case 0:
+        data_ov002_022d1af8.visible = 0;
+        return advance(s);
+    case 1:
+        if (s->timer >= 45) {
+            void *script = func_ov002_022bdb88(data_ov002_022d28fc, id, s->value, NULL, NULL);
+            ScriptObject_SetValue(Script_FindObject(script, 6, 0), 13, s->value);
+            return advance(s);
+        }
+        break;
+    case 2:
+        if (s->value == 5) {
+            if (s->timer >= 9 && s->timer <= 69 && (s->timer - 9) % 15 == 0)
+                Sound_PlayEffect(0x5b, -1, 0, 1);
+            if (s->timer == 180)
+                Sound_PlayEffect(0x5c, -1, 0, 1);
+        } else if (s->timer == 24)
+            Sound_PlayEffect(0x60, -1, 0, 1);
+        return wait_for(s, id);
+    }
+    return restore_hud(s);
+}
+int func_ov002_022bced8(BoardMessage *s) {
+    switch (s->step) {
+    case 0:
+        data_ov002_022d1af8.visible = 0;
+        return advance(s);
+    case 1:
+        if (s->timer >= 45) {
+            func_ov002_022bdb88(data_ov002_022d28fc, 0x1a, s->value, NULL, NULL);
+            return advance(s);
+        }
+        break;
+    case 2: {
+        int t = s->timer - 30;
+        if (t % 9 == 0 && t / 9 >= 0 && t / 9 < 20)
+            Sound_PlayEffect(0x5a, -1, 0, 1);
+        if (s->timer == 228)
+            Sound_PlayEffect(0x5b, -1, 0, 1);
+        return wait_for(s, 0x1a);
+    }
+    }
+    return restore_hud(s);
 }
