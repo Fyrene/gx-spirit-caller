@@ -303,17 +303,20 @@ des structures ou des signatures.
 | 8bc9ef151 | 1 691 | 161 |
 | cb27401f1 | 1 694 | 158 |
 | 01101e007 | 2 222 | 156 |
+| a028bf4ed | 2 244 | 140 |
+| 8cfdf00a9 | 2 267 | 132 |
+| 932853711 | 2 277 | 128 |
 
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 172 externes sur Linux et 173 sur PE.
-Les deux éditeurs de liens signalent les mêmes 156 absences du jeu.
+À la dernière étape, nm relève 144 externes sur Linux et 145 sur PE.
+Les deux éditeurs de liens signalent les mêmes 128 absences du jeu.
 Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (68), l’affichage du duel (45), le stockage (13), les scripts
-(8), les services (8), les graphismes (6), le texte (4) et le son (4).
+le moteur (42), l’affichage du duel (45), le stockage (12), les scripts
+(8), les services (7), les graphismes (6), le texte (4) et le son (4).
 Le regroupement par préfixe est indicatif. Certaines fonctions de l’IA
-figurent dans la plage de l’affichage. Depuis 7ded957a8, 88 symboles
-ont été résolus et 58 autres sont devenus nécessaires.
+figurent dans la plage de l’affichage. Depuis 7ded957a8, 98 symboles
+ont été résolus et 40 autres sont devenus nécessaires.
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -331,13 +334,13 @@ Aucun tour jouable ni aucune attaque en partie ne sont validés.
 
 ### Combat et choix de cartes
 
-À 01101e007, l’archive de 2 267 objets contient 850 unités originales
-d’overlay, 90 de main, 1 325 du port C et deux objets de stockage.
+À 932853711, l’archive de 2 323 objets contient 856 unités originales
+d’overlay, 90 de main, 1 375 du port C et deux objets de stockage.
 Les tests C utilisent les mêmes objets. Ils exercent les filtres de
 cible et de sacrifice, le changement de copie ou de compteur, l’attaque
 directe dans le contrôle des participants, deux enregistrements de dégâts
-et leur redirection, sur les deux côtés. Le calcul complet et la chaîne
-d’effets ne sont pas liés. Les choix de Big Eye et Ancient Telescope
+et leur redirection, sur les deux côtés. La résolution complète des effets
+n’est pas liée. Les choix de Big Eye et Ancient Telescope
 sont contrôlés sur des decks de zéro à six cartes. Les appels 02259a94
 et 02259ac0 vérifient la sélection de la copie et du joueur.
 
@@ -353,6 +356,40 @@ emploient un pointeur natif commun. Les contrôles imbriqués restaurent
 le propriétaire précédent. La table d’invocation partage les mêmes
 pointeurs typés entre le lecteur d’éligibilité et le choix de l’action.
 
+### Évaluation d’une attaque
+
+Dans la projection sans rôles supplémentaires à 01101e007, 179 des 227
+candidats sans alerte ont compilé tels quels sur les deux cibles.
+Quatre fournissaient directement un symbole manquant. Les autres
+dépendaient de chemins plus profonds. Le lot a gardé les fournisseurs
+nécessaires et corrigé des erreurs que le relevé initial ignorait.
+
+Les cinq modules communs de statistiques dans pc/attack utilisent
+Ov002CardStats avec des pointeurs natifs. La cible 5 indique une attaque
+directe. Le lecteur EUR lit alors la ligne suivante avant de vider les
+statistiques du défenseur. AttackStatsBank expose aussi la dernière
+ligne de 44 octets. Les tests vérifient sa limite contre 022cd71c.
+
+Dans test-eur, la carte 4007 attaque en simulation interne de décision
+de l’IA. L’estimation vaut 3 000 sans défenseur, 1 800 contre 4009,
+puis 2 200 si 4008 est aussi présente en attaque. Passer 4008 en défense
+rétablit le choix de 4009. Les deux côtés sont testés, avec restauration
+de la bataille et sans changement des points de vie. Ce test ne passe
+pas par le tour interactif. Le banc de stockage vérifie les commandes
+de retrait, le mot de réaction et la fin d’une cascade de deux cartes
+qui se désignent mutuellement.
+
+La vue historique D016C représente le champ 0x1d10 par un pointeur.
+Sur x64, elle décale les accès suivants de quatre octets. Les lecteurs
+021b0930, 022647c8, 022648c8 et 02259774 utilisent désormais Ov002Duel.
+Avant correction, le sacrifice de 4008 écrivait 4008 dans selectedCopy.
+Les tests vérifient l’identité et la copie, les champs voisins, le
+refus d’une main sans cible valide et deux parcours de scanIndex.
+La mise à jour de idle dans 021b0930 reste à exécuter dans le jeu.
+Les appels EUR 0228dd84 et 0228de34 renvoient directement le résultat
+de Ov002_CountListableCards, vérifié dans les instructions de la ROM.
+Ils utilisent une signature entière commune sans conversion de rappel.
+
 ### Audit hors compilation
 
     python3 -B tests/ast/list_contracts.py
@@ -367,8 +404,8 @@ directes puis aux fournisseurs uniques. Elle exclut les routines du
 runtime reconnues. Les objets directs découverts par des chemins
 hypothétiques peuvent donc être plus nombreux que dans la liaison réelle.
 
-À 01101e007, cette projection avec --effects atteint 2 251 objets directs, 1 704
-candidats dont 516 sans alerte recensée et 190 noms sans résolution
+À 932853711, cette projection avec --effects atteint 2 307 objets directs, 1 644
+candidats dont 481 sans alerte recensée et 187 noms sans résolution
 unique. Le relevé trouve les 234 gestionnaires de listes et les 104
 de la table 022c9ad0. Les quatre tables de décision de l’IA totalisent
 192 gestionnaires distincts. Le lecteur 02297158 passe une carte et un

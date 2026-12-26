@@ -103,7 +103,8 @@ enc_main += pc/input pc/reaction pc/duel_queries pc/outcome pc/turn pc/selection
 include pc/reaction_units.mk
 enc_main += $(reaction_units) pc/reaction_text pc/reaction_step
 include pc/standby_units.mk
-enc_main += $(standby_units) pc/standby_checks
+enc_main += $(patsubst attack/%,pc/attack/%,$(standby_units)) pc/standby_checks
+$(foreach target,x86_64-linux-gnu x86_64-windows-gnu,$(addprefix build/$(target)/encounter/pc/,$(addsuffix .o,$(filter attack/%,$(standby_units))))): pc/attack/stats.h
 enc_main += pc/attack_checks pc/attack_limits pc/standby_slots
 enc_main += pc/standby_phase
 enc_main += pc/phase_hud
