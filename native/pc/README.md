@@ -1413,7 +1413,17 @@ et la conservation de la valeur suivante. Il vérifie aussi la réponse
 unique de D.D. Designator, la reprise de Last Will et les trois drapeaux
 du maillon précédent pour Solemn Judgment.
 
-Les 537 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le dix-septième lot ajoute 33 résolveurs pour 62 entrées. Trois effets
+partagent Ov002_ChangeEquipTarget. La commande 0x42 conserve les deux
+cases sur 16 bits et le joueur dans le bit haut du numéro de commande.
+Le test resolver_equipment.inc contrôle le cas sans cible précédente,
+les défausses successives de The Law of the Normal, la reprise de Cyber
+Jar et l’annulation par Spell Vanishing. Le déplacement d’un équipement
+déjà lié reste à comparer avec la console. L’essai Coccinelle a porté
+sur 36 copies isolées, avec 23 fichiers modifiés et un témoin entier
+inchangé. Les sources relues sont compilées directement.
+
+Les 570 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après

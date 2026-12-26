@@ -3,6 +3,7 @@
  * Its local record type stays private. No unprototyped function or cast
  * between function pointers is involved. */
 struct PcTrigger;
+_Noreturn void pc_bad_effect_id(const char *resolver, unsigned id);
 #define GX_TRIGGER(name)                            \
     int pc_call_##name(struct PcTrigger *trigger) {  \
         void *record = trigger;                     \

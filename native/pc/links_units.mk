@@ -100,3 +100,4 @@ frame_units += Ov002_QueueMoveCopyToSlotWithEffects func_ov002_021afba0
 frame_units += func_ov002_0226b274 func_ov002_0226ada4 func_ov002_0226b13c
 frame_units += func_ov002_021d873c func_ov002_021e7584 func_ov002_0226ad24
 frame_units += func_ov002_0226afd0 func_ov002_0226b1b4 func_ov002_0226b298
+frame_units += links/Ov002_ChangeEquipTarget
