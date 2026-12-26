@@ -15,7 +15,7 @@ void Ov002_QueueSetPlayerFlag(int player, int bit, int value);
 void Ov002_DiscardHandCard(int player, int index, int show);
 void *Ov002_GetCardWord(int player, int area, int index);
 int Ov002_GetSlotCardId(int player, int slot);
-void pc_queue_hand_departure(int player, Ov002CardWord *card, int flags,
+void Ov002_QueueHandCardDeparture(int player, Ov002CardWord *card, int flags,
                              int kind, int active, int mode);
 
 void func_ov002_021ae400(int player, int message);

@@ -19,3 +19,24 @@ for i,value in enumerate(values):
     if value != word(overlay.data,pos-overlay.base) or overlay.refs.get(pos,0)!=value:
         raise ValueError((hex(pos),hex(value)))
 print('EUR core dispatch 4/4, return-only hooks 4/4')
+
+turn = Path('pc/turn_table.c').read_text().split('= {',1)[1].split('}',1)[0]
+phases = [int(x.strip().removeprefix('func_ov002_'),16) for x in turn.split(',')]
+start = overlay.names['data_ov002_022ca998']
+if len(phases)!=7 or phases[-1] or not all(phases[:-1]):
+    raise ValueError(phases)
+for i,value in enumerate(phases):
+    pos = start + 4*i
+    if word(overlay.data,pos-overlay.base)!=value or overlay.refs.get(pos,0)!=value:
+        raise ValueError((hex(pos),hex(value)))
+print('EUR turn dispatch 7/7')
+
+filters = Path('pc/target_filter.c').read_text()
+bindings = re.findall(r'\{0x([0-9a-f]+),func_ov002_([0-9a-f]+)\}',filters)
+if len(bindings)!=2:
+    raise ValueError(bindings)
+for i,(key,name) in enumerate(bindings):
+    pos = 0x02268fd4+4*i
+    if key!=name or overlay.refs.get(pos)!=int(key,16) or word(overlay.data,pos-overlay.base)!=int(key,16):
+        raise ValueError((pos,key,name))
+print('EUR standby filters 2/2')

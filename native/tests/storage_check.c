@@ -7,7 +7,9 @@
 #include "commands/screen.h"
 #include "chain.h"
 #include "command_queue.h"
+#include "target_filter.h"
 extern LegacyEvents data_ov002_022ce288;
+extern int Ov002_GetSpellImmunityMask(int,int);
 extern int func_ov002_021e71a4(void);
 extern PcCommandQueue data_ov002_022ce950;
 extern int Ov002_GetRawCardIdAt(int,int,int);
@@ -25,6 +27,7 @@ OFFSET(Ov002Duel,phase,0x1cf8);
 OFFSET(Ov002Duel,linked,0x1d0c);
 OFFSET(Ov002Battle,sides,0x2c);
 OFFSET(Ov002Battle,damage,0x9c);
+extern void func_ov002_022592b8(int);
 extern void func_ov002_021ae7b8(void);
 extern int Ov002_CountInGrave(int,unsigned);
 extern int Ov002_FindInDeck(int,int), Ov002_FindInExtraDeck(int,int);
@@ -53,6 +56,16 @@ int check_duel_storage(void) {
     VERIFY(func_ov002_021e71a4()==1 && !events->chain_active && !events->secondary_count);
     memset(events,0,sizeof *events);
     Ov002Duel *d=&data_ov002_022cf16c;
+    TargetFilter filters[]={func_ov002_02267f40,func_ov002_02267f90};
+    for (unsigned i=0;i<2;i++) {
+        d->selectionDone=d->actionRunning=d->selectionCard=1;
+        pc_request_target_filter(filters[i]);
+        VERIFY(d->selectionKind==7 && !d->actionRunning && !d->selectionDone && !d->selectionCard);
+        TargetFilter selected=pc_target_filter(d->selectionKind,d->selectionFilter);
+        VERIFY(selected==filters[i] && selected(0,11,0)==0);
+        func_ov002_022592b8(2);
+        VERIFY(!pc_target_filter(d->selectionKind,d->selectionFilter));
+    }
     Ov002Battle *b=&gOv002_Battle;
     int link=2,zero=0;
     memset(d,0xff,sizeof(*d));
@@ -87,6 +100,12 @@ int check_duel_storage(void) {
         int target=1;
         VERIFY(func_ov002_021b42e4(side,4,stop_on_value,&target)==&d->nodes[i+1]);
         VERIFY(Ov002_GetLowestSteelScorpionValue(side,4)==49+side);
+        p->slots[2]=(Ov002Slot){.active=1,.card.id=0x164e};
+        VERIFY(Ov002_GetSpellImmunityMask(side,2)==3);
+        events->immunity_blocked=1;
+        VERIFY(!Ov002_GetSpellImmunityMask(side,2));
+        events->immunity_blocked=0;
+        p->slots[2]=(Ov002Slot){0};
         p->nextIndex=126;
         p->lastIndex=63;
         VERIFY(Ov002_TakeNextCardIndex(side)==126 && p->nextIndex==127);

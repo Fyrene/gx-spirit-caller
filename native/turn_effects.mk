@@ -68,7 +68,7 @@ enc_main += func_ov002_022565c4 func_ov002_02256720 func_ov002_0225680c func_ov0
 enc_main += func_ov002_02256a50 func_ov002_02256ac8 func_ov002_02256bd8 func_ov002_02256cf0
 enc_main += func_ov002_02256e1c func_ov002_0225702c
 enc_main += func_ov002_022b3910 func_ov002_021b1cf0 func_ov002_022b36f0
-enc_main += Ov002_GetCardWord Ov002_QueueHandCardDeparture data_ov002_022cbe10
+enc_main += Ov002_GetCardWord data_ov002_022cbe10
 enc_main += $(addprefix func_ov002_,021b41a4 02254c64 022628e4 022592b8 021b29c0 021b2ab4 022b3720)
 enc_main += Ov002_FindInGrave Ov002_FindInRemoved Ov002_MoveGraveCopyToEnd Ov002_MoveRemovedCopyToEnd
 

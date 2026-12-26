@@ -96,3 +96,5 @@ main_pc += command_transport trigger_insert trigger_promote
 main_pc += hand_write
 main_units += func_ov002_021ba38c
 main_pc += slot_counter
+main_pc += target_filter zone_context hand_departure
+main_pc += spell_immunity

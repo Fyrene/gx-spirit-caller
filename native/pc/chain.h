@@ -18,7 +18,8 @@ typedef struct {
     int result, target, attempt;
     int first_result, second_result, callback_step;
     int fit_flag;
-    unsigned char gap[0x5cc - 0x5c4];
+    int immunity_blocked;
+    unsigned char gap[0x5cc - 0x5c8];
     PcReactions reactions;
 } LegacyEvents;
 

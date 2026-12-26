@@ -10,5 +10,6 @@ typedef struct {
     void (*ask)(const char *message);
     void (*select_target)(TargetFilter filter);
 } StandbyActions;
+void pc_ask_card(const StandbyActions *actions,int message,int id,int cost);
 int pc_standby_phase(const int controllers[2], int *pending, const StandbyActions *actions);
 #endif

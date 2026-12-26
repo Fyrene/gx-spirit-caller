@@ -1,3 +1,4 @@
+#include "target_filter.h"
 /* Full phase from 02267fd4, with the same slot iteration and queue order. */
 #include "standby.h"
 #include "duel_commands.h"
@@ -33,7 +34,7 @@ static void expand(char out[256], const char *format, const char *token, const c
     out[prefix + insert + suffix] = 0;
 }
 
-static void ask(const StandbyActions *actions, int message, int id, int cost)
+void pc_ask_card(const StandbyActions *actions, int message, int id, int cost)
 {
     char name[256], complete[256], number[16];
     expand(name, DialogText_Get(message), "%s", Card_GetName(id));
@@ -73,8 +74,6 @@ extern void func_ov002_02253ea4(int,int);
 extern void func_ov002_02255ac8(int,int,int);
 extern int Ov002_IsTargetPicked(void);
 extern int func_ov002_02267df4(int);
-extern int func_ov002_02267f40(int,int,int);
-extern int func_ov002_02267f90(int,int,int);
 extern int func_ov002_02280980(int);
 
 int pc_standby_phase(const int controllers[2], int *pending, const StandbyActions *actions)
@@ -215,7 +214,7 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
                 if(!(active & ~((flags>>6)&1) & ~(((flags>>1)|(flags>>2))&1))) duel->dialogResult=0;
             }
         } else {
-            ask(actions, 0xe8, id, func_ov002_02267df4(id));
+            pc_ask_card(actions, 0xe8, id, func_ov002_02267df4(id));
         }
         duel->stepState++;return 0;
     }
@@ -225,7 +224,7 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
         duel->scanIndex++;duel->stepState=101;return 0;
     case 120:
         if(controllers[player]==1) {duel->dialogResult=0;duel->stepState++;return 0;}
-        ask(actions, 0xe9, Ov002_GetSlotCardId(player,duel->scanIndex), 0);
+        pc_ask_card(actions, 0xe9, Ov002_GetSlotCardId(player,duel->scanIndex), 0);
         duel->stepState++;return 0;
     case 121:
         if(duel->dialogResult) {duel->stepState++;request_target(actions, func_ov002_02267f40);return 0;}
@@ -240,7 +239,7 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
     case 130: {
         int who=player^duel->unk1d24;
         if(controllers[who]==1) {duel->dialogResult=0;duel->stepState++;return 0;}
-        ask(actions, 0xdb, Ov002_GetSlotCardId(who,duel->scanIndex), 0);
+        pc_ask_card(actions, 0xdb, Ov002_GetSlotCardId(who,duel->scanIndex), 0);
         duel->stepState++;return 0;
     }
     case 131:

@@ -32,7 +32,6 @@ def generate(ov,out,once,steps):
         view=hand_width.adapt(p,source(n))
         if view==source(n):raise ValueError(n)
         write(n,view)
-    write('mask',once(source('Ov002_GetSpellImmunityMask'),'slot + (unsigned int)p','p + slot'))
     # Dispatch tables contain ARM addresses. Stop at the first call needing
     # a relocated callback or a link packet, never return a default result.
     write('query',once(source('021b59b0'),'if (func_ov002_02257a44((int)self)) return 6;',stop('effect query')))

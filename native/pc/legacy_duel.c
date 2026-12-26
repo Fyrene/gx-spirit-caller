@@ -44,18 +44,6 @@ int func_ov002_021b0930(void)
     abort();
 }
 
-/* The queue keeps its own historical projection of the same card word. */
-typedef struct {
-    u32 id:13, side:1, pad:8, index:8, rest:2;
-} Card;
-_Static_assert(sizeof(Card)==sizeof(Ov002CardWord), "hand command card");
-extern void Ov002_QueueHandCardDeparture(int, Card *, int, int, int, int);
-void pc_queue_hand_departure(int player, Ov002CardWord *card, int flags,
-                             int kind, int active, int mode)
-{
-    Ov002_QueueHandCardDeparture(player,(Card *)card,flags,kind,active,mode);
-}
-
 extern LegacyEvents data_ov002_022ce288;
 int func_ov002_02262994(void)
 {
@@ -114,25 +102,6 @@ int func_ov002_021b08a8(void)
         func_ov002_02265d24, NULL, NULL
     };
     return pc_run_phase(&data_ov002_022cf16c, phases, NULL);
-}
-
-int func_ov002_02259420(int player, int area, unsigned index)
-{
-    Ov002Duel *duel = &data_ov002_022cf16c;
-    ZoneContext context = {.local=data_ov002_022cd73c[1]};
-    if (duel->selectionActive && duel->selectionKind == 5) {
-        int count = data_ov002_022ce288.depth;
-        if (count < 1 || count > 16) {
-            fputs("Invalid response chain depth\n", stderr);
-            abort();
-        }
-        context.previous = (ReactionCard *)&data_ov002_022ce288.entries[32 + count - 1];
-    }
-    if (duel->selectionActive && duel->selectionKind >= 7 && duel->selectionFilter) {
-        fputs("Unbound target filter in 02259420\n", stderr);
-        abort();
-    }
-    return pc_zone_actions(player, area, index, &context);
 }
 
 _Static_assert(offsetof(LegacyEvents, owner_handle) == 0x48c &&

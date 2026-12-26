@@ -7,5 +7,5 @@ void Ov002_DiscardHandCard(int player, int index, int show)
     if (index < 0)
         return;
     Ov002CardWord *card = Ov002_GetCardWord(player, 11, index);
-    pc_queue_hand_departure(player, card, show != 0, 14, 1, 0);
+    Ov002_QueueHandCardDeparture(player, card, show != 0, 14, 1, 0);
 }
