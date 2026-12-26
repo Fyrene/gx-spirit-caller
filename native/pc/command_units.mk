@@ -1,0 +1,25 @@
+# Complete command handlers. Keep this list independent of the mixed test dispatcher.
+frame_units += Ov002_CommandAddSlotEffect Ov002_CommandCalculateBattleDamage Ov002_CommandCancelBattleDamage
+frame_units += Ov002_CommandChangePosition Ov002_CommandChangeTurn Ov002_CommandCreateMonster
+frame_units += Ov002_CommandCycleHandHighlight Ov002_CommandDeckShuffle Ov002_CommandDestroyCard
+frame_units += Ov002_CommandDestroyInBattle Ov002_CommandFlipCard Ov002_CommandFlipDeckTopDisplay
+frame_units += Ov002_CommandHandShuffle Ov002_CommandHighlightCard Ov002_CommandLinkSlots
+frame_units += Ov002_CommandLoseDuel Ov002_CommandRemoveSlotEffect Ov002_CommandResetAttacks
+frame_units += Ov002_CommandResumeBattleAtStepNine Ov002_CommandReverseDecks Ov002_CommandSendCardId
+frame_units += Ov002_CommandSendDeckTop Ov002_CommandSetAttackUsed Ov002_CommandSetDuelFlag
+frame_units += Ov002_CommandSetFieldSpell Ov002_CommandSetHandOpen Ov002_CommandSetLifePoints
+frame_units += Ov002_CommandSetSlotCounter Ov002_CommandSetSteelScorpionCount Ov002_CommandShowActiveCardEffects
+frame_units += Ov002_CommandShowAttackSelection Ov002_CommandShowBattleDamage Ov002_CommandShowCardEffect
+frame_units += Ov002_CommandShowChainLink Ov002_CommandShowCoinTosses Ov002_CommandShowDestinyBoardLetter
+frame_units += Ov002_CommandShowDestinyBoardWin Ov002_CommandShowDieRoll Ov002_CommandShowDuelResult
+frame_units += Ov002_CommandShowExodiaWin Ov002_CommandShowFinalCountdownWin Ov002_CommandShowFusion
+frame_units += Ov002_CommandShowHandCard Ov002_CommandShowTimeUp Ov002_CommandShowTributeSlot
+frame_units += Ov002_CommandStartDuel Ov002_CommandSwapDecksAndGraves Ov002_CommandTributeCard
+frame_units += Ov002_CommandUpdateEffectNode Ov002_CommandWait
+frame_units += commands/attack_direct commands/attack_monster commands/change_counters
+frame_units += commands/clear_turn_flags commands/draw_cards commands/move_copy
+frame_units += commands/move_copy_to_slot commands/move_slot commands/remove_from_play
+frame_units += commands/reorder_deck_card commands/return_grave_to_deck commands/set_up_card
+frame_units += commands/show_summon commands/show_target commands/shuffle_monster_slots
+frame_units += commands/swap_slots
+frame_units += commands/show_prompt data/data_ov002_022ca9b4 func_ov002_021ae400

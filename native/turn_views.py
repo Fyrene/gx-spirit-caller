@@ -9,15 +9,6 @@ def generate(ov,out,once,steps):
     def write(code,s):
         (out/('turn-'+code+'.c')).write_text('#include <stdlib.h>\n#include <stdio.h>\n'+s)
     def stop(label):return f'{{ fputs("Unbound turn {label}\\n",stderr); abort(); }}'
-    # Retain the original constant-argument busy checks. Inline them with
-    # the same owner view used by Ov002_RunCommandQueue.
-    s=(out/'queue-busy.c').read_text()
-    s=once(s,'__attribute__((always_inline)) int','static inline __attribute__((always_inline)) int')
-    busy=s
-    for n in ('021ae7a8','021d1250'):
-        s+=source(n).replace('extern int Ov002_IsScreenCommandBusy(int arg);','')
-    write('input',busy+source('021ca6f8').replace('extern int Ov002_IsScreenCommandBusy(int arg);',''))
-    write('busy',s)
     for n in ('0226a928',):
         s=source(n)
         mark='if (data_ov002_022d016c.active == 0) return 0;'

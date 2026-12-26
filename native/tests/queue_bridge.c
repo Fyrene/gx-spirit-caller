@@ -6,17 +6,6 @@
 #include <stdlib.h>
 
 extern PcCommandQueue data_ov002_022ce950;
-extern u8 data_ov002_022cd968[];
-extern int data_ov002_022cd73c[];
-_Static_assert(sizeof(PcCommand) == 8 && offsetof(PcCommandQueue, count) == 0x808
-               && offsetof(PcCommandQueue, active) == 0x80c, "EUR queue layout");
-
-int Ov002_RunCommandQueue(void)
-{
-    return pc_run_queue(&data_ov002_022cf16c, &data_ov002_022ce950,
-                        data_ov002_022cd968 + 0x300, data_ov002_022cd73c[2], NULL);
-}
-
 extern void Ov002_CommandStartDuel(void);
 extern void func_ov002_021d1250(void);
 extern void Ov002_CommandEnterDrawPhase(void);

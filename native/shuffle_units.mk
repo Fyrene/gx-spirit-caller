@@ -12,8 +12,8 @@ build/command_hook.c: duel_hook.py ../libs/nitro/func_ov002_0229cd40.legacy.c
 	python3 -B duel_hook.py
 
 include pc/phase_units.mk
-queue_sources = build/queue-draw.c build/screen-inline.c build/queue-busy.c pc/command_queue.c pc/command_activation.c pc/command_life.c $(addprefix $(screen_src)/Ov002_Command,GainLifePoints.c LoseLifePoints.c SetSlotFlag.c ClearSlotFlagOne.c MoveCardFromSlot.c) tests/queue_bridge.c $(screen_src)/Ov002_CommandStartDuel.c $(screen_src)/Ov002_EnterPhase.c $(addprefix $(screen_src)/,$(addsuffix .c,$(phase_units))) $(screen_src)/Ov002_CommandHighlightCard.c $(screen_src)/func_ov002_021b1254.c $(screen_src)/Ov002_CommandPlaceSpellOrTrap.c $(screen_src)/Ov002_CommandSetPlayerFlag.c
-build/queue-hand.c build/queue-draw.c build/queue-busy.c build/queue-copy.c &: queue_abi.py build/busy-inline.c $(addprefix $(screen_src)/,func_ov002_0229cd70.c Ov002_RunCommandQueue.c Ov002_DispatchCommand.c Ov002_AddToHand.c Ov002_CommandDrawCards.c)
+queue_sources = pc/commands/draw_cards.c build/screen-inline.c pc/command_queue.c pc/command_activation.c pc/command_life.c $(addprefix $(screen_src)/Ov002_Command,GainLifePoints.c LoseLifePoints.c SetSlotFlag.c ClearSlotFlagOne.c MoveCardFromSlot.c) tests/queue_bridge.c $(screen_src)/Ov002_CommandStartDuel.c $(screen_src)/Ov002_EnterPhase.c $(addprefix $(screen_src)/,$(addsuffix .c,$(phase_units))) $(screen_src)/Ov002_CommandHighlightCard.c $(screen_src)/func_ov002_021b1254.c $(screen_src)/Ov002_CommandPlaceSpellOrTrap.c $(screen_src)/Ov002_CommandSetPlayerFlag.c
+build/queue-hand.c &: queue_abi.py $(addprefix $(screen_src)/,func_ov002_0229cd70.c Ov002_RunCommandQueue.c Ov002_DispatchCommand.c Ov002_AddToHand.c Ov002_CommandDrawCards.c)
 	python3 -B queue_abi.py
 build/queue-%.obj: $(queue_sources) pc/command_queue.h pc/phase_units.mk probe_dce.py shuffle_units.mk
 	@set -e; for src in $(queue_sources); do \

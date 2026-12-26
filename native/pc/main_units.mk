@@ -90,3 +90,5 @@ main_pc += script_owner script_frame
 main_pc += script_lifecycle
 main_units += func_02021c28
 main_pc += layers link_mode
+main_pc += screen_busy
+main_pc += queue_copy

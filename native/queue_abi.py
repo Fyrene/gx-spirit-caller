@@ -21,14 +21,6 @@ if __name__=='__main__':
         if s.count(k)!=1:raise ValueError(k)
         return s.replace(k,v)
     def source(name):return (root/(name+'.c')).read_text()
-    (out/'queue-copy.c').write_text(copy_view(source('func_ov002_0229cd70')))
-    s=(out/'busy-inline.c').read_text()
-    if 'data_ov002_022d1b7c + 0xc54' not in s:raise ValueError('display offsets')
-    (out/'queue-busy.c').write_text(s.replace('data_ov002_022d1b7c + 0xc54','data_ov002_022d1b7c + 0xc54 + 2*(sizeof(void *)-4)'))
-
-    s=source('Ov002_CommandDrawCards')
-    s=once(s,'int cmd,...','int cmd,int x,int y,int z')
-    (out/'queue-draw.c').write_text(s)
     s=source('Ov002_AddToHand').replace('int arg0, int arg1','int arg0, const int *arg1').replace('(int)arg1','(const int *)arg1')
     s=once(s,'#include "ov002_core.h"','#include "../src/overlay002/ov002_core.h"')
     # No return value in the extra-deck branch. This caller only tests

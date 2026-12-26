@@ -111,3 +111,4 @@ include pc/main_units.mk
 enc_main += $(main_units) $(addprefix pc/,$(main_pc))
 enc_main += func_ov002_021e73a4
 enc_main += tests/script_bindings
+enc_main += func_ov002_021ae7a8 func_ov002_021d1250 func_ov002_021ca6f8
