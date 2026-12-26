@@ -117,6 +117,62 @@ static int check_text_layers(void) {
     puts("EUR page indicators on two engines, three link modes OK");
     return 0;
 }
+#include "card_pool.h"
+static int check_pool(void) {
+    extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
+    extern void ScriptObject_SetValue(void *, int, int);
+    unsigned n;
+    const PcScriptPart *focus = duel_script_parts(PC_FOCUS_SCRIPT, &n);
+    CHECK(n == 1 && focus && !duel_live_bytes(0));
+    CHECK(Script_InitShared(0) && func_02024430(112));
+    PcCardPool *pool = &data_0219a8ec;
+    CHECK(pool->work.mode == 5 && pool->work.width == 128 && pool->work.height == 128);
+    CHECK(gObject3dState.first == 0 && gObject3dState.limit == 64);
+    CHECK(pool->ranges[1].first == 64 && !pool->ranges[1].count && pool->ranges[2].first == 64);
+    pool->counter = 57;
+    CHECK(func_0202455c() && !pool->counter && pool->ranges[0].count == 64);
+    for (int i = 0; i < 112; i++) {
+        PcCardObject *o = func_02024574(focus->commands);
+        CHECK(o == pool->entries + i && o->state.pc == focus->commands);
+        ScriptObject_SetValue(o, 31, 0xffff);
+        CHECK(ScriptObject_GetValue(o, 31) == -1 && o->state.values[31] == -1);
+    }
+    CHECK(!func_02024574(focus->commands));
+    PcCardObject *o = pool->entries + 78;
+    Context target = {.flags = 0xffffffff};
+    o->target = &target;
+    o->flags = 1;
+    for (int i = 0; i < 6; i++) {
+        o->axes[i].id = func_02022540(25 + i);
+        CHECK(o->axes[i].id == i + 1);
+        o->axes[i].active = 1;
+    }
+    int prior = duel_live_bytes(0);
+    for (int i = 0; i < 3; i++)
+        o->resources[i] = Task_PostLocked(72, 8, 0);
+    unsigned token = 42;
+    o->resources[3] = &token;
+    CHECK(func_020245e8(o) && !func_020245e8(o) && !o->flags);
+    CHECK(target.flags == 0xfe1ffffb && !o->target && o->resources[3] == &token);
+    CHECK(duel_live_bytes(0) == prior);
+    for (int i = 0; i < 6; i++)
+        CHECK(!func_02022580(i + 1) && o->axes[i].id == -1 && !o->axes[i].active);
+    CHECK(func_02024574(focus->commands) == o && !o->state.values[31] && !o->resources[3]);
+    o->borrowed = 1;
+    o->resources[0] = &token;
+    CHECK(func_020245e8(o) && o->resources[0] == &token);
+    CHECK(func_02024574(focus->commands) == o);
+    o->flags = 5;
+    o->target = &target;
+    o->resources[1] = &token;
+    target.flags = 4;
+    CHECK(func_020245e8(o) && o->flags == 4 && o->target == &target && target.flags == 4);
+    CHECK(func_020244e8() && !pool->entries && !duel_live_bytes(0));
+    CHECK(func_02024430(1) && func_02024574(focus->commands) && func_020244e8());
+    CHECK(!duel_live_bytes(0));
+    puts("EUR 112 card slots, shared variables, 6 channels, owned and borrowed cleanup OK");
+    return 0;
+}
 static int check_scripts(const char *path, const char *invalid) {
     unsigned n, active = 0, parts = 0;
     CHECK(!duel_script_header(0) && !duel_script_data_load(invalid));
@@ -393,6 +449,7 @@ int main(int argc, char **argv) {
         CHECK(!hud.timer[local] && !hud.portrait[local]);
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
+    CHECK(!check_pool());
     CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
     printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
            "banks, portraits, timers and phases OK\n",

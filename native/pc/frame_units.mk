@@ -170,3 +170,4 @@ frame_units += script_data
 frame_units += card_visible gTextPalette Layer_GetPlaneBit Layer_IsOnSubEngine data/data_020c6ca8 data/data_020c6cc0 data/data_020c6cdc
 frame_units += text_palette
 frame_units += focus_layers focus_switch g3_init camera_ports
+frame_units += card_pool data_020be754
