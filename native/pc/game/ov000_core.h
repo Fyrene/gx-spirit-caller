@@ -194,7 +194,10 @@ extern void Ov000_SetBackground(int variant, int picture, int partOfDay);   /* a
 
 /* The work of the game system; only what these scenes use. */
 typedef struct {
-    char pad000[0x8e0];
+    char pad000[0x8d0];
+    u32 area : 4, : 12, time : 8, : 8;
+    u16 day;
+    char pad8d6[10];
     u32 storyChosen : 1, : 31;      /* what comes next in the story is settled */
     char pad8e4[4];
     u32 firstSpirit : 8;            /* 0x8e8: the script command GetFirstSpirit gives it */
@@ -204,11 +207,12 @@ typedef struct {
     u32 showWindow : 1;             /* the script of the story starts with the window */
     u32 hideWindow : 1;             /* or without it */
     u32 : 11;
-    char pad8ec[0xc];
+    char pad8ec[8];
+    u32 openPlaces;
     u32 : 12;                       /* 0x8f8 */
     u32 northOpen : 1;              /* the upper part of the area North of the map */
     u32 : 19;
-    char pad8fc[4];
+    u32 mapMarks;
     u32 : 9;                        /* 0x900 */
     u32 keepMusic : 2;
     u32 noFade : 1;                 /* scenes start and end without a fade */
@@ -216,6 +220,8 @@ typedef struct {
     u32 : 11;
     u32 staysUp : 1;                /* a guess: no sleep tonight, because of the story */
     u32 : 7;
+    u32 reserved904;
+    int playerX, playerY;
 } SystemWork;
 #define SYSTEM_WORK() ((SystemWork *)GetSystemWork())
 

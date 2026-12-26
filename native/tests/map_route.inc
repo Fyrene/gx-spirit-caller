@@ -47,13 +47,43 @@ static int check_grid(void) {
     SpriteList_Free(ENGINE_MAIN);
     Ov011_ClearPeople();
     REQUIRE(Duelist_GetState(0x49) == Duelist_GetState(0x2d));
+    SystemWork saved = *SYSTEM_WORK();
+    SystemWork *sys = SYSTEM_WORK();
+    sys->day = 12;
+    sys->mapMarks = 0x24;
+    REQUIRE(SysWork_GetWeekday() == 5);
+    REQUIRE(SysWork_GetNextMapMark(1) == 3 && SysWork_GetNextMapMark(4) == 6);
+    REQUIRE(SysWork_GetNextMapMark(7) == 0);
+    StoryEvent_SetTrigger(6);
+    REQUIRE(SCRIPT_WORK()->trigger == 6);
+    Duelist_SetPosition(0, 32, 80);
+    REQUIRE(sys->playerX == 32 && sys->playerY == 80);
+    Duelist_SetPosition(0x49, 42, 90);
+    REQUIRE(Duelist_GetState(0x2d)->x == 42 && Duelist_GetState(0x2d)->y == 90);
+    sys->openPlaces = 0x7fff;
+    for (int time = 0; time <= 255; ++time) {
+        sys->time = time;
+        REQUIRE(SysWork_GetTimeSlot() == time / 16);
+        REQUIRE(SysWork_GetPartOfDay() == (time < 144 ? DAY : time < 192 ? EVENING : NIGHT));
+        REQUIRE(MapPlace_GetOpenNow() == (time < 192 ? 0x777f : 0x7fff));
+    }
+    REQUIRE(MapPlace_IsOpen(NUMBER_SHIP_1) && MapPlace_IsOpen(NUMBER_SHIP_2));
     for (int area = 1; area <= AREAS; ++area) {
         map->area = area;
         MapArea *record = &gOv011_Areas[area - 1];
+        SysWork_SetArea(area);
+        REQUIRE(sys->area == (u32)area && sys->time == 255);
+        Ov011_FindOpenPlaces(area);
+        REQUIRE(map->openPlaces == (1u << record->count) - 1);
         for (int i = 0; i < record->count; ++i) {
             int x, y, ex, ey;
             Ov011_GetSlotPosition(PLACE_SLOT + i, &x, &y);
             Ov011_GetSlotEntrance(PLACE_SLOT + i, &ex, &ey);
+            int tx, ty, number = PLACE_NUMBER + record->places[i];
+            REQUIRE(Ov011_FindPlaceByNumber(number) == i);
+            REQUIRE(Ov011_FindPlaceByColour(record->colours[i]) == i);
+            REQUIRE(Ov011_GetPlaceTarget(number, &tx, &ty) == record->colours[i]);
+            REQUIRE(x == tx && y == ty);
             printf("place %d %d %d %d %d %d %d\n", area, i, Ov011_GetSlotPlace(PLACE_SLOT + i),
                    x >> 12, y >> 12, ex >> 12, ey >> 12);
         }
@@ -78,11 +108,24 @@ static int check_grid(void) {
         Ov011_GetPathTile(f, i, &x, &y);
         REQUIRE(x == i && y == i);
     }
+    SpriteList_Create(ENGINE_MAIN);
+    map->view = VIEW_AREA;
     for (int area = 1; area <= AREAS; ++area) {
+        map->area = area;
+        Ov011_FindOpenPlaces(area);
         Ov011_LoadPlaceSprites(area);
         REQUIRE(map->placeLoaded[0] && map->placeLoaded[1] && gOv011_PlaceSprites[0]);
         REQUIRE(map->placeCells && map->placeAnimations);
+        SpriteList_Clear(ENGINE_MAIN);
+        map->step = STEP_READY;
+        map->touchedPlace = gOv011_Areas[area - 1].colours[0];
+        Ov011_UpdatePlaces();
+        REQUIRE(map->touchedPlace == gOv011_Areas[area - 1].colours[0]);
+        SpriteList_Send(ENGINE_MAIN);
     }
+    SpriteList_Free(ENGINE_MAIN);
+    *sys = saved;
+    map->touchedPlace = 0;
     SpriteSet_Free(map->placeAnimations, map->placeSprites, map->placeLoaded);
     REQUIRE(!map->placeLoaded[0] && !map->placeLoaded[1] && !map->placeSprites[0]);
     map->placeAnimations = NULL;

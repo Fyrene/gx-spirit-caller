@@ -1,8 +1,12 @@
 #include "game/ov011_core.h"
 #include "card.h"
 #include <stdlib.h>
+#include <stddef.h>
 #include <string.h>
 
+_Static_assert(offsetof(SystemWork, day) == 0x8d4 && offsetof(SystemWork, openPlaces) == 0x8f4 &&
+               offsetof(SystemWork, mapMarks) == 0x8fc && offsetof(SystemWork, playerX) == 0x908,
+               "SystemWork save layout");
 People gOv011_People;
 MapArea gOv011_Areas[AREAS];
 MapPoint gOv011_IslandPositions[AREAS], gOv011_RouteSections[6][6];
@@ -61,4 +65,29 @@ DuelistRecord *Duelist_GetState(int id) {
     if (person < 1 || person > 86)
         abort();
     return (DuelistRecord *)(GetSystemWork() + (person - 1) * sizeof(DuelistRecord));
+}
+
+/* One shared record for scene coordinates, clock, marks and place flags.
+ * The player does not have a duelist entry before the start of the array. */
+void Duelist_SetPosition(int duelist, int x, int y) {
+    if (duelist == 0) {
+        SYSTEM_WORK()->playerX = x;
+        SYSTEM_WORK()->playerY = y;
+    } else {
+        DuelistRecord *state = Duelist_GetState(duelist);
+        state->x = x;
+        state->y = y;
+    }
+}
+void SysWork_SetArea(int area) { SYSTEM_WORK()->area = area; }
+int SysWork_GetPartOfDay(void) { return Time_GetPartOfDay(SysWork_GetTime()); }
+int SysWork_GetWeekdayAfter(int days) { return (SYSTEM_WORK()->day + days) % 7; }
+int SysWork_HasMapMark(int event) {
+    if (event < 1 || event > 8)
+        abort();
+    return SYSTEM_WORK()->mapMarks & (1u << (event - 1));
+}
+extern int func_0201b6c4(int number);
+u32 MapPlace_IsOpen(int number) {
+    return SYSTEM_WORK()->openPlaces & func_0201b6c4(number);
 }

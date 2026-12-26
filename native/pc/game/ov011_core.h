@@ -710,7 +710,7 @@ extern void Area_PlaceAllDuelists(void);                /* deals the duelists ou
 extern void SysWork_SetVisitEventSeen(u32 done);            /* the event of this visit was seen */
 extern u32 SysWork_IsVisitEventSeen(void);
 extern int func_0201bf04(ScriptWork *script);   /* prepares the script of the story; a copy */
-extern u32 SysWork_GetTime(void);                 /* the time of the day, up to TIME_END_OF_DAY */
+extern int SysWork_GetTime(void);                 /* same type as SysWork_AddTime's input */
 extern int Time_GetPartOfDay(int time);             /* its part: 0 to 2 */
 extern int SysWork_GetWeekday(void);                 /* the day of the week */
 extern void Duelist_SetPosition(int duelist, int x, int y);       /* sets the position; 0: the player */
