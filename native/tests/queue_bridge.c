@@ -26,6 +26,7 @@ extern void Ov002_CommandEnterBattlePhase(void);
 extern void Ov002_CommandEnterMainPhaseTwo(void);
 extern void Ov002_CommandEnterEndPhase(void);
 extern void Ov002_CommandHighlightCard(void);
+extern void Ov002_CommandCardActivation(void);
 extern void Ov002_CommandSetPlayerFlag(void);
 extern void Ov002_CommandPlaceSpellOrTrap(void);
 extern void Ov002_CommandDrawCards(void);
@@ -45,6 +46,7 @@ void Ov002_DispatchCommand(void)
     case 17: Ov002_CommandEnterEndPhase(); return;
     case 34: Ov002_CommandSetPlayerFlag(); return;
     case 40: Ov002_CommandHighlightCard(); return;
+    case 46: Ov002_CommandCardActivation(); return;
     case 80: Ov002_CommandPlaceSpellOrTrap(); return;
     case 85: Ov002_CommandDrawCards(); return;
     default: fprintf(stderr, "Unbound command %u\n", number); abort();

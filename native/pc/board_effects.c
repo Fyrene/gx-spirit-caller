@@ -128,3 +128,57 @@ waiting:
     ++msg->timer;
     return 1;
 }
+
+/* 022bb074 shares the native effect pool with movement and placement. */
+extern int Card_GetFrame(int);
+extern char data_ov002_022ccfd8[], data_ov002_022ccfec[];
+extern int data_ov002_022d1af8[];
+static unsigned activation_kind(int frame)
+{
+    switch (frame) {
+    case 8: return 0;
+    case 7: return 1;
+    case 3: return 3;
+    case 2: return 4;
+    default: return 2;
+    }
+}
+int pc_activation_message(BoardMessage *msg, BoardSound sound)
+{
+    int on_board = msg->selected.slot < 16;
+    int effect = on_board ? 0x30 : 0x31;
+    switch (msg->step) {
+    case 0: {
+        unsigned flags = activation_kind(Card_GetFrame(msg->card_id));
+        if (msg->selected.slot == 14) flags |= 0x100;
+        func_ov002_022bdb88(data_ov002_022d28fc,effect,flags,msg->position,NULL);
+        if ((unsigned)snprintf(msg->activation_path,sizeof msg->activation_path,
+                              data_ov002_022ccfd8,msg->card_id) >= sizeof msg->activation_path ||
+            (unsigned)snprintf(msg->frame_path,sizeof msg->frame_path,
+                              "%s",data_ov002_022ccfec) >= sizeof msg->frame_path) abort();
+        if (on_board) sound(0x41,-1,0,1);
+        data_ov002_022d1af8[1] = 0;
+        msg->off_board = !on_board;
+        msg->step = 1;
+        msg->timer = 0;
+        break;
+    }
+    case 1:
+        if (!on_board && msg->timer == 0x2d) sound(0x41,-1,0,1);
+        for (unsigned i=0; i<16; ++i)
+            if (data_ov002_022d28fc[i].script && data_ov002_022d28fc[i].id == effect)
+                goto waiting;
+        msg->step = 2;
+        msg->timer = 0;
+        break;
+    case 2:
+        data_ov002_022d1af8[1] = 1;
+        msg->off_board = 0;
+        msg->cooldown = 12;
+        msg->mode = 0;
+        return 0;
+    }
+waiting:
+    ++msg->timer;
+    return 1;
+}

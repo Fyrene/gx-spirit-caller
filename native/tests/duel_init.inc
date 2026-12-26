@@ -823,6 +823,7 @@ static void verify_script_pool(void) {
                             switch (msg->mode) {
                             case 0: break;
                             case 4: pc_place_message(msg, record_board_sound); break;
+                            case 5: pc_activation_message(msg, record_board_sound); break;
                             case 12: CHECK(!func_ov002_022bbcb4((char *)msg)); break;
                             default: fprintf(stderr,"Unbound board message %d\n",msg->mode); abort();
                             }

@@ -5,7 +5,7 @@
 #include "activation.h"
 #include "card_action.h"
 #include "board_message.h"
-#include "duel_trigger.h"
+#include "chain.h"
 #include "reaction_step.h"
 #include "standby.h"
 #include "main_phase.h"
@@ -77,20 +77,6 @@ void pc_queue_hand_departure(int player, Ov002CardWord *card, int flags,
     Ov002_QueueHandCardDeparture(player,(Card *)card,flags,kind,active,mode);
 }
 
-typedef struct {
-    PcTrigger entries[48];
-    u32 secondary_count;
-    int depth;
-    int pending;
-    unsigned owner_handle;
-    u32 primary_count;
-    unsigned char before_chain[0x598 - 0x494];
-    int chain_active, chain_step;
-    unsigned char before_fit[0x5c0 - 0x5a0];
-    int fit_flag;
-    unsigned char gap[0x5cc - 0x5c4];
-    PcReactions reactions;
-} LegacyEvents;
 extern LegacyEvents data_ov002_022ce288;
 int func_ov002_02262994(void)
 {
@@ -195,9 +181,10 @@ static int missing_fit(void *card, int side, int slot)
             func_ov002_02257464(card)->fields[1], side, slot);
     abort();
 }
+static PcChain chain;
 int Ov002_CanActivateEffect(void *card, void *context)
 {
-    static PcActivation event = { NULL, &data_ov002_022ce288.fit_flag };
+    PcActivation event = { chain.owner, &data_ov002_022ce288.fit_flag };
     const Record *entry = func_ov002_02257464(card);
     if (!entry)
         return 1;
@@ -277,4 +264,80 @@ int func_ov002_021e71a4(void)
         abort();
     }
     return 1;
+}
+
+/* 02257db4 tests handler identity without ever calling the ARM address. */
+static int highlight_trigger(PcTrigger *self)
+{
+ if (self->mode == 0 || self->mode == 3) return 0;
+ const Record *record = func_ov002_02257464(self);
+ if (record) {
+  switch (record->fields[3]) {
+  case 0x021f4a84: case 0x021f4df4: case 0x021f634c: case 0x021f781c:
+  case 0x021f8760: case 0x021f980c: case 0x021facbc: case 0x021f9434:
+   return 1;
+  }
+  switch (self->id) {
+  case 0x1147: case 0x1181: case 0x16c1: case 0x16f8: case 0x16f9:
+  case 0x17c5: case 0x18e0: case 0x18ec: case 0x19cb: case 0x1a28: case 0x1a58:
+   return 1;
+  case 0x10d6: case 0x16cd: case 0x1a61:
+   return 1;
+  case 0x13c7: case 0x188f:
+   if (self->kind == 0x16) return 1;
+   break;
+  case 0x1503:
+   if (self->kind != 5) return 1;
+   break;
+  case 0x15d0:
+   if (self->kind != 0xf) return 1;
+   break;
+  case 0x17d5: case 0x1817:
+   if (self->kind == 2) return 1;
+   break;
+  case 0x11cf: case 0x17d7: case 0x17d8:
+   if (self->kind == 5) return 1;
+   break;
+  case 0x19d3:
+   if (self->kind == 0xf) return 1;
+   break;
+  case 0x1a6d: case 0x1a6e: case 0x1a6f: case 0x1b4c: case 0x1b4d: case 0x1b4e:
+   if (self->value == 0) return 1;
+   break;
+  }
+ }
+ return 0;
+}
+
+struct S0223fd2c;
+extern int func_ov002_0223fd2c(struct S0223fd2c *);
+static int dispatch_trigger(PcTrigger *card, PcTrigger *previous, int second)
+{
+    const Record *record = func_ov002_02257464(card);
+    unsigned handler = record ? record->fields[3 + second] : 0;
+    switch (handler) {
+    case 0: return 1;
+    case 0x0223fd2c:
+        if ((card->rest[0] >> 8) >= 8) {
+            fputs("Invalid trigger result cursor\n",stderr);
+            abort();
+        }
+        return func_ov002_0223fd2c((struct S0223fd2c *)card);
+    default:
+        fprintf(stderr,"Unbound chain callback %08x for %u, previous %u\n",
+                handler,card->id,previous ? previous->id : 0);
+        abort();
+    }
+}
+
+_Static_assert(offsetof(LegacyEvents,resolving)==0x5a0 &&
+               offsetof(LegacyEvents,callback_step)==0x5bc &&
+               offsetof(LegacyEvents,reactions.reserved)==0x67c, "EUR chain steps");
+int func_ov002_021e3dac(void)
+{
+    chain.flags = (u32 *)(data_ov002_022cd968 + 0x300);
+    chain.local_player = data_ov002_022cd73c[1];
+    chain.highlight = highlight_trigger;
+    chain.dispatch = dispatch_trigger;
+    return pc_build_chain(&data_ov002_022ce288,&chain);
 }

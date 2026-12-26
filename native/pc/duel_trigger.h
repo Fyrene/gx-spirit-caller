@@ -2,7 +2,16 @@
 #define GX_PC_TRIGGER_H
 #include "duel.h"
 typedef struct {
-    u16 id, location, copy_bits, rest[7];
+    u16 id;
+    union {
+        u16 location;
+        struct { u16 side:1, slot:5, kind:6, mode:2, flag14:1, disabled:1; };
+    };
+    union {
+        u16 copy_bits;
+        struct { u16 blocked:1, lo:5, index:9, hi:1; };
+    };
+    u16 rest[7];
     u32 value;
 } PcTrigger;
 typedef enum { PC_INSERTED, PC_DUPLICATE, PC_FULL } PcInsertResult;
