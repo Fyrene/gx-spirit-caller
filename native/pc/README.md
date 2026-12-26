@@ -1041,3 +1041,35 @@ nom. Seul le test utilise host.gxh pour vérifier les 556 octets obtenus.
 Les deux reprises ont donné les mêmes 320 images initiales par écran sur
 Linux et Wine aux deux compteurs. La progression avant le duel et
 l’inventaire du joueur restent à intégrer.
+
+### Présentation et horloges du duel
+
+La fenêtre lit les deux écrans visibles. Un dessin prépare l’autre paire,
+que pc_vblank publie ensemble au prochain rafraîchissement. L’image
+précédente reste visible tant que le dessin suivant n’est pas prêt. Les
+tests couvrent aussi l’inversion des écrans et deux interruptions sans
+nouveau dessin. La boucle autonome fournit une interruption par dessin.
+
+Pour diagnostiquer le rattrapage de Main_RunLoop en test uniquement,
+préparer paired.gxh avec tests/local_handoff.py depuis eur.gxh. La
+capture externe produit timing.txt avec le numéro d’image, le compteur
+du script, les VBlank en attente, extraFrames, le compteur global, le
+temps joué et le compteur local. Seul le temps joué détermine le nombre
+d’interruptions envoyées par le banc, vérifié contre extraFrames. Les
+images DS ne sont lues que par le comparateur après exécution.
+
+```sh
+python3 -B tests/duel_pixels.py "$ROM" build/eur-pixels-185
+python3 -B tests/local_handoff.py build/eur.gxh build/paired.gxh
+(cd build && GX_TEST_TIMING=eur-pixels-185/timing.txt direct/host/resource-eur "$ROM" duel-records.bin pc-scripts.bin paired.gxh timed.raw)
+python3 -B tests/compare_opening.py build/eur-pixels-185 build/timed.raw --timing
+```
+
+Les captures Linux et Wine sont identiques pour les trois essais.
+Sur 318 paires à cadence native, les comptes exacts haut/bas passent
+de 2/59 à 2/61 avec la graine native et de 2/79 à 2/147 avec la graine
+EUR. Avec les deux paramètres EUR, le banc observe 319 dessins pour
+334 mises à jour. Sur 323 paires les comptes passent de 1/94 à 16/227.
+Les compteurs 9 à 23 correspondent sur les deux écrans dans cet essai.
+Le premier écart subsiste à 6, avec 4 449 pixels en haut. La position des
+cartes et le rythme des transferts ne sont pas encore fidèles.

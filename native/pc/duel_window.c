@@ -8,7 +8,6 @@
 #include "duel_host.h"
 #include "game/ov002_duel.h"
 extern Ov002Duel data_ov002_022cf16c;
-extern unsigned char host_io[8192];
 
 static PcScreen sub;
 static PcSurface main_screen;
@@ -215,11 +214,11 @@ int main(int argc, char **argv) {
             quit = 2;
             break;
         }
-        int top = (host_io[0x305] & 128) ? 0 : 192;
+        const PcDisplay *display = pc_visible_display();
         for (int y = 0; y < 192; y++)
             for (int x = 0; x < 256; x++) {
-                image[y + top][x] = rgb(main_screen.pixel[y][x].rgb555);
-                image[y + 192 - top][x] = rgb(sub.pixel[y][x]);
+                image[y][x] = rgb(display->upper.pixel[y][x]);
+                image[y + 192][x] = rgb(display->lower.pixel[y][x]);
             }
         InvalidateRect(win, NULL, FALSE);
         UpdateWindow(win);

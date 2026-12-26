@@ -13,7 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "duel_exit.h"
-extern unsigned char host_vram[], host_tex_palette[];
+extern unsigned char host_vram[], host_tex_palette[], host_io[8192];
 static SceneStep overlay_step;
 
 /* Only the private RPS snapshot uses this partial legacy layout. */
@@ -86,6 +86,7 @@ int pc_begin_duel(PcSoundDriver sound) {
     if (!overlay_step)
         return 0;
     pc_reset_vblank_clock();
+    pc_reset_display();
     pc_reset_duel_scene();
     if (overlay_step() || data_ov002_022d0f2c.step != 1)
         return 0;
@@ -104,8 +105,11 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
     const PcGeometryFrame *frame = pc_geometry_front();
     PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
-    return frame && pc_render_geometry(main_screen, frame, memory, bad_word) &&
-           pc_scan_main(main_screen) && pc_scan_sub(sub_screen);
+    if (!frame || !pc_render_geometry(main_screen, frame, memory, bad_word) ||
+        !pc_scan_main(main_screen) || !pc_scan_sub(sub_screen))
+        return 0;
+    pc_queue_display(main_screen, sub_screen, host_io[0x305] & 128);
+    return 1;
 }
 int pc_finish_tick(void) {
     LoadQueue_Run(1);

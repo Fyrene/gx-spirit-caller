@@ -1,8 +1,31 @@
 #include "game/scene2d.h"
 #include "duel_video.h"
+#include "scanout.h"
 #include <string.h>
 extern unsigned char host_io[8192];
 extern unsigned char data_ov002_022d0f2c[];
+
+/* A queued draw cannot change pixels already being scanned. Publish both
+ * engines and their routing together at the next vertical blank. */
+static PcDisplay displays[2];
+static unsigned visible, pending;
+void pc_reset_display(void) {
+    visible = pending = 0;
+    memset(displays, 0, sizeof displays);
+}
+void pc_queue_display(const PcSurface *main_screen, const PcScreen *sub_screen, int main_on_top) {
+    PcDisplay *back = &displays[visible ^ 1];
+    PcScreen *main = main_on_top ? &back->upper : &back->lower;
+    PcScreen *sub = main_on_top ? &back->lower : &back->upper;
+    *sub = *sub_screen;
+    for (unsigned y = 0; y < 192; ++y)
+        for (unsigned x = 0; x < 256; ++x)
+            main->pixel[y][x] = main_screen->pixel[y][x].rgb555;
+    pending = 1;
+}
+const PcDisplay *pc_visible_display(void) {
+    return &displays[visible];
+}
 
 /* Single-threaded video loop. A callback replacement during dispatch
  * takes effect on the next blank. No pointer is stored at SharedState+4. */
@@ -22,6 +45,10 @@ void VBlank_SetCallback(void (*callback)(void)) { handler = callback; }
 void VBlank_ClearCallback(void) { handler = NULL; }
 void pc_vblank(void) {
     ++elapsed;
+    if (pending) {
+        visible ^= 1;
+        pending = 0;
+    }
     if (handler)
         handler();
 }

@@ -1,8 +1,28 @@
 #include "duel_video.h"
+#include "scanout.h"
 static int check_video_entry(void) {
     extern unsigned char data_ov002_022d0f2c[], host_io[8192];
     extern void *duelPictureIndex;
     const unsigned mark = 0xf6c - offsetof(Save, cardCounts);
+    static PcSurface main_screen;
+    static PcScreen sub_screen;
+    pc_reset_display();
+    for (unsigned top = 0; top < 2; ++top) {
+        main_screen.pixel[191][255].rgb555 = 0x231;
+        sub_screen.pixel[191][255] = 0x456;
+        const PcDisplay *before = pc_visible_display();
+        pc_queue_display(&main_screen, &sub_screen, top);
+        main_screen.pixel[191][255].rgb555 = sub_screen.pixel[191][255] = 0;
+        CHECK(pc_visible_display() == before);
+        pc_vblank();
+        const PcDisplay *after = pc_visible_display();
+        CHECK(after != before);
+        CHECK(after->upper.pixel[191][255] == (top ? 0x231 : 0x456));
+        CHECK(after->lower.pixel[191][255] == (top ? 0x456 : 0x231));
+        pc_vblank();
+        CHECK(pc_visible_display() == after);
+    }
+    pc_reset_display();
     for (int pass = 0; pass < 2; pass++) {
         memset(gSave.cardCounts + mark, 0xff, 1460);
         CHECK(func_ov002_0229a19c());
