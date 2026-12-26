@@ -697,6 +697,7 @@ typedef struct {
     u32 spot : 4, : 8;              /* the duelist is only there; 0: anywhere */
 } DuelistSpot;
 extern DuelistSpot *DuelistSpot_Find(int duelist);     /* 0: none for this part of the story */
+extern int SysWork_HasMapMark(int event);
 extern int MapPlace_GetOpenNow(void);                 /* the open places: a bit for each */
 #define OPEN_SHIP_1 0x2000
 #define OPEN_SHIP_2 0x4000

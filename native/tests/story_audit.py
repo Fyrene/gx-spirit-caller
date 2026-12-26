@@ -6,6 +6,7 @@ import os
 import shlex
 import subprocess
 
+import sys
 RUNTIME = set("""
 _GLOBAL_OFFSET_TABLE_ ___chkstk_ms __imp___acrt_iob_func _tls_index
 abort ceil fclose feof ferror fgetc floor fmax fmin fopen fprintf fread free fseek ftell
@@ -18,8 +19,18 @@ sources = sorted(f for d in ("overlay000", "overlay011")
 flags = "-DGX_DIRECT -I. -Ipc -I../include -I../libs/nitro/include -std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing".split()
 
 
+with_main = "--main" in sys.argv[1:]
+entries = ["Ov011_RunMapScene", "Ov011_StartMap", "Ov000_UpdateStory", "Ov000_SearchRoute"]
+if with_main:
+    entries.extend(["Story_PrepareScript", "StoryEvent_Prepare", "func_020186c8"])
+    # Only existing translation units. Equal basenames are not proof of
+    # a unique definition. Check their global symbols again after compilation.
+    candidates = defaultdict(list)
+    for src in Path("../src/main").rglob("*.c"):
+        candidates[src.name.split(".")[0]].append(src)
+
 def inventory(target, compiler):
-    root = Path("build/story-audit") / target
+    root = Path("build/story-main-audit" if with_main else "build/story-audit") / target
     root.mkdir(parents=True, exist_ok=True)
     archive = Path("build/direct") / target / "libgxpc.a"
     if not archive.is_file():
@@ -35,6 +46,31 @@ def inventory(target, compiler):
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(compile_one, sources))
+    if with_main:
+        tried = set()
+        needed = set(entries)
+        supplied = set()
+        batch = [archive, *(obj for _, _, obj in results if obj)]
+        while batch:
+            symbols = subprocess.check_output(["nm", "-g", "-P", *batch], text=True)
+            for line in symbols.splitlines():
+                parts = line.split()
+                if len(parts) < 2:
+                    continue
+                name, kind = parts[:2]
+                if kind == "U":
+                    needed.add(name)
+                elif kind in ("T", "R", "D", "B", "C", "S"):
+                    supplied.add(name)
+            names = sorted(needed - supplied - tried - RUNTIME)
+            tried.update(names)
+            extra = [candidates[n][0] for n in names if len(candidates[n]) == 1]
+            if not extra:
+                break
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                more = list(pool.map(compile_one, extra))
+            results.extend(more)
+            batch = [obj for _, _, obj in more if obj]
     with (root / "units.tsv").open("w") as output:
         for src, chosen, obj in results:
             print(src, chosen, obj or "failed", sep="\t", file=output)
@@ -55,7 +91,7 @@ def inventory(target, compiler):
         elif kind in ("T", "R", "D", "B", "C", "S") and not symbol.startswith("."):
             providers[symbol].add(owner)
 
-    for entry in ("Ov011_RunMapScene", "Ov011_StartMap", "Ov000_UpdateStory", "Ov000_SearchRoute"):
+    for entry in entries:
         seen = set()
         pending = [entry]
         missing = {}

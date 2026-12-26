@@ -197,7 +197,9 @@ typedef struct {
     char pad000[0x8d0];
     u32 area : 4, : 12, time : 8, : 8;
     u16 day;
-    char pad8d6[10];
+    signed char place, duelist;
+    u32 chapterReady : 1, : 31;
+    int storyDay;
     u32 storyChosen : 1, : 31;      /* what comes next in the story is settled */
     char pad8e4[4];
     u32 firstSpirit : 8;            /* 0x8e8: the script command GetFirstSpirit gives it */

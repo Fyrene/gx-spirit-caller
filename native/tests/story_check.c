@@ -14,6 +14,7 @@
 #include "story_services.inc"
 #include "schedule.inc"
 #include "story_code.inc"
+#include "chapters.inc"
 _Static_assert(sizeof(Instruction) == 12 && sizeof(ScriptWork) == 32, "EUR formats");
 int main(int argc, char **argv) {
     unsigned char bytes[8760];
@@ -23,6 +24,7 @@ int main(int argc, char **argv) {
     REQUIRE(!check_schedule());
     REQUIRE(!check_story_code());
     REQUIRE(!check_story_services());
+    REQUIRE(!check_chapters());
     FILE *f = fopen(argv[2], "rb");
     REQUIRE(f && fread(bytes, sizeof bytes, 1, f) && fgetc(f) == EOF && !fclose(f));
     REQUIRE(pc_read_map_exit(bytes, 544));
