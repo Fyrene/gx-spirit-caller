@@ -10,6 +10,8 @@
 #include "command_queue.h"
 #include "target_filter.h"
 #include "battle/target.h"
+#include "battle/ai.h"
+#include "ai/tests.h"
 #include "card_list.h"
 #include "game/ov002_selection.h"
 int func_ov002_02259a94(int,int,int);
@@ -174,6 +176,24 @@ int check_duel_storage(void) {
         func_ov002_021ab874(attacker,defender,600);
         VERIFY(b->damage[0].target==player && b->damage[0].targetSlot==2);
         memset(b,0,sizeof *b);
+        extern int func_ov002_022815a4(int id, int flag);
+        VERIFY(func_ov002_022815a4(0x1466,player)==!player);
+        VERIFY(func_ov002_022815a4(0x10f4,player));
+        PcAiCard candidate={.id=0xfa6,.side=player};
+        own->lifePoints=1000;
+        other->lifePoints=1500;
+        VERIFY(!test_Ov002_AiUsesTremendousFire(&candidate,NULL));
+        --other->lifePoints;
+        VERIFY(test_Ov002_AiUsesTremendousFire(&candidate,NULL));
+        own->lifePoints=other->lifePoints=0;
+        own->deckCount=0;
+        VERIFY(test_Ov002_AiUsesThunderDragon(&candidate,NULL)==0);
+        own->deck[0].id=0xfa6;
+        own->deck[1].id=0xfa7;
+        own->deck[2].id=0xfa8;
+        own->deckCount=3;
+        VERIFY(test_Ov002_AiUsesThunderDragon(&candidate,NULL)==2);
+        VERIFY(test_func_ov002_0229110c(&candidate,NULL)==1);
         for (int count=0; count<=6; ++count) {
             own->deckCount=count;
             other->deckCount=6-count;

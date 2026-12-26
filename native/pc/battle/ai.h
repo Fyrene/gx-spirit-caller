@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "game/ov002_duel.h"
 
-typedef struct {
+typedef struct PcAiCard {
     u16 id;
     u16 side:1, zone:5, tag:6, mode:2, flip:1, rest:1;
     u16 pad4:6, code:9, pad5:1;
