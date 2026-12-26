@@ -38,3 +38,7 @@ frame_units += func_ov002_02265130
 frame_units += end_countdown Card_IsSpirit Ov002_QueueRemoveSlotEffectByKind
 frame_units += Ov002_QueueSetLifePoints Ov002_ScanPlayerBackRowEffects func_0202ed04 func_ov002_0226ae0c
 frame_units += data_ov002_022c834c data_ov002_022c8368
+frame_units += Ov002_GetTargetSlot Ov002_GetChosenListCard Ov002_CountListableCards
+frame_units += Ov002_CanSpecialSummon Ov002_CanSpecialSummonExceptSource func_ov002_02253638
+frame_units += card_index list_ai open_list find_card func_ov002_021aff4c
+frame_units += func_ov002_021afaf0 func_ov002_0228083c

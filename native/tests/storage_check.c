@@ -41,7 +41,10 @@ extern unsigned char data_ov002_022cf17c[],data_ov002_022cf180[];
 extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd744[];
 #define VERIFY(x) do { if (!(x)) return __LINE__; } while (0)
 #include "end_countdown.inc"
+#include "card_list_check.inc"
 int check_duel_storage(void) {
+    int list_error=check_card_list();
+    if (list_error) return list_error;
     char message[256];
     pc_expand_text(message,"[%s] %s","%s","100% %d");
     VERIFY(!strcmp(message,"[100% %d] %s"));
