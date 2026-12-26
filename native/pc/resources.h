@@ -10,3 +10,6 @@ void *Card_LoadSmallPicture(int id);
 void Card_SetMark(int id, int bit, int enabled);
 int Card_HasMark(int id, int bit);
 int duel_owns_transfer(const void *address,size_t length);
+void *duel_try_allocate(int size,int alignment,int group);
+void *duel_try_load(const char *path,int alignment,int group);
+void duel_retain(void *address);

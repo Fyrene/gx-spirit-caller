@@ -7,7 +7,7 @@ typedef struct Block {
     struct Block *next;
     void *address;
     int size;
-    unsigned short group;
+    unsigned short group, refs;
 } Block;
 static Block *live;
 int duel_live_bytes(unsigned group) {
@@ -15,16 +15,32 @@ int duel_live_bytes(unsigned group) {
     for (Block *b=live;b;b=b->next) if (b->group==group) total+=b->size;
     return total;
 }
-void *Task_PostLocked(int size,int alignment,int group) {
+void *duel_try_allocate(int size,int alignment,int group) {
     /* NNS_FndAllocFromExpHeapEx reserves one aligned word for size zero. */
     if (!size) size=4;
     if (size<=0 || alignment<=0 || alignment>32 || (alignment&(alignment-1))) abort();
     Block *b=malloc(sizeof *b+(size_t)size+alignment-1);
-    if (!b) abort();
+    if (!b) return NULL;
     uintptr_t mask=(uintptr_t)alignment-1;
-    *b=(Block){live,(void *)(((uintptr_t)(b+1)+mask)&~mask),size,(unsigned short)group};
+    *b=(Block){live,(void *)(((uintptr_t)(b+1)+mask)&~mask),size,(unsigned short)group,1};
     live=b;
     return b->address;
+}
+void *Task_PostLocked(int size,int alignment,int group) {
+    void *address=duel_try_allocate(size,alignment,group);
+    if (!address) abort();
+    return address;
+}
+/* The renderer can still read keyframe tables during the two updates
+ * preceding 0200dd58. A borrowed archive may back several models. */
+void duel_retain(void *address) {
+    for (Block *b=live;b;b=b->next) {
+        if (b->address!=address) continue;
+        if (b->refs==UINT16_MAX) abort();
+        ++b->refs;
+        return;
+    }
+    abort();
 }
 void Task_InvokeLocked(void *address) {
     if (!address) return;
@@ -32,6 +48,7 @@ void Task_InvokeLocked(void *address) {
     while (*link && (*link)->address!=address) link=&(*link)->next;
     if (!*link) abort();
     Block *b=*link;
+    if (--b->refs) return;
     *link=b->next;
     free(b);
 }

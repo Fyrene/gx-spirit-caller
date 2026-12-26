@@ -221,3 +221,33 @@ int func_0200b0c8(TrackDataB *c) {
     Task_InvokeLocked(c);
     return 1;
 }
+
+/* 0200bb5c is selected by the fifth animation field. Its record lacks
+ * the third table used by 0200ba00. No EUR effect input sets that field. */
+typedef struct {
+    int kind;
+    unsigned short count, length;
+    unsigned x, y;
+} Visibility;
+TrackDataB *open_visibility(void *data, size_t n) {
+    if (!data || ((uintptr_t)data & 3) || n < sizeof(Header) || n > 0x100000)
+        return NULL;
+    const Header *h = data;
+    if (!span(n, h->offset, h->count, sizeof(Visibility), 4))
+        return NULL;
+    char *p = data;
+    const Visibility *r = (const Visibility *)(p + h->offset);
+    for (unsigned i = 0; i < h->count; i++)
+        if (r[i].kind && (!span(n, r[i].x, r[i].count, 1, 1) || !span(n, r[i].y, r[i].count, 2, 2)))
+            return NULL;
+    TrackDataB *out = allocate(1, sizeof *out);
+    out->count = h->count;
+    out->tracks = allocate(out->count, sizeof *out->tracks);
+    for (unsigned i = 0; i < h->count; i++) {
+        TrackB *t = out->tracks[i] = allocate(1, sizeof *t);
+        if (r[i].kind)
+            *t = (TrackB){r[i].kind, r[i].count, r[i].length, p + r[i].x,
+                          (unsigned short *)(p + r[i].y)};
+    }
+    return out;
+}

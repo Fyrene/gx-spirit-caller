@@ -189,3 +189,4 @@ frame_units += model_archive model_loader func_0200b35c
 frame_units += animation_loader func_0200af08 func_0200b124 func_0200b140 func_0200b15c func_0200b178
 frame_units += model_material func_0200bef4 func_0200bf4c func_0200bfa4 func_0200bfcc
 frame_units += model_lists model_instance data_020b4908 data/gGxDmaChannel
+frame_units += card_model

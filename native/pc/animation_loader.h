@@ -18,3 +18,4 @@ int func_0200b124(void *);
 int func_0200b140(void *);
 int func_0200b15c(void *);
 int func_0200b178(void *);
+TrackDataB *open_visibility(void *, size_t);

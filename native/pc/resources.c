@@ -9,14 +9,21 @@ unsigned short Card_GetIndex(int);
 
 /* NitroFS keeps decompressed animation data pinned. File_Load callers own
  * an independent, writable copy with the original heap group lifetime. */
-void *File_Load(const char *path, int alignment, int group) {
+void *duel_try_load(const char *path, int alignment, int group) {
     void *data = func_02006c0c(path, alignment, group);
     size_t length = data ? card_length(data) : 0;
-    if (!length || length > INT32_MAX) {
+    if (!length || length > INT32_MAX)
+        return NULL;
+    void *copy = duel_try_allocate((int)length, alignment, group);
+    return copy ? memcpy(copy, data, length) : NULL;
+}
+void *File_Load(const char *path, int alignment, int group) {
+    void *copy = duel_try_load(path, alignment, group);
+    if (!copy) {
         fprintf(stderr, "Unavailable resource %s\n", path);
         abort();
     }
-    return memcpy(Task_PostLocked((int)length, alignment, group), data, length);
+    return copy;
 }
 void *duel_file_load(const char *path, int alignment, int group) {
     return File_Load(path, alignment, group);

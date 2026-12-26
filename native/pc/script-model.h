@@ -50,6 +50,9 @@ typedef struct Context {
     int index2;
     union {struct {unsigned mask,mask2;};struct {int global8,global10;};};
     void *f274; int reserved278; union { void *f27c; struct Context *parent; }; void *f280;
+#ifdef GX_DIRECT
+    void *archive;
+#endif
 } Context;
 
 /* EUR 0200bff4 and 0200c23c operate on independent, decoded overrides. */
