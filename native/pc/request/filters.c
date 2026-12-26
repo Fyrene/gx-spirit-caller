@@ -15,10 +15,36 @@ int func_ov002_0226c6a8(int, int, int);
 int func_ov002_0226c884(int, int, int);
 int func_ov002_0226c708(int, int, int);
 
+int func_ov002_02270184(int, int, int);
+int func_ov002_022705f8(int, int, int);
+int func_ov002_02270ba0(int, int, int);
+int func_ov002_02270ca8(int, int, int);
+int func_ov002_02270de8(int, int, int);
+int func_ov002_02270fcc(int, int, int);
+int func_ov002_02271278(int, int, int);
+int func_ov002_022713a8(int, int, int);
+int func_ov002_02271524(int, int, int);
+int func_ov002_02271608(int, int, int);
+int func_ov002_022716a8(int, int, int);
+int func_ov002_02271710(int, int, int);
+int func_ov002_022717f8(int, int, int);
+int func_ov002_02274ae0(int, int, int);
+int func_ov002_0227548c(int, int, int);
+int func_ov002_02275ab4(int, int, int);
+
 static const struct {
     int reference, kind;
     TargetFilter filter;
 } filters[] = {
+    {0x02270184, 7, func_ov002_02270184}, {0x022705f8, 7, func_ov002_022705f8},
+    {0x02270ba0, 7, func_ov002_02270ba0}, {0x02270ca8, 7, func_ov002_02270ca8},
+    {0x02270de8, 7, func_ov002_02270de8}, {0x02270fcc, 7, func_ov002_02270fcc},
+    {0x02271278, 9, func_ov002_02271278}, {0x022713a8, 7, func_ov002_022713a8},
+    {0x02271524, 7, func_ov002_02271524}, {0x02271608, 7, func_ov002_02271608},
+    {0x022716a8, 7, func_ov002_022716a8}, {0x02271710, 7, func_ov002_02271710},
+    {0x022717f8, 7, func_ov002_022717f8}, {0x02274ae0, 7, func_ov002_02274ae0},
+    {0x0227548c, 7, func_ov002_0227548c}, {0x02275ab4, 7, func_ov002_02275ab4},
+
     {0x0226b2b8, 9, func_ov002_0226b2b8}, {0x0226bad0, 7, func_ov002_0226bad0},
     {0x0226baf8, 7, func_ov002_0226baf8}, {0x0226bb58, 7, func_ov002_0226bb58},
     {0x0226be44, 7, func_ov002_0226be44}, {0x0226c2b8, 7, func_ov002_0226c2b8},

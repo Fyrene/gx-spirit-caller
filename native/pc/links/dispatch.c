@@ -1,0 +1,61 @@
+#include "dispatch.h"
+#include "effects/effects.h"
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+void func_ov002_0226af38(int, int, int);
+struct S0223fd2c;
+int func_ov002_0223fd2c(struct S0223fd2c *);
+
+static _Noreturn void unbound(const char *phase, int handler, PcTrigger *card, PcTrigger *previous) {
+    fprintf(stderr, "Unbound %s handler %d for %u, previous %u\n", phase, handler, card->id,
+            previous ? previous->id : 0);
+    abort();
+}
+
+/* 02257c54 and 02257ca8 use the same two trigger arguments, but a
+   different column of the EUR card table. Missing records are allowed
+   by the game. A present record without a ported callback must stop. */
+int pc_chain_dispatch(PcTrigger *card, PcTrigger *previous, int second) {
+    const PcEffect *e = func_ov002_02257464(card);
+    if (!e)
+        return 1;
+    if (!second) {
+        if (e->start == Start_None)
+            return 1;
+        unbound("start", e->start, card, previous);
+    }
+    switch (e->choose) {
+    case Choose_None:
+        return 1;
+    case Choose_func_ov002_0223fd2c:
+        if (card->target_base >= 8) {
+            fputs("Invalid trigger result cursor\n", stderr);
+            abort();
+        }
+        return func_ov002_0223fd2c((struct S0223fd2c *)card);
+    default:
+        unbound("choice", e->choose, card, previous);
+    }
+}
+
+int pc_target_fits(PcTrigger *card, int side, int slot) {
+    return func_ov002_0225764c(card, side, slot);
+}
+
+/* 02257cfc reads the following trigger only for a chained effect. */
+int pc_resolve_effect(PcTrigger *card, PcTrigger *previous) {
+    if (card->flag5 && card != &data_ov002_022ce288.entries[47] && card[1].id == 0x1975) {
+        if (!card->flag2)
+            func_ov002_0226af38(1 - card->side, 1, 1);
+        card->flag3 = 1;
+        return 0;
+    }
+    const PcEffect *e = func_ov002_02257464(card);
+    if (!e || e->resolve == Resolve_None)
+        return 0;
+    if (e->resolve == Resolve_func_ov002_02210104)
+        return pc_life_effect(card);
+    unbound("resolution", e->resolve, card, previous);
+}
