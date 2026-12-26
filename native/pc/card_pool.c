@@ -6,7 +6,6 @@
 #include <stddef.h>
 #include <string.h>
 extern const unsigned char data_020be754[40];
-extern int func_02022580(int);
 extern void Task_Invoke(void *);
 PcObject3dState gObject3dState;
 PcCardPool data_0219a8ec;
@@ -82,14 +81,8 @@ int func_0200f01c(Context *target) {
     return 1;
 }
 int func_02025a10(PcCardObject *object) {
-    for (unsigned i = 0; i < 6; i++) {
-        PcCardAxis *axis = &object->axes[i];
-        if (axis->id >= 0) {
-            func_02022580(axis->id);
-            axis->id = -1;
-            axis->active = 0;
-        }
-    }
+    for (unsigned i = 0; i < 6; i++)
+        pc_end_motion(&object->axes[i]);
     object->flags &= ~1u;
     return 1;
 }

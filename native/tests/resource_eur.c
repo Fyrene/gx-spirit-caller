@@ -409,6 +409,85 @@ static int check_lights(void) {
     puts("EUR light player: four lights, shared variable 6 branches 0/24/53 and packed output OK");
     return 0;
 }
+#include "script_screen.h"
+static int check_screen_scripts(void) {
+    extern u8 host_io[8192];
+    extern int Script_InitShared(int), Script_CountFrame(void);
+    const PcScriptPools effects = {.create = {[6] = func_0202a27c}, .release = {[6] = func_0202a2f8}};
+    CHECK(Script_InitShared(1) && func_0202a1cc(8));
+    const int timelines[][5] = {{24, 1, 0, 16, 15}, {68, 2, 72, 14, 78}, {70, 2, 85, -16, 65}};
+    for (int i = 0; i < 3; i++) {
+        const int *t = timelines[i];
+        unsigned count;
+        const PcScriptPart *parts = duel_script_parts(t[0], &count);
+        CHECK(parts && count > (unsigned)t[1] && parts[t[1]].kind == 6);
+        PcScreenScript *o = func_0202a27c(parts[t[1]].commands);
+        CHECK(o && o->s0.id == -1 && o->active);
+        for (int tick = 0; tick <= t[2] + t[4]; tick++) {
+            CHECK(pc_update_screen(o, &effects) && func_0202a718(o));
+            if (tick < t[2])
+                CHECK(!o->mode);
+            else {
+                int expected = 16 * t[3] * (t[4] + t[2] - tick) / t[4];
+                CHECK(o->v0.x == expected);
+                int n = expected >> 4;
+                CHECK((read32(host_io + 0x6c) & 65535) == (unsigned)(n < 0 ? 0x8000 | -n
+                                                                     : n   ? 0x4000 | n
+                                                                           : 0));
+                CHECK(!(read32(host_io + 0x106c) & 65535));
+            }
+            Script_CountFrame();
+        }
+        CHECK(o->s0.id == -1 && func_0202a2f8(o) && !func_0202a2f8(o));
+    }
+    for (unsigned win = 0; win < 4; win++) {
+        unsigned control[] = {0xa1000000 | win, 0xa3000000, 0x00090005, 0x006400c8,
+                              0xa6000007,       0xa7000001, 0xf0000000};
+        PcScreenScript *o = func_0202a27c(control);
+        CHECK(pc_update_screen(o, &effects) && func_0202a718(o));
+        u8 *io = host_io + 4096 * (win / 2);
+        CHECK(io[1] & (32 << (win & 1)));
+        CHECK(io[0x48 + (win & 1)] == 0x27 && io[0x4a] == 0x21);
+        CHECK(io[0x40 + 2 * (win & 1)] == 200 && io[0x41 + 2 * (win & 1)] == 5);
+        CHECK(io[0x44 + 2 * (win & 1)] == 100 && io[0x45 + 2 * (win & 1)] == 9);
+        o->v2.x = o->v1.x;
+        CHECK(func_0202a718(o) && !(io[1] & (32 << (win & 1))));
+        CHECK(func_0202a2f8(o));
+    }
+    for (unsigned engine = 0; engine < 2; engine++) {
+        for (unsigned blend = 0; blend < 2; blend++) {
+            unsigned commands[] = {0xa9000000 | engine, 0x00080004, 0xaa000000 | blend, 0xa8000000,
+                                   0x0006000a,          0xfffb,     0xf0000000};
+            PcScreenScript *s = func_0202a27c(commands);
+            CHECK(pc_update_screen(s, &effects) && func_0202a718(s));
+            u8 *io = host_io + 4096 * engine;
+            CHECK(read32(io + 0x50) == (blend ? 0x060a08c4u : 0x060a0844u));
+            if (blend)
+                CHECK(io[0x54] == 5);
+            CHECK(func_0202a2f8(s));
+        }
+    }
+    unsigned shake[] = {0xa0000004, 8, 0, 0xf0000000};
+    PcScreenScript *shaker = func_0202a27c(shake);
+    shaker->s0.mode = 1;
+    const int wave[] = {128, -96, -64, 32, 0};
+    for (int t = 0; t < 5; t++) {
+        CHECK(pc_update_screen(shaker, &effects) && shaker->v0.x == wave[t]);
+        Script_CountFrame();
+    }
+    CHECK(func_0202a2f8(shaker));
+    unsigned deferred[] = {0xa0010004, 0x00040008, 0, 0xf0000000};
+    PcScreenScript *o = func_0202a27c(deferred);
+    CHECK(pc_update_screen(o, &effects) && o->s0.active && o->state.pc == deferred + 3);
+    for (int tick = 1; tick <= 4; tick++) {
+        Script_CountFrame();
+        CHECK(pc_update_screen(o, &effects) && o->v0.x == 32 * tick && o->v0.y == 16 * tick);
+    }
+    CHECK(!o->s0.active && func_0202a2f8(o));
+    CHECK(func_0202a240() && !duel_live_bytes(0));
+    puts("Screen effects: EUR brightness 24/68/70, four windows and deferred motion OK");
+    return 0;
+}
 static int check_pool(void) {
     extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
     extern void ScriptObject_SetValue(void *, int, int);
@@ -801,6 +880,7 @@ int main(int argc, char **argv) {
     CHECK(!check_draw());
     CHECK(!check_shared_commands());
     CHECK(!check_lights());
+    CHECK(!check_screen_scripts());
     CHECK(!check_pool());
     CHECK(!check_commands());
     CHECK(!check_geometry_state());

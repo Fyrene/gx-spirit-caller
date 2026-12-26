@@ -27,3 +27,7 @@ const PcScriptOps pc_script_ops = {.update = {NULL, func_0202359c, func_020240bc
 int func_020240bc(void *light) {
     return pc_update_light(light,&pc_script_pools);
 }
+#include "script_screen.h"
+int func_0202a320(void *screen) {
+    return pc_update_screen(screen,&pc_script_pools);
+}

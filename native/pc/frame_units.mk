@@ -178,3 +178,5 @@ frame_units += geometry_state
 frame_units += object_camera object_draw object_rotation object_fade object_nodes ortho host_fx func_020110c4 func_02011178 func_020111e4 func_020115a8.legacy func_020115e0 MTX_Concat43.legacy
 frame_units += script_providers
 frame_units += script_light
+vpath func_0208e29c.legacy.c ../libs/nitro
+frame_units += script_screen script_motion Vector_Interpolate script_shake func_0208e29c.legacy

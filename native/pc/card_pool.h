@@ -12,15 +12,9 @@ typedef struct {
 } PcObject3dState;
 extern PcObject3dState gObject3dState;
 
-typedef struct {
-    int x, y, z;
-} PcCardVector;
-typedef struct {
-    PcCardVector vector;
-    short id;
-    signed char mode;
-    unsigned char active : 1, rest : 7;
-} PcCardAxis;
+#include "script_motion.h"
+typedef PcMotionVector PcCardVector;
+typedef PcMotionState PcCardAxis;
 typedef struct {
     const char *file, *model, *animations[5];
     PcCardVector position;
