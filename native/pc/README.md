@@ -382,8 +382,8 @@ Les 23 opérations de 0226a928 utilisent le même état de duel. Les référence
 EUR des 13 filtres de la main et du terrain restent des entiers dans les
 données. Seul le registre de fonctions de pc/request les convertit en
 rappels typés. Les appels non reconnus s’arrêtent explicitement. Le test
-supplémentaire `make -f pc.mk test-request-dispatch` échoue encore à la
-liaison sur 38 symboles, dont le menu 0229f9a4 et les services de scripts.
+supplémentaire `make -f pc.mk test-request-dispatch` vérifie les requêtes
+18 et 21 des deux joueurs et quatre modes de fermeture de fenêtre.
 
 Les cibles test-eur et test-eur-windows exercent directement 0227f03c et
 0226b73c, les deux modes de départ de la main et le tirage aléatoire.
@@ -744,3 +744,53 @@ pilotent la mise à jour et le dessin des sprites de script. L’audit
 La dernière comparaison des sept séquences complètes date de a33c25e6d
 sur le parcours mixte. Les tests directs comparent séparément les deux
 instantanés de l’ouverture à la référence EUR.
+
+## Boucle 0229a98c au jalon 57fe63c3c
+
+Les deux cibles suivantes utilisent les mêmes archives que les tests EUR.
+
+```sh
+make -f pc.mk test-request-dispatch
+make -f pc.mk WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar" test-request-dispatch-windows
+```
+
+Depuis 7ded957a8, le nombre d’objets atteints depuis la boucle passe de
+681 à 2 822. Les deux liaisons signalent encore trois symboles du jeu
+sur les 186 manquants au départ. Il reste la mise à jour des menus
+022a215c, le gestionnaire des messages 022b595c et G3_SwapBuffers.
+Ces fonctions peuvent appeler à leur tour d’autres fournisseurs absents.
+La liaison de test PE signale aussi WinMain. Le PE pc-check.exe est
+un programme de test. La branche directe ne lance pas encore le jeu.
+
+Les tables 022cad34 et 022c9ad0 disposent de leurs 234 et 104 fournisseurs
+dans l’archive. La couverture des symboles ne garantit ni la compatibilité
+des structures ni l’exécution des effets. Les modules suivants ont été
+exercés sous Linux et Wine avec les ressources EUR privées.
+
+* Le lecteur de scripts commun traite les sept types. Les types 4 et 5
+  sont couverts par des cas isolés, absents du corpus des 81 scripts.
+  Le curseur animé parcourt 192 mises à jour sur deux moteurs.
+  Les deux instantanés de 228 champs correspondent à la référence après
+  quatre transferts sur neuf. Les entrées d’ouverture sont en partie
+  capturées. La chronologie réelle et les pixels restent à contrôler.
+* Le gestionnaire des voix utilise les 205 entrées de ds_data_hed.sdat.
+  Le test observe les appels au pilote, les répétitions, les échecs de
+  chargement, les fondus et les pistes différées. Le pilote de lecture
+  reste à intégrer. Une demande sans pilote initialisé arrête le programme.
+  La valeur de retour entière identifie une voix par son indice plus un.
+* Le clavier partage le curseur des commandes tactiles et la table EUR
+  de déplacements. Les tests parcourent les deux mains, les passages
+  entre joueurs, les mains vides et les 49 terrains dans les quatre
+  dispositions. Le test de rotation compare les lignes du fond entre
+  dispositions. Il ne fournit pas de référence indépendante des pixels.
+* Les contrôles utilisent les onze fichiers de boutons, neuf pas de zoom
+  et le cache de libellés. Le dessin des résultats lit la sauvegarde
+  et les tables de niveaux pour trois modes de liaison et seize partenaires
+  ou aucun. Le bandeau d’état traite les 1 460 noms français, huit
+  défilements et huit libellés de piles. Le code de 022ab3e4 conserve
+  ses branches et sépare le break final pour lever le diagnostic GCC.
+
+Les sept séquences de référence du parcours mixte restent datées de
+a33c25e6d. Aucune nouvelle exécution de ce parcours avec transformation
+de sources au build. Le premier tour jouable et l’attaque par les entrées
+du jeu restent à établir.
