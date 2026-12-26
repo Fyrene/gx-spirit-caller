@@ -92,7 +92,7 @@ enc_main += func_ov002_02275938.legacy_sp3 func_ov002_02275a14 func_ov002_022a82
 enc_main += func_ov002_022ae9c0 ov002_021ca2c8 ov002_022a82c4
 
 enc_defs += -DTouch_IsPressed=func_02006164 -DTouch_GetPoint=func_02006110 -DTouch_GetStartPoint=func_0200612c -DTouch_IsHeld=func_02006194 -DTouch_IsReleased=func_0200617c
-enc_main += Touch_IsPressedTwice CardText_GetState CardText_HasMore ov002_02259834
+enc_main += Touch_IsPressedTwice ov002_02259834
 enc_main += func_ov002_0229dd0c func_ov002_0229e010 func_ov002_022a16b0
 enc_main += func_ov002_022a16fc func_ov002_022a1784 func_ov002_022a1890 func_ov002_022a7054
 enc_main += func_ov002_022a8454 func_ov002_022a86ec func_ov002_022ae284 func_ov002_022ae414

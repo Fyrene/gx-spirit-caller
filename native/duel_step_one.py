@@ -1,9 +1,6 @@
 """Bind the verified start of step one. Never signal step completion until
 the full function, including gameplay initialization, has run."""
 def generate(main,ov,out,once,regs):
-    init=(main/'CardText_Init.c').read_text()
-    init=once(init,'extern State gCardText;', 'State gCardText;\n_Static_assert(sizeof(State)==0x70,"card text storage");')
-    (out/'duel-card-text.c').write_text(init)
     s=regs((main/'CardText_SetVisible.c').read_text(),[0]*3+[0x1000]*3)
     s=s.replace('extern int Layer_Get','extern void *Layer_Get').replace('extern void *Layer_GetPlaneBit','extern int Layer_GetPlaneBit')
     s=once(s,'if (!gCardText.active) return;', 'if (!gCardText.active) return; if (!active) __builtin_trap();')

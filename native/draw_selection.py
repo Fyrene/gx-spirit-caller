@@ -128,7 +128,6 @@ def controls():
     s=once(s,'extern Table data_020bea2c;', 'static const Table data_020bea2c={'+table+'}};')
     s=s.replace('extern int Layer_GetMap','extern unsigned char *func_0201d4b4').replace('Layer_GetMap(', 'func_0201d4b4(')
     emit('animation',s)
-    emit('page',once((main/'CardText_TurnPage.c').read_text(),'CardText_StartPage(1);',fail('next page')))
 
 if __name__=='__main__':
     import sys
