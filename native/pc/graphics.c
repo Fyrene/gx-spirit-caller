@@ -1,4 +1,5 @@
 #include "graphics.h"
+#include "script_request.h"
 #include "card.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -102,4 +103,16 @@ int GraphicsLoad_Run(BackgroundLoad *load) {
         abort();
     }
     return 0;
+}
+
+void pc_upload_request(PcRequestTarget *target, void *file) {
+    BackgroundLoad b;
+    GraphicsLoad_Init(&b);
+    b.file = file;
+    b.tileOffset = target->a;
+    b.paletteOffset = target->b;
+    b.layer = target->mode;
+    b.useExtendedPalette = target->flag;
+    GraphicsLoad_Run(&b);
+    target->pad12 = b.unk12;
 }

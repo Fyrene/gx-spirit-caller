@@ -63,7 +63,8 @@ static int check_duel_entry(const char *path) {
                     bad < front->length ? front->words[bad] : 0);
             return 1;
         }
-        if (i == 500 || i == 800 || i == 1500 || i == 2400 || i == 2715 || i == 2800) {
+        int snapshot = i == 500 || i == 800 || i == 1500 || i == 2400 || i == 2715 || i == 2800;
+        if (snapshot || getenv("GX_ALL_3D")) {
             static PcSurface surface;
             if (!pc_render_geometry(&surface, front, memory, &bad)) {
                 fprintf(stderr, "raster tick %d word %zu\n", i, bad);
@@ -71,7 +72,7 @@ static int check_duel_entry(const char *path) {
             }
             unsigned pixels = 0, sum = 2166136261u;
             FILE *file = NULL;
-            if (getenv("GX_DUMP_3D")) {
+            if (snapshot && getenv("GX_DUMP_3D")) {
                 char name[48];
                 snprintf(name, sizeof name, "duel-3d-%04d.ppm", i);
                 file = fopen(name, "wb");
@@ -130,11 +131,12 @@ static int check_duel_entry(const char *path) {
         if (hit && !resolved && duel->battleStep == 1 && duel->selectionKind == 3 &&
             duel->selectionActive)
             resolved = i;
+        LoadQueue_Run(1);
         pc_vblank();
         gSharedState.frame++;
         pc_move_resident_textures();
         int n = 0;
-        while (func_02010b08() || func_0200c594())
+        while (func_02010b08() || func_0200c594() || LoadQueue_Run(2))
             CHECK(++n < 512);
     }
     printf("triangles %u quads %u clip %08x\n", stats.count[0], stats.count[1], stats.hash);

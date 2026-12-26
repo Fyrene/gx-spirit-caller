@@ -131,6 +131,10 @@ int func_02022580(int i)
 }
 
 #ifdef GX_DIRECT
+int LoadQueue_Run(int mode)
+{
+    return pc_load_queue(&gScriptShared.queue, mode);
+}
 /* Rand_Next (0202250c) uses the script seed, separate from Ov002_Random. */
 int Rand_Next(void)
 {

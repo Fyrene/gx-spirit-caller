@@ -246,6 +246,9 @@ frame_units += sprite_palette sprite_data data/data_020c6958
 frame_units += cell_player sprite_draw SequenceEdgeHandle_.legacy_sp3 NNS_G2dResetAnimCtrlState.legacy func_020a6d48 Layer_GetSpriteLayer
 frame_units += sprite_update
 frame_units += board_start func_0201ab80 Story_GetPart Texture_Load
+frame_units += load_queue data/data_020c689c data/data_020c68a8 data/data_020c68b4
+frame_units += data/data_020c68c0 data/data_020c6ab4 data/data_020c6ac8 data/data_020c6b74
+
 frame_units += menu/actions func_ov002_022ae374
 frame_units += message/views Array_FindSorted func_0202bcb0 data/data_020c9690 data/data_020c8e80
 frame_units += data/data_020c7ac0 data/data_020c7ac4
