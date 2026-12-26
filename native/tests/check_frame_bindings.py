@@ -79,3 +79,19 @@ for label, fn, pos in [('TARGET','Target',0x0225bce8), ('TRIBUTE','Tribute',0x02
         overlay.refs.get(pos)!=value or word(overlay.data,pos-overlay.base)!=value):
         raise ValueError((label,hex(pos),hex(value)))
 print('EUR battle and AI dispatch 25/25, attack filters 2/2')
+
+for start, count in [(0x022c8ff0,4), (0x022c9010,5)]:
+    name = f'data_ov002_{start:08x}'
+    source = Path(f'pc/battle/{name}.c').read_text()
+    entries = re.findall(r'\{\s*(0x[0-9a-f]+),\s*(\w+)\s*\}',source)
+    if len(entries)!=count:
+        raise ValueError(name)
+    for i,(card,fn) in enumerate(entries):
+        pos = start+i*8
+        if fn=='use_func_ov002_0229110c':
+            fn='func_ov002_0229110c'
+        if (word(overlay.data,pos-overlay.base)!=int(card,16) or
+            word(overlay.data,pos+4-overlay.base)!=addresses[fn] or
+            overlay.refs.get(pos+4)!=addresses[fn]):
+            raise ValueError((name,i,card,fn))
+print('EUR short AI tables 9/9')

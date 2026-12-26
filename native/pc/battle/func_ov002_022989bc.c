@@ -1,6 +1,6 @@
 #include "ai.h"
 extern int data_ov002_022cd524[];
-extern const CardFunctionEntry data_ov002_022c9250[];
+extern const PcAiEntry data_ov002_022c9250[];
 
 extern int Ov002_CountFreeSpellZones(int);
 extern int func_ov002_021c9c48(int);

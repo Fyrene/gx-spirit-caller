@@ -4,7 +4,7 @@ struct D524 {
     int field_8;
 };
 
-extern const CardFunctionEntry data_ov002_022c9038[67];
+extern const PcAiEntry data_ov002_022c9038[67];
 extern struct D524 data_ov002_022cd524;
 
 extern int func_ov002_022979bc(int self, int x);
@@ -15,7 +15,7 @@ extern int func_ov002_022974bc(int self, int x);
 int func_ov002_02297b34(void) {
     int self = data_ov002_022cf16c.turnPlayer;
     unsigned int i;
-    const CardFunctionEntry *rec;
+    const PcAiEntry *rec;
 
     switch (data_ov002_022cd524.field_8) {
     case 0:

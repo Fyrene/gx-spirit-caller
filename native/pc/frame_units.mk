@@ -59,8 +59,8 @@ frame_units += battle/func_ov002_02297c80 battle/steps
 frame_units += battle/target Ov002_FilterAttackTarget
 frame_units += Ov002_FilterAttackTribute Ov002_RunBattleStep
 frame_units += func_ov002_02299c9c func_ov002_022592ec
-frame_units += func_ov002_02259324 data_ov002_022c8ff0
-frame_units += data_ov002_022c9010
+frame_units += func_ov002_02259324 battle/data_ov002_022c8ff0
+frame_units += battle/data_ov002_022c9010
 
 # Original helpers with complete provider chains
 frame_units += Ov002_CanDeclineAttackReplay Ov002_CanTributeForSummon Ov002_CancelAttackSelection
@@ -104,3 +104,41 @@ frame_units += Ov002_CountFaceUpMonstersWhere Ov002_ComputeBaseCardStats
 frame_units += func_ov002_021bd57c Card_GetDefence
 frame_units += Card_IsGadget Card_IsDestinyHero
 frame_units += Ov002_GetSlotBaseAttack.legacy_sp3 battle/Ov002_CountInGraveWhere
+
+# Battle snapshots and screen commands
+frame_units += battle/Ov002_SaveAttackChoices battle/Ov002_HaveBattleParticipantsChanged
+frame_units += Ov002_RecheckAttackChoices Ov002_AskYesNo screen_dispatch field_menu
+frame_units += battle/Ov002_ApplyBattleDamage Card_IsUnion Card_IsPlacedByEffectOnly func_0202effc
+
+# Damage and related commands
+frame_units += Ov002_CountMagicReflectorCounters Ov002_CountMonstersByFace Ov002_CountMonstersByPosition
+frame_units += Ov002_FindLastInGraveById func_ov002_021ae664 func_ov002_021afbc4
+frame_units += func_ov002_021afbd4 func_ov002_021b0c34 func_ov002_021b1254
+frame_units += func_ov002_021b2240 func_ov002_021b33b0 func_ov002_021b3958
+frame_units += func_ov002_021b39c4 func_ov002_021b9e48 func_ov002_021bb65c
+frame_units += func_ov002_021bb7b0 func_ov002_021cb0ac func_ov002_021cb270
+frame_units += func_ov002_021d0028 func_ov002_021d15b0 func_ov002_021d1690
+frame_units += func_ov002_021d1888 func_ov002_021d1ce8 func_ov002_021d22c8
+frame_units += func_ov002_021d2a18 func_ov002_021d2d18 func_ov002_021d30c8
+frame_units += func_ov002_021d3420 func_ov002_021d35fc func_ov002_021fdd9c
+frame_units += func_ov002_0226e46c func_ov002_022812ac func_ov002_0229e0bc
+frame_units += func_ov002_0229e64c func_ov002_0229ed30 func_ov002_022a63d0
+frame_units += func_ov002_022a68ec func_ov002_022b3720 func_ov002_022b3760
+frame_units += func_ov002_022b809c battle/func_ov002_021aa558 battle/func_ov002_021aba60
+frame_units += battle/func_ov002_021b0bdc battle/Ov002_GetCardWordByCopy func_ov002_021ab864
+frame_units += func_ov002_021ae3f0 battle/func_ov002_021ab874 func_ov002_022a6480
+frame_units += func_ov002_022a6500 func_ov002_022a6860
+
+# Movement filters
+frame_units += battle/func_ov002_021fe3d4 battle/Ov002_SetSlotEffectsDisabled
+frame_units += battle/Ov002_CanMoveSlotByEffect battle/Ov002_FilterMovableSlots
+frame_units += battle/Ov002_MoveSlotsByEffect Ov002_HasPiercingDamage
+frame_units += Ov002_CountActiveMonstersWithFlag18Of Ov002_GetSlotCardIdBeforeAliases
+frame_units += func_ov002_021c2568 func_0202f46c
+frame_units += func_ov002_021aa4a0 Ov002_CountInHandByType
+frame_units += Ov002_QueueSlotDeparture battle/Ov002_MarkLeavingSlots
+
+# Typed callbacks for the two short AI tables
+frame_units += battle/func_ov002_02291810 ov002_0229110c
+frame_units += battle/Ov002_AiUsesBeastSoulSwap battle/Ov002_AiUsesWildNaturesRelease
+frame_units += battle/Ov002_AiUsesSpiritualEarthArtKurogane battle/Ov002_AiUsesDeFusion

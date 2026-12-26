@@ -1,12 +1,5 @@
 #include "ai.h"
-typedef unsigned short u16;
-typedef struct {
-    u16 id;
-    u16 side:1, zone:5, tag:6, mode:2, flip:1, rest:1;
-    u16 pad4:6, code:9, pad5:1;
-    char pad[14];
-    unsigned int value;
-} Card;
+typedef PcAiCard Card;
 struct Card97050 { unsigned short id; unsigned short player:1, unused:11, state:2, rest:2; };
 _Static_assert(sizeof(Card) == 24, "AI card");
 extern int func_0203158c(int x);
@@ -17,7 +10,7 @@ extern int func_ov002_021fc3e8(Card *self, Card *other);
 extern void func_ov002_02259774(int bit0, int val5, int val8, int flag);
 extern int func_ov002_022819d4(int arg0);
 extern int func_ov002_02297050(struct Card97050 *card);
-int func_ov002_02297158(int player, const CardFunctionEntry *rec) {
+int func_ov002_02297158(int player, const PcAiEntry *rec) {
     int (*handler)(Card *, Card *) = rec->function;
     int id = rec->card;
     int j;

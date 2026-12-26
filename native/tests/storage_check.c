@@ -10,6 +10,10 @@
 #include "command_queue.h"
 #include "target_filter.h"
 #include "battle/target.h"
+#include "battle/snapshot.h"
+void func_ov002_021ab874(Ov002BattleCard *, Ov002BattleCard *, int);
+void func_ov002_021b0bdc(int,int);
+int func_ov002_021b0b0c(int);
 #include "duel_card_tables.h"
 int Ov002_CountAttackTargets(int, int);
 int Ov002_CountInGraveWhere(int, int (*)(int));
@@ -123,6 +127,47 @@ int check_duel_storage(void) {
         VERIFY(target(1-player,1,2)==0x800 && Ov002_CountAttackTargets(player,0)==1);
         VERIFY(!tribute(player,0,0) && tribute(player,0,1)==0x800);
         VERIFY(!tribute(1-player,0,3));
+        b->other=1-player;
+        b->otherSlot=3;
+        own->slots[0].card.index=5;
+        own->slots[0].card.player=player;
+        other->slots[3].card.index=11;
+        other->slots[3].card.player=1-player;
+        d->records[23-player].count=3;
+        VERIFY((unsigned char *)&gOv002_AttackSnapshot==(unsigned char *)b+0xec);
+        Ov002_SaveAttackChoices(&gOv002_AttackSnapshot);
+        VERIFY(gOv002_AttackSnapshot.attacker==10u+player);
+        VERIFY(gOv002_AttackSnapshot.copies[3]==23u-player);
+        VERIFY(gOv002_AttackSnapshot.counts[3]==3);
+        VERIFY(!Ov002_HaveBattleParticipantsChanged());
+        d->records[23-player].count=1;
+        VERIFY(Ov002_HaveBattleParticipantsChanged());
+        b->direct=1;
+        VERIFY(!Ov002_HaveBattleParticipantsChanged());
+        own->slots[0].card.index++;
+        VERIFY(Ov002_HaveBattleParticipantsChanged());
+        memset(b,0,sizeof *b);
+        Ov002BattleCard *attacker=&b->sides[player], *defender=&b->sides[1-player];
+        attacker->player=player;
+        attacker->slot=2;
+        defender->player=1-player;
+        defender->slot=3;
+        func_ov002_021ab874(attacker,defender,700);
+        VERIFY(b->damage[0].source==player && b->damage[0].target==1-player);
+        VERIFY(b->damage[0].amount==700 && b->damage[0].targetSlot==3);
+        func_ov002_021ab874(attacker,NULL,400);
+        VERIFY(b->damage[1].amount==400 && b->damage[1].targetSlot==5);
+        VERIFY(b->damage[0].amount==700);
+        other->slots[11].chain=1;
+        d->nodes[1]=(Ov002Node){.pair=0x1930};
+        func_ov002_021ab874(attacker,defender,500);
+        VERIFY(b->damage[1].target==player && b->damage[1].targetSlot==2);
+        b->damage[0].amount=0;
+        defender->id=0x14a4;
+        other->slots[11].chain=0;
+        func_ov002_021ab874(attacker,defender,600);
+        VERIFY(b->damage[0].target==player && b->damage[0].targetSlot==2);
+        memset(b,0,sizeof *b);
         own->graveCount=3;
         own->grave[0].id=own->grave[2].id=4001;
         VERIFY(Ov002_CountInGraveWhere(player,is_test_card)==2);
@@ -137,6 +182,11 @@ int check_duel_storage(void) {
         VERIFY(Ov002_ClearFairyBoxLinks()==1);
         d->players[player].slots[5].card.id=0;
     }
+    func_ov002_021b0bdc(17,2);
+    func_ov002_021b0bdc(17,1);
+    VERIFY(func_ov002_021b0b0c(17)==2);
+    func_ov002_021b0bdc(17,3);
+    VERIFY(func_ov002_021b0b0c(17)==3);
     gCardData=saved;
     b->player=0;
     data_ov002_022cd73c[1]=0;

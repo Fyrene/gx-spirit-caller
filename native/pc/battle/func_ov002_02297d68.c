@@ -1,7 +1,7 @@
 #include "ai.h"
 typedef unsigned short u16;
 struct Node { u16 id; u16 owner:1; u16 slot:5; u16 category:6; u16 mode:2; u16 rest:2; u16 p4:6; u16 index:9; u16 last:1; u16 tail[7]; int f20; };
-extern const CardFunctionEntry data_ov002_022c9ad0[];
+extern const PcAiEntry data_ov002_022c9ad0[];
 extern int func_ov002_021afbc4(void);
 extern int func_ov002_021afbd4(int idx);
 extern int Ov002_FindInDeckById(int player,int arg1);
@@ -29,7 +29,7 @@ static inline int CountTargets(int player, int slot, int id, Ov002CardWord *entr
 int func_ov002_02297d68(int player) {
     Ov002Player *owner = &data_ov002_022cf16c.players[player & 1];
     unsigned i;
-    const CardFunctionEntry *rec = data_ov002_022c9ad0;
+    const PcAiEntry *rec = data_ov002_022c9ad0;
     for (i = 0; i < 0x114; i++, rec++)
         if (func_ov002_02297158(player, rec)) return 1;
     if (Ov002_ListCards(player, 0xfffe, 13)) {
