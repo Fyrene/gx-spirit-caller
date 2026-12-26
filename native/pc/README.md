@@ -328,6 +328,10 @@ des structures ou des signatures.
 | cbfc23263 | 2 679 | 73 |
 | a1e7df4cc | 2 680 | 67 |
 | 2935f457a | 2 685 | 61 |
+| b8670afb8 | 2 690 | 60 |
+| 87fa601ff | 2 691 | 56 |
+| 4ba016b26 | 2 699 | 55 |
+| 5a8093b36 | 2 699 | 55 |
 
 
 Le relevé initial de 174 comptait aussi les références au runtime.
@@ -561,6 +565,7 @@ ce répertoire. Depuis native avec MinGW-w64 et Wine, lancer
 
 ```sh
 python3 -B script_pack.py /chemin/vers/baserom_eur.nds
+python3 -B tests/archive_inventory.py /chemin/vers/baserom_eur.nds build/replay/native/build/archive-check.txt
 make -f pc.mk ROM=/chemin/vers/baserom_eur.nds test-resources test-resources-windows
 ```
 
@@ -607,9 +612,36 @@ hiérarchie des objets. Le rendu des pixels reste à vérifier.
 À cbfc23263, les tables de commandes et de gestion des objets exposent
 les dépendances individuelles de chaque gestionnaire. Cette mesure plus
 fine explique la hausse du nombre de symboles manquants.
-À 2935f457a la liaison de 0229a98c manque de 61 fournisseurs sur les deux
+À 5a8093b36 la liaison de 0229a98c manque de 55 fournisseurs sur les deux
 cibles. Depuis 7ded957a8, 159 des 186 absences initiales ont disparu et
-34 nouvelles sont apparues. La compilation directe produit pc-check.exe,
+28 nouvelles sont apparues. La compilation directe produit pc-check.exe,
 un exécutable de tests. Le jeu complet et le premier tour jouable restent
 à valider. Les sept séquences visuelles exactes sur chaque cible datent du
 parcours mixte de a33c25e6d, qui s’arrête avant la boucle de duel.
+
+
+### Caméra et modèles
+
+Les deux premières matrices de vue du script 0 correspondent aux 12
+mots des images 44 048 et 44 049 de la capture indépendante conservée
+dans build/models-oracle.log. Pour relire les mesures avec une ROM
+privée et la configuration de test de COMPARAISON.md, utiliser
+
+```sh
+python3 -Bu tests/meet_route.py "$ROM" --models >build/models-new.log
+grep -E '^view [0-9]+ [12] ' build/models-new.log
+```
+
+Le test direct ouvre la caméra avec 02023274, exécute le début du script
+et compare les matrices. Il ne reproduit ni le compteur de départ du jeu
+ni ses pixels. Les tests de mémoire couvrent les cinq zones de textures,
+les palettes et la libération différée. Les gestionnaires de mémoire
+de la caméra utilisent les mêmes objets que les tests gfd et g3.
+
+L’inventaire indépendant archive-check.txt contient les tailles et CRC
+des 918 fichiers de 362 archives. Si RESOURCE_DIR change, placer ce fichier
+dans le même répertoire que story-card.bin. Le test décode et libère
+362 modèles, puis vérifie les quatre lecteurs d’animations sur 261 YICA,
+74 YITA et 189 et 32 fichiers des deux variantes YIMA. Chaque animation
+passe une mise à jour Object3d_Update. Le test ne démontre pas encore
+le chargement par la commande 0x42 au sein du duel.
