@@ -69,6 +69,8 @@ def main():
     parser.add_argument('--ast',type=Path,default=Path('build/ast-review/inventory.tsv'))
     parser.add_argument('--out',type=Path,default=Path('build/global-audit'))
     parser.add_argument('--root',default='func_ov002_0229a98c')
+    parser.add_argument('--effects', action='store_true',
+                        help='Also project all callback identities in the four EUR effect tables')
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True,parents=True)
     sources, tags = history(args.raw)
@@ -81,6 +83,23 @@ def main():
             exports_by_obj[provider].add(name)
     risks, definitions = inventory(args.ast)
     pending = deque([(args.root,'-',0)])
+    if args.effects:
+        # Native identities alone create no relocations. Include pending roles
+        # in the offline workload estimate even before their dispatch is wired.
+        roles = ('resolve','fitsSlot','canActivate','start','choose')
+        callbacks = {role: set() for role in roles}
+        for suffix, size in [('be1ac',193),('bf3c4',224),('c08c4',477),('c357c',812)]:
+            path = OVERLAY / ('data_ov002_022'+suffix+'.c')
+            records = re.findall(r'\{ 0x[0-9a-f]+, (\w+), (\w+), (\w+), (\w+), (\w+) \}',path.read_text())
+            if len(records)!=size:
+                raise ValueError(path)
+            for record in records:
+                for role, name in zip(roles,record):
+                    if name!='0':
+                        callbacks[role].add(name)
+        for role,names in callbacks.items():
+            print(role,len(names),'exports only',len(names & direct.keys()))
+            pending.extend((name,role,1) for name in sorted(names))
     seen, blocked, rows = set(), set(), []
     while pending:
         symbol, parent, depth = pending.popleft()

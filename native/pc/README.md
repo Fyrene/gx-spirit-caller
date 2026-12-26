@@ -298,16 +298,17 @@ des structures ou des signatures.
 | eb100e686 | 1 258 | 164 |
 | 06744ddc0 | 1 461 | 189 |
 | b1ef2e508 | 1 487 | 168 |
+| 8bc9ef151 | 1 691 | 161 |
 
 Le relevé initial de 174 comptait aussi les références au runtime.
-À la dernière étape, nm relève 184 externes sur Linux et 185 sur PE.
-Les deux éditeurs de liens signalent les mêmes 168 absences du jeu.
+À la dernière étape, nm relève 177 externes sur Linux et 178 sur PE.
+Les deux éditeurs de liens signalent les mêmes 161 absences du jeu.
 Le démarrage CRT Windows réclame aussi WinMain. Les écarts concernent
-le moteur (78), l’affichage du duel (45), le stockage (14), les scripts
+le moteur (71), l’affichage du duel (45), le stockage (14), les scripts
 (8), les services (9), les graphismes (6), le texte (4) et le son (4).
 Le regroupement par préfixe est indicatif. Certaines fonctions de l’IA
-figurent dans la plage de l’affichage. Depuis 7ded957a8, 82 symboles
-ont été résolus et 64 autres sont devenus nécessaires.
+figurent dans la plage de l’affichage. Depuis 7ded957a8, 85 symboles
+ont été résolus et 60 autres sont devenus nécessaires.
 
 Les 81 gestionnaires Ov002_Command sont compilés. Le contrôle C couvre
 la copie par octets, les deux joueurs, les piles, le mélange, les compteurs,
@@ -325,8 +326,8 @@ Aucun tour jouable ni aucune attaque en partie ne sont validés.
 
 ### Combat et choix de cartes
 
-À b1ef2e508, l’archive de 1 536 objets contient 824 unités originales
-d’overlay, 87 de main, 623 du port C et deux objets de stockage.
+À 8bc9ef151, l’archive de 1 738 objets contient 831 unités originales
+d’overlay, 89 de main, 816 du port C et deux objets de stockage.
 Les tests C utilisent les mêmes objets. Ils exercent les filtres de
 cible et de sacrifice, le changement de copie ou de compteur, l’attaque
 directe dans le contrôle des participants, deux enregistrements de dégâts
@@ -350,7 +351,7 @@ pointeurs typés entre le lecteur d’éligibilité et le choix de l’action.
 ### Audit hors compilation
 
     python3 -B tests/ast/list_contracts.py
-    python3 -B tests/ast/closure.py --out build/post-summon
+    python3 -B tests/ast/closure.py --effects --out build/post-fits-all
 
 La première commande utilise Clang (LLVM_ROOT configurable). La seconde
 lit les deux inventaires COFF de build/raw34 et build/raw34/closure,
@@ -361,8 +362,8 @@ directes puis aux fournisseurs uniques. Elle exclut les routines du
 runtime reconnues. Les objets directs découverts par des chemins
 hypothétiques peuvent donc être plus nombreux que dans la liaison réelle.
 
-À b1ef2e508, cette projection atteint 1 520 objets directs, 2 449
-candidats dont 862 sans alerte recensée et 198 noms sans résolution
+À 8bc9ef151, cette projection atteint 1 722 objets directs, 2 234
+candidats dont 757 sans alerte recensée et 197 noms sans résolution
 unique. Le relevé trouve les 234 gestionnaires de listes et les 104
 de la table 022c9ad0. Les quatre tables de décision de l’IA totalisent
 192 gestionnaires distincts. Le lecteur 02297158 passe une carte et un
@@ -378,9 +379,20 @@ pas l’exécution des 192 gestionnaires dans un duel.
 Les quatre tables d’effets regroupent 1 706 enregistrements EUR de
 24 octets. Les cinq rôles demandent respectivement 608 résolutions,
 189 filtres, 500 contrôles d’activation, 125 débuts et 74 choix distincts.
-La recherche 02257464 et ses lecteurs doivent partager les mêmes champs
-sur x64. Les entiers du second argument de plusieurs gestionnaires
-restent à distinguer des pointeurs de carte avant leur raccordement.
+Le contrôle compare les cartes et les cinq rôles aux mots et aux
+relocalisations EUR. Les identifiants du catalogue sont propres au
+processus et ne doivent jamais être sérialisés. Seule la colonne des
+filtres a une table de fonctions. L’option --effects inclut aussi les
+autres rôles dans la projection. Sans elle, les 816 candidats visibles
+sous-estiment les dépendances des effets qui restent à raccorder.
+
+Les deux cibles exercent la recherche 02257464 dans les quatre tables,
+le sous-type 0x23, les bornes, les masques des deux joueurs, l’exclusion
+d’une cible et le contrôle d’une carte avec et sans effet de type 1.
+Le test de masque appelle directement 021f198c. La liaison globale
+de Ov002_EffectFitsSlot attend encore 021b59b0, Ov002_CanActivateEffect,
+gCardData et Link_Send. La suite Linux passe aussi avec les contrôles
+AddressSanitizer et UndefinedBehaviorSanitizer dans la copie de travail.
 
 ### Essai de migration hors compilation
 
