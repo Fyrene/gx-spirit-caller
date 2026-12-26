@@ -43,6 +43,7 @@ def audit(target, names, chain):
     selected = {str(base/'resolve'/(name+'.o')) for name in names}
     support = """
     Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
+    links/destroy_slot Ov002_TryDestroySlot func_ov002_0220e518
     Ov002_QueueMoveCopyGraveToDeck Ov002_QueueRemoveFromPlayByDeckCopy
     Ov002_QueueShowTargetAtDeckTop Ov002_QueueSwapSlots
     func_ov002_021ae680 func_ov002_021d8840 func_ov002_0226af94 func_ov002_0226aff0

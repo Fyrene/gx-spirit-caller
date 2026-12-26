@@ -75,6 +75,7 @@ frame_units += links/summon links/activation_ai func_ov002_0227adb8
 frame_units += links/trigger_actions links/Ov002_ResolveCounterCleaner links/Ov002_ResolveEternalDread
 frame_units += links/Ov002_ResolveFeatherShot links/func_ov002_0221af10 links/func_ov002_02227ce8
 frame_units += links/destroy
+frame_units += links/destroy_slot Ov002_TryDestroySlot func_ov002_0220e518
 frame_units += $(patsubst pc/%.c,%,$(wildcard pc/resolve/*.c))
 frame_units += Ov002_FlipCardByEffect Ov002_QueueFlipCardDisplay Ov002_QueueFlipDeckTopDisplay
 frame_units += Ov002_QueueMoveCopyGraveToDeck Ov002_QueueRemoveFromPlayByDeckCopy

@@ -1295,7 +1295,18 @@ Deux autres fonctions indiquent explicitement le premier argument ignoré.
 Les tests resolver_chain.inc contrôlent notamment la modification du
 maillon précédent et la désactivation de la case avant la commande 0x43.
 
-Les 200 résolveurs enregistrés sur 608 sont un décompte du dispatch.
+Le septième lot ajoute 33 résolveurs pour 75 entrées. Dix unités sont
+incluses sans modification. Pour les 23 autres, les corrections de type
+préparées avec Coccinelle conservent les adresses des déclencheurs et
+les masques de cases de 32 bits. Les sources C sont versionnées.
+Le contrôle de cible 0220e518 et Ov002_TryDestroySlot utilisent le C
+original. Ov002_DestroySlot conserve le pointeur hôte au lieu de le
+réduire à un entier. Les tests resolver_slots.inc vérifient entre autres
+le refus de détruire 1645, la sélection du combattant adverse, le gain
+de 1 000 PV pour Soul Taker et la défausse des deux cartes du dessus
+du deck adverse pour Assault on GHQ.
+
+Les 233 résolveurs enregistrés sur 608 sont un décompte du dispatch.
 Chaque cas testé couvre une branche et deux camps. Les autres branches
 et les choix d’activation sont à vérifier séparément.
 Pour rejouer les contrôles depuis native après
