@@ -57,12 +57,16 @@ int main(int argc, char **argv) {
         return 2;
     int extended = getenv("GX_TEST_RECRUIT") != NULL;
     int defeat = getenv("GX_TEST_DEFEAT") != NULL;
-    int request = getenv("GX_TEST_JANKEN") != NULL;
+    int resume_game = getenv("GX_TEST_CONTINUE") != NULL;
+    int request = resume_game || getenv("GX_TEST_JANKEN") != NULL;
+    if (resume_game && (!getenv("GX_WINDOW_TRACE") || !getenv("GX_MAP_KEYS") ||
+                        getenv("GX_CONTINUE_KEYS") || strncmp(argv[5], "--title-test=", 13)))
+        return 2;
     if (defeat + extended + request > 1)
         return 2;
     /* The map input comes from the private test recording. The child
      * still receives only window messages, including held directions. */
-    unsigned map[2048], frames = 0;
+    unsigned map[8192], frames = 0;
     if (getenv("GX_MAP_KEYS")) {
         FILE *stream = fopen(getenv("GX_MAP_KEYS"), "r");
         if (!stream || !request)
@@ -74,6 +78,7 @@ int main(int argc, char **argv) {
             switch (button) {
             case 0: map[frames++] = 0; break;
             case 1: map[frames++] = 'Z'; break;
+            case 2: map[frames++] = 'X'; break;
             case 16: map[frames++] = VK_RIGHT; break;
             case 32: map[frames++] = VK_LEFT; break;
             case 64: map[frames++] = VK_UP; break;
@@ -100,7 +105,8 @@ int main(int argc, char **argv) {
     char cmd[4096];
     int n = snprintf(cmd, sizeof cmd, "\"%s\" \"%s\" \"%s\" \"%s\" \"%s\" %u", argv[1], argv[2],
                      argv[3], argv[4], argv[5],
-                     stop       ? stop + 600 + board_offset
+                     resume_game ? frames
+                     : stop     ? stop + 600 + board_offset
                      : request  ? 4300u + board_offset
                      : defeat   ? 16500u
                      : extended ? 8600u
@@ -111,7 +117,7 @@ int main(int argc, char **argv) {
     /* The trace child waits only for completion of this frame's posts.
      * Its keyboard state still comes exclusively from window messages. */
     HANDLE ack = NULL;
-    if (stop) {
+    if (stop || resume_game) {
         ack = CreateEventA(&security, FALSE, FALSE, NULL);
         char value[32];
         if (!ack || snprintf(value, sizeof value, "%llu", (unsigned long long)(UINT_PTR)ack) < 1 ||
@@ -155,6 +161,7 @@ int main(int argc, char **argv) {
     if (stop) limit = recorded_count;
     unsigned finished = 0, handoff = 0;
     unsigned opening = 0;
+    unsigned last = 0, player_turn = 0, mismatches = 0;
     int outcome = 0;
 
     int lost = 0, recruited = 0, returned = 0;
@@ -186,6 +193,28 @@ int main(int argc, char **argv) {
         if (sscanf(line, "handoff %u", &handoff) == 1)
             continue;
         unsigned tick, keys, turn, side, phase, hand, a, b, battle, action;
+        if (resume_game) {
+            /* Include the initialization tick even without a new display. */
+            if (sscanf(line, "opening %u keys %u", &tick, &keys) != 2 &&
+                sscanf(line, "tick %u keys %u turn %u side %u", &tick, &keys, &turn, &side) != 4)
+                continue;
+            if (tick != last + 1 || tick > frames) return 9;
+            unsigned observed = keys == 1 ? 'Z' : keys == 2 ? 'X' : keys == 16 ? VK_RIGHT :
+                                keys == 32 ? VK_LEFT : keys == 64 ? VK_UP :
+                                keys == 128 ? VK_DOWN : keys ? 0xffff : 0;
+            if (map[tick - 1] != observed) ++mismatches;
+            last = tick;
+            if (!strncmp(line, "tick ", 5) && turn == 1 && side == 0 && !player_turn)
+                player_turn = tick;
+            unsigned next = tick < frames ? map[tick] : 0;
+            if (down != next) {
+                if (down && !post(&t, WM_KEYUP, down)) return 6;
+                if (next && !post(&t, WM_KEYDOWN, next)) return 7;
+                down = next;
+            }
+            if (!SetEvent(ack)) return 9;
+            continue;
+        }
         if (request && sscanf(line, "opening %u keys %u", &tick, &keys) == 2) {
             if (tick < frames) {
                 unsigned next = map[tick];
@@ -276,6 +305,11 @@ int main(int argc, char **argv) {
     if (WaitForSingleObject(child.hProcess, 10000) == WAIT_OBJECT_0)
         GetExitCodeProcess(child.hProcess, &code);
     CloseHandle(child.hProcess);
+    if (resume_game) {
+        printf("Continue exit %lu frames %u mismatches %u player turn %u\n",
+               code, last, mismatches, player_turn);
+        return code || last != frames || mismatches || !player_turn || down;
+    }
     printf("window exit %lu pulses %zu summon %d AI %d return %d combat %d resume %d\n", code, at,
            summon, ai, back, hit, resume);
     if (request && opening != 5)

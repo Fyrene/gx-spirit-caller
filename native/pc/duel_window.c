@@ -153,6 +153,14 @@ static HWND create_window(void) {
                          style | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left,
                          rect.bottom - rect.top, NULL, NULL, instance, NULL);
 }
+static int trace_opening(HANDLE ack, unsigned frame, unsigned keys) {
+    printf("opening %u keys %u step %u\n", frame, keys, pc_duel_stage());
+    fflush(stdout);
+    if (!ack || WaitForSingleObject(ack, 10000) == WAIT_OBJECT_0)
+        return 1;
+    fputs("Opening trace acknowledgement failed\n", stderr);
+    return 0;
+}
 int main(int argc, char **argv) {
     const char *target = getenv("GX_TEST_BACKUP_NEW");
     const char *resume = argc >= 5 && !strncmp(argv[4], "--resume-test=", 14) ? argv[4] + 14 : NULL;
@@ -249,8 +257,15 @@ int main(int argc, char **argv) {
         int finished = pc_duel_step(keys, touched, tx, ty);
         /* The two synchronous board initializers produce no display list.
          * Keep the latched image until the first actual board update. */
-        if (stage < 3 && pc_duel_stage() == 3)
+        if (stage < 3 && pc_duel_stage() == 3) {
+            /* The title replay still needs to release this tick's keys.
+             * No extra display, update, sound tick or VBlank here. */
+            if (title && trace && !trace_opening(ack, frame, keys)) {
+                quit = 2;
+                break;
+            }
             continue;
+        }
         if (pc_result_ready()) {
             if (limit) {
                 printf("handoff %u\n", frame);
@@ -283,10 +298,7 @@ int main(int argc, char **argv) {
             break;
         }
         if (limit && pc_duel_stage() < 3) {
-            printf("opening %u keys %u step %u\n", frame, keys, pc_duel_stage());
-            fflush(stdout);
-            if (ack && WaitForSingleObject(ack, 10000) != WAIT_OBJECT_0) {
-                fputs("Opening trace acknowledgement failed\n", stderr);
+            if (!trace_opening(ack, frame, keys)) {
                 quit = 2;
                 break;
             }

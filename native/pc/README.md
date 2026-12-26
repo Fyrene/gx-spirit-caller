@@ -68,6 +68,27 @@ invité local, puis recharge chaque fichier sur les deux cibles et sort
 du dortoir. Cette comparaison utilise les entrées de la boucle C sans
 fenêtre. La comparaison indépendante EUR depuis West reste séparée.
 
+Pour reprendre cette sauvegarde et affronter le duelliste 70, lancer
+depuis native avec les mêmes variables. Le dernier test commande
+uniquement la fenêtre qu'il a créée. Les fichiers de destination
+doivent être neufs.
+
+```sh
+make -j3 -f pc.mk build/direct/win64/window-keys.exe build/direct/win64/gx-duel.exe
+cd build
+python3 -B ../tests/resume_encounter.py "$ROM" rencontre essai/host.bin
+GX_TEST_BACKUP_NEW=rencontre/window.bin GX_TEST_CONTINUE=1 GX_MAP_KEYS=rencontre/keys.txt GX_WINDOW_TRACE=1 wine direct/win64/window-keys.exe 'direct\win64\gx-duel.exe' "Z:$ROM" duel-records.bin pc-scripts.bin --title-test=essai/host.bin >rencontre/window.log
+python3 -B ../tests/compare_encounter.py rencontre rencontre/window.log rencontre/window.bin
+```
+
+Le test suit 7 228 entrées, dont sept avant le premier tick du titre.
+Le plateau reçoit 5 000 mises à jour. La trace d'initialisation inclut
+la lecture du clavier sans présenter une image supplémentaire. Le
+comparateur vérifie les touches, les tours, les phases, les PV et les
+emplacements centraux aux mêmes instants que la boucle sans fenêtre.
+La carte 4390 attaque la 4106. La cible quitte le terrain et le joueur
+atteint la deuxième phase principale. La référence de ce test est la
+boucle native sous Linux. Il reste à comparer ce duel à la DS.
 
 Le comparateur accepte aussi title et skip. Les deux exécutables lisent
 les mêmes entrées de compare.py. L'entrée en scène est à -7, la première
