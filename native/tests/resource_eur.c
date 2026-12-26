@@ -1569,6 +1569,10 @@ int main(int argc, char **argv) {
         }
     }
     gSave.language = 3;
+    if (getenv("GX_TEST_DECKS")) {
+        extern int exercise_decks(const char *);
+        CHECK(exercise_decks(getenv("GX_TEST_DECKS")));
+    }
     PcLifeHud display = {.visible = 1, .character = {1, 2}, .second = 3};
     Layer_SetSpriteMapping(4, 2);
     Layer_SetSpriteMapping(9, 2);
