@@ -189,7 +189,7 @@ int main(int argc, char **argv) {
     unsigned board_tick = 0;
     int reported = 0;
     MSG msg;
-    while (!quit) {
+    while (!quit && (!limit || frame < limit)) {
         while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
             DispatchMessageA(&msg);
@@ -281,8 +281,6 @@ int main(int argc, char **argv) {
             reported = 1;
             fflush(stdout);
         }
-        if (frame == limit)
-            break;
     }
     if (ack) CloseHandle(ack);
     DestroyWindow(win);
