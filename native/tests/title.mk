@@ -425,3 +425,9 @@ review-ai_stats: $(OUT)/host/review-ai_stats $(OUT)/win64/review-ai_stats.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-ai_stats.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-ai_stats
+$(eval $(call review_trace,scores))
+.PHONY: review-scores
+review-scores: $(OUT)/host/review-scores $(OUT)/win64/review-scores.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-scores.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-scores

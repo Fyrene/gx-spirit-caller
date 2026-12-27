@@ -807,15 +807,11 @@ overlay002	0x0228c1d0	func_ov002_0228c1d0	1	original	type	identifier
 overlay002	0x0228c330	func_ov002_0228c330	1	original	type	type
 overlay002	0x0228c3d4	func_ov002_0228c3d4	1	original	storage	storage
 overlay002	0x0228c460	func_ov002_0228c460	1	original	storage	storage
-overlay002	0x0228c81c	func_ov002_0228c81c	1	original	site-or-order	site-or-order
 overlay002	0x0228c9bc	func_ov002_0228c9bc	1	original	identifier	identifier
-overlay002	0x0228dabc	func_ov002_0228dabc	2	parameters	storage	storage
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
 overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier
 overlay002	0x0228dda8	func_ov002_0228dda8	2	parameters	storage	storage
 overlay002	0x0228dde0	func_ov002_0228dde0	2	parameters	conversion	conversion
-overlay002	0x0228de34	func_ov002_0228de34	2	parameters	flow	flow
-overlay002	0x0228deac	func_ov002_0228deac	2	parameters	conversion	conversion
 overlay002	0x0228fa1c	func_ov002_0228fa1c	1	original	storage	storage
 overlay002	0x02291810	func_ov002_02291810	2	unused	member	member
 overlay002	0x022930ec	func_ov002_022930ec	3	unused+trigger-pointer	unused	unused

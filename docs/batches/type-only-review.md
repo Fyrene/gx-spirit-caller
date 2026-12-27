@@ -932,3 +932,18 @@ turn fields and opponent life. 0228df3c passes the same record to
 closed. Recounted on the EUR source. Controls reject changed offsets,
 used locals and changed providers. Cumulative 245 dual builds, 126
 identical, 119 different. This establishes the callers only.
+
+### AI scoring and slot exclusions
+
+- ai-score: review-scores compares 40960 hand reads (80 slots and
+  256 copies per player), 200 battle scores including card 139c,
+  96 maxima and 30 actual list counts for zero to two matching
+  copies. At 0228de4c ARM calls CountListableCards with literal 198e
+  then returns r0 directly despite the reconstructed void signature.
+  At 0228dec4 ARM loads a four-byte hand record and extracts the
+  eight-bit copy index and bit 13. At 0228c840 the register shift
+  excludes a zone. For skip -1 the low shift byte is 255 or 15,
+  neither touches a legal monster slot on the requested side.
+  Compare 768 real choices, perspective and post-shuffle seed to
+  the direct selector on Linux and Wine. Fixed seeds here are
+  test inputs only. No campaign timing inference.
