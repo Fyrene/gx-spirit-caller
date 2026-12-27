@@ -195,3 +195,15 @@ main_pc += $(creation_units) $(keyboard_units)
 creation_objects = $(foreach t,host win64,$(addprefix $(OUT)/$(t)/,$(addsuffix .o,$(1))))
 $(call creation_objects,$(keyboard_units)): CPPFLAGS += -iquote ../include -include game/ov005_local.h -include pc/display_regs.h
 $(call creation_objects,$(creation_units)): CPPFLAGS += -iquote pc/creation -include pc/creation/game/ov014_core.h -include pc/display_regs.h
+
+tree_units := list/owner Ov005_ClearTree Ov005_SetTreeFile Ov005_LoadTree Ov005_MakeFlatTree
+tree_units += Ov005_FreeTree Ov005_GetTreeItemCount Ov005_SetItemValue Ov005_GetItemGroup
+tree_units += Ov005_GetItemValue Ov005_GetItemParent Ov005_GetItemState Ov005_SetItemState
+tree_units += Ov005_ClearItemState Ov005_CountShownItems Ov005_GetFirstChild Ov005_GetNextChild Ov005_GetChildCount
+tree_units += gOv005_TreeList list/Ov005_InitTreeList list/Ov005_GetRowHeight Ov005_FreeTreeList
+tree_units += Ov005_ClearTreeListPage Ov005_ClearLines Ov005_ClearLinesWrapped Ov005_ForgetDrawnRows
+tree_units += Ov005_ReadTreeRows Ov005_WriteTreeListMap Ov005_GetVisibleRowCount Ov005_FindItemRow
+tree_units += Ov005_SetTreeListPosition Ov005_GetTreeListPosition Ov005_GetItemInRow Ov005_SetTouchCallback
+tree_units += Ov005_ScrollTreeListDown Ov005_ScrollTreeListUp Ov005_SendTreeListScroll
+main_pc += $(tree_units)
+$(call creation_objects,$(tree_units)): CPPFLAGS += -iquote pc/list -include game/ov005_local.h -include pc/display_regs.h

@@ -41,3 +41,12 @@ $(OUT)/host/academy-test: tests/academy.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/academy-test.exe: tests/academy.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: tree-test
+tree-test: $(OUT)/host/tree-test $(OUT)/win64/tree-test.exe
+	cd build && "$(abspath $(OUT)/host/tree-test)" "$(abspath $(ROM))"
+	cd build && $(WINE) "$(abspath $(OUT)/win64/tree-test.exe)" "Z:$(abspath $(ROM))"
+$(OUT)/host/tree-test: tests/tree.c $(OUT)/host/libgxpc.a
+	$(CC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/tree-test.exe: tests/tree.c $(OUT)/win64/libgxpc.a
+	$(WINCC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
