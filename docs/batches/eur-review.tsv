@@ -1002,10 +1002,10 @@ func_02029624	main	src/main/func_02029624.c	native/pc/sprite_image.c	other	guard
 func_020296b8	main	src/main/func_020296b8.c	native/pc/sprite_image.c	other	layout-or-index	unproven	pending
 func_020296cc	main	src/main/func_020296cc.c	native/pc/cell_player.c	other	possible-mmio	unproven	pending
 func_020298f8	main	src/main/func_020298f8.c	native/pc/script_sprite.c	other	control	unproven	pending
-func_020299c4	main	src/main/func_020299c4.c	native/pc/cell_player.c	other	control	unproven	pending
+func_020299c4	main	src/main/func_020299c4.c	native/pc/cell_player.c	other	control	justified	track-control
 func_02029a88	main	src/main/func_02029a88.c	native/pc/cell_player.c	other	control	unproven	pending
-func_02029b6c	main	src/main/func_02029b6c.c	native/pc/cell_player.c	other	guard	unproven	pending
-func_02029c30	main	src/main/func_02029c30.c	native/pc/cell_player.c	reviewed	guard	unproven	pending
+func_02029b6c	main	src/main/func_02029b6c.c	native/pc/cell_player.c	other	guard	justified	track-control
+func_02029c30	main	src/main/func_02029c30.c	native/pc/cell_player.c	reviewed	guard	justified	track-control
 func_02029c80	main	src/main/func_02029c80.c	native/pc/sprite_palette.c	other	control	unproven	pending
 func_02029d40	main	src/main/func_02029d40.c	native/pc/sprite_palette.c	other	native-adapter	unproven	pending
 func_02029f74	main	src/main/func_02029f74.c	native/pc/sprite_palette.c	unproven	native-adapter	unproven	pending

@@ -492,10 +492,7 @@ main	0x02029624	func_02029624	1	original	type	identifier
 main	0x020296b8	func_020296b8	2	parameters	void-owner	void-owner
 main	0x020296cc	func_020296cc	1	original	type	identifier
 main	0x020298f8	func_020298f8	1	original	member	member
-main	0x020299c4	func_020299c4	1	original	type	identifier
 main	0x02029a88	func_02029a88	1	original	type	identifier
-main	0x02029b6c	func_02029b6c	1	original	other-error	other-error
-main	0x02029c30	func_02029c30	2	parameters	target-or-count	target-or-count
 main	0x02029c80	func_02029c80	2	parameters	member	member
 main	0x02029d40	func_02029d40	1	original	type	identifier
 main	0x02029f74	func_02029f74	1	original	member	member

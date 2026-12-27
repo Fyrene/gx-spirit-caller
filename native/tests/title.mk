@@ -535,3 +535,9 @@ review-oam: $(OUT)/host/review-oam $(OUT)/win64/review-oam.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-oam.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-oam
+$(eval $(call review_trace,tracks))
+.PHONY: review-tracks
+review-tracks: $(OUT)/host/review-tracks $(OUT)/win64/review-tracks.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-tracks.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-tracks
