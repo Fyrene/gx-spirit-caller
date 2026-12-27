@@ -255,7 +255,7 @@ overlay002	0x02205080	Ov002_CanActivateToonDefense	compile/compile	original
 overlay002	0x021bf294	Ov002_CanAttackMonster	compile/compile	original
 overlay002	0x021d40b0	Ov002_ChangeLifePoints	outside	-
 overlay002	0x0225b338	Ov002_ChooseAttackTarget	compile/compile	original
-overlay002	0x0225ada4	Ov002_ChooseAttacker	compile/compile	original
+overlay002	0x0225ada4	Ov002_ChooseAttacker	relocations/relocations	eur-arena
 overlay002	0x02244160	Ov002_ChooseBubbleShuffle	equal/equal	slot-forwarder
 overlay002	0x022432b4	Ov002_ChooseFormationUnion	compile/compile	original
 overlay002	0x02242450	Ov002_ChooseGroundCollapse	equal/equal	count-format+prompt-buffer
@@ -272,7 +272,7 @@ overlay002	0x022577dc	Ov002_CountFittingSlots	outside	-
 overlay002	0x02257ab8	Ov002_CountFittingSlotsOf	outside	-
 overlay002	0x021ff2b8	Ov002_CountFreeMonsterZonesFor	equal/equal	parameters+unused
 overlay002	0x021ba6cc	Ov002_CountInDeck	compile/compile	original
-overlay002	0x021c32d4	Ov002_CountInGraveWhere	compile/compile	original
+overlay002	0x021c32d4	Ov002_CountInGraveWhere	relocations/relocations	eur-arena+implicit-unsigned
 overlay002	0x021c3ae4	Ov002_CountInHand	outside	-
 overlay002	0x021bbf50	Ov002_CountMonsters	outside	-
 overlay002	0x021c3008	Ov002_CountUnusedInGraveWithoutPlayerEffect	compile/compile	original
@@ -285,9 +285,9 @@ overlay002	0x021d79d0	Ov002_DiscardHandCardForHandLimit	outside	-
 overlay002	0x022575c8	Ov002_EffectFitsSlot	outside	-
 overlay002	0x021b947c	Ov002_FindCard	compile/compile	original
 overlay002	0x021eeea4	Ov002_FitsSlotAWingbeatOfGiantDragon	compile/compile	original
-overlay002	0x021ece34	Ov002_FitsSlotDeFusion	compile/compile	original
-overlay002	0x021ecd6c	Ov002_FitsSlotMaskOfDispel	compile/compile	original
-overlay002	0x021ecf60	Ov002_FitsSlotShadowOfEyes	compile/compile	original
+overlay002	0x021ece34	Ov002_FitsSlotDeFusion	equal/equal	slot-byte-cursor
+overlay002	0x021ecd6c	Ov002_FitsSlotMaskOfDispel	equal/equal	slot-byte-cursor
+overlay002	0x021ecf60	Ov002_FitsSlotShadowOfEyes	equal/equal	slot-byte-cursor
 overlay002	0x02257704	Ov002_GetFittingSlots	outside	-
 overlay002	0x021b9dd4	Ov002_GetLowestSteelScorpionValue	outside	-
 overlay002	0x021c8e38	Ov002_GetSlotAttributeWithPriority	equal/equal	row-address
@@ -317,7 +317,7 @@ overlay002	0x021e1414	Ov002_QueueMoveCopyDeckToGrave	outside	-
 overlay002	0x021d8298	Ov002_QueueMoveCopyDeckToHand	outside	-
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	compile/relocations	original
 overlay002	0x021e2cd4	Ov002_QueueSetDuelFlag	equal/equal	duel-flag
-overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	compile/compile	original
+overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	compile/relocations	eur-arena
 overlay002	0x021dd950	Ov002_QueueSlotDeparture	compile/compile	original
 overlay002	0x021de64c	Ov002_RemoveSlotFromPlay	compile/compile	original
 overlay002	0x021de8fc	Ov002_RemoveSlotsFromPlay	compile/compile	original
@@ -1065,8 +1065,8 @@ overlay002	0x021b1d48	func_ov002_021b1d48	relocations/relocations	parameters+unu
 overlay002	0x021b229c	func_ov002_021b229c	compile/compile	original
 overlay002	0x021b3c5c	func_ov002_021b3c5c	outside	-
 overlay002	0x021b3d7c	func_ov002_021b3d7c	compile/compile	original
-overlay002	0x021b3e5c	func_ov002_021b3e5c	compile/compile	original
-overlay002	0x021b3e94	func_ov002_021b3e94	compile/compile	original
+overlay002	0x021b3e5c	func_ov002_021b3e5c	relocations/relocations	eur-arena
+overlay002	0x021b3e94	func_ov002_021b3e94	relocations/relocations	eur-arena
 overlay002	0x021b4054	func_ov002_021b4054	outside	-
 overlay002	0x021b4160	func_ov002_021b4160	outside	-
 overlay002	0x021b42e4	func_ov002_021b42e4	outside	-
@@ -1353,7 +1353,7 @@ overlay002	0x0226a284	func_ov002_0226a284	compile/compile	original
 overlay002	0x0226a488	func_ov002_0226a488	relocations/relocations	unused
 overlay002	0x0226a928	func_ov002_0226a928	compile/compile	original
 overlay002	0x0226b054	func_ov002_0226b054	outside	-
-overlay002	0x0226b3f0	func_ov002_0226b3f0	compile/compile	original
+overlay002	0x0226b3f0	func_ov002_0226b3f0	equal/equal	eur-arena
 overlay002	0x0226b400	func_ov002_0226b400	compile/compile	original
 overlay002	0x0226b73c	func_ov002_0226b73c	compile/compile	original
 overlay002	0x0226baf8	func_ov002_0226baf8	equal/relocations	duel-words+parameters
@@ -1377,7 +1377,7 @@ overlay002	0x0227332c	func_ov002_0227332c	equal/equal	filter-id+name-format+prom
 overlay002	0x0227352c	func_ov002_0227352c	equal/equal	filter-id+name-format+prompt-buffer
 overlay002	0x022737dc	func_ov002_022737dc	compile/compile	original
 overlay002	0x02273b94	func_ov002_02273b94	equal/equal	filter-id
-overlay002	0x02273ca4	func_ov002_02273ca4	compile/compile	original
+overlay002	0x02273ca4	func_ov002_02273ca4	relocations/equal	eur-arena
 overlay002	0x02273d74	func_ov002_02273d74	compile/compile	original
 overlay002	0x022745f0	func_ov002_022745f0	equal/equal	count-format+filter-id+yes-no-buffer
 overlay002	0x02274880	func_ov002_02274880	equal/equal	filter-id
@@ -1395,7 +1395,7 @@ overlay002	0x0227af30	func_ov002_0227af30	compile/compile	original
 overlay002	0x0227b090	func_ov002_0227b090	equal/equal	parameters
 overlay002	0x0227b0b8	func_ov002_0227b0b8	compile/compile	original
 overlay002	0x0227b37c	func_ov002_0227b37c	equal/equal	signed-stats
-overlay002	0x0227b9b8	func_ov002_0227b9b8	compile/compile	original
+overlay002	0x0227b9b8	func_ov002_0227b9b8	compile/relocations	eur-arena
 overlay002	0x0227d660	func_ov002_0227d660	equal/equal	parameters
 overlay002	0x0227d6f8	func_ov002_0227d6f8	equal/equal	signed-stats
 overlay002	0x0227dd6c	func_ov002_0227dd6c	compile/compile	original
@@ -1433,7 +1433,7 @@ overlay002	0x02288aa0	func_ov002_02288aa0	compile/compile	original
 overlay002	0x0228bcd0	func_ov002_0228bcd0	compile/compile	original
 overlay002	0x0228c1d0	func_ov002_0228c1d0	compile/compile	original
 overlay002	0x0228c330	func_ov002_0228c330	compile/compile	original
-overlay002	0x0228c3d4	func_ov002_0228c3d4	compile/compile	original
+overlay002	0x0228c3d4	func_ov002_0228c3d4	relocations/relocations	eur-arena
 overlay002	0x0228c460	func_ov002_0228c460	compile/compile	original
 overlay002	0x0228c584	func_ov002_0228c584	equal/equal	stat-output
 overlay002	0x0228c700	func_ov002_0228c700	equal/equal	stat-output
@@ -1447,7 +1447,7 @@ overlay002	0x0228dabc	func_ov002_0228dabc	compile/compile	original
 overlay002	0x0228dbe4	func_ov002_0228dbe4	relocations/relocations	original
 overlay002	0x0228dc90	func_ov002_0228dc90	compile/compile	original
 overlay002	0x0228dd84	func_ov002_0228dd84	equal/equal	parameters
-overlay002	0x0228dda8	func_ov002_0228dda8	compile/compile	original
+overlay002	0x0228dda8	func_ov002_0228dda8	relocations/relocations	eur-arena
 overlay002	0x0228dde0	func_ov002_0228dde0	compile/compile	original
 overlay002	0x0228de34	func_ov002_0228de34	compile/compile	original
 overlay002	0x0228deac	func_ov002_0228deac	compile/compile	original

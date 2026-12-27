@@ -493,6 +493,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
     mode.add_argument('--selection',action='store_true')
     mode.add_argument('--row-addresses',action='store_true')
@@ -513,6 +514,12 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
+    if args.arena:
+        import review_arena
+        arena=review_arena.aliases()
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior_arena={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                         if r['rule'].split('+')[0] in ('eur-arena','slot-byte-cursor')}
     if args.providers:
         import review_providers
         contracts=review_providers.registry(addr,EXCLUDED)
@@ -541,6 +548,9 @@ def main():
         rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
     for row in rows:
+        if args.arena and (row['module']!='overlay002' or
+                           (row['evidence']!='pending' and row['name'] not in prior_arena)):
+            continue
         if args.providers and (row['module']!='overlay002' or
                                (row['evidence']!='pending' and row['name'] not in prior_providers)):
             continue
@@ -578,7 +588,13 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.providers:
+            if args.arena:
+                body,_=adapt(name,src,a,legacy,b,body)
+                body,variant=review_arena.rewrite(body,legacy,arena,src)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.providers:
                 body,variant=review_providers.rewrite(body,*contracts,native=src[slice(*a)])
                 if variant=='original':
                     row.extend(['no-rule']*2)
@@ -657,6 +673,13 @@ def main():
             folder = args.out / (module+'-'+name)
             folder.mkdir()
             path = folder / context.name
+            if args.arena and variant=='eur-arena' and 'unsigned int' in body:
+                start=len(src[:a[0]].encode())
+                fixed=review_signed.rewrite(name,path,candidate,context.parent,
+                    flags['win64',unitpath],start,start+len(body.encode()))
+                if fixed and fixed!=candidate:
+                    candidate=fixed
+                    variant+='+implicit-unsigned'
             if args.signed:
                 start = len(src[:a[0]].encode())
                 candidate = review_signed.rewrite(name,path,candidate,context.parent,
