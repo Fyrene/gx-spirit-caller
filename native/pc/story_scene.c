@@ -150,7 +150,7 @@ static int dispatch_mode(void) {
         Scene_SetFunction(Ov013_RunAcademyScene);
         return 0;
     }
-    if (mode == 10 || mode == 16 || mode == 18 || mode == 20) {
+    if (mode == 10 || mode == 12 || mode == 16 || mode == 18 || mode == 20) {
         if (!duel_script_header(PC_CARD_LIST)) {
             fputs("Card menus require EUR GXS4 resources (script_pack.py --cards)\n", stderr);
             return -1;
@@ -159,6 +159,9 @@ static int dispatch_mode(void) {
         if (mode == 10) {
             pc_reset_deck_editor();
             Scene_SetFunction(Ov006_RunDeckEditScene);
+        } else if (mode == 12) {
+            pc_reset_deck_tune();
+            Scene_SetFunction(Ov006_RunDeckTuneScene);
         } else if (mode == 16) {
             pc_reset_recipe_view();
             Scene_SetFunction(Ov006_RunRecipeViewScene);
@@ -363,7 +366,7 @@ int pc_finish_map_exit(void) {
     if (mode == 8) {
         if (Scene_LeaveAcademy())
             set_mode(Scene_Pop() - 1);
-    } else if (mode == 10 || mode == 16 || mode == 18 || mode == 20 || mode == 24) {
+    } else if (mode == 10 || mode == 12 || mode == 16 || mode == 18 || mode == 20 || mode == 24) {
         pc_geometry_release();
         set_mode(Scene_Pop() - 1);
     } else if (mode == 34) {

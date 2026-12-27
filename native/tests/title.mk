@@ -82,3 +82,8 @@ $(OUT)/host/credits-test: tests/credits.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -iquote pc/credits -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
 $(OUT)/win64/credits-test.exe: tests/credits.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) -iquote pc/credits -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
+
+$(OUT)/host/tune-test: tests/tune.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) -iquote pc/deck -include pc/deck/game/ov006_core.h -include pc/display_regs.h $^ -lm -o $@
+$(OUT)/win64/tune-test.exe: tests/tune.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) -iquote pc/deck -include pc/deck/game/ov006_core.h -include pc/display_regs.h $^ -lm -o $@

@@ -19,6 +19,7 @@ int Ov006_InitStoreForDeckTune(CardStore *store) {
     int i;
     int j;
 
+    if (!pc_deck_load_tables()) return 0;
     Fill32(0, &gOv006_CardStore, sizeof(CardStore));
     store->dropEmpty = 1;
     Ov006_LoadGenres(store);

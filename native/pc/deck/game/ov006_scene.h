@@ -23,7 +23,7 @@ extern int Ov004_RunWirelessScene(void);           /* the scene of the wireless 
 /* The texts of the game, which each scene loads for itself (CardData_SetWork). */
 #define TEXTS_WORDS 15
 extern int gOv006_SideExchangeTexts[TEXTS_WORDS];
-extern int gOv006_TradeListTexts[TEXTS_WORDS], gOv006_DeckTuneTexts[TEXTS_WORDS];
+extern int gOv006_TradeListTexts[TEXTS_WORDS];
 extern int gOv006_RecipeViewTexts[TEXTS_WORDS], gOv006_LimitListTexts[TEXTS_WORDS];
 extern int gOv006_CardListTexts[TEXTS_WORDS];
 

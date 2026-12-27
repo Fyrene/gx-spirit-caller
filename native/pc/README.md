@@ -1126,6 +1126,19 @@ passer un quatrième argument contenant les sous-répertoires `save`,
 de `mail_reference.py --deck`. Les trois derniers démarrent chacun avec
 la sauvegarde EUR du premier essai.
 
+Préparation du deck de scénario
+
+`python3 tests/solo_inventory.py "$ROM"` vérifie la présence des commandes
+des scripts BSC dans la table C. Il ne prouve ni leur accessibilité ni
+leurs effets. CH14_3_0 demande le mode 10 du script (scène 12).
+Compiler `make -f tests/title.mk build/direct/host/tune-test`, puis lancer
+`build/direct/host/tune-test "$ROM" pc-scripts.bin copie.bin` avec GXS6 et
+la copie du jour 2 après la défaite initiale. Refaire avec `edit` en dernier
+argument. Depuis la sortie préparée de l’Académie, Linux et Wine reviennent
+à l’image 500 avec 43 ou 42 cartes pour le duel et les 40 cartes personnelles
+intactes. Le chapitre entier et le rendu EUR restent à vérifier.
+
+
 Examen de promotion
 
 Depuis `native`, `make -f tests/title.mk quiz-test ROM="$ROM"` vérifie
