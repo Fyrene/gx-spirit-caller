@@ -1212,6 +1212,23 @@ La DS passe à 13/1 à 5063. Les relevés PC encadrent ce passage entre
 9047 bas et 7448 paires concordent. Premier écart à 1065.
 Les deux sorties natives sont identiques sur les 10177 images.
 
+Du niveau 6 au chapitre 14
+
+Depuis le même dossier de test avec GXS6, employer des répertoires neufs.
+La commande accepte aussi un préfixe de la liste de sorties.
+
+`python3 "$NATIVE/tests/chapter_thirteen.py" "$ROM" g27/host.bin g28 g29 g30 g31 g32 g33 g34 g35 g36 g37`
+
+Ajouter `--verify` pour contrôler les traces et les sauvegardes déjà produites.
+Les générations 28 à 34 comprennent 39 victoires accélérées et un examen.
+Les conditions du moteur ouvrent le chapitre 13/3 après le passage au niveau 9
+et le retour de nuit le samedi. Le dimanche, g35 conserve le chapitre 13/4
+avant Titan. La victoire accélérée lance le chapitre 14. Après l’examen
+suivant, g37 conserve le chapitre 14/3, le niveau 9, 196 XP et 40782 DP.
+Les contrôles portent sur les entrées, les traces Linux et Wine, les fichiers
+complets, les générations et leurs CRC, les gains, les victoires et les examens.
+Ces 40 fins accélérées ne valident pas les stratégies de duel.
+
 Événement de nuit du chapitre 3
 
 Après le test de progression ci-dessous, relancer les jours 4 et 5 dans

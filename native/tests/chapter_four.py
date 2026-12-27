@@ -185,17 +185,8 @@ def encounters(keys, moves):
         keys.update(dict.fromkeys(range(t+390, t+4500, 80), 1))
 
 
-def replay(rom, source, folder, seq, verify):
-    pads = route(seq)
+def replay_save(rom, source, folder, seq, verify, pads, outcomes):
     previous = source.read_bytes()
-    outcomes, chapter, part, xp, dp = [
-        (0, 4, 1, 172, 9874), (2, 4, 1, 352, 10262), (0, 4, 6, 352, 10262),
-        (1, 4, 9, 458, 10436), (0, 5, 1, 458, 10436), (4, 5, 1, 62, 12216),
-        (0, 5, 2, 62, 12216), (1, 5, 4, 176, 12368), (4, 6, 1, 504, 13568),
-        (0, 6, 2, 504, 13568), (1, 7, 1, 610, 13712),
-        (4, 7, 1, 38, 15504), (0, 8, 1, 38, 15504), (1, 9, 1, 164, 15668),
-        (1, 10, 1, 286, 15828), (1, 10, 6, 376, 15956), (1, 11, 1, 490, 16108),
-        (1, 12, 1, 628, 16284), (0, 13, 1, 628, 16284)][seq-9]
     count = pads.count(b'\n')
     if not verify:
         folder.mkdir()
@@ -214,6 +205,20 @@ def replay(rom, source, folder, seq, verify):
             log.count('\nearned ') != outcomes):
         raise ValueError(('different rehearsal', seq))
     data = saved_generation(previous, image, seq)
+    return log, data
+
+
+def replay(rom, source, folder, seq, verify):
+    pads = route(seq)
+    outcomes, chapter, part, xp, dp = [
+        (0, 4, 1, 172, 9874), (2, 4, 1, 352, 10262), (0, 4, 6, 352, 10262),
+        (1, 4, 9, 458, 10436), (0, 5, 1, 458, 10436), (4, 5, 1, 62, 12216),
+        (0, 5, 2, 62, 12216), (1, 5, 4, 176, 12368), (4, 6, 1, 504, 13568),
+        (0, 6, 2, 504, 13568), (1, 7, 1, 610, 13712),
+        (4, 7, 1, 38, 15504), (0, 8, 1, 38, 15504), (1, 9, 1, 164, 15668),
+        (1, 10, 1, 286, 15828), (1, 10, 6, 376, 15956), (1, 11, 1, 490, 16108),
+        (1, 12, 1, 628, 16284), (0, 13, 1, 628, 16284)][seq-9]
+    log, data = replay_save(rom, source, folder, seq, verify, pads, outcomes)
     records = tuple(data[32+24*(i-1)] for i in (13, 14, 86, 61, 62))
     expected = (int(seq >= 10), int(seq >= 10), int(seq >= 12), 2*int(seq >= 14), 2*int(seq >= 14) + (seq >= 24))
     if (struct.unpack_from('<II', data, 0x928) != (chapter, part) or
