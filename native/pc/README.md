@@ -1229,6 +1229,14 @@ Les contrôles portent sur les entrées, les traces Linux et Wine, les fichiers
 complets, les générations et leurs CRC, les gains, les victoires et les examens.
 Ces 40 fins accélérées ne valident pas les stratégies de duel.
 
+Ajouter `g38 g39 g40 g41 g42 g43 g44 g45 g46 g47` à la commande pour poursuivre
+avec le deck temporaire de 43 cartes, la quatrième destination de l’Académie,
+les événements de l’est et du sud, le phare et la centrale. Six fins de duel
+sont accélérées sur ces dix sauvegardes. L’examen du jour 36 porte le bilan
+cumulé à 13 bonnes réponses sur 40. Le jour 38 se termine au chapitre 17/4
+avec 818 XP et 41624 DP. Ces étapes sont vérifiées sur Linux et Wine.
+Les témoins DS de défaite ci-dessous couvrent deux embranchements distincts.
+
 Défaites de campagne sans accélération
 
 Les deux commandes partent des copies g35 et g37, dans le dossier GXS6.

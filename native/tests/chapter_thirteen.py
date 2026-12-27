@@ -37,6 +37,16 @@ CHECKS = {
     35: (17100, 13, 4, 9, 58, 40576, 21, 24, 17),
     36: (20800, 14, 1, 9, 196, 40782, 21, 24, 17),
     37: (20600, 14, 3, 9, 196, 40782, 21, 24, 17),
+    38: (22500, 14, 6, 9, 196, 40782, 21, 24, 17),
+    39: (10600, 15, 1, 9, 334, 40958, 21, 24, 17),
+    40: (13600, 15, 1, 9, 334, 40958, 21, 24, 17),
+    41: (13600, 15, 1, 9, 334, 40958, 21, 24, 17),
+    42: (19400, 15, 2, 9, 440, 41102, 21, 24, 17),
+    43: (30800, 15, 2, 9, 440, 41102, 21, 24, 17),
+    44: (26600, 16, 2, 9, 566, 41266, 21, 24, 17),
+    45: (23100, 17, 1, 9, 672, 41410, 21, 24, 17),
+    46: (18900, 17, 3, 9, 672, 41410, 21, 24, 17),
+    47: (12700, 17, 4, 9, 818, 41624, 21, 24, 17),
 }
 
 
@@ -49,9 +59,89 @@ def titan():
     return keys
 
 
+def after_titan(keys, seq):
+    if seq == 47:
+        keys[1020] = 1
+        encounters(keys, [(1500, 17, 44, 80, 16)])
+        keys.update(dict.fromkeys(range(6400, 10300, 80), 1))
+        save(keys, 14000)
+        return
+    if seq == 39:
+        # The newly opened fourth Academy destination.
+        keys[1020] = 1
+        travel(keys, 1300, 1, False)
+        keys.update(dict.fromkeys(range(1900, 1956), 80))
+        keys.update(dict.fromkeys(range(1956, 1966), 16))
+        keys.update({2020: 1, 2040: 1, 2380: 1, 2462: 1, 2690: 128,
+                     2720: 128, 2750: 128, 2780: 1})
+        keys.update(dict.fromkeys(range(3080, 7370, 82), 1))
+        keys.update({7600: 2, 7850: 2, 8100: 2})
+        save(keys, 16100)
+        return
+    keys.update({1006: 16, 1022: 1, 1096: 128, 1125: 1})
+    keys.update(dict.fromkeys(range(1220, 1690 if seq == 43 else 2010, 90), 1))
+    if seq == 43:
+        keys.update({1960: 32, 1990: 1})
+        for start in (2450, 17500):
+            travel(keys, start, 24, False)
+            t = start + 11300
+            keys.update({t: 1, t+20: 128, t+40: 128, t+60: 1})
+            if start == 2450:
+                keys.update({t+310: 16, t+326: 16, t+342: 1, t+416: 128, t+445: 1,
+                             t+1260: 32, t+1290: 1})
+                keys.update(dict.fromkeys(range(t+540, t+1020, 90), 1))
+        save(keys, -4200, True)
+        return
+    keys.update({2470: 16, 2500: 1})
+    if seq == 38:
+        keys.update(dict.fromkeys(range(2690, 3600, 72), 1))
+        keys[4068] = 2
+        keys.update(dict.fromkeys(range(4128, 4600, 24), 1))
+        keys.update(dict.fromkeys(range(4700, 13300, 82), 1))
+        keys[13500] = 2
+        travel(keys, 13900, 14)
+        save(keys, 4200)
+    elif seq == 46:
+        keys.update(dict.fromkeys(range(2690, 6440, 72), 1))
+        keys[6780] = 2
+        travel(keys, 7200, 14)
+        keys.update({13800: 1, 13820: 128, 13840: 128, 13860: 1})
+        keys.update(dict.fromkeys(range(14200, 17300, 80), 1))
+        save(keys, 7800, True)
+    elif seq == 44:
+        keys.update(dict.fromkeys(range(2690, 9350, 48), 1))
+        keys.update(dict.fromkeys(range(9500, 11800, 82), 1))
+        keys.update({12000: 2, 12300: 2, 12500: 128, 12540: 1, 12570: 1})
+        encounters(keys, [(13300, 6, 18, 144, 16)])
+        keys.update({18300: 2, 18700: 2, 18830: 32, 18870: 1, 18900: 1})
+        travel(keys, 19200, 12, False)
+        save(keys, 100)
+    else:
+        keys.update(dict.fromkeys(range(2690, 3130, 72), 1))
+        keys.update({3850: 2, 4100: 2, 4350: 16 if seq == 42 else 32, 4400: 1, 4430: 1})
+        if seq == 42:
+            encounters(keys, [(5400, 3, 57, 160, 128)])
+            keys.update(dict.fromkeys(range(10200, 11690, 80), 1))
+            keys[12000] = 2
+            travel(keys, 12700, 10)
+            save(keys, 7300)
+        elif seq in (40, 41, 45):
+            travel(keys, 5000, 14, False)
+            if seq == 45:
+                keys.update(dict.fromkeys(range(11500, 11583), 32))
+                keys.update(dict.fromkeys(range(11610, 11614), 128))
+                keys.update({11683: 1, 11703: 1, 20300: 2})
+                keys.update(dict.fromkeys(range(11963, 20100, 75), 1))
+            save(keys, 3600 if seq == 45 else 13100)
+        else:
+            raise ValueError(seq)
+
+
 def route(seq):
     keys = {530: 1, 600: 1, 990: 16}
-    if seq == 36:
+    if seq >= 38:
+        after_titan(keys, seq)
+    elif seq == 36:
         keys = titan()
         keys.update(dict.fromkeys(range(2500, 18600, 80), 1))
         save(keys, 5900)
@@ -91,12 +181,23 @@ def route(seq):
 
 
 def replay(rom, source, folder, seq, verify):
-    outcomes = len(MOVES.get(seq, [])) + int(seq == 36)
+    outcomes = len(MOVES.get(seq, [])) + int(seq in (36, 38, 39, 42, 44, 45, 47))
     log, data = replay_save(rom, source, folder, seq, verify, route(seq), outcomes)
     stats = tuple(sum(v.bit_count() for v in data[j:j+40]) for j in (0x1ab8, 0x1ae0))
     result = (struct.unpack_from('<II', data, 0x928) + struct.unpack_from('<HI8xI', data, 0xa52)
               + tuple(data[32+24*(i-1)] for i in (2, 65, 66)))
     exam = {28: (10, 2), 37: (30, 7)}.get(seq, (20, 5))
+    if seq >= 38:
+        exam = (30, 7) if seq < 44 else (40, 13)
+        wins = tuple(data[32+24*(i-1)] for i in (37, 3, 5, 4))
+        if wins != (int(seq >= 39), int(seq >= 42), 2 + (seq >= 44), 1 + (seq >= 45)):
+            raise ValueError(('story wins', seq, wins))
+        if seq == 47 and data[32+24*47] != 1:
+            raise ValueError('missing power plant victory')
+        if seq == 38 and ('battle-deck 1 43 ' not in log or 'campaign 11408 mode 4' not in log):
+            raise ValueError('temporary deck or return')
+        if seq == 39 and 'campaign 6242 mode 8' not in log:
+            raise ValueError('missing Academy return')
     if result != CHECKS[seq][1:] or stats != exam or data[0x8f2:0x8f4] != bytes([exam[1]]*2):
         raise ValueError((seq, result, stats))
     if seq == 36 and ('place 113 level 9 chapter 13/5' not in log or data[32+24*56] != 1):
