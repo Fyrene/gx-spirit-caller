@@ -15,6 +15,8 @@ extern PcCommandQueue data_ov002_022ce950;
 #include "game/ov002_core.h"
 extern u32 Ov002_MoveSlotsByEffect(Card021c1e44 *,u32,int,int);
 extern int Ov002_RemoveSlotsFromPlay(PcTrigger *,u32,int);
+extern int Ov002_SendSlotWithoutSourceId(PcTrigger *,int,int);
+extern int Ov002_RemoveSlotFromPlay(PcTrigger *,int,int,int);
 extern int Ov002_DestroySlot(PcTrigger *,int,int);
 extern int func_ov002_0228635c(int,int);
 extern int func_ov002_0228d9ec(int,int);
@@ -36,13 +38,13 @@ static int transfers(void){
     Ov002Duel *d=&data_ov002_022cf16c;
     LegacyEvents *e=&data_ov002_022ce288;
     PcCommandQueue *q=&data_ov002_022ce950;
-    int cases=0,moved[4]={0};
-    for(int op=0;op<4;op++)
+    int cases=0,moved[7]={0};
+    for(int op=0;op<7;op++)
     for(int side=0;side<2;side++)
     for(int slot=0;slot<=10;slot++)
     for(int variant=0;variant<32;variant++){
         u32 expected=0,mask=1u<<(16*side+slot);
-        int flags=op<=1?2:(op==2?0:2);
+        int flags=op==2 || op==4 || op==6 ? 0 : 2;
         for(int via=0;via<2;via++){
             memset(d,0,sizeof *d);
             memset(e,0,sizeof *e);
@@ -59,8 +61,13 @@ static int transfers(void){
                 memcpy(&card,t,sizeof card);
                 CHECK(card.f0==t->id && card.field==t->slot && card.flag0==t->side);
                 CHECK(card.flag14==t->flag14 && card.flag4==t->flag4);
-                expected=Ov002_MoveSlotsByEffect(&card,mask,op<2?14:15,flags);
-                if(op==0)expected=(expected&mask)!=0;
+                if(op==6){
+                    t->id=0;
+                    card.f0=0;
+                }
+                expected=Ov002_MoveSlotsByEffect(&card,mask,op<2 || op==6 ? 14:15,flags);
+                if(op==6)t->id=4507;
+                if(op==0 || op>=4)expected=(expected&mask)!=0;
                 moved[op]+=expected!=0;
                 baseline=*d;
                 events=*e;
@@ -69,15 +76,17 @@ static int transfers(void){
                 u32 actual;
                 if(!op)actual=Ov002_DestroySlot(t,side,slot);
                 else if(op==1)actual=Ov002_DestroySlots(t,mask);
-                else actual=Ov002_RemoveSlotsFromPlay(t,mask,flags);
+                else if(op<4)actual=Ov002_RemoveSlotsFromPlay(t,mask,flags);
+                else if(op<6)actual=Ov002_RemoveSlotFromPlay(t,side,slot,flags);
+                else actual=Ov002_SendSlotWithoutSourceId(t,side,slot);
                 CHECK(actual==expected && !memcmp(&baseline,d,sizeof baseline));
                 CHECK(!memcmp(&events,e,sizeof events) && !memcmp(&commands,q,sizeof commands));
                 cases++;
             }
         }
     }
-    for(int i=0;i<4;i++)CHECK(moved[i]>0);
-    printf("%d moves (%d %d %d %d accepted)\n",cases,moved[0],moved[1],moved[2],moved[3]);
+    for(int i=0;i<7;i++)CHECK(moved[i]>0);
+    printf("%d moves (%d %d %d %d %d %d %d accepted)\n",cases,moved[0],moved[1],moved[2],moved[3],moved[4],moved[5],moved[6]);
     return 0;
 }
 int main(int argc,char **argv){

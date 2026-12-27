@@ -158,7 +158,6 @@ overlay002	0x021d730c	Ov002_QueueHandCardDeparture	1	original	member	member
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
 overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	2	parameters	identifier	identifier
 overlay002	0x021dd950	Ov002_QueueSlotDeparture	1	original	type	identifier
-overlay002	0x021de64c	Ov002_RemoveSlotFromPlay	2	parameters	prototype	prototype
 overlay002	0x02239f10	Ov002_ResolveAncientGearExplosive	2	slot-pointer	pointer-width	pointer-width
 overlay002	0x02239fe0	Ov002_ResolveAncientGearFist	1	original	code-or-inline	equal
 overlay002	0x02231794	Ov002_ResolveBeastSoulSwap	3	slot-pointer+request-id+trigger-pointer	identifier	identifier
@@ -194,7 +193,6 @@ overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
 overlay002	0x0225a578	Ov002_SaveAttackChoices	2	parameters	type	identifier
 overlay002	0x021ded8c	Ov002_SendBattleDestroyedMonster	1	original	type	identifier
-overlay002	0x021decdc	Ov002_SendSlotWithoutSourceId	2	parameters	pointer-width	pointer-width
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f60dc	Ov002_StartDarkMagicCurtain	1	original	identifier	identifier
 overlay002	0x021f89e8	Ov002_StartDarkMagicianOfChaos	1	original	prototype	prototype

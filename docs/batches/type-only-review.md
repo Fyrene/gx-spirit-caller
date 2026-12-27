@@ -947,3 +947,13 @@ identical, 119 different. This establishes the callers only.
   Compare 768 real choices, perspective and post-shuffle seed to
   the direct selector on Linux and Wine. Fixed seeds here are
   test inputs only. No campaign timing inference.
+
+### Single-slot movement
+
+- move-single: review-reuse now covers 4928 comparisons per target.
+  The additional 2112 compare single-card removal (flags 0 and 2)
+  and source-less departure to direct calls. ARM 021de664 forwards
+  r3, 021ded00 clears only the ID halfword and 021ded14 restores it.
+  The object comparison covers the original trigger in the live event
+  table after the call. Accepted 704, 608 and 704 respectively.
+  The earlier 2816 pairs still agree.
