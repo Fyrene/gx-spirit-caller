@@ -493,6 +493,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--providers',action='store_true')
     mode.add_argument('--selection',action='store_true')
     mode.add_argument('--row-addresses',action='store_true')
     mode.add_argument('--reuse',action='store_true')
@@ -512,6 +513,12 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
+    if args.providers:
+        import review_providers
+        contracts=review_providers.registry(addr,EXCLUDED)
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior_providers={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                             if set(r['rule'].split('+')) & review_providers.RULES}
     if args.reuse or args.selection or args.row_addresses:
         import review_reuse
         leaves=review_reuse.providers(flags,TARGETS,span,parameters)
@@ -534,6 +541,9 @@ def main():
         rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
     for row in rows:
+        if args.providers and (row['module']!='overlay002' or
+                               (row['evidence']!='pending' and row['name'] not in prior_providers)):
+            continue
         if row['evidence'] not in ('pending','machine') or Path(row['native']).name in EXCLUDED:
             continue
         jobs[row['native']].append(row)
@@ -568,7 +578,12 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.reuse or args.selection or args.row_addresses:
+            if args.providers:
+                body,variant=review_providers.rewrite(body,*contracts,native=src[slice(*a)])
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.reuse or args.selection or args.row_addresses:
                 if module!='overlay002':
                     row.extend(['no-rule']*2)
                     continue
