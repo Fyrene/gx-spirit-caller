@@ -1,3 +1,4 @@
+#include "field_status.h"
 #include "game/ov002_duel.h"
 /* EUR 022ab3e4, with the independent switch exit made explicit for GCC. */
 #include <nitro/g2.h>
@@ -19,7 +20,6 @@ extern int Card_GetAttackOrUnknown(int unused0),Card_GetDefenceOrUnknown(int unu
 extern int Ov002_GetSlotCounterBelowLimit(int player,int idx),Ov002_GetLowestSteelScorpionValue(int arg0,int arg1),func_ov002_021b9e00(int arg0,int arg1),func_ov002_021b9e48(int arg0,int arg1);
 extern int Ov002_CountMagicReflectorCounters(int, int);
 extern int func_ov002_021c38c4(int side,int index);
-extern void Ov002_ComputeCardStats(int player,int index,int *out);
 extern int Ov002_ComputeSlotLevel(int player,int index,int mode);
 extern void *func_ov002_022a6324(char *base,int idx,int type,int sub);
 extern void func_ov002_022aaf38(void *arg0,int player);
@@ -28,7 +28,8 @@ extern void func_ov002_022aafe4(S022aafe4 *arg0,int arg1);
 extern void func_ov002_022ab038(void *self,int val);
 extern void func_ov002_022ab0a4(int *self,unsigned int value);
 extern void func_ov002_022ab294(int *self,Input *input);
-void func_ov002_022ab3e4(int *self) {
+void func_ov002_022ab3e4(PcFieldStatus *panel) {
+    int *self=panel->words;
     int id,remaining,band;
     unsigned short *top,*bottom;
     int width,count,color,value,temp;
@@ -58,7 +59,7 @@ void func_ov002_022ab3e4(int *self) {
         if(input.type+input.sub<=4 || Card_IsMonster(id)) {
             if(self[8]!=0 || (unsigned short)id!=(unsigned short)self[0]) {
                 if(input.type+input.sub<=4) {
-                    Ov002_ComputeCardStats(input.player,input.type+input.sub,self+9);
+                    Ov002_ComputeCardStats(input.player,input.type+input.sub,&panel->stats);
                     self[20]=Ov002_ComputeSlotLevel(input.player,input.type+input.sub,1);
                 } else {
                     self[9]=id;

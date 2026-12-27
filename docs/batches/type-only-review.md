@@ -974,3 +974,16 @@ identical, 119 different. This establishes the callers only.
   and selected effects. Providers are shared. This does not exercise
   every card-specific condition. pc-check, review-ai_stats and
   review-scores passed after the type change on both platforms.
+
+### Field status storage
+
+Five modules share an 84-byte field status view. The 44-byte stat
+record begins at +36 and level at +80. Preserve the word view for
+caption helpers. The independent navigation source remains untouched.
+All ten loaded production objects match. The PE at the same epoch
+matches ea74895196… byte for byte. resource-eur on Linux and Wine
+checked card data and both players' five live panel records (all
+stat bytes, level and guard words), 1460 catalog entries, scrolling,
+pile labels and 144 deck rows including three unavailable entries.
+The comparison uses the real stat provider as reference for panel
+storage only. No added row in the fixed 1627-function population.

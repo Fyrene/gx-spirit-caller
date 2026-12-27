@@ -1,3 +1,4 @@
+#include "field_status.h"
 #include "board_message.h"
 #include "field_draw.h"
 #include "life_hud.h"
@@ -17,7 +18,6 @@ struct AEObj;
 struct TextState;
 extern state_t data_ov002_022d1690[][4];
 extern PcFieldMenu data_ov002_022d1410;
-extern struct { char pad[0x20]; int flag; } data_ov002_022d1a48;
 extern struct { char pad[0x90]; Bits pos; char tail[0x5a]; u16 id; } data_ov002_022d1910;
 extern char gSharedState[],gOv002_Battle[],data_ov002_022ce950[],data_ov002_022d016c[],data_ov002_022d0f2c[],data_ov002_022d11bc[],data_ov002_022d17f0[],data_ov002_022d1a9c[],data_ov002_022d1ae4[];
 extern struct { int mode, player; } data_ov002_022cd73c;

@@ -1,3 +1,4 @@
+#include "field_status.h"
 #include "game/scene2d.h"
 #include "duel_setup.h"
 #include "duel_video.h"
@@ -12,7 +13,6 @@
 
 extern unsigned char data_ov002_022d0f2c[], host_io[8192], data_ov002_022d1014[];
 extern int data_ov002_022d1ae4[], data_ov002_022d1a9c[];
-extern unsigned char data_ov002_022d1a48[];
 extern PcFieldMenu data_ov002_022d1410;
 extern void func_ov002_022aa7b8(void *);
 extern int func_ov002_021aea7c(char *);
@@ -71,7 +71,7 @@ int func_ov002_0229a7e8(void) {
     func_ov002_022a37c4(&data_ov002_022d1400);
     func_ov002_022a5d28(&data_ov002_022d1410);
     func_ov002_022affe4(data_ov002_022d1ae4);
-    func_ov002_022aacc0(data_ov002_022d1a48);
+    func_ov002_022aacc0(&data_ov002_022d1a48);
     func_ov002_022ae7b4(data_ov002_022d1a9c);
     func_ov002_0229f57c(pc_menu_state());
     func_ov002_0229a414(0);

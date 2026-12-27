@@ -1,3 +1,4 @@
+#include "field_status.h"
 /* EUR 022a74e0. Share cursor and hands with the touch and sprite paths. */
 #include "field_menu.h"
 #include "menu/actions.h"
@@ -16,11 +17,6 @@ typedef struct {
 } Point;
 extern int data_ov002_022cd73c[], data_ov002_022d11bc[];
 extern char data_ov002_022d0f2c[];
-extern struct {
-    int active;
-    char pad[0x1c];
-    int flag;
-} data_ov002_022d1a48;
 extern struct {
     char pad[0xec];
     u16 value;

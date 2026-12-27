@@ -1,3 +1,4 @@
+#include "field_status.h"
 #include "menu/menu.h"
 #include "records.h"
 #include <stdio.h>
@@ -13,7 +14,7 @@
 extern int data_ov002_022d1014[], data_ov002_022d1ae4[];
 extern PcFieldSequence data_ov002_022d1400;
 extern unsigned char data_ov002_022d1410[];
-extern unsigned char data_ov002_022d1a9c[], data_ov002_022d1a48[];
+extern unsigned char data_ov002_022d1a9c[];
 extern BoardMessage data_ov002_022d1b7c;
 extern unsigned char data_ov002_022d0f7c[], data_ov002_022d0f98[];
 #include "card_focus.h"
@@ -35,7 +36,6 @@ extern void pc_draw_clock(void);
 extern void func_ov002_022af304(void *);
 extern void func_ov002_022a8ca8(void *);
 extern void func_ov002_022b02d4(int *);
-extern void func_ov002_022ab3e4(void *);
 extern void func_ov002_022b50a4(PcLifeHud *);
 extern void func_ov002_022b540c(void *);
 extern int Sound_GetCurrentMusic(void);
@@ -87,7 +87,7 @@ int func_ov002_0229a98c(void)
     func_ov002_022af304(data_ov002_022d1a9c);
     func_ov002_022a8ca8(data_ov002_022d1410);
     func_ov002_022b02d4(data_ov002_022d1ae4);
-    func_ov002_022ab3e4(data_ov002_022d1a48);
+    func_ov002_022ab3e4(&data_ov002_022d1a48);
     func_ov002_022b50a4(&data_ov002_022d1af8);
     func_ov002_022b540c(&data_ov002_022d1b64);
     ScriptPlayer_Draw();
