@@ -8,6 +8,7 @@
 extern PcCommandQueue data_ov002_022ce950;
 #define REQUIRE(expr) do { if (!(expr)) { fprintf(stderr, "EUR forward line %d\n", __LINE__); return 1; } } while (0)
 
+#include "review_resolver.h"
 #include "resolver_transfer.inc"
 #include "resolver_slot_picker.inc"
 #include "resolver_field_filter.inc"
@@ -311,3 +312,4 @@ int check_resolver_forward(void) {
     return 0;
 }
 #undef REQUIRE
+#undef pc_resolve_effect

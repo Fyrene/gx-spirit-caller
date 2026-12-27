@@ -457,3 +457,31 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   targets matched the DS deck (292 bytes), inventory (2296 bytes) and
   all 6920 initial bytes after the clock. Play time was 0 on reset and
   497 at the later DS snapshot. No claim for unsupported profiles.
+
+### Callback references and observed resolver coverage
+
+- filters: four EUR request addresses round-trip through kind 7 on
+  Linux and Wine. Kind 9 and adjacent addresses are refused for these
+  four. 512 configurations cover reversed side, copy borrowing the
+  previous link, hand and field filters, empty and blocked targets and
+  the unused arguments of 02213654. Seven callers retain the EUR body
+  apart from the typed callback reference and removal of trigger
+  truncations at 0225764c. Light of Judgment stays open: its local
+  declarations still differ from the typed hand and slot providers.
+- Seven other contracts verified by effect_actions.inc on both sides:
+  packed slot and copy identity, damage after destruction, the two
+  target mask, field spell replacement guard, deck-top count clamped
+  at 0 through 6 cards, and the 1/6 dice replies at 100 points per pip.
+  This supports the type and layout changes, not all branches.
+- Run activation-eur and resource-eur normally with GX_TEST_RESOLVERS=1
+  and capture stdout as act-host.log, act-win.log, host.log, win.log.
+  Require successful exits, then run from native:
+  `python3 -B tests/review_resolvers.py "$ROM" "$folder"`.
+  The test-only observer ignores flag5 override candidates and records
+  the original key, side, resolver and actual result on return.
+  res1884 covered 594 registry callbacks. res1888 adds existing direct
+  action fixtures and four new cases (summon, field, LP, deck).
+  All 608 resolver identities were exercised for each side. All 1586
+  calls per target agreed in order, identity and return value. The EUR
+  ROM confirms each table address, not the runtime result. The checker
+  rejects res1884. Coverage alone never changes a ledger status.

@@ -10,7 +10,64 @@ extern char *Card_GetTypeName(int);
 extern char *Card_GetAttributeName(int);
 
 extern int func_ov002_0227f03c(int, int, int);
+/* The serialized request carries the EUR filter ID, not a host address. */
+extern int func_ov002_022107b4(int,int,int);
+extern int func_ov002_02213654(int,int,int);
+extern int func_ov002_02216530(int,int,int);
+extern int func_ov002_0222ca78(int,int,int);
+static int check_filter_references(void) {
+    const int ids[]={0x022107b4,0x02213654,0x02216530,0x0222ca78};
+    const TargetFilter callbacks[]={func_ov002_022107b4,func_ov002_02213654,
+                                    func_ov002_02216530,func_ov002_0222ca78};
+    for (unsigned i=0;i<4;i++) {
+        REQUIRE(pc_request_filter(7,ids[i])==callbacks[i]);
+        REQUIRE(pc_request_reference(callbacks[i])==ids[i]);
+        REQUIRE(!pc_request_filter(9,ids[i]) && !pc_request_filter(7,ids[i]+1));
+    }
+    LegacyEvents old=data_ov002_022ce288;
+    Ov002Duel *d=&data_ov002_022cf16c, saved=*d;
+    PcTrigger *t=&data_ov002_022ce288.entries[33];
+    PcTrigger *outer=pc_swap_list_owner(t);
+    memset(d,0,sizeof *d);
+    unsigned n=0;
+    for (int owner=0;owner<2;owner++)
+    for (int player=0;player<2;player++)
+    for (int area=0;area<=15;area++)
+    for (int index=0;index<2;index++)
+    for (int flags=0;flags<4;flags++) {
+        *t=(PcTrigger){.id=0x1764,.side=owner};
+        Ov002Player *p=&d->players[player];
+        if (area+index<=10) {
+            Ov002Slot *slot=&p->slots[area+index];
+            slot->card.id=(flags&1) ? 5019 : 0;
+            slot->flags=(flags&2) ? 4 : 0;
+        }
+        REQUIRE(!callbacks[1](player,area,index));
+        int hand=player!=owner && area==11;
+        REQUIRE(callbacks[2](player,area,index)==(hand ? 0x800 : 0));
+        if (area+index<=10 || area>=11) {
+            int field=player!=owner && area<=10 && flags==1;
+            REQUIRE(callbacks[3](player,area,index)==(hand || field ? 0x800 : 0));
+        }
+        p->handCount=2;
+        p->hand[0].id=5019;
+        p->hand[1].id=0x1121;
+        t[-1]=(PcTrigger){.id=0x198d,.side=owner};
+        t->id=flags&1 ? 0x183e : 0x198d;
+        t->flag14=flags>>1;
+        REQUIRE(callbacks[0](player,area,index)==
+                (area==11 && player==(owner^(flags>>1)) ? 0x800 : 0));
+        REQUIRE(pc_list_owner()==t);
+        ++n;
+    }
+    pc_swap_list_owner(outer);
+    data_ov002_022ce288=old;
+    *d=saved;
+    printf("EUR target references: %u configurations\n",n);
+    return 0;
+}
 static int check_requests(void) {
+    REQUIRE(!check_filter_references());
     Ov002Duel *d = &data_ov002_022cf16c;
     PcCommandQueue *q = &data_ov002_022ce950;
     PcCommandQueue saved = *q;

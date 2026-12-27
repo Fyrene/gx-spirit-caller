@@ -7,6 +7,7 @@ int func_ov002_021c2798(int, int, unsigned, unsigned);
 int func_ov002_02255e54(void);
 int func_ov002_0225490c(void);
 void func_ov002_021d1b70(void);
+#include "review_resolver.h"
 #include "effect_actions.inc"
 #include "resolver_batch.inc"
 #include "resolver_steps.inc"
@@ -17,6 +18,7 @@ void func_ov002_021d1b70(void);
 #include "resolver_slots.inc"
 #include "resolver_life.inc"
 #include "resolver_zone.inc"
+#undef pc_resolve_effect
 static int check_trigger_links(void) {
     PcCommandQueue *q = &data_ov002_022ce950, old_queue = *q;
     LegacyEvents *events = &data_ov002_022ce288, old_events = *events;

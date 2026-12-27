@@ -132,6 +132,47 @@ static int check_effect_actions(void) {
                     q->entries[0].flags == (side ? 600 : 100));
         }
     }
+    int original_index=data_ov002_022cdc78.index;
+    for (int side=0;side<2;++side) {
+        memset(duel,0,sizeof *duel);
+        memset(&data_ov002_022ce288,0,sizeof data_ov002_022ce288);
+        *q=(PcCommandQueue){.active=1};
+        PcTrigger *t=&data_ov002_022ce288.entries[32];
+        *t=(PcTrigger){.id=0x15b6,.side=side,.mode=1,.flag2=1};
+        data_ov002_022ce288.result=0x7f;
+        data_ov002_022cdc78.index=8;
+        REQUIRE(!pc_resolve_effect(t,NULL) && data_ov002_022cdc78.index==8);
+        t->flag2=0;
+        REQUIRE(pc_resolve_effect(t,NULL)==0x7c && !data_ov002_022cdc78.index && !q->count);
+        *t=(PcTrigger){.id=0x10f0,.side=side,.slot=10,.copy=6+side};
+        Ov002Slot *field=&duel->players[side].slots[10];
+        field->card=(Ov002CardWord){.id=t->id,.player=side,.index=4};
+        REQUIRE(!pc_resolve_effect(t,NULL) && !q->count);
+        field->card.index=3;
+        REQUIRE(!pc_resolve_effect(t,NULL) && q->count==1);
+        REQUIRE(q->entries[0].number==0x14 && q->entries[0].kind==t->id && q->entries[0].id==1);
+        for (int target=0;target<2;target++) {
+            *q=(PcCommandQueue){.active=1};
+            *t=(PcTrigger){.id=0x10f8,.side=side};
+            t->target_slots[0]=target;
+            REQUIRE(!pc_resolve_effect(t,NULL) && q->count);
+            REQUIRE(q->entries[0].number==(0x24|(target<<15)) && q->entries[0].kind==200);
+        }
+        const int ids[]={0x11d8,0x1744,0x1720}, limits[]={5,2,1};
+        Ov002Player *p=&duel->players[side^1];
+        for (int i=0;i<3;i++)
+        for (int n=0;n<=6;n++) {
+            *q=(PcCommandQueue){.active=1};
+            *t=(PcTrigger){.id=ids[i],.side=side,.mode=1};
+            p->deckCount=n;
+            for (int j=0;j<n;j++)
+                p->deck[j]=(Ov002CardWord){.id=5019,.index=j+1,.player=side^1};
+            REQUIRE(!pc_resolve_effect(t,NULL) && q->count);
+            REQUIRE(q->entries[0].number==(0x56|((side^1)<<15)) &&
+                    q->entries[0].kind==(n<limits[i] ? n : limits[i]) && q->entries[0].flags==1);
+        }
+    }
+    data_ov002_022cdc78.index=original_index;
     puts("EUR dice: request, reply and modifier for both cards and sides OK");
     puts("EUR destruction: owner, opponent, order and conditional damage OK");
     puts("EUR effect commands: cost, three counter effects, replaced target and position on both sides OK");
