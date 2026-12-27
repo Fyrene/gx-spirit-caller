@@ -793,3 +793,14 @@ The discarded store in Chthonian Blast retains both damage calls.
 Last Will differs on both targets and needs a separate trace.
 Cumulative dual builds rose from 190 to 214, exact pairs from 71 to 94.
 These comparisons cover callers under the native contract only.
+
+### Last Will
+
+- last-will: review-will checks all 65536 flag words at 127, 128, 129
+  and 384 on Linux and Wine. The EUR instructions at 02217384 and
+  02217394 extract bits 12..13 and 6..11. At 022173e0 the comparison
+  uses the full word at CE288+5a8. Observers verify order, argument
+  identity, return propagation and unchanged adjacent words for BL
+  021e276c, 021ae400, 021d5b80 and 0221d288. The last provider ignores
+  its second argument. This covers the resolver boundary only, without
+  executing a special summon. Both object differences remain recorded.

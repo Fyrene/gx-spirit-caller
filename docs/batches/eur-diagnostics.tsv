@@ -184,7 +184,6 @@ overlay002	0x022203e4	Ov002_ResolveGilasaurus	1	original	pointer-width	pointer-w
 overlay002	0x0222df4c	Ov002_ResolveHumanWaveTactics	1	original	pointer-width	pointer-width
 overlay002	0x0223d9dc	Ov002_ResolveInstantFusion	1	original	identifier	identifier
 overlay002	0x0221fcbc	Ov002_ResolveJudgmentOfAnubis	3	trigger-pointer+trigger-pointer	identifier	identifier
-overlay002	0x02217374	Ov002_ResolveLastWill	10	unused-forward	site-or-order	site-or-order
 overlay002	0x02229290	Ov002_ResolveMagicalDimension	3	request-id+trigger-pointer+trigger-pointer	identifier	identifier
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
 overlay002	0x02218aa0	Ov002_ResolveMajorRiot	3	trigger-pointer	sign	sign

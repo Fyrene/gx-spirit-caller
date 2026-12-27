@@ -381,3 +381,12 @@ review-recipe-storage: $(OUT)/host/review-recipe_storage $(OUT)/win64/review-rec
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(IMAGE))" "$(abspath $(REFERENCE))" "$(abspath $(RECIPE_TEST_DIR))/host.bin" "$(abspath $(RECIPE_TEST_DIR))/host-erase.bin"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-recipe_storage.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(IMAGE))" "Z:$(abspath $(REFERENCE))" "Z:$(abspath $(RECIPE_TEST_DIR))/win.bin" "Z:$(abspath $(RECIPE_TEST_DIR))/win-erase.bin"
 	python3 -B tests/review_recipe_devices.py "$(REFERENCE)" "$(RECIPE_TEST_DIR)"
+
+.PHONY: review-will
+review-will: $(OUT)/host/review-will $(OUT)/win64/review-will.exe
+	$<
+	$(WINE) $(OUT)/win64/review-will.exe
+$(OUT)/host/review-will: tests/review_will.c $(OUT)/host/resolve/Ov002_ResolveLastWill.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@
+$(OUT)/win64/review-will.exe: tests/review_will.c $(OUT)/win64/resolve/Ov002_ResolveLastWill.o
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -o $@
