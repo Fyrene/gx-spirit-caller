@@ -125,6 +125,10 @@ int main(int argc, char **argv) {
         pc_audio_silent_tick();
         CHECK(pc_finish_tick());
     }
+    if (getenv("GX_TEST_LESSONS") && Save_Exists())
+        fprintf(stderr, "progress played %08x/%08x solved %08x/%08x read %08x\n",
+                gSave.puzzlesPlayed[0], gSave.puzzlesPlayed[1], gSave.puzzlesSolved[0],
+                gSave.puzzlesSolved[1], gSave.tutorialRead[0]);
     if (Save_Exists())
         fprintf(stderr, "backup name %.20s looks %08x chapter %u/%u points %u\n",
                 gSave.name, (unsigned)gSave.looks, gSave.chapter, gSave.part, gSave.points);

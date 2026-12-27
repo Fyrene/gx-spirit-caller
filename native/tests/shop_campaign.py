@@ -35,6 +35,26 @@ def inventory(lines, tick):
     return tuple(map(int, row[2:6])), bytes.fromhex(row[6])
 
 
+def second_generation(source, bought):
+    if bought[0x20000:0x28000] != source[0x20000:0x28000]:
+        raise ValueError("previous generation lost")
+    blocks = []
+    for offset in (0x28000, 0x2c000):
+        tag, seq, size, crc = struct.unpack_from("<4I", bought, offset)
+        if (tag, seq) != (0x59474454, 1000000002) or not 4 <= size <= 6924:
+            raise ValueError("wrong second generation")
+        block = bought[offset+16:offset+16+size]
+        if len(block) != size or zlib.crc32(block) != crc:
+            raise ValueError("corrupt save")
+        blocks.append(block)
+    if blocks[0] != blocks[1]:
+        raise ValueError("save copies differ")
+    image = block if size == 6924 else unpack(block)
+    if len(image) != 6924:
+        raise ValueError("wrong save size")
+    return image
+
+
 def verify(source, bought, cancelled, purchase, cancel, reload):
     before, old = inventory(purchase, 5800)
     after, new = inventory(purchase, 10499)
@@ -50,21 +70,8 @@ def verify(source, bought, cancelled, purchase, cancel, reload):
               for x, y in zip(old, new, strict=True) for shift in (0, 4)]
     if len(deltas) != 1460 or sorted(d for d in deltas if d) != [1]*5:
         raise ValueError("expected five different cards")
-    if bought[0x20000:0x28000] != source[0x20000:0x28000]:
-        raise ValueError("previous generation lost")
-    blocks = []
-    for offset in (0x28000, 0x2c000):
-        tag, seq, size, crc = struct.unpack_from("<4I", bought, offset)
-        if (tag, seq) != (0x59474454, 1000000002) or not 4 <= size <= 6924:
-            raise ValueError("wrong second generation")
-        block = bought[offset+16:offset+16+size]
-        if len(block) != size or zlib.crc32(block) != crc:
-            raise ValueError("corrupt save")
-        blocks.append(block)
-    if blocks[0] != blocks[1]:
-        raise ValueError("save copies differ")
-    image = block if size == 6924 else unpack(block)
-    if len(image) != 6924 or image[0xc74:0xc74+730] != new or image[0x156d] != 49:
+    image = second_generation(source, bought)
+    if image[0xc74:0xc74+730] != new or image[0x156d] != 49:
         raise ValueError("saved collection or stock differs")
     if inventory(reload, 1199) != (after, new) or not any(
             s.startswith("transition 586 frame 593 mode 4 ") for s in reload):

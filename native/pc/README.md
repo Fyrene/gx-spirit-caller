@@ -2069,8 +2069,7 @@ Les trois parcours relisent les entrées depuis le titre. Linux et Wine
 concordent sur la lecture d’une leçon, l’annulation et le puzzle 2.
 La défaite inscrit le bit 2 des puzzles joués en mémoire, sans résoudre
 le puzzle. B ramène à l’académie à 8222. Sans coucher au dortoir, les
-fichiers de test restent identiques. La victoire et la sauvegarde après
-le puzzle restent à vérifier.
+fichiers de test restent identiques. La victoire reste à vérifier.
 
 Sur la référence EUR, le même enregistrement de 8200 entrées, avant le
 dernier B, lance le duel à 6139 au tour 9 avec 1500 et 1400 PV. Le retour
@@ -2079,3 +2078,24 @@ dernier B, lance le duel à 6139 au tour 9 avec 1500 et 1400 PV. Le retour
 et celles du bas et des paires 133 fois. Premier écart d’image à 5752,
 de page à 5774. A à 5800 peut encore être ignoré sur DS pendant la
 lecture des ressources. Aucun délai compensatoire n’est appliqué.
+
+### Sauvegarde après le puzzle
+
+Depuis le même répertoire de ressources, utiliser un nouveau dossier.
+Le test de référence occupe environ 1,1 Gio.
+
+```sh
+python3 -B ../tests/puzzle_save.py "$ROM" "$TEST_SAVE" puzzle-save
+cd ..
+python3 -B tests/mail_reference.py "$ROM" "$TEST_SAVE" build/puzzle-save/input build/puzzle-save-eur --lessons
+python3 -B tests/puzzle_save.py compare "$TEST_SAVE" build/puzzle-save/host.bin build/puzzle-save-eur
+```
+
+Avec 11 332 entrées depuis le titre, les trois parcours reviennent à la
+carte à 9502 et au dortoir à 9838. Les fichiers Linux et Wine sont
+identiques. Le contrôle relit les deux blocs avec leur CRC et recharge
+chaque fichier sur l’autre cible pendant 1200 entrées. Le puzzle 2 reste
+marqué joué et non résolu. Les indicateurs du tutoriel et des puzzles
+concordent avec la DS. Sur 6924 octets décompressés, 35 diffèrent, dont
+28 dans les raretés des quatre premiers paquets. Les autres se trouvent
+aux positions 0, 0x614, 0x81c à 0x81f et 0x904.
