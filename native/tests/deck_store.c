@@ -54,6 +54,26 @@ int main(int argc, char **argv) {
     CHECK(wide[0] == 0x55 && wide[23] == 0 && wide[24] == 0xaa);
     CHECK(Ov006_PrintWideNumber(NULL, wide+1, 0) && !wide[3] &&
           !memcmp(wide+1,gOv006_LetterTables[WIDE_DIGITS],2));
+    Popup popup = {0};
+    popup.menu = MENU_TRUNK_CARD;
+    popup.columns = 1;
+    popup.hasRelated = 1;
+    CHECK(Ov006_GetPopupChoice(&popup, 0, 2) == ITEM_RELATED);
+    CHECK(Ov006_GetPopupChoice(&popup, 0, 3) == ITEM_MARK_ON);
+    popup.mark = 1;
+    CHECK(Ov006_GetPopupChoice(&popup, 0, 3) == ITEM_MARK_OFF);
+    popup.disabled[0] = 8;
+    CHECK(Ov006_GetPopupChoice(&popup, 0, 3) == -1);
+    const int lengths[] = {0,10,3,9,4,10,22,10,35,4};
+    int checked = 0;
+    for (int set = ICONS_SORT; set <= ICONS_LIMIT; ++set) {
+        for (int icon = 0; icon < lengths[set]; ++icon) {
+            int value = Ov006_GetValueOfIcon(&popup, set, icon);
+            CHECK(Ov006_GetIconOfValue(&popup, set, value) == icon);
+            ++checked;
+        }
+    }
+    printf("%d popup icon mappings checked\n", checked);
     CHECK(store.related && tables.extra && gOv006_Order.genres);
     CHECK(Deck_GetOwnedPercent(&store.deck) == 100);
     CHECK(store.deck.deckCount >= MIN_DECK && store.deck.deckCount <= MAX_DECK);
