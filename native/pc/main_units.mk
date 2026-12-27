@@ -452,3 +452,11 @@ password_input += Ov009_RunKeypad Ov009_DrawDialogCursor Ov009_EndKeypad Ov009_S
 password_input += Ov009_UpdateDisplay Ov009_RunPasswordScene gOv009_Password
 main_pc += $(password_input)
 $(call creation_objects,$(password_input)): CPPFLAGS += -iquote pc/password -include pc/list/game/ov005_local.h -include pc/display_regs.h
+
+vpath Ov020_%.c ../src/overlay020
+quiz_units := quiz/storage quiz/Ov020_MakeQuizPath quiz/Ov020_LoadQuizIndex quiz/Ov020_ExpandNameCodes
+quiz_units += Ov020_HsvToRgb555 Ov020_Rgb555ToHsv Ov020_RotateHues Ov020_RunQuizCheckScene
+quiz_units += GameText_GetCardType GameText_GetCardAttribute
+quiz_units += quiz/Ov020_RunQuizScene
+main_pc += $(quiz_units)
+$(call creation_objects,$(quiz_units)): CPPFLAGS += -include pc/list/game/ov005_local.h

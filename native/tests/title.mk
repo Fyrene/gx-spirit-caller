@@ -68,3 +68,12 @@ $(OUT)/host/password-test: tests/password.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -iquote pc/password -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
 $(OUT)/win64/password-test.exe: tests/password.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) -iquote pc/password -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
+
+.PHONY: quiz-test
+quiz-test: $(OUT)/host/quiz-test $(OUT)/win64/quiz-test.exe
+	cd build && "$(abspath $(OUT)/host/quiz-test)" "$(abspath $(ROM))"
+	cd build && $(WINE) "$(abspath $(OUT)/win64/quiz-test.exe)" "Z:$(abspath $(ROM))"
+$(OUT)/host/quiz-test: tests/quiz.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) -iquote pc/quiz -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
+$(OUT)/win64/quiz-test.exe: tests/quiz.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) -iquote pc/quiz -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@

@@ -19,7 +19,7 @@ typedef struct { char name[8]; uint16_t version, pad; } Header;
 typedef struct {
     Save scene;
     PcMailbox mail;
-    unsigned char tail[PC_SAVE_BYTES - sizeof(Save) - sizeof(PcMailbox)];
+    PcQuizHistory quiz;
 } Image;
 _Static_assert(sizeof(Block) == 16 && sizeof(Header) == 12, "EUR backup headers");
 _Static_assert(sizeof(Save) == 0x18c4 && sizeof(Image) == PC_SAVE_BYTES, "EUR save extent");
@@ -28,7 +28,10 @@ _Static_assert(sizeof(PcMailEntry) == 6 && offsetof(Image, mail) == 0x18c4 &&
                offsetof(Image, mail.open) == 0x1aa8 && sizeof(PcMailbox) == 500,
                "EUR mail ring");
 _Static_assert(offsetof(Save, cardCounts) - 16 == 0xc64, "recipe bitmap");
-static unsigned char tail[sizeof(((Image *)0)->tail)];
+_Static_assert(offsetof(Image, quiz.questionsSeen) == 0x1ab8 &&
+               offsetof(Image, quiz.questionsSolved) == 0x1ae0 &&
+               offsetof(Image, quiz.perfectQuizzes) == 0x1b08, "EUR quiz history");
+PcQuizHistory pc_quiz_history;
 static int slot = -1;
 static unsigned sequence = 1000000000u; /* data_020c3f4c.saveCount */
 static int checked;
@@ -118,14 +121,14 @@ int Save_Exists(void) { return checked && slot >= 0; }
 void pc_restore_snapshot(const unsigned char bytes[PC_SAVE_BYTES]) {
     memcpy(&gSave, bytes, sizeof gSave);
     memcpy(&pc_mail, bytes + offsetof(Image, mail), sizeof pc_mail);
-    memcpy(tail, bytes + offsetof(Image, tail), sizeof tail);
+    memcpy(&pc_quiz_history, bytes + offsetof(Image, quiz), sizeof pc_quiz_history);
 }
 
 /* Capture the persistent fields independently of the current file device. */
 void pc_save_snapshot(unsigned char bytes[PC_SAVE_BYTES]) {
     memcpy(bytes, &gSave, sizeof gSave);
     memcpy(bytes + offsetof(Image, mail), &pc_mail, sizeof pc_mail);
-    memcpy(bytes + offsetof(Image, tail), tail, sizeof tail);
+    memcpy(bytes + offsetof(Image, quiz), &pc_quiz_history, sizeof pc_quiz_history);
 }
 
 /* Save_Write saves the current callback without pushing it. Two successive

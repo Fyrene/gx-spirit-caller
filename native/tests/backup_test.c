@@ -36,6 +36,10 @@ static int create_test(const char *file, const char *map, int damage) {
     data_ov000_021c7770.rest = NULL;
     for (unsigned i = 1; i <= 5; ++i) {
         gSave.points = i;
+        pc_quiz_history.questionsSeen[8] = (1u << 5) | i;
+        pc_quiz_history.questionsSolved[0] = 1u << 31;
+        pc_quiz_history.perfectQuizzes = i;
+        pc_quiz_history.reserved = 0xa153;
         CHECK(pc_story_command(16)(NULL) && pc_story_command(18)(NULL) && Save_Exists());
         unsigned header[4], duplicate[4];
         unsigned addr = 0x20000 + ((i - 1) % 4) * 0x8000;
@@ -104,6 +108,9 @@ int main(int argc, char **argv) {
     } else {
         CHECK(Save_CheckBackup() && Save_Exists() && Save_Read() && !Save_Write());
         CHECK(gSave.points == (damage == 2 ? 4u : 5u));
+        CHECK(pc_quiz_history.questionsSeen[8] == ((1u << 5) | gSave.points));
+        CHECK(pc_quiz_history.questionsSolved[0] == (1u << 31));
+        CHECK(pc_quiz_history.perfectQuizzes == gSave.points && pc_quiz_history.reserved == 0xa153);
         CHECK(pc_mail.open[0] == (0x0e7fff7e & ~(1u << 9)));
         Mail_Add(9, 31);
         CHECK(pc_mail.count == 2 && pc_mail.next == 1);

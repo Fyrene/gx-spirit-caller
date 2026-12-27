@@ -1126,6 +1126,21 @@ passer un quatrième argument contenant les sous-répertoires `save`,
 de `mail_reference.py --deck`. Les trois derniers démarrent chacun avec
 la sauvegarde EUR du premier essai.
 
+Examen de promotion
+
+Depuis `native`, `make -f tests/title.mk quiz-test ROM="$ROM"` vérifie
+les huit fichiers du quiz pour les cinq langues européennes. Le test
+parcourt les 261 questions et leurs réponses, calcule la longueur après
+substitution des noms puis vérifie la longueur écrite (7469 textes).
+Le test de sauvegarde `tests/backup_roundtrip.sh` vérifie séparément
+la mémoire des questions et des scores, y compris après reprise sur
+une copie plus ancienne. Ces tests ne jouent pas les dix manches.
+L’entrée de scène compile dans l’archive. La liaison des étapes attend
+encore ov020_quiz.c. À vérifier sur DS pour le temps écoulé, le résultat
+et l’historique, car le C reconstruit indexe deux fois les réponses
+avec 0xffff en cas d’expiration.
+
+
 Mots de passe des cartes
 
 Pour inclure les deux scripts d’affichage du clavier et de la carte dans

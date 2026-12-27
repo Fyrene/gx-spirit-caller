@@ -1,6 +1,11 @@
 #pragma once
 #include "backup.h"
 #include <stdint.h>
+typedef struct {
+    uint32_t questionsSeen[10], questionsSolved[10];
+    uint16_t perfectQuizzes, reserved;
+} PcQuizHistory;
+extern PcQuizHistory pc_quiz_history;
 int Save_CheckBackup(void);
 int Save_Exists(void);
 int Save_Write(void);
