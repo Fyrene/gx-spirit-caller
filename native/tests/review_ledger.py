@@ -17,7 +17,7 @@ if len(set(r['name'] for r in rows)) != 1627:
     raise ValueError("duplicate or missing function")
 libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
 allowed = {'restored': {'original','video','fx'},
-           'justified': {'records','duel','end','video','fx'},
+           'justified': {'records','duel','end','video','fx','script','slots','rewards'},
            'unproven': {'pending','excluded'}}
 for r in rows:
     if r['evidence'] not in allowed[r['status']]:

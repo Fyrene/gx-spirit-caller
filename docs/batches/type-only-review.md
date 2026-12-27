@@ -189,3 +189,25 @@ with the native build toolchain and Wine prefix. Tests only use local resources.
 - Native Continue and tournament replays after each platform fix kept
   identical state logs. Against stored DS captures, both screens match
   1193/1195 and 6091/8057. Combat states 1850/1880, first gap 6972.
+
+### Slots, script and rewards
+
+- slots: 14528 comparisons on each target against 14 directly included
+  EUR units. The observer compares the card query, masks, destination,
+  flags, return, trigger identity and initialized tribute cost. Both
+  players, 11 valid slots, 4 blocked indices and five response patterns.
+  This does not execute the downstream move. Negative shifts excluded.
+- script: 727091 checks on each target covering 19 shared entry points.
+  Includes all 65536 low frame seeds and signed shared values, 125 live
+  paths, the single command slot, 255 item allocations, cursor reuse,
+  camera copy, request replacement, cancellation and reset. Non-null
+  release callbacks and actual staged loads are outside this witness.
+- rewards: run both progress-records executables with the EUR path.
+  Process-local save images only. Checked all 87 recipe rows, 256 bit
+  writes with neighbouring bytes preserved, 64 title flags, 159 title
+  conditions, 202 mail routes and 10240 event/index pairs including
+  wrap, duplicate suppression and the last open flag. Twelve additional
+  entries. No on-disk persistence claim from this isolated run.
+
+Linux and Wine also passed review-tests, review-end and collection-records.
+The 6078 shared named exports are a coverage inventory only.

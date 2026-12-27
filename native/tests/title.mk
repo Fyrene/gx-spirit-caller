@@ -176,3 +176,23 @@ review-end: $(OUT)/host/review-end $(OUT)/win64/review-end.exe
 	python3 -B tests/review_end.py "$(ROM)" $<.trace $(OUT)/win64/review-end.trace
 review-fx: $(OUT)/host/review-fx $(OUT)/win64/review-fx.exe
 	python3 -B tests/review_fx.py $^
+
+$(eval $(call review_trace,script))
+.PHONY: review-slots review-script
+review-tests: review-slots review-script review-fx
+review-script: $(OUT)/host/review-script $(OUT)/win64/review-script.exe
+	$<
+	$(WINE) $(OUT)/win64/review-script.exe
+review-slots: $(OUT)/host/review-slots $(OUT)/win64/review-slots.exe
+	$<
+	$(WINE) $(OUT)/win64/review-slots.exe
+slot_inputs := tests/review_slots.c tests/review_slots_eur.c
+slot_sources := $(addprefix $(OV)/,Ov002_ReturnSlotToDeck.c Ov002_ReturnSlotToHand.c Ov002_SendSlotToGrave.c \
+    Ov002_TributeSlot.c func_ov002_021dea04.c func_ov002_021deac8.c \
+    Ov002_ReturnSlotsToHand.c Ov002_ReturnSlotsToDeck.c Ov002_SendSlotsToGrave.c \
+    func_ov002_021dec10.c func_ov002_021de528.c func_ov002_021de598.c \
+    func_ov002_021ded54.c func_ov002_021deb28.c)
+$(OUT)/host/review-slots: $(slot_inputs) $(slot_sources) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(slot_inputs) $(filter %.a,$^) -lm -o $@
+$(OUT)/win64/review-slots.exe: $(slot_inputs) $(slot_sources) $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(slot_inputs) $(filter %.a,$^) -lm -o $@
