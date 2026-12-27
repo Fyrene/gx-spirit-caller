@@ -210,3 +210,10 @@ review-tests: review-banks
 review-banks: $(OUT)/host/review-banks $(OUT)/win64/review-banks.exe
 	$<
 	$(WINE) $(OUT)/win64/review-banks.exe
+
+$(eval $(call review_trace,catalog))
+.PHONY: review-catalog
+review-catalog: $(OUT)/host/review-catalog $(OUT)/win64/review-catalog.exe
+	$< >$<.trace
+	$(WINE) $(OUT)/win64/review-catalog.exe >$(OUT)/win64/review-catalog.trace
+	python3 -B tests/review_catalog.py "$(ROM)" $<.trace $(OUT)/win64/review-catalog.trace

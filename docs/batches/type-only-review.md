@@ -292,3 +292,21 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   Wine --play continued the cleared game through 1692 frames with the
   same input/window trace and unchanged temporary save. This is a PC
   regression check, independent of the earlier DS screen comparisons.
+
+### Effect dispatch and slot contracts
+
+- dispatch: tests/title.mk review-catalog checks both production archives
+  against the private EUR overlay bytes and symbol addresses. All 327680
+  lookups per target agreed, including missing IDs and the mode 2 kind
+  0x23 fallback to 812 normal entries. All 1706 records matched across
+  five columns (608 resolve, 189 slot, 500 activation, 125 start and
+  74 choice addresses excluding null). This verifies callback identity
+  in the catalogue, not each callback body or the downstream switch.
+- Eternal Dread exercised 256 boards on each target, distinguishing
+  side, blocked bit, occupancy, face and ID. The back-row count includes
+  blocked slots as in EUR 02257a44, unlike masks and all-zone counts.
+  The no-filter case preserves the -1 sentinel.
+- Both pc-check runs verified three countdown wrappers on each side
+  through the production queue (ID, side and remaining turns), and
+  counter filtering with matching cards on both rows, bit 6 and
+  mismatched counters. The three unused DS arguments are absent on PC.
