@@ -60,6 +60,27 @@ int main(int argc, char **argv) {
     CHECK(ink);
     Text_FreeFonts();
     CHECK(Ov006_InitStoreForDeckEdit(&store));
+    CHECK(pc_check_deck_paths());
+    CHECK(String_Find("a\nb", "\n") == 1 && String_Find("abc","") == 3 &&
+          String_Find("abc","d") == -1);
+    int packs = gSave.unk1864;
+    gSave.unk1864 = 1 << 25;
+    CHECK(func_020092c8(25) == 1 << 25 && !func_020092c8(24));
+    gSave.unk1864 = packs;
+    Glyphs *glyphs = &gOv006_Glyphs;
+    CHECK(Ov006_LoadGlyphs(glyphs));
+    char pixels[128] = {0};
+    Text_InitArea(&text, 2, 2);
+    text.draw = Text_DrawOwn;
+    text.tiles = output;
+    CHECK(Ov006_SetGlyphTarget(glyphs, &text, pixels));
+    CHECK(glyphs->text.draw == Text_DrawOwn && glyphs->text.tiles == output);
+    CHECK(Ov006_DrawGlyph(glyphs, GLYPHS_LARGE, 1, 5, 5));
+    CHECK(memcmp(pixels,(char[128]){0},sizeof pixels));
+    for (int i = 0; i < GLYPH_SETS; i++)
+        CHECK((u8 *)GraphicsFile_GetPalette(glyphs->files[i]) == (u8 *)glyphs->files[i]+28);
+    CHECK(Ov006_FreeGlyphs(glyphs));
+    for (int i = 0; i < GLYPH_SETS; i++) CHECK(!glyphs->files[i]);
     const int sizes[] = {9,21,6};
     extern u8 host_palette[2048];
     int (*const load_icon[])(ListPage *, int, int) = {

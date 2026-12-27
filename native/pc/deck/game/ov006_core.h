@@ -164,6 +164,7 @@ typedef struct {
     int relatedCount;               /* 0xca94 */
 } CardStore;                        /* 0xca98 bytes */
 extern CardStore gOv006_CardStore;
+int pc_check_deck_paths(void);
 int pc_deck_load_tables(void);
 enum PcDeckIcon { PC_ATTRIBUTE, PC_TYPE, PC_SPELL_TRAP, PC_ICON_GROUPS };
 const char *pc_deck_icon_path(enum PcDeckIcon group, int number);
