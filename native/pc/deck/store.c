@@ -14,6 +14,7 @@ static u16 digits[WIDE_MINUS+1], letters[LETTER_COUNT], plain[LETTER_COUNT];
 _Alignas(u16) static s8 sections[LETTER_COUNT];
 const u16 *gOv006_LetterTables[4] = {digits, letters, plain, (const u16 *)sections};
 char gOv006_PathReadingIndex[24], gOv006_PathReadings[24], gOv006_PathGenres[20];
+char gOv006_PathDeckSS9801[20], gOv006_PathDeckSS9802[20];
 
 _Static_assert(sizeof(ValueIcon) == 4 && sizeof(short) == 2, "EUR popup units");
 short gOv006_TradeCardItems[1], gOv006_FusionCardItems[1]; /* zero-filled BSS */
@@ -80,6 +81,10 @@ int pc_deck_load_tables(void) {
            card_overlay_data(6, 0x021cbbf0-BASE, letters, sizeof letters) &&
            card_overlay_data(6, 0x021cbd54-BASE, plain, sizeof plain) &&
            card_overlay_data(6, 0x021cb444-BASE, sections, sizeof sections) &&
+           card_overlay_data(6, 0x021cbeb8-BASE, gOv006_PathDeckSS9801, sizeof gOv006_PathDeckSS9801) &&
+           card_overlay_data(6, 0x021cbecc-BASE, gOv006_PathDeckSS9802, sizeof gOv006_PathDeckSS9802) &&
+           memchr(gOv006_PathDeckSS9801, 0, sizeof gOv006_PathDeckSS9801) &&
+           memchr(gOv006_PathDeckSS9802, 0, sizeof gOv006_PathDeckSS9802) &&
            card_overlay_data(6, 0x021cbee0-BASE, gOv006_PathReadingIndex, sizeof gOv006_PathReadingIndex) &&
            card_overlay_data(6, 0x021cbef8-BASE, gOv006_PathReadings, sizeof gOv006_PathReadings) &&
            card_overlay_data(6, 0x021cbf10-BASE, gOv006_PathGenres, sizeof gOv006_PathGenres) &&
