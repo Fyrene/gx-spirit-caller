@@ -88,6 +88,30 @@ static int check_display_layers(void) {
     CHECK(pc_scan_main(&upper) && pc_scan_sub(&lower));
     CHECK(!upper.pixel[0][0].rgb555 && upper.pixel[0][1].rgb555 == 9 && !upper.pixel[0][2].rgb555);
     CHECK(!lower.pixel[0][0] && lower.pixel[0][1] == 10 && !lower.pixel[0][2]);
+    /* Direct color: main uses 128-wide 2D, sub uses 1D with 128-byte units.
+     * Alpha 7 blends equally with the backdrop, zero disables the sprite. */
+    for (int e = 0; e < 2; ++e) {
+        unsigned char *io = host_io + 4096 * e, *oam = host_oam + 1024 * e;
+        unsigned char *p = host_obj_tiles[e] + (e ? 128 : 16);
+        memset(io, 0, 4096);
+        io[0] = e ? 64 : 16;
+        io[1] = 16;
+        io[0x51] = 32;
+        host_palette[1024*e] = 2;
+        oam[1] = 12;
+        oam[5] = e ? 240 : 112;
+        oam[9] = 2;
+        p[0] = 30;
+        p[1] = 128;
+        p[2] = 31;
+        p[3] = 0;
+    }
+    CHECK(pc_scan_main(&upper) && pc_scan_sub(&lower));
+    CHECK(upper.pixel[0][0].rgb555 == 16 && upper.pixel[0][1].rgb555 == 2);
+    CHECK(lower.pixel[0][0] == 30 && lower.pixel[0][1] == 2);
+    host_oam[5] = host_oam[1029] = 0;
+    CHECK(pc_scan_main(&upper) && pc_scan_sub(&lower));
+    CHECK(upper.pixel[0][0].rgb555 == 2 && lower.pixel[0][0] == 2);
     memcpy(host_oam, oam_copy, sizeof oam_copy);
     for (int i = 0; i < 2; i++) memcpy(host_obj_tiles[i], tile_copy[i], 160);
     memcpy(host_io, saved, sizeof saved);

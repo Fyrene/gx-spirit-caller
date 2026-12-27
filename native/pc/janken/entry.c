@@ -4,6 +4,7 @@
 #include "duel_scene.h"
 #include "story_scene.h"
 #include "resources.h"
+#include "duel_exit.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -89,20 +90,21 @@ static int prepare_local(void) {
         setup.seed = (u16)gSharedState.frame;
     memcpy((u8 *)&gSharedState + offsetof(SharedState, random), &setup, sizeof setup);
     CardData_Free();
-    memset(gSharedState.padb90, 0, sizeof gSharedState.padb90);
-    memset(gSharedState.padbb8, 0, sizeof gSharedState.padbb8);
-    gSharedState.duelResult = 0;
     return 1;
 }
 
-/* Local single-duel path of main/Duel_RunScene. Requests outside the
- * supported mode are rejected before their overlays can run. */
+/* EUR Duel_RunScene. A puzzle already describes both sides in its YDQ
+ * resource. Only ordinary duels prepare decks and consume player RNG. */
 int Duel_RunScene(void) {
-    if (Link_GetKind() || gSharedState.duelType)
+    int puzzle = pc_academy_puzzle();
+    if (Link_GetKind() || (gSharedState.duelType && !puzzle))
         return -1;
     if (!gSharedState.duelStep) {
-        if (!prepare_local())
+        if (!puzzle && !prepare_local())
             return -1;
+        memset(gSharedState.padb90, 0, sizeof gSharedState.padb90);
+        memset(gSharedState.padbb8, 0, sizeof gSharedState.padbb8);
+        gSharedState.duelResult = 0;
         ++gSharedState.duelStep;
     }
     if (gSharedState.duelStep == 1) {
@@ -119,6 +121,12 @@ int Duel_RunScene(void) {
         if (!next)
             return -1;
         Scene_SetFunction(next);
+        return 0;
+    }
+    if (puzzle && gSharedState.duelStep == 3 && pc_result_ready() &&
+        gSharedState.duelResult >= 1 && gSharedState.duelResult <= 3) {
+        gSharedState.duelStep = 0;
+        Scene_SetFunction(Ov010_RunPuzzleScene);
         return 0;
     }
     if (gSharedState.duelStep == 3 && pc_commit_duel_result())

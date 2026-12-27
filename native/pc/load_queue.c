@@ -42,7 +42,7 @@ static void *Card_LoadTexture16(int id) {
     return read_part(data_020c6ab4, index * 0x124 + (index ? 0x20c : 0), index ? 0x124 : 0x330);
 }
 
-static void *Card_LoadTexture128(int id) {
+void *Card_LoadTexture128(int id) {
     if (id >= 7040)
         abort();
     unsigned index = Card_GetIndex(id);

@@ -49,6 +49,12 @@ static unsigned blend(const Pixel *p, const Byte *io) {
     if (!effect || (effect == 1 && !(control & (256u << p->second))))
         return p->top;
     int a = io[0x52] & 31, b = io[0x53] & 31, c = io[0x54] & 31;
+    /* Semi-transparent tiled OBJ use BLDALPHA. Bitmap OBJ instead
+     * carry their own coefficient (1..15 maps to 2..16). */
+    if (p->semi > 1) {
+        a = p->semi;
+        b = 16 - a;
+    }
     if (a > 16)
         a = 16;
     if (b > 16)
@@ -156,8 +162,8 @@ static int objects(Pixel *line, unsigned display, int y, int engine, Byte *cover
         unsigned mode = (a >> 10) & 3;
         if ((mode == 2) != (coverage != NULL))
             continue;
-        if (mode == 3)
-            return 0;
+        if (mode == 3 && !(c >> 12))
+            continue;
         const Byte *m = oam + 32 * ((b >> 9) & 31) + 6;
         for (int col = 0; col < w * scale; col++) {
             unsigned x = (b + col) & 511;
@@ -176,33 +182,52 @@ static int objects(Pixel *line, unsigned display, int y, int engine, Byte *cover
                 if (b & 8192)
                     v = h - 1 - v;
             }
-            unsigned stride = wide ? 64 : 32;
-            unsigned tile = (c & 1023) * boundary + (v / 8) * ((display & 16) ? w / 8 * stride : 1024) +
-                            (u / 8) * stride;
-            int color = ink(host_obj_tiles[engine] + (tile & (engine ? 0x1ffff : 0x3ffff)), u, v, wide);
-            if (!color)
-                continue;
-            if (coverage) {
-                coverage[x] = 1;
-                continue;
+            unsigned rgb, semi = mode == 1;
+            unsigned mask = engine ? 0x1ffff : 0x3ffff;
+            if (mode == 3) {
+                unsigned base = c & 1023, offset;
+                if (display & 64) {
+                    unsigned boundaryBytes = display & (1u << 22) ? 256 : 128;
+                    offset = base * boundaryBytes + 2 * (v * w + u);
+                } else {
+                    unsigned pitch = display & 32 ? 256 : 128;
+                    unsigned columns = pitch / 8;
+                    offset = 2 * ((base / columns * 8 + v) * pitch + base % columns * 8 + u);
+                }
+                rgb = half(host_obj_tiles[engine] + (offset & mask));
+                if (!(rgb & 0x8000))
+                    continue;
+                semi = (c >> 12) + 1;
+            } else {
+                unsigned stride = wide ? 64 : 32;
+                unsigned tile = (c & 1023) * boundary + (v / 8) * ((display & 16) ? w / 8 * stride : 1024) +
+                                (u / 8) * stride;
+                int color = ink(host_obj_tiles[engine] + (tile & mask), u, v, wide);
+                if (!color)
+                    continue;
+                if (coverage) {
+                    coverage[x] = 1;
+                    continue;
+                }
+                const Byte *pal = host_palette + 512 + engine * 1024;
+                if (wide && (display >> 31))
+                    pal = extended_obj[engine] + 512 * (c >> 12);
+                else if (!wide)
+                    pal += 32 * (c >> 12);
+                rgb = half(pal + 2 * color);
             }
-            const Byte *pal = host_palette + 512 + engine * 1024;
-            if (wide && (display >> 31))
-                pal = extended_obj[engine] + 512 * (c >> 12);
-            else if (!wide)
-                pal += 32 * (c >> 12);
             int rank = 5 * ((c >> 10) & 3);
             if (line[x].layer == 4) {
                 if (rank < line[x].rank) {
                     line[x].rank = rank;
-                    line[x].top = half(pal + 2 * color) & 32767;
-                    line[x].semi = !!(a & 1024);
+                    line[x].top = rgb & 32767;
+                    line[x].semi = semi;
                 }
                 continue;
             }
             if (line[x].second == 4 && rank < line[x].rank)
                 line[x].behind = 255;
-            put(line + x, half(pal + 2 * color), 4, (c >> 10) & 3, !!(a & 1024));
+            put(line + x, rgb, 4, (c >> 10) & 3, semi);
         }
     }
     return 1;

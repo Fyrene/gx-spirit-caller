@@ -111,7 +111,7 @@ void Text_Draw(TextState *t, char *str, char *tiles, int x, int y, int size) {
 static void draw_shadow(TextState *t, int code, char *out, int x, int y, int size) {
     draw_rows(t, glyph(code, size), out, x, y, size, SHADOW);
 }
-void Text_DrawWithDropShadow(TextState *t, char *text, unsigned char *tiles, int x, int y, int size) {
+void Text_DrawWithDropShadow(TextState *t, char *text, void *tiles, int x, int y, int size) {
     Text_SetPadding(t, 0, 0);
     Text_Layout(t, text, (char *)tiles, x + 1, y + 1, size, draw_shadow);
     Text_SetPadding(t, 1, 1);

@@ -152,12 +152,14 @@ int pc_begin_duel(PcSoundDriver sound) {
 /* Finish the cleanup tick, then let main dispatch the result. Raw
  * post-Janken snapshots have no campaign stack and end at handoff. */
 int pc_resume_campaign(void) {
-    if (!pc_result_ready() || !campaign_loaded || pc_scene_mode() != 52)
+    int puzzle = pc_academy_puzzle();
+    if (!pc_result_ready() || !campaign_loaded || (!puzzle && pc_scene_mode() != 52))
         return 0;
     if (!pc_finish_tick())
         abort();
     Scene_SetFunction(Duel_RunScene);
-    if (pc_current_scene()() != 0 || pc_current_scene() != Ov011_RunMapScene)
+    SceneStep target = puzzle ? Ov010_RunPuzzleScene : Ov011_RunMapScene;
+    if (pc_current_scene()() != 0 || pc_current_scene() != target)
         abort();
     overlay_step = NULL;
     pc_reset_duel_scene();
@@ -185,6 +187,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         }
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
             current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene ||
+            current == Ov010_RunTutorialScene || current == Ov010_RunPuzzleScene ||
             current == Ov015_RunMailScene) {
             if (current() && !pc_finish_map_exit()) {
                 fprintf(stderr, "Unsupported map exit %d, choice %d\n",
@@ -258,6 +261,9 @@ int pc_end_duel(void) {
             Ov013_FreeAcademy();
         if (pc_current_scene() == Ov015_RunMailScene && gSharedState.step >= 1 && gSharedState.step <= 5)
             Ov015_FinishMail();
+        if ((pc_current_scene() == Ov010_RunTutorialScene || pc_current_scene() == Ov010_RunPuzzleScene) &&
+            gSharedState.step >= 1 && gSharedState.step <= 5)
+            Ov010_FinishScene();
         if (pc_current_scene() == Ov008_RunPackShopScene)
             pc_geometry_release();
     } else if (pc_result_ready()) {

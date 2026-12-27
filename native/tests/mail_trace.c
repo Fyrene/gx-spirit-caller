@@ -10,6 +10,15 @@ static unsigned fingerprint(const PcScreen *screen) {
     return hash;
 }
 
+#include "academy/lessons/view.h"
+void trace_lesson(int tick, int mode) {
+    const PcDisplay *image = pc_visible_display();
+    PcLessonView v = mode == 26 ? pc_tutorial_view() : pc_puzzle_view();
+    fprintf(stderr, "lesson %d %d %d %d %d %d %d %d %08x %08x\n", tick, mode,
+            v.page, v.row, v.chosen, v.position, v.extent, v.weight,
+            fingerprint(&image->upper), fingerprint(&image->lower));
+}
+
 void trace_mail(int tick, int mode) {
     const PcDisplay *image = pc_visible_display();
     const PcMailList *screen = &pc_mail_list;

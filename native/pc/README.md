@@ -2044,3 +2044,38 @@ Le premier écart de pixels est à 755. La liste s’active à 775 sur PC et
 Les pages concordent 326 fois, les écrans du haut 312 fois et les paires
 203 fois. Les accès synchrones sur PC n’avancent pas encore l’horloge
 d’affichage comme sur la console.
+
+### Académie, tutoriel et duels puzzle
+
+Le build direct compile les unités de scène, les deux listes, la lecture
+des illustrations et les tables d’étapes de l’overlay 10. Le courrier et
+l’académie partagent les commandes de liste, les fichiers de sprites et
+la gestion des animations. Le moteur vidéo traite les sprites bitmap
+directs des deux écrans, y compris le coefficient de transparence.
+
+Depuis le répertoire des ressources de test, après `title-run`, indiquer
+le chemin absolu de la ROM et une copie du fichier de test obtenu après
+la défaite du premier duel et le coucher au dortoir. Les noms des dossiers
+de sortie doivent être libres. La référence indépendante reste facultative.
+
+```sh
+python3 -B ../tests/academy_lessons.py "$ROM" "$TEST_SAVE" lessons
+cd ..
+python3 -B tests/mail_reference.py "$ROM" "$TEST_SAVE" build/lessons/puzzle/input build/puzzle-eur --lessons
+python3 -B tests/academy_lessons.py compare build/lessons/puzzle/host.log build/puzzle-eur
+```
+
+Les trois parcours relisent les entrées depuis le titre. Linux et Wine
+concordent sur la lecture d’une leçon, l’annulation et le puzzle 2.
+La défaite inscrit le bit 2 des puzzles joués en mémoire, sans résoudre
+le puzzle. B ramène à l’académie à 8222. Sans coucher au dortoir, les
+fichiers de test restent identiques. La victoire et la sauvegarde après
+le puzzle restent à vérifier.
+
+Sur la référence EUR, le même enregistrement de 8200 entrées, avant le
+dernier B, lance le duel à 6139 au tour 9 avec 1500 et 1400 PV. Le retour
+à la liste a lieu à 7452 contre 7410 sur PC. Sur les 387 images de 5752
+à 6138, les pages concordent 336 fois, les empreintes du haut 301 fois
+et celles du bas et des paires 133 fois. Premier écart d’image à 5752,
+de page à 5774. A à 5800 peut encore être ignoré sur DS pendant la
+lecture des ressources. Aucun délai compensatoire n’est appliqué.

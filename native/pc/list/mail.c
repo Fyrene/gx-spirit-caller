@@ -131,17 +131,21 @@ static void set_icon(int slot, unsigned index) {
         abort();
 }
 
-void pc_load_mail_sprites(void) {
+void pc_load_list_parts(AnimationBank **animations, CellBank **cells, CellAnimation **sequences,
+                        void **loaded) {
     static const SpriteFiles files = {
         "/DataRoom/parts.LZncer", "/DataRoom/parts.LZnanr",
         "/DataRoom/parts.LZncgr", "/DataRoom/parts.LZnclr"
     };
+    pc_load_cell_set(animations, cells, sequences, 6, 0, 0, ENGINE_SUB, &files, 0, 512, loaded);
+}
+
+void pc_load_mail_sprites(void) {
     static const unsigned spacing[LANGUAGES] = {20, 20, 19, 20, 24, 24};
     static const unsigned sequence[LANGUAGES] = {1, 1, 2, 3, 4, 5};
     PcMailList *screen = &pc_mail_list;
     if (screen->animations || gSave.language >= LANGUAGES) abort();
-    pc_load_cell_set(&screen->animations, &screen->cells, screen->sequences, 6,
-                     0, 0, ENGINE_SUB, &files, 0, 512, screen->loaded);
+    pc_load_list_parts(&screen->animations, &screen->cells, screen->sequences, screen->loaded);
     if (!screen->file) return;
     screen->newIcon = screen->sequences[sequence[gSave.language]];
     if (!screen->newIcon) abort();

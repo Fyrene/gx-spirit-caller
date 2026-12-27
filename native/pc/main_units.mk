@@ -223,3 +223,12 @@ tree_units += Ov015_SetCursorRange Ov015_SetCursorRow Ov015_MoveCursorUp Ov015_M
 tree_units += Ov015_LoadBackground Ov015_DrawTitle gOv015_MailSteps gOv015_BackgroundFiles
 main_pc += $(tree_units)
 $(call creation_objects,$(tree_units)): CPPFLAGS += -iquote pc/list -include game/ov005_local.h -include pc/display_regs.h
+
+vpath Ov010_%.c ../src/overlay010
+vpath gOv010_%.c ../src/overlay010
+lesson_units := academy/lessons/ov010_scene academy/lessons/ov010_puzzles academy/lessons/ov010_tutorial
+lesson_units += academy/lessons/Ov010_UnpackCardPicture Ov010_RunTutorialScene Ov010_RunPuzzleScene
+lesson_units += gOv010_TutorialSteps gOv010_PuzzleSteps gOv010_CardSprites gOv010_TutorialFiles
+lesson_units += Ov010_ShowCard Ov010_AddCardSprites
+main_pc += $(lesson_units) Duel_SetUpPuzzle GXx_GetMasterBrightness_.legacy
+$(call creation_objects,$(lesson_units)): CPPFLAGS += -iquote pc/academy/lessons -iquote pc/list -include game/ov005_local.h -include pc/display_regs.h

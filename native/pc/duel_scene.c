@@ -1,5 +1,6 @@
 #include "duel_scene.h"
 #include "duel_exit.h"
+#include "story_scene.h"
 #include "duel_setup.h"
 #include <string.h>
 
@@ -8,11 +9,13 @@ extern void Duelist_AddToRecord(int id, int slot, int delta);
 extern void Duelist_CountDuel(int id);
 extern void SysWork_SetDuelResult(unsigned result);
 
-/* Duel_RunScene, local single-duel request after Ov003_FinishJanken.
- * Deliver the actual entry point to the host instead of encoding an ARM
- * address in the overlay request. */
+/* A local duel can arrive from Janken or a selected Academy puzzle. */
+int pc_academy_puzzle(void) {
+    return gSharedState.duelType == 3 && pc_scene_mode() == 28 &&
+           (unsigned)gSharedState.puzzle < 50 && !gSharedState.firstPlayer && !gSharedState.player;
+}
 SceneStep pc_request_duel_overlay(void) {
-    if (Link_GetKind() || gSharedState.duelType || gSharedState.duelStep != 2 ||
+    if (Link_GetKind() || (gSharedState.duelType && !pc_academy_puzzle()) || gSharedState.duelStep != 2 ||
         (unsigned)gSharedState.player > 1 || (unsigned)gSharedState.firstPlayer > 1)
         return NULL;
     ++gSharedState.duelStep;

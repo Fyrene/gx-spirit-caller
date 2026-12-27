@@ -8,7 +8,7 @@ import numpy as np
 from compare import START, reference
 
 
-def capture(rom, source, inputs, out):
+def capture(rom, source, inputs, out, *, lessons=False):
     raw = source.read_bytes()
     blank = Path("build/reference/empty-eur.dsv").read_bytes()
     if len(raw) != 0x40000 or raw[:10] != b'YuGiOhSS\x20\0' or not blank.endswith(b'|-DESMUME SAVE-|'):
@@ -32,6 +32,16 @@ def capture(rom, source, inputs, out):
         ring = ctypes.string_at(ram+0x106810, 500)
         row = (t, word(0x1040e4), mode, step, page, word(0x104f3c), word(0xc3f50),
                ring[16], ring[10], ring[4])
+        if lessons:
+            # EUR ov010 BSS, SharedState.duelStep and ov002 duel state.
+            stage = word(0x1040ac+0xba0)
+            page = 0
+            if 1 <= step <= 5 and stage != 3 and mode in (26, 28):
+                page = word(0x1b9264 if mode == 26 else 0x1b9890)
+            duel = 0x2cf16c
+            board = (word(duel+0x1cf0), word(duel+0x1cf8), word(duel),
+                     word(duel+0x868), word(duel+12)) if mode == 28 and stage == 3 else (0,)*5
+            row = (t, word(0x1040e4), mode, step, page, stage, *board)
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)
         rows.append(row)
@@ -48,16 +58,20 @@ def capture(rom, source, inputs, out):
             with (out/"screens.bin").open("xb") as frames:
                 for tick, image, _ in reference.capture(rom, START+len(keys), events, directory,
                                                        observe, continue_save=True):
-                    if tick >= START-7:
+                    if tick >= START-7 and (not lessons or tick >= START+5500):
                         frames.write(image.tobytes())
         finally:
             os.chdir(previous)
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if lessons:
+        if source.read_bytes() != raw or not {6, 8} <= seen or not {26, 28} & seen:
+            raise ValueError("expected saved room, Academy, tutorial or puzzle")
+        return
     if source.read_bytes() != raw or not {6,30} <= seen or rows[-1][2] != 6:
         raise ValueError("expected saved room, mail, then room again")
 
 
 if __name__ == "__main__":
-    capture(*(Path(v).resolve() for v in sys.argv[1:]))
+    capture(*(Path(v).resolve() for v in sys.argv[1:5]), lessons=sys.argv[5:] == ["--lessons"])

@@ -25,5 +25,5 @@ void func_02005188(TextState *,char *,char *,int,int,int);
 void func_020051cc(TextState *,char *,char *,int,int,int);
 char *Text_GetRest(TextState *);
 void Text_Measure(TextState *, char *, int, int, int);
-void Text_DrawWithDropShadow(TextState *, char *, unsigned char *, int, int, int);
+void Text_DrawWithDropShadow(TextState *, char *, void *, int, int, int);
 void func_02005210(TextState *, char *, char *, int, int, int);

@@ -5,6 +5,10 @@
 #include "ov005_core.h"
 #include "game/scene2d.h"
 
+/* Hardware scroll wraps in nine bits. Normalize before shifting negative positions. */
+#undef SCROLL_Y
+#define SCROLL_Y(y) (((unsigned)(y) & 0x1ffu) << 16)
+
 extern void *Task_PostLocked(int size, int align, int flags);   /* allocates, in fact */
 
 /* The list. */
