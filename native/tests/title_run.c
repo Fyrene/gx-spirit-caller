@@ -96,12 +96,17 @@ int main(int argc, char **argv) {
                             tick, i, person->kind, person->duelist, person->x >> 12, person->y >> 12);
             }
         }
+        int loading = pc_board_loading_tick();
+        if (boot)
+            CHECK(tick == gSharedState.frame);
         int finished = pc_duel_step(pad, 0, 0, 0);
         if (mode != pc_scene_mode() || stage != pc_duel_stage())
             fprintf(stderr, "transition %d frame %u mode %d stage %u first %u\n", tick,
                     (unsigned)gSharedState.frame, pc_scene_mode(), pc_duel_stage(),
                     (unsigned)gSharedState.firstPlayer);
-        if (stage < 3 && pc_duel_stage() == 3) {
+        if (loading || (stage < 3 && pc_duel_stage() == 3)) {
+            if (boot && frames)
+                CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);
             board = 0;
             continue;  /* pc_start_board already serviced its VBlanks. */
         }
@@ -118,12 +123,12 @@ int main(int argc, char **argv) {
                     fprintf(stderr, " %u", duel->players[0].hand[i].id);
                 fputc('\n', stderr);
             }
-            if (pad || board == 1 || board % 100 == 0 || finished)
+            if (boot || pad || board == 1 || board % 100 == 0 || finished)
                 fprintf(stderr, "board %u tick %d pad %u turn %u side %d phase %d hand %u LP %d/%d request %d/%d\n",
                         board, tick, pad, (unsigned)duel->turnCount, duel->turnPlayer, duel->phase,
                         (unsigned)duel->players[0].handCount, duel->players[0].lifePoints,
                         duel->players[1].lifePoints, duel->requestActive, duel->requestKind);
-            if (pad || board % 100 == 0) {
+            if (boot || pad || board % 100 == 0) {
                 fprintf(stderr, "cards %u field %u/%u battle %u action %d hand", board,
                         duel->players[0].slots[2].card.id, duel->players[1].slots[2].card.id,
                         (unsigned)duel->battleStep, duel->selectedAction);

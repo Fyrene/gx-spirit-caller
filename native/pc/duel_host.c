@@ -97,24 +97,37 @@ int pc_read_handoff(const char *path) {
 
     return (unsigned)gSharedState.firstPlayer < 2 && (unsigned)gSharedState.player < 2;
 }
+/* Boot uses one input sample per Main_RunLoop iteration. Direct scene
+ * fixtures retain their original synchronous start and input numbering. */
+static int clocked_boot, board_phase, loading_tick;
+int pc_board_loading_tick(void) { return loading_tick; }
+
+static int pc_board_init_step(void) {
+    if (!board_phase) {
+        const void *genre = func_02006c0c("bin/CARD_Genre.bin", 4, 0);
+        if (!genre || !duel_mount_genre(genre, card_length(genre)))
+            return 0;
+        overlay_step = pc_current_scene();
+        if (overlay_step != func_ov002_0229ad88)
+            return 0;
+    }
+    if (overlay_step() || data_ov002_022d0f2c.step != board_phase + 1 || !pc_finish_tick())
+        return 0;
+    if (++board_phase == 2) {
+        Touch_Init();
+        board_phase = 0;
+        loading_tick = 0;
+    }
+    return 1;
+}
+
 static int pc_start_board(void) {
-    /* Duel_RunScene and both initialization steps run on separate
-     * Main_RunLoop iterations. Service their queues and VBlank even
-     * though no new display list is ready to present yet. */
     if (!pc_finish_tick())
         return 0;
-    const void *genre = func_02006c0c("bin/CARD_Genre.bin", 4, 0);
-    if (!genre || !duel_mount_genre(genre, card_length(genre)))
-        return 0;
-    overlay_step = pc_current_scene();
-    if (overlay_step != func_ov002_0229ad88)
-        return 0;
-    if (overlay_step() || data_ov002_022d0f2c.step != 1 || !pc_finish_tick())
-        return 0;
-    if (overlay_step() || data_ov002_022d0f2c.step != 2 || !pc_finish_tick())
-        return 0;
-    Touch_Init();
-    return 1;
+    loading_tick = 1;
+    if (clocked_boot)
+        return 1;
+    return pc_board_init_step() && pc_board_init_step();
 }
 unsigned pc_duel_stage(void) { return gSharedState.duelStep; }
 int pc_begin_duel(PcSoundDriver sound) {
@@ -123,6 +136,8 @@ int pc_begin_duel(PcSoundDriver sound) {
         return 0;
     pc_reset_vblank_clock();
     pc_reset_display();
+    clocked_boot = pc_current_scene() == pc_request_first_scene;
+    board_phase = loading_tick = 0;
     pc_reset_duel_scene();
     if ((pc_scene_mode() == 0 && pc_current_scene() == pc_request_first_scene) ||
         (pc_scene_mode() == 2 && pc_current_scene() == Ov018_RunTitleScene)) {
@@ -168,6 +183,11 @@ int pc_resume_campaign(void) {
 }
 int pc_duel_step(unsigned buttons, int touched, int x, int y) {
     pc_sample_controls(buttons, touched, x, y);
+    if (loading_tick) {
+        if (!pc_board_init_step())
+            abort();
+        return 0;
+    }
     if (pc_result_ready())
         return 1;
     if (!overlay_step) {
@@ -256,6 +276,10 @@ int pc_release_board(void) {
     return done;
 }
 int pc_end_duel(void) {
+    /* The release routines require a fully initialized overlay. */
+    while (loading_tick)
+        if (!pc_board_init_step())
+            return 0;
     int done;
     if (!overlay_step) {
         if (pc_current_scene() == Ov003_RunJankenScene && gOv003_SceneState.scene.step)

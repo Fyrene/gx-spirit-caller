@@ -1099,9 +1099,14 @@ générateur du port. Le titre commence à 488 et la graine vaut 690.
 Avec les anciennes touches, les deux versions manquent la rencontre.
 Sur un autre trajet, Bas est relâché 16 trames plus tôt. Les deux
 versions entrent en duel à 2064. Sur Linux et Wine, 483/489 paires
-d’images des logos et 28/30 échantillons d’état du combat concordent
-avec la DS. Premier écart échantillonné à 3494. Les trois VBlank internes
-au chargement du plateau compliquent encore le calage des entrées.
+d’images des logos concordent. Le démarrage complet rend la main entre
+les étapes de chargement du plateau pour lire les commandes à chaque
+itération du jeu, y compris pendant les deux initialisations de l’overlay.
+Le départ rapide garde sa numérotation historique. Les 1 810 états de
+combat comparables concordent sur 22 valeurs chacun (tour, joueur,
+phase, taille de main, points de vie, sélection, action et emplacements
+du joueur). Ce contrôle exclut les trames ambiguës et ne garantit ni
+la parité graphique du duel ni les effets de fin de tour.
 
 Liaison de l'éditeur et audit hors compilation
 

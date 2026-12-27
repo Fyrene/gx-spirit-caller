@@ -257,10 +257,10 @@ int main(int argc, char **argv) {
         next += period;
         ++frame;
         unsigned stage = pc_duel_stage();
+        int loading = pc_board_loading_tick();
         int finished = pc_duel_step(keys, touched, tx, ty);
-        /* The two synchronous board initializers produce no display list.
-         * Keep the latched image until the first actual board update. */
-        if (stage < 3 && pc_duel_stage() == 3) {
+        /* Both overlay initialization calls service their own VBlank. */
+        if (loading || (stage < 3 && pc_duel_stage() == 3)) {
             /* The title replay still needs to release this tick's keys.
              * No extra display, update, sound tick or VBlank here. */
             if (title && trace && !trace_opening(ack, frame, keys)) {

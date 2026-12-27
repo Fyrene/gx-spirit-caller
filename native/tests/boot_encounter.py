@@ -36,7 +36,7 @@ def report(log, pixels, oracle):
                      'person 1200 slot 1 kind 0 id 69 xy 360 232',
                      'person 1200 slot 2 kind 0 id 70 xy 296 360',
                      'transition 2064 frame 2064 mode 52 ',
-                     'transition 2794 frame 2797 mode 52 stage 3 first 0'):
+                     'transition 2794 frame 2795 mode 52 stage 3 first 0'):
         if not any(line.startswith(expected) for line in lines):
             raise ValueError(expected)
 
@@ -59,26 +59,25 @@ def report(log, pixels, oracle):
     pc = np.memmap(pixels,'<u2','r').reshape(-1,2,192,256)
     equal = (pc[logos['frame']]==logos['pair']).all(axis=(2,3))
     print(log.name,'logo frames upper/lower',*equal.sum(0),'pairs',equal.all(1).sum(),'of',len(equal))
-    # Compare only uniquely observed game frames. The overlay starts inside
-    # pc_start_board, so title-run ticks and game frames then differ.
+    # Only compare game frames observed exactly once by the reference.
     frames = {}
     for row in ds[ds[:,2]==52]:
         frames[row[1]] = row if row[1] not in frames else None
     samples = []
     for line in lines:
         s = line.split()
-        if s[0]=='transition' and s[6]=='stage' and s[7]=='3':
-            delta = int(s[3])-int(s[1])
         if s[0]=='board':
-            frame = int(s[3])+delta
+            frame = int(s[3])
             fields = list(map(int,[s[7],s[9],s[11],s[13],*s[15].split('/')]))
         if s[0]=='selection' and frames.get(frame) is not None:
             fields += [int(s[i]) for i in (3,5,7,9,11)] + list(map(int,s[13:]))
             samples.append((frame,np.array_equal(fields,frames[frame][3:25])))
     print('Combat samples',sum(ok for _,ok in samples),'of',len(samples),
           'first mismatch',next((f for f,ok in samples if not ok),None))
-    if not samples:
-        raise ValueError('no samples')
+    if len(samples) < 1810 or not all(ok for _,ok in samples):
+        raise ValueError('combat coverage or state regression')
+    if equal.all(1).sum() < 483:
+        raise ValueError('logo regression')
 
 
 def run(rom, source, out):
