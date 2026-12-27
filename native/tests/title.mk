@@ -372,3 +372,12 @@ review-tests: review-card_panel
 review-card_panel: $(OUT)/host/review-card_panel $(OUT)/win64/review-card_panel.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-card_panel.exe)" "Z:$(abspath $(ROM))"
+
+$(eval $(call review_trace,recipe_storage))
+.PHONY: review-recipe-storage
+review-recipe-storage: $(OUT)/host/review-recipe_storage $(OUT)/win64/review-recipe_storage.exe
+	test -f "$(IMAGE)" && test -f "$(REFERENCE)"
+	mkdir "$(RECIPE_TEST_DIR)"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(IMAGE))" "$(abspath $(REFERENCE))" "$(abspath $(RECIPE_TEST_DIR))/host.bin" "$(abspath $(RECIPE_TEST_DIR))/host-erase.bin"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-recipe_storage.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(IMAGE))" "Z:$(abspath $(REFERENCE))" "Z:$(abspath $(RECIPE_TEST_DIR))/win.bin" "Z:$(abspath $(RECIPE_TEST_DIR))/win-erase.bin"
+	python3 -B tests/review_recipe_devices.py "$(REFERENCE)" "$(RECIPE_TEST_DIR)"
