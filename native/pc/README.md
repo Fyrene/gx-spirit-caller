@@ -34,7 +34,7 @@ python3 -B ../tests/compare_title.py "$ROM" portrait pc-portrait ref-portrait
 GX_TEST_BACKUP_NEW=pc-portrait/window.bin wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin --title
 ```
 
-Le jeu commence sans les logos, au début de la scène 2. Le fichier
+L’option `--title` commence directement à la scène 2. Le fichier
 de sauvegarde doit être neuf. Le profil français utilise le nom par
 défaut du jeu dans la fenêtre et le nom du firmware de test dans le
 comparateur. Le flux PCM avance même en mode silencieux. Z valide.
@@ -1082,6 +1082,26 @@ La capture EUR indique séparément si le duel a été atteint. Sur les
 690 sur DS et 209 au départ direct sur PC. Le duelliste 70 se trouve
 en (296, 360) sur DS et (296, 408) sur PC au tick 900. Cette différence
 interdit de valider ce combat contre la référence.
+
+Démarrage complet et contrôle du compteur
+
+Depuis le même répertoire privé, utiliser un nom de sortie inexistant.
+
+```sh
+python3 -B ../../tests/boot_encounter.py "$ROM" edition/host.bin demarrage
+GX_TEST_BACKUP_NEW=essai.bin wine direct/win64/gx-duel.exe "Z:$ROM" duel-records.bin pc-scripts.bin --boot-test=edition/host.bin
+```
+
+`--boot` démarre sans sauvegarde initiale. Les deux options passent par
+les logos d’origine. Le test différentiel horodate les entrées avec le
+compteur logique EUR observé, sans écrire dans le compteur ni dans le
+générateur du port. Le titre commence à 488 et la graine vaut 690.
+Avec les anciennes touches, les deux versions manquent la rencontre.
+Sur un autre trajet, Bas est relâché 16 trames plus tôt. Les deux
+versions entrent en duel à 2064. Sur Linux et Wine, 483/489 paires
+d’images des logos et 28/30 échantillons d’état du combat concordent
+avec la DS. Premier écart échantillonné à 3494. Les trois VBlank internes
+au chargement du plateau compliquent encore le calage des entrées.
 
 Liaison de l'éditeur et audit hors compilation
 

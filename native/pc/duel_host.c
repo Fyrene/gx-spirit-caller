@@ -124,7 +124,8 @@ int pc_begin_duel(PcSoundDriver sound) {
     pc_reset_vblank_clock();
     pc_reset_display();
     pc_reset_duel_scene();
-    if (pc_scene_mode() == 2 && pc_current_scene() == Ov018_RunTitleScene) {
+    if ((pc_scene_mode() == 0 && pc_current_scene() == pc_request_first_scene) ||
+        (pc_scene_mode() == 2 && pc_current_scene() == Ov018_RunTitleScene)) {
         campaign_loaded = 1;
         Touch_Init();
         return 1;
@@ -171,6 +172,12 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         return 1;
     if (!overlay_step) {
         SceneStep current = pc_current_scene();
+        if (current == pc_request_first_scene || current == func_02000c44 ||
+            current == Ov001_RunLogoScene) {
+            if (current() && !pc_advance_boot())
+                abort();
+            return 0;
+        }
         if (current == Ov018_RunTitleScene) {
             if (current() && !pc_finish_title()) {
                 fputs("Unsupported title exit\n", stderr);
@@ -254,6 +261,8 @@ int pc_end_duel(void) {
         if (pc_current_scene() == Ov003_RunJankenScene && gOv003_SceneState.scene.step)
             Ov003_FinishJanken();
         done = 1;
+        if (pc_current_scene() == Ov001_RunLogoScene && gSharedState.step > 0 && gSharedState.step < 4)
+            Ov001_FinishLogos();
         if (pc_current_scene() == Ov018_RunTitleScene && gSharedState.step > 0 && gSharedState.step <= 5)
             pc_release_title();
         if (pc_current_scene() == Ov014_RunCharaMakeScene)

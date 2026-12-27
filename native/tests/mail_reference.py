@@ -23,6 +23,16 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
     random_states = []
     def observe(tick, core):
         t = tick - START
+        if deck_play and t < -7:
+            ram = core.retro_get_memory_data(2)
+            if not ram or core.retro_get_memory_size(2) < 0x104c20:
+                raise ValueError("EUR boot state unavailable")
+            mode = ctypes.c_uint32.from_address(ram+0x1040ac+0xb64).value
+            if mode == 1:
+                frame = ctypes.c_uint32.from_address(ram+0x1040e4).value
+                with (out/'logos.bin').open('ab') as logos:
+                    logos.write(frame.to_bytes(4,'little'))
+                    logos.write(reference.frame().tobytes())
         if t < -7:
             return
         ram = core.retro_get_memory_data(2)

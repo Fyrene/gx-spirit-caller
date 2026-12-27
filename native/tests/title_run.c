@@ -28,7 +28,8 @@ int main(int argc, char **argv) {
     CHECK(duel_records_load("duel-records.bin") && card_open_eur(argv[1]));
     CHECK(argc == 6 ? pc_copy_campaign(argv[5], argv[2]) : pc_backup_create(argv[2]));
     const uint16_t name[] = {'D','e','S','m','u','M','E'};
-    CHECK(pc_set_owner(2, name, 7) && pc_start_title());
+    int boot = getenv("GX_TEST_BOOT") != NULL;
+    CHECK(pc_set_owner(2, name, 7) && (boot ? pc_start_boot() : pc_start_title()));
     void *sdat = func_02006c0c("sound/sound_data.sdat",4,0);
     CHECK(sdat && pc_effect_attach(sdat,card_length(sdat)));
     CHECK(pc_begin_duel(pc_effect_driver()));
@@ -43,7 +44,7 @@ int main(int argc, char **argv) {
     static PcScreen sub;
     int count = atoi(argv[4]);
     CHECK(count > 0 && count <= 100000);
-    for (int tick = -7; tick < count; ++tick) {
+    for (int tick = boot ? 0 : -7; tick < count; ++tick) {
         unsigned pad = 0;
         if (tick >= 0)
             CHECK(scanf("%u", &pad) == 1 && !(pad & ~(1023u | KEY_X | KEY_Y)));

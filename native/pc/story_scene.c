@@ -344,14 +344,35 @@ int pc_finish_map_exit(void) {
 }
 
 extern void Scene_LeaveTitle(void);
-int pc_start_title(void) {
+/* Scene_Reset starts Scene_Run with no active handler. Its first call
+ * resolves data_020c3bc0[0], a direct function rather than an overlay. */
+int pc_request_first_scene(void) {
+    Scene_SetFunction(func_02000c44);
+    return 0;
+}
+
+static int start_frontend(int boot) {
     if (!Save_CheckBackup())
         return 0;
     gSharedState.version = 2;
     if (!Save_ResetData())
         return 0;
-    set_mode(2);
-    Scene_SetFunction(Ov018_RunTitleScene);
+    set_mode(boot ? 0 : 2);
+    Scene_SetFunction(boot ? pc_request_first_scene : Ov018_RunTitleScene);
+    return 1;
+}
+
+int pc_start_title(void) { return start_frontend(0); }
+int pc_start_boot(void) { return start_frontend(1); }
+
+/* Scene_StartNext dispatches the initial callback, logos and title in order.
+ * Only the scene itself decides when the step sequence is complete. */
+int pc_advance_boot(void) {
+    int mode = pc_scene_mode();
+    if (mode != 0 && mode != 1)
+        return 0;
+    set_mode(mode + 1);
+    Scene_SetFunction(mode == 0 ? Ov001_RunLogoScene : Ov018_RunTitleScene);
     return 1;
 }
 

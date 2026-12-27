@@ -106,6 +106,7 @@ title_units := title/Ov018_Rgb555ToHsv Ov018_HsvToRgb555 Ov018_BrightenColours O
 title_units += gOv018_ContinueWidths gOv018_NewGameWidths
 title_units += gOv018_SelectedContinueWidths gOv018_SelectedNewGameWidths
 title_units += title/ov018_title title/title_files Ov018_RunTitleScene gOv018_TitleSteps gOv018_BgFiles
+title_units += func_02000c44 title/ov001_logos
 main_pc += $(title_units)
 vpath Ov018_%.c ../src/overlay018
 vpath gOv018_%.c ../src/overlay018

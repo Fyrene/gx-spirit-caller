@@ -165,9 +165,12 @@ int main(int argc, char **argv) {
     const char *target = getenv("GX_TEST_BACKUP_NEW");
     const char *resume = argc >= 5 && !strncmp(argv[4], "--resume-test=", 14) ? argv[4] + 14 : NULL;
     const char *source = argc >= 5 && !strncmp(argv[4], "--title-test=", 13) ? argv[4]+13 : NULL;
-    int title = source || (argc >= 5 && !strcmp(argv[4], "--title"));
+    int boot = argc >= 5 && (!strcmp(argv[4], "--boot") || !strncmp(argv[4], "--boot-test=", 12));
+    if (boot && argv[4][6] == '-')
+        source = argv[4] + 12;
+    int title = boot || source || (argc >= 5 && !strcmp(argv[4], "--title"));
     if (argc != 5 && argc != 6) {
-        fputs("gx-duel.exe ROM records scripts (handoff|--title|--title-test=FILE|--resume-test=FILE) [frame-limit]\n", stderr);
+        fputs("gx-duel.exe ROM records scripts (handoff|--boot|--boot-test=FILE|--title|--title-test=FILE|--resume-test=FILE) [frame-limit]\n", stderr);
         return 2;
     }
     unsigned long limit = 0;
@@ -187,7 +190,7 @@ int main(int argc, char **argv) {
         fputs("Cannot open test campaign. Check input and use an unused output name.\n", stderr);
         return 3;
     }
-    if (title && !pc_start_title())
+    if (title && !(boot ? pc_start_boot() : pc_start_title()))
         return 3;
     fprintf(stderr, "Experimental campaign mode %d, test backup %s.\n",
             pc_scene_mode(), target ? "enabled" : "off");
