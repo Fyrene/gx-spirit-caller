@@ -180,7 +180,6 @@ overlay002	0x021dcc48	Ov002_QueueDependentDepartures	1	original	type	identifier
 overlay002	0x021dee94	Ov002_QueueDestroyCardInBattleBuffer	1	original	storage	storage
 overlay002	0x021d730c	Ov002_QueueHandCardDeparture	1	original	member	member
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
-overlay002	0x021e2cd4	Ov002_QueueSetDuelFlag	1	original	identifier	identifier
 overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	2	parameters	identifier	identifier
 overlay002	0x021dd950	Ov002_QueueSlotDeparture	1	original	type	identifier
 overlay002	0x021de64c	Ov002_RemoveSlotFromPlay	2	parameters	prototype	prototype
@@ -691,11 +690,10 @@ overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
 overlay002	0x021afb64	func_ov002_021afb64	2	parameters	storage	storage
 overlay002	0x021b004c	func_ov002_021b004c	1	original	type	identifier
-overlay002	0x021b0930	func_ov002_021b0930	1	original	identifier	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
-overlay002	0x021b1cf0	func_ov002_021b1cf0	1	original	identifier	identifier
+overlay002	0x021b1cf0	func_ov002_021b1cf0	8	duel-subview	identifier	identifier
 overlay002	0x021b1d48	func_ov002_021b1d48	2	parameters+unused	target-or-count	target-or-count
 overlay002	0x021b229c	func_ov002_021b229c	1	original	member	member
 overlay002	0x021b3d7c	func_ov002_021b3d7c	1	original	identifier	identifier
@@ -877,8 +875,6 @@ overlay002	0x02259b4c	func_ov002_02259b4c	2	unused	identifier	identifier
 overlay002	0x02259ee8	func_ov002_02259ee8	1	original	member	member
 overlay002	0x02262994	func_ov002_02262994	1	original	prototype	prototype
 overlay002	0x02263b54	func_ov002_02263b54	1	original	type	identifier
-overlay002	0x022647c8	func_ov002_022647c8	1	original	identifier	identifier
-overlay002	0x022648c8	func_ov002_022648c8	1	original	identifier	identifier
 overlay002	0x022651c4	func_ov002_022651c4	1	original	prototype	prototype
 overlay002	0x02265d24	func_ov002_02265d24	1	original	prototype	prototype
 overlay002	0x022663cc	func_ov002_022663cc	1	original	pointer-width	pointer-width
@@ -895,12 +891,10 @@ overlay002	0x0226a928	func_ov002_0226a928	1	original	identifier	identifier
 overlay002	0x0226b3f0	func_ov002_0226b3f0	1	original	identifier	identifier
 overlay002	0x0226b400	func_ov002_0226b400	1	original	sign	pointer-width
 overlay002	0x0226b73c	func_ov002_0226b73c	1	original	pointer-width	pointer-width
-overlay002	0x0226baf8	func_ov002_0226baf8	2	parameters	identifier	identifier
 overlay002	0x0226bbb8	func_ov002_0226bbb8	1	original	pointer-width	pointer-width
 overlay002	0x0226bfa8	func_ov002_0226bfa8	1	original	prototype	prototype
 overlay002	0x0226c368	func_ov002_0226c368	1	original	identifier	identifier
 overlay002	0x0226c708	func_ov002_0226c708	1	original	identifier	identifier
-overlay002	0x0226c884	func_ov002_0226c884	2	parameters	identifier	identifier
 overlay002	0x0226c988	func_ov002_0226c988	1	original	identifier	identifier
 overlay002	0x0226d00c	func_ov002_0226d00c	1	original	conversion	conversion
 overlay002	0x0226d9e4	func_ov002_0226d9e4	1	original	other-error	target-or-count
@@ -936,8 +930,6 @@ overlay002	0x0227dd6c	func_ov002_0227dd6c	1	original	identifier	identifier
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
 overlay002	0x022806a4	func_ov002_022806a4	4	duel-word	member	other-error
-overlay002	0x02280714	func_ov002_02280714	1	original	identifier	identifier
-overlay002	0x02280794	func_ov002_02280794	1	original	identifier	identifier
 overlay002	0x02280a1c	func_ov002_02280a1c	1	original	other-error	member
 overlay002	0x02280b74	func_ov002_02280b74	1	original	storage	storage
 overlay002	0x02280d18	func_ov002_02280d18	1	original	conversion	conversion

@@ -98,3 +98,23 @@ for other in (stat.replace('[11]','[10]'),stat.replace('[5]','[7]'),stat.replace
     if bindings('func_ov002_0228c584',other,typed)!=(other,'original'):
         raise ValueError('unknown output')
 print('request and stat controls OK')
+
+from review_objects import duel_fields
+core='#include "ov002_core.h"'
+sample='{ D016C->f_d44 = 7; }'
+converted,tag=duel_fields('f',sample,core)
+assert tag=='duel-subview' and 'dialogResult)==7492' in converted
+assert 'data_ov002_022cf16c.dialogResult = 7;' in converted
+for bad in ('f_d10','f_d440','f_d28','f_d44x','f_d44 + D016C->bad'):
+    assert duel_fields('f',sample.replace('f_d44',bad),core)[1]=='original'
+for header in ('',core+'\n#define D016C ptr'):
+    assert duel_fields('f',sample,header)[1]=='original'
+
+from review_objects import duel_words
+for suffix,old in [('0226baf8','idx * 4'),('0226c884','a1 * 20'),('0226c884','0xa2')]:
+    key='func_ov002_'+suffix
+    unit=Path('../src/overlay002',key+'.c').read_text()
+    fragment=unit[unit.index('{'):]
+    assert duel_words(key,fragment,unit)[1]=='duel-words'
+    assert duel_words(key,fragment.replace(old,old+' + 1'),unit)[1]=='original'
+print('D016C fields, strides and request index controls OK')

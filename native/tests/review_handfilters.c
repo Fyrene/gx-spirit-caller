@@ -12,6 +12,40 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 extern PcCommandQueue data_ov002_022ce950;
 extern int func_ov002_021ca440(int,int);
+/* Compare the registered callback against the low nibble of EUR CARD_Prop.
+ * Write the DS layout directly, with different neighbors and upper bits. */
+static int spirit(const DuelCardTables *cards) {
+    TargetFilter f=pc_request_filter(7,0x0226baf8);
+    CHECK(f && cards->indices && cards->properties);
+    Ov002Duel *d=&data_ov002_022cf16c;
+    _Static_assert(sizeof *d==0x1dc0,"EUR state");
+    unsigned char *raw=(void *)d;
+    int hits=0;
+    for (int side=0;side<2;side++) {
+        memset(d,0,sizeof *d);
+        d->players[side].handCount=80;
+        for (int i=0;i<80;i++) {
+            unsigned char *slot=raw+side*0x868+288+i*4;
+            for (int id=4000;id<7040;id++) {
+                unsigned k=cards->indices[id-4000];
+                CHECK(k<1460);
+                int allowed=(cards->properties[k][1]&15)==7;
+                unsigned word=0xffffe000u|id;
+                memcpy(slot,&word,4);
+                int other=1-side;
+                memcpy(raw+0x1d94,&other,4);
+                CHECK(f(side,11,i)==allowed*0x800);
+                CHECK(!f(side,10,i) && !f(side,12,i));
+                memcpy(raw+0x1d94,&side,4);
+                CHECK(!f(side,11,i));
+                hits+=allowed;
+            }
+        }
+    }
+    CHECK(hits && hits<486400);
+    printf("Spirit filter: 486400 words, %d accepted, own and adjacent areas excluded\n",hits);
+    return 0;
+}
 static int hand(void) {
     TargetFilter own=pc_request_filter(7,0x0221292c);
     TargetFilter set=pc_request_filter(7,0x02229dcc);
@@ -81,6 +115,7 @@ int main(int argc,char **argv) {
     pc_bind_card_tables(&table);
     gSave.language=3;
     CardData_Load(gSave.language);
+    CHECK(!spirit(&table));
     CHECK(!hand());
     CardData_Free();
     puts("Hand filters: 30720 flag combinations, 800 selections, four filter identities");

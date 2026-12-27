@@ -305,11 +305,80 @@ def bindings(name, body, native):
     return body,'+'.join(rules) or 'original'
 
 
+def duel_fields(name, body, legacy):
+    # The subview's pointer at d10 is an ARM word. Never overlay its host
+    # struct on the backing storage or infer an offset from host sizeof.
+    if '#include "ov002_core.h"' not in legacy or '#define D016C' in legacy:
+        return body, 'original'
+    fields = {'e0':'over', 'cec':'turnPlayer', 'd0c':'linked', 'd14':'idle',
+              'd44':'dialogResult', 'd94':'requestPlayer'}
+    if name in ('func_ov002_022647c8','func_ov002_022648c8'):
+        # Both loops guard the scan index with an unsigned comparison to 2.
+        if not re.search(r'\(unsigned(?: int)?\)(?:i|D016C->f_d28) >= 2', body):
+            return body, 'original'
+        fields['d28']='scanIndex'
+    if name=='Ov002_QueueSetDuelFlag' and '(unsigned)D016C->f_d0 ' in body:
+        fields['d0']='flags'
+    keys=set(re.findall(r'\bD016C->f_([a-f0-9]+)\b',body))
+    if not keys or not keys <= fields.keys():
+        return body, 'original'
+    checks=''
+    text=body
+    for key in sorted(keys):
+        field=fields[key]
+        offset=0x022d016c-0x022cf16c+int(key,16)
+        ref='data_ov002_022cf16c.'+field
+        checks+=f'_Static_assert(__builtin_offsetof(Ov002Duel,{field})=={offset} && sizeof({ref})==4,"{field}");'
+        text=re.sub(r'\bD016C->f_'+key+r'\b',ref,text)
+    if 'D016C' in text or '022d016c' in text:
+        return body, 'original'
+    if name=='func_ov002_022647c8':
+        shift='(xorVal << 31)'
+        if text.count(shift)!=1:
+            return body,'original'
+        text=text.replace(shift,'((unsigned)xorVal << 31)')
+    return '{'+checks+text[1:], 'duel-subview'
+
+
+def duel_words(name, body, legacy):
+    text,kind=duel_fields(name,body,legacy)
+    if kind=='original':
+        return body, kind
+    if name=='Ov002_QueueSetDuelFlag':
+        # The unsigned RHS already converts val to unsigned int.
+        expr='val == (((unsigned)data_ov002_022cf16c.flags >> bit) & 1)'
+        if text.count(expr)==1 and 'Ov002_QueueSetDuelFlag(int bit, int val)' in legacy:
+            return text.replace(expr,'(unsigned)'+expr), 'duel-flag'
+        return body,'original'
+    prefix='((struct Ov002Slot *)((char *)data_ov002_022cf16c + '
+    check='sizeof(Ov002Player)==0x868 && sizeof(Ov002CardWord)==4'
+    if name=='func_ov002_0226baf8':
+        expr=prefix+'(arg0 & 1) * 0x868 + idx * 4 + 288))->id'
+        ref='data_ov002_022cf16c.players[arg0 & 1].hand[idx].id'
+        check+=' && __builtin_offsetof(Ov002Player,hand)==288'
+    elif name=='func_ov002_0226c884':
+        expr=prefix+'(player & 1) * 0x868 + a1 * 20 + 48))->id'
+        ref='data_ov002_022cf16c.players[player & 1].slots[a1].card.id'
+        check+=' && sizeof(Ov002Slot)==20 && __builtin_offsetof(Ov002Player,slots)==48'
+        check+=' && __builtin_offsetof(Ov002Duel,requestValues[1])==0x1da2'
+        packed='*(u16 *)(data_ov002_022d0e6c + 0xa2)'
+        if text.count(packed)!=1:
+            return body,'original'
+        text=text.replace(packed,'data_ov002_022cf16c.requestValues[1]')
+    else:
+        return body,'original'
+    if text.count(expr)!=1:
+        return body,'original'
+    return '{_Static_assert('+check+',"card word");'+text[1:].replace(expr,ref),'duel-words'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
     parser.add_argument('-j', type=int, default=3, choices=range(1,5))
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--duel-fields',action='store_true')
+    mode.add_argument('--duel-words',action='store_true')
     mode.add_argument('--bindings',action='store_true')
     mode.add_argument('--locals',type=Path,nargs='+',help='earlier audit directories')
     mode.add_argument('--signed', type=Path, help='raw audit report with sign diagnostics')
@@ -374,7 +443,20 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.bindings:
+            if args.duel_words:
+                body, variant = duel_words(name,body,legacy)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+                body, extra = adapt(name,src,a,legacy,b,body)
+                if extra!='original':
+                    variant+='+'+extra
+            elif args.duel_fields:
+                body, variant = duel_fields(name,body,legacy)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.bindings:
                 body, variant = bindings(name,body,src[slice(*a)])
                 if variant=='original':
                     row.extend(['no-rule']*2)

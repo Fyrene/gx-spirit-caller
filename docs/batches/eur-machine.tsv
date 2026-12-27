@@ -316,7 +316,7 @@ overlay002	0x021d730c	Ov002_QueueHandCardDeparture	compile/compile	original
 overlay002	0x021e1414	Ov002_QueueMoveCopyDeckToGrave	outside	-
 overlay002	0x021d8298	Ov002_QueueMoveCopyDeckToHand	outside	-
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	compile/relocations	original
-overlay002	0x021e2cd4	Ov002_QueueSetDuelFlag	compile/compile	original
+overlay002	0x021e2cd4	Ov002_QueueSetDuelFlag	equal/equal	duel-flag
 overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	compile/compile	original
 overlay002	0x021dd950	Ov002_QueueSlotDeparture	compile/compile	original
 overlay002	0x021de64c	Ov002_RemoveSlotFromPlay	compile/compile	original
@@ -1053,7 +1053,7 @@ overlay002	0x021afffc	func_ov002_021afffc	compile/compile	original
 overlay002	0x021b004c	func_ov002_021b004c	compile/compile	original
 overlay002	0x021b025c	func_ov002_021b025c	outside	-
 overlay002	0x021b0388	func_ov002_021b0388	outside	-
-overlay002	0x021b0930	func_ov002_021b0930	compile/compile	original
+overlay002	0x021b0930	func_ov002_021b0930	equal/equal	duel-subview
 overlay002	0x021b0c28	func_ov002_021b0c28	equal/equal	parameters
 overlay002	0x021b0df8	func_ov002_021b0df8	equal/equal	dead-local
 overlay002	0x021b12bc	func_ov002_021b12bc	equal/equal	duel-word
@@ -1332,8 +1332,8 @@ overlay002	0x02264778	func_ov002_02264778	outside	-
 overlay002	0x0226478c	func_ov002_0226478c	outside	-
 overlay002	0x022647a0	func_ov002_022647a0	outside	-
 overlay002	0x022647b4	func_ov002_022647b4	outside	-
-overlay002	0x022647c8	func_ov002_022647c8	compile/compile	original
-overlay002	0x022648c8	func_ov002_022648c8	compile/compile	original
+overlay002	0x022647c8	func_ov002_022647c8	equal/equal	duel-subview
+overlay002	0x022648c8	func_ov002_022648c8	equal/equal	duel-subview
 overlay002	0x0226499c	func_ov002_0226499c	outside	-
 overlay002	0x02264fcc	func_ov002_02264fcc	outside	-
 overlay002	0x02264fe4	func_ov002_02264fe4	outside	-
@@ -1356,12 +1356,12 @@ overlay002	0x0226b054	func_ov002_0226b054	outside	-
 overlay002	0x0226b3f0	func_ov002_0226b3f0	compile/compile	original
 overlay002	0x0226b400	func_ov002_0226b400	compile/compile	original
 overlay002	0x0226b73c	func_ov002_0226b73c	compile/compile	original
-overlay002	0x0226baf8	func_ov002_0226baf8	compile/compile	original
+overlay002	0x0226baf8	func_ov002_0226baf8	equal/relocations	duel-words+parameters
 overlay002	0x0226bbb8	func_ov002_0226bbb8	compile/compile	original
 overlay002	0x0226bfa8	func_ov002_0226bfa8	compile/compile	original
 overlay002	0x0226c368	func_ov002_0226c368	compile/compile	original
 overlay002	0x0226c708	func_ov002_0226c708	compile/compile	original
-overlay002	0x0226c884	func_ov002_0226c884	compile/compile	original
+overlay002	0x0226c884	func_ov002_0226c884	equal/equal	duel-words+parameters
 overlay002	0x0226c988	func_ov002_0226c988	compile/compile	original
 overlay002	0x0226d00c	func_ov002_0226d00c	compile/compile	original
 overlay002	0x0226d9e4	func_ov002_0226d9e4	compile/relocations	original
@@ -1407,8 +1407,8 @@ overlay002	0x0227e9d4	func_ov002_0227e9d4	compile/compile	original
 overlay002	0x0227edc4	func_ov002_0227edc4	compile/compile	original
 overlay002	0x0227f03c	func_ov002_0227f03c	compile/compile	original
 overlay002	0x022806a4	func_ov002_022806a4	compile/compile	original
-overlay002	0x02280714	func_ov002_02280714	compile/compile	original
-overlay002	0x02280794	func_ov002_02280794	compile/compile	original
+overlay002	0x02280714	func_ov002_02280714	equal/equal	duel-subview
+overlay002	0x02280794	func_ov002_02280794	equal/equal	duel-subview
 overlay002	0x02280a1c	func_ov002_02280a1c	compile/compile	original
 overlay002	0x02280ad8	func_ov002_02280ad8	outside	-
 overlay002	0x02280b74	func_ov002_02280b74	compile/compile	original
