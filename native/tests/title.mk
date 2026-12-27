@@ -351,3 +351,10 @@ review-tests: review-glyphs
 review-glyphs: $(OUT)/host/review-glyphs $(OUT)/win64/review-glyphs.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-glyphs.exe)" "Z:$(abspath $(ROM))"
+
+$(eval $(call review_trace,residency))
+.PHONY: review-residency
+review-tests: review-residency
+review-residency: $(OUT)/host/review-residency $(OUT)/win64/review-residency.exe
+	$<
+	$(WINE) $(OUT)/win64/review-residency.exe

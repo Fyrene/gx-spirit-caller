@@ -545,8 +545,6 @@ main	0x0200bca8	func_0200bca8	1	original	pointer-width	pointer-width
 main	0x0200bce4	func_0200bce4	1	original	pointer-width	pointer-width
 main	0x0200bd20	func_0200bd20	1	original	pointer-width	pointer-width
 main	0x0200bd58	func_0200bd58	1	original	pointer-width	pointer-width
-main	0x0200c0e4	func_0200c0e4	1	original	type	identifier
-main	0x0200c2f8	func_0200c2f8	1	original	type	identifier
 main	0x0200c428	func_0200c428	2	parameters	type	identifier
 main	0x0200c558	func_0200c558	2	parameters	member	member
 main	0x0200c65c	func_0200c65c	2	parameters	code-or-inline	site-or-order
@@ -572,15 +570,6 @@ main	0x0200f13c	func_0200f13c	1	original	member	member
 main	0x0200f2ac	func_0200f2ac	1	original	member	member
 main	0x0200f4b4	func_0200f4b4	1	original	member	member
 main	0x0200f684	func_0200f684	1	original	member	member
-main	0x0200fb18	func_0200fb18	1	original	type	identifier
-main	0x0200fbd4	func_0200fbd4	1	original	type	identifier
-main	0x0200fd1c	func_0200fd1c	1	original	type	identifier
-main	0x0200fd84	func_0200fd84	1	original	identifier	identifier
-main	0x0200fdfc	func_0200fdfc	1	original	member	member
-main	0x02010040	func_02010040	1	original	member	member
-main	0x020101b4	func_020101b4	1	original	member	member
-main	0x02010354	func_02010354	1	original	identifier	identifier
-main	0x02010408	func_02010408	1	original	member	member
 main	0x02010eb8	func_02010eb8	1	original	member	member
 main	0x02010f84	func_02010f84	1	original	conversion	conversion
 main	0x02011098	func_02011098	1	original	site-or-order	site-or-order
