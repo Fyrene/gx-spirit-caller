@@ -6,7 +6,7 @@
 extern int SysWork_GetPartOfDay(void);                 /* 0 to 2: which of the three */
 extern void Object3d_Init(int count);           /* makes room for 3D objects */
 extern int TextureVram_Init(u16 banks, u16 paletteBanks, u32 size, u32 source, u32 paletteSize);
-extern void Text_LoadFontsTo(int fonts, void *buffer, int size);   /* loads fonts, one bit for each */
+/* Text_LoadFontsTo uses the native shared font buffer signature. */
 
 /* The two bits of SWAP_BUFFERS, sent by Ov009_RunPassword. */
 extern int gManualSort;                       /* sort transparent polygons by hand */

@@ -9,6 +9,7 @@ main_units += Ov002_CountTributesForSummon
 main_units += Ov002_CountsAsTwoTributes
 main_units += Ov002_IsSpellTrapSetBlocked
 main_units += func_0202f1d8
+main_units += func_0202bc10
 main_units += func_0202f59c
 main_units += func_020305d8
 main_units += func_020317c0
@@ -437,6 +438,11 @@ main_pc += $(pack_lists)
 $(call creation_objects,$(pack_lists)): CPPFLAGS += -iquote pc/deck -include pc/deck/game/ov006_core.h -include pc/display_regs.h
 
 vpath Ov009_%.c ../src/overlay009
+vpath gOv009_%.c ../src/overlay009
 password_input := Ov009_FindTouchedKey Ov009_GetKeyCode password/Ov009_IsButtonTouched password/Ov009_PulseColours
+password_input += password/catalog password/Ov009_IsCardAvailable password/Ov009_GetCardPrice
+password_input += password/Ov009_LayOutDialog password/Ov009_OpenDialog password/Ov009_UpdateDialog
+password_input += password/Ov009_CloseDialog Ov009_GetDisplayCard gOv009_Display gOv009_Keypad
+password_input += password/Ov009_CheckPassword
 main_pc += $(password_input)
 $(call creation_objects,$(password_input)): CPPFLAGS += -iquote pc/password -include pc/list/game/ov005_local.h -include pc/display_regs.h

@@ -13,6 +13,7 @@
 #include "cell_set.h"
 #include "card_storage.h"
 #include "script_player.h"
+void Text_LoadFontsTo(int fonts, char *memory, int size);
 
 /* The dialog on the touch screen. It slides in from above. */
 enum { DIALOG_OK, DIALOG_YES_NO, DIALOG_NO_BUTTON };            /* type */
@@ -173,6 +174,8 @@ extern int Ov009_GetKeyCode(Keypad *keypad);
 extern int Ov009_CheckPassword(Keypad *keypad);
 extern int Ov009_IsCardAvailable(Keypad *keypad, int card);
 extern int Ov009_GetCardPrice(Keypad *keypad, int card);
+int Card_FindByPassword(int key);
+int Card_GetPasswordPrice(int card);
 extern void Ov009_PulseColours(Keypad *keypad, u16 *dest, const u16 *colours, int count,
     int unused);
 

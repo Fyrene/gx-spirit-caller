@@ -1126,6 +1126,16 @@ passer un quatrième argument contenant les sous-répertoires `save`,
 de `mail_reference.py --deck`. Les trois derniers démarrent chacun avec
 la sauvegarde EUR du premier essai.
 
+Mots de passe des cartes
+
+Depuis `native`, après la préparation des ressources, utiliser
+`make -f tests/title.mk password-test ROM="$ROM"` avec les mêmes
+variables de compilation que pour `deck-test`. Ce test en mémoire
+n’ouvre aucune sauvegarde. Il contrôle le clavier, les tables EUR de
+codes et de prix, la disponibilité, les remises de l’esprit 13 et le
+dialogue d’achat (refus, annulation, débit, carte et titres).
+Il appelle séparément le contrôle du code et le dialogue. La transition
+par les scripts de présentation et les crédits reste à raccorder.
 
 Liaison de l'éditeur et audit hors compilation
 
