@@ -326,3 +326,21 @@ review-tests: review-fonts
 review-fonts: $(OUT)/host/review-fonts $(OUT)/win64/review-fonts.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-fonts.exe)" "Z:$(abspath $(ROM))"
+
+# Optional EUR C differential. Clang for the legacy reference declarations.
+REFCC ?= $(if $(ZIG),$(ZIG) cc,clang)
+.PHONY: review-text-layout
+review-text-layout: $(OUT)/host/review-text-layout $(OUT)/win64/review-text-layout.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-text-layout.exe)" "Z:$(abspath $(ROM))"
+text_ref_inputs := tests/review_text_ref.c tests/review_text_ref.h ../src/main/func_02003f70.c ../src/main/func_020048c0.c
+$(OUT)/host/text-ref.o: $(text_ref_inputs)
+	@mkdir -p $(@D)
+	$(REFCC) $(CFLAGS) -c $< -o $@
+$(OUT)/win64/text-ref.o: $(text_ref_inputs)
+	@mkdir -p $(@D)
+	$(WINCC) $(CFLAGS) -c $< -o $@
+$(OUT)/host/review-text-layout: tests/review_text_layout.c $(OUT)/host/text-ref.o $(OUT)/host/libgxpc.a tests/review_text_ref.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.h,$^) -lm -o $@
+$(OUT)/win64/review-text-layout.exe: tests/review_text_layout.c $(OUT)/win64/text-ref.o $(OUT)/win64/libgxpc.a tests/review_text_ref.h
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.h,$^) -lm -o $@

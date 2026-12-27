@@ -540,8 +540,6 @@ main	0x02005800	VBlank_SetCallback	1	original	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x020038c0	func_020038c0	1	original	identifier	identifier
 main	0x02003c68	func_02003c68	2	parameters	storage	storage
-main	0x02003f70	func_02003f70	1	original	member	member
-main	0x020048c0	func_020048c0	1	original	member	member
 main	0x02005188	func_02005188	2	parameters	storage	storage
 main	0x020051cc	func_020051cc	2	parameters	storage	storage
 main	0x02005210	func_02005210	2	parameters	identifier	identifier

@@ -858,8 +858,8 @@ func_01ff8000	main	src/main/itcm/func_01ff8000.c	native/card.c	other	control	unp
 func_02001b18	main	src/main/func_02001b18.c	native/pc/font.c	other	control	justified	font-state
 func_020038c0	main	src/main/func_020038c0.c	native/pc/glyph.c	other	guard	unproven	pending
 func_02003c68	main	src/main/func_02003c68.c	native/pc/glyph.c	other	control	unproven	pending
-func_02003f70	main	src/main/func_02003f70.c	native/pc/func_02003f70.c	other	guard	unproven	pending
-func_020048c0	main	src/main/func_020048c0.c	native/pc/func_020048c0.c	unproven	guard	unproven	pending
+func_02003f70	main	src/main/func_02003f70.c	native/pc/func_02003f70.c	other	guard	justified	text-layout
+func_020048c0	main	src/main/func_020048c0.c	native/pc/func_020048c0.c	unproven	guard	justified	text-layout
 func_02005188	main	src/main/func_02005188.c	native/pc/glyph.c	other	layout-or-index	unproven	pending
 func_020051cc	main	src/main/func_020051cc.c	native/pc/glyph.c	other	layout-or-index	unproven	pending
 func_02005210	main	src/main/func_02005210.legacy_sp3.c	native/pc/glyph.c	other	expressions	unproven	pending
