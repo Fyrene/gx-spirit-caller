@@ -1055,3 +1055,8 @@ storage only. No added row in the fixed 1627-function population.
 
 - scene-stack: review-stack on Linux and Win64/Wine compared the complete snapshot for eight records at Save+9b8, count at a38, pop arguments and 875 valid resumes with depths 0..7, including all five skipped modes. The extra count-eight resume refusal is a native bounds guard. Verified system work at Save+12 (0x92c bytes), separate sleep word, reset and first callback 02000c44. The four cleared words retain EUR offsets while the host callback lives outside the serialized data.
 - Checked all modes 0..56 against three saved parents (171 cases). Decompressed EUR 020c3bc0[4,6,8] selects 020c4204 rows 14..16, matching 021d0afc, 021cc01c and 021cb700 in overlays 11..13. Scope is effective handler selection after dispatch, including replacing the DS pending overlay request with a direct native function. No claim for loader timing, unrelated destinations or malformed saves.
+
+### Map, sleep and spirits
+
+- spirits: review-spirits on Linux and Wine reads the six EUR effect triples at 020b59ec, all 18 name references at 020b5ae8 and the only special location word at 020c59ec. Of 68,400 chapter/part/duelist combinations, only 10/6 ID 45 selects spot 1. Only the spot field is consumed by overlay 11. Checked 95 locations at person stride 24, 950 name choices across five languages including both aliases, and all 65,536 time/flag byte pairs for sleep.
+- Ownership masks (1,152 cases for IDs 76..93) are distinct from the 16 saved level entries (816 effect cases, including no active spirit, all three levels and unchanged snapshots). Invalid indexes and levels remain guarded. This checks data lookup and selection, not every effect consumer.

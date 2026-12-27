@@ -17,7 +17,6 @@ main	0x0202b294	Card_ReadText	1	original	other-error	other-error
 main	0x0202ba38	Card_SetOwnedCount	1	original	identifier	identifier
 main	0x020117e4	Deck_ChooseForPerson	1	original	storage	storage
 main	0x0201261c	Duel_RunScene	1	original	type	identifier
-main	0x0201af80	DuelistSpot_Find	1	original	type	identifier
 main	0x02097ff0	FS_CloseFile	2	parameters	prototype	prototype
 main	0x02098388	FS_InitFile	2	parameters	void-owner	void-owner
 main	0x02098038	FS_OpenFile	2	parameters	type	identifier
@@ -409,8 +408,6 @@ main	0x02037be4	Sound_GetStatus	1	original	type	identifier
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x020380dc	Sound_SetPitch	1	original	type	identifier
-main	0x0201a170	Spirit_GetEffect	1	original	member	member
-main	0x0201a110	Spirit_IsObtained	2	parameters	storage	storage
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
 main	0x0201eaa0	SpriteList_AddAnimation	2	parameters	identifier	identifier
 main	0x0201e818	SpriteList_MakeMatrix	1	original	identifier	identifier
@@ -418,7 +415,6 @@ main	0x0201ef90	SpriteSet_Load	2	parameters	member	member
 main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
 main	0x0201c6a0	Story_PrepareScript	1	original	prototype	prototype
 main	0x02007104	String_Find	1	original	prototype	prototype
-main	0x0201be64	SysWork_CanSleep	1	original	type	identifier
 main	0x0201adb0	SysWork_StartNewDay	1	original	identifier	identifier
 main	0x02099c50	TP_GetCalibratedPoint	1	original	identifier	identifier
 main	0x0209a210	TP_RequestSamplingAsync	1	original	prototype	prototype
@@ -464,8 +460,6 @@ main	0x02011620	func_02011620	1	original	identifier	identifier
 main	0x02011688	func_02011688	1	original	identifier	identifier
 main	0x020116ec	func_020116ec	1	original	identifier	identifier
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member
-main	0x02019494	func_02019494	1	original	unused	unused
-main	0x0201b690	func_0201b690	2	parameters	target-or-count	target-or-count
 main	0x0201bfb4	func_0201bfb4	1	original	prototype	prototype
 main	0x02022644	func_02022644	2	parameters	type	identifier
 main	0x0202290c	func_0202290c	2	parameters	type	identifier

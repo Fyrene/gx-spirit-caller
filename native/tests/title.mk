@@ -514,3 +514,9 @@ review-stack: $(OUT)/host/review-stack $(OUT)/win64/review-stack.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-stack.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-stack
+$(eval $(call review_trace,spirits))
+.PHONY: review-spirits
+review-spirits: $(OUT)/host/review-spirits $(OUT)/win64/review-spirits.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-spirits.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-spirits
