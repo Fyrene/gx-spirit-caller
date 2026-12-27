@@ -6,7 +6,7 @@
 #include <string.h>
 extern int gManualSort, gDepthBufferW;
 extern int Script_GetSharedValue(int), Script_SetSharedValue(unsigned, unsigned);
-extern unsigned char data_ov002_022d0fe4[40];
+_Alignas(8) extern unsigned char data_ov002_022d0fe4[40];
 
 void func_ov002_022b5180(PcCardFocus *focus, int active) {
     if (active) {

@@ -8,5 +8,6 @@ typedef struct {
 } PcFusionWork;
 _Static_assert(sizeof(PcFusionWork) == 24, "EUR fusion parameters");
 extern PcFusionWork pc_fusion_work;
-extern int data_ov002_022ce93c[5];
+/* Shared event storage, +0x6b4 from 022ce288. */
+_Alignas(4) extern int data_ov002_022ce93c[5];
 int func_ov002_0223bcb4(int id, int count, int *entries);

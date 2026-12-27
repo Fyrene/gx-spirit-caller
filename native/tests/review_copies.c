@@ -12,7 +12,7 @@
 #include <string.h>
 
 extern PcCommandQueue data_ov002_022ce950;
-extern Ov002Slot gOv002_SavedBattleSlots[2];
+#include "state/departure.h"
 extern void func_ov002_021afffc(int);
 extern Ov002CardWord *func_ov002_021b004c(int);
 extern int func_ov002_0227edc4(u32,u32),func_ov002_0227e784(int);

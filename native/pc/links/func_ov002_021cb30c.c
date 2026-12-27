@@ -5,7 +5,7 @@
 #include <string.h>
 extern PcCommandQueue data_ov002_022ce950;
 void *Ov002_GetCardWordByCopy(int copy);
-extern Ov002Slot gOv002_SavedBattleSlots[2];
+#include "state/departure.h"
 _Static_assert(offsetof(Ov002Battle, sides[0].unk34) == 0x60, "EUR 022cd454");
 typedef struct {
     u16 player : 1;

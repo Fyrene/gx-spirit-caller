@@ -693,3 +693,18 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   round trips, twelve wrong kinds or addresses and all 11 stat records
   on Linux and Wine. Controls reject provider changes and unknown output
   sizes, fields and arguments. These are ABI and machine checks only.
+
+### Interior array alignment
+
+- Run tests/review_alignment.py from native. 150 BSS symbols per target
+  in three storage units, five large arrays with less than 16-byte
+  alignment. Scope is single-line extern declarations with positive
+  decimal bounds in the audited pc C files and headers. Two byte pairs
+  are small enough to use their normal alignment.
+- Declared the real alignment for saved battle slots, focus and fusion
+  materials too. Of 34 objects compared, only Win64 02274bc0 changed,
+  MOVDQA to MOVDQU at +3ed and +445, with identical relocations. That
+  vector path processes eight entries and the material array has five.
+  This removes an invalid compiler assumption without evidence of a
+  crash on a legal summon. Linux and Wine passed material 28672, limits
+  1056, requests 484, departures 120 and the list and Cyber Jar tests.

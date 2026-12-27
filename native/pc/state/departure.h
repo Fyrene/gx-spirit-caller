@@ -22,4 +22,5 @@ typedef struct {
     u16 : 10;
 } Card021c1e44;
 int Ov002_QueueDestroyCardInBattleBuffer(Card021c1e44 *, int);
-extern Ov002Slot gOv002_SavedBattleSlots[2];
+/* Fixed interior of duel_storage.S, not a standalone vector. */
+_Alignas(8) extern Ov002Slot gOv002_SavedBattleSlots[2];
