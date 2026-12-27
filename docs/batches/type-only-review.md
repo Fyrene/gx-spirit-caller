@@ -779,3 +779,17 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
 - recipe-storage: run tests/title.mk review-recipe-storage with ROM, IMAGE and REFERENCE from the recipe fixture and independent DS repair in pc/README.md, plus RECIPE_TEST_DIR pointing to a new directory. No existing device is opened for writing. REFERENCE is the entire EUR device after discarding the corrupt tag in slot 17. Linux and Wine both matched all 262144 bytes after repair.
 - Checked all 50 write positions in permutation order and all 50 erasures in a different order with the full device checked after each operation. Each target reloaded 50 recipes then zero. review_recipe_devices.py checked every CRC with zlib and confirmed only four tag bytes erased per slot, identical files between targets, and all surrounding bytes intact. The exhaustive writes are native tests. Only the initial repair uses the DS reference. Invalid indices, read-only failures and delayed UI publication on write failure are intentional native safety differences. No claim about power loss.
 - 50 duel deck round trips with distinct data, both sides and name lengths 0 to 24 checked against the entire shared state using the EUR offsets c02, c04 and c4c. Serialized cards occupy 108h bytes at +1ch in a 124h deck. The player deck at gSave+b00h was checked through both list entry paths. deck-test also compared 26600 list bytes, checked linked cards and cleanup, loaded all 32 samples and returned the packed player deck. Percentage scope is owned decks and sampled catalog inputs. The loader retains an existing links buffer until release.
+
+### Forwarded context
+
+Passes 10 and 11 use --single-record then --forward-pointer. Of 1,092
+eligible rows, 24 forward an otherwise unused integer to one of 16
+reviewed single-record providers. Require the same callee and first
+record, one definition on each target, and no use of the trailing
+parameter by the provider. Reject a live value, a second record, or
+an argument expression. Twenty pairs match directly. Three more match
+with checked pointer types (Wingbeat, Chthonian Blast and 0222e5e4).
+The discarded store in Chthonian Blast retains both damage calls.
+Last Will differs on both targets and needs a separate trace.
+Cumulative dual builds rose from 190 to 214, exact pairs from 71 to 94.
+These comparisons cover callers under the native contract only.

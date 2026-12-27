@@ -372,6 +372,90 @@ def duel_words(name, body, legacy):
     return '{_Static_assert('+check+',"card word");'+text[1:].replace(expr,ref),'duel-words'
 
 
+def single_record_providers(flags):
+    # The second word in a legacy declaration can be live through a
+    # forwarding chain. Only accept a direct leaf, never trust its name.
+    from review_inventory import exports
+    links={'021f49d0':'trigger_actions','0220e75c':'destroy','02212c64':'send_top'}
+    ids='0220e77c 0221074c 022117e0 02216180 02216424 02219734 0221b5ac 0221d288 02220038 02223d48 022287c4 02233f78 02237d60'
+    files={}
+    for key in [*links,*ids.split()]:
+        name='func_ov002_'+key
+        unit='pc/links/'+links[key]+'.c' if key in links else 'pc/resolve/'+name+'.c'
+        if not all((target,unit) in flags for target in TARGETS):
+            raise ValueError(unit)
+        eur='../src/overlay002/'+name+'.c'
+        if key=='02223d48':
+            if Path(unit).read_text().splitlines()[0]!='#include "../../'+eur+'"':
+                raise ValueError(unit)
+            unit=eur
+        files[name]=(eur,unit)
+    loc=definitions({p for pair in files.values() for p in pair},set(files))
+    libs=[exports(Path('build/direct',target,'libgxpc.a')) for target in TARGETS]
+    for name,pair in files.items():
+        if not all(lib[name]==1 for lib in libs):
+            raise ValueError(name)
+        for side,path in enumerate(pair):
+            text=Path(path).read_text()
+            bounds=span(text,loc[path,name])
+            args=parameters(name,text,bounds) if bounds else None
+            if not args or '*' not in args[0][0]:
+                raise ValueError((path,args))
+            if len(args)==1:
+                continue
+            if side or len(args)!=2 or args[1][0]!='int' or re.search(
+                    r'\b'+args[1][1]+r'\b',text[slice(*bounds)]):
+                raise ValueError((path,args))
+    return frozenset(files)
+
+
+def single_record(old,new,body,native,providers):
+    if (not old or len(old)!=2 or new!=old[:1] or '*' not in old[0][0]
+            or old[1][0]!='int'):
+        return body,'original'
+    first,second=old[0][1],old[1][1]
+    result=body
+    for target in sorted(providers):
+        call=r'\b'+target+r'\s*\(\s*'+first+r'\s*'
+        if not re.search(call+r'\)',native):
+            continue
+        result=re.sub('('+call+r'),\s*'+second+r'\s*\)',r'\1)',result)
+    if body==result or re.search(r'\b'+second+r'\b',result):
+        return body,'original'
+    return result,'unused-forward'
+
+
+def forward_pointer(name,body,native):
+    # Compose with the already checked single-record contract. Keep both
+    # calls to DealEffectDamage. Only the unused store disappears.
+    rules={
+        'Ov002_ResolveChthonianBlast':('Ov002_DestroySlots','card'),
+        'Ov002_ResolveAWingbeatOfGiantDragon':('Ov002_ReturnSlotToHand','self'),
+        'func_ov002_0222e5e4':('Ov002_RemoveSlotsFromPlay','self'),
+    }
+    if name not in rules:
+        return body,'original'
+    fn,first=rules[name]
+    cast=fn+'((int)'+first+','
+    typed=fn+'('+first+','
+    if body.count(cast)!=1 or typed not in native:
+        return body,'original'
+    text=body.replace(cast,typed)
+    if first=='card':
+        rhs='Ov002_DealEffectDamage(card, card->side, (unsigned)card->pad[1] >> 1);'
+        if (text.count('int result;')!=1 or text.count('result = '+rhs)!=1
+                or len(re.findall(r'\bresult\b',text))!=2 or rhs not in native):
+            return body,'original'
+        text=text.replace('int result;','').replace('result = '+rhs,rhs)
+    elif fn=='Ov002_ReturnSlotToHand':
+        call='Ov002_StartSlotSelection(self->bit, self->id, (int)func_ov002_0225764c);'
+        direct=call.replace('(int)','')
+        if text.count(call)!=1 or direct not in native:
+            return body,'original'
+        text=text.replace(call,direct)
+    return text,'unused-forward+pointer'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
@@ -379,6 +463,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--forward-pointer',action='store_true')
+    mode.add_argument('--single-record',action='store_true')
     mode.add_argument('--bindings',action='store_true')
     mode.add_argument('--locals',type=Path,nargs='+',help='earlier audit directories')
     mode.add_argument('--signed', type=Path, help='raw audit report with sign diagnostics')
@@ -392,6 +478,8 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
+    if args.single_record or args.forward_pointer:
+        providers = single_record_providers(flags)
     with open('../docs/batches/eur-review.tsv') as stream:
         rows = list(csv.DictReader(stream, delimiter='\t'))
     if args.signed:
@@ -443,7 +531,15 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.duel_words:
+            if args.single_record or args.forward_pointer:
+                body, variant = single_record(parameters(name,legacy,b),parameters(name,src,a),
+                                              body,src[slice(*a)],providers)
+                if args.forward_pointer and variant!='original':
+                    body,variant=forward_pointer(name,body,src[slice(*a)])
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.duel_words:
                 body, variant = duel_words(name,body,legacy)
                 if variant=='original':
                     row.extend(['no-rule']*2)

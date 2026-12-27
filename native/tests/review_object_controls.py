@@ -118,3 +118,29 @@ for suffix,old in [('0226baf8','idx * 4'),('0226c884','a1 * 20'),('0226c884','0x
     assert duel_words(key,fragment,unit)[1]=='duel-words'
     assert duel_words(key,fragment.replace(old,old+' + 1'),unit)[1]=='original'
 print('D016C fields, strides and request index controls OK')
+
+from review_objects import single_record
+old=[('struct S *','self'),('int','arg')]
+caller='{return leaf(self,arg);}'
+one='{return leaf(self);}'
+assert single_record(old,old[:1],caller,one,{'leaf'})==(one,'unused-forward')
+for bad in ('{return leaf(self,arg+1);}','{return leaf(other,arg);}',
+            '{return leaf(self,arg)+arg;}','{return other(self,arg);}'):
+    assert single_record(old,old[:1],bad,one,{'leaf'})==(bad,'original')
+assert single_record(old,old[:1],caller,one,set())[1]=='original'
+assert single_record(old,old[:1],caller,'{return other(self);}',{'leaf'})[1]=='original'
+assert single_record(old,old,caller,one,{'leaf'})[1]=='original'
+assert single_record([old[0],('void *','arg')],old[:1],caller,one,{'leaf'})[1]=='original'
+print('single-record forwarding and 8 refusals OK')
+
+from review_objects import forward_pointer
+key='Ov002_ResolveChthonianBlast'
+call='Ov002_DealEffectDamage(card, card->side, (unsigned)card->pad[1] >> 1);'
+test='{int result; Ov002_DestroySlots((int)card, m); result = '+call+'}'
+direct='{ Ov002_DestroySlots(card, m); '+call+'}'
+assert forward_pointer(key,test,direct)==(direct,'unused-forward+pointer')
+for bad in (test+'return result;',test.replace('(int)card','(int)other'),
+            test.replace('card->side','other'),test.replace('result = ','result += ')):
+    assert forward_pointer(key,bad,direct)[1]=='original'
+assert forward_pointer(key,test,direct.replace('DestroySlots','Other'))[1]=='original'
+print('forwarded pointer, retained damage call and 5 refusals OK')
