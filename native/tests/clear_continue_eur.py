@@ -46,10 +46,33 @@ def check_board(log, rows):
         print('field', field, 'differences', len(ticks), 'first/last', ticks[0], ticks[-1])
 
 
-def compare(rom, source, out, verify, final):
+def check_queue(log, oracle):
+    # Compare timed engine events. No frame or queue state is supplied to the game.
+    ds = np.loadtxt(oracle/'queue.txt', dtype=np.int64)
+    pc = np.array([list(map(int, line.split()[1:])) for line in log.splitlines()
+                   if line.startswith('queue ')])
+    for name, rows in [('EUR', ds), ('native', pc)]:
+        def first(mask):
+            return int(rows[mask][0, 0])
+
+        opening = first(rows[:, 1] == 1)
+        message = first(rows[:, 7] == 26)
+        step = first((rows[:, 7] == 26) & (rows[:, 8] == 2))
+        draw = first((rows[:, 1] == 85) & (rows[:, 7] == 12))
+        gaps = np.diff(rows[(rows[:, 0] >= 6705) & (rows[:, 0] <= message), 0])
+        print(name, 'opening, first observed message, step 2, draw', opening, message,
+              step, draw, 'unobserved counters', sum(gaps[gaps > 1]-1))
+        if not (opening < message < step < draw and draw-step == 3):
+            raise ValueError(('unexpected queue order', name))
+
+
+def compare(rom, source, out, verify, final, queue):
     original = source.read_bytes()
     keys = {40: 1, 112: 1, 523: 16, 553: 1}
     pads = tournament() if final else [keys.get(t, 0) for t in range(1250)]
+    if queue:
+        pads = pads[:6920]
+        os.environ['GX_TEST_QUEUE'] = '1'
     oracle = out/'eur'
     if not verify:
         out.mkdir()
@@ -64,7 +87,7 @@ def compare(rom, source, out, verify, final):
     if not verify:
         os.environ.update(GX_TEST_BOOT='1', GX_TEST_SCHEDULE='1', GX_TEST_DECK='1', GX_TEST_COMMANDS='1')
         for target in ('host', 'win'):
-            play(rom, out, target, keys, int(rows[-1, 1])+1, source, frames=True)
+            play(rom, out, target, keys, int(rows[-1, 1])+1, source, frames=not queue)
     for path in (source, oracle/'device.bin', out/'host.bin', out/'win.bin'):
         if path.read_bytes() != original:
             raise ValueError(('unexpected save change', path))
@@ -75,7 +98,8 @@ def compare(rom, source, out, verify, final):
     if final:
         expected = [[488, 2], [690, 6], [1912, 4], [3799, 8], [5893, 52]]
         status = 'chapter 44/1 points 190986'
-        check_board(log, rows)
+        if not queue:
+            check_board(log, rows)
     else:
         expected = [[488, 2], [692, 6], [1066, 4]]
         status = 'chapter 45/1 points 193376'
@@ -87,6 +111,10 @@ def compare(rom, source, out, verify, final):
             any(f'transition {frame} frame {frame} mode {mode} ' not in log
                 for frame, mode in modes[:, 1:3])):
         raise ValueError('unexpected native continuation')
+
+    if queue:
+        check_queue(log, oracle)
+        return
 
     def frames(path):
         return np.memmap(path, '<u2', 'r').reshape(-1, 2, 192, 256)
@@ -141,6 +169,7 @@ def window(rom, source, out, inputs, verify):
 if __name__ == '__main__':
     rom, source, out = [Path(arg).resolve() for arg in sys.argv[1:4]]
     verify = '--verify' in sys.argv
-    inputs = compare(rom, source, out, verify, '--final' in sys.argv)
+    queue = '--queue' in sys.argv
+    inputs = compare(rom, source, out, verify, queue or '--final' in sys.argv, queue)
     if '--window' in sys.argv and inputs:
         window(rom, source, Path(sys.argv[sys.argv.index('--window')+1]).resolve(), inputs, verify)

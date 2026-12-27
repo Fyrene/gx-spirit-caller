@@ -1286,8 +1286,7 @@ LP adverses à zéro. Le contrôle recherche les cartes 6564, 6563 et 6565
 sur le terrain adverse au tour 7 avant ce signal. La dernière rencontre
 commence huit images plus tard pour varier la pioche. Aucun changement
 du générateur aléatoire. La victoire reste accélérée dans les trois cas.
-À ce jalon, relecture Linux et Wine jusqu’à g97, exploration Linux sans
-affichage jusqu’à g107 (34/1, 1496 XP, 189419 DP).
+Relecture Linux et Wine jusqu’à g107 (34/1, 1496 XP, 189419 DP).
 
 Du chapitre 34 aux crédits et à la reprise
 
@@ -1326,6 +1325,23 @@ le haut à 1000 et le bas à 1078. La fenêtre de gx-duel.exe sous Wine reçoit
 et ne change aucun octet du fichier de test. L’indice de fenêtre commence
 à 1. Le test vise uniquement son processus enfant. Windows physique reste
 à vérifier.
+
+Sur la chaîne g5 à g128, les 124 journaux et sauvegardes concordent sous
+Linux et Wine. Le banc compte 316 fins de manche accélérées. La campagne
+reste à rejouer sans accélération. Le binaire de distribution e7742c4f3
+a également passé la reprise en fenêtre depuis une extraction propre des
+sources et des caches Zig neufs (5401 objets, 134 s, aucune invocation Python).
+
+Pour comparer la file de commandes de l’ultime tournoi, utiliser
+`python3 -B "$NATIVE/tests/clear_continue_eur.py" "$ROM" g127/host.bin file --queue`.
+Le premier écart de distribution est précédé d’un écart d’ouverture. La
+commande 1 apparaît à 6705 sur PC et est observée à 6707 sur DS. La
+deuxième étape du message 26 apparaît à 6969 et 6974. La commande 85 avec
+message 12 suit trois itérations plus tard sur les deux plateformes. Cinq
+valeurs de compteur n’ont pas d’échantillon DS entre 6705 et la première
+observation du message 26. Le compteur seul ne suffit pas à prouver la cause.
+L’animation de terrain avance dans le dessin, alors que le moteur peut
+faire plusieurs mises à jour par dessin. Aucun délai ajouté.
 
 Défaites de campagne sans accélération
 

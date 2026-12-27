@@ -14,6 +14,9 @@
 #include <string.h>
 extern void trace_password(int tick);
 #include "menu/menu.h"
+#include "board_message.h"
+#include "command_queue.h"
+extern PcCommandQueue data_ov002_022ce950;
 extern void trace_shop(int tick);
 extern void trace_mail(int tick, int mode);
 extern void trace_closet(int tick);
@@ -157,6 +160,14 @@ int main(int argc, char **argv) {
         if (stage == 3) {
             const Ov002Duel *duel = &data_ov002_022cf16c;
             ++board;
+            if (getenv("GX_TEST_QUEUE")) {
+                const PcCommandQueue *q = &data_ov002_022ce950;
+                const BoardMessage *m = &data_ov002_022d1b7c;
+                fprintf(stderr, "queue %d %u %u %u %u %u %u %u %u %u\n",
+                        tick, q->current.number, q->current.kind, q->count, (unsigned)q->active,
+                        (unsigned)q->next, (unsigned)duel->commandState, (unsigned)m->mode,
+                        (unsigned)m->step, (unsigned)m->timer);
+            }
             if (getenv("GX_TEST_COMMANDS")) {
                 const PcMenu *m = pc_menu_state();
                 if (getenv("GX_TEST_REWARDS") && m->mode == 11)

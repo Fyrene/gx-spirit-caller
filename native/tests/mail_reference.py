@@ -25,6 +25,7 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
     rows, seen = [], set()
 
     random_states = []
+    queue = []
     def observe(tick, core):
         t = tick - START
         if deck_play and not rewards and t < -7:
@@ -118,6 +119,11 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
             # Ov002Duel, Ov002Player and Ov002Slot from game/ov002_duel.h.
             values = (0,)*24
             if mode == 52:
+                if os.getenv("GX_TEST_QUEUE"):
+                    q, m = 0x2ce950, 0x2d1b7c
+                    queue.append((word(0x1040e4), word(q) & 65535, word(q) >> 16,
+                                  word(q+0x808), word(q+0x80c), word(q+0x810),
+                                  word(base+0x1d88), word(m+0xc54), word(m+0xc60), word(m+0xc64)))
                 values = (*(word(base+offset) for offset in (
                     0x1cf0,0x1cec,0x1cf8,12,0,0x868,0x1d5c,0x1d74,0x1d78,0x1d64,0x1d7c)),
                     *(word(base+0x30+20*i) & 8191 for i in range(11)),
@@ -181,6 +187,8 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
             os.chdir(previous)
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
+    if queue:
+        np.savetxt(out/'queue.txt', queue, fmt='%d')
     np.savetxt(out/"rows.txt", rows, fmt="%d")
     if night:
         if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
