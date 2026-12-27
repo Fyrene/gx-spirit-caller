@@ -1,6 +1,7 @@
 #include "game/ov006_core.h"
 #include "card.h"
 #include "card_storage.h"
+#include "duel_setup.h"
 #include "save/game_save.h"
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,38 @@ extern DuelCardTables *gCardData;
 extern void func_02008c10(void);
 _Static_assert(sizeof(Deck) == 292 && offsetof(Deck, deckCount) == 28 &&
                offsetof(Save, deckNameLanguage) + sizeof(Deck) <= sizeof(Save), "EUR saved deck");
+
+/* Use the same two packed records as the Janken and battle scenes.
+ * Only the label and language live outside the setup. */
+_Static_assert(offsetof(Deck, fusion) == offsetof(Deck, deckCount) + offsetof(PcDuelDeck, extra) &&
+               sizeof(Deck) - offsetof(Deck, deckCount) == sizeof(PcDuelDeck) &&
+               offsetof(SharedState, random) + sizeof(PcDuelSetup) <= sizeof(SharedState),
+               "EUR duel recipe storage");
+
+static u8 *duel_cards(int index) {
+    if ((unsigned)index >= 2) abort();
+    return (u8 *)&gSharedState + offsetof(SharedState, random) +
+           offsetof(PcDuelSetup, decks) + (size_t)index * sizeof(PcDuelDeck);
+}
+
+void Duel_GetDeck(int index, Deck *dst) {
+    const u8 *cards = duel_cards(index);
+    const char *name = gSharedState.deckNames[index];
+    const char *end = memchr(name, 0, sizeof dst->name);
+    if (!end) abort();
+    dst->language = gSharedState.deckNameLanguages[index];
+    memcpy(dst->name, name, (size_t)(end-name) + 1);
+    memcpy((u8 *)dst + offsetof(Deck, deckCount), cards, sizeof(PcDuelDeck));
+}
+
+void Duel_SetDeck(int index, const Deck *src) {
+    u8 *cards = duel_cards(index);
+    const char *end = memchr(src->name, 0, sizeof src->name);
+    if (!end) abort();
+    gSharedState.deckNameLanguages[index] = src->language;
+    memcpy(gSharedState.deckNames[index], src->name, (size_t)(end-src->name) + 1);
+    memcpy(cards, (const u8 *)src + offsetof(Deck, deckCount), sizeof(PcDuelDeck));
+}
 
 void pc_get_player_deck(Deck *out) {
     memcpy(out, (const u8 *)&gSave + offsetof(Save, deckNameLanguage), sizeof *out);

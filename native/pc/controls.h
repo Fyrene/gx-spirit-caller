@@ -5,6 +5,7 @@
 void pc_sample_controls(uint16_t held, int touched, int x, int y);
 void duel_keys_update(unsigned short held);
 void Keys_Update(void);
+void Keys_SetFastRepeat(int delay, int interval);
 void Touch_Init(void);
 void Touch_Update(void);
 void Touch_GetPoint(int *,int *);

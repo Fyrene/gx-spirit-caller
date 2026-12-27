@@ -1,5 +1,7 @@
 #include "deck/game/ov006_core.h"
 #include "card.h"
+#include "controls.h"
+#include "duel_setup.h"
 #include "card_storage.h"
 #include "save/game_save.h"
 #include <stdio.h>
@@ -16,6 +18,17 @@ static int counts[8192];
 int main(int argc, char **argv) {
     CHECK((argc == 4 || argc == 6) && card_open_eur(argv[1]));
     CHECK(pc_backup_open_readonly(argv[2]) && Save_CheckBackup() && Save_Read());
+    Keys_SetFastRepeat(20, 1);
+    duel_keys_update(1);
+    CHECK(gKeys.repeatedFast == 1);
+    for (int frame = 1; frame <= 27; ++frame) {
+        duel_keys_update(1);
+        CHECK(gKeys.repeatedFast == (frame >= 20));
+        CHECK(pc_read_keys().repeat == (frame == 20 || frame == 26));
+        if (frame == 10) Keys_SetFastRepeat(20, 1);
+    }
+    duel_keys_update(0);
+    CHECK(!gKeys.repeatedFast);
     DuelCardTables tables = {0};
     pc_bind_card_tables(&tables);
     CardData_Load(gSave.language);
@@ -42,6 +55,11 @@ int main(int argc, char **argv) {
     CHECK(ink);
     Text_FreeFonts();
     CHECK(Ov006_InitStoreForDeckEdit(&store));
+    int mark = func_0202bbdc(4008), other = func_0202bc00(4008);
+    func_0202bbc8(4008, !mark);
+    CHECK(func_0202bbdc(4008) == !mark && func_0202bc00(4008) == other);
+    func_0202bbc8(4008, mark);
+    CHECK(func_0202bbdc(4008) == mark);
     char fmt[4], decimal[16];
     CHECK(card_overlay_data(6, 0x021cbf24-0x021b2280, fmt, sizeof fmt) && !memcmp(fmt,"%d",3));
     CHECK(Ov006_PrintNumber(NULL, decimal, -12345) && !strcmp(decimal, "-12345"));
@@ -77,6 +95,25 @@ int main(int argc, char **argv) {
     CHECK(store.related && tables.extra && gOv006_Order.genres);
     CHECK(Deck_GetOwnedPercent(&store.deck) == 100);
     CHECK(store.deck.deckCount >= MIN_DECK && store.deck.deckCount <= MAX_DECK);
+    Deck left = store.deck, right = store.deck, copy = {0};
+    strcpy(left.name, "P1");
+    strcpy(right.name, "P2");
+    right.language = LANGUAGE_JAPANESE;
+    right.fusion[30] = 0xa55a;
+    Duel_SetDeck(0, &left);
+    Duel_SetDeck(1, &right);
+    PcDuelSetup setup;
+    memcpy(&setup, (const u8 *)&gSharedState + offsetof(SharedState, random), sizeof setup);
+    CHECK(setup.decks[1].padding == 0xa55a && setup.decks[0].deck[0] == left.deck[0]);
+    Duel_GetDeck(0, &copy);
+    CHECK(!strcmp(copy.name, "P1") && copy.language == left.language &&
+          !memcmp(&setup.decks[0], (u8 *)&left + offsetof(Deck, deckCount), sizeof(PcDuelDeck)));
+    CHECK(Ov006_LoadRecipeIntoDeck(&store, RECIPE_DUEL, 1));
+    CHECK(!strcmp(store.deck.name, "P2") && store.deck.fusion[30] == 0xa55a);
+    CHECK(Ov006_ShowRecipe(&store, RECIPE_DUEL, 0));
+    CHECK(store.shownKind == RECIPE_DUEL && !store.shownNumber &&
+          !strcmp(store.deck.name, "P1") && !store.anyCard);
+    CHECK(Ov006_LoadRecipeIntoDeck(&store, RECIPE_DECK, 0));
     int total = store.amounts[LIST_TRUNK] + store.amounts[LIST_DECK];
     _Static_assert(offsetof(CardStore, trunk) == 0x62a0 &&
                    offsetof(CardStore, readingIndex) == 0xca88, "EUR list bounds");

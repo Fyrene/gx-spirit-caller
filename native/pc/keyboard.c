@@ -5,6 +5,14 @@
 extern unsigned char gKeys[];
 static uint16_t buttons;
 
+void Keys_SetFastRepeat(int delay, int interval)
+{
+    PcKeys keys = pc_read_keys();
+    keys.rapid_delay = (uint8_t)delay;
+    keys.rapid_rate = (uint8_t)interval;
+    memcpy(gKeys+0x50,&keys,sizeof keys);
+}
+
 void Keys_Update(void)
 {
     PcKeys keys;
