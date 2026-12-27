@@ -18,6 +18,7 @@
 #ifndef GAME_OV006_CORE_H_
 #define GAME_OV006_CORE_H_
 
+#include <stddef.h>
 #include "game/card_monster.h"
 #include "list/game/ov005_core.h"
 #include "game/scene2d.h"

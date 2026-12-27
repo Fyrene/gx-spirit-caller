@@ -2,6 +2,7 @@
 #include "card.h"
 #include "controls.h"
 #include "duel_setup.h"
+#include "effect_audio.h"
 #include "card_storage.h"
 #include "save/game_save.h"
 #include <stdio.h>
@@ -17,6 +18,10 @@ static int counts[8192];
 
 int main(int argc, char **argv) {
     CHECK((argc == 4 || argc == 6) && card_open_eur(argv[1]));
+    void *sdat = func_02006c0c("sound/sound_data.sdat",4,0);
+    CHECK(sdat && pc_effect_attach(sdat,card_length(sdat)));
+    void *sounds = func_02006c0c("sound/ds_data_hed.sdat",4,0);
+    CHECK(sounds && pc_sound_open(sounds,card_length(sounds),pc_effect_driver()));
     CHECK(pc_backup_open_readonly(argv[2]) && Save_CheckBackup() && Save_Read());
     Keys_SetFastRepeat(20, 1);
     duel_keys_update(1);
@@ -161,6 +166,20 @@ int main(int argc, char **argv) {
     if (store.ownCount) {
         CHECK(store.ownCount == 3 && store.ownPercents[0] == 100 && store.ownPercents[31] == 100 &&
               store.ownPercents[49] == 100 && !Ov006_HasRecipe(&store, RECIPE_OWN, 17, 0));
+        RecipePage *recipes = &gOv006_RecipePage;
+        CHECK(Ov006_InitRecipePage(recipes, 1) && recipes->startsOnList);
+        CHECK(Ov006_GetRecipeCount(&store, RECIPE_OWN) == 3);
+        CHECK(Ov006_GetRecipeNumber(&store, RECIPE_OWN, 17) == -1);
+        CHECK(Ov006_GetRecipePercent(&store, RECIPE_OWN, 49) == 100);
+        recipes->purpose = RECIPES_TO_SEND;
+        recipes->kind = RECIPE_OWN;
+        recipes->places[RECIPE_OWN].first = 45;
+        recipes->places[RECIPE_OWN].row = 4;
+        CHECK(!Ov006_ChooseRecipe(recipes));
+        CHECK(recipes->request.kind == RECIPE_REQUEST_DIALOG &&
+              recipes->request.a == DIALOG_SEND_RECIPE &&
+              recipes->request.b == &store.ownRecipes[49]);
+        CHECK(Ov006_FinishRecipePage(recipes));
     }
     ListPage *page = &gOv006_ListPage;
     CHECK(Ov006_InitListPage(page, PAGE_DECK_EDIT, 0));
@@ -252,6 +271,25 @@ int main(int argc, char **argv) {
     for (int i = 0; i < store.copyCounts[LIST_DECK]; i++)
         CHECK(Card_GetFrame(store.deckCopies[i].id) == FRAME_SPELL);
     printf("10 sort keys, %d spell copies\n", store.copyCounts[LIST_DECK]);
+    CHECK(Ov006_KeepDeck(&store));
+    Deck kept = store.packed;
+    int filtered = store.copyCounts[LIST_DECK];
+    CHECK(Ov006_EmptyDeck(&store) && !store.amounts[LIST_DECK]);
+    CHECK(!Ov006_AskToFinishDeck(page) && page->request.kind == LIST_REQUEST_DIALOG &&
+          page->request.a == DIALOG_DECK_TOO_SMALL);
+    CHECK(Ov006_RestoreDeck(&store) && !memcmp(&store.deck, &kept, sizeof kept));
+    CHECK(store.copyCounts[LIST_DECK] == filtered);
+    CHECK(Ov006_AskToFinishDeck(page) && page->request.a == DIALOG_FINISH_DECK);
+    Popup *menu = &data_ov006_0225df3c;
+    CHECK(Ov006_InitPopup(menu) && Ov006_SetPopupList(menu, LIST_DECK, 0));
+    CHECK(Ov006_SetPopupCard(menu, 4008, 1, 1, 0));
+    menu->menu = MENU_TRUNK_CARD;
+    menu->columns = 1;
+    menu->rows = 4;
+    CHECK(Ov006_SelectPopupItem(menu, ITEM_RELATED) && menu->row == 2);
+    CHECK(Ov006_SelectPopupItem(menu, ITEM_MARK_ON) && menu->row == 3);
+    CHECK(!Ov006_SelectPopupItem(menu, ITEM_MARK_OFF));
+    CHECK(Ov006_FinishPopup(menu));
     CHECK(!Recipe_Save(RECIPE_OWN, 1, &store.deck));
     CHECK(!Recipe_Delete(RECIPE_OWN, 0));
     if (argc == 6) {
@@ -283,5 +321,7 @@ int main(int argc, char **argv) {
     GameText_Free();
     CardData_Free();
     CHECK(!tables.extra && pc_backup_close());
+    pc_sound_close();
+    pc_effect_detach();
     return 0;
 }

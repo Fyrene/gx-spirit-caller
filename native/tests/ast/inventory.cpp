@@ -5,14 +5,18 @@
 #include <iostream>
 using namespace clang;
 using namespace clang::ast_matchers;
-static void inspect(const std::string &path) {
+static void inspect(const std::string &path, bool deck) {
   std::ifstream input(path);
   std::string text((std::istreambuf_iterator<char>(input)), {});
-  auto ast = tooling::buildASTFromCodeWithArgs(
-      text,
-      {"-xc", "-std=c11", "-I../include", "-I../libs/runtime/include",
-       "-I../libs/nitro/include"},
-      path);
+  std::vector<std::string> flags{"-xc", "-std=c11", "-I../include",
+                                  "-I../libs/nitro/include"};
+  if (deck)
+    flags.insert(flags.end(), {"-DGX_DIRECT", "-iquote", "pc/deck", "-I.", "-Ipc",
+                               "-include", "pc/deck/game/ov006_core.h",
+                               "-include", "pc/display_regs.h"});
+  else
+    flags.insert(flags.end() - 1, "-I../libs/runtime/include");
+  auto ast = tooling::buildASTFromCodeWithArgs(text, flags, path);
   if (!ast || ast->getDiagnostics().hasErrorOccurred()) {
     std::cout << path << "\terror\n";
     return;
@@ -57,11 +61,16 @@ static void inspect(const std::string &path) {
     auto c = m.getNodeAs<CallExpr>("call");
     auto f = c->getDirectCallee();
     std::cout << path << "\tcall\t" << (f ? f->getNameAsString() : "*") << "\t"
-              << c->getNumArgs() << "\n";
+              << c->getNumArgs();
+    if (deck && f)
+      std::cout << "\t" << f->getType().getCanonicalType().getAsString();
+    std::cout << "\n";
   }
 }
-int main() {
+int main(int argc, char **argv) {
+  bool deck = argc == 2 && std::string(argv[1]) == "--deck";
+  if (argc != 1 && !deck) return 2;
   std::string p;
   while (std::getline(std::cin, p))
-    inspect(p);
+    inspect(p, deck);
 }

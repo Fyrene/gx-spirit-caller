@@ -1029,6 +1029,30 @@ le transfert vers la réserve et les cartes liées. Les pages de l'éditeur
 en cours d'adaptation dans `pc/deck` ne sont intégrées à `main_units.mk`
 qu'une fois leurs dépendances disponibles. La scène 10 reste indisponible.
 
+Liaison de l'éditeur et audit hors compilation
+
+`deck-test` lie explicitement toutes les unités de `deck_menu` avec
+les objets du jeu. L'essai vérifie notamment la sélection de la recette
+49, son adresse complète dans la demande de dialogue, le refus d'un
+deck vide, les filtres restaurés et les marques. Il n'ouvre aucune
+connexion. Pour contrôler les types avec l'outil de `tests/ast/check.sh`,
+utiliser depuis `native` le binaire `inventory` recompilé et une liste
+de chemins C, un par ligne. Le mode `--deck` applique les en-têtes PC
+et ajoute le type canonique de chaque appel direct au relevé TSV.
+
+```sh
+llvm=/usr/lib64/rocm/llvm
+export LD_LIBRARY_PATH="$llvm/lib"
+export C_INCLUDE_PATH="$("$llvm/bin/clang" -print-resource-dir)/include"
+build/ast-review/inventory --deck < build/deck-units > build/deck-audit.tsv
+```
+
+Le premier lot contient 38 fonctions dont 26 inchangées et cinq unités
+de données. Les 11 paramètres inutilisés et le pointeur de recette
+transporté par un entier expliquent les 12 écarts de compilation avec
+les mêmes en-têtes PC. Les 28 appels internes vers 15 fournisseurs ont
+des signatures concordantes. Ces chiffres ne mesurent pas le rendu.
+
 Les tests isolés exercent les trois types de duel, le titre de manche
 (114 mises à jour quand il apparaît), le début (104) et les quatre
 résultats (138 chacun). Ils contrôlent les demandes de son sans lecture
