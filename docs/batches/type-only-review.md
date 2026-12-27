@@ -436,3 +436,24 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   and warm release SHA256 4a2bc236ef41007268d877d9d7dea7cf18c55792d3cadfdbac8c5284c01c7f99.
   p1876 Wine window reproduced the 1692-frame log and unchanged test
   save. Updated the local solo executable after comparison.
+
+### EUR device and initial player image
+
+- backup: tests/backup_test.c verifies 6480 mailbox head/count pairs,
+  259200 valid ages, bounds and holes, then 1280 flag cases including
+  untouched high bits. EUR 0210693c + b4 is the same count at 02106810
+  + 1e0. Invalid counts and negative ages are rejected on the host.
+- Both backup-test oracle runs read the 6924-byte DS image at save677
+  tick 25268 and produced the exact two 1083-byte payloads, CRC ad4769bd.
+  No bytes changed on the read-only device. backup_roundtrip.sh created
+  separate exclusive devices, performed five writes spanning wraparound,
+  compared files and cross-loaded under Linux and Wine. With 0, 1, 2,
+  or 8 damaged copies the resulting points were 5, 5, 4, or no load.
+  Host files replace asynchronous CARD calls. The deliberate refusal to
+  erase corrupt input differs from EUR recovery. Save_DeleteAll is open.
+- tests/starter.mk checks 220 profile combinations including the EUR
+  language swap, length limits and special characters. No host account
+  is read. With save677/image-25268.bin and title713/save--7.bin, both
+  targets matched the DS deck (292 bytes), inventory (2296 bytes) and
+  all 6920 initial bytes after the clock. Play time was 0 on reset and
+  497 at the later DS snapshot. No claim for unsupported profiles.

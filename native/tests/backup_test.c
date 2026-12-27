@@ -9,6 +9,45 @@
 extern void Mail_Add(int, int);
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "backup line %d: %s\n", __LINE__, #x); return 1; } } while (0)
+/* Compare the EUR halfwords directly, including unrelated high bits.
+ * Cover every head/count pair and the empty entry guard. */
+static int mail_ring(void) {
+    PcMailbox initial=pc_mail;
+    for (int i=0;i<80;i++)
+        pc_mail.entries[i].kind=i%7 ? 1 : 0;
+    for (int head=0;head<80;head++)
+    for (int n=0;n<=80;n++) {
+        pc_mail.next=head;
+        pc_mail.count=n;
+        CHECK(!Mail_Get(-1) && !Mail_Get(n));
+        int pos=head;
+        for (int age=0;age<n;age++) {
+            if (!pos) pos=80;
+            PcMailEntry *e=&pc_mail.entries[--pos];
+            CHECK(Mail_Get(age)==(e->kind ? e : NULL));
+        }
+    }
+    pc_mail.count=81;
+    CHECK(!Mail_Get(0));
+    pc_mail.count=80;
+    for (int i=0;i<80;i++)
+    for (int b=0;b<16;b++) {
+        for (int j=0;j<80;j++)
+            pc_mail.entries[j]=(PcMailEntry){1,2,3,6};
+        pc_mail.entries[i]=(PcMailEntry){b>>3,0xfe,0x1234,0xfff0|(b&7)};
+        PcMailbox expected=pc_mail;
+        CHECK(Mail_HasUnread()==(b>=8 && !(b&2)));
+        CHECK(Mail_TakeNew()==(b>=8 && !(b&4)));
+        if (b>=8) expected.entries[i].flags|=4;
+        CHECK(!memcmp(&expected,&pc_mail,sizeof expected) && !Mail_TakeNew());
+        Mail_ClearDayMarks();
+        if (b>=8) expected.entries[i].flags&=~1u;
+        CHECK(!memcmp(&expected,&pc_mail,sizeof expected));
+    }
+    pc_mail=initial;
+    return 0;
+}
+
 static int create_test(const char *file, const char *map, int damage) {
     unsigned char input[PC_MAP_ENTRY_SIZE];
     FILE *source = fopen(map, "rb");
@@ -92,6 +131,7 @@ static int check_oracle(const char *device, const char *image) {
 }
 
 int main(int argc, char **argv) {
+    CHECK(!mail_ring());
     unsigned char check[] = "123456789";
     CHECK(Save_GetChecksum(check, 9) == 0xcbf43926u);
     CHECK(argc == 4 || argc == 5);
