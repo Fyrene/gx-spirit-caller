@@ -326,3 +326,30 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   processes loaded each other's saved result with clear, title and
   both expected mail records. This tests refusal before a write, not
   power loss during a write or a new DS timing comparison.
+
+### Quiz and shared cell animation
+
+- animation: ApplyCurrentAnimResult_ publishes signed NANR translations
+  for SRT and translation records. The PC script path read them, but
+  the scene view only got a cell ID. One shared accessor now serves both.
+  The upper quiz arrow failed 10 of 21 direct frame selections before
+  and zero after. tests/quiz.c also checks the stopped clock, invalid
+  selection, restart, 120 ticks, dirty controller init and release.
+  No extra displacement is added to SpriteList. No claim for affine SRT.
+- quiz-test checks 7469 text expansions across five languages and two
+  ten-round exams. Separate diagnostic GCC coverage of the same C with
+  inlining disabled observed 35 of 39 Ov020 functions in ov020_quiz.c,
+  including 80 answer draws and 60 dimmed answers. The isolated run
+  did not exercise touch or pagination. Campaign recordings exercise
+  the page controls. Correct and incorrect marks, bars, score, timeout
+  and scene transitions were checked within these routes, not every
+  question, perfect-score title, translation or touch path.
+- quiz_campaign_eur.py, generation 17. New DS observations via --exam.
+  Ordinary and --timeout runs on the same initial save matched scores
+  5 and 0, exits 11372 and 17260. All ten timeout choices were 65535
+  on DS, supporting the native bounds guard. Both native targets agreed
+  on every frame and kept their prior logs. Exact pairs rose from
+  5283 to 5411 of 5436 and from 11026 to 11303 of 11324. Differences
+  in the arrow rectangle disappeared. Keep title, question, answer
+  drawing, result number and cursor open pending remaining differences
+  (first 5960). Native traces unchanged on cleared Continue and tournament.

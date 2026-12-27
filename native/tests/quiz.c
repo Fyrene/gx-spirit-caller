@@ -15,8 +15,62 @@
 extern void SysWork_SetNextScene(int);
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"quiz line %d, language %d\n",__LINE__,gSave.language); return 1; } } while (0)
 
+extern int CellAnimation_GetFrameCount(CellAnimation *);
+extern int CellAnimation_GetFrame(CellAnimation *);
+extern int CellAnimation_IsPlaying(CellAnimation *);
+extern void func_0207fce8(CellAnimation *);
+
+static unsigned read16(const unsigned char *p) {
+    return p[0] | (unsigned)p[1] << 8;
+}
+
+static unsigned read32(const unsigned char *p) {
+    return read16(p) | read16(p+2) << 16;
+}
+
+/* Compare every published frame with the raw NANR translations. */
+static int check_arrow(CellAnimation *arrow, const char *path) {
+    PcSpriteData raw = pc_sprite_sequences(path);
+    const unsigned char *b = raw.data;
+    CHECK(raw.bytes >= 24 && read16(b) == 1);
+    size_t seq = read32(b+4);
+    CHECK(seq + 16 <= raw.bytes);
+    unsigned n = read16(b+seq), format = read32(b+seq+4);
+    CHECK(n && (int)n == CellAnimation_GetFrameCount(arrow));
+    CHECK(format == 0x10001 || format == 0x10002);
+    size_t frames = (size_t)read32(b+8) + read32(b+seq+12);
+    CHECK(frames + n*8 <= raw.bytes);
+    unsigned moved = 0, differences = 0;
+    CellAnimation_SetActive(arrow,0);
+    CHECK(!CellAnimation_IsPlaying(arrow));
+    for (unsigned i = 0; i < n; ++i) {
+        size_t xy = (size_t)read32(b+12) + read32(b+frames+i*8) + (format == 0x10002 ? 4 : 12);
+        CHECK(xy + 4 <= raw.bytes);
+        CellAnimation_SetFrame(arrow,i);
+        NNS_G2dTickCellAnimation(arrow,4096);
+        CHECK(CellAnimation_GetFrame(arrow) == (int)i);
+        int x = (int16_t)read16(b+xy), y = (int16_t)read16(b+xy+2);
+        moved += x || y;
+        differences += x != arrow->x || y != arrow->y;
+    }
+    printf("quiz arrow %u frames, %u translated, %u mismatches\n",n,moved,differences);
+    CHECK(moved && !differences);
+    CellAnimation_SetFrame(arrow,n);
+    CHECK(CellAnimation_GetFrame(arrow) == (int)n-1);
+    func_0207fce8(arrow);
+    CHECK(CellAnimation_IsPlaying(arrow) && !CellAnimation_GetFrame(arrow));
+    Task_InvokeLocked(raw.file);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     CHECK(argc == 2 && card_open_eur(argv[1]) && pc_quiz_paths());
+    AnimationControl control;
+    memset(&control,0xa5,sizeof control);
+    NNS_G2dInitAnimCtrl(&control);
+    CHECK(!control.frame && !control.sequence && !control.backwards && !control.time);
+    CHECK(control.active == 1 && control.speed == 4096 && !control.mode);
+    for (int i = 0; i < 4; ++i) CHECK(!control.callback[i]);
     CHECK(pc_quiz_graphics());
     for (int i = 0; i < 6; ++i) CHECK(func_02006c0c(gOv020_BgFiles[i],4,0));
     for (int i = 0; i < 2; ++i) {
@@ -41,6 +95,7 @@ int main(int argc, char **argv) {
     CellAnimation *arrow;
     void *loaded[2];
     pc_load_cell_set(&bank,&cells,&arrow,1,0,0,ENGINE_SUB,&upper,0,0,loaded);
+    CHECK(!check_arrow(arrow,upper.nanr));
     for (int i = 0; i < 120; ++i) {
         NNS_G2dTickCellAnimation(arrow,4096);
         CHECK(pc_bank_cell(bank,arrow->cell,&parts));

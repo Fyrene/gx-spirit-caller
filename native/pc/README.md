@@ -1189,9 +1189,14 @@ duel accéléré du lieu 107. Niveau 5, 610 XP, 13712 DP.
 `python3 "$NATIVE/tests/quiz_campaign_eur.py" "$ROM" g17/host.bin examen`
 repart du dimanche sur les trois cibles avec les entrées physiques de la DS
 recalées sur son compteur. Examen à 5925, retour à 11372. Sur 5436 instants
-uniques, 5290 écrans hauts, 5429 bas et 5283 paires concordent.
-Premier écart à 5960. Ce test indépendant ne réécrit pas la sauvegarde
-et ne compare pas les compteurs persistants de la DS.
+uniques, 5418 écrans hauts, 5429 bas et 5411 paires concordent.
+Score 5/10 en choisissant la première réponse. Avec un autre dossier
+et l’option `--timeout`, toutes les touches sont relâchées dès l’entrée.
+Les dix réponses DS valent 65535. Score 0/10 et retour à 17260.
+Sur 11324 instants uniques, 11306 hauts, 11321 bas et 11303 paires
+concordent. Premier écart à 5960 dans les deux cas. Ce test indépendant
+ne réécrit pas la sauvegarde et ne compare pas les compteurs persistants
+de la DS. L’option `--verify` relit les captures existantes.
 
 Ajouter `g20 g21 g22 g23` après `g19` pour poursuivre jusqu’au chapitre 10/1.
 Les six victoires supplémentaires sont accélérées dans le banc uniquement.

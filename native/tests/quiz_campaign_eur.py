@@ -9,7 +9,9 @@ from chapter_four import route
 from opening_campaign import play
 
 
-def compare(rom, source, out, verify, chumley=False):
+def compare(rom, source, out, verify, chumley=False, timeout=False):
+    if timeout and chumley:
+        raise ValueError("choose a single scenario")
     original = source.read_bytes()
     events = {40: 1, 110: 1, 510: 16, 540: 1}
     if chumley:
@@ -27,13 +29,16 @@ def compare(rom, source, out, verify, chumley=False):
             if 1300 <= t < 12600 and pad:
                 events[t-(390 if t < 4200 else 310)] = pad
         pads = [events.get(i, 0) for i in range(12700)]
+        if timeout:
+            # Release every key from the physical VBlank where the exam opens.
+            pads = pads[:5586] + [0]*12100
     inputs = out/('pads' if chumley else 'ds-pads')
     oracle = out/'eur'
     if not verify:
         out.mkdir()
         inputs.write_text(''.join(f'{v}\n' for v in pads))
         script = Path(__file__).resolve().with_name('mail_reference.py')
-        subprocess.run([sys.executable, '-B', script, rom, source, inputs, oracle, '--story'],
+        subprocess.run([sys.executable, '-B', script, rom, source, inputs, oracle, '--story' if chumley else '--exam'],
                        cwd=script.parents[1], check=True)
     rows = np.loadtxt(oracle/'rows.txt', dtype=np.int64)
     keys = controls(rows, pads)
@@ -58,14 +63,29 @@ def compare(rom, source, out, verify, chumley=False):
             raise ValueError('unexpected Chumley encounter')
     else:
         quiz = np.flatnonzero(rows[:, 2] == 44)
+        end = 17260 if timeout else 11372
         if ('transition 5925 frame 5925 mode 44' not in log or
-                'transition 11372 frame 11372 mode 4' not in log or
-                rows[quiz[0], 1] != 5925 or tuple(rows[quiz[-1]+1, 1:3]) != (11372, 4)):
+                f'transition {end} frame {end} mode 4' not in log or
+                rows[quiz[0], 1] != 5925 or tuple(rows[quiz[-1]+1, 1:3]) != (end, 4)):
             raise ValueError('unexpected scene boundaries')
+
+        # Older captures have only the eight story columns. They can still
+        # check the original route visually, never the timeout score.
+        if timeout or rows.shape[1] == 19:
+            final = rows[quiz[-1]]
+            if len(final) != 19 or final[3] != 6 or final[1] != end - 1:
+                raise ValueError('missing final EUR score')
+            if timeout and (final[8] != 0 or not np.all(final[9:] == 65535)):
+                raise ValueError('unexpected timeout answers or score')
+            if f'tick {end} mode 44 step 6 result {final[8]} pc ' not in log:
+                raise ValueError('score differs from EUR')
+            print('EUR score', final[8], 'choices', final[9:])
 
     def frames(path):
         return np.memmap(path, '<u2', 'r').reshape(-1, 2, 192, 256)
     host, win, eur = map(frames, (out/'host.rgb555', out/'win.rgb555', oracle/'screens.bin'))
+    if host.shape != win.shape or len(eur) != len(rows):
+        raise ValueError('incomplete display trace')
     for start in range(0, len(host), 32):
         if not np.array_equal(host[start:start+32], win[start:start+32]):
             raise ValueError('native display mismatch')
@@ -78,9 +98,13 @@ def compare(rom, source, out, verify, chumley=False):
     if chumley:
         if len(single) != 9084 or pairs.sum() < 7448 or (exact.sum(0) < [7460, 9047]).any():
             raise ValueError('Chumley comparison regression')
-    elif len(single) != 5436 or pairs.sum() < 5283 or (exact.sum(0) < [5290, 5429]).any():
+    elif timeout:
+        if len(single) != 11324 or pairs.sum() < 11303 or (exact.sum(0) < [11306, 11321]).any():
+            raise ValueError('timeout comparison regression')
+    elif len(single) != 5436 or pairs.sum() < 5411 or (exact.sum(0) < [5418, 5429]).any():
         raise ValueError('quiz comparison regression')
 
 
 if __name__ == '__main__':
-    compare(*(Path(arg).resolve() for arg in sys.argv[1:4]), '--verify' in sys.argv, '--chumley' in sys.argv)
+    compare(*(Path(arg).resolve() for arg in sys.argv[1:4]), '--verify' in sys.argv, '--chumley' in sys.argv,
+            '--timeout' in sys.argv)

@@ -10,7 +10,7 @@ from compare import START, reference
 
 def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False,
             deck_save=False, menus=False, deck_play=False, password=False, password_save=False,
-            story=False, victory=False, rewards=False, night=False):
+            story=False, victory=False, rewards=False, night=False, exam=False):
     victory = victory or rewards
     deck_play = deck_play or victory
     deck = deck or deck_save
@@ -162,6 +162,15 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
             place = ctypes.c_int8.from_address(ram+work+0x8d6).value
             row = (t, word(0x1040e4), mode, step, (word(work+0x8d0) >> 16) & 255,
                    place, word(work+0x91c), word(work+0x920))
+            if exam:
+                # Read only actual quiz storage and the result at scene exit.
+                # Never follow the game's out-of-range NO_ANSWER index.
+                q = 0x1ae0a8
+                if core.retro_get_memory_size(2) < q+0xa4c:
+                    raise ValueError("EUR quiz storage unavailable")
+                choices = (ctypes.c_uint16 * 10).from_address(ram+q+0xa38)
+                row += (word(0x1040ac+0x3c),)
+                row += tuple(choices) if mode == 44 and step >= 3 else (-1,)*10
             if night:
                 row += (word(work+0x8e0) & 1, word(0x10599c) >> 16,
                         word(0x1c7c8c+0x1f5c) if mode == 6 else 0)
@@ -254,12 +263,13 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 if __name__ == "__main__":
     if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"],
                             ["--deck-save"], ["--card-menus"], ["--deck-play"], ["--password"],
-                            ["--password-save"], ["--story"], ["--victory"], ["--rewards"], ["--night"]):
+                            ["--password-save"], ["--story"], ["--exam"], ["--victory"], ["--rewards"], ["--night"]):
         raise ValueError("unknown capture mode")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
             closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv,
             menus="--card-menus" in sys.argv, deck_play="--deck-play" in sys.argv,
-            story="--story" in sys.argv, victory="--victory" in sys.argv,
+            exam="--exam" in sys.argv, story="--story" in sys.argv or "--exam" in sys.argv,
+            victory="--victory" in sys.argv,
             rewards="--rewards" in sys.argv, night="--night" in sys.argv,
             password="--password" in sys.argv, password_save="--password-save" in sys.argv)

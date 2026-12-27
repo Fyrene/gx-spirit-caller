@@ -16,10 +16,10 @@ if fingerprint.hexdigest() != 'cc9a948b41ccad57126c0d4a344eca5eb2a9ca84e0e5c0897
 if len(set(r['name'] for r in rows)) != 1627:
     raise ValueError("duplicate or missing function")
 libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
-allowed = {'restored': {'original','video','fx','activation','banks'},
+allowed = {'restored': {'original','video','fx','activation','banks','animation'},
            'justified': {'records','duel','end','video','fx','script','slots','rewards',
                          'catalog','map','walk','activation','banks','sprites','texture',
-                         'query','cards','heap','dispatch','clear'},
+                         'query','cards','heap','dispatch','animation','clear'},
            'unproven': {'pending','excluded','clock'}}
 for r in rows:
     if r['evidence'] not in allowed[r['status']]:

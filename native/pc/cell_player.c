@@ -227,6 +227,14 @@ unsigned pc_cell_oams(Sprite *out, unsigned capacity, PcCellParts cell, int x, i
     return count;
 }
 
+/* NANR elements carry either an index alone, full SRT or translation
+ * only. Both manual OAM callers and SpriteList need the signed offsets. */
+static short cell_offset(const PcCell *a, unsigned axis) {
+    if (!a->type) return 0;
+    unsigned start = a->type == 2 ? 4 : 12;
+    return (short)half(a->element + start + 2 * axis);
+}
+
 /* SpriteList_AddAnimation with the non-affine arguments supplied by
  * 02029a88. The vertical test uses the original signed cell offset before
  * element translation. A cell contributes at most 32 parts in reverse. */
@@ -237,12 +245,8 @@ static Sprite *add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int 
         abort();
     Sprite parts[32];
     unsigned count = pc_cell_oams(parts, 32, cell, 0, 0);
-    int dx = 0, dy = 0;
-    if (translate && a->type) {
-        int k = a->type == 2 ? 4 : 12;
-        dx = (short)half(a->element + k);
-        dy = (short)half(a->element + k + 2);
-    }
+    int dx = translate ? cell_offset(a, 0) : 0;
+    int dy = translate ? cell_offset(a, 1) : 0;
     int engine = o->screen ? 2 : 1;
     unsigned shift = Layer_GetSpriteMapping(Layer_GetSpriteLayer(engine)) + 5;
     unsigned tile = o->set.tile >> shift;
@@ -291,6 +295,8 @@ int pc_bank_cell(const AnimationBank *bank, unsigned index, PcCellParts *parts) 
 static void publish_cell(SceneCell *cell) {
     PcCell *a = cell->player;
     cell->view.cell = half(a->element);
+    cell->view.x = cell_offset(a, 0);
+    cell->view.y = cell_offset(a, 1);
     cell->view.cellBank = (void *)a->cells.data;
     cell->view.control = (AnimationControl){.frame = a->ctrl.cur, .backwards = a->ctrl.dir,
         .active = a->ctrl.active, .time = a->ctrl.fc, .speed = a->ctrl.len,
