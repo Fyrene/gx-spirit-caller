@@ -493,6 +493,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--reuse',action='store_true')
     mode.add_argument('--typed-owner',action='store_true')
     mode.add_argument('--forward-pointer',action='store_true')
     mode.add_argument('--single-record',action='store_true')
@@ -509,6 +510,9 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
+    if args.reuse:
+        import review_reuse
+        leaves=review_reuse.providers(flags,TARGETS,span,parameters)
     if args.single_record or args.forward_pointer:
         providers = single_record_providers(flags)
     with open('../docs/batches/eur-review.tsv') as stream:
@@ -562,7 +566,16 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.typed_owner:
+            if args.reuse:
+                if module!='overlay002':
+                    row.extend(['no-rule']*2)
+                    continue
+                body,variant=review_reuse.derive(name,parameters(name,legacy,b),
+                                                parameters(name,src,a),body,leaves)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.typed_owner:
                 body,variant=typed_owner(parameters(name,legacy,b),parameters(name,src,a),
                                          body,src[slice(*a)],legacy,src)
                 if variant=='original':

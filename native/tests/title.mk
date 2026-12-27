@@ -407,3 +407,9 @@ review-immunity: $(OUT)/host/review-immunity $(OUT)/win64/review-immunity.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-immunity.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-will review-targets review-actions review-immunity
+$(eval $(call review_trace,reuse))
+.PHONY: review-reuse
+review-reuse: $(OUT)/host/review-reuse $(OUT)/win64/review-reuse.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-reuse.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-reuse

@@ -164,3 +164,17 @@ assert alias_view('typedef struct { int id; } Rec;')[1]=='private-view'
 for definition in ('typedef struct { short id; } Rec;', 'typedef struct { int id; } Other;',
                    'typedef struct { int id; } *Rec;', 'typedef int Rec;'):
     assert alias_view(definition)[1]=='original'
+
+from review_reuse import dead_context, stats
+old=[('void *','p'),('int','n')]
+new=[('void *','p'),('void *','n')]
+assert dead_context('leaf(p,n)',old,new,{'leaf'})=='leaf(p,n != 0)'
+for call in ('leaf(p,n++)','other(p,n)','leaf(q,n)','leaf(p,n,0)','leaf(p,get(n))'):
+    assert dead_context(call,old,new,{'leaf'})==call
+assert dead_context('leaf(p,n)',old,old,{'leaf'})=='leaf(p,n)'
+trial='int buf[11]; Ov002_ComputeCardStats(a,b,buf); return buf[5];'
+assert stats(trial)=='Ov002CardStats buf; Ov002_ComputeCardStats(a,b,&buf); return buf.attack;'
+for bad in (trial.replace('[11]','[10]'),trial.replace('[5]','[3]'),
+            trial.replace('[5]','[i]'),trial.replace('Compute','Fake')):
+    assert stats(bad)==bad
+print('context and stats: two positives and ten refusals')

@@ -856,3 +856,34 @@ remain. This establishes body identity within the native context.
   protection on card 1636 with and without bit 10. The two
   021b3240 calls and active-card providers are live. ARM inspection
   and EUR C conditions are the reference, not a recorded DS match.
+
+### Independent f1bab3bb8 candidates rechecked at fe29648a7
+
+All 17 EUR and host source pairs matched their fingerprints. Rebuilt
+both versions with current flags. All 34 object pairs matched the
+external checksums and the allocated sections, symbols of interest
+and relocations of the production builds. Two supplied candidates
+changed the call target and require additional evidence below.
+
+Pass 13 (--reuse) independently reproduced 15 cases plus 021f81a4.
+The latter uses unsigned shifts as in ARM 021f81ac/b0. Only its first
+branch converts the argument to a boolean. The second forwards the
+original pointer. The eight checked providers each have one export per
+archive. 021ff46c forwards to 021ff3bc which ignores the parameter.
+Stats use signed words 4..7. The two production storage objects place
+022cf178 and 022cf1a4 at +12 and +56. review-reuse exercised both rows,
+28 hand gates and 80 flip predicates with 4507 and 5418. Body identity
+under the host contract does not validate all callees. 241 dual builds,
+122 identical pairs, 119 differences. Four additional attempts failed
+strict compilation and stay open.
+
+- move-prefix: the literals at 021de418 and 021de90c both point to
+  021de134. The first sets (14,2), the second uses (15,flags).
+  review-reuse compares the live wrappers against the original six-byte
+  descriptor passed directly to the same provider, checking result,
+  duel state, events and command queue. Both targets passed 2816 pairs
+  over both sides, 11 slots, turn order, owner inversion, field and
+  flag4. Accepted 608 single destructions, 608 mask destructions,
+  704 removals without check and 608 with check. These are native
+  differential tests. The two original substitution failures remain
+  in eur-machine.tsv because the adapter changes the target.
