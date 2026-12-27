@@ -19,9 +19,14 @@ libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
 allowed = {'restored': {'original','video','fx','activation','banks','animation'},
            'justified': {'records','duel','end','video','fx','script','slots','rewards',
                          'catalog','map','walk','activation','banks','sprites','texture',
-                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','limits','filters','backup','life'},
+                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','machine','limits','filters','backup','life'},
            'unproven': {'pending','excluded','clock'}}
-for r in rows:
+proofs = list(csv.DictReader((ledger.parent/'eur-machine.tsv').open(), delimiter='\t'))
+for r, proof in zip(rows, proofs, strict=True):
+    if (r['module'], r['name']) != (proof['module'], proof['name']):
+        raise ValueError(proof)
+    if (r['evidence']=='machine') != (proof['comparison']=='equal/equal'):
+        raise ValueError(proof)
     if r['evidence'] not in allowed[r['status']]:
         raise ValueError(r)
     if not all((root/r[p]).is_file() for p in ('native','eur')):

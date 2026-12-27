@@ -255,3 +255,10 @@ review-supercharge: review-limits
 review-limits: $(OUT)/host/review-limits $(OUT)/win64/review-limits.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-limits.exe)" "Z:$(abspath $(ROM))"
+
+$(eval $(call review_trace,layout))
+.PHONY: review-layout
+review-tests: review-layout
+review-layout: $(OUT)/host/review-layout $(OUT)/win64/review-layout.exe
+	$<
+	$(WINE) $(OUT)/win64/review-layout.exe

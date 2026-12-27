@@ -506,3 +506,43 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   in all 1586 traced calls on both targets. p1894 and p1895 matched
   previous logs. Exact pairs 1193/1195 and 6091/8057, combat states
   1850/1880, first divergence still at 6972.
+
+### Offline object audit at d83eba0a9
+
+- Run tests/review_objects.py from native with CC and WINCC set, once
+  per fresh directory below build. First use no option, then --adapt
+  and --contracts separately. No normal build invokes these scripts.
+  Pass the three directories in that order to tests/review_object_report.py.
+  The output eur-machine.tsv joins eur-review.tsv by module and function
+  and records the EUR address. Outside means not in this comparison.
+  Programs keep both source and object trials private under build.
+- The first pilot omitted 39 per-unit pre-includes. Discarded. The
+  recorded runs use make -Bn with pc.mk on both targets and the usual
+  optimization and strict warnings. Both sides of a comparison use -g0,
+  local quoted includes, no dependency files and the same native context.
+  Replace just one body. Optional passes match parameter positions,
+  unused arguments, a limited set of pointer and filter contracts,
+  or the typed mail owner. No change to a callee name is normalized
+  when comparing objects. Conditions, safety checks and shifts stay in
+  the production sources even when the compiled bytes match.
+- machine: raw ELF and COFF bytes compared except COFF timestamp.
+  Require the exported function and recheck all allocated sections
+  against production objects, with alignment, bytes, instructions,
+  unwind data, constants and complete relocation records. This also
+  checks addends stored inline. CodeView is not a loaded section.
+  tests/review_object_controls.py checks a positive and five negative
+  controls per platform, including a different call and array addend.
+- obj1899, obj1900, obj1902 took 61.4, 25.9 and 11.4 seconds with three
+  workers. Of 1243 cases, 156 compile for both targets. 17 direct, 15
+  parameter/filter and 10 mailbox matches. 114 differences remain open,
+  40 compile on one target, 1039 fail on both, 6 spans ambiguous and 2
+  non-C. These failures concern substitutions only. No rejected group
+  or independent rebase included. Object identity is evidence for this
+  context and toolchain only, not for DS runtime or all possible inputs.
+- review-layout checks every byte after writes across 48 triggers, all
+  slots, both hands and graves, owner marker, request/reply arrays and
+  serialized save including mail and quizzes, on both targets. Field
+  evidence alone does not close an entire function.
+- Clean Windows build 5399 objects, 116 s, no Python. Warm release matched
+  SHA256 5cf66882172f3fa4078a4711eb249d21b01ea75068476c7bf485b195d98a343f.
+  Wine p1898 replay matched 1692 frames and left its private save intact.
