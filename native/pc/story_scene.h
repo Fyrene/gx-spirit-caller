@@ -13,6 +13,8 @@ int Ov009_RunPasswordScene(void);
 int Ov020_RunQuizScene(void);
 void pc_discard_quiz(void);
 int Ov021_RunCreditsScene(void);
+int Ov022_RunGameOverScene(void);
+int Ov022_FinishGameOver(void);
 int pc_start_credits(void);
 void pc_discard_credits(void);
 int Ov006_RunClearSaveScene(void);

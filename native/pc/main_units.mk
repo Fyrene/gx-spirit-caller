@@ -483,3 +483,16 @@ credit_units += Ov021_TurnCard Ov021_UpdatePairGame Ov021_UpdateScripts
 credit_units += Ov021_UpdateStaffRoll
 main_pc += $(credit_units)
 $(call creation_objects,$(credit_units)): CPPFLAGS += -iquote pc/credits -include pc/list/game/ov005_local.h -include pc/display_regs.h
+
+vpath Ov022_%.c ../src/overlay022
+vpath gOv022_%.c ../src/overlay022
+vpath GraphicsFile_GetPaletteSize.c ../src/main
+over_units := over/storage gOv022_GameOverSteps gOv022_LetterWidths
+over_units += Ov022_AdjustBrightness Ov022_AdjustSaturation Ov022_HsvToRgb555
+over_units += Ov022_Rgb555ToHsv Ov022_RunGameOverScene
+over_units += over/Ov022_InitGameOver over/Ov022_LoadGameOverGraphics over/Ov022_VBlank
+over_units += over/Ov022_SetBackgroundSaturation over/Ov022_AddCellSprites
+over_units += over/Ov022_FadeInGameOver over/Ov022_FadeOutGameOver over/Ov022_AnimateGameOver
+over_units += over/Ov022_LoadBackground over/Ov022_FinishGameOver
+main_pc += $(over_units) GraphicsFile_GetPaletteSize
+$(call creation_objects,$(over_units)): CPPFLAGS += -iquote pc/over -include pc/list/game/ov005_local.h -include pc/display_regs.h

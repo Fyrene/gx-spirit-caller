@@ -215,6 +215,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
             current == Ov009_RunPasswordScene ||
             current == Ov020_RunQuizScene ||
+            current == Ov022_RunGameOverScene ||
             current == Ov021_RunCreditsScene || current == Ov006_RunClearSaveScene ||
             current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene ||
             current == Ov006_RunDeckEditScene ||
@@ -312,6 +313,8 @@ int pc_end_duel(void) {
             Ov010_FinishScene();
         if (pc_current_scene() == Ov009_RunPasswordScene)
             pc_discard_password();
+        if (pc_current_scene() == Ov022_RunGameOverScene && gSharedState.step > 0 && gSharedState.step < 6)
+            Ov022_FinishGameOver();
         if (pc_current_scene() == Ov020_RunQuizScene && gSharedState.step > 0 && gSharedState.step < 6)
             pc_discard_quiz();
         if (pc_current_scene() == Ov021_RunCreditsScene) {

@@ -1,4 +1,6 @@
 """Audit commands in private EUR scripts and test the bed-to-next-day route."""
+from collections import Counter, defaultdict
+import hashlib
 from pathlib import Path
 import re
 import struct
@@ -13,6 +15,9 @@ from prepare import read_file
 
 def audit(rom):
     data = rom.read_bytes()
+    expected = (root.parent / "gx-spirit-caller_eur.sha1").read_text().split()[0]
+    if hashlib.sha1(data).hexdigest() != expected:
+        raise ValueError("Expected the original EUR ROM")
     base, scene = overlay(data, 0)
     source = (root / "pc/story_commands.c").read_text()
     table, calls = source.split("calls[COMMANDS] = {")
@@ -20,16 +25,22 @@ def audit(rom):
              re.findall(r'\[(\d+)\] = \{"(\w+)", (\d+)\}', table)}
     bound = set(map(int, re.findall(r'\[(\d+)\] = \w+', calls)))
     scripts = [n for n in read_file(data, "BSC", True) if n.lower().endswith(".bysc")]
-    used = set()
+    used = Counter()
+    modes = defaultdict(set)
     for path in scripts:
         code = read_file(data, "BSC/"+path)
-        for op, _, index in struct.iter_unpack("<iii", code):
+        previous = None
+        for op, value, index in struct.iter_unpack("<iii", code):
             if op in (5, 6):
-                used.add(index)
+                used[index] += 1
+                if index == 45:
+                    modes[previous].add(path)
                 name, argc = struct.unpack_from("<256sI", scene, 0x021b69c4-base+260*index)
                 if index not in bound or names.get(index) != (name.split(b"\0")[0].decode(), argc):
                     raise ValueError((path, index))
+            previous = value if op == 0 else None
     print(len(scripts), "scripts,", len(used), "distinct command names and arities")
+    return used, bound, modes
 
 
 def sleep(rom, out, source):

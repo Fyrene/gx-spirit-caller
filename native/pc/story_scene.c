@@ -197,6 +197,10 @@ static int dispatch_mode(void) {
         return 0;
     }
     if (mode == 34) return pc_start_credits() ? 0 : -1;
+    if (mode == 36) {
+        Scene_SetFunction(Ov022_RunGameOverScene);
+        return 0;
+    }
     if (mode == 38) {
         pc_geometry_begin();
         pc_reset_clear_save();
@@ -385,8 +389,8 @@ int pc_finish_map_exit(void) {
         SysWork_SetArea(2);
         Scene_Push();
         set_mode(0x25);
-    } else if (mode == 38) {
-        pc_geometry_release();
+    } else if (mode == 36 || mode == 38) {
+        if (mode == 38) pc_geometry_release();
         Scene_Reset();
         return 1;
     } else if (mode == 44) {

@@ -1139,6 +1139,23 @@ argument. Depuis la sortie préparée de l’Académie, Linux et Wine reviennent
 intactes. Le chapitre entier et le rendu EUR restent à vérifier.
 
 
+Défaite de scénario
+
+La commande 7 est présente dans 16 scripts EUR. La scène 36 réutilise
+cinq fonctions C sans changement, dix adaptées aux structures hôtes,
+et le lecteur de taille de palette du moteur principal. Les deux tables
+de données originales des étapes et des largeurs sont compilées directement.
+Le port réunit les six messages en une table typée et utilise les lecteurs
+communs de cellules et palettes, les OAM natifs et le rappel VBlank.
+Compiler `build/direct/host/over-test` comme pour le deck. Mêmes fichiers
+d’entrée. La touche B à 300 est ignorée et la scène se termine à 943.
+Avec `skip`, B à 420 donne une sortie à 442. Les variantes `skip 4` et
+`skip 5` vérifient les deux autres messages (italien et espagnol).
+Dans les quatre cas les logos ramènent au titre après 489 images sous Linux
+et Wine. Sortie préparée de l’Académie, sans preuve du déclenchement par
+le scénario ni de l’identité graphique ou sonore.
+
+
 Examen de promotion
 
 Depuis `native`, `make -f tests/title.mk quiz-test ROM="$ROM"` vérifie
