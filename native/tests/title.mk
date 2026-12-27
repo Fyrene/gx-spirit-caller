@@ -553,3 +553,9 @@ review-providers: $(OUT)/host/review-providers $(OUT)/win64/review-providers.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-providers.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-providers
+$(eval $(call review_trace,widget))
+.PHONY: review-widget
+review-widget: $(OUT)/host/review-widget $(OUT)/win64/review-widget.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-widget.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-widget

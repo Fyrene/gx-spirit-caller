@@ -493,6 +493,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--ui',action='store_true')
     mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
     mode.add_argument('--selection',action='store_true')
@@ -514,6 +515,10 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
+    if args.ui:
+        import review_shared_ui
+        shared=review_shared_ui.approved(flags,TARGETS)
+        print(len(shared),'shared overlay providers')
     if args.arena:
         import review_arena
         arena=review_arena.aliases()
@@ -548,6 +553,8 @@ def main():
         rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
     for row in rows:
+        if args.ui and row['module'] not in ('overlay010','overlay015'):
+            continue
         if args.arena and (row['module']!='overlay002' or
                            (row['evidence']!='pending' and row['name'] not in prior_arena)):
             continue
@@ -588,7 +595,15 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.arena:
+            if args.ui:
+                if module=='overlay010':
+                    body,variant=review_shared_ui.rewrite(body,shared)
+                elif name in ('Ov015_AddButtonSprite','Ov015_AddScrollBarSprite'):
+                    body,variant=review_shared_ui.sprite(body)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.arena:
                 body,_=adapt(name,src,a,legacy,b,body)
                 body,variant=review_arena.rewrite(body,legacy,arena,src)
                 if variant=='original':
