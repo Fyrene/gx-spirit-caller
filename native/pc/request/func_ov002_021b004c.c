@@ -1,7 +1,5 @@
-#include "../card_list.h"
+#include "card_list_storage.h"
 #include <stdlib.h>
-extern Ov002CardWord data_ov002_022cdc88[256];
-extern unsigned short data_ov002_022ce088[256];
 
 Ov002CardWord *func_ov002_021b004c(int id) {
     int count = data_ov002_022cdc78.count;

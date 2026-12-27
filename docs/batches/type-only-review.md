@@ -657,3 +657,25 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   identical to both production objects. Cyber Jar differs on Linux.
   176 dual compiles, 59 exact. The original 247 cohort has 185 unproven,
   58 justified and four restored. No production source changed.
+
+### List storage, deck copies and Cyber Jar
+
+- copy-list: review-copies on Linux and Wine writes 256 positions of
+  022cdc88 and 022ce088 at list +16 and +1040. Tag search, owner, skip,
+  restricted card 4023, hand membership and paired fusion lookup. ARM
+  advances by four at 0227e7d0, 0227e874, 0227e8fc, 0227eaf8 and
+  0227ee1c. 0227ee00 and 02217f4c select bit 13 before comparison
+  or summon. Cyber Jar mode 1 reached the state 7d handler in isolation for 256
+  words with high bits and opposite next owner. Verified copy, selected
+  side, slot and mask. Other stages not inferred from that test.
+- FindCard checked packed locations via byte writes for both sides and
+  copy owners, 11 slots, 410 pile positions per side with exclusive
+  count checks, saved battle slots and miss. 021b004c passed counts
+  0 through 255, but remains open for its stricter upper bound.
+- Win64 copies1923 faulted at RVA fDAD4 in the test setup. Clang used
+  MOVDQA on a 256-element extern whose actual address ends in 8. An
+  isolated compilation reproduced it. card_list_storage.h specifies the
+  actual eight-byte guarantee for both fixed arrays. MOVDQU now passes
+  copies1925, no storage moved. Compared all four affected game objects
+  on both targets with their prior allocated bytes, code and relocations.
+  All eight unchanged. No observed crash in the game itself.

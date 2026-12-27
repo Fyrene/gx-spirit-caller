@@ -1,8 +1,6 @@
 #include "game/ov002_duel.h"
 
-#include "../card_list.h"
-extern u16 data_ov002_022ce088[256];
-extern Ov002CardWord data_ov002_022cdc88[];
+#include "card_list_storage.h"
 
 extern struct {
     char pad[16];

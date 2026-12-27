@@ -154,7 +154,6 @@ overlay002	0x021c32d4	Ov002_CountInGraveWhere	1	original	identifier	identifier
 overlay002	0x021c3008	Ov002_CountUnusedInGraveWithoutPlayerEffect	1	original	identifier	identifier
 overlay002	0x021de4b0	Ov002_DestroySlot	2	parameters	code-or-inline	equal
 overlay002	0x021de408	Ov002_DestroySlots	2	parameters	conversion	conversion
-overlay002	0x021b947c	Ov002_FindCard	1	original	sign	sign
 overlay002	0x021eeea4	Ov002_FitsSlotAWingbeatOfGiantDragon	1	original	flow	flow
 overlay002	0x021ece34	Ov002_FitsSlotDeFusion	1	original	pointer-width	pointer-width
 overlay002	0x021ecd6c	Ov002_FitsSlotMaskOfDispel	1	original	pointer-width	pointer-width
@@ -196,7 +195,6 @@ overlay002	0x022342d0	Ov002_ResolveChthonianBlast	3	trigger-pointer	identifier	i
 overlay002	0x02234bc0	Ov002_ResolveClayCharge	3	trigger-pointer	unused	unused
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
 overlay002	0x022335d8	Ov002_ResolveConscription	1	original	pointer-width	pointer-width
-overlay002	0x02217d5c	Ov002_ResolveCyberJar	6	trigger-pointer+dead-local	type-or-addend	equal
 overlay002	0x02237704	Ov002_ResolveDShield	1	original	identifier	identifier
 overlay002	0x0222c100	Ov002_ResolveDangerousMachineTYPE6	3	trigger-pointer	identifier	identifier
 overlay002	0x0222483c	Ov002_ResolveDarkCoffin	3	trigger-pointer	prototype	prototype
@@ -719,7 +717,6 @@ overlay002	0x021ab874	func_ov002_021ab874	1	original	member	member
 overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
 overlay002	0x021afb64	func_ov002_021afb64	2	parameters	storage	storage
-overlay002	0x021afffc	func_ov002_021afffc	1	original	sign	member
 overlay002	0x021b004c	func_ov002_021b004c	1	original	type	identifier
 overlay002	0x021b0930	func_ov002_021b0930	1	original	identifier	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
@@ -971,11 +968,6 @@ overlay002	0x0227b9b8	func_ov002_0227b9b8	1	original	identifier	identifier
 overlay002	0x0227d6f8	func_ov002_0227d6f8	1	original	conversion	conversion
 overlay002	0x0227dd6c	func_ov002_0227dd6c	1	original	identifier	identifier
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
-overlay002	0x0227e784	func_ov002_0227e784	1	original	storage	storage
-overlay002	0x0227e7e8	func_ov002_0227e7e8	1	original	storage	storage
-overlay002	0x0227e88c	func_ov002_0227e88c	1	original	type	identifier
-overlay002	0x0227e9d4	func_ov002_0227e9d4	1	original	storage	storage
-overlay002	0x0227edc4	func_ov002_0227edc4	1	original	sign	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
 overlay002	0x022806a4	func_ov002_022806a4	4	duel-word	member	other-error
 overlay002	0x02280714	func_ov002_02280714	1	original	identifier	identifier

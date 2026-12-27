@@ -1,3 +1,4 @@
+#include "card_list_storage.h"
 #include "command_queue.h"
 #include "commands/screen.h"
 #include "game/ov002_battle.h"
@@ -5,7 +6,6 @@
 #include <string.h>
 extern PcCommandQueue data_ov002_022ce950;
 void *Ov002_GetCardWordByCopy(int copy);
-extern Ov002CardWord data_ov002_022cdc88[256];
 extern int Ov002_FindCard(int);
 extern int Ov002_FindInGrave(int player, int id);
 extern void Ov002_MoveGraveCopyToEnd(int, u16);
