@@ -148,11 +148,10 @@ def window(rom, source, out, inputs, verify):
         out.mkdir()
         (out/'keys').write_text(inputs)
         env = dict(os.environ, GX_TEST_CLEAR_CONTINUE='1', GX_WINDOW_TRACE='1',
-                   GX_MAP_KEYS='Z:'+str(out/'keys'), GX_TEST_BACKUP_NEW='Z:'+str(out/'window.bin'))
+                   GX_MAP_KEYS='Z:'+str(out/'keys'))
         with (out/'window.log').open('xb') as log:
             subprocess.run(['wine', 'direct/win64/window-keys.exe', r'direct\win64\gx-duel.exe',
-                            'Z:'+str(rom), 'duel-records.bin', 'pc-scripts.bin',
-                            '--boot-test=Z:'+str(source)], env=env, stdout=log, check=True)
+                            'Z:'+str(rom), 'Z:'+str(out/'window.bin'), 'Z:'+str(source), '--play'], env=env, stdout=log, check=True)
     lines = (out/'window.log').read_text().splitlines()
     samples = [line.split() for line in lines if line.startswith('opening ')]
     transitions = [(int(s[1]), int(s[7])) for prev, s in zip(samples, samples[1:])

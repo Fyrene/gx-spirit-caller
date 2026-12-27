@@ -60,11 +60,12 @@ int main(int argc, char **argv) {
     int clear = getenv("GX_TEST_CLEAR_CONTINUE") != NULL;
     if (clear && getenv("GX_TEST_CONTINUE"))
         return 2;
+    int play = clear && !strcmp(argv[5], "--play");
     int resume_game = clear || getenv("GX_TEST_CONTINUE") != NULL;
     int request = resume_game || getenv("GX_TEST_JANKEN") != NULL;
     if (resume_game && (!getenv("GX_WINDOW_TRACE") || !getenv("GX_MAP_KEYS") ||
                         getenv("GX_CONTINUE_KEYS") ||
-                        (clear ? strncmp(argv[5], "--boot-test=", 12)
+                        (clear ? !play && strncmp(argv[5], "--boot-test=", 12)
                                : strncmp(argv[5], "--title-test=", 13))))
         return 2;
     if (defeat + extended + request > 1)
@@ -108,7 +109,12 @@ int main(int argc, char **argv) {
          !read_board(recorded, sizeof recorded / sizeof *recorded, &recorded_count, &stop)))
         return 2;
     char cmd[4096];
-    int n = snprintf(cmd, sizeof cmd, "\"%s\" \"%s\" \"%s\" \"%s\" \"%s\" %u", argv[1], argv[2],
+    int n;
+    if (play)
+        n = snprintf(cmd, sizeof cmd, "\"%s\" --play \"%s\" \"%s\" \"%s\" %u",
+                     argv[1], argv[2], argv[3], argv[4], frames);
+    else
+        n = snprintf(cmd, sizeof cmd, "\"%s\" \"%s\" \"%s\" \"%s\" \"%s\" %u", argv[1], argv[2],
                      argv[3], argv[4], argv[5],
                      resume_game ? frames
                      : stop     ? stop + 600 + board_offset

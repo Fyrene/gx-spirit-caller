@@ -1,5 +1,9 @@
 # Modules PC en C et C++
 
+Pour lancer le solo, suivre le [guide de démarrage](../README.md).
+L’option `--play` utilise le paquet GXS6 et le démarrage complet. Les modes
+de test plus bas restent disponibles pour reproduire des mesures isolées.
+
 ## Exécutable Windows reproductible
 
 Dans native, avec Zig dans ZIG et les mêmes options et versions d’outils

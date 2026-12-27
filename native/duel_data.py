@@ -44,7 +44,7 @@ def generate():
     (build/"duel_records.S").write_text("\n".join(lines)+"\n")
     (build/"duel_records.h").write_text(f"extern unsigned char duel_records[{pos}];\n")
 
-def pack(rom):
+def pack(rom, *, directory=build):
     base,data=overlay(rom,2)
     payload=bytearray()
     previous=None
@@ -59,7 +59,7 @@ def pack(rom):
                 if 0x02000000<=value<0x02400000: raise ValueError((name,hex(value)))
         payload.extend(chunk)
         previous=b
-    (build/"duel-records.bin").write_bytes(struct.pack("<4sII",b"DR01",len(payload),zlib.crc32(payload))+payload)
+    (directory/"duel-records.bin").write_bytes(struct.pack("<4sII",b"DR01",len(payload),zlib.crc32(payload))+payload)
 
 if __name__=="__main__":
     generate()

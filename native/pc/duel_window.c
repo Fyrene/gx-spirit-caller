@@ -162,16 +162,33 @@ static int trace_opening(HANDLE ack, unsigned frame, unsigned keys) {
     return 0;
 }
 int main(int argc, char **argv) {
-    const char *target = getenv("GX_TEST_BACKUP_NEW");
-    const char *resume = argc >= 5 && !strncmp(argv[4], "--resume-test=", 14) ? argv[4] + 14 : NULL;
-    const char *source = argc >= 5 && !strncmp(argv[4], "--title-test=", 13) ? argv[4]+13 : NULL;
-    int boot = argc >= 5 && (!strcmp(argv[4], "--boot") || !strncmp(argv[4], "--boot-test=", 12));
-    if (boot && argv[4][6] == '-')
-        source = argv[4] + 12;
-    int title = boot || source || (argc >= 5 && !strcmp(argv[4], "--title"));
-    if (argc != 5 && argc != 6) {
-        fputs("gx-duel.exe ROM records scripts (handoff|--boot|--boot-test=FILE|--title|--title-test=FILE|--resume-test=FILE) [frame-limit]\n", stderr);
+    int play = argc > 1 && !strcmp(argv[1], "--play");
+    if (argc < (play ? 4 : 5) || argc > 6) {
+        fputs("gx-duel.exe --play ROM NEW-SAVE [PREVIOUS-SAVE]\n"
+              "gx-duel.exe ROM records scripts (handoff|--boot|--boot-test=FILE|--title|--title-test=FILE|--resume-test=FILE) [frame-limit]\n", stderr);
         return 2;
+    }
+    const char *rom = play ? argv[2] : argv[1];
+    const char *records = play ? "duel-records.bin" : argv[2];
+    const char *scripts = play ? "pc-scripts.bin" : argv[3];
+    const char *target = play ? argv[3] : getenv("GX_TEST_BACKUP_NEW");
+    const char *source = NULL, *resume = NULL;
+    int boot = play, title = play;
+    if (play) {
+        if (argc >= 5 && strcmp(argv[4], "-"))
+            source = argv[4];
+    } else {
+        const char *entry = argv[4];
+        if (!strncmp(entry, "--resume-test=", 14))
+            resume = entry + 14;
+        else if (!strncmp(entry, "--title-test=", 13))
+            source = entry + 13;
+        else if (!strncmp(entry, "--boot-test=", 12)) {
+            source = entry + 12;
+            boot = 1;
+        } else
+            boot = !strcmp(entry, "--boot");
+        title = boot || source || !strcmp(entry, "--title");
     }
     unsigned long limit = 0;
     if (argc == 6) {
@@ -180,19 +197,23 @@ int main(int argc, char **argv) {
         if (!limit || *end || limit > 1000000)
             return 2;
     }
-    if (!duel_script_data_load(argv[3]) || !duel_check_input_contracts() ||
-        !duel_records_load(argv[2]) || !card_open_eur(argv[1]) ||
+    if (!duel_script_data_load(scripts) || !duel_check_input_contracts() ||
+        !duel_records_load(records) || !card_open_eur(rom) ||
         !(title ? target != NULL : resume ? pc_continue_test(resume) : pc_read_handoff(argv[4]))) {
-        fputs("Check EUR ROM, records, scripts, sfx.bin and private entry file\n", stderr);
+        fputs("Check EUR ROM, duel-records.bin, pc-scripts.bin, sfx.bin and input files\n", stderr);
+        return 3;
+    }
+    if (play && (!duel_script_header(PC_CREDIT_PAIRS) || !duel_script_header(PC_CREDIT_ROLL))) {
+        fputs("Full GXS6 script pack required. Prepare pc-scripts.bin with --credits.\n", stderr);
         return 3;
     }
     if (target && !(source ? pc_copy_campaign(source, target) : pc_backup_create(target))) {
-        fputs("Cannot open test campaign. Check input and use an unused output name.\n", stderr);
+        fputs("Cannot open campaign. Check input and use an unused output name.\n", stderr);
         return 3;
     }
     if (title && !(boot ? pc_start_boot() : pc_start_title()))
         return 3;
-    fprintf(stderr, "Experimental campaign mode %d, test backup %s.\n",
+    fprintf(stderr, "Experimental campaign mode %d, backup %s.\n",
             pc_scene_mode(), target ? "enabled" : "off");
     fputs("Z/X, arrows, Enter, Backspace, W/Q, S/A. Esc "
           "exits.\n",

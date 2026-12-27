@@ -1,24 +1,67 @@
 # GX Spirit Caller EUR sur Windows x64
 
-> Branche expérimentale 34a5ddd1a. Commencer par [COMPARAISON.md](COMPARAISON.md).
-> La [cible C directe](pc/README.md) compile les premiers modules et
-> leurs tests sans conversion Python. Le jeu utilise encore le parcours mixte.
-> Le parcours EUR depuis le titre passe le pierre-feuille-ciseaux puis
-> les deux premières initialisations du duel. Il s'arrête avant 0229a98c.
-> La rencontre avec le duelliste 69 choisit le deck 123 et le terrain 21.
-> La carte est visible mais sa parité graphique reste incomplète.
-> La sauvegarde reste en mémoire. Le duel n’est pas encore jouable.
-> Conserver story-card.bin avec le PE, produit par la cible navigation.
-> Depuis native, après compilation et préparation des ressources privées, lancer
-> `(cd build/replay/native/build/win64 && wine island.exe)` ou ouvrir island.exe
-> sous Windows depuis ce même répertoire. La validation actuelle utilise Wine.
-> Les instructions historiques ci-dessous concernent la branche stable.
+## Jouer en solo
 
-Le port natif démarre au titre français sans sauvegarde. Il exécute le C de
-l’overlay 18, le choix « Nouveau jeu », le fondu de sortie, le changement
-de scène, le dialogue en mer, la création et la reprise jusqu’au changement de vue de CH01_3_0 après le premier choix. Valider
-avec A une fois le curseur visible. Le reste du jeu est incomplet.
-Une commande non prise en charge peut interrompre la progression.
+Sur la branche `worker/win64-34a5`, lancer **gx-duel.exe**. Le jeu compile
+directement les sources C et C++ et affiche les deux écrans. La campagne
+a atteint les crédits puis la reprise avec des fins de manche accélérées
+dans le banc de tests. L’exécutable interactif ne contient pas cette aide.
+Le rendu du duel, le son et plusieurs comportements restent incomplets.
+Essais Win64 sous Wine uniquement. Voir [les mesures](pc/README.md).
+
+### Préparer une copie privée
+
+Depuis `native/` sous Fedora, avec GNU Make, Python 3, Zig et les variables
+`ROM` et `ZIG` définies par des chemins absolus, choisir un dossier neuf.
+Python extrait les ressources locales une seule fois. La compilation du
+jeu et son lancement ne dépendent pas de Python.
+
+```sh
+export WINCC="$ZIG cc -target x86_64-windows-gnu" WINAR="$ZIG ar"
+export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+make -j3 -f pc/release.mk release-windows
+python3 -B tests/prepare_duel.py "$ROM" --solo build/solo
+cp build/direct/win64/gx-duel-release.exe build/solo/gx-duel.exe
+cd build/solo
+wine gx-duel.exe --play "Z:$ROM" partie-01.bin
+```
+
+Conserver dans le même dossier privé `gx-duel.exe`, `duel-records.bin`,
+`pc-scripts.bin` (GXS6) et `sfx.bin`. La ROM EUR AYXP reste à part.
+Ne distribuer ni la ROM ni les données extraites.
+
+### Lancer sous Windows
+
+Ouvrir PowerShell dans ce dossier. Pour une nouvelle partie, exécuter
+
+```powershell
+.\gx-duel.exe --play "D:\Jeux\baserom_eur.nds" partie-01.bin
+```
+
+Sauvegarder dans le jeu avant de quitter. Pour reprendre, choisir un nouveau
+fichier de sortie suivi du fichier de la session précédente, puis sélectionner
+Continuer au titre.
+
+```powershell
+.\gx-duel.exe --play "D:\Jeux\baserom_eur.nds" partie-02.bin partie-01.bin
+```
+
+Le jeu crée une copie exclusive. Il refuse d’écraser un fichier existant.
+Le fichier précédent reste en lecture seule. La reprise requiert une partie
+effectivement enregistrée dans le jeu. Échap ferme la fenêtre sans sauvegarde
+automatique.
+
+Les flèches déplacent le curseur. Z et X correspondent à A et B, Entrée
+à Start, Retour arrière à Select, Q et W à L et R, S et A à X et Y.
+Le bouton gauche de la souris commande le stylet sur l’écran inférieur.
+Le son est désactivé par défaut. Les essais audio sont décrits dans
+[le guide technique](pc/README.md).
+
+## Archives du prototype
+
+Les instructions ci-dessous documentent l’ancienne branche basée sur
+`0b004dd12994877aade8f908e48beb52c77b14e2`. Pour le port actuel, utiliser
+les commandes ci-dessus.
 
 ## Compiler sur Fedora
 

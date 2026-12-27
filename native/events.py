@@ -93,7 +93,7 @@ def events(rom,read_file,unpack,word,files):
             pos=0x21b69c4-addr+260*i
             f.write(bytes([word(ov,pos+256)]))
 
-def sound_ranges(rom,read_file,word,*,timing=None):
+def sound_ranges(rom,read_file,word,*,timing=None,directory=Path("build")):
     """Resolve type 3 single-instrument SDAT requests. Keep lengths only."""
     head=read_file(rom,"sound/ds_data_hed.sdat")
     data=read_file(rom,"sound/sound_data.sdat")
@@ -128,6 +128,6 @@ def sound_ranges(rom,read_file,word,*,timing=None):
         return end-start
     sizes=[length(i) for i in range(table,len(head)-11,12)]
     if timing is not None: return
-    with Path("build/sfx.bin").open("wb") as f:
+    with (directory/"sfx.bin").open("wb") as f:
         f.write(struct.pack("<I",len(sizes)))
         for size in sizes: f.write(struct.pack("<I",size))
