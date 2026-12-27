@@ -358,3 +358,10 @@ review-tests: review-residency
 review-residency: $(OUT)/host/review-residency $(OUT)/win64/review-residency.exe
 	$<
 	$(WINE) $(OUT)/win64/review-residency.exe
+
+$(eval $(call review_trace,track_memory))
+.PHONY: review-track_memory
+review-tests: review-track_memory
+review-track_memory: $(OUT)/host/review-track_memory $(OUT)/win64/review-track_memory.exe
+	$<
+	$(WINE) $(OUT)/win64/review-track_memory.exe

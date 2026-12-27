@@ -537,14 +537,6 @@ main	0x02005800	VBlank_SetCallback	1	original	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
-main	0x0200af24	func_0200af24	1	original	member	member
-main	0x0200afc8	func_0200afc8	1	original	member	member
-main	0x0200b06c	func_0200b06c	2	parameters	member	member
-main	0x0200b0c8	func_0200b0c8	2	parameters	member	member
-main	0x0200bca8	func_0200bca8	1	original	pointer-width	pointer-width
-main	0x0200bce4	func_0200bce4	1	original	pointer-width	pointer-width
-main	0x0200bd20	func_0200bd20	1	original	pointer-width	pointer-width
-main	0x0200bd58	func_0200bd58	1	original	pointer-width	pointer-width
 main	0x0200c428	func_0200c428	2	parameters	type	identifier
 main	0x0200c558	func_0200c558	2	parameters	member	member
 main	0x0200c65c	func_0200c65c	2	parameters	code-or-inline	site-or-order
