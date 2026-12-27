@@ -262,3 +262,10 @@ review-tests: review-layout
 review-layout: $(OUT)/host/review-layout $(OUT)/win64/review-layout.exe
 	$<
 	$(WINE) $(OUT)/win64/review-layout.exe
+
+$(eval $(call review_trace,display))
+.PHONY: review-display
+review-tests: review-display
+review-display: $(OUT)/host/review-display $(OUT)/win64/review-display.exe
+	$<
+	$(WINE) $(OUT)/win64/review-display.exe

@@ -546,3 +546,19 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
 - Clean Windows build 5399 objects, 116 s, no Python. Warm release matched
   SHA256 5cf66882172f3fa4078a4711eb249d21b01ea75068476c7bf485b195d98a343f.
   Wine p1898 replay matched 1692 frames and left its private save intact.
+
+### Shared graphics contracts after mechanical triage
+
+- display: review-display compares the complete geometry record after
+  655360 writes, including negative light vectors and all 16-bit material
+  inputs. The EUR 021a1938 and 021a1960 labels are +128 and +168 bytes
+  from 021a18b8. Material offsets 148 and 152 are bytes in the original
+  char declaration and words 37 and 38 on the host. A raw body swap
+  without the unit conversion targets the wrong address. Inverse view
+  caching at +256 tested with nine translations. Singular matrices open.
+- 11264 scrolls check both register banks and untouched neighbours,
+  including OBJ and invalid indices. Map selection uses separate screen
+  bases. 2044 fades check both directions, both signs and lengths 0 to
+  510, including zero handled by the EUR division fallback. Both targets
+  passed stage1905, including pc-check, review tests, progress and
+  collection. These are isolated graphics tests, not pixel parity.
