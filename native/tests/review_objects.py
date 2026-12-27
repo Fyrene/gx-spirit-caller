@@ -494,6 +494,7 @@ def main():
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
     mode.add_argument('--selection',action='store_true')
+    mode.add_argument('--row-addresses',action='store_true')
     mode.add_argument('--reuse',action='store_true')
     mode.add_argument('--typed-owner',action='store_true')
     mode.add_argument('--forward-pointer',action='store_true')
@@ -511,7 +512,7 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
-    if args.reuse or args.selection:
+    if args.reuse or args.selection or args.row_addresses:
         import review_reuse
         leaves=review_reuse.providers(flags,TARGETS,span,parameters)
     if args.single_record or args.forward_pointer:
@@ -567,11 +568,13 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.reuse or args.selection:
+            if args.reuse or args.selection or args.row_addresses:
                 if module!='overlay002':
                     row.extend(['no-rule']*2)
                     continue
                 rule=review_reuse.selection if args.selection else review_reuse.derive
+                if args.row_addresses:
+                    rule=review_reuse.row_addresses
                 body,variant=rule(name,parameters(name,legacy,b),parameters(name,src,a),body,leaves)
                 if variant=='original':
                     row.extend(['no-rule']*2)

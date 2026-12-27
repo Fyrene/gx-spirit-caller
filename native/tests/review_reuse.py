@@ -132,3 +132,36 @@ def selection(name,old,new,body,leaves):
          'data_ov002_022cf16c.players[(1 - player) & 1].lifePoints')):
         text=exact(text,src,dst)
     return text,'selection-words'
+
+
+def row_addresses(name,old,new,body,leaves):
+    """Lift only byte base addresses. Keep EUR indexing and calls unchanged."""
+    if old!=new:
+        return body,'original'
+    root='data_ov002_022cf16c'
+    rules={
+        'Ov002_ComputeSlotLevel': [('(u32)'+root+' + off + 0x30',root+' + off + 0x30')],
+        'Ov002_GetSlotAttributeWithPriority': [('(unsigned int)'+root+'+off',root+'+off')],
+        'func_ov002_021ebacc': [
+            ('int row = (int)'+root+' + poff;', 'char *row = '+root+' + poff;'),
+            ('int row2 = (int)data_ov002_022cf1a4 + poff;', 'char *row2 = data_ov002_022cf1a4 + poff;')],
+        'func_ov002_0223c918': [('u32 base;', 'char *base;'),
+                                ('(u32)'+root+' + offset;',root+' + offset;')],
+        'func_ov002_0223cf18': [('u32 base = (u32)'+root, 'char *base = '+root),
+                                ('i < count','(u32)i < count')],
+        'func_ov002_022979bc': [('p = '+root+' + off;', 'p = (char *)&'+root+' + off;'),
+                                ('(unsigned int)'+root+' + off','(char *)&'+root+' + off')]
+    }
+    if name not in rules:
+        return body,'original'
+    if '0x868' not in body or '0x864' in body:
+        raise ValueError(name)
+    if name=='func_ov002_021ebacc':
+        if re.search(r'\bself\b',body):
+            raise ValueError(name)
+        body=body.replace('{','{ (void)self;',1)
+    for before,after in rules[name]:
+        if body.count(before)!=(2 if before=='i < count' else 1):
+            raise ValueError((name,before))
+        body=body.replace(before,after)
+    return body,'row-address'

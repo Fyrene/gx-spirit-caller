@@ -195,3 +195,18 @@ for ident,oldtext,badtext in (
         continue
     raise AssertionError((name,oldtext))
 print('selection: reject changed offsets, live locals and callee')
+
+from review_reuse import row_addresses
+for name in ('Ov002_ComputeSlotLevel','Ov002_GetSlotAttributeWithPriority',
+             'func_ov002_021ebacc','func_ov002_0223c918','func_ov002_0223cf18','func_ov002_022979bc'):
+    text=Path('../src/overlay002',name+'.c').read_text()
+    body=text[text.index('{',text.index(name+'(')):]
+    assert row_addresses(name,[],[],body,set())[1]=='row-address'
+    assert row_addresses(name,[],['extra'],body,set())[1]=='original'
+    for token in ('0x868','data_ov002_022cf16c'):
+        try:
+            row_addresses(name,[],[],body.replace(token,'other'),set())
+        except ValueError:
+            continue
+        raise AssertionError((name,token))
+print('player rows: six positives and 18 refusals')

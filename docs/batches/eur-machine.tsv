@@ -266,7 +266,7 @@ overlay002	0x021cf85c	Ov002_CommandCardActivation	compile/compile	original
 overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	compile/compile	original
 overlay002	0x021d1c1c	Ov002_CommandShowPrompt	compile/compile	original
 overlay002	0x021d3488	Ov002_CommandShowSummon	compile/compile	original
-overlay002	0x021c84f0	Ov002_ComputeSlotLevel	compile/compile	original
+overlay002	0x021c84f0	Ov002_ComputeSlotLevel	equal/equal	row-address
 overlay002	0x021bba5c	Ov002_CountEnabledCardsWithCounter	outside	-
 overlay002	0x022577dc	Ov002_CountFittingSlots	outside	-
 overlay002	0x02257ab8	Ov002_CountFittingSlotsOf	outside	-
@@ -290,7 +290,7 @@ overlay002	0x021ecd6c	Ov002_FitsSlotMaskOfDispel	compile/compile	original
 overlay002	0x021ecf60	Ov002_FitsSlotShadowOfEyes	compile/compile	original
 overlay002	0x02257704	Ov002_GetFittingSlots	outside	-
 overlay002	0x021b9dd4	Ov002_GetLowestSteelScorpionValue	outside	-
-overlay002	0x021c8e38	Ov002_GetSlotAttributeWithPriority	compile/compile	original
+overlay002	0x021c8e38	Ov002_GetSlotAttributeWithPriority	equal/equal	row-address
 overlay002	0x021c10e8	Ov002_GetSlotController	compile/compile	original
 overlay002	0x021c1ad0	Ov002_GetSpellImmunityMask	compile/compile	original
 overlay002	0x0225a874	Ov002_HaveBattleParticipantsChanged	compile/compile	original
@@ -1116,7 +1116,7 @@ overlay002	0x021e72a8	func_ov002_021e72a8	compile/compile	original
 overlay002	0x021e7418	func_ov002_021e7418	compile/compile	original
 overlay002	0x021ea1b4	func_ov002_021ea1b4	equal/equal	dead-local
 overlay002	0x021ea2b4	func_ov002_021ea2b4	compile/compile	original
-overlay002	0x021ebacc	func_ov002_021ebacc	compile/compile	original
+overlay002	0x021ebacc	func_ov002_021ebacc	equal/equal	row-address
 overlay002	0x021ee81c	func_ov002_021ee81c	outside	-
 overlay002	0x021efd38	func_ov002_021efd38	compile/compile	original
 overlay002	0x021f1e94	func_ov002_021f1e94	compile/compile	original
@@ -1226,9 +1226,9 @@ overlay002	0x02239934	func_ov002_02239934	equal/equal	unused-forward
 overlay002	0x0223ba28	func_ov002_0223ba28	compile/compile	original
 overlay002	0x0223bcb4	func_ov002_0223bcb4	compile/compile	original
 overlay002	0x0223be40	func_ov002_0223be40	compile/compile	original
-overlay002	0x0223c918	func_ov002_0223c918	compile/compile	original
+overlay002	0x0223c918	func_ov002_0223c918	equal/equal	row-address
 overlay002	0x0223cb40	func_ov002_0223cb40	compile/compile	original
-overlay002	0x0223cf18	func_ov002_0223cf18	compile/compile	original
+overlay002	0x0223cf18	func_ov002_0223cf18	equal/equal	row-address
 overlay002	0x0223d1ec	func_ov002_0223d1ec	compile/compile	original
 overlay002	0x0223dad0	func_ov002_0223dad0	compile/compile	original
 overlay002	0x0223db04	func_ov002_0223db04	compile/compile	original
@@ -1463,7 +1463,7 @@ overlay002	0x02293418	func_ov002_02293418	compile/compile	original
 overlay002	0x02294370	func_ov002_02294370	equal/equal	private-view
 overlay002	0x022943c4	func_ov002_022943c4	equal/equal	private-view
 overlay002	0x02297158	func_ov002_02297158	compile/compile	original
-overlay002	0x022979bc	func_ov002_022979bc	compile/compile	original
+overlay002	0x022979bc	func_ov002_022979bc	equal/relocations	row-address
 overlay002	0x02297b34	func_ov002_02297b34	compile/compile	original
 overlay002	0x02297c3c	func_ov002_02297c3c	compile/compile	original
 overlay002	0x02297c80	func_ov002_02297c80	compile/compile	original
