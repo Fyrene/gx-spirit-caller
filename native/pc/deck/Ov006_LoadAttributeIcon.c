@@ -1,17 +1,15 @@
 #include "game/ov006_tables.h"
 
-extern const char gOv006_PathAttributeIcon[];   /* /duel2d/attr16_%s */
-
 /* For one of the rows; attribute 0 clears it. */
 int Ov006_LoadAttributeIcon(ListPage *page, int attribute, int row) {
     (void)page;
     BackgroundLoad load;
-    char path[32];
 
     if (attribute != 0) {
         char *file;
 
-        OS_SPrintf(path, gOv006_PathAttributeIcon, gOv006_AttributeIconNames[attribute]);
+        const char *path = pc_deck_icon_path(PC_ATTRIBUTE, attribute);
+        if (!path) return 0;
         file = File_Load(path, 4, 0);
         GraphicsLoad_Init(&load);
         load.file = file;

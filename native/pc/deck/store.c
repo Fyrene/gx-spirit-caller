@@ -21,10 +21,57 @@ short gOv006_TradeCardItems[1], gOv006_FusionCardItems[1]; /* zero-filled BSS */
 #include "popup_data.inc"
 #undef FIELD
 
+/* Read only the EUR pointer tables and their strings. Slot zero of
+ * type/spell belongs to unrelated data. The sixth spell (Ritual)
+ * uses the same word as attribute zero, so include it explicitly. */
+static const struct {
+    unsigned table, format, count;
+} icons[PC_ICON_GROUPS] = {
+    [PC_ATTRIBUTE] = {0x021cb60c, 0x021cdd78, 9},
+    [PC_TYPE] = {0x021cb680, 0x021cdd90, 21},
+    [PC_SPELL_TRAP] = {0x021cb5f4, 0x021cdda8, 6}
+};
+static char paths[PC_ICON_GROUPS][22][32];
+
+const char *pc_deck_icon_path(enum PcDeckIcon group, int number) {
+    if ((unsigned)group >= PC_ICON_GROUPS || number <= 0 ||
+        (unsigned)number > icons[group].count || !paths[group][number][0])
+        return NULL;
+    return paths[group][number];
+}
+
+static int load_icons(void) {
+    enum { FIRST = 0x021cb5f4, END = 0x021cddc0 };
+    u8 data[END - FIRST];
+    if (!card_overlay_data(6, FIRST - 0x021b2280, data, sizeof data)) return 0;
+    for (unsigned g = 0; g < PC_ICON_GROUPS; ++g) {
+        const char *format = (const char *)data + (icons[g].format - FIRST);
+        if (!memchr(format, 0, 24)) return 0;
+        const char *suffix = strchr(format, '%');
+        if (!suffix || strcmp(suffix, "%s.LZ5bg")) return 0;
+        size_t tail = strlen(suffix + 2) + 1;
+        size_t prefix = (size_t)(suffix - format);
+        for (unsigned i = 1; i <= icons[g].count; ++i) {
+            u32 address;
+            memcpy(&address, data + (icons[g].table - FIRST) + i * 4, 4);
+            if (address < 0x021cbf28 || address >= 0x021cdd14) return 0;
+            const char *name = (const char *)data + (address - FIRST);
+            const char *end = memchr(name, 0, 0x021cdd14 - address);
+            if (!end || end == name || prefix + (size_t)(end-name) + tail > sizeof paths[g][i])
+                return 0;
+            memcpy(paths[g][i], format, prefix);
+            memcpy(paths[g][i]+prefix, name, (size_t)(end-name));
+            memcpy(paths[g][i]+prefix+(end-name), suffix+2, tail);
+        }
+    }
+    return 1;
+}
+
 /* The original table contains addresses in overlay 6. Only load its
  * payloads. Neither the pointers nor the BSS are shared with the ROM. */
 int pc_deck_load_tables(void) {
     enum { BASE = 0x021b2280 };
+    if (!load_icons()) return 0;
 #define FIELD(type, name, count, address) \
     if (!card_overlay_data(6, address - BASE, gOv006_##name, sizeof gOv006_##name)) return 0;
 #include "popup_data.inc"

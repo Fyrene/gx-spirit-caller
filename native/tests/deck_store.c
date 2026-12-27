@@ -55,6 +55,41 @@ int main(int argc, char **argv) {
     CHECK(ink);
     Text_FreeFonts();
     CHECK(Ov006_InitStoreForDeckEdit(&store));
+    const int sizes[] = {9,21,6};
+    extern u8 host_palette[2048];
+    int (*const load_icon[])(ListPage *, int, int) = {
+        Ov006_LoadAttributeIcon, Ov006_LoadTypeIcon, Ov006_LoadSpellTrapIcon
+    };
+    GXS_SetGraphicsMode(0);
+    for (int group = 0; group < PC_ICON_GROUPS; ++group) {
+        CHECK(!pc_deck_icon_path(group, 0) && !pc_deck_icon_path(group, sizes[group]+1));
+        for (int i = 1; i <= sizes[group]; ++i) {
+            const char *path = pc_deck_icon_path(group, i);
+            CHECK(path && *path == '/');
+            void *file = File_Load(path, 4, 0);
+            CHECK(file && card_length(file) >= 96);
+            const u8 *src = file;
+            u32 paletteBytes, mapBytes, tileBytes;
+            memcpy(&paletteBytes, src+20, 4);
+            size_t bg = 16u + paletteBytes;
+            CHECK(bg+28 <= card_length(file) && !memcmp(src+bg, "BGDT", 4));
+            memcpy(&mapBytes, src+bg+12, 4);
+            memcpy(&tileBytes, src+bg+24, 4);
+            size_t offset = bg+28+((mapBytes+3u)&~3u);
+            CHECK(tileBytes <= 128 && tileBytes && offset+tileBytes <= card_length(file));
+            int row = i%4;
+            int tile = (group == PC_ATTRIBUTE ? TILE_ATTRIBUTES : TILE_TYPES) + row*4;
+            int palette = (group == PC_ATTRIBUTE ? PALETTE_ATTRIBUTES : PALETTE_TYPES) + row;
+            u8 *dst = (u8 *)G2S_GetBG3CharPtr() + 32*tile;
+            CHECK(load_icon[group](NULL, i, row));
+            CHECK(!memcmp(dst,src+offset,tileBytes));
+            CHECK(!memcmp(host_palette+1024+palette*32,src+28,32));
+            CHECK(load_icon[group](NULL, 0, row));
+            CHECK(!memcmp(dst,(u8[128]){0},128));
+            Task_Invoke(file);
+        }
+    }
+    printf("36 icon paths, tiles, palettes and row clears checked\n");
     int mark = func_0202bbdc(4008), other = func_0202bc00(4008);
     func_0202bbc8(4008, !mark);
     CHECK(func_0202bbdc(4008) == !mark && func_0202bc00(4008) == other);

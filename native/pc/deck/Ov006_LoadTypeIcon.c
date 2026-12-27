@@ -1,17 +1,15 @@
 #include "game/ov006_tables.h"
 
-extern const char gOv006_PathTypeIcon[];        /* /duel2d/type16_%s */
-
 /* For one of the rows; type 0 clears it. */
 int Ov006_LoadTypeIcon(ListPage *page, int type, int row) {
     (void)page;
     BackgroundLoad load;
-    char path[32];
 
     if (type != 0) {
         char *file;
 
-        OS_SPrintf(path, gOv006_PathTypeIcon, gOv006_TypeIconNames[type]);
+        const char *path = pc_deck_icon_path(PC_TYPE, type);
+        if (!path) return 0;
         file = File_Load(path, 4, 0);
         GraphicsLoad_Init(&load);
         load.file = file;

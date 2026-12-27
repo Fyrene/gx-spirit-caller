@@ -164,6 +164,8 @@ typedef struct {
 } CardStore;                        /* 0xca98 bytes */
 extern CardStore gOv006_CardStore;
 int pc_deck_load_tables(void);
+enum PcDeckIcon { PC_ATTRIBUTE, PC_TYPE, PC_SPELL_TRAP, PC_ICON_GROUPS };
+const char *pc_deck_icon_path(enum PcDeckIcon group, int number);
 
 extern short gOv006_SortOrders[LISTS];        /* SORT_... */
 extern short gOv006_Filters[LISTS][FILTERS];

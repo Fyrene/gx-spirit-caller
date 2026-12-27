@@ -324,3 +324,6 @@ deck_popup += gOv006_NewJumpSections gOv006_PointsJumpSections
 deck_popup += gOv006_Popups gOv006_PopupsJapanese gOv006_TypeIcons
 main_pc += $(deck_popup)
 $(call creation_objects,$(deck_popup)): CPPFLAGS += -iquote pc/deck -include pc/deck/game/ov006_core.h
+deck_icons := deck/Ov006_LoadAttributeIcon deck/Ov006_LoadTypeIcon deck/Ov006_LoadSpellTrapIcon
+main_pc += $(deck_icons)
+$(call creation_objects,$(deck_icons)): CPPFLAGS += -iquote pc/deck -include pc/deck/game/ov006_core.h -include pc/display_regs.h

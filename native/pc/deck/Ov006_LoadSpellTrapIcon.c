@@ -1,17 +1,15 @@
 #include "game/ov006_tables.h"
 
-extern const char gOv006_PathSpellTrapIcon[];   /* /duel2d/icon16_%s */
-
 /* For one of the rows, in place of the type of a monster; icon 0 clears it. */
 int Ov006_LoadSpellTrapIcon(ListPage *page, int icon, int row) {
     (void)page;
     BackgroundLoad load;
-    char path[32];
 
     if (icon != 0) {
         char *file;
 
-        OS_SPrintf(path, gOv006_PathSpellTrapIcon, gOv006_SpellTrapIconNames[icon]);
+        const char *path = pc_deck_icon_path(PC_SPELL_TRAP, icon);
+        if (!path) return 0;
         file = File_Load(path, 4, 0);
         GraphicsLoad_Init(&load);
         load.file = file;
