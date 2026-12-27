@@ -480,3 +480,9 @@ $(OUT)/host/review-packs: tests/review_packs.c $(OUT)/host/libgxpc.a tests/revie
 $(OUT)/win64/review-packs.exe: tests/review_packs.c $(OUT)/win64/libgxpc.a tests/review_packs_eur.inc
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.inc,$^) -lm -o $@
 review-tests: review-packs
+$(eval $(call review_trace,academy_rows))
+.PHONY: review-academy_rows
+review-academy_rows: $(OUT)/host/review-academy_rows $(OUT)/win64/review-academy_rows.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-academy_rows.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-academy_rows
