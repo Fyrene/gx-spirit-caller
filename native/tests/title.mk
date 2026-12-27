@@ -134,8 +134,13 @@ $(OUT)/win64/review-$(1).exe: tests/type_only_$(1)_test.c $(review_$(1)) $(OUT)/
 	$$(WINCC) $$(CPPFLAGS) $$(CFLAGS) $(call review_flags,$(1)) tests/type_only_$(1)_test.c $(review_$(1)) $$(filter %.o,$$^) $$(filter %.a,$$^) -lm -o $$@
 .PHONY: review-$(1)
 review-$(1): $(OUT)/host/review-$(1) $(OUT)/win64/review-$(1).exe
+ifneq ($(2),cards)
 	$(OUT)/host/review-$(1)
 	$$(WINE) $(OUT)/win64/review-$(1).exe
+else
+	cd "$$(REVIEW_ASSETS)" && "$$(abspath $$<)" "$$(abspath $$(ROM))"
+	cd "$$(REVIEW_ASSETS)" && $$(WINE) "$$(abspath $(OUT)/win64/review-$(1).exe)" "Z:$$(abspath $$(ROM))"
+endif
 endef
 $(foreach name,restore rules scene activation material,$(eval $(call review_target,$(name))))
 .PHONY: review-tests
@@ -237,3 +242,9 @@ $(OUT)/host/review-messages: $(addprefix $(OUT)/host/review-msg-,$(addsuffix .o,
 $(OUT)/win64/review-messages.exe: $(addprefix $(OUT)/win64/review-msg-,$(addsuffix .o,$(message_eur)))
 $(eval $(call review_target,messages))
 review-tests: review-messages
+
+review_life := pc/command_life.c pc/Ov002_DealEffectDamage.c pc/life_effect.c
+observe_life := data_ov002_022ce950 gOv002_Battle data_ov002_022cd73c func_ov002_0229ade0 Ov002_IsScreenCommandBusy func_ov002_021b1f20 data_ov002_022ce288 Ov002_QueueLoseLifePointsByEffect func_ov002_0226ad5c Ov002_QueueGainLifePoints func_ov002_0220eb00 func_ov002_021e2b3c func_ov002_021e2c5c
+$(eval $(call review_target,life,cards))
+$(OUT)/host/review-life $(OUT)/win64/review-life.exe: ../src/overlay002/Ov002_DealEffectDamage.c
+review-supercharge: review-life

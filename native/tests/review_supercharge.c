@@ -176,6 +176,54 @@ static int test_destinations(const DuelCardTables *cards)
     return 0;
 }
 
+#include "outcome.h"
+static int outcomes(void)
+{
+    Ov002Duel *d=&data_ov002_022cf16c;
+    unsigned cases=0;
+    for (int side=0;side<2;++side)
+    for (int turn=0;turn<2;++turn)
+    for (int mask=0;mask<1024;++mask) {
+        memset(d,0,sizeof *d);
+        d->turnPlayer=turn;
+        Ov002Player *own=&d->players[side], *other=&d->players[side^1];
+        other->unk20=mask&1;
+        own->unk20=!!(mask&2);
+        own->handCount=mask&4 ? 5 : 4;
+        for (int i=0;i<5;++i) {
+            own->hand[i].id=0xfb7+i;
+            own->slots[5+i].card.id=i ? 0x1496+i : 0x1468;
+            own->slots[5+i].active=i<4 || (mask&8);
+        }
+        if (mask&16) {
+            d->players[turn].slots[11].chain=1;
+            d->nodes[1].pair=0x151e;
+            d->nodes[1].kind=5;
+        }
+        if (mask&32) {
+            d->nodes[2].next=own->slots[11].chain;
+            own->slots[11].chain=2;
+            d->nodes[2].pair=0x169c;
+            d->nodes[2].kind=1;
+        }
+        own->unk28=!!(mask&64);
+        other->lifePoints=mask&128 ? 0 : 1;
+        own->lifePoints=2;
+        d->timeUpTurn=3;
+        d->turnCount=mask&256 ? 7 : 6;
+        if (mask&512) own->slots[0].card.id=4507;
+        int first=0;
+        while (first<9 && !(mask&(1<<first))) ++first;
+        const int reason[]={2,0,3,4,mask&512 ? 6 : 0,7,8,1,9,0};
+        Ov002Duel expected=*d;
+        expected.over=first==4;
+        CHECK(func_ov002_021b0388(side)==reason[first]);
+        CHECK(!memcmp(&expected,d,sizeof *d));
+        ++cases;
+    }
+    printf("outcomes=%u\n",cases);
+    return 0;
+}
 int main(int argc,char **argv)
 {
     CHECK(argc==2 && card_open_eur(argv[1]));
@@ -222,6 +270,7 @@ int main(int argc,char **argv)
     CHECK(!related());
     CHECK(!test_walk());
     CHECK(!test_destinations(&cards));
+    CHECK(!outcomes());
     CardData_Free();
     printf("Supercharge checks=%u eligible=%u mismatches=%u\n",checks,positives,mismatch);
     return mismatch!=0;

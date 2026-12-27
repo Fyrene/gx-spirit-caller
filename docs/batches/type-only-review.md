@@ -419,3 +419,20 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
 - Both resource tests, review-tests and pc-check passed. Cleared Continue
   and tournament logs unchanged, pairs 1193/1195 and 6091/8057 again.
   The tournament state mismatch at 6972 remains.
+
+### Life commands and result priority
+
+- life: review-life (run by review-supercharge with ROM and REVIEW_ASSETS)
+  compares 54720 damage records to EUR C and 98 pairs of signed changes
+  at the queue boundary. 12288 command cases check queue offsets, lethal
+  IDs, exact damage, player statistics, display waits, 11 timer ticks,
+  recovery at zero and the special event. The initial isolated crash
+  was a missing card table for Card_IsToon. Both targets use loaded
+  cards now. 4096 outcome combinations check the EUR side argument,
+  precedence and the only expected write, including simultaneous wins.
+  These are C fixtures, not a recorded DS duel. Full review, pc-check,
+  collection and progress tests passed on Linux and Wine.
+- Production unchanged. Clean 8d1e83d40 build (5399 objects, 114 s)
+  and warm release SHA256 4a2bc236ef41007268d877d9d7dea7cf18c55792d3cadfdbac8c5284c01c7f99.
+  p1876 Wine window reproduced the 1692-frame log and unchanged test
+  save. Updated the local solo executable after comparison.
