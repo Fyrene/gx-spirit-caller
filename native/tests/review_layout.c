@@ -100,8 +100,47 @@ static int duel_layout(void) {
             CHECK(!memcmp(&d,bytes,sizeof d));
         }
     }
-    d.turnPlayer=1;
-    put(bytes+0x1cec,1,4);
+#define WORD(field, off) do { \
+    _Static_assert(_Generic(d.field,int:1,default:0) && sizeof d.field==4,#field); \
+    d.field=-(off); put(bytes+(off),d.field,4); \
+    CHECK(!memcmp(&d,bytes,sizeof d)); \
+} while (0)
+    WORD(turnPlayer,0x1cec);
+    WORD(winner,0x1d00);
+    WORD(duelKind,0x1d04);
+    WORD(lethalCard,0x1d08);
+    WORD(linked,0x1d0c);
+    WORD(linkEnded,0x1d10);
+    WORD(idle,0x1d14);
+    WORD(duelStep,0x1d18);
+    WORD(turnStep,0x1d1c);
+    WORD(endAfterBattle,0x1d34);
+    WORD(lastTurnState,0x1d38);
+    WORD(recheckField,0x1d3c);
+    WORD(recheckCount,0x1d40);
+    WORD(dialogResult,0x1d44);
+    WORD(selectionKind,0x1d48);
+    WORD(selectionActive,0x1d4c);
+    WORD(selectionDone,0x1d50);
+    WORD(actionRunning,0x1d54);
+    WORD(selectionCard,0x1d58);
+    WORD(selectedId,0x1d5c);
+    WORD(selectedCopy,0x1d60);
+    WORD(selectedAction,0x1d64);
+    WORD(actionState,0x1d68);
+    WORD(selectionPlayer,0x1d6c);
+    WORD(selectedPlayer,0x1d70);
+    _Static_assert(_Generic(d.selectedArea,unsigned int:1,default:0) && sizeof d.selectedArea==4,"area");
+    d.selectedArea=0xf0000012u;
+    put(bytes+0x1d74,d.selectedArea,4);
+    CHECK(!memcmp(&d,bytes,sizeof d));
+    WORD(selectedIndex,0x1d78);
+    WORD(actionSlot,0x1d7c);
+    WORD(requestActive,0x1d90);
+    WORD(requestPlayer,0x1d94);
+    WORD(requestKind,0x1d98);
+    WORD(requestState,0x1d9c);
+#undef WORD
     for (unsigned i=0;i<8;i++) {
         d.requestValues[i]=0x1270+i;
         d.replyValues[i]=0x8910+i;

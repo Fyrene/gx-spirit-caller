@@ -1056,7 +1056,7 @@ overlay002	0x021b0388	func_ov002_021b0388	outside	-
 overlay002	0x021b0930	func_ov002_021b0930	compile/compile	original
 overlay002	0x021b0c28	func_ov002_021b0c28	equal/equal	parameters
 overlay002	0x021b0df8	func_ov002_021b0df8	compile/compile	original
-overlay002	0x021b12bc	func_ov002_021b12bc	compile/compile	original
+overlay002	0x021b12bc	func_ov002_021b12bc	equal/equal	duel-word
 overlay002	0x021b1458	func_ov002_021b1458	relocations/relocations	parameters
 overlay002	0x021b1570	func_ov002_021b1570	ambiguous/ambiguous	-
 overlay002	0x021b15ec	func_ov002_021b15ec	compile/compile	original
@@ -1286,9 +1286,9 @@ overlay002	0x02257a44	func_ov002_02257a44	outside	-
 overlay002	0x02257c88	func_ov002_02257c88	outside	-
 overlay002	0x02257cdc	func_ov002_02257cdc	outside	-
 overlay002	0x02257d94	func_ov002_02257d94	outside	-
-overlay002	0x022582b4	func_ov002_022582b4	compile/compile	original
+overlay002	0x022582b4	func_ov002_022582b4	equal/equal	duel-word
 overlay002	0x022583b4	func_ov002_022583b4	outside	-
-overlay002	0x022584ac	func_ov002_022584ac	compile/compile	original
+overlay002	0x022584ac	func_ov002_022584ac	equal/equal	duel-word
 overlay002	0x022593a8	func_ov002_022593a8	compile/compile	original
 overlay002	0x02259420	func_ov002_02259420	ambiguous/ambiguous	-
 overlay002	0x02259774	func_ov002_02259774	compile/compile	original

@@ -191,10 +191,89 @@ def adapt(name,src,a,legacy,b,body,contract_pass=False):
     return body, '+'.join(rules)
 
 
+
+# Both bases are BSS symbols. 022d016c is 0x1000 into 022cf16c.
+# Only full words through declared byte arrays. Keep read signedness.
+DUEL_WORDS = {
+    '0xcec': 'turnPlayer',
+    '0xd00': 'winner',
+    '0xd04': 'duelKind',
+    '0xd08': 'lethalCard',
+    '0xd0c': 'linked',
+    '0xd10': 'linkEnded',
+    '0xd14': 'idle',
+    '0xd18': 'duelStep',
+    '0xd1c': 'turnStep',
+    '0xd34': 'endAfterBattle',
+    '0xd38': 'lastTurnState',
+    '0xd3c': 'recheckField',
+    '0xd40': 'recheckCount',
+    '0xd44': 'dialogResult',
+    '0xd48': 'selectionKind',
+    '0xd4c': 'selectionActive',
+    '0xd50': 'selectionDone',
+    '0xd54': 'actionRunning',
+    '0xd58': 'selectionCard',
+    '0xd5c': 'selectedId',
+    '0xd60': 'selectedCopy',
+    '0xd64': 'selectedAction',
+    '0xd68': 'actionState',
+    '0xd6c': 'selectionPlayer',
+    '0xd70': 'selectedPlayer',
+    '0xd74': 'selectedArea',
+    '0xd78': 'selectedIndex',
+    '0xd7c': 'actionSlot',
+    '0xd90': 'requestActive',
+    '0xd94': 'requestPlayer',
+    '0xd98': 'requestKind',
+    '0xd9c': 'requestState',
+}
+
+
+def layout_pass(legacy, body, src):
+    words = {}
+    for symbol, owner, fields in (
+        ('data_ov002_022d016c', 'data_ov002_022cf16c', DUEL_WORDS),
+        ('data_ov002_022ce288', 'data_ov002_022ce288', {'0x5a8':'result', '0x5ac':'target'})):
+        if re.search(r'^extern (?:unsigned )?char '+owner+r'\[', src, re.M):
+            continue
+        if re.search(r'^extern (?:unsigned )?char '+symbol+r'\[\];', legacy, re.M):
+            words[symbol] = owner, fields
+    tokens = list(token.finditer(body))
+    edits = []
+    for i, t in enumerate(tokens):
+        if t[0] not in words or i < 6 or i+3 >= len(tokens):
+            continue
+        owner, fields = words[t[0]]
+        offset = tokens[i+2][0]
+        if offset not in fields:
+            continue
+        first = i-6
+        unsigned = first > 0 and tokens[first+1][0] == 'unsigned'
+        if unsigned:
+            first -= 1
+        prefix = ['*','(']+(['unsigned'] if unsigned else [])+['int','*',')','(']
+        if [m[0] for m in tokens[first:i+4]] != prefix+[t[0],'+',offset,')']:
+            continue
+        after = tokens[i+4][0] if i+4 < len(tokens) else ''
+        if after in ('[','(','++','--','->','.'):
+            continue
+        expr = owner+'.'+fields[offset]
+        if unsigned != (fields[offset]=='selectedArea'):
+            if after not in ('+', '-', '&', '|', '<<', '>>', '==', '!=', ',', ')', ';'):
+                continue
+            expr = ('((unsigned int)' if unsigned else '((int)')+expr+')'
+        edits.append((tokens[first].start(), tokens[i+3].end(), expr))
+    for start, end, expr in reversed(edits):
+        body = body[:start]+expr+body[end:]
+    return body, len(edits)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
     parser.add_argument('-j', type=int, default=3, choices=range(1,5))
+    parser.add_argument('--layouts',action='store_true')
     parser.add_argument('--contracts',action='store_true')
     parser.add_argument('--adapt',action='store_true')
     parser.add_argument('--limit',type=int)
@@ -242,7 +321,17 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.adapt or args.contracts:
+            if args.layouts:
+                if module != 'overlay002':
+                    row.extend(['no-rule']*2)
+                    continue
+                body, variant = adapt(name,src,a,legacy,b,body,True)
+                body, count = layout_pass(legacy,body,src)
+                if not count:
+                    row.extend(['no-rule']*2)
+                    continue
+                variant = 'duel-word' if variant=='original' else variant+'+duel-word'
+            elif args.adapt or args.contracts:
                 body, variant = adapt(name,src,a,legacy,b,body,args.contracts)
                 if variant == 'original':
                     row.extend(['no-rule']*2)

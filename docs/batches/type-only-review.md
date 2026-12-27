@@ -562,3 +562,22 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   510, including zero handled by the EUR division fallback. Both targets
   passed stage1905, including pc-check, review tests, progress and
   collection. These are isolated graphics tests, not pixel parity.
+
+### Word accesses and diagnostic triage
+
+- Pass 4 (--layouts, obj1908) tests typed 32-bit accesses at two BSS
+  bases. 022d016c is 4096 bytes into 022cf16c. review-layout writes
+  32 distinct words against a separate byte image, including a high-bit
+  area and negative signed neighbours. Linux and Wine passed. The first
+  signed-only pilot found no matches. Preserving signedness at each read
+  gives 3 exact pairs out of 14 candidates in 8.7 seconds. 11 still fail
+  substitution. The production objects did not change.
+- Total dual compilations 156 to 159, exact 42 to 45. New pairs at
+  021b12bc, 022582b4 and 022584ac checked against production. The controls
+  rejected different calls, addends, operations, widths and constants.
+- Run tests/review_diagnostics.py with the same four output folders as
+  review_object_report.py, in order (raw, adapt, contracts, layouts).
+  eur-diagnostics.tsv records 1191 pending rows at this checkpoint.
+  Ties prefer the latest pass for triage only. A first error can mask
+  others. Target multiplicity includes data and local references. COFF
+  inline addends remain in section bytes. No diagnostic grants equivalence.
