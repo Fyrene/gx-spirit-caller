@@ -1108,6 +1108,25 @@ phase, taille de main, points de vie, sélection, action et emplacements
 du joueur). Ce contrôle exclut les trames ambiguës et ne garantit ni
 la parité graphique du duel ni les effets de fin de tour.
 
+Recettes dans l’éditeur
+
+Depuis le même dossier de test, avec une copie de la sauvegarde après
+achat, lancer le test dans un répertoire inexistant.
+
+```sh
+python3 -B ../../tests/recipe_campaign.py "$ROM" achat/test.bin recettes
+```
+
+Chaque cible ajoute la carte 4828 puis enregistre une recette de 41 cartes
+par le menu. Chaque essai suivant recharge le fichier de l’autre cible.
+Le test contrôle le retour des 41 cartes dans l’éditeur, l’annulation sans
+écriture et la suppression limitée à la signature. Pour comparer la DS,
+passer un quatrième argument contenant les sous-répertoires `save`,
+`load`, `cancel`, `delete` avec leurs fichiers `input` et `eur/device.bin`
+de `mail_reference.py --deck`. Les trois derniers démarrent chacun avec
+la sauvegarde EUR du premier essai.
+
+
 Liaison de l'éditeur et audit hors compilation
 
 `deck-test` lie explicitement toutes les unités de `deck_menu` avec

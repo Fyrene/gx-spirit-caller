@@ -16,6 +16,11 @@ void trace_deck(int tick) {
         v->count, v->rows, related, v->pictures | (v->scrolls << 1), counts[0], counts[1],
         IsPopupOpen(menu) ? menu->menu : -1, menu->column, menu->row, menu->card,
         IsDialogOpen(dialog) ? dialog->number : -1, dialog->answer);
+    RecipePage *r = &gOv006_RecipePage;
+    fprintf(stderr, "recipe %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+            tick, pc_deck_editor_step(), p->cursorOnList, p->buttonPlace, r->step,
+            r->ready, r->column, r->row, r->purpose, r->request.kind, r->isClosing,
+            IsDialogOpen(dialog) ? dialog->number : -1, dialog->answer);
 }
 
 void trace_card_menus(int tick, int mode) {
