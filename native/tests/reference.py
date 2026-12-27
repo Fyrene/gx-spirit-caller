@@ -106,7 +106,7 @@ def run(rom,limit,events,observe=None,*,backup_output=None):
             with Path(backup_output).open("xb") as target:
                 target.write((Path(scratch)/"private-eur.dsv").read_bytes()[:0x40000])
 
-def capture(rom,limit,events,directory,observe=None):
+def capture(rom,limit,events,directory,observe=None,*,continue_save=False):
     global pressed,pointer
     rom=Path(rom).resolve()
     data=rom.read_bytes()
@@ -132,7 +132,11 @@ def capture(rom,limit,events,directory,observe=None):
     try:
         state=None
         checkpoint=730 if 561 in events else 1340
-        for tick in range(max(limit,checkpoint+16)):
+        # The fresh-game map checkpoint is not part of Continue. Validate
+        # its saved room entry instead in the caller's observation callback.
+        if continue_save and observe is None:
+            raise ValueError("Continue needs an independent scene observer")
+        for tick in range(limit if continue_save else max(limit,checkpoint+16)):
             pad,touch,x,y=events.get(tick,(0,0,0,0))
             pressed={key for i,key in enumerate((8,0,2,3,7,6,4,5,11,10,9,1)) if pad&(1<<i)}
             pointer=(x,y) if touch else None
@@ -140,7 +144,7 @@ def capture(rom,limit,events,directory,observe=None):
             if observe: observe(tick,lib)
             if tick>=510:
                 expected=frame()
-                if tick==checkpoint:
+                if not continue_save and tick==checkpoint:
                     # Independent EUR state check at the first map initialization.
                     ram=lib.retro_get_memory_data(2)
                     if not ram or lib.retro_get_memory_size(2)<0x1d4820:
@@ -161,7 +165,7 @@ def capture(rom,limit,events,directory,observe=None):
                         raise ValueError((scene,step))
                     # Inspect the actor records after initialization, independently
                     # of the earlier (black) frame used for the display comparison.
-                if tick==checkpoint+15:
+                if not continue_save and tick==checkpoint+15:
                     def checksum(data):
                         value=0
                         for byte in data:
@@ -174,7 +178,7 @@ def capture(rom,limit,events,directory,observe=None):
                     area=string_at(ram+base-0x02000000,5220)
                     state=(state,f"actors={checksum(records):08x} area={checksum(area):08x} "
                            f"map={mapping-base} tiles={tiles-base} flags={flags&7}")
-                if tick==checkpoint+32:
+                if not continue_save and tick==checkpoint+32:
                     # After the covered location transition, while both displays
                     # are still black, read the independent game's selection.
                     region=(integer(0x1d403c+0x268)>>5)&15

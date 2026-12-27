@@ -17,12 +17,13 @@ def pc_walk():
     return keys
 
 
-def play(rom, out, target, keys, count, source=None):
+def play(rom, out, target, keys, count, source=None, *, frames=False):
     win = target == "win"
     cmd = ["wine", "direct/win64/title-run.exe"] if win else ["direct/host/title-run"]
     drive = "Z:" if win else ""
     backup = out / (target+".bin")
-    cmd.extend([drive+str(rom), str(backup), "-", str(count)])
+    display = str(out/(target+".rgb555")) if frames else "-"
+    cmd.extend([drive+str(rom), str(backup), display, str(count)])
     if source:
         cmd.append(drive+str(source))
     log = out / (target+".log")

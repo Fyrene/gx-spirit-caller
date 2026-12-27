@@ -2016,3 +2016,31 @@ visibles pendant la descente et la remontée. Dans ces conditions, 62 textes
 défilent et 7 dépassent 32 rangées. Les empreintes Linux et Wine sont
 comparables entre elles. Ces tests isolés ne valident pas la parité DS
 ni la navigation depuis le PDA.
+
+### Parcours du PDA depuis le titre
+
+Après `title-run` et le test boutique, utiliser le fichier de test de
+deuxième génération produit par l’achat. Depuis native/build, avec la
+ROM EUR et les ressources du parcours boutique, choisir un nouveau
+répertoire de sortie. Le dernier test utilise le cœur de référence
+externe uniquement pour la comparaison, avec sa sauvegarde temporaire.
+
+```sh
+python3 -B ../tests/mail_campaign.py "$ROM" parcours/host-buy/host.bin mailbox
+cd ..
+python3 -B tests/mail_reference.py "$ROM" build/parcours/host-buy/host.bin build/mailbox/inputs.txt build/mail-eur
+python3 -B tests/mail_campaign.py compare build/mailbox build/mail-eur
+```
+
+ROM doit être un chemin absolu. Prévoir environ 830 Mio pour les images
+privées. Le comparateur conserve les 339 paires sans décalage ni masque.
+Les deux exécutables entrent dans la messagerie à 753, marquent le courrier
+109 comme lu à 866, reviennent au dortoir à 1092 et écrivent à 1597.
+La ROM EUR écrit les mêmes 262144 octets. Les deux rechargements croisés
+ouvrent le message 110 sans écriture supplémentaire.
+
+Le premier écart de pixels est à 755. La liste s’active à 775 sur PC et
+à 783 sur DS. Les indicateurs de lecture concordent pendant les 339 images.
+Les pages concordent 326 fois, les écrans du haut 312 fois et les paires
+203 fois. Les accès synchrones sur PC n’avancent pas encore l’horloge
+d’affichage comme sur la console.

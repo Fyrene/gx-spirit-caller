@@ -34,7 +34,11 @@ typedef struct {
     RangeScrollBar *bar;
     MessagePicture picture;
     DuelCardTables gameText;
-    int back, redraw;
+    int back, redraw, findCursor, next;
+    int page, chosen, fadeLength, fade, listScroll;
+    SpriteList spriteLists[2];
+    Cursor cursor;
+    TouchButton button;
 } PcMailList;
 
 extern PcMailList pc_mail_list;

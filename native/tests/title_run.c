@@ -13,6 +13,7 @@
 #include "game/ov002_duel.h"
 #include <string.h>
 extern void trace_shop(int tick);
+extern void trace_mail(int tick, int mode);
 extern Ov002Duel data_ov002_022cf16c;
 extern unsigned short SysWork_GetDay(void);
 #include <stdlib.h>
@@ -44,6 +45,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "tick %d mode %d step %d result %d pc %d\n", tick, pc_scene_mode(),
                 gSharedState.step, gSharedState.result, gOv000_Script.state.pc);
         int mode = pc_scene_mode();
+        if ((mode == 30 || mode == 6) && getenv("GX_TEST_MAIL"))
+            trace_mail(tick, mode);
         if (mode == 24 && (pad || tick % 30 == 0))
             trace_shop(tick);
         if (getenv("GX_TEST_INVENTORY") && (mode == 4 || mode == 6 || mode == 8 || mode == 24)

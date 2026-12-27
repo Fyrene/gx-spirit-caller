@@ -1,0 +1,63 @@
+"""Independent EUR Continue observation, using only a disposable device."""
+import ctypes
+import os
+from pathlib import Path
+import sys
+import tempfile
+import numpy as np
+from compare import START, reference
+
+
+def capture(rom, source, inputs, out):
+    raw = source.read_bytes()
+    blank = Path("build/reference/empty-eur.dsv").read_bytes()
+    if len(raw) != 0x40000 or raw[:10] != b'YuGiOhSS\x20\0' or not blank.endswith(b'|-DESMUME SAVE-|'):
+        raise ValueError("expected a formatted EUR test device and a DSV footer")
+    keys = list(map(int, inputs.read_text().split()))
+    events = {START+i:(pad,0,0,0) for i,pad in enumerate(keys) if pad}
+    out.mkdir()
+    rows, seen = [], set()
+
+    def observe(tick, core):
+        t = tick - START
+        if t < -7:
+            return
+        ram = core.retro_get_memory_data(2)
+        if not ram or core.retro_get_memory_size(2) < 0x1d4800:
+            raise ValueError("EUR main memory unavailable")
+        def word(a):
+            return ctypes.c_uint32.from_address(ram+a).value
+        mode, step = word(0x1040ac+0xb64), word(0x1040ac+0xb6c)
+        page = word(0x1b5e44) if mode == 30 and 1 <= step <= 5 else 0
+        ring = ctypes.string_at(ram+0x106810, 500)
+        row = (t, word(0x1040e4), mode, step, page, word(0x104f3c), word(0xc3f50),
+               ring[16], ring[10], ring[4])
+        if not rows or row[2:] != rows[-1][2:]:
+            print(*row, flush=True)
+        rows.append(row)
+        seen.add(mode)
+
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory(dir="build") as scratch:
+        root = Path(scratch).resolve()
+        directory = root/"rom"
+        directory.mkdir()
+        device = root/"private-eur.dsv"
+        device.write_bytes(raw + blank[len(raw):])
+        try:
+            with (out/"screens.bin").open("xb") as frames:
+                for tick, image, _ in reference.capture(rom, START+len(keys), events, directory,
+                                                       observe, continue_save=True):
+                    if tick >= START-7:
+                        frames.write(image.tobytes())
+        finally:
+            os.chdir(previous)
+        with (out/"device.bin").open("xb") as dest:
+            dest.write(device.read_bytes()[:len(raw)])
+    np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if source.read_bytes() != raw or not {6,30} <= seen or rows[-1][2] != 6:
+        raise ValueError("expected saved room, mail, then room again")
+
+
+if __name__ == "__main__":
+    capture(*(Path(v).resolve() for v in sys.argv[1:]))

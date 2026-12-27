@@ -78,7 +78,7 @@ extern void Ov015_ClearButton(TouchButton *button);
 extern void Ov015_SetButtonCallback(TouchButton *button, void (*callback)(int state), int callWhen);
 extern void Ov015_SetButtonKind(TouchButton *button, int kind);
 extern void Ov015_SetButtonArea(TouchButton *button, u16 x, u16 y, u16 width, u16 height);
-extern void Ov015_SetButtonCells(TouchButton *button, CellBank *cellBank, u16 *cells);
+extern void Ov015_SetButtonCells(TouchButton *button, const AnimationBank *bank, const u16 *cells);
 extern int Ov015_UpdateButton(TouchButton *button, SpriteManager *manager, Sprite **out);
 extern int Ov015_AddButtonSprite(TouchButton *button, Sprite **out, int *room);
 extern int Ov015_IsButtonDown(TouchButton *button);
@@ -87,7 +87,8 @@ extern int Ov015_IsButtonDown(TouchButton *button);
 #define CURSOR_FRAMES 5             /* for a move by one row */
 enum { CURSOR_STILL = 1, CURSOR_GOES_UP, CURSOR_GOES_DOWN, CURSOR_TOUCHED };
 typedef struct {
-    CellAnimation animation;
+    AnimationBank *bank;
+    CellAnimation *animation;
     Area area;                      /* 0x54: of all rows */
     int row, min, max;
     int state;                      /* 0x68: CURSOR_... */
@@ -97,7 +98,7 @@ typedef struct {
 } Cursor;                           /* 0x78 bytes */
 extern void Ov015_ConstructCursor(Cursor *cursor);
 extern void Ov015_DestructCursor(Cursor *cursor);
-extern void Ov015_InitCursor(Cursor *cursor, AnimationBank *animationBank, CellBank *cellBank);
+extern void Ov015_InitCursor(Cursor *cursor, AnimationBank *bank, CellAnimation *animation);
 extern void Ov015_SetCursorArea(Cursor *cursor, const Area *area);
 extern void Ov015_SetCursorRange(Cursor *cursor, int min, int max);
 extern int Ov015_UpdateCursor(Cursor *cursor, int time, SpriteManager *manager, Sprite **out);

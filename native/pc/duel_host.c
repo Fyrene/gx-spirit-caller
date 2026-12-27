@@ -184,7 +184,8 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
             return 0;
         }
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
-            current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene) {
+            current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene ||
+            current == Ov015_RunMailScene) {
             if (current() && !pc_finish_map_exit()) {
                 fprintf(stderr, "Unsupported map exit %d, choice %d\n",
                         gSharedState.result, gSharedState.choice);
@@ -255,6 +256,8 @@ int pc_end_duel(void) {
             Ov012_FreeRoom();
         if (pc_current_scene() == Ov013_RunAcademyScene && gSharedState.step >= 1 && gSharedState.step < 4)
             Ov013_FreeAcademy();
+        if (pc_current_scene() == Ov015_RunMailScene && gSharedState.step >= 1 && gSharedState.step <= 5)
+            Ov015_FinishMail();
         if (pc_current_scene() == Ov008_RunPackShopScene)
             pc_geometry_release();
     } else if (pc_result_ready()) {

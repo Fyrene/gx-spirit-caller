@@ -7,6 +7,8 @@ void Ov011_FreeMap(void);
 int Ov012_RunRoomScene(void);
 int Ov013_RunAcademyScene(void);
 int Ov008_RunPackShopScene(void);
+int Ov015_RunMailScene(void);
+int Ov015_FinishMail(void);
 void Ov013_FreeAcademy(void);
 void Ov012_FreeRoom(void);
 int pc_read_map_exit(const unsigned char *bytes, size_t length);
