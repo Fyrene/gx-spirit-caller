@@ -269,3 +269,10 @@ review-tests: review-display
 review-display: $(OUT)/host/review-display $(OUT)/win64/review-display.exe
 	$<
 	$(WINE) $(OUT)/win64/review-display.exe
+
+$(eval $(call review_trace,script_state))
+.PHONY: review-script-state
+review-tests: review-script-state
+review-script-state: $(OUT)/host/review-script_state $(OUT)/win64/review-script_state.exe
+	$<
+	$(WINE) $(OUT)/win64/review-script_state.exe

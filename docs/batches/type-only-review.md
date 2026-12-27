@@ -581,3 +581,22 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   Ties prefer the latest pass for triage only. A first error can mask
   others. Target multiplicity includes data and local references. COFF
   inline addends remain in section bytes. No diagnostic grants equivalence.
+
+### Shared script state
+
+- script-state: review-script-state passed on Linux and Wine. Original
+  02022260 and ScriptObject_GetValue at EUR +8 vs native +12, all 65536
+  halfwords in all 32 positions with high bits set on write and adjacent
+  values checked. The slot table moves from +52 to +56. Stride changes
+  from 1560 to 3120 and entries from +24 to +48 with 24-byte stride.
+  Checked options, sizes, all 1024 entries, missing ranks and callbacks.
+- Compared provider order with the EUR switches for seven kinds, including
+  command-only update, six draw handlers and shutdown. Tested 128 real
+  Script_UpdateAll requests including close before restart before pause,
+  early break, skipped neighbour and timer advancement. Reused res1891
+  on both targets for two live scripts, 69 paths, draw, 16 card pages,
+  125 paths and return to initial allocation counts. Scope is valid
+  decoded scripts and dispatch, not every command or rendered output.
+- Script_Open stays pending. EUR scans to F1, while the port expects an
+  indexed F1 header. A valid header in these examples cannot establish
+  that every original caller satisfies that stronger precondition.
