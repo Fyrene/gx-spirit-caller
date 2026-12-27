@@ -36,13 +36,20 @@ def inventory(lines, tick):
 
 
 def second_generation(source, bought):
-    if bought[0x20000:0x28000] != source[0x20000:0x28000]:
+    return saved_generation(source, bought, 2)
+
+
+def saved_generation(source, bought, generation):
+    if generation not in (2, 3):
+        raise ValueError("expected the second or third test save")
+    start = 0x20000 + (generation - 1) * 0x8000
+    if bought[0x20000:start] != source[0x20000:start]:
         raise ValueError("previous generation lost")
     blocks = []
-    for offset in (0x28000, 0x2c000):
+    for offset in (start, start+0x4000):
         tag, seq, size, crc = struct.unpack_from("<4I", bought, offset)
-        if (tag, seq) != (0x59474454, 1000000002) or not 4 <= size <= 6924:
-            raise ValueError("wrong second generation")
+        if (tag, seq) != (0x59474454, 1000000000+generation) or not 4 <= size <= 6924:
+            raise ValueError("wrong save generation")
         block = bought[offset+16:offset+16+size]
         if len(block) != size or zlib.crc32(block) != crc:
             raise ValueError("corrupt save")

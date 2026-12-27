@@ -2126,3 +2126,37 @@ est plus rapide sur PC. Dès la première liste DS initialisée à 768,
 précédent sont encore présentes lors de la demande de scène. Le
 déplacement autorisé, les listes longues et la liste vide restent
 à vérifier en campagne.
+
+### Placard et titre du joueur
+
+L’overlay 17 partage les banques d’animations du PDA. La copie de
+tuiles avant le changement de profondeur de couleur et les palettes
+déjà chargées sont gérées dans le transfert graphique commun. Les tests
+de ressources vérifient les deux moteurs et le rejet des destinations
+invalides. Le placard garde ses propres boutons, listes et personnages.
+
+Depuis native/build avec ROM absolue, les ressources privées et une
+copie issue de puzzle_save.py, utiliser des répertoires de sortie neufs.
+
+```sh
+python3 -B ../tests/closet.py "$ROM" puzzle-save/host.bin closet
+python3 -B ../tests/closet.py save "$ROM" puzzle-save/host.bin outfit
+cd ..
+for sample in closet outfit; do
+    python3 -B tests/mail_reference.py "$ROM" build/puzzle-save/host.bin "build/$sample/input" "build/$sample-eur" --closet
+done
+python3 -B tests/closet.py compare build/closet build/closet-eur
+python3 -B tests/closet.py compare-save build/puzzle-save/host.bin build/outfit build/outfit-eur
+```
+
+Linux et Wine ouvrent vêtements et disque, refusent l’esprit absent,
+prévisualisent le titre 42 puis restaurent le 41. Retour à 1368. Sur
+780 images identiques entre cibles, 721 écrans supérieurs, 362 inférieurs
+et 347 paires égalent la référence EUR. Premier écart à 588. Les états
+initialisés concordent 729 fois sur 755, premier écart à 611.
+
+Le second parcours confirme le titre 42, sort à 998 et sauvegarde au lit
+de 1488 à 1507. Les deux copies de génération 1000000003 passent le
+contrôle CRC. Chaque cible retrouve le titre de l’autre. Seul le temps
+de jeu diffère de la sauvegarde EUR décompressée (+5 images). Les
+esprits possédés et le déblocage d’un titre restent à vérifier.

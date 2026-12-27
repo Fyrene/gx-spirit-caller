@@ -85,7 +85,7 @@ int Ov019_InitList(DuelistList *list) {
         }
     }
 
-    files = gOv019_PdaSpriteFiles;
+    files = pc_pda_sprite_files;
     func_0201e7e0();
     pc_load_cell_set(&list->sprites.animationBank, &list->sprites.cellBank, list->sprites.sprites,
         PDA_SPRITES, 0,

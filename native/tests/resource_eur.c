@@ -1750,6 +1750,23 @@ int main(int argc, char **argv) {
         CHECK(!memcmp(memory + 0xf000, src + 568, 192));
         CHECK(!memcmp(memory, src + 760, 6144));
         CHECK(!memcmp(host_palette + screen * 1024, src + 28, 512));
+        /* A sheet can be staged before switching to 256 colors. The map,
+         * unlike the tile transfer, must agree with the current mode. */
+        u16 staged = 0x1e00;
+        memcpy(host_io + 4096 * screen + 12, &staged, 2);
+        CHECK(!pc_graphics_load(&load, NULL));
+        load.map = -1;
+        load.paletteOffset = 512;
+        load.extendedSlot = 0;
+        CHECK(!pc_graphics_load(&load, NULL));
+        load.extendedSlot = 7;
+        u8 before[1024];
+        memcpy(before, host_palette + screen * 1024, sizeof before);
+        memory[0] ^= 1;
+        CHECK(pc_graphics_load(&load, NULL));
+        CHECK(!memcmp(memory, src + 760, 6144));
+        CHECK(!memcmp(before, host_palette + screen * 1024, sizeof before));
+        memcpy(host_io + 4096 * screen + 12, &control, 2);
         Task_Invoke(load.file);
     }
     PcMenu *menu = pc_menu_state();

@@ -8,7 +8,7 @@ import numpy as np
 from compare import START, reference
 
 
-def capture(rom, source, inputs, out, *, lessons=False, pda=False):
+def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False):
     raw = source.read_bytes()
     blank = Path("build/reference/empty-eur.dsv").read_bytes()
     if len(raw) != 0x40000 or raw[:10] != b'YuGiOhSS\x20\0' or not blank.endswith(b'|-DESMUME SAVE-|'):
@@ -55,6 +55,17 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False):
                           word(0x1b6908), ctypes.c_int32(word(0x1b690c)).value,
                           visible, place, word(0x1040f4), word(0x1b6928))
             row = (t, word(0x1040e4), mode, *values)
+        if closet:
+            values = (0,)*15
+            if mode == 48:
+                menu, choices, player = 0x1b8570, 0x1b8610, 0x1b8894
+                outfit = word(player+0x1cc)
+                values = (word(0x1b8520), word(menu), word(menu+4), word(menu+12),
+                          word(0x1b8a9c+8), word(choices), word(choices+4),
+                          word(choices+20), word(choices+16), word(choices+28),
+                          outfit >> 16 & 255, outfit >> 24, word(player+0x1d0) & 65535,
+                          word(player+0x1d4), word(0x104f4c+0xa64))
+            row = (t, word(0x1040e4), mode, *values)
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)
         rows.append(row)
@@ -82,13 +93,13 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False):
         if source.read_bytes() != raw or not {6, 8} <= seen or not {26, 28} & seen:
             raise ValueError("expected saved room, Academy, tutorial or puzzle")
         return
-    required = 50 if pda else 30
+    required = 48 if closet else 50 if pda else 30
     if source.read_bytes() != raw or not {6,required} <= seen or rows[-1][2] != 6:
-        raise ValueError("expected saved room, PDA, then room again")
+        raise ValueError(f"expected saved room, mode {required}, then room again")
 
 
 if __name__ == "__main__":
-    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"]):
-        raise ValueError("expected optional --lessons or --pda")
+    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"]):
+        raise ValueError("expected optional --lessons, --pda or --closet")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
-            lessons="--lessons" in sys.argv, pda="--pda" in sys.argv)
+            lessons="--lessons" in sys.argv, pda="--pda" in sys.argv, closet="--closet" in sys.argv)

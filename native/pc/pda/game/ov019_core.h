@@ -129,7 +129,7 @@ extern SceneStep gOv019_DuelistListSteps[];
 extern Button gOv019_BackButton;
 extern Button gOv019_GoButton[3];   /* the other two are the arrows of the scroll bar; not used */
 
-extern const SpriteFiles gOv019_PdaSpriteFiles;
+extern const SpriteFiles pc_pda_sprite_files;
 extern const ScrollBarArea gOv019_ScrollBarAreas[SCROLL_AREAS];
 extern const int gOv019_FloatOffsets[8];    /* pixels */
 extern char *gOv019_Strengths[];            /* no star to five stars */

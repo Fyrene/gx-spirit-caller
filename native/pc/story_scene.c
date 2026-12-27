@@ -149,6 +149,11 @@ static int dispatch_mode(void) {
         Scene_SetFunction(mode == 26 ? Ov010_RunTutorialScene : Ov010_RunPuzzleScene);
         return 0;
     }
+    if (mode == 48) {
+        pc_reset_closet();
+        Scene_SetFunction(Ov017_RunClosetScene);
+        return 0;
+    }
     if (mode == 50) {
         pc_reset_duelist_list();
         Scene_SetFunction(Ov019_RunDuelistListScene);
@@ -306,7 +311,7 @@ int pc_finish_map_exit(void) {
     } else if (mode == 24) {
         pc_geometry_release();
         set_mode(Scene_Pop() - 1);
-    } else if (mode == 26 || mode == 30 || mode == 50) {
+    } else if (mode == 26 || mode == 30 || mode == 48 || mode == 50) {
         set_mode(Scene_Pop() - 1);
     } else if (mode == 4 || mode == 6) {
         Scene_LeaveMapOrRoom();

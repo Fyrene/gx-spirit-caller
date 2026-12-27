@@ -63,7 +63,10 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
      * boundaries. A software destination still has its own 32-cell pitch. */
     unsigned columns=!output && !extended && (ctrl&0x4000)?2:1;
     unsigned rows=!output && !extended && (ctrl&0x8000)?2:1;
-    if (bg[8]>1 || (extended ? (ctrl&0x80) || !bg[8] : !!(ctrl&BG_256_COLOURS)!=bg[8]) || !width || !height ||
+    /* A tiles-only transfer stages bytes for a later display mode. Only
+     * a map write interprets them using the layer's current color depth. */
+    if (bg[8]>1 || (b->map==0 && (extended ? (ctrl&0x80) || !bg[8] :
+                                 !!(ctrl&BG_256_COLOURS)!=bg[8])) || !width || !height ||
         width>127 || height>127 || width*height*2!=word(bg+12) ||
         /* A tiles-only sheet need not fit a 32x32 screen. */
         (b->map==0 && (b->x+right-left>32*columns || b->y+bottom-top>32*rows)) ||
@@ -78,9 +81,13 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     size_t map=((ctrl>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
     unsigned pal=b->paletteOffset<0?0:b->paletteOffset,base=b->tileOffset/stride;
     unsigned paletteBytes=b->unk20?(unsigned)b->unk20:colors*2;
+    /* A sign-extended negative slot selects a bank already in VRAM.
+     * Still validate every referenced map index below. */
+    unsigned paletteLimit=b->useExtendedPalette?8192u:512u;
     if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit ||
         (b->map==0 && !output && map+2048*columns*rows>limit) ||
-        paletteBytes>pos-28 || paletteBytes+pal>(b->useExtendedPalette?8192u:512u)) return 0;
+        paletteBytes>pos-28 || (b->paletteOffset>=0 && b->extendedSlot<4 &&
+        (pal>paletteLimit || paletteBytes>paletteLimit-pal))) return 0;
     u8 *mem=host_vram+s*0x80000;
 #ifdef GX_DIRECT
     mem=pc_bg_base(s);

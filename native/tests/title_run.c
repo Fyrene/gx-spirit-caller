@@ -14,6 +14,7 @@
 #include <string.h>
 extern void trace_shop(int tick);
 extern void trace_mail(int tick, int mode);
+extern void trace_closet(int tick);
 extern void trace_pda(int tick);
 extern void trace_lesson(int tick, int mode);
 extern Ov002Duel data_ov002_022cf16c;
@@ -53,6 +54,8 @@ int main(int argc, char **argv) {
             trace_lesson(tick, mode);
         if (mode == 50 && getenv("GX_TEST_PDA"))
             trace_pda(tick);
+        if (mode == 48 && getenv("GX_TEST_PDA"))
+            trace_closet(tick);
         if (mode == 24 && (pad || tick % 30 == 0))
             trace_shop(tick);
         if (getenv("GX_TEST_INVENTORY") && (mode == 4 || mode == 6 || mode == 8 || mode == 24)

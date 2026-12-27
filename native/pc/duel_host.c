@@ -188,6 +188,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
             current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene ||
             current == Ov010_RunTutorialScene || current == Ov010_RunPuzzleScene ||
+            current == Ov017_RunClosetScene ||
             current == Ov019_RunDuelistListScene ||
             current == Ov015_RunMailScene) {
             if (current() && !pc_finish_map_exit()) {
@@ -262,6 +263,8 @@ int pc_end_duel(void) {
             Ov013_FreeAcademy();
         if (pc_current_scene() == Ov015_RunMailScene && gSharedState.step >= 1 && gSharedState.step <= 5)
             Ov015_FinishMail();
+        if (pc_current_scene() == Ov017_RunClosetScene)
+            pc_close_closet();
         if (pc_current_scene() == Ov019_RunDuelistListScene)
             pc_close_duelist_list();
         if ((pc_current_scene() == Ov010_RunTutorialScene || pc_current_scene() == Ov010_RunPuzzleScene) &&

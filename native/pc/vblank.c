@@ -42,6 +42,11 @@ void pc_finish_vblank_wait(void) {
     elapsed = 0;
 }
 void VBlank_SetCallback(void (*callback)(void)) { handler = callback; }
+
+/* The SDK's short spin ends in OS_WaitIrq(1, 1). Dispatch the next
+ * VBlank without advancing the foreground update or polling keys. */
+void func_02093820(void) { pc_vblank(); }
+
 void VBlank_ClearCallback(void) { handler = NULL; }
 static void pc_tick_display_clock(void);
 void pc_vblank(void) {

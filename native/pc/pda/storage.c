@@ -7,7 +7,7 @@ Dialog gOv019_Dialog;
 DuelCardTables gOv019_GameText;
 char gOv019_TextBuffer[0x500];
 char *gOv019_PortraitPalettes[2];
-const SpriteFiles gOv019_PdaSpriteFiles = {
+const SpriteFiles pc_pda_sprite_files = {
     "/MyRoom/PDA/PDA_Obj.LZncer", "/MyRoom/PDA/PDA_Obj.LZnanr",
     "/MyRoom/PDA/PDA_Obj.LZncgr", "/MyRoom/PDA/PDA_Obj.LZnclr"
 };

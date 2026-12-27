@@ -253,3 +253,28 @@ pda_units += gOv019_DuelistListSteps gOv019_FloatOffsets gOv019_Info
 pda_units += gOv019_List gOv019_SceneState gOv019_ScrollBarAreas
 main_pc += $(pda_units)
 $(call creation_objects,$(pda_units)): CPPFLAGS += -iquote pc/pda -include pc/list/game/ov005_local.h -include pc/display_regs.h
+
+vpath Ov017_%.c ../src/overlay017
+vpath gOv017_%.c ../src/overlay017
+closet_units := closet/storage
+closet_units += Ov017_AddButtonSprite Ov017_AddDialogSprites closet/Ov017_AddListSprites
+closet_units += closet/Ov017_AddMenuSprites closet/Ov017_AddNumberSprites Ov017_AddPlayTimeSprites
+closet_units += closet/Ov017_AddSprite Ov017_AddSpriteAt Ov017_AddTextSprites
+closet_units += Ov017_CloseDialog closet/Ov017_CloseList Ov017_CountBits
+closet_units += Ov017_DrawSpiritEffect Ov017_DrawSpriteText Ov017_DrawTitle
+closet_units += Ov017_FinishCloset Ov017_FreeMenuSprites Ov017_GetChoiceName
+closet_units += Ov017_GetTouchedRow closet/Ov017_HideEffectWindow closet/Ov017_InitCloset
+closet_units += closet/Ov017_InitMenu Ov017_IsReleaseInRect Ov017_IsTouchInRect
+closet_units += Ov017_LoadClothes Ov017_LoadDisk closet/Ov017_LoadSpirit
+closet_units += Ov017_OpenDialog closet/Ov017_OpenList Ov017_PressListButton
+closet_units += Ov017_PressMenuButton closet/Ov017_ReadMenuInput Ov017_RestoreChoice
+closet_units += Ov017_RunClosetScene Ov017_SendPlayerPalettes Ov017_SetScrollBar
+closet_units += closet/Ov017_ShowEffectWindow closet/Ov017_ShowStatus closet/Ov017_TryChoice
+closet_units += Ov017_UpdateCloset Ov017_UpdateDialog Ov017_UpdateList
+closet_units += Ov017_UpdateMenu gOv017_BackButton gOv017_ChoiceName
+closet_units += gOv017_ClosetSteps gOv017_ClothesButton gOv017_FloatOffsets
+closet_units += gOv017_ListOkButton gOv017_ListSpiritCards gOv017_NcerPath
+closet_units += gOv017_SceneState gOv017_ScrollBarAreas gOv017_SpiritButton
+closet_units += gOv017_StatusSpiritCards closet/ov017_player
+main_pc += $(closet_units) func_0202bb54
+$(call creation_objects,$(closet_units)): CPPFLAGS += -iquote pc/closet -include pc/list/game/ov005_local.h -include pc/display_regs.h
