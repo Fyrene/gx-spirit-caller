@@ -338,7 +338,7 @@ overlay002	0x022392e4	Ov002_ResolveCommonSoul	equal/equal	slot-pointer+request-i
 overlay002	0x022335d8	Ov002_ResolveConscription	compile/compile	original
 overlay002	0x02217d5c	Ov002_ResolveCyberJar	relocations/equal	trigger-pointer+dead-local
 overlay002	0x02237704	Ov002_ResolveDShield	equal/equal	unused-forward
-overlay002	0x0222c100	Ov002_ResolveDangerousMachineTYPE6	compile/compile	original
+overlay002	0x0222c100	Ov002_ResolveDangerousMachineTYPE6	equal/equal	combined-pointer+trigger-pointer+slot-forwarder
 overlay002	0x0222483c	Ov002_ResolveDarkCoffin	compile/compile	original
 overlay002	0x022177d4	Ov002_ResolveDarknessApproaches	equal/equal	dead-local
 overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	compile/compile	original
@@ -355,12 +355,12 @@ overlay002	0x0221a140	Ov002_ResolveGraverobber	equal/equal	dead-local
 overlay002	0x02224dd0	Ov002_ResolveHelpoemer	equal/equal	unused-forward
 overlay002	0x0222df4c	Ov002_ResolveHumanWaveTactics	compile/compile	original
 overlay002	0x0223d9dc	Ov002_ResolveInstantFusion	compile/compile	original
-overlay002	0x0221fcbc	Ov002_ResolveJudgmentOfAnubis	compile/compile	original
+overlay002	0x0221fcbc	Ov002_ResolveJudgmentOfAnubis	equal/equal	combined-pointer+trigger-pointer+trigger-pointer+slot-forwarder
 overlay002	0x02217374	Ov002_ResolveLastWill	relocations/relocations	unused-forward
 overlay002	0x02232004	Ov002_ResolveLevelConversionLab	outside	-
 overlay002	0x0222cad4	Ov002_ResolveLightOfJudgment	outside	-
 overlay002	0x02230324	Ov002_ResolveLightenTheLoad	outside	-
-overlay002	0x02229290	Ov002_ResolveMagicalDimension	compile/compile	original
+overlay002	0x02229290	Ov002_ResolveMagicalDimension	equal/equal	combined-pointer+request-id+trigger-pointer+trigger-pointer+slot-forwarder
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	compile/compile	original
 overlay002	0x02234c54	Ov002_ResolveMagicalMallet	outside	-
 overlay002	0x02218aa0	Ov002_ResolveMajorRiot	compile/compile	original
@@ -1184,7 +1184,7 @@ overlay002	0x0221a798	func_ov002_0221a798	equal/equal	dispatch-resolve
 overlay002	0x0221af90	func_ov002_0221af90	equal/equal	dispatch-resolve+copy-address
 overlay002	0x0221beac	func_ov002_0221beac	compile/compile	original
 overlay002	0x0221e194	func_ov002_0221e194	compile/compile	original
-overlay002	0x0221e2a4	func_ov002_0221e2a4	compile/compile	original
+overlay002	0x0221e2a4	func_ov002_0221e2a4	equal/equal	combined-count+trigger-pointer+prompt-buffer+slot-callback
 overlay002	0x0221eda8	func_ov002_0221eda8	compile/compile	original
 overlay002	0x02221ab8	func_ov002_02221ab8	compile/compile	original
 overlay002	0x02221f9c	func_ov002_02221f9c	equal/equal	unused-forward
@@ -1204,7 +1204,7 @@ overlay002	0x0222e5e4	func_ov002_0222e5e4	equal/equal	unused-forward+pointer
 overlay002	0x0222edb0	func_ov002_0222edb0	equal/equal	spare-register
 overlay002	0x0222edd8	func_ov002_0222edd8	equal/equal	spare-register
 overlay002	0x02230ff4	func_ov002_02230ff4	compile/relocations	original
-overlay002	0x022313c4	func_ov002_022313c4	compile/compile	original
+overlay002	0x022313c4	func_ov002_022313c4	equal/equal	combined-pointer+trigger-pointer+slot-forwarder
 overlay002	0x022316a8	func_ov002_022316a8	equal/equal	unused-forward
 overlay002	0x022319f4	func_ov002_022319f4	equal/equal	unused-forward
 overlay002	0x02231fa4	func_ov002_02231fa4	equal/equal	unused-forward
@@ -1239,7 +1239,7 @@ overlay002	0x0223f684	func_ov002_0223f684	compile/compile	original
 overlay002	0x0223fdb4	func_ov002_0223fdb4	compile/compile	original
 overlay002	0x02240a10	func_ov002_02240a10	equal/equal	private-view
 overlay002	0x02240f88	func_ov002_02240f88	compile/compile	original
-overlay002	0x022414ec	func_ov002_022414ec	compile/compile	original
+overlay002	0x022414ec	func_ov002_022414ec	equal/equal	combined-count+dispatch-choose+prompt-buffer
 overlay002	0x022420ec	func_ov002_022420ec	equal/equal	private-view
 overlay002	0x0224215c	func_ov002_0224215c	compile/compile	original
 overlay002	0x022423dc	func_ov002_022423dc	compile/compile	original

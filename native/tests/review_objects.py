@@ -496,6 +496,7 @@ def main():
     mode.add_argument('--scene-ports',action='store_true')
     mode.add_argument('--script-ports',action='store_true')
     mode.add_argument('--spare',action='store_true')
+    mode.add_argument('--combined',type=Path)
     mode.add_argument('--dispatch',type=Path)
     mode.add_argument('--ui',action='store_true')
     mode.add_argument('--arena',action='store_true')
@@ -537,13 +538,13 @@ def main():
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior_spare={r['name'] for r in csv.DictReader(stream,delimiter='\t')
                          if r['rule'].startswith('spare-register')}
-    if args.dispatch:
-        import review_dispatch, review_providers
+    if args.dispatch or args.combined:
+        import review_dispatch, review_providers, review_combined
         dispatch_contracts=review_providers.registry(addr,EXCLUDED)
-        domains=review_dispatch.registry(args.dispatch,addr)
+        domains=review_dispatch.registry(args.dispatch or args.combined,addr)
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior_dispatch={r['name'] for r in csv.DictReader(stream,delimiter='\t')
-                         if r['rule'].startswith('dispatch-')}
+                         if r['rule'].startswith('combined-' if args.combined else 'dispatch-')}
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -588,7 +589,7 @@ def main():
             continue
         if args.spare and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_spare)):
             continue
-        if args.dispatch and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_dispatch)):
+        if (args.dispatch or args.combined) and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_dispatch)):
             continue
         if args.ui and row['module'] not in ('overlay010','overlay015'):
             continue
@@ -632,7 +633,13 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.dispatch:
+            if args.combined:
+                body,pointer=adapt(name,src,a,legacy,b,body,True)
+                body,variant=review_combined.rewrite(name,body,legacy,src,domains,dispatch_contracts,pointer)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.dispatch:
                 body,variant=review_dispatch.rewrite(name,body,legacy,src,domains,dispatch_contracts)
                 if variant=='original':
                     row.extend(['no-rule']*2)

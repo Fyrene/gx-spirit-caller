@@ -55,7 +55,7 @@ int main(int argc,char **argv) {
     pc_bind_card_tables(&cards);
     int baseline=duel_live_bytes(0);
     int ids[]={0x8c,0x45,0x143,0x13,0xd1,0xd2,0xd3};
-    unsigned tests=0;
+    unsigned tests=0, counts=0;
     for (int lang=1;lang<=5;lang++) {
         gSave.language=lang;
         CardData_Load(lang);
@@ -81,6 +81,25 @@ int main(int argc,char **argv) {
                 tests++;
             }
         }
+        /* EUR 0229cde8 appends decimal remainders for nonnegative values.
+         * Cover all phase counts and both graveyards, including neighbors. */
+        static const int messages[]={0x119,0x37,0x11d,0x5a,0x4e,0x4c,0x116};
+        for (unsigned j=0;j<sizeof messages/sizeof *messages;j++) {
+            const char *fmt=DialogText_Get(messages[j]);
+            CHECK(fmt && *fmt && strlen(fmt)+3<sizeof out);
+            for (int n=0;n<=200;n++) {
+                char digits[16]={0};
+                int pos=15, v=n;
+                do {
+                    digits[--pos]=(char)('0'+v%10);
+                    v/=10;
+                } while (v);
+                expand(ref,fmt,'d',digits+pos);
+                pc_request_number(out,fmt,n);
+                CHECK(!strcmp(out,ref));
+                counts++;
+            }
+        }
         for (int i=0;i<3;i++) {
             const char *fmt=DialogText_Get(i==2 ? 0x9b : 2);
             CHECK(strlen(fmt)<255);
@@ -91,7 +110,8 @@ int main(int argc,char **argv) {
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
     }
-    CHECK(tests>10000);
+    CHECK(tests>10000 && counts==7035);
+    printf("%u bounded number formats OK\n",counts);
     printf("10 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
     return 0;
 }
