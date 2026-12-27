@@ -93,6 +93,7 @@ def compare(out, oracle):
         print(target,'EUR backup exact. Card-page states',same[initialized].sum(),'/',initialized.sum(),
               'first mismatch',next(iter(ticks[initialized & ~same]),None),
               'upper/lower',*(diff==0).sum(axis=0),'pairs',(diff==0).all(axis=1).sum(),'/',len(ticks),
+              'different pixels',*diff.sum(axis=0),
               'first pixels',next(iter(ticks[(diff!=0).any(axis=1)]),None))
 
 

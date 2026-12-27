@@ -1048,8 +1048,16 @@ la troisième génération. Chaque cible relit la copie de l'autre et rejoint
 le duelliste 70. Le test contrôle le contenu après mélange et après la
 pioche de cinq cartes, dont 4828. Les 262 144 octets persistants concordent
 avec la DS. La navigation et les écrans divergent encore pendant les
-chargements. Les écrans de recettes et de renommage demandent encore
-des essais interactifs.
+chargements. La consultation des recettes est testée plus bas. La saisie
+de noms depuis l'éditeur demande encore des essais interactifs.
+
+Sur ces 756 images, le nombre de pixels différents est passé de
+17 754 303 à 4 698 275 en haut et de 19 735 036 à 2 927 459 en bas.
+Les corrections portent sur la destination des cartes de tuiles,
+les palettes étendues et le mélange des couleurs 3D sur six bits par
+composante avant la sortie RGB555. Seules quatre paires sont exactes.
+Les comparateurs donnent aussi les totaux par écran pour mesurer
+les changements sans décaler les captures.
 
 Liaison de l'éditeur et audit hors compilation
 

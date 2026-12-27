@@ -37,7 +37,7 @@ static void put(Pixel *p, unsigned color, int layer, int priority, int semi) {
     p->rank = rank;
     p->semi = semi;
 }
-static unsigned blend(const Pixel *p, const Byte *io) {
+static unsigned blend(const Pixel *p, const Byte *io, unsigned low) {
     if (!(p->mask & 32))
         return p->top;
     unsigned control = half(io + 0x50);
@@ -67,9 +67,10 @@ static unsigned blend(const Pixel *p, const Byte *io) {
     unsigned out = 0;
     for (int shift = 0; shift <= 10; shift += 5) {
         int v = (p->top >> shift) & 31, w = (p->below >> shift) & 31;
-        if (effect == 1 && geometry)
-            v = ((p->semi + 1) * v + (31 - p->semi) * w) >> 5;
-        else if (effect == 1)
+        if (effect == 1 && geometry) {
+            unsigned channel = 2 * v + ((low >> (shift/5)) & 1);
+            v = ((p->semi + 1) * channel + (31 - p->semi) * 2 * w) >> 6;
+        } else if (effect == 1)
             v = (a * v + b * w) >> 4;
         if (effect == 2)
             v += ((31 - v) * c) >> 4;
@@ -300,7 +301,8 @@ static int scan(PcScreen *out, PcSurface *geometry) {
         if ((display & 4096) && !objects(line, display, y, engine, NULL))
             return 0;
         for (int x = 0; x < 256; x++) {
-            unsigned rgb = master(blend(line + x, io), half(io + 0x6c));
+            unsigned low = geometry ? geometry->pixel[y][x].low : 0;
+            unsigned rgb = master(blend(line + x, io, low), half(io + 0x6c));
             if (geometry)
                 geometry->pixel[y][x].rgb555 = rgb;
             else

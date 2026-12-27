@@ -12,7 +12,7 @@ static unsigned word(const uint8_t *p) { return p[0] | (unsigned)p[1] << 8; }
 static int color(PcTextureMemory m, unsigned address, PcTexel *out, unsigned alpha) {
     if (!m.palette || address + 2 > m.palette_bytes)
         return 0;
-    *out = (PcTexel){word(m.palette + address) & 32767, alpha};
+    *out = pc_rgb555(word(m.palette + address) & 32767, alpha);
     return 1;
 }
 
@@ -43,14 +43,14 @@ static int block(PcTextureMemory m, unsigned base, unsigned palette, unsigned wi
         unsigned v = ((a >> shift) & 31) * weight + ((b >> shift) & 31) * (8 - weight);
         rgb |= (v >> 3) << shift;
     }
-    *out = (PcTexel){rgb, 31};
+    *out = pc_rgb555(rgb, 31);
     return 1;
 }
 
 int pc_texel(PcTextureMemory m, unsigned tex, unsigned pal, int s, int t, PcTexel *out) {
     unsigned fmt = (tex >> 26) & 7;
     if (!fmt) {
-        *out = (PcTexel){32767, 31};
+        *out = pc_rgb555(32767, 31);
         return 1;
     }
     if (!m.image)
@@ -68,7 +68,7 @@ int pc_texel(PcTextureMemory m, unsigned tex, unsigned pal, int s, int t, PcTexe
         if (address + 2 > m.bytes)
             return 0;
         unsigned raw = word(m.image + address);
-        *out = (PcTexel){raw & 32767, raw >> 15 ? 31 : 0};
+        *out = pc_rgb555(raw & 32767, raw >> 15 ? 31 : 0);
         return 1;
     }
     unsigned bits = fmt == 2 ? 2 : fmt == 3 ? 4 : 8;

@@ -90,19 +90,24 @@ static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p) {
     if (alpha < 31 && s->blended[y][x] == id)
         return 1;
     PcTexel *dst = &s->pixel[y][x];
-    unsigned rgb = 0;
+    unsigned rgb = 0, low = 0;
     for (int k = 0; k < 3; k++) {
         unsigned c = (unsigned)fmin(31, fmax(0, round(p.val[R + k] * w)));
-        unsigned tex = ch(sample.rgb555, k);
-        unsigned value = ((c + 1) * (tex + 1) - 1) >> 5;
+        /* GX expands nonzero RGB5 channels to odd RGB6 levels. Keep
+         * modulation and the subsequent polygon blend at that precision. */
+        c = c * 2 + (c != 0);
+        unsigned tex = pc_channel6(sample, k);
+        unsigned value = ((c + 1) * (tex + 1) - 1) >> 6;
         if (alpha < 31 && dst->alpha && (pass->frame->display & 8))
-            value = (value * (alpha + 1) + ch(dst->rgb555, k) * (31 - alpha)) >> 5;
-        rgb |= value << (5 * k);
+            value = (value * (alpha + 1) + pc_channel6(*dst, k) * (31 - alpha)) >> 5;
+        rgb |= (value >> 1) << (5 * k);
+        low |= (value & 1) << k;
     }
     if (alpha == 31 || (attr & 0x800))
         s->depth[y][x] = z;
     s->blended[y][x] = alpha == 31 ? 255 : id;
     dst->rgb555 = rgb;
+    dst->low = low;
     if (alpha > dst->alpha)
         dst->alpha = alpha;
     return 1;
@@ -189,7 +194,7 @@ static int face(void *context, const PcFace *f) {
     return 1;
 }
 int pc_render_geometry(PcSurface *s, const PcGeometryFrame *f, PcTextureMemory m, size_t *error) {
-    PcTexel clear = {f->clear & 32767, f->clear >> 16 & 31};
+    PcTexel clear = pc_rgb555(f->clear & 32767, f->clear >> 16 & 31);
     memset(s->blended, 255, sizeof s->blended);
     for (int y = 0; y < 192; y++)
         for (int x = 0; x < 256; x++) {

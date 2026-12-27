@@ -39,7 +39,7 @@ static int check_display_layers(void) {
     /* Red geometry, green backdrop. Window 1 wraps, window 0 wins overlaps. */
     for (int y = 0; y < 192; y++)
         for (int x = 0; x < 256; x++)
-            upper.pixel[y][x] = (PcTexel){31, 31};
+            upper.pixel[y][x] = pc_rgb555(31, 31);
     host_palette[1] = 1;
     host_io[0] = 8;
     host_io[1] = 0x61;
@@ -122,14 +122,20 @@ static int check_display_layers(void) {
     host_io[0x51] = 32;
     host_palette[0] = 0xf4;
     host_palette[1] = 0x72;
-    upper.pixel[0][0] = (PcTexel){0x842, 18};
-    upper.pixel[0][1] = (PcTexel){0x842, 0};
-    upper.pixel[0][2] = (PcTexel){0x842, 31};
+    upper.pixel[0][0] = pc_rgb555(0x842, 18);
+    upper.pixel[0][1] = pc_rgb555(0x842, 0);
+    upper.pixel[0][2] = pc_rgb555(0x842, 31);
     CHECK(pc_scan_main(&upper));
     CHECK(upper.pixel[0][0].rgb555 == 0x3149 && upper.pixel[0][1].rgb555 == 0x72f4 &&
           upper.pixel[0][2].rgb555 == 0x842);
+    host_palette[0] = 0xb3;
+    host_palette[1] = 0x6a;
+    upper.pixel[0][0] = pc_rgb555(0x842, 18);
+    upper.pixel[0][1] = (PcTexel){0x842, 18, 0};
+    CHECK(pc_scan_main(&upper));
+    CHECK(upper.pixel[0][0].rgb555 == 0x3149 && upper.pixel[0][1].rgb555 == 0x2d28);
     host_io[0x51] = 0;
-    upper.pixel[0][0] = (PcTexel){0x842, 18};
+    upper.pixel[0][0] = pc_rgb555(0x842, 18);
     CHECK(pc_scan_main(&upper) && upper.pixel[0][0].rgb555 == 0x842);
     memcpy(host_io, saved, sizeof saved);
     memcpy(host_palette, colors, sizeof colors);

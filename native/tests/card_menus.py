@@ -63,6 +63,7 @@ def compare(out,oracle):
         diff = (read(out/(target+'.rgb555')) != read(oracle/'screens.bin')).sum(axis=(2,3))
         print(target,pc[0,1],'states',same.sum(),'/',len(ticks),'first',next(iter(ticks[~same]),None),
               'upper/lower',*(diff==0).sum(axis=0),'pairs',(diff==0).all(axis=1).sum(),
+              'different pixels',*diff.sum(axis=0),
               'first pixels',next(iter(ticks[(diff!=0).any(axis=1)]),None))
 
 
