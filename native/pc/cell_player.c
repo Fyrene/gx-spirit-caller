@@ -4,6 +4,7 @@
 #include "resources.h"
 #include "game/scene2d.h"
 #include <nitro/gx_load.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -211,12 +212,17 @@ int pc_cell_parts(PcSpriteData cells, unsigned index, PcCellParts *out) {
     return 1;
 }
 
-/* Translation commutes with wrapping to the 9/8-bit hardware coordinates.
- * Round once in unsigned arithmetic, including negative half pixels. */
+/* EUR 0207f934 rounds signed 20.12 offsets toward the next pixel at a tie.
+ * Widen before adding the bias. Keep the sign for vertical clipping. */
+static int cell_pixel(int coordinate) {
+    return (int)(((int64_t)coordinate + 2048) >> 12);
+}
+
+/* Translation commutes with wrapping to the 9/8-bit hardware coordinates. */
 unsigned pc_cell_oams(Sprite *out, unsigned capacity, PcCellParts cell, int x, int y) {
     unsigned count = cell.count < capacity ? cell.count : capacity;
-    unsigned dx = ((unsigned)x + 2048) >> 12;
-    unsigned dy = ((unsigned)y + 2048) >> 12;
+    unsigned dx = (unsigned)cell_pixel(x);
+    unsigned dy = (unsigned)cell_pixel(y);
     for (unsigned i = 0; i < count; ++i) {
         const u8 *part = cell.data + 6 * i;
         unsigned attr = word(part);
@@ -412,7 +418,8 @@ void pc_submit_cell_mode(int engine, CellAnimation *sprite, unsigned offset, con
         abort();
     PcScriptSprite o = {.screen = engine == ENGINE_SUB, .slot = order, .priority = priority,
                         .blend = mode, .set = {.tile = picture, .palette = palette}};
-    add_cell(&o, cell->player, sprite->cell + offset, 0, position[0] >> 12, position[1] >> 12);
+    add_cell(&o, cell->player, sprite->cell + offset, 0,
+             cell_pixel(position[0]), cell_pixel(position[1]));
 }
 
 /* Untransformed scene animations share the same cell reader and reverse
@@ -430,5 +437,5 @@ void *SpriteList_AddAnimation(int engine, CellAnimation *sprite, int *position, 
                         .blend = mode, .set = {.tile = picture, .palette = palette}};
     SceneCell *cell = (SceneCell *)sprite;
     return add_cell(&o, cell->player, sprite->cell, 1,
-                    (position[0] + 2048) >> 12, (position[1] + 2048) >> 12);
+                    cell_pixel(position[0]), cell_pixel(position[1]));
 }

@@ -128,15 +128,18 @@ def compare(rom, source, out, verify, final, queue):
     _, index, counts = np.unique(rows[:, 1], return_index=True, return_counts=True)
     single = index[counts == 1]
     equal = np.array([np.all(host[rows[i, 1]] == ds[i], axis=(1, 2)) for i in single])
+    minima = {2:199, 6:1209, 4:1859, 8:2085, 52:836} if final else {2:201, 6:370, 4:622}
     for frame, mode in modes[:, 1:3]:
         mask = rows[single, 2] == mode
         both = equal[mask].all(axis=1)
         first = rows[single[mask][~both], 1]
         print('mode', mode, 'upper/lower', *equal[mask].sum(axis=0), 'pairs', both.sum(),
               '/', len(both), 'first difference', first[0] if first.size else None)
+        if both.sum() < minima[mode]:
+            raise ValueError(('mode display regression', mode, both.sum(), minima[mode]))
     exact = equal.all(axis=1).sum()
     print('both screens', exact, '/', len(single))
-    required, total = (6091, 8057) if final else (1193, 1195)
+    required, total = (6188, 8057) if final else (1193, 1195)
     if len(single) != total or exact < required:
         raise ValueError('display regression')
     if not final:

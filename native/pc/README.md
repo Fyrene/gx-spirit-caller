@@ -1324,8 +1324,13 @@ sans accélérer les duels. Le premier s’arrête après la distribution du
 premier match. Début du duel à 5893 des deux côtés. Sur 1880 états observés,
 1850 concordent pour les 22 champs. Les cinq cartes arrivent cinq images
 trop tôt à partir de 6972 et le changement de phase à 7066 au lieu de 7071.
-6091/8057 paires identiques, dont 836/2688 en duel, premier écart en duel
+6188/8057 paires identiques, dont 836/2688 en duel, premier écart en duel
 à 5896. Ni la victoire ni les crédits eux-mêmes ne sont comparés à la DS.
+
+Le test `review-submit` couvre les coordonnées fractionnaires, dont les
+demi-pixels négatifs. L’arrondi EUR à 0207f934 rétablit 97 paires sur le
+parcours du tournoi (7 en chambre, 12 sur la carte et 78 en mode 8).
+Le comparateur vérifie aussi un minimum de paires identiques par scène.
 
 La ROM EUR reprend la sauvegarde PC en chambre à 692 et sur la carte à
 1066 comme les deux cibles. 1193/1195 paires identiques. Les écarts touchent
