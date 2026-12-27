@@ -184,7 +184,9 @@ int pc_resume_campaign(void) {
      * Puzzle mode uses a separate continuation without popping it. */
     if (pc_current_scene()() != 0)
         abort();
-    if (puzzle ? pc_current_scene() != Ov010_RunPuzzleScene : !pc_is_campaign_scene())
+    int between = pc_local_match() && gSharedState.duelStep == 4 &&
+                  pc_current_scene() == Duel_RunScene;
+    if (!between && (puzzle ? pc_current_scene() != Ov010_RunPuzzleScene : !pc_is_campaign_scene()))
         abort();
     overlay_step = NULL;
     pc_reset_duel_scene();
@@ -342,6 +344,8 @@ int pc_end_duel(void) {
             pc_discard_deck_editor();
             pc_geometry_release();
         }
+        if (pc_current_scene() == Ov006_RunSideExchangeScene)
+            pc_discard_side_exchange();
         if (pc_current_scene() == Ov006_RunDeckTuneScene) {
             pc_discard_deck_tune();
             pc_geometry_release();
@@ -365,7 +369,8 @@ int pc_end_duel(void) {
         int result = pc_current_scene()();
         /* Closing a partial map-exit replay may select the parent callback.
          * Do not run that callback without the complete map snapshot. */
-        done = result == 1 || (result == 0 && pc_current_scene() == Ov011_RunMapScene);
+        done = result == 1 || (result == 0 && (pc_is_campaign_scene() ||
+               (pc_local_match() && gSharedState.duelStep == 4 && pc_current_scene() == Duel_RunScene)));
     } else
         done = pc_release_board();
     pc_sound_close();

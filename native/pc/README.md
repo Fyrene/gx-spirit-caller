@@ -1251,7 +1251,21 @@ sauvegardes. Les deux retours à l’Académie en g62 sont aux images 10384
 et 16124. Le test vérifie les deux compteurs enregistrés des examens
 séparément dès qu’ils divergent en g59. La progression inclut 86 fins de
 duel accélérées dans le banc de tests. La comparaison DS reste à faire.
-Les entrées g67 à g73 sont disponibles pour poursuivre jusqu’au niveau 15.
+Prolonger la liste jusqu’à `g{48..81}` pour atteindre le chapitre 27/1.
+Sur ces 34 jours, 128 fins de manche sont accélérées, les jours sans
+duel utilisent le lecteur ordinaire. Le neuvième examen porte le bilan
+à 33/90. Au jour 72, le niveau est de 15 avec 1058 XP et 129894 DP.
+
+Le match de g74 passe par le terrain officiel. Le score est de 1–0 à
+15182. Le menu de réserve s’ouvre et se ferme sans changement de cartes.
+L’adversaire commence la seconde manche. Le score passe à 2–0 à 17840,
+puis le jeu revient à l’Académie. La fiche 5 de l’adversaire 75 gagne
+deux victoires du joueur et une rencontre. Les 292 octets du deck
+personnel restent inchangés. Le test vérifie les scores et les transitions
+sous Linux et Wine. Le déplacement de cartes dans la réserve, une
+troisième manche, la mort subite et la parité DS de ce match restent
+à vérifier. Le module de réserve réutilise les écrans de l’éditeur et
+le stockage du duel. Aucun échange entre joueurs n’est activé.
 
 Défaites de campagne sans accélération
 

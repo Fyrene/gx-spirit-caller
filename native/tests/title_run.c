@@ -213,6 +213,14 @@ int main(int argc, char **argv) {
             if (mode == 28 && getenv("GX_TEST_LESSONS"))
                 fprintf(stderr, "puzzle %d result %d played %08x solved %08x\n", gSharedState.puzzle,
                         gSharedState.duelResult, gSave.puzzlesPlayed[0], gSave.puzzlesSolved[0]);
+            if ((gSharedState.duelType == 1 || gSharedState.duelType == 2) &&
+                getenv("GX_TEST_COMMANDS")) {
+                u32 scores[3];
+                memcpy(scores, gSharedState.padb90, sizeof scores);
+                fprintf(stderr, "match %d index %u scores %u %u result %d next %d\n",
+                        tick, scores[0], scores[1], scores[2], gSharedState.duelResult,
+                        gSharedState.firstPlayer);
+            }
             CHECK(pc_resume_campaign());
             fprintf(stderr, "campaign %d mode %d\n", tick, pc_scene_mode());
             if (getenv("GX_TEST_COMMANDS"))

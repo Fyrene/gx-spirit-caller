@@ -114,7 +114,7 @@ static int prepare_local(void) {
  * resource. Only ordinary duels prepare decks and consume player RNG. */
 int Duel_RunScene(void) {
     int puzzle = pc_academy_puzzle();
-    if (Link_GetKind() || (gSharedState.duelType && !puzzle))
+    if (Link_GetKind() || (gSharedState.duelType && !puzzle && !pc_local_match()))
         return -1;
     if (!gSharedState.duelStep) {
         if (!puzzle && !prepare_local())
@@ -146,7 +146,20 @@ int Duel_RunScene(void) {
         Scene_SetFunction(Ov010_RunPuzzleScene);
         return 0;
     }
-    if (gSharedState.duelStep == 3 && pc_commit_duel_result())
+    if (gSharedState.duelStep == 3 && pc_commit_duel_result()) {
+        if (gSharedState.duelStep == 4)
+            return 0;
         return Scene_ReturnToPrevious() ? 0 : 1;
+    }
+    if (pc_local_match() && gSharedState.duelStep == 4) {
+        pc_reset_side_exchange();
+        Scene_SetFunction(Ov006_RunSideExchangeScene);
+        gSharedState.duelStep = 5;
+        return 0;
+    }
+    if (pc_local_match() && gSharedState.duelStep == 5) {
+        gSharedState.duelStep = 1;
+        return 0;
+    }
     return -1;
 }
