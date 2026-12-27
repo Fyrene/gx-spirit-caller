@@ -1,0 +1,138 @@
+"""Chapter four and five. Only generations 10, 12, 14 and 16 use LP fixtures."""
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+from shop_campaign import saved_generation
+from victory_campaign import finish
+
+
+def travel(keys, start, count, left=True):
+    for i in range(count):
+        t = start+450*i
+        keys.update({t: 2, t+130: 32 if left != bool(i%2) else 16, t+170: 1, t+200: 1})
+
+
+def save(keys, shift, room=False):
+    keys.update({t-shift: v for t, v in finish().items() if t >= (25310 if room else 25000)})
+
+
+def route(seq):
+    keys = {530: 1, 600: 1, 990: 16, 1020: 1}
+    if seq in (9, 11, 13, 15):
+        del keys[1020]
+        keys.update({1006: 16, 1022: 1, 1096: 128, 1125: 1})
+        keys.update(dict.fromkeys(range(1220, 1690 if seq == 9 else 2010, 90), 1))
+    if seq == 9:
+        keys.update({1960: 32, 1990: 1})
+        for start in (2450, 9950):
+            travel(keys, start, 12)
+            t = start+5750
+            keys.update({t: 1, t+20: 128, t+40: 128, t+60: 1, t+310: 16, t+326: 16,
+                         t+342: 1, t+416: 128, t+445: 1, t+1260: 32, t+1290: 1})
+            keys.update(dict.fromkeys(range(t+540, t+1020, 90), 1))
+        keys.update(dict.fromkeys(range(16800, 21150, 85), 1))
+        keys[22000] = 2
+        save(keys, 2600)
+    elif seq == 10:
+        travel(keys, 1300, 5)
+        travel(keys, 9000, 2, False)
+        encounters(keys, [(3900, 38, 41, 144, 128), (10300, 5, 49, 96, 64)])
+        save(keys, 9500)
+    elif seq == 11:
+        keys.update(dict.fromkeys(range(2160, 7260, 83), 1))
+        travel(keys, 7600, 14)
+        keys.update({14100: 1, 14120: 128, 14140: 128, 14160: 1, 14500: 1, 14585: 1})
+        save(keys, 10000, True)
+    elif seq == 12:
+        travel(keys, 1300, 1)
+        keys.update({7400: 2, 7530: 128, 7570: 1, 7600: 1})
+        encounters(keys, [(2300, 37, 52, 160, 128), (8500, 29, 68, 144, 16)])
+        keys.update(dict.fromkeys(range(13500, 16450, 83), 1))
+        save(keys, 8000, True)
+    elif seq == 13:
+        keys.update(dict.fromkeys(range(2160, 4750, 83), 1))
+        keys[5250] = 2
+        save(keys, 19300)
+    elif seq == 14:
+        travel(keys, 1300, 1)
+        encounters(keys, [(2300, 0, 44, 96, 64), (7300, 16, 48, 144, 128),
+                          (12300, 5, 80, 96, 32), (17300, 5, 59, 144, 16)])
+        save(keys, 2300)
+    elif seq == 15:
+        for t in (0, 7920):
+            keys.update({t+2470: 16, t+2500: 1, t+3850: 2, t+4100: 2,
+                         t+4350: 32, t+4400: 1, t+4430: 1})
+            keys.update(dict.fromkeys(range(t+2690, t+3130, 72), 1))
+            travel(keys, t+5100, 7)
+            keys.update({t+8510: 1, t+8530: 128, t+8550: 128, t+8570: 1,
+                         t+8910: 16, t+8926: 16, t+8942: 1, t+9016: 128, t+9045: 1})
+            keys.update(dict.fromkeys(range(t+9140, min(t+9900, 17530), 90), 1))
+        keys.update({17800: 32, 17830: 1})
+        travel(keys, 18300, 12)
+        keys.update({24000: 1, 24020: 128, 24040: 128, 24060: 1})
+        keys.update(dict.fromkeys(range(24400, 25100, 85), 1))
+        save(keys, -400, True)
+    elif seq == 16:
+        keys.update({1300: 2, 1430: 128, 1470: 1, 1500: 1})
+        encounters(keys, [(2100, 11, 23, 144, 16)])
+        keys.update(dict.fromkeys(range(7100, 11300, 85), 1))
+        keys[11500] = 2
+        save(keys, 13000)
+    else:
+        raise ValueError(seq)
+    ticks = [24100, 17100, 16700, 18600, 7400, 24400, 27000, 13600][seq-9]
+    return ''.join(f'{keys.get(t, 0)}\n' for t in range(ticks)).encode()
+
+
+def encounters(keys, moves):
+    for t, split, end, diagonal, straight in moves:
+        keys.update(dict.fromkeys(range(t, t+split), diagonal))
+        keys.update(dict.fromkeys(range(t+split, t+end), straight))
+        keys.update({t+120: 1, t+140: 1, t+4700: 2})
+        keys.update(dict.fromkeys(range(t+390, t+4500, 80), 1))
+
+
+def replay(rom, source, folder, seq, verify):
+    pads = route(seq)
+    previous = source.read_bytes()
+    outcomes, chapter, part, xp, dp = [
+        (0, 4, 1, 172, 9874), (2, 4, 1, 352, 10262), (0, 4, 6, 352, 10262),
+        (1, 4, 9, 458, 10436), (0, 5, 1, 458, 10436), (4, 5, 1, 62, 12216),
+        (0, 5, 2, 62, 12216), (1, 5, 4, 176, 12368)][seq-9]
+    count = pads.count(b'\n')
+    if not verify:
+        folder.mkdir()
+        (folder/'input').write_bytes(pads)
+        name = 'campaign-test' if outcomes else 'title-run'
+        for target, cmd, drive in [('host', ['direct/host/'+name], ''),
+                                   ('win', ['wine', 'direct/win64/'+name+'.exe'], 'Z:')]:
+            with (folder/(target+'.log')).open('xb') as log:
+                subprocess.run(cmd+[drive+str(rom), str(folder/(target+'.bin')), '-', str(count),
+                                    str(source)], input=pads, stderr=log, check=True)
+    log = (folder/'host.log').read_text()
+    image = (folder/'host.bin').read_bytes()
+    if ((folder/'input').read_bytes() != pads or (folder/'win.log').read_text() != log or
+            (folder/'win.bin').read_bytes() != image or source.read_bytes() != previous or
+            f'tick {count-1} mode 6 ' not in log or log.count('\nfixture ') != outcomes or
+            log.count('\nearned ') != outcomes):
+        raise ValueError(('different rehearsal', seq))
+    data = saved_generation(previous, image, seq)
+    records = tuple(data[32+24*(i-1)] for i in (13, 14, 86, 61, 62))
+    expected = (int(seq >= 10), int(seq >= 10), int(seq >= 12), 2*int(seq >= 14), 2*int(seq >= 14))
+    if (struct.unpack_from('<II', data, 0x928) != (chapter, part) or
+            struct.unpack_from('<HI8xI', data, 0xa52) != (5 if seq >= 14 else 4, xp, dp) or
+            records != expected):
+        raise ValueError(('wrong chapter, reward or win counters', seq))
+    print(seq, chapter, part, xp, dp, records, 'accelerated outcomes', outcomes)
+    return folder/'host.bin'
+
+
+if __name__ == '__main__':
+    rom, source, *folders = (Path(s).resolve() for s in sys.argv[1:11])
+    if len(folders) != 8:
+        raise ValueError('expected ROM, generation eight and eight output directories')
+    os.environ.update(GX_TEST_BOOT='1', GX_TEST_SCHEDULE='1', GX_TEST_COMMANDS='1', GX_TEST_DECK='1')
+    for seq, out in enumerate(folders, 9):
+        source = replay(rom, source, out, seq, '--verify' in sys.argv)

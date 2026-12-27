@@ -1155,6 +1155,24 @@ contre 24224. La cause de l'écart d'entrée reste à vérifier.
 Le retour depuis le démarrage complet prend une itération distincte après
 la libération des objets 3D, les deux écrans 2D restent actifs.
 
+Weekend et chapitres 4 et 5
+
+Après le test de nuit ci-dessous, en partant de la génération 8
+`python3 "$NATIVE/tests/chapter_four.py" "$ROM" retour/host.bin g9 g10 g11 g12 g13 g14 g15 g16`
+vérifie les sauvegardes jusqu’au chapitre 5/4, les compteurs des adversaires,
+l’XP et les DP. Les générations 9, 11, 13 et 15 utilisent title-run.
+Les autres utilisent campaign-test pour huit fins de duel accélérées.
+Le passage 5/1 vers 5/2 exige deux victoires contre chacun des ID 65 et 66,
+le délai de trois jours et le retour nocturne. L’événement 1 est ensuite
+accessible au sud. Aucune écriture de chapitre ou de compteur par le banc.
+
+Pour le passage du jour 9 au jour 10 à partir de la génération 12
+`python3 "$NATIVE/tests/chapter_four_eur.py" "$ROM" g12/host.bin mercredi`
+compare les deux cibles aux lectures de la DS sur une copie privée.
+Les contrôles sont indexés par le compteur observé. Retour en chambre à 5837,
+6153/6791 paires identiques et 6 octets différents sur 6924 (temps et adresse).
+Les deux scripts acceptent --verify pour contrôler les sorties existantes.
+
 Événement de nuit du chapitre 3
 
 Après le test de progression ci-dessous, relancer les jours 4 et 5 dans
