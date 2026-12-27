@@ -25,7 +25,14 @@ int NNS_G2dGetNewOamManagerInstance(void *mem,u16 first,u16 count,u16 af,u16 ac,
 int func_0207f138(SpriteManager *m,u16 first,u16 count,int screen) {
     return NNS_G2dGetNewOamManagerInstance(m,first,count,0,32,screen);
 }
-int NNS_G2dGetOamManagerOamCapacity(SpriteManager *m) { return m->last+1-m->next; }
+#ifdef GX_DIRECT
+int NNS_G2dGetOamManagerOamCapacity(void *manager) {
+    SpriteManager *m = manager;
+#else
+int NNS_G2dGetOamManagerOamCapacity(SpriteManager *m) {
+#endif
+    return m->last + 1 - m->next;
+}
 int NNS_G2dEntryOamManagerOam(void *mem,const void *data,int count) {
     SpriteManager *m=mem;
     if (count<0 || count>NNS_G2dGetOamManagerOamCapacity(m)) return 0;

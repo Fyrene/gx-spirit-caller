@@ -205,5 +205,6 @@ tree_units += Ov005_ClearTreeListPage Ov005_ClearLines Ov005_ClearLinesWrapped O
 tree_units += Ov005_ReadTreeRows Ov005_WriteTreeListMap Ov005_GetVisibleRowCount Ov005_FindItemRow
 tree_units += Ov005_SetTreeListPosition Ov005_GetTreeListPosition Ov005_GetItemInRow Ov005_SetTouchCallback
 tree_units += Ov005_ScrollTreeListDown Ov005_ScrollTreeListUp Ov005_SendTreeListScroll
+tree_units += list/Ov005_SetTreeListIcons list/Ov005_UpdateTreeList
 main_pc += $(tree_units)
 $(call creation_objects,$(tree_units)): CPPFLAGS += -iquote pc/list -include game/ov005_local.h -include pc/display_regs.h

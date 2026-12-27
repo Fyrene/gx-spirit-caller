@@ -4,6 +4,7 @@
 #define GAME_OV005_CORE_H_
 
 #include "game/types.h"
+#include "script_sprite.h"
 
 typedef struct {
     short left, top, right, bottom;
@@ -133,7 +134,7 @@ typedef struct {
     u16 spriteCount;                /* 0x38: of the last frame */
     u16 iconSpacing;
     ListIcon *icons;
-    int *iconCells;                 /* 0x40 */
+    const PcCellParts *iconCells;
     void *animationBank;
     void *cellBank;
     int timer, duration;            /* 0x4c: of a scroll by one row */
@@ -196,7 +197,7 @@ extern void Ov005_ScrollTreeListUp(TreeList *list, int time);
 extern void Ov005_ScrollTreeListDown(TreeList *list, int time);
 extern void Ov005_SetTouchCallback(TreeList *list, void (*onTouch)(int id, ScrollBarArea *row));
 extern void Ov005_SetScrollCallback(TreeList *list, int (*onScrolled)(void));
-extern void Ov005_SetTreeListIcons(TreeList *list, int iconsPerRow, int *iconCells,
+extern void Ov005_SetTreeListIcons(TreeList *list, int iconsPerRow, const PcCellParts *iconCells,
     void *animationBank, void *cellBank);
 
 #endif /* GAME_OV005_CORE_H_ */

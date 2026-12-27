@@ -1,4 +1,5 @@
 #include "list/game/ov005_core.h"
+#include "game/scene2d.h"
 #include "card.h"
 #include "resources.h"
 #include "save/mail.h"
@@ -12,6 +13,34 @@ static char *label(int id, int *first, int *second) {
     *first = id;
     *second = NO_ICON;
     return "row";
+}
+
+static int advances;
+static int scrolled(void) { return ++advances; }
+
+static int icons(TreeList *list, int bg) {
+    static const unsigned char records[] = {2,0,3,0,7,0, 4,0,5,0,8,0};
+    const PcCellParts cells[] = {{records, 2}};
+    SpriteManager manager;
+    Sprite sprites[3] = {0};
+    Sprite *out = sprites;
+    CHECK(func_0207f138(&manager, 0, 1, bg % 2));
+    Ov005_SetTreeListIcons(list, 1, cells, NULL, NULL);
+    for (int i = 0; i < list->height / 2 + 2; i++)
+        list->icons[i].icon = NO_ICON;
+    list->icons[1] = (ListIcon){.icon = 0, .x = -4, .y = 12};
+    list->icons[2] = (ListIcon){.icon = 0, .x = 15, .y = 16};
+    advances = 0;
+    Ov005_SetScrollCallback(list, scrolled);
+    CHECK(Ov005_UpdateTreeList(list, 1, &manager, &out));
+    CHECK(out == sprites + 1 && list->spriteCount == 1 && !sprites[1].attr2);
+    CHECK(sprites[0].attr01 == 0x01ff000e && sprites[0].attr2 == 7);
+    CHECK(list->y == 36 && !advances);
+    CHECK(NNS_G2dEntryOamManagerOam(&manager, sprites, 1));
+    CHECK(Ov005_UpdateTreeList(list, 5, &manager, &out));
+    CHECK(out == sprites + 1 && !list->spriteCount && list->y == 48 && advances == 1);
+    CHECK(!Ov005_UpdateTreeList(list, 1, &manager, &out) && advances == 1);
+    return 0;
 }
 
 static int pages(Tree *tree) {
@@ -36,6 +65,7 @@ static int pages(Tree *tree) {
         Ov005_ScrollTreeListDown(list, 4);
         Ov005_ScrollTreeListUp(list, 3);
         CHECK(list->direction == LIST_GOES_DOWN && list->timer == 4);
+        CHECK(!icons(list, bg));
         Ov005_FreeTreeList(list);
     }
     return 0;
