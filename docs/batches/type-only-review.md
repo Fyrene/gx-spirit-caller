@@ -265,3 +265,30 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   requested e0009_back_mdlanm.bin. No substitute supplied.
 - Continue and tournament retained their exact previous log and
   screen counts. The new witnesses do not establish full parity.
+
+### Card storage, heap and queries
+
+- cards: the common read-only declarations can coexist with scene2d.h.
+  Scene callers bind the x64 owner through pc_bind_card_tables. Legacy
+  CardData_SetWork has an unused int return and a 60-byte ARM work
+  area. PC clears the typed owner and callers consume no return value.
+  Both collection-records runs checked 15200 ID lookups and 2975
+  nonterminal dialog offsets across five languages, mark set/clear for
+  every bit and all 1460 records, whole save after clearing new marks,
+  writable file copy ownership and repeated free. GraphicsLoad_Init
+  tested from dirty bytes. resource-eur compares 1460 small pictures
+  to the raw ROM and releases each. These tests cover table indexing,
+  not the accuracy of translations or rendered glyphs.
+- heap: group isolation, address range, 32-byte alignment, retention and
+  release verified by the sprite pool, texture queue and file tests.
+  No claim of DS fragmentation, interrupt timing or exhaustion behavior.
+- query: both pc-check builds check every append through 80 main and
+  30 extra cards against the full raw duel image, aliases in hand,
+  4096 monster masks per side and chained effects including index
+  255, excluded kinds, duplicate matches, zero and 65535.
+- e26a0ac67 fresh Win64 release, 5399 objects, 106 seconds, no Python.
+  Same PE with the warm archive after the reader declarations changed.
+  SHA256 18c3bd7df85afa794d08d3cc547b3ee5f98259ba523c2b5494993159388c6781.
+  Wine --play continued the cleared game through 1692 frames with the
+  same input/window trace and unchanged temporary save. This is a PC
+  regression check, independent of the earlier DS screen comparisons.

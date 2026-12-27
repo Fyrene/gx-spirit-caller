@@ -83,6 +83,57 @@ static void check_selection(int side)
     CHECK(d->selectedId==4567 && d->selectedIndex==1 && d->selectedCopy==224+side);
 }
 
+static void check_record_boundaries(int side)
+{
+    Ov002Duel *d=&data_ov002_022cf16c;
+    memset(d,0,sizeof *d);
+    Ov002Player *p=&d->players[side];
+    unsigned char expected[sizeof *d]={0};
+    unsigned char *row=expected+0x868*side;
+    for (unsigned i=0;i<80;i++) {
+        unsigned word=0x5ab00000u+i*0x103fu, count=i+1;
+        Ov002CardWord card;
+        memcpy(&card,&word,4);
+        Ov002_PutOnBottomOfDeck(side,&card);
+        memcpy(row+0x260+4*i,&word,4);
+        memcpy(row+0x10,&count,4);
+        if (i<30) {
+            Ov002_AddToExtraDeck(side,&card);
+            memcpy(row+0x3a0+4*i,&word,4);
+            memcpy(row+0x18,&count,4);
+        }
+        CHECK(!memcmp(d,expected,sizeof *d));
+        p->hand[i].id=i%2?0x1551:0x14f9;
+        memcpy(row+0x120+4*i,&p->hand[i],4);
+        p->handCount=count;
+        memcpy(row+12,&count,4);
+        CHECK(Ov002_CountInHand(side,0x154f)==(int)count && !Ov002_CountInHand(side^1,0x154f));
+    }
+    for (unsigned mask=0;mask<4096;mask++) {
+        int n=0;
+        for (int i=0;i<12;i++) {
+            p->slots[i].card.id=(mask>>i)&1;
+            if (i<5) n+=p->slots[i].card.id;
+        }
+        CHECK(Ov002_CountMonsters(side)==n);
+    }
+    for (int i=0;i<12;i++) for (int kind=0;kind<16;kind++) {
+        p->slots[i].chain=255;
+        d->nodes[255]=(Ov002Node){.pair=0x151e,.kind=kind,.value=65535,.next=1};
+        d->nodes[1]=(Ov002Node){.pair=0x151e,.kind=3,.value=0};
+        for (int want=0;want<16;want++) {
+            int idx=kind==want && kind<6 ? 255 : want==3 ? 1 : 0;
+            CHECK(func_ov002_021b3c5c(255,0x151e,want)==(idx?&d->nodes[idx]:NULL));
+            CHECK(func_ov002_021b4054(side,i,0x151e,want)==!!idx);
+            CHECK(func_ov002_021b4160(side,i,0x151e,want)==(idx==255?65535:idx?0:-1));
+        }
+        CHECK(Ov002_SlotHasEffect(side,i,0x151e) && !Ov002_SlotHasEffect(side,i,0x151f));
+        d->nodes[255].next=0;
+        CHECK(Ov002_SlotHasEffect(side,i,0x151e)==(kind<6));
+    }
+    memset(d,0,sizeof *d);
+}
+
 static void check_queries(int side)
 {
     Ov002Duel *d = &data_ov002_022cf16c;
@@ -350,6 +401,8 @@ int main(void)
     check_keys();
     check_selection(0);
     check_selection(1);
+    check_record_boundaries(0);
+    check_record_boundaries(1);
     check_queries(0);
     check_queries(1);
     check_reactions(0);
