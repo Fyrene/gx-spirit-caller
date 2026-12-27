@@ -777,8 +777,6 @@ overlay002	0x022862cc	func_ov002_022862cc	2	parameters	other-error	member
 overlay002	0x022864d0	func_ov002_022864d0	1	original	conversion	conversion
 overlay002	0x02288aa0	func_ov002_02288aa0	3	trigger-pointer+trigger-pointer	sign	sign
 overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
-overlay002	0x0228c1d0	func_ov002_0228c1d0	1	original	type	identifier
-overlay002	0x0228c330	func_ov002_0228c330	1	original	type	type
 overlay002	0x0228c3d4	func_ov002_0228c3d4	1	original	storage	storage
 overlay002	0x0228c460	func_ov002_0228c460	1	original	storage	storage
 overlay002	0x0228c9bc	func_ov002_0228c9bc	1	original	identifier	identifier

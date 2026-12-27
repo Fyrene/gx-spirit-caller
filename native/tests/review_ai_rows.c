@@ -19,7 +19,21 @@ _Static_assert(offsetof(Ov002Player,slots[5])==0x94,"back row");
 _Static_assert(offsetof(Ov002Slot,active)==8 && offsetof(Ov002Slot,flags)==16,"packed state");
 
 /* Record every outgoing table probe. Only the test controls where to stop. */
-static const PcAiEntry *path[276];
+#include "records.h"
+#include "links/reply.h"
+#include "list_owner.h"
+#include "replies/tests.h"
+extern unsigned short data_ov002_022c863e[61],data_ov002_022c8610[23];
+static PcAiCard *context;
+static PcAiEntry prefix[61];
+static int temporary;
+static unsigned fingerprint(const void *src,int bytes){
+    const unsigned char *p=src;
+    unsigned h=2166136261u;
+    while(bytes--)h=(h^*p++)*16777619u;
+    return h;
+}
+static const PcAiEntry *path[61+202+276];
 static int n,side,stop,visits,bad,phase;
 static int visit(int p,const PcAiEntry *entry){
     if(p!=side || visits>=n || entry!=path[visits])bad=1;
@@ -27,7 +41,12 @@ static int visit(int p,const PcAiEntry *entry){
 }
 int func_ov002_02297158(int p,const PcAiEntry *entry){return visit(p,entry);}
 int func_ov002_0228bcd0(int p,const PcAiEntry *entry,PcAiCard *other){
-    if(other)bad=1;
+    if(other!=context)bad=1;
+    int j=visits-temporary;
+    if(j>=0 && j<61 && visits<n && path[visits]==prefix+j){
+        if(!entry || entry->card!=prefix[j].card || entry->function!=prefix[j].function)bad=1;
+        return visit(p,prefix+j);
+    }
     return visit(p,entry);
 }
 static int stage(int p,int k){
@@ -114,12 +133,52 @@ static int rows(void){
     printf("%d AI field checks\n",trials);
     return 0;
 }
+static int replies(void){
+    CHECK(duel_records_load("duel-records.bin"));
+    CHECK(fingerprint(data_ov002_022c8610,46)==0x8ad4a9f2);
+    CHECK(fingerprint(data_ov002_022c863e,122)==0xb53cf8d9);
+    int trials=0;
+    for(side=0;side<2;side++)for(int state=0;state<5;state++)
+    for(int branch=0;branch<6;branch++){
+        PcAiCard card={.id=branch==4?0x13f9:branch==3?4507:0x1316,.side=side,.flag14=branch==5};
+        context=branch?&card:NULL;
+        n=0;
+        if(branch>=2)for(int j=0;j<93;j++)path[n++]=data_ov002_022c86b8+j;
+        PcReactions *r=&data_ov002_022ce288.reactions;
+        r->kind[0]=state?0x10+state:0x12;
+        r->count=state!=0;
+        temporary=n;
+        if(branch!=2){
+            int count=state==4?23:state>=2?61:0;
+            for(int j=0;j<count;j++){
+                prefix[j].card=state==4?data_ov002_022c8610[j]:data_ov002_022c863e[j];
+                prefix[j].function=state==4?test_func_ov002_02289dfc:test_func_ov002_02288aa0;
+                path[n++]=prefix+j;
+            }
+            for(int j=0;j<202;j++)path[n++]=data_ov002_022c89a0+j;
+            if(!branch)for(int j=0;j<276;j++){
+                if(Card_IsMonster(data_ov002_022c9ad0[j].card))path[n++]=data_ov002_022c9ad0+j;
+            }
+        }
+        for(stop=-1;stop<n;stop++){
+            visits=0;
+            data_ov002_022cd524[0]=1-side;
+            data_ov002_022cd524[1]=0x12345678;
+            int result=branch<2?func_ov002_0228c1d0(side,context):func_ov002_0228c330(side,context);
+            CHECK(!bad && result==(stop>=0) && visits==(stop<0?n:stop+1));
+            CHECK(data_ov002_022cd524[0]==side && data_ov002_022cd524[1]==0x12345678);
+            trials++;
+        }
+    }
+    printf("%d reply checks\n",trials);
+    return 0;
+}
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
-    CHECK(!tables() && !rows());
+    CHECK(!tables() && !rows() && !replies());
     CardData_Free();
 }
