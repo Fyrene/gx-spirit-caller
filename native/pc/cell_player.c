@@ -7,6 +7,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* EUR NNS_G2dInitAnimCtrl and its zeroed callback state. */
+void NNS_G2dInitAnimCtrl(AnimationControl *control) {
+    *control = (AnimationControl){.active = 1, .speed = 4096};
+}
+
 /* Use the actual controller types, not the ARM offset-based CellAnimation
  * getters. Seg and Obj carry native pointers. Frame records stay eight bytes
  * and their element offsets are resolved against the enclosing NANR. */

@@ -10,6 +10,8 @@ int Ov008_RunPackShopScene(void);
 int pc_password_resources(void);
 void pc_discard_password(void);
 int Ov009_RunPasswordScene(void);
+int Ov020_RunQuizScene(void);
+void pc_discard_quiz(void);
 int Ov006_RunDeckEditScene(void);
 void pc_reset_deck_editor(void);
 void pc_discard_deck_editor(void);

@@ -1134,11 +1134,17 @@ parcourt les 261 questions et leurs réponses, calcule la longueur après
 substitution des noms puis vérifie la longueur écrite (7469 textes).
 Le test de sauvegarde `tests/backup_roundtrip.sh` vérifie séparément
 la mémoire des questions et des scores, y compris après reprise sur
-une copie plus ancienne. Ces tests ne jouent pas les dix manches.
-L’entrée de scène compile dans l’archive. La liaison des étapes attend
-encore ov020_quiz.c. À vérifier sur DS pour le temps écoulé, le résultat
-et l’historique, car le C reconstruit indexe deux fois les réponses
-avec 0xffff en cas d’expiration.
+une copie plus ancienne.
+
+Le test isolé pose la demande de scénario 9 à la sortie de l’Académie.
+Il passe par Scene_LeaveAcademy, l’entrée 29 (mode 44), les dix questions
+puis le retour au mode 8 avec mise à jour des deux compteurs.
+Sous Linux et Wine, avec A toutes les 12 trames, le résultat est 1/10
+à la trame 5135. Sans entrée au deuxième passage, il est 0/10 à 11334.
+Le C reconstruit utilise 0xffff comme indice en cas d’expiration. Le
+port suit le traitement des marques à l’écran et compte la question
+comme non réussie. À vérifier sur DS, ainsi que les images et le
+déclenchement naturel dans la campagne.
 
 
 Mots de passe des cartes

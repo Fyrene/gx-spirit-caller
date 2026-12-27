@@ -458,5 +458,8 @@ quiz_units := quiz/storage quiz/Ov020_MakeQuizPath quiz/Ov020_LoadQuizIndex quiz
 quiz_units += Ov020_HsvToRgb555 Ov020_Rgb555ToHsv Ov020_RotateHues Ov020_RunQuizCheckScene
 quiz_units += GameText_GetCardType GameText_GetCardAttribute
 quiz_units += quiz/Ov020_RunQuizScene
+quiz_units += func_0201a32c
+vpath gOv020_%.c ../src/overlay020
+quiz_units += quiz/ov020_quiz gOv020_QuizSteps gOv020_AnimationCounts gOv020_WrongAnswerTexts
 main_pc += $(quiz_units)
-$(call creation_objects,$(quiz_units)): CPPFLAGS += -include pc/list/game/ov005_local.h
+$(call creation_objects,$(quiz_units)): CPPFLAGS += -include pc/list/game/ov005_local.h -include pc/display_regs.h

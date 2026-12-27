@@ -10,6 +10,7 @@
 extern void SysWork_ClearField0x810(void);
 
 extern int data_02102aa0;
+extern void func_0201a32c(int score);
 extern int Scene_LeaveMapOrRoom(void);
 extern int Scene_LeaveAcademy(void);
 extern int Duelist_ChooseDeck(int, int);
@@ -179,6 +180,10 @@ static int dispatch_mode(void) {
         Scene_SetFunction(Ov009_RunPasswordScene);
         return 0;
     }
+    if (mode == 44) {
+        Scene_SetFunction(Ov020_RunQuizScene);
+        return 0;
+    }
     if (mode == 48) {
         pc_reset_closet();
         Scene_SetFunction(Ov017_RunClosetScene);
@@ -340,6 +345,10 @@ int pc_finish_map_exit(void) {
             set_mode(Scene_Pop() - 1);
     } else if (mode == 10 || mode == 16 || mode == 18 || mode == 20 || mode == 24) {
         pc_geometry_release();
+        set_mode(Scene_Pop() - 1);
+    } else if (mode == 44) {
+        /* Scene_Run case 44 updates both counters before restoring the caller. */
+        func_0201a32c(gSharedState.result);
         set_mode(Scene_Pop() - 1);
     } else if (mode == 26 || mode == 30 || mode == 48 || mode == 50) {
         set_mode(Scene_Pop() - 1);
