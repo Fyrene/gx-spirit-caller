@@ -844,3 +844,15 @@ remain. This establishes body identity within the native context.
   Compare to EUR C branch conditions and queue words. This tests the
   wrappers and their live providers without claiming all costs, chained
   flips or a new DS replay.
+
+### Spell immunity
+
+- immunity: review-immunity checks 166560 cases on each target.
+  The ARM load at 021c1b00 uses CE288+5c4. Literals 022cf1a4 and
+  022cf1ac correspond to slot offsets 8 and 16 with player stride
+  0868. Assert those fields and check all low seven flag bits,
+  the field spell alias, inactive and blocked cases, two linked
+  sources (types 5..12), both owners and global versus one-sided
+  protection on card 1636 with and without bit 10. The two
+  021b3240 calls and active-card providers are live. ARM inspection
+  and EUR C conditions are the reference, not a recorded DS match.

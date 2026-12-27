@@ -142,7 +142,6 @@ overlay002	0x021ecd6c	Ov002_FitsSlotMaskOfDispel	1	original	pointer-width	pointe
 overlay002	0x021ecf60	Ov002_FitsSlotShadowOfEyes	1	original	pointer-width	pointer-width
 overlay002	0x021c8e38	Ov002_GetSlotAttributeWithPriority	1	original	pointer-width	pointer-width
 overlay002	0x021c10e8	Ov002_GetSlotController	1	original	identifier	identifier
-overlay002	0x021c1ad0	Ov002_GetSpellImmunityMask	1	original	storage	storage
 overlay002	0x0225a874	Ov002_HaveBattleParticipantsChanged	1	original	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
 overlay002	0x0224fe84	Ov002_ListCardsForARivalAppears	2	unused	pointer-width	pointer-width
