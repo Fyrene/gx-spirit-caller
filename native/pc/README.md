@@ -113,10 +113,38 @@ de la boutique. Il charge également les noms et descriptions des
 et vérifie la commande, l’annulation, le total de 450 DP et le tirage
 de trois boosters sur deux lignes. Il utilise un inventaire de test en
 mémoire et contrôle les exemplaires 32 et 33 ainsi que la dernière
-carte de chaque booster. Il ne valide ni le paiement ni le crédit de
-la collection. Dans le parcours normal, la scène 24 s’arrête encore
-au tick 5 752 à l’entrée de la boutique.
-La comparaison DS du lendemain reste à faire.
+carte de chaque booster.
+
+### Acheter, annuler et recharger
+
+Pour la boutique, utiliser **GXS3** comme troisième fichier du jeu
+à la place de pc-scripts.bin. Les fichiers GXS2 antérieurs restent
+lisibles et s'arrêtent explicitement avant la boutique. Dans la fenêtre
+Windows, Z sélectionne une copie, S paie (X de la DS), Z ouvre le
+booster et X revient en arrière (B de la DS).
+
+Pour le test, depuis native, ROM est un chemin absolu et essai/host.bin
+la sauvegarde de fin du premier duel, obtenue avec --home. Préparer
+un répertoire neuf en gardant les anciens fichiers intacts.
+
+```sh
+make -j3 -f tests/title.mk title-run duel-windows
+mkdir build/achat
+python3 -B script_pack.py "$ROM" --shop build/achat/pc-scripts.bin
+cd build/achat
+ln -s ../direct ../duel-records.bin ../sfx.bin .
+python3 -B ../../tests/shop_campaign.py "$ROM" parcours ../essai/host.bin
+```
+
+Les 10 500 entrées passent par l'Académie puis la boutique à 5 752.
+Le paiement débite 150 DP, l'ouverture ajoute cinq cartes distinctes,
+le stock passe de 50 à 49 et la seconde visite revient au dortoir
+à 9 006 via la carte. Les deux blocs de la génération suivante sont
+identiques et les deux rechargements croisés retrouvent 363 DP et la
+même collection. Le parcours d'annulation de 7 450 entrées conserve
+la sauvegarde initiale. Le test active GX_TEST_INVENTORY dans title-run
+pour lire les compteurs sans modifier le joueur.
+La comparaison avec la DS du lendemain et de la boutique reste à faire.
 
 Le comparateur accepte aussi title et skip. Les deux exécutables lisent
 les mêmes entrées de compare.py. L'entrée en scène est à -7, la première
@@ -987,7 +1015,7 @@ Le format GXS3 occupe 271 476 octets, CRC 620042b0, avec 5 768 références
 et 348 parties. Chaque processus garde son format pour préserver les
 pointeurs actifs. Les tests chargent et libèrent les quatre scripts,
 exercent les neuf modèles avec Object3d et décodent sept géométries.
-La scène et ses animations complètes ne sont pas encore validées.
+Le parcours d'achat ci-dessus vérifie l'ouverture. La fidélité visuelle reste à mesurer.
 
 Les tests isolés exercent les trois types de duel, le titre de manche
 (114 mises à jour quand il apparaît), le début (104) et les quatre

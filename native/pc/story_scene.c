@@ -1,4 +1,6 @@
 #include "story_scene.h"
+#include "script_lifecycle.h"
+#include "geometry_buffer.h"
 #include "janken/entry.h"
 #include "game/ov011_core.h"
 #include <stdio.h>
@@ -132,6 +134,15 @@ static int dispatch_mode(void) {
     }
     if (mode == 8) {
         Scene_SetFunction(Ov013_RunAcademyScene);
+        return 0;
+    }
+    if (mode == 24) {
+        if (!duel_script_header(PC_SHOP_BACKGROUND)) {
+            fprintf(stderr, "Pack shop requires EUR GXS3 resources (script_pack.py --shop)\n");
+            return -1;
+        }
+        pc_geometry_begin();
+        Scene_SetFunction(Ov008_RunPackShopScene);
         return 0;
     }
     if (mode == 42) {
@@ -273,12 +284,15 @@ int pc_read_map_exit(const unsigned char *bytes, size_t length) {
     return 1;
 }
 
-/* Scene_Run cases 4, 6 and 8. Story handlers run before the menu return. */
+/* Scene_Run cases 4, 6, 8 and 24. Story handlers run before the menu return. */
 int pc_finish_map_exit(void) {
     int mode = pc_scene_mode();
     if (mode == 8) {
         if (Scene_LeaveAcademy())
             set_mode(Scene_Pop() - 1);
+    } else if (mode == 24) {
+        pc_geometry_release();
+        set_mode(Scene_Pop() - 1);
     } else if (mode == 4 || mode == 6) {
         Scene_LeaveMapOrRoom();
     } else {

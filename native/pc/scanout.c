@@ -133,7 +133,9 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
     }
     return 1;
 }
-static int objects(Pixel *line, unsigned display, int y, int engine) {
+/* Rasterize OBJ windows first. Both passes use the same transformed
+ * texel coordinates; transparent indices do not contribute coverage. */
+static int objects(Pixel *line, unsigned display, int y, int engine, Byte *coverage) {
     if (!engine && pc_fg_background())
         return 1;
     static const Byte shapes[3][4][2] = {{{8, 8}, {16, 16}, {32, 32}, {64, 64}},
@@ -151,7 +153,10 @@ static int objects(Pixel *line, unsigned display, int y, int engine) {
         int row = (y - (int)a) & 255;
         if (row >= h * scale)
             continue;
-        if (a & 2048)
+        unsigned mode = (a >> 10) & 3;
+        if ((mode == 2) != (coverage != NULL))
+            continue;
+        if (mode == 3)
             return 0;
         const Byte *m = oam + 32 * ((b >> 9) & 31) + 6;
         for (int col = 0; col < w * scale; col++) {
@@ -177,6 +182,10 @@ static int objects(Pixel *line, unsigned display, int y, int engine) {
             int color = ink(host_obj_tiles[engine] + (tile & (engine ? 0x1ffff : 0x3ffff)), u, v, wide);
             if (!color)
                 continue;
+            if (coverage) {
+                coverage[x] = 1;
+                continue;
+            }
             const Byte *pal = host_palette + 512 + engine * 1024;
             if (wide && (display >> 31))
                 pal = extended_obj[engine] + 512 * (c >> 12);
@@ -204,13 +213,13 @@ static int inside(const Byte *bounds, int value) {
     int first = bounds[1], last = bounds[0];
     return first <= last ? value >= first && value < last : value >= first || value < last;
 }
-static Byte window_mask(const Byte *io, unsigned display, int x, int y) {
-    if (!(display & 0x6000))
+static Byte window_mask(const Byte *io, unsigned display, int x, int y, int covered) {
+    if (!(display & 0xe000))
         return 63;
     for (unsigned w = 0; w < 2; w++)
         if ((display & (0x2000u << w)) && inside(io + 0x40 + 2 * w, x) && inside(io + 0x44 + 2 * w, y))
             return io[0x48 + w] & 63;
-    return io[0x4a] & 63;
+    return io[covered ? 0x4b : 0x4a] & 63;
 }
 static unsigned master(unsigned rgb, unsigned control) {
     unsigned mode = control >> 14, amount = control & 31;
@@ -235,16 +244,17 @@ static int scan(PcScreen *out, PcSurface *geometry) {
     unsigned display = word(io);
     if ((display & 7) != 0 && (display & 7) != 3 && (display & 7) != 5)
         return 0;
-    if (display & 0x8000) /* OBJ window needs its own coverage pass. */
-        return 0;
     for (int y = 0; y < 192; y++) {
         Pixel line[256];
+        Byte coverage[256] = {0};
+        if ((display & 0x9000) == 0x9000 && !objects(NULL, display, y, engine, coverage))
+            return 0;
         for (int x = 0; x < 256; x++)
             line[x] = (Pixel){.top = half(host_palette + engine * 1024) & 32767,
                               .rank = 255,
                               .behind = 255,
                               .layer = 5,
-                              .mask = window_mask(io, display, x, y)};
+                              .mask = window_mask(io, display, x, y, coverage[x])};
         for (int layer = 3; layer >= 0; layer--) {
             if (!(display & (256u << layer)))
                 continue;
@@ -257,7 +267,7 @@ static int scan(PcScreen *out, PcSurface *geometry) {
             } else if (!bg(line, io, display, layer, y))
                 return 0;
         }
-        if ((display & 4096) && !objects(line, display, y, engine))
+        if ((display & 4096) && !objects(line, display, y, engine, NULL))
             return 0;
         for (int x = 0; x < 256; x++) {
             unsigned rgb = master(blend(line + x, io), half(io + 0x6c));

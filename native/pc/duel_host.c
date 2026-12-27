@@ -184,7 +184,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
             return 0;
         }
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
-            current == Ov013_RunAcademyScene) {
+            current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene) {
             if (current() && !pc_finish_map_exit()) {
                 fprintf(stderr, "Unsupported map exit %d, choice %d\n",
                         gSharedState.result, gSharedState.choice);
@@ -206,7 +206,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
     const PcGeometryFrame *frame = pc_geometry_front();
     PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
-    if (!overlay_step)
+    if (!overlay_step && !(pc_current_scene() == Ov008_RunPackShopScene && frame))
         memset(main_screen, 0, sizeof *main_screen);
     else if (!frame || !pc_render_geometry(main_screen, frame, memory, bad_word))
         return 0;
@@ -255,6 +255,8 @@ int pc_end_duel(void) {
             Ov012_FreeRoom();
         if (pc_current_scene() == Ov013_RunAcademyScene && gSharedState.step >= 1 && gSharedState.step < 4)
             Ov013_FreeAcademy();
+        if (pc_current_scene() == Ov008_RunPackShopScene)
+            pc_geometry_release();
     } else if (pc_result_ready()) {
         Scene_SetFunction(Duel_RunScene);
         int result = pc_current_scene()();

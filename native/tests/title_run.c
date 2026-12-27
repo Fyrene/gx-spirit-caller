@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include "game/ov002_duel.h"
 #include <string.h>
+extern void trace_shop(int tick);
 extern Ov002Duel data_ov002_022cf16c;
 extern unsigned short SysWork_GetDay(void);
 #include <stdlib.h>
@@ -39,10 +40,20 @@ int main(int argc, char **argv) {
     for (int tick = -7; tick < count; ++tick) {
         unsigned pad = 0;
         if (tick >= 0)
-            CHECK(scanf("%u", &pad) == 1 && pad <= 1023);
+            CHECK(scanf("%u", &pad) == 1 && !(pad & ~(1023u | KEY_X | KEY_Y)));
         fprintf(stderr, "tick %d mode %d step %d result %d pc %d\n", tick, pc_scene_mode(),
                 gSharedState.step, gSharedState.result, gOv000_Script.state.pc);
         int mode = pc_scene_mode();
+        if (mode == 24 && (pad || tick % 30 == 0))
+            trace_shop(tick);
+        if (getenv("GX_TEST_INVENTORY") && (mode == 4 || mode == 6 || mode == 8 || mode == 24)
+            && (tick % 100 == 0 || tick == count - 1)) {
+            fprintf(stderr, "inventory %d %u %u %u %u ", tick, gSave.points,
+                    gSave.packs[0].stock, gSave.spentAtTome, gSave.spentElsewhere);
+            for (unsigned i = 0; i < 1460 / 2; i++)
+                fprintf(stderr, "%02x", gSave.cardCounts[i]);
+            fputc('\n', stderr);
+        }
         if (mode == 6 && SysWork_GetDay() != previous_day) {
             previous_day = SysWork_GetDay();
             fprintf(stderr, "calendar %d day %d time %d pack %u/%u CRC %08x\n",

@@ -59,8 +59,39 @@ static int check_display_layers(void) {
     CHECK(upper.pixel[2][5].rgb555 == 128 && upper.pixel[2][6].rgb555 == 16);
     CHECK(upper.pixel[3][0].rgb555 == 128 && upper.pixel[1][252].rgb555 == 16);
     CHECK(lower.pixel[0][0] == 32767 && lower.pixel[191][255] == 32767);
+    /* WIN0 takes precedence, OBJ window texels reveal a normal sprite.
+     * Index zero stays transparent at either mapping boundary. */
+    extern unsigned char host_oam[2048], host_obj_tiles[2][0x40000];
+    unsigned char oam_copy[2048], tile_copy[2][160];
+    memcpy(oam_copy, host_oam, sizeof oam_copy);
+    memset(host_io, 0, sizeof saved);
+    memset(host_palette, 0, sizeof colors);
+    memset(host_oam, 0, sizeof oam_copy);
+    for (int e = 0; e < 2; e++) {
+        unsigned char *io = host_io + 4096 * e;
+        unsigned char *oam = host_oam + 1024 * e;
+        unsigned char *tiles = host_obj_tiles[e];
+        memcpy(tile_copy[e], tiles, 160);
+        memset(tiles, 0, 160);
+        for (int i = 2; i < 128; i++) oam[8*i+1] = 2;
+        io[0] = 16;
+        io[1] = 0xb0;
+        io[2] = e ? 32 : 0;
+        io[0x40] = io[0x44] = 1;
+        io[0x4b] = 16;
+        oam[1] = 8;
+        oam[4] = 1;
+        tiles[e ? 128 : 32] = 0x11;
+        tiles[0] = tiles[1] = 0x22;
+        host_palette[e*1024+516] = 9 + e;
+    }
+    CHECK(pc_scan_main(&upper) && pc_scan_sub(&lower));
+    CHECK(!upper.pixel[0][0].rgb555 && upper.pixel[0][1].rgb555 == 9 && !upper.pixel[0][2].rgb555);
+    CHECK(!lower.pixel[0][0] && lower.pixel[0][1] == 10 && !lower.pixel[0][2]);
+    memcpy(host_oam, oam_copy, sizeof oam_copy);
+    for (int i = 0; i < 2; i++) memcpy(host_obj_tiles[i], tile_copy[i], 160);
     memcpy(host_io, saved, sizeof saved);
     memcpy(host_palette, colors, sizeof colors);
-    puts("WIN0/WIN1 overlap, wrap, exclusive edges and independent master brightness OK");
+    puts("WIN0/WIN1/OBJ overlap, 32/128 byte OBJ windows and independent brightness OK");
     return 0;
 }

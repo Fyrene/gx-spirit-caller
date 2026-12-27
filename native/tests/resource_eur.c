@@ -730,10 +730,14 @@ static int check_commands(void) {
 }
 static int check_shop_slots(void) {
     int before = duel_live_bytes(0);
+    int sprites = duel_live_bytes(1);
+    SpriteList_Create(ENGINE_MAIN | ENGINE_SUB);
+    int allocated = duel_live_bytes(1);
     CHECK(ScriptPlayer_Init() && ScriptPlayer_SetOption(0, 1));
     CHECK(ScriptPlayer_SetObjectLimit(3, 8));
     PcScriptSlot *bg = Script_Open(duel_script_header(PC_SHOP_BACKGROUND));
     CHECK(bg && bg->count == 4 && Script_Start(bg));
+    CHECK(allocated > sprites && duel_live_bytes(1) == allocated);
     const unsigned views[] = {PC_SHOP_PACK, PC_SHOP_CARD, PC_SHOP_OPENING, PC_SHOP_PACK};
     for (unsigned i = 0; i < sizeof views / sizeof *views; i++) {
         unsigned n;
@@ -750,6 +754,7 @@ static int check_shop_slots(void) {
     }
     CHECK(Script_Close(bg) && !data_02194340.users && ScriptPlayer_Finish());
     CHECK(duel_live_bytes(0) == before);
+    CHECK(duel_live_bytes(1) == sprites);
     puts("EUR shop background, pack, card, opening, slot reuse and release OK");
     return 0;
 }

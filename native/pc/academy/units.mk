@@ -1,5 +1,5 @@
 # Overlay 13 shares its scene, window and script state with the other overlays.
-academy_scene := Ov013_FinishAcademy Ov013_FreeAcademy Ov013_GetPageCount Ov013_GetPlacePicture
+academy_scene := Ov013_FinishAcademy academy/Ov013_FreeAcademy Ov013_GetPageCount Ov013_GetPlacePicture
 academy_scene += Ov013_GoToPlace Ov013_LoadNewBackground Ov013_OnVBlank Ov013_RunAcademyScene
 academy_scene += Ov013_ScrollBackgrounds Ov013_StartAcademy Ov013_StartPlaceScript
 academy_scene += func_ov013_021c9ff8 gOv013_AcademySteps gOv013_LineBreak

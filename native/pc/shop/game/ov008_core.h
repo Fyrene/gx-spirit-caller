@@ -13,7 +13,13 @@
 #define GAME_OV008_CORE_H_
 
 #include "game/scene2d.h"
-#include "script_player.h"
+#include "script_lifecycle.h"
+#include "cell_set.h"
+#include <stdlib.h>
+enum { OBJECT_3D = 3, VALUE_FLAGS = 0, VALUE_PICTURE = 2 };
+extern int Script_SetPath(int index, void *path);
+extern void ScriptObject_SetValue(void *object, int index, int value);
+extern void func_0207fce8(CellAnimation *sprite);
 #include "display_regs.h"
 #include "shop/catalog.h"
 extern int Script_SetSharedValue(unsigned index, unsigned value);
@@ -188,11 +194,6 @@ extern PackInfo *gOv008_InfoPointer;    /* always &gOv008_Info; most of the code
 #define PATH_PICTURE 0x29           /* the number of PackInfo.path for the scripts */
 #define TEXT_PERCENT_COLLECTED 0x1c8        /* "%d%% collected" */
 
-/* The scripts of the upper screen, in main. */
-extern u32 data_020f84e0[];         /* a card */
-extern u32 data_020f85d0[];         /* the background */
-extern u32 data_020f8700[];         /* a pack */
-extern u32 data_020f87d8[];         /* a pack that opens and its cards */
 /* The first value that all scripts share. */
 #define SHARED_FLAGS 0
 enum { SHARED_FLAG_END = 1, SHARED_FLAG_OPENING = 2 };

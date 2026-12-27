@@ -57,6 +57,21 @@ void SpriteList_Create(int flags) {
             SpriteList_Init(i + 1);
         }
 }
+/* Script option zero takes ownership of both OAM lists. Ov008 already
+ * allocated them before opening its background. Only an empty live list
+ * can be handed over, and the script teardown frees it once. */
+void pc_take_sprite_list(int engine) {
+    if (engine != 1 && engine != 2)
+        abort();
+    SpritePool *p = data_02103d6c[engine - 1];
+    if (!p) {
+        SpriteList_Create(engine);
+        return;
+    }
+    if (duel_block_length(p) != sizeof *p || p->kind != engine || p->head)
+        abort();
+    SpriteList_Init(engine);
+}
 void SpriteList_Free(int which) {
     if (which != 1 && which != 2)
         return;

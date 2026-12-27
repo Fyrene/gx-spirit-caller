@@ -31,8 +31,8 @@ int func_020285bc(int count) {
         Layer_SetSpriteMapping(4, 2);
         Layer_SetSpriteMapping(9, 2);
         func_0201e7e0();
-        SpriteList_Create(1);
-        SpriteList_Create(2);
+        pc_take_sprite_list(1);
+        pc_take_sprite_list(2);
     }
     return 1;
 }
