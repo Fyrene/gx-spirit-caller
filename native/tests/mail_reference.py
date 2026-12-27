@@ -9,7 +9,8 @@ from compare import START, reference
 
 
 def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False,
-            deck_save=False, menus=False, deck_play=False, password=False, password_save=False):
+            deck_save=False, menus=False, deck_play=False, password=False, password_save=False,
+            story=False):
     deck = deck or deck_save
     password = password or password_save
     raw = source.read_bytes()
@@ -140,6 +141,12 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
                           word(keypad+52), word(keypad+56), word(display), word(display+4))
             row = (t, word(0x1040e4), mode, *values, word(0x1059ac),
                    word(0x1067aa) & 65535, word(0x1067ac) & 65535)
+        if story:
+            # SystemWork at EUR 02104f58. Signed place, time, chapter and part.
+            work = 0x104f58
+            place = ctypes.c_int8.from_address(ram+work+0x8d6).value
+            row = (t, word(0x1040e4), mode, step, (word(work+0x8d0) >> 16) & 255,
+                   place, word(work+0x91c), word(work+0x920))
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)
         rows.append(row)
@@ -163,6 +170,10 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if story:
+        if source.read_bytes() != raw or not {4, 6} <= seen:
+            raise ValueError('expected map and room with untouched input')
+        return
     if password:
         if password_save:
             if source.read_bytes()!=raw or 32 not in seen or rows[-1][2]!=6:
@@ -207,10 +218,11 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 if __name__ == "__main__":
     if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"],
                             ["--deck-save"], ["--card-menus"], ["--deck-play"], ["--password"],
-                            ["--password-save"]):
+                            ["--password-save"], ["--story"]):
         raise ValueError("unknown capture mode")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
             closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv,
             menus="--card-menus" in sys.argv, deck_play="--deck-play" in sys.argv,
+            story="--story" in sys.argv,
             password="--password" in sys.argv, password_save="--password-save" in sys.argv)

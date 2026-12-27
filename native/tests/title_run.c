@@ -22,6 +22,9 @@ extern void trace_deck(int tick);
 extern void trace_card_menus(int tick, int mode);
 extern Ov002Duel data_ov002_022cf16c;
 extern unsigned short SysWork_GetDay(void);
+extern int SysWork_GetPlace(void);
+extern int Story_GetChapter(void);
+extern int Story_GetPart(void);
 #include <stdlib.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"title line %d failed: %s\n",__LINE__,#x);return 1; } } while (0)
 int main(int argc, char **argv) {
@@ -86,6 +89,16 @@ int main(int argc, char **argv) {
         unsigned stage = pc_duel_stage();
         if (mode == 4 && (pad || !gSharedState.step || tick % 30 == 0)) {
             MapWork *m = &gOv011_Map;
+            if (getenv("GX_TEST_SCHEDULE") && gSharedState.step == 2) {
+                fprintf(stderr, "schedule %d time %u place %d level %u chapter %d/%d occupants",
+                        tick, SysWork_GetTime(), SysWork_GetPlace(), (unsigned)gSave.level,
+                        Story_GetChapter(), Story_GetPart());
+                for (int place = PLACE_DUEL_ACADEMY; place <= PLACE_DRIED_WELL; ++place) {
+                    int id = Ov011_GetDuelistInPlace(place);
+                    if (id) fprintf(stderr, " %d=%d", place, id);
+                }
+                fputc('\n', stderr);
+            }
             fprintf(stderr, "map %d frame %u pad %u view %d area %u player %u spot %u phase %u step %u pos %d/%d target %d/%d goal %u signal %u slot %d rng %016llx chapter %u/%u\n",
                     tick, (unsigned)gSharedState.frame, pad, m->view, m->area, m->playerArea,
                     m->spot, m->phase, m->step, m->playerX, m->playerY, m->targetX, m->targetY,

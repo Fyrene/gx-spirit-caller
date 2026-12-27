@@ -1139,6 +1139,29 @@ argument. Depuis la sortie préparée de l’Académie, Linux et Wine reviennent
 intactes. Le chapitre entier et le rendu EUR restent à vérifier.
 
 
+Phare du chapitre 3
+
+Depuis le répertoire des ressources GXS6 avec `direct/`, lancer
+`python3 "$NATIVE/tests/lighthouse.py" "$ROM" "$COPIE" phare`. La copie
+est la deuxième génération après le paiement de 500 DP pour 4012.
+Depuis `native`, lancer ensuite
+
+```sh
+python3 -B tests/mail_reference.py "$ROM" "$COPIE" "$PHARE/input" "$PHARE/eur" --story
+python3 -B tests/lighthouse.py --compare "$COPIE" "$PHARE" "$PHARE/eur"
+```
+
+Les déplacements font avancer le temps de 88 à 206. À 4500 le radar
+signale le duelliste 4 au phare. Le jeu déclenche CH03_2_0 et avance
+à 3/3. Linux et Wine reviennent au dortoir à 5756 comme la DS, écrivent
+la même troisième génération et relisent les deux copies. Sur 294 relevés
+de carte (mode, étape, heure, lieu, chapitre, partie), seul le premier à
+600 diffère. Six octets sur 6924 diffèrent de la DS. À 0x614 le personnage
+65 est dans l’ouest sur PC et absent sur DS, le total à 0x904 est de 10
+contre 9. Le pointeur temporaire à 0x81c est nul sur PC. Aucune vérification
+des pixels sur ce trajet. Le niveau scolaire est encore 1.
+
+
 Défaite de scénario
 
 La commande 7 est présente dans 16 scripts EUR. La scène 36 réutilise
