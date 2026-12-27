@@ -1128,6 +1128,12 @@ la sauvegarde EUR du premier essai.
 
 Mots de passe des cartes
 
+
+Pour inclure les deux scripts d’affichage du clavier et de la carte dans
+un nouveau fichier de données privé, lancer depuis `native` la commande
+`python3 -B script_pack.py "$ROM" --password build/essai/pc-scripts.bin`
+après création de `build/essai`. Ce format GXS5 ajoute sept parties aux
+scripts GXS4. Le lecteur accepte toujours les formats GXS2 à GXS4.
 Depuis `native`, après la préparation des ressources, utiliser
 `make -f tests/title.mk password-test ROM="$ROM"` avec les mêmes
 variables de compilation que pour `deck-test`. Ce test en mémoire

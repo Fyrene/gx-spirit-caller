@@ -10,8 +10,19 @@
 
 /* Keep the original pack readable. A process binds one verified layout:
  * live game objects retain pointers into this storage. */
-enum { base_bytes = 267596, shop_bytes = 271476, card_bytes = 306824,
-       max_commands = 196012, max_edges = 6832, max_parts = 723 };
+enum { max_bytes = 307448, max_commands = 196492, max_edges = 6838, max_parts = 730 };
+typedef struct {
+    char magic[5];
+    unsigned bytes, commands, edges, scripts, parts;
+    uint32_t crc;
+} ScriptLayout;
+
+static const ScriptLayout layouts[] = {
+    {"GXS2",267596,173664,5694,PC_SHOP_CARD,336,0xc5daf689u},
+    {"GXS3",271476,176528,5768,PC_CARD_LIST,348,0x620042b0u},
+    {"GXS4",306824,196012,6832,PC_PASSWORD_CARD,723,0xedbd223bu},
+    {"GXS5",max_bytes,max_commands,max_edges,PC_SCRIPT_COUNT,max_parts,0x2c312a2du}
+};
 static size_t stream_size;
 static unsigned edge_count, script_count;
 static _Alignas(16) unsigned char duel_commands[max_commands];
@@ -42,14 +53,13 @@ static unsigned next(const unsigned char **p) {
     return n;
 }
 
-static int unpack(const unsigned char *buf, size_t bytes) {
-    int cards = bytes == card_bytes, shop = bytes == shop_bytes;
-    stream_size = cards ? max_commands : shop ? 176528 : 173664;
-    edge_count = cards ? max_edges : shop ? 5768 : 5694;
-    script_count = cards ? PC_SCRIPT_COUNT : shop ? PC_CARD_LIST : PC_SHOP_CARD;
-    unsigned part_count = cards ? max_parts : shop ? 348 : 336;
-    const unsigned char *p = buf + 4, *end = buf + bytes;
-    if (memcmp(buf, cards ? "GXS4" : shop ? "GXS3" : "GXS2", 4) ||
+static int unpack(const unsigned char *buf, const ScriptLayout *layout) {
+    stream_size = layout->commands;
+    edge_count = layout->edges;
+    script_count = layout->scripts;
+    unsigned part_count = layout->parts;
+    const unsigned char *p = buf + 4, *end = buf + layout->bytes;
+    if (memcmp(buf, layout->magic, 4) ||
         next(&p) != stream_size || next(&p) != edge_count)
         return 0;
     memcpy(duel_commands, p, stream_size);
@@ -123,9 +133,13 @@ int duel_script_data_load(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f)
         return 0;
-    unsigned char *buf = malloc(card_bytes);
-    size_t bytes = buf ? fread(buf, 1, card_bytes, f) : 0;
-    int ok = (bytes == base_bytes || bytes == shop_bytes || bytes == card_bytes) &&
+    unsigned char *buf = malloc(max_bytes);
+    size_t bytes = buf ? fread(buf, 1, max_bytes, f) : 0;
+    const ScriptLayout *layout = NULL;
+    for (unsigned i = 0; i < sizeof layouts / sizeof *layouts; ++i)
+        if (bytes == layouts[i].bytes)
+            layout = &layouts[i];
+    int ok = layout &&
              fgetc(f) == EOF && !ferror(f) && (!loaded || loaded == bytes);
     fclose(f);
     if (ok) {
@@ -135,10 +149,9 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == (bytes == card_bytes ? 0xedbd223bu :
-                      bytes == shop_bytes ? 0x620042b0u : 0xc5daf689u);
+        ok = ~crc == layout->crc;
         if (ok && !loaded) {
-            ok = unpack(buf, bytes);
+            ok = unpack(buf, layout);
             if (ok)
                 loaded = bytes;
         }
