@@ -20,10 +20,10 @@ def save(keys, shift, room=False):
 
 def route(seq):
     keys = {530: 1, 600: 1, 990: 16, 1020: 1}
-    if seq in (9, 11, 13, 15):
+    if seq in (9, 11, 13, 15, 20, 21, 22):
         del keys[1020]
         keys.update({1006: 16, 1022: 1, 1096: 128, 1125: 1})
-        keys.update(dict.fromkeys(range(1220, 1690 if seq == 9 else 2010, 90), 1))
+        keys.update(dict.fromkeys(range(1220, {9: 1690, 21: 1600}.get(seq, 2010), 90), 1))
     if seq == 9:
         keys.update({1960: 32, 1990: 1})
         for start in (2450, 9950):
@@ -108,10 +108,43 @@ def route(seq):
         keys.update({8700: 2, 9100: 1, 9120: 128, 9140: 128, 9160: 1})
         keys.update(dict.fromkeys(range(9500, 10300, 85), 1))
         save(keys, 14800, True)
+    elif seq == 20:
+        keys.update({2470: 16, 2500: 1, 3850: 2, 4100: 2, 4350: 32, 4400: 1, 4430: 1})
+        keys.update(dict.fromkeys(range(2690, 3130, 72), 1))
+        encounters(keys, [(5100, 27, 64, 96, 64), (10100, 43, 75, 160, 32),
+                          (15123, 32, 69, 144, 16), (20123, 5, 48, 80, 64)])
+        save(keys, -400)
+    elif seq == 21:
+        keys.update({2100: 2, 2230: 64, 2270: 1, 2300: 1, 3260: 1, 3280: 1})
+        keys.update(dict.fromkeys(range(3150, 3170), 160))
+        keys.update(dict.fromkeys(range(3170, 3202), 32))
+        keys.update(dict.fromkeys(range(3540, 6520, 82), 1))
+        save(keys, 18400, True)
+    elif seq == 22:
+        keys[4500] = 2
+        keys.update(dict.fromkeys(range(2160, 4110, 83), 1))
+        travel(keys, 4850, 14)
+        keys.update({11500: 1, 11520: 128, 11540: 128, 11560: 1, 11910: 16,
+                     11926: 16, 11942: 1, 12016: 128, 12045: 1})
+        keys.update(dict.fromkeys(range(12140, 12900, 90), 1))
+        keys.update(dict.fromkeys(range(13100, 16172, 83), 1))
+        keys.update({16420: 128, 16450: 128, 16480: 128, 16510: 1})
+        keys.update(dict.fromkeys(range(16800, 22600, 78), 1))
+        keys.update({22830: 2, 23000: 2, 23200: 2})
+        save(keys, 1300)
+    elif seq == 23:
+        travel(keys, 1300, 7)
+        keys.update({4700: 1, 4720: 128, 4740: 128, 4760: 1, 5110: 16,
+                     5126: 16, 5142: 1, 5216: 128, 5245: 1, 6590: 16, 6620: 1})
+        keys.update(dict.fromkeys(range(5340, 6100, 90), 1))
+        keys.update(dict.fromkeys(range(6810, 7250, 72), 1))
+        keys.update({7970: 2, 8220: 2, 8470: 128, 8520: 1, 8550: 1})
+        encounters(keys, [(9450, 12, 14, 160, 32)])
+        save(keys, 10300)
     else:
         raise ValueError(seq)
     ticks = [24100, 17100, 16700, 18600, 7400, 24400, 27000, 13600,
-             27200, 22400, 11900][seq-9]
+             27200, 22400, 11900, 27000, 8300, 25300, 16300][seq-9]
     return ''.join(f'{keys.get(t, 0)}\n' for t in range(ticks)).encode()
 
 
@@ -130,7 +163,9 @@ def replay(rom, source, folder, seq, verify):
         (0, 4, 1, 172, 9874), (2, 4, 1, 352, 10262), (0, 4, 6, 352, 10262),
         (1, 4, 9, 458, 10436), (0, 5, 1, 458, 10436), (4, 5, 1, 62, 12216),
         (0, 5, 2, 62, 12216), (1, 5, 4, 176, 12368), (4, 6, 1, 504, 13568),
-        (0, 6, 2, 504, 13568), (1, 7, 1, 610, 13712)][seq-9]
+        (0, 6, 2, 504, 13568), (1, 7, 1, 610, 13712),
+        (4, 7, 1, 38, 15504), (0, 8, 1, 38, 15504), (1, 9, 1, 164, 15668),
+        (1, 10, 1, 286, 15828)][seq-9]
     count = pads.count(b'\n')
     if not verify:
         folder.mkdir()
@@ -152,7 +187,7 @@ def replay(rom, source, folder, seq, verify):
     records = tuple(data[32+24*(i-1)] for i in (13, 14, 86, 61, 62))
     expected = (int(seq >= 10), int(seq >= 10), int(seq >= 12), 2*int(seq >= 14), 2*int(seq >= 14))
     if (struct.unpack_from('<II', data, 0x928) != (chapter, part) or
-            struct.unpack_from('<HI8xI', data, 0xa52) != (5 if seq >= 14 else 4, xp, dp) or
+            struct.unpack_from('<HI8xI', data, 0xa52) != (4 + (seq >= 14) + (seq >= 20), xp, dp) or
             records != expected):
         raise ValueError(('wrong chapter, reward or win counters', seq))
     if seq >= 17 and any(data[32+24*(i-1)] != 2 for i in (8, 9)):
@@ -164,6 +199,11 @@ def replay(rom, source, folder, seq, verify):
     if seq == 18 and ('transition 5896 frame 5896 mode 44' not in log or
                       'transition 11361 frame 11361 mode 4' not in log):
         raise ValueError('unexpected exam transition')
+    if seq >= 21 and struct.unpack_from('<I', data, 0xa74)[0] != 1 << 11:
+        raise ValueError('unexpected spirit flags')
+    if seq == 22 and ('campaign 19186 mode 8' not in log or
+                      'transition 22860 frame 22860 mode 4' not in log):
+        raise ValueError('unexpected Academy duel return')
     print(seq, chapter, part, xp, dp, records, 'accelerated outcomes', outcomes)
     return folder/'host.bin'
 
@@ -171,8 +211,8 @@ def replay(rom, source, folder, seq, verify):
 if __name__ == '__main__':
     args = [Path(s).resolve() for s in sys.argv[1:] if s != '--verify']
     rom, source, *folders = args
-    if len(folders) not in (8, 11):
-        raise ValueError('expected ROM, generation eight and eight or eleven output directories')
+    if len(folders) not in (8, 11, 15):
+        raise ValueError('expected ROM, generation eight and 8, 11 or 15 output directories')
     os.environ.update(GX_TEST_BOOT='1', GX_TEST_SCHEDULE='1', GX_TEST_COMMANDS='1', GX_TEST_DECK='1')
     for seq, out in enumerate(folders, 9):
         source = replay(rom, source, out, seq, '--verify' in sys.argv)

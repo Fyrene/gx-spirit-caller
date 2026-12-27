@@ -133,21 +133,30 @@ int pc_start_credits(void) {
 }
 
 
+/* These three script owners can launch a solo duel. Use the same lookup
+ * to install a popped scene and to check the resulting host callback. */
+static SceneStep campaign_scene(int mode) {
+    switch (mode) {
+    case 4: return Ov011_RunMapScene;
+    case 6: return Ov012_RunRoomScene;
+    case 8: return Ov013_RunAcademyScene;
+    default: return NULL;
+    }
+}
+
+int pc_is_campaign_scene(void) {
+    SceneStep expected = campaign_scene(pc_scene_mode());
+    return expected && pc_current_scene() == expected;
+}
+
 /* The main dispatcher owns mode lookup. Refuse unmigrated callbacks. */
 static int dispatch_mode(void) {
     int mode = pc_scene_mode();
     /* EUR data_020c3bc0[4] selects entry 14 of data_020c4204.
      * Scene_Run's case 4 exits through pc_finish_map_exit. */
-    if (mode == 4) {
-        Scene_SetFunction(Ov011_RunMapScene);
-        return 0;
-    }
-    if (mode == 6) {
-        Scene_SetFunction(Ov012_RunRoomScene);
-        return 0;
-    }
-    if (mode == 8) {
-        Scene_SetFunction(Ov013_RunAcademyScene);
+    SceneStep scene = campaign_scene(mode);
+    if (scene) {
+        Scene_SetFunction(scene);
         return 0;
     }
     if (mode == 10 || mode == 12 || mode == 16 || mode == 18 || mode == 20) {

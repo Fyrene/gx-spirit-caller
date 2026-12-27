@@ -1189,6 +1189,14 @@ uniques, 5290 écrans hauts, 5429 bas et 5283 paires concordent.
 Premier écart à 5960. Ce test indépendant ne réécrit pas la sauvegarde
 et ne compare pas les compteurs persistants de la DS.
 
+Ajouter `g20 g21 g22 g23` après `g19` pour poursuivre jusqu’au chapitre 10/1.
+Les six victoires supplémentaires sont accélérées dans le banc uniquement.
+Le jeu reprend le propriétaire du script depuis la pile de scènes. La même
+table vérifie la chambre (6), la carte (4) et l’Académie (8). En g22,
+le duel retourne à l’Académie à 19186, puis la carte revient à 22860.
+Les traces Linux et Wine et les sauvegardes concordent jusqu’au niveau 6,
+286 XP et 15828 DP. La comparaison DS de ces quatre étapes reste à faire.
+
 Événement de nuit du chapitre 3
 
 Après le test de progression ci-dessous, relancer les jours 4 et 5 dans

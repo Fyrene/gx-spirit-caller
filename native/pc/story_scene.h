@@ -52,6 +52,7 @@ void Ov012_FreeRoom(void);
 int pc_read_map_exit(const unsigned char *bytes, size_t length);
 int pc_continue_test(const char *file);
 int pc_scene_mode(void);
+int pc_is_campaign_scene(void);
 int pc_finish_map_exit(void);
 void Scene_RecordCurrent(void);
 void Scene_Push(void);
