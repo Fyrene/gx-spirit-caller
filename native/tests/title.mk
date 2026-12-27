@@ -431,3 +431,15 @@ review-scores: $(OUT)/host/review-scores $(OUT)/win64/review-scores.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-scores.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-scores
+
+gate_inputs := tests/review_gates.c tests/review_gates_eur.c tests/review_stats_eur.c
+gate_deps := $(OV)/Ov002_PassesAttackRestrictions.c $(review_stat_deps)
+$(OUT)/host/review-gates: $(gate_inputs) $(gate_deps) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(gate_inputs) $(OUT)/host/libgxpc.a -lm -o $@
+$(OUT)/win64/review-gates.exe: $(gate_inputs) $(gate_deps) $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(gate_inputs) $(OUT)/win64/libgxpc.a -lm -o $@
+.PHONY: review-gates
+review-gates: $(OUT)/host/review-gates $(OUT)/win64/review-gates.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-gates.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-gates

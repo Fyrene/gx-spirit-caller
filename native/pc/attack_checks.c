@@ -1,10 +1,10 @@
+#include "card_stats.h"
 /* Ov002_PassesAttackRestrictions, retained with typed slot access. */
 #include "duel.h"
 extern int data_ov002_022cd73c[];
 extern int Ov002_GetSlotCardId(int,int);
 extern int Ov002_IsSlotProhibited(int,int);
 extern int Ov002_CountActiveCardsOf(int,int,int);
-extern void Ov002_ComputeCardStats(int,int,int*);
 extern int Ov002_GetSpellImmunityMask(int,int);
 extern int Ov002_GetTrapImmunityMask(int,int);
 extern int func_ov002_021b314c(int,int,int);
@@ -29,7 +29,7 @@ extern int Ov002_CountTributableMonstersExcept(int,int);
 #define FAIL { goto cannot_use; }
 int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
  int id,face,kind,level,attack,m1,m2,other,b1,b2,c2;
- int card[11];
+ _Alignas(16) Ov002CardStats card;
  id=Ov002_GetSlotCardId(a,b);
  const Ov002Player *self = &data_ov002_022cf16c.players[a & 1];
  const Ov002Slot *slot = &self->slots[b];
@@ -47,8 +47,8 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
    }
   }
  }
- Ov002_ComputeCardStats(a,b,card);
- kind=card[1]; level=card[4]; attack=card[5];
+ Ov002_ComputeCardStats(a,b,&card);
+ kind=card.kind; level=card.unk10; attack=card.attack;
  m1=Ov002_GetSpellImmunityMask(a,b); m2=Ov002_GetTrapImmunityMask(a,b);
  if(func_ov002_021b314c(a,b,0x149d)) FAIL;
  if(func_ov002_021b314c(a,b,0x13f3)) FAIL;
@@ -138,7 +138,7 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
   if(c2<=0 && Ov002_CountActiveCardsOf(other,0x1a19,-1)) {
    int i;
    for(i=1;i<=6;i++) {
-    if((card[3]&(1<<i)) && Ov002_CountEnabledCardsWithCounter(other,0x1a19,i)) FAIL;
+    if(((card.flags>>i)&1u) && Ov002_CountEnabledCardsWithCounter(other,0x1a19,i)) FAIL;
    }
   }
   if(attack>=0x76c && Ov002_CountActiveCards(0x1523)) FAIL;

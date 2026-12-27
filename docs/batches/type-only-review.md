@@ -957,3 +957,20 @@ identical, 119 different. This establishes the callers only.
   The object comparison covers the original trigger in the live event
   table after the call. Accepted 704, 608 and 704 respectively.
   The earlier 2816 pairs still agree.
+
+### Attack restrictions
+
+- attack-gate: after the initial GCC mismatch, testing the unsigned
+  flags word directly at index i (1..6) retained the original bit test.
+  Both compiled objects match their previous versions and the release
+  PE is byte-identical to the tested build at the same epoch.
+  review-gates compares 22400 inputs per platform against the frozen
+  EUR gate. The ledger checks the source, only exposing the implicit
+  unsigned promotion in the deck-count comparison that failed strict
+  compilation, plus two symbol renames. No disabled diagnostics.
+  14130 accepted, 1400 prohibited (10h), 6870 blocked (13h), including
+  350 reversals from attribute counters. Compare the entire duel state.
+  Covers both sides, modes, player life boundaries, deck count 0/1
+  and selected effects. Providers are shared. This does not exercise
+  every card-specific condition. pc-check, review-ai_stats and
+  review-scores passed after the type change on both platforms.

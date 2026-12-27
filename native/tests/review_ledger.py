@@ -19,7 +19,7 @@ libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
 allowed = {'restored': {'original','video','fx','activation','banks','animation','window-reset','resident-glyph'},
            'justified': {'records','duel','end','video','fx','script','slots','rewards',
                          'catalog','map','walk','activation','banks','sprites','texture',
-                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','move-single','ai-score','ai-bank','move-prefix','immunity','action-queue','target-words','last-will','recipe-storage','card-panel','track-memory','residency','glyphs','text-layout','font-state','spirit-filter','script-pools','hand-filter','copy-list','script-open','trap-keys','script-state','display','machine','limits','filters','backup','life'},
+                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','attack-gate','move-single','ai-score','ai-bank','move-prefix','immunity','action-queue','target-words','last-will','recipe-storage','card-panel','track-memory','residency','glyphs','text-layout','font-state','spirit-filter','script-pools','hand-filter','copy-list','script-open','trap-keys','script-state','display','machine','limits','filters','backup','life'},
            'unproven': {'pending','excluded','clock'}}
 proofs = list(csv.DictReader((ledger.parent/'eur-machine.tsv').open(), delimiter='\t'))
 for r, proof in zip(rows, proofs, strict=True):
@@ -43,3 +43,12 @@ for cohort in ('reviewed','unproven','other',None):
     print(cohort or 'total', dict(Counter(r['status'] for r in rows
                                            if not cohort or cohort == r['cohort'])))
 print('evidence', dict(Counter(r['evidence'] for r in rows)))
+
+# Keep the differential gate fixture independent of the native implementation.
+original = (root/'src/overlay002/Ov002_PassesAttackRestrictions.c').read_text().rstrip()
+frozen = (root/'native/tests/review_gates_eur.c').read_text().split('\n',3)
+if (frozen[1:3]!=['#define Ov002_PassesAttackRestrictions eur_attack_gate',
+                  '#define Ov002_ComputeCardStats eur_compute']
+        or original.count('17c+off)<count)')!=1
+        or frozen[3].rstrip()!=original.replace('17c+off)<count)','17c+off)<(u32)count)')):
+    raise ValueError('EUR attack gate fixture changed')

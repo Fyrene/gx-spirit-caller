@@ -150,7 +150,6 @@ overlay002	0x0224f178	Ov002_ListCardsForVampireGenesis	2	unused	member	member
 overlay002	0x02251f70	Ov002_ListCardsForWonderGarage	1	original	pointer-width	pointer-width
 overlay002	0x021de134	Ov002_MoveSlotsByEffect	1	original	pointer-width	pointer-width
 overlay002	0x021af9d0	Ov002_OpenCardList	1	original	member	member
-overlay002	0x021be4a0	Ov002_PassesAttackRestrictions	1	original	identifier	identifier
 overlay002	0x0225bd4c	Ov002_PayMonsterAttackCost	1	original	unused	unused
 overlay002	0x021dcc48	Ov002_QueueDependentDepartures	1	original	type	identifier
 overlay002	0x021dee94	Ov002_QueueDestroyCardInBattleBuffer	1	original	storage	storage
