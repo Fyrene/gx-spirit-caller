@@ -34,6 +34,11 @@ int main(int argc, char **argv) {
     CHECK(argc == 6 ? pc_copy_campaign(argv[5], argv[2]) : pc_backup_create(argv[2]));
     const uint16_t name[] = {'D','e','S','m','u','M','E'};
     int boot = getenv("GX_TEST_BOOT") != NULL;
+#ifdef CAMPAIGN_FIXTURE
+    /* Test copies only. No activation switch in the game or title-run. */
+    CHECK(boot && argc == 6);
+    int pending = 0;
+#endif
     CHECK(pc_set_owner(2, name, 7) && (boot ? pc_start_boot() : pc_start_title()));
     void *sdat = func_02006c0c("sound/sound_data.sdat",4,0);
     CHECK(sdat && pc_effect_attach(sdat,card_length(sdat)));
@@ -116,6 +121,22 @@ int main(int argc, char **argv) {
         int loading = pc_board_loading_tick();
         if (boot)
             CHECK(tick == gSharedState.frame);
+#ifdef CAMPAIGN_FIXTURE
+        /* Supply only the terminal LP condition to the next ordinary turn
+         * gate. Never call the result handler or alter reward/save data. */
+        if (mode == 52 && stage == 3 && !loading && !pending) {
+            Ov002Duel *state = &data_ov002_022cf16c;
+            if ((state->turnCount || (state->phase == 1 && !state->turnPlayer)) &&
+                state->idle && !state->over) {
+                CHECK(!state->linked && !state->winner && state->players[0].lifePoints > 0
+                      && state->players[1].lifePoints > 0);
+                fprintf(stderr, "fixture %d turn %u opponent LP %d -> 0\n", tick,
+                        (unsigned)state->turnCount, state->players[1].lifePoints);
+                state->players[1].lifePoints = 0;
+                pending = 1;
+            }
+        }
+#endif
         int finished = pc_duel_step(pad, 0, 0, 0);
         if (pc_scene_mode() == 32 && getenv("GX_TEST_PASSWORD"))
             trace_password(tick);
@@ -183,6 +204,12 @@ int main(int argc, char **argv) {
             }
         }
         if (pc_handoff_due()) {
+#ifdef CAMPAIGN_FIXTURE
+            if (pending) {
+                CHECK(data_ov002_022cf16c.winner == 1 && data_ov002_022cf16c.players[0].result == 1);
+                pending = 0;
+            }
+#endif
             if (mode == 28 && getenv("GX_TEST_LESSONS"))
                 fprintf(stderr, "puzzle %d result %d played %08x solved %08x\n", gSharedState.puzzle,
                         gSharedState.duelResult, gSave.puzzlesPlayed[0], gSave.puzzlesSolved[0]);

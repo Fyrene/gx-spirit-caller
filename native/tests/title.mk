@@ -21,6 +21,15 @@ $(OUT)/win64/title-run.exe: tests/title_run.c tests/shop_trace.c tests/mail_trac
 $(OUT)/host/plan-inputs: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DPLAN_INPUTS $^ -lm -o $@
 
+# Separate test binaries. These never participate in the game or title-run.
+campaign_tests := tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c
+$(OUT)/host/plan-campaign: $(campaign_tests) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DCAMPAIGN_FIXTURE -DPLAN_INPUTS $^ -lm -o $@
+$(OUT)/host/campaign-test: $(campaign_tests) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DCAMPAIGN_FIXTURE $^ -lm -o $@
+$(OUT)/win64/campaign-test.exe: $(campaign_tests) $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) -DCAMPAIGN_FIXTURE $^ -lm -o $@
+
 .PHONY: creation-test
 creation-test: $(OUT)/host/creation-test $(OUT)/win64/creation-test.exe
 $(OUT)/host/creation-test: tests/creation_direct.c $(OUT)/host/libgxpc.a

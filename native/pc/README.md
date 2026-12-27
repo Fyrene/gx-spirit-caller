@@ -1155,6 +1155,27 @@ contre 24224. La cause de l'écart d'entrée reste à vérifier.
 Le retour depuis le démarrage complet prend une itération distincte après
 la libération des objets 3D, les deux écrans 2D restent actifs.
 
+Progression accélérée du solo (banc isolé)
+
+Construire explicitement depuis native avec les mêmes paramètres Win64 que title-run
+`make -f tests/title.mk build/direct/host/campaign-test build/direct/win64/campaign-test.exe`.
+Dans le dossier GXS6, utiliser la génération 4 de la victoire naturelle
+`python3 "$NATIVE/tests/campaign_progress.py" "$ROM" victoire/host.bin progression`.
+Les sauvegardes produites sont réservées au test. Seuls les exécutables dédiés
+compilent CAMPAIGN_FIXTURE. Après l’entrée normale en scène 52 et la distribution,
+le banc impose zéro LP à l’adversaire pendant une phase libre. Le contrôle de
+fin 021b04c8 appelle 021b0388 et doit rendre le résultat 1. Aucun chapitre, XP,
+DP ou compteur n’est injecté. Les récompenses dépendent des actions et de la
+durée du combat, elles ne prédisent pas celles de cinq duels joués entièrement.
+
+Le parcours de 27600 entrées affronte 2, 69, 69, 2, 69 et vérifie les deux
+compteurs de victoires, la rotation des blocs, les CRC et quatre rechargements
+avec title-run sans accélération. Jour 4 après sommeil, niveau 2, 112 XP et
+2870 DP. Le passage au niveau 2 exerce File_OpenForLanguage (02006b4c) qui
+réessaie la ressource anglaise en l’absence de variante locale. Le test
+resource-eur vérifie aussi la priorité de la variante locale et le cache.
+Aucune comparaison DS de ces cinq résultats accélérés à ce stade.
+
 
 Effet FLIP pendant le combat du jour 3
 

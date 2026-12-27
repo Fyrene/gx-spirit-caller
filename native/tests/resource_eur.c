@@ -2031,6 +2031,22 @@ int main(int argc, char **argv) {
     CHECK(!check_geometry_state());
     CHECK(!check_focus_layers() && !check_text_layers() && !duel_live_bytes(0));
     CHECK(!check_video_entry());
+    /* File_OpenForLanguage retries English only on a missing localized name. */
+    unsigned saved_language = gSave.language;
+    gSave.language = 3;
+    void *english = func_02006c0c("/Duel2D/level_up_e.LZ5bg", 4, 0);
+    void *french = func_02006c0c("/Duel2D/nextturn_f0.LZ5bg", 4, 0);
+    CHECK(english && french && !func_02006c0c("/Duel2D/level_up_f.LZ5bg", 4, 0));
+    CHECK(func_02006c0c("/duel2d/level_up_#.LZ5bg", 4, 0) == english);
+    CHECK(func_02006c0c("/duel2d/nextturn_#0.LZ5bg", 4, 0) == french);
+    card_next_overlay();
+    gSave.language = 2;
+    CHECK(func_02006c0c("/duel2d/level_up_#.LZ5bg", 4, 0) == english);
+    gSave.language = 4;
+    void *italian = func_02006c0c("/duel2d/level_up_#.LZ5bg", 4, 0);
+    CHECK(italian && italian != english && !func_02006c0c("/missing_#.LZ5bg", 4, 0));
+    gSave.language = saved_language;
+    puts("EUR language priority, English retry and reloaded cache OK");
     printf("EUR %u thumbnail reads vs ROM, marks, %zu cursor bytes, independent groups, both OBJ "
            "banks, portraits, timers and phases OK\n",
            checked, n);

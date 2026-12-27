@@ -64,6 +64,22 @@ static int find(const char *path) {
     for (unsigned i=0;i<count;i++) if (same_name(entries[i].name,path)) return (int)i;
     return -1;
 }
+/* File_OpenForLanguage (02006b4c) retries with data_020c3e70, "e".
+ * Raw FS_OpenFile and explicit language paths do not get this retry. */
+static int find_load(const char *path) {
+    int index = find(path);
+#ifdef GX_DIRECT
+    if (index < 0 && path && gSave.language < 6 && strchr(path, '#')) {
+        char english[sizeof entries[0].name];
+        if (*path == '/') ++path;
+        if (strlen(path) >= sizeof english) return -1;
+        strcpy(english, path);
+        *strchr(english, '#') = 'e';
+        index = find(english);
+    }
+#endif
+    return index;
+}
 int story_file_exists(const char *path) { return find(path)>=0; }
 // SDAT single-instrument requests. Only model the read, not playback.
 static unsigned effects[256];
@@ -162,18 +178,18 @@ int func_01ff8000(int *pos,int offset,void *buf,int len) {
 extern int func_02038ad4(void *,void *,int);
 void *func_02006c0c(const char *path,int alignment,int flags) {
     (void)flags;
-    int i=find(path);
+    int i=find_load(path);
     if (i<0 || alignment!=4) return NULL;
     Entry *e=entries+i;
     if (e->cache) {
         if (e->epoch==epoch && getenv("GX_READ_TRACE"))
             fprintf(stderr,"read-hit %u %d %s\n",epoch,e->size,e->name);
-        if (e->epoch!=epoch && !card_reload(path)) return NULL;
+        if (e->epoch!=epoch && !card_reload(e->name)) return NULL;
         return e->cache;
     }
     _Alignas(4) char file[0x48];
     FS_InitFile(file);
-    if (!FS_OpenFile(file,path)) return NULL;
+    if (!FS_OpenFile(file,e->name)) return NULL;
     if (strstr(e->name,".LZ")) {
         uint32_t header;
         if (e->size<4 || func_02038ad4(file,&header,4)!=4 || (header&255)!=16 ||
@@ -202,7 +218,7 @@ void *func_02006c0c(const char *path,int alignment,int flags) {
 // A new request after a group release still reads and decodes the file.
 // Retain addresses of immutable resources shared by other animation banks.
 int card_reload(const char *path) {
-    int i=find(path);
+    int i=find_load(path);
     if (i<0) return 0;
     Entry *e=entries+i;
     if (!e->cache) return func_02006c0c(path,4,0)!=NULL;
@@ -228,7 +244,7 @@ size_t card_length(const void *ptr) {
 unsigned script_file(const char *path,int align,int flags) {
     if (!func_02006c0c(path,align,flags)) return 0;
     fprintf(stderr,"BYSC selected %s\n",path);
-    return find(path)+1;
+    return find_load(path)+1;
 }
 void *card_handle(unsigned id) { return id && id<=count?entries[id-1].cache:NULL; }
 #ifndef GX_DIRECT
