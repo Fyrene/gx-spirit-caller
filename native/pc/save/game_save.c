@@ -155,22 +155,50 @@ int Save_Write(void) {
     return 1;
 }
 
-/* Save_FindRecipes / Save_ReadRecipe. Keep invalid recipes untouched. */
+/* Save_WriteRecipe and Save_EraseRecipe. Only an exclusive, already
+ * checked device can accept the original header and payload writes. */
+int pc_write_recipe(unsigned slot, const unsigned char *record) {
+    if (!checked || !pc_backup_writable() || slot >= 50)
+        return 0;
+    unsigned base = 0x10000 + (slot << 9);
+    if (!record || !record[1]) {
+        uint32_t zero = 0;
+        return pc_backup_write(base, &zero, sizeof zero) && pc_backup_flush();
+    }
+    unsigned char bytes[0x124];
+    memcpy(bytes, record, sizeof bytes);
+    uint32_t hdr[] = {0x59475243, Save_GetChecksum(bytes, sizeof bytes)};
+    return pc_backup_write(base, hdr, sizeof hdr) &&
+           pc_backup_write(base+sizeof hdr, bytes, sizeof bytes) && pc_backup_flush();
+}
+
+/* Save_ReadRecipe. Invalidate a corrupt tag only on a writable copy. */
+int pc_read_recipe(unsigned slot, unsigned char record[0x124]) {
+    uint32_t hdr[2], counts[3];
+    if (slot >= 50 || !record)
+        return -1;
+    unsigned base = 0x10000 + (slot << 9);
+    if (!pc_backup_read(base, hdr, sizeof hdr))
+        return -1;
+    if (hdr[0] != 0x59475243)
+        return 0;
+    if (!pc_backup_read(base + sizeof hdr, record, 0x124))
+        return -1;
+    memcpy(counts, record + 28, sizeof counts);
+    if (record[1] && counts[0] <= 80 && counts[2] <= 30 && counts[1] <= 15 &&
+        Save_GetChecksum(record, 0x124) == hdr[1])
+        return 1;
+    return pc_backup_writable() && !pc_write_recipe(slot, NULL) ? -1 : 0;
+}
+
 static int find_recipes(Image *image) {
     uint32_t found[2] = {0};
     for (unsigned i = 0; i < 50; ++i) {
-        uint32_t hdr[2], counts[3];
         unsigned char record[0x124];
-        unsigned base = 0x10000 + (i << 9);
-        if (!pc_backup_read(base, hdr, sizeof hdr))
+        int result = pc_read_recipe(i, record);
+        if (result < 0)
             return 0;
-        if (hdr[0] != 0x59475243)
-            continue;
-        if (!pc_backup_read(base + sizeof hdr, record, sizeof record))
-            return 0;
-        memcpy(counts, record + 28, sizeof counts);
-        if (record[1] && counts[0] <= 80 && counts[2] <= 30 && counts[1] <= 15 &&
-            Save_GetChecksum(record, sizeof record) == hdr[1])
+        if (result)
             found[i / 32] |= 1u << (i % 32);
     }
     memcpy((unsigned char *)image + 0xc64, found, sizeof found);

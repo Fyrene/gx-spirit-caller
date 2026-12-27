@@ -45,7 +45,8 @@ typedef struct {
     u16 side[15];                   /* 0xc8 */
     u16 fusion[31];                 /* 0xe6 */
 } Deck;                             /* 0x124 bytes */
-extern Deck data_02105a4c;          /* the player's deck in the saved game */
+void pc_get_player_deck(Deck *out);
+void pc_set_player_deck(const Deck *deck);
 
 /* One kind of card in a list. */
 typedef union {
@@ -1217,15 +1218,15 @@ extern int Card_HasSameName(int card, int other);  /* do they count as the same 
 extern void Card_LoadLinks(void);                /* prepares the lists of related cards */
 /* Writes the cards that belong together with one, and returns how many; list can be 0. */
 extern int Card_ListLinked(int card, u16 *list);
-extern int Save_IsGameCleared(void);                 /* not 0: one forbidden card is allowed */
+extern unsigned int Save_IsGameCleared(void);
 extern int Recipe_IsAvailable(int kind, int number);             /* is there a recipe? */
 extern int Recipe_Load(int kind, int number, Deck *recipe);           /* reads one */
 extern int Recipe_Save(int kind, int number, const Deck *recipe);     /* saves one */
 extern int Recipe_Delete(int kind, int number);             /* deletes one */
-extern int Deck_GetOwnedPercent(const int *deckCount); /* how many percent of a deck the player has */
+extern int Deck_GetOwnedPercent(const Deck *recipe);
 extern void Duel_GetDeck(int number, Deck *deck);          /* gets one of the decks for a duel */
 extern void Duel_SetDeck(int number, const Deck *deck);    /* puts it back */
-extern int Deck_Load(int *deckCount, const char *path);     /* a deck from a ydc file */
+#include "deck_catalog.h"
 /* A search in a sorted list: the index, or count when nothing is equal. */
 #include "sorted_array.h"
 extern void func_020a97b8(void *list, u32 count, u32 size,

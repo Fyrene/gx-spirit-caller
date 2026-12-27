@@ -3,6 +3,8 @@
 #include "card_storage.h"
 #include "save/game_save.h"
 #include <stdio.h>
+#include "resources.h"
+#include "story_scene.h"
 #include <string.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"deck:%d %s\n", __LINE__, #x); return 1; } } while (0)
@@ -12,21 +14,40 @@ static CardStore store;
 static int counts[8192];
 
 int main(int argc, char **argv) {
-    CHECK(argc == 4 && card_open_eur(argv[1]));
-    CHECK(pc_backup_open_readonly(argv[2]) && Save_CheckBackup() && Save_Read() && pc_backup_close());
+    CHECK((argc == 4 || argc == 6) && card_open_eur(argv[1]));
+    CHECK(pc_backup_open_readonly(argv[2]) && Save_CheckBackup() && Save_Read());
     DuelCardTables tables = {0};
     pc_bind_card_tables(&tables);
     CardData_Load(gSave.language);
-    CHECK(pc_deck_load_tables() && Ov006_LoadGenres(&store) && gOv006_Order.genres);
-    CHECK(Ov006_LoadCardLimits(&store));
-    memcpy(&store.deck, (u8 *)&gSave + offsetof(Save, deckNameLanguage), sizeof(Deck));
+    GameText_Load(gSave.language);
+    CHECK(Ov006_InitStoreForDeckEdit(&store));
+    CHECK(store.related && tables.extra && gOv006_Order.genres);
+    CHECK(Deck_GetOwnedPercent(&store.deck) == 100);
     CHECK(store.deck.deckCount >= MIN_DECK && store.deck.deckCount <= MAX_DECK);
-    CHECK(store.deck.sideCount == 0 && store.deck.fusionCount == 0);
-    CHECK(Ov006_FillTrunk(&store));
-    int total = store.amounts[LIST_TRUNK];
-    CHECK(Ov006_TakeDeckFromTrunk(&store));
+    int total = store.amounts[LIST_TRUNK] + store.amounts[LIST_DECK];
+    _Static_assert(offsetof(CardStore, trunk) == 0x62a0 &&
+                   offsetof(CardStore, readingIndex) == 0xca88, "EUR list bounds");
+    unsigned char expected[0xca88];
+    FILE *file = fopen(argv[3], "rb");
+    CHECK(file && fread(expected, 1, sizeof expected, file) == sizeof expected &&
+          fgetc(file) == EOF && !fclose(file));
+    CHECK(!memcmp(expected, &store, offsetof(CardStore, shownKind)));
+    printf("recipes %d own, %d sample\n", store.ownCount, store.sampleCount);
+    if (store.ownCount) {
+        CHECK(store.ownCount == 3 && store.ownPercents[0] == 100 && store.ownPercents[31] == 100 &&
+              store.ownPercents[49] == 100 && !Ov006_HasRecipe(&store, RECIPE_OWN, 17, 0));
+    }
+    for (size_t pos = offsetof(CardStore, trunk); pos < sizeof expected; pos++) {
+        if (expected[pos] != ((u8 *)&store)[pos]) {
+            fprintf(stderr, "first list difference %zx, EUR %u PC %u\n",
+                    pos, expected[pos], ((u8 *)&store)[pos]);
+            return 1;
+        }
+    }
+    printf("EUR list bytes matched: %zu\n", sizeof expected - offsetof(CardStore, trunk));
+    CHECK(store.amounts[LIST_TRUNK] == store.firstAmounts[LIST_TRUNK]);
     CHECK(store.amounts[LIST_DECK] == store.deck.deckCount);
-    CHECK(store.amounts[LIST_TRUNK] + store.amounts[LIST_DECK] == total);
+    CHECK(total == 40 || total == 45);
     for (int i = 0; i < store.deck.deckCount; i++)
         counts[store.deck.deck[i]]++;
     for (int i = 0; i < store.counts[LIST_TRUNK]; i++) {
@@ -47,27 +68,19 @@ int main(int argc, char **argv) {
         CHECK(--counts[store.packed.deck[i]] >= 0);
     }
     printf("%d owned, %d in deck, moved and restored %d\n", total, store.deck.deckCount, id);
-    for (int list = 0; list < LISTS; list++) {
-        ClearFilters(&store, list);
-        Ov006_SetSortOrder(&store, list, list == LIST_TRUNK ? SORT_NAME : SORT_FRAME);
-    }
     CHECK(Ov006_RebuildLists(&store));
-    memcpy(store.firstAmounts, store.amounts, sizeof store.amounts);
-    _Static_assert(offsetof(CardStore, trunk) == 0x62a0 &&
-                   offsetof(CardStore, readingIndex) == 0xca88, "EUR list bounds");
-    unsigned char expected[0xca88];
-    FILE *file = fopen(argv[3], "rb");
-    CHECK(file && fread(expected, 1, sizeof expected, file) == sizeof expected &&
-          fgetc(file) == EOF && !fclose(file));
-    CHECK(!memcmp(expected, &store.deck, sizeof store.deck));
-    for (size_t pos = offsetof(CardStore, trunk); pos < sizeof expected; pos++) {
-        if (expected[pos] != ((u8 *)&store)[pos]) {
-            fprintf(stderr, "first list difference %zx, EUR %u PC %u\n",
-                    pos, expected[pos], ((u8 *)&store)[pos]);
-            return 1;
+    unsigned loaded = 0;
+    for (int i = 0; i < SAMPLE_RECIPES; i++) {
+        Deck sample;
+        if (Recipe_Load(RECIPE_SAMPLE, i, &sample)) {
+            CHECK(sample.name[0] && sample.deckCount <= MAX_DECK && sample.deckCount > 0);
+            int percent = Deck_GetOwnedPercent(&sample);
+            CHECK(percent >= 0 && percent <= 100);
+            loaded++;
         }
     }
-    printf("EUR list bytes matched: %zu\n", sizeof expected - offsetof(CardStore, trunk));
+    printf("%u sample files loaded\n", loaded);
+    CHECK(loaded == SAMPLE_RECIPES);
     for (int key = SORT_NAME; key <= SORT_NEW; key++) {
         Ov006_SetSortOrder(&store, LIST_DECK, key);
         CHECK(Ov006_RebuildList(&store, LIST_DECK));
@@ -81,9 +94,36 @@ int main(int argc, char **argv) {
     for (int i = 0; i < store.copyCounts[LIST_DECK]; i++)
         CHECK(Card_GetFrame(store.deckCopies[i].id) == FRAME_SPELL);
     printf("10 sort keys, %d spell copies\n", store.copyCounts[LIST_DECK]);
-    CHECK(Ov006_FreeGenres(&store) && !gOv006_Order.genres);
+    CHECK(!Recipe_Save(RECIPE_OWN, 1, &store.deck));
+    CHECK(!Recipe_Delete(RECIPE_OWN, 0));
+    if (argc == 6) {
+        CHECK(pc_backup_close() && pc_copy_campaign(argv[2], argv[4]));
+        FILE *ref = fopen(argv[5], "rb");
+        u8 pc[4096], ds[4096];
+        for (unsigned pos = 0; pos < PC_BACKUP_SIZE; pos += sizeof pc) {
+            CHECK(ref && fread(ds, 1, sizeof ds, ref) == sizeof ds);
+            CHECK(pc_backup_read(pos, pc, sizeof pc) && !memcmp(pc, ds, sizeof pc));
+        }
+        CHECK(fgetc(ref) == EOF && !fclose(ref));
+        CHECK(!Recipe_IsAvailable(RECIPE_OWN, 17));
+        CHECK(!Recipe_Save(RECIPE_OWN, 50, &store.deck));
+        CHECK(Ov006_SaveRecipe(&store, 17) && Recipe_IsAvailable(RECIPE_OWN, 17));
+        CHECK(Ov006_DeleteRecipe(&store, 31) && !Recipe_IsAvailable(RECIPE_OWN, 31));
+        CHECK(pc_backup_close() && pc_backup_open_readonly(argv[4]) && Save_CheckBackup() && Save_Read());
+        Deck saved;
+        CHECK(Recipe_Load(RECIPE_OWN, 17, &saved) && !memcmp(&saved, &store.packed, sizeof saved));
+        CHECK(!Recipe_Load(RECIPE_OWN, 31, &saved) && !Recipe_IsAvailable(RECIPE_OWN, 31));
+        CHECK(Recipe_IsAvailable(RECIPE_OWN, 0) && Recipe_IsAvailable(RECIPE_OWN, 49));
+        puts("EUR repair matched, saved 17, erased 31, retained 0 and 49");
+    }
+    CHECK(Ov006_FinishStoreForDeckEdit(&store) && !store.related && !gOv006_Order.genres);
+    Deck written;
+    pc_get_player_deck(&written);
+    CHECK(!memcmp(&written, &store.packed, sizeof written));
     CHECK(Ov006_ClearList(&store, LIST_DECK, 0) && Ov006_AddDeckToTrunk(&store));
     CHECK(store.amounts[LIST_TRUNK] == total);
+    GameText_Free();
     CardData_Free();
+    CHECK(!tables.extra && pc_backup_close());
     return 0;
 }

@@ -2186,3 +2186,25 @@ correspondent sous Linux et Wine pour les deux inventaires, 40 et
 45 cartes. Les dix tris, les 13 Magies et le transfert en réserve de
 4008 sont testés séparément. La comparaison exclut les pointeurs.
 L’éditeur complet en campagne et ses commandes restent à intégrer.
+
+### Recettes de deck sur périphérique jetable
+
+Le test précédent passe par l’initialisation et la fermeture du magasin
+de cartes de l’overlay 6. Il charge aussi les 32 modèles du catalogue en
+test isolé. Les inventaires testés en campagne n’ont encore aucun modèle
+débloqué. Pour préparer trois recettes personnelles et une quatrième au
+CRC erroné, reprendre les entrées et la capture du placard ci-dessus.
+
+```sh
+python3 -B tests/recipe_fixture.py build/outfit/host.bin build/deck-eur/store.bin build/recipes.bin
+python3 -B tests/mail_reference.py "$ROM" build/recipes.bin build/deck-input build/recipe-eur --deck
+make -f tests/title.mk deck-test ROM="$ROM" IMAGE=build/recipes.bin STORE=build/recipe-eur/store.bin REPAIR=build/checked REFERENCE=build/recipe-eur/device.bin
+cmp build/checked-host.bin build/checked-win.bin
+```
+
+Chaque cible refuse d’écrire dans la source. Sur la nouvelle copie,
+le chargement invalide la signature de la recette 17. Les 262 144 octets
+concordent avec le périphérique EUR réparé. Le test enregistre ensuite
+le deck en 17, efface la recette 31 et rouvre le fichier pour vérifier
+les emplacements 0, 17, 31 et 49. Ces deux opérations sont testées
+directement dans le moteur et restent à vérifier par les menus.
