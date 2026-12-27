@@ -151,3 +151,28 @@ $(OUT)/host/collection-records: tests/collection_records.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/collection-records.exe: tests/collection_records.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: review-video
+review-tests: review-video
+review-video: $(OUT)/host/review-video $(OUT)/win64/review-video.exe
+	$(OUT)/host/review-video
+	$(WINE) $(OUT)/win64/review-video.exe
+$(OUT)/host/review-video: tests/review_video.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/review-video.exe: tests/review_video.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+define review_trace
+$(OUT)/host/review-$(1): tests/review_$(1).c $(OUT)/host/libgxpc.a
+	$$(CC) $$(CPPFLAGS) $$(CFLAGS) $$^ -lm -o $$@
+$(OUT)/win64/review-$(1).exe: tests/review_$(1).c $(OUT)/win64/libgxpc.a
+	$$(WINCC) $$(CPPFLAGS) $$(CFLAGS) $$^ -lm -o $$@
+endef
+$(foreach name,fx end,$(eval $(call review_trace,$(name))))
+.PHONY: review-end review-fx
+review-end: $(OUT)/host/review-end $(OUT)/win64/review-end.exe
+	$< >$<.trace
+	$(WINE) $(OUT)/win64/review-end.exe >$(OUT)/win64/review-end.trace
+	python3 -B tests/review_end.py "$(ROM)" $<.trace $(OUT)/win64/review-end.trace
+review-fx: $(OUT)/host/review-fx $(OUT)/win64/review-fx.exe
+	python3 -B tests/review_fx.py $^

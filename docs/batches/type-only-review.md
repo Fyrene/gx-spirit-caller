@@ -153,3 +153,39 @@ Three priority cases from the 247 now have targeted evidence:
 The 247 count measures unproven literal substitutions. These witnesses
 justify retaining adaptations, not replacing them. The Dark Zane
 Future Fusion / Overload Fusion sequence has not been reproduced.
+
+## Fixed population and evidence
+
+Run `python3 -B tests/review_ledger.py build/direct` from native after
+both builds. eur-review.tsv fixes 1627 original residual identities. Its
+cohort and lexical signal columns record triage only. Status refers to
+the specific difference tested. Restored includes shared provider fixes,
+justified means keep the adaptation on the tested domain, unproven means
+open. Neither a compile nor passing a caller proves a callee. The original,
+duel and records keys refer to the 23 restorations, activation/material
+and progression/collection tests above. Pending rows lack an accepted
+witness. Excluded rows 021ee81c and 021f82b8 stay open with 0229e194,
+ResolveBaitDoll and ListCardsForOverDestiny outside this census. The
+previously declined five-function change was not retried.
+
+### Video, fx and end
+
+Run `make -f tests/title.mk review-tests review-fx review-end ROM=/path/to/eur.nds`
+with the native build toolchain and Wine prefix. Tests only use local resources.
+
+- video: 42752 in-range queries per target, 7018 wrong before and zero
+  after applying the EUR extended bitmap and large-screen mode tables to
+  the common accessor. Eight BG2/3 entries restored. Brightness, alpha
+  and sub mode writes checked separately. No proof for unmapped banks.
+- fx: EUR main 0208c334 and 0208c034 use ASR after ADD. Fixing signed
+  rounding in Mag also corrects Distance. On 5824 mostly extreme triples,
+  3954 and 4528 mismatches fell to zero per target. Independent integer
+  register model covers division, inverse, square root and normalization.
+  No claim about hardware timing or occurrence of extremes during play.
+- end: 41 production wrappers (36 in census), both players, Linux and
+  Wine. Single call, destination, immediate/literal argument and player
+  forwarding checked against private EUR overlay 2. Observer return
+  propagation verified. No downstream resolution tested here.
+- Native Continue and tournament replays after each platform fix kept
+  identical state logs. Against stored DS captures, both screens match
+  1193/1195 and 6091/8057. Combat states 1850/1880, first gap 6972.

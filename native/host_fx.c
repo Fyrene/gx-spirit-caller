@@ -32,7 +32,10 @@ int FX_Sqrt(int x) {
 static uint64_t norm2(const Vec3 *v) {
     return (uint64_t)((int64_t)v->x*v->x)+(int64_t)v->y*v->y+(int64_t)v->z*v->z;
 }
-int VEC_Mag(Vec3 *v) { return (int)((root64(norm2(v)<<2)+1)>>1); }
+int VEC_Mag(Vec3 *v) {
+    /* EUR adds modulo 2^32, then shifts the signed register (ASR #1). */
+    return (int32_t)(root64(norm2(v)<<2)+1u) >> 1;
+}
 static int scaled(uint64_t scale,int x) {
     return (int)((int64_t)(scale*x+(1ULL<<44))>>45);
 }

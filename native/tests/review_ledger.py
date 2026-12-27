@@ -1,0 +1,32 @@
+"""Audit the fixed EUR population against the two native archives."""
+from collections import Counter
+import csv
+from hashlib import sha256
+from pathlib import Path
+import sys
+from review_inventory import exports
+
+root = Path(__file__).resolve().parents[2]
+ledger = root / 'docs/batches/eur-review.tsv'
+rows = list(csv.DictReader(ledger.open(), delimiter='\t'))
+fingerprint = sha256(''.join('\t'.join(line.split('\t')[:5])+'\n'
+                             for line in ledger.read_text().splitlines()).encode())
+if fingerprint.hexdigest() != 'cc9a948b41ccad57126c0d4a344eca5eb2a9ca84e0e5c0897f95b333651761a0':
+    raise ValueError("review population changed")
+if len(set(r['name'] for r in rows)) != 1627:
+    raise ValueError("duplicate or missing function")
+libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
+allowed = {'restored': {'original','video','fx'},
+           'justified': {'records','duel','end','video','fx'},
+           'unproven': {'pending','excluded'}}
+for r in rows:
+    if r['evidence'] not in allowed[r['status']]:
+        raise ValueError(r)
+    if not all((root/r[p]).is_file() for p in ('native','eur')):
+        raise FileNotFoundError(r)
+    if not all(lib[r['name']] == 1 for lib in libs):
+        raise ValueError(f"export count: {r['name']}")
+for cohort in ('reviewed','unproven','other',None):
+    print(cohort or 'total', dict(Counter(r['status'] for r in rows
+                                           if not cohort or cohort == r['cohort'])))
+print('evidence', dict(Counter(r['evidence'] for r in rows)))

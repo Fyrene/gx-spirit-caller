@@ -40,6 +40,19 @@ static void *background(int sub,unsigned layer,int tiles) {
     memcpy(&display,io,4);
     size_t base=sub?0x80000:((display>>(tiles?24:27))&7)*0x10000;
     size_t offset=tiles?((ctrl>>2)&15)*0x4000:((ctrl>>8)&31)*0x800;
+    /* Extended bitmap screens use 16 KiB blocks independently of the
+       text screen base. Large BG2 has a fixed main-engine address. */
+    unsigned mode=display&7;
+    int bitmap=(ctrl&0x80) && (layer==2 ? mode>=5 : layer==3 && mode>=3);
+    if (tiles) {
+        if (bitmap || (layer==3 && mode>=6)) return NULL;
+    } else if (layer>=2 && mode>=6) {
+        if (sub || layer!=2 || mode!=6) return NULL;
+        base=offset=0;
+    } else if (bitmap) {
+        base=sub?0x80000:0;
+        offset=((ctrl>>8)&31)*0x4000;
+    }
     if (sub) return range(host_vram+base,0x20000,offset,1);
 #ifdef GX_DIRECT
     if (pc_fg_background())
