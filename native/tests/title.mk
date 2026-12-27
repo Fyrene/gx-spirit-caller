@@ -486,3 +486,9 @@ review-academy_rows: $(OUT)/host/review-academy_rows $(OUT)/win64/review-academy
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-academy_rows.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-academy_rows
+$(eval $(call review_trace,gifts))
+.PHONY: review-gifts
+review-gifts: $(OUT)/host/review-gifts $(OUT)/win64/review-gifts.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-gifts.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-gifts
