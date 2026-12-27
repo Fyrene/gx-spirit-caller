@@ -1017,6 +1017,18 @@ pointeurs actifs. Les tests chargent et libèrent les quatre scripts,
 exercent les neuf modèles avec Object3d et décodent sept géométries.
 Le parcours d'achat ci-dessus vérifie l'ouverture. La fidélité visuelle reste à mesurer.
 
+Pour les listes de cartes, préparer le paquet privé avec
+`python3 -B script_pack.py "$ROM" --cards build/pc-scripts.bin`.
+GXS4 comprend la boutique et les scripts de cartes (306 824 octets,
+CRC edbd223b, 6 832 références et 723 parties). GXS2 et GXS3 restent
+lisibles. Le test de ressources ouvre, démarre et libère les douze
+scripts et contrôle les 125 chemins. Il ne valide pas leur rendu.
+
+Le test `deck-test` contrôle aussi les deux modes de liste, la sélection,
+le transfert vers la réserve et les cartes liées. Les pages de l'éditeur
+en cours d'adaptation dans `pc/deck` ne sont intégrées à `main_units.mk`
+qu'une fois leurs dépendances disponibles. La scène 10 reste indisponible.
+
 Les tests isolés exercent les trois types de duel, le titre de manche
 (114 mises à jour quand il apparaît), le début (104) et les quatre
 résultats (138 chacun). Ils contrôlent les demandes de son sans lecture

@@ -25,7 +25,7 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         ram = core.retro_get_memory_data(2)
         if not ram or core.retro_get_memory_size(2) < 0x1d4800:
             raise ValueError("EUR main memory unavailable")
-        if deck and core.retro_get_memory_size(2) < 0x25c4e0:
+        if deck and core.retro_get_memory_size(2) < 0x25cb50:
             raise ValueError("EUR deck storage unavailable")
         def word(a):
             return ctypes.c_uint32.from_address(ram+a).value
@@ -70,6 +70,17 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
                           word(choices+20), word(choices+16), word(choices+28),
                           outfit >> 16 & 255, outfit >> 24, word(player+0x1d0) & 65535,
                           word(player+0x1d4), word(0x104f4c+0xa64))
+            row = (t, word(0x1040e4), mode, *values)
+        if deck:
+            values = (0,)*13
+            if mode == 10:
+                base = 0x25c4dc
+                current = word(base+0x50)
+                if current < 5:
+                    view = base+0xa0+36*current
+                    values = (word(0x1cf140), word(base+0x38), word(base+0x7c), current,
+                              *(word(view+off) for off in (0,4,8,12,16,28,32)),
+                              word(0x24f448+0x816a), word(0x24f448+0x816e))
             row = (t, word(0x1040e4), mode, *values)
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)

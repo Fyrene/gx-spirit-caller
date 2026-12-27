@@ -10,8 +10,8 @@
 
 /* Keep the original pack readable. A process binds one verified layout:
  * live game objects retain pointers into this storage. */
-enum { base_bytes = 267596, shop_bytes = 271476, max_commands = 176528,
-       max_edges = 5768, max_parts = 348 };
+enum { base_bytes = 267596, shop_bytes = 271476, card_bytes = 306824,
+       max_commands = 196012, max_edges = 6832, max_parts = 723 };
 static size_t stream_size;
 static unsigned edge_count, script_count;
 static _Alignas(16) unsigned char duel_commands[max_commands];
@@ -43,13 +43,13 @@ static unsigned next(const unsigned char **p) {
 }
 
 static int unpack(const unsigned char *buf, size_t bytes) {
-    int shop = bytes == shop_bytes;
-    stream_size = shop ? max_commands : 173664;
-    edge_count = shop ? max_edges : 5694;
-    script_count = shop ? PC_SCRIPT_COUNT : PC_SHOP_CARD;
-    unsigned part_count = shop ? max_parts : 336;
+    int cards = bytes == card_bytes, shop = bytes == shop_bytes;
+    stream_size = cards ? max_commands : shop ? 176528 : 173664;
+    edge_count = cards ? max_edges : shop ? 5768 : 5694;
+    script_count = cards ? PC_SCRIPT_COUNT : shop ? PC_CARD_LIST : PC_SHOP_CARD;
+    unsigned part_count = cards ? max_parts : shop ? 348 : 336;
     const unsigned char *p = buf + 4, *end = buf + bytes;
-    if (memcmp(buf, shop ? "GXS3" : "GXS2", 4) ||
+    if (memcmp(buf, cards ? "GXS4" : shop ? "GXS3" : "GXS2", 4) ||
         next(&p) != stream_size || next(&p) != edge_count)
         return 0;
     memcpy(duel_commands, p, stream_size);
@@ -123,9 +123,9 @@ int duel_script_data_load(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f)
         return 0;
-    unsigned char *buf = malloc(shop_bytes);
-    size_t bytes = buf ? fread(buf, 1, shop_bytes, f) : 0;
-    int ok = (bytes == base_bytes || bytes == shop_bytes) &&
+    unsigned char *buf = malloc(card_bytes);
+    size_t bytes = buf ? fread(buf, 1, card_bytes, f) : 0;
+    int ok = (bytes == base_bytes || bytes == shop_bytes || bytes == card_bytes) &&
              fgetc(f) == EOF && !ferror(f) && (!loaded || loaded == bytes);
     fclose(f);
     if (ok) {
@@ -135,7 +135,8 @@ int duel_script_data_load(const char *path) {
             for (unsigned j = 0; j < 8; j++)
                 crc = (crc >> 1) ^ ((0u - (crc & 1)) & 0xedb88320u);
         }
-        ok = ~crc == (bytes == shop_bytes ? 0x620042b0u : 0xc5daf689u);
+        ok = ~crc == (bytes == card_bytes ? 0xedbd223bu :
+                      bytes == shop_bytes ? 0x620042b0u : 0xc5daf689u);
         if (ok && !loaded) {
             ok = unpack(buf, bytes);
             if (ok)

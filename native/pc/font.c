@@ -149,6 +149,31 @@ void Text_Measure(TextState *t, char *text, int x, int y, int size) {
     Text_Layout(t, text, NULL, x, y, size, Text_SkipGlyph);
 }
 
+void Text_SetSpaceWidth(TextState *state, int width) {
+    if (width < 0) {
+        state->flags &= ~PC_TEXT_CUSTOM_SPACE;
+        return;
+    }
+    state->space = width & 255;
+    state->flags |= PC_TEXT_CUSTOM_SPACE;
+}
+
+int Text_GetWidthWithAdvance(char *text, int size, int step) {
+    TextState state;
+    Text_InitArea(&state, 32, 2);
+    Text_SetSpacing(&state, step, 0);
+    Text_Measure(&state, text, 0, 0, size);
+    return state.x;
+}
+
+int Text_GetWidthWithSpaces(char *text, int size, int step) {
+    TextState state;
+    Text_InitArea(&state, 32, 2);
+    Text_SetSpaceWidth(&state, step);
+    Text_Measure(&state, text, 0, 0, size);
+    return state.x;
+}
+
 int Text_GetWidth(char *text, int size) {
     TextState state;
     Text_InitArea(&state, 128, 2);

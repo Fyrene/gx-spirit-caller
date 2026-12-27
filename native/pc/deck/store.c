@@ -3,6 +3,8 @@
 #include <string.h>
 
 CardStore gOv006_CardStore;
+RecipePageMemory pc_recipe_page;
+PackPageMemory pc_pack_page;
 short gOv006_SortOrders[LISTS], gOv006_Filters[LISTS][FILTERS];
 CardOrder gOv006_Order;
 u8 gOv006_CardLimits[TRUNK_SIZE];

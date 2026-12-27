@@ -21,7 +21,14 @@
 #include "game/card_monster.h"
 #include "list/game/ov005_core.h"
 #include "game/scene2d.h"
-#include "script_player.h"
+#include "script_lifecycle.h"
+enum { OBJECT_BACKGROUND = 4, OBJECT_3D = 3 };
+enum { VALUE_FLAGS, VALUE_PICTURE = 2, VALUE_X, VALUE_Y, VALUE_Z,
+       VALUE_ALPHA = 11, VALUE_DELAY, VALUE_LOOK };
+void ScriptObject_SetValue(void *object, int index, int value);
+int Script_SetPath(int index, void *path);
+int Script_SetSharedValue(unsigned index, unsigned value);
+int Script_GetSharedValue(int index);
 typedef PcScriptSlot Script;
 
 /* ---- The cards ---- */
@@ -456,7 +463,9 @@ typedef struct {
 extern ListPage gOv006_ListPage;
 /* In the save, offset 8: which lists show pictures, one bit for each. The second one is for the
  * limit list, the third one for the card list. */
-extern u8 data_02104f54[3];
+static inline u8 *pc_list_picture_flags(void) {
+    return (u8 *)&gSave + offsetof(Save, pad008);
+}
 
 /* A button on the screen: where it is and its pictures. */
 typedef struct {
@@ -589,6 +598,10 @@ enum { TOUCH_ROW = 2, TOUCH_TAB };
 
 #define RECIPE_CARDS (MAX_DECK + MAX_SIDE + MAX_FUSION)
 typedef struct {
+    int kind, a;
+    const Deck *b;
+} RecipeRequest;
+typedef struct {
     Script *menu;                   /* 0x0000: the deck menu */
     Script *list;                   /* the list of recipes */
     Script *frame;                  /* behind both */
@@ -607,15 +620,13 @@ typedef struct {
     int startsOnList;               /* 0x0070 */
     int leaves;                     /* the page ends after the list; no way back to the menu */
     int isClosing;                  /* 0x0078: the changed list stays for a moment */
-    ListRequest request;            /* 0x007c: RECIPE_REQUEST_... */
+    RecipeRequest request;
     Touched touched;                /* 0x0088: where the pen came down */
     int touchedNumber;              /* 0x0094: the recipe at that time */
     int button;                     /* 0x0098: below the pen, or NO_BUTTON */
     ListPlace places[RECIPE_KINDS]; /* 0x009c */
     char cardPaths[RECIPE_CARDS][32];       /* 0x00bc */
 } RecipePage;                       /* 0x105c bytes */
-extern RecipePage gOv006_RecipePage;
-extern const u32 data_020fb5c0[];               /* the script behind the menu and the list */
 
 #define RECIPE_CHOICE(kind, number) ((u16)(number) | ((u16)(kind) << 16))
 static inline RecipeKind GetRecipeKind(RecipePage *page) {
@@ -633,7 +644,6 @@ typedef struct {
     int kind;
     ListPlace places[RECIPE_KINDS]; /* 0x10 */
 } RecipePagePlace;                  /* 0x30 bytes */
-extern RecipePagePlace gOv006_RecipePagePlace;
 
 /* The memory of the page, as its static variables lie one after the other. In two functions the
  * original counts from the first one. */
@@ -642,8 +652,10 @@ typedef struct {
     RecipePagePlace place;
     RecipePage page;
 } RecipePageMemory;
-extern int gOv006_RecipePageDestructor[3];
-#define RECIPE_PAGE_MEMORY ((RecipePageMemory *)gOv006_RecipePageDestructor)
+extern RecipePageMemory pc_recipe_page;
+#define RECIPE_PAGE_MEMORY (&pc_recipe_page)
+#define gOv006_RecipePage (pc_recipe_page.page)
+#define gOv006_RecipePagePlace (pc_recipe_page.place)
 
 /* For each purpose. */
 enum { SHOWS_OWN, SHOWS_SAMPLES, SHOWS_BOTH };
@@ -709,7 +721,6 @@ typedef struct {
     PackRow rows[PACK_ROWS_IN_LIST];        /* 0x07c */
     int rowCount;                   /* 0x22c */
 } PackPage;                         /* 0x230 bytes */
-extern PackPage gOv006_PackPage;
 /* The row of the list at the cursor. */
 #define CHOSEN_PACK(page) \
     ((page)->places[(page)->place].first + (page)->places[(page)->place].row)
@@ -718,7 +729,6 @@ typedef struct {
     int place;
     ListPlace places[1];
 } PackPagePlace;                    /* 0x14 bytes */
-extern PackPagePlace gOv006_PackPagePlace;
 
 enum { PACK_TITLE_TILE = 2, PACK_NAMES_TILE = 98 };         /* the areas for texts */
 
@@ -728,8 +738,10 @@ typedef struct {
     PackPagePlace place;
     PackPage page;
 } PackPageMemory;
-extern int gOv006_PackPageDestructor[3];
-#define PACK_PAGE_MEMORY ((PackPageMemory *)gOv006_PackPageDestructor)
+extern PackPageMemory pc_pack_page;
+#define PACK_PAGE_MEMORY (&pc_pack_page)
+#define gOv006_PackPage (pc_pack_page.page)
+#define gOv006_PackPagePlace (pc_pack_page.place)
 
 /* ---- The upper screen ---- */
 
@@ -907,7 +919,8 @@ typedef struct {
     int textTile, textPalette;      /* 0x40 */
     int answer;                     /* 0x48: the button from 0, or -1 for B and for time up */
     int number;                     /* 0x4c: DIALOG_... */
-    int argument;                   /* 0x50: a card, or the address of a recipe */
+    int card;
+    const Deck *recipe;
     int frame;                      /* 0x54 */
     int width, height;              /* 0x58: tiles */
     int columns, rows;              /* 0x60: of buttons */
@@ -1133,6 +1146,7 @@ extern int Ov006_InitDialog(Dialog *dialog);
 extern int Ov006_FinishDialog(Dialog *dialog);
 extern int Ov006_UpdateDialog(Dialog *dialog);
 extern int Ov006_OpenDialog(Dialog *dialog, int number, int argument);
+int Ov006_OpenRecipeDialog(Dialog *dialog, int number, const Deck *recipe);
 extern int Ov006_CloseDialog(Dialog *dialog);
 extern int Ov006_SetDialogWindowTiles(Dialog *dialog, int tile, int palette);
 extern int Ov006_SetDialogTextTiles(Dialog *dialog, int tile, int palette);

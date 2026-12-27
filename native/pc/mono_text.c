@@ -45,6 +45,11 @@ static void border(TextState *t, int c, char *out, int x, int y, int size) {
 static void letter(TextState *t, int c, char *out, int x, int y, int size) {
     mono(t, c, out, x, y, size, 0);
 }
+void Text_DrawOwn(TextState *t, char *s, char *tiles, int x, int y, int size) {
+    t->fixed = 1;
+    gTextSettings.colour = t->colour;
+    Text_Layout(t, s, tiles, x, y, size, letter);
+}
 void Text_DrawOwnWithOutline(TextState *t, char *s, char *tiles, int x, int y, int size) {
     t->fixed = 1;
     gTextSettings.shadow = t->shadow;

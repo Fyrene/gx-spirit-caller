@@ -200,4 +200,17 @@ extern void Ov005_SetScrollCallback(TreeList *list, int (*onScrolled)(void));
 extern void Ov005_SetTreeListIcons(TreeList *list, int iconsPerRow, const PcCellParts *iconCells,
     void *animationBank, void *cellBank);
 
+/* The keyboard: a scene of its own, on both screens, that changes a text. */
+typedef enum {                      /* what it asks for */
+    KEYBOARD_NAME,
+    KEYBOARD_DECK,                  /* the name of a deck */
+    KEYBOARD_RECIPE,                /* and of a recipe; these two may have 12 letters, not 10 */
+    KEYBOARD_FIRST_NAME,            /* from here on the player cannot go back */
+    KEYBOARD_CONFIRMED_NAME         /* asks "Is this OK?" at the end */
+} KeyboardKind;
+extern int Ov005_SetKeyboardText(char *text, int kind);         /* gets the new text as well */
+extern int Ov005_SetKeyboardFontMemory(char *memory, int size); /* 0: it allocates its own */
+extern int Ov005_RunKeyboardScene(void);        /* once a frame; returns 1 at the end */
+extern int Ov005_IsTextEntered(void);           /* after it; 0 if the player went back */
+
 #endif /* GAME_OV005_CORE_H_ */

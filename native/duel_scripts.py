@@ -4,7 +4,7 @@ from bisect import bisect_right
 from pathlib import Path
 import re,struct,zlib
 
-def generate(image,base,rom,*,binary=None,shop=False):
+def generate(image,base,rom,*,binary=None,shop=False,cards=False):
     cfg=Path('../config/eur/arm9')
     labels={int(a,16):n for n,a in re.findall(r'^(\w+) kind:data\(any\) addr:(\w+)',
                                               (cfg/'symbols.txt').read_text(),re.M)}
@@ -28,8 +28,13 @@ def generate(image,base,rom,*,binary=None,shop=False):
         if binary is None:
             raise ValueError("shop requires a private data pack")
         headers+=(0x020f84e0,0x020f85d0,0x020f8700,0x020f87d8)
+    if cards:
+        if not shop:
+            raise ValueError("card pages follow the shop in the private pack")
+        headers += (0x020f8c60,0x020fb5c0,0x020fb840,0x020fb980,0x020fbd50,0x020fbe60,
+                    0x020fc160,0x020fd470,0x020fda40,0x020fdb90,0x020fdd80,0x020fe130)
     initial=[]
-    for h,count in zip(headers,(67,12,1,20,4,3,4,3,2)):
+    for h,count in zip(headers,(67,12,1,20,4,3,4,3,2,108,5,3,35,2,10,126,8,3,5,34,36)):
         initial.append((0,[]))
         if (word(h),word(h+4+count*8))!=(0xf1000000,0xf0000000) or h+8+count*8 not in labels:
             raise ValueError(labels[h])
@@ -81,7 +86,9 @@ def generate(image,base,rom,*,binary=None,shop=False):
         streams += ((ends[headers[1]], 0x020e65ac),)
         if shop:
             # Sequential execution also crosses labels which aren't operands.
-            streams += tuple((ends[h], end) for h,end in zip(headers[5:], (*headers[6:],0x020f8a40)))
+            streams += tuple((ends[h], end) for h,end in zip(headers[5:9], (*headers[6:9],0x020f8a40)))
+        if cards:
+            streams += tuple((ends[h], end) for h,end in zip(headers[9:], (*headers[10:],0x020fe45c)))
     for start,end in streams:
         todo.extend(k for k in bounds if start<=k<end)
     commands=set()

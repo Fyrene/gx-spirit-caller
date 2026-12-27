@@ -9,7 +9,7 @@ def write(path, buf, scripts, offsets, edges, ends, word, rom):
     def record(*words):
         return struct.pack('<'+'I'*len(words), *words)
 
-    if len(scripts) not in (83, 87):
+    if len(scripts) not in (83, 87, 99):
         raise ValueError('script count')
     # The second symbol starts at byte 20 of model 64. Check every
     # non-null word in the seven reference columns against the EUR map.
@@ -27,7 +27,7 @@ def write(path, buf, scripts, offsets, edges, ends, word, rom):
             if not buf[begin] or 0 not in buf[begin:limit]:
                 raise ValueError(f"model {i} invalid reference {site:x}")
     print("EUR checked 614 monster model descriptors")
-    magic = b'GXS3' if len(scripts) == 87 else b'GXS2'
+    magic = {83:b'GXS2', 87:b'GXS3', 99:b'GXS4'}[len(scripts)]
     data = bytearray(magic) + record(len(buf), len(edges)) + buf
     for site, (owner, target) in sorted(edges.items()):
         data += record(offsets[owner]+site-owner, target, offsets[target])
@@ -110,10 +110,10 @@ if __name__ == '__main__':
     Path('build').mkdir(exist_ok=True)
     if len(sys.argv) == 2:
         duel_scripts.generate(image,base,rom,binary=Path('build/pc-scripts.bin'))
-    elif len(sys.argv) == 4 and sys.argv[2] == '--shop':
+    elif len(sys.argv) == 4 and sys.argv[2] in ('--shop','--cards'):
         target = Path(sys.argv[3])
         if target.exists():
             raise SystemExit('Choose a new private output file')
-        duel_scripts.generate(image,base,rom,binary=target,shop=True)
+        duel_scripts.generate(image,base,rom,binary=target,shop=True,cards=sys.argv[2]=='--cards')
     else:
-        raise SystemExit('script_pack.py EUR.nds [--shop new-file]')
+        raise SystemExit('script_pack.py EUR.nds [--shop|--cards new-file]')

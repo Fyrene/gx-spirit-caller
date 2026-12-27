@@ -58,7 +58,7 @@ void func_ov002_022b5590(BoardMessage *p) {
     Script_SetSharedValue(6, kind);
     Script_SetSharedValue(7, mode);
     Script_SetSharedValue(4, gSave.language);
-    for (int i = 0; i < PC_SCRIPT_PATHS; i++) {
+    for (unsigned i = 0; i < sizeof p->paths / sizeof p->paths[0]; i++) {
         p->paths[i].id = -1;
         Script_SetPath(i, p->paths[i].name);
     }

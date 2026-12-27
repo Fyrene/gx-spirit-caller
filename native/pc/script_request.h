@@ -17,7 +17,11 @@ typedef struct {
     void *arg, *data;
 } Request;
 typedef struct { int type; void *id; int mode; } Query;
-enum { PC_REQUEST_COUNT=144, PC_SCRIPT_PATHS=69 };
+/* BoardPath has 69 names. The recipe preview registers one path for
+ * each main, side and fusion card (80 + 15 + 30). */
+enum { PC_REQUEST_COUNT=144, PC_SCRIPT_PATHS=125 };
+int Script_SetPath(int index, void *path);
+void *duel_path_at(unsigned index);
 typedef struct { Request entries[PC_REQUEST_COUNT]; short end,start; } Requests;
 
 int pc_submit_request(Requests *, const Request *, void (*release)(void *));

@@ -10,7 +10,7 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"deck:%d %s\n", __LINE__, #x); return 1; } } while (0)
 _Static_assert(sizeof(Deck) == 292 && offsetof(Deck, deck) == 40 &&
                sizeof(CardEntry) == 4, "EUR deck and list entries");
-static CardStore store;
+#define store gOv006_CardStore
 static int counts[8192];
 
 int main(int argc, char **argv) {
@@ -20,7 +20,40 @@ int main(int argc, char **argv) {
     pc_bind_card_tables(&tables);
     CardData_Load(gSave.language);
     GameText_Load(gSave.language);
+    Text_SetLanguage(gSave.language);
+    Text_LoadFonts(0xa4);
+    TextState text;
+    char output[32*2*32] = {0};
+    Text_InitArea(&text, 32, 2);
+    Text_SetOwnColours(&text, 3, 1);
+    Text_SetSpaceWidth(&text, 5);
+    Text_DrawOwn(&text, "A B", output, 0, 0, 12);
+    /* LC glyphs use a fixed half-width. Name measurement instead uses
+     * the variable-width sheet. Both honor the separate space width. */
+    CHECK(text.x == 6 + 5 + 6);
+    CHECK(Text_GetWidthWithSpaces("A B", 12, 5) == Text_GetWidthWithSpaces("AB", 12, 5) + 5);
+    Text_SetSpaceWidth(&text, -1);
+    Text_DrawOwn(&text, "A B", output, 0, 0, 12);
+    CHECK(text.x == 18);
+    CHECK(Text_GetWidthWithAdvance("AB", 12, 8) == 16);
+    int ink = 0;
+    for (unsigned i = 0; i < sizeof output; i++)
+        ink += !!output[i];
+    CHECK(ink);
+    Text_FreeFonts();
     CHECK(Ov006_InitStoreForDeckEdit(&store));
+    char fmt[4], decimal[16];
+    CHECK(card_overlay_data(6, 0x021cbf24-0x021b2280, fmt, sizeof fmt) && !memcmp(fmt,"%d",3));
+    CHECK(Ov006_PrintNumber(NULL, decimal, -12345) && !strcmp(decimal, "-12345"));
+    _Alignas(u16) u8 wide[25] = {0x55};
+    wide[24] = 0xaa;
+    CHECK(Ov006_PrintWideNumber(NULL, wide+1, INT32_MIN));
+    const int indices[] = {WIDE_MINUS,2,1,4,7,4,8,3,6,4,8};
+    for (int i = 0; i < 11; ++i)
+        CHECK(!memcmp(wide+1+2*i, &gOv006_LetterTables[WIDE_DIGITS][indices[i]], 2));
+    CHECK(wide[0] == 0x55 && wide[23] == 0 && wide[24] == 0xaa);
+    CHECK(Ov006_PrintWideNumber(NULL, wide+1, 0) && !wide[3] &&
+          !memcmp(wide+1,gOv006_LetterTables[WIDE_DIGITS],2));
     CHECK(store.related && tables.extra && gOv006_Order.genres);
     CHECK(Deck_GetOwnedPercent(&store.deck) == 100);
     CHECK(store.deck.deckCount >= MIN_DECK && store.deck.deckCount <= MAX_DECK);
@@ -37,6 +70,31 @@ int main(int argc, char **argv) {
         CHECK(store.ownCount == 3 && store.ownPercents[0] == 100 && store.ownPercents[31] == 100 &&
               store.ownPercents[49] == 100 && !Ov006_HasRecipe(&store, RECIPE_OWN, 17, 0));
     }
+    ListPage *page = &gOv006_ListPage;
+    CHECK(Ov006_InitListPage(page, PAGE_DECK_EDIT, 0));
+    CHECK(page->list == LIST_DECK && Ov006_UpdateListView(page));
+    int digits = page->views[LIST_DECK].pictures;
+    for (int i = 0; i < store.shownCounts[LIST_DECK]; i++) {
+        int card = store.deckShown[i].id;
+        int index = Ov006_FindShownCard(&store, LIST_DECK, card, digits);
+        CHECK(Ov006_SelectIndex(page, LIST_DECK, index));
+        for (int flip = 0; flip < 2; flip++) {
+            CHECK(Ov006_ToggleListView(page));
+            int selected = Ov006_GetSelectedIndex(page, LIST_DECK);
+            CHECK(selected >= 0 && Ov006_GetShownCard(&store, LIST_DECK, selected,
+                  page->views[LIST_DECK].pictures) == card);
+        }
+    }
+    CHECK(Ov006_FinishListPage(page));
+    int linked = 0;
+    for (int i = 1; i < gCardTableLength; i++) {
+        int card = Card_GetId(i);
+        int any = Card_ListLinked(card, NULL);
+        CHECK(Ov006_FindRelatedCards(&store, card, 0, 0));
+        CHECK(any == !!store.relatedCount);
+        linked += any;
+    }
+    printf("linked cards %d, %d view switches\n", linked, 2 * store.shownCounts[LIST_DECK]);
     for (size_t pos = offsetof(CardStore, trunk); pos < sizeof expected; pos++) {
         if (expected[pos] != ((u8 *)&store)[pos]) {
             fprintf(stderr, "first list difference %zx, EUR %u PC %u\n",
@@ -57,6 +115,14 @@ int main(int argc, char **argv) {
     int id = store.deckCards[0].id;
     int amount = store.deckCards[0].amount;
     CHECK(!Ov006_MoveCards(&store, LIST_SIDE, LIST_DECK, id, amount + 1));
+    CHECK(Ov006_SelectIndex(page, LIST_DECK, Ov006_FindShownCard(&store, LIST_DECK, id, digits)));
+    CHECK(!Ov006_MoveSelectedCard(page, LIST_FUSION, LIST_DECK));
+    CHECK(Ov006_MoveSelectedCard(page, LIST_SIDE, LIST_DECK));
+    CHECK(store.amounts[LIST_SIDE] == 1 && store.amounts[LIST_DECK] == 39);
+    page->list = LIST_SIDE;
+    CHECK(Ov006_UpdateListView(page) && Ov006_SelectIndex(page, LIST_SIDE, 0));
+    CHECK(Ov006_MoveSelectedCard(page, LIST_DECK, LIST_SIDE));
+    CHECK(!store.amounts[LIST_SIDE] && store.amounts[LIST_DECK] == 40);
     CHECK(Ov006_MoveCards(&store, LIST_SIDE, LIST_DECK, id, 1));
     CHECK(Ov006_CountSameCards(&store, LIST_SIDE, id, NULL) == 1);
     CHECK(Ov006_PackDeck(&store) && store.packed.sideCount == 1 && store.packed.side[0] == id);
