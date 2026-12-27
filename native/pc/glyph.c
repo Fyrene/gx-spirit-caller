@@ -22,6 +22,15 @@ const u8 *func_020038c0(int code, int size) {
         index = (high - 0x88 - gap) * 0xbc + ((u8)code + 0x170) - ((u8)code >> 7);
     } else
         index = ((u8)((u16)code >> 8) - 0x81) * 0xbc + ((u8)code - 0x40) - ((u8)code >> 7);
+    /* EUR 02003a24 returns the resident sheet address without touching
+     * the file cache. The sheet may belong to a caller's font buffer. */
+    const u8 *sheet = gTextSettings.full[size / 2 - 4];
+    if (sheet) {
+        size_t bytes = pc_font_bytes(sheet);
+        if (index < 0 || (size_t)index >= bytes / (size_t)len)
+            abort();
+        return sheet + (size_t)index * len;
+    }
     for (int i = 0; i < 32; i++)
         if (cache[i].code == code && cache[i].size == size)
             return cache[i].data;

@@ -523,12 +523,9 @@ main	0x0201adb0	SysWork_StartNewDay	1	original	identifier	identifier
 main	0x02099c50	TP_GetCalibratedPoint	1	original	identifier	identifier
 main	0x0209a210	TP_RequestSamplingAsync	1	original	prototype	prototype
 main	0x0209a1b8	TP_WaitRawResult	2	parameters	prototype	prototype
-main	0x02004f58	Text_Draw	2	parameters	pointer-width	pointer-width
-main	0x02003ac0	Text_DrawGlyph	2	parameters	storage	storage
 main	0x02005240	Text_DrawOwn	2	parameters	storage	storage
 main	0x02005298	Text_DrawOwnWithDropShadow	1	original	other-error	other-error
 main	0x02005374	Text_DrawOwnWithOutline	1	original	other-error	other-error
-main	0x02004fe8	Text_DrawWithDropShadow	2	parameters	pointer-width	pointer-width
 main	0x0202ce78	Text_DrawWithRuby	1	original	pointer-width	pointer-width
 main	0x02001ddc	Text_StartTyping	2	parameters	member	member
 main	0x020055b4	Text_UpdateTyping	2	parameters	member	member
@@ -538,11 +535,6 @@ main	0x0200a704	Tutorial_UpdateShown	1	original	conversion	conversion
 main	0x020058b4	VBlank_ClearCallback	1	original	prototype	prototype
 main	0x02005800	VBlank_SetCallback	1	original	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
-main	0x020038c0	func_020038c0	1	original	identifier	identifier
-main	0x02003c68	func_02003c68	2	parameters	storage	storage
-main	0x02005188	func_02005188	2	parameters	storage	storage
-main	0x020051cc	func_020051cc	2	parameters	storage	storage
-main	0x02005210	func_02005210	2	parameters	identifier	identifier
 main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
 main	0x0200af24	func_0200af24	1	original	member	member

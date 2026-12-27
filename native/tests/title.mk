@@ -344,3 +344,10 @@ $(OUT)/host/review-text-layout: tests/review_text_layout.c $(OUT)/host/text-ref.
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.h,$^) -lm -o $@
 $(OUT)/win64/review-text-layout.exe: tests/review_text_layout.c $(OUT)/win64/text-ref.o $(OUT)/win64/libgxpc.a tests/review_text_ref.h
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.h,$^) -lm -o $@
+
+$(eval $(call review_trace,glyphs))
+.PHONY: review-glyphs
+review-tests: review-glyphs
+review-glyphs: $(OUT)/host/review-glyphs $(OUT)/win64/review-glyphs.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-glyphs.exe)" "Z:$(abspath $(ROM))"
