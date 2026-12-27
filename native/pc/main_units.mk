@@ -278,3 +278,23 @@ closet_units += gOv017_SceneState gOv017_ScrollBarAreas gOv017_SpiritButton
 closet_units += gOv017_StatusSpiritCards closet/ov017_player
 main_pc += $(closet_units) func_0202bb54
 $(call creation_objects,$(closet_units)): CPPFLAGS += -iquote pc/closet -include pc/list/game/ov005_local.h -include pc/display_regs.h
+
+vpath Ov006_%.c ../src/overlay006
+deck_units := Ov006_ClearList Ov006_FillTrunk Ov006_CompareEntries Ov006_MoveCards
+deck_units += deck/Ov006_AddDeckToTrunk deck/Ov006_TakeDeckFromTrunk
+deck_units += deck/Ov006_CountSameCards deck/Ov006_PackDeck
+main_pc += $(deck_units)
+$(call creation_objects,$(deck_units)): CPPFLAGS += -iquote pc/deck
+vpath gOv006_%.c ../src/overlay006
+deck_sort := deck/store deck/Ov006_ChooseSortKeys deck/Ov006_SetSortOrder
+deck_sort += deck/Ov006_LoadCardLimits deck/Ov006_SetFilter deck/Ov006_GetFilter
+deck_sort += deck/Ov006_LoadGenres deck/Ov006_FreeGenres deck/Ov006_HasGenre
+deck_sort += deck/Ov006_GetLetterSection deck/Ov006_GetPointsSection
+deck_sort += deck/Ov006_FilterList deck/Ov006_PassesFilters deck/Ov006_IndexSections
+deck_sort += Ov006_CompareCards deck/Ov006_CompareCardsKnownFirst Ov006_CompareLetters
+deck_sort += Ov006_ComparePointsToRange Ov006_CopyList Ov006_FreeReadings
+deck_sort += Ov006_GetReading deck/Ov006_LoadReadings Ov006_RebuildList Ov006_RebuildLists
+deck_sort += gOv006_AsciiSections gOv006_AttributeOrder gOv006_PointsSections
+deck_sort += gOv006_SpellOrder gOv006_SpellSections gOv006_TrapOrder gOv006_TrapSections gOv006_TypeOrder
+main_pc += $(deck_sort) Card_IsNew func_0202bbdc func_020a97b8
+$(call creation_objects,$(deck_sort)): CPPFLAGS += -iquote pc/deck

@@ -50,3 +50,12 @@ $(OUT)/host/tree-test: tests/tree.c $(OUT)/host/libgxpc.a
 	$(CC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/tree-test.exe: tests/tree.c $(OUT)/win64/libgxpc.a
 	$(WINCC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: deck-test
+deck-test: $(OUT)/host/deck-test $(OUT)/win64/deck-test.exe
+	cd build && "$(abspath $(OUT)/host/deck-test)" "$(abspath $(ROM))" "$(abspath $(IMAGE))" "$(abspath $(STORE))"
+	cd build && $(WINE) "$(abspath $(OUT)/win64/deck-test.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(IMAGE))" "Z:$(abspath $(STORE))"
+$(OUT)/host/deck-test: tests/deck_store.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/deck-test.exe: tests/deck_store.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@

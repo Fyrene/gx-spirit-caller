@@ -8,7 +8,7 @@ import numpy as np
 from compare import START, reference
 
 
-def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False):
+def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False):
     raw = source.read_bytes()
     blank = Path("build/reference/empty-eur.dsv").read_bytes()
     if len(raw) != 0x40000 or raw[:10] != b'YuGiOhSS\x20\0' or not blank.endswith(b'|-DESMUME SAVE-|'):
@@ -25,9 +25,14 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False)
         ram = core.retro_get_memory_data(2)
         if not ram or core.retro_get_memory_size(2) < 0x1d4800:
             raise ValueError("EUR main memory unavailable")
+        if deck and core.retro_get_memory_size(2) < 0x25c4e0:
+            raise ValueError("EUR deck storage unavailable")
         def word(a):
             return ctypes.c_uint32.from_address(ram+a).value
         mode, step = word(0x1040ac+0xb64), word(0x1040ac+0xb6c)
+        if deck and t == len(keys)-1 and mode == 10:
+            # Only the pointer-free prefix of the EUR card store.
+            (out/'store.bin').write_bytes(ctypes.string_at(ram+0x24f448, 0xca88))
         page = word(0x1b5e44) if mode == 30 and 1 <= step <= 5 else 0
         ring = ctypes.string_at(ram+0x106810, 500)
         row = (t, word(0x1040e4), mode, step, page, word(0x104f3c), word(0xc3f50),
@@ -89,6 +94,10 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False)
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if deck:
+        if source.read_bytes() != raw or 6 not in seen or rows[-1][2] != 10 or not (out/'store.bin').exists():
+            raise ValueError("expected saved room then deck editor")
+        return
     if lessons:
         if source.read_bytes() != raw or not {6, 8} <= seen or not {26, 28} & seen:
             raise ValueError("expected saved room, Academy, tutorial or puzzle")
@@ -99,7 +108,8 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False)
 
 
 if __name__ == "__main__":
-    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"]):
-        raise ValueError("expected optional --lessons, --pda or --closet")
+    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"]):
+        raise ValueError("expected optional --lessons, --pda, --closet or --deck")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
-            lessons="--lessons" in sys.argv, pda="--pda" in sys.argv, closet="--closet" in sys.argv)
+            lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
+            closet="--closet" in sys.argv, deck="--deck" in sys.argv)

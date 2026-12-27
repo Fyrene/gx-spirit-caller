@@ -12,7 +12,7 @@ extern int data_020c7b40;
 extern void *duelPictureIndex;
 extern int File_Read(void *, void *, int);
 extern int Texture_Load(void *, int, int);
-extern int Array_FindSorted(const void *, char *, int, int, int (*)(const void *, const void *));
+#include "sorted_array.h"
 
 static void *read_part(const char *path, int offset, int bytes) {
     _Alignas(void *) unsigned char stream[0x48];

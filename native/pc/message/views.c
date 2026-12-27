@@ -5,7 +5,7 @@
 #include <string.h>
 extern int data_020c9690, data_020c8e80, data_020c7ac0;
 extern int Card_IsMonster(int), func_0202bcb0(int);
-extern int Array_FindSorted(const void *, char *, int, int, int (*)(const void *, const void *));
+#include "sorted_array.h"
 BoardView data_020c9694[615];
 BoardPopup data_020c8e84[57];
 _Static_assert(offsetof(Ov002Duel, players[0].slots[0].flags) == 0x40 &&

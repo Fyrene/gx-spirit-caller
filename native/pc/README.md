@@ -2160,3 +2160,29 @@ de 1488 à 1507. Les deux copies de génération 1000000003 passent le
 contrôle CRC. Chaque cible retrouve le titre de l’autre. Seul le temps
 de jeu diffère de la sauvegarde EUR décompressée (+5 images). Les
 esprits possédés et le déblocage d’un titre restent à vérifier.
+
+### Listes de l’éditeur de deck
+
+Le test isolé utilise les objets du jeu pour remplir le coffre, répartir
+les cartes, reconstruire les listes et regrouper les exemplaires. Il ouvre
+une copie du périphérique en lecture seule. Depuis native avec la copie
+du placard, puis avec celle de la boutique, utiliser un dossier EUR neuf
+par essai et le même périphérique en entrée des deux commandes.
+
+```sh
+python3 -B - <<'PY' >build/deck-input
+keys = {40:1, 110:1, 510:16, 526:128, 542:1, 642:1}
+for i in range(1150):
+    print(keys.get(i, 0))
+PY
+IMAGE=build/outfit/host.bin
+python3 -B tests/mail_reference.py "$ROM" "$IMAGE" build/deck-input build/deck-eur --deck
+make -f tests/title.mk deck-test ROM="$ROM" IMAGE="$IMAGE" STORE=build/deck-eur/store.bin
+```
+
+La DS entre en mode 10 à 704. À 1149 le deck de 292 octets et les
+26 600 octets des listes (du coffre aux sections par exemplaire)
+correspondent sous Linux et Wine pour les deux inventaires, 40 et
+45 cartes. Les dix tris, les 13 Magies et le transfert en réserve de
+4008 sont testés séparément. La comparaison exclut les pointeurs.
+L’éditeur complet en campagne et ses commandes restent à intégrer.
