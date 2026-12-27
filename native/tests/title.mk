@@ -276,3 +276,11 @@ review-tests: review-script-state
 review-script-state: $(OUT)/host/review-script_state $(OUT)/win64/review-script_state.exe
 	$<
 	$(WINE) $(OUT)/win64/review-script_state.exe
+
+$(eval $(call review_trace,traps))
+.PHONY: review-traps
+review-tests: review-traps
+review-traps: $(OUT)/host/review-traps $(OUT)/win64/review-traps.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-traps.exe)" "Z:$(abspath $(ROM))"
+	python3 -B tests/review_traps.py "$(ROM)"

@@ -346,7 +346,7 @@ Ov002_ResolveDramaticRescue	overlay002	src/overlay002/Ov002_ResolveDramaticRescu
 Ov002_ResolveEarthshaker	overlay002	src/overlay002/Ov002_ResolveEarthshaker.c	native/pc/resolve/Ov002_ResolveEarthshaker.c	other	native-adapter	unproven	pending
 Ov002_ResolveElementalHeroAquaNeos	overlay002	src/overlay002/Ov002_ResolveElementalHeroAquaNeos.c	native/pc/resolve/Ov002_ResolveElementalHeroAquaNeos.c	other	layout-or-index	unproven	pending
 Ov002_ResolveEternalDread	overlay002	src/overlay002/Ov002_ResolveEternalDread.c	native/pc/links/Ov002_ResolveEternalDread.c	other	layout-or-index	justified	moves
-Ov002_ResolveFairyBox	overlay002	src/overlay002/Ov002_ResolveFairyBox.c	native/pc/resolve/Ov002_ResolveFairyBox.c	unproven	layout-or-index	unproven	pending
+Ov002_ResolveFairyBox	overlay002	src/overlay002/Ov002_ResolveFairyBox.c	native/pc/resolve/Ov002_ResolveFairyBox.c	unproven	layout-or-index	justified	trap-keys
 Ov002_ResolveFeatherShot	overlay002	src/overlay002/Ov002_ResolveFeatherShot.c	native/pc/links/Ov002_ResolveFeatherShot.c	other	layout-or-index	justified	filters
 Ov002_ResolveFuhRinKaZan	overlay002	src/overlay002/Ov002_ResolveFuhRinKaZan.c	native/pc/resolve/Ov002_ResolveFuhRinKaZan.c	other	calls	unproven	pending
 Ov002_ResolveGilasaurus	overlay002	src/overlay002/Ov002_ResolveGilasaurus.c	native/pc/resolve/Ov002_ResolveGilasaurus.c	unproven	layout-or-index	unproven	pending
@@ -380,7 +380,7 @@ Ov002_ResolveShift	overlay002	src/overlay002/Ov002_ResolveShift.c	native/pc/reso
 Ov002_ResolveTheInexperiencedSpy	overlay002	src/overlay002/Ov002_ResolveTheInexperiencedSpy.c	native/pc/resolve/Ov002_ResolveTheInexperiencedSpy.c	unproven	native-adapter	justified	filters
 Ov002_ResolveTimeWizard	overlay002	src/overlay002/Ov002_ResolveTimeWizard.c	native/pc/resolve/Ov002_ResolveTimeWizard.c	other	native-adapter	unproven	pending
 Ov002_ResolveTreebornFrog	overlay002	src/overlay002/Ov002_ResolveTreebornFrog.c	native/pc/resolve/Ov002_ResolveTreebornFrog.c	other	layout-or-index	unproven	pending
-Ov002_ResolveUltimateOffering	overlay002	src/overlay002/Ov002_ResolveUltimateOffering.c	native/pc/resolve/Ov002_ResolveUltimateOffering.c	reviewed	layout-or-index	unproven	pending
+Ov002_ResolveUltimateOffering	overlay002	src/overlay002/Ov002_ResolveUltimateOffering.c	native/pc/resolve/Ov002_ResolveUltimateOffering.c	reviewed	layout-or-index	justified	trap-keys
 Ov002_ResolveVanitysCall	overlay002	src/overlay002/Ov002_ResolveVanitysCall.c	native/pc/resolve/Ov002_ResolveVanitysCall.c	reviewed	control	unproven	pending
 Ov002_ReturnSlotToDeck	overlay002	src/overlay002/Ov002_ReturnSlotToDeck.c	native/pc/links/return_slots.c	other	native-adapter	justified	slots
 Ov002_ReturnSlotToHand	overlay002	src/overlay002/Ov002_ReturnSlotToHand.c	native/pc/links/return_slots.c	other	native-adapter	justified	slots

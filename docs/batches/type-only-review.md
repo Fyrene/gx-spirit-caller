@@ -615,3 +615,20 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   Linux, 02285e28 on both. Total 163 dual compiles, 47 exact. First
   diagnostics now separate opaque pointer owners (37) and flow (8).
   This offline pass does not alter game sources or game build flags.
+
+### Copy identity and coin toss
+
+- trap-keys: the only body changes are signedness of slot/player (5/1
+  bits) and key (9 bits). All fit in int. Equality with the packed copy
+  compares nonnegative values. Fairy Box host objects differ at +0xdd
+  by reversed CMP operands before JE with the same battle relocation.
+  Only equality is consumed. Win64 matches. Ultimate Offering matches
+  Win64 with the EUR body. GCC diagnoses its original unsigned key
+  comparison. Neither is counted as a dual machine match.
+- review-traps passed through production dispatch on both targets.
+  720 Fairy Box cases cover copy rejection, attack side and event, CPU
+  RNG advancement, prompt and both outcomes including command 54.
+  300 Ultimate Offering cases cover the enabled halfword, copy rejection,
+  battle lock, empty hand and selection retry. Checked 11 instructions
+  and 13 branch destinations directly in EUR. No live DS replay, human
+  coin prompt or completed extra summon claimed.

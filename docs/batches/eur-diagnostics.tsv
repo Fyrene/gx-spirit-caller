@@ -207,7 +207,6 @@ overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	3	trigger-pointer	iden
 overlay002	0x022215e8	Ov002_ResolveDramaticRescue	3	request-id+trigger-pointer	member	member
 overlay002	0x0221a858	Ov002_ResolveEarthshaker	3	trigger-pointer	prototype	prototype
 overlay002	0x02238bfc	Ov002_ResolveElementalHeroAquaNeos	1	original	identifier	identifier
-overlay002	0x0221c7f0	Ov002_ResolveFairyBox	5	implicit-unsigned	code-or-inline	equal
 overlay002	0x022307c8	Ov002_ResolveFuhRinKaZan	3	trigger-pointer	identifier	identifier
 overlay002	0x022203e4	Ov002_ResolveGilasaurus	1	original	pointer-width	pointer-width
 overlay002	0x0221a140	Ov002_ResolveGraverobber	1	original	unused	unused
@@ -232,7 +231,6 @@ overlay002	0x022301a8	Ov002_ResolveSerialSpell	1	original	prototype	prototype
 overlay002	0x0221d218	Ov002_ResolveShift	1	original	prototype	prototype
 overlay002	0x02210ce8	Ov002_ResolveTimeWizard	3	trigger-pointer	prototype	prototype
 overlay002	0x02235d40	Ov002_ResolveTreebornFrog	1	original	identifier	identifier
-overlay002	0x0221671c	Ov002_ResolveUltimateOffering	1	original	sign	equal
 overlay002	0x0223aa68	Ov002_ResolveVanitysCall	3	trigger-pointer	target-or-count	equal
 overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
