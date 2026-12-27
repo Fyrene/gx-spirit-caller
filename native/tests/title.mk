@@ -508,3 +508,9 @@ review-texts: $(OUT)/host/review-texts $(OUT)/win64/review-texts.exe
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-texts.exe)" "Z:$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $(OUT)/win64/review-texts.trace)"
 	python3 -B tests/review_texts.py "$(ROM)" $<.trace $(OUT)/win64/review-texts.trace
 review-tests: review-texts
+$(eval $(call review_trace,stack))
+.PHONY: review-stack
+review-stack: $(OUT)/host/review-stack $(OUT)/win64/review-stack.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-stack.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-stack
