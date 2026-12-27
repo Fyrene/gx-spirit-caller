@@ -494,6 +494,7 @@ def main():
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
     mode.add_argument('--scene-ports',action='store_true')
+    mode.add_argument('--script-ports',action='store_true')
     mode.add_argument('--ui',action='store_true')
     mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
@@ -522,6 +523,12 @@ def main():
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior_ports={r['name'] for r in csv.DictReader(stream,delimiter='\t')
                          if r['rule'].startswith('scene-')}
+    if args.script_ports:
+        import review_script_ports
+        labels=review_script_ports.registry()
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior_script_ports={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                         if r['rule'].startswith('script-')}
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -561,6 +568,8 @@ def main():
     jobs = defaultdict(list)
     for row in rows:
         if args.scene_ports and row['evidence']!='pending' and row['name'] not in prior_ports:
+            continue
+        if args.script_ports and row['evidence']!='pending' and row['name'] not in prior_script_ports:
             continue
         if args.ui and row['module'] not in ('overlay010','overlay015'):
             continue
@@ -604,7 +613,12 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.scene_ports:
+            if args.script_ports:
+                body,variant=review_script_ports.rewrite(module,body,labels)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.scene_ports:
                 body,variant=review_scene_ports.rewrite(module,body)
                 if variant=='original':
                     row.extend(['no-rule']*2)
