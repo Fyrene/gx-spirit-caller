@@ -1999,3 +1999,16 @@ Mail_Add et la lecture de sauvegarde emploient désormais la même boîte
 de 500 octets, y compris les quatre masques à 0x1aa8. Le test de sauvegarde
 croisé écrit un événement de campagne sur un fichier neuf et vérifie que
 sa répétition après relecture ne crée pas de doublon.
+
+### Listes et courrier du PDA
+
+Depuis native, après préparation des ressources EUR, lancer
+`make -f tests/title.mk tree-test ROM=/chemin/vers/baserom_eur.nds`
+avec les mêmes variables WINCC, WINAR et WINE que pour le titre.
+Le test utilise une boîte en mémoire et ne lit aucune sauvegarde personnelle.
+Il parcourt les deux fichiers ITTM de DataRoom, puis lit les 72 messages
+disponibles dans chacune des six langues et vérifie les 79 personnalisations.
+Il affiche les sujets dans le tampon de tuiles avec les deux icônes
+et vérifie les positions de défilement, les états de lecture et la
+libération de la mémoire. Ces contrôles isolés ne valident ni le parcours
+depuis le PDA, ni le rendu intégral des corps de messages, ni la parité DS.

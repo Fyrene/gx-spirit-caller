@@ -5,7 +5,6 @@ PcMailbox pc_mail;
 
 /* Mail_Get, Mail_TakeNew, Mail_HasUnread and Mail_ClearDayMarks share
  * the EUR ring. Use masks for the three original halfword bitfields. */
-enum { DAY_MARK = 1, READ_MARK = 2, ANNOUNCED = 4 };
 PcMailEntry *Mail_Get(int age) {
     if ((unsigned)age >= pc_mail.count || pc_mail.count > MAIL_CAPACITY)
         return NULL;
@@ -18,8 +17,8 @@ int Mail_TakeNew(void) {
     int result = 0;
     PcMailEntry *entry = pc_mail.entries;
     for (int i = 0; i < MAIL_CAPACITY; i++, entry++) {
-        if (entry->kind && !(entry->flags & ANNOUNCED)) {
-            entry->flags |= ANNOUNCED;
+        if (entry->kind && !(entry->flags & MAIL_LISTED)) {
+            entry->flags |= MAIL_LISTED;
             result = 1;
         }
     }
@@ -29,7 +28,7 @@ int Mail_TakeNew(void) {
 int Mail_HasUnread(void) {
     PcMailEntry *entry = pc_mail.entries;
     for (int i = 0; i < MAIL_CAPACITY; i++, entry++)
-        if (entry->kind && !(entry->flags & READ_MARK))
+        if (entry->kind && !(entry->flags & MAIL_READ))
             return 1;
     return 0;
 }
@@ -38,5 +37,5 @@ void Mail_ClearDayMarks(void) {
     PcMailEntry *entry = pc_mail.entries;
     for (int i = 0; i < MAIL_CAPACITY; i++, entry++)
         if (entry->kind)
-            entry->flags &= ~DAY_MARK;
+            entry->flags &= ~MAIL_DAY;
 }

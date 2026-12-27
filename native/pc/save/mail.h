@@ -3,6 +3,7 @@
 
 /* EUR data_02106810 lives directly after Save, in the same backup block. */
 enum { MAIL_CAPACITY = 80 };
+enum { MAIL_DAY = 1, MAIL_READ = 2, MAIL_LISTED = 4 };
 typedef struct {
     uint8_t kind, extra;
     uint16_t detail, flags;

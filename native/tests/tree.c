@@ -1,6 +1,9 @@
 #include "list/game/ov005_core.h"
 #include "game/scene2d.h"
 #include "card.h"
+#include "list/mail.h"
+#include <stdlib.h>
+extern void Mail_Add(int id, int value);
 #include "resources.h"
 #include "save/mail.h"
 #include <stdio.h>
@@ -8,6 +11,80 @@
 #include "display_regs.h"
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "tree:%d %s\n", __LINE__, #x); return 1; } } while (0)
+
+static int mail_test(int language) {
+    int before = duel_live_bytes(0);
+    gSave.language = language;
+    Text_SetLanguage(language);
+    strcpy(gSave.name, "Test");
+    pc_mail = (PcMailbox){0};
+    Mail_ResetOpen();
+    pc_start_mail_list();
+    CHECK(!pc_mail_list.file && !Mail_HasUnread());
+    CHECK(duel_block_length(pc_mail_list.index) == 122 * sizeof(MailIndex));
+    CHECK(!Ov015_GetSubject(-1) && !Ov015_ReadMessage(122, NULL));
+    int messages = 0, substitutions = 0;
+    for (int id = 0; id < 122; id++) {
+        int size = Ov015_ReadMessage(id, NULL);
+        int available = (pc_mail.open[id >> 5] >> (id & 31)) & 1;
+        CHECK(!!size == available && !!Ov015_GetSubject(id) == available);
+        if (!available) continue;
+        char *source = malloc(size);
+        CHECK(source && Ov015_ReadMessage(id, source) == size);
+        int length = Ov015_InsertPlayerName(NULL, source);
+        char *text = calloc(length + 1, 1);
+        CHECK(text && Ov015_InsertPlayerName(text, source) == length);
+        CHECK(strlen(text) == (size_t)length);
+        if (strstr(source, "^p")) {
+            CHECK(strstr(text, "Test") && !strstr(text, "^p"));
+            ++substitutions;
+        }
+        free(text);
+        free(source);
+        messages++;
+    }
+    static const int personalized[] = {18, 15, 15, 2, 15, 14};
+    CHECK(messages == 72 && substitutions == personalized[language]);
+    pc_finish_mail_list();
+    CHECK(!Ov015_GetSubject(1) && duel_live_bytes(0) == before);
+    for (int id = 1; id < 122; id++) Mail_Add(id, id);
+    CHECK(pc_mail.count == 72 && Mail_HasUnread());
+    pc_start_mail_list();
+    CHECK(!Mail_TakeNew() && Mail_HasUnread() && Ov015_GetListScrollMax() == 1008);
+    TreeList *list = pc_mail_list.list;
+    pc_load_mail_sprites();
+    SpriteManager manager;
+    CHECK(func_0207f138(&manager, 0, 128, 1));
+    unsigned changes = 0;
+    const unsigned char *last = pc_mail_list.icons[ICON_NEW].data;
+    for (int age = 0; age < messages; age++) {
+        PcMailEntry *mail = Mail_Get(age);
+        ListRow *row = list->rows + age;
+        CHECK(mail && (mail->flags >> 3) == mail->kind);
+        CHECK(row->id == age + 1 && Ov005_GetItemValue(list->tree, row->id) == mail->kind);
+        CHECK(row->text == Ov015_GetSubject(mail->kind));
+        CHECK(row->icons[0] == (mail->kind == 121 ? NO_ICON : ICON_NEW));
+        CHECK(row->icons[1] == (mail->kind == 121 ? ICON_OPENED : ICON_CLOSED));
+    }
+    for (int y = 0; y <= Ov015_GetListScrollMax(); y += 16) {
+        Ov005_SetTreeListPosition(list, 0, y);
+        Ov005_DrawTreeList(list);
+        CHECK(Ov005_GetItemInRow(list, 0) == y / 16 + 1);
+        Sprite sprites[128], *out = sprites;
+        CHECK(!Ov005_UpdateTreeList(list, 1, &manager, &out));
+        CHECK(list->spriteCount && out == sprites + list->spriteCount);
+        pc_tick_mail_icon();
+        changes += last != pc_mail_list.icons[ICON_NEW].data;
+        last = pc_mail_list.icons[ICON_NEW].data;
+    }
+    pc_finish_mail_list();
+    CHECK(duel_live_bytes(0) == before && Mail_HasUnread());
+    printf("mail %d: %d subjects, %d personalized, 64 positions, %u icon changes\n",
+           language, messages, substitutions, changes);
+    CHECK(changes > 0);
+    return 0;
+}
+
 
 static char *label(int id, int *first, int *second) {
     *first = id;
@@ -143,6 +220,8 @@ int main(int argc, char **argv) {
         CHECK(duel_live_bytes(0) == before);
     }
     Ov005_ClearTree(tree);
+    for (int language = 0; language < 6; language++)
+        CHECK(!mail_test(language));
     Text_FreeFonts();
     return 0;
 }
