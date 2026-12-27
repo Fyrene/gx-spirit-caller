@@ -1060,3 +1060,7 @@ storage only. No added row in the fixed 1627-function population.
 
 - spirits: review-spirits on Linux and Wine reads the six EUR effect triples at 020b59ec, all 18 name references at 020b5ae8 and the only special location word at 020c59ec. Of 68,400 chapter/part/duelist combinations, only 10/6 ID 45 selects spot 1. Only the spot field is consumed by overlay 11. Checked 95 locations at person stride 24, 950 name choices across five languages including both aliases, and all 65,536 time/flag byte pairs for sleep.
 - Ownership masks (1,152 cases for IDs 76..93) are distinct from the 16 saved level entries (816 effect cases, including no active spirit, all three levels and unchanged snapshots). Invalid indexes and levels remain guarded. This checks data lookup and selection, not every effect consumer.
+
+### New day
+
+- calendar: review-calendar compared 1,920 whole snapshots plus the next RNG result on each target against the frozen EUR body (from TimerEntry onwards). Both sides run the real inventory, day, mailbox and calendar functions. The test varies weekday, day saturation, sales count and neighboring bits, rest timers, delivery states and event thresholds. Independent checks cover all 80 mail flags, the sales word and day saturation. This isolates the StartNewDay layout adaptations, not the correctness of every shared callee.

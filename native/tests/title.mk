@@ -520,3 +520,12 @@ review-spirits: $(OUT)/host/review-spirits $(OUT)/win64/review-spirits.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-spirits.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-spirits
+$(OUT)/host/review-calendar: tests/review_calendar.c $(OUT)/host/libgxpc.a tests/review_calendar_eur.inc
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.inc,$^) -lm -o $@
+$(OUT)/win64/review-calendar.exe: tests/review_calendar.c $(OUT)/win64/libgxpc.a tests/review_calendar_eur.inc
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.inc,$^) -lm -o $@
+.PHONY: review-calendar
+review-calendar: $(OUT)/host/review-calendar $(OUT)/win64/review-calendar.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-calendar.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-calendar

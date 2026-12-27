@@ -415,7 +415,6 @@ main	0x0201ef90	SpriteSet_Load	2	parameters	member	member
 main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
 main	0x0201c6a0	Story_PrepareScript	1	original	prototype	prototype
 main	0x02007104	String_Find	1	original	prototype	prototype
-main	0x0201adb0	SysWork_StartNewDay	1	original	identifier	identifier
 main	0x02099c50	TP_GetCalibratedPoint	1	original	identifier	identifier
 main	0x0209a210	TP_RequestSamplingAsync	1	original	prototype	prototype
 main	0x0209a1b8	TP_WaitRawResult	2	parameters	prototype	prototype
