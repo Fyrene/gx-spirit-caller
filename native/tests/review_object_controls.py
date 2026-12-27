@@ -50,3 +50,24 @@ if layout_pass(decl,load+';', '') != ('((int)data_ov002_022cf16c.selectedArea);'
     raise ValueError('lost signed read')
 if layout_pass(decl.replace('char','int'), load, '') != (load,0):
     raise ValueError('word index mistaken for byte offset')
+
+# Clang must expose the same widening rule at a real comparison. Refuse
+# macro expansions, smaller source widths and unrelated build failures.
+from review_signed import rewrite
+with TemporaryDirectory(dir='build') as temp:
+    folder=Path(temp)
+    for name, expr, ok in [('plain','value < limit',True), ('sum','value+1 < limit',True),
+                           ('macro','PRED',False), ('other','value < limit || missing',False),
+                           ('narrow','(unsigned short)value < limit',False),
+                           ('shift','value << limit',False)]:
+        src='#define PRED (value < limit)\nint check(int value,unsigned limit) {return '+expr+';}'
+        flags=['-std=c11','-Wall','-Wextra','-Werror','-O2']
+        path=folder/'signed.c'
+        changed=rewrite('check',path,src,folder,flags,src.index('{'),len(src))
+        if bool(changed)!=ok:
+            raise ValueError((name,changed))
+        if ok:
+            expected=src.replace('return '+expr,'return ((unsigned int)('+expr.split(' < ')[0]+')) < limit')
+            if changed!=expected:
+                raise ValueError((name,changed,expected))
+        print('sign',name,'accepted' if changed else 'refused')

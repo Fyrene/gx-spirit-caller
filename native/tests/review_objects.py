@@ -2,6 +2,7 @@
 From native, with CC and WINCC set, run with an unused directory below build.
 """
 import argparse
+import review_signed
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import csv
@@ -273,9 +274,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
     parser.add_argument('-j', type=int, default=3, choices=range(1,5))
-    parser.add_argument('--layouts',action='store_true')
-    parser.add_argument('--contracts',action='store_true')
-    parser.add_argument('--adapt',action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--signed', type=Path, help='raw audit report with sign diagnostics')
+    mode.add_argument('--layouts',action='store_true')
+    mode.add_argument('--contracts',action='store_true')
+    mode.add_argument('--adapt',action='store_true')
     parser.add_argument('--limit',type=int)
     args = parser.parse_args()
     args.out.resolve().relative_to(Path('build').resolve())
@@ -285,6 +288,11 @@ def main():
     flags = production_flags()
     with open('../docs/batches/eur-review.tsv') as stream:
         rows = list(csv.DictReader(stream, delimiter='\t'))
+    if args.signed:
+        with args.signed.open() as stream:
+            sign_cases = {r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                          if 'sign-compare' in (r['win64_detail'] or '') and r['variant']=='original'}
+        rows = [r for r in rows if r['name'] in sign_cases]
     jobs = defaultdict(list)
     for row in rows:
         if row['evidence'] not in ('pending','machine') or Path(row['native']).name in EXCLUDED:
@@ -340,6 +348,14 @@ def main():
             folder = args.out / (module+'-'+name)
             folder.mkdir()
             path = folder / context.name
+            if args.signed:
+                start = len(src[:a[0]].encode())
+                candidate = review_signed.rewrite(name,path,candidate,context.parent,
+                    flags['win64',unitpath],start,start+len(body.encode()))
+                if not candidate:
+                    row.extend(['no-rule']*2)
+                    continue
+                variant = 'implicit-unsigned'
             statuses, details = [], []
             for target in TARGETS:
                 if target not in baseline:

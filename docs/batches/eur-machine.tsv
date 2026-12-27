@@ -346,7 +346,7 @@ overlay002	0x022215e8	Ov002_ResolveDramaticRescue	compile/compile	original
 overlay002	0x0221a858	Ov002_ResolveEarthshaker	compile/compile	original
 overlay002	0x02238bfc	Ov002_ResolveElementalHeroAquaNeos	compile/compile	original
 overlay002	0x0223b1c4	Ov002_ResolveEternalDread	outside	-
-overlay002	0x0221c7f0	Ov002_ResolveFairyBox	compile/compile	original
+overlay002	0x0221c7f0	Ov002_ResolveFairyBox	instructions/equal	implicit-unsigned
 overlay002	0x02234090	Ov002_ResolveFeatherShot	outside	-
 overlay002	0x022307c8	Ov002_ResolveFuhRinKaZan	compile/compile	original
 overlay002	0x022203e4	Ov002_ResolveGilasaurus	compile/compile	original
@@ -1271,7 +1271,7 @@ overlay002	0x022537f8	func_ov002_022537f8	outside	-
 overlay002	0x02253bec	func_ov002_02253bec	compile/compile	original
 overlay002	0x02253d2c	func_ov002_02253d2c	compile/compile	original
 overlay002	0x0225490c	func_ov002_0225490c	compile/compile	original
-overlay002	0x02254efc	func_ov002_02254efc	compile/compile	original
+overlay002	0x02254efc	func_ov002_02254efc	equal/equal	implicit-unsigned
 overlay002	0x022555a4	func_ov002_022555a4	compile/compile	original
 overlay002	0x02256150	func_ov002_02256150	compile/compile	original
 overlay002	0x022561e0	func_ov002_022561e0	compile/compile	original
@@ -1339,7 +1339,7 @@ overlay002	0x02264fcc	func_ov002_02264fcc	outside	-
 overlay002	0x02264fe4	func_ov002_02264fe4	outside	-
 overlay002	0x02264ffc	func_ov002_02264ffc	outside	-
 overlay002	0x022651c4	func_ov002_022651c4	compile/compile	original
-overlay002	0x02265bd8	func_ov002_02265bd8	compile/compile	original
+overlay002	0x02265bd8	func_ov002_02265bd8	equal/equal	implicit-unsigned
 overlay002	0x02265d24	func_ov002_02265d24	compile/compile	original
 overlay002	0x022663cc	func_ov002_022663cc	compile/compile	original
 overlay002	0x02267644	func_ov002_02267644	compile/compile	original
@@ -1424,7 +1424,7 @@ overlay002	0x022848e0	func_ov002_022848e0	compile/compile	original
 overlay002	0x02284b3c	func_ov002_02284b3c	compile/compile	original
 overlay002	0x02285984	func_ov002_02285984	outside	-
 overlay002	0x022859b4	func_ov002_022859b4	outside	-
-overlay002	0x02285e28	func_ov002_02285e28	compile/compile	original
+overlay002	0x02285e28	func_ov002_02285e28	relocations/relocations	implicit-unsigned
 overlay002	0x02286110	func_ov002_02286110	compile/compile	original
 overlay002	0x022862cc	func_ov002_022862cc	compile/compile	original
 overlay002	0x0228635c	func_ov002_0228635c	compile/compile	original

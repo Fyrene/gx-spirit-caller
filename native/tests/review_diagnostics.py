@@ -10,14 +10,16 @@ from review_objects import TARGETS
 
 def cause(message):
     for key, pattern in (
+            ('void-owner', 'dereferencing .*void|dereferencing a pointer to .void|member reference base type .void'),
+            ('flow', 'control reaches end|fall through|non-void function does not return'),
             ('pointer-width', 'pointer-to-int|int-to-pointer|different size|smaller integer|smaller type'),
-            ('member', 'no member|has no member|incomplete (type|definition)|member reference|request for member'),
+            ('member', 'no member|has no member|is a pointer|undefined type|incomplete (type|definition)|member reference|request for member'),
             ('type', 'unknown type|undeclared type'),
             ('prototype', 'implicit declaration|undeclared function|few arguments|many arguments|incompatible function'),
             ('parameter', 'unused parameter'),
             ('identifier', 'undeclared|not declared'),
             ('storage', 'subscript|invalid operands|not a pointer|indirection requires'),
-            ('conversion', 'incompatible|conversion|pointer-sign|discards|qualifier|integer from pointer'),
+            ('conversion', 'incompatible|convert|conversion|pointer-sign|discards|qualifier|integer from pointer'),
             ('unused', 'unused'),
             ('sign', 'sign-compare|signedness')):
         if re.search(pattern, message):

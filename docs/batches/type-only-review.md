@@ -600,3 +600,18 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
 - Script_Open stays pending. EUR scans to F1, while the port expects an
   indexed F1 header. A valid header in these examples cannot establish
   that every original caller satisfies that stronger precondition.
+
+### Integer comparison audit
+
+- Fifth pass (--signed path/to/raw/report.tsv, obj1915) asks Clang for
+  implicit int to unsigned int conversions at comparison operands. Only
+  accept an unambiguous definition and source ranges inside the replaced
+  body, no macro locations, only sign diagnostics and an exact count.
+  Cast the complete operand after arithmetic. Keep all warning flags.
+  Plain and sum controls accepted. Macro, extra error, short and shift
+  controls rejected. A separate GCC-only trial gave no extra matches.
+- Six Win64 candidates in 8.2 seconds. Two rejected. Four dual compiles,
+  02254efc and 02265bd8 identical to production. Fairy Box differs on
+  Linux, 02285e28 on both. Total 163 dual compiles, 47 exact. First
+  diagnostics now separate opaque pointer owners (37) and flow (8).
+  This offline pass does not alter game sources or game build flags.
