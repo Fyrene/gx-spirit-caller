@@ -1010,3 +1010,7 @@ storage only. No added row in the fixed 1627-function population.
 ### Hand and grave pairing
 
 - paired-rows: four more selectors only widen row addresses or bind the same owner halfword (+12). review-hand_rows also exercises hand +120 and grave +418 with counts at +14, both players, all hand indices, adjacent targets, high/low zombie thresholds, equip icon, ordered attack filtering, one/two gear materials and active/inactive fifth monster. Double Attack writes the level before checking slots, leaving the adjacent halfwords unchanged. 1,920 additional calls per platform (Linux and Wine, EUR IDs 6841, 6341, 6293, 6940 and 4507). Synthetic positions, shared game providers, no campaign or DS trace claim.
+
+### Grave activation bound
+
+- grave-owner: EUR ARM 0224ff2c reserves 80 bytes, compares type 23 and icon 0 at 0224ff98/ffa8 and stores a byte at 0224ffcc. The initial test wrongly used 1315 hex (type 22, icon 0). The adjacent 1316 (type 23, icon 0) passes. All 225 matching EUR property rows are non-fusions. With an 80-card main deck and fusion-only extra, original unmodified owner cards contribute at most 80 matches. This does not establish a bound for corrupted or transformed data. Linux and Wine review-hand_rows each passed 324 synthetic cases (0–80 retained among 110, both players, depth 0/1) including index 109, zone and owner restoration. Checked the +484 depth and -24 previous trigger adaptation by source inspection. No production capacity or rule change.

@@ -708,7 +708,6 @@ overlay002	0x02246a50	func_ov002_02246a50	1	original	conversion	conversion
 overlay002	0x022476e8	func_ov002_022476e8	1	original	member	member
 overlay002	0x022477a0	func_ov002_022477a0	1	original	member	member
 overlay002	0x02247b6c	func_ov002_02247b6c	7	filter9+filter9	pointer-width	pointer-width
-overlay002	0x0224ff28	func_ov002_0224ff28	2	unused+unused	member	member
 overlay002	0x02253390	func_ov002_02253390	2	unused	other-error	target-or-count
 overlay002	0x02253bec	func_ov002_02253bec	4	duel-word	storage	storage
 overlay002	0x02253d2c	func_ov002_02253d2c	2	parameters	identifier	identifier

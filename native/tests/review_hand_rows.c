@@ -159,6 +159,55 @@ static int paired(const DuelCardTables *cards){
     printf("%d paired list checks\n",trials);
     return 0;
 }
+extern CardListFunction func_ov002_0224ff28;
+extern int Card_IsFusion(int);
+static int capacity(const DuelCardTables *cards){
+    LegacyEvents *events=&data_ov002_022ce288;
+    memset(events,0,sizeof *events);
+    PcTrigger *owner=events->entries+1;
+    PcTrigger *saved=pc_swap_list_owner(owner);
+    int eligible=0;
+    for(int i=1;i<1460;i++){
+        int id=cards->properties[i][0]&8191;
+        unsigned w=cards->properties[i][1];
+        if(((w>>12)&255)!=(23u<<3))continue;
+        CHECK(Card_GetType(id)==23 && !Card_GetIcon(id) && !Card_IsFusion(id));
+        eligible++;
+    }
+    CHECK(eligible==225);
+    _Static_assert(sizeof(((Ov002Player *)0)->deck)/sizeof(Ov002CardWord)==80,"main deck");
+    _Static_assert(sizeof(((Ov002Player *)0)->grave)/sizeof(Ov002CardWord)==110,"grave");
+    CHECK(Card_GetType(0x1315)==22 && !Card_GetIcon(0x1315));
+    CHECK(Card_GetType(0x1316)==23 && !Card_GetIcon(0x1316));
+    int trials=0;
+    for(int p=0;p<2;p++)for(int depth=0;depth<=1;depth++)for(int n=0;n<=80;n++){
+        Ov002Duel *d=&data_ov002_022cf16c;
+        memset(d,0,sizeof *d);
+        Ov002Player *r=&d->players[p];
+        r->graveCount=110;
+        for(int i=0;i<110;i++){
+            int id=i>=110-n?0x1316:0x1315;
+            r->grave[i]=(Ov002CardWord){.id=id,.index=i,.player=p};
+            d->records[2*i+p].id=id;
+        }
+        owner->id=0x1935;
+        owner->side=p;
+        events->depth=depth;
+        PcTrigger before=*owner;
+        data_ov002_022cdc78.count=0;
+        func_ov002_0224ff28(p,0,0);
+        CHECK(!memcmp(&before,owner,sizeof before) && pc_list_owner()==owner);
+        CHECK(data_ov002_022cdc78.count==n);
+        for(int j=0;j<n;j++){
+            CHECK(data_ov002_022ce088[j]==14 && data_ov002_022cdc88[j].id==0x1316);
+            CHECK(data_ov002_022cdc88[j].index==110-n+j);
+        }
+        trials++;
+    }
+    CHECK(pc_swap_list_owner(saved)==owner);
+    printf("%d synthetic grave capacity checks\n",trials);
+    return 0;
+}
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -167,5 +216,6 @@ int main(int argc,char **argv){
     CardData_Load(gSave.language);
     CHECK(!run(&cards));
     CHECK(!paired(&cards));
+    CHECK(!capacity(&cards));
     CardData_Free();
 }
