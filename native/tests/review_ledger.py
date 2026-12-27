@@ -19,7 +19,7 @@ libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
 allowed = {'restored': {'original','video','fx','activation','banks','animation','window-reset','resident-glyph'},
            'justified': {'records','duel','end','video','fx','script','slots','rewards',
                          'catalog','map','walk','activation','banks','sprites','texture',
-                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','target-words','last-will','recipe-storage','card-panel','track-memory','residency','glyphs','text-layout','font-state','spirit-filter','script-pools','hand-filter','copy-list','script-open','trap-keys','script-state','display','machine','limits','filters','backup','life'},
+                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','action-queue','target-words','last-will','recipe-storage','card-panel','track-memory','residency','glyphs','text-layout','font-state','spirit-filter','script-pools','hand-filter','copy-list','script-open','trap-keys','script-state','display','machine','limits','filters','backup','life'},
            'unproven': {'pending','excluded','clock'}}
 proofs = list(csv.DictReader((ledger.parent/'eur-machine.tsv').open(), delimiter='\t'))
 for r, proof in zip(rows, proofs, strict=True):

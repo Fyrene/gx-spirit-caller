@@ -829,3 +829,18 @@ remain. This establishes body identity within the native context.
   include occupied zones, matches beyond count and owner restrictions.
   This also exercises the machine-identical 02244b08. ARM inspection
   and host boundary tests only, without an active battle or DS replay.
+
+### Trigger actions
+
+- action-queue: review-actions exercises the production readers and
+  queue with EUR card data on both targets. 306432 reads cover indices
+  0..132 at all 128 ring origins, both count bytes, optional location
+  output even on rejection, absent cards, wrong copies and generation
+  changes. Copy 256 is refused for host safety, outside the 256-record
+  domain. Check all 65536 location flags on the 100-point cost 14be
+  including owner inversion and kind 35. Check 80 pairs of commands
+  for both players and rows, plus 60 immunity pairs using 164e, 1814
+  and 1437 to distinguish full, opposing-only and trap protection.
+  Compare to EUR C branch conditions and queue words. This tests the
+  wrappers and their live providers without claiming all costs, chained
+  flips or a new DS replay.

@@ -145,7 +145,6 @@ overlay002	0x021c10e8	Ov002_GetSlotController	1	original	identifier	identifier
 overlay002	0x021c1ad0	Ov002_GetSpellImmunityMask	1	original	storage	storage
 overlay002	0x0225a874	Ov002_HaveBattleParticipantsChanged	1	original	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
-overlay002	0x0223df38	Ov002_IsTargetStillThere	1	original	member	member
 overlay002	0x0224fe84	Ov002_ListCardsForARivalAppears	2	unused	pointer-width	pointer-width
 overlay002	0x02250e40	Ov002_ListCardsForAncientGearFactory	2	unused	pointer-width	pointer-width
 overlay002	0x02250a28	Ov002_ListCardsForArmedChanger	2	unused	pointer-width	pointer-width
@@ -211,7 +210,6 @@ overlay002	0x021fae7c	Ov002_StartPhantasmalMartyrs	1	original	identifier	identif
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	1	original	pointer-width	pointer-width
 overlay002	0x0225935c	Ov002_StartSlotSelection	2	parameters	conversion	conversion
 overlay002	0x021f8560	Ov002_StartStrikeNinja	1	original	flow	flow
-overlay002	0x021d6808	Ov002_TryChangePosition	2	parameters	conversion	conversion
 overlay003	0x021cd7dc	Ov003_AddCoins	1	original	target-or-count	other-error
 overlay003	0x021cd628	Ov003_AddFigurePart	1	original	target-or-count	target-or-count
 overlay003	0x021cedf8	Ov003_AddSprite	2	unused	target-or-count	target-or-count
@@ -623,7 +621,6 @@ overlay002	0x021cb30c	func_ov002_021cb30c	1	original	member	member
 overlay002	0x021cfda8	func_ov002_021cfda8	1	original	member	member
 overlay002	0x021d1b70	func_ov002_021d1b70	1	original	storage	storage
 overlay002	0x021d2d88	func_ov002_021d2d88	1	original	member	member
-overlay002	0x021d5a08	func_ov002_021d5a08	2	parameters	conversion	conversion
 overlay002	0x021d7d0c	func_ov002_021d7d0c	1	original	pointer-width	pointer-width
 overlay002	0x021d8010	func_ov002_021d8010	1	original	pointer-width	pointer-width
 overlay002	0x021d9778	func_ov002_021d9778	2	parameters	void-owner	void-owner
@@ -645,7 +642,6 @@ overlay002	0x021ebacc	func_ov002_021ebacc	2	unused	pointer-width	pointer-width
 overlay002	0x021efd38	func_ov002_021efd38	1	original	other-error	other-error
 overlay002	0x021f1e94	func_ov002_021f1e94	2	parameters	void-owner	void-owner
 overlay002	0x021f2ca8	func_ov002_021f2ca8	1	original	unused	unused
-overlay002	0x021f49d0	func_ov002_021f49d0	1	original	conversion	conversion
 overlay002	0x021f4ea8	func_ov002_021f4ea8	1	original	conversion	conversion
 overlay002	0x021f52f0	func_ov002_021f52f0	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	3	trigger-pointer	pointer-width	pointer-width

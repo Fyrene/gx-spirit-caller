@@ -396,3 +396,8 @@ $(eval $(call review_trace,targets))
 review-targets: $(OUT)/host/review-targets $(OUT)/win64/review-targets.exe
 	$<
 	$(WINE) $(OUT)/win64/review-targets.exe
+$(eval $(call review_trace,actions))
+.PHONY: review-actions
+review-actions: $(OUT)/host/review-actions $(OUT)/win64/review-actions.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-actions.exe)" "Z:$(abspath $(ROM))"
