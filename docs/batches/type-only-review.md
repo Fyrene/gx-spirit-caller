@@ -1002,3 +1002,7 @@ storage only. No added row in the fixed 1627-function population.
   key ffff but dispatches by a different argument. Its four piles
   passed from empty through full capacity. Keep 02253390 open until
   its callers' kind domain is established.
+
+### Hand selectors
+
+- hand-rows: EUR hand base +0x120, side stride 0x868 and packed copy key preserved in five callbacks. Two obtain the +12 halfword through the bound trigger instead of the DS owner pointer. Dasher reads the same event count/kinds/values at +5d4/5dc/5fc. With the production providers, review-hand_rows exercised 1,459 EUR entries on each side across all 80 positions with matching/mismatched levels, second and final reaction entries, wrong copy, player or event. Linux and Wine each passed 72,950 assertions on inclusion, list zone and trigger preservation (4,176/312/2,088/40/1,090 accepted). Scope is addressing and selection given the same card and summon services. No independent hardware run.
