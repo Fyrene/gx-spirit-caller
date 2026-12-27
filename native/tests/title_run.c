@@ -23,6 +23,7 @@ extern void trace_deck(int tick);
 extern void trace_card_menus(int tick, int mode);
 extern Ov002Duel data_ov002_022cf16c;
 extern unsigned short SysWork_GetDay(void);
+extern unsigned func_02017290(void);
 extern int SysWork_GetPlace(void);
 extern int Story_GetChapter(void);
 extern int Story_GetPart(void);
@@ -124,7 +125,10 @@ int main(int argc, char **argv) {
 #ifdef CAMPAIGN_FIXTURE
         /* Supply only the terminal LP condition to the next ordinary turn
          * gate. Never call the result handler or alter reward/save data. */
-        if (mode == 52 && stage == 3 && !loading && !pending) {
+        /* Chapter 33 checks the opponent's summon before accepting a win.
+         * Let the AI play until the original command has set that flag. */
+        if (mode == 52 && stage == 3 && !loading && !pending &&
+            (gSave.chapter != 33 || func_02017290())) {
             Ov002Duel *state = &data_ov002_022cf16c;
             if ((state->turnCount || (state->phase == 1 && !state->turnPlayer)) &&
                 state->idle && !state->over) {
@@ -169,6 +173,20 @@ int main(int argc, char **argv) {
                         fprintf(stderr, " %u", duel->players[side].slots[j].card.id);
                 for (unsigned j = 0; j < duel->players[0].handCount; ++j)
                     fprintf(stderr, " %u", duel->players[0].hand[j].id);
+                fputc('\n', stderr);
+            }
+            if (gSave.chapter == 33 && (board == 1 || board % 100 == 0) &&
+                getenv("GX_TEST_DECK")) {
+                unsigned n = duel->players[1].deckCount;
+                CHECK(n <= 80 && duel->players[1].handCount <= 80);
+                fprintf(stderr, "opponent %d summon %u hand", tick, func_02017290());
+                for (unsigned i = 0; i < duel->players[1].handCount; ++i)
+                    fprintf(stderr, " %u", duel->players[1].hand[i].id);
+                if (board == 1) {
+                    fputs(" deck", stderr);
+                    for (unsigned i = 0; i < n; ++i)
+                        fprintf(stderr, " %u", duel->players[1].deck[i].id);
+                }
                 fputc('\n', stderr);
             }
             if (getenv("GX_TEST_DECK") && (board == 1 || board % 100 == 0)) {

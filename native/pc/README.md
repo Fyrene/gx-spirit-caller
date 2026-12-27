@@ -1279,6 +1279,16 @@ sous Linux et Wine. Le jour 79 se termine au niveau 15 avec 1759 XP,
 130867 DP et 36 bonnes réponses sur 100. Ajouter `--verify` pour relire
 les sorties existantes. Aucune parité visuelle DS déduite de ces tests.
 
+Pour prolonger la même série, utiliser `g{82..107}` depuis g81. Les
+générations 90 à 101 font progresser le joueur au niveau 18. Le banc
+attend désormais le signal du moteur au chapitre 33 avant de ramener les
+LP adverses à zéro. Le contrôle recherche les cartes 6564, 6563 et 6565
+sur le terrain adverse au tour 7 avant ce signal. La dernière rencontre
+commence huit images plus tard pour varier la pioche. Aucun changement
+du générateur aléatoire. La victoire reste accélérée dans les trois cas.
+À ce jalon, relecture Linux et Wine jusqu’à g97, exploration Linux sans
+affichage jusqu’à g107 (34/1, 1496 XP, 189419 DP).
+
 Défaites de campagne sans accélération
 
 Les deux commandes partent des copies g35 et g37, dans le dossier GXS6.
