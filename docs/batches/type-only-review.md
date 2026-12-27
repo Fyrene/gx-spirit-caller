@@ -987,3 +987,18 @@ stat bytes, level and guard words), 1460 catalog entries, scrolling,
 pile labels and 144 deck rows including three unavailable entries.
 The comparison uses the real stat provider as reference for panel
 storage only. No added row in the fixed 1627-function population.
+
+### List dispatch domains
+
+- list-domain: read all 391 sorted rows at 022cad34 directly from
+  overlay 2 in the EUR ROM. The five guarded callbacks have exactly
+  2, 8, 2, 6 and 2 matching keys. Source comparison excludes only
+  guard, include, unused marker and blank lines. review-domains
+  verified live lookup and callback identity, list count, ID and
+  area on positive and negative inputs for both players. The initial
+  negative 4007 was itself the expected 0fa7 for 189a and was replaced
+  with 5418. The game was unchanged. Linux and Wine passed 80 such
+  cases and 668 additional list checks for index 390. That row uses
+  key ffff but dispatches by a different argument. Its four piles
+  passed from empty through full capacity. Keep 02253390 open until
+  its callers' kind domain is established.

@@ -443,3 +443,10 @@ review-gates: $(OUT)/host/review-gates $(OUT)/win64/review-gates.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-gates.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-gates
+$(eval $(call review_trace,domains))
+.PHONY: review-domains
+review-domains: $(OUT)/host/review-domains $(OUT)/win64/review-domains.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-domains.exe)" "Z:$(abspath $(ROM))"
+	python3 -B tests/review_domains.py "$(ROM)"
+review-tests: review-domains
