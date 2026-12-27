@@ -353,3 +353,25 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   in the arrow rectangle disappeared. Keep title, question, answer
   drawing, result number and cursor open pending remaining differences
   (first 5960). Native traces unchanged on cleared Continue and tournament.
+
+### Movement and commands
+
+- moves: review-catalog exercises Eternal Dread through the real dispatcher
+  on 256 boards and both turn orders. Each legal field target yielded
+  command 0x3c, player bit, slot 10, two counters and flag 1, in order.
+  51840 deck-to-hand cases check both sides, 160 keys, 80 positions
+  plus misses, optional reveal and the lower 11 event bits. EUR 0229cd44
+  returns zero, tested as a null record pointer on both hosts.
+- review-supercharge adds 3840 move cases using EUR card records 4507 and
+  4021, both owners and modes. Verified main versus fusion source, hand,
+  discard and removal destinations and low 16 event bits. Initial fixture
+  misplaced monster 0x1a27 in the back row. Retained it as a negative
+  case alongside its active front-row case and Macro Cosmos 0x1a1a.
+  Upper unused bits, additional card-specific effects and execution of
+  queued animations are outside this comparison. Both targets passed.
+- Clean 95e080796 Win64 PE, 5399 objects, 97 seconds without Python.
+  Same warm PE SHA256 0b4714ac2519465e5a1a6131dc7cb5f72058d461912a085fdbccb89caeab567c.
+  First Wine --play run missed key A at 601 (three scenes). An unchanged
+  repeat in a fresh directory matched all 1692 frames and four scenes.
+  Both test saves retained their source bytes. Cause of the missed input
+  remains unverified. Local build/solo updated after the successful run.

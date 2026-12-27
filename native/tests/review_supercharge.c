@@ -119,6 +119,63 @@ static int test_walk(void)
     return 0;
 }
 
+#include "command_queue.h"
+extern PcCommandQueue data_ov002_022ce950;
+extern void Ov002_QueueMoveCopyDeckToGrave(int,int,int);
+extern void Ov002_DestroyHandCard(int,int,Ov002CardWord *,int);
+extern int Card_IsFusion(int);
+extern int Card_IsMonster(int);
+
+static int test_destinations(const DuelCardTables *cards)
+{
+    Ov002Duel *d = &data_ov002_022cf16c;
+    PcCommandQueue *q = &data_ov002_022ce950;
+    PcReactions *r = &data_ov002_022ce288.reactions;
+    int fusion = 0;
+    for (int i = 1; i < 1460 && !fusion; ++i) {
+        int id = cards->properties[i][0] & 8191;
+        if (Card_IsFusion(id)) fusion = id;
+    }
+    CHECK(fusion && !Card_IsFusion(4507));
+    CHECK(Card_IsMonster(0x1a27) && !Card_IsMonster(0x1a1a));
+    memset(d,0,sizeof *d);
+    for (unsigned side = 0; side < 2; ++side)
+    for (unsigned key = 0; key < 160; ++key)
+    for (unsigned mode = 0; mode < 2; ++mode)
+    for (unsigned variant = 0; variant < 6; ++variant) {
+        int hand = variant >= 2;
+        int banish = variant == 3 || variant == 4;
+        int id = variant == 1 ? fusion : 4507;
+        Ov002CardWord card = {.id = id, .index = key/2, .player = key&1};
+        /* Macro Cosmos in the back row, or the monster in its own row.
+         * A monster card placed in the back row must not count. */
+        d->players[0].slots[5] = (Ov002Slot){.card.id = variant == 5 ? 0x1a27 : 0x1a1a,
+                                            .active = variant == 3 || variant == 5};
+        d->players[0].slots[0] = (Ov002Slot){.card.id = 0x1a27, .active = variant == 4};
+        d->records[key].id = id;
+        q->count = 0;
+        *r = (PcReactions){0};
+        if (hand) Ov002_DestroyHandCard(side,0,&card,mode);
+        else Ov002_QueueMoveCopyDeckToGrave(side,key,mode);
+        CHECK(q->count == 1 && r->count == 1);
+        unsigned zone = banish ? 15 : 14;
+        unsigned payload = key | side<<9 | (unsigned)hand<<10 | (side^mode)<<11 | zone<<12;
+        if (r->kind[0] != (hand ? 30 : 28) || (r->value[0] & 65535) != payload)
+            fprintf(stderr,"side %u key %u mode %u variant %u kind %u got %x expected %x\n",side,key,mode,variant,r->kind[0],r->value[0],payload);
+        CHECK(r->kind[0] == (hand ? 30 : 28) && (r->value[0] & 65535) == payload);
+        PcCommand c = q->entries[0];
+        if (hand) {
+            CHECK(c.number == (49 | side<<15) && c.kind == 11);
+            CHECK(c.id == (zone | mode<<8) && c.flags == key);
+        } else {
+            CHECK(c.number == 63 && c.kind == (key<<6 | (variant ? 24 : 26) | side));
+            CHECK(c.id == (92 | (key&1)) && c.flags == mode);
+        }
+    }
+    printf("destinations=3840 fusion=%d\n",fusion);
+    return 0;
+}
+
 int main(int argc,char **argv)
 {
     CHECK(argc==2 && card_open_eur(argv[1]));
@@ -164,6 +221,7 @@ int main(int argc,char **argv)
     }
     CHECK(!related());
     CHECK(!test_walk());
+    CHECK(!test_destinations(&cards));
     CardData_Free();
     printf("Supercharge checks=%u eligible=%u mismatches=%u\n",checks,positives,mismatch);
     return mismatch!=0;
