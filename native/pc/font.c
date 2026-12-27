@@ -111,7 +111,14 @@ void Text_GetEndPoint(TextState *t, int *x, int *y) {
     *x = t->x;
     *y = t->y;
 }
-int Text_IsFinished(TextState *t) { return !t->rest || !*t->rest; }
+int Text_IsFinished(TextState *t) {
+    char *s = t->rest;
+    int active = 0;
+    if (s != NULL) {
+        active = *s != 0;
+    }
+    return active == 0;
+}
 u32 Text_IsFull(TextState *t) { return t->full; }
 void Text_SetDelay(TextState *t, u32 delay) { t->delay = delay; }
 void Text_Layout(TextState *t, char *text, char *tiles, int x, int y, int size, PcDrawGlyph draw) {

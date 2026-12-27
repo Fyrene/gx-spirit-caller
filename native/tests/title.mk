@@ -105,3 +105,34 @@ $(OUT)/host/over-test: tests/over.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -iquote pc/over -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
 $(OUT)/win64/over-test.exe: tests/over.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) -iquote pc/over -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
+
+review_restore := pc/request/hand.c pc/duel_queries.c pc/links/summon.c pc/trial/backup.c pc/phase_buttons.c pc/queue_copy.c $(OV)/data_ov002_022ca510.c
+review_rules := pc/effects/slots.c pc/state/func_ov002_022537f8.c pc/replies/func_ov002_02280ad8.c pc/message/field_effects.c
+review_scene := pc/story_code.c pc/ov011_pen.c pc/ov011_radar.c pc/ov011_script.c ../src/overlay011/ov011_goal.c pc/map_records.c pc/card_pool.c ../src/main/SysWork_GetDay.c
+# Only these calls and globals are observed by the tests. Prefix both the
+# test definitions and the references in the units under test. Other calls
+# resolve against the normal archive, including on COFF without section GC.
+observe_restore := Card_HasSameName Ov002_GetCardWord Ov002_QueueHandCardDeparture data_ov002_022cf16c func_ov002_0226acf8 pc_field_layout
+observe_rules := Ov002_CountActiveMonstersIncludingBattle Ov002_QueueSetFieldSpell Sound_PlayEffect data_ov002_022ce288 data_ov002_022cf16c func_ov002_02257464 func_ov002_0227b090 func_ov002_022b35d8 gSharedState pc_slot_tests
+observe_scene := FX_Atan2Idx GetSystemWork Ov000_LoadScriptByName Ov011_FindNearestSlot Ov011_GetSlotKind Ov011_GetSlotPosition Ov011_IsPersonFound Ov011_SetPersonFound Sound_FadeOut Sound_GetStatus Sound_PlayEffect Sound_SetPitch SysWork_GetNextScene SysWork_GetStoryEvent Touch_IsHeld Touch_IsReleased data_020c5ce4 data_020c5cf4 data_020c5d08 data_020c5d20 data_020c5d38 data_020c5d4c data_020c5d60 data_020c5d78 data_ov011_021d4000
+review_flags = $(foreach sym,$(observe_$(1)),-D$(sym)=observe_$(sym))
+review_omit = $(addprefix $(OUT)/win64/,$(patsubst %.c,%.o,$(patsubst pc/%,%,$(foreach f,$(review_$(1)),$(if $(filter ../src/%,$(f)),$(notdir $(f)),$(f))))))
+define review_target
+# COFF can pull a member before the test objects are resolved. Omit only
+# those exact objects, keeping e.g. other directories' backup.o intact.
+$(OUT)/win64/review-$(1).a: $(OUT)/win64/libgxpc.a tests/title.mk
+	$(RM) $$@.tmp
+	@$(WINAR) rcsD $$@.tmp $(filter-out $(call review_omit,$(1)),$(objects_win64))
+	mv $$@.tmp $$@
+$(OUT)/host/review-$(1): tests/type_only_$(1)_test.c $(review_$(1)) $(OUT)/host/libgxpc.a
+	$$(CC) $$(CPPFLAGS) $$(CFLAGS) $(call review_flags,$(1)) $$^ -lm -o $$@
+$(OUT)/win64/review-$(1).exe: tests/type_only_$(1)_test.c $(review_$(1)) $(OUT)/win64/review-$(1).a
+	$$(WINCC) $$(CPPFLAGS) $$(CFLAGS) $(call review_flags,$(1)) $$^ -lm -o $$@
+.PHONY: review-$(1)
+review-$(1): $(OUT)/host/review-$(1) $(OUT)/win64/review-$(1).exe
+	$(OUT)/host/review-$(1)
+	$$(WINE) $(OUT)/win64/review-$(1).exe
+endef
+$(foreach name,restore rules scene,$(eval $(call review_target,$(name))))
+.PHONY: review-tests
+review-tests: review-restore review-rules review-scene

@@ -98,7 +98,11 @@ u32 Duelist_GetArea(int duelist) {
     return duelist ? Duelist_GetState(duelist)->location : SYSTEM_WORK()->area;
 }
 int SysWork_GetPartOfDay(void) { return Time_GetPartOfDay(SysWork_GetTime()); }
-int SysWork_GetWeekdayAfter(int days) { return (SYSTEM_WORK()->day + days) % 7; }
+extern u16 SysWork_GetDay(void);
+int SysWork_GetWeekdayAfter(int days) {
+    int y = days + SysWork_GetDay();
+    return y % 7;
+}
 int SysWork_HasMapMark(int event) {
     if (event < 1 || event > 8)
         abort();

@@ -29,7 +29,9 @@ int Ov002_AddToHand(int player,const void *word)
 
 int func_ov002_021ba4ec(int player)
 {
-    int card;
-    if (!func_ov002_021ba38c(player,0,&card)) return 0;
-    return Ov002_AddToHand(player,&card);
+    int local;
+    int r = func_ov002_021ba38c(player, 0, &local);
+    if (r == 0)
+        return r;
+    return Ov002_AddToHand(player, &local);
 }

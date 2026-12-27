@@ -8,9 +8,15 @@ int func_ov002_02280ad8(int player) {
         if (slots[i].card.id) {
             Ov002CardStats stats;
             func_ov002_0227b090(player, i, &stats);
-            int value = slots[i].value ? stats.defense : stats.attack;
-            if (max <= value)
-                max = value;
+            if (slots[i].value != 0) {
+                int value = stats.defense;
+                if (max <= value)
+                    max = value;
+            } else {
+                int value = stats.attack;
+                if (max <= value)
+                    max = value;
+            }
         }
     }
     return max;

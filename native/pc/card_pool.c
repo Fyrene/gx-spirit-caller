@@ -77,7 +77,9 @@ void *func_02024574(const void *commands) {
 int func_0200f01c(Context *target) {
     if (!target)
         return 0;
-    target->flags = (target->flags & ~0x1e00004u) | 8;
+    target->flags &= ~4u;
+    target->flags |= 8u;
+    target->flags &= ~0x1e00000u;
     return 1;
 }
 int func_02025a10(PcCardObject *object) {

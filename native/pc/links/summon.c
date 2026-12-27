@@ -116,8 +116,9 @@ int func_ov002_021f4a84(PcTrigger *self, PcTrigger *arg) {
 }
 
 void func_ov002_0226b054(int side) {
-    if (data_ov002_022cf16c.players[(1 - side) & 1].deckCount)
-        func_ov002_0226acf8(side, 8, 0, 0);
+    if (data_ov002_022cf16c.players[(1 - side) & 1].deckCount == 0)
+        return;
+    func_ov002_0226acf8(side, 8, 0, 0);
 }
 
 int func_ov002_02218068(PcTrigger *card) {

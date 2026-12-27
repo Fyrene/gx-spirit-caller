@@ -33,14 +33,22 @@ void func_ov002_022b005c(void *buttons, int player, int phase) {
 }
 int func_ov002_022b00fc(int *buttons, int x, int y, int mask) {
     (void)buttons;
-    unsigned mode = pc_field_layout();
-    if ((mode & 1) ? x <= 232 : x >= 24)
-        return -1;
-    int top = (mode & 2) ? 0 : 16;
-    for (int i = 0; i < 6; i++) {
-        if ((mask & (1 << i)) && y >= top && y < top + 20)
-            return i;
-        top += data_ov002_022ca510[i];
+    unsigned field = pc_field_layout();
+    unsigned half = field / 2;
+    int base = (half != 0) ? 0 : 0x10;
+    if ((field % 2) != 0) {
+        if (x <= 0xe8) return -1;
+    } else {
+        if (x >= 0x18) return -1;
+    }
+    {
+        int i;
+        for (i = 0; i < 6; i++) {
+            if (mask & (1 << i)) {
+                if (y >= base && y < base + 0x14) return i;
+            }
+            base += data_ov002_022ca510[i];
+        }
     }
     return -1;
 }

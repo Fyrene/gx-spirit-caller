@@ -53,14 +53,27 @@ int Story_LoadGoToScript(int flags, int sub) {
     if (flags & 0x4000) {
         pc_queue_story_code(Ov000_LoadScriptByName(data_020c5cf4));
     } else if (flags & 0x8000) {
-        pc_queue_story_code(Ov000_LoadScriptByName(sub ? data_020c5d08 : data_020c5d20));
+        if (sub) {
+            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d08));
+        } else {
+            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d20));
+        }
         SYSTEM_WORK()->storyStep = 4;
     } else if (flags & 0x10000) {
-        pc_queue_story_code(Ov000_LoadScriptByName(sub ? data_020c5d38 : data_020c5d4c));
+        if (sub) {
+            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d38));
+        } else {
+            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d4c));
+        }
         SYSTEM_WORK()->storyStep = 3;
     } else if (flags & 0x20000) {
-        pc_queue_story_code(Ov000_LoadScriptByName(sub ? data_020c5d60 : data_020c5d78));
-        SYSTEM_WORK()->storyStep = sub ? 3 : 4;
+        if (sub) {
+            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d60));
+            SYSTEM_WORK()->storyStep = 3;
+        } else {
+            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d78));
+            SYSTEM_WORK()->storyStep = 4;
+        }
     }
     return 1;
 }

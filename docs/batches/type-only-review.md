@@ -1,0 +1,94 @@
+# Review of original-body preservation (EUR)
+
+Base: `f821964877aa915fa299146fb14b606e0c7e7a2e`. Review branch only; the campaign implementation branch is untouched.
+
+## Batch 1 — 81 candidates with identical generated code
+
+The census compared existing native symbol definitions with the original EUR function bodies. Initial substitutions reconstructed 75 source bodies across 33 units; five did not actually change the existing source. One (`Ov018_Rgb555ToHsv`) was retained because the existing code explicitly avoids signed left-shift undefined behavior, and its isolated baseline did not compile in the review context.
+
+Manual review discarded cosmetic edits, raw offset/cast substitutions that would undo correct typed access, and restorations that would reintroduce signed overflow or other nonportable behavior. The four surviving changes are:
+
+- `Ov002_DiscardHandCard`: original direct forwarding call and conditional result.
+- `func_ov002_021ba4ec`: original result variable and early return.
+- `Text_IsFinished`: original conditional sequence, with the native typed text pointer.
+- `func_ov002_022583b4`: original two call branches, retaining unsigned shifts and typed state accesses.
+
+For each changed translation unit, the complete optimized assembly (including symbols, referenced constants and unwind directives; debug information off) matched the base independently with GCC on Linux and Zig targeting Win64. Both were compiled with the native project's strict warning options. No dynamic campaign test was run as part of this comparison. Identical assembly is evidence against a change to the existing native behavior, not a proof of DS equivalence. No unsafe original operations, formatting-only changes or generated C transformations are included.
+
+## Batch 2A — the 28 remaining duel candidates that compiled on both targets
+
+The 28 candidate diffs were checked against the EUR bodies. Eight source structures were restored without removing native bounds checks, safe unsigned shifts, typed field accesses, or common platform adapters:
+
+- `Ov002_DiscardHandCardForHandLimit`, `func_ov002_021d7a1c`, `func_ov002_021d7c40`: original negative-index early returns.
+- `func_ov002_021b025c`: explicit five Exodia checks, in original order.
+- `func_ov002_0226b054`: original empty opposing deck early return.
+- `func_ov002_02285984`, `func_ov002_022859b4`: original two row-copy calls through the canonical byte-copy provider, with typed row addresses and size.
+- `func_ov002_022b00fc`: original side checks and nested phase selection control, keeping the native `pc_field_layout()` adapter.
+
+The other 20 were not blindly substituted: examples include a deck-count bounds check, safe bit extraction and shifts, and an out-of-range slot guard. Localized normalizations and shared hardware/display adapters do not justify rewriting the port back into raw-memory casts. The link-packet implementation was left unchanged while multiplayer is deferred.
+
+All five complete changed C units compiled strictly on Linux and Win64. `native/tests/type_only_restore_test.c` was linked against the isolated baseline and modified implementations, with real typed duel state and the original phase-size table, using observers at the request boundaries. Both Linux executables and both Win64 executables under Wine reported identical counts: 48 hand cases, 128 Exodia cases, 162 deck-condition cases, 256 full-state backup cases, and 12,813,312 phase coordinate/mask cases. The Linux tests link complete units with unused sections discarded. For Win64, the exact selected definitions were isolated only in temporary test units since COFF required externals from unrelated functions; full production units were separately compiled. Assertions remain active regardless of `NDEBUG`. No production build-time source generation, full campaign test, or merge into the live branch was performed.
+
+## Batch 2B — the 115 remaining non-duel candidates that compiled on both targets
+
+The 115 candidate diffs were checked individually. Most were typed data accesses, safety guards, canonical resource ownership, or actual DS hardware adapters. In particular, the original register addresses, fixed-width pointer offsets, unchecked array indexing, uninitialized sprite records and signed shifts were not restored merely because a compiler accepted them. Existing sprite bank ownership and error handling stay intact. The original related-card overflow behavior was not restored without proof of a bounded list.
+
+Six useful restorations survived: `Story_LoadGoToScript` (explicit original branching with the native pending-script ownership mechanism), `SysWork_GetWeekdayAfter` (original getter with the actual `u16` return contract), `Ov011_IsPenDown`, `Ov011_IsPenLifted`, `Ov011_UpdateRadar` (canonical original map predicates), and `func_0200f01c` (original flag-update sequence with unsigned masks). All five complete units compiled strictly on both native targets. The observer test `native/tests/type_only_scene_test.c` was linked against exact selected definitions in temporary test units with the actual state types, original map getters and day getter. Baseline and modified executions on Linux and Win64/Wine matched: 64 story combinations, 983,040 weekday calculations, 576 pen cases, 1,344 radar cases and 4,096 flag patterns per executable. No game code generation or changes to the live worktree.
+
+At this point the 224 dual-target compilable cases have been reviewed: 18 meaningful original-control restorations retained across the three commits including this one. The remaining cases either already preserve the algorithm, retain needed PC boundaries/guards, or require additional independent proof before changing production behavior. The 307 type-diagnostic cases remain a separate cohort.
+
+## Batch 3A — additional type adaptations
+
+A second type-only pass over the 307 original-body candidates with compiler type diagnostics borrowed only local declaration types, unambiguous member-access spellings and cast types from the native code. Of these, 56 compiled on Linux and Win64 (47 with identical full assembly). One compiled only on Linux and 250 still had diagnostics; no failure is a proof that a type-only port is impossible. The 56 were reviewed, including the two large diffs `Object3d_Update` and `Ov002_QueueDestroyCardOutsideField` whose token streams were already identical. The nine differing-code candidates would undo bounds checks, safe initialisation, correct native object sizes or hardware access adapters; they were not substituted. The useful change is restoring the original early return in `func_ov002_022b3020`. Its complete translation-unit assembly is identical on Linux and Win64 with the strict compilation options. This brings the accepted meaningful restorations to 19.
+
+## Batch 3B — structural duel candidates with remaining diagnostics
+
+All 59 structural duel candidates among the unresolved type-diagnostic cohort were inspected. Four useful original conditions were restored: `Ov002_EffectFitsSlot`, `func_ov002_022537f8`, `func_ov002_02280ad8`, and `func_ov002_022b3898`, with typed fields and native callback helpers retained. All four complete units compiled strictly on Linux and Win64; Win64 optimized assembly was identical. Differential witnesses in `native/tests/type_only_rules_test.c` produced identical baseline and revised results on Linux and Win64/Wine: 4,224 effect-slot cases, 8,192 field-state cases, 2,048 maximum-selection cases, and 32 HUD cases. Other candidates retain necessary pointer, layout, bounds or platform adaptations, or require stronger independent behavioral evidence before substitution. This is not a blanket proof of DS equivalence. Total accepted restorations: 23.
+
+## Batch 3C — final static review of unresolved cases
+
+The remaining 68 structural non-duel diffs and 123 diffs with the same control-flow/call inventory were inspected, together with the Linux-only candidate (`Ov009_LayOutDialog`, rejected on Win64 for format-string safety). No further blind substitutions passed the useful-change threshold. The main families are typed state and resource layouts, 32-bit pointer truncations, DS register addresses, resource lifetime/ownership, canonical platform adapters, safety guards and unused legacy locals. Examples: `StoryEvent_HandleDuelEnd` and `Story_LoadResultScript` keep the original script-selection arguments but queue through native ownership; `Ov006_LoadRecipes` and `Ov006_SaveRecipe` retain error handling and only update save metadata after successful I/O; `Ov020_RunQuizRounds` retains bounds handling and native history; `Ov002_AiRepliesWithTheFluteOfSummoningKuriboh` passes zero to an argument explicitly unused by its native helper, avoiding truncating a pointer. The three animation mode handlers retain the shared `SET_DIRECTION` abstraction, and the two palette transitions retain the shared fade implementation. Complex duel divergences such as `func_ov002_021f4a84`, `func_ov002_02274bc0`, and `func_ov002_022ac0c0` require a separate original-versus-native behavioral test before changing them; they are not certified by this review.
+
+## Final count
+
+All 531 priority candidates (224 initially dual-target compilable and 307 initially diagnosed as type-related) were triaged and their candidate diffs reviewed. 280 candidate bodies compiled on both targets after the two passes (128 had identical full assembly); 23 meaningful original control-flow restorations were accepted, including four adapted further from the unresolved cohort. The remaining 508 were left unchanged: in many cases existing native code already represents the same algorithm with necessary type/platform/safety adaptations; in others the attempted original body was not independently validated. 247 candidates (246 still unresolved and one Linux-only) have no demonstrated dual-target substitution; no claim of equivalence or impossibility is made for those cases. Three targeted differential test programs and complete-unit compile checks support the accepted patches. No full-game regression suite or DS-wide behavioral equivalence is claimed. The live Codex worktree remains untouched; this branch is a review result to integrate and retest against the latest port only when requested.
+
+## Integration on worker/win64-34a5 after 39ad0b8fc
+
+All 19 C units match the e8f3be883 review tree. The 23 restorations
+include 3 map routines now token-identical to EUR. No gameplay fix is
+inferred from source similarity. Run `make -f tests/title.mk review-tests`
+with the native compiler settings. Both targets compile complete production
+units and redirect only named observer boundaries in the tests. On COFF
+the remaining archive is built from the same object list excluding those
+exact units (there are duplicate basenames). All three suites above passed
+with the same counts on Linux and Wine.
+
+Replayed generation 127 through credits and reloading 128 with four
+accelerated rounds in campaign-test. The logs and save images on both
+targets match their pre-integration counterparts byte for byte. Replayed
+the normal last tournament opening and post-clear Continue against the
+previous independent EUR captures. Native logs unchanged. Same 1850/1880
+combat states, 6091/8057 tournament and 1193/1195 Continue screen pairs.
+Deal still differs at 6972. No new DS capture or physical Windows test.
+
+Run `python3 -B tests/review_inventory.py build/direct` from native for
+the common named EUR text exports. Optional --csv and --diagnostics inputs
+are the original f82196487 semicolon review and third-batch-candidates.json.
+Use --details for per-name triage. The private reports are not build inputs.
+6078 common names (+12 side exchange, 10 original bodies, 2 host lifecycle
+adaptations). The old exact/type figures are historical. The new audit
+retains the original 1627 cohort, even for restored functions.
+
+| First lexical signal | Remaining 247 | Other 1096 |
+|---|---:|---:|
+| Possible hardware address | 9 | 104 |
+| Native call | 52 | 247 |
+| Guard | 14 | 132 |
+| Control | 30 | 194 |
+| Calls | 22 | 153 |
+| Layout or indexing | 112 | 249 |
+| Expressions | 8 | 17 |
+
+Signals prioritize inspection. A mask can resemble an address, and a
+control change may simply be a guard. No untested substitution was applied.

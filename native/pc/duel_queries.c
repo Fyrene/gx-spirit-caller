@@ -25,10 +25,11 @@ int Ov002_CountMonsters(int player)
 
 int func_ov002_021b025c(int player)
 {
-    for (int id = 0xfb7; id <= 0xfbb; ++id)
-        if (!Ov002_CountInHand(player, id))
-            return 0;
-    return 1;
+    if (Ov002_CountInHand(player, 0xfb7) == 0) return 0;
+    if (Ov002_CountInHand(player, 0xfb8) == 0) return 0;
+    if (Ov002_CountInHand(player, 0xfb9) == 0) return 0;
+    if (Ov002_CountInHand(player, 0xfba) == 0) return 0;
+    return Ov002_CountInHand(player, 0xfbb) != 0;
 }
 
 static int chain_start(int player, int slot)

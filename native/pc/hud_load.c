@@ -101,6 +101,6 @@ void func_ov002_022b303c(PcLifeHud *hud, int enabled) {
 }
 void func_ov002_022b3020(PcLifeHud *hud, int enabled) {
     hud->enabled = enabled;
-    if (enabled)
-        func_ov002_022b303c(hud, hud->visible);
+    if (enabled == 0) return;
+    func_ov002_022b303c(hud, hud->visible);
 }

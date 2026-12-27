@@ -10,10 +10,14 @@ static PcFit *slot_test(void *card)
 int Ov002_EffectFitsSlot(void *card, int side, int i)
 {
     PcFit *test = slot_test(card);
-    if (!test) return 1;
-    data_ov002_022ce288.fit_flag = 0;
-    if (data_ov002_022cf16c.players[side & 1].slots[i].flags & 4) return 0;
-    return test(card, side, i);
+    if (test != NULL) {
+        data_ov002_022ce288.fit_flag = 0;
+        if ((data_ov002_022cf16c.players[side & 1].slots[i].flags & 4u) == 0) {
+            return test(card, side, i);
+        }
+        return 0;
+    }
+    return 1;
 }
 
 int func_ov002_0225764c(void *card, int side, int i)

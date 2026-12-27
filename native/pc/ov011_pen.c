@@ -7,7 +7,7 @@
 int Ov011_IsPenLifted(void) {
     MapWork *map = &gOv011_Map;
 
-    if (map->goalStep == GOAL_NONE && map->scriptStep == SCRIPT_STEP_NONE && !map->storyFollows
+    if (Ov011_GetGoalStep() == GOAL_NONE && Ov011_IsScriptOver() != 0 && !map->storyFollows
             && !map->confirmed) {
         return Touch_IsReleased();
     }
@@ -18,7 +18,7 @@ int Ov011_IsPenLifted(void) {
 int Ov011_IsPenDown(void) {
     MapWork *map = &gOv011_Map;
 
-    if (map->goalStep == GOAL_NONE && map->scriptStep == SCRIPT_STEP_NONE && !map->storyFollows
+    if (Ov011_GetGoalStep() == GOAL_NONE && Ov011_IsScriptOver() != 0 && !map->storyFollows
             && !map->confirmed) {
         return Touch_IsHeld();
     }

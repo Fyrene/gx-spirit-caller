@@ -504,12 +504,15 @@ int func_ov002_022bca80(BoardMessage *s) {
 void func_ov002_022b3898(PcLifeHud *hud) {
     if (!hud->enabled)
         return;
-    int type = gSharedState.duelType;
-    if (((type == 1 || type == 2) && gSharedState.duelResult) || type == 3) {
-        hud->countdown = 1;
-        func_ov002_022b35d8(hud, gSharedState.duelResult, 0);
-        Sound_PlayEffect(0x5e, -1, 0, 1);
-    }
+    int state = gSharedState.duelType;
+    int type = 1;
+    if (state != 1 && state != 2)
+        type = 0;
+    if (!((type && gSharedState.duelResult != 0) || state == 3))
+        return;
+    hud->countdown = 1;
+    func_ov002_022b35d8(hud, gSharedState.duelResult, 0);
+    Sound_PlayEffect(0x5e, -1, 0, 1);
 }
 int func_ov002_022bd9c0(BoardMessage *s) {
     switch (s->step) {

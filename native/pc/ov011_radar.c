@@ -90,7 +90,7 @@ void Ov011_UpdateRadar(void) {
         if (SysWork_GetNextScene() != 0) {
             return;
         }
-        if (map->scriptStep != SCRIPT_STEP_NONE) {
+        if (Ov011_IsScriptOver() == 0) {
             return;
         }
         if (Sound_GetStatus(SOUND_SEARCH) != 0) {
