@@ -79,17 +79,22 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
 #endif
     size_t tiles=((ctrl>>2)&15)*0x4000+(s?0:((word(io)>>24)&7)*65536);
     size_t map=((ctrl>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
-    /* GraphicsLoad_CopyMap passes a byte displacement to GX_LoadBGxScr.
-     * Keep the engine address space separate from the mapped banks. */
+    /* GraphicsLoad_LoadBackground replaces a VRAM destination with
+     * func_0201ddac(x,y) before CopyMap. Only the first piece of a split
+     * rectangle keeps the supplied displacement. It tests the original
+     * rectangle fields even for a full sheet (normally all four are 0). */
     size_t addressSpace=s?0x20000:0x80000;
-    if (b->map>0) map+=(unsigned)b->map;
+    if (b->map>=0 && (unsigned)b->map>=addressSpace) return 0;
+    int split=(b->x<32 && b->x+b->right-b->left>=32) ||
+              (b->y<32 && b->y+b->bottom-b->top>=32);
+    unsigned first=split && b->map>0?(unsigned)b->map:0;
     unsigned pal=b->paletteOffset<0?0:b->paletteOffset,base=b->tileOffset/stride;
     unsigned paletteBytes=b->unk20?(unsigned)b->unk20:colors*2;
     /* A sign-extended negative slot selects a bank already in VRAM.
      * Still validate every referenced map index below. */
     unsigned paletteLimit=b->useExtendedPalette?8192u:512u;
     if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit ||
-        (b->map>=0 && !output && map+2048*columns*rows>addressSpace) ||
+        (b->map>=0 && !output && (map+2048*columns*rows>addressSpace || map+first+2048>addressSpace)) ||
         paletteBytes>pos-28 || (b->paletteOffset>=0 && b->extendedSlot<4 &&
         (pal>paletteLimit || paletteBytes>paletteLimit-pal))) return 0;
     u8 *mem=host_vram+s*0x80000;
@@ -111,7 +116,7 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
                 u16 cell=half(bg+28+2*(y*width+x))+base+(bank<<12);
                 unsigned dx=b->x+x-left,dy=b->y+y-top;
                 unsigned block=(dy/32)*columns+dx/32;
-                unsigned dst=block*1024+(dy%32)*32+dx%32;
+                unsigned dst=(block ? block*1024 : first/2)+(dy%32)*32+dx%32;
                 if (output) output[dst]=cell;
                 /* F+G cover only the first 32 KiB. Unmapped writes must
                  * neither wrap into the active screen nor alter textures. */

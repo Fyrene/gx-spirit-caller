@@ -49,9 +49,12 @@ static unsigned blend(const Pixel *p, const Byte *io) {
     if (!effect || (effect == 1 && !(control & (256u << p->second))))
         return p->top;
     int a = io[0x52] & 31, b = io[0x53] & 31, c = io[0x54] & 31;
+    /* A 3D BG0 sample carries a five-bit alpha. Keep its full precision
+     * through composition with the second target (even for odd weights). */
+    int geometry = p->layer == 0 && p->semi;
     /* Semi-transparent tiled OBJ use BLDALPHA. Bitmap OBJ instead
      * carry their own coefficient (1..15 maps to 2..16). */
-    if (p->semi > 1) {
+    if (!geometry && p->semi > 1) {
         a = p->semi;
         b = 16 - a;
     }
@@ -64,7 +67,9 @@ static unsigned blend(const Pixel *p, const Byte *io) {
     unsigned out = 0;
     for (int shift = 0; shift <= 10; shift += 5) {
         int v = (p->top >> shift) & 31, w = (p->below >> shift) & 31;
-        if (effect == 1)
+        if (effect == 1 && geometry)
+            v = ((p->semi + 1) * v + (31 - p->semi) * w) >> 5;
+        else if (effect == 1)
             v = (a * v + b * w) >> 4;
         if (effect == 2)
             v += ((31 - v) * c) >> 4;
@@ -287,7 +292,7 @@ static int scan(PcScreen *out, PcSurface *geometry) {
                 for (int x = 0; x < 256; x++) {
                     PcTexel sample = geometry->pixel[y][x];
                     if (sample.alpha)
-                        put(line + x, sample.rgb555, 0, io[8] & 3, 0);
+                        put(line + x, sample.rgb555, 0, io[8] & 3, sample.alpha);
                 }
             } else if (!bg(line, io, display, layer, y))
                 return 0;

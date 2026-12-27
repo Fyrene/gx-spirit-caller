@@ -1803,7 +1803,28 @@ int main(int argc, char **argv) {
         CHECK(!memcmp(memory + 0xf000, src + 568, 192));
         CHECK(!memcmp(memory, src + 760, 6144));
         CHECK(!memcmp(host_palette + screen * 1024, src + 28, 512));
+        if (screen) {
+            extern u8 host_sub_bg_ext[0x8000];
+            PcRequestTarget target = {.mode = 7, .flag = 1, .palette_slot = 2};
+            u8 original[512];
+            memcpy(original, host_sub_bg_ext, sizeof original);
+            memset(host_sub_bg_ext+0x4000, 0, 512);
+            pc_upload_request(&target, load.file);
+            CHECK(!memcmp(host_sub_bg_ext+0x4000, src+28, 512));
+            CHECK(!memcmp(host_sub_bg_ext, original, sizeof original));
+        }
+        /* No rectangle: the original loader selects the screen block at
+         * (0,0), not a second displacement on top of BGxCNT. */
+        memset(memory+0xf000,0xff,192);
+        memset(memory+0xf800,0xff,192);
         load.map = 0x800;
+        CHECK(pc_graphics_load(&load, NULL));
+        CHECK(!memcmp(memory+0xf000,src+568,192));
+        CHECK(memory[0xf800]==0xff && memory[0xf801]==0xff);
+        /* Explicit 32-cell boundary preserves the first destination. */
+        load.useArea = 1;
+        load.right = 32;
+        load.bottom = 3;
         CHECK(pc_graphics_load(&load, NULL));
         CHECK(!memcmp(memory+0xf800,src+568,192));
         load.map = 3;
@@ -1824,6 +1845,8 @@ int main(int argc, char **argv) {
             memcpy(host_io+0x245,banks,2);
             load.map = 0;
         }
+        load.useArea = 0;
+        load.right = load.bottom = 0;
         /* A sheet can be staged before switching to 256 colors. The map,
          * unlike the tile transfer, must agree with the current mode. */
         u16 staged = 0x1e00;

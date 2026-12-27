@@ -49,7 +49,7 @@ int func_020278dc(PcScriptBg *o, const PcBgInput *r) {
             ctrl |= 0x2000;
         memcpy(reg, &ctrl, 2);
         o->target.mode = layer + (layer >= 4);
-        o->slot = local < 2 && upper ? local + 2 : local;
+        o->target.palette_slot = local < 2 && upper ? local + 2 : local;
     }
     func_02028024(o);
     func_02027ee4(o);

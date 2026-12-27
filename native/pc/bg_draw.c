@@ -9,7 +9,7 @@ extern unsigned char host_io[8192];
 int func_0202813c(PcScriptBg *o, const void *src, unsigned offset, unsigned bytes) {
     int extended = (o->loaded ? o->input.flags : (unsigned)o->input.palette) & 1;
     if (o->loaded && extended)
-        offset += o->slot * 0x2000;
+        offset += o->target.palette_slot * 0x2000;
     if ((unsigned)o->layer >= 8)
         return 1;
     if (o->layer < 4) {

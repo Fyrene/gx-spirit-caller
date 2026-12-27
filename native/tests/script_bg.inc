@@ -91,17 +91,17 @@ static int check_bg_draw(void) {
     for (int i = 0; i < 4; i++) {
         int mask = masks[i];
         GX_SetBankForBGExtPltt(mask);
-        o.slot = mask == 32 ? 1 : 3;
+        o.target.palette_slot = mask == 32 ? 1 : 3;
         o.input.palette = 0x1e00;
-        unsigned char *end = host_main_bg_ext[mask != 16] + 8192 * (o.slot + 1);
-        unsigned char *sub_tile = host_vram + (mask == 16 ? 0x80000 : 0x90000) + 8192 * (o.slot + 1) - 512;
+        unsigned char *end = host_main_bg_ext[mask != 16] + 8192 * (o.target.palette_slot + 1);
+        unsigned char *sub_tile = host_vram + (mask == 16 ? 0x80000 : 0x90000) + 8192 * (o.target.palette_slot + 1) - 512;
         unsigned char saved_tile[512];
         memcpy(saved_tile, sub_tile, sizeof saved_tile);
         memset(end - 512, 0xaa, 512);
-        load.extendedSlot = o.slot;
+        load.extendedSlot = o.target.palette_slot;
         CHECK(pc_graphics_load(&load, NULL));
         CHECK(!memcmp(end - 512, (unsigned char *)load.file + 28, 512));
-        CHECK(pc_main_bg_slot(o.slot) + 8192 == end);
+        CHECK(pc_main_bg_slot(o.target.palette_slot) + 8192 == end);
         CHECK(host_io[3] & 64);
         BackgroundLoad only = load;
         only.map = only.tileOffset = -1;
@@ -161,6 +161,8 @@ static int check_bg_input(void) {
         unsigned short ctrl;
         memcpy(&ctrl, host_io + 4096 * (i / 4) + 8 + 2 * (i % 4), 2);
         CHECK((ctrl & 0x1fbc) == (0x88 | ((i % 4) << 9)));
+        unsigned local = i % 4;
+        CHECK(q->sub->palette_slot == (local < 2 && (ctrl & 0x2000) ? local + 2 : local));
         CHECK(func_02028238(o, 16, 0) && o->palette && !o->animate && !o->duration);
         CHECK(q->sub->a == 96 && q->sub->b == -1 && q->arg == o && q->callback);
         unsigned char *p = host_palette + 1024 * (i / 4);

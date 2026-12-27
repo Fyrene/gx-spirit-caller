@@ -5,7 +5,7 @@ typedef struct {
     char pad[12];
     int a;
     short b, pad12;
-    unsigned short mode:4, flag:1;
+    unsigned short mode:4, flag:1, palette_slot:3;
 } PcRequestTarget;
 
 typedef struct {

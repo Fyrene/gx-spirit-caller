@@ -114,6 +114,23 @@ static int check_display_layers(void) {
     CHECK(upper.pixel[0][0].rgb555 == 2 && lower.pixel[0][0] == 2);
     memcpy(host_oam, oam_copy, sizeof oam_copy);
     for (int i = 0; i < 2; i++) memcpy(host_obj_tiles[i], tile_copy[i], 160);
+    /* A translucent 3D sample over a selected backdrop uses its own
+     * coefficient. Alpha zero leaves the backdrop visible. */
+    memset(host_io, 0, sizeof saved);
+    host_io[0] = 8;
+    host_io[1] = 1;
+    host_io[0x51] = 32;
+    host_palette[0] = 0xf4;
+    host_palette[1] = 0x72;
+    upper.pixel[0][0] = (PcTexel){0x842, 18};
+    upper.pixel[0][1] = (PcTexel){0x842, 0};
+    upper.pixel[0][2] = (PcTexel){0x842, 31};
+    CHECK(pc_scan_main(&upper));
+    CHECK(upper.pixel[0][0].rgb555 == 0x3149 && upper.pixel[0][1].rgb555 == 0x72f4 &&
+          upper.pixel[0][2].rgb555 == 0x842);
+    host_io[0x51] = 0;
+    upper.pixel[0][0] = (PcTexel){0x842, 18};
+    CHECK(pc_scan_main(&upper) && upper.pixel[0][0].rgb555 == 0x842);
     memcpy(host_io, saved, sizeof saved);
     memcpy(host_palette, colors, sizeof colors);
     puts("WIN0/WIN1/OBJ overlap, 32/128 byte OBJ windows and independent brightness OK");

@@ -113,6 +113,7 @@ void pc_upload_request(PcRequestTarget *target, void *file) {
     b.paletteOffset = target->b;
     b.layer = target->mode;
     b.useExtendedPalette = target->flag;
+    b.extendedSlot = target->palette_slot;
     GraphicsLoad_Run(&b);
     target->pad12 = b.unk12;
 }
