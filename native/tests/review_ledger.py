@@ -19,7 +19,7 @@ libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
 allowed = {'restored': {'original','video','fx','activation','banks','animation','window-reset','resident-glyph'},
            'justified': {'records','duel','end','video','fx','script','slots','rewards',
                          'catalog','map','walk','activation','banks','sprites','texture',
-                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','reply-rows','ai-rows','summon-rows','grave-owner','paired-rows','hand-rows','list-domain','attack-gate','move-single','ai-score','ai-bank','move-prefix','immunity','action-queue','target-words','last-will','recipe-storage','card-panel','track-memory','residency','glyphs','text-layout','font-state','spirit-filter','script-pools','hand-filter','copy-list','script-open','trap-keys','script-state','display','machine','limits','filters','backup','life'},
+                         'query','cards','heap','dispatch','pool','messages','moves','animation','clear','pack-days','reply-rows','ai-rows','summon-rows','grave-owner','paired-rows','hand-rows','list-domain','attack-gate','move-single','ai-score','ai-bank','move-prefix','immunity','action-queue','target-words','last-will','recipe-storage','card-panel','track-memory','residency','glyphs','text-layout','font-state','spirit-filter','script-pools','hand-filter','copy-list','script-open','trap-keys','script-state','display','machine','limits','filters','backup','life'},
            'unproven': {'pending','excluded','clock'}}
 proofs = list(csv.DictReader((ledger.parent/'eur-machine.tsv').open(), delimiter='\t'))
 for r, proof in zip(rows, proofs, strict=True):
@@ -52,3 +52,29 @@ if (frozen[1:3]!=['#define Ov002_PassesAttackRestrictions eur_attack_gate',
         or original.count('17c+off)<count)')!=1
         or frozen[3].rstrip()!=original.replace('17c+off)<count)','17c+off)<(u32)count)')):
     raise ValueError('EUR attack gate fixture changed')
+
+# Compare the checked-in reference bodies to the EUR source, ignoring only
+# test view bindings, fallthrough comments and unsigned rarity shifts.
+pack_cases=('PackShop_GetPacksOnSale','PackShop_SellSome','PackShop_PlanDelivery',
+            'Pack_DrawRarities','PackShop_TakeDelivery','Pack_UpdateState')
+parts=[]
+for name in pack_cases:
+    source=(root/'src/main'/(name+'.c')).read_text()
+    start='static inline void init_weights' if name=='Pack_DrawRarities' else (
+        'unsigned int ' if name=='PackShop_GetPacksOnSale' else 'void ')+name+'('
+    parts.append(source[source.index(start):].strip())
+fixture=(root/'native/tests/review_packs_eur.inc').read_text()
+directives=[line for line in fixture.splitlines() if line.startswith('#')]
+if directives!=['#define data_0210593c level','#undef data_0210593c',
+                '#define gSave image.raw','#undef gSave',
+                '#define gSave image.plan','#undef gSave',
+                '#define data_0210593c level','#undef data_0210593c',
+                '#define data_0210593c delivery','#define gSave image.raw',
+                '#undef gSave','#undef data_0210593c',
+                '#define gSave image.update','#undef gSave']:
+    raise ValueError('pack reference bindings')
+fixture='\n'.join(line for line in fixture.splitlines() if not line.startswith('#'))
+if (fixture.count('(unsigned)(index + 1) <<')!=2 or
+    fixture.replace(' /* fall through */','').replace('(unsigned)(index + 1) <<',
+                                                       '(index + 1) <<')!='\n\n'.join(parts)):
+    raise ValueError('pack reference bodies')

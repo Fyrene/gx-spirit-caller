@@ -1030,3 +1030,7 @@ storage only. No added row in the fixed 1627-function population.
 ### AI reply scans
 
 - reply-rows: EUR ARM 0228c1e4 and 0228c344 store one player word at 022cd524. +5d4 count and +5dc reaction kind select 61/23 temporary records, before 202 general candidates. The outer loop tries 93 first. FNV-1a on EUR overlay bytes at 022c8610 (46 bytes) and 022c863e (122) matched the loaded tables. review-ai_rows checks each stopping point plus exhaustion, both sides, inactive and active reactions, null context fallback, monster, friendly trap, 13f9 exception and flipped ownership. Linux and Wine passed 16,620 routes each including exact temporary card/function, static addresses and a canary after the player. The candidate evaluator itself remains outside this proof.
+
+### Shop inventory and day boundaries
+
+- pack-days: review-packs compares six linked functions against frozen EUR bodies checked by review_ledger. The reference uses the +156c byte array and 28-byte DS records, +938 and +a74 relative to the preceding 16-byte header, +9f0 interior pointers and the word seed at +38. Only binding macros, fallthrough comments and unsigned shifts are specific to the fixture. Linux and Wine each passed 30,356 full save comparisons including the next RNG output and calendar call sequence. Includes 5,828 sale masks, 256 sale/plan/delivery cycles, 0 to 64 rarity slots, age -1 to 29 across all states and 26 pack numbers plus zero. Stock above 64 is outside four 32-bit words. Calendar outputs are controlled, mail side effects and disk persistence are outside this test.

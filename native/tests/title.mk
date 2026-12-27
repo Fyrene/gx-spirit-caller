@@ -470,3 +470,13 @@ review-ai_rows: $(OUT)/host/review-ai_rows $(OUT)/win64/review-ai_rows.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-ai_rows.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-ai_rows
+
+.PHONY: review-packs
+review-packs: $(OUT)/host/review-packs $(OUT)/win64/review-packs.exe
+	$<
+	$(WINE) $(OUT)/win64/review-packs.exe
+$(OUT)/host/review-packs: tests/review_packs.c $(OUT)/host/libgxpc.a tests/review_packs_eur.inc
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.inc,$^) -lm -o $@
+$(OUT)/win64/review-packs.exe: tests/review_packs.c $(OUT)/win64/libgxpc.a tests/review_packs_eur.inc
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(filter-out %.inc,$^) -lm -o $@
+review-tests: review-packs
