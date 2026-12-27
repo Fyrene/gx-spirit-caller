@@ -919,3 +919,16 @@ passed on both targets. No new campaign replay. An eighth trial in
 attack_checks.c still changed GCC code and was not integrated.
 field_status.c uses a subrange of a larger buffer and was not changed.
 The type migration alone closes no behavior rows.
+
+### Selection contracts
+
+Pass 14 (--selection) admits four exact pairs. 021f980c forwards the
+actual pointer to 021f4a84 and passes an integer side to the real
+CountListableCards. 02280b74 uses signed stat outputs with the array's
+original 16-byte stack alignment. Omitting that alignment changed
+Win64 stack displacements. 0228cdc0 maps a 20-byte slot, phase and
+turn fields and opponent life. 0228df3c passes the same record to
+022576d8 and all nine calls to 0228c81c. A first count of seven failed
+closed. Recounted on the EUR source. Controls reject changed offsets,
+used locals and changed providers. Cumulative 245 dual builds, 126
+identical, 119 different. This establishes the callers only.

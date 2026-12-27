@@ -647,7 +647,6 @@ overlay002	0x021f8d10	func_ov002_021f8d10	1	original	conversion	conversion
 overlay002	0x021f8fc0	func_ov002_021f8fc0	2	request-id	identifier	identifier
 overlay002	0x021f9624	func_ov002_021f9624	1	original	member	member
 overlay002	0x021f96d8	func_ov002_021f96d8	7	filter7	pointer-width	pointer-width
-overlay002	0x021f980c	func_ov002_021f980c	13	unused-context	pointer-width	pointer-width
 overlay002	0x021fa310	func_ov002_021fa310	1	original	prototype	prototype
 overlay002	0x021facbc	func_ov002_021facbc	1	original	pointer-width	pointer-width
 overlay002	0x021fb488	func_ov002_021fb488	2	request-id	pointer-width	pointer-width
@@ -792,7 +791,6 @@ overlay002	0x0227dd6c	func_ov002_0227dd6c	1	original	identifier	identifier
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
 overlay002	0x022806a4	func_ov002_022806a4	4	duel-word	member	other-error
-overlay002	0x02280b74	func_ov002_02280b74	13	signed-stats	type	identifier
 overlay002	0x02281760	func_ov002_02281760	2	parameters+unused	storage	storage
 overlay002	0x02281a74	func_ov002_02281a74	1	original	identifier	identifier
 overlay002	0x02283c70	func_ov002_02283c70	1	original	other-error	member
@@ -811,7 +809,6 @@ overlay002	0x0228c3d4	func_ov002_0228c3d4	1	original	storage	storage
 overlay002	0x0228c460	func_ov002_0228c460	1	original	storage	storage
 overlay002	0x0228c81c	func_ov002_0228c81c	1	original	site-or-order	site-or-order
 overlay002	0x0228c9bc	func_ov002_0228c9bc	1	original	identifier	identifier
-overlay002	0x0228cdc0	func_ov002_0228cdc0	4	duel-word	storage	storage
 overlay002	0x0228dabc	func_ov002_0228dabc	2	parameters	storage	storage
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
 overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier
@@ -819,7 +816,6 @@ overlay002	0x0228dda8	func_ov002_0228dda8	2	parameters	storage	storage
 overlay002	0x0228dde0	func_ov002_0228dde0	2	parameters	conversion	conversion
 overlay002	0x0228de34	func_ov002_0228de34	2	parameters	flow	flow
 overlay002	0x0228deac	func_ov002_0228deac	2	parameters	conversion	conversion
-overlay002	0x0228df3c	func_ov002_0228df3c	1	original	pointer-width	pointer-width
 overlay002	0x0228fa1c	func_ov002_0228fa1c	1	original	storage	storage
 overlay002	0x02291810	func_ov002_02291810	2	unused	member	member
 overlay002	0x022930ec	func_ov002_022930ec	3	unused+trigger-pointer	unused	unused

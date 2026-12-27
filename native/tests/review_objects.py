@@ -493,6 +493,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--selection',action='store_true')
     mode.add_argument('--reuse',action='store_true')
     mode.add_argument('--typed-owner',action='store_true')
     mode.add_argument('--forward-pointer',action='store_true')
@@ -510,7 +511,7 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
-    if args.reuse:
+    if args.reuse or args.selection:
         import review_reuse
         leaves=review_reuse.providers(flags,TARGETS,span,parameters)
     if args.single_record or args.forward_pointer:
@@ -566,12 +567,12 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.reuse:
+            if args.reuse or args.selection:
                 if module!='overlay002':
                     row.extend(['no-rule']*2)
                     continue
-                body,variant=review_reuse.derive(name,parameters(name,legacy,b),
-                                                parameters(name,src,a),body,leaves)
+                rule=review_reuse.selection if args.selection else review_reuse.derive
+                body,variant=rule(name,parameters(name,legacy,b),parameters(name,src,a),body,leaves)
                 if variant=='original':
                     row.extend(['no-rule']*2)
                     continue

@@ -1141,7 +1141,7 @@ overlay002	0x021f8fc0	func_ov002_021f8fc0	compile/compile	original
 overlay002	0x021f93a0	func_ov002_021f93a0	equal/equal	original
 overlay002	0x021f9624	func_ov002_021f9624	compile/compile	original
 overlay002	0x021f96d8	func_ov002_021f96d8	compile/compile	original
-overlay002	0x021f980c	func_ov002_021f980c	compile/compile	original
+overlay002	0x021f980c	func_ov002_021f980c	equal/equal	side-index
 overlay002	0x021fa310	func_ov002_021fa310	compile/compile	original
 overlay002	0x021faab4	func_ov002_021faab4	equal/equal	unused-context
 overlay002	0x021facbc	func_ov002_021facbc	compile/compile	original
@@ -1411,7 +1411,7 @@ overlay002	0x02280714	func_ov002_02280714	equal/equal	duel-subview
 overlay002	0x02280794	func_ov002_02280794	equal/equal	duel-subview
 overlay002	0x02280a1c	func_ov002_02280a1c	compile/compile	original
 overlay002	0x02280ad8	func_ov002_02280ad8	outside	-
-overlay002	0x02280b74	func_ov002_02280b74	compile/compile	original
+overlay002	0x02280b74	func_ov002_02280b74	equal/equal	slot-walk
 overlay002	0x02280d18	func_ov002_02280d18	equal/equal	signed-stats
 overlay002	0x02281760	func_ov002_02281760	compile/compile	original
 overlay002	0x02281a74	func_ov002_02281a74	compile/compile	original
@@ -1439,7 +1439,7 @@ overlay002	0x0228c584	func_ov002_0228c584	equal/equal	stat-output
 overlay002	0x0228c700	func_ov002_0228c700	equal/equal	stat-output
 overlay002	0x0228c81c	func_ov002_0228c81c	relocations/relocations	original
 overlay002	0x0228c9bc	func_ov002_0228c9bc	compile/compile	original
-overlay002	0x0228cdc0	func_ov002_0228cdc0	compile/compile	original
+overlay002	0x0228cdc0	func_ov002_0228cdc0	equal/equal	selection-words
 overlay002	0x0228d0ac	func_ov002_0228d0ac	equal/equal	stat-output
 overlay002	0x0228d9ec	func_ov002_0228d9ec	equal/equal	row-address
 overlay002	0x0228da54	func_ov002_0228da54	equal/equal	row-address
@@ -1451,7 +1451,7 @@ overlay002	0x0228dda8	func_ov002_0228dda8	compile/compile	original
 overlay002	0x0228dde0	func_ov002_0228dde0	compile/compile	original
 overlay002	0x0228de34	func_ov002_0228de34	compile/compile	original
 overlay002	0x0228deac	func_ov002_0228deac	compile/compile	original
-overlay002	0x0228df3c	func_ov002_0228df3c	compile/compile	original
+overlay002	0x0228df3c	func_ov002_0228df3c	equal/equal	selection-record
 overlay002	0x0228fa1c	func_ov002_0228fa1c	compile/compile	original
 overlay002	0x02291160	func_ov002_02291160	equal/equal	private-view
 overlay002	0x02291214	func_ov002_02291214	equal/equal	private-view

@@ -178,3 +178,20 @@ for bad in (trial.replace('[11]','[10]'),trial.replace('[5]','[3]'),
             trial.replace('[5]','[i]'),trial.replace('Compute','Fake')):
     assert stats(bad)==bad
 print('context and stats: two positives and ten refusals')
+
+from review_reuse import selection
+for ident,oldtext,badtext in (
+        ('02280b74','0x868','0x864'), ('02280b74','0x14','0x10'),
+        ('0228cdc0','0xcf8','0xcf4'), ('0228cdc0','count = 0','count = j'),
+        ('0228df3c','func_ov002_0228c81c((int)self','other((int)self')):
+    name='func_ov002_'+ident
+    text=Path('../src/overlay002',name+'.c').read_text()
+    body=text[text.index('{',text.index('int '+name+'(')):]
+    assert selection(name,[],[],body,set())[1]!='original'
+    assert oldtext in body
+    try:
+        selection(name,[],[],body.replace(oldtext,badtext,1),set())
+    except ValueError:
+        continue
+    raise AssertionError((name,oldtext))
+print('selection: reject changed offsets, live locals and callee')

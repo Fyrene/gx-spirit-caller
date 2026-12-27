@@ -82,3 +82,53 @@ def derive(name,old,new,body,leaves):
             return result,'signed-stats'
     result=dead_context(body,old,new,leaves)
     return result,'unused-context' if result!=body else 'original'
+
+
+def selection(name,old,new,body,leaves):
+    """Fixed EUR storage contracts. Only literal lvalues and calls are mapped."""
+    def exact(text, a,b, count=1):
+        if text.count(a)!=count:
+            raise ValueError((name,a))
+        return text.replace(a,b)
+    if name=='func_ov002_021f980c':
+        text=dead_context(body,old,new,leaves)
+        return exact(text,'Ov002_CountListableCards((void *)side,','Ov002_CountListableCards(side,'),'side-index'
+    if old!=new:
+        return body,'original'
+    if name=='func_ov002_02280b74':
+        # Preserve the 16-byte alignment of the former int[11] local.
+        text=exact(stats(body),'Ov002CardStats buf;', '_Alignas(16) Ov002CardStats buf;')
+        for src,dst in (
+            ('char *cursor;', 'const Ov002Slot *cursor;'),
+            ('data_ov002_022cf16c + (player & 1) * 0x868 + 0x30','data_ov002_022cf16c.players[player & 1].slots'),
+            ('cursor += 0x14','++cursor'),
+            ('((unsigned int)(*(int *)cursor << 19) >> 19)','cursor->card.id')):
+            text=exact(text,src,dst)
+        return text,'slot-walk'
+    if name not in ('func_ov002_0228cdc0','func_ov002_0228df3c'):
+        return body,'original'
+    text=exact(body,'int info[11];','Ov002CardStats info;')
+    text,n=re.subn(r'(\bfunc_ov002_0227b090\([^;]+, )\(int\)info\);',r'\1&info);',text)
+    if n!=1:
+        raise ValueError(name)
+    text=text.replace('info[5]','info.attack').replace('info[6]','info.defense')
+    if name=='func_ov002_0228df3c':
+        text=exact(text,'func_ov002_022576d8((int)self)','func_ov002_022576d8(self)')
+        text=exact(text,'func_ov002_0228c81c((int)self,','func_ov002_0228c81c(self,',9)
+        return text,'selection-record'
+    for dead in ('j','listPtr'):
+        if len(re.findall(r'\b'+dead+r'\b',text))!=1:
+            raise ValueError(dead)
+    for src,dst in (
+        ('shift, j, temp','shift, temp'),('int *listPtr;',''),
+        ('unsigned char *entry;', 'const Ov002Slot *entry;'),
+        ('data_ov002_022cf16c + (player & 1) * 0x868 + slot * 20',
+         '&data_ov002_022cf16c.players[player & 1].slots[slot]'),
+        ('*(unsigned int *)(entry + 0x40)','entry->flags'),
+        ('((CardBits *)(entry + 0x30))->id','entry->card.id'),
+        ('*(int *)(data_ov002_022d016c + 0xcf8)','data_ov002_022cf16c.phase'),
+        ('*(int *)(data_ov002_022d016c + 0xcec)','data_ov002_022cf16c.turnPlayer'),
+        ('*(int *)(data_ov002_022cf16c + ((1 - player) & 1) * 0x868)',
+         'data_ov002_022cf16c.players[(1 - player) & 1].lifePoints')):
+        text=exact(text,src,dst)
+    return text,'selection-words'
