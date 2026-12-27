@@ -17,6 +17,10 @@ $(OUT)/host/title-run: tests/title_run.c tests/shop_trace.c tests/mail_trace.c t
 $(OUT)/win64/title-run.exe: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 
+# Input exploration only. Never a game or regression target.
+$(OUT)/host/plan-inputs: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DPLAN_INPUTS $^ -lm -o $@
+
 .PHONY: creation-test
 creation-test: $(OUT)/host/creation-test $(OUT)/win64/creation-test.exe
 $(OUT)/host/creation-test: tests/creation_direct.c $(OUT)/host/libgxpc.a

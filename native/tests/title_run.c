@@ -13,6 +13,7 @@
 #include "game/ov002_duel.h"
 #include <string.h>
 extern void trace_password(int tick);
+#include "menu/menu.h"
 extern void trace_shop(int tick);
 extern void trace_mail(int tick, int mode);
 extern void trace_closet(int tick);
@@ -131,6 +132,20 @@ int main(int argc, char **argv) {
         if (stage == 3) {
             const Ov002Duel *duel = &data_ov002_022cf16c;
             ++board;
+            if (getenv("GX_TEST_COMMANDS")) {
+                const PcMenu *m = pc_menu_state();
+                fprintf(stderr, "command %d %u %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
+                        tick, (unsigned)duel->turnCount, duel->turnPlayer, duel->phase,
+                        duel->requestActive, duel->requestKind, duel->selectedArea, duel->selectedIndex,
+                        duel->selectedAction, m->active, m->mode, m->choice, m->index,
+                        m->count, m->closing, duel->players[0].lifePoints, duel->players[1].lifePoints);
+                for (unsigned side = 0; side < 2; ++side)
+                    for (unsigned j = 0; j < 5; ++j)
+                        fprintf(stderr, " %u", duel->players[side].slots[j].card.id);
+                for (unsigned j = 0; j < duel->players[0].handCount; ++j)
+                    fprintf(stderr, " %u", duel->players[0].hand[j].id);
+                fputc('\n', stderr);
+            }
             if (getenv("GX_TEST_DECK") && (board == 1 || board % 100 == 0)) {
                 unsigned count = duel->players[0].deckCount;
                 CHECK(count <= 80 && duel->players[0].handCount <= 80);
@@ -169,13 +184,23 @@ int main(int argc, char **argv) {
                         gSharedState.duelResult, gSave.puzzlesPlayed[0], gSave.puzzlesSolved[0]);
             CHECK(pc_resume_campaign());
             fprintf(stderr, "campaign %d mode %d\n", tick, pc_scene_mode());
+            if (getenv("GX_TEST_COMMANDS"))
+                fprintf(stderr, "earned %d level %u exp %u points %u\n",
+                        tick, gSave.level, gSave.experience, gSave.points);
         }
         if (mode == 42 && pc_scene_mode() != mode)
             fprintf(stderr, "creation %d %.20s %08x\n", tick, gSave.name, (unsigned)gSave.looks);
+#ifdef PLAN_INPUTS
+        /* Separate input discovery tool. Always replay in title-run with video. */
+        CHECK(!frames);
+        (void)main_screen;
+        (void)sub;
+#else
         if (frames)
             CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);
         size_t bad = 0;
         CHECK(pc_present_duel(&main_screen, &sub, &bad));
+#endif
         pc_audio_silent_tick();
         CHECK(pc_finish_tick());
     }

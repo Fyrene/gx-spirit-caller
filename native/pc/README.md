@@ -1139,6 +1139,32 @@ argument. Depuis la sortie préparée de l’Académie, Linux et Wine reviennent
 intactes. Le chapitre entier et le rendu EUR restent à vérifier.
 
 
+Effet FLIP pendant le combat du jour 3
+
+Depuis le même dossier GXS6, `python3 "$NATIVE/tests/flip_campaign.py" "$ROM" "$PHARE/host.bin" flip`
+rejoue le coucher au niveau 1, la visite de l’Académie et la rencontre 69.
+L’oracle EUR donne les compteurs des appuis après le démarrage par les logos.
+La seule entrée injectée dans le jeu est le masque des touches. L’exécutable
+de test lit les cartes présentes sur le plateau et la main du joueur.
+Pour réexaminer les traces, utiliser `--verify flip "$PHARE/host.bin"`.
+
+Le chemin rapide par le titre place le duelliste à 408/184 au lieu de
+216/136. La DS manque donc cette rencontre avec ces touches. Après les
+logos, les trois exécutions permettent de poser 4507 au compteur 7233.
+L’adversaire attaque, la carte quitte le terrain, la cible 4058 est
+sélectionnée à 9071 et quitte le terrain à 9179. Sur les 3627 compteurs
+de combat observés une seule fois par la DS, 3623 relevés de 23 champs
+concordent. La sélection IA est en avance à 6112, 6391 et 9329, la sortie
+de 4507 à 8834. La DS ne fournit pas de relevé à 9330. Aucun test pixel
+par pixel de ce combat ni de victoire dans cette séquence.
+
+La cible de diagnostic Linux `build/direct/host/plan-inputs` utilise les
+mêmes objets et entrées sans présentation vidéo. Elle sert à chercher les
+touches. Seul le rejeu avec `title-run` et son rendu normal compte pour
+la validation. Les traces du trajet de 9777 itérations concordent entre
+le diagnostic, Linux et Wine. La sauvegarde d’entrée reste identique.
+
+
 Phare du chapitre 3
 
 Depuis le répertoire des ressources GXS6 avec `direct/`, lancer
