@@ -51,7 +51,9 @@ int func_02025f00(PcCardObject *o) {
         request.a = s->texture_address < 0 || (s->options & 1) ? -1 : s->texture_address;
         request.b = s->palette < 0 || (s->options & 2) ? -1 : s->palette;
         if (request.a >= 0 || request.b >= 0) {
-            if (!func_02022b74(&request))
+            /* All Cards starts with an empty picture path. The EUR queue rejects
+             * it, but the caller still sets bit 10 until a real upload completes. */
+            if (!func_02022b74(&request) && request.name[0])
                 abort();
             o->flags |= 1024;
         }

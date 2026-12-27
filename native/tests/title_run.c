@@ -18,6 +18,7 @@ extern void trace_closet(int tick);
 extern void trace_pda(int tick);
 extern void trace_lesson(int tick, int mode);
 extern void trace_deck(int tick);
+extern void trace_card_menus(int tick, int mode);
 extern Ov002Duel data_ov002_022cf16c;
 extern unsigned short SysWork_GetDay(void);
 #include <stdlib.h>
@@ -51,6 +52,8 @@ int main(int argc, char **argv) {
         int mode = pc_scene_mode();
         if (mode == 10 && getenv("GX_TEST_DECK"))
             trace_deck(tick);
+        if ((mode == 16 || mode == 18 || mode == 20) && getenv("GX_TEST_DECK"))
+            trace_card_menus(tick, mode);
         if ((mode == 30 || mode == 6) && getenv("GX_TEST_MAIL"))
             trace_mail(tick, mode);
         if ((mode == 26 || mode == 28) && pc_duel_stage() != 3 && getenv("GX_TEST_LESSONS"))

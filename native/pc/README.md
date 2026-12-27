@@ -2242,7 +2242,7 @@ La DS entre en mode 10 à 704. À 1149 le deck de 292 octets et les
 correspondent sous Linux et Wine pour les deux inventaires, 40 et
 45 cartes. Les dix tris, les 13 Magies et le transfert en réserve de
 4008 sont testés séparément. La comparaison exclut les pointeurs.
-L’éditeur complet en campagne et ses commandes restent à intégrer.
+Le parcours de campagne avec modification et sauvegarde figure dans la section GXS4.
 
 ### Recettes de deck sur périphérique jetable
 
@@ -2265,3 +2265,39 @@ concordent avec le périphérique EUR réparé. Le test enregistre ensuite
 le deck en 17, efface la recette 31 et rouvre le fichier pour vérifier
 les emplacements 0, 17, 31 et 49. Ces deux opérations sont testées
 directement dans le moteur et restent à vérifier par les menus.
+
+### Consultation depuis le disque de la chambre
+
+Avec le dossier GXS4 et la copie de test préparés ci-dessus, ces entrées
+passent par Continuer, le disque et ses menus. Utiliser un chemin absolu
+pour la ROM et des répertoires de sortie neufs.
+
+```sh
+make -f tests/title.mk title-run ROM="$ROM"
+(cd build/achat && python3 -B ../../tests/card_menus.py "$ROM" ../checked-host.bin menus)
+for mode in 16 18 20; do
+    out=build/achat/menus/$mode
+    python3 -B tests/mail_reference.py "$ROM" build/checked-host.bin "$out/input" "$out/eur" --card-menus
+    python3 -B tests/card_menus.py compare "$out" "$out/eur"
+done
+```
+
+La capture de référence utilise la DS émulée uniquement pour le test.
+Chaque essai part de la même copie et vérifie les 262 144 octets après
+retour dans la chambre. Les états comparés comprennent le mode, la
+disponibilité des pages, les sélections et les compteurs de cartes.
+Ils ne couvrent pas l’ensemble de la mémoire. Résultats Linux et Wine
+identiques sur ces champs, avec les écarts suivants face à la DS.
+
+| Mode | Vérification à l’entrée 1010 | États identiques | Paires d’écrans identiques |
+| --- | --- | --- | --- |
+| 16 | Recette de 40 cartes | 627/686 | 21/686 |
+| 18 | 31 interdites, 53 limitées, 11 semi-limitées | 435/496 | 4/496 |
+| 20 | 29 cartes dans la liste du paquet choisi | 632/686 | 15/686 |
+
+Premier écart visuel à 707 pour les trois menus. Les premières divergences
+d’état apparaissent à 710, 705 et 725 respectivement. Les trois retours
+ont lieu à la même image que sur DS. Aucun échange sans fil testé ou activé.
+La table EUR 020fa0e0 alimente le lecteur commun de géométrie. La liste
+des limites s’arrête au dernier identifiant valide, sans la lecture hors
+table de la version DS. Les compteurs correspondent sur ce fichier.

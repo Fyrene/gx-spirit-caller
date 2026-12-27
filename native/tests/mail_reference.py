@@ -8,7 +8,8 @@ import numpy as np
 from compare import START, reference
 
 
-def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False, deck_save=False):
+def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False,
+            deck_save=False, menus=False):
     deck = deck or deck_save
     raw = source.read_bytes()
     blank = Path("build/reference/empty-eur.dsv").read_bytes()
@@ -28,6 +29,8 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
             raise ValueError("EUR main memory unavailable")
         if deck and core.retro_get_memory_size(2) < 0x25cb50:
             raise ValueError("EUR deck storage unavailable")
+        if menus and core.retro_get_memory_size(2) < 0x25dc88:
+            raise ValueError("EUR card menus unavailable")
         def word(a):
             return ctypes.c_uint32.from_address(ram+a).value
         mode, step = word(0x1040ac+0xb64), word(0x1040ac+0xb6c)
@@ -83,6 +86,15 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
                               *(word(view+off) for off in (0,4,8,12,16,28,32)),
                               word(0x24f448+0x816a), word(0x24f448+0x816e))
             row = (t, word(0x1040e4), mode, *values)
+        if menus:
+            values = (0,)*11
+            if mode in (16, 18, 20):
+                recipe, pack, page = 0x25cbb8, 0x25dc34, 0x25c4dc
+                counts = ctypes.string_at(ram+0x24f448+0x816a, 8)
+                values = (word(recipe+0x68), word(recipe+0x64), word(pack+0x50),
+                          word(pack+0x48), word(page+0x7c), word(page+0x40), word(page+0x50),
+                          *np.frombuffer(counts, dtype='<u2'))
+            row = (t, word(0x1040e4), mode, *values)
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)
         rows.append(row)
@@ -106,6 +118,12 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if menus:
+        if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
+            raise ValueError("card menu modified save")
+        if not seen.intersection({16, 18, 20}) or rows[-1][2] != 6:
+            raise ValueError("expected card menu then room")
+        return
     if deck_save:
         if source.read_bytes() != raw or not {6, 10} <= seen or rows[-1][2] != 6:
             raise ValueError("expected room, deck and return to room")
@@ -124,8 +142,10 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 
 
 if __name__ == "__main__":
-    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"], ["--deck-save"]):
-        raise ValueError("expected optional --lessons, --pda, --closet, --deck or --deck-save")
+    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"],
+                            ["--deck-save"], ["--card-menus"]):
+        raise ValueError("unknown capture mode")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
-            closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv)
+            closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv,
+            menus="--card-menus" in sys.argv)

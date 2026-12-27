@@ -20,11 +20,15 @@ static unsigned change(unsigned bits, int n, int value) {
     unsigned mask = n < 0 ? ~0u : n < 32 ? 1u << n : 0;
     return value ? bits | mask : bits & ~mask;
 }
+static void invalid_command(unsigned word, const char *reason) {
+    fprintf(stderr, "Invalid card command %08x (%s)\n", word, reason);
+    abort();
+}
 /* 0200c078/0200c284. Cache address and index separately from the last
  * override. The original shared memory word requests a VRAM refresh. */
 static void transfer(Context *t, int palette, int index, unsigned value, int mode) {
     if (!t || (unsigned)index >= (unsigned)(palette ? t->model.f28 : t->model.f24))
-        abort();
+        invalid_command(palette ? 0x68000000 : 0x67000000, "transfer index");
     unsigned prior;
     if (palette)
         prior = ((DestEntry_0200b2f4 *)t->model.f1c)[index].f8;
@@ -126,7 +130,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             case 0:
                 o->shape.texture = duel_command_ref(p + 1);
                 if (p[1] && !o->shape.texture)
-                    abort();
+                    invalid_command(word, "texture reference");
                 s->pc += 2;
                 break;
             case 1:
@@ -138,7 +142,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
                 s->pc++;
                 break;
             default:
-                abort();
+                invalid_command(word, "texture mode");
             }
             func_02025f00(o);
             break;
@@ -146,7 +150,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
         case 0x50:
         case 0x62:
             if (!pc_decode_card_shape(p + 1, read_arg(s, mode, word), &shape))
-                abort();
+                invalid_command(word, "shape");
             if (op == 0x4f)
                 o->shape.vertices = shape.vertices;
             else if (op == 0x50)
@@ -187,7 +191,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
                 break;
             case 0x5d:
                 if (!func_0200c79c(t, n, value))
-                    abort();
+                    invalid_command(word, "model parameter");
                 break;
             default:
                 o->parameters[op - 0x65] = change(o->parameters[op - 0x65], n, value);
@@ -200,7 +204,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             if (!(o->flags & 4)) {
                 const unsigned *matrix = duel_command_ref(p + 1);
                 if ((p[1] && !matrix) || !func_0200c824(t, n, matrix))
-                    abort();
+                    invalid_command(word, "matrix");
             }
             s->pc += 2;
             break;
@@ -214,7 +218,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             n = read_arg(s, mode, p[1]);
             if (!pc_decode_card_track(p + 2, n, &info) ||
                 !func_02026b38(o, (signed char)(p[1] >> 24), (p[1] >> 16) & 255, &info))
-                abort();
+                invalid_command(word, "track");
             s->pc += 3;
             break;
         }

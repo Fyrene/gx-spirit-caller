@@ -17,3 +17,13 @@ void trace_deck(int tick) {
         IsPopupOpen(menu) ? menu->menu : -1, menu->column, menu->row, menu->card,
         IsDialogOpen(dialog) ? dialog->number : -1, dialog->answer);
 }
+
+void trace_card_menus(int tick, int mode) {
+    const ListPage *list = &gOv006_ListPage;
+    const PackPage *pack = &gOv006_PackPage;
+    const RecipePage *recipe = &gOv006_RecipePage;
+    const u16 *counts = gOv006_CardStore.amounts;
+    fprintf(stderr, "lists %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+            tick, mode, recipe->ready, recipe->kind, pack->ready, pack->pack,
+            list->ready, list->mode, list->list, counts[0], counts[1], counts[2], counts[3]);
+}

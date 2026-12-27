@@ -188,6 +188,8 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
             current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene ||
             current == Ov006_RunDeckEditScene ||
+            current == Ov006_RunCardListScene ||
+            current == Ov006_RunRecipeViewScene || current == Ov006_RunLimitListScene ||
             current == Ov010_RunTutorialScene || current == Ov010_RunPuzzleScene ||
             current == Ov017_RunClosetScene ||
             current == Ov019_RunDuelistListScene ||
@@ -273,6 +275,18 @@ int pc_end_duel(void) {
             Ov010_FinishScene();
         if (pc_current_scene() == Ov006_RunDeckEditScene) {
             pc_discard_deck_editor();
+            pc_geometry_release();
+        }
+        if (pc_current_scene() == Ov006_RunRecipeViewScene) {
+            pc_discard_recipe_view();
+            pc_geometry_release();
+        }
+        if (pc_current_scene() == Ov006_RunLimitListScene) {
+            pc_discard_limit_list();
+            pc_geometry_release();
+        }
+        if (pc_current_scene() == Ov006_RunCardListScene) {
+            pc_discard_card_list();
             pc_geometry_release();
         }
         if (pc_current_scene() == Ov008_RunPackShopScene)
