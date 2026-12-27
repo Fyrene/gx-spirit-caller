@@ -27,9 +27,14 @@ int main(int argc,char **argv) {
         return 0;
     }
     CHECK((argc == 5 || argc == 6) && card_open_eur(argv[1]) && duel_script_data_load(argv[2]));
-    int cancel = argc == 6;
-    CHECK(!cancel || !strcmp(argv[5],"cancel"));
+    int retry = argc == 6 && !strcmp(argv[5],"retry");
+    int cancel = argc == 6 && !strcmp(argv[5],"cancel");
+    CHECK(argc == 5 || retry || cancel);
     CHECK(pc_copy_campaign(argv[3],argv[4]) && Save_CheckBackup() && Save_Read());
+    if (retry) {
+        CHECK(pc_backup_close() && pc_backup_open_readonly(argv[4]));
+        CHECK(Save_CheckBackup() && Save_Read() && !pc_backup_writable());
+    }
     void *sdat = func_02006c0c("sound/sound_data.sdat",4,0);
     CHECK(sdat && pc_effect_attach(sdat,card_length(sdat)));
     void *sounds = func_02006c0c("sound/ds_data_hed.sdat",4,0);
@@ -82,8 +87,15 @@ int main(int argc,char **argv) {
     fprintf(stderr,"deals %d, pairs %d\n",deals,score);
     CHECK(deals && score && pc_scene_mode() == 38 && pc_current_scene() == Ov006_RunClearSaveScene);
     CHECK(cleared());
+    int last = -1, retries = 0, writes = 0, saved = 0;
     for (frame = 0; frame < 1000; ++frame) {
-        CHECK(!pc_duel_step(frame % 24 == 0 ? (cancel ? KEY_B : KEY_A) : 0,0,0,0));
+        if (IsDialogOpen(&gOv006_Dialog) && last != gOv006_Dialog.number) {
+            last = gOv006_Dialog.number;
+            retries += last == DIALOG_SAVE_AGAIN;
+            writes += last == DIALOG_SAVING;
+            saved += last == DIALOG_SAVED;
+        }
+        CHECK(!pc_duel_step(frame % 24 == 0 ? (cancel || retries >= 2 ? KEY_B : KEY_A) : 0,0,0,0));
         if (pc_scene_mode() != 38) break;
         CHECK(pc_present_duel(&main_screen,&sub,&bad));
         pc_audio_silent_tick();
@@ -95,7 +107,10 @@ int main(int argc,char **argv) {
         CHECK(!pc_duel_step(0,0,0,0) && pc_finish_tick());
     }
     CHECK(pc_current_scene() == Ov018_RunTitleScene);
-    CHECK(Save_Read() && (cancel ? !Save_IsGameCleared() : cleared()));
+    printf("saving %d, retry %d, saved %d\n",writes,retries,saved);
+    CHECK(writes == (retry ? 2 : !cancel) && retries == (retry ? 2 : 0));
+    CHECK(saved == (!retry && !cancel));
+    CHECK(Save_Read() && (cancel || retry ? !Save_IsGameCleared() : cleared()));
     CHECK(pc_backup_close());
     printf("title at %d, cleared %u\n",frame,Save_IsGameCleared());
     pc_sound_close();

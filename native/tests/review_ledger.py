@@ -19,7 +19,7 @@ libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
 allowed = {'restored': {'original','video','fx','activation','banks'},
            'justified': {'records','duel','end','video','fx','script','slots','rewards',
                          'catalog','map','walk','activation','banks','sprites','texture',
-                         'query','cards','heap','dispatch'},
+                         'query','cards','heap','dispatch','clear'},
            'unproven': {'pending','excluded','clock'}}
 for r in rows:
     if r['evidence'] not in allowed[r['status']]:

@@ -310,3 +310,19 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   through the production queue (ID, side and remaining turns), and
   counter filtering with matching cards on both rows, bit 6 and
   mismatched counters. The three unused DS arguments are absent on PC.
+
+### Clear save
+
+- clear: all eleven scene functions retain the EUR step transitions.
+  CardScene is an embedded prefix, the request now has one owner and a
+  typed local copy before clearing it. Card tables use the native owner.
+  No business change needed. tests/credits.c entered via the isolated
+  Academy exit with a test save after the first duel, played the pair
+  game and followed the title transition on Linux and Wine.
+- Both platforms observed saving/retry/saved counts of 1/0/1 on accept,
+  0/0/0 on cancel and 2/2/0 on a read-only copy with one retry then B
+  (optional last argument retry). All three backup pairs matched byte
+  for byte. Cancel and failed retry retained the source bytes. Fresh
+  processes loaded each other's saved result with clear, title and
+  both expected mail records. This tests refusal before a write, not
+  power loss during a write or a new DS timing comparison.
