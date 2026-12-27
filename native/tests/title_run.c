@@ -134,6 +134,10 @@ int main(int argc, char **argv) {
             ++board;
             if (getenv("GX_TEST_COMMANDS")) {
                 const PcMenu *m = pc_menu_state();
+                if (getenv("GX_TEST_REWARDS") && m->mode == 11)
+                    fprintf(stderr, "reward %d %d %d %d %d %d %d %d %d %u %u\n",
+                            tick, m->active, m->mode, m->count, m->scroll, m->total, m->f50,
+                            m->f54, m->f58, gSave.experience, gSave.points);
                 fprintf(stderr, "command %d %u %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
                         tick, (unsigned)duel->turnCount, duel->turnPlayer, duel->phase,
                         duel->requestActive, duel->requestKind, duel->selectedArea, duel->selectedIndex,
@@ -178,7 +182,7 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        if (pc_result_ready()) {
+        if (pc_handoff_due()) {
             if (mode == 28 && getenv("GX_TEST_LESSONS"))
                 fprintf(stderr, "puzzle %d result %d played %08x solved %08x\n", gSharedState.puzzle,
                         gSharedState.duelResult, gSave.puzzlesPlayed[0], gSave.puzzlesSolved[0]);
@@ -193,8 +197,10 @@ int main(int argc, char **argv) {
 #ifdef PLAN_INPUTS
         /* Separate input discovery tool. Always replay in title-run with video. */
         CHECK(!frames);
-        (void)main_screen;
-        (void)sub;
+        if (pc_result_ready()) {
+            size_t bad = 0;
+            CHECK(pc_present_duel(&main_screen, &sub, &bad));
+        }
 #else
         if (frames)
             CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);

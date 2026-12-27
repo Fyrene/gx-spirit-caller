@@ -269,7 +269,7 @@ int main(int argc, char **argv) {
             }
             continue;
         }
-        if (pc_result_ready()) {
+        if (pc_handoff_due()) {
             if (limit) {
                 printf("handoff %u\n", frame);
                 fflush(stdout);

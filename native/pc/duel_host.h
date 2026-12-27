@@ -13,3 +13,4 @@ int pc_finish_tick(void);
 int pc_end_duel(void);
 int pc_resume_campaign(void);
 int pc_result_ready(void);
+int pc_handoff_due(void);

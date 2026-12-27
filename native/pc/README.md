@@ -1139,6 +1139,23 @@ argument. Depuis la sortie préparée de l’Académie, Linux et Wine reviennent
 intactes. Le chapitre entier et le rendu EUR restent à vérifier.
 
 
+Victoire naturelle, retour et sauvegarde du jour 3
+
+Depuis le dossier GXS6, après le test FLIP ci-dessous, lancer
+`python3 "$NATIVE/tests/victory_campaign.py" "$ROM" "$PHARE/host.bin" flip victoire`.
+Le banc utilise des copies exclusives, compare les deux sorties et recharge
+la génération 4 sur les deux cibles. Pour mesurer séparément les récompenses,
+`python3 "$NATIVE/tests/mail_reference.py" "$ROM" "$PHARE/host.bin" victoire/ds-pads victoire/eur --rewards`.
+Le duel 69 se termine au tour 9, 8000/0, +78 XP et +411 DP. Les deux
+sauvegardes PC sont identiques. Six octets sur 6924 diffèrent de la DS
+(temps de jeu et adresse temporaire). À entrées recalées, la ligne 117
+apparaît à 23328 des deux côtés. A interrompt le décompte PC à 23596,
+le total passe à 118 à 23597 contre 23718 sur DS. Fermeture à 23744
+contre 24224. La cause de l'écart d'entrée reste à vérifier.
+Le retour depuis le démarrage complet prend une itération distincte après
+la libération des objets 3D, les deux écrans 2D restent actifs.
+
+
 Effet FLIP pendant le combat du jour 3
 
 Depuis le même dossier GXS6, `python3 "$NATIVE/tests/flip_campaign.py" "$ROM" "$PHARE/host.bin" flip`

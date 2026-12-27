@@ -10,7 +10,9 @@ from compare import START, reference
 
 def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False,
             deck_save=False, menus=False, deck_play=False, password=False, password_save=False,
-            story=False):
+            story=False, victory=False, rewards=False):
+    victory = victory or rewards
+    deck_play = deck_play or victory
     deck = deck or deck_save
     password = password or password_save
     raw = source.read_bytes()
@@ -25,7 +27,7 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
     random_states = []
     def observe(tick, core):
         t = tick - START
-        if deck_play and t < -7:
+        if deck_play and not rewards and t < -7:
             ram = core.retro_get_memory_data(2)
             if not ram or core.retro_get_memory_size(2) < 0x104c20:
                 raise ValueError("EUR boot state unavailable")
@@ -141,6 +143,13 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
                           word(keypad+52), word(keypad+56), word(display), word(display+4))
             row = (t, word(0x1040e4), mode, *values, word(0x1059ac),
                    word(0x1067aa) & 65535, word(0x1067ac) & 65535)
+        if victory and mode == 52:
+            # EUR 022d11bc, shared offsets up to the first pointer field.
+            menu = 0x2d11bc
+            row += (*(word(menu+i) for i in (0, 4, 0x24, 0x28, 0x4c, 0x50, 0x54, 0x58)),
+                    word(0x1059a0), word(0x1059ac))
+        elif victory:
+            row += (0,)*10
         if story:
             # SystemWork at EUR 02104f58. Signed place, time, chapter and part.
             work = 0x104f58
@@ -163,7 +172,7 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
             with (out/"screens.bin").open("xb") as frames:
                 for tick, image, _ in reference.capture(rom, START+len(keys), events, directory,
                                                        observe, continue_save=True):
-                    if tick >= START-7 and (not lessons or tick >= START+5500):
+                    if not rewards and tick >= START-7 and (not lessons or tick >= START+5500):
                         frames.write(image.tobytes())
         finally:
             os.chdir(previous)
@@ -186,6 +195,14 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         return
     if deck_play:
         np.savetxt(out/'map-rng.txt',random_states,fmt='%d')
+        if victory:
+            if source.read_bytes() != raw or (out/'device.bin').read_bytes() == raw:
+                raise ValueError('expected a new write only to the disposable device')
+            if not {6, 4, 52} <= seen or rows[-1][2] != 6:
+                raise ValueError('expected encounter and return to dorm')
+            if not any(r[2] == 52 and r[7] > 0 and r[8] == 0 and r[3] == 9 for r in rows):
+                raise ValueError('missing turn nine win')
+            return
         if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
             raise ValueError("encounter modified save")
         if not {6,4} <= seen:
@@ -218,11 +235,12 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 if __name__ == "__main__":
     if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"],
                             ["--deck-save"], ["--card-menus"], ["--deck-play"], ["--password"],
-                            ["--password-save"], ["--story"]):
+                            ["--password-save"], ["--story"], ["--victory"], ["--rewards"]):
         raise ValueError("unknown capture mode")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
             closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv,
             menus="--card-menus" in sys.argv, deck_play="--deck-play" in sys.argv,
-            story="--story" in sys.argv,
+            story="--story" in sys.argv, victory="--victory" in sys.argv,
+            rewards="--rewards" in sys.argv,
             password="--password" in sys.argv, password_save="--password-save" in sys.argv)

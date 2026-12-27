@@ -40,8 +40,8 @@ def second_generation(source, bought):
 
 
 def saved_generation(source, bought, generation):
-    if generation not in (2, 3):
-        raise ValueError("expected the second or third test save")
+    if generation not in (2, 3, 4):
+        raise ValueError("expected test generation two to four")
     start = 0x20000 + (generation - 1) * 0x8000
     if bought[0x20000:start] != source[0x20000:start]:
         raise ValueError("previous generation lost")

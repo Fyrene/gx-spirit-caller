@@ -100,6 +100,10 @@ int pc_read_handoff(const char *path) {
 /* Boot uses one input sample per Main_RunLoop iteration. Direct scene
  * fixtures retain their original synchronous start and input numbering. */
 static int clocked_boot, board_phase, loading_tick;
+static int result_at_entry;
+int pc_handoff_due(void) {
+    return pc_result_ready() && (!clocked_boot || result_at_entry);
+}
 int pc_board_loading_tick(void) { return loading_tick; }
 
 static int pc_board_init_step(void) {
@@ -138,6 +142,7 @@ int pc_begin_duel(PcSoundDriver sound) {
     pc_reset_display();
     clocked_boot = pc_current_scene() == pc_request_first_scene;
     board_phase = loading_tick = 0;
+    result_at_entry = 0;
     pc_reset_duel_scene();
     if ((pc_scene_mode() == 0 && pc_current_scene() == pc_request_first_scene) ||
         (pc_scene_mode() == 2 && pc_current_scene() == Ov018_RunTitleScene)) {
@@ -165,13 +170,14 @@ int pc_begin_duel(PcSoundDriver sound) {
     return Duel_RunScene() == 0 && pc_start_board();
 }
 
-/* Finish the cleanup tick, then let main dispatch the result. Raw
- * post-Janken snapshots have no campaign stack and end at handoff. */
+/* Full boot returns control after cleanup. The outer loop has already
+ * serviced that VBlank when Duel_RunScene is due on the next iteration.
+ * Legacy direct entry consumes both callbacks in one controller sample. */
 int pc_resume_campaign(void) {
     int puzzle = pc_academy_puzzle();
-    if (!pc_result_ready() || !campaign_loaded || (!puzzle && pc_scene_mode() != 52))
+    if (!pc_handoff_due() || !campaign_loaded || (!puzzle && pc_scene_mode() != 52))
         return 0;
-    if (!pc_finish_tick())
+    if (!clocked_boot && !pc_finish_tick())
         abort();
     Scene_SetFunction(Duel_RunScene);
     SceneStep target = puzzle ? Ov010_RunPuzzleScene : Ov011_RunMapScene;
@@ -188,7 +194,8 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
             abort();
         return 0;
     }
-    if (pc_result_ready())
+    result_at_entry = pc_result_ready();
+    if (result_at_entry)
         return 1;
     if (!overlay_step) {
         SceneStep current = pc_current_scene();
@@ -247,7 +254,10 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
     const PcGeometryFrame *frame = pc_geometry_front();
     PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
-    if (!overlay_step && !(frame && (host_io[0] & 8)))
+    /* 0229ab6c disables the planes and releases geometry one tick before
+     * Duel_RunScene takes back control. Scan both 2D engines as usual. */
+    int released = pc_result_ready() && !frame && !(host_io[1] & 1);
+    if (released || (!overlay_step && !(frame && (host_io[0] & 8))))
         memset(main_screen, 0, sizeof *main_screen);
     else if (!frame || !pc_render_geometry(main_screen, frame, memory, bad_word))
         return 0;
