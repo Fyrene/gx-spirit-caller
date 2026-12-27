@@ -9,7 +9,7 @@ from compare import START, reference
 
 
 def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False,
-            deck_save=False, menus=False):
+            deck_save=False, menus=False, deck_play=False):
     deck = deck or deck_save
     raw = source.read_bytes()
     blank = Path("build/reference/empty-eur.dsv").read_bytes()
@@ -20,6 +20,7 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
     out.mkdir()
     rows, seen = [], set()
 
+    random_states = []
     def observe(tick, core):
         t = tick - START
         if t < -7:
@@ -31,6 +32,8 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
             raise ValueError("EUR deck storage unavailable")
         if menus and core.retro_get_memory_size(2) < 0x25dc88:
             raise ValueError("EUR card menus unavailable")
+        if deck_play and core.retro_get_memory_size(2) < 0x2cf16c+0x1dc0:
+            raise ValueError("EUR duel storage unavailable")
         def word(a):
             return ctypes.c_uint32.from_address(ram+a).value
         mode, step = word(0x1040ac+0xb64), word(0x1040ac+0xb6c)
@@ -95,6 +98,28 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
                           word(pack+0x48), word(page+0x7c), word(page+0x40), word(page+0x50),
                           *np.frombuffer(counts, dtype='<u2'))
             row = (t, word(0x1040e4), mode, *values)
+        if deck_play:
+            random_states.append((t,word(0x1040e4),word(0x102c64),word(0x102c68)))
+            base = 0x2cf16c
+            # Ov002Duel, Ov002Player and Ov002Slot from game/ov002_duel.h.
+            values = (0,)*24
+            if mode == 52:
+                values = (*(word(base+offset) for offset in (
+                    0x1cf0,0x1cec,0x1cf8,12,0,0x868,0x1d5c,0x1d74,0x1d78,0x1d64,0x1d7c)),
+                    *(word(base+0x30+20*i) & 8191 for i in range(11)),
+                    word(base+0x868+0x30+40) & 8191, word(base+0x10))
+            elif mode == 4:
+                # MapWork in EUR. Read positions and target before testing an encounter.
+                m = 0x1d403c
+                values = (*(word(m+offset) for offset in (0x21c,0x220,0x230,0x234)),
+                          word(m+0x240) & 7, (word(m+0x258) >> 10) & 255, *(0,)*18)
+                if t % 300 == 0:
+                    for i in range(1,10):
+                        p = 0x1d4660+40*i
+                        if word(p+24) & 128:
+                            print('person',t,'slot',i,'kind',word(p+8)&3,'id',(word(p+8)>>11)&255,
+                                  'xy',word(p)>>12,word(p+4)>>12,flush=True)
+            row = (t, word(0x1040e4), mode, *values)
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)
         rows.append(row)
@@ -118,6 +143,14 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if deck_play:
+        np.savetxt(out/'map-rng.txt',random_states,fmt='%d')
+        if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
+            raise ValueError("encounter modified save")
+        if not {6,4} <= seen:
+            raise ValueError("expected room and map")
+        print("EUR duel entered:", 52 in seen, flush=True)
+        return
     if menus:
         if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
             raise ValueError("card menu modified save")
@@ -143,9 +176,9 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 
 if __name__ == "__main__":
     if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"],
-                            ["--deck-save"], ["--card-menus"]):
+                            ["--deck-save"], ["--card-menus"], ["--deck-play"]):
         raise ValueError("unknown capture mode")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
             closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv,
-            menus="--card-menus" in sys.argv)
+            menus="--card-menus" in sys.argv, deck_play="--deck-play" in sys.argv)

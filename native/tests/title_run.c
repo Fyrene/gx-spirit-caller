@@ -129,6 +129,14 @@ int main(int argc, char **argv) {
                 for (unsigned j = 0; j < duel->players[0].handCount; ++j)
                     fprintf(stderr, " %u", duel->players[0].hand[j].id);
                 fputc('\n', stderr);
+                if (getenv("GX_TEST_DECK")) {
+                    fprintf(stderr, "selection %d id %d area %u index %d action %d slot %d field",
+                            tick, duel->selectedId, (unsigned)duel->selectedArea, duel->selectedIndex,
+                            duel->selectedAction, duel->actionSlot);
+                    for (unsigned j = 0; j < 11; ++j)
+                        fprintf(stderr, " %u", duel->players[0].slots[j].card.id);
+                    fputc('\n', stderr);
+                }
             }
         }
         if (pc_result_ready()) {

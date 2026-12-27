@@ -1059,6 +1059,30 @@ composante avant la sortie RGB555. Seules quatre paires sont exactes.
 Les comparateurs donnent aussi les totaux par écran pour mesurer
 les changements sans décaler les captures.
 
+### Activer la carte sauvegardée
+
+Depuis le dossier GXS4 de la boutique, après le parcours `edition`,
+utiliser une nouvelle destination. Les fichiers de test sont distincts
+des sauvegardes d’origine.
+
+```sh
+python3 -B ../../tests/deck_play.py "$ROM" edition combat
+cd ../..
+python3 -B tests/mail_reference.py "$ROM" build/achat/edition/host.bin build/achat/combat/input build/achat/combat-eur --deck-play
+```
+
+Sur le parcours démarrant au titre sans les logos, les deux cibles
+activent Ectoplasmer, invoquent Kanan, attaquent la carte 4106 et
+atteignent la deuxième phase principale. Le test vérifie la présence
+de 4828 sur le terrain, pas la résolution de son effet en fin de tour.
+
+La capture EUR indique séparément si le duel a été atteint. Sur les
+7 700 mêmes entrées, elle manque la rencontre. À la sortie du titre
+(tick 202), le compteur qui initialise le générateur de la carte vaut
+690 sur DS et 209 au départ direct sur PC. Le duelliste 70 se trouve
+en (296, 360) sur DS et (296, 408) sur PC au tick 900. Cette différence
+interdit de valider ce combat contre la référence.
+
 Liaison de l'éditeur et audit hors compilation
 
 `deck-test` lie explicitement toutes les unités de `deck_menu` avec
