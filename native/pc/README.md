@@ -2842,3 +2842,25 @@ ont lieu à la même image que sur DS. Aucun échange sans fil testé ou activé
 La table EUR 020fa0e0 alimente le lecteur commun de géométrie. La liste
 des limites s’arrête au dernier identifiant valide, sans la lecture hors
 table de la version DS. Les compteurs correspondent sur ce fichier.
+
+### Contrôles de fidélité du code EUR
+
+Depuis `native`, avec les mêmes variables de compilation et de Wine que
+pour le port, lancer les tests de comparaison et construire les deux
+contrôles qui lisent la ROM privée.
+
+```sh
+make -j3 -f tests/title.mk review-tests \
+  build/direct/host/progress-records build/direct/win64/progress-records.exe \
+  build/direct/host/collection-records build/direct/win64/collection-records.exe
+ROM=$(realpath "$ROM")
+cd build/solo
+for test in progress-records collection-records; do
+  "../direct/host/$test" "$ROM" && wine "../direct/win64/$test.exe" "Z:$ROM" || exit 1
+done
+```
+
+Les tests isolés observent les frontières des commandes. Les deux tests
+sur ROM travaillent en mémoire et ne lisent aucune sauvegarde personnelle.
+Le détail des écarts et des limites figure dans
+`docs/batches/type-only-review.md` à la racine du dépôt.

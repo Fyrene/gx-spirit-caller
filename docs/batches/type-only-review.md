@@ -120,3 +120,36 @@ The original opponent summoned 6565 before the single LP fixture.
 All four logs/images matched the prior checkpoint bytewise. Normal
 Continue and tournament opening matched the earlier native logs and
 the same EUR scores as above. These checks precede the material fix.
+
+## Duel selection
+
+One operational defect outside the original residual cohort. On GCC -O2,
+func_ov002_02274ae0 only compared element zero of a declared one-element
+tail. It rejected a legal second material. GCC -O0 and Wine passed the
+initial 12288 reverse-order cases. The original EUR ARM at 02274b84
+reads the count at +6a4, indexes +6b4 in words and branches back at
+02274bac while below count. The typed reader now shares the existing
+five-word material table with the writer. Both use the same count in
+pc_fusion_work. The writer also uses the existing typed selection and
+ring instead of overlapping private structs. No material rules changed.
+
+Three priority cases from the 247 now have targeted evidence:
+
+- 02274bc0 and its callback passed 28672 paths per target including
+  both players, human/AI dispatch, cancellation, all material orders
+  for 12 recipes, ring wrap, removal order and deck shuffle requests.
+  GCC bounds-strict/shift traps also passed. Observers stand in for
+  target UI, AI, zone availability and command consumers.
+- 021f4a84 matched the directly compiled original C at 196608 inputs
+  per target. Compared return, cursor, chosen answer and ordered calls
+  across all switch IDs, flags, slots and copy indices. AI and activation
+  checks are observed boundaries, not complete card-effect validation.
+- 022ac0c0 retained its native allocation guard and typed lists. The
+  collection-records test checks 15 ordered lists against the raw EUR
+  fields and discovery marks, 257 ordinary sizes, save integrity and
+  allocation release. Full collections gave 1440/1393/560 in modes
+  75/76/77. No independent DS menu execution was done here.
+
+The 247 count measures unproven literal substitutions. These witnesses
+justify retaining adaptations, not replacing them. The Dark Zane
+Future Fusion / Overload Fusion sequence has not been reproduced.

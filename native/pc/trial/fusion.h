@@ -2,7 +2,9 @@
 /* The selection helpers at 0223b584 and 0223b5cc share the six words
    before the five material slots. Both views alias the EUR event pool. */
 typedef struct {
-    int id, field6a0, count, value, field6ac, forbid_substitute;
+    int id, field6a0, count, value;
+    unsigned selected;
+    int forbid_substitute;
 } PcFusionWork;
 _Static_assert(sizeof(PcFusionWork) == 24, "EUR fusion parameters");
 extern PcFusionWork pc_fusion_work;

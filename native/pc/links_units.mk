@@ -49,7 +49,7 @@ frame_units += links/func_ov002_02271278
 frame_units += func_ov002_022713a8
 frame_units += func_ov002_02271524
 frame_units += func_ov002_02271710
-frame_units += func_ov002_02274ae0
+frame_units += links/func_ov002_02274ae0
 frame_units += func_ov002_02275ab4
 frame_units += links/func_ov002_021c2850 Ov002_QueueRemoveFromPlayByGraveCopy Ov002_TributeHandCard
 # Both EUR functions are single bx lr instructions, provided by the original SDK sources.

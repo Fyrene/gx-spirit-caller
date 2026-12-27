@@ -106,6 +106,10 @@ $(OUT)/host/over-test: tests/over.c $(OUT)/host/libgxpc.a
 $(OUT)/win64/over-test.exe: tests/over.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) -iquote pc/over -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
 
+review_material := pc/links/func_ov002_02274bc0.c pc/links/func_ov002_02274ae0.c
+observe_material := func_ov002_021ae400 func_ov002_022592ec Ov002_AiPickTarget Ov002_IsSlotProhibited Ov002_CountFreeMonsterZones Ov002_IsZoneUsable func_ov002_021de5d4 func_ov002_021dea48 Ov002_QueueDeckShuffle
+review_activation := pc/links/summon.c
+observe_activation := data_ov002_022ce288 data_ov002_022cf16c data_ov002_022cd744 func_ov002_021ae400 Ov002_CanActivateEffect func_ov002_0227ddf8 func_ov002_021ae4bc func_ov002_0226b094 Ov002_QueueCardActivation
 review_restore := pc/request/hand.c pc/duel_queries.c pc/links/summon.c pc/trial/backup.c pc/phase_buttons.c pc/queue_copy.c $(OV)/data_ov002_022ca510.c
 review_rules := pc/effects/slots.c pc/state/func_ov002_022537f8.c pc/replies/func_ov002_02280ad8.c pc/message/field_effects.c
 review_scene := pc/story_code.c pc/ov011_pen.c pc/ov011_radar.c pc/ov011_script.c ../src/overlay011/ov011_goal.c pc/map_records.c pc/card_pool.c ../src/main/SysWork_GetDay.c
@@ -125,19 +129,25 @@ $(OUT)/win64/review-$(1).a: $(OUT)/win64/libgxpc.a tests/title.mk
 	@$(WINAR) rcsD $$@.tmp $(filter-out $(call review_omit,$(1)),$(objects_win64))
 	mv $$@.tmp $$@
 $(OUT)/host/review-$(1): tests/type_only_$(1)_test.c $(review_$(1)) $(OUT)/host/libgxpc.a
-	$$(CC) $$(CPPFLAGS) $$(CFLAGS) $(call review_flags,$(1)) $$^ -lm -o $$@
+	$$(CC) $$(CPPFLAGS) $$(CFLAGS) $(call review_flags,$(1)) $$< $(review_$(1)) $$(filter %.a,$$^) -lm -o $$@
 $(OUT)/win64/review-$(1).exe: tests/type_only_$(1)_test.c $(review_$(1)) $(OUT)/win64/review-$(1).a
-	$$(WINCC) $$(CPPFLAGS) $$(CFLAGS) $(call review_flags,$(1)) $$^ -lm -o $$@
+	$$(WINCC) $$(CPPFLAGS) $$(CFLAGS) $(call review_flags,$(1)) $$< $(review_$(1)) $$(filter %.a,$$^) -lm -o $$@
 .PHONY: review-$(1)
 review-$(1): $(OUT)/host/review-$(1) $(OUT)/win64/review-$(1).exe
 	$(OUT)/host/review-$(1)
 	$$(WINE) $(OUT)/win64/review-$(1).exe
 endef
-$(foreach name,restore rules scene,$(eval $(call review_target,$(name))))
+$(foreach name,restore rules scene activation material,$(eval $(call review_target,$(name))))
 .PHONY: review-tests
-review-tests: review-restore review-rules review-scene
+review-tests: review-restore review-rules review-scene review-activation review-material
+$(OUT)/host/review-activation $(OUT)/win64/review-activation.exe: $(OV)/func_ov002_021f4a84.c
 
 $(OUT)/host/progress-records: tests/progress_records.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/progress-records.exe: tests/progress_records.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+$(OUT)/host/collection-records: tests/collection_records.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/collection-records.exe: tests/collection_records.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
