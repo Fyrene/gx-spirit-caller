@@ -1237,6 +1237,22 @@ cumulé à 13 bonnes réponses sur 40. Le jour 38 se termine au chapitre 17/4
 avec 818 XP et 41624 DP. Ces étapes sont vérifiées sur Linux et Wine.
 Les témoins DS de défaite ci-dessous couvrent deux embranchements distincts.
 
+Du chapitre 17/4 aux matchs de l’Académie
+
+Dans le même répertoire de test, conserver la copie g47 en lecture seule.
+La commande suivante utilise l’expansion des accolades de Bash.
+
+`python3 "$NATIVE/tests/chapter_eighteen.py" "$ROM" g47/host.bin g{48..66}`
+
+Ajouter `--verify` pour contrôler les journaux et sauvegardes existants.
+Les 19 sauvegardes successives atteignent le chapitre 23/1 au niveau 13,
+avec 1970 XP et 100552 DP. Linux et Wine donnent les mêmes traces et
+sauvegardes. Les deux retours à l’Académie en g62 sont aux images 10384
+et 16124. Le test vérifie les deux compteurs enregistrés des examens
+séparément dès qu’ils divergent en g59. La progression inclut 86 fins de
+duel accélérées dans le banc de tests. La comparaison DS reste à faire.
+Les entrées g67 à g73 sont disponibles pour poursuivre jusqu’au niveau 15.
+
 Défaites de campagne sans accélération
 
 Les deux commandes partent des copies g35 et g37, dans le dossier GXS6.
