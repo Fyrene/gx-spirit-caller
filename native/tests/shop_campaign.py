@@ -46,6 +46,13 @@ def saved_generation(source, bought, generation):
     if (bought[0x20000:start] != source[0x20000:start] or
             bought[start+0x8000:] != source[start+0x8000:]):
         raise ValueError("other save slots changed")
+    return read_generation(bought, generation)
+
+
+def read_generation(bought, generation):
+    if generation < 1 or len(bought) != 262144:
+        raise ValueError("invalid device or generation")
+    start = 0x20000 + ((generation - 1) % 4) * 0x8000
     blocks = []
     for offset in (start, start+0x4000):
         tag, seq, size, crc = struct.unpack_from("<4I", bought, offset)

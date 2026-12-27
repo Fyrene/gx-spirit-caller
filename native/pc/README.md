@@ -1336,6 +1336,24 @@ reste à rejouer sans accélération. Le binaire de distribution e7742c4f3
 a également passé la reprise en fenêtre depuis une extraction propre des
 sources et des caches Zig neufs (5401 objets, 134 s, aucune invocation Python).
 
+Pour contrôler les points d’entrée solo, lancer depuis native
+`python3 -B tests/solo_inventory.py "$ROM" build/direct` après compilation
+des deux archives. Ajouter la sauvegarde g4, puis les 124 dossiers g5 à g128
+dans l’ordre, et répéter `--extra chemin/host.log chemin/win.log` pour les
+essais annexes. Les fichiers .bin voisins sont les images de sauvegarde.
+Les 23 points d’entrée ont un fournisseur unique dans chaque archive.
+Onze viennent des unités originales, douze de sources PC adaptées.
+Le décompte exclut les échanges, le réseau, les amis et le visualiseur de
+développement. Il concerne les fonctions d’entrée, sans compter leurs dépendances.
+
+Les journaux g5 à g128 montrent 11 modes. Douze paires de traces annexes
+historiques couvrent les 12 autres, dont boutique, tutoriel et puzzle.
+Onze paires de sauvegardes annexes sont identiques. À la création, 14 octets
+sur 6 924 diffèrent après décompression, tous dans l’identifiant temporaire
+aléatoire et son CRC vérifié par le test. Aucune sauvegarde n’est modifiée.
+Ces traces proviennent de plusieurs révisions. Une entrée de scène ne
+garantit ni toutes ses options ni la parité visuelle avec la DS.
+
 Pour comparer la file de commandes de l’ultime tournoi, utiliser
 `python3 -B "$NATIVE/tests/clear_continue_eur.py" "$ROM" g127/host.bin file --queue`.
 Le premier écart de distribution est précédé d’un écart d’ouverture. La
