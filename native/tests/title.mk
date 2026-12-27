@@ -284,3 +284,11 @@ review-traps: $(OUT)/host/review-traps $(OUT)/win64/review-traps.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-traps.exe)" "Z:$(abspath $(ROM))"
 	python3 -B tests/review_traps.py "$(ROM)"
+
+$(eval $(call review_trace,headers))
+.PHONY: review-headers
+review-tests: review-headers
+review-headers: $(OUT)/host/review-headers $(OUT)/win64/review-headers.exe
+	$< "$(REVIEW_ASSETS)/pc-scripts.bin" >$<.trace
+	$(WINE) $(OUT)/win64/review-headers.exe "Z:$(abspath $(REVIEW_ASSETS)/pc-scripts.bin)" >$(OUT)/win64/review-headers.trace
+	python3 -B tests/review_headers.py "$(ROM)" $<.trace $(OUT)/win64/review-headers.trace

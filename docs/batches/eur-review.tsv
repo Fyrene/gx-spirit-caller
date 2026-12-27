@@ -757,7 +757,7 @@ Script_GetFrame	main	src/main/Script_GetFrame.c	native/pc/script_shared.c	unprov
 Script_GetSharedValue	main	src/main/Script_GetSharedValue.c	native/pc/script_shared.c	reviewed	guard	justified	script
 Script_InitShared	main	src/main/Script_InitShared.c	native/pc/script_shared.c	other	guard	justified	script
 Script_IsOpen	main	src/main/Script_IsOpen.c	native/pc/script_slots.c	reviewed	layout-or-index	justified	script-state
-Script_Open	main	src/main/ScriptPlayer_Update.c	native/pc/script_lifecycle.c	other	native-adapter	unproven	pending
+Script_Open	main	src/main/ScriptPlayer_Update.c	native/pc/script_lifecycle.c	other	native-adapter	justified	script-open
 Script_SetCloseCallback	main	src/main/Script_SetCloseCallback.c	native/pc/script_slots.c	other	layout-or-index	justified	script-state
 Script_SetPath	main	src/main/Script_SetPath.c	native/pc/script_shared.c	other	control	justified	script
 Script_SetSharedValue	main	src/main/Script_SetSharedValue.c	native/pc/script_shared.c	reviewed	guard	justified	script

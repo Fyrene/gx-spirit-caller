@@ -507,7 +507,6 @@ main	0x02021cd8	ScriptObject_RunCommand	2	parameters	void-owner	void-owner
 main	0x02021158	ScriptPlayer_Draw	1	original	type	identifier
 main	0x02021064	ScriptPlayer_Init	1	original	conversion	conversion
 main	0x0202111c	ScriptPlayer_Update	1	original	type	identifier
-main	0x020211c8	Script_Open	1	original	type	identifier
 main	0x020085d4	Sleep_IsDisabled	1	original	identifier	identifier
 main	0x020085c4	Sleep_SetDisabled	2	parameters	identifier	identifier
 main	0x02036590	Sound_FadeOut	2	parameters	type	identifier

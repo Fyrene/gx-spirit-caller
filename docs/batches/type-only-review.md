@@ -632,3 +632,16 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   battle lock, empty hand and selection retry. Checked 11 instructions
   and 13 branch destinations directly in EUR. No live DS replay, human
   coin prompt or completed extra summon claimed.
+
+### Script entry precondition
+
+- script-open: checked all 24 direct calls via duel_script_header and the
+  remaining board effect call via the resource table in pc/script_data.c.
+  review-headers reads ARM9 and the overlay 2 definition table from the
+  private EUR dump. All 101 populated entries begin at F1. Two null entries
+  and all 757 part kinds and first command words match both native readers.
+  This resolves the earlier scan question for the current GXS6 pack.
+  A non-owner F1 pointer is rejected. Eight occupied slots remain intact
+  on the ninth request. EUR's unbounded full-array access is not repeated.
+  Existing live opening and teardown evidence is under script-state. This
+  test does not run all 757 command streams.
