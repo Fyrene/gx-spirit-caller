@@ -320,3 +320,9 @@ review-tests: review-script-pools
 review-script-pools: $(OUT)/host/review-script_pools $(OUT)/win64/review-script_pools.exe
 	$< "$(REVIEW_ASSETS)/pc-scripts.bin"
 	$(WINE) $(OUT)/win64/review-script_pools.exe "Z:$(abspath $(REVIEW_ASSETS)/pc-scripts.bin)"
+$(eval $(call review_trace,fonts))
+.PHONY: review-fonts
+review-tests: review-fonts
+review-fonts: $(OUT)/host/review-fonts $(OUT)/win64/review-fonts.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-fonts.exe)" "Z:$(abspath $(ROM))"
