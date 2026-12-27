@@ -1,3 +1,4 @@
+#include "card_stats.h"
 #include "game/ov002_duel.h"
 
 typedef struct { unsigned short id; unsigned short side:1; unsigned short field:5; unsigned short rest:10; unsigned short pad:1; unsigned short pad2:5; unsigned short tag:9; unsigned short rest2:1; unsigned short extra[3]; unsigned short count; } Card;
@@ -12,7 +13,6 @@ extern int Card_IsArchfiend(int);
 extern int Ov002_GetSlotAttack(int, int);
 extern int Ov002_GetSlotBaseAttack(int, int);
 extern int Ov002_SlotMatchesCardId(int, int, int);
-extern void Ov002_ComputeCardStats(int, int, int *);
 extern int Ov002_SlotHasAttribute(int, int, int);
 extern int Card_IsEffectMonster(int);
 extern int Ov002_CountFreeMonsterZones(int);
@@ -75,12 +75,12 @@ int func_ov002_021e8fcc(Card *self, int player, int idx) {
         int tag = self->tag;
         Ov002Slot *s = &data_ov002_022cf16c.players[side & 1].slots[slot];
         int value;
-        int buf[11];
+        _Alignas(16) Ov002CardStats buf;
         if (s->card.index * 2 + s->card.player != tag) break;
         if (data_ov002_022cf16c.players[side & 1].slots[slot].active == 0) break;
         value = Ov002_GetSlotAttack(side, slot);
-        Ov002_ComputeCardStats(player, idx, buf);
-        return buf[5] >= value || buf[6] >= value;
+        Ov002_ComputeCardStats(player, idx, &buf);
+        return buf.attack >= value || buf.defense >= value;
     }
     case 0x19f1: return Ov002_SlotHasAttribute(player, idx, 5);
     case 0x1a6d:

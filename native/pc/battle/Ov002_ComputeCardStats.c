@@ -1,4 +1,4 @@
-#include "game/ov002_core.h"
+#include "card_stats.h"
 
 typedef struct { u32 id:13; u32 rest:19; } Entry;
 typedef int (*Ov002Callback)(int);

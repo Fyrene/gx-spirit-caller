@@ -1,3 +1,4 @@
+#include "card_stats.h"
 typedef unsigned short u16;
 
 struct Self0222c8dc {
@@ -10,12 +11,11 @@ struct Self0222c8dc {
 extern char data_ov002_022d016c[];
 extern int Ov002_IsTargetStillThere(void *self, int flag, int *out1);
 extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
-extern void Ov002_ComputeCardStats(int arg0, int arg1, void *out2);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 
 int Ov002_ResolveWeaponChange(struct Self0222c8dc *self) {
     int local1;
-    int local2[11];
+    _Alignas(16) Ov002CardStats local2;
 
     if (Ov002_IsTargetStillThere(self, 0, &local1) == 0) {
         goto end;
@@ -30,7 +30,7 @@ int Ov002_ResolveWeaponChange(struct Self0222c8dc *self) {
             goto end;
         }
 
-        Ov002_ComputeCardStats(byte0, byte1, local2);
+        Ov002_ComputeCardStats(byte0, byte1, &local2);
 
         {
             int cf0 = *(int *)(data_ov002_022d016c + 0xcf0);
@@ -43,7 +43,7 @@ int Ov002_ResolveWeaponChange(struct Self0222c8dc *self) {
         }
 
         {
-            int v1 = *(int *)((char *)local2 + 0x18);
+            int v1 = local2.defense;
             u16 v1c;
             if (v1 > 0xffff) v1 = 0xffff;
             v1c = (u16)v1;
@@ -51,7 +51,7 @@ int Ov002_ResolveWeaponChange(struct Self0222c8dc *self) {
         }
 
         {
-            int v2 = *(int *)((char *)local2 + 0x14);
+            int v2 = local2.attack;
             u16 v2c;
             if (v2 > 0xffff) v2 = 0xffff;
             v2c = (u16)v2;

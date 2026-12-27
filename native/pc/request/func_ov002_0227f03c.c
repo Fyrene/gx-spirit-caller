@@ -1,3 +1,4 @@
+#include "card_stats.h"
 #include "game/ov002_duel.h"
 
 #include "card_list_storage.h"
@@ -23,7 +24,6 @@ extern int func_ov002_021be2d8(int, int, int);
 extern int Ov002_CountUnusedInGraveWithoutPlayerEffect(int, int);
 extern int Ov002_CountInHand(int, int);
 extern int Ov002_CountInHandAtOrAboveLevel(int, int);
-extern void func_ov002_0227af30(int, int, int *);
 extern int func_ov002_0227e76c(int);
 extern int func_ov002_0227e784(int);
 extern int func_ov002_0227e7e8(int player);
@@ -44,7 +44,7 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     int result, i, value, best, index, stat, defense, found;
     int id;
     Ov002CardWord *p;
-    int out[11];
+    _Alignas(16) Ov002CardStats out;
     if (count == 0)
         return -1;
     if (func_ov002_02281920(player, 0xfbb)) {
@@ -499,11 +499,11 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         if (!found) {
             stat = 0;
             for (i = 0; i < 5; i++) {
-                func_ov002_0227af30(1 - player, i, out);
-                if (stat < out[5])
-                    stat = out[5];
-                if (defense < out[6])
-                    defense = out[6];
+                func_ov002_0227af30(1 - player, i, &out);
+                if (stat < out.attack)
+                    stat = out.attack;
+                if (defense < out.defense)
+                    defense = out.defense;
             }
             i = 0;
             if (i < count) {

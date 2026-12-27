@@ -1,3 +1,4 @@
+#include "card_stats.h"
 #include "game/ov002_duel.h"
 
 typedef struct { unsigned short id; unsigned short side : 1; } Card;
@@ -5,9 +6,8 @@ typedef struct { unsigned short id; unsigned short side : 1; } Card;
 extern int Ov002_CanStillEnterBattlePhase(int x);
 extern int Ov002_GetSlotAttack(int a, int b);
 extern int Ov002_EffectFitsSlot(void *a0, int a1, int a2);
-extern void Ov002_ComputeCardStats(int a, int b, int *out);
 int func_ov002_02293c28(Card *self) {
-    int out[11];
+    _Alignas(16) Ov002CardStats out;
     int limit = 0;
     int i;
     if (Ov002_CanStillEnterBattlePhase(self->side) == 0) return 0;
@@ -18,11 +18,11 @@ int func_ov002_02293c28(Card *self) {
     }
     for (i = 0; i < 5; i++) {
         if (Ov002_EffectFitsSlot(self, 1 - self->side, i) != 0) {
-            Ov002_ComputeCardStats(1 - self->side, i, out);
+            Ov002_ComputeCardStats(1 - self->side, i, &out);
             if (data_ov002_022cf16c.players[(1 - self->side) & 1].slots[i].value == 0) {
-                if (out[5] >= limit && out[6] < limit) return 1;
+                if (out.attack >= limit && out.defense < limit) return 1;
             } else {
-                if (out[6] >= limit && out[5] < limit) return 1;
+                if (out.defense >= limit && out.attack < limit) return 1;
             }
         }
     }

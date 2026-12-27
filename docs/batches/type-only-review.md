@@ -904,3 +904,18 @@ strict compilation and stay open.
   cached scan for one mode and a separate maximum over eligible
   records for the other. The underlying stat and restriction providers
   are shared. This does not establish a complete AI turn on DS.
+
+### Shared stat output contract
+
+Seven callers now use the same typed declaration as the providers.
+Six former integer arrays retain the previous 16-byte stack alignment.
+No alignment change to a record, array stride or save data. The first
+trial without explicit alignment moved Win64 stack addresses. All 14
+accepted object pairs match before/after, including the loaded sections
+of the actual game build. The release linked at the previous comparison
+epoch is byte-identical to the tested da7369851 PE (ea74895196…).
+pc-check, review-ai_stats, review-reuse, review-limits and review-traps
+passed on both targets. No new campaign replay. An eighth trial in
+attack_checks.c still changed GCC code and was not integrated.
+field_status.c uses a subrange of a larger buffer and was not changed.
+The type migration alone closes no behavior rows.
