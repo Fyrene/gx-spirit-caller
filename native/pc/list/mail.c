@@ -102,6 +102,8 @@ void pc_start_mail_list(void) {
     screen->tree = &gOv005_Tree;
     screen->list = &gOv005_TreeList;
     Ov005_ClearTree(screen->tree);
+    screen->bar = &gOv015_ScrollBar;
+    Ov015_ClearScrollBar(screen->bar);
     int count = pc_mail.count;
     if (!count) return;
     screen->file = Ov005_MakeFlatTree(screen->tree, count);
@@ -114,6 +116,11 @@ void pc_start_mail_list(void) {
         if (mail->flags & MAIL_DAY) Ov005_SetItemState(screen->tree, i, ITEM_NEW);
         mail->flags |= MAIL_LISTED;
     }
+    Ov015_PlaceScrollBarPart(screen->bar, BAR_PART_BACK, 228, 35);
+    Ov015_PlaceScrollBarPart(screen->bar, BAR_PART_ON, 228, 164);
+    Ov015_PlaceScrollBarPart(screen->bar, BAR_PART_TRACK, 228, 35);
+    Ov015_SetScrollRange(screen->bar, 0, Ov015_GetListScrollMax());
+    Ov015_SetScrollPage(screen->bar, listArea.bottom - listArea.top);
     Ov005_InitTreeList(screen->list, screen->tree, &listArea, 0, 15, Ov015_GetMailRow);
 }
 
@@ -144,6 +151,8 @@ void pc_load_mail_sprites(void) {
     set_icon(ICON_CLOSED, 49);
     Ov005_SetTreeListIcons(screen->list, 2, screen->icons, screen->animations, screen->cells);
     screen->list->iconSpacing = spacing[gSave.language];
+    static const u16 barCells[] = {2, 3, 4, 5, 6, 7};
+    Ov015_SetScrollBarCells(screen->bar, screen->animations, barCells);
 }
 
 void pc_tick_mail_icon(void) {

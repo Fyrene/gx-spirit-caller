@@ -2010,5 +2010,9 @@ Il parcourt les deux fichiers ITTM de DataRoom, puis lit les 72 messages
 disponibles dans chacune des six langues et vérifie les 79 personnalisations.
 Il affiche les sujets dans le tampon de tuiles avec les deux icônes
 et vérifie les positions de défilement, les états de lecture et la
-libération de la mémoire. Ces contrôles isolés ne valident ni le parcours
-depuis le PDA, ni le rendu intégral des corps de messages, ni la parité DS.
+libération de la mémoire. Il rend les 432 corps de messages avec et sans
+nom d’expéditeur selon l’identifiant, puis vérifie les lignes de tuiles
+visibles pendant la descente et la remontée. Dans ces conditions, 62 textes
+défilent et 7 dépassent 32 rangées. Les empreintes Linux et Wine sont
+comparables entre elles. Ces tests isolés ne valident pas la parité DS
+ni la navigation depuis le PDA.

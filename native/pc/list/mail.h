@@ -2,6 +2,18 @@
 #include "game/ov005_core.h"
 #include "save/mail.h"
 #include "cell_set.h"
+#include "game/ov015_core.h"
+#include "card_storage.h"
+typedef struct {
+    u16 width, height;
+    short rows[32], y, oldY;
+    u16 speed, heldFrames;
+    char *tiles;
+} MessagePicture;
+void Ov015_OpenMail(int id, char **tiles);
+void Ov015_CloseMail(char **tiles);
+void Ov015_ReadMessageKeys(void);
+int Ov015_UpdateMessage(SpriteManager *manager, Sprite **out);
 
 enum { ICON_NEW, ICON_OPENED, ICON_CLOSED, ICONS };
 typedef struct {
@@ -19,6 +31,10 @@ typedef struct {
     CellAnimation *sequences[6], *newIcon;
     PcCellParts icons[ICONS];
     void *loaded[2];
+    RangeScrollBar *bar;
+    MessagePicture picture;
+    DuelCardTables gameText;
+    int back, redraw;
 } PcMailList;
 
 extern PcMailList pc_mail_list;

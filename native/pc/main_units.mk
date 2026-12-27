@@ -208,5 +208,13 @@ tree_units += Ov005_ScrollTreeListDown Ov005_ScrollTreeListUp Ov005_SendTreeList
 tree_units += list/Ov005_SetTreeListIcons list/Ov005_UpdateTreeList
 tree_units += list/Ov005_DrawTreeList gOv005_JapaneseEllipsis
 tree_units += list/mail
+vpath Ov015_%.c ../src/overlay015
+vpath gOv015_%.c ../src/overlay015
+tree_units += list/message gOv015_ScrollBar Ov015_ClearScrollBar Ov015_PlaceScrollBarPart
+tree_units += Ov015_GetScrollMin Ov015_GetScrollMax Ov015_SetScrollPage Ov015_SetScrollRange
+tree_units += Ov015_SetScrollValue Ov015_GetScrollValue Ov015_CanScroll Ov015_ClearMap
+tree_units += Ov015_GetLayerTiles Ov015_GetLayerMap Ov015_ClearTiles Ov015_WriteMap
+tree_units += Ov005_UpdateScrollBar Ov015_UpdateScrollBar list/Ov015_AddScrollBarSprite
+tree_units += list/Ov015_SetScrollBarCells
 main_pc += $(tree_units)
 $(call creation_objects,$(tree_units)): CPPFLAGS += -iquote pc/list -include game/ov005_local.h -include pc/display_regs.h

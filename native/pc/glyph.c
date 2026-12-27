@@ -154,6 +154,9 @@ static void indexed_auto(TextState *t, int code, char *out, int x, int y, int si
 static void indexed_jp(TextState *t, int code, char *out, int x, int y, int size) {
     draw_indexed(t, code < 128 ? glyph(code, size) : func_020038c0(code, size), out, x, y, size);
 }
+void func_02005210(TextState *t, char *text, char *out, int x, int y, int size) {
+    Text_Layout(t, text, out, x, y, size, indexed_auto);
+}
 void func_02005188(TextState *t, char *text, char *out, int x, int y, int size) {
     gTextSettings.colour = t->colour;
     Text_Layout(t, text, out, x, y, size, indexed_auto);

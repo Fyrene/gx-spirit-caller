@@ -12,6 +12,21 @@ extern void Mail_Add(int id, int value);
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "tree:%d %s\n", __LINE__, #x); return 1; } } while (0)
 
+static int check_message_rows(SpriteManager *manager) {
+    MessagePicture *picture = &pc_mail_list.picture;
+    Sprite sprites[128], *out = sprites;
+    int used = Ov015_UpdateMessage(manager, &out);
+    CHECK(out == sprites + used && !!used == !!Ov015_CanScroll(pc_mail_list.bar));
+    int top = picture->y / 8;
+    for (int y = top; y < top + 20 && y < picture->height; y++) {
+        int slot = y % 32;
+        CHECK(picture->rows[slot] == y);
+        CHECK(!memcmp((char *)Vram_GetBankBaseCD() + 64 + slot * 26 * 64,
+                      picture->tiles + y * 26 * 64, 26 * 64));
+    }
+    return 0;
+}
+
 static int mail_test(int language) {
     int before = duel_live_bytes(0);
     gSave.language = language;
@@ -47,7 +62,7 @@ static int mail_test(int language) {
     CHECK(messages == 72 && substitutions == personalized[language]);
     pc_finish_mail_list();
     CHECK(!Ov015_GetSubject(1) && duel_live_bytes(0) == before);
-    for (int id = 1; id < 122; id++) Mail_Add(id, id);
+    for (int id = 1; id < 122; id++) Mail_Add(id, id & 1);
     CHECK(pc_mail.count == 72 && Mail_HasUnread());
     pc_start_mail_list();
     CHECK(!Mail_TakeNew() && Mail_HasUnread() && Ov015_GetListScrollMax() == 1008);
@@ -60,7 +75,7 @@ static int mail_test(int language) {
     for (int age = 0; age < messages; age++) {
         PcMailEntry *mail = Mail_Get(age);
         ListRow *row = list->rows + age;
-        CHECK(mail && (mail->flags >> 3) == mail->kind);
+        CHECK(mail && (mail->flags >> 3) == (mail->kind & 1));
         CHECK(row->id == age + 1 && Ov005_GetItemValue(list->tree, row->id) == mail->kind);
         CHECK(row->text == Ov015_GetSubject(mail->kind));
         CHECK(row->icons[0] == (mail->kind == 121 ? NO_ICON : ICON_NEW));
@@ -77,6 +92,40 @@ static int mail_test(int language) {
         changes += last != pc_mail_list.icons[ICON_NEW].data;
         last = pc_mail_list.icons[ICON_NEW].data;
     }
+    int scrollable = 0, tall = 0;
+    unsigned hash = 2166136261u;
+    for (int id = 1; id <= messages; id++) {
+        MessagePicture *picture = &pc_mail_list.picture;
+        Ov015_OpenMail(id, &picture->tiles);
+        CHECK(picture->width == 26 && picture->height && (REG_DB_BG0CNT & 128));
+        unsigned bytes = picture->width * picture->height * 64u;
+        CHECK(bytes <= duel_block_length(picture->tiles));
+        CHECK(!memcmp(picture->tiles, (char *)Vram_GetBankBaseCD() + 64,
+                      picture->height > 32 ? 32 * 26 * 64 : bytes));
+        for (unsigned i = 0; i < bytes; i++)
+            hash = (hash ^ (unsigned char)picture->tiles[i]) * 16777619u;
+        int max = Ov015_GetScrollMax(pc_mail_list.bar);
+        scrollable += max > 0;
+        tall += picture->height > 32;
+        gKeys.held = KEY_DOWN;
+        for (int frame = 0; frame < 500 && picture->y < max; frame++) {
+            Ov015_ReadMessageKeys();
+            CHECK(!check_message_rows(&manager));
+        }
+        CHECK(picture->y == max && Ov015_GetScrollValue(pc_mail_list.bar) == max);
+        gKeys.held = KEY_UP;
+        for (int frame = 0; frame < 500 && picture->y > 0; frame++) {
+            Ov015_ReadMessageKeys();
+            CHECK(!check_message_rows(&manager));
+        }
+        CHECK(!picture->y);
+        gKeys.held = 0;
+        Ov015_ReadMessageKeys();
+        CHECK(picture->speed == 1);
+        Ov015_CloseMail(&picture->tiles);
+        CHECK(!picture->tiles && !(REG_DB_BG0CNT & 128));
+    }
+    printf("pictures %d: %d scrollable, %d tall, %08x\n", language, scrollable, tall, hash);
     pc_finish_mail_list();
     CHECK(duel_live_bytes(0) == before && Mail_HasUnread());
     printf("mail %d: %d subjects, %d personalized, 64 positions, %u icon changes\n",
@@ -166,7 +215,7 @@ int main(int argc, char **argv) {
     CHECK(argc == 2 && card_open_eur(argv[1]));
     gSave.language = 2;
     Text_SetLanguage(gSave.language);
-    Text_LoadHalfWidthFonts(1 << 3);
+    Text_LoadHalfWidthFonts((1 << 3) | (1 << 2));
     Tree *tree = &gOv005_Tree;
     int before = duel_live_bytes(0);
     for (int count = 0; count <= MAIL_CAPACITY; count++) {
