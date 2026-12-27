@@ -435,3 +435,8 @@ pack_lists += gOv006_PackTitlePalette gOv006_PageSignFrames gOv006_StarText
 pack_lists += deck/ov006_card_list
 main_pc += $(pack_lists)
 $(call creation_objects,$(pack_lists)): CPPFLAGS += -iquote pc/deck -include pc/deck/game/ov006_core.h -include pc/display_regs.h
+
+vpath Ov009_%.c ../src/overlay009
+password_input := Ov009_FindTouchedKey Ov009_GetKeyCode password/Ov009_IsButtonTouched password/Ov009_PulseColours
+main_pc += $(password_input)
+$(call creation_objects,$(password_input)): CPPFLAGS += -iquote pc/password -include pc/list/game/ov005_local.h -include pc/display_regs.h

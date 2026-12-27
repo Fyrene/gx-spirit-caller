@@ -59,3 +59,12 @@ $(OUT)/host/deck-test: tests/deck_store.c $(addprefix $(OUT)/host/,$(addsuffix .
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/win64/deck-test.exe: tests/deck_store.c $(addprefix $(OUT)/win64/,$(addsuffix .o,$(deck_menu) $(deck_pages) $(deck_details) deck/ov006_clear_save)) $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: password-test
+password-test: $(OUT)/host/password-test $(OUT)/win64/password-test.exe
+	$(OUT)/host/password-test
+	$(WINE) $(OUT)/win64/password-test.exe
+$(OUT)/host/password-test: tests/password.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) -iquote pc/password -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
+$(OUT)/win64/password-test.exe: tests/password.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) -iquote pc/password -include pc/list/game/ov005_local.h -include pc/display_regs.h $^ -lm -o $@
