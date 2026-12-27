@@ -495,6 +495,7 @@ def main():
     mode.add_argument('--duel-words',action='store_true')
     mode.add_argument('--scene-ports',action='store_true')
     mode.add_argument('--script-ports',action='store_true')
+    mode.add_argument('--spare',action='store_true')
     mode.add_argument('--ui',action='store_true')
     mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
@@ -529,6 +530,12 @@ def main():
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior_script_ports={r['name'] for r in csv.DictReader(stream,delimiter='\t')
                          if r['rule'].startswith('script-')}
+    if args.spare:
+        import review_spare
+        spares=review_spare.registry(flags,TARGETS,span,parameters)
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior_spare={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                         if r['rule'].startswith('spare-register')}
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -570,6 +577,8 @@ def main():
         if args.scene_ports and row['evidence']!='pending' and row['name'] not in prior_ports:
             continue
         if args.script_ports and row['evidence']!='pending' and row['name'] not in prior_script_ports:
+            continue
+        if args.spare and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_spare)):
             continue
         if args.ui and row['module'] not in ('overlay010','overlay015'):
             continue
@@ -613,7 +622,12 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.script_ports:
+            if args.spare:
+                body,variant=review_spare.rewrite(body,parameters(name,legacy,b),parameters(name,src,a),spares)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.script_ports:
                 body,variant=review_script_ports.rewrite(module,body,labels)
                 if variant=='original':
                     row.extend(['no-rule']*2)
