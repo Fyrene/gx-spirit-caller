@@ -203,3 +203,10 @@ REVIEW_ASSETS ?= build/solo
 review-supercharge: $(OUT)/host/review-supercharge $(OUT)/win64/review-supercharge.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-supercharge.exe)" "Z:$(abspath $(ROM))"
+
+$(eval $(call review_trace,banks))
+.PHONY: review-banks
+review-tests: review-banks
+review-banks: $(OUT)/host/review-banks $(OUT)/win64/review-banks.exe
+	$<
+	$(WINE) $(OUT)/win64/review-banks.exe

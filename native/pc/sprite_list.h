@@ -11,3 +11,4 @@ void SpriteList_Send(int which);
 void SpriteList_Clear(int which);
 void SpriteList_HideAll(int which);
 void SpriteList_LinkEntry(int index, int slot, int which);
+char *SpriteList_GetAffine(int which, int index);

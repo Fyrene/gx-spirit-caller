@@ -43,6 +43,22 @@ int check_pools(void) {
                 memcpy(words, dest + j * 8, 8);
                 EXPECT(words[0] == engine * 10000 + i && words[1] == i);
             }
+            /* The fourth halfword belongs to the matrix, even after
+             * the list publishes the first six bytes of a sprite. */
+            for (int k=0;k<32;k++) {
+                char *group=SpriteList_GetAffine(engine,k);
+                EXPECT(group==(char *)data_02103d6c[engine-1]+k*32);
+                for (int j=0;j<4;j++) {
+                    uint16_t entry=(uint16_t)(engine*512+k*4+j);
+                    memcpy(group+j*8+6,&entry,2);
+                }
+            }
+            SpriteList_Send(engine);
+            for (int j=0;j<128;j++) {
+                uint16_t entry;
+                memcpy(&entry,dest+j*8+6,2);
+                EXPECT(entry==engine*512+j);
+            }
             SpriteList_Clear(engine);
             SpriteList_Send(engine);
             for (int j = 0; j < 256; j++) {

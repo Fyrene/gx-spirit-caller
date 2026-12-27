@@ -89,11 +89,26 @@ static void display_bits(int sub,unsigned mask,unsigned bits) {
     control=(control&~mask)|(bits&mask);
     memcpy(io,&control,4);
 }
+/* EUR 02102498 starts enabled. Selecting mode zero blanks the
+ * display until DispOn applies the most recently requested mode. */
+static uint16_t requested_mode;
+static int display_enabled=1;
 void GX_SetGraphicsMode(unsigned display,unsigned bg,unsigned bg0) {
+    requested_mode=(uint16_t)display;
+    if (!display_enabled) display=0;
     display_bits(0,0xf000f,(display<<16)|(bg0<<3)|bg);
+    if (!requested_mode) display_enabled=0;
 }
 void GXS_SetGraphicsMode(unsigned bg) { display_bits(1,7,bg); }
-void GX_DispOn(void) { display_bits(0,0x30000,0x10000); }
+void GX_DispOn(void) {
+    display_enabled=1;
+    if (requested_mode) {
+        display_bits(0,0x30000,(unsigned)requested_mode<<16);
+        host_io[2]|=(requested_mode&12);
+    } else {
+        host_io[2]|=1;
+    }
+}
 void GXx_SetMasterBrightness_(volatile unsigned short *reg,int n) {
     if (n<-16 || n>16) abort();
     volatile unsigned short *out=resolve((const void *)reg,2);
@@ -105,6 +120,7 @@ void GX_BeginLoadOBJExtPltt(void) {
     if (loading_obj) abort();
     for (int i=5;i<=6;i++) if ((*control(i)&0x87)==0x85) loading_obj|=1u<<i;
     if (!loading_obj) abort();
+    host_io[3]&=~128u;
     GX_SetBankForLCDC(loading_obj);
 }
 void GX_LoadOBJExtPltt(const void *src,unsigned offset,unsigned n) {
@@ -150,6 +166,7 @@ static int loading_sub_bg;
 void func_0208f368(void) {
     if (loading_sub_bg || (*control(7)&0x87)!=0x82) abort();
     loading_sub_bg=128;
+    host_io[0x1003]&=~64u;
     GX_SetBankForLCDC(loading_sub_bg);
 }
 void GXS_LoadBGExtPltt(const void *src,unsigned offset,unsigned bytes) {
@@ -274,6 +291,7 @@ static int loading_sub_obj;
 void func_0208f284(void) {
     if (loading_sub_obj || (*control(8)&0x87)!=0x83) abort();
     loading_sub_obj=256;
+    host_io[0x1003]&=~128u;
     GX_SetBankForLCDC(loading_sub_obj);
 }
 void GXS_LoadOBJExtPltt(const void *src,unsigned offset,unsigned bytes) {

@@ -238,3 +238,30 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
 - Linux and Wine review tests passed. Continue and tournament retained
   the video and state counts reported above. The clean release at
   34f1ef134 predates the activation corrections.
+
+### Banks, sprites and texture
+
+- banks: 47 more entries on the tested SDK profiles. The initial 5975
+  checks found 47 register differences. E alongside F/G requires offset
+  codes starting at 2. GX_SetBankForTex must update DISP3DCNT and
+  palette reset must clear the corresponding enable bit until end-load.
+  The expanded test found 70 additional failures after blanking. EUR
+  main 02102498 starts enabled, mode zero suppresses later requests
+  until GX_DispOn. All 6662 checks now pass per target. Includes the two
+  sub-engine tile accessors previously covered by review-video. Bounds,
+  representative owner changes, byte sentinels and logical transfer
+  offsets checked. Separate backing stores remain. Arbitrary live
+  reinterpretation, unsupported texture masks and DMA timing unproven.
+- sprites: make test and test-windows via tests/title.mk. Sixteen
+  original list lifetimes, 2048 entries, insertion order, 128-entry
+  capacity, clear, hidden words and all affine groups preserved
+  across sends. Full OAM uploads only.
+- texture: resource-eur on both targets with the private solo tables,
+  scripts, sound effects and archive-check.txt. Staged split, palette
+  update, reuse, 130 compressed cycles and cancellation. Six directly
+  asserted queue providers. The independent compare_decks.py check
+  also passed both identical traces. 42/43 report 295 loaded, three
+  missing and one incomplete. The EUR archive e0009_back lacks the
+  requested e0009_back_mdlanm.bin. No substitute supplied.
+- Continue and tournament retained their exact previous log and
+  screen counts. The new witnesses do not establish full parity.

@@ -9,6 +9,9 @@ static void banks(unsigned mask,unsigned allowed,unsigned mode,int sequential) {
     unsigned index=0;
     for (unsigned i=0;i<9;i++) if (mask&(1u<<i)) {
         unsigned offset=sequential?index++:0;
+        /* F and G have 16 KiB slots. When E is also selected, their
+         * offset encoding starts at 2 (64 KiB), not at 1 (16 KiB). */
+        if (sequential && (mask&16) && (i==5 || i==6)) ++offset;
         if (offset>=4) abort();
         *control(i)=0x80|mode|(offset<<3);
     }
@@ -64,7 +67,12 @@ void GX_SetBankForSubOBJExtPltt(int n) {
     }
 #endif
 }
-void GX_SetBankForTex(int n) { banks(n,15,3,1); }
+void GX_SetBankForTex(int n) {
+    banks(n,15,3,1);
+    /* DISP3DCNT texture enable and acknowledgement bits. */
+    host_io[0x60]=(host_io[0x60]&~1u)|(n!=0);
+    host_io[0x61]&=~0x30u;
+}
 void GX_SetBankForTexPltt(int n) { banks(n,112,3,1); }
 
 #if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
