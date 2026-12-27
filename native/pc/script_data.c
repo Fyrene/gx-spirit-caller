@@ -187,7 +187,8 @@ static const struct {
     [PC_EXTRA_SHAPES] = {0x020d6a00, 2, SHAPE}, [PC_PLANE_SHAPES] = {0x020e5bb0, 4, SHAPE},
     [PC_SHOP_BASE_MODELS] = {0x020f7e70, 2, MODEL},
     [PC_SHOP_PACK_MODELS] = {0x020f83a0, 7, MODEL},
-    [PC_SHOP_SHAPES] = {0x020f7fe0, 7, SHAPE}};
+    [PC_SHOP_SHAPES] = {0x020f7fe0, 7, SHAPE},
+    [PC_DECK_MODELS] = {0x020fa2c0, 9, MODEL}};
 const unsigned *pc_table_operand(enum PcCardTable t) {
     if (!loaded || (unsigned)t >= PC_TABLE_COUNT)
         return NULL;

@@ -12,9 +12,9 @@ $(OUT)/win64/title-test.exe: tests/title_palette.c $(OUT)/win64/libgxpc.a
 
 .PHONY: title-run
 title-run: $(OUT)/host/title-run $(OUT)/win64/title-run.exe
-$(OUT)/host/title-run: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c $(OUT)/host/libgxpc.a
+$(OUT)/host/title-run: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
-$(OUT)/win64/title-run.exe: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c $(OUT)/win64/libgxpc.a
+$(OUT)/win64/title-run.exe: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 
 .PHONY: creation-test

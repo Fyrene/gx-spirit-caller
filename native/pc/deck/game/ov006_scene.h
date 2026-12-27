@@ -4,6 +4,7 @@
 #define GAME_OV006_SCENE_H_
 
 #include "ov006_core.h"
+#include "geometry_buffer.h"
 
 /* The state of a scene starts like this; some have more. */
 typedef struct {
@@ -21,7 +22,7 @@ extern int Ov004_RunWirelessScene(void);           /* the scene of the wireless 
 
 /* The texts of the game, which each scene loads for itself (CardData_SetWork). */
 #define TEXTS_WORDS 15
-extern int gOv006_DeckEditTexts[TEXTS_WORDS], gOv006_SideExchangeTexts[TEXTS_WORDS];
+extern int gOv006_SideExchangeTexts[TEXTS_WORDS];
 extern int gOv006_TradeListTexts[TEXTS_WORDS], gOv006_DeckTuneTexts[TEXTS_WORDS];
 extern int gOv006_RecipeViewTexts[TEXTS_WORDS], gOv006_LimitListTexts[TEXTS_WORDS];
 extern int gOv006_CardListTexts[TEXTS_WORDS], gOv006_ClearSaveTexts[TEXTS_WORDS];
@@ -102,7 +103,7 @@ static inline void DrawScripts(CardScene *scene) {
     ScriptPlayer_Draw();
     if (scene->uses3d) {
         Object3d_Draw();
-        REG_SWAP_BUFFERS = (gDepthBufferW << 1) | gManualSort;
+        G3_SwapBuffers(gManualSort, gDepthBufferW);
     }
 }
 

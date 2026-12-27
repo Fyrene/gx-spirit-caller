@@ -168,12 +168,16 @@ int pc_load_card_command(PcCardObject *o) {
         return 0;
     int n = ScriptObject_ReadOperand(&o->state, (*p >> 16) & 255, (unsigned short)*p);
     PcCardInput in;
-    if (!pc_decode_card_input(p + 1, n, &in))
+    if (!pc_decode_card_input(p + 1, n, &in)) {
+        fprintf(stderr, "Invalid model command %08x table %08x index %d\n", *p, p[1], n);
         abort();
+    }
     int ok = op == 0x42 ? func_02025fe4(o, &in, -1, -1)
                         : func_02025fe4(o, &in, (short)p[2], (short)(p[2] >> 16));
-    if (!ok && (o->flags & 1))
+    if (!ok && (o->flags & 1)) {
+        fprintf(stderr, "Model allocation failed for table %08x index %d\n", p[1], n);
         abort();
+    }
     o->state.pc += op == 0x42 ? 2 : 3;
     return 1;
 }

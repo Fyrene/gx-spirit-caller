@@ -117,7 +117,7 @@ carte de chaque booster.
 
 ### Acheter, annuler et recharger
 
-Pour la boutique, utiliser **GXS3** comme troisième fichier du jeu
+Pour la boutique et l'éditeur, utiliser **GXS4** comme troisième fichier du jeu
 à la place de pc-scripts.bin. Les fichiers GXS2 antérieurs restent
 lisibles et s'arrêtent explicitement avant la boutique. Dans la fenêtre
 Windows, Z sélectionne une copie, S paie (X de la DS), Z ouvre le
@@ -130,7 +130,7 @@ un répertoire neuf en gardant les anciens fichiers intacts.
 ```sh
 make -j3 -f tests/title.mk title-run duel-windows
 mkdir build/achat
-python3 -B script_pack.py "$ROM" --shop build/achat/pc-scripts.bin
+python3 -B script_pack.py "$ROM" --cards build/achat/pc-scripts.bin
 cd build/achat
 ln -s ../direct ../duel-records.bin ../sfx.bin .
 python3 -B ../../tests/shop_campaign.py "$ROM" parcours ../essai/host.bin
@@ -1018,16 +1018,38 @@ exercent les neuf modèles avec Object3d et décodent sept géométries.
 Le parcours d'achat ci-dessus vérifie l'ouverture. La fidélité visuelle reste à mesurer.
 
 Pour les listes de cartes, préparer le paquet privé avec
-`python3 -B script_pack.py "$ROM" --cards build/pc-scripts.bin`.
+`python3 -B script_pack.py "$ROM" --cards build/achat/pc-scripts.bin` dans un dossier neuf.
 GXS4 comprend la boutique et les scripts de cartes (306 824 octets,
 CRC edbd223b, 6 832 références et 723 parties). GXS2 et GXS3 restent
 lisibles. Le test de ressources ouvre, démarre et libère les douze
-scripts et contrôle les 125 chemins. Il ne valide pas leur rendu.
+scripts et contrôle les 125 chemins et neuf modèles supplémentaires.
 
 Le test `deck-test` contrôle aussi les deux modes de liste, la sélection,
-le transfert vers la réserve et les cartes liées. Les pages de l'éditeur
-en cours d'adaptation dans `pc/deck` ne sont intégrées à `main_units.mk`
-qu'une fois leurs dépendances disponibles. La scène 10 reste indisponible.
+le transfert vers la réserve et les cartes liées. Le mode 10 lance
+l'éditeur local par la scène de la chambre. La branche Wi-Fi est
+distincte et n'est pas prise en charge.
+
+Depuis `native`, après le test d'achat ci-dessus, réutiliser le dossier
+`build/achat` créé avec `--cards`. Garder la sauvegarde source séparée.
+
+```sh
+cd build/achat
+python3 -B ../../tests/deck_campaign.py "$ROM" parcours/host-buy/host.bin edition
+cd ../..
+python3 -B tests/mail_reference.py "$ROM" build/achat/parcours/host-buy/host.bin build/achat/edition/input build/achat/reference-deck --deck-save
+cd build/achat
+python3 -B ../../tests/deck_campaign.py compare edition reference-deck
+```
+
+La commande intermédiaire utilise uniquement l'oracle de test local.
+Le parcours choisit le disque puis le coffre, ajoute la carte 4828
+et valide les 41 cartes. Après retour dans la chambre, le lit enregistre
+la troisième génération. Chaque cible relit la copie de l'autre et rejoint
+le duelliste 70. Le test contrôle le contenu après mélange et après la
+pioche de cinq cartes, dont 4828. Les 262 144 octets persistants concordent
+avec la DS. La navigation et les écrans divergent encore pendant les
+chargements. Les écrans de recettes et de renommage demandent encore
+des essais interactifs.
 
 Liaison de l'éditeur et audit hors compilation
 
@@ -1042,9 +1064,8 @@ et ajoute le type canonique de chaque appel direct au relevé TSV.
 
 ```sh
 llvm=/usr/lib64/rocm/llvm
-export LD_LIBRARY_PATH="$llvm/lib"
-export C_INCLUDE_PATH="$("$llvm/bin/clang" -print-resource-dir)/include"
-build/ast-review/inventory --deck < build/deck-units > build/deck-audit.tsv
+LD_LIBRARY_PATH="$llvm/lib" C_INCLUDE_PATH="$("$llvm/bin/clang" -print-resource-dir)/include" \
+  build/ast-review/inventory --deck < build/deck-units > build/deck-audit.tsv
 ```
 
 Le premier lot contient 38 fonctions dont 26 inchangées et cinq unités

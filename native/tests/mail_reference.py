@@ -8,7 +8,8 @@ import numpy as np
 from compare import START, reference
 
 
-def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False):
+def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False, deck_save=False):
+    deck = deck or deck_save
     raw = source.read_bytes()
     blank = Path("build/reference/empty-eur.dsv").read_bytes()
     if len(raw) != 0x40000 or raw[:10] != b'YuGiOhSS\x20\0' or not blank.endswith(b'|-DESMUME SAVE-|'):
@@ -105,6 +106,10 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if deck_save:
+        if source.read_bytes() != raw or not {6, 10} <= seen or rows[-1][2] != 6:
+            raise ValueError("expected room, deck and return to room")
+        return
     if deck:
         if source.read_bytes() != raw or 6 not in seen or rows[-1][2] != 10 or not (out/'store.bin').exists():
             raise ValueError("expected saved room then deck editor")
@@ -119,8 +124,8 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 
 
 if __name__ == "__main__":
-    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"]):
-        raise ValueError("expected optional --lessons, --pda, --closet or --deck")
+    if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"], ["--deck-save"]):
+        raise ValueError("expected optional --lessons, --pda, --closet, --deck or --deck-save")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
-            closet="--closet" in sys.argv, deck="--deck" in sys.argv)
+            closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv)

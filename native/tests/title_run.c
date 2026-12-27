@@ -17,6 +17,7 @@ extern void trace_mail(int tick, int mode);
 extern void trace_closet(int tick);
 extern void trace_pda(int tick);
 extern void trace_lesson(int tick, int mode);
+extern void trace_deck(int tick);
 extern Ov002Duel data_ov002_022cf16c;
 extern unsigned short SysWork_GetDay(void);
 #include <stdlib.h>
@@ -48,6 +49,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "tick %d mode %d step %d result %d pc %d\n", tick, pc_scene_mode(),
                 gSharedState.step, gSharedState.result, gOv000_Script.state.pc);
         int mode = pc_scene_mode();
+        if (mode == 10 && getenv("GX_TEST_DECK"))
+            trace_deck(tick);
         if ((mode == 30 || mode == 6) && getenv("GX_TEST_MAIL"))
             trace_mail(tick, mode);
         if ((mode == 26 || mode == 28) && pc_duel_stage() != 3 && getenv("GX_TEST_LESSONS"))
@@ -101,6 +104,16 @@ int main(int argc, char **argv) {
         if (stage == 3) {
             const Ov002Duel *duel = &data_ov002_022cf16c;
             ++board;
+            if (getenv("GX_TEST_DECK") && (board == 1 || board % 100 == 0)) {
+                unsigned count = duel->players[0].deckCount;
+                CHECK(count <= 80 && duel->players[0].handCount <= 80);
+                fprintf(stderr, "battle-deck %u %u", board, count);
+                for (unsigned i = 0; i < count; i++)
+                    fprintf(stderr, " %u", duel->players[0].deck[i].id);
+                for (unsigned i = 0; i < duel->players[0].handCount; i++)
+                    fprintf(stderr, " %u", duel->players[0].hand[i].id);
+                fputc('\n', stderr);
+            }
             if (pad || board == 1 || board % 100 == 0 || finished)
                 fprintf(stderr, "board %u tick %d pad %u turn %u side %d phase %d hand %u LP %d/%d request %d/%d\n",
                         board, tick, pad, (unsigned)duel->turnCount, duel->turnPlayer, duel->phase,

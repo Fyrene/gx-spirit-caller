@@ -106,11 +106,25 @@ void pc_read_palette(unsigned short *dst, unsigned size, const unsigned char *da
         if (length < 8 || length > bytes - at)
             abort();
         if (!memcmp(data + at, "PALT", 4)) {
-            if (length < 12 + size)
+            if (length < 12 || (size != 32 && size != 512) || size > bytes - at - 12)
                 abort();
             memcpy(&n, data + at + 8, 4);
-            if (n < size / 2 || n > (length - 12) / 2)
+            if (!n || n > (length - 12) / 2)
                 abort();
+            /* The fade routines copy a full 16/256-colour bank from the
+             * palette pointer. Some EUR sprites supply only 128 colours.
+             * Preserve the following file bytes just as Copy32 does,
+             * but only when the complete transfer lies in the resource. */
+            if (n < size / 2) {
+                const unsigned char *next = data + at + length;
+                size_t left = bytes - at - length;
+                unsigned following;
+                if (length != 12 + 2*n || i + 1 >= count || left < 8 ||
+                    (memcmp(next,"OBJD",4) && memcmp(next,"BGDT",4)))
+                    abort();
+                memcpy(&following, next+4, 4);
+                if (following < size-2*n || following > left) abort();
+            }
             memcpy(dst, data + at + 12, size);
             break;
         }

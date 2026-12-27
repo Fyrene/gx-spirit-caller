@@ -1219,12 +1219,13 @@ static int check_card_input(void) {
     }
     CHECK(loaded == 295 && missing == 3 && absent == 1 && model_calls);
     unsigned effect_calls = model_calls;
-    const int sizes[PC_TABLE_COUNT] = {29, 18, 56, 614, 14, 1, 2, 4, 2, 7, 7};
+    const int sizes[PC_TABLE_COUNT] = {29, 18, 56, 614, 14, 1, 2, 4, 2, 7, 7, 9};
+    int cards = duel_script_header(PC_CARD_LIST) != NULL;
     int shop = duel_script_header(PC_SHOP_PACK) != NULL;
     unsigned models = 0, tracks = 0, shapes = 0;
     for (int i = 0; i < PC_TABLE_COUNT; i++) {
         const unsigned *site = pc_table_operand(i);
-        if (i >= PC_SHOP_BASE_MODELS && !shop) {
+        if ((i >= PC_SHOP_BASE_MODELS && !shop) || (i == PC_DECK_MODELS && !cards)) {
             CHECK(!site);
             continue;
         }
@@ -1236,7 +1237,8 @@ static int check_card_input(void) {
             int model = pc_decode_card_input(site, j, &input);
             int track = pc_decode_card_track(site, j, &input);
             int geometry = pc_decode_card_shape(site, j, &shape);
-            CHECK(model == (i <= PC_PLANES || i == PC_SHOP_BASE_MODELS || i == PC_SHOP_PACK_MODELS));
+            CHECK(model == (i <= PC_PLANES || i == PC_SHOP_BASE_MODELS ||
+                            i == PC_SHOP_PACK_MODELS || i == PC_DECK_MODELS));
             CHECK(track == (i >= PC_PLANES && i <= PC_FLOAT));
             CHECK(geometry == (i == PC_EXTRA_SHAPES || i == PC_PLANE_SHAPES || i == PC_SHOP_SHAPES));
             if (geometry) {
@@ -1263,7 +1265,7 @@ static int check_card_input(void) {
             models++;
         }
     }
-    CHECK(models == (shop ? 726u : 717u) && tracks == 629 && shapes == (shop ? 13u : 6u));
+    CHECK(models == (cards ? 735u : shop ? 726u : 717u) && tracks == 629 && shapes == (shop ? 13u : 6u));
     PcCardInput plane, guard, pose;
     CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 0, &plane));
     CHECK(pc_decode_card_track(pc_table_operand(PC_GUARD), 0, &guard));
@@ -1795,6 +1797,27 @@ int main(int argc, char **argv) {
         CHECK(!memcmp(memory + 0xf000, src + 568, 192));
         CHECK(!memcmp(memory, src + 760, 6144));
         CHECK(!memcmp(host_palette + screen * 1024, src + 28, 512));
+        load.map = 0x800;
+        CHECK(pc_graphics_load(&load, NULL));
+        CHECK(!memcmp(memory+0xf800,src+568,192));
+        load.map = 3;
+        CHECK(!pc_graphics_load(&load, NULL));
+        load.map = 0x100000;
+        CHECK(!pc_graphics_load(&load, NULL));
+        load.map = 0;
+        if (!screen) {
+            u8 banks[2], saved[192];
+            memcpy(banks,host_io+0x245,2);
+            host_io[0x245] = 0x81;
+            host_io[0x246] = 0x89;
+            memcpy(saved,host_obj_tiles[0]+0x7000,sizeof saved);
+            load.map = 0x800;
+            CHECK(pc_graphics_load(&load,NULL));
+            CHECK(!memcmp(saved,host_obj_tiles[0]+0x7000,sizeof saved));
+            CHECK(!memcmp(host_obj_tiles[0],src+760,6144));
+            memcpy(host_io+0x245,banks,2);
+            load.map = 0;
+        }
         /* A sheet can be staged before switching to 256 colors. The map,
          * unlike the tile transfer, must agree with the current mode. */
         u16 staged = 0x1e00;
