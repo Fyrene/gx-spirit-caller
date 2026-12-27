@@ -375,3 +375,20 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   repeat in a fresh directory matched all 1692 frames and four scenes.
   Both test saves retained their source bytes. Cause of the missed input
   remains unverified. Local build/solo updated after the successful run.
+
+### Board message timing
+
+- messages: review-messages builds nine original EUR C units unchanged
+  next to pc/message/field_effects.c. Test-only observers compare effect
+  ID, flags, position source, selection and sound arguments. The EUR
+  path writer accepts only the two literal formats checked at 022ccfd8
+  and 022ccfec, with the PC 32-byte bound. All game objects retain
+  their normal providers. No diagnostic suppression.
+- On both targets 798336 steps matched for return, shared HUD visibility,
+  message bytes through offset 0xd3b after pointer expansion and calls,
+  including 16704 sounds and 128256 effect requests. Six step values,
+  timers 0 through 230 and 64 slot/flag variants exercise the 16 slots,
+  wrong IDs, waits and exits. This checks calls, not script rendering
+  or audible output. The original C is the oracle here, not a DS replay.
+  review-tests, both pc-check runs, catalogue, progress and collection
+  tests passed. 6078 EUR named exports common to both archives.
