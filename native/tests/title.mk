@@ -55,7 +55,7 @@ $(OUT)/win64/tree-test.exe: tests/tree.c $(OUT)/win64/libgxpc.a
 deck-test: $(OUT)/host/deck-test $(OUT)/win64/deck-test.exe
 	cd build && "$(abspath $(OUT)/host/deck-test)" "$(abspath $(ROM))" "$(abspath $(IMAGE))" "$(abspath $(STORE))" $(if $(REPAIR),"$(abspath $(REPAIR))-host.bin" "$(abspath $(REFERENCE))")
 	cd build && $(WINE) "$(abspath $(OUT)/win64/deck-test.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(IMAGE))" "Z:$(abspath $(STORE))" $(if $(REPAIR),"Z:$(abspath $(REPAIR))-win.bin" "Z:$(abspath $(REFERENCE))")
-$(OUT)/host/deck-test: tests/deck_store.c $(addprefix $(OUT)/host/,$(addsuffix .o,$(deck_menu))) $(OUT)/host/libgxpc.a
+$(OUT)/host/deck-test: tests/deck_store.c $(addprefix $(OUT)/host/,$(addsuffix .o,$(deck_menu) $(deck_pages))) $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
-$(OUT)/win64/deck-test.exe: tests/deck_store.c $(addprefix $(OUT)/win64/,$(addsuffix .o,$(deck_menu))) $(OUT)/win64/libgxpc.a
+$(OUT)/win64/deck-test.exe: tests/deck_store.c $(addprefix $(OUT)/win64/,$(addsuffix .o,$(deck_menu) $(deck_pages))) $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@

@@ -197,6 +197,31 @@ int main(int argc, char **argv) {
         }
     }
     CHECK(Ov006_FinishListPage(page));
+    page->buttonPlace = 0;
+    CHECK(Ov006_LimitMenuPosition(page) && page->buttonPlace == 1);
+    page->buttonPlace = 4;
+    CHECK(Ov006_LimitMenuPosition(page) && page->buttonPlace == 3);
+    CHECK(!Ov006_LimitMenuPosition(page) && !Ov006_GetFramesLeft(page));
+    page->mode = PAGE_SIDE_EXCHANGE;
+    page->timed = 1;
+    page->startFrame = 65530;
+    int frame = gSharedState.frame;
+    gSharedState.frame = 54;
+    CHECK(Ov006_GetFramesLeft(page) == 10740 && Ov006_GetSecondsLeft(page) == 179);
+    gSharedState.frame = 10795;
+    CHECK(Ov006_GetFramesLeft(page) == -1 && Ov006_GetSecondsLeft(page) == 0);
+    gSharedState.frame = frame;
+    Drag drag = {0};
+    CHECK(Ov006_SetDragSource(&drag, LIST_DECK, 1));
+    CHECK(Ov006_StartDrag(&drag, 5, 13, 1, 2, 4008));
+    CHECK(drag.active && drag.redraw && drag.card == 4008 && drag.list == LIST_DECK);
+    extern u8 host_io[8192];
+    u32 control;
+    memcpy(&control,host_io+4096,4);
+    CHECK(control & (1u<<10));
+    CHECK(Ov006_StopDrag(&drag) && !drag.active);
+    memcpy(&control,host_io+4096,4);
+    CHECK(!(control & (1u<<10)));
     int linked = 0;
     for (int i = 1; i < gCardTableLength; i++) {
         int card = Card_GetId(i);
