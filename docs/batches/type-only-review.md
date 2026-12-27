@@ -211,3 +211,30 @@ with the native build toolchain and Wine prefix. Tests only use local resources.
 
 Linux and Wine also passed review-tests, review-end and collection-records.
 The 6078 shared named exports are a coverage inventory only.
+
+### Activation, walk, catalog and map
+
+Run `make -f tests/title.mk review-supercharge ROM=/path/to/eur.nds`
+with private prepared assets in build/solo or set REVIEW_ASSETS.
+
+- activation: EUR 0220cf60 loads a word from trigger+20. The old x64
+  pointer read at +24 allowed the next event to change Supercharge's
+  eligibility. Two adjacent records expose 60 wrong decisions in 5400
+  checks per target before the fix and zero after. Real catalog and
+  predicates, Roid 6385. Divine Wrath now reads the typed slot. GCC
+  shift trapping previously stopped on the promoted signed shift.
+  All 131073 checks pass including the high bits. Sanctity 135168.
+  Raw and full activation, owner restoration, empty records and blocked
+  targets tested. No complete card resolution or DS attack replay here.
+- walk: 2112 Steel Scorpion lists including early termination and
+  callback mutation after capturing next. Linked archive callbacks.
+- catalog and map: progress-records checks 144 French catalog rows,
+  141 complete 264-byte decks and the absent deck/011.ydc for indexes
+  56, 99 and 105. 24576 position round trips against byte offsets,
+  2048 marks and 480 place masks. Clock remains open despite 65536
+  time/area word checks. The main sources include signed declarations
+  in SysWork_AddTime and SysWork_GetTimeSlot while other readers use
+  unsigned. Changing just the provider cannot reconcile them.
+- Linux and Wine review tests passed. Continue and tournament retained
+  the video and state counts reported above. The clean release at
+  34f1ef134 predates the activation corrections.

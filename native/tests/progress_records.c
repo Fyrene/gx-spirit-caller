@@ -121,12 +121,123 @@ static int reward_records(void)
     return 0;
 }
 
+extern void SysWork_SetTime(int);
+extern int SysWork_GetPartOfDay(void);
+
+static int map_records(void)
+{
+    unsigned char *sys=(unsigned char *)&gSave+12;
+    unsigned char expected[sizeof gSave];
+    for (unsigned v=0;v<=65535;v++) {
+        unsigned original=0xa55ac33cu^(v*0x10001u);
+        memcpy(sys+0x8d0,&original,4);
+        SysWork_SetTime((int)v);
+        SysWork_SetArea((int)(v>>8));
+        unsigned actual;
+        memcpy(&actual,sys+0x8d0,4);
+        CHECK(actual==((original&0xff00fff0u)|((v&255)<<16)|((v>>8)&15)));
+        CHECK(Duelist_GetArea(0)==((v>>8)&15));
+        int hour=v&255;
+        CHECK(SysWork_GetTime()==hour && SysWork_GetTimeSlot()==hour/16);
+        CHECK(SysWork_GetPartOfDay()==(hour<144?0:hour<192?1:2));
+    }
+    for (int id=0;id<=95;id++) {
+        int person=Duelist_GetPerson(id);
+        if (id) CHECK(person>=1 && person<=86);
+        size_t pos=id?24*(person-1):0x908;
+        for (int v=0;v<256;v++) {
+            memset(&gSave,v,sizeof gSave);
+            int x=-123456+v,y=67891-v;
+            memcpy(expected,&gSave,sizeof expected);
+            memcpy(expected+12+pos,&x,4);
+            memcpy(expected+12+pos+4,&y,4);
+            Duelist_SetPosition(id,x,y);
+            CHECK(!memcmp(expected,&gSave,sizeof gSave));
+            int a,b;
+            Duelist_GetPosition(id,&a,&b);
+            CHECK(a==x && b==y);
+            if (id) CHECK((void *)Duelist_GetState(id)==sys+pos);
+            CHECK(Duelist_GetArea(id)==(unsigned)(id?v:v&15));
+        }
+    }
+    for (unsigned v=0;v<256;v++) {
+        sys[0x8fc]=v;
+        for (int mark=1;mark<=8;mark++)
+            CHECK(SysWork_HasMapMark(mark)==(int)(v&(1u<<(mark-1))));
+    }
+    for (int j=0;j<32;j++) {
+        unsigned flags=1u<<j;
+        memcpy(sys+0x8f4,&flags,4);
+        for (int place=0x66;place<=0x74;place++)
+            CHECK(MapPlace_IsOpen(place)==(flags&(1u<<(place-0x66))));
+    }
+    puts("clock/area=65536 positions=24576 marks=2048 places=480");
+    return 0;
+}
+
+#include "deck_catalog.h"
+extern int Duelist_GetForPerson(int);
+extern void GameText_Load(int),GameText_Free(void);
+static int catalog_records(DuelCardTables *cards)
+{
+    CHECK(Deck_GetCount()==145 && !Deck_GetFile(0));
+    int start=duel_live_bytes(0), loaded=0;
+    GameText_Load(3);
+    for (int i=1;i<145;i++) {
+        unsigned char row[12];
+        unsigned addr;
+        CHECK(card_main_data(0x020b52d0+i*12,row,sizeof row));
+        memcpy(&addr,row,4);
+        char path[32];
+        CHECK(card_main_data(addr,path,sizeof path) && memchr(path,0,sizeof path));
+        CHECK(Deck_GetFile(i) && !strcmp(Deck_GetFile(i),path));
+        CHECK(Deck_GetDuelist(i)==Duelist_GetForPerson(row[4]+256*row[5]));
+        CHECK(Deck_GetLevel(i)==row[8]+256u*row[9]);
+        unsigned text=0x8ca+row[6]+256*row[7];
+        CHECK(text<duel_block_length(cards->offsets)/4);
+        CHECK(Deck_GetName(i)==cards->text+cards->offsets[text]);
+        PcDuelDeck deck;
+        memset(&deck,0xa5,sizeof deck);
+        void *block=duel_try_load(path,4,0);
+        if (!block) {
+            CHECK((i==56 || i==99 || i==105) && !strcmp(path,"deck/011.ydc"));
+            PcDuelDeck prev=deck;
+            CHECK(!Deck_Load(&deck,path) && !memcmp(&prev,&deck,sizeof deck));
+            continue;
+        }
+        CHECK(Deck_Load(&deck,path));
+        /* Original Out layout is main/side/extra, file order is main/extra/side. */
+        const unsigned char *src=block;
+        unsigned char expected[264]={0};
+        size_t length=duel_block_length(block), pos=8;
+        const int counters[]={0,8,4}, starts[]={12,202,172}, limits[]={80,31,15};
+        for (int j=0;j<3;j++) {
+            CHECK(pos+2<=length);
+            int n=src[pos]+256*src[pos+1];
+            pos+=2;
+            CHECK(n<=limits[j] && pos+2*n<=length);
+            expected[counters[j]]=n;
+            memcpy(expected+starts[j],src+pos,2*n);
+            pos+=2*n;
+        }
+        CHECK(pos==length && !memcmp(expected,&deck,sizeof deck));
+        duel_free(block);
+        loaded++;
+    }
+    CHECK(loaded==141);
+    GameText_Free();
+    CHECK(duel_live_bytes(0)==start);
+    printf("catalog=144 decoded=%d missing=%d\n",loaded,144-loaded);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     CHECK(argc == 2 && card_open_eur(argv[1]));
     /* Read the EUR reward records independently of the production loader. */
     unsigned char table[36];
     CHECK(card_main_data(0x020b5a42, table, sizeof table));
     pc_load_story_rewards();
+    CHECK(map_records()==0);
     CHECK(reward_records()==0);
     for (unsigned level = 0; level <= 65535; ++level) {
         u16 value = level;
@@ -152,6 +263,7 @@ int main(int argc, char **argv) {
     }
     DuelCardTables cards = {0};
     pc_bind_card_tables(&cards);
+    CHECK(catalog_records(&cards)==0);
     gSave = (Save){.language = 3};
     int before = duel_live_bytes(0);
     for (int i = 0; i < 18; ++i) {

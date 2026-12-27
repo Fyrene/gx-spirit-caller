@@ -1,24 +1,20 @@
-#include "game/ov002_duel.h"
+#include "duel_trigger.h"
+#include <stddef.h>
 
-typedef struct {
-    u16 f0;
-    u16 side : 1;
-    u16 pad2 : 5;
-    u16 kind : 6;
-    u16 pad3 : 4;
-    u32 pad[4];
-    void *ptr;
-} S;
+/* EUR 0220cf60 reads one word of the current trigger. A host pointer
+ * here would read the beginning of the next trigger on x64. */
+_Static_assert(offsetof(PcTrigger,value)==20 && sizeof(PcTrigger)==24,
+               "EUR activation record");
 
 extern u32 gOv002_Battle;
 
 extern int Ov002_CountMonsters(int side);
-extern int Ov002_CountFittingSlots(S *p);
+extern int Ov002_CountFittingSlots(void *p);
 
-int Ov002_CanActivateSupercharge(S *p) {
+int Ov002_CanActivateSupercharge(PcTrigger *p) {
     if (p->kind != 0x12)
         return 0;
-    if (p->ptr == 0)
+    if (p->value == 0)
         return 0;
     if (gOv002_Battle != 1u - p->side)
         return 0;

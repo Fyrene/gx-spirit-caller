@@ -196,3 +196,10 @@ $(OUT)/host/review-slots: $(slot_inputs) $(slot_sources) $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(slot_inputs) $(filter %.a,$^) -lm -o $@
 $(OUT)/win64/review-slots.exe: $(slot_inputs) $(slot_sources) $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(slot_inputs) $(filter %.a,$^) -lm -o $@
+
+$(eval $(call review_trace,supercharge))
+REVIEW_ASSETS ?= build/solo
+.PHONY: review-supercharge
+review-supercharge: $(OUT)/host/review-supercharge $(OUT)/win64/review-supercharge.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-supercharge.exe)" "Z:$(abspath $(ROM))"
