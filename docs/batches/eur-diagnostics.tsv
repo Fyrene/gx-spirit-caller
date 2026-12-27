@@ -18,7 +18,6 @@ main	0x0202ba38	Card_SetOwnedCount	1	original	identifier	identifier
 main	0x020117e4	Deck_ChooseForPerson	1	original	storage	storage
 main	0x0201261c	Duel_RunScene	1	original	type	identifier
 main	0x0201af80	DuelistSpot_Find	1	original	type	identifier
-main	0x0201c224	Duelist_GiveCard	2	parameters	member	member
 main	0x02097ff0	FS_CloseFile	2	parameters	prototype	prototype
 main	0x02098388	FS_InitFile	2	parameters	void-owner	void-owner
 main	0x02098038	FS_OpenFile	2	parameters	type	identifier
@@ -437,10 +436,7 @@ main	0x0201eaa0	SpriteList_AddAnimation	2	parameters	identifier	identifier
 main	0x0201e818	SpriteList_MakeMatrix	1	original	identifier	identifier
 main	0x0201ef90	SpriteSet_Load	2	parameters	member	member
 main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
-main	0x0201bba4	Story_LoadGoHomeScript	1	original	target-or-count	target-or-count
-main	0x0201c1e0	Story_LoadResultScript	2	parameters	member	member
 main	0x0201c6a0	Story_PrepareScript	1	original	prototype	prototype
-main	0x0201c1bc	Story_StartChapterScript	1	original	target-or-count	target-or-count
 main	0x02007104	String_Find	1	original	prototype	prototype
 main	0x0201be64	SysWork_CanSleep	1	original	type	identifier
 main	0x0201adb0	SysWork_StartNewDay	1	original	identifier	identifier

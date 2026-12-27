@@ -492,3 +492,10 @@ review-gifts: $(OUT)/host/review-gifts $(OUT)/win64/review-gifts.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-gifts.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-gifts
+$(eval $(call review_trace,postduel))
+.PHONY: review-postduel
+review-postduel: $(OUT)/host/review-postduel $(OUT)/win64/review-postduel.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" >"$(abspath $<.trace)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-postduel.exe)" "Z:$(abspath $(ROM))" >"$(abspath $(OUT)/win64/review-postduel.trace)"
+	python3 -B tests/review_postduel.py "$(ROM)" $<.trace $(OUT)/win64/review-postduel.trace
+review-tests: review-postduel
