@@ -1,4 +1,4 @@
-"""Chapter four and five. Only generations 10, 12, 14 and 16 use LP fixtures."""
+"""Chapter four onwards. Each save expectation records the number of LP fixtures."""
 import os
 from pathlib import Path
 import struct
@@ -80,9 +80,38 @@ def route(seq):
         keys.update(dict.fromkeys(range(7100, 11300, 85), 1))
         keys[11500] = 2
         save(keys, 13000)
+    elif seq == 17:
+        del keys[1020]
+        keys.update({1006: 16, 1022: 1, 1096: 128, 1125: 1, 1960: 32, 1990: 1})
+        keys.update(dict.fromkeys(range(1220, 1690, 90), 1))
+        travel(keys, 2450, 1)
+        travel(keys, 13500, 1)
+        encounters(keys, [(3300, 26, 47, 160, 128), (8300, 37, 43, 80, 16),
+                          (14400, 21, 47, 80, 64), (19400, 32, 32, 144, 128)])
+        keys.update({24600: 1, 24620: 128, 24640: 128, 24660: 1})
+        keys.update(dict.fromkeys(range(25000, 25200, 85), 1))
+        save(keys, -500, True)
+    elif seq == 18:
+        travel(keys, 1300, 5)
+        keys.update({3900: 1, 3920: 128, 3940: 128, 3960: 1, 4310: 16, 4326: 16,
+                     4342: 1, 4416: 128, 4445: 1, 5790: 16, 5820: 1, 12900: 2})
+        keys.update(dict.fromkeys(range(4540, 5300, 90), 1))
+        keys.update(dict.fromkeys(range(6010, 12600, 48), 1))
+        travel(keys, 13300, 14)
+        keys.update({19800: 1, 19820: 128, 19840: 128, 19860: 1})
+        keys.update(dict.fromkeys(range(20200, 20460, 85), 1))
+        save(keys, 4200, True)
+    elif seq == 19:
+        keys.update({1300: 2, 1430: 128, 1470: 1, 1500: 1})
+        encounters(keys, [(2100, 3, 69, 80, 16)])
+        keys.update(dict.fromkeys(range(7100, 8530, 82), 1))
+        keys.update({8700: 2, 9100: 1, 9120: 128, 9140: 128, 9160: 1})
+        keys.update(dict.fromkeys(range(9500, 10300, 85), 1))
+        save(keys, 14800, True)
     else:
         raise ValueError(seq)
-    ticks = [24100, 17100, 16700, 18600, 7400, 24400, 27000, 13600][seq-9]
+    ticks = [24100, 17100, 16700, 18600, 7400, 24400, 27000, 13600,
+             27200, 22400, 11900][seq-9]
     return ''.join(f'{keys.get(t, 0)}\n' for t in range(ticks)).encode()
 
 
@@ -100,7 +129,8 @@ def replay(rom, source, folder, seq, verify):
     outcomes, chapter, part, xp, dp = [
         (0, 4, 1, 172, 9874), (2, 4, 1, 352, 10262), (0, 4, 6, 352, 10262),
         (1, 4, 9, 458, 10436), (0, 5, 1, 458, 10436), (4, 5, 1, 62, 12216),
-        (0, 5, 2, 62, 12216), (1, 5, 4, 176, 12368)][seq-9]
+        (0, 5, 2, 62, 12216), (1, 5, 4, 176, 12368), (4, 6, 1, 504, 13568),
+        (0, 6, 2, 504, 13568), (1, 7, 1, 610, 13712)][seq-9]
     count = pads.count(b'\n')
     if not verify:
         folder.mkdir()
@@ -125,14 +155,24 @@ def replay(rom, source, folder, seq, verify):
             struct.unpack_from('<HI8xI', data, 0xa52) != (5 if seq >= 14 else 4, xp, dp) or
             records != expected):
         raise ValueError(('wrong chapter, reward or win counters', seq))
+    if seq >= 17 and any(data[32+24*(i-1)] != 2 for i in (8, 9)):
+        raise ValueError('missing Sunday wins')
+    if seq >= 18:
+        stats = [sum(v.bit_count() for v in data[j:j+40]) for j in (0x1ab8, 0x1ae0)]
+        if stats != [10, 2] or data[0x8f2:0x8f4] != bytes((2, 2)):
+            raise ValueError('exam history or score counters')
+    if seq == 18 and ('transition 5896 frame 5896 mode 44' not in log or
+                      'transition 11361 frame 11361 mode 4' not in log):
+        raise ValueError('unexpected exam transition')
     print(seq, chapter, part, xp, dp, records, 'accelerated outcomes', outcomes)
     return folder/'host.bin'
 
 
 if __name__ == '__main__':
-    rom, source, *folders = (Path(s).resolve() for s in sys.argv[1:11])
-    if len(folders) != 8:
-        raise ValueError('expected ROM, generation eight and eight output directories')
+    args = [Path(s).resolve() for s in sys.argv[1:] if s != '--verify']
+    rom, source, *folders = args
+    if len(folders) not in (8, 11):
+        raise ValueError('expected ROM, generation eight and eight or eleven output directories')
     os.environ.update(GX_TEST_BOOT='1', GX_TEST_SCHEDULE='1', GX_TEST_COMMANDS='1', GX_TEST_DECK='1')
     for seq, out in enumerate(folders, 9):
         source = replay(rom, source, out, seq, '--verify' in sys.argv)

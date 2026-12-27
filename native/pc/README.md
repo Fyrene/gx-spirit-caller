@@ -1173,6 +1173,22 @@ Les contrôles sont indexés par le compteur observé. Retour en chambre à 5837
 6153/6791 paires identiques et 6 octets différents sur 6924 (temps et adresse).
 Les deux scripts acceptent --verify pour contrôler les sorties existantes.
 
+Examen en campagne et chapitre 7
+
+Ajouter `g17 g18 g19` à la commande chapter_four.py pour atteindre
+le chapitre 7/1. Après quatre victoires accélérées le dimanche contre 8 et 9,
+le jeu lance l’examen le lundi (g18, title-run sans accélération). Le test
+vérifie que les dix questions vues, les deux réponses justes et les deux
+compteurs sont conservés dans g18 et g19. La génération 19 comprend le
+duel accéléré du lieu 107. Niveau 5, 610 XP, 13712 DP.
+
+`python3 "$NATIVE/tests/quiz_campaign_eur.py" "$ROM" g17/host.bin examen`
+repart du dimanche sur les trois cibles avec les entrées physiques de la DS
+recalées sur son compteur. Examen à 5925, retour à 11372. Sur 5436 instants
+uniques, 5290 écrans hauts, 5429 bas et 5283 paires concordent.
+Premier écart à 5960. Ce test indépendant ne réécrit pas la sauvegarde
+et ne compare pas les compteurs persistants de la DS.
+
 Événement de nuit du chapitre 3
 
 Après le test de progression ci-dessous, relancer les jours 4 et 5 dans
