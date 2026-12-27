@@ -1128,7 +1128,6 @@ la sauvegarde EUR du premier essai.
 
 Mots de passe des cartes
 
-
 Pour inclure les deux scripts d’affichage du clavier et de la carte dans
 un nouveau fichier de données privé, lancer depuis `native` la commande
 `python3 -B script_pack.py "$ROM" --password build/essai/pc-scripts.bin`
@@ -1140,8 +1139,28 @@ variables de compilation que pour `deck-test`. Ce test en mémoire
 n’ouvre aucune sauvegarde. Il contrôle le clavier, les tables EUR de
 codes et de prix, la disponibilité, les remises de l’esprit 13 et le
 dialogue d’achat (refus, annulation, débit, carte et titres).
-Il appelle séparément le contrôle du code et le dialogue. La transition
-par les scripts de présentation et les crédits reste à raccorder.
+Le parcours complet passe par Continuer et l’Académie. Dans un nouveau
+répertoire build/essai, préparer aussi direct, sfx.bin et duel-records.bin.
+Utiliser un chemin ROM absolu et une sauvegarde de test du jour 2 après
+le premier duel (513 DP). Depuis ce répertoire, lancer
+
+```sh
+python3 -B ../../tests/password_campaign.py "$ROM" ../t764/host.bin achat
+python3 -B ../../tests/password_campaign.py save "$ROM" ../t764/host.bin persistance
+cd ../..
+python3 -B tests/mail_reference.py "$ROM" build/t764/host.bin build/essai/achat/input build/essai/eur --password
+python3 -B tests/mail_reference.py "$ROM" build/t764/host.bin build/essai/persistance/input build/essai/eur-save --password-save
+cd build/essai
+python3 -B ../../tests/password_campaign.py compare achat eur
+python3 -B ../../tests/password_campaign.py compare-save ../t764/host.bin persistance eur-save
+```
+
+Linux et Wine débitent 500 DP à l’image 6577 comme la DS et relisent
+la troisième carte 4012 après sauvegarde au dortoir. Comparaison EUR
+en fin d’itération sur 1097 images du mode 32, dont 1073 états et 156
+paires d’écrans identiques. Le premier écart apparaît dès 5752.
+Sur 6924 octets décompressés, 34 diffèrent dont 28 dans les raretés
+des boosters. Le mot de passe des crédits provoque un arrêt explicite.
 
 Liaison de l'éditeur et audit hors compilation
 

@@ -1,6 +1,6 @@
 #include "game/ov009_core.h"
 
-extern u32 data_020f8a40[];                 /* the script that shows the card */
+/* The EUR resource loader resolves the picture script. */
 
 /* Shows the card with its text on the upper screen, or goes back to the digits. */
 int func_ov009_021ab7b4(Display *display, int shown) {
@@ -10,7 +10,7 @@ int func_ov009_021ab7b4(Display *display, int shown) {
     script = display->script;
     if (shown != 0) {
         if (script == 0) {
-            display->script = Script_Open(data_020f8a40);
+            display->script = Script_Open(duel_script_header(PC_PASSWORD_CARD));
             Script_Start(display->script);
             Ov009_SetDisplayCard(display, display->card, 1);
         }

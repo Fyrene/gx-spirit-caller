@@ -170,6 +170,15 @@ static int dispatch_mode(void) {
         Scene_SetFunction(mode == 26 ? Ov010_RunTutorialScene : Ov010_RunPuzzleScene);
         return 0;
     }
+    if (mode == 32) {
+        if (!pc_password_resources()) {
+            fputs("Password scene requires EUR overlay 9 and GXS5 resources\n", stderr);
+            return -1;
+        }
+        pc_geometry_begin();
+        Scene_SetFunction(Ov009_RunPasswordScene);
+        return 0;
+    }
     if (mode == 48) {
         pc_reset_closet();
         Scene_SetFunction(Ov017_RunClosetScene);

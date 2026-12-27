@@ -90,8 +90,7 @@ int func_020286a0(void) {
         SpriteList_Clear(2);
         SpriteList_Send(1);
         SpriteList_Send(2);
-        SpriteList_Free(1);
-        SpriteList_Free(2);
+        pc_drop_script_lists();
     }
     return 1;
 }

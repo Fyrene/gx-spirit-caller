@@ -9,8 +9,9 @@ from compare import START, reference
 
 
 def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False,
-            deck_save=False, menus=False, deck_play=False):
+            deck_save=False, menus=False, deck_play=False, password=False, password_save=False):
     deck = deck or deck_save
+    password = password or password_save
     raw = source.read_bytes()
     blank = Path("build/reference/empty-eur.dsv").read_bytes()
     if len(raw) != 0x40000 or raw[:10] != b'YuGiOhSS\x20\0' or not blank.endswith(b'|-DESMUME SAVE-|'):
@@ -130,6 +131,15 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
                             print('person',t,'slot',i,'kind',word(p+8)&3,'id',(word(p+8)>>11)&255,
                                   'xy',word(p)>>12,word(p+4)>>12,flush=True)
             row = (t, word(0x1040e4), mode, *values)
+        if password:
+            keypad, display = 0x1adc54, 0x1adc00
+            values = (0,)*11
+            if mode == 32:
+                values = (word(0x1adc94), word(keypad+24), word(keypad+28),
+                          word(keypad+32), word(keypad), word(keypad+36), word(keypad+40),
+                          word(keypad+52), word(keypad+56), word(display), word(display+4))
+            row = (t, word(0x1040e4), mode, *values, word(0x1059ac),
+                   word(0x1067aa) & 65535, word(0x1067ac) & 65535)
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)
         rows.append(row)
@@ -153,6 +163,16 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if password:
+        if password_save:
+            if source.read_bytes()!=raw or 32 not in seen or rows[-1][2]!=6:
+                raise ValueError('expected password then dorm')
+            return
+        if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
+            raise ValueError("unexpected campaign save")
+        if 32 not in seen or rows[-1][2] != 8:
+            raise ValueError("expected password entry then Academy")
+        return
     if deck_play:
         np.savetxt(out/'map-rng.txt',random_states,fmt='%d')
         if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
@@ -186,9 +206,11 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 
 if __name__ == "__main__":
     if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"],
-                            ["--deck-save"], ["--card-menus"], ["--deck-play"]):
+                            ["--deck-save"], ["--card-menus"], ["--deck-play"], ["--password"],
+                            ["--password-save"]):
         raise ValueError("unknown capture mode")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
             closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv,
-            menus="--card-menus" in sys.argv, deck_play="--deck-play" in sys.argv)
+            menus="--card-menus" in sys.argv, deck_play="--deck-play" in sys.argv,
+            password="--password" in sys.argv, password_save="--password-save" in sys.argv)

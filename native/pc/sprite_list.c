@@ -78,6 +78,28 @@ void SpriteList_Free(int which) {
     Task_InvokeLocked(data_02103d6c[which - 1]);
     data_02103d6c[which - 1] = NULL;
 }
+
+/* The last script can close inside ScriptPlayer_Update. A scene that
+ * draws its own cells afterwards keeps ownership until its final draw.
+ * Script teardown still publishes the cleared OAM before that draw. */
+static int scene_owns_lists;
+void pc_keep_sprite_lists(void) {
+    if (scene_owns_lists || !data_02103d6c[0] || !data_02103d6c[1])
+        abort();
+    scene_owns_lists = 1;
+}
+void pc_drop_script_lists(void) {
+    if (!scene_owns_lists) {
+        SpriteList_Free(1);
+        SpriteList_Free(2);
+    }
+}
+void pc_release_sprite_lists(void) {
+    if (!scene_owns_lists)
+        abort();
+    scene_owns_lists = 0;
+    pc_drop_script_lists();
+}
 void SpriteList_LinkEntry(int index, int slot, int which) {
     SpritePool *p = pool(which);
     if ((unsigned)index >= 128 || (unsigned)slot >= 32)

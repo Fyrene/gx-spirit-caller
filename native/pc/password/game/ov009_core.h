@@ -114,11 +114,15 @@ typedef struct {
  * not keys. The labels after gOv009_Buttons are single ones. */
 #define KEYS 12                     /* the small ones */
 #define BUTTON_CURSOR 16            /* + row: where the cursor goes when there is no key */
-extern Button gOv009_Buttons[];
-extern Button gOv009_LeftButton, gOv009_RightButton, gOv009_OkButton, gOv009_EraseAllButton;
-extern Button gOv009_BackButton;
-extern Button gOv009_PageButton;    /* the rest of the card's text, also with the Y button */
-extern Button gOv009_MoneyIcon, gOv009_MoneyBox;
+extern Button gOv009_Buttons[20];
+#define gOv009_LeftButton     gOv009_Buttons[10]
+#define gOv009_RightButton    gOv009_Buttons[11]
+#define gOv009_OkButton       gOv009_Buttons[12]
+#define gOv009_EraseAllButton gOv009_Buttons[13]
+#define gOv009_BackButton     gOv009_Buttons[14]
+#define gOv009_PageButton     gOv009_Buttons[15]
+#define gOv009_MoneyIcon      gOv009_Buttons[16]
+#define gOv009_MoneyBox       gOv009_Buttons[17]
 
 /* The scene: which step runs. */
 typedef struct {
@@ -132,7 +136,7 @@ extern Dialog gOv009_Dialog;
 extern Display gOv009_Display;
 extern Keypad gOv009_Keypad;
 extern Password gOv009_Password;
-extern int gOv009_GameText[15];     /* the loaded texts of the game */
+extern DuelCardTables gOv009_GameText;
 extern char gOv009_FontBuffer[];
 
 extern SpriteFiles gOv009_DisplayFiles, gOv009_KeypadFiles;
@@ -194,7 +198,7 @@ extern void CardText_TurnPage(void);                    /* turns the page */
 extern int CardText_Update(void);                     /* updates */
 extern int CardText_Draw(void);                     /* draws */
 
-/* A cell of the animation that runs. */
-#define CELL(object, n) ((object)->animation->cell + (n) * CELL_SIZE)
+#undef FX
+#define FX(n) ((n) * 4096)
 
 #endif /* GAME_OV009_CORE_H_ */

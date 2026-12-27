@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include "game/ov002_duel.h"
 #include <string.h>
+extern void trace_password(int tick);
 extern void trace_shop(int tick);
 extern void trace_mail(int tick, int mode);
 extern void trace_closet(int tick);
@@ -51,6 +52,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "tick %d mode %d step %d result %d pc %d\n", tick, pc_scene_mode(),
                 gSharedState.step, gSharedState.result, gOv000_Script.state.pc);
         int mode = pc_scene_mode();
+        /* Password state is observed after polling and scene execution,
+         * like the independent post-retro_run sample. */
         if (mode == 10 && getenv("GX_TEST_DECK"))
             trace_deck(tick);
         if ((mode == 16 || mode == 18 || mode == 20) && getenv("GX_TEST_DECK"))
@@ -100,6 +103,8 @@ int main(int argc, char **argv) {
         if (boot)
             CHECK(tick == gSharedState.frame);
         int finished = pc_duel_step(pad, 0, 0, 0);
+        if (pc_scene_mode() == 32 && getenv("GX_TEST_PASSWORD"))
+            trace_password(tick);
         if (mode != pc_scene_mode() || stage != pc_duel_stage())
             fprintf(stderr, "transition %d frame %u mode %d stage %u first %u\n", tick,
                     (unsigned)gSharedState.frame, pc_scene_mode(), pc_duel_stage(),

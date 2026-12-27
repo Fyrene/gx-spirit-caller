@@ -1,4 +1,5 @@
 #include "game/ov009_core.h"
+#include "geometry_buffer.h"
 
 extern void Object3d_Update(void);        /* updates the 3D objects */
 extern void Object3d_Draw(void);        /* draws them */
@@ -15,6 +16,6 @@ int Ov009_RunPassword(void) {
     Ov009_DrawDisplay(&gOv009_Display);
     ScriptPlayer_Draw();
     Object3d_Draw();
-    REG_SWAP_BUFFERS = (gDepthBufferW << 1) | gManualSort;
+    G3_SwapBuffers(gManualSort, gDepthBufferW);
     return isKeypadOver != 0 && isDisplayOver != 0;
 }

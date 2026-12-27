@@ -154,12 +154,31 @@ static int check_text_layers(void) {
 }
 #include "card_pool.h"
 #include "texture_queue.h"
+#include <nitro/gx_load.h>
+#include <nitro/gx.h>
 #include "card_model.h"
 #include "model_instance.h"
 #include "texels.inc"
 #include "mesh.inc"
 static int check_texture_queue(void) {
     extern u8 host_io[8192], host_vram[0xa4000], host_tex_palette[65536];
+    const unsigned masks[] = {32,64,96};
+    for (unsigned i=0; i<3; ++i) {
+        unsigned mask=masks[i], offset=(mask==96 ? 0x8000 : 0x4000)-4;
+        unsigned color=0x12345678u+i;
+        GX_SetBankForLCDC(112);
+        GX_SetBankForOBJ(16);
+        GX_SetBankForTexPltt(mask);
+        u8 saved[3];
+        memcpy(saved,host_io+0x244,3);
+        GX_BeginLoadTexPltt();
+        CHECK(host_io[0x244]==saved[0]);
+        GX_LoadTexPltt(&color,offset,sizeof color);
+        GX_EndLoadTexPltt();
+        CHECK(!memcmp(host_tex_palette+offset,&color,sizeof color));
+        CHECK(!memcmp(saved,host_io+0x244,3));
+    }
+    GX_SetBankForLCDC(112);
     CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
     char *pixels = Task_PostLocked(0x4040, 8, 0);
     char *colors = Task_PostLocked(32, 8, 0);

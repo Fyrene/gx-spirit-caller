@@ -213,6 +213,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
             return 0;
         }
         if (current == Ov011_RunMapScene || current == Ov012_RunRoomScene ||
+            current == Ov009_RunPasswordScene ||
             current == Ov013_RunAcademyScene || current == Ov008_RunPackShopScene ||
             current == Ov006_RunDeckEditScene ||
             current == Ov006_RunCardListScene ||
@@ -306,6 +307,8 @@ int pc_end_duel(void) {
         if ((pc_current_scene() == Ov010_RunTutorialScene || pc_current_scene() == Ov010_RunPuzzleScene) &&
             gSharedState.step >= 1 && gSharedState.step <= 5)
             Ov010_FinishScene();
+        if (pc_current_scene() == Ov009_RunPasswordScene)
+            pc_discard_password();
         if (pc_current_scene() == Ov006_RunDeckEditScene) {
             pc_discard_deck_editor();
             pc_geometry_release();

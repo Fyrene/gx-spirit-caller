@@ -1,4 +1,5 @@
 #include "game/ov009_core.h"
+#include "sprite_list.h"
 #include <nitro/gx.h>
 
 /* SEQ_MA1_1 in sound_data.sdat, then _2 and _3; the number counts the sequences in use. */
@@ -88,6 +89,7 @@ int Ov009_InitPassword(void) {
     gManualSort = 1;
     gDepthBufferW = 0;
     SpriteList_Create(3);
+    pc_keep_sprite_lists();
     Touch_Init();
 
     ScriptPlayer_Init();
@@ -100,7 +102,7 @@ int Ov009_InitPassword(void) {
     Ov009_InitKeypad(&gOv009_Keypad);
     Ov009_InitDisplay(&gOv009_Display);
 
-    CardData_SetWork(gOv009_GameText);
+    pc_bind_card_tables(&gOv009_GameText);
     CardData_Load(gSave.language);
     GameText_Load(gSave.language);
     Text_FreeFonts();

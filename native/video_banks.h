@@ -68,8 +68,8 @@ void GX_SetBankForTex(int n) { banks(n,15,3,1); }
 void GX_SetBankForTexPltt(int n) { banks(n,112,3,1); }
 
 #if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
-/* Overlay 2 uses contiguous A+B texture memory and E palette memory.
- * Switch only the selected banks, preserving the other engine's mappings. */
+/* A+B textures, with E (64 KiB) or F/G (16 KiB each) for palettes.
+ * Preserve banks belonging to other engines during the transfer. */
 static unsigned tex_mask,tex_pal_mask;
 void GX_BeginLoadTex(void) {
     if (tex_mask || *control(0)!=0x83 || *control(1)!=0x8b) abort();
@@ -85,12 +85,22 @@ void GX_EndLoadTex(void) {
     tex_mask=0;
 }
 void GX_BeginLoadTexPltt(void) {
-    if (tex_pal_mask || *control(4)!=0x83) abort();
-    GX_SetBankForLCDC(tex_pal_mask=16);
+    if (tex_pal_mask) abort();
+    unsigned mask=0;
+    for (unsigned i=4; i<=6; ++i)
+        if ((*control(i)&0x87)==0x83) mask|=1u<<i;
+    if (!((mask==16 && *control(4)==0x83) ||
+          (mask==32 && *control(5)==0x83) ||
+          (mask==64 && *control(6)==0x83) ||
+          (mask==96 && *control(5)==0x83 && *control(6)==0x8b)))
+        abort();
+    GX_SetBankForLCDC(tex_pal_mask=mask);
 }
 void GX_LoadTexPltt(const void *src,unsigned offset,unsigned size) {
     if (!tex_pal_mask) abort();
-    MIi_CpuCopyFast(src,range(host_tex_palette,sizeof host_tex_palette,offset,size),size);
+    unsigned capacity=tex_pal_mask==16 ? sizeof host_tex_palette :
+                      tex_pal_mask==96 ? 0x8000 : 0x4000;
+    MIi_CpuCopyFast(src,range(host_tex_palette,capacity,offset,size),size);
 }
 void GX_EndLoadTexPltt(void) {
     if (!tex_pal_mask) abort();
