@@ -728,3 +728,8 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   Wine --play p1932 passed 1692 frames, four scenes, identical log and
   disposable save. Audio disabled. Local build/solo updated after
   checking and retaining the previous executable.
+
+### Script pool ownership and window teardown
+
+- script-pools: review-script-pools calls the six production provider vectors on Linux and Wine. 96 lifetimes cover capacities 1 through 16, 816 slots per target, exact live byte deltas, native stride/alignment, first free, exhaustion, timer and variable 31 sentinels, duplicate release and reuse. The command pointer owns a slot. The stride follows its typed record. Empty storage is detached on shutdown. The EUR resource test adds eight BG layers, shared and owned sprite lists, 112 card slots, range/counter neighbors, six channels, target detach and task ownership. Scope is the pool contract on valid positive counts. Camera hardware initialization, rendering and command interpreters require separate evidence.
+- window-reset: ARM9 BL at 0202a22c and 0202a268 target 0202a998. Native finish omitted the second call. The added test failed at the first register comparison on Linux before the fix. Both builds now clear window enables, blend control and brightness while preserving unrelated bits of both engines, including a second finish with no allocation. This checks register state, not visible incidence.

@@ -66,6 +66,7 @@ int func_0202a240(void) {
         Task_InvokeLocked(entries);
     entries = NULL;
     capacity = 0;
+    reset_windows(); /* EUR 0202a268, including an already empty pool. */
     return 1;
 }
 void *func_0202a27c(const void *commands) {

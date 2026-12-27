@@ -313,3 +313,10 @@ review-tests: review-handfilters
 review-handfilters: $(OUT)/host/review-handfilters $(OUT)/win64/review-handfilters.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-handfilters.exe)" "Z:$(abspath $(ROM))"
+
+$(eval $(call review_trace,script_pools))
+.PHONY: review-script-pools
+review-tests: review-script-pools
+review-script-pools: $(OUT)/host/review-script_pools $(OUT)/win64/review-script_pools.exe
+	$< "$(REVIEW_ASSETS)/pc-scripts.bin"
+	$(WINE) $(OUT)/win64/review-script_pools.exe "Z:$(abspath $(REVIEW_ASSETS)/pc-scripts.bin)"
