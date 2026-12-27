@@ -144,3 +144,23 @@ for bad in (test+'return result;',test.replace('(int)card','(int)other'),
     assert forward_pointer(key,bad,direct)[1]=='original'
 assert forward_pointer(key,test,direct.replace('DestroySlots','Other'))[1]=='original'
 print('forwarded pointer, retained damage call and 5 refusals OK')
+
+from review_objects import typed_owner
+def view(assignment='source',field='int',tail='int',body='{return self->id;}'):
+    return typed_owner([('struct Rec *','self'),('int','k')],
+                       [('void *','source'),(tail,'k')],body,
+                       '{ struct Rec *self = '+assignment+'; (void)k; return self->id;}',
+                       'struct Rec { int id; };','struct Rec { '+field+' id; };')
+assert view()==('{\n    struct Rec *self = source;\n    (void)k;return self->id;}','private-view')
+for refused in (view('source + 1'),view('(struct Rec *)source'),view(field='short'),
+                view(tail='unsigned'),view(body='{return source(self);}')):
+    assert refused[1]=='original'
+
+def alias_view(definition):
+    return typed_owner([('Rec *','self')],[('void *','arg')],'{return self->id;}',
+                       '{ Rec *self = arg; return self->id;}',
+                       'typedef struct { int id; } Rec;',definition)
+assert alias_view('typedef struct { int id; } Rec;')[1]=='private-view'
+for definition in ('typedef struct { short id; } Rec;', 'typedef struct { int id; } Other;',
+                   'typedef struct { int id; } *Rec;', 'typedef int Rec;'):
+    assert alias_view(definition)[1]=='original'

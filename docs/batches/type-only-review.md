@@ -804,3 +804,13 @@ These comparisons cover callers under the native contract only.
   021e276c, 021ae400, 021d5b80 and 0221d288. The last provider ignores
   its second argument. This covers the resolver boundary only, without
   executing a special summon. Both object differences remain recorded.
+
+### Private record views
+
+Pass 12 (--typed-owner) accepts only a direct local assignment from
+void * to the EUR parameter type with identical local structure text
+and unchanged trailing parameters. Reject adjusted pointers, casts,
+changed definitions and unrelated typedefs. Of 1,091 rows, 14 qualify
+and 12 produce identical objects on both targets (214 → 226 dual
+builds, 94 → 106 identical). One unused local and one signed comparison
+remain. This establishes body identity within the native context.

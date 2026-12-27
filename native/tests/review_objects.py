@@ -456,6 +456,36 @@ def forward_pointer(name,body,native):
     return text,'unused-forward+pointer'
 
 
+def typed_owner(old,new,body,native,legacy,src):
+    """Restore a private record view behind the native void * entry."""
+    if not old or not new or old[1:]!=new[1:] or new[0][0]!='void *':
+        return body,'original'
+    kind,var=old[0]
+    param=new[0][1]
+    if re.search(r'\b'+param+r'\b',body):
+        return body,'original'
+    tag=kind[:-2]
+    if re.fullmatch(r'struct \w+ \*',kind):
+        definitions=r'\b'+tag+r'\s*\{[^{}#]*\}\s*;'
+    elif re.fullmatch(r'\w+ \*',kind):
+        definitions=r'\btypedef\s+struct\s*\{[^{}#]*\}\s*'+tag+r'\s*;'
+    else:
+        return body,'original'
+    views=re.findall(definitions,legacy)
+    if len(views)!=1 or views!=re.findall(definitions,src):
+        return body,'original'
+    # Accept a direct assignment only. No casts or adjusted addresses.
+    decl=kind+var+' = '+param+';'
+    if not native[1:].lstrip().startswith(decl):
+        return body,'original'
+    prefix=[decl]
+    for _,arg in old[1:]:
+        discard='(void)'+arg+';'
+        if not re.search(r'\b'+arg+r'\b',body) and discard in native:
+            prefix.append(discard)
+    return '{\n    '+'\n    '.join(prefix)+body[1:],'private-view'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
@@ -463,6 +493,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--typed-owner',action='store_true')
     mode.add_argument('--forward-pointer',action='store_true')
     mode.add_argument('--single-record',action='store_true')
     mode.add_argument('--bindings',action='store_true')
@@ -531,7 +562,13 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.single_record or args.forward_pointer:
+            if args.typed_owner:
+                body,variant=typed_owner(parameters(name,legacy,b),parameters(name,src,a),
+                                         body,src[slice(*a)],legacy,src)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.single_record or args.forward_pointer:
                 body, variant = single_record(parameters(name,legacy,b),parameters(name,src,a),
                                               body,src[slice(*a)],providers)
                 if args.forward_pointer and variant!='original':
