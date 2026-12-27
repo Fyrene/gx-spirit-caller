@@ -718,9 +718,6 @@ overlay002	0x0223c918	func_ov002_0223c918	1	original	pointer-width	pointer-width
 overlay002	0x0223cb40	func_ov002_0223cb40	1	original	prototype	prototype
 overlay002	0x0223cf18	func_ov002_0223cf18	1	original	pointer-width	pointer-width
 overlay002	0x0223d1ec	func_ov002_0223d1ec	1	original	prototype	prototype
-overlay002	0x0223dad0	func_ov002_0223dad0	2	parameters	member	member
-overlay002	0x0223db04	func_ov002_0223db04	1	original	type	identifier
-overlay002	0x0223dc14	func_ov002_0223dc14	1	original	type	identifier
 overlay002	0x0223e21c	func_ov002_0223e21c	2	unused	prototype	prototype
 overlay002	0x0223f5b4	func_ov002_0223f5b4	1	original	member	member
 overlay002	0x0223f684	func_ov002_0223f684	2	parameters	member	member
@@ -728,12 +725,10 @@ overlay002	0x0223fdb4	func_ov002_0223fdb4	1	original	prototype	prototype
 overlay002	0x02240f88	func_ov002_02240f88	1	original	member	member
 overlay002	0x022414ec	func_ov002_022414ec	1	original	prototype	prototype
 overlay002	0x0224215c	func_ov002_0224215c	3	trigger-pointer	conversion	conversion
-overlay002	0x022423dc	func_ov002_022423dc	2	parameters	void-owner	void-owner
 overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
 overlay002	0x022427ec	func_ov002_022427ec	1	original	prototype	prototype
 overlay002	0x02242ea8	func_ov002_02242ea8	1	original	flow	flow
 overlay002	0x02243ae4	func_ov002_02243ae4	3	trigger-pointer	pointer-width	pointer-width
-overlay002	0x02243d28	func_ov002_02243d28	2	parameters	void-owner	void-owner
 overlay002	0x02244064	func_ov002_02244064	1	original	prototype	prototype
 overlay002	0x02244284	func_ov002_02244284	1	original	conversion	conversion
 overlay002	0x02244554	func_ov002_02244554	1	original	member	member

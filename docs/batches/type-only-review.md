@@ -814,3 +814,18 @@ changed definitions and unrelated typedefs. Of 1,091 rows, 14 qualify
 and 12 produce identical objects on both targets (214 → 226 dual
 builds, 94 → 106 identical). One unused local and one signed comparison
 remain. This establishes body identity within the native context.
+
+### Trigger cursor and five selectable slots
+
+- target-words: review-targets runs 135168 writes on each target.
+  The three EUR stores at 0223dafc, 0223dbf8 and 0223dcb0 write
+  halfwords starting at +8 after advancing byte 7. Check all 72 bytes
+  including both adjacent triggers for each index 0..7, both sides,
+  all 11 slots, 256 field copies and explicit copies 256..511.
+  The explicit writer ignores the field and clears kind. Only the
+  first five halfwords are selectable targets. At 02242434 only the
+  last is read. The scans at 02243da0 and 02244b8c check earlier
+  matches too. 8640 calls through the three real registered filters
+  include occupied zones, matches beyond count and owner restrictions.
+  This also exercises the machine-identical 02244b08. ARM inspection
+  and host boundary tests only, without an active battle or DS replay.

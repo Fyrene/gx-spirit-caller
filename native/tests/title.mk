@@ -390,3 +390,9 @@ $(OUT)/host/review-will: tests/review_will.c $(OUT)/host/resolve/Ov002_ResolveLa
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@
 $(OUT)/win64/review-will.exe: tests/review_will.c $(OUT)/win64/resolve/Ov002_ResolveLastWill.o
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -o $@
+
+$(eval $(call review_trace,targets))
+.PHONY: review-targets
+review-targets: $(OUT)/host/review-targets $(OUT)/win64/review-targets.exe
+	$<
+	$(WINE) $(OUT)/win64/review-targets.exe
