@@ -779,7 +779,7 @@ overlay002	0x021f8a14	func_ov002_021f8a14	1	original	storage	storage
 overlay002	0x021f8d10	func_ov002_021f8d10	1	original	conversion	conversion
 overlay002	0x021f8fc0	func_ov002_021f8fc0	2	request-id	identifier	identifier
 overlay002	0x021f9624	func_ov002_021f9624	1	original	member	member
-overlay002	0x021f96d8	func_ov002_021f96d8	1	original	pointer-width	pointer-width
+overlay002	0x021f96d8	func_ov002_021f96d8	7	filter7	pointer-width	pointer-width
 overlay002	0x021f980c	func_ov002_021f980c	1	original	conversion	conversion
 overlay002	0x021fa310	func_ov002_021fa310	1	original	prototype	prototype
 overlay002	0x021faab4	func_ov002_021faab4	1	original	conversion	conversion
@@ -823,7 +823,7 @@ overlay002	0x022260cc	func_ov002_022260cc	1	original	flow	target-or-count
 overlay002	0x02226be0	func_ov002_02226be0	1	original	prototype	prototype
 overlay002	0x02229b54	func_ov002_02229b54	4	trigger-pointer+trigger-pointer+duel-word	identifier	identifier
 overlay002	0x02229dcc	func_ov002_02229dcc	1	original	storage	storage
-overlay002	0x02229ee8	func_ov002_02229ee8	1	original	pointer-width	pointer-width
+overlay002	0x02229ee8	func_ov002_02229ee8	7	filter7	target-or-count	equal
 overlay002	0x0222c524	func_ov002_0222c524	1	original	identifier	identifier
 overlay002	0x0222d230	func_ov002_0222d230	1	original	type-or-addend	equal
 overlay002	0x0222d2f8	func_ov002_0222d2f8	3	trigger-pointer	identifier	identifier
@@ -886,7 +886,7 @@ overlay002	0x022465d4	func_ov002_022465d4	1	original	member	member
 overlay002	0x02246a50	func_ov002_02246a50	1	original	conversion	conversion
 overlay002	0x022476e8	func_ov002_022476e8	1	original	member	member
 overlay002	0x022477a0	func_ov002_022477a0	1	original	member	member
-overlay002	0x02247b6c	func_ov002_02247b6c	1	original	pointer-width	pointer-width
+overlay002	0x02247b6c	func_ov002_02247b6c	7	filter9+filter9	pointer-width	pointer-width
 overlay002	0x02249090	func_ov002_02249090	2	unused	other-error	target-or-count
 overlay002	0x0224a3d0	func_ov002_0224a3d0	1	original	other-error	target-or-count
 overlay002	0x0224b49c	func_ov002_0224b49c	2	unused	other-error	target-or-count
@@ -940,10 +940,8 @@ overlay002	0x02270184	func_ov002_02270184	1	original	identifier	identifier
 overlay002	0x02271ab4	func_ov002_02271ab4	1	original	prototype	prototype
 overlay002	0x022726b4	func_ov002_022726b4	1	original	prototype	prototype
 overlay002	0x02272b98	func_ov002_02272b98	1	original	prototype	prototype
-overlay002	0x02272d30	func_ov002_02272d30	1	original	pointer-width	pointer-width
 overlay002	0x02272e84	func_ov002_02272e84	1	original	pointer-width	pointer-width
-overlay002	0x0227309c	func_ov002_0227309c	1	original	pointer-width	pointer-width
-overlay002	0x02273218	func_ov002_02273218	1	original	pointer-width	pointer-width
+overlay002	0x0227309c	func_ov002_0227309c	7	filter7	identifier	identifier
 overlay002	0x0227332c	func_ov002_0227332c	1	original	prototype	prototype
 overlay002	0x0227352c	func_ov002_0227352c	1	original	prototype	prototype
 overlay002	0x022737dc	func_ov002_022737dc	1	original	prototype	prototype
@@ -995,12 +993,9 @@ overlay002	0x0228c1d0	func_ov002_0228c1d0	1	original	type	identifier
 overlay002	0x0228c330	func_ov002_0228c330	1	original	type	type
 overlay002	0x0228c3d4	func_ov002_0228c3d4	1	original	storage	storage
 overlay002	0x0228c460	func_ov002_0228c460	1	original	storage	storage
-overlay002	0x0228c584	func_ov002_0228c584	1	original	pointer-width	pointer-width
-overlay002	0x0228c700	func_ov002_0228c700	1	original	pointer-width	pointer-width
 overlay002	0x0228c81c	func_ov002_0228c81c	1	original	site-or-order	site-or-order
 overlay002	0x0228c9bc	func_ov002_0228c9bc	1	original	identifier	identifier
 overlay002	0x0228cdc0	func_ov002_0228cdc0	4	duel-word	storage	storage
-overlay002	0x0228d0ac	func_ov002_0228d0ac	1	original	pointer-width	pointer-width
 overlay002	0x0228d9ec	func_ov002_0228d9ec	1	original	pointer-width	pointer-width
 overlay002	0x0228da54	func_ov002_0228da54	1	original	pointer-width	pointer-width
 overlay002	0x0228dabc	func_ov002_0228dabc	2	parameters	storage	storage

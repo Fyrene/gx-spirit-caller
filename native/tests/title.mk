@@ -299,3 +299,10 @@ review-tests: review-copies
 review-copies: $(OUT)/host/review-copies $(OUT)/win64/review-copies.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-copies.exe)" "Z:$(abspath $(ROM))"
+
+$(eval $(call review_trace,bindings))
+.PHONY: review-bindings
+review-tests: review-bindings
+review-bindings: $(OUT)/host/review-bindings $(OUT)/win64/review-bindings.exe
+	$<
+	$(WINE) $(OUT)/win64/review-bindings.exe

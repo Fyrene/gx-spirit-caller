@@ -271,11 +271,46 @@ def layout_pass(legacy, body, src):
     return body, len(edits)
 
 
+
+def bindings(name, body, native):
+    # The installed filters use the EUR address as a serializable ID.
+    # Require the declared slot kind and a matching target, never a new call.
+    rules = []
+    for kind, setter, targets in (
+            (7, '022592ec', ('021f9624','02229dcc','02270ba0','02270ca8')),
+            (9, '02259324', ('022476e8','022477a0'))):
+        fn = 'func_ov002_'+setter
+        for symbol in targets:
+            target = 'func_ov002_'+symbol
+            ref = 'pc_request_reference('+target+')'
+            if fn+'('+ref+')' not in native:
+                continue
+            before = fn+'((int)'+target+')'
+            if before in body:
+                body = body.replace(before,fn+'('+ref+')')
+                rules.append('filter'+str(kind))
+    if name in ('func_ov002_0228c584','func_ov002_0228c700','func_ov002_0228d0ac'):
+        if body.count('int info[11];')!=1 or 'Ov002CardStats info;' not in native:
+            return body,'original'
+        text = body.replace('int info[11];','Ov002CardStats info;')
+        text,n = re.subn(r'(\bfunc_ov002_0227b090\(player,\s*(?:slot|result),\s*)\(int\)info\)',
+                         r'\1&info)',text)
+        if n!=1:
+            return body,'original'
+        text = text.replace('info[5]','info.attack').replace('info[6]','info.defense')
+        if re.search(r'\binfo\b',re.sub(r'Ov002CardStats info;|&info\)|info\.(?:attack|defense)\b','',text)):
+            return body,'original'
+        body = text
+        rules.append('stat-output')
+    return body,'+'.join(rules) or 'original'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
     parser.add_argument('-j', type=int, default=3, choices=range(1,5))
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--bindings',action='store_true')
     mode.add_argument('--locals',type=Path,nargs='+',help='earlier audit directories')
     mode.add_argument('--signed', type=Path, help='raw audit report with sign diagnostics')
     mode.add_argument('--layouts',action='store_true')
@@ -339,7 +374,12 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.locals:
+            if args.bindings:
+                body, variant = bindings(name,body,src[slice(*a)])
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.locals:
                 root, previous = dead[name]
                 if previous!='original':
                     body, variant = adapt(name,src,a,legacy,b,body,'trigger-pointer' in previous)

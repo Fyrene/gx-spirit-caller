@@ -1194,7 +1194,7 @@ overlay002	0x022260cc	func_ov002_022260cc	compile/relocations	original
 overlay002	0x02226be0	func_ov002_02226be0	compile/compile	original
 overlay002	0x02229b54	func_ov002_02229b54	compile/compile	original
 overlay002	0x02229dcc	func_ov002_02229dcc	compile/compile	original
-overlay002	0x02229ee8	func_ov002_02229ee8	compile/compile	original
+overlay002	0x02229ee8	func_ov002_02229ee8	relocations/equal	filter7
 overlay002	0x0222c524	func_ov002_0222c524	compile/compile	original
 overlay002	0x0222ca78	func_ov002_0222ca78	outside	-
 overlay002	0x0222d230	func_ov002_0222d230	relocations/equal	original
@@ -1369,10 +1369,10 @@ overlay002	0x02270184	func_ov002_02270184	compile/compile	original
 overlay002	0x02271ab4	func_ov002_02271ab4	compile/compile	original
 overlay002	0x022726b4	func_ov002_022726b4	compile/compile	original
 overlay002	0x02272b98	func_ov002_02272b98	compile/compile	original
-overlay002	0x02272d30	func_ov002_02272d30	compile/compile	original
+overlay002	0x02272d30	func_ov002_02272d30	equal/equal	filter7
 overlay002	0x02272e84	func_ov002_02272e84	compile/compile	original
 overlay002	0x0227309c	func_ov002_0227309c	compile/compile	original
-overlay002	0x02273218	func_ov002_02273218	compile/compile	original
+overlay002	0x02273218	func_ov002_02273218	equal/equal	filter7
 overlay002	0x0227332c	func_ov002_0227332c	compile/compile	original
 overlay002	0x0227352c	func_ov002_0227352c	compile/compile	original
 overlay002	0x022737dc	func_ov002_022737dc	compile/compile	original
@@ -1435,12 +1435,12 @@ overlay002	0x0228c1d0	func_ov002_0228c1d0	compile/compile	original
 overlay002	0x0228c330	func_ov002_0228c330	compile/compile	original
 overlay002	0x0228c3d4	func_ov002_0228c3d4	compile/compile	original
 overlay002	0x0228c460	func_ov002_0228c460	compile/compile	original
-overlay002	0x0228c584	func_ov002_0228c584	compile/compile	original
-overlay002	0x0228c700	func_ov002_0228c700	compile/compile	original
+overlay002	0x0228c584	func_ov002_0228c584	equal/equal	stat-output
+overlay002	0x0228c700	func_ov002_0228c700	equal/equal	stat-output
 overlay002	0x0228c81c	func_ov002_0228c81c	relocations/relocations	original
 overlay002	0x0228c9bc	func_ov002_0228c9bc	compile/compile	original
 overlay002	0x0228cdc0	func_ov002_0228cdc0	compile/compile	original
-overlay002	0x0228d0ac	func_ov002_0228d0ac	compile/compile	original
+overlay002	0x0228d0ac	func_ov002_0228d0ac	equal/equal	stat-output
 overlay002	0x0228d9ec	func_ov002_0228d9ec	compile/compile	original
 overlay002	0x0228da54	func_ov002_0228da54	compile/compile	original
 overlay002	0x0228dabc	func_ov002_0228dabc	compile/compile	original

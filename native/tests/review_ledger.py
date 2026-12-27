@@ -33,6 +33,12 @@ for r, proof in zip(rows, proofs, strict=True):
         raise FileNotFoundError(r)
     if not all(lib[r['name']] == 1 for lib in libs):
         raise ValueError(f"export count: {r['name']}")
+triage = list(csv.DictReader((ledger.parent/'eur-diagnostics.tsv').open(), delimiter='\t'))
+keys = ('module','address','name')
+expected = [tuple(proof[k] for k in keys) for row, proof in zip(rows,proofs,strict=True)
+            if row['evidence']=='pending']
+if [tuple(r[k] for k in keys) for r in triage]!=expected:
+    raise ValueError('missing or stale diagnostic addresses')
 for cohort in ('reviewed','unproven','other',None):
     print(cohort or 'total', dict(Counter(r['status'] for r in rows
                                            if not cohort or cohort == r['cohort'])))

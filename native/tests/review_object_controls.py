@@ -81,3 +81,20 @@ for decl in ('int tmp = effect();','int tmp[bound()];','volatile int tmp;',
 if remove('{\nint i, tmp, k;\nstruct Obj *dead;\n}',{'tmp','dead'})!='{\nint i, k;\n\n}':
     raise ValueError('failed declaration split')
 print('dead locals: declaration split and 8 refusals OK')
+
+from review_objects import bindings
+request='func_ov002_022592ec((int)func_ov002_02270ba0)'
+native='func_ov002_022592ec(pc_request_reference(func_ov002_02270ba0))'
+if bindings('f',request,native)!=(native,'filter7'):
+    raise ValueError('request round trip')
+for other in (native.replace('ba0','ca8'),native.replace('592ec','59324')):
+    if bindings('f',request,other)!=(request,'original'):
+        raise ValueError('changed request provider')
+stat='int info[11]; func_ov002_0227b090(player, slot, (int)info); return info[5];'
+typed='Ov002CardStats info; func_ov002_0227b090(player, slot, &info); return info.attack;'
+if bindings('func_ov002_0228c584',stat,typed)!=(typed,'stat-output'):
+    raise ValueError('attack type')
+for other in (stat.replace('[11]','[10]'),stat.replace('[5]','[7]'),stat.replace('slot','other')):
+    if bindings('func_ov002_0228c584',other,typed)!=(other,'original'):
+        raise ValueError('unknown output')
+print('request and stat controls OK')

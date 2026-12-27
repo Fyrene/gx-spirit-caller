@@ -679,3 +679,17 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   copies1925, no storage moved. Compared all four affected game objects
   on both targets with their prior allocated bytes, code and relocations.
   All eight unchanged. No observed crash in the game itself.
+
+### Target selection and stat output
+
+- Seventh pass (--bindings, obj1926) tested nine callers, six dual
+  compiles, five new exact matches in 8.6 seconds. Three substitutions
+  still fail. 02229ee8 has a different relocation set on Linux.
+  Total 182 dual compiles, 64 exact against production, 118 differing.
+  Ledger validation now checks pending diagnostics by module and address.
+- Verified six filter literals at 021f97d8, 0222a230, 022482b8, 022482c0,
+  02272e70 and 02273320 in EUR overlay 2. ARM BL at 0228c628, 0228c7c8
+  and 0228d4c4 targets 0227b090. review-bindings passed six address
+  round trips, twelve wrong kinds or addresses and all 11 stat records
+  on Linux and Wine. Controls reject provider changes and unknown output
+  sizes, fields and arguments. These are ABI and machine checks only.
