@@ -365,3 +365,10 @@ review-tests: review-track_memory
 review-track_memory: $(OUT)/host/review-track_memory $(OUT)/win64/review-track_memory.exe
 	$<
 	$(WINE) $(OUT)/win64/review-track_memory.exe
+
+$(eval $(call review_trace,card_panel))
+.PHONY: review-card_panel
+review-tests: review-card_panel
+review-card_panel: $(OUT)/host/review-card_panel $(OUT)/win64/review-card_panel.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-card_panel.exe)" "Z:$(abspath $(ROM))"
