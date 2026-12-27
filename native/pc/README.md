@@ -1155,6 +1155,23 @@ contre 24224. La cause de l'écart d'entrée reste à vérifier.
 Le retour depuis le démarrage complet prend une itération distincte après
 la libération des objets 3D, les deux écrans 2D restent actifs.
 
+Événement de nuit du chapitre 3
+
+Après le test de progression ci-dessous, relancer les jours 4 et 5 dans
+le dossier GXS6 avec l’oracle de test installé
+`python3 "$NATIVE/tests/campaign_night.py" "$ROM" progression/host.bin j4 j5 nuit retour`.
+Les six puis sept fins accélérées portent le personnage au niveau 4.
+La septième génération de sauvegarde sert ensuite de départ commun à la
+DS EUR et à title-run sans accélération. Le coucher au temps 255 déclenche
+0x30300. Au compteur 1155, le drapeau de scénario passe à 1 sur DS et le
+script démarre côté PC. Entrée en duel à 2040 sur les trois cibles.
+Sur les compteurs observés une seule fois dans la chambre, 1339/1342
+états concordent et 1324/1342 paires d’écrans sont identiques.
+Le dernier rejeu séparé accélère la victoire du scénario. La pile de scènes
+ramène le joueur à la chambre et la sauvegarde 8 contient le chapitre 3/4,
+niveau 4, 172 XP et 9874 DP. Le combat entier et le retour sur DS restent
+à comparer. Utiliser --verify pour relire les sorties existantes.
+
 Progression accélérée du solo (banc isolé)
 
 Construire explicitement depuis native avec les mêmes paramètres Win64 que title-run

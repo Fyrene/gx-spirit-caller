@@ -10,7 +10,7 @@ from compare import START, reference
 
 def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False, deck=False,
             deck_save=False, menus=False, deck_play=False, password=False, password_save=False,
-            story=False, victory=False, rewards=False):
+            story=False, victory=False, rewards=False, night=False):
     victory = victory or rewards
     deck_play = deck_play or victory
     deck = deck or deck_save
@@ -150,12 +150,15 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
                     word(0x1059a0), word(0x1059ac))
         elif victory:
             row += (0,)*10
-        if story:
+        if story or night:
             # SystemWork at EUR 02104f58. Signed place, time, chapter and part.
             work = 0x104f58
             place = ctypes.c_int8.from_address(ram+work+0x8d6).value
             row = (t, word(0x1040e4), mode, step, (word(work+0x8d0) >> 16) & 255,
                    place, word(work+0x91c), word(work+0x920))
+            if night:
+                row += (word(work+0x8e0) & 1, word(0x10599c) >> 16,
+                        word(0x1c7c8c+0x1f5c) if mode == 6 else 0)
         if not rows or row[2:] != rows[-1][2:]:
             print(*row, flush=True)
         rows.append(row)
@@ -179,6 +182,14 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         with (out/"device.bin").open("xb") as dest:
             dest.write(device.read_bytes()[:len(raw)])
     np.savetxt(out/"rows.txt", rows, fmt="%d")
+    if night:
+        if source.read_bytes() != raw or (out/'device.bin').read_bytes() != raw:
+            raise ValueError('night encounter modified the save')
+        if not any(r[2] == 6 and r[4] >= 192 and r[6:10] == (3, 3, 1, 4) for r in rows):
+            raise ValueError('missing school level four night trigger')
+        if rows[-1][2] != 52 or 4 in seen:
+            raise ValueError('expected a duel directly from the dorm')
+        return
     if story:
         if source.read_bytes() != raw or not {4, 6} <= seen:
             raise ValueError('expected map and room with untouched input')
@@ -235,12 +246,12 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
 if __name__ == "__main__":
     if sys.argv[5:] not in ([], ["--lessons"], ["--pda"], ["--closet"], ["--deck"],
                             ["--deck-save"], ["--card-menus"], ["--deck-play"], ["--password"],
-                            ["--password-save"], ["--story"], ["--victory"], ["--rewards"]):
+                            ["--password-save"], ["--story"], ["--victory"], ["--rewards"], ["--night"]):
         raise ValueError("unknown capture mode")
     capture(*(Path(v).resolve() for v in sys.argv[1:5]),
             lessons="--lessons" in sys.argv, pda="--pda" in sys.argv,
             closet="--closet" in sys.argv, deck="--deck" in sys.argv, deck_save="--deck-save" in sys.argv,
             menus="--card-menus" in sys.argv, deck_play="--deck-play" in sys.argv,
             story="--story" in sys.argv, victory="--victory" in sys.argv,
-            rewards="--rewards" in sys.argv,
+            rewards="--rewards" in sys.argv, night="--night" in sys.argv,
             password="--password" in sys.argv, password_save="--password-save" in sys.argv)

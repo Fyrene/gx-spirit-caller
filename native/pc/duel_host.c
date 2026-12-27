@@ -180,8 +180,14 @@ int pc_resume_campaign(void) {
     if (!clocked_boot && !pc_finish_tick())
         abort();
     Scene_SetFunction(Duel_RunScene);
-    SceneStep target = puzzle ? Ov010_RunPuzzleScene : Ov011_RunMapScene;
-    if (pc_current_scene()() != 0 || pc_current_scene() != target)
+    /* Duel_RunScene pops the actual caller. Story duels may have been
+     * requested directly by the dorm script, without a map transition. */
+    if (pc_current_scene()() != 0)
+        abort();
+    SceneStep target = pc_current_scene();
+    if (puzzle ? target != Ov010_RunPuzzleScene :
+        !((pc_scene_mode() == 4 && target == Ov011_RunMapScene) ||
+          (pc_scene_mode() == 6 && target == Ov012_RunRoomScene)))
         abort();
     overlay_step = NULL;
     pc_reset_duel_scene();
