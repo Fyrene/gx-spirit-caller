@@ -68,7 +68,8 @@ static void blend(char *dst, u32 ink) {
     u32 result = ink | (old & (mask ^ 0x88888888));
     memcpy(dst, &result, 4);
 }
-static void draw_rows(TextState *t, const u8 *src, char *tiles, int x, int y, int size, int outline) {
+enum Ink { NORMAL, OUTLINE, SHADOW };
+static void draw_rows(TextState *t, const u8 *src, char *tiles, int x, int y, int size, enum Ink ink) {
     unsigned step = size / 2, shift = (x & 7) * 4;
     if (x < 0 || y < 0 || y + size > (int)t->height * 8)
         abort();
@@ -76,9 +77,11 @@ static void draw_rows(TextState *t, const u8 *src, char *tiles, int x, int y, in
         uint64_t data = 0;
         memcpy(&data, src, step);
         u32 a = data, b = data >> 32;
-        if (outline) {
+        if (ink != NORMAL) {
             a = pixels(a);
             b = pixels(b);
+        }
+        if (ink == OUTLINE) {
             b |= (a >> 28) | (a >> 24) | (b << 4) | (b << 8);
             a |= (a << 4) | (a << 8);
         }
@@ -96,13 +99,23 @@ static void draw_rows(TextState *t, const u8 *src, char *tiles, int x, int y, in
     }
 }
 void Text_DrawGlyph(TextState *t, int code, char *out, int x, int y, int size) {
-    draw_rows(t, glyph(code, size), out, x, y, size, 0);
+    draw_rows(t, glyph(code, size), out, x, y, size, NORMAL);
 }
 void func_02003c68(TextState *t, int code, char *out, int x, int y, int size) {
-    draw_rows(t, glyph(code, size), out, x, y, size, 1);
+    draw_rows(t, glyph(code, size), out, x, y, size, OUTLINE);
 }
 void Text_Draw(TextState *t, char *str, char *tiles, int x, int y, int size) {
     Text_Layout(t, str, tiles, x, y, size, Text_DrawGlyph);
+}
+/* 02003b18 uses 02002200: one-bit ink without outline expansion. */
+static void draw_shadow(TextState *t, int code, char *out, int x, int y, int size) {
+    draw_rows(t, glyph(code, size), out, x, y, size, SHADOW);
+}
+void Text_DrawWithDropShadow(TextState *t, char *text, unsigned char *tiles, int x, int y, int size) {
+    Text_SetPadding(t, 0, 0);
+    Text_Layout(t, text, (char *)tiles, x + 1, y + 1, size, draw_shadow);
+    Text_SetPadding(t, 1, 1);
+    Text_Layout(t, text, (char *)tiles, x, y, size, Text_DrawGlyph);
 }
 void Text_DrawWithOutline(TextState *a0, char *a1, char *a2, int a3, int a4, int a5) {
     Text_SetPadding(a0, 2, 2);

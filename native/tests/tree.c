@@ -12,7 +12,7 @@
 static char *label(int id, int *first, int *second) {
     *first = id;
     *second = NO_ICON;
-    return "row";
+    return id == 4 ? "A long subject that should not fit on a single row of the display" : "row";
 }
 
 static int advances;
@@ -20,7 +20,8 @@ static int scrolled(void) { return ++advances; }
 
 static int icons(TreeList *list, int bg) {
     static const unsigned char records[] = {2,0,3,0,7,0, 4,0,5,0,8,0};
-    const PcCellParts cells[] = {{records, 2}};
+    PcCellParts cells[MAIL_CAPACITY + 1];
+    for (int i = 0; i <= MAIL_CAPACITY; i++) cells[i] = (PcCellParts){records, 2};
     SpriteManager manager;
     Sprite sprites[3] = {0};
     Sprite *out = sprites;
@@ -40,6 +41,19 @@ static int icons(TreeList *list, int bg) {
     CHECK(Ov005_UpdateTreeList(list, 5, &manager, &out));
     CHECK(out == sprites + 1 && !list->spriteCount && list->y == 48 && advances == 1);
     CHECK(!Ov005_UpdateTreeList(list, 1, &manager, &out) && advances == 1);
+    Ov005_DrawTreeList(list);
+    CHECK(Ov005_GetItemInRow(list, 0) == 4 && list->rowAreas[0].id == 4);
+    CHECK(list->rows[3].drawnY == 48 && list->icons[0].icon == 4);
+    unsigned char *row = list->tiles[0] + 6 * 32 * list->width;
+    unsigned char copy[20 * 32 * 2] = {0};
+    CHECK(memcmp(copy, row, sizeof copy));
+    memcpy(copy, row, sizeof copy);
+    Ov005_DrawTreeList(list);
+    CHECK(!memcmp(copy, row, sizeof copy));
+    CHECK(func_0207f138(&manager, 0, 2, bg % 2));
+    out = sprites;
+    CHECK(!Ov005_UpdateTreeList(list, 1, &manager, &out));
+    CHECK(out == sprites + 2 && sprites[0].attr01 == 0x000b0013 && sprites[1].attr2 == 8);
     return 0;
 }
 
@@ -73,6 +87,9 @@ static int pages(Tree *tree) {
 
 int main(int argc, char **argv) {
     CHECK(argc == 2 && card_open_eur(argv[1]));
+    gSave.language = 2;
+    Text_SetLanguage(gSave.language);
+    Text_LoadHalfWidthFonts(1 << 3);
     Tree *tree = &gOv005_Tree;
     int before = duel_live_bytes(0);
     for (int count = 0; count <= MAIL_CAPACITY; count++) {
@@ -126,5 +143,6 @@ int main(int argc, char **argv) {
         CHECK(duel_live_bytes(0) == before);
     }
     Ov005_ClearTree(tree);
+    Text_FreeFonts();
     return 0;
 }

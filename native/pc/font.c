@@ -144,6 +144,11 @@ static void Text_SkipGlyph(TextState *state, int code, char *tiles, int x, int y
     (void)size;
 }
 
+char *Text_GetRest(TextState *t) { return t->rest; }
+void Text_Measure(TextState *t, char *text, int x, int y, int size) {
+    Text_Layout(t, text, NULL, x, y, size, Text_SkipGlyph);
+}
+
 int Text_GetWidth(char *text, int size) {
     TextState state;
     Text_InitArea(&state, 128, 2);
