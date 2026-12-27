@@ -53,13 +53,8 @@ main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
 main	0x0202c4b4	MonsterPicture_FreeIndex	1	original	member	member
 main	0x0202c4e8	MonsterPicture_LoadIndex	1	original	conversion	conversion
 main	0x0202c490	MonsterPicture_SetWork	2	parameters	target-or-count	target-or-count
-main	0x0207ed94	NNS_G2dApplyOamManagerToHW	2	parameters	void-owner	void-owner
-main	0x0207ef90	NNS_G2dEntryOamManagerAffine	2	parameters	prototype	prototype
-main	0x0207f05c	NNS_G2dEntryOamManagerOam	2	parameters	prototype	prototype
 main	0x0207f294	NNS_G2dGetNewOamManagerInstance	1	original	type	identifier
-main	0x0207ec28	NNS_G2dGetOamManagerOamCapacity	-	-	ambiguous	ambiguous
 main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
-main	0x0207ec68	NNS_G2dResetOamManagerBuffer	2	parameters	void-owner	void-owner
 main	0x0208232c	NNS_G3dGlbInit	1	original	identifier	identifier
 main	0x020852cc	NNS_G3dInit	1	original	target-or-count	target-or-count
 main	0x0207e0a8	NNS_GfdResetFrmTexVramState	1	original	member	member

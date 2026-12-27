@@ -1064,3 +1064,9 @@ storage only. No added row in the fixed 1627-function population.
 ### New day
 
 - calendar: review-calendar compared 1,920 whole snapshots plus the next RNG result on each target against the frozen EUR body (from TimerEntry onwards). Both sides run the real inventory, day, mailbox and calendar functions. The test varies weekday, day saturation, sales count and neighboring bits, rest timers, delivery states and event thresholds. Independent checks cover all 80 mail flags, the sales word and day saturation. This isolates the StartNewDay layout adaptations, not the correctness of every shared callee.
+
+### OAM transfers and resets
+
+- oam-transfer: review-oam previously failed at byte 8 (00 vs c0) after shrinking the sprite list on both platforms. EUR ARM 0207ec70 and 0207ed9c select the mode at +20. Reset writes 192 at 0207ed04/18/5c. Whole transfer clears 32-bit words, separate mode only the first attribute. The affine upload loop uses the reserved end at 0207eeec. The native pending arrays now start at halfword c0, distinguish these transfers and retain matrix words across separate resets. Invalid ranges have zero capacity.
+- 50 full bank comparisons plus resets per target including empty, full, shrinking, nonzero start, signed matrices, zero matrix capacity and overflow. The three initialization/provider rows remain open because reservation IDs, overlap detection and the third software bank are outside these tests. Visible sprite counts remain host-managed.
+- pc-check, activation, real resources and replay passed Linux/Wine. p2045/46 against saved EUR captures still give 1193/1195 and 6091/8057 exact screen pairs and 1850/1880 combat states. Same state logs and first combat discrepancy at 6972. This corrects buffer contents without claiming a visible gain.

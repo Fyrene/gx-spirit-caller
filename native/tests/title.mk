@@ -529,3 +529,9 @@ review-calendar: $(OUT)/host/review-calendar $(OUT)/win64/review-calendar.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-calendar.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-calendar
+$(eval $(call review_trace,oam))
+.PHONY: review-oam
+review-oam: $(OUT)/host/review-oam $(OUT)/win64/review-oam.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-oam.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-oam

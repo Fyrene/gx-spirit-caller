@@ -11,19 +11,26 @@ _Static_assert(sizeof(SpriteManager)==28 && sizeof(Sprite)==8,"OAM ABI");
 int host_obj_shown[2],host_obj_queued[2];
 static Sprite pending[2][128];
 void NNS_G2dInitOamManagerModule(void) {
-    memset(pending,0,sizeof pending);
+    /* EUR initializes every halfword before either transfer mode runs. */
+    for (unsigned s=0;s<2;s++)
+        for (unsigned i=0;i<128;i++)
+            pending[s][i]=(Sprite){0x00c000c0,0xc0,0xc0};
     memset(host_obj_queued,0,sizeof host_obj_queued);
     memset(host_obj_shown,0,sizeof host_obj_shown);
 }
 int NNS_G2dGetNewOamManagerInstance(void *mem,u16 first,u16 count,u16 af,u16 ac,int screen) {
     if ((unsigned)screen>=2 || !count || first+count>128 || af+ac>32) return 0;
+    if (!ac) af=32;
     SpriteManager *m=mem;
     *m=(SpriteManager){.screen=screen,.first=first,.next=first,.last=first+count-1,
-        .firstAffine=af,.nextAffine=af,.lastAffine=af+ac-1};
+        .firstAffine=af,.nextAffine=af,.lastAffine=ac ? af+ac-1 : 0};
     return 1;
 }
 int func_0207f138(SpriteManager *m,u16 first,u16 count,int screen) {
-    return NNS_G2dGetNewOamManagerInstance(m,first,count,0,32,screen);
+    if (!NNS_G2dGetNewOamManagerInstance(m,first,count,first>>2,count>>2,screen))
+        return 0;
+    m->copyWhole=1;
+    return 1;
 }
 #ifdef GX_DIRECT
 int NNS_G2dGetOamManagerOamCapacity(void *manager) {
@@ -31,6 +38,7 @@ int NNS_G2dGetOamManagerOamCapacity(void *manager) {
 #else
 int NNS_G2dGetOamManagerOamCapacity(SpriteManager *m) {
 #endif
+    if (m->first>m->last || m->next>m->last+1) return 0;
     return m->last + 1 - m->next;
 }
 int NNS_G2dEntryOamManagerOam(void *mem,const void *data,int count) {
@@ -58,16 +66,25 @@ void NNS_G2dApplyOamManagerToHW(void *mem) {
     host_obj_queued[s]=0;
     host_obj_shown[s]=m->next;
     unsigned char *dest=host_oam+s*1024;
-    for (unsigned i=m->first;i<=m->last;i++) {
-        Sprite *entry=&pending[s][i];
-        if (i>=m->next) entry->attr01=0x200;
-        memcpy(dest+i*8,entry,6);
+    if (m->copyWhole) {
+        memcpy(dest+m->first*8,&pending[s][m->first],(m->last-m->first+1)*8);
+        return;
     }
-    for (int i=4*m->firstAffine;i<4*m->nextAffine;i++)
+    /* The duel transfers attributes and affine slots separately. Transfer
+     * the reserved range, including matrices retained across frames. */
+    for (unsigned i=m->first;i<=m->last;i++)
+        memcpy(dest+i*8,&pending[s][i],6);
+    for (unsigned i=4u*m->firstAffine;i<4u*(m->lastAffine+1);i++)
         memcpy(dest+i*8+6,&pending[s][i].affine,2);
 }
 void NNS_G2dResetOamManagerBuffer(void *mem) {
     SpriteManager *m=mem;
+    for (unsigned i=m->first;i<=m->last;i++) {
+        Sprite *entry=&pending[m->screen][i];
+        /* Fill32(0xc0) in whole mode. Otherwise clear only attribute 0. */
+        if (m->copyWhole) *entry=(Sprite){0xc0,0xc0,0};
+        else entry->attr01=(entry->attr01 & 0xffff0000u) | 0xc0;
+    }
     m->next=m->first;
     m->nextAffine=m->firstAffine;
 }
