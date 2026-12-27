@@ -791,11 +791,6 @@ overlay002	0x02291810	func_ov002_02291810	2	unused	member	member
 overlay002	0x022930ec	func_ov002_022930ec	3	unused+trigger-pointer	unused	unused
 overlay002	0x02293418	func_ov002_02293418	1	original	conversion	other-error
 overlay002	0x02297158	func_ov002_02297158	4	duel-word	member	member
-overlay002	0x022979bc	func_ov002_022979bc	15	row-address	equal	site-or-order
-overlay002	0x02297b34	func_ov002_02297b34	1	original	identifier	identifier
-overlay002	0x02297c3c	func_ov002_02297c3c	1	original	conversion	conversion
-overlay002	0x02297c80	func_ov002_02297c80	1	original	conversion	conversion
-overlay002	0x02297d08	func_ov002_02297d08	2	parameters	member	member
 overlay002	0x02297d68	func_ov002_02297d68	1	original	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
 overlay002	0x02299a98	func_ov002_02299a98	1	original	identifier	identifier

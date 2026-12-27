@@ -464,3 +464,9 @@ review-summon_rows: $(OUT)/host/review-summon_rows $(OUT)/win64/review-summon_ro
 	$<
 	$(WINE) $(OUT)/win64/review-summon_rows.exe
 review-tests: review-summon_rows
+$(eval $(call review_trace,ai_rows))
+.PHONY: review-ai_rows
+review-ai_rows: $(OUT)/host/review-ai_rows $(OUT)/win64/review-ai_rows.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-ai_rows.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-ai_rows

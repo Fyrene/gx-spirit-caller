@@ -1022,3 +1022,7 @@ storage only. No added row in the fixed 1627-function population.
 ### Pass 15, player row addresses
 
 `--row-addresses` tests six byte-base lifts, including two fusion material selectors. Keep EUR pointer arithmetic and calls, remove narrowing through 32-bit integers, preserve unsigned ring comparisons. Six positive and 18 negative controls. Candidate compilation took 8.8 s (3 workers). Five equal pairs, bringing both-target builds to 251 with 131 identical and 120 divergent. The 022979bc COFF object uses different registers and instruction lengths. Its three shifted REL32 sites still target the duel, hand count and CountInHand, but the object is not identical. Retain the difference in the machine ledger.
+
+### AI row traversal
+
+- ai-rows: EUR ARM 02297b44 loads one word at 022d016c+cec, matching turnPlayer at +1cec despite the reconstructed void pointer. 02297b88/7c68/7d50 compare 67/185/276 rows. check_frame_bindings verified card IDs, targets and relocations including the 4+5 short tables. review-ai_rows tests all stop positions and misses on both sides, 129 monster candidates among 276, phase resumption and a nonzero adjacent turn counter. Test-only probes record exact addresses and arguments at the decision boundary. 810 routes plus 12,288 field checks per Linux/Wine target. All 1,024 back-row flag/activity combinations per side, adjacent hand thresholds and each front position support the byte-to-player base change at 022979bc. Retain the COFF mismatch in the machine ledger. No claim about AI decisions inside captured callees.
