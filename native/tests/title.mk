@@ -413,3 +413,15 @@ review-reuse: $(OUT)/host/review-reuse $(OUT)/win64/review-reuse.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-reuse.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-reuse
+
+review_stat_inputs := tests/review_ai_stats.c tests/review_stats_eur.c tests/review_stats_scan.c
+review_stat_deps := $(OV)/func_ov002_02283bc8.c $(addprefix $(OV)/func_ov002_,0227aee0.c 0227af30.c 02280a1c.c 02283908.c)
+$(OUT)/host/review-ai_stats: $(review_stat_inputs) $(review_stat_deps) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(review_stat_inputs) $(OUT)/host/libgxpc.a -lm -o $@
+$(OUT)/win64/review-ai_stats.exe: $(review_stat_inputs) $(review_stat_deps) $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(review_stat_inputs) $(OUT)/win64/libgxpc.a -lm -o $@
+.PHONY: review-ai_stats
+review-ai_stats: $(OUT)/host/review-ai_stats $(OUT)/win64/review-ai_stats.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-ai_stats.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-ai_stats

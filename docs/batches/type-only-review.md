@@ -887,3 +887,20 @@ strict compilation and stay open.
   704 removals without check and 608 with check. These are native
   differential tests. The two original substitution failures remain
   in eur-machine.tsv because the adapter changes the target.
+
+### AI attack stat readers
+
+- ai-bank: review-ai_stats compiles five original EUR functions with
+  renamed entries and a typed output bridge. The normal game build is
+  independent of these sources. Compare 512 full 484-byte banks with
+  distinct occupied and untouched slots, hidden and revealed cards,
+  life 999/1000, both viewpoints and active-bit restoration. The ROM
+  at 022838cc calls 0227b090 and steps by 20 and 44 bytes. The cached
+  maximum reads 022cd524+40, equivalent to 022cd538+20. Verify 12288
+  scan pairs (cached and live), 2048 pairs of maxima and 19200
+  source/target predicates including level 3/4 and defense 1999/2000
+  on Linux and Wine. ARM 0227b0fc extracts 13 bits and 0227b144
+  loads the signed attack at +20. The live scan uses the original
+  cached scan for one mode and a separate maximum over eligible
+  records for the other. The underlying stat and restriction providers
+  are shared. This does not establish a complete AI turn on DS.
