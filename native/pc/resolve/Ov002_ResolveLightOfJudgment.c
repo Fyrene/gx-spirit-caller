@@ -1,49 +1,42 @@
-#include "game/ov002_duel.h"
-
-typedef struct { unsigned short bit0:1; unsigned short rest:15; } Bits;
-typedef struct { unsigned short id; Bits flags; } Self;
-typedef struct { char pad[0x5a8]; int state; } State;
-extern State data_ov002_022ce288;
+#include "list_owner.h"
+#include "effects/effects.h"
+#include "links/trigger_actions.h"
+#include "request/request.h"
 
 extern int data_ov002_022cd744[];
-extern int Ov002_CountFittingSlots(void *self);
-extern void Ov002_QueueSetHandOpen(int self_thing, int arg1);
-extern void func_ov002_021ae400(int a, int b);
-extern int pc_request_reference(int (*)(int, int, int));
-extern void Ov002_SendHandCardToGrave(int, void *, int);
-extern int Ov002_SendSlotToGrave(void *a, int b, int c);
-extern int func_ov002_0222ca78(int a, int b, int c);
-extern void func_ov002_022592ec(int arg0);
+extern void Ov002_QueueSetHandOpen(int player, int open);
+extern void func_ov002_021ae400(int player, int message);
+extern int func_ov002_0222ca78(int player, int area, int index);
+extern void func_ov002_022592ec(int reference);
 extern int Ov002_IsTargetPicked(void);
-extern void Ov002_AiPickTarget(int a, int b, int (*c)(int,int,int));
 
-int Ov002_ResolveLightOfJudgment(Self *self) {
-    switch (data_ov002_022ce288.state) {
+int Ov002_ResolveLightOfJudgment(PcTrigger *self) {
+    switch (data_ov002_022ce288.result) {
     case 0x80:
-        if (data_ov002_022cf16c.players[(1 - self->flags.bit0) & 1].handCount == 0) {
+        if (data_ov002_022cf16c.players[(1 - self->side) & 1].handCount == 0) {
             if (Ov002_CountFittingSlots(self) == 0) return 0;
         }
-        Ov002_QueueSetHandOpen(1 - self->flags.bit0, 1);
+        Ov002_QueueSetHandOpen(1 - self->side, 1);
         return 0x7f;
     case 0x7f:
-        if (data_ov002_022cd744[self->flags.bit0] == 1) {
-            Ov002_AiPickTarget(self->flags.bit0, self->id, func_ov002_0222ca78);
+        if (data_ov002_022cd744[self->side] == 1) {
+            Ov002_AiPickTarget(self->side, self->id, func_ov002_0222ca78);
         } else {
-            func_ov002_021ae400(self->flags.bit0, 0x3a);
+            func_ov002_021ae400(self->side, 0x3a);
             func_ov002_022592ec(pc_request_reference(func_ov002_0222ca78));
         }
         return 0x7e;
     case 0x7e:
         if (Ov002_IsTargetPicked() != 0) {
             if (data_ov002_022cf16c.selectedArea == 0xb) {
-                Ov002_SendHandCardToGrave(1 - self->flags.bit0,
-                    &data_ov002_022cf16c.players[(1 - self->flags.bit0) & 1].hand[data_ov002_022cf16c.selectedIndex], 1);
+                Ov002_SendHandCardToGrave(1 - self->side,
+                    &data_ov002_022cf16c.players[(1 - self->side) & 1].hand[data_ov002_022cf16c.selectedIndex], 1);
             } else {
                 Ov002_SendSlotToGrave(self,
                                       data_ov002_022cf16c.selectedPlayer,
                                       data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex);
             }
-            Ov002_QueueSetHandOpen(1 - self->flags.bit0, 0);
+            Ov002_QueueSetHandOpen(1 - self->side, 0);
             return 0;
         }
         return 0x7f;

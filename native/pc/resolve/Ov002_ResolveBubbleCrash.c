@@ -1,69 +1,59 @@
-#include "../../../src/overlay002/ov002_core.h"
+#include "list_owner.h"
+#include "effects/effects.h"
+#include "links/trigger_actions.h"
+#include "request/request.h"
+#include "duel_commands.h"
 
-typedef unsigned short u16;
+extern int Ov002_CountFieldCardsIncludingBattle(int player);
+extern int Ov002_FindInHand(unsigned player, unsigned copy);
 
-struct S02223244 { u16 b0 : 1; u16 f1 : 5; };
-
-extern int  Ov002_CountFieldCardsIncludingBattle(int player);
-extern int Ov002_CountSlotsWhere(void *self, int (*fn)());
-extern void func_ov002_0226b094(int arg0, int arg1);
-extern void func_ov002_0226b034(int arg0, int arg1, int arg2);
-extern int  Ov002_FindInHand(unsigned int bit, unsigned int field9);
-extern void Ov002_SendHandCardToGrave(int, void *, int);
-extern int  Ov002_SendSlotToGrave(void *a, int b, int c);
-extern int func_ov002_021f2ca8(void *self, int player, int idx);
-extern char data_ov002_022d0e6c[];
-
-int Ov002_ResolveBubbleCrash(struct Ov002Self *self) {
-    int state = CE288->f_5a8;
-    int player = CE288->f_5ac;
+int Ov002_ResolveBubbleCrash(PcTrigger *self) {
+    int state = data_ov002_022ce288.result;
+    int player = data_ov002_022ce288.target;
 
     switch (state) {
     case 0x80:
-        CE288->f_5ac = D016C->f_cec;
+        data_ov002_022ce288.target = data_ov002_022cf16c.turnPlayer;
         func_ov002_021e2b3c();
         return 0x7f;
 
     case 0x7f: {
-        unsigned int row = *(unsigned int *)(data_ov002_022cf178 + (player & 1) * 0x868);
+        unsigned int row = data_ov002_022cf16c.players[player & 1].handCount;
         unsigned int total = row + Ov002_CountFieldCardsIncludingBattle(player);
         if (total <= 5) return 0x78;
         if (row == 0) {
-            if (Ov002_CountSlotsWhere(self, func_ov002_021f2ca8) == 0) return 0x78;
+            if (Ov002_CountSlotsWhere(self, fit_func_ov002_021f2ca8) == 0) return 0x78;
         }
-        func_ov002_0226b094(player, self->f0);
+        func_ov002_0226b094(player, self->id);
         return 0x7e;
     }
 
     case 0x7e: {
-        unsigned int row = *(unsigned int *)(data_ov002_022cf178 + (player & 1) * 0x868);
+        unsigned int row = data_ov002_022cf16c.players[player & 1].handCount;
         unsigned int total = row + Ov002_CountFieldCardsIncludingBattle(player);
         if (total <= 5) return 0x78;
         if (row == 0) {
-            if (Ov002_CountSlotsWhere(self, func_ov002_021f2ca8) == 0) return 0x78;
+            if (Ov002_CountSlotsWhere(self, fit_func_ov002_021f2ca8) == 0) return 0x78;
         }
-        {
-            struct S02223244 *s2 = (struct S02223244 *)((char *)self + 2);
-            func_ov002_0226b034(player, self->f0, (u16)((unsigned char)s2->b0 | ((unsigned char)s2->f1 << 8)));
-        }
+        func_ov002_0226b034(player, self->id, self->side | (self->slot << 8));
         return 0x7d;
     }
 
     case 0x7d: {
-        int val = Ov002_FindInHand(player, *(u16 *)(data_ov002_022d0e6c + 0xb2));
+        int val = Ov002_FindInHand(player, data_ov002_022cf16c.replyValues[1]);
         if (val >= 0) {
-            int *row = (int *)(data_ov002_022cf16c + (player & 1) * 0x868 + 0x120);
+            Ov002CardWord *row = data_ov002_022cf16c.players[player & 1].hand;
             Ov002_SendHandCardToGrave(player, row + val, 0);
         } else {
-            int byte = (*(u16 *)(data_ov002_022d0e6c + 0xb0) >> 8) & 0xff;
+            int byte = (data_ov002_022cf16c.replyValues[0] >> 8) & 0xff;
             Ov002_SendSlotToGrave(self, player, byte);
         }
         return 0x7e;
     }
 
     case 0x78:
-        if (player == D016C->f_cec) {
-            CE288->f_5ac = player ^ 1;
+        if (player == data_ov002_022cf16c.turnPlayer) {
+            data_ov002_022ce288.target = player ^ 1;
             return 0x7f;
         }
         func_ov002_021e2c5c();

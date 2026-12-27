@@ -248,3 +248,10 @@ observe_life := data_ov002_022ce950 gOv002_Battle data_ov002_022cd73c func_ov002
 $(eval $(call review_target,life,cards))
 $(OUT)/host/review-life $(OUT)/win64/review-life.exe: ../src/overlay002/Ov002_DealEffectDamage.c
 review-supercharge: review-life
+
+$(eval $(call review_trace,limits))
+.PHONY: review-limits
+review-supercharge: review-limits
+review-limits: $(OUT)/host/review-limits $(OUT)/win64/review-limits.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-limits.exe)" "Z:$(abspath $(ROM))"

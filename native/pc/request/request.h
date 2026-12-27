@@ -2,6 +2,8 @@
 #include "pick/target.h"
 #include "game/ov002_duel.h"
 
+void func_ov002_0226b094(int player, int card);
+void func_ov002_0226b034(int player, int card, int source);
 int func_ov002_0226a928(void);
 int func_ov002_0226b400(int, int, int);
 int func_ov002_0226b73c(int, int, int, int);

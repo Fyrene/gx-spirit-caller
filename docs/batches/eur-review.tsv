@@ -328,7 +328,7 @@ Ov002_ResolveAncientGearFactory	overlay002	src/overlay002/Ov002_ResolveAncientGe
 Ov002_ResolveAncientGearFist	overlay002	src/overlay002/Ov002_ResolveAncientGearFist.c	native/pc/resolve/Ov002_ResolveAncientGearFist.c	other	layout-or-index	unproven	pending
 Ov002_ResolveBeastSoulSwap	overlay002	src/overlay002/Ov002_ResolveBeastSoulSwap.c	native/pc/resolve/Ov002_ResolveBeastSoulSwap.c	other	native-adapter	unproven	pending
 Ov002_ResolveBlastHeldByATribute	overlay002	src/overlay002/Ov002_ResolveBlastHeldByATribute.c	native/pc/links/destroy.c	reviewed	layout-or-index	justified	filters
-Ov002_ResolveBubbleCrash	overlay002	src/overlay002/Ov002_ResolveBubbleCrash.c	native/pc/resolve/Ov002_ResolveBubbleCrash.c	reviewed	layout-or-index	unproven	pending
+Ov002_ResolveBubbleCrash	overlay002	src/overlay002/Ov002_ResolveBubbleCrash.c	native/pc/resolve/Ov002_ResolveBubbleCrash.c	reviewed	layout-or-index	justified	limits
 Ov002_ResolveBurstStreamOfDestruction	overlay002	src/overlay002/Ov002_ResolveBurstStreamOfDestruction.c	native/pc/resolve/Ov002_ResolveBurstStreamOfDestruction.c	other	layout-or-index	unproven	pending
 Ov002_ResolveChosenOne	overlay002	src/overlay002/Ov002_ResolveChosenOne.c	native/pc/resolve/Ov002_ResolveChosenOne.c	other	native-adapter	unproven	pending
 Ov002_ResolveChthonianBlast	overlay002	src/overlay002/Ov002_ResolveChthonianBlast.c	native/pc/resolve/Ov002_ResolveChthonianBlast.c	other	layout-or-index	unproven	pending
@@ -358,7 +358,7 @@ Ov002_ResolveInstantFusion	overlay002	src/overlay002/Ov002_ResolveInstantFusion.
 Ov002_ResolveJudgmentOfAnubis	overlay002	src/overlay002/Ov002_ResolveJudgmentOfAnubis.c	native/pc/resolve/Ov002_ResolveJudgmentOfAnubis.c	other	layout-or-index	unproven	pending
 Ov002_ResolveLastWill	overlay002	src/overlay002/Ov002_ResolveLastWill.c	native/pc/resolve/Ov002_ResolveLastWill.c	other	layout-or-index	unproven	pending
 Ov002_ResolveLevelConversionLab	overlay002	src/overlay002/Ov002_ResolveLevelConversionLab.c	native/pc/resolve/Ov002_ResolveLevelConversionLab.c	unproven	native-adapter	justified	filters
-Ov002_ResolveLightOfJudgment	overlay002	src/overlay002/Ov002_ResolveLightOfJudgment.c	native/pc/resolve/Ov002_ResolveLightOfJudgment.c	unproven	native-adapter	unproven	pending
+Ov002_ResolveLightOfJudgment	overlay002	src/overlay002/Ov002_ResolveLightOfJudgment.c	native/pc/resolve/Ov002_ResolveLightOfJudgment.c	unproven	native-adapter	justified	limits
 Ov002_ResolveLightenTheLoad	overlay002	src/overlay002/Ov002_ResolveLightenTheLoad.c	native/pc/resolve/Ov002_ResolveLightenTheLoad.c	unproven	native-adapter	justified	filters
 Ov002_ResolveMagicalDimension	overlay002	src/overlay002/Ov002_ResolveMagicalDimension.c	native/pc/resolve/Ov002_ResolveMagicalDimension.c	other	native-adapter	unproven	pending
 Ov002_ResolveMagicalHats	overlay002	src/overlay002/Ov002_ResolveMagicalHats.c	native/pc/resolve/Ov002_ResolveMagicalHats.c	reviewed	calls	unproven	pending
@@ -1170,7 +1170,7 @@ func_ov002_0221292c	overlay002	src/overlay002/func_ov002_0221292c.c	native/pc/li
 func_ov002_02212954	overlay002	src/overlay002/func_ov002_02212954.c	native/pc/resolve/func_ov002_02212954.c	unproven	native-adapter	unproven	pending
 func_ov002_02212c64	overlay002	src/overlay002/func_ov002_02212c64.c	native/pc/links/send_top.c	reviewed	layout-or-index	justified	filters
 func_ov002_0221365c	overlay002	src/overlay002/func_ov002_0221365c.c	native/pc/resolve/func_ov002_0221365c.c	other	native-adapter	unproven	pending
-func_ov002_022140cc	overlay002	src/overlay002/func_ov002_022140cc.c	native/pc/resolve/func_ov002_022140cc.c	unproven	layout-or-index	unproven	pending
+func_ov002_022140cc	overlay002	src/overlay002/func_ov002_022140cc.c	native/pc/resolve/func_ov002_022140cc.c	unproven	layout-or-index	justified	limits
 func_ov002_022153bc	overlay002	src/overlay002/func_ov002_022153bc.c	native/pc/resolve/func_ov002_022153bc.c	other	native-adapter	unproven	pending
 func_ov002_022157e4	overlay002	src/overlay002/func_ov002_022157e4.c	native/pc/links/trigger_actions.c	other	layout-or-index	justified	filters
 func_ov002_02216004	overlay002	src/overlay002/func_ov002_02216004.c	native/pc/trial/func_ov002_02216004.c	other	layout-or-index	unproven	pending

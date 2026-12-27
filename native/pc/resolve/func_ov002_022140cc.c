@@ -1,31 +1,21 @@
-typedef unsigned char u8;
-typedef unsigned short u16;
-struct Node { u16 id; u16 side:1; u16 slot:5; u16 rest:10; u16 pad:2; u16 skip:1; };
-struct Row { unsigned id:13; unsigned rest:19; };
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf1a4[];
-extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+#include "links/trigger_actions.h"
+#include "effects/effects.h"
+
 extern int Ov002_FindFreeSpellZone(int self);
-extern int Ov002_SendSlotToGrave(void *a, int b, int c);
-extern int func_ov002_021ded54(void *arg0, int arg1, int arg2, int arg3,
-			       int arg4);
 extern void Ov002_QueueSetSlotFlag(int arg0, int arg1, int arg2, int arg3);
 extern void Ov002_QueueLinkSlots(int, unsigned short, unsigned short, int);
-int func_ov002_022140cc(struct Node *self) {
+int func_ov002_022140cc(PcTrigger *self) {
     int packed;
     int player, idx, target, other;
-    int sideOff, slotOff;
-    if (self->skip) return 0;
+    const Ov002Slot *source;
+    if (self->flag2) return 0;
     if (Ov002_IsTargetStillThere(self, 0, &packed)) {
         player = (u8)packed;
         idx = (u8)((u16)packed >> 8);
         if (func_ov002_0225764c(self, player, idx)) {
             target = Ov002_FindFreeSpellZone(self->side);
-            sideOff = (self->side & 1) * 0x868;
-            slotOff = self->slot * 20;
-            if (((struct Row *)(data_ov002_022cf16c + sideOff + slotOff + 0x30))->id &&
-                *(u16 *)(data_ov002_022cf1a4 + sideOff + slotOff) && target >= 0) {
+            source = &data_ov002_022cf16c.players[self->side].slots[self->slot];
+            if (source->card.id && source->active && target >= 0) {
                 other = 1 - player;
                 func_ov002_021ded54(self, player, idx, other, target);
                 if (self->id == 0x15d8) {

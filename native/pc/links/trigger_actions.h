@@ -18,6 +18,8 @@ int Ov002_ResolveFeatherShot(PcTrigger *);
 int func_ov002_0221af10(PcTrigger *);
 int func_ov002_02227ce8(void *);
 u32 pc_move_trigger_slots(PcTrigger *, u32, int, int);
+int func_ov002_021ded54(PcTrigger *, int, int, int, int);
+int Ov002_SendSlotToGrave(PcTrigger *, int, int);
 int Ov002_TributeSlot(PcTrigger *, int, int);
 void func_ov002_021deb28(int, int);
 u32 Ov002_DestroySlots(PcTrigger *, u32);

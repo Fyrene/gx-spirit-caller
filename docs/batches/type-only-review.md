@@ -485,3 +485,24 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   calls per target agreed in order, identity and return value. The EUR
   ROM confirms each table address, not the runtime result. The checker
   rejects res1884. Coverage alone never changes a ledger status.
+
+### Typed slot departures
+
+- limits: six consumers now use the same declaration as the return_slots
+  provider. Typed trigger fields replace private bitfield views. The
+  presence check already returns the packed target in Merciless Crossout.
+  The selection callbacks use the existing typed fit adapter. Light of
+  Judgment now takes the shared hand and slot declarations.
+- GCC shift trap stopped at Spatial Collapse line 53 with the former
+  signed shift. Its 1056 ordinary cases agreed even before the fix.
+  Typed side/slot packing passed with traps enabled, including 484
+  selections. The first isolated harness lacked the card table. The
+  departure assertion initially omitted bit 6 of the EUR grave command
+  (QueueSlotDeparture, case 14). Both are fixed in the test. 120 cases
+  cover hand/field replies, stale copies and blocked transfers.
+- Three functions belong to the initial ledger. The other three,
+  including Spatial Collapse, are outside it. Both production archives
+  passed review-limits and regression suites. res1891 matched res1888
+  in all 1586 traced calls on both targets. p1894 and p1895 matched
+  previous logs. Exact pairs 1193/1195 and 6091/8057, combat states
+  1850/1880, first divergence still at 6972.
