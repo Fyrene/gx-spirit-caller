@@ -248,7 +248,7 @@ overlay002	0x02205188	Ov002_CanActivateCardOfSanctity	outside	-
 overlay002	0x02209940	Ov002_CanActivateDivineWrath	outside	-
 overlay002	0x02203eb4	Ov002_CanActivateDramaticRescue	compile/compile	original
 overlay002	0x02257b48	Ov002_CanActivateEffect	outside	-
-overlay002	0x0220d094	Ov002_CanActivateMausoleumOfTheEmperor	compile/compile	original
+overlay002	0x0220d094	Ov002_CanActivateMausoleumOfTheEmperor	equal/equal	dead-local
 overlay002	0x0220cf40	Ov002_CanActivateSupercharge	outside	-
 overlay002	0x02204380	Ov002_CanActivateTheDragonsBead	compile/compile	original
 overlay002	0x02205080	Ov002_CanActivateToonDefense	compile/compile	original
@@ -259,7 +259,7 @@ overlay002	0x0225ada4	Ov002_ChooseAttacker	compile/compile	original
 overlay002	0x02244160	Ov002_ChooseBubbleShuffle	compile/compile	original
 overlay002	0x022432b4	Ov002_ChooseFormationUnion	compile/compile	original
 overlay002	0x02242450	Ov002_ChooseGroundCollapse	compile/compile	original
-overlay002	0x022439b4	Ov002_ChooseSwordOfTheSoulEater	compile/compile	original
+overlay002	0x022439b4	Ov002_ChooseSwordOfTheSoulEater	equal/equal	dead-local
 overlay002	0x022411a4	Ov002_ChooseTailorOfTheFickle	compile/compile	original
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	compile/compile	original
 overlay002	0x021cf85c	Ov002_CommandCardActivation	compile/compile	original
@@ -336,11 +336,11 @@ overlay002	0x02234bc0	Ov002_ResolveClayCharge	compile/compile	original
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	compile/compile	original
 overlay002	0x022392e4	Ov002_ResolveCommonSoul	equal/equal	slot-pointer+request-id
 overlay002	0x022335d8	Ov002_ResolveConscription	compile/compile	original
-overlay002	0x02217d5c	Ov002_ResolveCyberJar	compile/compile	original
+overlay002	0x02217d5c	Ov002_ResolveCyberJar	relocations/equal	trigger-pointer+dead-local
 overlay002	0x02237704	Ov002_ResolveDShield	compile/compile	original
 overlay002	0x0222c100	Ov002_ResolveDangerousMachineTYPE6	compile/compile	original
 overlay002	0x0222483c	Ov002_ResolveDarkCoffin	compile/compile	original
-overlay002	0x022177d4	Ov002_ResolveDarknessApproaches	compile/compile	original
+overlay002	0x022177d4	Ov002_ResolveDarknessApproaches	equal/equal	dead-local
 overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	compile/compile	original
 overlay002	0x022215e8	Ov002_ResolveDramaticRescue	compile/compile	original
 overlay002	0x0221a858	Ov002_ResolveEarthshaker	compile/compile	original
@@ -351,7 +351,7 @@ overlay002	0x02234090	Ov002_ResolveFeatherShot	outside	-
 overlay002	0x022307c8	Ov002_ResolveFuhRinKaZan	compile/compile	original
 overlay002	0x022203e4	Ov002_ResolveGilasaurus	compile/compile	original
 overlay002	0x022374e8	Ov002_ResolveGrandConvergence	outside	-
-overlay002	0x0221a140	Ov002_ResolveGraverobber	compile/compile	original
+overlay002	0x0221a140	Ov002_ResolveGraverobber	equal/equal	dead-local
 overlay002	0x02224dd0	Ov002_ResolveHelpoemer	compile/compile	original
 overlay002	0x0222df4c	Ov002_ResolveHumanWaveTactics	compile/compile	original
 overlay002	0x0223d9dc	Ov002_ResolveInstantFusion	compile/compile	original
@@ -364,14 +364,14 @@ overlay002	0x02229290	Ov002_ResolveMagicalDimension	compile/compile	original
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	compile/compile	original
 overlay002	0x02234c54	Ov002_ResolveMagicalMallet	outside	-
 overlay002	0x02218aa0	Ov002_ResolveMajorRiot	compile/compile	original
-overlay002	0x02238864	Ov002_ResolveMausoleumOfTheEmperor	compile/compile	original
+overlay002	0x02238864	Ov002_ResolveMausoleumOfTheEmperor	equal/equal	dead-local
 overlay002	0x0222fba8	Ov002_ResolveMysticSwordsmanLV6	equal/equal	original
 overlay002	0x02224404	Ov002_ResolveOrdealOfATraveler	compile/compile	original
 overlay002	0x0223b16c	Ov002_ResolveOverDestiny	compile/compile	original
 overlay002	0x02217b50	Ov002_ResolvePainfulChoice	compile/compile	original
 overlay002	0x02225814	Ov002_ResolveReasoning	compile/compile	original
 overlay002	0x0221c6e8	Ov002_ResolveReturnOfTheDoomed	compile/compile	original
-overlay002	0x0221b278	Ov002_ResolveRiryoku	compile/compile	original
+overlay002	0x0221b278	Ov002_ResolveRiryoku	equal/equal	dead-local
 overlay002	0x02234950	Ov002_ResolveRollOut	compile/compile	original
 overlay002	0x02226e8c	Ov002_ResolveRouletteBarrel	compile/compile	original
 overlay002	0x0222fcb0	Ov002_ResolveSasukeSamurai4	equal/equal	original
@@ -491,10 +491,10 @@ overlay008	0x021ab484	Ov008_AddSprites	relocations/relocations	original
 overlay008	0x021af71c	Ov008_DealCards	compile/relocations	original
 overlay008	0x021abcdc	Ov008_DrawFrame	compile/compile	original
 overlay008	0x021ac5d0	Ov008_DrawNewSign	compile/relocations	original
-overlay008	0x021ac658	Ov008_DrawOrderedCount	compile/compile	original
+overlay008	0x021ac658	Ov008_DrawOrderedCount	equal/equal	dead-local
 overlay008	0x021b2064	Ov008_InitInfo	compile/compile	original
 overlay008	0x021aa94c	Ov008_InitPackShop	compile/compile	original
-overlay008	0x021aa6a4	Ov008_LoadPacks	compile/compile	original
+overlay008	0x021aa6a4	Ov008_LoadPacks	equal/equal	dead-local
 overlay008	0x021ab3ac	Ov008_LoadSprites	relocations/relocations	original
 overlay008	0x021aceac	Ov008_OrderAll	equal/equal	original
 overlay008	0x021b22e4	Ov008_ShowCardInfo	compile/compile	original
@@ -572,7 +572,7 @@ overlay011	0x021cb574	Ov011_StartMap	compile/compile	original
 overlay011	0x021d07b0	Ov011_UpdateMap	relocations/relocations	original
 overlay011	0x021cbc1c	Ov011_UpdateRadar	outside	-
 overlay011	0x021cf640	Ov011_UpdateScript	compile/compile	original
-overlay011	0x021ccb6c	Ov011_UpdateScroll	compile/compile	original
+overlay011	0x021ccb6c	Ov011_UpdateScroll	equal/equal	dead-local
 overlay011	0x021ca538	Ov011_ZoomIntoArea	compile/compile	original
 overlay012	0x021caea8	Ov012_AddSprites	relocations/relocations	original
 overlay012	0x021ca18c	Ov012_DrawOutline	compile/relocations	original
@@ -1055,7 +1055,7 @@ overlay002	0x021b025c	func_ov002_021b025c	outside	-
 overlay002	0x021b0388	func_ov002_021b0388	outside	-
 overlay002	0x021b0930	func_ov002_021b0930	compile/compile	original
 overlay002	0x021b0c28	func_ov002_021b0c28	equal/equal	parameters
-overlay002	0x021b0df8	func_ov002_021b0df8	compile/compile	original
+overlay002	0x021b0df8	func_ov002_021b0df8	equal/equal	dead-local
 overlay002	0x021b12bc	func_ov002_021b12bc	equal/equal	duel-word
 overlay002	0x021b1458	func_ov002_021b1458	relocations/relocations	parameters
 overlay002	0x021b1570	func_ov002_021b1570	ambiguous/ambiguous	-
@@ -1091,7 +1091,7 @@ overlay002	0x021d7a1c	func_ov002_021d7a1c	outside	-
 overlay002	0x021d7c40	func_ov002_021d7c40	outside	-
 overlay002	0x021d7c88	func_ov002_021d7c88	equal/equal	original
 overlay002	0x021d7d0c	func_ov002_021d7d0c	compile/compile	original
-overlay002	0x021d7ee4	func_ov002_021d7ee4	compile/compile	original
+overlay002	0x021d7ee4	func_ov002_021d7ee4	equal/equal	dead-local
 overlay002	0x021d8010	func_ov002_021d8010	compile/compile	original
 overlay002	0x021d9778	func_ov002_021d9778	compile/compile	original
 overlay002	0x021d9828	func_ov002_021d9828	compile/compile	original
@@ -1114,7 +1114,7 @@ overlay002	0x021e4ba8	func_ov002_021e4ba8	compile/compile	original
 overlay002	0x021e71a4	func_ov002_021e71a4	compile/compile	original
 overlay002	0x021e72a8	func_ov002_021e72a8	compile/compile	original
 overlay002	0x021e7418	func_ov002_021e7418	compile/compile	original
-overlay002	0x021ea1b4	func_ov002_021ea1b4	compile/compile	original
+overlay002	0x021ea1b4	func_ov002_021ea1b4	equal/equal	dead-local
 overlay002	0x021ea2b4	func_ov002_021ea2b4	compile/compile	original
 overlay002	0x021ebacc	func_ov002_021ebacc	compile/compile	original
 overlay002	0x021ee81c	func_ov002_021ee81c	outside	-

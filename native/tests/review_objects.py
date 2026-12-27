@@ -3,6 +3,7 @@ From native, with CC and WINCC set, run with an unused directory below build.
 """
 import argparse
 import review_signed
+import review_unused
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import csv
@@ -275,6 +276,7 @@ def main():
     parser.add_argument('out', type=Path)
     parser.add_argument('-j', type=int, default=3, choices=range(1,5))
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--locals',type=Path,nargs='+',help='earlier audit directories')
     mode.add_argument('--signed', type=Path, help='raw audit report with sign diagnostics')
     mode.add_argument('--layouts',action='store_true')
     mode.add_argument('--contracts',action='store_true')
@@ -293,6 +295,14 @@ def main():
             sign_cases = {r['name'] for r in csv.DictReader(stream,delimiter='\t')
                           if 'sign-compare' in (r['win64_detail'] or '') and r['variant']=='original'}
         rows = [r for r in rows if r['name'] in sign_cases]
+    if args.locals:
+        dead = {}
+        for folder in args.locals:
+            with (folder/'report.tsv').open() as stream:
+                for prior in csv.DictReader(stream,delimiter='\t'):
+                    if 'unused-variable' in (prior['win64_detail'] or ''):
+                        dead[prior['name']] = folder, prior['variant']
+        rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
     for row in rows:
         if row['evidence'] not in ('pending','machine') or Path(row['native']).name in EXCLUDED:
@@ -329,7 +339,19 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.layouts:
+            if args.locals:
+                root, previous = dead[name]
+                if previous!='original':
+                    body, variant = adapt(name,src,a,legacy,b,body,'trigger-pointer' in previous)
+                prior = root/(module+'-'+name)
+                if variant!=previous or (prior/context.name).read_text()!=src[:a[0]]+body+src[a[1]:]:
+                    raise ValueError(name)
+                body = review_unused.remove(body,review_unused.unused(prior))
+                if not body:
+                    row.extend(['no-rule']*2)
+                    continue
+                variant = 'dead-local' if variant=='original' else variant+'+dead-local'
+            elif args.layouts:
                 if module != 'overlay002':
                     row.extend(['no-rule']*2)
                     continue

@@ -645,3 +645,15 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   on the ninth request. EUR's unbounded full-array access is not repeated.
   Existing live opening and teardown evidence is under script-state. This
   test does not run all 757 command streams.
+
+### Unreferenced local declarations
+
+- Sixth pass (--locals raw-dir adapt-dir contracts-dir, obj1920). Require
+  the exact previous audit input, both compilers naming the same unused
+  locals, one occurrence each and a plain uninitialized declaration.
+  No dead writes, casts to void, initializers or variable length arrays
+  excised. Controls check multi-declarator splitting and eight negatives.
+- 15 candidates took 8.2 seconds. Two rejected. 13 new dual compiles, 12
+  identical to both production objects. Cyber Jar differs on Linux.
+  176 dual compiles, 59 exact. The original 247 cohort has 185 unproven,
+  58 justified and four restored. No production source changed.

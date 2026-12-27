@@ -71,3 +71,13 @@ with TemporaryDirectory(dir='build') as temp:
             if changed!=expected:
                 raise ValueError((name,changed,expected))
         print('sign',name,'accepted' if changed else 'refused')
+
+from review_unused import remove
+for decl in ('int tmp = effect();','int tmp[bound()];','volatile int tmp;',
+             'static int tmp;', 'int tmp; tmp=1;', 'int tmp;\nint tmp;',
+             '/*\nint tmp;\n*/', 'int *tmp, i;'):
+    if remove('{\n'+decl+'\n}',{'tmp'}) is not None:
+        raise ValueError(decl)
+if remove('{\nint i, tmp, k;\nstruct Obj *dead;\n}',{'tmp','dead'})!='{\nint i, k;\n\n}':
+    raise ValueError('failed declaration split')
+print('dead locals: declaration split and 8 refusals OK')

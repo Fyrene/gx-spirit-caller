@@ -134,7 +134,6 @@ overlay002	0x02296ebc	Ov002_AiUsesShiftingShadows	2	parameters	conversion	other-
 overlay002	0x02291900	Ov002_AiUsesSpiritualEarthArtKurogane	2	unused	code-or-inline	code-or-inline
 overlay002	0x022961a0	Ov002_AiUsesThunderDragon	1	original	flow	flow
 overlay002	0x02203eb4	Ov002_CanActivateDramaticRescue	1	original	pointer-width	pointer-width
-overlay002	0x0220d094	Ov002_CanActivateMausoleumOfTheEmperor	1	original	unused	unused
 overlay002	0x02204380	Ov002_CanActivateTheDragonsBead	1	original	pointer-width	pointer-width
 overlay002	0x02205080	Ov002_CanActivateToonDefense	1	original	unused	unused
 overlay002	0x021bf294	Ov002_CanAttackMonster	1	original	identifier	identifier
@@ -143,7 +142,6 @@ overlay002	0x0225ada4	Ov002_ChooseAttacker	1	original	storage	storage
 overlay002	0x02244160	Ov002_ChooseBubbleShuffle	1	original	identifier	identifier
 overlay002	0x022432b4	Ov002_ChooseFormationUnion	4	duel-word	conversion	conversion
 overlay002	0x02242450	Ov002_ChooseGroundCollapse	1	original	prototype	prototype
-overlay002	0x022439b4	Ov002_ChooseSwordOfTheSoulEater	1	original	unused	unused
 overlay002	0x022411a4	Ov002_ChooseTailorOfTheFickle	1	original	pointer-width	pointer-width
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	1	original	member	member
 overlay002	0x021cf85c	Ov002_CommandCardActivation	1	original	member	member
@@ -198,18 +196,16 @@ overlay002	0x022342d0	Ov002_ResolveChthonianBlast	3	trigger-pointer	identifier	i
 overlay002	0x02234bc0	Ov002_ResolveClayCharge	3	trigger-pointer	unused	unused
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
 overlay002	0x022335d8	Ov002_ResolveConscription	1	original	pointer-width	pointer-width
-overlay002	0x02217d5c	Ov002_ResolveCyberJar	3	trigger-pointer	unused	unused
+overlay002	0x02217d5c	Ov002_ResolveCyberJar	6	trigger-pointer+dead-local	type-or-addend	equal
 overlay002	0x02237704	Ov002_ResolveDShield	1	original	identifier	identifier
 overlay002	0x0222c100	Ov002_ResolveDangerousMachineTYPE6	3	trigger-pointer	identifier	identifier
 overlay002	0x0222483c	Ov002_ResolveDarkCoffin	3	trigger-pointer	prototype	prototype
-overlay002	0x022177d4	Ov002_ResolveDarknessApproaches	1	original	unused	unused
 overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	3	trigger-pointer	identifier	identifier
 overlay002	0x022215e8	Ov002_ResolveDramaticRescue	3	request-id+trigger-pointer	member	member
 overlay002	0x0221a858	Ov002_ResolveEarthshaker	3	trigger-pointer	prototype	prototype
 overlay002	0x02238bfc	Ov002_ResolveElementalHeroAquaNeos	1	original	identifier	identifier
 overlay002	0x022307c8	Ov002_ResolveFuhRinKaZan	3	trigger-pointer	identifier	identifier
 overlay002	0x022203e4	Ov002_ResolveGilasaurus	1	original	pointer-width	pointer-width
-overlay002	0x0221a140	Ov002_ResolveGraverobber	1	original	unused	unused
 overlay002	0x02224dd0	Ov002_ResolveHelpoemer	1	original	identifier	identifier
 overlay002	0x0222df4c	Ov002_ResolveHumanWaveTactics	1	original	pointer-width	pointer-width
 overlay002	0x0223d9dc	Ov002_ResolveInstantFusion	1	original	identifier	identifier
@@ -218,13 +214,11 @@ overlay002	0x02217374	Ov002_ResolveLastWill	1	original	identifier	identifier
 overlay002	0x02229290	Ov002_ResolveMagicalDimension	3	request-id+trigger-pointer+trigger-pointer	identifier	identifier
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
 overlay002	0x02218aa0	Ov002_ResolveMajorRiot	3	trigger-pointer	sign	sign
-overlay002	0x02238864	Ov002_ResolveMausoleumOfTheEmperor	1	original	unused	unused
 overlay002	0x02224404	Ov002_ResolveOrdealOfATraveler	3	trigger-pointer	prototype	prototype
 overlay002	0x0223b16c	Ov002_ResolveOverDestiny	1	original	identifier	identifier
 overlay002	0x02217b50	Ov002_ResolvePainfulChoice	1	original	prototype	prototype
 overlay002	0x02225814	Ov002_ResolveReasoning	1	original	prototype	prototype
 overlay002	0x0221c6e8	Ov002_ResolveReturnOfTheDoomed	1	original	identifier	identifier
-overlay002	0x0221b278	Ov002_ResolveRiryoku	1	original	unused	unused
 overlay002	0x02234950	Ov002_ResolveRollOut	1	original	prototype	prototype
 overlay002	0x02226e8c	Ov002_ResolveRouletteBarrel	3	trigger-pointer	identifier	identifier
 overlay002	0x022301a8	Ov002_ResolveSerialSpell	1	original	prototype	prototype
@@ -316,10 +310,8 @@ overlay008	0x021ab484	Ov008_AddSprites	1	original	target-or-count	target-or-coun
 overlay008	0x021af71c	Ov008_DealCards	1	original	flow	site-or-order
 overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
 overlay008	0x021ac5d0	Ov008_DrawNewSign	1	original	other-error	target-or-count
-overlay008	0x021ac658	Ov008_DrawOrderedCount	1	original	unused	unused
 overlay008	0x021b2064	Ov008_InitInfo	1	original	identifier	identifier
 overlay008	0x021aa94c	Ov008_InitPackShop	1	original	conversion	conversion
-overlay008	0x021aa6a4	Ov008_LoadPacks	1	original	unused	unused
 overlay008	0x021ab3ac	Ov008_LoadSprites	1	original	target-or-count	target-or-count
 overlay008	0x021b22e4	Ov008_ShowCardInfo	1	original	identifier	identifier
 overlay008	0x021b18a4	Ov008_ShowPackInfo	1	original	identifier	identifier
@@ -391,7 +383,6 @@ overlay011	0x021d12c0	Ov011_SortPeople	1	original	prototype	prototype
 overlay011	0x021cb574	Ov011_StartMap	1	original	conversion	conversion
 overlay011	0x021d07b0	Ov011_UpdateMap	1	original	target-or-count	site-or-order
 overlay011	0x021cf640	Ov011_UpdateScript	1	original	member	member
-overlay011	0x021ccb6c	Ov011_UpdateScroll	1	original	unused	unused
 overlay011	0x021ca538	Ov011_ZoomIntoArea	1	original	conversion	conversion
 overlay012	0x021caea8	Ov012_AddSprites	1	original	target-or-count	target-or-count
 overlay012	0x021ca18c	Ov012_DrawOutline	1	original	storage	target-or-count
@@ -731,7 +722,6 @@ overlay002	0x021afb64	func_ov002_021afb64	2	parameters	storage	storage
 overlay002	0x021afffc	func_ov002_021afffc	1	original	sign	member
 overlay002	0x021b004c	func_ov002_021b004c	1	original	type	identifier
 overlay002	0x021b0930	func_ov002_021b0930	1	original	identifier	identifier
-overlay002	0x021b0df8	func_ov002_021b0df8	1	original	unused	unused
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
@@ -757,7 +747,6 @@ overlay002	0x021d1b70	func_ov002_021d1b70	1	original	storage	storage
 overlay002	0x021d2d88	func_ov002_021d2d88	1	original	member	member
 overlay002	0x021d5a08	func_ov002_021d5a08	2	parameters	conversion	conversion
 overlay002	0x021d7d0c	func_ov002_021d7d0c	1	original	pointer-width	pointer-width
-overlay002	0x021d7ee4	func_ov002_021d7ee4	1	original	unused	unused
 overlay002	0x021d8010	func_ov002_021d8010	1	original	pointer-width	pointer-width
 overlay002	0x021d9778	func_ov002_021d9778	2	parameters	void-owner	void-owner
 overlay002	0x021d9828	func_ov002_021d9828	1	original	member	member
@@ -773,7 +762,6 @@ overlay002	0x021e4ba8	func_ov002_021e4ba8	1	original	member	member
 overlay002	0x021e71a4	func_ov002_021e71a4	1	original	identifier	identifier
 overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
 overlay002	0x021e7418	func_ov002_021e7418	1	original	storage	storage
-overlay002	0x021ea1b4	func_ov002_021ea1b4	1	original	unused	unused
 overlay002	0x021ea2b4	func_ov002_021ea2b4	1	original	identifier	identifier
 overlay002	0x021ebacc	func_ov002_021ebacc	2	unused	pointer-width	pointer-width
 overlay002	0x021efd38	func_ov002_021efd38	1	original	other-error	other-error
