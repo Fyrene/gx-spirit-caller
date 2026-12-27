@@ -10,7 +10,7 @@
 
 /* Keep the original pack readable. A process binds one verified layout:
  * live game objects retain pointers into this storage. */
-enum { max_bytes = 307448, max_commands = 196492, max_edges = 6838, max_parts = 730 };
+enum { max_bytes = 312072, max_commands = 199660, max_edges = 6940, max_parts = 757 };
 typedef struct {
     char magic[5];
     unsigned bytes, commands, edges, scripts, parts;
@@ -21,7 +21,8 @@ static const ScriptLayout layouts[] = {
     {"GXS2",267596,173664,5694,PC_SHOP_CARD,336,0xc5daf689u},
     {"GXS3",271476,176528,5768,PC_CARD_LIST,348,0x620042b0u},
     {"GXS4",306824,196012,6832,PC_PASSWORD_CARD,723,0xedbd223bu},
-    {"GXS5",max_bytes,max_commands,max_edges,PC_SCRIPT_COUNT,max_parts,0x2c312a2du}
+    {"GXS5",307448,196492,6838,PC_CREDIT_PAIRS,730,0x2c312a2du},
+    {"GXS6",max_bytes,max_commands,max_edges,PC_SCRIPT_COUNT,max_parts,0x3de5feb5u}
 };
 static size_t stream_size;
 static unsigned edge_count, script_count;

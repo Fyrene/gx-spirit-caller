@@ -4,7 +4,7 @@ from bisect import bisect_right
 from pathlib import Path
 import re,struct,zlib
 
-def generate(image,base,rom,*,binary=None,shop=False,cards=False,password=False):
+def generate(image,base,rom,*,binary=None,shop=False,cards=False,password=False,credits=False):
     cfg=Path('../config/eur/arm9')
     labels={int(a,16):n for n,a in re.findall(r'^(\w+) kind:data\(any\) addr:(\w+)',
                                               (cfg/'symbols.txt').read_text(),re.M)}
@@ -37,8 +37,12 @@ def generate(image,base,rom,*,binary=None,shop=False,cards=False,password=False)
         if not cards:
             raise ValueError("password follows card pages")
         headers += (0x020f8a40,0x020f8b30)
+    if credits:
+        if not password:
+            raise ValueError("credits follow password")
+        headers += (0x020c72f0,0x020c78f0)
     initial=[]
-    for h,count in zip(headers,(67,12,1,20,4,3,4,3,2,108,5,3,35,2,10,126,8,3,5,34,36,3,4)):
+    for h,count in zip(headers,(67,12,1,20,4,3,4,3,2,108,5,3,35,2,10,126,8,3,5,34,36,3,4,25,2)):
         initial.append((0,[]))
         if (word(h),word(h+4+count*8))!=(0xf1000000,0xf0000000) or h+8+count*8 not in labels:
             raise ValueError(labels[h])
@@ -95,6 +99,8 @@ def generate(image,base,rom,*,binary=None,shop=False,cards=False,password=False)
             streams += tuple((ends[h], end) for h,end in zip(headers[9:21], (*headers[10:21],0x020fe45c)))
         if password:
             streams += ((ends[headers[21]],headers[22]),(ends[headers[22]],0x020f8c60))
+        if credits:
+            streams += ((ends[headers[23]],headers[24]),(ends[headers[24]],0x020c7ac0))
     for start,end in streams:
         todo.extend(k for k in bounds if start<=k<end)
     commands=set()

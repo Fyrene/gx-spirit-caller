@@ -784,7 +784,11 @@ static int check_card_slots(void) {
     SpriteList_Create(ENGINE_MAIN | ENGINE_SUB);
     CHECK(ScriptPlayer_Init() && ScriptPlayer_SetOption(0, 1));
     CHECK(ScriptPlayer_SetObjectLimit(3, 8) && ScriptPlayer_SetObjectLimit(5, 168));
-    unsigned limit = duel_script_header(PC_PASSWORD_CARD) ? PC_SCRIPT_COUNT : PC_PASSWORD_CARD;
+    unsigned limit = duel_script_header(PC_PASSWORD_CARD) ? PC_CREDIT_PAIRS : PC_PASSWORD_CARD;
+    if (duel_script_header(PC_CREDIT_PAIRS)) {
+        CHECK(ScriptPlayer_SetObjectLimit(3, 32));
+        limit = PC_SCRIPT_COUNT;
+    }
     for (unsigned i = PC_CARD_LIST; i < limit; i++) {
         unsigned count;
         const PcScriptPart *parts = duel_script_parts(i, &count);
@@ -808,8 +812,9 @@ static int check_scripts(const char *path, const char *invalid) {
     unsigned n, active = 0, parts = 0;
     CHECK(!duel_script_header(0) && !duel_script_data_load(invalid));
     CHECK(duel_script_data_load(path) && duel_check_input_contracts());
-    CHECK(PC_SHOP_CARD == 83 && PC_CARD_LIST == 87 && PC_PASSWORD_CARD == 99 && PC_SCRIPT_COUNT == 101);
-    CHECK(!duel_script_header(101) && !duel_script_parts(101, &n));
+    CHECK(PC_SHOP_CARD == 83 && PC_CARD_LIST == 87 && PC_PASSWORD_CARD == 99 &&
+          PC_CREDIT_PAIRS == 101 && PC_SCRIPT_COUNT == 103);
+    CHECK(!duel_script_header(PC_SCRIPT_COUNT) && !duel_script_parts(PC_SCRIPT_COUNT, &n));
     for (unsigned i = 0; i < 81; i++) {
         const PcScriptPart *list = duel_script_parts(i, &n);
         unsigned *header = duel_script_header(i);
@@ -877,7 +882,7 @@ static int check_scripts(const char *path, const char *invalid) {
         CHECK(active == 97 && parts == 723);
         puts("EUR scripts 97/99 populated, 723 parts including card pages OK");
         if (duel_script_header(PC_PASSWORD_CARD)) {
-            for (unsigned i = PC_PASSWORD_CARD; i < PC_SCRIPT_COUNT; ++i) {
+            for (unsigned i = PC_PASSWORD_CARD; i < PC_CREDIT_PAIRS; ++i) {
                 const PcScriptPart *list = duel_script_parts(i, &n);
                 CHECK(list && n == (i == PC_PASSWORD_CARD ? 3u : 4u));
                 for (unsigned j = 0; j < n; ++j)
@@ -887,6 +892,18 @@ static int check_scripts(const char *path, const char *invalid) {
             }
             CHECK(active == 99 && parts == 730);
             puts("EUR scripts 99/101 populated, 730 parts including password OK");
+            if (duel_script_header(PC_CREDIT_PAIRS)) {
+                for (unsigned i = PC_CREDIT_PAIRS; i < PC_SCRIPT_COUNT; ++i) {
+                    const PcScriptPart *list = duel_script_parts(i, &n);
+                    CHECK(list && n == (i == PC_CREDIT_PAIRS ? 25u : 2u));
+                    for (unsigned j = 0; j < n; ++j)
+                        CHECK(list[j].commands && list[j].kind < 7);
+                    ++active;
+                    parts += n;
+                }
+                CHECK(active == 101 && parts == 757);
+                puts("EUR scripts 101/103 populated, 757 parts including credits OK");
+            } else CHECK(!duel_script_header(PC_CREDIT_ROLL));
         } else {
             CHECK(!duel_script_header(PC_PASSWORD_KEYPAD));
         }
