@@ -541,3 +541,9 @@ review-tracks: $(OUT)/host/review-tracks $(OUT)/win64/review-tracks.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-tracks.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-tracks
+$(eval $(call review_trace,materials))
+.PHONY: review-materials
+review-materials: $(OUT)/host/review-materials $(OUT)/win64/review-materials.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-materials.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-materials

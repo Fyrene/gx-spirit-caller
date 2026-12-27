@@ -62,7 +62,6 @@ main	0x020931f8	OS_InitTick	1	original	identifier	identifier
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 main	0x0200e9c4	Object3d_Draw	1	original	type	identifier
-main	0x0200ed48	Object3d_FindFree	1	original	type	identifier
 main	0x0200ad90	Object3d_Finish	1	original	member	member
 main	0x0200ad0c	Object3d_Init	2	parameters	type	identifier
 main	0x0200ddc4	Object3d_Update	1	original	type	identifier
@@ -422,14 +421,6 @@ main	0x02005800	VBlank_SetCallback	1	original	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
-main	0x0200c428	func_0200c428	2	parameters	type	identifier
-main	0x0200c558	func_0200c558	2	parameters	member	member
-main	0x0200c65c	func_0200c65c	2	parameters	code-or-inline	site-or-order
-main	0x0200c6ac	func_0200c6ac	2	parameters	code-or-inline	site-or-order
-main	0x0200c6fc	func_0200c6fc	2	parameters	code-or-inline	site-or-order
-main	0x0200c74c	func_0200c74c	2	parameters	code-or-inline	site-or-order
-main	0x0200c79c	func_0200c79c	2	parameters	type	identifier
-main	0x0200c824	func_0200c824	2	parameters	member	member
 main	0x0200c874	func_0200c874	1	original	type	identifier
 main	0x0200cb50	func_0200cb50	1	original	type	identifier
 main	0x0200ce5c	func_0200ce5c	1	original	member	member
@@ -437,11 +428,6 @@ main	0x0200cf64	func_0200cf64	1	original	target-or-count	target-or-count
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x0200da18	func_0200da18	2	parameters	type	identifier
 main	0x0200dd58	func_0200dd58	2	parameters	member	member
-main	0x0200edb8	func_0200edb8	1	original	storage	storage
-main	0x0200eea8	func_0200eea8	1	original	target-or-count	target-or-count
-main	0x0200eef0	func_0200eef0	1	original	pointer-width	pointer-width
-main	0x0200ef60	func_0200ef60	1	original	pointer-width	pointer-width
-main	0x0200efe0	func_0200efe0	1	original	conversion	conversion
 main	0x0200f044	func_0200f044	1	original	member	member
 main	0x0200f13c	func_0200f13c	1	original	member	member
 main	0x0200f2ac	func_0200f2ac	1	original	member	member
