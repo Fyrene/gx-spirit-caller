@@ -162,6 +162,24 @@ static int check_text_layers(void) {
 #include "mesh.inc"
 static int check_texture_queue(void) {
     extern u8 host_io[8192], host_vram[0xa4000], host_tex_palette[65536];
+    for (unsigned second=1; second<=3; second+=2) {
+        GX_SetBankForLCDC(15);
+        if (second==3) GX_SetBankForOBJ(2);
+        else GX_SetBankForSubOBJ(8);
+        GX_SetBankForSubBG(4);
+        GX_SetBankForTex(1u|(1u<<second));
+        u8 saved[4];
+        memcpy(saved,host_io+0x240,4);
+        unsigned pixels[2]={0x11223344,0x55667788};
+        GX_BeginLoadTex();
+        CHECK(host_io[0x240]==0x80 && host_io[0x240+second]==0x80);
+        CHECK(host_io[0x242]==saved[2] && host_io[0x244-second]==saved[4-second]);
+        GX_LoadTex(pixels,0x1fffc,sizeof pixels);
+        GX_EndLoadTex();
+        CHECK(!memcmp(host_vram+0x1fffc,pixels,sizeof pixels));
+        CHECK(!memcmp(host_io+0x240,saved,sizeof saved));
+    }
+    GX_SetBankForLCDC(15);
     const unsigned masks[] = {32,64,96};
     for (unsigned i=0; i<3; ++i) {
         unsigned mask=masks[i], offset=(mask==96 ? 0x8000 : 0x4000)-4;
@@ -1272,13 +1290,15 @@ static int check_card_input(void) {
     }
     CHECK(loaded == 295 && missing == 3 && absent == 1 && model_calls);
     unsigned effect_calls = model_calls;
-    const int sizes[PC_TABLE_COUNT] = {29, 18, 56, 614, 14, 1, 2, 4, 2, 7, 7, 9, 1};
+    const int sizes[PC_TABLE_COUNT] = {29, 18, 56, 614, 14, 1, 2, 4, 2, 7, 7, 9, 1, 7, 1};
+    int credits = duel_script_header(PC_CREDIT_PAIRS) != NULL;
     int cards = duel_script_header(PC_CARD_LIST) != NULL;
     int shop = duel_script_header(PC_SHOP_PACK) != NULL;
     unsigned models = 0, tracks = 0, shapes = 0;
     for (int i = 0; i < PC_TABLE_COUNT; i++) {
         const unsigned *site = pc_table_operand(i);
-        if ((i >= PC_SHOP_BASE_MODELS && !shop) || (i >= PC_DECK_MODELS && !cards)) {
+        if ((i >= PC_SHOP_BASE_MODELS && !shop) || (i >= PC_DECK_MODELS && !cards) ||
+            (i >= PC_CREDIT_SHAPES && !credits)) {
             CHECK(!site);
             continue;
         }
@@ -1291,10 +1311,10 @@ static int check_card_input(void) {
             int track = pc_decode_card_track(site, j, &input);
             int geometry = pc_decode_card_shape(site, j, &shape);
             CHECK(model == (i <= PC_PLANES || i == PC_SHOP_BASE_MODELS ||
-                            i == PC_SHOP_PACK_MODELS || i == PC_DECK_MODELS));
+                            i == PC_SHOP_PACK_MODELS || i == PC_DECK_MODELS || i == PC_CREDIT_MODEL));
             CHECK(track == (i >= PC_PLANES && i <= PC_FLOAT));
             CHECK(geometry == (i == PC_EXTRA_SHAPES || i == PC_PLANE_SHAPES ||
-                               i == PC_SHOP_SHAPES || i == PC_PACK_SHAPE));
+                               i == PC_SHOP_SHAPES || i == PC_PACK_SHAPE || i == PC_CREDIT_SHAPES));
             if (i == PC_PACK_SHAPE)
                 CHECK(shape.format == 5 && shape.us == 3 && shape.vs == 4);
             if (geometry) {
@@ -1321,8 +1341,8 @@ static int check_card_input(void) {
             models++;
         }
     }
-    CHECK(models == (cards ? 735u : shop ? 726u : 717u) && tracks == 629 &&
-          shapes == (cards ? 14u : shop ? 13u : 6u));
+    CHECK(models == (credits ? 736u : cards ? 735u : shop ? 726u : 717u) && tracks == 629 &&
+          shapes == (credits ? 21u : cards ? 14u : shop ? 13u : 6u));
     PcCardInput plane, guard, pose;
     CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 0, &plane));
     CHECK(pc_decode_card_track(pc_table_operand(PC_GUARD), 0, &guard));

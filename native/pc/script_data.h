@@ -33,6 +33,8 @@ enum PcCardTable {
     PC_SHOP_SHAPES,
     PC_DECK_MODELS,
     PC_PACK_SHAPE,
+    PC_CREDIT_SHAPES,
+    PC_CREDIT_MODEL,
     PC_TABLE_COUNT
 };
 const unsigned *pc_table_operand(enum PcCardTable);

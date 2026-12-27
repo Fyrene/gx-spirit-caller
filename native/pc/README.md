@@ -1181,7 +1181,46 @@ la troisième carte 4012 après sauvegarde au dortoir. Comparaison EUR
 en fin d’itération sur 1097 images du mode 32, dont 1073 états et 156
 paires d’écrans identiques. Le premier écart apparaît dès 5752.
 Sur 6924 octets décompressés, 34 diffèrent dont 28 dans les raretés
-des boosters. Le mot de passe des crédits provoque un arrêt explicite.
+des boosters. Le passage aux crédits par mot de passe nécessite GXS6.
+La branche du mot de passe spécial reste à tester.
+
+Générique et sauvegarde de fin
+
+Depuis `native`, utiliser une ROM EUR locale, un fichier de test après
+le premier duel et un nouveau dossier dans build. Les scripts GXS6
+ajoutent les 25 parties du jeu de paires et les deux du défilement.
+Les 206 lignes, les 160 références de textes et les formats sont lus
+ou vérifiés dans la ROM à l’exécution. Aucun code C n’est généré.
+
+```sh
+rom=$(realpath "$ROM")
+mkdir build/fin
+python3 -B script_pack.py "$rom" --credits build/fin/pc-scripts.bin
+make -f tests/title.mk build/direct/host/credits-test build/direct/win64/credits-test.exe
+cd build
+direct/host/credits-test "$rom" fin/pc-scripts.bin t764/host.bin fin/linux.bin
+wine direct/win64/credits-test.exe "Z:$rom" fin/pc-scripts.bin t764/host.bin fin/win.bin
+cmp fin/linux.bin fin/win.bin
+direct/host/credits-test read fin/win.bin
+wine direct/win64/credits-test.exe read fin/linux.bin
+direct/host/credits-test "$rom" fin/pc-scripts.bin t764/host.bin fin/non.bin cancel
+cmp t764/host.bin fin/non.bin
+```
+
+Le test prépare la pile carte et Académie et la demande de scénario 8.
+La sortie de l’Académie, le jeu de paires par entrées tactiles, la fin
+du générique et le dialogue de sauvegarde utilisent les fonctions du jeu.
+Les 34 fonctions du générique se répartissent entre 23 fichiers originaux
+compilés directement et 11 adaptés dans pc/credits. Les changements
+concernent les pointeurs, les registres, les scripts, les appels de scène
+et les paramètres inutilisés. Les banques A+D utilisent les mêmes deux
+emplacements logiques que A+B. Les transferts ne doivent pas modifier
+les banques des autres moteurs.
+
+Le test vérifie le titre 33, les messages 116 et 119, l’indicateur de fin,
+le retour au gestionnaire du titre après les logos et la relecture.
+Les captures sont échantillonnées pour tester le rendu. Le départ depuis
+le chapitre final réel et la parité DS des deux écrans restent à vérifier.
 
 Liaison de l'éditeur et audit hors compilation
 

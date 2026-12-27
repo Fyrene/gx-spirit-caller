@@ -3,6 +3,7 @@
 
 extern void Object3d_Finish(void);        /* frees the 3D objects */
 extern int Scene_ReturnToPrevious(void);         /* goes back to the scene before, if there is one */
+#include "story_scene.h"
 #include "geometry_buffer.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,8 +29,8 @@ void pc_discard_password(void) {
 int Ov009_FinishPassword(void) {
     pc_discard_password();
     if (gSharedState.creditsByPassword != 0) {
-        fputs("Password requested unported credits overlay 21\n", stderr);
-        abort();
+        if (!pc_start_credits()) abort();
+        return 0;
     }
     return Scene_ReturnToPrevious() == 0;
 }

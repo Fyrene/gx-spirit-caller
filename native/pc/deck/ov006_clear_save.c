@@ -1,6 +1,7 @@
 /* Saving when the game is cleared: a dialog that asks, one while the game is saved, and one that
  * says how it went. */
 #include "game/ov006_scene.h"
+#include "card_storage.h"
 
 enum {
     STEP_INIT, STEP_FINISH, STEP_OPEN_DIALOG, STEP_CLOSE_DIALOG, STEP_DIALOG, STEP_END
@@ -19,7 +20,11 @@ typedef struct {
     int saved;
 } ClearSave;
 static ClearSave gOv006_ClearSave;
-int gOv006_ClearSaveTexts[TEXTS_WORDS];
+static DuelCardTables texts;
+void pc_reset_clear_save(void) {
+    gOv006_ClearSave = (ClearSave){0};
+    texts = (DuelCardTables){0};
+}
 extern SceneStep gOv006_ClearSaveSteps[];
 
 extern int Save_Write(void);                 /* saves the game; returns 1 without an error */
@@ -38,7 +43,7 @@ int Ov006_RunClearSaveScene(void) {
 }
 
 int Ov006_InitClearSave(void) {
-    CardData_SetWork(gOv006_ClearSaveTexts);
+    pc_bind_card_tables(&texts);
     CardData_Load(gSave.language);
     GameText_Load(gSave.language);
     Text_LoadFontsTo(FONT_IN_MEMORY, gOv006_FontMemory, FONT_MEMORY_SIZE);
@@ -98,6 +103,14 @@ int Ov006_CloseClearSaveDialog(void) {
     Ov006_CloseClearSaveScreens();
     gOv006_ClearSave.scene.step = STEP_FINISH;
     return 1;
+}
+
+void pc_discard_clear_save(void) {
+    int step = gOv006_ClearSave.scene.step;
+    if (step == STEP_DIALOG || step == STEP_CLOSE_DIALOG)
+        Ov006_CloseClearSaveDialog();
+    if (step != STEP_INIT && step != STEP_END)
+        Ov006_FinishClearSave();
 }
 
 /* One frame. In the questions the first button, 0, saves; anything else leaves. */

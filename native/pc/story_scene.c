@@ -11,6 +11,9 @@ extern void SysWork_ClearField0x810(void);
 
 extern int data_02102aa0;
 extern void func_0201a32c(int score);
+extern int pc_credits_resources(void);
+extern void PlayerTitle_Unlock(int), SysWork_SetGameCleared(unsigned), Mail_SendSpecial(int);
+extern void Duelist_SetPosition(int, int, int), SysWork_SetArea(int);
 extern int Scene_LeaveMapOrRoom(void);
 extern int Scene_LeaveAcademy(void);
 extern int Duelist_ChooseDeck(int, int);
@@ -119,6 +122,16 @@ int Scene_ResumeSaved(void) {
     set_mode(mode - 1);
     return mode >= 4;
 }
+int pc_start_credits(void) {
+    if (!pc_credits_resources()) {
+        fputs("Credits require EUR overlay 21 and GXS6 resources\n",stderr);
+        return 0;
+    }
+    pc_geometry_begin();
+    Scene_SetFunction(Ov021_RunCreditsScene);
+    return 1;
+}
+
 
 /* The main dispatcher owns mode lookup. Refuse unmigrated callbacks. */
 static int dispatch_mode(void) {
@@ -178,6 +191,13 @@ static int dispatch_mode(void) {
         }
         pc_geometry_begin();
         Scene_SetFunction(Ov009_RunPasswordScene);
+        return 0;
+    }
+    if (mode == 34) return pc_start_credits() ? 0 : -1;
+    if (mode == 38) {
+        pc_geometry_begin();
+        pc_reset_clear_save();
+        Scene_SetFunction(Ov006_RunClearSaveScene);
         return 0;
     }
     if (mode == 44) {
@@ -293,7 +313,7 @@ int Scene_ReturnToPrevious(void) {
 void Scene_Reset(void) {
     memset(stack_bytes() + offsetof(SceneStack, count), 0, sizeof(unsigned));
     set_mode(0);
-    Scene_SetFunction(dispatch_mode);
+    Scene_SetFunction(pc_request_first_scene);
 }
 
 /* Alternate story setup (EUR 020125ac), both players under CPU control. */
@@ -346,6 +366,26 @@ int pc_finish_map_exit(void) {
     } else if (mode == 10 || mode == 16 || mode == 18 || mode == 20 || mode == 24) {
         pc_geometry_release();
         set_mode(Scene_Pop() - 1);
+    } else if (mode == 34) {
+        /* EUR Scene_Run case 34 records completion only after the roll. */
+        pc_geometry_release();
+        PlayerTitle_Unlock(0x21);
+        SysWork_SetGameCleared(1);
+        Mail_SendSpecial(7);
+        Mail_SendSpecial(10);
+        for (int i = 0; i < 2; ++i) {
+            int previous = Scene_Pop();
+            if (previous < 0) return 0;
+            set_mode(previous - 1);
+        }
+        Duelist_SetPosition(0, 0xd8000, 0xe4000);
+        SysWork_SetArea(2);
+        Scene_Push();
+        set_mode(0x25);
+    } else if (mode == 38) {
+        pc_geometry_release();
+        Scene_Reset();
+        return 1;
     } else if (mode == 44) {
         /* Scene_Run case 44 updates both counters before restoring the caller. */
         func_0201a32c(gSharedState.result);

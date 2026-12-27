@@ -68,12 +68,19 @@ void GX_SetBankForTex(int n) { banks(n,15,3,1); }
 void GX_SetBankForTexPltt(int n) { banks(n,112,3,1); }
 
 #if defined(GX_MAP_QUEUE) || defined(GX_DIRECT)
-/* A+B textures, with E (64 KiB) or F/G (16 KiB each) for palettes.
+/* Two contiguous logical texture slots, backed by A+B or A+D.
  * Preserve banks belonging to other engines during the transfer. */
 static unsigned tex_mask,tex_pal_mask;
 void GX_BeginLoadTex(void) {
-    if (tex_mask || *control(0)!=0x83 || *control(1)!=0x8b) abort();
-    GX_SetBankForLCDC(tex_mask=3);
+    if (tex_mask || *control(0)!=0x83) abort();
+    unsigned mask=1;
+    for (unsigned bank=1; bank<=3; ++bank) {
+        if ((*control(bank)&0x87)!=0x83) continue;
+        if (*control(bank)!=0x8b) abort();
+        mask|=1u<<bank;
+    }
+    if (mask!=3 && mask!=9) abort();
+    GX_SetBankForLCDC(tex_mask=mask);
 }
 void GX_LoadTex(const void *src,unsigned offset,unsigned size) {
     if (!tex_mask) abort();

@@ -463,3 +463,22 @@ vpath gOv020_%.c ../src/overlay020
 quiz_units += quiz/ov020_quiz gOv020_QuizSteps gOv020_AnimationCounts gOv020_WrongAnswerTexts
 main_pc += $(quiz_units)
 $(call creation_objects,$(quiz_units)): CPPFLAGS += -include pc/list/game/ov005_local.h -include pc/display_regs.h
+main_pc += SysWork_SetGameCleared
+
+vpath Ov021_%.c ../src/overlay021
+vpath gOv021_%.c ../src/overlay021
+credit_units := credits/storage gOv021_Credits gOv021_CreditsSteps gOv021_PairGame gOv021_RollPictures
+credit_units += Ov021_ChooseCard Ov021_CloseScreens Ov021_CompareCards
+credit_units += credits/Ov021_DealCards credits/Ov021_DrawCardName credits/Ov021_DrawPairGame
+credit_units += Ov021_DrawScore credits/Ov021_DrawScripts credits/Ov021_DrawStaffRoll
+credit_units += Ov021_DrawStaffRollLine Ov021_EndPairGame Ov021_EndStaffRoll
+credit_units += Ov021_FinishCredits Ov021_FreeTexts Ov021_GetRandom
+credit_units += Ov021_InitPairGame Ov021_InitPairGameLayer credits/Ov021_InitScreens
+credit_units += Ov021_InitStaffRoll credits/Ov021_InitStaffRollLayer credits/Ov021_LoadTexts
+credit_units += credits/Ov021_OpenStaffRoll Ov021_PickCards Ov021_RunCredits
+credit_units += credits/Ov021_RunCreditsScene credits/Ov021_ScrollStaffRoll Ov021_ShowPairGame
+credit_units += Ov021_ShowStaffRoll Ov021_ShuffleCards Ov021_StartCredits
+credit_units += Ov021_TurnCard Ov021_UpdatePairGame Ov021_UpdateScripts
+credit_units += Ov021_UpdateStaffRoll
+main_pc += $(credit_units)
+$(call creation_objects,$(credit_units)): CPPFLAGS += -iquote pc/credits -include pc/list/game/ov005_local.h -include pc/display_regs.h

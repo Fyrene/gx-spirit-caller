@@ -25,7 +25,7 @@ extern int Ov004_RunWirelessScene(void);           /* the scene of the wireless 
 extern int gOv006_SideExchangeTexts[TEXTS_WORDS];
 extern int gOv006_TradeListTexts[TEXTS_WORDS], gOv006_DeckTuneTexts[TEXTS_WORDS];
 extern int gOv006_RecipeViewTexts[TEXTS_WORDS], gOv006_LimitListTexts[TEXTS_WORDS];
-extern int gOv006_CardListTexts[TEXTS_WORDS], gOv006_ClearSaveTexts[TEXTS_WORDS];
+extern int gOv006_CardListTexts[TEXTS_WORDS];
 
 /* Clears the video memory and sets both screens up. */
 static inline void InitScreens(int use3d) {
