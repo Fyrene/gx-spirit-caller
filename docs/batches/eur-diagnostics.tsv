@@ -58,7 +58,6 @@ main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
 main	0x0208232c	NNS_G3dGlbInit	1	original	identifier	identifier
 main	0x020852cc	NNS_G3dInit	1	original	target-or-count	target-or-count
 main	0x0207e0a8	NNS_GfdResetFrmTexVramState	1	original	member	member
-main	0x020931f8	OS_InitTick	1	original	identifier	identifier
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 main	0x0200e9c4	Object3d_Draw	1	original	type	identifier
@@ -360,8 +359,6 @@ main	0x02005240	Text_DrawOwn	2	parameters	storage	storage
 main	0x02005298	Text_DrawOwnWithDropShadow	1	original	other-error	other-error
 main	0x02005374	Text_DrawOwnWithOutline	1	original	other-error	other-error
 main	0x0202ce78	Text_DrawWithRuby	1	original	pointer-width	pointer-width
-main	0x020058b4	VBlank_ClearCallback	1	original	prototype	prototype
-main	0x02005800	VBlank_SetCallback	1	original	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
@@ -439,7 +436,6 @@ main	0x0208e700	func_0208e700	1	original	identifier	identifier
 main	0x0208e890	func_0208e890	1	original	type	type
 main	0x0208ea74	func_0208ea74	1	original	identifier	identifier
 main	0x020931e8	func_020931e8	1	original	identifier	identifier
-main	0x02093820	func_02093820	1	original	prototype	prototype
 main	0x02094a20	func_02094a20	1	original	code-or-inline	code-or-inline
 main	0x020a9950	func_020a9950	2	parameters	pointer-width	pointer-width
 overlay002	0x021aa558	func_ov002_021aa558	1	original	other-error	other-error
@@ -627,7 +623,6 @@ overlay002	0x02297158	func_ov002_02297158	17	eur-arena	member	member
 overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
 overlay002	0x02299a98	func_ov002_02299a98	1	original	identifier	identifier
-overlay002	0x0229a0a4	func_ov002_0229a0a4	1	original	member	member
 overlay002	0x0229a19c	func_ov002_0229a19c	1	original	identifier	identifier
 overlay002	0x0229a414	func_ov002_0229a414	1	original	identifier	identifier
 overlay002	0x0229a7e8	func_ov002_0229a7e8	1	original	identifier	identifier
