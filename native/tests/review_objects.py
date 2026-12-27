@@ -493,6 +493,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--duel-fields',action='store_true')
     mode.add_argument('--duel-words',action='store_true')
+    mode.add_argument('--scene-ports',action='store_true')
     mode.add_argument('--ui',action='store_true')
     mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
@@ -515,6 +516,12 @@ def main():
     start = time.monotonic()
     addr = addresses()
     flags = production_flags()
+    if args.scene_ports:
+        import review_scene_ports
+        review_scene_ports.check()
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior_ports={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                         if r['rule'].startswith('scene-')}
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -553,6 +560,8 @@ def main():
         rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
     for row in rows:
+        if args.scene_ports and row['evidence']!='pending' and row['name'] not in prior_ports:
+            continue
         if args.ui and row['module'] not in ('overlay010','overlay015'):
             continue
         if args.arena and (row['module']!='overlay002' or
@@ -595,7 +604,12 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.ui:
+            if args.scene_ports:
+                body,variant=review_scene_ports.rewrite(module,body)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.ui:
                 if module=='overlay010':
                     body,variant=review_shared_ui.rewrite(body,shared)
                 elif name in ('Ov015_AddButtonSprite','Ov015_AddScrollBarSprite'):

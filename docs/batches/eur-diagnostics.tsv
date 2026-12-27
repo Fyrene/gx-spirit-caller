@@ -232,7 +232,6 @@ overlay008	0x021af71c	Ov008_DealCards	1	original	flow	site-or-order
 overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
 overlay008	0x021ac5d0	Ov008_DrawNewSign	1	original	other-error	target-or-count
 overlay008	0x021b2064	Ov008_InitInfo	1	original	identifier	identifier
-overlay008	0x021aa94c	Ov008_InitPackShop	1	original	conversion	conversion
 overlay008	0x021ab3ac	Ov008_LoadSprites	1	original	target-or-count	target-or-count
 overlay008	0x021b22e4	Ov008_ShowCardInfo	1	original	identifier	identifier
 overlay008	0x021b18a4	Ov008_ShowPackInfo	1	original	identifier	identifier
@@ -296,19 +295,16 @@ overlay011	0x021ca538	Ov011_ZoomIntoArea	1	original	conversion	conversion
 overlay012	0x021caea8	Ov012_AddSprites	1	original	target-or-count	target-or-count
 overlay012	0x021ca18c	Ov012_DrawOutline	1	original	storage	target-or-count
 overlay012	0x021cbeb4	Ov012_FreeRoom	1	original	member	member
-overlay012	0x021c9f48	Ov012_InitRoom	1	original	conversion	conversion
 overlay012	0x021ca2a0	Ov012_LoadHitMap	1	original	other-error	target-or-count
 overlay012	0x021cb088	Ov012_ReadInput	1	original	type-or-addend	site-or-order
 overlay012	0x021ca964	Ov012_StartRoom	1	original	target-or-count	target-or-count
 overlay012	0x021cb49c	Ov012_UpdateRoom	1	original	member	member
 overlay013	0x021cb644	Ov013_FreeAcademy	1	original	target-or-count	target-or-count
-overlay013	0x021c9d74	Ov013_InitAcademy	1	original	conversion	conversion
 overlay013	0x021ca15c	Ov013_LoadBackgrounds	2	unused	type	identifier
 overlay013	0x021ca2b8	Ov013_OpenPlaceMenu	1	original	unused	pointer-width
 overlay013	0x021ca7cc	Ov013_UpdateAcademy	1	original	type	identifier
 overlay014	0x021b2908	Ov014_AddMenuSprites	1	original	target-or-count	target-or-count
 overlay014	0x021b4040	Ov014_AddPlayerSprites	1	original	target-or-count	target-or-count
-overlay014	0x021b2280	Ov014_InitCharaMake	1	original	identifier	identifier
 overlay014	0x021b3c20	Ov014_InitPlayer	1	original	target-or-count	other-error
 overlay015	0x021b3e14	Ov015_CloseMail	3	mail-owner	type	identifier
 overlay015	0x021b59a4	Ov015_FinishMail	3	mail-owner	target-or-count	target-or-count
@@ -337,8 +333,7 @@ overlay017	0x021b4570	Ov017_OpenList	1	original	other-error	target-or-count
 overlay017	0x021b3ca8	Ov017_ReadMenuInput	1	original	target-or-count	target-or-count
 overlay017	0x021b5f24	Ov017_ShowEffectWindow	1	original	pointer-width	pointer-width
 overlay018	0x021aace4	Ov018_AddWhirlSprites	1	original	member	member
-overlay018	0x021ab4f4	Ov018_FadeInTitle	1	original	identifier	identifier
-overlay018	0x021accc8	Ov018_FadeOutTitle	1	original	target-or-count	site-or-order
+overlay018	0x021ab4f4	Ov018_FadeInTitle	19	scene-port	identifier	identifier
 overlay018	0x021acda0	Ov018_FinishTitle	1	original	member	member
 overlay018	0x021ab1c4	Ov018_InitTitle	1	original	conversion	conversion
 overlay018	0x021aa880	Ov018_LoadSpriteGraphics	1	original	identifier	identifier
@@ -355,8 +350,6 @@ overlay020	0x021ab4a0	Ov020_DrawResultNumber	1	original	identifier	identifier
 overlay020	0x021aad10	Ov020_DrawTitle	1	original	member	member
 overlay021	0x021ab150	Ov021_DealCards	1	original	identifier	identifier
 overlay021	0x021aa848	Ov021_DrawScripts	1	original	target-or-count	target-or-count
-overlay021	0x021aa5cc	Ov021_InitScreens	1	original	target-or-count	site-or-order
-overlay021	0x021aa514	Ov021_LoadTexts	1	original	conversion	conversion
 overlay021	0x021aaadc	Ov021_OpenStaffRoll	1	original	identifier	identifier
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
 overlay022	0x021aa6e0	Ov022_AddCellSprites	1	original	identifier	identifier
@@ -403,7 +396,6 @@ main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
 main	0x0200c874	func_0200c874	1	original	type	identifier
 main	0x0200cb50	func_0200cb50	1	original	type	identifier
 main	0x0200ce5c	func_0200ce5c	1	original	member	member
-main	0x0200cf64	func_0200cf64	1	original	target-or-count	target-or-count
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x0200da18	func_0200da18	2	parameters	type	identifier
 main	0x0200dd58	func_0200dd58	2	parameters	member	member
