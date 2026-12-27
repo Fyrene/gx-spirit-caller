@@ -1,26 +1,24 @@
 #include "life_hud.h"
 /* 022bdb18/022bdd44/022bdb88. Use one native slot type for allocation,
  * lookup and release. The owner keeps a spare word after its 16 slots. */
-#include "board_message.h"
+#include "board_pool.h"
 #include "script_data.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { BoardEffect slots[16]; int last; } BoardEffects;
-extern BoardEffect data_ov002_022d28fc[];
 extern char data_ov002_022d1410[], data_ov002_022cd000[], data_ov002_022cd07c[];
 extern void *Script_Open(unsigned *);
 extern void ScriptObject_SetValue(void *, int, int);
 extern void *func_ov002_022a6324(char *, int, int, int);
 extern int func_ov002_022b867c(char *, int, int, int, void *);
 
-_Static_assert(sizeof(BoardEffects)==264 && offsetof(BoardMessage,cooldown)==0xcc8+8,
+_Static_assert(sizeof(PcBoardEffects)==264 && offsetof(BoardMessage,cooldown)==0xcc8+8,
                "native effects and cooldown");
-void func_ov002_022bdb18(BoardEffects *owner)
+void func_ov002_022bdb18(PcBoardEffects *owner)
 {
-    *owner = (BoardEffects){0};
+    *owner = (PcBoardEffects){0};
 }
 void func_ov002_022bdd44(void *opaque)
 {
@@ -68,7 +66,7 @@ int func_ov002_022bbcb4(char *owner)
         if (msg->source.slot == 11) msg->from[1] += 29;
         func_ov002_022b867c(owner,dst.side,dst.slot,dst.index,msg->to);
         msg->to[1] += dst.slot == 11 ? 29 : 2;
-        func_ov002_022bdb88(data_ov002_022d28fc,0x49,flags,msg->from,msg->to);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots,0x49,flags,msg->from,msg->to);
         BoardPath *primary = &msg->paths[BOARD_PRIMARY];
         BoardPath *secondary = &msg->paths[BOARD_SECONDARY];
         if ((unsigned)snprintf(primary->name,sizeof primary->name,
@@ -97,7 +95,7 @@ int pc_place_message(BoardMessage *msg, BoardSound sound)
         uint16_t flags;
         if (!entry) abort();
         memcpy(&flags,entry + 10,sizeof flags);
-        func_ov002_022bdb88(data_ov002_022d28fc,0x1c,flags >> 15,msg->position,NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots,0x1c,flags >> 15,msg->position,NULL);
         sound(0x92,-1,0,1);
         msg->step = 1;
         msg->timer = 0;
@@ -105,7 +103,7 @@ int pc_place_message(BoardMessage *msg, BoardSound sound)
     }
     case 1:
         for (unsigned i=0; i<16; ++i)
-            if (data_ov002_022d28fc[i].script && data_ov002_022d28fc[i].id == 0x1c)
+            if (data_ov002_022d28fc.slots[i].script && data_ov002_022d28fc.slots[i].id == 0x1c)
                 goto waiting;
         msg->step = 2;
         msg->timer = 0;
@@ -141,7 +139,7 @@ int pc_activation_message(BoardMessage *msg, BoardSound sound)
     case 0: {
         unsigned flags = activation_kind(Card_GetFrame(msg->card_id));
         if (msg->selected.slot == 14) flags |= 0x100;
-        func_ov002_022bdb88(data_ov002_022d28fc,effect,flags,msg->position,NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots,effect,flags,msg->position,NULL);
         BoardPath *activation = &msg->paths[BOARD_ACTIVATION];
         BoardPath *frame = &msg->paths[BOARD_FRAME];
         if ((unsigned)snprintf(activation->name,sizeof activation->name,
@@ -158,7 +156,7 @@ int pc_activation_message(BoardMessage *msg, BoardSound sound)
     case 1:
         if (!on_board && msg->timer == 0x2d) sound(0x41,-1,0,1);
         for (unsigned i=0; i<16; ++i)
-            if (data_ov002_022d28fc[i].script && data_ov002_022d28fc[i].id == effect)
+            if (data_ov002_022d28fc.slots[i].script && data_ov002_022d28fc.slots[i].id == effect)
                 goto waiting;
         msg->step = 2;
         msg->timer = 0;

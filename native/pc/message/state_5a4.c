@@ -17,7 +17,7 @@ int func_ov002_022bd5a4(BoardMessage *self) {
         n = (unsigned short)v;
         a = (unsigned char)(unsigned short)high(v);
         b = (unsigned char)((unsigned short)high(v) >> 8);
-        func_ov002_022bdb88(data_ov002_022d28fc, 8,
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 8,
                             (unsigned char)n | ((a & 15) << 8) | ((b & 15) << 12), 0, 0);
         self->step = 2;
         self->timer = 0;

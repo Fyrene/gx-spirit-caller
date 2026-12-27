@@ -54,7 +54,7 @@ static int moving(BoardMessage *s, int side, int slot) {
 static int special(int id) { return (unsigned)id - 4998 <= 2 || (unsigned)id - 6563 <= 2; }
 static int any_effect(void) {
     for (int i = 0; i < 16; i++)
-        if (data_ov002_022d28fc[i].script)
+        if (data_ov002_022d28fc.slots[i].script)
             return 1;
     return 0;
 }
@@ -201,7 +201,7 @@ static void track_cards(BoardMessage *s, int old) {
                         continue;
                     Vec pos = locate(s, a, b, 0);
                     s->effects[i] =
-                        func_ov002_022bdb88(data_ov002_022d28fc, 50, i, pos.components, NULL);
+                        func_ov002_022bdb88(data_ov002_022d28fc.slots, 50, i, pos.components, NULL);
                     *cur = (BoardCard){.side = a, .slot = b};
                     path(s->paths + 61 + i, data_ov002_022ccfd8, c->id);
                     if ((unsigned)snprintf(s->paths[60].name, 32, "%s", data_ov002_022ccfec) >= 32)

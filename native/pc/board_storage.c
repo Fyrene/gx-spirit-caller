@@ -1,11 +1,10 @@
-#include "board_message.h"
+#include "board_pool.h"
 #include "field_draw.h"
 #include "life_hud.h"
 
 PcFieldSequence data_ov002_022d1400;
 PcLifeHud data_ov002_022d1af8;
 _Alignas(16) BoardMessage data_ov002_022d1b7c;
-typedef struct { BoardEffect slots[16]; int last; } PcBoardEffects;
 _Alignas(16) PcBoardEffects data_ov002_022d28fc;
 
 _Static_assert(sizeof(PcFieldSequence)==16,"sequence storage");
@@ -26,7 +25,6 @@ void pc_set_board_music(int id) {
     memcpy(data_ov002_022d0f2c + 0xd8, &id, sizeof id);
 }
 
-extern void func_ov002_022bdb18(PcBoardEffects *owner);
 void pc_reset_board_effects(void) {
     func_ov002_022bdb18(&data_ov002_022d28fc);
 }

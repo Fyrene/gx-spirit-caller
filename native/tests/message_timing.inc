@@ -1,11 +1,52 @@
 #include "message/states.h"
 #include "board_views.inc"
 #include "attack_message.inc"
+/* Occupy every slot except the one under test. Only that slot owns
+ * the real effect. Markers must never be treated as script handles. */
+static int check_effect_owner(void) {
+    PcBoardEffects *pool = &data_ov002_022d28fc;
+    int a[3] = {23,-51,72}, b[3] = {-70,99,15};
+    for (int i = 0; i < 16; ++i) CHECK(!pool->slots[i].script);
+    for (int gap = 0; gap <= 16; ++gap) {
+        pool->last = 123;
+        for (int j = 0; j < 16; ++j)
+            pool->slots[j] = (BoardEffect){j == gap ? NULL : &pool->last, 44};
+        int *from = gap&1 ? a : NULL;
+        int *to = gap&2 ? b : NULL;
+        PcScriptSlot *script = func_ov002_022bdb88(pool->slots,73,0x80007fff,from,to);
+        if (gap == 16) {
+            CHECK(!script);
+        } else {
+            BoardEffect *slot = &pool->slots[gap];
+            CHECK(script && slot->script == script && slot->id == 73);
+            CHECK(script->arg == slot && script->callback == func_ov002_022bdd44);
+            CHECK(data_ov002_022cd090[73].count == 2);
+            for (int j = 0; j < 2; ++j) {
+                void *o = Script_FindObject(script,3,j);
+                CHECK(o && ScriptObject_GetValue(o,13) == 32767 && ScriptObject_GetValue(o,15) == -32768);
+                for (int k = 0; k < 3; ++k) {
+                    CHECK(ScriptObject_GetValue(o,3+k) == (from ? a[k] : 0));
+                    CHECK(ScriptObject_GetValue(o,6+k) == (to ? b[k] : 0));
+                }
+            }
+            CHECK(Script_Close(script) && !slot->script && !slot->id);
+        }
+        CHECK(pool->last == 123);
+        for (int j = 0; j < 16; ++j)
+            if (j != gap) CHECK(pool->slots[j].script == &pool->last && pool->slots[j].id == 44);
+        pc_reset_board_effects();
+        CHECK(!pool->last);
+        for (int j = 0; j < 16; ++j) CHECK(!pool->slots[j].script && !pool->slots[j].id);
+    }
+    puts("16 script positions, signed flags, paired objects, close, full and reset OK");
+    return 0;
+}
 static int check_message_timing(void) {
     PcSoundDriver d = observer();
     void CardData_Free(void);
     CHECK(exercise_card_tables());
     CHECK(!check_views());
+    CHECK(!check_effect_owner());
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));
     BoardMessage m = {.mode = 21, .value = 5};
     CHECK(func_ov002_022bd1fc(&m) && m.pulseTarget == 5 && m.step == 1 && m.timer == 1);
@@ -33,7 +74,7 @@ static int check_message_timing(void) {
             CHECK(update[i](&m) && m.step == 1);
         CHECK(!data_ov002_022d1af8.visible && !pc_effect_active(ids[i]));
         CHECK(update[i](&m) && m.step == 2 && pc_effect_active(ids[i]));
-        BoardEffect *e = data_ov002_022d28fc;
+        BoardEffect *e = data_ov002_022d28fc.slots;
         CHECK(e->id == ids[i] && e->script && Script_IsOpen(e->script));
         int n = loads;
         for (int j = 1; j <= 166; j++)
@@ -140,7 +181,7 @@ static int check_message_timing(void) {
             CHECK(Script_SetSharedValue(20, 0));
             board->tracking = board->overlap = 1;
             board->active[1] = (BoardCard){.side = 1, .slot = 1};
-            board->effects[1] = func_ov002_022bdb88(data_ov002_022d28fc, 50, 1, board->position, NULL);
+            board->effects[1] = func_ov002_022bdb88(data_ov002_022d28fc.slots, 50, 1, board->position, NULL);
             CHECK(board->effects[1]);
             CHECK(snprintf(board->paths[61 + 1].name, 32, data_ov002_022ccfd8, 4007) > 0);
             CHECK(snprintf(board->paths[60].name, 32, "%s", data_ov002_022ccfec) > 0);
@@ -200,7 +241,7 @@ static int check_message_timing(void) {
             }
             if (pc_effect_active(runs[i].id))
                 opened++;
-            pc_collect_effects(data_ov002_022d28fc);
+            pc_collect_effects(data_ov002_022d28fc.slots);
             CHECK(ScriptPlayer_Update());
             Object3d_Update();
             CHECK(ScriptPlayer_Draw());
@@ -216,8 +257,8 @@ static int check_message_timing(void) {
             CHECK(data_02194340.users == 3 && pc_effect_active(pending));
             BoardEffect *slot = NULL;
             for (int j = 0; j < 16; j++)
-                if (data_ov002_022d28fc[j].id == pending && data_ov002_022d28fc[j].script)
-                    slot = &data_ov002_022d28fc[j];
+                if (data_ov002_022d28fc.slots[j].id == pending && data_ov002_022d28fc.slots[j].script)
+                    slot = &data_ov002_022d28fc.slots[j];
             CHECK(slot);
             int elapsed = 0;
             while (slot->script && elapsed < 420) {

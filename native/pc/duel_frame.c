@@ -5,7 +5,7 @@
 /* EUR 0229a98c. Keep this unit outside the live scene table until every
  * required provider links and the display owners agree on x64 layout. */
 #include "game/scene2d.h"
-#include "board_message.h"
+#include "board_pool.h"
 #include "field_draw.h"
 #include "life_hud.h"
 #include <nnsys/g2d.h>
@@ -15,7 +15,6 @@ extern PcFieldSequence data_ov002_022d1400;
 extern unsigned char data_ov002_022d1410[];
 extern unsigned char data_ov002_022d1a9c[], data_ov002_022d1a48[];
 extern BoardMessage data_ov002_022d1b7c;
-extern BoardEffect data_ov002_022d28fc[];
 extern unsigned char data_ov002_022d0f7c[], data_ov002_022d0f98[];
 #include "card_focus.h"
 extern int gDepthBufferW, gManualSort;
@@ -76,7 +75,7 @@ int func_ov002_0229a98c(void)
         func_ov002_022b394c(&data_ov002_022d1af8);
         func_ov002_022b53c4(&data_ov002_022d1b64);
         func_ov002_022b595c(&data_ov002_022d1b7c);
-        pc_collect_effects(data_ov002_022d28fc);
+        pc_collect_effects(data_ov002_022d28fc.slots);
         ScriptPlayer_Update();
         Object3d_Update();
         result = func_ov002_021b0a30();

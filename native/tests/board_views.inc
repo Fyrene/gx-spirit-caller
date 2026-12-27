@@ -36,6 +36,12 @@ static int check_views(void) {
         const BoardPopup *p = data_020c8e84 + i;
         CHECK(func_ov002_022bde90(p->id) == p && gSharedState.searchPlace == i);
     }
+    const BoardView *masked = func_ov002_022bddf0(0x1362);
+    const BoardView *monster = func_ov002_022bddf0(0xfe0);
+    const BoardPopup *popup = func_ov002_022bde90(0xfa7);
+    const BoardPopup *masked_popup = func_ov002_022bde90(0x1362);
+    CHECK(masked && monster && popup);
+    unsigned lookups = 0;
     for (int id = 4000; id < 7040; id++) {
         int key = func_0202bcb0(id);
         const BoardView *v = NULL;
@@ -47,6 +53,26 @@ static int check_views(void) {
             if (data_020c8e84[j].id == key)
                 p = data_020c8e84 + j;
         CHECK(func_ov002_022bddf0(id) == v && func_ov002_022bde90(id) == p);
+        int is_monster = Card_IsMonster(id);
+        for (int side = 0; side < 2; ++side)
+        for (int slot = 0; slot < 12; ++slot) {
+            Ov002Slot *target = &data_ov002_022cf16c.players[side].slots[slot];
+            unsigned saved = target->flags;
+            for (int reveal = 0; reveal < 2; ++reveal)
+            for (int fallback = 0; fallback < 2; ++fallback) {
+                target->flags = (saved & ~0x400u) | reveal*0x400u;
+                const BoardView *want = (is_monster || reveal) ? v : masked;
+                const BoardPopup *show = (is_monster || reveal) ? p : masked_popup;
+                if (!want && fallback) want = is_monster ? monster : masked;
+                if (!show && fallback) show = popup;
+                CHECK(func_ov002_022b9420(&m,id,fallback,side,slot) == want);
+                CHECK(func_ov002_022b94b8(&m,id,fallback,side,slot) == show);
+                const BoardAnimation *animation = want ? data_020c7b44 + (want - data_020c9694) : NULL;
+                CHECK(func_ov002_022b9388(id,fallback,side,slot) == animation);
+                ++lookups;
+            }
+            target->flags = saved;
+        }
     }
     for (int side = 0; side < 2; side++) {
         Ov002Slot *slot = &data_ov002_022cf16c.players[side].slots[4];
@@ -59,6 +85,8 @@ static int check_views(void) {
         CHECK(func_ov002_022b94b8(NULL, 0x10f0, 1, side, 4)->id == 0xfa7);
         slot->flags = prior;
     }
+    CHECK(lookups == 291840);
+    printf("EUR view/animation/popup triples=%u\n",lookups);
     gSharedState.searchPlace = old;
     puts("EUR views: 29 terrains, 614 models, 56 camera rows, 3040 keys and two owners OK");
     return 0;

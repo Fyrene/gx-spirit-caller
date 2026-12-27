@@ -262,17 +262,17 @@ static int impacts(BoardMessage *s) {
     int from[] = {s->position[0] + sign * 32, 0, s->position[2] - 26};
     int to[] = {s->position[0] - sign * 32, 0, s->position[2] - 26};
     if (s->timer == 12)
-        func_ov002_022bdb88(data_ov002_022d28fc, s->attackEffect[first],
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, s->attackEffect[first],
                             s->strength[first] | ((1 - sign) << 8), to, NULL);
     if (s->timer == 27 && s->answered)
-        func_ov002_022bdb88(data_ov002_022d28fc, s->attackEffect[second],
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, s->attackEffect[second],
                             s->strength[second] | ((1 + sign) << 8), from, NULL);
     if (func_ov002_022b9544(s, first, s->timer - 12))
         Sound_PlayEffect(s->attackSound[first], -1, 0, 1);
     if (s->answered && func_ov002_022b9544(s, second, s->timer - 27))
         Sound_PlayEffect(s->attackSound[second], -1, 0, 1);
     if (s->timer == 15 && !s->hit[second])
-        func_ov002_022bdb88(data_ov002_022d28fc, 19, !!b->direct, to, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 19, !!b->direct, to, NULL);
     if (s->timer == 27)
         func_ov002_022b3784(&data_ov002_022d1af8, second, -damage(s, second), 4);
     if (s->timer == 42)

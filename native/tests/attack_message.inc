@@ -48,7 +48,7 @@ static int check_attack_message(int first, int direct, int integrated) {
         while (s->mode) {
             CHECK(++intro <= 152);
             func_ov002_022b595c(s);
-            pc_collect_effects(data_ov002_022d28fc);
+            pc_collect_effects(data_ov002_022d28fc.slots);
             CHECK(ScriptPlayer_Update());
             Object3d_Update();
             CHECK(ScriptPlayer_Draw());
@@ -95,7 +95,7 @@ static int check_attack_message(int first, int direct, int integrated) {
         }
         if (data_ov002_022d1af8.change[other] && !damage_tick)
             damage_tick = ticks;
-        pc_collect_effects(data_ov002_022d28fc);
+        pc_collect_effects(data_ov002_022d28fc.slots);
         CHECK(ScriptPlayer_Update());
         Object3d_Update();
         CHECK(ScriptPlayer_Draw());

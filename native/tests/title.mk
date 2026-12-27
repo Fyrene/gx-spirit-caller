@@ -220,7 +220,7 @@ review-catalog: $(OUT)/host/review-catalog $(OUT)/win64/review-catalog.exe
 
 # Compile the original wait-state handlers separately. Only the test
 # objects get alternate names. The game archive has normal symbol names.
-message_ids := bb6fc bb84c bb9d8 bbb18 bd080 bd2c4 bc0b8 bced8 bbe88
+message_ids := bb6fc bb84c bb9d8 bbb18 bd080 bd2c4 bc0b8 bced8 bbe88 bd1fc bd428 bd5a4 bd804 bd940
 message_eur := $(addprefix func_ov002_022,$(message_ids))
 message_renames := $(message_eur) data_ov002_022d28fc data_ov002_022d1af8
 message_flags := $(foreach sym,$(message_renames),-D$(sym)=eur_$(sym))
@@ -231,7 +231,7 @@ $(OUT)/$(1)/review-msg-%.o: ../src/overlay002/%.c tests/title.mk tests/review_me
 endef
 $(eval $(call message_original,host,$(CC)))
 $(eval $(call message_original,win64,$(WINCC)))
-review_messages := pc/message/field_effects.c
+review_messages := pc/message/field_effects.c $(addprefix pc/message/state_,1fc.c 428.c 5a4.c 804.c 940.c)
 observe_messages := Sound_PlayEffect func_ov002_022a6324 func_ov002_022bdb88
 $(OUT)/host/review-messages: $(addprefix $(OUT)/host/review-msg-,$(addsuffix .o,$(message_eur)))
 $(OUT)/win64/review-messages.exe: $(addprefix $(OUT)/win64/review-msg-,$(addsuffix .o,$(message_eur)))

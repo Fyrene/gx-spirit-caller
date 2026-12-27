@@ -51,7 +51,7 @@ int func_ov002_022bb6fc(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         unsigned flags = (selected(s->selected).flags >> 15) | (s->overlap ? 2 : 0);
-        func_ov002_022bdb88(data_ov002_022d28fc, 0x35, flags, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x35, flags, s->position, NULL);
         Sound_PlayEffect(0x93, -1, 0, 1);
         return advance(s);
     }
@@ -67,7 +67,7 @@ int func_ov002_022bb84c(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         Face f = selected(s->selected);
-        func_ov002_022bdb88(data_ov002_022d28fc, 0x34, 0, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x34, 0, s->position, NULL);
         card_path(s->paths + BOARD_ACTIVATION, f.active && !(f.flags & 0x4000) ? 0 : s->card_id);
         data_ov002_022d1af8.visible = 0;
         return advance(s);
@@ -87,7 +87,7 @@ int func_ov002_022bb84c(BoardMessage *s) {
 int func_ov002_022bb9d8(BoardMessage *s) {
     switch (s->step) {
     case 0:
-        func_ov002_022bdb88(data_ov002_022d28fc, 0x33, 0, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x33, 0, s->position, NULL);
         card_path(s->paths + BOARD_ACTIVATION, s->card_id);
         frame_path(s->paths + BOARD_FRAME);
         data_ov002_022d1af8.visible = 0;
@@ -108,7 +108,7 @@ int func_ov002_022bbb18(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         Face f = selected(s->selected);
-        func_ov002_022bdb88(data_ov002_022d28fc, 0x4b, 0, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x4b, 0, s->position, NULL);
         card_path(s->paths + 61, f.active ? f.id : 0xfe0);
         frame_path(s->paths + 62);
         data_ov002_022d1af8.visible = 0;
@@ -137,7 +137,7 @@ int func_ov002_022bd080(BoardMessage *s) {
     case 1:
         if (s->timer < 15)
             break;
-        func_ov002_022bdb88(data_ov002_022d28fc, 0x38, s->selected.side, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x38, s->selected.side, s->position, NULL);
         frame_path(s->paths + BOARD_ACTIVATION);
         return advance(s);
     case 2:
@@ -160,7 +160,7 @@ int func_ov002_022bd2c4(BoardMessage *s) {
     case 0:
         s->effectSide = (uint16_t)s->value;
         s->effectKind = (unsigned)s->value >> 16;
-        func_ov002_022bdb88(data_ov002_022d28fc, 0x4a,
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x4a,
                             (s->effectKind & 255) | (s->effectSide == data_ov002_022cd73c[1] ? 0 : 256),
                             s->position, NULL);
         frame_path(s->paths + BOARD_ACTIVATION);
@@ -196,7 +196,7 @@ int func_ov002_022bb294(BoardMessage *s) {
         int start[3], end[3];
         locate(s, s->source, start);
         locate(s, s->destination, end);
-        func_ov002_022bdb88(data_ov002_022d28fc, 0x39, f.flags >> 15, start, end);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x39, f.flags >> 15, start, end);
         void *obj = Script_FindObject(s->scripts[0], 1, 0);
         ScriptObject_SetValue(obj, 6, end[0]);
         ScriptObject_SetValue(obj, 7, end[1]);
@@ -230,7 +230,7 @@ int func_ov002_022bb4b8(BoardMessage *s) {
         int flags = s->selected.slot == 11;
         if (!s->value)
             flags |= !f.active ? 4 : (f.flags & 0x8000) ? 2 : 0;
-        func_ov002_022bdb88(data_ov002_022d28fc, id, flags, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, id, flags, s->position, NULL);
         s->recentCards[s->nextCard++] = f.active ? f.id : 0xfe0;
         if (s->nextCard >= 5)
             s->nextCard = 0;
@@ -267,7 +267,7 @@ int func_ov002_022bbe88(BoardMessage *s) {
         Face f = selected(s->selected);
         unsigned flags = count | (s->value & 0xff00 ? 0x100 : 0) | (f.flags & 0x8000 ? 0x200 : 0) |
                          (s->variant == 2 ? 0x400 : 0);
-        func_ov002_022bdb88(data_ov002_022d28fc, id, (other << 16) | flags, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, id, (other << 16) | flags, s->position, NULL);
         data_ov002_022d1af8.visible = 0;
         return advance(s);
     }
@@ -308,7 +308,7 @@ int func_ov002_022bc0b8(BoardMessage *s) {
             flags |= 0x200;
         if (s->card_id == 0x169c)
             flags |= 0x400;
-        func_ov002_022bdb88(data_ov002_022d28fc, 14, flags, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 14, flags, s->position, NULL);
         card_path(s->paths + BOARD_ACTIVATION, s->card_id);
         data_ov002_022d1af8.visible = 0;
         s->off_board = !good;
@@ -385,7 +385,7 @@ int func_ov002_022bc798(BoardMessage *s) {
     case 1:
         if (s->timer >= 45) {
             int flags = s->rotatingList ? count | 0x100 : count > 5 ? 5 : count;
-            func_ov002_022bdb88(data_ov002_022d28fc, 0x37, flags, NULL, NULL);
+            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x37, flags, NULL, NULL);
             if (s->rotatingList && count >= 3)
                 count = 3;
             card_path(&s->paths[BOARD_ACTIVATION], s->card_id);
@@ -416,7 +416,7 @@ int func_ov002_022bccec(BoardMessage *s) {
         return advance(s);
     case 1:
         if (s->timer >= 45) {
-            void *script = func_ov002_022bdb88(data_ov002_022d28fc, id, s->value, NULL, NULL);
+            void *script = func_ov002_022bdb88(data_ov002_022d28fc.slots, id, s->value, NULL, NULL);
             ScriptObject_SetValue(Script_FindObject(script, 6, 0), 13, s->value);
             return advance(s);
         }
@@ -440,7 +440,7 @@ int func_ov002_022bced8(BoardMessage *s) {
         return advance(s);
     case 1:
         if (s->timer >= 45) {
-            func_ov002_022bdb88(data_ov002_022d28fc, 0x1a, s->value, NULL, NULL);
+            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x1a, s->value, NULL, NULL);
             return advance(s);
         }
         break;
@@ -468,7 +468,7 @@ int func_ov002_022bca80(BoardMessage *s) {
         if (s->timer == 39)
             Sound_PlayEffect(0x2d, -1, 0, 1);
         if (s->timer >= 45) {
-            func_ov002_022bdb88(data_ov002_022d28fc, 0x15, 0, NULL, NULL);
+            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x15, 0, NULL, NULL);
             for (int i = 0; i < 5; i++)
                 card_path(&s->paths[BOARD_ACTIVATION + i], data_ov002_022ccc48[i]);
             return advance(s);
@@ -480,7 +480,7 @@ int func_ov002_022bca80(BoardMessage *s) {
         if (s->timer == 190)
             Sound_PlayEffect(0x50, -1, 0, 1);
         if (!pc_effect_active(0x15)) {
-            func_ov002_022bdb88(data_ov002_022d28fc, 0x16, 0, NULL, NULL);
+            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x16, 0, NULL, NULL);
             return advance(s);
         }
         break;
@@ -525,7 +525,7 @@ int func_ov002_022bd9c0(BoardMessage *s) {
             Sound_PlayMusic(s->value == 1 ? 42 : s->value == 2 ? 43 : 44, 1, 0, -1);
         }
         if (s->timer == 40)
-            func_ov002_022bdb88(data_ov002_022d28fc, 76,
+            func_ov002_022bdb88(data_ov002_022d28fc.slots, 76,
                                 s->value == 1   ? 0
                                 : s->value == 2 ? 1
                                                 : 2,
@@ -554,7 +554,7 @@ int func_ov002_022bc4fc(BoardMessage *s) {
         if (s->timer < 30)
             break;
         if (s->card_id) {
-            func_ov002_022bdb88(data_ov002_022d28fc, 0x3c, 0, NULL, NULL);
+            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x3c, 0, NULL, NULL);
             card_path(s->paths + 61, s->card_id);
             frame_path(s->paths + 62);
         }
@@ -655,7 +655,7 @@ int func_ov002_022b95cc(BoardMessage *s) {
                   : Card_IsToon(id)   ? 16
                   : s->value == 1     ? 59
                                       : 62;
-        func_ov002_022bdb88(data_ov002_022d28fc, msg, enabled, s->position, NULL);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, msg, enabled, s->position, NULL);
         if (s->value == 2) {
             card_path(s->paths + BOARD_ACTIVATION, id);
             frame_path(s->paths + BOARD_FRAME);
@@ -689,7 +689,7 @@ int func_ov002_022b95cc(BoardMessage *s) {
             Sound_PlayEffect(0x28, -1, 0, 1);
         int effect = popup_effect(id);
         if (effect >= 0)
-            func_ov002_022bdb88(data_ov002_022d28fc, effect, 0, s->position, NULL);
+            func_ov002_022bdb88(data_ov002_022d28fc.slots, effect, 0, s->position, NULL);
         s->startPopup = s->showingPopup = 1;
         return advance(s);
     }

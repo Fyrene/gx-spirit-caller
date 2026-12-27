@@ -10,7 +10,7 @@ int func_ov002_022bd428(BoardMessage *self) {
     case 1:
         if (self->timer < 15)
             break;
-        func_ov002_022bdb88(data_ov002_022d28fc, 7, self->value, 0, 0);
+        func_ov002_022bdb88(data_ov002_022d28fc.slots, 7, self->value, 0, 0);
         self->step = 2;
         self->timer = 0;
         break;

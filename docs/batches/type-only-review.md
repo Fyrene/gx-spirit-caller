@@ -392,3 +392,30 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   or audible output. The original C is the oracle here, not a DS replay.
   review-tests, both pc-check runs, catalogue, progress and collection
   tests passed. 6078 EUR named exports common to both archives.
+
+### Shared board pool, timers and view selection
+
+- pool: the production owner was a struct in storage but an array in
+  consumers, with a second private struct in reset. board_pool.h now
+  defines the owner and the trailing word once. All eight consuming
+  archive members address its slots explicitly. The EUR 16-slot count
+  is unchanged. resource-eur opened script 73 at each position, checked
+  both objects, signed flag halves and all four combinations of optional
+  vectors, then closed via the real callback. Adjacent entries survived.
+  Full allocation returned null. Reset cleared every entry and last.
+- review-messages now compares fourteen functions and 1228160 transitions
+  per target (32032 sound requests, 169728 effect calls). The extra five
+  cover pulse, coin, dice and timed waits. The original signed shift in
+  pulse is tested only up to the reachable final tick 16.
+- Separate real-script checks for 022bade4, 022bc798 and 022bccec cover
+  selection mismatch then second-handle match despite a different index,
+  shared mask and completion, five versus six cards with path rotation,
+  both version branches and their one versus six sound requests.
+- Board views: 29 terrains, 614 model/animation rows, 56 popup records,
+  3040 keys, both owners and twelve slots, flag 0x400 and fallback on
+  and off. 291840 triples per target versus linear lookup and EUR
+  fallback IDs. 117888 timed path queries made 16160 bounded writes.
+  Checks cover selection and formatting, not the rendered models.
+- Both resource tests, review-tests and pc-check passed. Cleared Continue
+  and tournament logs unchanged, pairs 1193/1195 and 6091/8057 again.
+  The tournament state mismatch at 6972 remains.
