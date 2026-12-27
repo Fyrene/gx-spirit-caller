@@ -2099,3 +2099,30 @@ marqué joué et non résolu. Les indicateurs du tutoriel et des puzzles
 concordent avec la DS. Sur 6924 octets décompressés, 35 diffèrent, dont
 28 dans les raretés des quatre premiers paquets. Les autres se trouvent
 aux positions 0, 0x614, 0x81c à 0x81f et 0x904.
+
+### Liste des duellistes sur le PDA
+
+L’overlay 19 utilise 37 unités C inchangées et 8 adaptées. Les animations
+du PDA utilisent la capacité du tableau de la scène. La limite des objets
+de script reste de 24. Les trois couches du portrait passent par les mêmes
+lecteurs de cellules que les autres scènes. Les palettes arrivent au VBlank.
+
+Depuis le répertoire de test, avec le fichier produit par le puzzle :
+
+```sh
+python3 -B ../tests/pda_records.py "$ROM" puzzle-save/host.bin records
+cd ..
+python3 -B tests/mail_reference.py "$ROM" build/puzzle-save/host.bin build/records/input build/records-eur --pda
+python3 -B tests/pda_records.py compare build/records build/records-eur
+```
+
+Entrée à 753, adversaire 69, R masque puis réaffiche les textes. La
+destination reste indisponible et B ramène au dortoir à 1018. Linux
+et Wine ont les mêmes états et empreintes, sans nouvelle écriture.
+Sur les 265 images EUR, 235 écrans supérieurs, 135 inférieurs et
+135 paires concordent. Les pixels divergent dès 755. Le chargement
+est plus rapide sur PC. Dès la première liste DS initialisée à 768,
+232 des 248 états en étape 1 concordent. Les données de l’overlay
+précédent sont encore présentes lors de la demande de scène. Le
+déplacement autorisé, les listes longues et la liste vide restent
+à vérifier en campagne.

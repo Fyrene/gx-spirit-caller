@@ -48,39 +48,46 @@ static void set_frame(PcCell *a, unsigned frame) {
     apply(a);
 }
 
-static void create_all(PcScriptSprite *o, PcSpriteData cells, PcSpriteData bank) {
+static PcCell *create_cell(PcSpriteData cells, PcSpriteData bank, unsigned i) {
     const u8 *header = span(bank, 0, 24);
-    unsigned count = half(header);
-    if (count > 24 || o->set.count > count)
+    if (i >= half(header))
         abort();
     unsigned cell_count = half(span(cells, 0, 24));
-    for (unsigned i = 0; i < count; i++) {
-        const u8 *seq = span(bank, (size_t)word(header + 4) + 16 * i, 16);
-        unsigned n = half(seq), loop = half(seq + 2), type = word(seq + 4), mode = word(seq + 8);
-        if (!n || loop >= n || type < 65536 || type > 65538 || mode < 1 || mode > 4)
+    const u8 *seq = span(bank, (size_t)word(header + 4) + 16 * i, 16);
+    unsigned n = half(seq), loop = half(seq + 2), type = word(seq + 4), mode = word(seq + 8);
+    if (!n || loop >= n || type < 65536 || type > 65538 || mode < 1 || mode > 4)
+        abort();
+    const u8 *first = span(bank, (size_t)word(header + 8) + word(seq + 12), 8 * n);
+    PcCell *a = Task_PostLocked(sizeof *a + 8 * n, _Alignof(PcCell), 0);
+    memset(a, 0, sizeof *a);
+    a->cells = cells;
+    a->sequences = bank;
+    a->type = type & 255;
+    a->seq = (Seg){n, loop, (int)type, (int)mode, a->frames};
+    memcpy(a->frames, first, 8 * n);
+    int duration = 0;
+    for (unsigned j = 0; j < n; j++) {
+        if (half(element(a, j)) >= cell_count)
             abort();
-        const u8 *first = span(bank, (size_t)word(header + 8) + word(seq + 12), 8 * n);
-        PcCell *a = Task_PostLocked(sizeof *a + 8 * n, _Alignof(PcCell), 0);
-        memset(a, 0, sizeof *a);
-        a->cells = cells;
-        a->sequences = bank;
-        a->type = type & 255;
-        a->seq = (Seg){n, loop, (int)type, (int)mode, a->frames};
-        memcpy(a->frames, first, 8 * n);
-        int duration = 0;
-        for (unsigned j = 0; j < n; j++) {
-            if (half(element(a, j)) >= cell_count)
-                abort();
-            if (j >= loop && half(first + 8 * j + 4))
-                duration = 1;
-        }
-        if (!duration)
-            abort();
-        a->ctrl = (Obj){.active = 1, .len = 4096, .seg = &a->seq};
-        NNS_G2dResetAnimCtrlState(&a->ctrl);
-        apply(a);
-        o->animations[i] = a;
+        if (j >= loop && half(first + 8 * j + 4))
+            duration = 1;
     }
+    if (!duration)
+        abort();
+    a->ctrl = (Obj){.active = 1, .len = 4096, .seg = &a->seq};
+    NNS_G2dResetAnimCtrlState(&a->ctrl);
+    apply(a);
+    return a;
+}
+
+/* Only script objects have 24 mask slots. Standalone animation banks
+ * use the capacity of the owning scene, including larger PDA sets. */
+static void create_all(PcScriptSprite *o, PcSpriteData cells, PcSpriteData bank) {
+    unsigned count = half(span(bank, 0, 24));
+    if (count > sizeof o->animations / sizeof o->animations[0] || o->set.count > count)
+        abort();
+    for (unsigned i = 0; i < count; i++)
+        o->animations[i] = create_cell(cells, bank, i);
 }
 
 static void load_set(PcScriptSprite *o) {
@@ -292,26 +299,25 @@ void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimatio
         picture < 0 || palette < 0 || palette_size < 0)
         abort();
     PcScriptSprite o = {.screen = engine == ENGINE_SUB};
-    o.set = (PcObjSet){.cells = files->ncer, .animations = files->nanr,
-                       .picture = files->ncgr, .tile = picture, .flags = extended != 0};
-    load_set(&o);
-    if (!o.animations[0])
-        abort();
-    unsigned count = half(o.animations[0]->sequences.data);
-    if (count > capacity)
+    PcSpriteData cell_data = pc_sprite_cells(files->ncer);
+    PcSpriteData sequences = pc_sprite_sequences(files->nanr);
+    unsigned count = half(span(sequences, 0, 24));
+    if (!count || count > capacity)
         abort();
     AnimationBank *bank = Task_PostLocked(sizeof *bank + count * sizeof(SceneCell), _Alignof(AnimationBank), 0);
     bank->count = count;
     for (unsigned i = 0; i < count; ++i) {
         SceneCell *cell = &bank->sprites[i];
-        *cell = (SceneCell){.player = o.animations[i]};
+        *cell = (SceneCell){.player = create_cell(cell_data, sequences, i)};
         publish_cell(cell);
         sprites[i] = &cell->view;
     }
     *animations = bank;
     *cells = sprites[0]->cellBank;
-    loaded[0] = o.files[0];
-    loaded[1] = o.files[1];
+    loaded[0] = cell_data.file;
+    loaded[1] = sequences.file;
+    o.set = (PcObjSet){.picture = files->ncgr, .tile = picture, .flags = extended != 0};
+    load_set(&o);
     if (files->nclr && palette_size) {
         PcSpriteData colors = pc_sprite_colors(files->nclr);
         if ((unsigned)palette_size > colors.bytes)

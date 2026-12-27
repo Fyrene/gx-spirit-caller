@@ -10,6 +10,19 @@ static unsigned fingerprint(const PcScreen *screen) {
     return hash;
 }
 
+#include "pda/game/ov019_core.h"
+void trace_pda(int tick) {
+    const PcDisplay *image = pc_visible_display();
+    const DuelistList *list = &gOv019_List;
+    int index = list->top + list->cursor;
+    const ListEntry *entry = (unsigned)index < (unsigned)list->count ? list->entries + index : NULL;
+    fprintf(stderr, "pda %d %d %d %d %d %d %d %d %d %d %d %08x %08x\n",
+            tick, gOv019_SceneState.step, list->state, list->count, list->button,
+            gOv019_Info.duelist, gOv019_Info.x, entry ? entry->showPlace : 0,
+            entry ? entry->place : 0, gSharedState.goalDuelist, gOv019_Dialog.visible,
+            fingerprint(&image->upper), fingerprint(&image->lower));
+}
+
 #include "academy/lessons/view.h"
 void trace_lesson(int tick, int mode) {
     const PcDisplay *image = pc_visible_display();

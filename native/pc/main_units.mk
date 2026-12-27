@@ -232,3 +232,24 @@ lesson_units += gOv010_TutorialSteps gOv010_PuzzleSteps gOv010_CardSprites gOv01
 lesson_units += Ov010_ShowCard Ov010_AddCardSprites
 main_pc += $(lesson_units) Duel_SetUpPuzzle GXx_GetMasterBrightness_.legacy
 $(call creation_objects,$(lesson_units)): CPPFLAGS += -iquote pc/academy/lessons -iquote pc/list -include game/ov005_local.h -include pc/display_regs.h
+
+vpath Ov019_%.c ../src/overlay019
+vpath gOv019_%.c ../src/overlay019
+pda_units := pda/storage
+pda_units += Ov019_AddButtonSprite Ov019_AddDialogSprites pda/Ov019_AddListSprites
+pda_units += Ov019_AddNumberSprite pda/Ov019_AddPortraitSprites pda/Ov019_AddSprite
+pda_units += Ov019_AddSpriteAt Ov019_AddTextSprites Ov019_CanListDuelist
+pda_units += Ov019_CloseDialog Ov019_CollectDuelists Ov019_DoListAction
+pda_units += Ov019_DrawInfo pda/Ov019_DrawListRow Ov019_DrawNumber
+pda_units += Ov019_DrawSpriteText Ov019_FinishDuelistList Ov019_FreeListSprites
+pda_units += Ov019_FreePortraits Ov019_GetPortrait Ov019_GetTouchedRow
+pda_units += pda/Ov019_HasSpirit pda/Ov019_InitDuelistList Ov019_InitInfo
+pda_units += pda/Ov019_InitList Ov019_IsReleaseInRect Ov019_IsTouchInRect
+pda_units += pda/Ov019_LoadPortraits Ov019_OpenDialog Ov019_ReadListInput
+pda_units += Ov019_RunDuelistListScene Ov019_SendPortraitPalettes Ov019_SetScrollBar
+pda_units += Ov019_ShowTiles Ov019_UpdateDialog Ov019_UpdateDuelistList
+pda_units += Ov019_UpdateInfo Ov019_UpdateList gOv019_BackButton
+pda_units += gOv019_DuelistListSteps gOv019_FloatOffsets gOv019_Info
+pda_units += gOv019_List gOv019_SceneState gOv019_ScrollBarAreas
+main_pc += $(pda_units)
+$(call creation_objects,$(pda_units)): CPPFLAGS += -iquote pc/pda -include pc/list/game/ov005_local.h -include pc/display_regs.h
