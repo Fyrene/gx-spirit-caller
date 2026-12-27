@@ -306,3 +306,10 @@ review-tests: review-bindings
 review-bindings: $(OUT)/host/review-bindings $(OUT)/win64/review-bindings.exe
 	$<
 	$(WINE) $(OUT)/win64/review-bindings.exe
+
+$(eval $(call review_trace,handfilters))
+.PHONY: review-handfilters
+review-tests: review-handfilters
+review-handfilters: $(OUT)/host/review-handfilters $(OUT)/win64/review-handfilters.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-handfilters.exe)" "Z:$(abspath $(ROM))"

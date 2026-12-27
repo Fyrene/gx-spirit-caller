@@ -801,7 +801,6 @@ overlay002	0x0220e254	func_ov002_0220e254	1	original	other-error	equal
 overlay002	0x0220e77c	func_ov002_0220e77c	1	original	pointer-width	pointer-width
 overlay002	0x02210810	func_ov002_02210810	2	request-id	prototype	prototype
 overlay002	0x022115cc	func_ov002_022115cc	2	slot-pointer	pointer-width	pointer-width
-overlay002	0x0221292c	func_ov002_0221292c	2	unused	storage	storage
 overlay002	0x02212954	func_ov002_02212954	1	original	conversion	conversion
 overlay002	0x0221365c	func_ov002_0221365c	3	request-id+trigger-pointer	prototype	prototype
 overlay002	0x022153bc	func_ov002_022153bc	1	original	other-error	target-or-count
@@ -811,7 +810,6 @@ overlay002	0x02218068	func_ov002_02218068	1	original	member	member
 overlay002	0x02218740	func_ov002_02218740	1	original	identifier	identifier
 overlay002	0x0221a798	func_ov002_0221a798	1	original	other-error	target-or-count
 overlay002	0x0221af90	func_ov002_0221af90	1	original	conversion	conversion
-overlay002	0x0221beac	func_ov002_0221beac	1	original	type	identifier
 overlay002	0x0221e194	func_ov002_0221e194	1	original	member	member
 overlay002	0x0221e2a4	func_ov002_0221e2a4	3	trigger-pointer	prototype	prototype
 overlay002	0x0221eda8	func_ov002_0221eda8	1	original	conversion	conversion
@@ -822,8 +820,6 @@ overlay002	0x02223b74	func_ov002_02223b74	1	original	identifier	identifier
 overlay002	0x022260cc	func_ov002_022260cc	1	original	flow	target-or-count
 overlay002	0x02226be0	func_ov002_02226be0	1	original	prototype	prototype
 overlay002	0x02229b54	func_ov002_02229b54	4	trigger-pointer+trigger-pointer+duel-word	identifier	identifier
-overlay002	0x02229dcc	func_ov002_02229dcc	1	original	storage	storage
-overlay002	0x02229ee8	func_ov002_02229ee8	7	filter7	target-or-count	equal
 overlay002	0x0222c524	func_ov002_0222c524	1	original	identifier	identifier
 overlay002	0x0222d230	func_ov002_0222d230	1	original	type-or-addend	equal
 overlay002	0x0222d2f8	func_ov002_0222d2f8	3	trigger-pointer	identifier	identifier
@@ -851,7 +847,6 @@ overlay002	0x02237d38	func_ov002_02237d38	1	original	identifier	identifier
 overlay002	0x02237e00	func_ov002_02237e00	1	original	identifier	identifier
 overlay002	0x0223876c	func_ov002_0223876c	1	original	prototype	prototype
 overlay002	0x02239934	func_ov002_02239934	1	original	identifier	identifier
-overlay002	0x0223ba28	func_ov002_0223ba28	2	parameters	storage	storage
 overlay002	0x0223bcb4	func_ov002_0223bcb4	2	parameters	identifier	identifier
 overlay002	0x0223be40	func_ov002_0223be40	3	trigger-pointer	identifier	identifier
 overlay002	0x0223c918	func_ov002_0223c918	1	original	pointer-width	pointer-width

@@ -708,3 +708,23 @@ with private prepared assets in build/solo or set REVIEW_ASSETS.
   This removes an invalid compiler assumption without evidence of a
   crash on a legal summon. Linux and Wine passed material 28672, limits
   1056, requests 484, departures 120 and the list and Cyber Jar tests.
+
+### Selection owner fields and release checkpoint
+
+- hand-filter: review-handfilters passed on both targets. All 80 positions
+  on each side, six IDs, all 32 masks (30720 combinations), opposite owner
+  and wrong area. 800 mode 7d selections through 02229ee8 return 7f and
+  write only the correct flag at +8. EUR ARM 02229e08 and 0222a114
+  extract 13 bits, 02229e70 and 0222a17c read and write +8. Replacing
+  the signed shift with the typed ID also avoids signed overflow.
+  0221bee8 and 0221bf7c read +6 and +10 for mode and excluded index.
+  0223ba54 calls 0223b864. Tested reversed owner and a valid last hand
+  material, not the complete fusion chain. Existing res1891 covers
+  registration through human selection. 02229ee8 remains a Linux object
+  difference, justified for these accesses, not a byte match.
+- Release 7ec642f75, fresh index export, private empty compiler caches,
+  5399 objects, 104 seconds, no Python. Warm and clean PE SHA-256
+  da20703220ab58f7eb8c0d422d0cda9cc2876043e4e69c13b63a16e4db20af93.
+  Wine --play p1932 passed 1692 frames, four scenes, identical log and
+  disposable save. Audio disabled. Local build/solo updated after
+  checking and retaining the previous executable.
