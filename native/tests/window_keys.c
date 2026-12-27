@@ -57,10 +57,15 @@ int main(int argc, char **argv) {
         return 2;
     int extended = getenv("GX_TEST_RECRUIT") != NULL;
     int defeat = getenv("GX_TEST_DEFEAT") != NULL;
-    int resume_game = getenv("GX_TEST_CONTINUE") != NULL;
+    int clear = getenv("GX_TEST_CLEAR_CONTINUE") != NULL;
+    if (clear && getenv("GX_TEST_CONTINUE"))
+        return 2;
+    int resume_game = clear || getenv("GX_TEST_CONTINUE") != NULL;
     int request = resume_game || getenv("GX_TEST_JANKEN") != NULL;
     if (resume_game && (!getenv("GX_WINDOW_TRACE") || !getenv("GX_MAP_KEYS") ||
-                        getenv("GX_CONTINUE_KEYS") || strncmp(argv[5], "--title-test=", 13)))
+                        getenv("GX_CONTINUE_KEYS") ||
+                        (clear ? strncmp(argv[5], "--boot-test=", 12)
+                               : strncmp(argv[5], "--title-test=", 13))))
         return 2;
     if (defeat + extended + request > 1)
         return 2;
@@ -161,6 +166,9 @@ int main(int argc, char **argv) {
     if (stop) limit = recorded_count;
     unsigned finished = 0, handoff = 0;
     unsigned opening = 0;
+    /* The clear-save check stops on the island, before any duel. */
+    static const unsigned expected_scenes[] = {1, 2, 6, 4};
+    unsigned scenes = 0, previous = 0;
     unsigned last = 0, player_turn = 0, mismatches = 0;
     int outcome = 0;
 
@@ -199,6 +207,18 @@ int main(int argc, char **argv) {
                 sscanf(line, "tick %u keys %u turn %u side %u", &tick, &keys, &turn, &side) != 4)
                 continue;
             if (tick != last + 1 || tick > frames) return 9;
+            if (clear) {
+                unsigned scene;
+                if (sscanf(line, "opening %*u keys %*u step %*u scene %u", &scene) != 1)
+                    return 9;
+                if (scene != previous) {
+                    if (scenes >= sizeof expected_scenes / sizeof *expected_scenes ||
+                        expected_scenes[scenes] != scene)
+                        ++mismatches;
+                    ++scenes;
+                    previous = scene;
+                }
+            }
             unsigned observed = keys == 1 ? 'Z' : keys == 2 ? 'X' : keys == 16 ? VK_RIGHT :
                                 keys == 32 ? VK_LEFT : keys == 64 ? VK_UP :
                                 keys == 128 ? VK_DOWN : keys ? 0xffff : 0;
@@ -306,6 +326,11 @@ int main(int argc, char **argv) {
         GetExitCodeProcess(child.hProcess, &code);
     CloseHandle(child.hProcess);
     if (resume_game) {
+        if (clear) {
+            printf("Clear exit %lu frames %u mismatches %u scenes %u\n", code, last, mismatches, scenes);
+            return code || last != frames || mismatches || down ||
+                   scenes != sizeof expected_scenes / sizeof *expected_scenes;
+        }
         printf("Continue exit %lu frames %u mismatches %u player turn %u\n",
                code, last, mismatches, player_turn);
         return code || last != frames || mismatches || !player_turn || down;

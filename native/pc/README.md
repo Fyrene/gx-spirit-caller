@@ -1289,6 +1289,44 @@ du générateur aléatoire. La victoire reste accélérée dans les trois cas.
 À ce jalon, relecture Linux et Wine jusqu’à g97, exploration Linux sans
 affichage jusqu’à g107 (34/1, 1496 XP, 189419 DP).
 
+Du chapitre 34 aux crédits et à la reprise
+
+Depuis le répertoire GXS6 privé, avec les deux versions de `campaign-test`
+et `title-run`, lancer les commandes suivantes. Pour le contrôle de fenêtre,
+construire aussi `make -f pc.mk duel-windows build/direct/win64/window-keys.exe`.
+Les répertoires de sortie doivent être neufs. Ajouter `--verify` pour contrôler
+les traces existantes.
+
+```sh
+python3 -B "$NATIVE/tests/chapter_thirty_four.py" "$ROM" g107/host.bin g{108..128}
+python3 -B "$NATIVE/tests/clear_continue_eur.py" "$ROM" g127/host.bin tournoi --final
+python3 -B "$NATIVE/tests/clear_continue_eur.py" "$ROM" g128/host.bin reprise --window fenetre
+```
+
+Les 21 sauvegardes consécutives g108 à g128 et les traces concordent sous
+Linux et Wine. Le banc accélère dix manches, dont deux matchs 2–0 à
+l’Académie. La fermeture de chaque écran de réserve laisse le deck intact.
+En g128, les crédits commencent à 26323, la sauvegarde de fin à 33911,
+le titre revient à 34584, puis la chambre à 34840. Le drapeau de fin
+(masque 0x8000) est présent dans les deux copies décompressées. Chapitre
+45/1, niveau 18, 3310 XP, 193376 DP et 50 bonnes réponses sur 140.
+
+Les deux contrôles EUR utilisent des copies privées et les entrées observées,
+sans accélérer les duels. Le premier s’arrête après la distribution du
+premier match. Début du duel à 5893 des deux côtés. Sur 1880 états observés,
+1850 concordent pour les 22 champs. Les cinq cartes arrivent cinq images
+trop tôt à partir de 6972 et le changement de phase à 7066 au lieu de 7071.
+6091/8057 paires identiques, dont 836/2688 en duel, premier écart en duel
+à 5896. Ni la victoire ni les crédits eux-mêmes ne sont comparés à la DS.
+
+La ROM EUR reprend la sauvegarde PC en chambre à 692 et sur la carte à
+1066 comme les deux cibles. 1193/1195 paires identiques. Les écarts touchent
+le haut à 1000 et le bas à 1078. La fenêtre de gx-duel.exe sous Wine reçoit
+1692 échantillons par messages Win32, passe par les scènes 1, 2, 6 et 4
+et ne change aucun octet du fichier de test. L’indice de fenêtre commence
+à 1. Le test vise uniquement son processus enfant. Windows physique reste
+à vérifier.
+
 Défaites de campagne sans accélération
 
 Les deux commandes partent des copies g35 et g37, dans le dossier GXS6.

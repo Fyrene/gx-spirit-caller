@@ -154,7 +154,7 @@ static HWND create_window(void) {
                          rect.bottom - rect.top, NULL, NULL, instance, NULL);
 }
 static int trace_opening(HANDLE ack, unsigned frame, unsigned keys) {
-    printf("opening %u keys %u step %u\n", frame, keys, pc_duel_stage());
+    printf("opening %u keys %u step %u scene %d\n", frame, keys, pc_duel_stage(), pc_scene_mode());
     fflush(stdout);
     if (!ack || WaitForSingleObject(ack, 10000) == WAIT_OBJECT_0)
         return 1;
