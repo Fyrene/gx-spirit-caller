@@ -132,19 +132,48 @@ def route(seq):
         keys.update(dict.fromkeys(range(16800, 22600, 78), 1))
         keys.update({22830: 2, 23000: 2, 23200: 2})
         save(keys, 1300)
-    elif seq == 23:
+    elif seq in (23, 24):
         travel(keys, 1300, 7)
         keys.update({4700: 1, 4720: 128, 4740: 128, 4760: 1, 5110: 16,
-                     5126: 16, 5142: 1, 5216: 128, 5245: 1, 6590: 16, 6620: 1})
-        keys.update(dict.fromkeys(range(5340, 6100, 90), 1))
-        keys.update(dict.fromkeys(range(6810, 7250, 72), 1))
-        keys.update({7970: 2, 8220: 2, 8470: 128, 8520: 1, 8550: 1})
-        encounters(keys, [(9450, 12, 14, 160, 32)])
-        save(keys, 10300)
+                     5126: 16, 5142: 1, 5216: 128, 5245: 1})
+        if seq == 24:
+            # Saturday dorm event, then the boys' Blue dorm on the central map.
+            keys.update(dict.fromkeys(range(5340, 10930, 90), 1))
+            travel(keys, 11200, 1, False)
+            keys.update(dict.fromkeys(range(11900, 11910), 144))
+            keys.update(dict.fromkeys(range(11910, 11959), 16))
+            keys.update({12030: 1, 12060: 1})
+            keys.update(dict.fromkeys(range(12300, 20400, 82), 1))
+            save(keys, 4000)
+        else:
+            keys.update({6590: 16, 6620: 1})
+            keys.update(dict.fromkeys(range(5340, 6100, 90), 1))
+            keys.update(dict.fromkeys(range(6810, 7250, 72), 1))
+            keys.update({7970: 2, 8220: 2, 8470: 128, 8520: 1, 8550: 1})
+            encounters(keys, [(9450, 12, 14, 160, 32)])
+            save(keys, 10300)
+    elif seq == 25:
+        # Blair appears in the north on the second visit.
+        for i, direction in enumerate((16, 16, 64, 128, 64)):
+            t = 1300 + i*600
+            keys.update({t: 2, t+130: direction, t+170: 1, t+200: 1})
+        encounters(keys, [(4250, 8, 52, 160, 32)])
+        keys.update(dict.fromkeys(range(9030, 12945, 82), 1))
+        save(keys, 11400)
+    elif seq == 26:
+        del keys[1020]
+        keys.update({1006: 16, 1022: 1, 1096: 128, 1125: 1})
+        keys.update(dict.fromkeys(range(1220, 5800, 82), 1))
+        save(keys, 19100, True)
+    elif seq == 27:
+        # Chumley in the west. This encounter needs no duel.
+        travel(keys, 1300, 8, False)
+        encounters(keys, [(4850, 5, 91, 96, 32)])
+        save(keys, 14700)
     else:
         raise ValueError(seq)
     ticks = [24100, 17100, 16700, 18600, 7400, 24400, 27000, 13600,
-             27200, 22400, 11900, 27000, 8300, 25300, 16300][seq-9]
+             27200, 22400, 11900, 27000, 8300, 25300, 16300, 22800, 15400, 7600, 12000][seq-9]
     return ''.join(f'{keys.get(t, 0)}\n' for t in range(ticks)).encode()
 
 
@@ -165,7 +194,8 @@ def replay(rom, source, folder, seq, verify):
         (0, 5, 2, 62, 12216), (1, 5, 4, 176, 12368), (4, 6, 1, 504, 13568),
         (0, 6, 2, 504, 13568), (1, 7, 1, 610, 13712),
         (4, 7, 1, 38, 15504), (0, 8, 1, 38, 15504), (1, 9, 1, 164, 15668),
-        (1, 10, 1, 286, 15828)][seq-9]
+        (1, 10, 1, 286, 15828), (1, 10, 6, 376, 15956), (1, 11, 1, 490, 16108),
+        (1, 12, 1, 628, 16284), (0, 13, 1, 628, 16284)][seq-9]
     count = pads.count(b'\n')
     if not verify:
         folder.mkdir()
@@ -185,7 +215,7 @@ def replay(rom, source, folder, seq, verify):
         raise ValueError(('different rehearsal', seq))
     data = saved_generation(previous, image, seq)
     records = tuple(data[32+24*(i-1)] for i in (13, 14, 86, 61, 62))
-    expected = (int(seq >= 10), int(seq >= 10), int(seq >= 12), 2*int(seq >= 14), 2*int(seq >= 14))
+    expected = (int(seq >= 10), int(seq >= 10), int(seq >= 12), 2*int(seq >= 14), 2*int(seq >= 14) + (seq >= 24))
     if (struct.unpack_from('<II', data, 0x928) != (chapter, part) or
             struct.unpack_from('<HI8xI', data, 0xa52) != (4 + (seq >= 14) + (seq >= 20), xp, dp) or
             records != expected):
@@ -204,6 +234,17 @@ def replay(rom, source, folder, seq, verify):
     if seq == 22 and ('campaign 19186 mode 8' not in log or
                       'transition 22860 frame 22860 mode 4' not in log):
         raise ValueError('unexpected Academy duel return')
+    if seq >= 24:
+        if (data[32+24*44], data[32+24*5]) != (int(seq >= 25), 1 + (seq >= 26)):
+            raise ValueError('unexpected campaign duel records')
+        events = {
+            24: ('time 35 place 103 level 6 chapter 10/6', 'campaign 20054 mode 4'),
+            25: ('person 4200 slot 1 kind 0 id 45 ', 'campaign 7886 mode 4'),
+            26: ('calendar 693 day 20 ', 'campaign 5202 mode 6'),
+            27: ('person 4800 slot 1 kind 0 id 3 ', 'chapter 13/1'),
+        }
+        if any(event not in log for event in events[seq]):
+            raise ValueError(('unexpected story path', seq))
     print(seq, chapter, part, xp, dp, records, 'accelerated outcomes', outcomes)
     return folder/'host.bin'
 
@@ -211,8 +252,8 @@ def replay(rom, source, folder, seq, verify):
 if __name__ == '__main__':
     args = [Path(s).resolve() for s in sys.argv[1:] if s != '--verify']
     rom, source, *folders = args
-    if len(folders) not in (8, 11, 15):
-        raise ValueError('expected ROM, generation eight and 8, 11 or 15 output directories')
+    if len(folders) not in (8, 11, 15, 19):
+        raise ValueError('expected ROM, generation eight and 8, 11, 15 or 19 output directories')
     os.environ.update(GX_TEST_BOOT='1', GX_TEST_SCHEDULE='1', GX_TEST_COMMANDS='1', GX_TEST_DECK='1')
     for seq, out in enumerate(folders, 9):
         source = replay(rom, source, out, seq, '--verify' in sys.argv)
