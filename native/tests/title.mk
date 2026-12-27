@@ -456,3 +456,11 @@ review-hand_rows: $(OUT)/host/review-hand_rows $(OUT)/win64/review-hand_rows.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-hand_rows.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-hand_rows
+
+$(eval $(call review_trace,summon_rows))
+.PHONY: review-summon_rows
+review-summon_rows: $(OUT)/host/review-summon_rows $(OUT)/win64/review-summon_rows.exe
+	python3 -B tests/check_frame_bindings.py "$(ROM)"
+	$<
+	$(WINE) $(OUT)/win64/review-summon_rows.exe
+review-tests: review-summon_rows

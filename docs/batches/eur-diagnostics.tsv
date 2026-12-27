@@ -718,9 +718,6 @@ overlay002	0x022561e0	func_ov002_022561e0	4	duel-word	identifier	identifier
 overlay002	0x022593a8	func_ov002_022593a8	2	parameters	identifier	identifier
 overlay002	0x02259420	func_ov002_02259420	-	-	ambiguous	ambiguous
 overlay002	0x02259774	func_ov002_02259774	2	parameters	identifier	identifier
-overlay002	0x02259914	func_ov002_02259914	1	original	type	identifier
-overlay002	0x02259b4c	func_ov002_02259b4c	2	unused	identifier	identifier
-overlay002	0x02259ee8	func_ov002_02259ee8	1	original	member	member
 overlay002	0x02262994	func_ov002_02262994	1	original	prototype	prototype
 overlay002	0x02263b54	func_ov002_02263b54	1	original	type	identifier
 overlay002	0x022651c4	func_ov002_022651c4	1	original	prototype	prototype
