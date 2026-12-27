@@ -1229,6 +1229,32 @@ Les contrôles portent sur les entrées, les traces Linux et Wine, les fichiers
 complets, les générations et leurs CRC, les gains, les victoires et les examens.
 Ces 40 fins accélérées ne valident pas les stratégies de duel.
 
+Défaites de campagne sans accélération
+
+Les deux commandes partent des copies g35 et g37, dans le dossier GXS6.
+Prévoir deux nouveaux dossiers par essai et plusieurs Go pour la capture DS.
+Ajouter `--verify` pour contrôler les résultats existants.
+
+`python3 "$NATIVE/tests/story_losses.py" "$ROM" g35/host.bin titan-ds titan-pc --titan`
+
+`python3 "$NATIVE/tests/story_losses.py" "$ROM" g37/host.bin paradoxe-ds paradoxe-pc`
+
+Les frappes physiques sont relues sur le compteur EUR. Deux échantillons
+identiques d’une touche maintenue peuvent partager une itération.
+Les deux tests utilisent title-run. Les sauvegardes restent identiques.
+Pour Titan, entrée à 7251, Game Over à 20094, retour au titre à 21525 sur
+DS et 21527 sur PC, reprise du chapitre 13/4 à 23329 sur les trois cibles.
+Pour les frères Paradoxe, entrée à 10042, retour au dortoir à 24993 sur
+DS et 24911 sur PC. Le chapitre 14/3 ramène à la préparation du deck
+à 27143 sur DS et 27061 sur PC. Ces contrôles comparent les destinations
+et les transitions. La parité des images et des tours reste à mesurer.
+
+La sélection négative de Duel_RunScene conserve le deck temporaire de
+l’éditeur. Les deux joueurs sont pilotés par le jeu dans ce duel.
+Sur PC, 43 cartes avant modification, 42 après retrait. Le test différentiel
+retire une carte. Un contrôle Linux séparé sous GDB a comparé les 292 octets
+du deck personnel aux deux entrées de pc_reset_deck_tune, sans différence.
+
 Événement de nuit du chapitre 3
 
 Après le test de progression ci-dessous, relancer les jours 4 et 5 dans

@@ -57,35 +57,52 @@ int pc_read_duel_request(const unsigned char *bytes, size_t length) {
 }
 
 extern void pc_janken_card_work(void);
+/* EUR Duel_RunScene selects each deck independently. A negative selector
+ * preserves the deck and name just installed by the tuning scene. */
+static int prepare_deck(PcDuelDeck *cards, int side) {
+    int id = gSharedState.unkbc4[side];
+    char *name = gSharedState.deckNames[side];
+    if (id == 0) {
+        SavedDeck saved;
+        memcpy(&saved, (const u8 *)&gSave + offsetof(Save, deckNameLanguage), sizeof saved);
+        if (!memchr(saved.name, 0, sizeof saved.name))
+            return 0;
+        gSharedState.deckNameLanguages[side] = saved.language;
+        strcpy(name, saved.name);
+        *cards = saved.cards;
+        gSharedState.opponentLevel = gSave.level;
+    } else if (id > 0) {
+        if (!pc_load_catalog_deck(id, cards, name))
+            return 0;
+        gSharedState.opponentLevel = Deck_GetLevel(id);
+        gSharedState.deckNameLanguages[side] = gSave.language;
+    }
+    return memchr(name, 0, sizeof gSharedState.deckNames[side]) &&
+           cards->deckCount && cards->deckCount <= 80 &&
+           cards->extraCount <= 30 && cards->sideCount <= 15;
+}
+
 static int prepare_local(void) {
-    SavedDeck saved;
-    memcpy(&saved, (const u8 *)&gSave + offsetof(Save, deckNameLanguage), sizeof saved);
-    if (!memchr(saved.name, 0, sizeof saved.name) || saved.cards.deckCount > 80 ||
-        saved.cards.extraCount > 31 || saved.cards.sideCount > 15)
-        return 0;
     PcDuelSetup setup = {0};
     memcpy(&setup, (const u8 *)&gSharedState + offsetof(SharedState, random), sizeof setup);
     pc_janken_card_work();
     CardData_Load(0);
-    gSharedState.deckNameLanguages[0] = saved.language;
-    strcpy(gSharedState.deckNames[0], saved.name);
-    setup.decks[0] = saved.cards;
-    strcpy(gSharedState.names[0], gSave.name);
-    gSharedState.nameLanguages[0] = gSave.nameLanguage;
-    int id = gSharedState.unkbc4[1];
-    if (!pc_load_catalog_deck(id, &setup.decks[1], gSharedState.deckNames[1])) {
-        CardData_Free();
-        return 0;
+    for (int side = 0; side < 2; ++side) {
+        if (!prepare_deck(&setup.decks[side], side)) {
+            CardData_Free();
+            return 0;
+        }
+        int person = gSharedState.unkbbc[side];
+        const char *name = person ? GameText_Get(person + 0x578) : gSave.name;
+        char *dst = gSharedState.names[side];
+        if (strlen(name) > 24) {
+            memcpy(dst, name, 22);
+            memcpy(dst + 22, "..", 3);
+        } else {
+            strcpy(dst, name);
+        }
+        gSharedState.nameLanguages[side] = person ? gSave.language : gSave.nameLanguage;
     }
-    gSharedState.opponentLevel = Deck_GetLevel(id);
-    gSharedState.deckNameLanguages[1] = gSave.language;
-    const char *name = GameText_Get(gSharedState.unkbbc[1] + 0x578);
-    if (strlen(name) > 24) {
-        memcpy(gSharedState.names[1], name, 24);
-        memcpy(gSharedState.names[1] + 22, "..", 3);
-    } else
-        strcpy(gSharedState.names[1], name);
-    gSharedState.nameLanguages[1] = gSave.language;
     if (!setup.seed)
         setup.seed = (u16)gSharedState.frame;
     memcpy((u8 *)&gSharedState + offsetof(SharedState, random), &setup, sizeof setup);
