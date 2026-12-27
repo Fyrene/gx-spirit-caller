@@ -1267,6 +1267,18 @@ troisième manche, la mort subite et la parité DS de ce match restent
 à vérifier. Le module de réserve réutilise les écrans de l’éditeur et
 le stockage du duel. Aucun échange entre joueurs n’est activé.
 
+Du Colisée au chapitre 31
+
+`python3 "$NATIVE/tests/chapter_twenty_seven.py" "$ROM" g81/host.bin g{82..89}`
+
+Sur des copies distinctes, le test rejoint le Colisée deux jours de suite,
+passe par le dortoir, le phare et le dortoir abandonné de nuit. Les quatre
+victoires contre les adversaires 54 à 57 utilisent le banc accéléré. Les
+autres jours passent par `title-run`. Les sauvegardes et traces concordent
+sous Linux et Wine. Le jour 79 se termine au niveau 15 avec 1759 XP,
+130867 DP et 36 bonnes réponses sur 100. Ajouter `--verify` pour relire
+les sorties existantes. Aucune parité visuelle DS déduite de ces tests.
+
 Défaites de campagne sans accélération
 
 Les deux commandes partent des copies g35 et g37, dans le dossier GXS6.
