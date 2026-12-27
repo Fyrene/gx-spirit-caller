@@ -136,3 +136,8 @@ endef
 $(foreach name,restore rules scene,$(eval $(call review_target,$(name))))
 .PHONY: review-tests
 review-tests: review-restore review-rules review-scene
+
+$(OUT)/host/progress-records: tests/progress_records.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/progress-records.exe: tests/progress_records.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@

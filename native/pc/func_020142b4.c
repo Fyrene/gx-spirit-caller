@@ -1,9 +1,7 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern int SysWork_GetPartOfDay(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
-extern unsigned short SysWork_GetDay(void);
-extern unsigned int SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void);
 extern void SysWork_SetPlace(unsigned int value);
 extern void SysWork_MarkStoryDay(void);
 extern void Mail_SendSpecial(int a0);

@@ -195,7 +195,7 @@ extern void Ov000_SetBackground(int variant, int picture, int partOfDay);   /* a
 /* The work of the game system; only what these scenes use. */
 typedef struct {
     char pad000[0x8d0];
-    u32 area : 4, : 12, time : 8, : 8;
+    u32 area : 4, : 8, duelResult : 4, time : 8, : 8;
     u16 day;
     signed char place, duelist;
     u32 chapterReady : 1, : 31;

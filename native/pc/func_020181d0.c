@@ -1,3 +1,4 @@
+#include "chapter_state.h"
 /* func_020181d0: system-work state-machine step handler, mode dispatch
  * on state[0x920] (values 1/2/3), with mode 3 running its own inner
  * sub-state dispatch on state[0x924] (values 0/1/4/3/2 + default).
@@ -10,9 +11,7 @@ extern int StoryEvent_GetTrigger(int *o);
 extern int SysWork_GetPartOfDay(void);
 extern int SysWork_GetDuelist(void);
 extern void SysWork_AddMapMark(int n);
-extern int SysWork_GetPlace(void);
 extern void SysWork_ClearMusic(void);
-extern unsigned int SysWork_GetDuelResult(void);
 extern void SysWork_RemoveMapMark(int n);
 extern void SysWork_MarkStoryDay(void);
 extern void SysWork_SetMusic(unsigned int value);

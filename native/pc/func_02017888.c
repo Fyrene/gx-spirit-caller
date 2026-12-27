@@ -1,11 +1,9 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
-extern unsigned short SysWork_GetDay(void);
 extern int SysWork_GetWeekday();
-extern unsigned int SysWork_GetDuelResult(void);
 extern void SysWork_SetPlace(unsigned int value);
-extern int SysWork_GetPlace(void);
 extern void SysWork_OpenPlace(int id);
 extern void Academy_ClosePlace(int unused0);
 extern void func_0201ab5c(unsigned int value);

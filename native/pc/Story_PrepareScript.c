@@ -1,10 +1,10 @@
+#include "chapter_state.h"
 #include "game/ov011_core.h"
 #include "story_code.h"
 
 extern void func_02013a64(void), func_0201bfb4(void);
 extern int func_02018a2c(void *), func_020196d8(void);
-extern unsigned SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void), Duelist_IsValid(int);
+extern int Duelist_IsValid(int);
 extern void PlayerTitle_CheckSpirits(int), PlayerTitle_CheckDuelists(int);
 extern void PlayerTitle_CheckRecipes(void), Mail_CheckThirtyDuels(int);
 extern void StoryEvent_Prepare(char *);

@@ -1,3 +1,4 @@
+#include "chapter_state.h"
 #include "game/ov011_core.h"
 #include "card.h"
 #include <stdlib.h>
@@ -98,7 +99,6 @@ u32 Duelist_GetArea(int duelist) {
     return duelist ? Duelist_GetState(duelist)->location : SYSTEM_WORK()->area;
 }
 int SysWork_GetPartOfDay(void) { return Time_GetPartOfDay(SysWork_GetTime()); }
-extern u16 SysWork_GetDay(void);
 int SysWork_GetWeekdayAfter(int days) {
     int y = days + SysWork_GetDay();
     return y % 7;

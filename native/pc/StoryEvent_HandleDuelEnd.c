@@ -1,3 +1,4 @@
+#include "chapter_state.h"
 #include "story_code.h"
 
 extern char *GetSystemWork(void);
@@ -13,7 +14,6 @@ extern void func_020198bc(int a, unsigned int b);
 extern void Duelist_GiveClosetItem(int id, int value);
 extern int Duelist_ListClosetItems(int id, unsigned char *out);
 extern unsigned int Duelist_GetMissingItems(int id);
-extern void Spirit_Obtain(int x);
 extern void StoryEvent_Prepare(char *self);
 extern void Story_LoadResultScript(ScriptWork *state);
 extern void Duelist_GiveCard(ScriptWork *obj, int kind);

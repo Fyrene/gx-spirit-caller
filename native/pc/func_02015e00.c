@@ -1,9 +1,7 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern void Mail_SendSpecial(int a0);
 extern int SysWork_GetTimeSlot(void);
-extern unsigned short SysWork_GetDay(void);
-extern unsigned int SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void);
 extern int SysWork_GetDuelist(void);
 extern void SysWork_AddMapMark(int n);
 extern void SysWork_RemoveMapMark(int n);

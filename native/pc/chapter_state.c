@@ -1,8 +1,16 @@
 #include "map_schedule.h"
-#include <stdlib.h>
+#include "chapter_state.h"
+#include <stddef.h>
 #include <string.h>
 
-extern int Duelist_GetPerson(int id);
+/* ARM extracts these fields with shifts that can overflow a signed int
+ * in C. The EUR bitfield and signed byte already encode both results. */
+_Static_assert(offsetof(SystemWork, place) == 0x8d6 && offsetof(Save, level) == 0xa52 &&
+               offsetof(SharedState, padbb8) == 0xbb8 && sizeof(gSharedState.padbb8) == sizeof(unsigned),
+               "EUR chapter fields");
+unsigned SysWork_GetDuelResult(void) { return SYSTEM_WORK()->duelResult; }
+int SysWork_GetPlace(void) { return SYSTEM_WORK()->place; }
+
 extern void Card_Give(int id, int amount);
 
 unsigned Save_GetSchoolLevel(void) { return gSave.level; }
@@ -19,16 +27,4 @@ void Card_GiveWithData(int card, int count) {
     CardData_Load(gSave.language);
     Card_Give(card, count);
     CardData_Free();
-}
-
-void Spirit_Obtain(int id) {
-    static const u16 cards[18] = {
-        4046,4051,4530,4546,4547,5705,5975,6411,6413,
-        6428,6429,6589,6604,6703,6799,6880,6314,5811
-    };
-    int index = Duelist_GetPerson(id) - 68;
-    if ((unsigned)index >= 18)
-        abort();
-    gSave.anySpirit |= 1u << index;
-    Card_GiveWithData(cards[index], 1);
 }

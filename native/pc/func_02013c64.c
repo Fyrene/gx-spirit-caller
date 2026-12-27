@@ -1,11 +1,9 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern int SysWork_GetPartOfDay(void);
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
 extern int SysWork_IsMondayToThursday(void);
-extern unsigned int Save_GetSchoolLevel(void);
-extern unsigned int SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void);
 extern int SysWork_GetDuelist(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
 struct Bit02013c64 { unsigned int b0 : 1; };

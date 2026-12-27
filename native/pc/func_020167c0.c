@@ -1,8 +1,7 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
-extern unsigned int SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void);
 extern int SysWork_GetDuelist(void);
 extern void SysWork_OpenPlace(int id);
 extern void Academy_ClosePlace(int unused0);

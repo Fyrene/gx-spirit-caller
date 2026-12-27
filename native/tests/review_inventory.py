@@ -84,6 +84,10 @@ def audit(args):
         raise ValueError('expected f82196487 review inputs')
     paths = {'../'+p for r in rows for p in r[2:4]}
     loc = definitions(paths, live)
+    native_locations = defaultdict(list)
+    for path, entry in loc:
+        if path.startswith('../native/'):
+            native_locations[entry].append(path)
     lines = {p: Path(p).read_text(errors='replace').splitlines() for p in paths}
     tally = defaultdict(Counter)
     restored = {'Ov002_EffectFitsSlot', 'func_ov002_022537f8', 'func_ov002_02280ad8', 'func_ov002_022b3898'}
@@ -98,10 +102,14 @@ def audit(args):
         else:
             cohort = 'reviewed'
         a, b = ['../'+p for p in r[2:4]]
+        # Follow a moved definition only when the reviewed units contain a
+        # single native candidate. Never guess which same-name overload won.
+        if (b, name) not in loc and len(native_locations[name]) == 1:
+            b = native_locations[name][0]
         key = classify(body(lines[a], loc[a, name]), body(lines[b], loc[b, name]))
         tally[cohort][key] += 1
         if args.details:
-            print(cohort, key, name, r[1], r[3], sep='\t')
+            print(cohort, key, name, r[1], b[3:], sep='\t')
     for cohort, counts in sorted(tally.items()):
         print(cohort, sum(counts.values()), dict(sorted(counts.items())))
 

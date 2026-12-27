@@ -1,12 +1,10 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern int SysWork_GetPartOfDay(void);
 extern void SysWork_SetMusic(unsigned int value);
 extern void SysWork_ClearMusic(void);
-extern unsigned short SysWork_GetDay(void);
 extern int Duelist_GetRecord(int a0, int a1);
-extern unsigned int SysWork_GetDuelResult(void);
 extern void SysWork_SetPlace(unsigned int value);
-extern int SysWork_GetPlace(void);
 extern int SysWork_GetDuelist(void);
 extern void SysWork_AddMapMark(int n);
 extern void SysWork_RemoveMapMark(int n);

@@ -92,3 +92,31 @@ retains the original 1627 cohort, even for restored functions.
 
 Signals prioritize inspection. A mask can resemble an address, and a
 control change may simply be a guard. No untested substitution was applied.
+
+## Progression and rewards
+
+The chapter_state.h contract replaces local declarations in 33 chapter
+units. Corrected three signed result declarations, one day return width
+and one level signedness. The caller branches did not change.
+The original GetPlace and GetDuelResult triggered GCC shift traps in
+separate test binaries (-fsanitize=shift -fsanitize-undefined-trap-on-error).
+The typed signed place and four-bit result pass the same test. These
+are deliberate platform adaptations of two previously direct getters.
+The spirit grant now reads all 18 IDs through the existing EUR reward
+loader. No card ID constants are duplicated in the grant routine.
+
+Build host/progress-records and win64/progress-records.exe under the
+direct output directory via tests/title.mk. From the private solo data
+directory run each with its ROM path. Both before and after, Linux/Wine
+passed 65536 patterns for day, place and result, 65536 school levels,
+33 serialized token patterns with nonzero neighbouring bytes, and all
+18 grants (324 inventory checks and no live allocation growth).
+These justify retaining the typed school level, grant, card lifetime and
+32-bit token accesses. The unmodified DS pointer reader would also read
+the adjacent four bytes on x64. No DS substitute was certified.
+
+Generation 107 re-entered chapter 34/1 with 1496 XP, 189419 DP.
+The original opponent summoned 6565 before the single LP fixture.
+All four logs/images matched the prior checkpoint bytewise. Normal
+Continue and tournament opening matched the earlier native logs and
+the same EUR scores as above. These checks precede the material fix.

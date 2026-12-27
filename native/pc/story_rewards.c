@@ -1,3 +1,4 @@
+#include "chapter_state.h"
 #include "map_schedule.h"
 #include "story_code.h"
 #include "card.h"
@@ -8,20 +9,29 @@
 extern int Duelist_GetPerson(int), Duelist_GetForPerson(int), Duelist_GetRecord(int, int);
 extern int Story_GetChapter(void), Story_GetPart(void), Duelist_PickCard(int);
 extern int Duelist_IsFirstMeeting(int);
-extern unsigned SysWork_GetDuelResult(void);
-extern void Card_GiveWithData(int, int), func_02008c10(void);
+extern void func_02008c10(void);
 
 /* The tables are indexed by the persistent person, not the current
  * duelist alias used in the script. */
 static u16 firstMail[87], thirtyMail[87], recipe[87];
 static u8 spirits[13], people[38];
+static u16 spiritCards[18];
 void pc_load_story_rewards(void) {
     if (!card_main_data(0x020b47ac, firstMail, sizeof firstMail) ||
         !card_main_data(0x020b485a, thirtyMail, sizeof thirtyMail) ||
         !card_main_data(0x020b4a6e, recipe, sizeof recipe) ||
         !card_main_data(0x020b5a34, spirits, sizeof spirits) ||
+        !card_main_data(0x020b5a42, spiritCards, sizeof spiritCards) ||
         !card_main_data(0x020b5a66, people, sizeof people))
         abort();
+}
+
+void Spirit_Obtain(int id) {
+    int index = Duelist_GetPerson(id) - 0x44;
+    if ((unsigned)index >= sizeof spiritCards / sizeof spiritCards[0] || !spiritCards[index])
+        abort();
+    gSave.anySpirit |= 1u << index;
+    Card_GiveWithData(spiritCards[index], 1);
 }
 
 void Mail_SendFromDuelist(int id) { Mail_Add(firstMail[Duelist_GetPerson(id)], id); }

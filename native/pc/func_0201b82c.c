@@ -1,3 +1,4 @@
+#include "chapter_state.h"
 typedef unsigned long long u64;
 struct Low8 { unsigned int b:8; };
 struct Rng { u64 state, mult, add; };
@@ -12,7 +13,6 @@ extern int SysWork_GetPointDistance(void);
 extern int Story_GetChapter(void);
 extern int Story_GetPart(void);
 extern int Ov000_HasDuelScript(int, int, int, int);
-extern unsigned int SysWork_GetDuelResult(void);
 extern int Duelist_IsSpirit(int);
 extern int func_0201a0e0(int);
 extern unsigned int Duelist_GetMissingItems(int);

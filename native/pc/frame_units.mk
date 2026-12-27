@@ -360,7 +360,7 @@ frame_units += data/data_020c5d20 data/data_020c5d38 data/data_020c5d4c data/dat
 # EUR chapter dispatcher, including all 45 chapter handlers.
 frame_units += chapter_state data/data_020b599c Academy_ClosePlace Duelist_GetRecord MapPlace_Close
 frame_units += MapPlace_GetBits MapPlace_Open StoryEvent_GetTrigger SysWork_AddMapMark SysWork_ClearMusic
-frame_units += SysWork_GetDay SysWork_GetDuelResult SysWork_GetDuelist SysWork_GetPlace SysWork_IsMondayToThursday
+frame_units += SysWork_GetDay SysWork_GetDuelist SysWork_IsMondayToThursday
 frame_units += SysWork_IsWeekday SysWork_MarkStoryDay SysWork_OpenPlace SysWork_RemoveMapMark SysWork_SetDuelist
 frame_units += SysWork_SetMusic SysWork_SetPlace func_0201a430 func_0201ab5c func_02018a2c
 frame_units += func_02013aa0 func_02013b4c func_02013c64 func_02013e4c func_0201406c func_020142b4

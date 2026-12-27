@@ -1,8 +1,7 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern void SysWork_SetMusic(unsigned int value);
 extern void SysWork_ClearMusic(void);
-extern unsigned int SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void);
 extern void Academy_ClosePlace(int value);
 extern void MapPlace_Open(int arg);
 extern void MapPlace_Close(int a0);

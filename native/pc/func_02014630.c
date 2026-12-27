@@ -1,11 +1,9 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
 extern int SysWork_IsMondayToThursday(void);
-extern unsigned short SysWork_GetDay(void);
-extern unsigned int SysWork_GetDuelResult(void);
 extern void SysWork_SetPlace(unsigned int value);
-extern int SysWork_GetPlace(void);
 extern void SysWork_OpenPlace(int id);
 extern void SysWork_MarkStoryDay(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);

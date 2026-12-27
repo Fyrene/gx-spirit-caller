@@ -1,9 +1,7 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
-extern unsigned func_02017290(void);
 extern void SysWork_ClearMusic(void);
-extern unsigned int SysWork_GetDuelResult(void);
 extern void SysWork_SetPlace(unsigned int value);
-extern int SysWork_GetPlace(void);
 extern void MapPlace_Close(int a0);
 extern void SysWork_MarkStoryDay(void);
 struct Bit0 { unsigned int b : 1; };

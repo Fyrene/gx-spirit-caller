@@ -1,7 +1,5 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
-extern int SysWork_GetDay(void);
-extern int SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void);
 extern int Ov000_GetMenuChoice(void);
 
 struct Bit02014814 {

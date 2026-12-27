@@ -1,7 +1,6 @@
+#include "chapter_state.h"
 extern char *GetSystemWork(void);
 extern void SysWork_SetMusic(unsigned int value);
-extern unsigned int SysWork_GetDuelResult(void);
-extern int SysWork_GetPlace(void);
 extern void SysWork_SetDuelist(int value);
 extern int SysWork_GetDuelist(void);
 extern void SysWork_AddMapMark(int n);
