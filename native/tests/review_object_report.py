@@ -1,5 +1,5 @@
 """Verify mechanical matches against built game objects and print a ledger snapshot."""
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 from pathlib import Path
 import re
@@ -12,6 +12,14 @@ def loaded(path):
     # Zig normally emits CodeView. Compare every allocated section plus
     # directives, including unwind tables and COFF inline addends.
     headers = sp.check_output(['objdump','-h',path],text=True).splitlines()
+    sections = section_list(path,headers)
+    options = [opt for section in sections for opt in ('-j',section[0])]
+    def dump(flag):
+        return sp.check_output(['objdump',flag,*options,path]).split(b'\n',2)[-1]
+    return sections, dump('-r'), dump('-s'), dump('-d')
+
+
+def section_list(path,headers):
     sections = []
     for i, line in enumerate(headers):
         columns = line.split()
@@ -23,24 +31,71 @@ def loaded(path):
             sections.append((columns[1],columns[2],columns[-1],flags))
     if not sections or not any(s[0]=='.text' for s in sections):
         raise ValueError(path)
-    options = [opt for section in sections for opt in ('-j',section[0])]
-    def dump(flag):
-        return sp.check_output(['objdump',flag,*options,path]).split(b'\n',2)[-1]
-    return sections, dump('-r'), dump('-s'), dump('-d')
+    return sections
 
+def dump_many(paths,options):
+    # Do not infer file boundaries from an empty relocation or code block.
+    # Require exactly the expected file names in order, even for empty sections.
+    for i in range(0,len(paths),64):
+        batch=paths[i:i+64]
+        data=sp.check_output(['objdump',*options,*batch])
+        headers=list(re.finditer(rb'\n([^\n]+): +file format (elf64-x86-64|pe-x86-64)\n',data))
+        if ([m[1] for m in headers]!=[bytes(p) for p in batch] or headers[0].start()!=0
+                or len({m[2] for m in headers})!=1):
+            raise ValueError(('unexpected objdump headers',batch))
+        for j,(path,m) in enumerate(zip(batch,headers,strict=True)):
+            end=headers[j+1].start() if j+1<len(batch) else len(data)
+            yield path,data[m.end():end]
 
-def verify(root, row):
+def batch_load(paths):
+    # Only combine objects with the same target and ordered section names.
+    # All data is read afresh in this process, without a persistent cache.
+    groups=defaultdict(list)
+    result={}
+    for path in dict.fromkeys(paths):
+        groups[path.read_bytes()[:2]].append(path)
+    for magic,items in groups.items():
+        if magic not in (b'\x7fE',b'\x64\x86'):
+            raise ValueError(magic)
+        layouts=defaultdict(list)
+        for path,header in dump_many(items,['-h']):
+            sections=section_list(path,header.decode().splitlines())
+            layouts[tuple(s[0] for s in sections)].append(path)
+            result[path]=[sections]
+        for names,objects in layouts.items():
+            options=[opt for name in names for opt in ('-j',name)]
+            for flag in ['-r','-s','-d']:
+                for path,block in dump_many(objects,[flag,*options]):
+                    result[path].append(block)
+    return {p:tuple(data) for p,data in result.items()}
+
+def evidence_paths(root,row,target):
+    path=root/(row['module']+'-'+row['name'])/(target+'-eur.o')
+    unit=row['unit'].removeprefix('native/').removeprefix('pc/')
+    return path,Path('build/direct',target,Path(unit).with_suffix('.o'))
+
+def globals_at(paths):
+    result=defaultdict(list)
+    files=list(paths)
+    for i in range(0,len(files),64):
+        batch=files[i:i+64]
+        output=sp.check_output(['nm','-A','-g','--defined-only',*batch],text=True)
+        for line in output.splitlines():
+            match=re.fullmatch(r'(.+):([0-9a-f]+) T (.+)',line)
+            if match:
+                result[Path(match[1]),match[3]].append(int(match[2],16))
+    return result
+
+def verify(root, row, images, symbols):
     name = row['name']
     for target in TARGETS:
-        path = root/(row['module']+'-'+name)/(target+'-eur.o')
-        source = row['unit'].removeprefix('native/').removeprefix('pc/')
-        prod = Path('build/direct',target,Path(source).with_suffix('.o'))
-        if not re.search(r' T '+name+r'$',sp.check_output(['nm','-g',path],text=True),re.M):
-            raise ValueError(('missing definition',name,target))
+        path,prod=evidence_paths(root,row,target)
+        if len(symbols[path,name])!=1 or symbols[path,name]!=symbols[prod,name]:
+            raise ValueError(('missing or moved definition',name,target))
         status,digest = compare(path,path)
         if status!='equal' or digest!=row[target+'_detail']:
             raise ValueError(('candidate changed',name,target))
-        actual, expected = loaded(path), loaded(prod)
+        actual, expected = images[path], images[prod]
         if actual!=expected:
             raise ValueError(('production mismatch',name,target,[a!=b for a,b in zip(actual,expected)]))
 
@@ -52,6 +107,7 @@ def main(roots):
     best = {}
     stats = Counter()
     compiled = set()
+    proofs=[]
     for root in roots:
         with (root/'report.tsv').open() as stream:
             for r in csv.DictReader(stream,delimiter='\t'):
@@ -71,10 +127,14 @@ def main(roots):
                 elif pair.count('compile')==1:
                     rank = 1
                 if pair==('equal','equal'):
-                    verify(root,r)
+                    proofs.append((root,r))
                     rank = 3
                 if name not in best or rank>best[name][0]:
                     best[name] = (rank,status,r['variant'] or '-')
+    images=batch_load(p for root,r in proofs for t in TARGETS for p in evidence_paths(root,r,t))
+    symbols=globals_at(images)
+    for root,r in proofs:
+        verify(root,r,images,symbols)
     writer = csv.writer(sys.stdout,delimiter='\t',lineterminator='\n')
     writer.writerow(['module','address','name','comparison','rule'])
     for row in ledger:

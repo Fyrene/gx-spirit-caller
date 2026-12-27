@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from review_objects import TARGETS, build, compare, layout_pass
 from review_diagnostics import difference
+from review_object_report import batch_load, loaded, globals_at
 
 source = """
 extern int first(int), second(int);
@@ -22,12 +23,14 @@ variants = {
 
 with TemporaryDirectory(dir='build') as temp:
     folder = Path(temp)
+    objects=[]
     for target in TARGETS:
         def compile_one(tag, code):
             obj, error = build(folder/'probe.c', target, tag, folder, code, folder,
                                ['-std=c11','-O2','-Wall','-Wextra','-Werror','-fno-strict-aliasing'])
             if not obj:
                 raise RuntimeError(error)
+            objects.append(obj)
             return obj
         base = compile_one('base', source)
         for tag, code in variants.items():
@@ -38,6 +41,12 @@ with TemporaryDirectory(dir='build') as temp:
             if tag == 'call' and difference(base, obj) != 'target-or-count':
                 raise ValueError('lost call target')
             print(target,tag,status)
+    images=batch_load(objects+objects[:1])
+    symbols=globals_at(images)
+    for path in objects:
+        if images[path]!=loaded(path) or len(symbols[path,'f'])!=1 or symbols[path,'first']:
+            raise ValueError(('batched object drift',path))
+    print(len(images),'individual and grouped section/relocation/code dumps identical')
 
 decl = 'extern char data_ov002_022d016c[];'
 load = '*(int *)(data_ov002_022d016c + 0xd74)'

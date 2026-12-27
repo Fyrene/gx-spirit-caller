@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 import sys
-from review_object_report import loaded
+from review_object_report import loaded, batch_load
 from review_objects import TARGETS
 
 
@@ -27,9 +27,9 @@ def cause(message):
     return 'other-error'
 
 
-def difference(base, new):
+def difference(base, new, load=loaded):
     # This is triage only. Preserve all targets and addends in the strict test.
-    a, b = loaded(base), loaded(new)
+    a, b = load(base), load(new)
     def relocs(data):
         return [tuple(line.split()) for line in data.splitlines()
                 if re.match(rb'^[0-9a-f]+\s+', line)]
@@ -71,6 +71,17 @@ def classify(roots):
         index = list(csv.DictReader(stream, delimiter='\t'))
     with open('../docs/batches/eur-review.tsv') as stream:
         ledger = list(csv.DictReader(stream, delimiter='\t'))
+    paths=[]
+    for entry,proof in zip(ledger,index,strict=True):
+        if entry['evidence']!='pending':
+            continue
+        key=proof['module'],proof['address'],proof['name']
+        if key in chosen:
+            _,_,r,base,folder=chosen[key]
+            for t in TARGETS:
+                if r[t] not in ('compile','equal'):
+                    paths.extend([base/(t+'-native.o'),folder/(t+'-eur.o')])
+    images=batch_load(paths)
     writer = csv.writer(sys.stdout, delimiter='\t', lineterminator='\n')
     writer.writerow('module address name pass rule host win64'.split())
     stats = Counter()
@@ -97,7 +108,7 @@ def classify(roots):
                 elif row[t] == 'equal':
                     category = 'equal'
                 else:
-                    category = difference(base/(t+'-native.o'), folder/(t+'-eur.o'))
+                    category = difference(base/(t+'-native.o'), folder/(t+'-eur.o'),images.__getitem__)
                 categories.append(category)
         writer.writerow([*key,tag,rule,*categories])
         stats.update([categories[0]])
