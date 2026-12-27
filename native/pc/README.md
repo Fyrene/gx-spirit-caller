@@ -1196,13 +1196,21 @@ table vérifie la chambre (6), la carte (4) et l’Académie (8). En g22,
 le duel retourne à l’Académie à 19186, puis la carte revient à 22860.
 Les traces Linux et Wine et les sauvegardes concordent jusqu’au niveau 6,
 286 XP et 15828 DP. La comparaison DS de ces quatre étapes reste à faire.
+
 Ajouter ensuite `g24 g25 g26 g27` pour rejoindre le chapitre 13/1. Le banc
 vérifie le lieu 103, Blair au nord, le duel de la chambre le lendemain
 et la rencontre de Chumley à l’ouest. Trois duels accélérés, puis une
 rencontre sans duel avec `title-run`. Le niveau 6, les 628 XP et les
 16284 DP sont conservés entre les deux dernières sauvegardes. Ces quatre
-étapes sont vérifiées sous Linux et Wine, sans comparaison DS à ce stade.
+étapes sont vérifiées sous Linux et Wine.
 
+`python3 "$NATIVE/tests/quiz_campaign_eur.py" "$ROM" g26/host.bin chumley --chumley`
+repart de la même sauvegarde sur DS EUR et sur les deux cibles natives.
+Le recalage des entrées sur le compteur DS place Chumley en (216, 328).
+La DS passe à 13/1 à 5063. Les relevés PC encadrent ce passage entre
+5040 et 5070. Sur 9084 images uniques en mode carte, 7460 écrans hauts,
+9047 bas et 7448 paires concordent. Premier écart à 1065.
+Les deux sorties natives sont identiques sur les 10177 images.
 
 Événement de nuit du chapitre 3
 
