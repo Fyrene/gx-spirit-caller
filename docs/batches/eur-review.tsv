@@ -297,12 +297,12 @@ Ov002_HaveBattleParticipantsChanged	overlay002	src/overlay002/Ov002_HaveBattlePa
 Ov002_IsScreenCommandBusy	overlay002	src/overlay002/Ov002_IsScreenCommandBusy.c	native/pc/screen_busy.c	other	layout-or-index	unproven	pending
 Ov002_IsTargetStillThere	overlay002	src/overlay002/Ov002_IsTargetStillThere.c	native/pc/links/trigger_actions.c	other	native-adapter	justified	action-queue
 Ov002_ListCardsForARivalAppears	overlay002	src/overlay002/Ov002_ListCardsForARivalAppears.c	native/pc/lists/Ov002_ListCardsForARivalAppears.c	unproven	native-adapter	justified	hand-rows
-Ov002_ListCardsForAncientGearFactory	overlay002	src/overlay002/Ov002_ListCardsForAncientGearFactory.c	native/pc/lists/Ov002_ListCardsForAncientGearFactory.c	unproven	layout-or-index	unproven	pending
-Ov002_ListCardsForArmedChanger	overlay002	src/overlay002/Ov002_ListCardsForArmedChanger.c	native/pc/lists/Ov002_ListCardsForArmedChanger.c	reviewed	layout-or-index	unproven	pending
+Ov002_ListCardsForAncientGearFactory	overlay002	src/overlay002/Ov002_ListCardsForAncientGearFactory.c	native/pc/lists/Ov002_ListCardsForAncientGearFactory.c	unproven	layout-or-index	justified	paired-rows
+Ov002_ListCardsForArmedChanger	overlay002	src/overlay002/Ov002_ListCardsForArmedChanger.c	native/pc/lists/Ov002_ListCardsForArmedChanger.c	reviewed	layout-or-index	justified	paired-rows
 Ov002_ListCardsForBeastSoulSwap	overlay002	src/overlay002/Ov002_ListCardsForBeastSoulSwap.c	native/pc/lists/Ov002_ListCardsForBeastSoulSwap.c	unproven	native-adapter	justified	hand-rows
 Ov002_ListCardsForDestinyHeroDasher	overlay002	src/overlay002/Ov002_ListCardsForDestinyHeroDasher.c	native/pc/lists/Ov002_ListCardsForDestinyHeroDasher.c	unproven	layout-or-index	justified	hand-rows
-Ov002_ListCardsForDoubleAttack	overlay002	src/overlay002/Ov002_ListCardsForDoubleAttack.c	native/pc/lists/Ov002_ListCardsForDoubleAttack.c	unproven	native-adapter	unproven	pending
-Ov002_ListCardsForVampireGenesis	overlay002	src/overlay002/Ov002_ListCardsForVampireGenesis.c	native/pc/lists/Ov002_ListCardsForVampireGenesis.c	other	native-adapter	unproven	pending
+Ov002_ListCardsForDoubleAttack	overlay002	src/overlay002/Ov002_ListCardsForDoubleAttack.c	native/pc/lists/Ov002_ListCardsForDoubleAttack.c	unproven	native-adapter	justified	paired-rows
+Ov002_ListCardsForVampireGenesis	overlay002	src/overlay002/Ov002_ListCardsForVampireGenesis.c	native/pc/lists/Ov002_ListCardsForVampireGenesis.c	other	native-adapter	justified	paired-rows
 Ov002_ListCardsForWonderGarage	overlay002	src/overlay002/Ov002_ListCardsForWonderGarage.c	native/pc/lists/Ov002_ListCardsForWonderGarage.c	unproven	layout-or-index	justified	hand-rows
 Ov002_MoveSlotsByEffect	overlay002	src/overlay002/Ov002_MoveSlotsByEffect.c	native/pc/battle/Ov002_MoveSlotsByEffect.c	reviewed	layout-or-index	unproven	pending
 Ov002_OpenCardList	overlay002	src/overlay002/Ov002_OpenCardList.c	native/pc/open_list.c	reviewed	layout-or-index	unproven	pending

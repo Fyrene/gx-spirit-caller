@@ -1006,3 +1006,7 @@ storage only. No added row in the fixed 1627-function population.
 ### Hand selectors
 
 - hand-rows: EUR hand base +0x120, side stride 0x868 and packed copy key preserved in five callbacks. Two obtain the +12 halfword through the bound trigger instead of the DS owner pointer. Dasher reads the same event count/kinds/values at +5d4/5dc/5fc. With the production providers, review-hand_rows exercised 1,459 EUR entries on each side across all 80 positions with matching/mismatched levels, second and final reaction entries, wrong copy, player or event. Linux and Wine each passed 72,950 assertions on inclusion, list zone and trigger preservation (4,176/312/2,088/40/1,090 accepted). Scope is addressing and selection given the same card and summon services. No independent hardware run.
+
+### Hand and grave pairing
+
+- paired-rows: four more selectors only widen row addresses or bind the same owner halfword (+12). review-hand_rows also exercises hand +120 and grave +418 with counts at +14, both players, all hand indices, adjacent targets, high/low zombie thresholds, equip icon, ordered attack filtering, one/two gear materials and active/inactive fifth monster. Double Attack writes the level before checking slots, leaving the adjacent halfwords unchanged. 1,920 additional calls per platform (Linux and Wine, EUR IDs 6841, 6341, 6293, 6940 and 4507). Synthetic positions, shared game providers, no campaign or DS trace claim.

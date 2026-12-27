@@ -73,6 +73,92 @@ static int run(const DuelCardTables *cards){
     puts("");
     return 0;
 }
+extern CardListFunction Ov002_ListCardsForVampireGenesis,Ov002_ListCardsForDoubleAttack,
+    Ov002_ListCardsForAncientGearFactory,Ov002_ListCardsForArmedChanger;
+extern unsigned Card_GetLevel(int),Card_GetIcon(int);
+extern int Card_IsAncientGear(int),Card_GetAttackOrUnknown(int),func_ov002_021c33e4(int,int,int);
+static int paired(const DuelCardTables *cards){
+    PcTrigger owner={.id=0x18cb,.slot=6};
+    PcTrigger *saved=pc_swap_list_owner(&owner);
+    int gear=0,low=0,high=0,equip=0;
+    for(int i=1;i<1460;i++){
+        int id=cards->properties[i][0]&8191;
+        if(!Card_IsMonster(id)){
+            if(Card_GetIcon(id)==3)equip=id;
+            continue;
+        }
+        unsigned level=Card_GetLevel(id);
+        if(Card_IsAncientGear(id) && level>4)gear=id;
+        if(Card_GetType(id)==2){
+            if(level<=3 && func_ov002_021ca440(0,id))low=id;
+            if(level>=5)high=id;
+        }
+    }
+    printf("gear %d zombies %d/%d equip %d\n",gear,low,high,equip);
+    CHECK(gear && low && high && equip);
+    int trials=0;
+    for(int p=0;p<2;p++)for(int idx=0;idx<80;idx++)for(int v=0;v<2;v++){
+        Ov002Duel *d=&data_ov002_022cf16c;
+        memset(d,0,sizeof *d);
+        Ov002Player *r=&d->players[p];
+        owner.side=p;
+        owner.target_slots[1]=0x1234;
+        owner.target_slots[3]=0x5678;
+        r->handCount=idx+1;
+        r->graveCount=idx?3:2;
+        int last=r->graveCount-1;
+        r->hand[idx]=(Ov002CardWord){.id=high,.player=p,.index=idx};
+        r->grave[0]=(Ov002CardWord){.id=high,.player=p,.index=80};
+        r->grave[1]=(Ov002CardWord){.id=4507,.player=p,.index=81};
+        r->grave[last]=(Ov002CardWord){.id=low,.player=p,.index=82};
+        d->records[2*idx+p].id=high;
+        CHECK(func_ov002_021c33e4(p,p,last));
+        owner.target_slots[2]=v?Card_GetLevel(low):Card_GetLevel(high);
+        data_ov002_022cdc78.count=0;
+        Ov002_ListCardsForVampireGenesis(p,0,idx);
+        CHECK(data_ov002_022cdc78.count==1-v);
+        if(!v)CHECK(data_ov002_022cdc88[0].id==low && data_ov002_022ce088[0]==14);
+        owner.target_slots[2]=0;
+        data_ov002_022cdc78.count=0;
+        Ov002_ListCardsForVampireGenesis(p,0,idx);
+        CHECK(data_ov002_022cdc78.count==1 && data_ov002_022cdc88[0].id==high && data_ov002_022ce088[0]==11);
+        r->slots[4].card.id=low;
+        r->slots[4].active=v;
+        data_ov002_022cdc78.count=0;
+        Ov002_ListCardsForDoubleAttack(p,0,idx);
+        CHECK(owner.target_slots[2]==Card_GetLevel(high));
+        CHECK(owner.target_slots[1]==0x1234 && owner.target_slots[3]==0x5678);
+        CHECK(data_ov002_022cdc78.count==v);
+        if(v)CHECK(data_ov002_022cdc88[0].id==high && data_ov002_022ce088[0]==11);
+        r->hand[idx].id=v?equip:high;
+        data_ov002_022cdc78.count=0;
+        Ov002_ListCardsForArmedChanger(p,0,idx);
+        CHECK(data_ov002_022cdc78.count==v);
+        if(v)CHECK(data_ov002_022cdc88[0].id==equip && data_ov002_022ce088[0]==11);
+        unsigned limit=v?3000:1000;
+        data_ov002_022cdc78.count=0;
+        Ov002_ListCardsForArmedChanger(p,0,0x10000000|limit);
+        int n=0;
+        for(int j=0;j<=last;j++)if((unsigned)Card_GetAttackOrUnknown(r->grave[j].id)<=limit){
+            CHECK(data_ov002_022cdc88[n].id==r->grave[j].id && data_ov002_022ce088[n]==14);
+            n++;
+        }
+        CHECK(data_ov002_022cdc78.count==n);
+        r->hand[idx].id=gear;
+        d->records[2*idx+p].id=gear;
+        r->grave[0].id=gear;
+        r->grave[last].id=v?gear:low;
+        data_ov002_022ce288.list_start=127;
+        data_ov002_022cdc78.count=0;
+        Ov002_ListCardsForAncientGearFactory(p,0,idx);
+        CHECK(data_ov002_022cdc78.count==2*v);
+        for(int j=0;j<2*v;j++)CHECK(data_ov002_022cdc88[j].id==gear && data_ov002_022ce088[j]==14);
+        trials+=6;
+    }
+    CHECK(pc_swap_list_owner(saved)==&owner);
+    printf("%d paired list checks\n",trials);
+    return 0;
+}
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -80,5 +166,6 @@ int main(int argc,char **argv){
     gSave.language=3;
     CardData_Load(gSave.language);
     CHECK(!run(&cards));
+    CHECK(!paired(&cards));
     CardData_Free();
 }

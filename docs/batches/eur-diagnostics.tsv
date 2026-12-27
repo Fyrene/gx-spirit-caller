@@ -140,10 +140,6 @@ overlay002	0x021c8e38	Ov002_GetSlotAttributeWithPriority	1	original	pointer-widt
 overlay002	0x021c10e8	Ov002_GetSlotController	1	original	identifier	identifier
 overlay002	0x0225a874	Ov002_HaveBattleParticipantsChanged	1	original	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
-overlay002	0x02250e40	Ov002_ListCardsForAncientGearFactory	2	unused	pointer-width	pointer-width
-overlay002	0x02250a28	Ov002_ListCardsForArmedChanger	2	unused	pointer-width	pointer-width
-overlay002	0x0224f4a0	Ov002_ListCardsForDoubleAttack	2	unused	storage	storage
-overlay002	0x0224f178	Ov002_ListCardsForVampireGenesis	2	unused	member	member
 overlay002	0x021de134	Ov002_MoveSlotsByEffect	1	original	pointer-width	pointer-width
 overlay002	0x021af9d0	Ov002_OpenCardList	1	original	member	member
 overlay002	0x0225bd4c	Ov002_PayMonsterAttackCost	1	original	unused	unused
