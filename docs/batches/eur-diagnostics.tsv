@@ -50,9 +50,7 @@ main	0x02093ee0	MI_DmaFill32Async	2	parameters	other-error	other-error
 main	0x01ff87c0	MI_SendGXCommand	2	parameters	type	identifier
 main	0x0208b0fc	MTX_Rot22_	2	parameters	type	identifier
 main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
-main	0x0202c4b4	MonsterPicture_FreeIndex	1	original	member	member
-main	0x0202c4e8	MonsterPicture_LoadIndex	1	original	conversion	conversion
-main	0x0202c490	MonsterPicture_SetWork	2	parameters	target-or-count	target-or-count
+main	0x0202c4e8	MonsterPicture_LoadIndex	30	tables-images	target-or-count	equal
 main	0x0207f294	NNS_G2dGetNewOamManagerInstance	1	original	type	identifier
 main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
 main	0x0208232c	NNS_G3dGlbInit	1	original	identifier	identifier
@@ -159,8 +157,7 @@ overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
 overlay002	0x0225935c	Ov002_StartSlotSelection	2	parameters	conversion	conversion
 overlay002	0x021f8560	Ov002_StartStrikeNinja	1	original	flow	flow
 overlay003	0x021cd7dc	Ov003_AddCoins	1	original	target-or-count	other-error
-overlay003	0x021c9d60	Ov003_InitJanken	1	original	target-or-count	target-or-count
-overlay005	0x021ad35c	Ov005_AddKeyboardSprites	25	owner-alias-overlay005	type	identifier
+overlay005	0x021ad35c	Ov005_AddKeyboardSprites	30	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
 overlay005	0x021adf3c	Ov005_LoadKeyboardGraphics	1	original	pointer-width	pointer-width
 overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
@@ -177,12 +174,7 @@ overlay006	0x021b81dc	Ov006_FilterList	1	original	other-error	site-or-order
 overlay006	0x021b8e4c	Ov006_FindRelatedCards	1	original	site-or-order	site-or-order
 overlay006	0x021ba090	Ov006_FinishListPage	1	original	identifier	identifier
 overlay006	0x021b8544	Ov006_IndexSections	1	original	type	identifier
-overlay006	0x021b4f68	Ov006_InitCardList	1	original	identifier	identifier
-overlay006	0x021b2324	Ov006_InitDeckEdit	1	original	identifier	identifier
-overlay006	0x021b3a64	Ov006_InitDeckTune	1	original	identifier	identifier
-overlay006	0x021b49fc	Ov006_InitLimitList	1	original	target-or-count	target-or-count
 overlay006	0x021b9ef8	Ov006_InitListPage	1	original	identifier	identifier
-overlay006	0x021b40ac	Ov006_InitRecipeView	1	original	target-or-count	target-or-count
 overlay006	0x021b66c4	Ov006_InitStoreForDeckTune	1	original	conversion	other-error
 overlay006	0x021b6898	Ov006_InitStoreForLimitList	1	original	target-or-count	target-or-count
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
@@ -292,7 +284,7 @@ overlay018	0x021ab1c4	Ov018_InitTitle	1	original	conversion	conversion
 overlay018	0x021aa880	Ov018_LoadSpriteGraphics	1	original	identifier	identifier
 overlay018	0x021ab694	Ov018_RunTitle	1	original	member	member
 overlay019	0x021b3068	Ov019_AddListSprites	1	original	target-or-count	target-or-count
-overlay019	0x021b4a4c	Ov019_AddPortraitSprites	24	sprite-owner	target-or-count	equal
+overlay019	0x021b4a4c	Ov019_AddPortraitSprites	30	sprite-owner	target-or-count	equal
 overlay019	0x021b2280	Ov019_InitDuelistList	1	original	conversion	conversion
 overlay019	0x021b4fdc	Ov019_LoadPortraits	1	original	target-or-count	target-or-count
 overlay020	0x021ab1dc	Ov020_DrawAnswer	1	original	member	member
@@ -303,10 +295,10 @@ overlay021	0x021ab150	Ov021_DealCards	20	script-root	pointer-width	pointer-width
 overlay021	0x021aa848	Ov021_DrawScripts	1	original	target-or-count	target-or-count
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
 overlay022	0x021aa6e0	Ov022_AddCellSprites	1	original	identifier	identifier
-overlay022	0x021aadf0	Ov022_AnimateGameOver	25	owner-alias-overlay022	prototype	prototype
-overlay022	0x021ab3f0	Ov022_FinishGameOver	25	owner-alias-overlay022	target-or-count	target-or-count
-overlay022	0x021aa758	Ov022_InitGameOver	25	owner-alias-overlay022	identifier	identifier
-overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	25	owner-alias-overlay022	identifier	identifier
+overlay022	0x021aadf0	Ov022_AnimateGameOver	30	owner-alias-overlay022	prototype	prototype
+overlay022	0x021ab3f0	Ov022_FinishGameOver	30	owner-alias-overlay022	target-or-count	target-or-count
+overlay022	0x021aa758	Ov022_InitGameOver	30	owner-alias-overlay022	identifier	identifier
+overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	30	owner-alias-overlay022	identifier	identifier
 main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x020222a0	ScriptObject_Calculate	1	original	identifier	identifier

@@ -493,7 +493,8 @@ class Batch:
     never a reason to take the result nearest to the port.
     """
     prefixes = {'owners':'owner-alias', 'project':'project-', 'started':'started-',
-                'capacities':'capacity-', 'names':'prompt-name-', 'sprites':'sprite-owner'}
+                'capacities':'capacity-', 'names':'prompt-name-', 'sprites':'sprite-owner',
+                'tables':'tables-'}
 
     def __init__(self,args,addr):
         self.active={k for k in self.prefixes if args.batch or getattr(args,k)}
@@ -505,6 +506,9 @@ class Batch:
                         if r['rule'].startswith(prefixes)}
         path=args.batch or args.capacities or args.sprites or args.owners
         rom=path.read_bytes() if path else None
+        if 'tables' in self.active:
+            import review_tables
+            review_tables.check()
         if 'owners' in self.active:
             import review_owners
             review_owners.check(rom)
@@ -552,6 +556,9 @@ class Batch:
         print(len(expected),'retained,',len(found)-len(expected),'new pairs before archive checks')
 
     def candidates(self,module,name,src,a,legacy,b,body):
+        if 'tables' in self.active:
+            import review_tables
+            yield review_tables.rewrite(module,name,body,src)
         if module=='overlay002':
             if 'names' in self.active:
                 import review_names
@@ -585,6 +592,7 @@ def main():
     mode.add_argument('--spare',action='store_true')
     mode.add_argument('--combined',type=Path)
     mode.add_argument('--dispatch',type=Path)
+    mode.add_argument('--tables',action='store_true')
     mode.add_argument('--batch',type=Path,help='shared audit of sprite, owner, menu, script and prompt contracts')
     mode.add_argument('--sprites',type=Path)
     mode.add_argument('--owners',type=Path)

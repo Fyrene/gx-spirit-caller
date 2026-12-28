@@ -572,3 +572,9 @@ review-blank: $(OUT)/host/review-blank $(OUT)/win64/review-blank.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-blank.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-blank
+$(eval $(call review_trace,store_owners))
+.PHONY: review-store-owners
+review-store-owners: $(OUT)/host/review-store_owners $(OUT)/win64/review-store_owners.exe
+	test -f "$(STORE_IMAGE)" && test -f "$(STORE_ORACLE)"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(STORE_IMAGE))" "$(abspath $(STORE_ORACLE))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-store_owners.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(STORE_IMAGE))" "Z:$(abspath $(STORE_ORACLE))"
