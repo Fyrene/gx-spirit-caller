@@ -88,3 +88,28 @@ for trap in ['ShadowOfEyes','DDTrapHole']:
     units.extend(['activate/Ov002_CanActivate'+trap,'fits/Ov002_FitsSlot'+trap,
                   'resolve/Ov002_Resolve'+trap])
 pair(Path(__file__).with_name('review_hats_replies.c').read_text(),[],str(Path(sys.argv[1]).resolve()))
+
+# Independent checks on the EUR slot tests and reply table. Both slot
+# tests compare (word<<22)>>31 and (word<<18)>>28. The AI also has
+# a separate side XOR bit 16 test.
+assert [(r[0],r[2]) for r in traps if r[0] in (0x12cd,0x16e0)]==[
+    (0x12cd,0x21eae2c),(0x16e0,0x21efb38)]
+def words(addr,n):
+    return struct.unpack_from(f'<{n}I',data,addr-base)
+for addr in (0x21eaef0,0x21efbf0):
+    assert words(addr,5)==(0xe5960000,0xe1a01b00,0xe1550fa1,0x01a00900,0x01540e20)
+assert words(0x2287834,12)==(
+    0xe1da10b2,0xe5990000,0xe1a01f81,0xe1a02b00,0xe1a01fa1,0xe1510fa2,
+    0xe1a01fa2,0x0a000025,0xe2012001,0xe0236492,0xe1a00900,0xe1a02e20)
+assert words(0x2287980,8)==(
+    0xe5942000,0xe1d030b2,0xe1a01782,0xe1a02b02,0xe1a01fa1,0xe1a03f83,0xe0211fa2,0xe1510fa3)
+replies=[words(0x22c89a0+8*i,2) for i in range(202)]
+assert [(i,key,fn) for i,(key,fn) in enumerate(replies)
+        if fn in (0x228791c,0x228abd8,0x22877f0)]==[
+    (32,0x1a38,0x228791c),(33,0x1517,0x228791c),(34,0x1932,0x228791c),
+    (35,0x1300,0x228791c),(36,0x12fd,0x228abd8),(45,0x12cd,0x22877f0),
+    (46,0x16e0,0x228791c),(47,0x1518,0x228791c)]
+units=['replies/candidate','fits/func_ov002_021eae2c','fits/Ov002_FitsSlotChainDisappearance',
+       'replies/func_ov002_0228791c','replies/Ov002_AiRepliesWithChainDestruction',
+       'replies/Ov002_AiRepliesWithSolemnJudgment']
+pair(Path(__file__).with_name('review_departure_ai.c').read_text(),[],str(Path(sys.argv[1]).resolve()))

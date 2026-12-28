@@ -6278,3 +6278,31 @@ fixture and Win64/Wine agree.
 These comparisons cover request handling in isolation. They do not
 establish legality of every start, slot movement or later reentry.
 Keep both verdicts pending.
+
+### Mixed departures at the AI response boundary (021e105c and 02218fa8)
+
+Run review_departure_bits.py with WINCC and the EUR image. Verify
+the two fit addresses in the mode-zero table and eight AI table rows
+by index and callback address. Check the ARM extracts at 021eaef0,
+021efbf0, 02287834 and 02287980. The fits compare bit 9 and bits
+10..13. The shared AI test uses bit 9 XOR bit 16. The Chain Destruction
+AI also tests the opposing side and monster slot.
+
+In a full synthetic queue, place tag 28 opposite tag 8 with tags 9
+and 11 elsewhere. Sweep all 65536 high halfwords of the deck word,
+using the low 14 bits of each seed above bit 17 of the slot word.
+The two positions are fixed within a sweep and vary across all 32
+positions across the fixture. Include a missing tag 8, inactive slot,
+missing deck copy, attack thresholds 1000 and 2000, and a control
+with bit 16 set. Supply slot attack independently. Invoke all eight
+AI callbacks directly with no predecessor. Only for 12cd and 16e0
+also run 0228bcd0 from a face-down field card. Verify activation,
+selection, player, action and ID. No other trap fit is invoked.
+
+The Linux and Win64/Wine runs and the instrumented Linux observer
+agree on 2097152 queues, 8650752 positive callback returns, 786432
+positive disappearance fits and 917504 actual selections. Corrected
+the observer's missing event declaration and signed ID comparison.
+The slot and deck seeds are correlated. This establishes the tested
+readers' decisions, not a complete account of trigger propagation or
+an invariant on the original stack. Both producers stay pending.
