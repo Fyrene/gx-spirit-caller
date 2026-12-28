@@ -113,8 +113,6 @@ main	0x02038984	func_02038984	-	-	scope	scope
 main	0x0207f138	func_0207f138	1	original	type	identifier
 main	0x02088d7c	func_02088d7c	1	original	identifier	identifier
 main	0x020931e8	func_020931e8	1	original	identifier	identifier
-main	0x02094a20	func_02094a20	1	original	code-or-inline	code-or-inline
-main	0x020a9950	func_020a9950	2	parameters	pointer-width	pointer-width
 overlay002	0x021aa558	func_ov002_021aa558	1	original	other-error	other-error
 overlay002	0x021ab874	func_ov002_021ab874	1	original	member	member
 overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion

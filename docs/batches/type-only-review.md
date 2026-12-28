@@ -2846,3 +2846,22 @@ matches warm and cold builds. smokef7e6.DHPXSb --play through Wine
 matched the previous input/scene trace over four scenes and 1692 frames
 with identical backup. Updated build/solo locally after validation and
 kept the prior executable.
+
+### Save match window and frame seed
+
+Build tests/review_words.c against both libgxpc.a targets with the
+direct flags, run from build/solo with private ROM as first argument.
+The full 17-word ARM9 region at 020a991c includes the LCG code, masks,
+a single store at 020a9954 and the same 02102aa0 literal twice. A word,
+not an address, is passed from the frame counter. 262,144 writes and
+1,048,576 subsequent draws and state checks matched per target.
+review-packs ms2534 repeated 5828 sale masks and 30356 comparisons.
+
+For 02094a20 the EUR source is unmodified apart from symbol naming.
+Prepend 4096 real bytes to every test array so subtracting the window
+before clamping stays in the same allocation. Both calculations select
+begin + max(0,position-4096). Compare lengths and distances including
+untouched sentinels, overlapping runs and ties, 0..8192 positions and
+eight lengths across five patterns. 327720 comparisons including
+189360 matches per platform. This concerns compression, not the whole
+save protocol.
