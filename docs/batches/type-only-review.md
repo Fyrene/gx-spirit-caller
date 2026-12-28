@@ -2470,3 +2470,18 @@ oldest slot in rotation. All 1460 distinct rows matched raw 1024-byte tiles,
 return offsets, table key and zero age, the entire sub OBJ aperture and
 extended palette and baseline live bytes. This is a cache test, not a replay
 of the menu or a comparison of final composited frames.
+
+### Deck tuning payload
+
+review-store-owners (ms2508) passed 25 read-only store cycles per target.
+The two paths at 021cbeb8/021cbecc in EUR overlay 6 name SS9801 and SS9802.
+Read each YDC independently of Deck_Load, starting at byte eight and consuming
+main, fusion, side. Check against the original 0x108-byte record with counts
+at 0/8/4 and arrays at 12/202/172, including unused zero slots in the second
+record. The wrapper's PcDuelDeck extra[30] plus final halfword fits the original
+31 slots. Copying at Deck+28 leaves the language and name untouched. Both
+files load successfully. In all five languages string 1158 is present, fits
+and has no percent directive. All copies from the first record match deck,
+side and fusion lists, and the second matches the trunk by ID and multiplicity.
+The backup is unchanged. The native early exits cover missing tables, bad labels
+and load failures outside these EUR inputs.

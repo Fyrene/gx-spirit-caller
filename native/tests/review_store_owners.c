@@ -57,6 +57,56 @@ static int tables(void) {
 }
 
 typedef int (*StoreFn)(CardStore *);
+/* Serialize the three raw YDC sections at the EUR Deck_Load offsets.
+ * Check the final record and all four lists independently of their sort order. */
+_Static_assert(sizeof(Deck)==0x124 && offsetof(Deck,deckCount)==0x1c &&
+               offsetof(Deck,deck)==0x28 && offsetof(Deck,side)==0xc8 &&
+               offsetof(Deck,fusion)==0xe6,"EUR deck");
+static int tune_records(const CardStore *s,int lang){
+    unsigned char amounts[4][7040]={{0}};
+    const CardEntry *lists[]={s->trunk,s->deckCards,s->sideCards,s->fusionCards};
+    const int kind[]={LIST_DECK,LIST_FUSION,LIST_SIDE},capacity[]={80,31,15};
+    const int count_at[]={0,8,4},data_at[]={12,202,172};
+    const char *path[]={"/deck/SS9801.ydc","/deck/SS9802.ydc"};
+    for(int file=0;file<2;file++){
+        unsigned char record[264]={0};
+        unsigned char *src=duel_try_load(path[file],4,0);
+        CHECK(src);
+        unsigned size=file?184:118,at=8;
+        CHECK(duel_block_length(src)==size);
+        for(int i=0;i<3;i++){
+            CHECK(at+2<=size);
+            int n=src[at]+256*src[at+1];
+            at+=2;
+            CHECK(n<=capacity[i] && at+2*n<=size);
+            record[count_at[i]]=n;
+            memcpy(record+data_at[i],src+at,2*n);
+            for(int j=0;j<n;j++,at+=2){
+                int card=src[at]+256*src[at+1];
+                CHECK(card>0 && card<7040);
+                amounts[file?LIST_TRUNK:kind[i]][card]++;
+            }
+        }
+        CHECK(at==size);
+        if(file) CHECK(!memcmp(record,(const unsigned char *)&s->deck+28,sizeof record));
+        duel_free(src);
+    }
+    CHECK(s->deck.language==lang);
+    for(int l=0;l<4;l++){
+        CHECK(s->counts[l]<=(l?LIST_SIZE:TRUNK_SIZE));
+        unsigned total=0;
+        for(int j=0;j<s->counts[l];j++){
+            CardEntry entry=lists[l][j];
+            CHECK(entry.id<7040 && entry.amount && amounts[l][entry.id]==entry.amount);
+            total+=entry.amount;
+            amounts[l][entry.id]=0;
+        }
+        CHECK(total==s->amounts[l]);
+        for(int j=0;j<7040;j++) CHECK(!amounts[l][j]);
+    }
+    return 0;
+}
+
 static int stores(const char *oracle) {
     unsigned char reference[0xca88];
     FILE *f=fopen(oracle,"rb");
@@ -92,6 +142,7 @@ static int stores(const char *oracle) {
             compared++;
         }
         if (i==1) {
+            CHECK(!tune_records(s,lang));
             const char *label=GameText_Get(1158);
             CHECK(label && !strchr(label,'%') && !strcmp(label,s->deck.name));
             CHECK(s->amounts[LIST_DECK]==43 && s->amounts[LIST_TRUNK]==85);
