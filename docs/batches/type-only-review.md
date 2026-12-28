@@ -3834,3 +3834,16 @@ state, navigation replies and angles without invoking navigation.
   variants including missing and blinking cursors, hand counts 0..10,
   both palettes and the 0..256 alpha range. Compare both colours and
   adjacent palette sentinels. Helpers supply deterministic positions.
+
+
+### Remaining field button input
+
+Run review_field_keys.py from native with the EUR image and WINCC.
+Strict field_keys.c, 983040 paired GCC and Win64/Wine calls per target.
+022a74e0 uses the same four signed direction tables at 022ca480..4bf.
+Use the EUR 022a6fec column calculation with its unused board argument
+zero. Map words 50/52/54/56 in the key block in storage order, as in
+keyboard.c. Compare two sides and 15 kinds, all 2048 low key masks,
+16 combinations of empty hands, controller, release, mode and busy
+state. Check full board, callbacks, status, value and four save option
+bytes. Supply replies for navigation helpers. No navigation body runs.
