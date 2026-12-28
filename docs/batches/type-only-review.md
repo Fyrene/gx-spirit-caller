@@ -2762,3 +2762,20 @@ are unchanged. Identical full RGB555 streams before/after for 1,757
 closet pairs on Linux and Wine plus 1,057 PDA pairs on Linux. PDA Wine
 records screen hashes only. These are native regressions, not new DS
 captures or a physical Windows run.
+
+### Texture manager reset and release verification
+
+Build tests/review_vram.c with tests/gfd.c and tests/frame_vram_test.c
+against each direct libgxpc.a (-I. -Ipc -DGX_DIRECT -O2 -Wall -Wextra
+-Werror -fno-strict-aliasing). Both Linux and Wine passed the existing
+allocator checks followed by all 65,536 stored counts and all 32 masks
+of half-size banks. Compare 120 bytes after every call, including distinct
+untouched words. Counts above four are synthetic, not hardware configurations.
+
+8e70d6407 clean8e70.QjuI2q had finished all 5,399 objects without Python.
+The initial stripped links differed only at byte 129 (PE timestamp).
+Re-linking both sets with pc/release.mk and SOURCE_DATE_EPOCH=1798449776
+gave identical SHA256 fcc27fa0bf66cc2aeb992b7978e40b9544cefe6c6c8832f0eaf2f1713a106ed0.
+Wine --play smoke8e70.rNH7ys on the release matched all 1,692 frames of
+the previous window input and scene trace and the test backup. No physical
+Windows or sound output test. Prior private executable retained.

@@ -12,7 +12,6 @@ main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
 main	0x0202c4e8	MonsterPicture_LoadIndex	34	tables-images	target-or-count	equal
 main	0x0207f294	NNS_G2dGetNewOamManagerInstance	1	original	type	identifier
 main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
-main	0x0207e0a8	NNS_GfdResetFrmTexVramState	1	original	member	member
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
