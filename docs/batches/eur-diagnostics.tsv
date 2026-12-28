@@ -254,12 +254,8 @@ main	0x02021cd8	ScriptObject_RunCommand	2	parameters	void-owner	void-owner
 main	0x02021158	ScriptPlayer_Draw	1	original	type	identifier
 main	0x02021064	ScriptPlayer_Init	1	original	conversion	conversion
 main	0x0202111c	ScriptPlayer_Update	1	original	type	identifier
-main	0x02036590	Sound_FadeOut	2	parameters	type	identifier
-main	0x02037b34	Sound_GetCurrentMusic	1	original	prototype	prototype
-main	0x02037be4	Sound_GetStatus	1	original	type	identifier
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
-main	0x020380dc	Sound_SetPitch	1	original	type	identifier
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
 main	0x0201e818	SpriteList_MakeMatrix	1	original	identifier	identifier
 main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
@@ -329,7 +325,6 @@ main	0x0202a320	func_0202a320	2	parameters	type	identifier
 main	0x0202a718	func_0202a718	2	parameters	void-owner	void-owner
 main	0x020379f8	func_020379f8	1	original	identifier	identifier
 main	0x02037ab8	func_02037ab8	2	parameters	prototype	prototype
-main	0x02037dc0	func_02037dc0	2	parameters	identifier	identifier
 main	0x02038984	func_02038984	-	-	scope	scope
 main	0x0207f138	func_0207f138	1	original	type	identifier
 main	0x02088d7c	func_02088d7c	1	original	identifier	identifier

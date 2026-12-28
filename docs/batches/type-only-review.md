@@ -1376,3 +1376,21 @@ storage only. No added row in the fixed 1627-function population.
   four scenes, exit 0. Output save and trace matched the previous run.
   No physical Windows test. Local build/solo refreshed after comparison,
   previous executable retained in the private run directory.
+
+### Shared voice controls
+
+- voice-commands: review-voices uses unchanged EUR GetStatus, GetCurrentMusic
+  and SetPitch bodies with typed test providers. Native calls use the game
+  archive on both targets. A synthetic metadata table allocates four music
+  and 24 effect slots via the public APIs. No samples or output device.
+  3670016 status outcomes (every flag word and both mode branches), 10752
+  pitch requests (all key types, deferred flags, relative and absolute,
+  immediate and animated), 262144 current IDs, inactive and absent cases.
+- Checked selectors against EUR Sound_FadeOut, 020364c4, Sound_FindEntry,
+  02037dc0 and 02037d28. For 768 group requests per command, explicit
+  membership tables check class 2 handling, different mode 5 attribute
+  masks, inactive slots and deferred gain. 28 overlapping alias scenarios
+  distinguish fade-all from gain-first. These are source-derived expectations,
+  not ARM execution. Numeric and packed IDs only. No raw pointer handles.
+  Playback, allocation policy, interpolation and device gain remain outside
+  this proof. Sound_PlayEffect and Sound_PlayMusic remain open.

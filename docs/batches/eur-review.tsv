@@ -765,12 +765,12 @@ Script_Start	main	src/main/Script_Start.c	native/pc/script_owner.c	other	layout-
 Script_UpdateAll	main	src/main/Script_UpdateAll.c	native/pc/script_lifecycle.c	other	native-adapter	justified	script-state
 Sleep_IsDisabled	main	src/main/Sleep_IsDisabled.c	native/pc/save/story.c	other	expressions	justified	scene-stack
 Sleep_SetDisabled	main	src/main/Sleep_SetDisabled.c	native/pc/save/story.c	other	expressions	justified	scene-stack
-Sound_FadeOut	main	src/main/Sound_FadeOut.c	native/pc/sound.c	other	control	unproven	pending
-Sound_GetCurrentMusic	main	src/main/Sound_GetCurrentMusic.c	native/pc/sound.c	other	control	unproven	pending
-Sound_GetStatus	main	src/main/Sound_GetStatus.c	native/pc/sound.c	other	control	unproven	pending
+Sound_FadeOut	main	src/main/Sound_FadeOut.c	native/pc/sound.c	other	control	justified	voice-commands
+Sound_GetCurrentMusic	main	src/main/Sound_GetCurrentMusic.c	native/pc/sound.c	other	control	justified	voice-commands
+Sound_GetStatus	main	src/main/Sound_GetStatus.c	native/pc/sound.c	other	control	justified	voice-commands
 Sound_PlayEffect	main	src/main/Sound_PlayEffect.c	native/pc/sound.c	other	guard	unproven	pending
 Sound_PlayMusic	main	src/main/Sound_PlayMusic.c	native/pc/sound.c	other	control	unproven	pending
-Sound_SetPitch	main	src/main/Sound_SetPitch.c	native/pc/sound.c	other	guard	unproven	pending
+Sound_SetPitch	main	src/main/Sound_SetPitch.c	native/pc/sound.c	other	guard	justified	voice-commands
 Spirit_GetEffect	main	src/main/Spirit_GetEffect.c	native/pc/map_schedule.c	other	guard	justified	spirits
 Spirit_IsObtained	main	src/main/Spirit_IsObtained.c	native/pc/map_schedule.c	unproven	guard	justified	spirits
 Spirit_Obtain	main	src/main/Spirit_Obtain.c	native/pc/story_rewards.c	other	guard	justified	records
@@ -1020,7 +1020,7 @@ func_0202cc8c	main	src/main/func_0202cc8c.c	native/pc/card_text.c	unproven	layou
 func_0202d1d8	main	src/main/func_0202d1d8.c	native/pc/card_selection.c	other	native-adapter	justified	card-panel
 func_020379f8	main	src/main/func_020379f8.c	native/pc/effect_audio.c	other	control	unproven	pending
 func_02037ab8	main	src/main/func_02037ab8.c	native/io_clock.c	other	calls	unproven	pending
-func_02037dc0	main	src/main/func_02037dc0.c	native/pc/sound.c	other	control	unproven	pending
+func_02037dc0	main	src/main/func_02037dc0.c	native/pc/sound.c	other	control	justified	voice-commands
 func_02038984	main	src/main/func_02038984.c	native/pc/sector_read.inc	other	possible-mmio	unproven	pending
 func_0207f138	main	src/main/func_0207f138.legacy_sp3.c	native/oam.c	other	control	unproven	pending
 func_0207fce8	main	src/main/func_0207fce8.c	native/pc/cell_player.c	other	calls	justified	animation

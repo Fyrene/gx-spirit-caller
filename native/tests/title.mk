@@ -643,3 +643,14 @@ review-editor_glyphs: $(OUT)/host/review-editor_glyphs $(OUT)/win64/review-edito
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-editor_glyphs.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-editor_glyphs
+
+voice_refs := $(addprefix ../src/main/,Sound_GetStatus.c Sound_GetCurrentMusic.c Sound_SetPitch.c)
+$(OUT)/host/review-voices: tests/review_voices.c $(voice_refs) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(filter %.a,$^) -lm -o $@
+$(OUT)/win64/review-voices.exe: tests/review_voices.c $(voice_refs) $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $< $(filter %.a,$^) -lm -o $@
+.PHONY: review-voices
+review-voices: $(OUT)/host/review-voices $(OUT)/win64/review-voices.exe
+	$<
+	$(WINE) $(OUT)/win64/review-voices.exe
+review-tests: review-voices
