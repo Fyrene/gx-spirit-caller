@@ -7,7 +7,7 @@ def body(path, name):
     i=s.index('int '+name+'(')
     return s[i:s.index('\n}',i)+2]+'\n'
 
-def pair(source, flags):
+def pair(source, flags, extra=()):
     with tempfile.TemporaryDirectory() as tmp:
         test=Path(tmp)/'pair.c'
         test.write_text(source)
@@ -15,7 +15,7 @@ def pair(source, flags):
             cc=shlex.split(compiler)+flags+'-DGX_DIRECT -std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -I. -Ipc -I../include -I../libs/nitro/include'.split()
             for unit in units: sp.run(cc+["-c","pc/"+unit+".c","-o",Path(tmp)/"unit.o"],check=True)
             exe=Path(tmp)/(target+'.exe')
-            sp.run(cc+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
+            sp.run(cc+list(extra)+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
             sp.run((['wine'] if target=='win64' else [])+[exe],check=True)
 
 units=['resolve/Ov002_StartRopeOfLife']
@@ -28,3 +28,10 @@ listing=listing.replace('data_ov002_022ce288','queue').replace('data_ov002_022ce
 listing=listing.replace('int unused2) {','int unused2) { (void)unused1; (void)unused2;')
 src=Path(__file__).with_suffix('.inc').read_text()
 pair(src.replace('/* ORIGINAL */',wide+eur+listing),[])
+
+# Isolate only the hand departure in the start routine. Keep other
+# users of the hand helpers in the archive bound to their real symbols.
+battle=Path(__file__).with_name('review_rope_source.inc').read_text()
+pair(battle,['-DOv002_StartRopeOfLife=test_start',
+             '-Dpc_call_Ov002_StartRopeOfLife=pc_call_test_start',
+             '-Dfunc_ov002_021d7a1c=test_discard'],['pc/resolve/Ov002_StartRopeOfLife.c'])

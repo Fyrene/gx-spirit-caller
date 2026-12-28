@@ -5240,3 +5240,24 @@ bank shift. Compare complete halfwords after the final narrowing.
 * Keep the row open. The 48 extended OBJ cases still target nonzero
   8192-byte offsets beyond the visible OBJ bank on EUR. No assumption
   that an out-of-bank transfer aliases slot zero is justified.
+
+### Rope of Life battle events (still open)
+
+Run python3 -B tests/review_rope.py with WINCC. Keep the 162 paired
+sequences and 432 capacity stops. In a separate fixture use the linked
+battle sender, reaction batches, list dispatch for 14a7, grave lookup
+and copy list. Observe unrelated effects and allow every monster
+and eligibility check. Model each hand departure as removing one card
+and emitting 1d, the active branch of Ov002_QueueHandCardDeparture.
+
+Step 2 of Ov002_ResolveBattleDestruction brackets two possible
+Ov002_SendBattleDestroyedMonster calls with 021e2b3c and 021e2c5c.
+Exercise both calls, both owners, all slot pairs, both eligibility
+bits per event, fresh and nested groups, blocked and unblocked starts
+and hand counts 0..8. A fresh unlocked group clears the previous count
+at entry. A blocked start preserves the battle events. A nested start
+can append discards but those do not match type 16 hex. Linux and
+Win64/Wine agree on 28800 sequences and a peak of two matching copies
+in this single-battle fixture. This does not exclude prior battle events
+in an already active outer group across battle steps. Keep the eight-copy
+guard and the unproven status.
