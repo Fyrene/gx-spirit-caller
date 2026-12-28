@@ -3773,3 +3773,23 @@ GCC and Win64/Wine paired runs including the native adapters. Preserve
   five zone pairs, both ID paths and mask bit 31. Extend the EUR
   one-element view to the five slots at offset eight in PcTrigger.
   Scope is valid zone pairs, not malformed shifts or a sixth target.
+
+
+### Round banner, field entry and move effect
+
+Run review_field_banner.py from native with the EUR image and WINCC.
+Strict full units and paired GCC and Win64/Wine comparisons per target.
+
+* 022a3b84 and 022a57b8 match on 47616 pairs. For 256 IO seeds
+  follow all 114 steps through the handoff to mode two, then probe
+  modes 0..11 and six indices. Compare sequence, sound arguments,
+  8192 IO bytes, both shadow matrices, opening route, file name,
+  tile destinations and release order. Source trigonometry uses ARM9
+  020bef80. All six localized names fit the original 32-byte buffer.
+  Observe banner and round callbacks at their entry boundaries.
+* 022bbcb4 compares 262144 pairs, sweeping every packed source and
+  destination halfword by a permutation at four steps. Compare EUR
+  bytes through cff with the eight-byte pointer expansion, effect
+  flags and both vectors. Check both private paths for all 8192 IDs
+  and no format directive in the fixed path before using %s. Inject
+  destination coordinates and observe the slot allocation request.
