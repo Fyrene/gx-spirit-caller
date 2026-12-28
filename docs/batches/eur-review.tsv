@@ -886,7 +886,7 @@ func_0200c79c	main	src/main/func_0200c79c.c	native/pc/model_controls.c	other	cal
 func_0200c824	main	src/main/func_0200c824.c	native/pc/model_controls.c	other	control	justified	model-controls
 func_0200c874	main	src/main/func_0200c874.c	native/pc/object_nodes.c	other	possible-mmio	restored	camera-nodes
 func_0200cb50	main	src/main/func_0200cb50.c	native/pc/object_nodes.c	other	possible-mmio	restored	camera-nodes
-func_0200ce5c	main	src/main/func_0200ce5c.c	native/pc/model_material.c	unproven	possible-mmio	unproven	pending
+func_0200ce5c	main	src/main/func_0200ce5c.c	native/pc/model_material.c	unproven	possible-mmio	justified	machine
 func_0200cf64	main	src/main/func_0200cf64.c	native/pc/model_material.c	reviewed	possible-mmio	justified	machine
 func_0200cf88	main	src/main/func_0200cf88.sp1p2.c	native/pc/model_material.c	other	native-adapter	unproven	pending
 func_0200da18	main	src/main/func_0200da18.c	native/pc/model_lists.c	other	possible-mmio	restored	geometry-lists

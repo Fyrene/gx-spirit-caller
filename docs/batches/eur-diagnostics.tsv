@@ -169,7 +169,6 @@ main	0x0202ce78	Text_DrawWithRuby	1	original	pointer-width	pointer-width
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
-main	0x0200ce5c	func_0200ce5c	1	original	member	member
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member
 main	0x0201bfb4	func_0201bfb4	1	original	prototype	prototype

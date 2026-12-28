@@ -25,7 +25,27 @@ def check():
     for name,bits,offset in [('REG_DISPCNT',32,0),('REG_DB_DISPCNT',32,4096),('REG_POWCNT1',16,772)]:
         assert f'#define {name} (*(volatile u{bits} *)(host_io+{offset}))' in header
 
-def rewrite(module,body):
+def texture_port(body):
+    """Match only the complete EUR 0200ce5c body, including both register widths."""
+    src=Path('../src/main/func_0200ce5c.c').read_text()
+    expected=src[src.index('{',src.index('void func_0200ce5c(')):].rstrip()
+    if body!=expected:
+        return body,'original'
+    for old,new,count in [
+        ('obj->flag','obj->material.b10',1),('s->b0','s->a',1),
+        ('s->w4','s->h4',2),('s->w6','s->h6',2),
+        ('t->a','t->b49',2),('t->b)','t->b4a)',2),
+        ('*(volatile unsigned int *)0x040004a8','*(volatile u32 *)(host_io + 0x4a8)',2),
+        ('*(volatile unsigned int *)0x04000488','*(volatile u32 *)(host_io + 0x488)',1),
+        ('(mode << 30)','((u32)mode << 30)',1),
+        ('((unsigned short)(short)y << 16)','((u32)(unsigned short)(short)y << 16)',1)]:
+        assert body.count(old)==count,(old,body.count(old))
+        body=body.replace(old,new)
+    return body,'scene-texture'
+
+def rewrite(module,body,name=None):
+    if module=='main' and name=='func_0200ce5c':
+        return texture_port(body)
     ov=int(module[-3:]) if module.startswith('overlay') else None
     facts=[]
     def change(old,new,rule,expr=None,typ=None):
@@ -56,6 +76,11 @@ def rewrite(module,body):
 
 if __name__=='__main__':
     check()
+    s=Path('../src/main/func_0200ce5c.c').read_text()
+    body=s[s.index('{',s.index('void func_0200ce5c(')):].rstrip()
+    assert rewrite('main',body,'func_0200ce5c')[1]=='scene-texture'
+    for item in ('obj->flag','s->w4','0x04000488','mode << 30'):
+        assert texture_port(body.replace(item,'other'))[1]=='original'
     for ov,lines in [(8,['CardData_SetWork(gOv008_Shop.gameText);','PackText_SetWork(gOv008_Shop.packText);']),
                      (12,['NNS_FndInitAllocatorForExpHeap(&gOv012_Room.allocator, data_02104f1c.heap, 4);'])]:
         for line in lines:

@@ -886,7 +886,7 @@ main	0x0200c79c	func_0200c79c	compile/compile	original
 main	0x0200c824	func_0200c824	compile/compile	original
 main	0x0200c874	func_0200c874	compile/compile	original
 main	0x0200cb50	func_0200cb50	compile/compile	original
-main	0x0200ce5c	func_0200ce5c	compile/compile	original
+main	0x0200ce5c	func_0200ce5c	equal/equal	scene-texture
 main	0x0200cf64	func_0200cf64	equal/equal	scene-port
 main	0x0200cf88	func_0200cf88	compile/compile	original
 main	0x0200da18	func_0200da18	compile/compile	original

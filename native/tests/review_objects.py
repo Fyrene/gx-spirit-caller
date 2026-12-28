@@ -831,7 +831,7 @@ def main():
                     row.extend(['no-rule']*2)
                     continue
             elif args.scene_ports:
-                body,variant=review_scene_ports.rewrite(module,body)
+                body,variant=review_scene_ports.rewrite(module,body,name)
                 if variant=='original':
                     row.extend(['no-rule']*2)
                     continue
