@@ -1,0 +1,192 @@
+/* Compare script commands with EUR register words and request ownership. */
+#include <nitro/gx.h>
+#include "bg_banks.h"
+extern unsigned char host_palette[2048],extended_obj[2][8192];
+extern unsigned char host_main_bg_ext[2][32768],host_sub_bg_ext[32768];
+extern int Script_InitShared(int);
+extern int func_02022540(int),func_02022580(int);
+
+static int planes(void) {
+    unsigned char before[8192],expected[8192];
+    memcpy(before,host_io,sizeof before);
+    for (int layer=-1;layer<=8;++layer) {
+        PcScriptBg o={.layer=layer};
+        int engine=layer>=4 ? 4096 : 0;
+        for (int i=0;i<1024;++i) {
+            o.active=i&1;
+            o.visible=(i>>1)&1;
+            host_io[engine+1]=i>>2;
+            memcpy(expected,host_io,sizeof expected);
+            if ((unsigned)layer<8) {
+                unsigned bit=0x100u<<(layer&3),word;
+                memcpy(&word,expected+engine,4);
+                unsigned layers=word&0x1f00;
+                word=(word&~0x1f00u)|((i&3)==3 ? layers|bit : layers&~bit);
+                memcpy(expected+engine,&word,4);
+            }
+            CHECK(func_02027ee4(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        }
+        for (int i=0;i<65536;i++) {
+            o.priority=(short)i;
+            unsigned short old=(unsigned short)(i*7919+55);
+            unsigned pos=engine+8+2*(layer&3);
+            memcpy(host_io+pos,&old,2);
+            if ((unsigned)layer<8) old=(old&~3)|i;
+            memcpy(expected+pos,&old,2);
+            CHECK(func_02028024(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        }
+    }
+    memcpy(host_io,before,sizeof before);
+    return 0;
+}
+
+static int requests_bg(void) {
+    char name[32];
+    for (unsigned len=0;len<sizeof name;len++) {
+        memset(name,'a'+len%26,len);
+        name[len]=0;
+        for (int i=0;i<8;i++) {
+            CHECK(Script_InitShared(1));
+            PcScriptBg o={.active=1,.visible=1,.loaded=1,.animate=1};
+            o.input.name=(i&4)?name:NULL;
+            o.target.a=(i&1)?123456:-1;
+            o.target.b=(i&2)?32767:-1;
+            CHECK(func_02027e44(&o)==1);
+            const Request *r=duel_pending(0);
+            int queued=(i&4) && (i&3);
+            CHECK(!!r==(queued && len) && !duel_pending(1) && o.busy==queued);
+            if (r) {
+                CHECK(r->type==1 && !memcmp(r->name,name,len+1) && !r->data);
+                CHECK(r->a==o.target.a && r->b==o.target.b && r->sub==&o.target);
+                CHECK(r->callback==func_02027ed4 && r->arg==&o);
+                r->callback(r->arg);
+                CHECK(!o.busy && o.active && o.visible && o.loaded && o.animate);
+            }
+            CHECK(Script_InitShared(1));
+        }
+    }
+    return 0;
+}
+
+static int release_visuals(void) {
+    CHECK(Script_InitShared(1));
+    int start=duel_live_bytes(0);
+    for (int type=0;type<3;type++) for (int i=0;i<256;i++) {
+        PcScriptBg b={.active=1,.visible=1,.loaded=1,.layer=i&7};
+        PcScriptSprite s={.active=1,.visible=1,.single=type==1};
+        PcMotionState *m=type ? &s.motion : &b.motion;
+        m->id=(i&1)?func_02022540(i):-1;
+        CHECK(m->id==((i&1)?1:-1));
+        m->active=(i>>1)&1;
+        m->rest=99;
+        if (i&4) {
+            unsigned short *buf=Task_PostLocked(512,4,0);
+            CHECK(buf);
+            if (type) s.palette=buf;
+            else b.palette=buf;
+        }
+        if (type==2) {
+            for (int j=0;j<24;j++)
+                if (i&(1<<(j%8))) s.animations[j]=Task_PostLocked(4+j,4,0);
+            for (int j=0;j<2;j++)
+                if (i&(8<<j)) s.files[j]=Task_PostLocked(64+j,4,0);
+        }
+        if (!type) {
+            unsigned char *reg=host_io+1+4096*(b.layer/4);
+            *reg=255;
+            CHECK(func_02027ddc(&b)==1 && !b.active && !b.visible && !b.palette && b.loaded);
+            CHECK(*reg==(255^(1<<(b.layer%4))));
+        } else {
+            CHECK((type==1?func_02029458(&s):func_020298f8(&s))==1);
+            CHECK(!s.active && s.visible && !s.palette && !s.files[0] && !s.files[1]);
+            for (int j=0;j<24;j++) CHECK(!s.animations[j]);
+        }
+        CHECK(m->id==-1 && m->rest==99 && m->active==((i&3)==2));
+        CHECK(!func_02022580(1) && duel_live_bytes(0)==start);
+    }
+    return 0;
+}
+
+/* EUR 029f74 and 02838c have the same two integer divisions per channel.
+ * Use the one with a pointer parameter to retain the literal source. */
+#define Obj Fade
+#define func_02029c80 capture_palette
+#define func_02029f74 reference_fade
+#include "../../src/main/func_02029f74.c"
+#undef func_02029f74
+#undef func_02029c80
+#undef Obj
+static int destination,bytes,calls;
+static unsigned char capture[512];
+int capture_palette(Fade *o, void *p, int d, int n) {
+    (void)o;
+    destination=d;
+    bytes=n;
+    ++calls;
+    memcpy(capture,p,n);
+    return 1;
+}
+extern int func_02027738(void *);
+static int fade_tests(void) {
+    GX_SetBankForBGExtPltt(16);
+    GX_SetBankForOBJExtPltt(32);
+    GX_SetBankForSubBGExtPltt(128);
+    GX_SetBankForSubOBJExtPltt(256);
+    int baseline=duel_live_bytes(0),runs=0;
+    unsigned short src[256];
+    for (int i=0;i<256;i++) src[i]=(unsigned short)(i*12431+111);
+    for (int bg=0;bg<2;bg++) for (int layer=0;layer<(bg?8:2);layer++)
+    for (int j=0;j<8;j++) for (int amount=-16;amount<=16;amount++)
+    for (int duration=6;duration<=7;duration++) {
+        int single=j&1,wide=(j>>1)&1,ext=(j>>2)&1;
+        int sub=bg?layer>=4:layer;
+        int slot=layer%4;
+        int offset=ext?512:wide?0:64;
+        if (bg && !single) { wide=1; offset=0; }
+        unsigned char *region=host_palette+1024*sub+(bg?0:512);
+        int size=512;
+        if (ext) {
+            region=bg?(sub?host_sub_bg_ext:host_main_bg_ext[0]):extended_obj[sub];
+            size=bg?32768:8192;
+        }
+        PcScriptBg b={.layer=layer,.active=1,.animate=1,.loaded=single,
+            .input={.colors=wide,.palette=single?offset:ext,.flags=single?ext:!ext},
+            .target.palette_slot=slot,.palette=src,.duration=duration,.value=amount};
+        PcScriptSprite s={.screen=sub,.single=single,.palette=src,.value=amount,.duration=duration,
+            .image={.mode=single?wide:!wide,.palette=single?offset:96,.flags=single?ext:!ext},
+            .set={.mode=single?!wide:wide,.palette=single?96:offset,.flags=single?!ext:ext}};
+        Fade f={.kind1=wide,.kind2=wide,.dest1=offset,.dest2=offset,.buffer=src,
+                .amount=amount,.duration=duration,.b2=single};
+        for (int t=0;t<duration;t++) {
+            calls=0;
+            CHECK(reference_fade(&f)==1 && calls==1 && bytes==(wide?512:32) && destination==offset);
+            int start=destination+(bg && single && ext ? slot*8192:0);
+            unsigned char expected[32768];
+            memset(region,0xa5,size);
+            memset(expected,0xa5,size);
+            memcpy(expected+start,capture,bytes);
+            CHECK((bg?func_02027738(&b):func_02029f74(&s))==1);
+            CHECK(f.step==(bg?b.counter:s.counter) && !memcmp(expected,region,size));
+            CHECK(duel_live_bytes(0)==baseline);
+            runs++;
+        }
+    }
+    printf("%d palette frames checked\n",runs);
+    return 0;
+}
+
+static int scroll_bg(void) {
+    unsigned char expected[8192];
+    memcpy(expected,host_io,sizeof expected);
+    for (int layer=-1;layer<=8;++layer) for (int i=-8192;i<8192;i++) {
+        PcScriptBg b={.layer=layer,.active=(i&2)!=0,.animate=(i&1)!=0,
+                      .position={.x=i,.y=-i*17}};
+        if (b.active && (unsigned)layer<8) {
+            unsigned x=-(b.position.x>>4),y=-(b.position.y>>4);
+            unsigned value=(x&511)|((y<<16)&0x1ff0000);
+            memcpy(expected+16+(layer>=4?4096:0)+4*(layer&3),&value,4);
+        }
+        CHECK(func_02027738(&b)==1 && !memcmp(expected,host_io,sizeof expected));
+    }
+    return 0;
+}

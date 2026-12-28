@@ -1416,3 +1416,24 @@ storage only. No added row in the fixed 1627-function population.
   which passes zero as the last argument to 021c2084. Its branch to
   021b59b0 reading longer records is unreachable here. This does not
   license short records for other callers or prove all movement outcomes.
+
+### Shared script display and resource lifetime
+
+- visual-script: review-script-pools compares EUR register masks and the
+  entire 8192-byte IO image on both builds. 10240 plane combinations,
+  655360 priority writes and 163840 scroll checks cover two engines and
+  inactive/invalid layers. 256 background requests include empty names
+  (022b74 refuses them but 027e44 still sets busy), both destinations
+  disabled, callbacks and bounded names through 31 bytes. 768 teardown
+  cases cover motion release or absent handles, flags, palette ownership,
+  sparse 24-animation and two-file arrays and live bytes.
+- The literal 029f74 C is the common color oracle for BG and sprites.
+  Both routines use two integer divisions per channel and mirror phase
+  around duration/2. Compare 34320 updates, normal and extended palettes
+  on both engines, slots 0..3, durations 6/7 and amounts -16..16, checking
+  counter wrap, bank bytes outside the transfer and live allocation size.
+  CPU writes are synchronous. Hardware cache timing and invalid durations
+  are outside this result. review-backgrounds exercises start, immediate
+  white, queue cancellation and repeated stop for all 747 BGDT files,
+  including eleven full-width sheets with short palettes and data
+  following them. 0278dc remains open for nonzero map origins.

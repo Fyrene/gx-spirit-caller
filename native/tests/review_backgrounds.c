@@ -9,6 +9,31 @@ extern int String_Find(const char *,const char *);
 extern void MI_DmaFill32(int,void *,unsigned,unsigned);
 extern void MI_DmaFill32Async(int,void *,unsigned,unsigned,unsigned,unsigned);
 
+#include "script_bg.h"
+#include "resources.h"
+extern unsigned char host_palette[2048];
+extern int Script_InitShared(int);
+static int background_fade(const char *path, const unsigned char *src, int mode) {
+    int baseline=duel_live_bytes(0),size=mode==1?512:32;
+    CHECK(Script_InitShared(1));
+    PcScriptBg b={.loaded=1,.input={.name=path,.colors=mode},.target={.a=48,.b=32}};
+    Request request={.type=1,.sub=&b.target,.arg=&b,.name="queued"};
+    CHECK(func_02022b74(&request));
+    CHECK(func_02028238(&b,-3,9)==1 && b.palette && b.animate && !b.counter);
+    CHECK(b.duration==9 && b.value==-3 && !memcmp(b.palette,src,size));
+    CHECK(duel_live_bytes(0)==baseline+size && b.target.b==32);
+    unsigned short *original=b.palette;
+    memset(host_palette,0xa5,sizeof host_palette);
+    CHECK(func_02028238(&b,16,0)==1 && original==b.palette && !b.counter);
+    CHECK(!b.animate && !b.duration && b.value==16 && !memcmp(b.palette,src,size));
+    CHECK(b.target.b==-1 && b.target.a==48 && duel_pending(0)->arg==&b);
+    for (int j=0;j<2048;j++) CHECK(host_palette[j]==(j<size?(j&1?127:255):165));
+    CHECK(func_02028238(&b,3,-1)==1 && !b.palette && !b.animate && b.value==16);
+    CHECK(func_02028238(&b,0,-1)==1 && duel_live_bytes(0)==baseline);
+    CHECK(Script_InitShared(1));
+    return 0;
+}
+
 static int check_dma(void){
     unsigned dst[258],expected[258];
     for(int channel=0;channel<4;channel++)for(int async=0;async<2;async++)
@@ -52,6 +77,9 @@ int main(int argc,char **argv){
         CHECK(GraphicsFile_GetMap(f)==(m?f+m:NULL));
         if(m){
             CHECK(GraphicsFile_GetBackgroundTiles(f)==f+tiles);
+            int mode=f[m-20];
+            CHECK((mode==0 || mode==1) && n>=p+(mode?512:32));
+            CHECK(!background_fade(path,f+p,mode));
             maps++;
             wide+=width==4;
         }

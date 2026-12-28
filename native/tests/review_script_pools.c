@@ -86,11 +86,16 @@ static int run(int kind,int count) {
     CHECK(duel_live_bytes(0)==before);
     return 0;
 }
+#include "review_visuals.inc"
+
 int main(int argc,char **argv) {
     CHECK(argc==2 && duel_script_data_load(argv[1]));
     CHECK(ScriptPlayer_SetOption(0,0));
     for (int kind=1;kind<=6;kind++)
         for (int count=1;count<=16;count++) CHECK(!run(kind,count));
     puts("6 pools, 96 lifetimes, 816 slots released and reused");
+    CHECK(!planes() && !requests_bg() && !release_visuals());
+    CHECK(!scroll_bg() && !fade_tests());
+    puts("10240 plane changes, 655360 priorities, 256 requests, 768 teardowns");
     return 0;
 }
