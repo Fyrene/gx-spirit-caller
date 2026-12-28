@@ -3886,3 +3886,108 @@ Run review_slot_choices.py from native with WINCC. Strict full units,
   identity, retries, target and direct text request. Supply one-token
   text and a name containing a percent sign. This isolates selection
   from the previously tested localization provider.
+
+### Scope review after 214faa901
+
+The 15 comparison checkpoints through 83e017543 move 53 rows from
+pending to justified. 1452 justified and 87 restored give 1539 of 1627.
+The remaining 88 rows are accounted for below. The first column uses
+the ledger name without func_ov002_, func_ or Ov002_ where applicable.
+These are proof requirements, not additional successful runs. In
+particular, substituting a helper in a caller test supplies no evidence
+for that helper's own behavior. Keep the diagnostics and status intact.
+
+#### Menus, scenes and display
+
+| Open rows | Evidence still needed |
+| --- | --- |
+| 022a215c | Resolve the mode 11 continuation 8001 discrepancy above. The observed index 32765 cannot justify a write into the 16-byte achievement map. |
+| Ov006_MoveSelectedCard | Show that a related popup or copy drag cannot retain an empty or filtered source after the first cursor succeeds. See the negative-index observer in review_solo_move.inc. |
+| Ov011_UpdateMap | Compare BG3 state on leaving area view and the first visible frame after zoom out. The paired observer found two classes of skipped calls. |
+| Ov000_WriteBackgroundFilePath | Prove nonblack kind 1 cannot reach format 9 or 10 with missing arguments. The earlier 46075 safe paths exclude this fallback. |
+| 021ae4bc | Bound every caller's packed record index below 256. A nine-bit trigger copy or twice an eight-bit list value plus a side does not establish that bound. |
+| 0229ade0 | Reconcile the scalar command 49 route with the full-width prompt bypass and compare side effects of the whole command switch, including lifetime of message owners. |
+| 022b595c | Need a frame trace through dispatch, card tracking, camera updates and cooldown with overlapping script owners. Independent child comparisons miss same-frame writes. |
+| 022b9da4 | Need the full two-sided attack trace with support lists, life display and cleanup for direct, surviving and destroyed cards. Timing lists alone do not prove damage and cut-in lifetimes. |
+| GraphicsLoad_Run | Compare the failure point and already-written planes for each partial tile, map and palette load, including simultaneous extended destinations. |
+| LoadQueue_Run | Need shared queue traces across staged reads in mode 1, deferred consumption in mode 2, callback reentry and slot reuse. |
+| 02025f00 | Prove nonempty request rejection unreachable at capacity or reconcile busy bit versus host stop. |
+| 02025fe4 | Need allocation and missing-member failures through owned and borrowed model creation, including shared value 28 and retained tracks. |
+| 02026b38 | Compare replacement of an occupied borrowed slot and failed pose open with the old track still live on PC. |
+| 02029d40 | Determine whether any fade reaches the 1459 small-card records without PALT. The 590 valid fade runs cannot answer this. |
+| 0200cf88 | Need complete material-track interpolation and register order with competing texture, palette and colour changes. The single texture setter proof covers only a child. |
+
+#### Script command interpreters
+
+The story command table validated in this series is distinct from the
+object interpreters. Need paired instruction boundaries including
+program counter, stack, timer and side effects for each provider.
+
+| Open rows | Evidence still needed |
+| --- | --- |
+| ScriptObject_RunCommand | Resolve object replacement, nested calls and stack and operand guards across the shared pool, including continuation after a yield. |
+| 0202359c | Camera movement and wait transitions with concurrent eye, target and offset tracks. Initialization proves neither interpolation nor the next instruction. |
+| 020240bc | Light selection, channel bounds and packed colour transitions through yield and release. |
+| 02024630 | Resolve resource ownership and script continuation after failed 42 and 60 loads. Successful 5f and 61 observations only cover their callees. |
+| 02027180 | Compare background motion, map origins, layer offsets and deferred uploads at each command boundary. |
+| 0202884c | Verify sprite operand modes against live bank and palette availability, especially fade and replacement while an upload is pending. |
+| 0202a320 | Match both screen destinations and register writes across waits, fades and priority changes. |
+
+#### Solo duel state, choices and effects
+
+| Open rows | Evidence still needed |
+| --- | --- |
+| QueueSendDeckTop | Determine the EUR upper halfword of Cmd or prove it dead in both 021e30b4 and 02244fe4. Source initializes only low fields while PC clears the word. |
+| ResolveCollectedPower | Prove a previous record exists when the equip flag branch dereferences it. Replay retargeting through repeated 7f and final mask destruction. |
+| ResolveMagicalHats | Need matched ordering of chosen records, slot moves, target loss and deck shuffle through cancel and retry. |
+| StartRopeOfLife | Bound the generated copy list to eight entries after the hand is emptied. Larger lists would leave the trigger record. |
+| 021b59b0 | Need the previous zone and target slot for every query family, especially when an earlier effect has moved the target. |
+| 021e2e80 | Establish insertion counts and duplicate behavior with simultaneous primary and secondary triggers. |
+| 021e72a8 | The existing 561 cases stop at 32 primary entries. Exclude overlap of primary and secondary records beyond that count. |
+| 021e3dac | Compare build-chain depth, response offers and owner changes through repeated local prompts with real pending entries. |
+| 021e4ba8 | Compare reverse resolution, previous-owner identity and exit state on cancellation and nested effects. |
+| 021f5824 | Need card-specific legal choices, tribute counts and phase changes through both manual and AI branches of the shared start callback. |
+| 021f8348 | Target selection depends on an excluded filter. Number formatting alone cannot prove target removal and retry. |
+| 02244554 | Need a nested dispatch trace through borrowed card ID replacement, retry and restoration to 1935 with the actual prior record. |
+| 022465d4 | Match reaction preference at offset 38, available actions and prompt choice through all response steps and reentry. |
+| 02253390 | Establish all callers restrict kind to 12..15 and resulting combined lists fit. The earlier capacity checks did not prove caller bounds. |
+| 022555a4 | Need paired trap-monster movement and subsequent slot flags when the spell zone changes during the scan. |
+| 02259420 | Bound response depth to 1..16 and establish correct owner and callback binding for each selection kind, including 8 and 10. |
+| 02267fd4 | Need a complete standby sequence with pending and resumed choices and target-filter identity. |
+| 02269ba0 | Bound packed prompt indices and compare repeated text, list and target requests with the actual chosen copy. |
+| 0226b400 | Match target count, masks and request cursor across automatic selection, local cancellation and retry. |
+| 0227ddf8 | Need paired decisions for every routed AI activation ID with actual slot stats and affected-card counts. |
+| 0227f03c | Compare the ordered candidate list and first accepted target for each handler with tied candidates and owner changes. |
+| 0228bcd0 | Bound secondary count to 16 for type 23 and compare candidate order, filtering and first success for board and hand. |
+| 0228dbe4 | For LV IDs 1823 and 1906 with zero successors EUR derives index -1. Establish caller exclusion or the actual EUR result without an invalid C read. |
+| 0228dc90 | EUR subtracts 24 from the current owner. Prove every reachable previous owner is in secondary entries 32..46, including depth-one handling. |
+| 0228fa1c | Compare per-card masks and owner binding through selection and cancellation for the full filter table, including unresolved filters. |
+| 02297158 | Need actual activation-handler outcomes and traversal order for field and hand candidates, beyond the existing AI table visitor. |
+| 02297d68 | Need first-hit ordering across all 276 AI rows and deck, grave and position fallback when every row fails. The flip predicate is only one decision. |
+| 0229cd70 | Prove all relevant copies have valid lengths and no forward-overlap dependency. EUR forward copying and host memmove are not interchangeable for overlapping ranges. |
+
+#### Platform boundaries
+
+| Open rows | Evidence still needed |
+| --- | --- |
+| Save_DeleteAll | EUR recovery and the deliberate host refusal to erase corrupt input still differ. No device erase was attempted. |
+| SysWork_GetTime SysWork_SetTime | Reconcile signed and unsigned declarations across all readers and writers. The prior 65536 storage checks cannot prove prototype compatibility. |
+| FS_OpenFile | Need equivalent path resolution, failure state and file position for raw opens outside the prepared file index. |
+| 01ff8000 | Compare reads crossing archive-entry boundaries and zero-length behavior against EUR sector reads. |
+| 02038984 | Need sector and partial-read traces with pending, wait and lock contention, including the final position and return. |
+| OS_IsAlarmAvailable OS_IsThreadAvailable 020931e8 | Separate original alarm, thread and availability transitions from the single native active flag. |
+| 02088d7c 02037ab8 | Establish the original context identity and lock outcomes. The host supplies a fixed address and constant success. |
+| Sound_PlayEffect Sound_PlayMusic | Compare allocation, busy and replacement results for effects and music. Captured requests do not validate playback providers. |
+| 020379f8 | Need capture and reverb state transitions on switching IDs and handling unsupported requests. |
+
+#### Left outside execution
+
+| Open rows | Reason |
+| --- | --- |
+| Ov017_OpenList 022a86ec 021ee81c 021f82b8 StartCocoonOfEvolution 02242570 | Prior exclusions and interrupted work. No retry. |
+| Link_GetSignalStrength Link_IsConnected Link_IsHost Link_Receive Link_Send Ov006_InitStoreForTradeList | Multiplayer and trade outside scope. |
+| Duel_RunScene RunCommandQueue RunReceivedCommand 021ae89c 021b1458 021b1570 021b15ec 02246a50 02269758 02269874 022699a4 0226a928 | Mixed controller, remote reply or transport paths. Solo observations cannot establish the remaining branches. No network run. |
+
+All 25 new comparison drivers passed again from native/tests on Linux
+and Win64 under Wine after installation. The direct ledger audit passed
+against both archives. The table covers each open row exactly once.
