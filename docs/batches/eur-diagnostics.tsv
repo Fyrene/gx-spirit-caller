@@ -213,7 +213,6 @@ overlay018	0x021aace4	Ov018_AddWhirlSprites	1	original	member	member
 overlay018	0x021ab4f4	Ov018_FadeInTitle	19	scene-port	identifier	identifier
 overlay018	0x021acda0	Ov018_FinishTitle	1	original	member	member
 overlay018	0x021ab1c4	Ov018_InitTitle	1	original	conversion	conversion
-overlay018	0x021aa880	Ov018_LoadSpriteGraphics	1	original	identifier	identifier
 overlay018	0x021ab694	Ov018_RunTitle	1	original	member	member
 overlay019	0x021b3068	Ov019_AddListSprites	1	original	target-or-count	target-or-count
 overlay019	0x021b4a4c	Ov019_AddPortraitSprites	34	sprite-owner	target-or-count	equal

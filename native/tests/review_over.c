@@ -119,6 +119,61 @@ static int cell(PcCellParts c,int id){
     }
     return 0;
 }
+#include "title/title_files.h"
+#include "cell_set.h"
+extern unsigned char host_palette[2048];
+extern void Ov018_LoadSpriteGraphics(int,int,int,int);
+static int colours(const char *path,int sub){
+    void *f=File_Load(path,4,0);
+    const u8 *b=f;
+    CHECK(f && card_length(f)==552 && !memcmp(b+16,"TTLP",4));
+    CHECK(bits(b+32)==512 && bits(b+36)==16);
+    CHECK(!memcmp(host_palette+512+1024*sub,b+40,512));
+    Task_Invoke(f);
+    return 0;
+}
+static int paths(int ov,unsigned address,const SpriteFiles *files){
+    unsigned refs[4];
+    unsigned base=ov==18?0x021aa4a0:0x021b2280;
+    CHECK(card_overlay_data(ov,address-base,refs,sizeof refs));
+    const char *path[]={files->ncgr,files->nclr,files->nanr,files->ncer};
+    for(int i=0;i<4;i++){
+        char name[48];
+        size_t prefix=ov==18?1:0;
+        size_t n=strlen(path[i])+1+prefix;
+        CHECK(n<=sizeof name && refs[i]>=base);
+        CHECK(card_overlay_data(ov,refs[i]-base,name,n));
+        CHECK((!prefix || name[0]=='/') && !memcmp(path[i],name+prefix,n-prefix));
+    }
+    return 0;
+}
+static int siblings(void){
+    for(int l=0;l<6;l++) for(int set=0;set<2;set++)
+        CHECK(!paths(18,0x021ad798+(l*2+set)*16,pc_title_files(l,set)));
+    for(int v=0;v<3;v++) for(int l=0;l<6;l++) for(int set=0;set<2;set++){
+        gSharedState.version=v;
+        gSave.language=l;
+        const SpriteFiles *f=pc_title_files(set?v:l,set);
+        REG_DISPCNT=0x200010;
+        REG_DB_DISPCNT=0x100010;
+        Ov018_LoadSpriteGraphics(set,VRAM_2D_SUB,0,0);
+        CHECK(!image(f->ncgr,1) && !colours(f->nclr,1));
+        CHECK(REG_DISPCNT==0x200010);
+    }
+    const SpriteFiles parts={.ncgr="/DataRoom/parts.LZncgr",.nclr="/DataRoom/parts.LZnclr",
+                             .nanr="/DataRoom/parts.LZnanr",.ncer="/DataRoom/parts.LZncer"};
+    CHECK(!paths(10,0x021b8a60,&parts) && !paths(15,0x021b5ba0,&parts));
+    AnimationBank *anim=NULL;
+    CellBank *cells=NULL;
+    CellAnimation *seq[6]={0};
+    void *loaded[2]={0};
+    int before=duel_live_bytes(0);
+    pc_load_list_parts(&anim,&cells,seq,loaded);
+    CHECK(anim && cells && !image(parts.ncgr,1) && !colours(parts.nclr,1));
+    SpriteSet_Free(anim,seq,loaded);
+    CHECK(duel_live_bytes(0)==before);
+    return 0;
+}
 static int game(int l,int stop){
     GameOver *g=&gOv022_GameOver;
     const Message *m=gOv022_Messages+l;
@@ -134,6 +189,7 @@ static int game(int l,int stop){
     if(stop){
         CHECK(Ov022_LoadGameOverGraphics());
         CHECK(g->animationFile && g->cellFile);
+        CHECK(!colours(data_ov022_021ab9a0[FILE_NCLR],0));
         CHECK(!image(data_ov022_021ab9a0[FILE_NCGR],0));
         CHECK((REG_DB_DISPCNT&SPRITE_MAPPING_MASK)==0x200010);
         CHECK(g->timer==FRAMES(20) && g->fadeLength==g->timer);
@@ -159,7 +215,7 @@ int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]) && pc_quiz_graphics());
     void *sounds=File_Load("sound/ds_data_hed.sdat",4,0);
     CHECK(sounds && pc_sound_open(sounds,card_length(sounds),pc_effect_driver()));
-    CHECK(!files());
+    CHECK(!files() && !siblings());
     unsigned char table[228];
     CHECK(card_overlay_data(22,0x021ab8a8-0x021aa4a0,table,sizeof table));
     CHECK(!memcmp(table,gOv022_LetterWidths,60) && !memcmp(table+60,gOv022_Messages,168));
@@ -167,6 +223,7 @@ int main(int argc,char **argv){
         REG_DISPCNT=0x100010;
         REG_DB_DISPCNT=0x100010;
         Ov020_LoadSpriteGraphics(k,sub?VRAM_2D_SUB:VRAM_2D_MAIN,0,0);
+        CHECK(!colours(pc_quiz_sets[k].nclr,sub));
         CHECK(!image(pc_quiz_sets[k].ncgr,sub));
         CHECK(bits(host_io+4096*(1-sub))==0x100010);
     }
@@ -178,7 +235,7 @@ int main(int argc,char **argv){
         CHECK(duel_live_bytes(0)+duel_live_bytes(1)==live);
     }
     printf("%d published letter parts, %d capacity checks\n",parts,clipped);
-    printf("18 exits, 7680 animation ticks, 16 uploads, %d mapping differences\n",mismatch);
+    printf("18 exits, 7680 animation ticks, 53 uploads, %d mapping differences\n",mismatch);
     pc_sound_close();
     Task_Invoke(sounds);
     CHECK(!mismatch);
