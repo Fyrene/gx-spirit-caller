@@ -6223,3 +6223,33 @@ shifts and unsigned index comparison in temporary EUR copies also
 passes. No production edits. These tests resolve the overlapping
 in-range and fallback cases. They cannot establish an upper bound
 on all live producers. Do not retry an append beyond the array.
+
+### Solo scheduler across a cancelled hand selection
+
+Run review_rope.py and review_equip_chain.py with the EUR image and
+WINCC. Replace the direct effect probe in the rejected-link control
+with 021b0930. Hold a kind-four prompt active for three frames. The
+chain stays at step six until cancellation or a fresh answer. In 50
+cancellations the phase callback sees idle with a retained event and
+no primary. In 50 fresh answers the hand spell becomes a primary.
+This still injects both the prompt and rejection.
+
+Independently match all 39 EUR rows starting at 021f4a00, including
+mode and choice address. Enter step two with tag 22 for both sides
+and either the exact cost or one extra card. Cancel and reopen each
+kind-nine menu before choosing hand index zero. Check the queued
+move and run its copy step. With no field candidates the hand answer
+survives through the first choice tick. Take the first list item for
+1638 and 187a. For 161c inject a type reply on an empty field and
+acknowledge the counter command before the second request. All 156
+reach step six with both acceptance bits set. The test isolates
+presentation and uses synthetic hands, including repeated copies.
+It does not check activation legality.
+
+Linux, instrumented Linux fixtures and Win64/Wine agree. Initial
+probes assumed an extra slot command from a different board and
+encountered uninitialized presentation resources. Keep presentation
+stubs in the separate cost executable. Equipment comparisons repeat
+264198 equal cases, 6138 missing-predecessor stops and 3100 placements
+and resolutions per target. Other request families still need review.
+Neither the capacity nor the predecessor verdict changes.

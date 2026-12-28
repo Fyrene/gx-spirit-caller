@@ -474,10 +474,27 @@ extern void func_ov002_022592b8(int);
 extern void Ov002_CommandPlaceSpellOrTrap(void);
 extern int Ov002_CanActivateCollectedPower(void);
 extern int func_ov002_021b3ac0(int,int,int,int);
+extern int func_ov002_021b0930(void);
+extern void func_ov002_02259834(void);
+extern int data_ov002_022cd73c[];
+static int resumes;
+int func_ov002_021b08a8(void){
+    assert(D.idle);
+    resumes++;
+    return 0;
+}
+static int tick(void){
+    assert(!func_ov002_021b0930());
+    return !D.idle;
+}
 static void retry(void){
+    int saved=data_ov002_022cd73c[1];
     for(int p=0;p<2;p++)for(int clear=0;clear<2;clear++)
     for(int t=0;t<5;t++)for(int j=5;j<10;j++){
         init(0,p,1);
+        resumes=0;
+        D.phase=3;
+        data_ov002_022cd73c[1]=p;
         R.running=1;R.player=p;R.step=11;R.count=1;R.kind[0]=0x16;
         D.players[p].slots[j].card=(Ov002CardWord){.id=0x14a7,.index=2,.player=p};
         D.records[4+p].id=0x14a7;
@@ -491,23 +508,31 @@ static void retry(void){
         R.value[0]=(14u<<19)|(7u<<15)|(8+p);
         assert(func_ov002_021fbf74(p,p,j,NULL));
         func_ov002_02259774(p,j,0,3);
-        assert(func_ov002_021e73a4() && R.step==30);
-        assert(func_ov002_021e73a4() && E.primary_count==1 && !R.running);
+        assert(tick() && R.step==30);
+        assert(tick() && E.primary_count==1 && !R.running);
         assert(Q.count==1);
         Q.current=Q.entries[--Q.count];
         Q.next=1;
         Ov002_CommandFlipCard();Ov002_CommandFlipCard();
-        assert(func_ov002_021e73a4() && E.secondary_count==1 && E.chain_active);
+        assert(tick() && E.secondary_count==1 && E.chain_active);
         /* Inject an intervening hand target and a rejected link. */
         E.chain_step=6;
         R.blocked=1;
         func_ov002_02259774(p,11,0,11);
-        if(clear)func_ov002_022592b8(4);
-        assert(func_ov002_021e73a4() && !E.chain_active && R.running && R.step==30);
+        func_ov002_022592b8(4);
+        D.selectionActive=1;
+        for(int frame=0;frame<3;frame++){
+            assert(tick() && D.selectionActive && !D.selectionDone);
+            assert(E.chain_active && E.chain_step==6 && !Q.count && !resumes);
+        }
+        if(clear)func_ov002_02259834();
+        else func_ov002_02259774(p,11,0,11);
+        assert(tick() && !E.chain_active && R.running && R.step==30);
+        assert(!D.selectionActive && D.selectionDone==!clear && !resumes);
         assert(Q.count==1 && (Q.entries[0].number&32767)==0x39);
         Q.current=Q.entries[--Q.count];
         Ov002_CommandClearSlotFlagOne();
-        assert(func_ov002_021e73a4());
+        assert(tick());
         assert(R.running==!clear && !E.primary_count && R.count==1 && Q.count==1);
         Q.current=Q.entries[--Q.count];
         assert((Q.current.number&32767)==0x50);
@@ -518,23 +543,22 @@ static void retry(void){
         Ov002Slot *s=&D.players[p].slots[D.actionSlot];
         assert(s->card.id==0x1318 && s->active && (s->flags&6)==2);
         if(clear){
-            assert(!func_ov002_021e73a4() && R.count==1 && !E.secondary_count);
+            assert(!tick() && resumes==1 && R.count==1 && !E.secondary_count);
             assert(Ov002_ListCards(p,0x14a7,0)==1);
             assert(Ov002_CanActivateCollectedPower() && func_ov002_021b3ac0(p,D.actionSlot,p,t));
         }else{
-            assert(func_ov002_021e73a4() && E.primary_count==1 && !R.running);
+            assert(tick() && E.primary_count==1 && !R.running);
             assert(E.entries[0].id==0x1318);
         }
     }
+    data_ov002_022cd73c[1]=saved;
     puts("Rope hand target on rejected link 50 retained, 50 inserted");
 }
 /* Skip only prompt rendering. Inject the same hand answer even for filters
  * which would hide this spell. This tests continuation, not eligibility. */
 void func_ov002_021ae400(int side,int msg){assert((unsigned)side<2 && msg>0);}
 extern int func_ov002_021b1254(void),func_ov002_022ae284(int);
-extern void func_ov002_02259834(void);
 extern u32 data_ov002_022cdc68;
-extern int data_ov002_022cd73c[];
 static void hand_paths(void){
     static const int rows[][3]={
         {0x16f9,2,2},{0x1a24,2,1},{0x1a25,2,1},{0x1a61,2,2},
@@ -661,4 +685,5 @@ int main(int argc,char **argv){
     }
     assert(cases==59400);
     printf("Rope %d starts after %d battle passes, ordinary peak two copies\n",cases,cases*6);
+    return 0;
 }

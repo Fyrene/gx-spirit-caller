@@ -121,15 +121,28 @@ if len(sys.argv)>1:
     states={0x21f862c:10,0x21f8b00:2,0x21f8d10:0,0x21f8fc0:0,
             0x21f96d8:0,0x21fb488:1,0x21fb714:2}
     expected=[]
+    indirect=[]
     for table,n,mode in [(0x22be1ac,193,2),(0x22bf3c4,224,3),
                          (0x22c08c4,477,1),(0x22c357c,812,0)]:
         for i in range(n):
             row=table+24*i
             start=word(row+16)
+            if start==0x21f4a00:
+                indirect.append((word(row),mode,word(row+20)))
             if start in states:
                 expected.append((word(row),mode,states[start]))
     import re
     fixture=flow.split('static const int rows[][3]={')[1].split('};')[0]
     rows=[(int(a,16),int(b),int(c)) for a,b,c in re.findall(r'{(0x[0-9a-f]+),([0-3]),([0-9]+)}',fixture)]
     assert len(rows)==17 and sorted(expected)==sorted(rows),expected
+    units.append("state/func_ov002_021b0930")
     pair(flow,[],rom=str(Path(sys.argv[1]).resolve()))
+    costs=Path(__file__).with_name('review_rope_costs.inc').read_text()
+    fixture=costs.split('static const int costs[][3]={')[1].split('};')[0]
+    rows=[(int(a,16),int(b),int(c,16))
+          for a,b,c in re.findall(r'{(0x[0-9a-f]+),([0-3]),(0x[0-9a-f]+|0)}',fixture)]
+    assert len(rows)==39 and rows==indirect,indirect
+    # Keep presentation stubs out of the ordinary battle fixture.
+    source=flow.replace('int main(', 'int battle_cases(')+costs
+    units.append("request/func_ov002_0226b400")
+    pair(source,[],rom=str(Path(sys.argv[1]).resolve()))
