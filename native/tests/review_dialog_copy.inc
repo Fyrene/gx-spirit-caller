@@ -51,7 +51,58 @@ static int rejected(int arg){
     if(setjmp(halt))return 1;
     (void)func_ov002_02269ba0(0,0x1739,arg);return 0;
 }
+static struct {int mode; unsigned flags;} stage;
+static int recipient,choice,asked;
+static int ask_pair(int text,int n){
+    assert(text==0x128 && n==2);asked++;return 1;
+}
+static void observe_request(int side,int selector,u16 id,u16 mask){
+    assert(selector==0x12 && id==0x1739 && recipient==-1);
+    recipient=side;choice=mask;
+}
+struct Arg {u16 id;u16 side:1;u16 rest:15;};
+/* RESOLVER */
+static void sixth_sense(void){
+    int pairs=0,duplicates=0;
+    for(int side=0;side<2;side++)for(int cpu=0;cpu<2;cpu++)
+    for(int i=0;i<6;i++)for(int j=0;j<6;j++){
+        struct Arg card={.id=0x1739,.side=side};
+        data_ov002_022cd744[side]=cpu;
+        data_ov002_022cd744[1-side]=1-cpu;
+        recipient=-1;asked=0;stage.mode=0x80;stage.flags=0;
+        duel.dialogResult=0;
+        stage.mode=Ov002_ResolveSixthSense(&card);
+        assert(stage.mode==0x7f && asked==!cpu);
+        if(!cpu){
+            int mask=0;
+            assert(!confirm(i,&mask) && confirm(j,&mask));
+            duel.dialogResult=mask;
+        }
+        assert(Ov002_ResolveSixthSense(&card)==0x7e);
+        assert(recipient==1-side && choice==(int)stage.flags);
+        assert(choice==(cpu?0x60:(2<<i)|(2<<j)));
+        Trace a=run(0,card.id,recipient,choice), b=run(1,card.id,recipient,choice);
+        assert(!memcmp(&a,&b,sizeof a));
+        if(cpu){
+            assert(a.state==122 && a.ret==1 && a.key==0x129 && !strcmp(a.text,"5 or 6"));
+        }else{
+            assert(a.state==0 && a.ret==1 && !a.key && !a.result);
+            duplicates+=i==j;
+        }
+        pairs++;
+    }
+    printf("Sixth Sense %d solo pairs including %d duplicate choices\n",pairs,duplicates);
+    assert(pairs==144 && duplicates==12);
+    for(int p=0;p<2;p++){
+        data_ov002_022cd744[p]=1;
+        for(int mask=0;mask<=65535;mask++){
+            Trace a=run(0,0x1739,p,mask),b=run(1,0x1739,p,mask);
+            assert(!memcmp(&a,&b,sizeof a) && !a.state && a.ret==1 && !a.result && !a.key);
+        }
+    }
+}
 int main(void){
+    sixth_sense();
     int total=0,duplicates=0;
     for(env=0;env<16;env++)for(int p=0;p<2;p++)for(int id=0;id<8192;id++){
         int i=(id+env*67+p)&255;

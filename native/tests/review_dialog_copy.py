@@ -35,4 +35,18 @@ s=Path('pc/menu/update.c').read_text()
 mask=s[s.index('        s->mask |='):s.index('        break;',s.index('        s->mask |='))]
 mask=mask.replace('func_ov002_0229f788(s);','return 1;')
 src=Path(__file__).with_suffix('.inc').read_text()
+base=Path('../src/overlay002')
+relocs=Path('../config/eur/arm9/overlays/ov002/relocs.txt').read_text()
+assert relocs.count('kind:arm_call to:0x0226b094 ')==23
+assert relocs.count('kind:arm_call to:0x0226b0b0 ')==11
+assert '{ 0x1739, Ov002_ResolveSixthSense,' in (base/'data_ov002_022c357c.c').read_text()
+assert '{ 0x1739, Resolve_Ov002_ResolveSixthSense,' in Path('pc/effects/catalog.c').read_text()
+assert '#include "../../../src/overlay002/Ov002_ResolveSixthSense.c"' in Path('pc/resolve/Ov002_ResolveSixthSense.c').read_text()
+units.append('resolve/Ov002_ResolveSixthSense')
+shim=(base/'func_ov002_0226b0b0.c').read_text().split('\nvoid func_ov002_0226b0b0(')[1]
+shim='static void func_ov002_0226b0b0('+shim.replace('func_ov002_0226acf8','observe_request')
+producer=body(base/'Ov002_ResolveSixthSense.c','Ov002_ResolveSixthSense')
+producer=producer.split('    case 0x7e:')[0]+'    default: abort(); }}\n'
+producer=producer.replace('data_ov002_022ce288','stage').replace('func_ov002_021ae680','ask_pair')
+src=src.replace('/* RESOLVER */',shim+producer)
 pair(src.replace('/* SOURCES */',prompt+pc+eur).replace('/* CONFIRM */',mask),[])

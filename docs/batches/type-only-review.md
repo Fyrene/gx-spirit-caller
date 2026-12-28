@@ -4989,3 +4989,28 @@ tests/review_trigger_limits.py now links the current provider directly.
 On Linux and Win64/Wine the previous 32,258 mismatches disappear. All
 132,612 small buffers and all 7,350 promotion outcomes agree. Neither
 fixture dispatches transport or other excluded callers.
+
+### Sixth Sense request recipient (sixth-recipient)
+
+02269ba0. The mode-9 duplicate mask remains possible at confirmation.
+The missing condition was the identity of the recipient, not uniqueness
+at the menu. The EUR and native effect tables map 1739 to Sixth Sense.
+Checked 23 calls to 0226b094 and 11 to 0226b0b0, the two selector-18
+shims. Other constants and resolver IDs differ. The generic scan at
+02267a44 is called with 1367 and 16d5. Sixth Sense forwards the result
+to the opposite side via 0226b0b0.
+
+Run tests/review_dialog_copy.py from native with WINCC. On Linux and
+Win64/Wine exercise the actual shared resolver through phases 80 and 7f,
+the halfword shim with a local capture, and both request state machines.
+The 144 solo pairs cover both side assignments, human and AI origin and
+all ordered choices. When a human chooses, the AI recipient returns zero
+immediately even on the 12 repeated choices. Independently check all
+65,536 halfword masks per side on this early return. When the AI chooses,
+the human receives 60h, giving exactly 5 and 6 in the two substitutions.
+
+The existing 262,174 request comparisons remain green. Keep all six
+one-bit human formatting stops as negative controls. They require a
+different producer/recipient combination from a human versus AI duel.
+No transport or external request router is invoked. This resolves the
+solo formatter guard, not record-index provenance in 021ae4bc.
