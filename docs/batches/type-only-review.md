@@ -3730,3 +3730,26 @@ WINCC. Strict full units, GCC and Win64/Wine comparisons per target.
   borrowed slot and on failed pose replacement. EUR releases an old
   slot before borrowing and detaches before opening the new pose.
   PC retains owners and validates the replacement first.
+
+
+### Solo hand and attack display
+
+Run review_attack_display.py from native with the EUR image and WINCC.
+Strict complete units, GCC and Win64/Wine comparisons per target.
+
+* Ov002_CommandCycleHandHighlight and Ov002_CommandAttackDirectly
+  compare full queue, side, tick and ordered screen observations.
+  9288 hand combinations include 0..128 and unsigned tick boundaries.
+  655360 direct attacks compare duel and battle storage, both sides,
+  all slots, 512 packed identities, every counter mask, start and
+  continuation and both busy outcomes. Only widen the EUR player address.
+* 022b9544 matches 3735780 frame pairs. All 54 list references at
+  022cce28 have a signed terminator in the first five halfwords.
+  Compare relocated PC rows to direct EUR lists, both sides, three
+  strengths, absent key and frames -1..32768.
+* Ov002_AddToHand matches 393216 pairs with both players, every low
+  halfword, varied upper bits, empty ID, token, regular and fusion paths
+  and available hand and extra slots. Compare the whole duel and return.
+  Verify BL at 021c37c4 and both returns directly in overlay 2. At
+  021ba214 the extra count is loaded, incremented in r0 and stored.
+  Both pops leave r0 intact. Use this return for the C fallthrough.

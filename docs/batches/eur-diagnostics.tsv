@@ -11,9 +11,6 @@ main	0x02022ee4	LoadQueue_Run	1	original	type	identifier
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error
-overlay002	0x021c3754	Ov002_AddToHand	17	eur-arena	void-owner	member
-overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
-overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	17	eur-arena	conversion	other-error
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
@@ -100,7 +97,6 @@ overlay002	0x022a9144	func_ov002_022a9144	2	parameters	prototype	prototype
 overlay002	0x022a96a8	func_ov002_022a96a8	2	parameters	void-owner	void-owner
 overlay002	0x022a9d9c	func_ov002_022a9d9c	2	parameters	other-error	other-error
 overlay002	0x022b595c	func_ov002_022b595c	2	parameters	type	identifier
-overlay002	0x022b9544	func_ov002_022b9544	2	parameters	type	identifier
 overlay002	0x022b95cc	func_ov002_022b95cc	1	original	member	member
 overlay002	0x022b9da4	func_ov002_022b9da4	20	script-root	type	identifier
 overlay002	0x022bb294	func_ov002_022bb294	2	parameters	type	identifier
