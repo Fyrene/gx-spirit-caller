@@ -495,7 +495,8 @@ class Batch:
     prefixes = {'owners':'owner-alias', 'project':'project-', 'started':'started-',
                 'capacities':'capacity-', 'names':'prompt-name-', 'sprites':'sprite-owner',
                 'relays':'relay-', 'returns':'r0-', 'tables':'tables-',
-                'members':'member-view-', 'duel_members':'duel-member-'}
+                'members':'member-view-', 'duel_members':'duel-member-',
+                'resolver_views':'resolver-view-'}
 
     def __init__(self,args,addr):
         self.active={k for k in self.prefixes if args.batch or getattr(args,k)}
@@ -563,6 +564,11 @@ class Batch:
         print(len(expected),'retained,',len(found)-len(expected),'new pairs before archive checks')
 
     def candidates(self,module,name,src,a,legacy,b,body):
+        if module=="overlay002" and "resolver_views" in self.active:
+            import review_resolver_views
+            result,key=review_resolver_views.candidate(name,body,parameters(name,src,a),legacy)
+            if key!='original':
+                yield result,key
         if module=="overlay002" and "duel_members" in self.active:
             import review_duel_members
             adapted,_=adapt(name,src,a,legacy,b,body,True)
@@ -619,6 +625,8 @@ def main():
     mode.add_argument('--spare',action='store_true')
     mode.add_argument('--combined',type=Path)
     mode.add_argument('--dispatch',type=Path)
+    mode.add_argument('--refresh-original', nargs='+', help='rebuild named original-body proofs after a neighbouring function changed')
+    mode.add_argument('--resolver-views',action='store_true')
     mode.add_argument('--duel-members',action='store_true')
     mode.add_argument('--members',action='store_true')
     mode.add_argument('--relays',action='store_true')
@@ -716,6 +724,13 @@ def main():
                         dead[prior['name']] = folder, prior['variant']
         rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
+    if args.refresh_original:
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            permitted = {r['name'] for r in csv.DictReader(stream, delimiter='\t')
+                         if r['rule']=='original' and r['comparison']=='equal/equal'}
+        if set(args.refresh_original)-permitted:
+            raise ValueError('refresh requires an existing original-body proof')
+        rows=[r for r in rows if r['name'] in args.refresh_original and r['evidence']=='machine']
     for row in rows:
         if args.scene_ports and row['evidence']!='pending' and row['name'] not in prior_ports:
             continue

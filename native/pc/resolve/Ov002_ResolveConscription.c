@@ -45,7 +45,8 @@ int Ov002_ResolveConscription(struct Ov002Self *self)
             Ov002_SendDeckTopToGrave(1 - self->b0, 1, 1);
             goto end;
         }
-        Ov002_QueueMoveCopyDeckToHand(1 - self->b0, data_ov002_022cf16c + opp * 0x868 + 0x260, 0);
+        Ov002_QueueMoveCopyDeckToHand(1 - self->b0,
+            data_ov002_022cf16c + (((1 - self->b0) & 1) * 0x868) + 0x260, 0);
         Ov002_QueueSetPlayerFlag(1 - self->b0, 2, 1);
     }
 end:

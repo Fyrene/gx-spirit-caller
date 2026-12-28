@@ -107,7 +107,7 @@ def main(roots):
     best = {}
     stats = Counter()
     compiled = set()
-    proofs=[]
+    proofs_by_key={}
     for root in roots:
         with (root/'report.tsv').open() as stream:
             for r in csv.DictReader(stream,delimiter='\t'):
@@ -127,10 +127,14 @@ def main(roots):
                 elif pair.count('compile')==1:
                     rank = 1
                 if pair==('equal','equal'):
-                    proofs.append((root,r))
+                    # Refresh a stale context only with an equal pair under
+                    # the same rule, address, module, unit and export.
+                    key=tuple(r[k] for k in ('module','address','unit','name','variant'))
+                    proofs_by_key[key]=(root,r)
                     rank = 3
                 if name not in best or rank>best[name][0]:
                     best[name] = (rank,status,r['variant'] or '-')
+    proofs=list(proofs_by_key.values())
     images=batch_load(p for root,r in proofs for t in TARGETS for p in evidence_paths(root,r,t))
     symbols=globals_at(images)
     for root,r in proofs:

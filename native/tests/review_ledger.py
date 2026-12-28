@@ -16,7 +16,7 @@ if fingerprint.hexdigest() != 'cc9a948b41ccad57126c0d4a344eca5eb2a9ca84e0e5c0897
 if len(set(r['name'] for r in rows)) != 1627:
     raise ValueError("duplicate or missing function")
 libs = [exports(Path(sys.argv[1])/t/'libgxpc.a') for t in ('host','win64')]
-allowed = {'restored': {'over-cells','mode-bits','map-rows','bg-origin','sprite-sets','catalog-rows','fs-prefix','gx-reset','oam-transfer','original','video','fx','activation','banks','animation','window-reset','resident-glyph'},
+allowed = {'restored': {'machine','over-cells','mode-bits','map-rows','bg-origin','sprite-sets','catalog-rows','fs-prefix','gx-reset','oam-transfer','original','video','fx','activation','banks','animation','window-reset','resident-glyph'},
            'justified': {'records','duel','end','video','fx','script','slots','rewards',
                          'catalog','map','walk','activation','banks','sprites','texture',
                          'query','cards','heap','dispatch','pool','messages','moves','animation','clear','duel-bounds','title-images','over-cells','pile-counters','panels','mode-bits','bonus','filter-owner','rotation-table','map-rows','script-draw','visual-script','node-rows','voice-commands','single-image','sprite-sets','editor-tiles','board-steps','field-uploads','bg-blocks','lcd-input','related-rows','catalog-rows','lesson-files','gx-reset','gx-contract','limit-tail','blank','model-controls','track-control','oam-transfer','calendar','spirits','scene-stack','localized-text','script-transfer','academy-gifts','academy-rows','pack-days','reply-rows','ai-rows','summon-rows','grave-owner','paired-rows','hand-rows','list-domain','attack-gate','move-single','ai-score','ai-bank','move-prefix','immunity','action-queue','target-words','last-will','recipe-storage','card-panel','track-memory','residency','glyphs','text-layout','font-state','spirit-filter','script-pools','hand-filter','copy-list','script-open','trap-keys','script-state','display','machine','limits','filters','backup','life'},
@@ -26,6 +26,8 @@ for r, proof in zip(rows, proofs, strict=True):
     if (r['module'], r['name']) != (proof['module'], proof['name']):
         raise ValueError(proof)
     if (r['evidence']=='machine') != (proof['comparison']=='equal/equal'):
+        raise ValueError(proof)
+    if r['evidence']=='machine' and r['status']=='restored' and proof['rule']!='resolver-view-deck':
         raise ValueError(proof)
     if r['evidence'] not in allowed[r['status']]:
         raise ValueError(r)
