@@ -4,7 +4,7 @@ import re
 import sys
 import struct
 
-def banks(rom):
+def nitro(rom,suffix):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     from prepare import unpack
     fnt,_,fat=struct.unpack_from('<III',rom,64)
@@ -21,16 +21,21 @@ def banks(rom):
                     yield from walk(struct.unpack_from('<H',rom,pos)[0]&4095,prefix+name+b'/')
                 pos+=2
             else:
-                if name.lower().endswith(b'ncer'):
+                if name.lower().endswith(suffix):
                     start,end=struct.unpack_from('<II',rom,fat+index*8)
                     data=rom[start:end]
                     if data[0]==16:
                         data=unpack(data)
-                    assert data[:4]==b'RECN' and data[16:20]==b'KBEC' and data[26]&1==0
-                    yield prefix+name
+                    yield prefix+name,data
                 index+=1
+    yield from walk(0,b'')
+
+def banks(rom):
     assert '#define CELL_SIZE 8\n' in Path('../include/game/scene2d.h').read_text()
-    assert len(set(walk(0,b'')))==164
+    cells=dict(nitro(rom,b'ncer'))
+    assert len(cells)==164
+    for data in cells.values():
+        assert data[:4]==b'RECN' and data[16:20]==b'KBEC' and data[26]&1==0
 
 def lower(line):
     args=[x.strip() for x in line.split(',')]

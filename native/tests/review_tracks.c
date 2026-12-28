@@ -11,9 +11,43 @@ extern int CellAnimation_GetFrameCount(CellAnimation *);
 extern int CellAnimation_GetFrame(CellAnimation *);
 extern int CellAnimation_IsPlaying(CellAnimation *);
 
+static int check_banks(const char *path) {
+    FILE *f=fopen(path,"r");
+    CHECK(f);
+    unsigned count=0, total=0, n;
+    char ncer[256],nanr[256];
+    while (fscanf(f,"%u %255s %255s",&n,ncer,nanr)==3) {
+        CHECK(n>0 && n<=29);
+        int before=duel_live_bytes(0);
+        SpriteFiles files={.ncer=ncer,.nanr=nanr};
+        AnimationBank *bank=NULL;
+        CellBank *cells=NULL;
+        CellAnimation sentinel={0},*slots[31];
+        for (int i=0;i<31;i++) slots[i]=&sentinel;
+        void *loaded[2]={0};
+        pc_load_cell_set(&bank,&cells,slots+1,n,0,0,ENGINE_SUB,&files,0,0,loaded);
+        CHECK(bank && cells && loaded[0] && loaded[1]);
+        for (unsigned i=1;i<=n;i++) {
+            CHECK(slots[i] && slots[i]!=&sentinel && CellAnimation_GetFrameCount(slots[i])>0);
+            for (unsigned j=1;j<i;j++) CHECK(slots[j]!=slots[i]);
+        }
+        CHECK(slots[0]==&sentinel && slots[n+1]==&sentinel);
+        SpriteSet_Free(bank,slots+1,loaded);
+        CHECK(!loaded[0] && !loaded[1] && duel_live_bytes(0)==before);
+        for (unsigned i=0;i<31;i++) CHECK(slots[i]==((i && i<=n)?NULL:&sentinel));
+        count++;
+        total+=n;
+    }
+    CHECK(feof(f) && count==164);
+    fclose(f);
+    printf("%u EUR banks, %u sequence owners and releases OK\n",count,total);
+    return 0;
+}
+
 int main(int argc,char **argv) {
-    CHECK(argc==2 && card_open_eur(argv[1]));
+    CHECK(argc==3 && card_open_eur(argv[1]));
     CHECK(pc_quiz_graphics());
+    CHECK(!check_banks(argv[2]));
     int before=duel_live_bytes(0);
     PcScriptSprite owners[24]={0}, group={0};
     AnimationBank *banks[24];

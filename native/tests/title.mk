@@ -538,8 +538,9 @@ review-tests: review-oam
 $(eval $(call review_trace,tracks))
 .PHONY: review-tracks
 review-tracks: $(OUT)/host/review-tracks $(OUT)/win64/review-tracks.exe
-	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
-	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-tracks.exe)" "Z:$(abspath $(ROM))"
+	python3 -B tests/review_capacities.py "$(ROM)" >$(OUT)/host/review-banks.txt
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/host/review-banks.txt)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-tracks.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/host/review-banks.txt)"
 review-tests: review-tracks
 $(eval $(call review_trace,materials))
 .PHONY: review-materials
