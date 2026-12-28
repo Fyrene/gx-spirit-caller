@@ -3,6 +3,9 @@ from hashlib import sha256
 from pathlib import Path
 
 EUR = {
+    'Ov006_DrawPopupSections': 'a7828ed6b9b72424177a166c6bd63000290e115b5a235e530bf5f25ddcb96c52',
+    'Ov006_UpdatePopupItems': '5cd703177e6d7602289aec81b3c91600f12e5570da24387cfa8ab39cb1c5ec8b',
+    'Ov006_IndexSections': '70119be37badc6808dd6d1317b8ee78cd6168c369e4dcbcc16cb23f09bb0cb12',
     'Ov006_InitListPage': 'ce92172ee387fe2fe70b481daecb31732e7028f3b877970333d99e47d931e253',
     'Ov006_FinishListPage': '4c94cd2575354c54150a1561bbc717dc4f1b0c4366bc8d09a0eb32d19e4d0889',
     'Ov006_PassesFilters': '0a5adccce35893970a86d53047c3f85ef4e2a1eb840dccd9e747c14057bb4dab',
@@ -29,6 +32,21 @@ COLUMNS=('FRAME','LEVEL','ATTRIBUTE','TYPE','ICON','GENRE')
 BOUNDS=('    }\n    count = store->counts[list];',
         '    default: return 0;\n    }\n    count = store->counts[list];',1)
 RULES={
+    'Ov006_DrawPopupSections':(('Popup *',),[('int section;', 'int section = -1;',1)]),
+    'Ov006_UpdatePopupItems':(('Popup *',),[('int item;', 'int item = 0;',1)]),
+    'Ov006_IndexSections':(('CardStore *','int'),[
+        ('KindCounts *kinds;', 'u16 *kinds;',1),
+        ('SectionStarts *starts;', 'short *sections, *copySections;',1),
+        ('    }\n\n    kinds =', '    default: return 0;\n    }\n\n    kinds =',1),
+        ('(KindCounts *)((char *)store + list * sizeof(store->kindCounts[0]))',
+         'store->kindCounts[list]',1),
+        ('starts = (SectionStarts *)((char *)store + list * sizeof(store->sections[0]));',
+         'sections = store->sections[list]; copySections = store->copySections[list];',1),
+        ('kinds->counts[','kinds[',3),
+        ('starts->sections[','sections[',1),
+        ('starts->copySections[','copySections[',1),
+        ('*SECTION_START(starts, section)','sections[section]',2),
+        ('*COPY_SECTION_START(starts, section)','copySections[section]',1)]),
     'Ov006_InitListPage':(('ListPage *','int','int'),[
         FLAGS,('Fill32(0, &gOv006_ListPage, sizeof(ListPage));','Fill32(0, page, sizeof(*page));',1)]),
     'Ov006_FinishListPage':(('ListPage *',),[FLAGS]),
@@ -62,4 +80,4 @@ if __name__=='__main__':
             assert candidate(name,bad,params,src)[1]=='original'
         assert candidate(name,body,params[:-1],src)[1]=='original'
         assert candidate(name,body,params,src+'!')[1]=='original'
-    print('5 deck contracts, 20 negative controls')
+    print('8 deck contracts, 32 negative controls')

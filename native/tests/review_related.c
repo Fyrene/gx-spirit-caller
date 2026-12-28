@@ -68,6 +68,57 @@ _Static_assert(FILTER_MARK==0 && FILTER_FRAME==1 && FILTER_LEVEL==2 &&
                FILTER_ATTRIBUTE==3 && FILTER_TYPE==4 && FILTER_ICON==5 &&
                FILTER_GENRE==6 && sizeof gOv006_Filters[0]==14,"EUR columns");
 
+_Static_assert(offsetof(CardStore,kindCounts)==0x817e && KINDS==9 &&
+               offsetof(CardStore,sections)==0xc676 && MAX_SECTIONS==52 &&
+               offsetof(CardStore,copySections)==0xc87e,"EUR row bases");
+
+static int sections(CardStore *s,int spell,int trap){
+    CardEntry *shown[]={s->trunkShown,s->deckShown,s->sideShown,s->fusionShown,s->relatedShown};
+    /* The missing-card menu starts empty. OpenListMenu rejects amount 0
+       outside the edit trunk, where SetPopupCard always enables the mark. */
+    for(int j=0;j<2;j++){
+        PopupMenu *table=j?gOv006_PopupsJapanese:gOv006_Popups;
+        for(int i=0;i<MENUS;i++){
+            CHECK(table[i].rows && (table[i].columns==0)==(i==MENU_MISSING_CARD));
+            if(i==MENU_MISSING_CARD){
+                for(int related=0;related<=1;related++){
+                    Popup popup={0};
+                    Ov006_SetPopupCard(&popup,spell,1,related,0);
+                    CHECK(popup.withMark==1 && popup.hasRelated==related);
+                }
+            }
+        }
+    }
+    for(int l=0;l<5;l++){
+        short prior=gOv006_SortOrders[l];
+        gOv006_SortOrders[l]=SORT_FRAME;
+        memset(s->kindCounts,0x55,sizeof s->kindCounts);
+        memset(s->sections,0x55,sizeof s->sections);
+        memset(s->copySections,0x55,sizeof s->copySections);
+        s->shownCounts[l]=3;
+        for(int i=0;i<3;i++){
+            shown[l][i].id=i==1?trap:spell;
+            shown[l][i].amount=i==0?2:1;
+        }
+        CHECK(Ov006_IndexSections(s,l)==1 && s->copyCounts[l]==4);
+        for(int r=0;r<5;r++){
+            for(int i=0;i<9;i++){
+                int n=i==KIND_SPELL?3:i==KIND_TRAP?1:0;
+                CHECK(s->kindCounts[r][i]==(r==l?n:0x5555));
+            }
+            for(int i=0;i<52;i++){
+                int first=i==7?0:i==8?1:-1;
+                CHECK(s->sections[r][i]==(r==l?first:0x5555));
+                CHECK(s->copySections[r][i]==(r==l?(i==8?2:first):0x5555));
+            }
+        }
+        gOv006_SortOrders[l]=prior;
+    }
+    CHECK(!Ov006_IndexSections(s,5));
+    fprintf(stderr,"sections: 58 fixed and 2 dynamic grids, 2825 row checks passed\n");
+    return 0;
+}
+
 static int views(void){
     static Save original,expected;
     static CardStore test;
@@ -103,6 +154,7 @@ static int views(void){
         if(Card_GetFrame(id)==FRAME_TRAP)trap=id;
     }
     CHECK(spell && trap);
+    CHECK(!sections(&test,spell,trap));
     memset(gOv006_Filters,0xff,sizeof gOv006_Filters);
     for(int l=0;l<5;l++){
         int found[4]={0};
@@ -135,9 +187,9 @@ int main(int argc,char **argv){
     gSave.language=1;
     pc_bind_card_tables(&cards);
     CardData_Load(1);
-    CHECK(!views());
     CardStore *s=&gOv006_CardStore;
     CHECK(pc_deck_load_tables());
+    CHECK(!views());
     Ov006_LoadGenres(s);
     CHECK(Ov006_AllocRelatedCards(s));
     Ov006_SetSortOrder(s,LIST_RELATED,SORT_FRAME);

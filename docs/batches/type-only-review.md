@@ -1864,3 +1864,24 @@ not displayed pixels. No game code changed.
 The separate board test proposal (new review_board_ref.c, review_positions.c
 and title.mk changes, review-positions run) was denied before execution to
 protect title.mk. No retry. 022b809c, 022b84c0 and 022b859c remain open.
+
+### Overlay 6 section rows and first popup item
+
+Three more pinned bodies match (obj2417 --deck-views, eight positives
+and 32 rejected mutations). review-related checks row bases 817e, c676,
+c87e, all 2,825 halfwords including untouched neighbours across five
+calls, and the previous list and price regressions on Linux and Wine.
+The invalid-list guard is outside the five-list contract.
+
+In DrawPopupSections both letter paths, points, level and all six
+inner cases corresponding to their enclosing switch assign section
+before use. UpdatePopupItems assigns item at index zero if the grid
+is nonempty, including the negative-item fallback. The first test
+incorrectly assumed all raw grids were nonempty. Both tables have
+one zero-column entry, MENU_MISSING_CARD. Neither solo button place
+table selects it. The only caller OpenListMenu rejects amount zero
+outside deck edit/trunk, then sets withMark there. SetPopupCard saves
+that flag and OpenPopup adds one or two columns before UpdatePopupItems.
+Both targets verified the 58 fixed dimensions and the two dynamic
+templates with both related-card flags. This establishes initializer
+irrelevance on solo inputs, not pixel parity or a zero-size caller.
