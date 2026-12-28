@@ -6045,3 +6045,23 @@ after checking and normalizing the individual copies.
 Linux, Win64/Wine and the instrumented Linux fixture agree for 1310720
 accepted cases and 131072 refusals. Other replies and mixed reaction
 queues remain outside this check. Keep the producer pending.
+
+### Mixed Magical Hats reactions (02218fa8 open)
+
+Run review_departure_bits.py with WINCC and the EUR image. Check three
+trap rows against the overlay. Resume 1362 at step 120 with each saved
+position and each prior active/face pair. Check the two or three events
+and the deck shuffle. Vary bits 18..31 together across the batch. Both
+140f and 192e skip an initial 11 and bind the first 8 or 9. Supply that
+target after the fit check. For 192e supply a second eligible monster
+on the trap owner's field. Resolve with further reactions blocked.
+Compare both target counts, ordered command numbers with side bits,
+and all duel, event and command bytes after checking and normalizing
+the variable payloads. An initial setup lacked the second monster and
+failed eligibility. A first command check omitted the side bit.
+
+Linux and Win64/Wine agree on 786432 cases. Linux also passes with
+undefined-behavior traps in the harness (shared UBSan runtime absent).
+These are injected post-shuffle positions and supplied choices. The
+word survives in the secondary record. No verdict on other listeners,
+interactive selection or the EUR stack value.

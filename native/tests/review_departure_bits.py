@@ -77,3 +77,14 @@ units=['links/activate_reaction','card_action','resolve/func_ov002_022304d4',
        'resolve/func_ov002_022101c4','request/func_ov002_0226b400']
 src=Path(__file__).with_name('review_deck_replies.inc').read_text()
 pair(src.replace('/* CATALOG */',','.join(map(str,present))),[],str(Path(sys.argv[1]).resolve()))
+
+# Compare mixed slot reactions through target registration and resolution.
+assert [r[:4] for r in traps if r[0] in (0x1362,0x140f,0x192e)]==[
+    (0x1362,0x2218fa8,0x21ebddc,0x2202030),
+    (0x140f,0x221d864,0x21ecf60,0x2202f78),
+    (0x192e,0x2233504,0x21f22e8,0x220b1dc)]
+units=['links/activate_reaction','resolve/Ov002_ResolveMagicalHats']
+for trap in ['ShadowOfEyes','DDTrapHole']:
+    units.extend(['activate/Ov002_CanActivate'+trap,'fits/Ov002_FitsSlot'+trap,
+                  'resolve/Ov002_Resolve'+trap])
+pair(Path(__file__).with_name('review_hats_replies.c').read_text(),[],str(Path(sys.argv[1]).resolve()))
