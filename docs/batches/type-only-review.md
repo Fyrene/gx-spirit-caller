@@ -2169,3 +2169,26 @@ or skipped upload on isolated BG2/BG3 destinations. 1,440 frame combinations
 compared both full tile maps with the EUR width/height, state and palette
 rules, including skipped phase buttons. Linux and Wine passed with balanced
 allocations. No claim about final compositing.
+
+### EUR list ordering
+
+review_sort.inc compiles the original recursive merge with a test symbol
+name. For nonnegative indices the midpoint division equals the EUR shift.
+The left copy uses disjoint scratch storage of count/2+1 words. Compare
+the unsigned high half and take the left on ties. ms2461 checked complete
+entries, neighbors and scratch against that implementation for all lengths
+0..1460, including unsigned extremes and repeated keys.
+
+022ac0c0 bounds lists by 256 and collection IDs by the 1460-entry table.
+Sort starts at 0. Cursor 2..9 minus two, repeated Select modulo 8, and
+touch x in [36,228) by 24 all yield 0..7. The low half is the original
+index or ID, the upper half truncates the EUR key to 16 bits. Collection
+modes 75..77 temporarily alias the ID array and substitute key 1 for 0.
+The released scratch pointer is cleared and has no subsequent reader.
+
+On each target, 160 sorts compared every position against the EUR merge
+with independently formed keys across five languages, ordinary 255-entry
+lists and three synthetic full-table collections. Selection, slider,
+ownership and allocation balance checked. These synthetic collections
+exercise capacity without assuming eligibility for each card. Marker
+appearance and physical DS ordering were not separately captured.
