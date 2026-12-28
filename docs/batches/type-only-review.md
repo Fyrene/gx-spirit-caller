@@ -3161,3 +3161,23 @@ menu modes 12 and 32, all signed nibbles and opposing neighboring bits.
 8..15 to -8..-1. The count helper retains the original short-circuit and adds
 the same Boolean before comparison. Only solo was run. No remote session tested.
 These three closures use the independent field or body proofs above.
+
+### Summon and flip payloads
+
+review_summon_words.py rebinds the EUR phase byte to the owning selection,
+retains full list pointers for 022862cc, and maps the 11-word stats output
+and fusion fields by offset. Matched 8/8 ELF and COFF comparisons. The eight
+wrong-field, ID and threshold controls failed. The original slot row starts
+at +30 with value at +6 (hex), so 022cf1a2 is its halfword, not the card ID.
+The low nine bits of the union key select the same physical copy.
+
+review_summon_words.c on both archives checks the final phase word at +24
+and fusion count/value at +6a4/+6a8 hex. All 1048576 twenty-bit payloads
+matched the integer encoding with spare bits cleared. 327680 cases used the
+actual 022768b4 phase 4 for both players and five monster slots, with phase
+continuation already complete. All emitted the expected reaction and preserved
+adjacent state bytes. This is not exhaustive gameplay or a Dark Zane replay.
+
+pc.mk test-entry and test-entry-windows passed. The fixed entry fixture reached
+draw 354, summon 584, AI 1501, target 2500, damage 2715 and resumed at 2960
+on both, with 8000/8000 LP after equal attack and defense.
