@@ -3473,3 +3473,26 @@ units and both paired runs passed on Linux and Win64/Wine.
   1,459 numbered entries each have one OBJD and no PALT. The fixture
   verifies this structure without dereferencing absent data. Whether
   scripts request a fade for those pictures remains unproved.
+
+### Room controls and title lifecycle (room-title)
+
+From native, run tests/review_room_paths.py and tests/review_title_cycle.py
+with python3, the EUR image argument and WINCC. Strict full units and
+fixtures passed on Linux GCC and Win64 Zig/Wine.
+
+* Ov012_ReadInput and UpdateRoom agree over 6,272 input cases and
+  732 updates. Use one-based storage for the EUR lookup (overlay 12
+  starts at 021c9d60, table at 021cc108). Check the literal at
+  021cc674, script state at three sites, mail delays, buttons and
+  sound calls. Corrected the fixture's overlay base and enum types.
+* Ov018_InitTitle, RunTitle and FinishTitle agree for 30 lifetimes
+  and 15,588 frames per implementation per target. Six languages
+  cover new, continue, confirm, cancel and music ending. Separate
+  processes compare phase state, observed calls, registers, OAM,
+  palettes and selected VRAM snapshots. Check allocator use and
+  return to initial live bytes after cleanup. Proxy initializers
+  use private names to avoid incompatible SDK declarations.
+* Scope is the title decisions with shared PC resource helpers,
+  pointer-width adaptation, an independent raw cell lookup and
+  explicit reference font/list cleanup. Save, sound and callback
+  boundaries are simulated. No actual save is read or erased.
