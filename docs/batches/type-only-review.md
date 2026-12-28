@@ -4081,3 +4081,16 @@ frequency in play. 02244fe4 stores the full payload. 021e30b4 passes
 it through trigger eligibility and insertion. Need a proof that high
 bits never affect downstream behavior or an actual EUR stack invariant.
 No ledger credit.
+
+
+### Hand selection and retries
+
+Run review_hand_retry.py from native with WINCC. Strict full request
+and filter units and 2,378,752 paired steps per target on Linux and
+Win64/Wine for func_ov002_0226b400. Match return, entire duel and ordered
+calls for both sides, automatic and manual selection, all byte masks,
+0..80 cards, misses, first and last candidates, two cancellations,
+retries, action precedence and exhaustion. Provider replies are scripted.
+Represent the EUR side token as an integer, preserve unsigned cursor
+comparison and check the callback relocation against the unique filter
+row through the native lookup body with that row isolated.
