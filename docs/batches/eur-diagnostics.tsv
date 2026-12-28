@@ -48,7 +48,6 @@ overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
-overlay002	0x021b59b0	func_ov002_021b59b0	1	original	pointer-width	pointer-width
 overlay002	0x021e2e80	func_ov002_021e2e80	17	eur-arena	type	identifier
 overlay002	0x021e3dac	func_ov002_021e3dac	1	original	identifier	identifier
 overlay002	0x021e4ba8	func_ov002_021e4ba8	17	eur-arena	member	member

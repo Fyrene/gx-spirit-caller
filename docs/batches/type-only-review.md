@@ -4017,3 +4017,26 @@ against the native table and EUR symbols. No queue is executed.
   apart. The nonzero-mode EUR insertion at 021e2e80 increments without
   a capacity check. The PC insertion and promotion limits alone cannot
   prove the EUR bound. No seventeenth record was written.
+
+
+### Previous zone and first secondary owner
+
+Run review_previous_zones.py from native with the EUR image and WINCC.
+Strict complete query and selection units and paired GCC and Win64/Wine
+runs. Bind the read at 021b6300 to LDRH at -22 and verify the owner
+load, subtraction of 24 and halfword reads at 0228dc9c..0228dd08.
+Explicitly consume the remaining 15 bits after b0 in DcNode so GCC
+cannot place padding at +3 and count at +5 instead of the EUR +6.
+
+* 021b59b0 compares 1289216 queries covering every 13-bit ID plus
+  focused cases in all 47 event positions having a predecessor. Vary
+  previous zone, both sides, trigger modes, target counts and wrapped
+  ring. Use the EUR target reader with the native ring owner and vary
+  fit and spell replies. Scope for 162b is a live preceding trigger,
+  as required by its activation against a non-null opposing effect.
+* 0228dc90 remains open. 122880 pairs match in positions 33..47.
+  With owner 32, the EUR code reads entry 31. For each of 8192
+  positive witnesses, PC previous_owner returns NULL and no target
+  read occurs. Both targets reproduce the discrepancy. Need a proof
+  that owner 32 cannot occur at these selection callbacks or that
+  entry 31 contains no matching targets then. No excluded filter ran.
