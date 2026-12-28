@@ -5667,3 +5667,19 @@ fallback, PRNG advancement, selection fields and unchanged selection on
 empty masks. All 12288 checks including 458 empty masks pass on Linux,
 Win64/Wine and the instrumented Linux fixture. Other predicates are not
 covered by this integrated test. Keep the row pending.
+
+### Solo departure consumers (02218fa8, 021e105c)
+
+Extend review_departure_bits.py through the linked reaction queue.
+Enumerate the 14 upper bits for tags 8/9/11 and the upper halfword for
+tag 28. With distinct synthetic text labels, 458752 EUR/native prompts
+agree. Shadow of Eyes and D.D. Trap Hole give the expected slot decisions
+for 196608 pairs across sides, face states and tags.
+
+Check the eleven deck IDs against the EUR effect table. Only 13e3 has
+an activation predicate in that column. It fails on the empty field and
+passes with a target. Of 1572864 local attempts, 1441792 promote. Check
+the entire original payload in both records before normalizing those
+two fields to compare the remaining event state. Linux, Win64/Wine and
+the UBSan Linux harness agree. Both producers remain pending because
+the differing bits survive promotion and later uses remain unproved.

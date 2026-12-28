@@ -7,7 +7,7 @@ def body(path, name):
     i=s.index('int '+name+'(')
     return s[i:s.index('\n}',i)+2]+'\n'
 
-def pair(source, flags):
+def pair(source, flags, rom=None):
     with tempfile.TemporaryDirectory() as tmp:
         test=Path(tmp)/'pair.c'
         test.write_text(source)
@@ -16,7 +16,9 @@ def pair(source, flags):
             for unit in units: sp.run(cc+["-c","pc/"+unit+".c","-o",Path(tmp)/"unit.o"],check=True)
             exe=Path(tmp)/(target+'.exe')
             sp.run(cc+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
-            sp.run((['wine'] if target=='win64' else [])+[exe],check=True)
+            win=target=='win64'
+            args=[('Z:' if win else '')+rom] if rom else []
+            sp.run((['wine'] if win else [])+[exe]+args,cwd='build/solo' if rom else None,check=True)
 
 import sys,struct
 sys.path.insert(0,str(Path.cwd()))
@@ -35,3 +37,20 @@ b=b.replace('struct Cmd cmd;', 'struct Cmd cmd; memcpy(&cmd,&seed,4);')
 b=b.replace('(player << 31)','((u32)player << 31)').replace('case 0x16f9:', '/* fall through */\n            case 0x16f9:').replace('case 0x1185:', '/* fall through */\n            case 0x1185:')
 src=Path(__file__).with_suffix('.inc').read_text()
 pair(src.replace('/* SOURCES */',a+b),[])
+
+# Compare the two prompt implementations with synthetic labels, and
+# exercise the linked local trigger checks and promotion against EUR data.
+msg=Path('../src/overlay002/func_ov002_022461d8.c').read_text()
+msg=msg[msg.index('typedef union'):].replace('func_ov002_022461d8','eur_prompt')
+msg=msg.replace('data_ov002_022ce288','((unsigned char *)&E)').replace('*(int *)(data_ov002_022d016c+0xcec)','D.turnPlayer')
+msg=msg.replace('gOv002_Battle','battle').replace('(unsigned int)data_ov002_022cacbc','999')
+msg=msg.replace('func_ov002_0229cd88','put').replace('func_ov002_0229cdb8','append')
+port=Path('pc/reaction_text.c').read_text()
+port=port[port.index('static int prompt_id'):].replace('DialogText_Get','label').replace('pc_reaction_prompt','native_prompt')
+src=Path(__file__).with_name('review_departure_consumers.inc').read_text()
+ids=[int(x,16) for x in src.split('ids[]={')[1].split('}')[0].split(',')]
+rows=[struct.unpack_from('<6I',data,0x22be1ac+24*i-base) for i in range(193)]
+assert len(set(ids))==11
+for card_id in ids:
+    assert [r[2:4] for r in rows if r[0]==card_id]==[(0x021e8a18 if card_id==0x13e3 else 0,0)]
+pair(src.replace('/* PROMPTS */',msg+port),[],str(Path(sys.argv[1]).resolve()))
