@@ -6065,3 +6065,24 @@ undefined-behavior traps in the harness (shared UBSan runtime absent).
 These are injected post-shuffle positions and supplied choices. The
 word survives in the secondary record. No verdict on other listeners,
 interactive selection or the EUR stack value.
+
+### Battle copies in automatic chain insertion (021e3dac open)
+
+Extend review_knight_depth.py to include both saved participants, either
+one alone or neither. Check the assembly labels at Battle +196 and +216
+on each target. Direct C address comparison failed under Win64 despite
+the matching archive offsets. Load both addresses through volatile
+pointers before comparison. Fix a signedness warning in the slot check.
+
+For each side expect field before saved copy, even when both refer to
+the same copy. For distinct saved cards use opposite ownership and a
+different slot. Check the side, position, copy and ordinal of every
+attempt before the bounded observer. Both scans keep requesting entries
+after the first refusal. No out-of-range record is written.
+
+Linux, Win64/Wine and the instrumented Linux fixture agree on 83200
+pairs including 3250 synthetic sequences exceeding capacity. Rerun
+review_chain_build.py and review_chain_reverse.py on both targets.
+2121728 build and 322304 reverse steps agree. The fixtures do not
+establish which combinations of saved participants, active slots and
+prior depth can occur in play. Keep both builder and insertion pending.
