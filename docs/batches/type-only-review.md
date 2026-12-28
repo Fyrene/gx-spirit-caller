@@ -2657,3 +2657,24 @@ the rest of the node nor the address of the original slot. The next
 link is still read after the predicate, before recursively enqueueing
 the departure. These comparisons use common downstream providers and
 do not assert that every conditional branch fires for each ID.
+
+### Departure effect dispatcher
+
+review_departures.sh ms2525 uses a renamed copy of 021d9828 with the
+existing unsigned equality conversions made explicit, breaks on their own
+lines and fallthrough comments. Compared the normalized test unit with EUR
+and checked that all 135 original switch IDs occur in order in the native
+implementation. Packed event and slot contracts are shared with the
+previous tests. Battle +0x70 selects a side by packed key, +0x50 with
+stride 56 is its type. Duel +0x1cec and +0x1cf8 are turn and phase.
+Counts at player +12/+20 index the hand and grave, not the deck. Check
+the second and final records at capacities 80 and 110 and two-node
+value chains including index 255.
+
+Both ABIs matched for 40 combinations per ID, with kinds 11/13/14/15.
+The 1459 IDs with nonzero EUR mapping gave 58360 paired states including
+901 nonempty primary lists and 6252 nonempty command queues. The other
+63240 pairs are explicitly synthetic, including 58 of the 135 switch
+IDs that have no distinct EUR row. Compared duel, battle, queue and
+event states, not all downstream callbacks or DS playthroughs. No test
+source rewriting occurs in the production build.
