@@ -51,7 +51,7 @@ int main(int argc,char **argv) {
         CHECK(pc_finish_tick());
     }
     printf("game over returned at %d\n",frame);
-    CHECK(frame < 1000 && pc_scene_mode() == 0 && pc_current_scene() == pc_request_first_scene);
+    CHECK(frame < 1000 && pc_scene_mode() == 1 && pc_current_scene() == Ov001_RunLogoScene);
     CHECK(!gOv022_GameOver.animationFile && !gOv022_GameOver.cellFile);
     CHECK(skip ? frame > 420 && frame < 460 : frame > 920);
     for (frame = 0; frame < 1000 && pc_scene_mode() != 2; ++frame) {

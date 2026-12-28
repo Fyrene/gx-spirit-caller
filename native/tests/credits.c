@@ -101,7 +101,7 @@ int main(int argc,char **argv) {
         pc_audio_silent_tick();
         CHECK(pc_finish_tick());
     }
-    CHECK(frame < 1000 && pc_scene_mode() == 0 && pc_current_scene() == pc_request_first_scene);
+    CHECK(frame < 1000 && pc_scene_mode() == 1 && pc_current_scene() == Ov001_RunLogoScene);
     printf("clear dialog finished at %d\n",frame);
     for (frame = 0; frame < 1000 && pc_scene_mode() != 2; ++frame) {
         CHECK(!pc_duel_step(0,0,0,0) && pc_finish_tick());

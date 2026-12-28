@@ -49,16 +49,19 @@ def game_over(rows, oracle, native):
     ticks, counts = np.unique(rows[samples, 1], return_counts=True)
     if len(ds) != len(rows) or len(samples) != 949 or len(ticks) != 944:
         raise ValueError('incomplete Titan Game Over capture')
+    logos = np.flatnonzero((rows[:, 2] == 1) & (rows[:, 1] > 20094))
+    if len(logos) != 489 or not np.array_equal(np.unique(rows[logos, 1]), np.arange(21038, 21525)):
+        raise ValueError('incomplete logo capture')
     for target in ('host', 'win'):
         pc = frames(native/(target+'.rgb555'))
         if len(pc) != rows[-1, 1]+1:
             raise ValueError((target, 'incomplete replay'))
-        for i in samples:
+        for i in np.r_[samples, logos]:
             tick = rows[i, 1]
             diff = (pc[tick] != ds[i]).sum(axis=(1, 2))
             if diff.any():
-                raise ValueError((target, 'Game Over', rows[i, 0], tick, diff.tolist()))
-        print(target, 'Game Over pairs', len(samples), 'including', sum(counts == 1), 'single ticks')
+                raise ValueError((target, 'mode', rows[i, 2], rows[i, 0], tick, diff.tolist()))
+        print(target, 'Game Over pairs', len(samples), 'including', sum(counts == 1), 'single ticks, logo pairs', len(logos))
 
 
 def compare(rom, source, out, native, titan, verify, pixels=False):
@@ -95,7 +98,7 @@ def compare(rom, source, out, native, titan, verify, pixels=False):
     modes = rows[np.r_[True, np.diff(rows[:, 2]) != 0], 1:3]
     if titan:
         expected = [(7251, 52), (19091, 4), (20094, 36), (21038, 1), (21525, 2), (23329, 6)]
-        transitions = [(7251, 52), (20094, 36), (21527, 2), (23329, 6)]
+        transitions = [(7251, 52), (20094, 36), (21038, 1), (21525, 2), (23329, 6)]
         chapter, deck, handoff = (13, 4), 40, 19069
     else:
         expected = [(10042, 52), (24620, 4), (24993, 6), (25583, 4), (27143, 12)]

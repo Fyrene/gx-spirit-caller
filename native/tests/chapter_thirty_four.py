@@ -167,7 +167,7 @@ def replay(rom, source, folder, seq, verify):
                        'index 1 scores 2 0 result 1 next 1'.split()] * 2:
             raise ValueError(('final matches', matches))
         modes = [int(line.split()[5]) for line in log.splitlines() if line.startswith('transition ')]
-        if modes[-6:] != [34, 38, 0, 1, 2, 6] or 'backup name DeSmuMa looks 52008442 chapter 45/1 points 193376' not in log:
+        if modes[-5:] != [34, 38, 1, 2, 6] or 'backup name DeSmuMa looks 52008442 chapter 45/1 points 193376' not in log:
             raise ValueError(('credits, save, Continue', modes))
     print(seq, result, 'accelerated outcomes', outcomes)
     return folder/'host.bin'

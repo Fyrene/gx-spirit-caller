@@ -401,7 +401,9 @@ int pc_finish_map_exit(void) {
     } else if (mode == 36 || mode == 38) {
         if (mode == 38) pc_geometry_release();
         Scene_Reset();
-        return 1;
+        /* EUR Scene_Run still calls Scene_StartNext after cases 36 and 38.
+         * Only a cold boot waits for the initial mode-zero callback. */
+        return pc_advance_boot();
     } else if (mode == 44) {
         /* Scene_Run case 44 updates both counters before restoring the caller. */
         func_0201a32c(gSharedState.result);

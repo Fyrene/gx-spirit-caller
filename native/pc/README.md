@@ -1388,17 +1388,17 @@ Ajouter `--verify` pour contrôler les résultats existants.
 Les frappes physiques sont relues sur le compteur EUR. Deux échantillons
 identiques d’une touche maintenue peuvent partager une itération.
 Les deux tests utilisent title-run. Les sauvegardes restent identiques.
-Pour Titan, entrée à 7251, Game Over à 20094, retour au titre à 21525 sur
-DS et 21527 sur PC, reprise du chapitre 13/4 à 23329 sur les trois cibles.
+Pour Titan, entrée à 7251, Game Over à 20094, logos à 21038, titre à 21525, reprise du chapitre 13/4 à 23329 sur les trois cibles.
 Pour les frères Paradoxe, entrée à 10042, retour au dortoir à 24993 sur
 DS et 24911 sur PC. Le chapitre 14/3 ramène à la préparation du deck
 à 27143 sur DS et 27061 sur PC. Ces contrôles comparent les destinations
 et les transitions. Pour Titan, ajouter `--pixels` à la commande avec
 `--titan` pour enregistrer les deux sorties RGB555 (environ 9 Gio de plus).
 Ajouter aussi `--verify` pour relire les captures existantes. Sur les
-949 échantillons DS du mode 36, les deux écrans concordent sous Linux et
+949 échantillons DS du mode 36 et les 489 des logos suivants,
+les deux écrans concordent sous Linux et
 Wine, y compris les compteurs répétés lors du chargement. La parité du
-duel lui-même et du retour au titre reste à établir.
+duel lui-même et des images du menu titre reste à établir.
 
 La sélection négative de Duel_RunScene conserve le deck temporaire de
 l’éditeur. Les deux joueurs sont pilotés par le jeu dans ce duel.
