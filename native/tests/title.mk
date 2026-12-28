@@ -629,3 +629,11 @@ review-backgrounds: $(OUT)/host/review-backgrounds $(OUT)/win64/review-backgroun
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $<.trace)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-backgrounds.exe)" "Z:$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $(OUT)/win64/review-backgrounds.trace)"
 review-tests: review-backgrounds
+
+$(eval $(call review_trace,member_views))
+.PHONY: review-member_views
+review-member_views: $(OUT)/host/review-member_views $(OUT)/win64/review-member_views.exe
+	python3 -B tests/review_member_views.py
+	$<
+	$(WINE) $(OUT)/win64/review-member_views.exe
+review-tests: review-member_views

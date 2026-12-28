@@ -16,7 +16,7 @@ main	0x02034888	Link_Send	2	parameters	prototype	prototype
 main	0x02022ee4	LoadQueue_Run	1	original	type	identifier
 main	0x01ff87c0	MI_SendGXCommand	2	parameters	type	identifier
 main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
-main	0x0202c4e8	MonsterPicture_LoadIndex	32	tables-images	target-or-count	equal
+main	0x0202c4e8	MonsterPicture_LoadIndex	33	tables-images	target-or-count	equal
 main	0x0207f294	NNS_G2dGetNewOamManagerInstance	1	original	type	identifier
 main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
 main	0x0207e0a8	NNS_GfdResetFrmTexVramState	1	original	member	member
@@ -113,7 +113,7 @@ overlay002	0x021fae7c	Ov002_StartPhantasmalMartyrs	17	eur-arena	conversion	conve
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
 overlay002	0x0225935c	Ov002_StartSlotSelection	2	parameters	conversion	conversion
 overlay003	0x021cd7dc	Ov003_AddCoins	1	original	target-or-count	other-error
-overlay005	0x021ad35c	Ov005_AddKeyboardSprites	32	owner-alias-overlay005	type	identifier
+overlay005	0x021ad35c	Ov005_AddKeyboardSprites	33	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
 overlay005	0x021adf3c	Ov005_LoadKeyboardGraphics	1	original	pointer-width	pointer-width
 overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
@@ -235,7 +235,7 @@ overlay018	0x021ab1c4	Ov018_InitTitle	1	original	conversion	conversion
 overlay018	0x021aa880	Ov018_LoadSpriteGraphics	1	original	identifier	identifier
 overlay018	0x021ab694	Ov018_RunTitle	1	original	member	member
 overlay019	0x021b3068	Ov019_AddListSprites	1	original	target-or-count	target-or-count
-overlay019	0x021b4a4c	Ov019_AddPortraitSprites	32	sprite-owner	target-or-count	equal
+overlay019	0x021b4a4c	Ov019_AddPortraitSprites	33	sprite-owner	target-or-count	equal
 overlay019	0x021b2280	Ov019_InitDuelistList	1	original	conversion	conversion
 overlay019	0x021b4fdc	Ov019_LoadPortraits	1	original	target-or-count	target-or-count
 overlay020	0x021ab1dc	Ov020_DrawAnswer	1	original	member	member
@@ -246,10 +246,10 @@ overlay021	0x021ab150	Ov021_DealCards	20	script-root	pointer-width	pointer-width
 overlay021	0x021aa848	Ov021_DrawScripts	1	original	target-or-count	target-or-count
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
 overlay022	0x021aa6e0	Ov022_AddCellSprites	1	original	identifier	identifier
-overlay022	0x021aadf0	Ov022_AnimateGameOver	32	owner-alias-overlay022	prototype	prototype
-overlay022	0x021ab3f0	Ov022_FinishGameOver	32	owner-alias-overlay022	target-or-count	target-or-count
-overlay022	0x021aa758	Ov022_InitGameOver	32	owner-alias-overlay022	identifier	identifier
-overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	32	owner-alias-overlay022	identifier	identifier
+overlay022	0x021aadf0	Ov022_AnimateGameOver	33	owner-alias-overlay022	prototype	prototype
+overlay022	0x021ab3f0	Ov022_FinishGameOver	33	owner-alias-overlay022	target-or-count	target-or-count
+overlay022	0x021aa758	Ov022_InitGameOver	33	owner-alias-overlay022	identifier	identifier
+overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	33	owner-alias-overlay022	identifier	identifier
 main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x020222a0	ScriptObject_Calculate	1	original	identifier	identifier
@@ -352,7 +352,6 @@ overlay002	0x021aa558	func_ov002_021aa558	1	original	other-error	other-error
 overlay002	0x021ab874	func_ov002_021ab874	1	original	member	member
 overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
-overlay002	0x021afb64	func_ov002_021afb64	2	parameters	storage	storage
 overlay002	0x021b004c	func_ov002_021b004c	1	original	type	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
@@ -416,7 +415,7 @@ overlay002	0x0220e254	func_ov002_0220e254	1	original	other-error	equal
 overlay002	0x0220e77c	func_ov002_0220e77c	1	original	pointer-width	pointer-width
 overlay002	0x02210810	func_ov002_02210810	16	filter-id+prompt-buffer	prototype	prototype
 overlay002	0x022115cc	func_ov002_022115cc	2	slot-pointer	pointer-width	pointer-width
-overlay002	0x0221365c	func_ov002_0221365c	32	relay-abi+request-id+trigger-pointer	pointer-width	pointer-width
+overlay002	0x0221365c	func_ov002_0221365c	33	relay-abi+request-id+trigger-pointer	pointer-width	pointer-width
 overlay002	0x02216004	func_ov002_02216004	2	slot-pointer	other-error	other-error
 overlay002	0x02216a08	func_ov002_02216a08	3	trigger-pointer	equal	site-or-order
 overlay002	0x02218068	func_ov002_02218068	1	original	member	member
@@ -424,7 +423,7 @@ overlay002	0x0221e194	func_ov002_0221e194	1	original	member	member
 overlay002	0x0221eda8	func_ov002_0221eda8	1	original	conversion	conversion
 overlay002	0x02221ab8	func_ov002_02221ab8	2	parameters	member	member
 overlay002	0x02222cac	func_ov002_02222cac	21	spare-register	pointer-width	pointer-width
-overlay002	0x02229b54	func_ov002_02229b54	32	relay-abi+trigger-pointer+trigger-pointer	identifier	identifier
+overlay002	0x02229b54	func_ov002_02229b54	33	relay-abi+trigger-pointer+trigger-pointer	identifier	identifier
 overlay002	0x0222d230	func_ov002_0222d230	1	original	type-or-addend	equal
 overlay002	0x02230ff4	func_ov002_02230ff4	1	original	prototype	target-or-count
 overlay002	0x022321e0	func_ov002_022321e0	23	combined-pointer+trigger-pointer+prompt-buffer+slot-callback	unused	unused
@@ -519,9 +518,7 @@ overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier
 overlay002	0x0228dda8	func_ov002_0228dda8	17	eur-arena	site-or-order	site-or-order
 overlay002	0x0228dde0	func_ov002_0228dde0	2	parameters	conversion	conversion
 overlay002	0x0228fa1c	func_ov002_0228fa1c	17	eur-arena	storage	storage
-overlay002	0x02291810	func_ov002_02291810	2	unused	member	member
 overlay002	0x022930ec	func_ov002_022930ec	3	unused+trigger-pointer	unused	unused
-overlay002	0x02293418	func_ov002_02293418	1	original	conversion	other-error
 overlay002	0x02297158	func_ov002_02297158	17	eur-arena	member	member
 overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
@@ -536,7 +533,6 @@ overlay002	0x0229d258	func_ov002_0229d258	1	original	identifier	identifier
 overlay002	0x0229d5c0	func_ov002_0229d5c0	12	private-view	sign	identifier
 overlay002	0x0229ec04	func_ov002_0229ec04	2	parameters	member	member
 overlay002	0x0229f088	func_ov002_0229f088	2	parameters	type	identifier
-overlay002	0x0229f354	func_ov002_0229f354	1	original	other-error	member
 overlay002	0x0229f41c	func_ov002_0229f41c	1	original	member	member
 overlay002	0x0229f57c	func_ov002_0229f57c	2	parameters	type	identifier
 overlay002	0x0229f788	func_ov002_0229f788	2	parameters	prototype	prototype
@@ -564,7 +560,6 @@ overlay002	0x022a57b8	func_ov002_022a57b8	1	original	identifier	identifier
 overlay002	0x022a74e0	func_ov002_022a74e0	2	parameters	prototype	prototype
 overlay002	0x022a8084	func_ov002_022a8084	2	parameters	type	identifier
 overlay002	0x022a8190	func_ov002_022a8190	2	parameters	type	identifier
-overlay002	0x022a8668	func_ov002_022a8668	1	original	member	member
 overlay002	0x022a86ec	func_ov002_022a86ec	-	-	outside	outside
 overlay002	0x022a9144	func_ov002_022a9144	2	parameters	prototype	prototype
 overlay002	0x022a96a8	func_ov002_022a96a8	2	parameters	void-owner	void-owner
@@ -596,7 +591,6 @@ overlay002	0x022b26fc	func_ov002_022b26fc	2	parameters	member	member
 overlay002	0x022b303c	func_ov002_022b303c	2	parameters	storage	storage
 overlay002	0x022b31a4	func_ov002_022b31a4	2	unused	type	identifier
 overlay002	0x022b32c8	func_ov002_022b32c8	2	parameters	type	identifier
-overlay002	0x022b3434	func_ov002_022b3434	2	parameters+unused	member	member
 overlay002	0x022b3448	func_ov002_022b3448	2	parameters	type	identifier
 overlay002	0x022b35d8	func_ov002_022b35d8	2	parameters+unused+unused	member	member
 overlay002	0x022b36f0	func_ov002_022b36f0	2	parameters	member	member
@@ -606,14 +600,12 @@ overlay002	0x022b3fbc	func_ov002_022b3fbc	2	parameters	member	member
 overlay002	0x022b4588	func_ov002_022b4588	2	parameters	member	member
 overlay002	0x022b4df0	func_ov002_022b4df0	2	parameters	storage	storage
 overlay002	0x022b5180	func_ov002_022b5180	20	script-root	identifier	identifier
-overlay002	0x022b52c4	func_ov002_022b52c4	2	parameters	conversion	conversion
 overlay002	0x022b52e4	func_ov002_022b52e4	2	parameters	storage	storage
 overlay002	0x022b53c4	func_ov002_022b53c4	2	parameters	member	member
 overlay002	0x022b540c	func_ov002_022b540c	2	parameters	conversion	conversion
 overlay002	0x022b5590	func_ov002_022b5590	1	original	type	identifier
 overlay002	0x022b595c	func_ov002_022b595c	2	parameters	type	identifier
 overlay002	0x022b809c	func_ov002_022b809c	2	parameters	prototype	prototype
-overlay002	0x022b8424	func_ov002_022b8424	2	parameters	code-or-inline	code-or-inline
 overlay002	0x022b8430	func_ov002_022b8430	2	parameters	conversion	conversion
 overlay002	0x022b84c0	func_ov002_022b84c0	2	unused	equal	site-or-order
 overlay002	0x022b859c	func_ov002_022b859c	2	parameters	type	identifier

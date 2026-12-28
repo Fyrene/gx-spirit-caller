@@ -1290,3 +1290,23 @@ storage only. No added row in the fixed 1627-function population.
   signed coordinates, effect flags, path strings and actual release.
   Both targets also passed the 29 uploads, decks and 1586 resolver checks.
   This verifies requests, not audio output or DS rendering.
+
+### Shared member views
+
+- review-member_views checks offset and width on both targets and runs 40
+  refusal controls. The 021afb64 setter writes an index at +8. EUR
+  Ov002_GetChosenListCard indexes the 256-word array at 022cdc88 with
+  that word, also used by 02293418. All positions, including adjacent
+  control fields, matched. Trigger side is bit 0 of +2 for all 65536
+  values. 02291810 ignores the second native AI table argument.
+- The menu point and button coordinates, field phase, HUD guards, script
+  pointer and message ID use typed members. EUR 022b53c4 passes the first
+  word to Script_FindObject, so 022b52c4 must clear the full pointer.
+  The two leading message pointers shift +c5c by eight bytes. 3040 writes
+  preserve all other message bytes.
+- obj2184 retained 68 prior pairs and added eight, all matching the archive
+  (284 equal, 101 unequal among 385 pairs compiled). 16.7 seconds plus
+  3.978 for reporting, about 23 new matches per minute excluding review,
+  rule development and runtime tests. The adapter checks reviewed source
+  digests, typed parameters and unique substitutions. A digest only guards
+  against changes, it does not demonstrate equivalence by itself.

@@ -1048,7 +1048,7 @@ overlay002	0x021aa558	func_ov002_021aa558	compile/compile	original
 overlay002	0x021ab874	func_ov002_021ab874	compile/compile	original
 overlay002	0x021ae4bc	func_ov002_021ae4bc	compile/compile	original
 overlay002	0x021ae89c	func_ov002_021ae89c	compile/compile	original
-overlay002	0x021afb64	func_ov002_021afb64	compile/compile	original
+overlay002	0x021afb64	func_ov002_021afb64	equal/equal	member-view-list
 overlay002	0x021afffc	func_ov002_021afffc	compile/compile	original
 overlay002	0x021b004c	func_ov002_021b004c	compile/compile	original
 overlay002	0x021b025c	func_ov002_021b025c	outside	-
@@ -1457,9 +1457,9 @@ overlay002	0x02291160	func_ov002_02291160	equal/equal	private-view
 overlay002	0x02291214	func_ov002_02291214	equal/equal	private-view
 overlay002	0x02291248	func_ov002_02291248	equal/equal	private-view
 overlay002	0x022912a4	func_ov002_022912a4	equal/equal	private-view
-overlay002	0x02291810	func_ov002_02291810	compile/compile	original
+overlay002	0x02291810	func_ov002_02291810	equal/equal	member-view-trigger
 overlay002	0x022930ec	func_ov002_022930ec	compile/compile	original
-overlay002	0x02293418	func_ov002_02293418	compile/compile	original
+overlay002	0x02293418	func_ov002_02293418	equal/equal	member-view-list
 overlay002	0x02294370	func_ov002_02294370	equal/equal	private-view
 overlay002	0x022943c4	func_ov002_022943c4	equal/equal	private-view
 overlay002	0x02297158	func_ov002_02297158	compile/compile	original
@@ -1488,7 +1488,7 @@ overlay002	0x0229db44	func_ov002_0229db44	equal/equal	original
 overlay002	0x0229e4e8	func_ov002_0229e4e8	compile/compile	original
 overlay002	0x0229ec04	func_ov002_0229ec04	compile/compile	original
 overlay002	0x0229f088	func_ov002_0229f088	compile/compile	original
-overlay002	0x0229f354	func_ov002_0229f354	compile/compile	original
+overlay002	0x0229f354	func_ov002_0229f354	equal/equal	member-view-center
 overlay002	0x0229f41c	func_ov002_0229f41c	compile/compile	original
 overlay002	0x0229f57c	func_ov002_0229f57c	compile/compile	original
 overlay002	0x0229f788	func_ov002_0229f788	compile/compile	original
@@ -1520,7 +1520,7 @@ overlay002	0x022a8084	func_ov002_022a8084	compile/compile	original
 overlay002	0x022a8190	func_ov002_022a8190	compile/compile	original
 overlay002	0x022a822c	func_ov002_022a822c	compile/compile	original
 overlay002	0x022a8530	func_ov002_022a8530	compile/compile	original
-overlay002	0x022a8668	func_ov002_022a8668	compile/compile	original
+overlay002	0x022a8668	func_ov002_022a8668	equal/equal	member-view-field
 overlay002	0x022a86ec	func_ov002_022a86ec	outside	-
 overlay002	0x022a9144	func_ov002_022a9144	compile/compile	original
 overlay002	0x022a96a8	func_ov002_022a96a8	compile/compile	original
@@ -1562,7 +1562,7 @@ overlay002	0x022b3020	func_ov002_022b3020	outside	-
 overlay002	0x022b303c	func_ov002_022b303c	compile/compile	original
 overlay002	0x022b31a4	func_ov002_022b31a4	compile/compile	original
 overlay002	0x022b32c8	func_ov002_022b32c8	compile/compile	original
-overlay002	0x022b3434	func_ov002_022b3434	compile/compile	original
+overlay002	0x022b3434	func_ov002_022b3434	equal/equal	member-view-hud
 overlay002	0x022b3448	func_ov002_022b3448	compile/compile	original
 overlay002	0x022b35d8	func_ov002_022b35d8	compile/compile	original
 overlay002	0x022b36f0	func_ov002_022b36f0	compile/compile	original
@@ -1573,14 +1573,14 @@ overlay002	0x022b3fbc	func_ov002_022b3fbc	compile/compile	original
 overlay002	0x022b4588	func_ov002_022b4588	compile/compile	original
 overlay002	0x022b4df0	func_ov002_022b4df0	compile/compile	original
 overlay002	0x022b5180	func_ov002_022b5180	compile/compile	original
-overlay002	0x022b52c4	func_ov002_022b52c4	compile/compile	original
+overlay002	0x022b52c4	func_ov002_022b52c4	equal/equal	member-view-focus
 overlay002	0x022b52e4	func_ov002_022b52e4	compile/compile	original
 overlay002	0x022b53c4	func_ov002_022b53c4	compile/compile	original
 overlay002	0x022b540c	func_ov002_022b540c	compile/compile	original
 overlay002	0x022b5590	func_ov002_022b5590	compile/compile	original
 overlay002	0x022b595c	func_ov002_022b595c	compile/compile	original
 overlay002	0x022b809c	func_ov002_022b809c	compile/compile	original
-overlay002	0x022b8424	func_ov002_022b8424	instructions/instructions	parameters
+overlay002	0x022b8424	func_ov002_022b8424	equal/equal	member-view-message
 overlay002	0x022b8430	func_ov002_022b8430	compile/compile	original
 overlay002	0x022b84c0	func_ov002_022b84c0	equal/relocations	unused
 overlay002	0x022b859c	func_ov002_022b859c	compile/compile	original
