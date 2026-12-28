@@ -30,7 +30,6 @@ overlay002	0x022432b4	Ov002_ChooseFormationUnion	17	eur-arena	conversion	convers
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
 overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	17	eur-arena	conversion	other-error
 overlay002	0x021c10e8	Ov002_GetSlotController	17	eur-arena	identifier	identifier
-overlay002	0x0225a874	Ov002_HaveBattleParticipantsChanged	1	original	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
 overlay002	0x021dcc48	Ov002_QueueDependentDepartures	1	original	type	identifier
 overlay002	0x021dee94	Ov002_QueueDestroyCardInBattleBuffer	1	original	storage	storage
@@ -44,7 +43,6 @@ overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
 overlay002	0x02210ce8	Ov002_ResolveTimeWizard	23	combined-pointer+trigger-pointer+slot-callback+yes-no-buffer	prototype	prototype
 overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
-overlay002	0x0225a578	Ov002_SaveAttackChoices	17	eur-arena	type	identifier
 overlay002	0x021ded8c	Ov002_SendBattleDestroyedMonster	1	original	type	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	16	filter-id	identifier	identifier

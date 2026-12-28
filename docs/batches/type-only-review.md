@@ -2554,3 +2554,20 @@ count at 021e7364 and uses the same secondary base. Above 32 the
 selective copy could overwrite a pending entry. The port stops before
 that operation. The insertion path 021e2e80 also remains open pending
 evidence of real counts and transition behavior. No guard was changed.
+
+### Attack choices and change detection
+
+review-actions ms2515, Linux and Wine. The EUR 022cd3f4 battle object
+contains the 68-byte snapshot at +0xec, with separately exported copy and
+count vectors at +0xf4 and +0x108. Check all three addresses, then write
+through the two vector names and read through the snapshot. Build card
+words from packed bits 13 and 22..29, with unrelated high bits set. Bits
+13..14 of each record supply its count. The copy comparison short-circuits
+before lookup, so the saved key and live key must agree at the count read.
+
+Both sides, 256 valid record indices and four counts gave 2048 paired
+snapshots per ABI, comparing all 17 words in guarded local and global
+destinations. For each of five targets verify changed copy, changed count,
+an adjacent count, direct attack and attacker changes. The alternating
+empty and ordinary slots verify the five eligibility results only in this
+domain. The separate CanAttackMonster rule audit stays open.

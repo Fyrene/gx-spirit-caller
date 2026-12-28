@@ -44,6 +44,7 @@ static int presence(void){
 
 #include "review_link_keys.inc"
 #include "review_chain_rows.inc"
+#include "review_attack_snapshot.inc"
 int main(int argc,char **argv){
     CHECK(!presence());
     CHECK(argc==2 && card_open_eur(argv[1]));
@@ -53,6 +54,7 @@ int main(int argc,char **argv){
     CardData_Load(gSave.language);
     CHECK(!link_keys());
     CHECK(!chain_rows());
+    CHECK(!attack_rows());
     Ov002Duel *d=&data_ov002_022cf16c;
     PcCommandQueue *q=&data_ov002_022ce950;
     memset(d,0,sizeof *d);
