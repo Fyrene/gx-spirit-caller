@@ -8,7 +8,21 @@ extern int data_ov002_022cd744[];
 extern int func_ov002_02259420(int,int,unsigned);
 #define d data_ov002_022cf16c
 /* DECLARATIONS */
-static int bindings;
+/* Observe the context passed to the action layer. The production resolver
+ * remains linked. Do not execute predicates while checking identity. */
+#include "main_phase.h"
+static ZoneContext passed;
+static int observe_zone(int player,int area,unsigned index,const ZoneContext *ctx){
+    (void)player;(void)area;(void)index;
+    passed=*ctx;
+    return 17;
+}
+#define pc_zone_actions observe_zone
+#define func_ov002_02259420 inspect_zone
+#include "zone_context.c"
+#undef func_ov002_02259420
+#undef pc_zone_actions
+static int bindings,contexts;
 static void check_slot(int ref,PcFit *filter){
     assert(pc_slot_filter(ref)==filter);
     for(int p=0;p<2;p++)for(int k=8;k<=10;k+=2){
@@ -18,11 +32,32 @@ static void check_slot(int ref,PcFit *filter){
         (k==8?Ov002_StartSlotSelection:func_ov002_022593a8)(p,0x1234,filter);
         assert(d.selectionKind==k && d.selectionFilter==ref);
         assert(!d.actionRunning && !d.selectionDone && d.selectionPlayer==p && d.selectionCard==0x1234);
+        d.selectionActive=1;
+        for(int i=31;i<48;i++){
+            PcTrigger *owner=&data_ov002_022ce288.entries[i];
+            PcTrigger *old=pc_swap_list_owner(owner);
+            for(int j=0;j<=11;j++){
+                assert(inspect_zone(1-p,5,j)==17);
+                assert(!passed.previous && !passed.filter);
+                assert(passed.source==(j<=5?owner:NULL));
+                assert(passed.slot_filter==(j<=5?filter:NULL));
+                contexts++;
+            }
+            assert(pc_swap_list_owner(old)==owner);
+        }
     }
     bindings++;
 }
 static void check_target(int kind,int ref,TargetFilter filter){
     assert(pc_battle_target_filter(kind,ref)==filter);
+    d.selectionActive=1;d.selectionKind=kind;d.selectionFilter=ref;
+    for(int p=0;p<2;p++)for(int j=0;j<12;j++){
+        d.players[p].handCount=8;
+        assert(inspect_zone(p,11,j)==17);
+        assert(!passed.previous && !passed.source && !passed.slot_filter);
+        assert(passed.filter==(j<8?filter:NULL));
+        contexts++;
+    }
     bindings++;
 }
 int main(void){
@@ -56,6 +91,6 @@ int main(void){
         }
         assert(pc_swap_list_owner(outer)==owner);
     }
-    assert(bindings==77 && count==3332);
+    assert(bindings==77 && count==3332 && contexts==30*4*17*12+47*2*12);
     printf("zone bindings %d linked owner checks %d\n",bindings,count);
 }

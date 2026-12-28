@@ -5991,3 +5991,34 @@ review_knight_depth.py on both targets. The 2121728 build steps,
 322304 reverse steps and 6400 Knight pairs agree. Preserve the 50
 over-capacity stops. No credit for the insertion routine, the enclosing
 builder, a corrupted event block or a peer controller.
+
+### Manual selection depth and filter dispatch (zone-depth)
+
+Accept the owner and lookup order restoration in 415500c94 for
+02259420. Check every local 022592b8 caller and its immediate mode
+against EUR. Only 021e3b88 requests mode 5, at response step 10.
+Apply the offer bound established for reply-depth. The depth at +484
+starts at zero and advances once for each accepted link. Rejection
+removes the current link and decrements the count without advancing
+depth. When depth is smaller than count the branch at 021e46e4
+continues processing. Consequently depth equals count at the offer,
+from 1 through 15. No secondary append occurs during the open menu.
+The busy return from 021b1254 lasts until the selection kind clears.
+
+Run review_zone_binding.py with WINCC and the EUR image. In the linked
+fixture start with 1..16 entries, accepting all or rejecting one at
+each position at step 6. Observe availability and display boundaries
+and supply manual choices. Both sides open, cancel and retry, then
+decline. Whole-chain rejection and a full accepted chain bypass the
+menu. Across 600 offers and 1200 openings, the two predicate observers
+receive exactly the last accepted record in 30000 field and hand
+queries even with an unrelated list owner installed.
+
+Also observe the context sent to pc_zone_actions with the actual
+resolvers for all 77 permitted bindings. Check both players, modes
+8 and 10 with 17 owners and the signed slot boundary, and modes 7
+and 9 with the hand boundary. The 25608 contexts complement the
+3332 linked owner checks and 1270408 paired zone calls. Linux,
+Win64/Wine and the instrumented Linux fixture agree. This verdict
+covers dispatch and argument binding. It gives no credit to filter
+bodies, held cases, insertion overflow or peer handling.

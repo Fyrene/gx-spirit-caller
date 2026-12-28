@@ -7,7 +7,7 @@ def body(path, name):
     i=s.index('int '+name+'(')
     return s[i:s.index('\n}',i)+2]+'\n'
 
-def pair(source, flags):
+def pair(source, flags, image=None):
     with tempfile.TemporaryDirectory() as tmp:
         test=Path(tmp)/'pair.c'
         test.write_text(source)
@@ -16,7 +16,9 @@ def pair(source, flags):
             for unit in units: sp.run(cc+["-c","pc/"+unit+".c","-o",Path(tmp)/"unit.o"],check=True)
             exe=Path(tmp)/(target+'.exe')
             sp.run(cc+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
-            sp.run((['wine'] if target=='win64' else [])+[exe],check=True)
+            win=target=='win64'
+            args=[('Z:' if win else '')+str(Path(image).resolve())] if image else []
+            sp.run((['wine'] if win else [])+[exe]+args,cwd='build/solo' if image else None,check=True)
 
 units=['zone_context','zone_actions']
 def get(k):
@@ -58,6 +60,22 @@ def linked(rom):
     root=Path('../config/eur/arm9/overlays/ov002')
     symbols={int(a,16):n for n,a in re.findall(r'^(\w+) kind:function.*?addr:(0x[0-9a-f]+)',
                                                (root/'symbols.txt').read_text(),re.M)}
+    # All local requests using 022592b8 have immediate kinds. The sole
+    # kind-five request is the manual offer at chain response step 10.
+    sites=[int(line[5:15],16) for line in (root/'relocs.txt').read_text().splitlines()
+           if 'to:0x022592b8 ' in line and not 0x2246a50<=int(line[5:15],16)<0x2246e00]
+    assert sites==[0x21e3b88,0x22168c4,0x22389a8,0x2246814,0x225b098,0x2262e84,0x2265e78]
+    for addr,kind in zip(sites,[5,6,6,4,3,1,2],strict=True):
+        assert struct.unpack_from('<2I',data,addr-base-4)==(
+            0xe3a00000|kind,0xeb000000|(((0x22592b8-addr-8)//4)&0xffffff))
+    # Depth starts at zero. Acceptance increments it. Rejection decrements
+    # the count instead. A smaller depth returns to processing at step 1.
+    for addr,words in [(0x21e3e6c,(0xe3a00000,0xe5810484,0xe5810488)),
+                       (0x21e4478,(0xe5901484,0xe2811001,0xe5801484)),
+                       (0x21e464c,(0xe5980480,0xe2500001,0xe5880480)),
+                       (0x21e46e4,(0xe5912484,0xe5910480,0xe1520000,0xb3a00001,0xb581059c)),
+                       (0x21e480c,(0xe3580010,0xaa0000c5))]:
+        assert struct.unpack_from(f'<{len(words)}I',data,addr-base)==words
     refs=set()
     for pos,dst in re.findall(r'from:(0x\w+) kind:load to:(0x\w+) module:overlay\(2\)',(root/'relocs.txt').read_text()):
         if struct.unpack_from('<I',data,int(pos,16)-base)[0]==int(dst,16):
@@ -82,4 +100,5 @@ def linked(rom):
     assert len(set(calls))==len(calls)==77
     src=Path(__file__).with_name('review_zone_link.inc').read_text()
     pair(src.replace('/* DECLARATIONS */','\n'.join(sorted(decl))).replace('/* CHECKS */','\n'.join(calls)),[])
+    pair(Path(__file__).with_name('review_zone_depth.inc').read_text(),[],rom)
 if len(sys.argv)>1:linked(sys.argv[1])
