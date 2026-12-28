@@ -99,7 +99,6 @@ overlay002	0x02297158	func_ov002_02297158	17	eur-arena	member	member
 overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
 overlay002	0x0229a19c	func_ov002_0229a19c	1	original	identifier	identifier
-overlay002	0x0229a414	func_ov002_0229a414	1	original	identifier	identifier
 overlay002	0x0229a7e8	func_ov002_0229a7e8	1	original	identifier	identifier
 overlay002	0x0229a98c	func_ov002_0229a98c	1	original	member	member
 overlay002	0x0229ade0	func_ov002_0229ade0	1	original	identifier	identifier
@@ -127,7 +126,6 @@ overlay002	0x022afcf0	func_ov002_022afcf0	1	original	member	member
 overlay002	0x022b1570	func_ov002_022b1570	2	parameters	type	identifier
 overlay002	0x022b2048	func_ov002_022b2048	1	original	type	identifier
 overlay002	0x022b26fc	func_ov002_022b26fc	2	parameters	member	member
-overlay002	0x022b5180	func_ov002_022b5180	20	script-root	identifier	identifier
 overlay002	0x022b5590	func_ov002_022b5590	1	original	type	identifier
 overlay002	0x022b595c	func_ov002_022b595c	2	parameters	type	identifier
 overlay002	0x022b9350	func_ov002_022b9350	2	parameters+unused	conversion	conversion

@@ -3531,3 +3531,22 @@ Win64 Zig/Wine after isolating observer names from library symbols.
   through palette, zero remaining handles, lookup and Boolean assignment.
   Text, location, queue and close calls are observed at their boundaries,
   with the real script object lookup and private EUR format.
+
+### Solo focus display switches (focus-view)
+
+From native run python3 tests/review_focus_view.py with WINCC. Strict
+full focus units and the paired replay passed Linux GCC and Win64
+Zig/Wine. The observer macro was narrowed to call the real Script_Start.
+
+* 0229a414 and 022b5180 agree on 262,144 switches per target. The
+  linked storage maps 022d0f2c + c8 and 022d0fe4 + 16 to 022d0ff4.
+  Check the view word before callbacks, surrounding bytes, life HUD
+  and text ordering, script reuse, shared bit 2, sort and depth flags.
+* Redirect the eleven EUR register accesses to host_io. Sweep all
+  halfwords of DISP3DCNT, BG2CNT and BG3CNT with live and absent
+  handles. Compare all 8192 final bytes, viewport and matrix port
+  included. The graphics helpers are argument and order observers.
+* Scope is valid script ownership. The focus header at 020ce380 maps
+  to index 80. Opening and closing are observed, with real start flags
+  and player state verified. No claim for failed allocation, missing
+  scripts, intermediate hardware timing or rendered output.
