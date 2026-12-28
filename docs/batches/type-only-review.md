@@ -4414,3 +4414,21 @@ WINCC. Both passed on Linux and Win64/Wine.
   reference access. Use adjacent mask storage and a full-width destroy
   argument. These stops are not completed comparisons. The legal producer
   invariant connecting equip flags and a previous chain record is missing.
+
+### Raw archive boundaries (two open)
+
+tests/review_raw_files.py on Linux and Win64/Wine uses two contiguous
+32-byte entries in memory. All 4290 subranges and lock states give 2145
+matching reads (including joint failures), 1024 cross-entry successes only
+in EUR, 65 zero sizes accepted only by the EUR wrapper, and 1056 in-entry
+reads accepted by the port with no EUR lock. The DMA observer checks order
+and bounds, not hardware timing.
+
+For 16 opens run the original conversion, path parser and fast-open bodies
+with widened scratch pointers, zeroed temporary context and a command
+observer that recognizes one exact leaf and supplies its range. Simple
+relative and slash-rooted names agree on successful flags and position.
+The EUR parser alone handles the leading backslash and rom: variants here.
+A failed command 6 leaves the EUR context populated, while the port opens
+an indexed name without that command. No claim about physical media or
+other archive providers. Both cases remain open.
