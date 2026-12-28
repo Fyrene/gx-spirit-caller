@@ -5165,3 +5165,29 @@ all 48 IDs are held. Check individual ID reuse and a one-byte gap.
 Compare a guarded 1026-byte window at both ends of all 5176 FAT ranges
 with a separate file read, 10352 matches per target. The 7680 File_Read
 comparisons still pass. This does not resolve 02038984 retry behavior.
+
+### Retry a temporarily refused sector during capture (sector-retry)
+
+02038984 restarts the outer capture loop after a failed transfer.
+Keep the optional sleep, recheck readiness and retry at the same offset.
+01ff8000 can now distinguish missing backing from unavailable lock IDs
+through card_has_span. A permanent hole or an invalid host buffer still
+returns an error. Without capture a failed read returns the completed
+length. Use remaining lengths to avoid overflowing the end test.
+
+Rebuild card.c and io_clock.c on both targets. Run tests/review_service.py,
+tests/review_raw_files.py, tests/review_read_services.py and
+tests/review_copy_indices.py from native with WINCC and the EUR image for
+the last two. Linux and Win64/Wine agree.
+
+* All 33664 original trace pairs now match, including the 3682 former
+  retry differences. Inject one to three refusals at each of sixteen
+  offsets for both paths and every initial scanline. All 25248 capture
+  sequences resume. Compare 2104 more sequences with one to four busy
+  replies before a transfer and subsequent retries. Match sleeps,
+  transfer order, offsets, bytes and result. The busy input is supplied
+  to both versions. The actual 02037ab8 provider still differs in 48
+  separate probes and stays open.
+* Check a missing second sector and real image end guards. The 4290 raw
+  pairs, 10352 file boundaries, 7680 File_Read comparisons, 5022 deck
+  setups and 45 puzzle pairs still pass. No timing or scheduler claim.

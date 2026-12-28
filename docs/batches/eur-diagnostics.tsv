@@ -23,7 +23,6 @@ main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x02024630	func_02024630	2	parameters	type	identifier
 main	0x020379f8	func_020379f8	1	original	identifier	identifier
 main	0x02037ab8	func_02037ab8	2	parameters	prototype	prototype
-main	0x02038984	func_02038984	-	-	scope	scope
 overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order

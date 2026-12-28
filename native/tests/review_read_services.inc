@@ -9,6 +9,7 @@ extern int func_02088d7c(void);
 extern int OS_IsThreadAvailable(void);
 extern unsigned func_020931e8(void),OS_IsAlarmAvailable(void);
 extern int File_Read(void *,void *,int);
+extern int func_02038984(int *,void *,int,int);
 
 extern int func_01ff8000(int *,int,void *,int);
 static void check_spans(FILE *rom){
@@ -67,6 +68,12 @@ int main(int argc,char **argv){
         if(pass==1 && !stage)assert(func_020379f8(0));
         if(pass==2 && !stage)pc_effect_detach();
         assert(func_02088d7c()==(pass==1));
+        if(!stage){
+            int end=0x8000000-512;
+            unsigned char tail[513]={0};
+            int status=func_02038984(&end,tail,513,1);
+            assert(status==(pass==1?-1:0) && !tail[512]);
+        }
         if(stage==1 || stage==3)card_begin_batch();
         if(stage==2)card_submit();
         if(stage==4)card_finish_frame();

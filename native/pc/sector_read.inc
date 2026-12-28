@@ -1,4 +1,5 @@
-/* EUR 02038984. Stop on a failed archive read instead of retrying forever. */
+/* EUR 02038984. Only the capture branch retries a refused transfer. */
+#include "card.h"
 extern int func_01ff8000(int *pos, int offset, void *buf, int count);
 extern int func_02037ab8(void *p);
 extern int func_02088d7c(void);
@@ -8,7 +9,7 @@ int func_02038984(int *pos, void *buf, int len, int wait) {
     int lines;
     int chunk;
     int done = 0;
-    if (*pos == 0)
+    if (!pos || *pos == 0 || (!buf && len > 0))
         return -1;
     if (func_02088d7c() != 0) {
         while (done < len) {
@@ -20,10 +21,15 @@ int func_02038984(int *pos, void *buf, int len, int wait) {
                         lines += 0x107;
                     if (lines < 0)
                         break;
-                    if (done + chunk > len)
+                    if (chunk > len - done)
                         chunk = len - done;
-                    if (!func_01ff8000(pos, done, buf, chunk))
-                        return -1;
+                    if (!func_01ff8000(pos, done, buf, chunk)) {
+                        /* An absent span in a partial pack cannot become
+                         * readable by waiting for a free lock ID. */
+                        if (!card_has_span(*pos, done, chunk))
+                            return -1;
+                        break;
+                    }
                     done += chunk;
                     buf = (char *)buf + chunk;
                 }
@@ -42,7 +48,7 @@ int func_02038984(int *pos, void *buf, int len, int wait) {
                 count <<= 6;
                 count &= -512;
                 if (count != 0) {
-                    if (done + count > len)
+                    if (count > len - done)
                         count = len - done;
                     if (!func_01ff8000(pos, done, buf, count))
                         break;

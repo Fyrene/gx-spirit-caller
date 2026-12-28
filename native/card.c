@@ -238,25 +238,30 @@ static int packed_span(int64_t at,int len,unsigned char *dst) {
     return 1;
 }
 
+int card_has_span(int position,int offset,int len) {
+    int64_t at=(int64_t)position+offset;
+    if (len<0 || at<0 || at+len>0x8000000) return 0;
+#ifdef GX_DIRECT
+    if (eur_rom) return 1;
+#endif
+    return packed_span(at,len,NULL);
+}
+
 int func_01ff8000(int *pos,int offset,void *buf,int len) {
-    if (!pos || len<0 || (!buf && len)) return 0;
+    if (!pos || (!buf && len) || !card_has_span(*pos,offset,len)) return 0;
     int64_t at=(int64_t)*pos+offset;
-    if (at<0 || at+len>0x8000000) return 0;
     int id=take_card_id();
     if (id<0) return 0;
-    int ok=1;
+    card_sector_cost();
+    if (len) {
 #ifdef GX_DIRECT
-    if (eur_rom) {
-        card_sector_cost();
-        if (len) memcpy(buf,eur_rom+at,len);
-    } else
+        if (eur_rom) memcpy(buf,eur_rom+at,len);
+        else
 #endif
-    if (packed_span(at,len,NULL)) {
-        card_sector_cost();
         packed_span(at,len,buf);
-    } else ok=0;
+    }
     release_card_id(id);
-    return ok;
+    return 1;
 }
 #ifdef GX_DIRECT
 #define func_02038ad4 File_Read

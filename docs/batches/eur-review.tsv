@@ -1021,7 +1021,7 @@ func_0202d1d8	main	src/main/func_0202d1d8.c	native/pc/card_selection.c	other	nat
 func_020379f8	main	src/main/func_020379f8.c	native/pc/effect_audio.c	other	control	unproven	pending
 func_02037ab8	main	src/main/func_02037ab8.c	native/io_clock.c	other	calls	unproven	pending
 func_02037dc0	main	src/main/func_02037dc0.c	native/pc/sound.c	other	control	justified	voice-commands
-func_02038984	main	src/main/func_02038984.c	native/pc/sector_read.inc	other	possible-mmio	unproven	pending
+func_02038984	main	src/main/func_02038984.c	native/pc/sector_read.inc	other	possible-mmio	restored	sector-retry
 func_0207f138	main	src/main/func_0207f138.legacy_sp3.c	native/oam.c	other	control	restored	oam-reservations
 func_0207fce8	main	src/main/func_0207fce8.c	native/pc/cell_player.c	other	calls	justified	animation
 func_02088d7c	main	src/main/func_02088d7c.c	native/io_clock.c	other	expressions	restored	capture-active
