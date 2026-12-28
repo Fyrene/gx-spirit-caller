@@ -6387,3 +6387,34 @@ cleanup. All six paired scenarios agree on Linux, instrumented Linux
 fixture and Win64/Wine. This covers a settled equip placed from the
 grave. It does not rule out a pending equip with no predecessor.
 Leave ResolveCollectedPower open.
+
+### Magical Hats from target check through deck shuffle
+
+Run review_hats_flow.py with the EUR image and WINCC. Check the original
+trap row and card indices. Compare the EUR C resolver with an explicit
+14-bit residue against the PC dispatch, sharing the native list, summon
+scheduler and command handlers. Start with one target in battle phase.
+Use the AI list or the six ordered pairs from a reordered three-entry
+human menu. Extract the menu toggle and confirmation bodies, omitting
+drawing and closing. Remove a first pick after the second, check rank
+compaction and retry with the final pick. This is deselection within
+the menu, not cancellation of the whole effect.
+
+Check both placed indices before the slot shuffle, all three effects,
+the resulting slot identities, command 54 and both seed halves, the
+remaining deck and the ordered 8/9/11 payloads. Compare duel, selection,
+trigger, queue, events and the used list records at each resolver and
+placement step. Check upper bits before clearing only those bits in a
+comparison copy. No changes to the live reaction values.
+
+Across both sides and five target slots, sweep all 16384 residues for
+each choice mode from face-up attack. Use three residues for each
+additional case. Remove or replace the target, reduce the deck to one
+card, leave one eligible card in five, block the effect, or vary the
+four prior positions with and without 135d. Check 110 and 100 before
+shuffle on the short list. The seed check needs an unsigned shift of
+the signed duel field.
+
+Linux, instrumented Linux fixture and Win64/Wine agree on 1149610
+pairs. The resolver still hands different full words to the reaction
+queue. Keep the verdict open pending downstream coverage.
