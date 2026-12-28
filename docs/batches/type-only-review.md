@@ -6086,3 +6086,38 @@ review_chain_build.py and review_chain_reverse.py on both targets.
 2121728 build and 322304 reverse steps agree. The fixtures do not
 establish which combinations of saved participants, active slots and
 prior depth can occur in play. Keep both builder and insertion pending.
+
+### Save_DeleteAll on a checked solo device (backup)
+
+Keep the device adaptation. The earlier recovery note conflated a
+call to Save_DeleteAll with erasing the blocks. On failed read EUR
+Save_Read stores -1 before calling. Save_Exists then returns false.
+The EUR fallback resets RAM and returns success without a media
+write. PC refuses the failed load upstream. Do not introduce fallback
+or writes to damaged or read-only input.
+
+Run review_blank_trace.py from native with WINCC and the EUR image.
+Compare the original erase helpers and the complete native game_save
+unit on separate in-memory states. Use the linked reset on both sides
+and share the generated local guest bytes after checking size, game
+and CRC. Check the original recipe set/clear sequence with unsigned
+bit operations. Its 100 edits cancel on the blank bitmap. The EUR
+02008c10 helper is empty. For all 256 masks of populated blocks,
+compare slot, all 6924 player bytes and all 262144 device bytes,
+then check absence on rescan. Verify the EUR failed-read tail and
+255 refusals of all-damaged masks. A valid read-only mount retains
+both images. No real backup is opened.
+
+The PC title stops at either failed reset. Verify both call sites
+and compare the written prefix and untouched suffix at all 59 write
+failures and the flush failure. The first seven failures leave fewer
+attempted writes than the EUR block loop before its halt. Keeping
+the first-error stop avoids further writes after a device fault.
+Flush and exclusive creation are host requirements. This verdict
+covers the solo reset and these intentional device boundaries, not
+identical fault traces, guest generation or CARD timing.
+
+Linux and Win64/Wine agree, including the original recorder checks.
+Linux undefined-behavior traps also pass. Separately rerun
+review_title_cycle.py with the EUR image. Both targets match 30
+lifetimes and 15588 frames with simulated save calls.
