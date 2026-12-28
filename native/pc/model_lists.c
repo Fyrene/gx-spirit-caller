@@ -11,6 +11,8 @@ extern const signed char data_020b4908[256];
 static _Thread_local PcGeometrySink submit;
 void pc_bind_geometry(PcGeometrySink sink) { submit = sink; }
 void MI_SendGXCommand(unsigned dma, const void *data, unsigned bytes) {
+    if (!bytes)
+        return;
     if (!submit) {
         fputs("GX display list requires a bound geometry consumer\n", stderr);
         abort();
@@ -42,6 +44,9 @@ static unsigned next_word(const unsigned *words, unsigned at, unsigned count) {
  * the two matrices from their host-owned transform table. */
 void func_0200da18(Context *o, int idx) {
     if (!o)
+        return;
+    /* The EUR root can have no node. Avoid arithmetic on a null base. */
+    if (!idx && !o->model.f08)
         return;
     ModelNode *node = (ModelNode *)o->model.f08 + idx;
     int visible = node->visible;

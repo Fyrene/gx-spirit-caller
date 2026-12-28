@@ -163,7 +163,21 @@ static int constructors(void) {
     gObject3dState=old;
     return 0;
 }
+static unsigned calls;
+static void count_packet(unsigned dma, const void *data, unsigned bytes) {
+    (void)dma;
+    (void)data;
+    (void)bytes;
+    calls++;
+}
+#include "review_model_lists.inc"
 int main(void) {
+    pc_bind_geometry(count_packet);
+    MI_SendGXCommand(3, &calls, 0);
+    pc_bind_geometry(NULL);
+    CHECK(!calls);
+    MI_SendGXCommand(3,NULL,0);
+    CHECK(!fifo() && !model_lists());
     int before=duel_live_bytes(0);
     CHECK(!slots() && !constructors() && !masks() && !lights() && !palette());
     CHECK(duel_live_bytes(0)==before);

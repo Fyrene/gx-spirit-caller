@@ -13,7 +13,6 @@ main	0x02034844	Link_IsHost	1	original	prototype	prototype
 main	0x020349ec	Link_Receive	2	parameters	prototype	prototype
 main	0x02034888	Link_Send	2	parameters	prototype	prototype
 main	0x02022ee4	LoadQueue_Run	1	original	type	identifier
-main	0x01ff87c0	MI_SendGXCommand	2	parameters	type	identifier
 main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
 main	0x0202c4e8	MonsterPicture_LoadIndex	34	tables-images	target-or-count	equal
 main	0x0207f294	NNS_G2dGetNewOamManagerInstance	1	original	type	identifier
@@ -182,7 +181,6 @@ main	0x0200c874	func_0200c874	1	original	type	identifier
 main	0x0200cb50	func_0200cb50	1	original	type	identifier
 main	0x0200ce5c	func_0200ce5c	1	original	member	member
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
-main	0x0200da18	func_0200da18	2	parameters	type	identifier
 main	0x0200dd58	func_0200dd58	2	parameters	member	member
 main	0x02010eb8	func_02010eb8	1	original	member	member
 main	0x02010f84	func_02010f84	1	original	conversion	conversion
@@ -211,7 +209,6 @@ main	0x02037ab8	func_02037ab8	2	parameters	prototype	prototype
 main	0x02038984	func_02038984	-	-	scope	scope
 main	0x0207f138	func_0207f138	1	original	type	identifier
 main	0x02088d7c	func_02088d7c	1	original	identifier	identifier
-main	0x0208ea74	func_0208ea74	1	original	identifier	identifier
 main	0x020931e8	func_020931e8	1	original	identifier	identifier
 main	0x02094a20	func_02094a20	1	original	code-or-inline	code-or-inline
 main	0x020a9950	func_020a9950	2	parameters	pointer-width	pointer-width
