@@ -5220,3 +5220,23 @@ EUR image. Per platform the results are as follows.
 
 This evidence covers the mounted EUR image. The optional prepared
 pack has synthetic ordinal IDs. No scheduler timing equivalence is inferred.
+
+### GraphicsLoad_Run map-only transfers (still open)
+
+Run tests/review_plane_order.py with WINCC after rebuilding graphics.c,
+then review-banks and tests/review_staged_queue.py. Linux and Win64/Wine
+agree. Bind the real GraphicsLoad_WriteMap to the two-cell copy recorder
+with pointer-width addresses and unsigned left shifts. The BGDT type
+byte selects the division mode, while the separate format byte at +10
+controls wide records. Offset -1 skips the tile copy but still enters
+unsigned division. Palette -1 skips PALT but contributes the signed
+bank shift. Compare complete halfwords after the final narrowing.
+
+* All 65536 possible cells match for each combination of two depths
+  and enabled/disabled tile and palette offsets, 524288 per platform.
+  Inhibited tile bytes are intact. The original matrix now has 2512
+  matching outcomes including the 512 former stops. Retain the 2560
+  truncated-input guards, 6662 bank checks and 460512 queue calls.
+* Keep the row open. The 48 extended OBJ cases still target nonzero
+  8192-byte offsets beyond the visible OBJ bank on EUR. No assumption
+  that an out-of-bank transfer aliases slot zero is justified.

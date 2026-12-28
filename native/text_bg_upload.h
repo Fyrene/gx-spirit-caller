@@ -70,7 +70,7 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
         width>127 || height>127 || width*height*2!=word(bg+12) ||
         /* A tiles-only sheet need not fit a 32x32 screen. */
         (!queued && b->map>=0 && (b->x+right-left>32*columns || b->y+bottom-top>32*rows)) ||
-        b->tileOffset<0 || b->tileOffset%stride || bytes%stride ||
+        b->tileOffset< -1 || (b->tileOffset!=-1 && b->tileOffset%stride) || bytes%stride ||
         b->paletteOffset< -1 || (b->useExtendedPalette && !bg[8])) return 0;
     size_t start=pos+28+((width*height*2+3)&~3u);
     size_t limit=s?0x20000:0x80000;
@@ -93,7 +93,7 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
     /* A sign-extended negative slot selects a bank already in VRAM.
      * Still validate every referenced map index below. */
     unsigned paletteLimit=b->useExtendedPalette?8192u:512u;
-    if (start>n || bytes>n-start || tiles+b->tileOffset+bytes>limit ||
+    if (start>n || bytes>n-start || (b->tileOffset!=-1 && tiles+b->tileOffset+bytes>limit) ||
         (b->map>=0 && !output && (map+2048*columns*rows>addressSpace || map+first+2048>addressSpace)) ||
         paletteBytes>pos-28 || (b->paletteOffset>=0 && b->extendedSlot<4 &&
         (pal>paletteLimit || paletteBytes>paletteLimit-pal))) return 0;
@@ -115,16 +115,20 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
         if (map+2*(origin+32*(height-1)+width)>addressSpace) return 0;
     }
     if (b->map>=0) {
+        /* WriteMap still adds the disabled offsets. The tile division
+         * is unsigned and the palette shift is arithmetic. Narrow the
+         * sum only once, when writing the complete 16-bit cell. */
         unsigned bank=pal/(bg[8]?512:32);
+        unsigned bias=base+(b->paletteOffset==-1?0xf000u:bank<<12);
         for (unsigned y=top;y<bottom;y++) {
             for (unsigned x=left;x<right;x++) {
                 unsigned cell=half(bg+28+2*(y*width+x));
-                if ((cell&1023)+base>1023 || (cell>>12)+bank>15) return 0;
+                if ((b->tileOffset!=-1 && (cell&1023)+base>1023) || (cell>>12)+bank>15) return 0;
             }
         }
         for (unsigned y=top;y<bottom;y++) {
             for (unsigned x=left;x<right;x++) {
-                u16 cell=half(bg+28+2*(y*width+x))+base+(bank<<12);
+                u16 cell=half(bg+28+2*(y*width+x))+bias;
                 unsigned dx=b->x+x-left,dy=b->y+y-top;
                 unsigned block=(dy/32)*columns+dx/32;
                 unsigned dst=(block ? block*1024 : first/2)+(dy%32)*32+dx%32;
@@ -136,7 +140,7 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
             }
         }
     }
-    if (!b->keepTiles) memcpy(mem+tiles+b->tileOffset,p+start,bytes);
+    if (b->tileOffset!=-1 && !b->keepTiles) memcpy(mem+tiles+b->tileOffset,p+start,bytes);
     /* The SDK sign-extends the three-bit slot before testing it. */
     if (b->paletteOffset>=0 && b->extendedSlot<4) {
         u8 *palette=b->useExtendedPalette?ext_slot(s,b->extendedSlot):host_palette+s*1024;
