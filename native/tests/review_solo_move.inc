@@ -68,14 +68,17 @@ int main(void) {
         assert(!memcmp(&expected,&trace,sizeof trace) && !memcmp(&a,&b,sizeof a));
         n++;
     }
-    /* Independent cursors. Observe the EUR request before its invalid lookup. */
+    /* Independent cursors. EUR lookup at -1 is now an internal read on PC. */
     static ListPage stale,port;
     stale.mode=PAGE_DECK_EDIT; stale.list=LIST_RELATED;
     stale.views[LIST_RELATED].count=1;
     port=stale; trace.n=0;
     assert(eur_move(&stale,LIST_TRUNK,LIST_DECK)==1);
     assert(trace.n==15 && trace.v[5]==2 && trace.v[7]==-1);
+    Trace expected=trace;
     trace.n=0;
-    assert(!Ov006_MoveSelectedCard(&port,LIST_TRUNK,LIST_DECK) && trace.n==5);
+    assert(Ov006_MoveSelectedCard(&port,LIST_TRUNK,LIST_DECK)==1 && trace.n==10);
+    assert(!memcmp(trace.v,expected.v,5*sizeof(int)));
+    assert(!memcmp(trace.v+5,expected.v+10,5*sizeof(int)) && !memcmp(&port,&stale,sizeof port));
     printf("%d solo move pairs\n",n);
 }

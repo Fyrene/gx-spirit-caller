@@ -2,6 +2,26 @@
 
 #define MAX_COPIES 3                            /* of one card in the deck, side and fusion deck */
 
+/* A filtered copy drag can leave the source cursor at -1 while the
+ * displayed cursor is valid. EUR 021b6dac then reads the amount in
+ * the last entry of the preceding array, still inside CardStore. */
+static int preceding_amount(CardStore *store, int list, int copies) {
+    switch (list) {
+    case LIST_TRUNK:
+        return store->trunkFiltered[TRUNK_SIZE - 1].amount;
+    case LIST_DECK:
+        return (copies ? store->deckShown : store->deckFiltered)[LIST_SIZE - 1].amount;
+    case LIST_SIDE:
+        return (copies ? store->sideShown : store->sideFiltered)[LIST_SIZE - 1].amount;
+    case LIST_FUSION:
+        return (copies ? store->fusionShown : store->fusionFiltered)[LIST_SIZE - 1].amount;
+    case LIST_RELATED:
+        return (copies ? store->relatedShown : store->relatedFiltered)[RELATED_SIZE - 1].amount;
+    default:
+        return 0;
+    }
+}
+
 /* Returns 1 if one copy moved. Outside the trade list, a fusion card sent to the deck or side
  * deck, or any other card sent to the fusion deck, returns 0 without a dialog. */
 int Ov006_MoveSelectedCard(ListPage *page, int to, int from) {
@@ -124,7 +144,7 @@ int Ov006_MoveSelectedCard(ListPage *page, int to, int from) {
         }
     }
     index = Ov006_GetSelectedIndex(page, from);
-    if (index < 0) return 0;
+    if (index < -1) return 0;
     view = &page->views[from];
     rows = from == LIST_RELATED ? RELATED_ROWS : LIST_ROWS;
     if (view->scrolls && view->first >= view->rows - rows) {
@@ -133,7 +153,8 @@ int Ov006_MoveSelectedCard(ListPage *page, int to, int from) {
         atEnd = 0;
     }
     count = view->count;
-    amount = Ov006_GetShownAmount(store, page->list, index, view->pictures);
+    amount = index == -1 ? preceding_amount(store, page->list, view->pictures)
+                         : Ov006_GetShownAmount(store, page->list, index, view->pictures);
     Ov006_MoveAndShowCards(store, to, from, card, 1);
     if (amount == 1 && count > 1 && (from != LIST_TRUNK || page->mode == PAGE_DECK_TUNE)) {
         if (view->pictures) {

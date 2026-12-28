@@ -5538,3 +5538,23 @@ for assigned counts. For other areas the ARM model checks all list and
 tag bytes including the last saturated write and the saved count. Values
 16..31 are extra packed-field probes for manual opening and count only.
 Linux, Win64 under Wine and the UBSan host harness agree.
+
+### Filtered copy and related cursors (filtered-copy)
+
+The second cursor can return -1 while the displayed one is valid.
+Ov006_GetShownAmount at 021b6dac takes the displayed list base using
+the source picture flag and loads byte 2 after adding four times the
+index. For -1 that byte belongs to the last entry of the preceding
+array in CardStore. Read the corresponding named member directly,
+without forming an out-of-range pointer. Preserve the first cursor
+check and the move even when the stale source view has zero rows.
+
+From native run tests/review_copy_drag.py with WINCC and the EUR image.
+The test checks the ARM function, models its byte load within CardStore,
+compares all 256 amounts for the ten list and picture combinations,
+and checks 512 stale related-page cursor adjustments including scrolling
+when the byte is one. The 128 filtered drags and 128 controls use real
+movement and compare the entire store and page in edit and tune modes.
+Linux, Win64/Wine and the instrumented Linux fixture agree. The solo
+move section of tests/review_solo_ui.py also passes 518400 pairs and
+the independent empty-source case on both targets. No trade exercised.
