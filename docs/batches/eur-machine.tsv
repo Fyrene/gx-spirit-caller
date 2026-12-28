@@ -511,7 +511,7 @@ overlay009	0x021ad32c	Ov009_InitPassword	compile/compile	original
 overlay009	0x021ad1bc	Ov009_IsCardAvailable	compile/compile	original
 overlay009	0x021aacc4	Ov009_LayOutDialog	compile/compile	original
 overlay009	0x021ad6bc	Ov009_RunPassword	relocations/relocations	original
-overlay010	0x021b3ea0	Ov010_FadeOut	compile/compile	original
+overlay010	0x021b3ea0	Ov010_FadeOut	equal/equal	lesson-registers
 overlay010	0x021b7d60	Ov010_FadePuzzlesIn	equal/equal	shared-ui
 overlay010	0x021b8514	Ov010_FadePuzzlesOut	equal/equal	shared-ui
 overlay010	0x021b5c3c	Ov010_FadeTutorialIn	equal/equal	shared-ui
@@ -522,7 +522,7 @@ overlay010	0x021b65e4	Ov010_FinishTutorial	compile/compile	original
 overlay010	0x021b4194	Ov010_GetTutorialTextSize	relocations/relocations	original
 overlay010	0x021b72c0	Ov010_InitPuzzles	compile/compile	original
 overlay010	0x021b534c	Ov010_InitTutorial	compile/compile	original
-overlay010	0x021b3c58	Ov010_LoadGraphics	compile/compile	original
+overlay010	0x021b3c58	Ov010_LoadGraphics	equal/equal	shared-ui
 overlay010	0x021b799c	Ov010_LoadPuzzleGraphics	compile/compile	original
 overlay010	0x021b5898	Ov010_LoadTutorialGraphics	compile/compile	original
 overlay010	0x021b4144	Ov010_MakeTutorialPath	compile/compile	original
@@ -537,11 +537,11 @@ overlay010	0x021b3a1c	Ov010_StartScene	compile/compile	original
 overlay010	0x021b6868	Ov010_TogglePuzzleBranch	equal/equal	shared-ui
 overlay010	0x021b4090	Ov010_ToggleTutorialBranch	equal/equal	shared-ui
 overlay010	0x021b2e44	Ov010_UnpackCardPicture	compile/compile	original
-overlay010	0x021b6c4c	Ov010_UpdatePuzzleList	compile/compile	original
+overlay010	0x021b6c4c	Ov010_UpdatePuzzleList	equal/equal	shared-ui
 overlay010	0x021b7eac	Ov010_UpdatePuzzles	compile/compile	original
 overlay010	0x021b7104	Ov010_UpdateStartButton	equal/equal	shared-ui
 overlay010	0x021b5d88	Ov010_UpdateTutorial	compile/compile	original
-overlay010	0x021b4884	Ov010_UpdateTutorialList	compile/compile	original
+overlay010	0x021b4884	Ov010_UpdateTutorialList	equal/equal	shared-ui
 overlay010	0x021b4d58	Ov010_UpdateTutorialPage	instructions/instructions	shared-ui
 overlay011	0x021cc5c4	Ov011_AddBarSprites	equal/equal	sprite-owner
 overlay011	0x021cc424	Ov011_AddButtonSprites	equal/equal	sprite-owner

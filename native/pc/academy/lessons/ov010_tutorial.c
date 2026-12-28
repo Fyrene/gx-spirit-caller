@@ -383,7 +383,7 @@ int Ov010_OnTutorialScrolled(void) {
 }
 
 static inline int hasBit(u32 *bits, int id) {
-    return (bits[id >> 5] & (1 << (id & 31))) ? 1 : 0;
+    return (bits[id >> 5] & (1U << (id & 31))) ? 1 : 0;
 }
 
 /* What the list shows for an item: its text, "NEW" until the player has read it, and an arrow when

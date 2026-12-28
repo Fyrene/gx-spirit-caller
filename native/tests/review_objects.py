@@ -640,6 +640,7 @@ def main():
     mode.add_argument('--capacities',type=Path)
     mode.add_argument('--names',action='store_true')
     mode.add_argument('--ui',action='store_true')
+    mode.add_argument('--lesson-ui',type=Path)
     mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
     mode.add_argument('--selection',action='store_true')
@@ -689,6 +690,9 @@ def main():
             prior_dispatch={r['name'] for r in csv.DictReader(stream,delimiter='\t')
                          if r['rule'].startswith('combined-' if args.combined else 'dispatch-')}
     batch_rules=Batch(args,addr)
+    if args.lesson_ui:
+        import review_lesson_ui
+        shared=review_lesson_ui.approved(flags,TARGETS,args.lesson_ui)
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -726,6 +730,8 @@ def main():
                         dead[prior['name']] = folder, prior['variant']
         rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
+    if args.lesson_ui:
+        rows=[r for r in rows if r['module']=='overlay010' and r['name'] in review_lesson_ui.NAMES]
     if args.refresh_mail:
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior={r['name'] for r in csv.DictReader(stream,delimiter='\t')
@@ -826,6 +832,11 @@ def main():
                     continue
             elif args.scene_ports:
                 body,variant=review_scene_ports.rewrite(module,body)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.lesson_ui:
+                body,variant=review_lesson_ui.rewrite(name,body,shared)
                 if variant=='original':
                     row.extend(['no-rule']*2)
                     continue

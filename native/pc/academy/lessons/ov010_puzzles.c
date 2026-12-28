@@ -962,7 +962,7 @@ int Ov010_FadePuzzlesOut(void) {
 }
 
 static inline int hasBit(u32 *bits, int id) {
-    return (bits[id >> 5] & (1 << (id & 31))) ? 1 : 0;
+    return (bits[id >> 5] & (1U << (id & 31))) ? 1 : 0;
 }
 
 /* Marks the difficulties whose puzzles are all solved, and frees what the scene loaded. */
