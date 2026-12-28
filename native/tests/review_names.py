@@ -1,45 +1,51 @@
-"""Check the transfer sites, EUR keyboard pages and isolated backup records."""
+"""EUR 021ae430: typed text, bounded decimal or a low dialog ID."""
 from pathlib import Path
 import re
-import struct
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from prepare import read_file
-from overlay_data import overlay
 
-rom=Path(sys.argv[1]).read_bytes()
-base,data=overlay(rom,6)
-original=Path('../src/overlay006/ov006_deck_edit.c').read_text()
-native=Path('pc/deck/ov006_deck_edit.c').read_text()
-for which,owner,call,ptr in [
-    ('OpenDeck','deck',0x021b2a14,0x021b2a44),
-    ('CloseDeck','deck',0x021b2a9c,0x021b2af4),
-    ('OpenRecipe','recipe',0x021b2b90,0x021b2bc0),
-    ('CloseRecipe','recipe',0x021b2c1c,0x021b2c88)]:
-    assert struct.unpack_from('<I',data,call-base)[0]==0xeb000000 | (((0x020a978c-call-8)//4)&0xffffff)
-    assert struct.unpack_from('<I',data,ptr-base)[0]==0x021cf158
-    signature='int Ov006_'+which+'NameEntry(void) {'
-    def body(unit):
-        assert unit.count(signature)==1
-        return unit.split(signature)[1].split('\n}')[0]
-    dst,src='gOv006_TypedName',owner+'->name'
-    if which.startswith('Close'):
-        dst,src=src,dst
-    old=f'sprintf({dst}, {src});'
-    new=f'copy_name({dst}, sizeof {dst}, {src}, sizeof {src});'
-    assert body(original).count(old)==1
-    assert body(original).replace(old,new)==body(native),which
-for lang in 'EGFIS':
-    idx,txt=(read_file(rom,'bin/GAME_'+key+'_'+lang+'.bin',ignore_case=True) for key in ('Indx','Text'))
-    start,end=struct.unpack_from('<II',idx,0xf9*4)
-    assert txt[start:end].split(b'\0')[0].index(b'%')==6
-left,right=[Path(name).read_bytes() for name in sys.argv[2:4]]
-assert left==right and len(left)==0x40000
-assert struct.unpack_from('<I',left,0x10000)[0]==0x59475243
-record=left[0x10008:0x1012c]
-assert record[:26]==bytes([3])+b'B'*24+b'\0' and record[27]==0xa5
-assert struct.unpack_from('<3I',record,28)==(40,2,3)
-assert struct.unpack_from('<H',record,40+78)[0]==4507
-assert struct.unpack_from('<H',record,290)[0]==0x1234
-assert left[0x10200:0x10400]==b'\xff'*512
-print('4 EUR name sites, 5 symbol pages and identical 256 KiB test backups')
+
+def ids():
+    source=Path('../src/overlay002/func_ov002_021f4260.c').read_text()
+    results=re.findall(r'\breturn\s+([^;]+);',source)
+    assert results and all(re.fullmatch('0x[0-9a-f]+',v) and 0<int(v,16)<0x20000 for v in results)
+    cards=re.findall(r'case (0x\w+):',source)
+    probe=Path('tests/review_providers.c').read_text().split('static const int cards[]={')[1].split('};')[0]
+    assert len(cards)==36 and re.findall(r'0x\w+',probe)==cards
+    assert max(map(int,re.findall(r'case (\d+):',source)))<=6
+
+
+def rewrite(body,contract):
+    if 'func_ov002_021ae430(' not in body:
+        return body,'original'
+    numeric='func_ov002_0229cf10(buf, (const char *)0x130, data_ov002_022d0e6c.value);'
+    decimal=('char buf[0x100];' in body and numeric in body and
+             body.split(numeric)[1].lstrip().startswith('func_ov002_021ae430(self->bit, buf);'))
+    def lower(m):
+        player,value=m.groups()
+        value=re.sub(r'^\(const char \*\)','',value.strip())
+        if re.fullmatch(r'func_ov002_021f4260\((?:b, c|p->value,\s*data_ov002_022cf16c\.replyValues\[0\]|'
+                        r'p->value, \*\(u16 \*\)\(\(char \*\)data_ov002_022d0e6c \+ 0xb0\))\)',value):
+            value='DialogText_Get('+value+')'
+        elif value not in ('Card_GetName(c)','Card_GetName(data_ov002_022cf16c.replyValues[0])',
+                            'Card_GetAttributeName(data_ov002_022cf16c.replyValues[1])'):
+            if not (decimal and value=='buf' and player=='self->bit'):
+                return m[0]
+        return 'pc_request_name('+player+', '+value+');'
+    new=re.sub(r'\bfunc_ov002_021ae430\((a|self->(?:side|bit|f2\.bit0)|p->player),([^;{}]+)\);',lower,body)
+    if new==body or 'func_ov002_021ae430(' in new:
+        return body,'original'
+    if decimal:
+        new=new.replace(numeric,'pc_request_number(buf, DialogText_Get(0x130), data_ov002_022d0e6c.value);')
+    if len(re.findall(r'\bslot\b',new))==1:
+        new=new.replace('struct Slot *slot;','')
+    return new,'prompt-name-'+contract
+
+
+if __name__=='__main__':
+    ids()
+    for expr in ('Card_GetName(c)','func_ov002_021f4260(b, c)'):
+        body='func_ov002_021ae430(a, '+expr+');'
+        assert rewrite(body,'original')[1]!='original'
+        for bad in [body.replace('a,','i++,',1),body.replace('c)','c++)'),body.replace(expr,'buf'),
+                    body.replace(expr,'0x20000'),body.replace(expr,'(int)'+expr)]:
+            assert rewrite(bad,'original')[1]=='original'
+    print('36 EUR cases and 10 negative controls')

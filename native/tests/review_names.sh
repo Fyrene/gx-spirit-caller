@@ -14,4 +14,4 @@ cd build/solo
 wine "$root/build/direct/win64/review-names.exe" "Z:$rom" "Z:$dir/win.bin"
 cmp "$dir/host.bin" "$dir/win.bin"
 cd "$root"
-python3 -B tests/review_names.py "$rom" "$dir/host.bin" "$dir/win.bin"
+python3 -B tests/review_deck_names.py "$rom" "$dir/host.bin" "$dir/win.bin"
