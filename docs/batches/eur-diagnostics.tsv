@@ -66,7 +66,6 @@ overlay002	0x022699a4	func_ov002_022699a4	1	original	member	member
 overlay002	0x02269ba0	func_ov002_02269ba0	17	eur-arena	identifier	identifier
 overlay002	0x0226a928	func_ov002_0226a928	1	original	identifier	identifier
 overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
-overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
 overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier
 overlay002	0x0228fa1c	func_ov002_0228fa1c	17	eur-arena	storage	storage
 overlay002	0x0229ade0	func_ov002_0229ade0	1	original	identifier	identifier

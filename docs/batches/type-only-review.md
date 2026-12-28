@@ -4177,3 +4177,23 @@ availability filters, cancellation, reentry and responder exchange.
 The EUR side token is numeric and the queue views share native storage.
 Only steps 0,1,2,5,10,11,30,50 are exercised. Steps 20 and 21 are
 excluded from both fixtures. Keep the whole mixed function pending.
+
+
+### LV successor search
+
+Run review_level_search.py from native with the EUR image, ARM objdump
+and WINCC. Strict full native unit and 655,360 paired searches per
+target under Linux and Win64/Wine for 0228dbe4, every 13-bit ID, both
+players, all five monster slots and eight hand/deck fixtures.
+
+Only 1823 and 1906 are LV monsters returning no successors. At 0228dc18
+BL sets LR to 0228dc1c. Card_IsLvMonster saves {r3,lr}, leaving this
+word at caller SP-4. The family lookup performs no stores. 0202f620
+reserves eight bytes but stores only through its non-null output at
+caller SP and above. The EUR load at 0228dc38 therefore reads 0228dc1c
+when count is zero. Hand lookup saves LR at that same offset, leaving
+0228dc4c for the deck lookup at 0228dc58. Pin the ARM instructions and
+use a three-word backing array to model both reads without invalid C
+indexing. Both searches pass the full key to Card_HasSameName. All
+16,384 comparisons including name aliases fail. These extra searches
+only read state, so the native zero-count return preserves the result.
