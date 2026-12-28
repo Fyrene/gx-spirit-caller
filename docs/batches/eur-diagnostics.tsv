@@ -12,7 +12,6 @@ main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
-overlay000	0x021acaac	Ov000_FreePortrait	1	original	pointer-width	pointer-width
 overlay000	0x021b1200	Ov000_InitScripts	1	original	identifier	identifier
 overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
 overlay000	0x021ac578	Ov000_UpdateButton	1	original	sign	sign
@@ -69,7 +68,6 @@ main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
-main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x02023274	func_02023274	1	original	type	identifier
 main	0x0202359c	func_0202359c	2	parameters	type	identifier

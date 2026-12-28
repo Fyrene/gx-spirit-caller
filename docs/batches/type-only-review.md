@@ -3197,3 +3197,18 @@ through its native providers for all 16 spirit choices, French text, checking
 and Wine. Initial fixture lacked display_regs.h and faulted at a DS register
 write. Using the same two platform includes as the closet units fixed the
 fixture. No production change. This comparison covers BG2, not text pixels.
+
+### Release of deferred palette and archive owners
+
+review_ownership_views.py verifies the original release order and the native
+model prefix and union aliases, then accounts for each extra retain in
+card_model.c. Four object comparisons matched and four controls failed.
+review_archive_refs.c and review_cancellation.c link together with libgxpc.a.
+Across all 64 choices of three retained owners or null for each archive slot,
+including aliases, caller-owned bytes remained live and returned to baseline
+after the last release. Both targets also passed 570 cancellations before
+palette upload, replacement before upload and repeated release. The other
+portrait remained pending and its final palette agreed byte for byte.
+This explicitly tests the extra cancellation behavior. review-portraits
+verified 570 normal uploads against private data. review-materials passed
+including 96 constructors and 32 matrix slots.

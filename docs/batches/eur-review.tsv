@@ -213,7 +213,7 @@ Ov000_DrawText	overlay000	src/overlay000/Ov000_DrawText.c	native/pc/Ov000_DrawTe
 Ov000_FadeIn	overlay000	src/overlay000/Ov000_FadeIn.c	native/pc/Ov000_FadeIn.c	reviewed	native-adapter	justified	display
 Ov000_FadeOut	overlay000	src/overlay000/Ov000_FadeOut.c	native/pc/Ov000_FadeOut.c	reviewed	native-adapter	justified	display
 Ov000_FillInNames	overlay000	src/overlay000/Ov000_FillInNames.c	native/pc/Ov000_FillInNames.c	reviewed	layout-or-index	justified	enum-guards
-Ov000_FreePortrait	overlay000	src/overlay000/Ov000_FreePortrait.c	native/pc/Ov000_FreePortrait.c	unproven	control	unproven	pending
+Ov000_FreePortrait	overlay000	src/overlay000/Ov000_FreePortrait.c	native/pc/Ov000_FreePortrait.c	unproven	control	justified	owner-release
 Ov000_FreeWindow	overlay000	src/overlay000/Ov000_FreeWindow.c	native/pc/Ov000_FreeWindow.c	reviewed	control	justified	story-banks
 Ov000_GetLabelTiles	overlay000	src/overlay000/Ov000_GetLabelTiles.c	native/pc/Ov000_GetLabelTiles.c	unproven	possible-mmio	justified	tile-addresses
 Ov000_InitCamera	overlay000	src/overlay000/Ov000_InitCamera.c	native/pc/Ov000_InitCamera.c	other	native-adapter	justified	rotation-table
@@ -864,7 +864,7 @@ func_02005188	main	src/main/func_02005188.c	native/pc/glyph.c	other	layout-or-in
 func_020051cc	main	src/main/func_020051cc.c	native/pc/glyph.c	other	layout-or-index	justified	glyphs
 func_02005210	main	src/main/func_02005210.legacy_sp3.c	native/pc/glyph.c	other	expressions	justified	glyphs
 func_020092c8	main	src/main/func_020092c8.c	native/pc/deck/page_storage.c	other	control	justified	enum-guards
-func_0200ade8	main	src/main/func_0200ade8.c	native/pc/model_instance.c	unproven	control	unproven	pending
+func_0200ade8	main	src/main/func_0200ade8.c	native/pc/model_instance.c	unproven	control	justified	owner-release
 func_0200af24	main	src/main/func_0200af24.c	native/pc/animation_loader.c	unproven	control	justified	track-memory
 func_0200afc8	main	src/main/func_0200afc8.c	native/pc/animation_loader.c	unproven	control	justified	track-memory
 func_0200b06c	main	src/main/func_0200b06c.c	native/pc/animation_loader.c	unproven	control	justified	track-memory
