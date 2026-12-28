@@ -3020,3 +3020,25 @@ reference targets. Invalid selectors and exhausted pools remain explicit stops.
 No claim for malformed data, older packs or all rendered trajectories.
 review-script, review-script-state, review-script-pools and review-rotations
 passed on both targets including 96 pool lifetimes and 816 reused slots.
+
+### Tutorial picture bounds (lesson-pages)
+
+tests/review_pages.py build/NEW checks the six shared overlay 10/15 providers
+and the two bounded copies inserted into the EUR context. All four native object
+comparisons identical, all four early-stop controls rejected. tests/review_pages.c
+uses the tutorial unit directly for access to private types. Build like review-lesson_scene
+with -iquote pc/academy/lessons -iquote pc/list -include game/ov005_local.h
+-include pc/display_regs.h, run in build/solo with the EUR ROM.
+
+On each ABI 1236 real pages across six language settings, 1037 shorter than
+32 rows. Limit the initial copy to the allocated rows. The remaining map entries
+point to blank tile 0. Check all 26 columns and all 32 map rows. Across 104674
+single-pixel updates in both directions compare the scroll register to the previous
+offset and the resident rows to the actual tiles. The original inclusive prefetch
+can read beyond the final row in 53 cases, 18 with a wrapping picture. No wrapped
+page displays that row, even at maximum scroll. Short pages have blank map cells
+for the bottom margin. The visible span is at most 20 rows and a 12-pixel step
+adds at most two, below the 32-row ring capacity. This establishes the host bounds
+guards on valid content, not equivalence to bytes outside the EUR allocation.
+No frame-level parity claim. review-lesson-scene passed both platforms with
+12 cycles, 480 fade steps and 46 puzzle masks.
