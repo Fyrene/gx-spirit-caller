@@ -1,3 +1,4 @@
+#include "duel_trigger.h"
 #include "records.h"
 #include "request/request.h"
 #include "links/slot_selection.h"
@@ -101,9 +102,9 @@ extern int func_ov002_02272e84(void),func_ov002_0227309c(void),func_ov002_022737
 extern int func_ov002_02273ca4(void),func_ov002_02273d74(void);
 extern char *Card_GetTypeName(int);
 extern unsigned Card_GetType(int),Card_GetAttribute(int);
-static int check_tiles(const char *text) {
+static int tiles_mode(const char *text,int mode) {
     PcMenu *m=pc_menu_state();
-    CHECK(m->active && m->mode==0 && !m->bits);
+    CHECK(m->active && m->mode==mode && !m->bits);
     unsigned char tiles[0x7500];
     unsigned char *base=G2S_GetBG2CharPtr();
     memcpy(tiles,base+64,sizeof tiles);
@@ -111,6 +112,63 @@ static int check_tiles(const char *text) {
     memset(base+64,0x55,sizeof tiles);
     func_ov002_022a0e60(m,(uintptr_t)text);
     CHECK(m->row==row && !memcmp(tiles,base+64,sizeof tiles));
+    return 0;
+}
+static int check_tiles(const char *text) { return tiles_mode(text,0); }
+extern void func_ov002_0223e21c(PcTrigger *,PcTrigger *);
+extern int func_ov002_022651c4(void);
+_Static_assert(offsetof(PcTrigger,target_slots[2])==12,"EUR message mode");
+static int effect_questions(void){
+    static const int key[]={0x13e9,0x1475,0x13b0,0x14cd,0x14ce,0x1402,0x143b,0x14fc,0x17f6,0x1298,0x1298};
+    static const int fmt[]={0x45,0x97,0x98,0x98,0x98,0x99,0x99,0x127,0x127,0x8b,0x119};
+    static const int arg[]={0x13ea,0xfbc,7,3,1,0x13c7,0x1439,0x1414,0xff8};
+    PcMenu *m=pc_menu_state();
+    Ov002Duel *d=&data_ov002_022cf16c;
+    char tmp[768],out[1024];
+    for(int p=0;p<2;p++) for(int rev=0;rev<2;rev++) for(int k=0;k<11;k++){
+        PcTrigger t={.id=key[k],.side=p,.flag14=rev};
+        t.target_slots[2]=k==9?2:1;
+        CHECK(t.location==(p|(rev<<14)));
+        const char *f=DialogText_Get(fmt[k]);
+        CHECK(f && strlen(f)<256);
+        if(k<9){
+            const char *v=k>=2 && k<=4?Card_GetTypeName(arg[k]):Card_GetName(arg[k]);
+            CHECK(strlen(f)+strlen(v)<256);
+            expand(tmp,f,'s',v);
+            if(k==1){
+                CHECK(strlen(tmp)+strlen(Card_GetTypeName(0x13))<256);
+                expand(out,tmp,'s',Card_GetTypeName(0x13));
+                f=out;
+            }else f=tmp;
+        }
+        *m=(PcMenu){0};
+        data_ov002_022cd744[p^rev]=1;
+        data_ov002_022cd744[1^(p^rev)]=0;
+        func_ov002_0223e21c(&t,NULL);
+        CHECK(!m->active);
+        data_ov002_022cd744[p^rev]=0;
+        func_ov002_0223e21c(&t,NULL);
+        CHECK(!check_tiles(f));
+    }
+    for(int p=0;p<2;p++) for(int cpu=0;cpu<2;cpu++) for(int hand=0;hand<=1;hand++){
+        memset(d,0,sizeof *d);
+        *m=(PcMenu){0};
+        d->turnPlayer=p;
+        d->stepState=3;
+        d->scanIndex=9;
+        d->unk1d24=1;
+        d->players[p].slots[9].card.id=0x150e;
+        d->players[p].slots[9].active=1;
+        d->players[p].handCount=hand;
+        data_ov002_022cd744[p]=cpu;
+        CHECK(!func_ov002_022651c4() && d->unk1d24==2);
+        if(hand && !cpu){
+            CHECK(strlen(DialogText_Get(0xee))+strlen(Card_GetName(0x150e))<256);
+            expand(out,DialogText_Get(0xee),'s',Card_GetName(0x150e));
+            CHECK(!tiles_mode(out,1));
+        }else CHECK(!m->active && d->dialogResult==hand);
+    }
+    data_ov002_022cd744[0]=data_ov002_022cd744[1]=0;
     return 0;
 }
 static int prompt(int side,const char *name) {
@@ -316,11 +374,12 @@ int main(int argc,char **argv) {
             pc_request_number(out,fmt,i==1 ? 3 : 2);
             CHECK(!strcmp(out,ref));
         }
-        CHECK(!prompts(lang));
+        CHECK(!prompts(lang) && !effect_questions());
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
     }
     Text_FreeFonts();
+    puts("220 effect messages and 40 end phase branches");
     puts("90 choice prompts from nine EUR dispatch keys");
     puts("370 selection prompts across five languages OK");
     puts("1725 gated and rendered duel prompts OK");

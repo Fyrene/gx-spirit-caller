@@ -2080,3 +2080,18 @@ already converts its int operand. Two new obj2450 dual matches. ms2451 passed
 30 filter exits (including a positive default) and 600 inactive/active scans
 across six cards, both sides and all five monster and back-row locations on
 Linux and Wine. No claim about every downstream predicate.
+
+### Effect messages and end-phase questions
+
+obj2452 adds two matches. Keep the EUR switch and numeric IDs. For the nine
+formatted branches of 0223e21c, preserve the controller gate of 021ae400 and
+pass text directly to the same mode-0 menu used by command 49. Mode is the
+halfword at byte 12 and controller reversal is bit 14 at byte 2. At 022651c4
+the only formatted question is message ee for card 150e. AskYesNo maps to
+command 49, mode 1, option zero. Six switch annotations document fallthrough.
+
+review-providers ms2454 on Linux and Wine checked 220 rendered cases plus
+their CPU gates, including the two 1298 modes, and 40 end-phase branches
+(hand, controller, side) across five languages. Independent expansion used
+EUR strings. Tile comparisons share the native renderer and establish
+message selection, not pixel parity with DS hardware.

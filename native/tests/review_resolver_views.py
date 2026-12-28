@@ -4,6 +4,8 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_0223e21c': '87834165254c6ada964dbffdb9dc4ba5c7a00853f5be2a85f72c2568e76d03e2',
+    'func_ov002_022651c4': '2912fbda87ffd2543813fd91c6489ae9c9281ff9dc931c81c1bf00a0ddd3c3bd',
     'func_ov002_021efd38': 'd97bfaeb061b0d27ab2f25d63940009fc02ac9d70ba8b39084599189fbcf7a4d',
     'func_ov002_02270184': '5e418e7eaa178344040a8fb6004d68ba5fb7b285c213c1c68d1562d60926689f',
     'Ov002_AiPickTarget': 'e0060004fff3ed8d5a78fd3376b92692dc8b39b58dd3a6ecffe423767e0d0cc2',
@@ -110,6 +112,7 @@ QUEUE = 'data_ov002_022ce950.'
 LIFE='*(int *)(data_ov002_022cf16c + (player & 1) * 0x868)'
 COUNTER='*(int *)(data_ov002_022cf1a8 + (a & 1) * 0x868 + slot * 0x14)'
 COUNTS = {
+    'func_ov002_0223e21c': {'message = (int)buf;\n        break;':9},
     'Ov002_ChooseAttackTarget':{'(int)Ov002_FilterAttackTarget':2},
     'Ov002_CommandCardActivation':{'.f810':4,'index != data_ov002_022cf16c':2},
     'func_ov002_0224215c':{'(int)self,':4,'(int)func_ov002_022420ec':2},
@@ -138,6 +141,25 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_022651c4': ('end-card', (), [
+        ('char buf[256];',''),
+        ('{ Ov002_FormatText(buf,(const char *)0xee,(const char *)Card_GetName(id)); Ov002_AskYesNo((int)buf); }',
+         'pc_end_phase_question(id);'),
+        *((f'case {n}:',f'/* fall through */\n case {n}:') for n in (3,4,6,7,10,11))]),
+    'func_ov002_0223e21c': ('effect-prompt', ('PcTrigger *','PcTrigger *'), [
+        ('char buf[256];','(void)unused1; int player=self->side ^ self->flag14; char buf[256];'),
+        ('self->mode == 2','self->target_slots[2] == 2'),
+        ('self->side ^ self->other, message','player, message'),
+        ('message = (int)buf;\n        break;', 'pc_request_text(player, buf); return;'),
+        *((f'Ov002_FormatText({dst}, (const char *){fmt}, (const char *)Card_GetName({key}))',
+           f'pc_expand_text({dst}, DialogText_Get({fmt}), "%s", Card_GetName({key}))')
+          for dst,fmt,key in (('buf','0x45','0x13ea'),('tmp','0x97','0xfbc'),
+                              ('buf','0x99','0x13c7'),('buf','0x99','0x1439'),
+                              ('buf','0x127','0x1414'),('buf','0x127','0xff8'))),
+        *((f'Ov002_FormatText(buf, (const char *)0x98, Card_GetTypeName({k}))',
+           f'pc_expand_text(buf, DialogText_Get(0x98), "%s", Card_GetTypeName({k}))') for k in (7,3,1)),
+        ('Ov002_FormatText(buf, tmp, Card_GetTypeName(0x13))',
+         'pc_expand_text(buf, tmp, "%s", Card_GetTypeName(0x13))')]),
     # EUR ARM: BL followed by POP {r3, pc} on each exit (review_domains.py).
     'func_ov002_021efd38': ('fit-return', ('struct self_t021efd38 *','int','int'), [
         (f'func_ov002_{a}(self, player, idx);\n        return;',

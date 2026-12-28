@@ -1233,7 +1233,7 @@ overlay002	0x0223d1ec	func_ov002_0223d1ec	equal/equal	resolver-view-materials-le
 overlay002	0x0223dad0	func_ov002_0223dad0	compile/compile	original
 overlay002	0x0223db04	func_ov002_0223db04	compile/compile	original
 overlay002	0x0223dc14	func_ov002_0223dc14	compile/compile	original
-overlay002	0x0223e21c	func_ov002_0223e21c	compile/compile	original
+overlay002	0x0223e21c	func_ov002_0223e21c	equal/equal	resolver-view-effect-prompt
 overlay002	0x0223f5b4	func_ov002_0223f5b4	equal/equal	resolver-view-pick-ack
 overlay002	0x0223f684	func_ov002_0223f684	equal/equal	resolver-view-choice-link
 overlay002	0x0223fdb4	func_ov002_0223fdb4	equal/equal	resolver-view-count-keys
@@ -1338,7 +1338,7 @@ overlay002	0x0226499c	func_ov002_0226499c	outside	-
 overlay002	0x02264fcc	func_ov002_02264fcc	outside	-
 overlay002	0x02264fe4	func_ov002_02264fe4	outside	-
 overlay002	0x02264ffc	func_ov002_02264ffc	outside	-
-overlay002	0x022651c4	func_ov002_022651c4	compile/compile	original
+overlay002	0x022651c4	func_ov002_022651c4	equal/equal	resolver-view-end-card
 overlay002	0x02265bd8	func_ov002_02265bd8	equal/equal	implicit-unsigned
 overlay002	0x02265d24	func_ov002_02265d24	compile/compile	original
 overlay002	0x022663cc	func_ov002_022663cc	equal/equal	resolver-view-turn-owner
