@@ -5944,3 +5944,50 @@ probes in review_departure_bits.py. The steps run without executing
 intermediate commands. These fixtures do not cover all responses to
 the reaction payload or other links reading the previous record.
 Keep 021e105c pending.
+
+### AI reply count at the point of use (reply-depth)
+
+Accept the signed scan and early duplicate restoration in 21196683e
+for 0228bcd0. The remaining guard is after 16 entries. Bound the
+count at the local selector call, separately from the maximum number
+of insertions attempted during chain construction.
+
+* review_battle_choice.py checks EUR relocations and BL instructions
+  from 0228c1d0, 0228c330 and 02297d08 back to the two solo dispatch
+  routes. These table loops make no secondary insertions. The only
+  chain offers are 021e4a98 and 021e4af4. The signed comparison at
+  021e480c branches to resolution at 16. A nonzero number of automatic
+  1771 additions returns to step 1 at 021e4a4c before either offer.
+  Entry into 12 therefore has fewer than 16 records. Waiting, decline
+  and cancellation do not append. Field and hand replies use 021e3354
+  only at completion, clear selectionDone and leave the offer with
+  result one. Both completion sites then restart step 1. No append
+  carries into a retry or the second offer. The ordinary selection
+  calls in 021b12bc and 022465d4 pass zero for secondary insertion.
+* 021e73a4 prioritizes building and resolving over ordinary reactions.
+  Rejection exits directly only on decrement to zero at 021e464c.
+  Handoff sets resolving. Reverse step 101 repeats until decrement
+  to zero at 021e6ea4 before cleanup releases the dispatcher. The
+  separate summon path via 021e7418 can offer a reaction first, but
+  022768ec skips to phase 8 above one. The local reaction itself
+  does not add secondary entries while retrying. Thus no local
+  positive count above 16 reaches this scan on a defined execution.
+  This argument does not assume that chain construction can never
+  request a seventeenth write. That producer remains unproven.
+
+In review_reply_gates.inc force availability and run the actual table
+loops and candidate body on an empty board with EUR card properties.
+Observe 71148 calls, 45492 of type 23. Their depth masks are 0003 for
+reactions and fffe for chain offers. Check both players, both dispatchers,
+final rejection, all reverse decrements, three summon tags and field,
+monster and two-tick spell replies on both offers. The fixture injects
+saved answers and resumes at decrement boundaries. Add 98250 paired
+null-context scans for the five input tables to the existing signed,
+duplicate, board and hand comparisons. Linux, Win64/Wine and the Linux
+instrumented harness agree.
+
+Rerun review_chain_build.py, review_chain_reverse.py and
+review_knight_depth.py on both targets. The 2121728 build steps,
+322304 reverse steps and 6400 Knight pairs agree. Preserve the 50
+over-capacity stops. No credit for the insertion routine, the enclosing
+builder, a corrupted event block or a peer controller.

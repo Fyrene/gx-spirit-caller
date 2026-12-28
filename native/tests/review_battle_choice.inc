@@ -85,6 +85,7 @@ static void compare(int mode,int row){
         Request req={card_id,raw_hook};
         int v;
         if(!mode)v=pc?func_ov002_02297158(turn,&rec):eur_test(turn,&raw);
+        else if(mode==3)v=pc?func_ov002_0228bcd0(turn,&rec,NULL):eur_reply(turn,&req,NULL);
         else if(mode==1)v=pc?func_ov002_0228bcd0(turn,&rec,&other):eur_reply(turn,&req,(Raw *)&other);
         else v=pc?func_ov002_02297d68(turn):eur_turn(turn);
         event(29,d->selectionPlayer,d->actionRunning,row);
@@ -102,6 +103,27 @@ static void check_limit(void){
     }
     observing_limit=0;
     assert(trace.n==4 && trace.v[0]==11);
+}
+static void no_previous(void){
+    int pairs=0;
+    for(turn=0;turn<2;turn++)for(int row=0;row<655;row++){
+        card_id=reply_ids[row];
+        for(int n=0;n<3;n++)for(int i=0;i<25;i++){
+            scenario=i==24?7:1;first=i;which=0;
+            data_ov002_022ce288.secondary_count=!!n;
+            data_ov002_022ce288.entries[32]=(PcTrigger){.id=card_id,.side=turn^(n!=2)};
+            for(int p=0;p<2;p++)for(int k=0;k<11;k++)
+                data_ov002_022cf16c.players[p].slots[k]=(Ov002Slot){
+                    .card={.id=card_id,.index=k+1,.player=p},.active=i!=24};
+            data_ov002_022cf16c.players[turn].hand[79]=(Ov002CardWord){.id=card_id,.index=71,.player=turn};
+            compare(3,row);
+            pairs++;
+        }
+    }
+    memset(&data_ov002_022ce288,0,sizeof data_ov002_022ce288);
+    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    assert(pairs==98250);
+    printf("%d null previous reply pairs\n",pairs);
 }
 static void reply_boundaries(void){
     LegacyEvents *e=&data_ov002_022ce288;
@@ -136,6 +158,7 @@ static void reply_boundaries(void){
     printf("%d signed and early duplicate pairs\n",pairs);
 }
 int main(void){
+    no_previous();
     reply_boundaries();
     int n=0;
     for(int i=0;i<276;i++)raw_rows[i].id=data_ov002_022c9ad0[i].card;

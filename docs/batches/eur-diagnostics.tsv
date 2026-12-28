@@ -32,6 +32,5 @@ overlay002	0x02269758	func_ov002_02269758	1	original	member	member
 overlay002	0x02269874	func_ov002_02269874	1	original	member	member
 overlay002	0x022699a4	func_ov002_022699a4	1	original	member	member
 overlay002	0x0226a928	func_ov002_0226a928	1	original	identifier	identifier
-overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
 overlay002	0x0228fa1c	func_ov002_0228fa1c	17	eur-arena	storage	storage
 overlay002	0x022a86ec	func_ov002_022a86ec	-	-	outside	outside
