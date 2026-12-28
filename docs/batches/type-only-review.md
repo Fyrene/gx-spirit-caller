@@ -4814,3 +4814,30 @@ both format seeds. Three absent card00/01/02 containers and two missing
 animation names in e0009_back were confirmed on both targets. No absent
 resource is assumed to decode. Creation and script continuation on failure
 (02025fe4, 02024630) remain separate open questions.
+
+### EUR guard and pose replacements (track-rows)
+
+Run python3 tests/review_track_rows.py ../../../orig/baserom_eur.nds from
+native with WINCC. Optional remaining arguments select private PC packs.
+Checked GXS2 through GXS6 on Linux and Win64 under Wine with a temporary
+copy of each archive containing the freshly compiled script_data.o.
+
+For 02026b38 the 458-root walk isolates 18 track commands in three model
+scripts. Each creates its own plane with 42 and none borrows with 43.
+The occupied borrowed-slot difference in model_failure therefore has no
+caller here. Compare all 629 decoded file, model, pose and texture fields
+to ARM9. Before repair the PC name at guard 9, pose 0 stopped after the
+dot. Card 5553 uses this guard (frame 389, flags 2). The label at 020f0c09
+splits the final three characters and terminator off the relocation to
+020f0bf6. Restore that suffix in the checked zero padding only after the
+existing layout and CRC checks. No change to private packs or accepted CRCs.
+
+Per layout and target compare 4,936 paired swaps over all 614 view rows,
+including primary restores, guard variants, cleared and occupied poses,
+and both float conditions. Bits 4 and 8 only select single-node models.
+The reference snapshots member headers and observes reset calls. PC uses
+the real decoders. Compare returns, flags, occupied slots, track and group
+counts, reset order and final heap balance. All selected members open and
+fit, including the forced float load after clearing the pose. This resolves
+the replacement guard for these EUR inputs. Archive failure continuation
+in 02024630 and initial model creation remain separate open questions.

@@ -971,7 +971,7 @@ func_02025fe4	main	src/main/func_02025fe4.c	native/pc/card_model.c	other	guard	u
 func_020264f0	main	src/main/func_020264f0.c	native/pc/card_pool.c	other	control	justified	script-pools
 func_020265e4	main	src/main/func_020265e4.c	native/pc/card_model.c	other	native-adapter	justified	card-dispatch
 func_0202695c	main	src/main/func_0202695c.c	native/pc/card_model.c	other	control	justified	camera-tracks
-func_02026b38	main	src/main/func_02026b38.c	native/pc/card_model.c	other	guard	unproven	pending
+func_02026b38	main	src/main/func_02026b38.c	native/pc/card_model.c	other	guard	justified	track-rows
 func_02026d50	main	src/main/func_02026d50.c	native/pc/card_model.c	other	guard	justified	camera-tracks
 func_02026f78	main	src/main/func_02026f78.c	native/pc/card_pool.c	other	layout-or-index	justified	script-pools
 func_02026fd8	main	src/main/func_02026fd8.c	native/pc/script_bg.c	other	control	justified	script-pools

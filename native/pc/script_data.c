@@ -70,6 +70,15 @@ static int unpack(const unsigned char *buf, const ScriptLayout *layout) {
         if (site > stream_size - 4 || target >= stream_size || (i && edges[i - 1].offset >= site) ||
             memcmp(duel_commands + site, &word, 4))
             return 0;
+        /* In GXS2 through GXS6 a data label at 020f0c09 splits the
+         * extension of guard 9's pose member. The unreferenced suffix
+         * occupies four alignment bytes in these CRC-checked packs. */
+        if (word == 0x020f0bf6) {
+            if (stream_size - target < 23 || duel_commands[target + 18] != '.' ||
+                memcmp(duel_commands + target + 19, "\0\0\0", 4))
+                return 0;
+            memcpy(duel_commands + target + 19, "bin", 4);
+        }
         edges[i].offset = site;
         edges[i].word = word;
         edges[i].target = duel_commands + target;
