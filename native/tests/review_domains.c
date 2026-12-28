@@ -289,6 +289,36 @@ static int ai_rows(void){
     return 0;
 }
 
+extern int FN(0226d00c)(int,int);
+
+static int choices(void){
+    Ov002Duel *d=&data_ov002_022cf16c;
+    memset(d,0,sizeof *d);
+    d->requestState=2;
+    data_ov002_022cdc78.count=255;
+    for(unsigned i=0;i<256;i++){
+        /* Set high bits and alternate all non-ID flags. */
+        u32 word=(4000+i) | ((i&1)<<13) | (0xffu<<14) | ((255-i)<<22) | (3u<<30);
+        memcpy(data_ov002_022cdc88+i,&word,4);
+        data_ov002_022ce088[i]=(u16)(((255-i)<<8)|14);
+        data_ov002_022cdc78.index=i;
+        CHECK(FN(0226d00c)(i&1,0x132f)==1);
+        CHECK((unsigned)d->replyValues[0]==4000+i);
+        CHECK((unsigned)d->replyValues[1]==2*(255-i)+(i&1));
+    }
+    const int keys[]={0x14ee,0x15dd,0x1712,0x198e};
+    for(int i=0;i<4;i++)for(int n=-1;n<=9;n++){
+        d->dialogResult=n;
+        memset(d->replyValues,0x55,sizeof d->replyValues);
+        int expected=(unsigned)n>7?7:n;
+        CHECK(FN(0226d00c)(i&1,keys[i])==1 && d->replyValues[0]==expected);
+        for(int j=1;j<=7;j++)
+            CHECK(d->replyValues[j]==(j<=expected ? 2*j+((255-j)&1) : 0x5555));
+    }
+    puts("256 chosen card words and 44 reversed multi-selection replies");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -298,6 +328,6 @@ int main(int argc,char **argv){
     CHECK(!run());
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
-    CHECK(!ai_rows());
+    CHECK(!ai_rows() && !choices());
     CardData_Free();
 }

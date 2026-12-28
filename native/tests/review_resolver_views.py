@@ -4,6 +4,12 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_022321e0':'27003a37b8ad2b97f1025d9a2813d9f979014d5175db65446988555ac1502447',
+    'func_ov002_0223be40':'eed0f9ab32f2a4ee3a651a01d18f83a71c7976104a5f65a75af5bf9398580388',
+    'func_ov002_0223cb40':'44b05dbdc516a9d13318327fcefec54217bc838fa94b1530d74c4d12f6404c25',
+    'func_ov002_0223d1ec':'bddb5271732c7c275917cf770c612c2f1992bdd9b5d5674a91d97b4b792cda97',
+    'func_ov002_022427ec':'af181c87b7d542288dcaf37c73640d4c83eb4ba8cffee8037c26d40b04507677',
+    'func_ov002_0226d00c':'f24bb7876292214162ef8adedb7f0c30821018acd3f537fd19fccd75e4e900d2',
     'Ov002_AiUsesObeliskTheTormentor':'8bc5604827612bd1ff15be1ec09a5bb360d60e410621e1be291a6bd26e03497b',
     'Ov002_AiUsesShiftingShadows':'aff2d061c8dfb762873df0a2a7e6926d917b09f040a72e4d52fbc70b10a70038',
     'func_ov002_02281760':'3747e0c25b67ee99d2cf2cca2556aa02fdad198a2cc317d2e4b29763d6acbe94',
@@ -87,7 +93,49 @@ COUNTS = {
     'func_ov002_0223f5b4': {EVENTS+'.step':3},
     'func_ov002_022796ec': {'data_ov002_022cd318.phase':2},
 }
+def number_prompt(buf, key, value, side, gap=' '):
+    return [(f'func_ov002_0229cf10({buf},{gap}(const char *){key},{gap}{value})',
+             f'pc_request_number({buf}, DialogText_Get({key}), {value})'),
+            (f'func_ov002_021ae400({side},{gap}(int){buf})',
+             'pc_request_text(self->f2 & 1u, buf)' if side=='(unsigned)(self->f2 << 31) >> 31'
+             else f'pc_request_text({side}, {buf})')]
+
 RULES = {
+    'func_ov002_0226d00c':('selection-word',('int','int'),[
+        ('u32 *p;', 'Ov002CardWord *p;'),
+        ('int *q;', 'Ov002CardWord chosen;'),
+        ('((struct Record *)func_ov002_021b004c(i+1))->value','p->index'),
+        ('((struct Record *)p)->flag','p->player'),
+        ('data_ov002_022cf16c.replyValues[0] = ((struct Record *)Ov002_GetChosenListCard())->id;',
+         'memcpy(&chosen, Ov002_GetChosenListCard(), sizeof chosen); data_ov002_022cf16c.replyValues[0] = chosen.id;'),
+        ('q = Ov002_GetChosenListCard();',''),
+        ('((struct Record *)Ov002_GetChosenListCard())->value','chosen.index'),
+        ('((struct Record *)q)->flag','chosen.player')]),
+    'func_ov002_022321e0':('hero-prompt','struct Self *',[
+        ('int index, offset;', ''),('int side;', ''),('side = self->side;', ''),
+        ('offset = 0x868 * (side & 1);',''),('index = self->index * 20;', ''),
+        ('(int (*)(int))Card_IsElementalOrDestinyHero','Card_IsElementalOrDestinyHero'),
+        *number_prompt('buffer','0x71','data_ov002_022ce288.remaining','self->side'),
+        ('(int)func_ov002_021e7584','func_ov002_021e7584'),
+        ('Ov002_DestroySlots((int)self,','Ov002_DestroySlots(self,')]),
+    'func_ov002_0223be40':('materials-prompt','struct Arg *',[
+        ('func_ov002_0223bdb8((struct Ov002Self *)arg, arg1)','func_ov002_0223bdb8((struct Ov002Self *)arg)'),
+        *number_prompt('buf','12','data_ov002_022ce288.max','side'),
+        ('(int)func_ov002_0223ba28','pc_request_reference(func_ov002_0223ba28)'),
+        ('Ov002_RemoveSlotsFromPlay((int)arg,','Ov002_RemoveSlotsFromPlay(arg,')]),
+    'func_ov002_0223cb40':('materials-delegate',('Self *','void *'),[
+        *number_prompt('buf','12','data_ov002_022ce288.max','side',''),
+        ('n == Ov002_CountListableCards','n == (u32)Ov002_CountListableCards'),
+        ('func_ov002_0223be40(self, other)','func_ov002_0223be40(self)')]),
+    'func_ov002_0223d1ec':('materials-left',('struct Self *','int'),[
+        ('case 0x79:', '/* fall through */\n case 0x79:'),
+        *number_prompt('text','0xc','data_ov002_022ce288.total','player',''),
+        ('left==Ov002_CountListableCards','left==(u32)Ov002_CountListableCards')]),
+    'func_ov002_022427ec':('pair-prompt','Self *',[
+        ('case 2:', '/* fall through */\n    case 2:'),
+        *number_prompt('buf','0xa1','2','(unsigned)(self->f2 << 31) >> 31'),
+        ('(unsigned)(self->f2 << 31) >> 31, self->f0, (int)func_ov002_0223fd74',
+         'self->f2 & 1u, self->f0, func_ov002_0223fd74')]),
     'Ov002_AiUsesObeliskTheTormentor':('negated-count','Obj *',[
         ('if ((!Ov002_CountMonsters(self->side)) < 3)',
          'int empty = !Ov002_CountMonsters(self->side); if (empty < 3)'),
@@ -347,7 +395,7 @@ def candidate(name, body, params, legacy):
     key = name.removeprefix('Ov002_Resolve')
     if name != full_name(key) or EUR.get(key) != sha256(legacy.encode()).hexdigest():
         return body, 'original'
-    if key in ('Ov002_AiRepliesWithTheFluteOfSummoningKuriboh','func_ov002_0226d9e4',
+    if key in ('func_ov002_0223be40','func_ov002_0223cb40','Ov002_AiRepliesWithTheFluteOfSummoningKuriboh','func_ov002_0226d9e4',
                'func_ov002_0227548c','Ov002_AiUsesCostDown','func_ov002_02281a74','func_ov002_0220e254',
                'InstantFusion','DramaticRescue','BeastSoulSwap','func_ov002_02234650',
                'func_ov002_0220b7ac','func_ov002_02230ff4'):

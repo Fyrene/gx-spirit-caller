@@ -1951,3 +1951,25 @@ even for zero cost. Keeping zero alongside 8000, only the ten live
 face-down cases with a legal grave target accepted. The initial
 expectation was wrong. No production changes. This tests placement
 and dispatch, not every effect callable via the predicate.
+
+### Overlay 2 material and card selection
+
+Six more complete bodies matched obj2431 --resolver-views (63 positives,
+252 rejected mutations). GCC correctly flagged two unannotated falls in
+the first trial. The native fall-through comments at case 79 hex and
+case 2 preserve both edges and strict flags. 0223be40 passes arg1 only
+to single-argument 0223bdb8 (pinned chain). 0223cb40 retains other at
+the activation test. Casts for n and left make the usual unsigned
+conversion explicit. 022321e0 drops only unused scalar address math.
+022427ec extracts bit zero without signed left shift.
+
+review-providers passed on both targets with the EUR filter addresses
+0223ba28 (kind 7), 021e7584 (8) and 0223fd74 (10), ten numeric
+templates x 201 values x five languages including 0C, 71 and A1,
+and the existing rendered prompt tests. No end-to-end fusion claim.
+
+In 0226d00c the getters only read list storage. replyValues belongs
+to a separate owner. Taking one snapshot and using bits 0..12, 13,
+22..29 leaves all other bits unobserved. review-domains exercised all
+256 positions including the tail and 44 reversed tag selections with
+sentinels in unused halfwords. All previous AI and queue checks passed.

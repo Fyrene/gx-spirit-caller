@@ -214,18 +214,13 @@ overlay002	0x0221e194	func_ov002_0221e194	1	original	member	member
 overlay002	0x0221eda8	func_ov002_0221eda8	1	original	conversion	conversion
 overlay002	0x02222cac	func_ov002_02222cac	21	spare-register	pointer-width	pointer-width
 overlay002	0x02229b54	func_ov002_02229b54	34	relay-abi+trigger-pointer+trigger-pointer	identifier	identifier
-overlay002	0x022321e0	func_ov002_022321e0	23	combined-pointer+trigger-pointer+prompt-buffer+slot-callback	unused	unused
 overlay002	0x0223bcb4	func_ov002_0223bcb4	17	eur-arena	identifier	identifier
-overlay002	0x0223be40	func_ov002_0223be40	23	combined-pointer+trigger-pointer+filter-id+prompt-buffer	identifier	identifier
-overlay002	0x0223cb40	func_ov002_0223cb40	16	prompt-buffer	prototype	prototype
-overlay002	0x0223d1ec	func_ov002_0223d1ec	16	prompt-buffer	prototype	prototype
 overlay002	0x0223e21c	func_ov002_0223e21c	16	name-format	pointer-width	pointer-width
 overlay002	0x0223f684	func_ov002_0223f684	2	parameters	member	member
 overlay002	0x0223fdb4	func_ov002_0223fdb4	22	dispatch-choose+prompt-buffer+slot-callback	prototype	prototype
 overlay002	0x02240f88	func_ov002_02240f88	16	name-format+prompt-buffer	member	member
 overlay002	0x0224215c	func_ov002_0224215c	22	dispatch-choose+slot-callback	conversion	conversion
 overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
-overlay002	0x022427ec	func_ov002_022427ec	23	combined-count+count-format+prompt-buffer+slot-callback	flow	equal
 overlay002	0x02244554	func_ov002_02244554	1	original	member	member
 overlay002	0x022465d4	func_ov002_022465d4	1	original	member	member
 overlay002	0x02246a50	func_ov002_02246a50	16	name-format	conversion	conversion
@@ -256,7 +251,6 @@ overlay002	0x0226bfa8	func_ov002_0226bfa8	16	filter-id+name-format+prompt-buffer
 overlay002	0x0226c368	func_ov002_0226c368	17	eur-arena	identifier	identifier
 overlay002	0x0226c708	func_ov002_0226c708	17	eur-arena	identifier	identifier
 overlay002	0x0226c988	func_ov002_0226c988	1	original	identifier	identifier
-overlay002	0x0226d00c	func_ov002_0226d00c	1	original	conversion	conversion
 overlay002	0x02270184	func_ov002_02270184	1	original	identifier	identifier
 overlay002	0x02275c28	func_ov002_02275c28	16	filter-id	member	member
 overlay002	0x022768b4	func_ov002_022768b4	1	original	type	identifier

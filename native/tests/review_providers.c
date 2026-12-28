@@ -12,13 +12,15 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"providers:%d %s\n",__LINE__,#x); return 1; } } while (0)
 extern int data_ov002_022cd744[];
 extern PcFit Ov002_EffectFitsSlot,func_ov002_0225764c,func_ov002_022410f0;
-#define FILTERS(F) F(022107b4) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
+#define FILTERS(F) F(0223ba28) F(022107b4) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
                    F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624) F(02270ba0) F(02270ca8) F(022713a8) F(022717f8)
 #define DECL(id) extern int func_ov002_##id(int,int,int);
 FILTERS(DECL)
 #define PAIR(id) {0x##id,func_ov002_##id},
 static const struct { int addr; TargetFilter filter; } requests[]={FILTERS(PAIR)};
+extern PcFit func_ov002_021e7584,func_ov002_0223fd74;
 static const struct { int addr; PcFit *filter; } slots[]={
+    {0x021e7584,func_ov002_021e7584},
     {0x021f27b4,fit_func_ov002_021f27b4},{0x021f208c,fit_func_ov002_021f208c},
     {0x022575c8,Ov002_EffectFitsSlot},{0x0225764c,func_ov002_0225764c},
     {0x022410f0,func_ov002_022410f0}
@@ -70,6 +72,11 @@ static int callbacks(void) {
         Ov002_StartSlotSelection(p,4711,slots[i].filter);
         CHECK(d->selectionKind==8 && d->selectionPlayer==p && d->selectionCard==4711);
         CHECK(d->selectionFilter==slots[i].addr && pc_slot_filter(slots[i].addr)==slots[i].filter);
+    }
+    for(int p=0;p<2;p++){
+        func_ov002_022593a8(p,4711,func_ov002_0223fd74);
+        CHECK(d->selectionKind==10 && d->selectionPlayer==p && d->selectionCard==4711);
+        CHECK(d->selectionFilter==0x0223fd74 && pc_slot_filter(0x0223fd74)==func_ov002_0223fd74);
     }
     return 0;
 }
@@ -255,7 +262,7 @@ int main(int argc,char **argv) {
         }
         /* EUR 0229cde8 appends decimal remainders for nonnegative values.
          * Cover all phase counts and both graveyards, including neighbors. */
-        static const int messages[]={0x119,0x37,0x11d,0x5a,0x4e,0x4c,0x116};
+        static const int messages[]={0x119,0x37,0x11d,0x5a,0x4e,0x4c,0x116,0x71,0xc,0xa1};
         for (unsigned j=0;j<sizeof messages/sizeof *messages;j++) {
             const char *fmt=DialogText_Get(messages[j]);
             CHECK(fmt && *fmt && strlen(fmt)+3<sizeof out);
@@ -286,8 +293,8 @@ int main(int argc,char **argv) {
     Text_FreeFonts();
     puts("370 selection prompts across five languages OK");
     puts("1725 gated and rendered duel prompts OK");
-    CHECK(tests>10000 && counts==7035);
+    CHECK(tests>10000 && counts==10050);
     printf("%u bounded number formats OK\n",counts);
-    printf("17 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
+    printf("18 filter IDs, 14 slot dispatches, 15 numbers and %u name formats OK\n",tests);
     return 0;
 }
