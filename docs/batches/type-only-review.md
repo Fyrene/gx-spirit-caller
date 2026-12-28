@@ -2354,3 +2354,21 @@ Per ABI, check 176 slot gates, 30 empty then populated tribute requests
 for counts 0..2, masks, duplicate exclusion, neighboring reply sentinel,
 and an extra return through selection for two tributes. Pin eight
 callback literals in the private overlay.
+
+### Kind 10 callback domain in solo
+
+The sole caller 0226a928 reads requestValues[0] for kind 10. The
+0226acf8 caller passing 10 is 0226b034. Match all 14 BL sites to
+the EUR overlay. Nine effect handlers use the trigger ID from the
+four effect tables (Creature Swap calls twice). Four attack branches
+pass literal 139c. These ten keys each replace the incoming c with a
+callback before it is read. The new default rejects an unknown key
+instead of treating the 16-bit argument as a callable address. Keep
+the callback typed through AI dispatch and store its reference for
+the human picker. This proof assumes the solo dispatch contract.
+
+Check battle offsets 0/28 and shared request fields. The original
+picked copy still comes from Ov002_GetCardCopyAt. On both targets,
+test all ten keys and both sides, cancel, restart, pack selected slot
+four with copy 510/511, then finish. Synthetic replies exercise packing,
+not legality of that slot for every filter. No network coverage.
