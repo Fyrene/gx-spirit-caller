@@ -1991,3 +1991,25 @@ selection gates, 40 protected targets (including exact temporary flip,
 card, wait and hide commands) and 80 mismatched copy references with
 whole-duel sentinels. No claim that these inputs exercise successful
 destruction or every chain branch.
+
+### Overlay 2 summon trials and AI scoring
+
+Seven further dual matches (obj2436, 75 resolver rules, 300 negatives).
+The initial host diagnostics were a pair of adjacent ifs on one line
+and a grave loop with different codegen. Keep both statements and use
+the actual bounded int types (110 grave cards, 13-bit IDs). No
+relocation differences were discarded. 0227d8c4 returns only 0..3.
+An iteration starts at most at index 2. A double tribute advances the
+destination once before the second write, so capacity 4 is sufficient.
+Only count elements reach 02286110. Its eleven words keep the original
+stat offsets. No claim that every double tribute is reachable in play.
+In 02285e28 only the slot >= 0 branch uses the flag. Avoid reading a
+negative slot while retaining the original restoration on either path.
+The hand index is bounded by the player's hand capacity.
+
+review-domains passed both targets with 18 LP boundaries, 1,998 grave
+queries, Hammer Shot in each of ten positions, 30 threat variations,
+two full-field fallback stat checks including untouched words and both
+player rows, and actual count-three returns. Reuse unchanged trial_eur
+(ms2404), which exercised summon evaluation with real cards and backup
+restoration. No claim of fresh full-game play or new ROM traces.

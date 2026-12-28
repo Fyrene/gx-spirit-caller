@@ -4,6 +4,13 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_021bd45c':'804830f735b80faad1afca9ab405a0b36eed8bacc4d5bec08160e2f512ec00f4',
+    'func_ov002_0227b9b8':'22e953bd83effa75ba695d637bc51d5266a4d5d8ed0d80b27cae7ce8c334be2e',
+    'func_ov002_0228c460':'4f512175fea18cf1c3051ada31e0611a66a88255058b3a4e19c1d2615f8f60df',
+    'func_ov002_022864d0':'966ebc5a1becafcaf0901a49b11cb26208f4ae3faec26e841dd69029f7b081e3',
+    'func_ov002_02286110':'00fd2e2cbade20c28044aca94b135b11560a37da65bd28773c4b6169568c85c7',
+    'func_ov002_02216004':'7f419b245efa14684897b7b4606452cfb87797e3ddafee1f3fd6aac075b2c6a8',
+    'func_ov002_02285e28':'f55dc6732b7617dff3ca6a6bb265df57712e7a7671f2b46062fbb9bbaa0964c2',
     'func_ov002_022115cc':'63e50c3a0ca77f053c7b3d1112f4b597752f7e4e60d49e96498678b58242a0d7',
     'func_ov002_0221365c':'5dea13c2b0426d1b90b566aaec28c5966639690b7c647a941b2ecc90397d44e2',
     'func_ov002_0221eda8':'837391e7cce1a16b3acd081365c7156020d6b82071c9fe25c8624f6045b157ab',
@@ -88,7 +95,12 @@ def prompt(buf):
     return 'func_ov002_021ae400('+player+'(int)'+buf+')', 'pc_request_text('+player+buf+')'
 
 QUEUE = 'data_ov002_022ce950.'
+LIFE='*(int *)(data_ov002_022cf16c + (player & 1) * 0x868)'
+COUNTER='*(int *)(data_ov002_022cf1a8 + (a & 1) * 0x868 + slot * 0x14)'
 COUNTS = {
+    'func_ov002_0227b9b8':{LIFE:3},
+    'func_ov002_02286110':{COUNTER:3,'out[6]':2},
+    'func_ov002_022864d0':{'stats[5]':4,'stats[6]':4},
     'func_ov002_022115cc':{'func_ov002_0225764c((int)self,':2},
     'func_ov002_0221365c':{'func_ov002_021e8b34':3},
     'ReturnOfTheDoomed': {SIDE:5,ID:3},
@@ -108,6 +120,48 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_021bd45c':('ai-grave-icon',('int','int'),[
+        ('int off = (player & 1) * 0x868;','const Ov002Player *p = &data_ov002_022cf16c.players[player & 1];'),
+        ('unsigned int precheck = *(unsigned int *)(data_ov002_022cf180 + off);',''),
+        ('i < precheck; i++, precheck = *(unsigned int *)(data_ov002_022cf16c + off + 0x14)',
+         'i < p->graveCount; i++'),
+        ('struct Ov002Slot *arr = (struct Ov002Slot *)(data_ov002_022cf16c + off + 0x418);',''),
+        ('unsigned int count = 0;', 'int count = 0;'),
+        ('unsigned int id = arr[i].id;', 'int id = p->grave[i].id;'),('== arg1','== (unsigned)icon')]),
+    'func_ov002_0227b9b8':('ai-life',('int',)*4,[
+        ('return 0; if (Ov002_CountActiveCardsOf(player, 0x1357,',
+         'return 0;\n        if (Ov002_CountActiveCardsOf(player, 0x1357,'),
+        ('*(int *)(data_ov002_022d016c + 0xcf8)','data_ov002_022cf16c.phase'),
+        (LIFE,'data_ov002_022cf16c.players[player & 1].lifePoints')]),
+    'func_ov002_0228c460':('ai-rows','int',[
+        ('char *row;', 'const Ov002Player *own=&data_ov002_022cf16c.players[player&1];'),
+        ('char *p;', 'const Ov002Player *other=&data_ov002_022cf16c.players[(1-player)&1];'),
+        ('char *p2;', ''),('char *q;', ''),
+        ('p = data_ov002_022cf16c + (player & 1) * 0x868 + 0x30;', ''),
+        ('((struct Slot *)p)->id','own->slots[i].card.id'),('p += 0x14;',''),
+        ('q = data_ov002_022cf16c + ((1 - player) & 1) * 0x868;', ''),
+        ('p2 = q + 0x30;', ''),('((struct Slot *)p2)->id','other->slots[i].card.id'),
+        ('*(unsigned short *)(q + 0x36)','other->slots[i].value'),
+        (LIFE,'own->lifePoints'),('p2 += 0x14;', ''),('q += 0x14;', '')]),
+    'func_ov002_022864d0':('ai-tributes',('int','int *'),[
+        ('int stats[11];','Ov002CardStats stats;'),('u16 list[3];','u16 list[4];'),
+        ('count,list,stats);','count,list,&stats);'),
+        ('stats[5]','stats.attack'),('stats[6]','stats.defense')]),
+    'func_ov002_02286110':('ai-stats',('int','int','int','u16 *','Ov002CardStats *'),[
+        (COUNTER,'data_ov002_022cf16c.players[a&1].slots[slot].counter'),
+        ('*(int *)(data_ov002_022ce288 + 0x6a8)','pc_fusion_work.value'),
+        ('*(int *)(data_ov002_022ce288 + 0x6a4)','pc_fusion_work.count'),
+        ('*(unsigned short *)(data_ov002_022cf1a2 + (a & 1) * 0x868 + slot * 0x14)',
+         'data_ov002_022cf16c.players[a&1].slots[slot].value'),
+        *[(f'out[{i}]','out->'+field) for i,field in enumerate(
+            ('id','kind','unk08',None,'unk10','attack','defense')) if field]]),
+    'func_ov002_02216004':('ai-source',('struct Ov002Self *','unsigned short *'),[
+        ('func_ov002_0225764c((int)p,','func_ov002_0225764c(p,'),
+        ('switch (*p)', 'switch (p->f0)')]),
+    'func_ov002_02285e28':('ai-no-slot',('int','int'),[
+        ('int i;', 'u32 i;'),
+        ('used = data_ov002_022cf16c.players[player & 1].slots[slot].flags >> 22 & 1;',
+         'used = slot >= 0 && (data_ov002_022cf16c.players[player & 1].slots[slot].flags >> 22 & 1);')]),
     'func_ov002_022115cc':('slot-address','struct Ov002Self *',[
         ('(int)(data_ov002_022cf16c + sideoff)','(data_ov002_022cf16c + sideoff)'),
         ('func_ov002_0225764c((int)self,','func_ov002_0225764c(self,')]),

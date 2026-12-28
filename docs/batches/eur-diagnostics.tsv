@@ -173,7 +173,6 @@ overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
 overlay002	0x021b1cf0	func_ov002_021b1cf0	17	eur-arena	identifier	identifier
 overlay002	0x021b4354	func_ov002_021b4354	1	original	member	member
 overlay002	0x021b59b0	func_ov002_021b59b0	1	original	pointer-width	pointer-width
-overlay002	0x021bd45c	func_ov002_021bd45c	17	eur-arena	sign	sign
 overlay002	0x021bdde0	func_ov002_021bdde0	1	original	identifier	identifier
 overlay002	0x021c034c	func_ov002_021c034c	17	eur-arena	member	member
 overlay002	0x021c2798	func_ov002_021c2798	2	parameters	member	member
@@ -205,7 +204,6 @@ overlay002	0x021fdc08	func_ov002_021fdc08	1	original	conversion	conversion
 overlay002	0x02206780	func_ov002_02206780	2	unused	other-error	target-or-count
 overlay002	0x02206eb0	func_ov002_02206eb0	1	original	sign	equal
 overlay002	0x02210810	func_ov002_02210810	16	filter-id+prompt-buffer	prototype	prototype
-overlay002	0x02216004	func_ov002_02216004	2	slot-pointer	other-error	other-error
 overlay002	0x02216a08	func_ov002_02216a08	3	trigger-pointer	equal	site-or-order
 overlay002	0x02218068	func_ov002_02218068	1	original	member	member
 overlay002	0x0221e194	func_ov002_0221e194	1	original	member	member
@@ -252,19 +250,14 @@ overlay002	0x022768b4	func_ov002_022768b4	1	original	type	identifier
 overlay002	0x02276bb8	func_ov002_02276bb8	1	original	type	identifier
 overlay002	0x02277e4c	func_ov002_02277e4c	17	eur-arena	type	identifier
 overlay002	0x02278780	func_ov002_02278780	1	original	other-error	member
-overlay002	0x0227b9b8	func_ov002_0227b9b8	17	eur-arena	other-error	target-or-count
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
 overlay002	0x02283c70	func_ov002_02283c70	1	original	other-error	member
 overlay002	0x02284324	func_ov002_02284324	1	original	identifier	identifier
 overlay002	0x022848e0	func_ov002_022848e0	17	eur-arena	other-error	member
 overlay002	0x02284b3c	func_ov002_02284b3c	1	original	pointer-width	pointer-width
-overlay002	0x02285e28	func_ov002_02285e28	5	implicit-unsigned	type-or-addend	site-or-order
-overlay002	0x02286110	func_ov002_02286110	17	eur-arena	identifier	identifier
-overlay002	0x022864d0	func_ov002_022864d0	1	original	conversion	conversion
 overlay002	0x02288aa0	func_ov002_02288aa0	3	trigger-pointer+trigger-pointer	sign	sign
 overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
-overlay002	0x0228c460	func_ov002_0228c460	17	eur-arena	member	member
 overlay002	0x0228c9bc	func_ov002_0228c9bc	17	eur-arena	member	member
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
 overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier

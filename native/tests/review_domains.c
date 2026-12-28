@@ -382,6 +382,73 @@ static int link_records(void){
     return 0;
 }
 
+#include "trial/summon.h"
+#include "trial/fusion.h"
+struct Ov002Self;
+extern int FN(02216004)(struct Ov002Self *,u16 *);
+extern int FN(0227b9b8)(int,int,int,int);
+extern int FN(0227d8c4)(int,int,int);
+extern int FN(0228c460)(int);
+extern int FN(021bd45c)(int,int);
+_Static_assert(offsetof(Ov002Player,grave)==0x418 && offsetof(Ov002Player,graveCount)==20 &&
+    offsetof(Ov002Duel,phase)==0x1cf8 && offsetof(Ov002Slot,counter)==12 &&
+    offsetof(Ov002Slot,value)==6 && sizeof(Ov002CardStats)==44 &&
+    offsetof(Ov002CardStats,attack)==20 && offsetof(Ov002CardStats,defense)==24 &&
+    offsetof(PcFusionWork,count)==8 && offsetof(PcFusionWork,value)==12,"EUR trial fields");
+
+static int trial_rows(void){
+    Ov002Duel *d=&data_ov002_022cf16c;
+    int keys[]={0x13a7,0x1ae5,0x1836},cuts[]={2001,3000,4000};
+    for(int p=0;p<2;p++){
+        memset(d,0,sizeof *d);
+        d->turnPlayer=p;
+        d->turnCount=1;
+        d->phase=2;
+        Ov002Player *own=&d->players[p],*other=&d->players[1-p];
+        other->lifePoints=8000;
+        for(int k=0;k<3;k++)for(int n=-1;n<=1;n++){
+            own->lifePoints=cuts[k]+n;
+            CHECK((FN(0227b9b8)(p,keys[k],0,0)==0)==(n>=0));
+        }
+        for(unsigned n=0;n<=110;n++){
+            own->graveCount=n;
+            if(n)own->grave[n-1].id=n%2?0x1537:4007;
+            for(int icon=-1;icon<8;icon++){
+                unsigned expected=(unsigned)icon==Card_GetIcon(0x1537)?(n+1)/2:0;
+                CHECK((unsigned)FN(021bd45c)(p,icon)==expected);
+            }
+        }
+        own->graveCount=0;
+        for(int i=0;i<5;i++){
+            Ov002Slot *slot=&other->slots[i];
+            *slot=(Ov002Slot){.active=1,.card={.id=4007,.player=1-p}};
+            PcTrigger hammer={.id=0x17f2,.side=p};
+            u16 out=0xffff;
+            CHECK(FN(02216004)((void*)&hammer,&out)==3000 && out==((1-p)|(i<<8)));
+            own->lifePoints=3000;
+            CHECK(FN(0228c460)(p)==1);
+            own->lifePoints=3001;
+            CHECK(!FN(0228c460)(p));
+            slot->value=1;
+            own->lifePoints=1;
+            CHECK(!FN(0228c460)(p));
+            *slot=(Ov002Slot){0};
+        }
+        for(int i=0;i<5;i++)own->slots[i]=(Ov002Slot){.active=1,.card={.id=4009,.player=p}};
+        Ov002Player saved[2];
+        memcpy(saved,d->players,sizeof saved);
+        Ov002CardStats stats={.flags=0xdead,.mask28=0x1234};
+        FN(02286110)(p,4007,0,NULL,&stats);
+        CHECK(!memcmp(saved,d->players,sizeof saved));
+        CHECK(stats.id==4007 && stats.attack==3000 && stats.defense==2500);
+        CHECK(stats.flags==0xdead && stats.mask28==0x1234);
+        d->records[p].id=0x1386;
+        CHECK(FN(0227d8c4)(p,p,1)==3);
+    }
+    puts("AI trials: 18 LP boundaries, 1998 grave counts, 10 Hammer Shot and 30 threat scans, two full fields");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -391,6 +458,6 @@ int main(int argc,char **argv){
     CHECK(!run());
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
-    CHECK(!ai_rows() && !choices() && !link_records());
+    CHECK(!ai_rows() && !choices() && !link_records() && !trial_rows());
     CardData_Free();
 }
