@@ -3088,3 +3088,21 @@ objects without Python, 85.287 seconds with fresh caches. SHA256
 8c74749069e7142d9959996e3c564966f9e81d16a635f9c98a46db791e29c8be.
 Wine --play, 1692 frames, four scenes, exit 0. Window trace and both
 test saves byte-identical to their pre-reservation references.
+
+### Draw and main phase bindings
+
+review_turn_bindings.py checks the real callback wiring and projects the EUR bodies onto
+the native phase interfaces. Four ELF/COFF comparisons matched and four changed constants
+failed. Draw selection preserves the three outcomes. The reverse search avoids forming
+a pointer before the array. review_turn.py also runs the independent switches against the
+same providers as the port. Across 2304 fixture states, 448 commands and 242 triggers,
+all four 26228736-byte traces match. This covers selected main states, not every game.
+
+The shared QueueDrawCards provider had 32 Linux/Wine differences, exclusively bit 31.
+EUR ARM at 021e0898 reads the old stack word, the low index mask at 021e1028 is
+511 and writes at 021e0904/14 set bits 9 and 10. PC now clears the remaining bits
+of both words by construction. The test checks the source against EUR with only that
+initialization and comment, plus 2048 draws including Appropriate active and inactive.
+No claim of matching incidental stack data. No change to either platform's RGB555
+replays. DS pairs remain 1193/1195 and 6188/8057, combat states 1850/1880.
+Provider and AI row regressions passed on both targets.
