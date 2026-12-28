@@ -11,6 +11,69 @@ extern PcFit func_ov002_022423dc,func_ov002_02244b08;
 /* FILTERS */
 static int ground(void *owner,int side,int slot){return eur_ground(owner,side,slot);}
 static int seismic(void *owner,int side,int slot){return eur_seismic(owner,side,slot);}
+_Static_assert(sizeof(Ov002Player)==0x868 && sizeof(Ov002Slot)==20 &&
+               offsetof(Ov002Duel,players[0].slots[0].flags)==0x40 &&
+               offsetof(Ov002Duel,players[0].slots[0].card)==0x30 &&
+               offsetof(Ov002Duel,selectionPlayer)==0x1d6c &&
+               offsetof(PcTrigger,target_slots[2])==12,"EUR routing views");
+extern int data_ov002_022cd524;
+static unsigned bits22,visits;
+static PcTrigger *initial,*replacement;
+static int scripted(void *owner,int side,int slot){
+    assert(owner==initial && visits==(unsigned)(11*side+slot));
+    if(visits==bits22%22)assert(pc_swap_list_owner(replacement)==initial);
+    /* Change both publication words while the walker is active. */
+    data_ov002_022cd524=d.selectionPlayer=-2;
+    return bits22>>visits++&1 ? (side?-7:2):0;
+}
+static void every_mask(void){
+    memset(&d,0,sizeof d);
+    initial=&data_ov002_022ce288.entries[32];
+    replacement=initial+1;
+    for(int p=0;p<2;p++){
+        data_ov002_022cd744[p]=1;
+        for(int i=0;i<11;i++)
+            d.players[p].slots[i].card=(Ov002CardWord){.id=0xfa7,.player=p,.index=i+1};
+    }
+    unsigned total=0;
+    for(bits22=0;bits22<(1u<<22);bits22++)for(int p=0;p<2;p++){
+        unsigned seed=bits22*1234567u+p;
+        memcpy(&d.randomSeed,&seed,4);
+        int kind=(p^(bits22&1))?10:8;
+        d.selectionKind=kind;
+        d.selectionDone=0;
+        d.selectedPlayer=-1;
+        visits=0;
+        pc_swap_list_owner(initial);
+        unsigned want=(bits22&2047)|((bits22>>11)<<16);
+        assert(raw_mask(initial,scripted)==want && visits==22 && pc_list_owner()==replacement);
+        visits=0;
+        pc_swap_list_owner(initial);
+        assert(func_ov002_02257750(initial,scripted)==want && visits==22 && pc_list_owner()==replacement);
+        visits=0;
+        pc_swap_list_owner(initial);
+        if(d.selectionKind==10)func_ov002_022593a8(p,0x1432,scripted);
+        else Ov002_StartSlotSelection(p,0x1432,scripted);
+        assert(visits==22 && pc_list_owner()==replacement);
+        assert(d.selectionPlayer==p && data_ov002_022cd524==p);
+        if(!want){
+            assert(!d.selectionDone && d.selectedPlayer==-1 && d.selectionKind==kind);
+        }else{
+            int side=want&(2047u<<(16*(1-p)))?1-p:p;
+            int choices[11],n=0;
+            for(int i=0;i<11;i++)if(want&(1u<<(16*side+i)))choices[n++]=i;
+            seed=seed*0x343fd+0x269ec3;
+            int result=choices[(n*((seed>>16)&32767))>>15];
+            assert(d.selectionDone==1 && !d.selectionKind && d.selectedPlayer==side);
+            assert(d.selectedArea==(unsigned)result && !d.selectedIndex && d.selectedAction==11);
+            assert(d.selectedId==0xfa7 && d.selectedCopy==2*(result+1)+side);
+        }
+        assert((unsigned)d.randomSeed==seed);
+        total++;
+    }
+    assert(total==8388608);
+    printf("slot fallback %u decisions with owner changes\n",total);
+}
 int main(void){
     int total=0,empty=0;
     for(int spell=0;spell<2;spell++)for(int p=0;p<2;p++)
@@ -53,4 +116,5 @@ int main(void){
     }
     assert(empty && empty<total);
     printf("linked AI slots %d decisions including %d empty masks\n",total,empty);
+    every_mask();
 }

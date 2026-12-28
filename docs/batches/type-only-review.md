@@ -6121,3 +6121,36 @@ Linux and Win64/Wine agree, including the original recorder checks.
 Linux undefined-behavior traps also pass. Separately rerun
 review_title_cycle.py with the EUR image. Both targets match 30
 lifetimes and 15588 frames with simulated save calls.
+
+### AI slot dispatch after filtering (slot-owner)
+
+Credit the 1a98 owner reload restored in 8f7cadc7f for 0228fa1c.
+The earlier open question about arbitrary filters can be answered at
+the callback boundary. Both solo entry points pass the same filter
+directly when the controller equals one. No table lookup intervenes.
+02257750 snapshots its argument and reads each bit-2 guard immediately
+before the call in side then slot order. Equal callback effects therefore
+preserve the next guard, argument and accumulated mask by induction.
+The selection words are assigned after the walk. Only 1a98 directly
+reads the owner again and does so at the same point in both bodies.
+
+Check the entire router against EUR after mapping those reads and
+the typed views in review_slot_routing.py. Players are 0 or 1. The
+five-entry cursors start at +30 with flags at +40 and stride 14 hex.
+Bits 22 and 23 summed as booleans test the same condition as their
+union. Card_GetLevel returns four bits. The 140b player token is a
+number in the host list ABI. The remaining cases, calls, ranker
+arguments, tests and fallthroughs match, independently of filter and
+ranker results. Require a live owner on the original dereferences.
+
+Run with WINCC and the EUR image. Under both controllers enumerate all
+4194304 callback masks through the EUR and native walkers and the
+linked fallback for 1432. Alternate type 8 and 10, change owner during
+the scan, overwrite both selection words and return signed nonzero
+answers. Check order, chosen copy, slot, RNG and empty results. Linux,
+Win64/Wine and the Linux instrumented fixture agree on 8388608 decisions,
+2097152 routing pairs, 11264 owner changes and 12288 live filter cases.
+The initial new helper was unused until called from the fixture.
+review_owner_boundary.py adds 262144 checks per target. This verifies
+the selector for matching callback behavior. No filter implementation
+receives credit and held filters were not invoked.

@@ -31,6 +31,44 @@ if len(sys.argv)>1:
 
 def orig(s):
     return Path('../src/overlay002/func_ov002_'+s+'.c').read_text()
+
+# Compare the complete dispatch, including all default and fallthrough
+# edges, with arbitrary callback results. Only map the two raw slot
+# cursors, the native owner, player token and the level/flag tests.
+def check_router():
+    name='void func_ov002_0228fa1c('
+    ref=orig('0228fa1c').split(name,1)[1]
+    port=Path('pc/links/func_ov002_0228fa1c.c').read_text().split(name,1)[1]
+    def replace(old,new,count=1):
+        nonlocal ref
+        assert ref.count(old)==count,old
+        ref=ref.replace(old,new)
+    replace('Filter cb','PcFit *cb')
+    replace('int result = func_ov002_02257750(*(void **)(data_ov002_022ce288 + 0x48c), cb);',
+            'PcTrigger *owner = pc_list_owner(); int result = func_ov002_02257750(owner, cb);')
+    replace('data_ov002_022d016c.player','data_ov002_022cf16c.selectionPlayer')
+    replace('*(unsigned short *)(*(unsigned char **)(data_ov002_022ce288+0x48c)+0xc)',
+            'pc_list_owner()->target_slots[2]')
+    replace('(void *)player','player')
+    replace('unsigned char *p = data_ov002_022cf16c + (player & 1) * 0x868;',
+            'const Ov002Slot *slots = data_ov002_022cf16c.players[player].slots;',2)
+    replace('CardBits *id = (CardBits *)(p + 0x30);','',2)
+    replace(', p += 0x14, id = (CardBits *)((unsigned char *)id + 0x14)','')
+    replace(', id = (CardBits *)((unsigned char *)id + 0x14)','')
+    replace('id->id','slots[i].card.id',2)
+    replace('(((*(u32 *)(p+0x40) >> 22)&1) + ((*(u32 *)(p+0x40) >> 23)&1))',
+            '(slots[i].flags & (3u << 22))')
+    level=Path('../src/main/Card_GetLevel.c').read_text()
+    assert 'unsigned int attr_c : 4;' in level and 'return Card_GetData(id)->attr_c;' in level
+    replace('(int)Card_GetLevel','Card_GetLevel')
+    loop='i = 0;\n            for (; i < 5; i++, shift++)'
+    replace('int '+loop,'for (int i = 0; i < 5; i++, shift++)',2)
+    replace(loop,'for (i = 0; i < 5; i++, shift++)')
+    port=port.replace('int '+loop,'for (int i = 0; i < 5; i++, shift++)')
+    port=port.replace('/* fall through */','').replace('/* 0229036c reloads the owner after the mask callbacks. */','')
+    assert ref.split()==port.split()
+check_router()
+
 b=orig('0228dc90')
 b=b[b.index('struct DcNode'):].replace('func_ov002_0228dc90','eur_previous')
 b=b.replace('u16 b0 : 1;', 'u16 b0 : 1, remaining : 15;')
