@@ -751,3 +751,13 @@ review-grid: $(OUT)/host/review-grid $(OUT)/win64/review-grid.exe
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-grid.exe)" "Z:$(abspath $(ROM))"
 $(OUT)/host/review-grid $(OUT)/win64/review-grid.exe: .EXTRA_PREREQS := tests/review_grid_routes.inc
 review-tests: review-grid
+$(foreach name,tile_rows icon_rows,$(eval $(call review_trace,$(name))))
+.PHONY: review-tile-rows
+review-tile-rows: $(OUT)/host/review-tile_rows $(OUT)/win64/review-tile_rows.exe $(OUT)/host/review-icon_rows $(OUT)/win64/review-icon_rows.exe
+	python3 -B tests/review_tile_sources.py
+	cd "$(REVIEW_ASSETS)" && "$(abspath $(OUT)/host/review-tile_rows)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-tile_rows.exe)" "Z:$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $(OUT)/host/review-icon_rows)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-icon_rows.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-tile-rows
+$(OUT)/host/review-tile_rows $(OUT)/win64/review-tile_rows.exe: .EXTRA_PREREQS := tests/review_tile_dialog.inc

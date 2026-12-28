@@ -27,15 +27,10 @@ main	0x0200ad90	Object3d_Finish	1	original	member	member
 main	0x0200ad0c	Object3d_Init	2	parameters	type	identifier
 main	0x0200ddc4	Object3d_Update	1	original	type	identifier
 main	0x0200ac60	Object3d_UpdateFade	1	original	prototype	prototype
-overlay000	0x021adb9c	Ov000_ClearName	1	original	pointer-width	pointer-width
-overlay000	0x021adbdc	Ov000_ClearText	1	original	pointer-width	pointer-width
 overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
-overlay000	0x021adc50	Ov000_DrawName	1	original	pointer-width	pointer-width
-overlay000	0x021add44	Ov000_DrawText	1	original	pointer-width	pointer-width
 overlay000	0x021b1e40	Ov000_FillInNames	1	original	conversion	conversion
 overlay000	0x021acaac	Ov000_FreePortrait	1	original	pointer-width	pointer-width
 overlay000	0x021b0e18	Ov000_FreeWindow	1	original	target-or-count	target-or-count
-overlay000	0x021b3458	Ov000_GetLabelTiles	1	original	pointer-width	pointer-width
 overlay000	0x021b1200	Ov000_InitScripts	1	original	identifier	identifier
 overlay000	0x021ad660	Ov000_LoadMenuGraphics	1	original	target-or-count	target-or-count
 overlay000	0x021ad8dc	Ov000_LoadMenuGraphicsOnBg0	1	original	target-or-count	target-or-count
@@ -44,7 +39,6 @@ overlay000	0x021ad084	Ov000_LoadWindowGraphics	1	original	target-or-count	target
 overlay000	0x021b44b4	Ov000_PopOpenNode	2	unused	target-or-count	target-or-count
 overlay000	0x021b44dc	Ov000_PushOpenNode	1	original	pointer-width	pointer-width
 overlay000	0x021b3920	Ov000_ReservePathPoints	1	original	site-or-order	site-or-order
-overlay000	0x021aca28	Ov000_SendPortraitColours	1	original	target-or-count	target-or-count
 overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
 overlay000	0x021ac578	Ov000_UpdateButton	1	original	sign	sign
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error
@@ -115,9 +109,6 @@ overlay006	0x021b8544	Ov006_IndexSections	1	original	type	identifier
 overlay006	0x021b9ef8	Ov006_InitListPage	1	original	identifier	identifier
 overlay006	0x021b66c4	Ov006_InitStoreForDeckTune	1	original	conversion	other-error
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
-overlay006	0x021c12fc	Ov006_LoadAttributeIcon	2	unused	identifier	identifier
-overlay006	0x021c148c	Ov006_LoadSpellTrapIcon	2	unused	identifier	identifier
-overlay006	0x021c13c4	Ov006_LoadTypeIcon	2	unused	identifier	identifier
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
 overlay006	0x021b29b0	Ov006_OpenDeckNameEntry	1	original	target-or-count	other-error
 overlay006	0x021ca264	Ov006_OpenDialog	20	script-root	member	member
