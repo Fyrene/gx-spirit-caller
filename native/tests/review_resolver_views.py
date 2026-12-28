@@ -4,6 +4,8 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_0226c708': 'b3b67f55298c72b5ebf78859f5f4a313738b739ce97136e46c3607c3b89f68a9',
+    'func_ov002_0226c368': '1c2083b4cde03669be03ee89b2d28904ff2a6fefd4f742630a4066f6dfb9487f',
     'func_ov002_02275c28': 'a1636662c5367a6761c7282b024bfbc126f4a94b1f5d11bef084d069007984d0',
     'func_ov002_0226bfa8': '8cc25196cbe13f46b378f77c513bdf15a1fe862b7b7d6770a65cabc764606546',
     'func_ov002_02288aa0': '672163ee6dba8a6c2b2a8e5f3b9dda27411552359a57344f909b4584336c0ff5',
@@ -118,6 +120,7 @@ QUEUE = 'data_ov002_022ce950.'
 LIFE='*(int *)(data_ov002_022cf16c + (player & 1) * 0x868)'
 COUNTER='*(int *)(data_ov002_022cf1a8 + (a & 1) * 0x868 + slot * 0x14)'
 COUNTS = {
+    'func_ov002_0226c368': {'STATE':7,'H(a6)':3,'H(b2)':2,'H(b4)':2},
     'func_ov002_0226b73c': {'(unsigned int)side':4},
     'func_ov002_021f781c': {'COUNT(data_ov002_022cf16c,self->side)':4,
         'COUNT(data_ov002_022cf17c,1-self->side)':4, 'COUNT(data_ov002_022cf17c,self->side)':2,
@@ -151,6 +154,27 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_0226c708': ('hand-slot-filter', ('int','int','int'), [
+        ('data_ov002_022d016c.cur', BASE+'.requestPlayer'),
+        ('side = (a & 1) * 0x868;', 'side = a & 1;'),
+        ('int off;', ''), ('off = idx * 0x14;', ''),
+        ('char *row;', 'const Ov002Player *row;'),
+        ('row = data_ov002_022cf16c + side;', 'row = &'+BASE+'.players[side];'),
+        ('((Slot *)(row + 0x30 + off))->id', 'row->slots[idx].card.id'),
+        ('*(u16 *)(data_ov002_022cf1a4 + side + off)', 'row->slots[idx].active')]),
+    'func_ov002_0226c368': ('tribute-request', ('int','int','int'), [
+        ('c=(u8)c;', '(void)b; c=(u8)c;'),
+        ('STATE',BASE+'.requestState'), ('H(a6)',BASE+'.requestValues[3]'),
+        ('H(b0)',BASE+'.replyValues[0]'), ('H(b2)',BASE+'.replyValues[1]'),
+        ('H(b4)',BASE+'.replyValues[2]'), ('data_ov002_022d0f1c[x+1]',BASE+'.replyValues[x+1]'),
+        reference('func_ov002_0226c2b8'), ('int x=A;', 'int x='+BASE+'.selectedPlayer;'),
+        ('int y=B+C;', 'int y='+BASE+'.selectedArea+'+BASE+'.selectedIndex;'),
+        ('data_ov002_022d016c.a',BASE+'.selectedPlayer'),
+        ('data_ov002_022d016c.b',BASE+'.selectedArea'),
+        ('data_ov002_022d016c.c',BASE+'.selectedIndex'),
+        ('struct Slot *s=(struct Slot *)(data_ov002_022cf16c+(x&1)*0x868+0x30+y*20)',
+         'const Ov002CardWord *s=&'+BASE+'.players[x&1].slots[y].card'),
+        ('s->flag+(s->value<<1)','s->player+(s->index<<1)')]),
     'func_ov002_0226bfa8': ('hand-name', ('int','int'), [
         ('Ov002_FormatText(buffer, 0x60,','pc_expand_text(buffer, DialogText_Get(0x60), "%s",'),
         ('func_ov002_021ae400(side, (int)buffer)','pc_request_text(side, buffer)'),

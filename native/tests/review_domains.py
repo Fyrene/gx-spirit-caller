@@ -138,3 +138,34 @@ assert branch==0xeb000000 | (((0x021ded1c-0x02275e54)//4)&0xffffff)
 assert struct.unpack_from('<5I',data,0x021ded1c-base)==(
     0xe59fc008,0xe3a0200e,0xe3a03000,0xe12fff1c,0x021de134)
 print("Two request filters and direct grave wrapper arguments 14,0")
+
+# Kind 10 enters through 0226b034. Nine effects pass the trigger ID,
+# attack targeting passes 139c at four sites. Creature Swap calls twice.
+routes={0x02215bf4:0x12dc,0x0221dda4:0x142a,0x02223244:0x1516,
+        0x02223714:0x151a,0x0222483c:0x1544,0x022274d8:0x15f3,
+        0x0222b3a4:0x16df,0x02231b88:0x18b5,0x02234e20:0x198e}
+seen=[]
+for address,count in [(0x022c357c,812),(0x022c08c4,477),(0x022be1ac,193),(0x022bf3c4,224)]:
+    for i in range(count):
+        card,fn=struct.unpack_from('<II',data,address-base+24*i)
+        if fn in routes:
+            assert routes[fn]==card
+            seen.append(fn)
+assert sorted(seen)==sorted(routes)
+ov=Path('../config/eur/arm9/overlays/ov002')
+calls=[int(x,16) for x in re.findall(r'from:0x(\w+) kind:arm_call to:0x0226b034 ',(ov/'relocs.txt').read_text())]
+assert len(calls)==14
+owners=[]
+for sz,a in re.findall(r'kind:function\(arm,size=0x(\w+)\) addr:0x(\w+)',(ov/'symbols.txt').read_text()):
+    start=int(a,16)
+    owners.extend(start for pc in calls if start<=pc<start+int(sz,16))
+assert sorted(owners)==sorted([*routes,0x0221dda4]+[0x0225b338]*4)
+for pc in calls:
+    assert struct.unpack_from('<I',data,pc-base)[0]==0xeb000000 | (((0x0226b034-pc-8)//4)&0xffffff)
+attack=Path('../src/overlay002/Ov002_ChooseAttackTarget.c').read_text()
+assert attack.count('func_ov002_0226b034(other,0x139c,G.card)')==4
+for pc,target in [(0x0226c570,0x0226c2b8),(0x0226cbe4,0x0226c584),(0x0226cbf0,0x0226c930),
+                  (0x0226cbf4,0x0226c5f4),(0x0226cbf8,0x0226c7cc),(0x0226cbfc,0x0226c6a8),
+                  (0x0226cc00,0x0226c884),(0x0226cc04,0x0226c708)]:
+    assert struct.unpack_from('<I',data,pc-base)[0]==target
+print("14 EUR kind-10 calls, nine effect rows and eight kind-9/10 filter literals")

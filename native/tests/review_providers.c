@@ -15,7 +15,8 @@
 extern int data_ov002_022cd744[];
 extern PcFit Ov002_EffectFitsSlot,func_ov002_0225764c,func_ov002_022410f0;
 #define FILTERS(F) F(0223ba28) F(022107b4) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
-                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624) F(02270ba0) F(02270ca8) F(022713a8) F(022717f8) F(0226bad0) F(0226baf8) F(0226bb58) F(0226be44) F(02275ab4)
+                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624) F(02270ba0) F(02270ca8) F(022713a8) F(022717f8) F(0226bad0) F(0226baf8) F(0226bb58) F(0226be44) F(02275ab4) \
+                   F(0226c2b8) F(0226c584) F(0226c930) F(0226c5f4) F(0226c7cc) F(0226c6a8) F(0226c884) F(0226c708)
 #define DECL(id) extern int func_ov002_##id(int,int,int);
 FILTERS(DECL)
 #define PAIR(id) {0x##id,func_ov002_##id},
@@ -642,7 +643,8 @@ int main(int argc,char **argv) {
     for (int lang=1;lang<=5;lang++) {
         gSave.language=lang;
         CardData_Load(lang);
-        if (lang==1) CHECK(!menu_rows() && !hand_requests());
+        if (lang==1) CHECK(!menu_rows() && !hand_requests() && !filtered_tributes());
+        if(lang==1) puts("20 packed kind-10 replies");
         CHECK(!filtered_requests(4000+(int)(duel_block_length(cards.indices)/2)));
         char out[256],ref[768],second[256];
         for (int id=4000;id<4000+(int)(duel_block_length(cards.indices)/2);id++) {
@@ -720,6 +722,6 @@ int main(int argc,char **argv) {
     puts("1725 gated and rendered duel prompts OK");
     CHECK(tests>10000 && counts==10050);
     printf("%u bounded number formats OK\n",counts);
-    printf("23 filter IDs, 14 slot dispatches, 15 numbers and %u name formats OK\n",tests);
+    printf("31 filter IDs, 14 slot dispatches, 15 numbers and %u name formats OK\n",tests);
     return 0;
 }

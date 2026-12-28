@@ -77,3 +77,91 @@ static int filtered_requests(int bound){
     data_ov002_022cd73c.local=0;
     return 0;
 }
+
+_Static_assert(offsetof(Ov002Duel,selectedPlayer)==0x1d70 &&
+    offsetof(Ov002Duel,selectedArea)==0x1d74 && offsetof(Ov002Duel,selectedIndex)==0x1d78 &&
+    offsetof(Ov002Duel,requestPlayer)==0x1d94 && offsetof(Ov002Duel,requestState)==0x1d9c &&
+    offsetof(Ov002Duel,requestValues[3])==0x1da6 && offsetof(Ov002Duel,replyValues[2])==0x1db4 &&
+    sizeof(Ov002Player)==0x868 && offsetof(Ov002Player,slots)==0x30 &&
+    sizeof(Ov002Slot)==20 && offsetof(Ov002Slot,active)==8,"request rows");
+#include "game/ov002_battle.h"
+_Static_assert(offsetof(Ov002Battle,player)==0 && offsetof(Ov002Battle,slot)==28,"attack target");
+static int filtered_tributes(void){
+    PcMenu *m=pc_menu_state();
+    Ov002Duel *d=&data_ov002_022cf16c;
+    PcCommandQueue *q=&data_ov002_022ce950;
+    static const int cards[]={0x12dc,0x139c,0x142a,0x18b5,0x1516,0x151a,0x1544,0x15f3,0x16df,0x198e};
+    static const int filter[]={0x0226c584,0x0226c930,0x0226c5f4,0x0226c5f4,0x0226c7cc,
+        0x0226c6a8,0x0226c6a8,0x0226c6a8,0x0226c884,0x0226c708};
+    for(int p=0;p<2;p++){
+        data_ov002_022cd744[p]=0;
+        data_ov002_022cd73c.local=p;
+        for(int i=0;i<10;i++){
+            *m=(PcMenu){0};
+            *d=(Ov002Duel){.requestPlayer=p};
+            *q=(PcCommandQueue){0};
+            CHECK(!func_ov002_0226c988(p,cards[i],0));
+            CHECK(d->selectionKind==7 && d->selectionFilter==filter[i] && d->requestState==1);
+            d->selectionDone=1;
+            d->selectedAction=0;
+            CHECK(!func_ov002_0226c988(p,cards[i],0) && !d->requestState);
+            d->requestValues[1]=3;
+            *m=(PcMenu){0};
+            CHECK(!func_ov002_0226c988(p,cards[i],3));
+            if(i==1) CHECK(gOv002_Battle.player==1-p && gOv002_Battle.slot==3);
+            d->selectionDone=1;
+            d->selectedAction=11;
+            d->selectedPlayer=p;
+            d->selectedArea=0;
+            d->selectedIndex=4;
+            d->players[p].slots[4].card=(Ov002CardWord){.id=4002,.index=255,.player=1-p};
+            CHECK(!func_ov002_0226c988(p,cards[i],3) && d->requestState==2);
+            CHECK(d->replyValues[0]==(p|0x400) && d->replyValues[1]==511-p);
+            CHECK(func_ov002_0226c988(p,cards[i],3)==1);
+        }
+        for(int x=0;x<2;x++) for(int y=0;y<=10;y++) for(int gate=0;gate<4;gate++){
+            *d=(Ov002Duel){.requestPlayer=p};
+            Ov002Slot *r=&d->players[x].slots[y];
+            r->card.id=gate==0?0:gate==1?0x1315:4002;
+            r->active=gate==2?0:1;
+            CHECK(func_ov002_0226c708(x,y,0)==((x==p && y<5 && gate==3)?0x800:0));
+        }
+        for(int count=0;count<=2;count++) for(int slot=0;slot<5;slot++){
+            *m=(PcMenu){0};
+            *d=(Ov002Duel){.requestPlayer=p};
+            *q=(PcCommandQueue){0};
+            int next=(slot+1)%5;
+            d->requestValues[0]=0xffff;
+            d->requestValues[1]=count;
+            d->replyValues[3]=0x1234;
+            CHECK(func_ov002_0226c368(p,0xffff,count)==1);
+            for(int i=0;i<5;i++){
+                Ov002Slot *r=&d->players[p].slots[i];
+                r->active=1;
+                r->card=(Ov002CardWord){.id=4002,.player=p,.index=i+1};
+            }
+            CHECK(!func_ov002_0226c368(p,0xffff,count) && d->requestState==1);
+            for(int i=0;i<(count?count:1);i++){
+                int k=i?next:slot;
+                CHECK(!func_ov002_0226c368(p,0xffff,count) && d->requestState==2);
+                CHECK(d->selectionFilter==0x0226c2b8 && func_ov002_0226c2b8(p,k,0)==0x800);
+                d->selectionDone=1;
+                d->selectedAction=11;
+                d->selectedPlayer=p;
+                d->selectedIndex=k;
+                CHECK(func_ov002_0226c368(p,0xffff,count)==!count);
+                CHECK(!func_ov002_0226c2b8(p,k,0) && !d->replyValues[2-p] &&
+                      d->replyValues[1+p]==((1<<slot)|(1<<k)) && d->replyValues[3]==0x1234);
+                if(!count) CHECK(d->replyValues[0]==(p|(k<<8)));
+                else CHECK(!func_ov002_0226c368(p,0xffff,count) &&
+                      d->requestState==(i+1<count?1:4));
+            }
+        }
+    }
+    *m=(PcMenu){0};
+    *q=(PcCommandQueue){0};
+    *d=(Ov002Duel){0};
+    data_ov002_022cd73c.local=0;
+    puts("20 filter entries and cancellations, 176 slot gates, 30 tribute requests");
+    return 0;
+}

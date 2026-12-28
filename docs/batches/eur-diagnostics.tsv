@@ -222,8 +222,6 @@ overlay002	0x022699a4	func_ov002_022699a4	1	original	member	member
 overlay002	0x02269ba0	func_ov002_02269ba0	17	eur-arena	identifier	identifier
 overlay002	0x0226a928	func_ov002_0226a928	1	original	identifier	identifier
 overlay002	0x0226b400	func_ov002_0226b400	16	filter-id	sign	pointer-width
-overlay002	0x0226c368	func_ov002_0226c368	17	eur-arena	identifier	identifier
-overlay002	0x0226c708	func_ov002_0226c708	17	eur-arena	identifier	identifier
 overlay002	0x0226c988	func_ov002_0226c988	1	original	identifier	identifier
 overlay002	0x022768b4	func_ov002_022768b4	1	original	type	identifier
 overlay002	0x02276bb8	func_ov002_02276bb8	1	original	type	identifier

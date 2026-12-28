@@ -2338,3 +2338,19 @@ hand copy replies, plus 30 multi-slot sequences for 19a3/19a4/19c8.
 Check the callback, duplicate rejection, stored keys and 80 actual
 slot departure commands. Inject selected inputs at the request boundary.
 These tests do not establish stylus navigation or DS font identity.
+
+### Shared request storage (obj2495)
+
+Kind 9 uses selected player/area/index at 1d70/74/78, state at 1d9c,
+16-bit masks at 1db2/4, and the low byte of the request count.
+Card bit 13 is owner and bits 22..29 are copy index. Kind 10 filter
+0226c708 shares the same player and slot offsets. Player is 0 or 1,
+index is nonnegative, the first five slots are eligible, active is
+the halfword at +8. The earlier unsigned parameter is now the same int
+as the callback contract. Both typed views match the original objects
+on both ABIs, 97 pairs in 12.2 s, 388 controls.
+
+Per ABI, check 176 slot gates, 30 empty then populated tribute requests
+for counts 0..2, masks, duplicate exclusion, neighboring reply sentinel,
+and an extra return through selection for two tributes. Pin eight
+callback literals in the private overlay.
