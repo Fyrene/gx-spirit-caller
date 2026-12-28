@@ -89,7 +89,7 @@ static void copies(void){
             different++;
         }else same++;
     }
-    assert(different);
+    assert(!different && same==132612);
     printf("copy %d equal %d different\n",same,different);
 }
 int main(void){

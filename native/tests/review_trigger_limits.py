@@ -15,7 +15,7 @@ def pair(source, flags):
             cc=shlex.split(compiler)+flags+'-DGX_DIRECT -std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -I. -Ipc -I../include -I../libs/nitro/include'.split()
             for unit in units: sp.run(cc+["-c","pc/"+unit+".c","-o",Path(tmp)/"unit.o"],check=True)
             exe=Path(tmp)/(target+'.exe')
-            sp.run(cc+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
+            sp.run(cc+[test,'pc/queue_copy.c','pc/duel_trigger.c','-lm','-o',exe],check=True)
             sp.run((['wine'] if target=='win64' else [])+[exe],check=True)
 
 import hashlib

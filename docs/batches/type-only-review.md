@@ -4964,3 +4964,28 @@ The normal comparisons use the unmodified guard. Linux also passed GCC
 undefined-behavior trap checks for this fixture and the previous owner
 and routing fixtures. The 17th secondary insertion remains out of range
 and is not part of this restoration.
+
+### Forward transfer semantics (copy-order)
+
+0229cd70 is a shared byte-copy provider. Test it on memory buffers only.
+The EUR wrapper swaps its first two arguments and jumps to 02094688.
+Run tests/review_copy_order.py with the EUR image and WINCC from native.
+Verify all six wrapper words and assemble the pinned ARM source to compare
+all 304 bytes against ARM9. An independent halfword model preserves the
+outer bytes in merged stores. Compare entire guarded buffers, including
+unchanged neighbors, over 85,148 alignment, length and displacement
+combinations up to 4096 bytes per target. No ARM execution is claimed.
+
+Disjoint ranges, equal pointers and lower destinations have the same final
+bytes as memmove. For a higher overlapping destination the aligned word
+path requires a gap divisible by four, and the halfword path requires at
+least two bytes. Forward byte iteration reproduces both. With opposite
+parities the extra prefetched byte only changes the result at gap one.
+There the odd destination prologue runs first if needed and the remaining
+copy preserves the source as it stood after the prologue. Keep zero-size
+and negative-size handling. Do not read outside the supplied ranges.
+
+tests/review_trigger_limits.py now links the current provider directly.
+On Linux and Win64/Wine the previous 32,258 mismatches disappear. All
+132,612 small buffers and all 7,350 promotion outcomes agree. Neither
+fixture dispatches transport or other excluded callers.
