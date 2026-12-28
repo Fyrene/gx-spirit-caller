@@ -94,6 +94,10 @@ static int duel_layout(void) {
     _Static_assert(sizeof(Ov002CardWord)==4, "selected reply stride");
     for(unsigned i=0;i<65536;i++) {
         unsigned short words[3]={(unsigned short)~i,i,i};
+        u32 raw=0xabcd0000u|i;
+        Ov002CardWord word;
+        memcpy(&word,&raw,sizeof word);
+        CHECK(word.player==((raw<<18)>>31));
         PcTrigger t={0};
         memcpy(&t, words, sizeof words);
         CHECK(t.id==words[0] && t.side==(i&1) && t.flag2==((i>>2)&1) && t.flag5==((i>>5)&1));

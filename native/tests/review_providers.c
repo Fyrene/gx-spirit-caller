@@ -13,7 +13,7 @@
 extern int data_ov002_022cd744[];
 extern PcFit Ov002_EffectFitsSlot,func_ov002_0225764c,func_ov002_022410f0;
 #define FILTERS(F) F(022107b4) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
-                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c)
+                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624)
 #define DECL(id) extern int func_ov002_##id(int,int,int);
 FILTERS(DECL)
 #define PAIR(id) {0x##id,func_ov002_##id},
@@ -213,6 +213,6 @@ int main(int argc,char **argv) {
     puts("1725 gated and rendered duel prompts OK");
     CHECK(tests>10000 && counts==7035);
     printf("%u bounded number formats OK\n",counts);
-    printf("11 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
+    printf("12 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
     return 0;
 }

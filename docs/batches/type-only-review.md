@@ -1722,3 +1722,24 @@ including wrap, first_result at +5b4, result and target. review-providers
 and both resource suites passed on Linux and Wine. No new DS playthrough.
 Clean b89a6e432 PE matched the warm binary and the previous 1692-frame
 Wine trace and save matched byte for byte.
+
+### Shared trigger, hand and callback contracts
+
+Eleven further identical pairs in obj2398. The 25 resolver-view rules reject
+100 controls. 021ea2b4 and 021f1e94 recover private types from the fit
+context. 021d8010 passes the grave word itself by address. 0220e77c keeps
+its byte base at pointer width. StartPhantasmalMartyrs uses player stride
+868 hex, count +c, first hand word +120. 0222d230 reads bit 13, checked
+for every low halfword with a nonzero upper word in review-layout.
+
+0220b7ac and 02230ff4 call the one-argument special summon provider.
+The dropped extra halfword load has no side effects on a valid trigger.
+02234650 forwards a presence flag to 021ff3bc and drops the unused
+argument of 022287c4. Provider sources pinned. 021f96d8 uses player as
+a side, consistent with the hand queue, and 021f9624 as request 7
+(review-providers round trip, wrong kind and adjacent ID rejected).
+02244064 forwards the pair to choice (+20, absent returns one) and
+restores Serial Spell. No change to start or resolve. Linux and Wine
+layout, provider and resource suites passed, including 302 effects in
+303 forwarding cases per side. These are caller comparisons with the
+native interfaces, not independent ROM results for each effect.
