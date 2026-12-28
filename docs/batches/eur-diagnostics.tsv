@@ -53,12 +53,9 @@ overlay002	0x021d730c	Ov002_QueueHandCardDeparture	1	original	member	member
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
 overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	17	eur-arena	sign	site-or-order
 overlay002	0x021dd950	Ov002_QueueSlotDeparture	17	eur-arena	type	identifier
-overlay002	0x02231794	Ov002_ResolveBeastSoulSwap	16	filter-id	identifier	identifier
 overlay002	0x0221bfb0	Ov002_ResolveChosenOne	23	combined-count+count-format+filter-id+prompt-buffer	conversion	conversion
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
-overlay002	0x022215e8	Ov002_ResolveDramaticRescue	16	filter-id	member	member
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
-overlay002	0x022301a8	Ov002_ResolveSerialSpell	1	original	prototype	prototype
 overlay002	0x02210ce8	Ov002_ResolveTimeWizard	23	combined-pointer+trigger-pointer+slot-callback+yes-no-buffer	prototype	prototype
 overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
@@ -263,7 +260,6 @@ overlay002	0x02229b54	func_ov002_02229b54	34	relay-abi+trigger-pointer+trigger-p
 overlay002	0x0222d230	func_ov002_0222d230	1	original	type-or-addend	equal
 overlay002	0x02230ff4	func_ov002_02230ff4	1	original	prototype	target-or-count
 overlay002	0x022321e0	func_ov002_022321e0	23	combined-pointer+trigger-pointer+prompt-buffer+slot-callback	unused	unused
-overlay002	0x022338b0	func_ov002_022338b0	1	original	prototype	prototype
 overlay002	0x02234650	func_ov002_02234650	21	spare-register	identifier	identifier
 overlay002	0x0223bcb4	func_ov002_0223bcb4	17	eur-arena	identifier	identifier
 overlay002	0x0223be40	func_ov002_0223be40	23	combined-pointer+trigger-pointer+filter-id+prompt-buffer	identifier	identifier

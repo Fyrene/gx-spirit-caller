@@ -1702,3 +1702,23 @@ The first object report correctly rejected the stale context of 0200cf64. Repeat
 ### Texture parameter ports
 
 The named scene-texture rule checks the entire source body before mapping material bit 10, wrapping bytes 49/4a, texture format and sizes and the two 32-bit register destinations. Two unsigned shifts preserve the high bits. Both new control objects matched, including relocations. The ledger now contains 309 dual matches among 407 compiled pairs. review-materials checked 73,728 combinations of both dimensions, repeat, flip, texture format, texture coordinate generation and colour zero, including adjacent register sentinels. Missing texture and missing context take different paths. The enclosing material animator remains open.
+
+### Copy dispatch and selection records
+
+Four further exact ELF/COFF pairs with --resolver-views (14 positive, 56 negative rule controls).
+Serial Spell and 022338b0 forward both records through the typed 02257cfc
+dispatcher. The first halfword is the temporary ID, the next record starts
+at +24, and the 0x1975 override reads bits 5 and 2. Scope requires a valid
+next link for that check. The last-record guard remains. Resource tests
+exercise 183e copying 14f0 and 1935 copying 1926 on both sides, including
+restoration and continuation. This verifies callers, not every copied effect.
+
+Beast Soul Swap and Dramatic Rescue keep 022107b4 as a callback for AI
+and carry its request reference for player input. 021ff46c only forwards
+argument two to 021ff3bc, which ignores it. The ring head is invariant
+during enumeration (no calls). EUR 022ce720 aliases events+498 hex.
+review-layout checks 256 starts times ten writes against packed bytes
+including wrap, first_result at +5b4, result and target. review-providers
+and both resource suites passed on Linux and Wine. No new DS playthrough.
+Clean b89a6e432 PE matched the warm binary and the previous 1692-frame
+Wine trace and save matched byte for byte.

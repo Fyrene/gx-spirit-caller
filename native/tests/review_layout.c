@@ -9,6 +9,8 @@
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 #define WIDTH(T, field, n) _Static_assert(sizeof(((T*)0)->field)==(n),#field)
+WIDTH(LegacyEvents, list_start, 4);
+WIDTH(LegacyEvents, list_ring, 128*2);
 WIDTH(LegacyEvents, entries, 48*24);
 WIDTH(LegacyEvents, owner_handle, 4);
 WIDTH(PcTrigger, target_slots, 10);
@@ -57,6 +59,25 @@ static int triggers(void) {
         put(p+20,0x9abc0000+i,4);
         CHECK(!memcmp(&events,bytes,sizeof events));
     }
+    /* 022ce720 aliases 022ce288 + 0x498. Check all wraps, including
+     * upper index bits and the largest two-sided monster mask. */
+    for (unsigned i=0;i<256;i++) {
+        unsigned start=0xffffff00u+i;
+        events.list_start=start;
+        put(bytes+0x494,start,4);
+        unsigned head=start&127;
+        events.list_ring[head]=0;
+        put(bytes+0x498+2*head,0,2);
+        for (unsigned j=1;j<=10;j++) {
+            events.list_ring[head]++;
+            events.list_ring[(head+events.list_ring[head])&127]=i+j;
+            put(bytes+0x498+2*head,j,2);
+            put(bytes+(0x022ce720-0x022ce288)+2*((start+j)&127),i+j,2);
+            CHECK(!memcmp(&events,bytes,sizeof events));
+        }
+    }
+    events.first_result=7;
+    put(bytes+0x5b4,7,4);
     events.owner_handle=0xaabbccdd;
     events.result=0x7d;
     events.target=1;
@@ -75,7 +96,7 @@ static int duel_layout(void) {
         unsigned short words[3]={(unsigned short)~i,i,i};
         PcTrigger t={0};
         memcpy(&t, words, sizeof words);
-        CHECK(t.id==words[0] && t.side==(i&1) && t.flag2==((i>>2)&1));
+        CHECK(t.id==words[0] && t.side==(i&1) && t.flag2==((i>>2)&1) && t.flag5==((i>>5)&1));
     }
     Ov002Duel d={0};
     unsigned char bytes[0x1dc0]={0};

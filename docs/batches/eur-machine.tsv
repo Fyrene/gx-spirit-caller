@@ -326,7 +326,7 @@ overlay002	0x022220d4	Ov002_ResolveAWingbeatOfGiantDragon	equal/equal	unused-for
 overlay002	0x02239f10	Ov002_ResolveAncientGearExplosive	equal/equal	resolver-view-base
 overlay002	0x02235480	Ov002_ResolveAncientGearFactory	outside	-
 overlay002	0x02239fe0	Ov002_ResolveAncientGearFist	equal/equal	duel-member-slot
-overlay002	0x02231794	Ov002_ResolveBeastSoulSwap	compile/compile	original
+overlay002	0x02231794	Ov002_ResolveBeastSoulSwap	equal/equal	resolver-view-swap
 overlay002	0x02222624	Ov002_ResolveBlastHeldByATribute	outside	-
 overlay002	0x02223244	Ov002_ResolveBubbleCrash	outside	-
 overlay002	0x0222c590	Ov002_ResolveBurstStreamOfDestruction	equal/equal	unused-forward
@@ -342,7 +342,7 @@ overlay002	0x0222c100	Ov002_ResolveDangerousMachineTYPE6	equal/equal	combined-po
 overlay002	0x0222483c	Ov002_ResolveDarkCoffin	equal/equal	prompt-name-trigger-pointer
 overlay002	0x022177d4	Ov002_ResolveDarknessApproaches	equal/equal	dead-local
 overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	equal/equal	relay-abi+trigger-pointer
-overlay002	0x022215e8	Ov002_ResolveDramaticRescue	compile/compile	original
+overlay002	0x022215e8	Ov002_ResolveDramaticRescue	equal/equal	resolver-view-ring
 overlay002	0x0221a858	Ov002_ResolveEarthshaker	equal/equal	prompt-name-trigger-pointer
 overlay002	0x02238bfc	Ov002_ResolveElementalHeroAquaNeos	equal/equal	resolver-view-hand
 overlay002	0x0223b1c4	Ov002_ResolveEternalDread	outside	-
@@ -375,7 +375,7 @@ overlay002	0x0221b278	Ov002_ResolveRiryoku	equal/equal	dead-local
 overlay002	0x02234950	Ov002_ResolveRollOut	equal/equal	name-format+prompt-buffer+slot-callback
 overlay002	0x02226e8c	Ov002_ResolveRouletteBarrel	equal/equal	relay-abi+trigger-pointer
 overlay002	0x0222fcb0	Ov002_ResolveSasukeSamurai4	equal/equal	original
-overlay002	0x022301a8	Ov002_ResolveSerialSpell	compile/compile	original
+overlay002	0x022301a8	Ov002_ResolveSerialSpell	equal/equal	resolver-view-copy
 overlay002	0x0221d218	Ov002_ResolveShift	equal/equal	spare-register
 overlay002	0x02216560	Ov002_ResolveTheInexperiencedSpy	outside	-
 overlay002	0x02210ce8	Ov002_ResolveTimeWizard	compile/compile	original
@@ -1210,7 +1210,7 @@ overlay002	0x022319f4	func_ov002_022319f4	equal/equal	unused-forward
 overlay002	0x02231fa4	func_ov002_02231fa4	equal/equal	unused-forward
 overlay002	0x022321e0	func_ov002_022321e0	compile/compile	original
 overlay002	0x02232c84	func_ov002_02232c84	equal/equal	spare-register
-overlay002	0x022338b0	func_ov002_022338b0	compile/compile	original
+overlay002	0x022338b0	func_ov002_022338b0	equal/equal	resolver-view-grave-copy
 overlay002	0x022339f4	func_ov002_022339f4	equal/equal	name-format+prompt-buffer+slot-callback
 overlay002	0x0223405c	func_ov002_0223405c	equal/equal	unused-forward
 overlay002	0x022344c8	func_ov002_022344c8	equal/equal	spare-register
