@@ -4716,3 +4716,29 @@ WHITE positive control intercepted before formatting. The two frame sources
 differ only in register mapping. The only path-source change is copying a
 verified directive-free black path. This resolves Ov000_WriteBackgroundFilePath
 for in-game calls without invoking the undersupplied format 9/10 fallback.
+
+### Island return and BG3 (map-return)
+
+With WINCC, run python3 tests/review_map_return.py ../../../orig/baserom_eur.nds
+from native. Both Linux and Win64/Wine repeat the full UpdateMap observer
+(281124 equal zoom requests, 283176 area omissions, 2052 zoom-out omissions,
+all other events equal). The new paired sequence covers 273,000 frames:
+195,000 hidden and 78,000 visible. Both phases, five areas, spots 0..12,
+pending highlights, window stalls and signed scroll. Actual LeaveArea,
+UpdateViewChange, ChangeView, UpdateGoal, choice and fade logic drive the
+order. Unrelated children are observers. The production affine writer is
+compared with independent fixed-point words at every visible frame.
+review_grid_sources.py and both direct review-grid binaries additionally
+passed 11,264 matrix cases per target with the production matrix provider.
+
+StartMap opens through ChangeView. Area view uses text mode, clears BG3,
+and FadeHighlight shows BG0 there. Island entry clears highlight and hides
+both layers. Input requires a ready step, no script and no pending highlight.
+GOAL_WAIT_FOR_ISLAND waits for STEP_SCRIPT or STEP_READY. During the return
+the two phase switches dispatch the transition, not the normal choice.
+At the first choice below 256, viewTimer goes to zero before UpdateChoice
+and FinishViewChange. The same UpdateMap frame writes identity plus current
+scroll before final screen publication. No overlay 11 affine read consumes
+the earlier words. Unknown off-array pivots are treated as arbitrary hidden
+words, never indexed. The pivot cancels at identity. This justifies the
+skipped writes by layer visibility, without asserting equal hidden registers.

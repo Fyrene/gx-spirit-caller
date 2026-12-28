@@ -18,7 +18,6 @@ overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
-overlay011	0x021d07b0	Ov011_UpdateMap	1	original	target-or-count	site-or-order
 overlay017	0x021b4570	Ov017_OpenList	1	original	other-error	target-or-count
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
