@@ -2112,3 +2112,25 @@ controller assignments, mode/option, heading tiles, waiting without reopening
 and completion. The test clears menu active to exercise completion, without
 claiming a real user dismissed every prompt. The separate record-index guard
 at 021ae4bc remains open.
+
+### EUR headings and two-row sprite labels
+
+022a0e60 distinguishes zero, a 16-bit text ID and a resolved pointer.
+The typed row is at byte 48, x/y at 8/12 and map byte 70 is halfword 35.
+ms2457 checked 30 headings, both heights, untouched neighbors, text rows
+and 30,720 map cells against the 26-column, stride-32 EUR formula.
+Only the text rasterizer is shared with the expected buffer.
+
+022af1f0 and 022b1494 use 3 and 4 groups. Each 128-byte upload contains
+four tiles. Advance 256 destination bytes per group, interleaving two
+source rows of 384 or 512 bytes. Coherent host memory requires no cache
+flush. Verify each tile, adjacent bytes, width and released storage.
+
+022ae744 enumerates at most three entries in ascending bit order.
+022ae7b4 starts at -1, 022aea30 receives 0/1 and subtracts one. 022aed20
+uses modulo three or 022ae430 hit minus one (positive hits at most count).
+022aec74 takes the current selection or zero. Thus selected >=3 is outside
+this solo domain. The fourth apparent EUR entry aliases shrink at byte 40.
+Across five languages ms2457 checked all 10,240 masks, 150 distinct reachable
+entry-position pairs, negative selections and 20 solo result labels in
+Linux and Wine. No multiplayer result branch or DS pixel comparison.

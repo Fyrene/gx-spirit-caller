@@ -170,6 +170,100 @@ static int queued_prompts(void) {
     data_ov002_022cd744[0]=data_ov002_022cd744[1]=0;
     return 0;
 }
+#include "menu/actions.h"
+extern u8 host_obj_tiles[2][0x40000];
+extern int func_ov002_022b1494(char *,unsigned,int);
+extern void func_ov002_022ae744(void *,int);
+_Static_assert(offsetof(PcActions,entries)==0x1c && offsetof(PcActions,selected)==0x2c &&
+               offsetof(PcActions,width)==0x34 && offsetof(PcActions,count)==0x3c &&
+               offsetof(TextState,x)==8 && offsetof(TextState,y)==12 &&
+               offsetof(PcMenu,row)==0x30,"EUR headings and labels");
+
+static int label_view(PcActions *s,int key,int font,unsigned dest) {
+    char *text=GameText_Get(key);
+    int columns=s?3:4;
+    char source[1024]={0};
+    unsigned char *tiles=host_obj_tiles[1]+dest;
+    int live=duel_live_bytes(0);
+    Text_InitArea(&gTextState,4*columns,2);
+    Text_DrawWithOutline(&gTextState,text,source,1,2,font);
+    int width=gTextState.x;
+    memset(tiles-1,0xa5,256*columns+2);
+    if(s){
+        s->width=-1;
+        func_ov002_022af1f0(s);
+        CHECK(s->width==width);
+    }else CHECK(func_ov002_022b1494(text,dest,font)==width);
+    CHECK(duel_live_bytes(0)==live && tiles[-1]==0xa5 && tiles[256*columns]==0xa5);
+    for(int y=0;y<2;y++)for(int x=0;x<columns*4;x++)
+        CHECK(!memcmp(tiles+32*((x/4)*8+y*4+x%4),source+32*(y*columns*4+x),32));
+    return 0;
+}
+#include "font.h"
+extern u8 host_io[8192];
+static int headings(void) {
+    u16 saved,control=4u<<2;
+    memcpy(&saved,host_io+0x100c,2);
+    memcpy(host_io+0x100c,&control,2);
+    u16 *map=G2S_GetBG2ScrPtr();
+    u8 *base=G2S_GetBG2CharPtr();
+    CHECK(map && base && base==(u8 *)map+0x10000);
+    static char expected[0x7500];
+    for(int small=0;small<2;small++) for(int kind=0;kind<3;kind++){
+        PcMenu m={.mode=small?-1:1,.row=-1};
+        char *str=DialogText_Get(0x44);
+        CHECK(str && *str && (uintptr_t)str>65535);
+        int height=small?2:18;
+        size_t bytes=small?0x680:0x7500;
+        memset(base,0x55,0x7500+65);
+        memset(map,0x55,2048);
+        memset(expected,0,sizeof expected);
+        int y=0;
+        if(kind){
+            Text_InitArea(&gTextState,26,height);
+            if(small) Text_DrawWithOutline(&gTextState,str,expected,4,1,12);
+            else func_02005188(&gTextState,str,expected,0,0,12);
+            y=gTextState.y;
+        }
+        gTextState.y=71;
+        func_ov002_022a0e60(&m,kind==2?(uintptr_t)str:kind==1?0x44:0);
+        CHECK(gTextState.y==y && m.row==((y+20)>>3)+1);
+        CHECK(base[63]==0x55 && base[64+bytes]==0x55);
+        if(kind) CHECK(!memcmp(base+64,expected,bytes));
+        else for(size_t j=0;j<bytes;j++) CHECK(base[64+j]==0x55);
+        for(int i=0;i<1024;i++){
+            int x=i%32-3, row=i/32-1;
+            int tile=kind && x>=0 && x<26 && row>=0 && row<height?1+small+x+26*row:0x5555;
+            CHECK(map[i]==tile);
+        }
+    }
+    memcpy(host_io+0x100c,&saved,2);
+    return 0;
+}
+static int labels(void) {
+    PcActions s={.selected=-1,.width=77};
+    func_ov002_022af1f0(&s);
+    CHECK(s.width==77);
+    unsigned seen[3]={0};
+    for(int mask=0;mask<2048;mask++){
+        func_ov002_022ae744(&s,mask);
+        CHECK(s.count>=0 && s.count<=3);
+        for(int i=0;i<s.count;i++){
+            int k=s.entries[i];
+            CHECK(k>=0 && k<11 && (mask&(1<<k)));
+            if(seen[i]&(1u<<k)) continue;
+            seen[i]|=1u<<k;
+            s.selected=i;
+            CHECK(!label_view(&s,k+0x386,12,0x5c80));
+        }
+    }
+    CHECK(seen[0]==2047 && seen[1]==2046 && seen[2]==2044);
+    CHECK(!label_view(NULL,0x835,12,0x10500));
+    CHECK(!label_view(NULL,0x6c6,10,0x10e00));
+    CHECK(!label_view(NULL,0x8b6,10,0x11600));
+    CHECK(!label_view(NULL,0x836,12,0x11200));
+    return 0;
+}
 static int effect_questions(void){
     static const int key[]={0x13e9,0x1475,0x13b0,0x14cd,0x14ce,0x1402,0x143b,0x14fc,0x17f6,0x1298,0x1298};
     static const int fmt[]={0x45,0x97,0x98,0x98,0x98,0x99,0x99,0x127,0x127,0x8b,0x119};
@@ -427,10 +521,15 @@ int main(int argc,char **argv) {
             CHECK(!strcmp(out,ref));
         }
         CHECK(!prompts(lang) && !effect_questions() && !queued_prompts());
+        GameText_Load(lang);
+        CHECK(!labels() && !headings());
+        GameText_Free();
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
     }
     Text_FreeFonts();
+    puts("30 headings, 30720 tile map cells");
+    puts("10240 action masks, 150 action and 20 result labels");
     puts("760 queued prompt routes");
     puts("220 effect messages and 40 end phase branches");
     puts("90 choice prompts from nine EUR dispatch keys");
