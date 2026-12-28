@@ -1,3 +1,4 @@
+#include "text_scratch.h"
 #include "card_text.h"
 #include <stdio.h>
 #include <stdlib.h>

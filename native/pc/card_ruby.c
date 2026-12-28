@@ -1,11 +1,12 @@
 #include "duel_card_tables.h"
+#include "text_scratch.h"
 #include <nitro/fs.h>
 #include <stdlib.h>
 #include <string.h>
 extern char data_020c6a24[], data_020c6a38[];
 extern int File_Read(void *, void *, int);
 
-/* The 512-byte name scratch buffer belongs to Card_GetRubyName. */
+/* The original reader uses the first 512 bytes of the shared scratch area. */
 static void read_range(char *path, int offset, void *out, int len) {
     _Alignas(8) uint8_t file[0x48];
     FS_InitFile(file);
@@ -14,13 +15,13 @@ static void read_range(char *path, int offset, void *out, int len) {
         abort();
 }
 char *Card_GetRubyName(int id) {
-    static char name[512];
+    char *name = (char *)data_0219a948;
     if (gCardData->language)
         return Card_GetName(id);
-    uint32_t offsets[3];
-    read_range(data_020c6a24, Card_GetIndex(id) * 8, offsets, sizeof offsets);
-    uint32_t len = offsets[2] - offsets[0];
-    if (!len || len > sizeof name)
+    int *offsets = data_0219a948;
+    read_range(data_020c6a24, Card_GetIndex(id) * 8, offsets, 3 * sizeof *offsets);
+    uint32_t len = (uint32_t)offsets[2] - (uint32_t)offsets[0];
+    if (offsets[0] < 0 || !len || len > 512)
         abort();
     read_range(data_020c6a38, offsets[0], name, len);
     if (!memchr(name, 0, len))

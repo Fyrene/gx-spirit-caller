@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
-extern int data_0219a948[256];
+#include "pc/text_scratch.h"
 extern int File_Read(void *, void *, int);
 
 static const char index_path[] = "bin/GAME_Indx_#.bin", text_path[] = "bin/GAME_Text_#.bin";

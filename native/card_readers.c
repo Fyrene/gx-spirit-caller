@@ -8,7 +8,7 @@
 extern char data_020c6a4c[], data_020c6b58[];
 extern int LocalizedFile_Open(void *, const char *);
 extern int File_Read(void *, void *, int);
-extern int data_0219a948[256];
+#include "pc/text_scratch.h"
 static void **picture_slot;
 DuelCardTables duelCardWork;
 void *duelPictureIndex;

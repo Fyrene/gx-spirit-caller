@@ -598,3 +598,10 @@ review-file_ranges: $(OUT)/host/review-file_ranges $(OUT)/win64/review-file_rang
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $<.trace)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-file_ranges.exe)" "Z:$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $(OUT)/win64/review-file_ranges.trace)"
 review-tests: review-file_ranges
+$(eval $(call review_trace,card_rows))
+.PHONY: review-card_rows
+review-card_rows: $(OUT)/host/review-card_rows $(OUT)/win64/review-card_rows.exe
+	python3 -B tests/review_card_rows.py "$(ROM)" "$<.fixture"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $<.fixture)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-card_rows.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $<.fixture)"
+review-tests: review-card_rows
