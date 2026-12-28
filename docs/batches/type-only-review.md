@@ -3991,3 +3991,29 @@ program counter, stack, timer and side effects for each provider.
 All 25 new comparison drivers passed again from native/tests on Linux
 and Win64 under Wine after installation. The direct ledger audit passed
 against both archives. The table covers each open row exactly once.
+
+
+### Battle candidate and action priority after 69561a807
+
+Run review_battle_choice.py from native with the EUR image and WINCC.
+Strict full units and 827944 paired decisions on each of GCC and
+Win64/Wine. Verify all 276 IDs and handler addresses at 022c9ad0
+against the native table and EUR symbols. No queue is executed.
+
+* 02297158 matches 282624 candidate scans. Exercise every possible
+  first accepted field or hand position and none, both orientations,
+  slot flags, active and inactive predicates, copy and hand eligibility.
+  Compare 24 callback bytes, argument identity, selection and action
+  timing. Supply controlled predicate outcomes and also execute the
+  actual 0229110c and 022912c8 rules with 0227da98 count providers.
+  This verifies the caller, not every separate predicate implementation.
+* 02297d68 matches 262696 decisions. Stop at every row in both
+  orientations, then exhaust the table for every 13-bit ID and sixteen
+  fallback scenarios. Compare deck and grave lookups through last
+  slots 79 and 109, missing indices, status gates, position and flip
+  decisions, packed targeting records and exact action publication.
+* 0228bcd0 remains open. 282624 matched reply scans with counts 0..16.
+  The secondary base at 300 and count at 480 are only 16 records
+  apart. The nonzero-mode EUR insertion at 021e2e80 increments without
+  a capacity check. The PC insertion and promotion limits alone cannot
+  prove the EUR bound. No seventeenth record was written.
