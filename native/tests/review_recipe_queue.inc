@@ -52,12 +52,25 @@ int main(void){
         int after=pending();
         PcCardObject o={.shape={.texture="/card/0001",.texture_address=0x17000,.palette=0}};
         assert(initial==126 && after==(clear?126:143));
-        int status=pc?checked(&o):eur(&o);
-        assert(status==(pc && !clear?-1:1));
-        assert(o.flags==(pc && !clear?0:1024));
+        int status=pc?func_02025f00(&o):eur(&o);
+        assert(status==1);
+        assert(o.flags==1024);
         assert(pending()==(clear?127:143));
         printf("reset %d pending %d pc %d status %d flags %d\n",
                clear,after,pc,status,o.flags);
+        unsigned program[]={0x6e000000,0xf0000000};
+        o.flags|=4;
+        o.state.pc=program;
+        assert(pc_update_card(&o,&pc_script_pools) && o.state.pc==program);
+        if(!clear){
+            assert(func_02023188() && !pending());
+            assert(pc_update_card(&o,&pc_script_pools) && o.state.pc==program);
+            assert((pc?func_02025f00(&o):eur(&o)) && pending()==1);
+        }
+        const Request *last=duel_pending(pending()-1);
+        assert(last && last->arg==&o && last->callback);
+        last->callback(last->arg);
+        assert(o.flags==4 && pc_update_card(&o,&pc_script_pools) && o.state.pc==program+1);
         assert(func_02023188());
         func_020286a0();
     }

@@ -5066,3 +5066,26 @@ tests/review_knight_depth.py. Linux and Win64/Wine results per target:
 Initial harness runs lacked card tables. The direct build needs
 CardData_SetWork and CardData_Load after opening the image. No production
 change or ledger credit.
+
+### Shape submission on a full ring (shape-capacity)
+
+Restore 02025f00's unconditional busy bit after the submission attempt.
+02022b74 rejects an empty name or a new destination in a full ring
+without writing any entry. A matching destination still replaces its
+entry. Keep the 32-byte name check and the queue capacity check. No
+forced completion, extra request or synthetic callback in production.
+
+From native with WINCC run python3 -B tests/review_shape_capacity.py,
+python3 -B tests/review_recipe_queue.py and python3 -B tests/review_staged_queue.py.
+Linux and Win64/Wine each pass 331776 shape pairs using separate EUR
+and PC submission bodies over all positions and occupancies, including
+720 nonempty refusals and 144 full replacements. Check all entries
+and invoke accepted callbacks. The staged queue adds 460512 paired calls.
+
+The 126-piece recipe replay with and without reset now agrees at 126
+and 143 pending. Both versions return one and set bit 10. Native 6e
+waits even after queue reset. An explicit new submission after reset
+and its observed completion release the wait. No claim that normal play
+fills the ring or automatically retries. Linking the updated unit beside
+the old Win64 archive initially duplicated symbols. Use private archive
+copies with freshly compiled members for both targets.

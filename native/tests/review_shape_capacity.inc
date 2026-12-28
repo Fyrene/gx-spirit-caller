@@ -1,6 +1,7 @@
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "card_model.h"
 #include "script_request.h"
@@ -12,7 +13,7 @@ int func_02022b74(Request *r){
 }
 /* SOURCE */
 int main(void){
-    int pairs=0,stops=0,replaced=0;
+    int pairs=0,rejected=0,replaced=0;
     for(int start=0;start<144;start++)for(int n=0;n<144;n++){
         q=(Requests){.start=start,.end=start};
         for(int i=0;i<n;i++){
@@ -35,16 +36,22 @@ int main(void){
                 assert(p->a==r->a && p->b==r->b && p->arg==r->arg && p->callback==r->callback);
                 assert(!memcmp(p->name,r->name,32) && p->type==r->type && p->sub==r->sub && p->data==r->data);
             }
-            if(status==-1){
-                assert(n==143 && kind>=2 && sent && !ok && flags==1029 && o.flags==5);
-                stops++;
-            }else{
-                assert(status==1 && flags==o.flags);
-                if(n==143 && ok)replaced++;
-                pairs++;
+            assert(status==1 && flags==o.flags);
+            if(sent && !ok && kind>=2){
+                assert(n==143 && flags==1029);
+                rejected++;
             }
+            if(n==143 && ok)replaced++;
+            if(ok){
+                int pos=(q.end+143)%144;
+                Request *entry=&q.entries[pos];
+                assert(entry->arg==&o && entry->callback);
+                entry->callback(entry->arg);
+                assert(o.flags==5);
+            }
+            pairs++;
         }
     }
-    assert(stops && replaced==144);
-    printf("shape requests %d equal, %d stops, %d full replacements\n",pairs,stops,replaced);
+    assert(pairs==331776 && rejected==720 && replaced==144);
+    printf("shape requests %d equal, %d full rejections, %d full replacements\n",pairs,rejected,replaced);
 }
