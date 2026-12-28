@@ -4841,3 +4841,23 @@ counts, reset order and final heap balance. All selected members open and
 fit, including the forced float load after clearing the pose. This resolves
 the replacement guard for these EUR inputs. Archive failure continuation
 in 02024630 and initial model creation remain separate open questions.
+
+### Group 12, child 0, immediate model 21 (02025fe4 and 02024630 open)
+
+From native run python3 tests/review_scene_member.py ../../../orig/baserom_eur.nds
+with WINCC and the private solo pack. Both Linux and Win64/Wine resolve
+42000015 after f200000a at the start of this model script. The operand
+selects row 21 at 020dcfc0 without a variable or a borrowed archive.
+This connects the earlier missing-member probes to a specific script.
+
+Use the real archive on both sides. EUR reaches the model decoder,
+observed at entry. The YIMD member separately passes duel_model_open.
+Both named pose and material members are absent while the texture exists.
+The linked PC initializer returns zero with the active bit set and no
+target. Its command driver, observing the fatal branch as -1, stops
+without advancing. EUR calls the pose decoder after model setup, and
+0200b59c reads source offset 18h on allocation success. A zero result
+from 0207dca8 therefore precludes a defined C continuation on that path.
+No invalid read was attempted. Script presence does not establish a
+live invocation or the DS result of that lookup. A live EUR trace or
+a proof excluding this root is required. Neither case is promoted.
