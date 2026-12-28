@@ -95,9 +95,10 @@ static int paths(void){
     return 0;
 }
 #include "review_grid_routes.inc"
+#include "review_grid_nodes.inc"
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]) && pc_map_tables_load());
     int before=duel_live_bytes(0);
-    CHECK(!sheets() && !paths() && !island() && !people() && !zoom() && before==duel_live_bytes(0));
+    CHECK(!sheets() && !paths() && !island() && !people() && !zoom() && !nodes() && before==duel_live_bytes(0));
     puts("5 walk maps, 81920 colour checks, 65536 signed pairs, blocked and open paths");
 }

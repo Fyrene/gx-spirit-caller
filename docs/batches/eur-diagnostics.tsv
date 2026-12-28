@@ -36,9 +36,6 @@ overlay000	0x021ad660	Ov000_LoadMenuGraphics	1	original	target-or-count	target-o
 overlay000	0x021ad8dc	Ov000_LoadMenuGraphicsOnBg0	1	original	target-or-count	target-or-count
 overlay000	0x021ac920	Ov000_LoadPortraitFiles	1	original	identifier	identifier
 overlay000	0x021ad084	Ov000_LoadWindowGraphics	1	original	target-or-count	target-or-count
-overlay000	0x021b44b4	Ov000_PopOpenNode	2	unused	target-or-count	target-or-count
-overlay000	0x021b44dc	Ov000_PushOpenNode	1	original	pointer-width	pointer-width
-overlay000	0x021b3920	Ov000_ReservePathPoints	1	original	site-or-order	site-or-order
 overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
 overlay000	0x021ac578	Ov000_UpdateButton	1	original	sign	sign
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error

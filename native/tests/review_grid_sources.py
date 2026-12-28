@@ -35,3 +35,16 @@ extern struct {
 WalkGrid gOv011_WalkGrid;'''),
       ('GridTile *tiles = data_ov011_021d4800.grid.tiles;', 'GridTile *tiles = gOv011_WalkGrid.tiles;'),
       ('data_ov011_021d4800.grid.tiles = 0;', 'gOv011_WalkGrid.tiles = 0;'))
+
+# Keep the EUR sort as an isolated reference. Only widen the address
+# subtraction and explicitly discard an empty comparator argument.
+def reference_sort():
+    header=Path('../include/game/ov000_route.h').read_text()
+    ref=header[header.index('static inline u32 ComesBefore'):header.index('#endif /* GAME_OV000_ROUTE_H_ */')]
+    return (ref.replace('ComesBefore','reference_before').replace('SortFew','reference_few')
+            .replace('SortNodes','reference_sort')
+            .replace('    SortRange ranges[16];','    (void)order;\n    SortRange ranges[16];')
+            .replace('((u32)high - (u32)low) / sizeof(int)','((uintptr_t)high - (uintptr_t)low) / sizeof(int)').rstrip()+'\n')
+
+if __name__=='__main__' and Path('tests/review_sort_eur.inc').read_text()!=reference_sort():
+    raise ValueError('sort reference drift')

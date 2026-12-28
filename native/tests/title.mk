@@ -749,7 +749,7 @@ review-grid: $(OUT)/host/review-grid $(OUT)/win64/review-grid.exe
 	python3 -B tests/review_grid_sources.py
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-grid.exe)" "Z:$(abspath $(ROM))"
-$(OUT)/host/review-grid $(OUT)/win64/review-grid.exe: .EXTRA_PREREQS := tests/review_grid_routes.inc
+$(OUT)/host/review-grid $(OUT)/win64/review-grid.exe: .EXTRA_PREREQS := tests/review_grid_routes.inc tests/review_grid_nodes.inc tests/review_sort_eur.inc
 review-tests: review-grid
 $(foreach name,tile_rows icon_rows,$(eval $(call review_trace,$(name))))
 .PHONY: review-tile-rows
