@@ -1,5 +1,20 @@
 extern unsigned char extended_obj[2][8192];
 
+/* The DS reuses bank outputs. Only the animation arrays are consumed
+ * by subsequent draws. Keep every live host bank independently owned. */
+static int check_window_bank(void **files, CellBank *cells, CellAnimation **views, int capacity) {
+    const unsigned char *nanr=files[1];
+    REQUIRE(files[0] && cells && nanr && duel_block_length(files[1])>=26);
+    REQUIRE(!memcmp(nanr,"RNAN",4) && !memcmp(nanr+16,"KNBA",4));
+    int count=nanr[24]+256*nanr[25];
+    REQUIRE(count>0 && count<=capacity);
+    for(int i=0;i<capacity;i++){
+        if(i>=count) REQUIRE(!views[i]);
+        else REQUIRE(views[i] && views[i]->cellBank==cells);
+    }
+    return 0;
+}
+
 static int check_story_window(void) {
     int live = duel_live_bytes(0);
     for (int ext = 0; ext < 2; ext++) {
@@ -74,13 +89,32 @@ static int check_story_window(void) {
     }
     Text_FreeFonts();
     gSave.language = language;
-    for (int i = 0; i < 3; ++i) {
-        w->loadMenu(i);
-        REQUIRE(w->buttons[7] && w->icons[0] == icon && w->cursors[0] == cursor);
-        Ov000_LoadMenuGraphicsOnBg0(i);
-        REQUIRE(w->buttons[7] && w->icons[0] == icon && w->cursors[0] == cursor);
+    void *owners[]={w->iconsLoaded[0],w->iconsLoaded[1],w->cursorsLoaded[0],w->cursorsLoaded[1]};
+    int used=0;
+    for(int i=0;i<MENU_SIZES;i++) for(int layer=0;layer<2;layer++){
+        if(layer) Ov000_LoadMenuGraphicsOnBg0(i);
+        else w->loadMenu(i);
+        REQUIRE(w->buttons[7] && w->icons[0]==icon && w->cursors[0]==cursor);
+        REQUIRE(!memcmp(owners,w->iconsLoaded,2*sizeof(void *)));
+        REQUIRE(!memcmp(owners+2,w->cursorsLoaded,2*sizeof(void *)));
+        REQUIRE(!check_window_bank(w->iconsLoaded,w->iconCells,w->icons,ICONS));
+        REQUIRE(!check_window_bank(w->cursorsLoaded,w->cursorCells,w->cursors,2));
+        REQUIRE(!check_window_bank(w->buttonsLoaded,w->buttonCells,w->buttons,WINDOW_BUTTONS));
+        for(int k=0;k<4;k++)
+            REQUIRE(owners[k]!=w->buttonsLoaded[0] && owners[k]!=w->buttonsLoaded[1]);
+        if(!used) used=duel_live_bytes(0);
+        REQUIRE(used==duel_live_bytes(0));
     }
+    REQUIRE(!w->heading && !w->choices);
+    w->heading=Task_PostLocked(13,4,0);
+    w->choices=Task_PostLocked(57,4,0);
     Ov000_FreeWindow();
+    REQUIRE(!w->heading && !w->choices && !w->spritesLoaded);
+    REQUIRE(!w->buttonAnimations && !w->iconAnimations && !w->cursorAnimations);
+    REQUIRE(!w->buttonCells && !w->iconCells && !w->cursorCells);
+    for(int k=0;k<2;k++)
+        REQUIRE(!w->iconsLoaded[k] && !w->cursorsLoaded[k] && !w->buttonsLoaded[k]);
+    REQUIRE(live==duel_live_bytes(0));
     Ov000_FreeWindow();
     REQUIRE(!w->frameFile && !w->barFile && !w->buttons[7] && !w->icons[0] && !w->cursors[0]);
     REQUIRE(live == duel_live_bytes(0));

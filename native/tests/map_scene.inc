@@ -3,9 +3,9 @@
 #include "scanout.h"
 extern int Ov011_RunMapScene(void);
 
-static int check_map_scene(void) {
+static int check_map_exit(int language) {
     gSharedState = (SharedState){0};
-    gSave = (Save){.chapter = 1, .part = 1, .language = 1};
+    gSave = (Save){.chapter = 1, .part = 1, .language = language};
     SYSTEM_WORK()->area = AREA_CENTRE;
     Duelist_SetPosition(0, NO_POSITION, NO_POSITION);
     data_02102c64 = (MapRandom){1, 0x5d588b656c078965ULL, 0x269ec3};
@@ -16,6 +16,8 @@ static int check_map_scene(void) {
     static PcScreen top;
     static PcSurface bottom;
     MapWork *m = &gOv011_Map;
+    unsigned char *sentinel=Task_PostLocked(193,4,0);
+    memset(sentinel,0xb7,193);
     int finished = 0;
     for (int tick = 0; tick < 340; ++tick) {
         unsigned keys = 0;
@@ -44,9 +46,22 @@ static int check_map_scene(void) {
         if (gSharedState.step == 2)
             REQUIRE(pc_scan_main(&bottom) && pc_scan_sub(&top));
     }
-    REQUIRE(finished && !m->pathFinder && !gOv011_WalkGrid.tiles);
+    REQUIRE(finished==278 && !m->pathFinder && !gOv011_WalkGrid.tiles);
+    REQUIRE(!m->highlightFile && !gOv000_Script.state.text);
+    for(int i=0;i<2;i++){
+        REQUIRE(!m->placeLoaded[i] && !m->radarLoaded[i] && !m->eventLoaded[i]);
+        REQUIRE(!m->personLoaded[i] && !m->buttonLoaded[i] && !m->weekdayLoaded[i]);
+    }
+    REQUIRE(duel_block_length(sentinel)>=193);
+    for(int i=0;i<193;i++) REQUIRE(sentinel[i]==0xb7);
+    Task_InvokeLocked(sentinel);
     pc_sound_close();
     REQUIRE(initial == duel_live_bytes(0));
     fprintf(stderr, "Map exited to dorm at tick %d\n", finished);
+    return 0;
+}
+
+static int check_map_scene(void) {
+    for(int i=0;i<6;i++) REQUIRE(!check_map_exit(i));
     return 0;
 }

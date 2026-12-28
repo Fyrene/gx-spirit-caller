@@ -30,16 +30,10 @@ main	0x0200ac60	Object3d_UpdateFade	1	original	prototype	prototype
 overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
 overlay000	0x021b1e40	Ov000_FillInNames	1	original	conversion	conversion
 overlay000	0x021acaac	Ov000_FreePortrait	1	original	pointer-width	pointer-width
-overlay000	0x021b0e18	Ov000_FreeWindow	1	original	target-or-count	target-or-count
 overlay000	0x021b1200	Ov000_InitScripts	1	original	identifier	identifier
-overlay000	0x021ad660	Ov000_LoadMenuGraphics	1	original	target-or-count	target-or-count
-overlay000	0x021ad8dc	Ov000_LoadMenuGraphicsOnBg0	1	original	target-or-count	target-or-count
-overlay000	0x021ac920	Ov000_LoadPortraitFiles	1	original	identifier	identifier
-overlay000	0x021ad084	Ov000_LoadWindowGraphics	1	original	target-or-count	target-or-count
 overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
 overlay000	0x021ac578	Ov000_UpdateButton	1	original	sign	sign
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error
-overlay000	0x021b0e74	Ov000_WritePortraitPaths	1	original	target-or-count	target-or-count
 overlay002	0x021c3754	Ov002_AddToHand	17	eur-arena	void-owner	member
 overlay002	0x02285df0	Ov002_AiChooseAttackTarget	2	parameters	conversion	conversion
 overlay002	0x02290500	Ov002_AiPickTarget	17	eur-arena	conversion	prototype
@@ -146,7 +140,6 @@ overlay010	0x021b5d88	Ov010_UpdateTutorial	18	shared-ui	conversion	conversion
 overlay010	0x021b4884	Ov010_UpdateTutorialList	18	shared-ui	prototype	prototype
 overlay010	0x021b4d58	Ov010_UpdateTutorialPage	18	shared-ui	code-or-inline	code-or-inline
 overlay011	0x021cbb64	Ov011_AddRadarSprites	2	unused	site-or-order	site-or-order
-overlay011	0x021d0884	Ov011_FreeMap	1	original	target-or-count	target-or-count
 overlay011	0x021ca0c4	Ov011_InitMap	1	original	conversion	conversion
 overlay011	0x021cd048	Ov011_LoadPlaceSprites	1	original	conversion	conversion
 overlay011	0x021cf358	Ov011_RunStoryScript	1	original	member	member

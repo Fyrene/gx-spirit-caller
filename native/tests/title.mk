@@ -771,3 +771,13 @@ review-mail-rows: $(OUT)/host/review-mail_rows $(OUT)/win64/review-mail_rows.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/mail-rows.bin)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-mail_rows.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/mail-rows.bin)"
 review-tests: review-mail-rows
+$(OUT)/host/review-portraits: tests/review_portraits.c $(OUT)/host/libgxpc.a
+	$(CC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/review-portraits.exe: tests/review_portraits.c $(OUT)/win64/libgxpc.a
+	$(WINCC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+.PHONY: review-portraits
+review-portraits: $(OUT)/host/review-portraits $(OUT)/win64/review-portraits.exe
+	python3 -B tests/review_portraits.py "$(ROM)" "$(OUT)/portraits.bin"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/portraits.bin)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-portraits.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/portraits.bin)"
+review-tests: review-portraits
