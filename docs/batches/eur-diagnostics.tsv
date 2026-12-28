@@ -199,10 +199,8 @@ overlay002	0x021bdde0	func_ov002_021bdde0	1	original	identifier	identifier
 overlay002	0x021c034c	func_ov002_021c034c	17	eur-arena	member	member
 overlay002	0x021c2798	func_ov002_021c2798	2	parameters	member	member
 overlay002	0x021c2850	func_ov002_021c2850	1	original	type	identifier
-overlay002	0x021c3d84	func_ov002_021c3d84	1	original	conversion	conversion
 overlay002	0x021ca6f8	func_ov002_021ca6f8	17	eur-arena	identifier	identifier
 overlay002	0x021cb30c	func_ov002_021cb30c	1	original	member	member
-overlay002	0x021cfda8	func_ov002_021cfda8	1	original	member	member
 overlay002	0x021d1b70	func_ov002_021d1b70	1	original	storage	storage
 overlay002	0x021d2d88	func_ov002_021d2d88	17	eur-arena	member	member
 overlay002	0x021d7d0c	func_ov002_021d7d0c	1	original	pointer-width	pointer-width
@@ -235,7 +233,6 @@ overlay002	0x02216a08	func_ov002_02216a08	3	trigger-pointer	equal	site-or-order
 overlay002	0x02218068	func_ov002_02218068	1	original	member	member
 overlay002	0x0221e194	func_ov002_0221e194	1	original	member	member
 overlay002	0x0221eda8	func_ov002_0221eda8	1	original	conversion	conversion
-overlay002	0x02221ab8	func_ov002_02221ab8	2	parameters	member	member
 overlay002	0x02222cac	func_ov002_02222cac	21	spare-register	pointer-width	pointer-width
 overlay002	0x02229b54	func_ov002_02229b54	34	relay-abi+trigger-pointer+trigger-pointer	identifier	identifier
 overlay002	0x022321e0	func_ov002_022321e0	23	combined-pointer+trigger-pointer+prompt-buffer+slot-callback	unused	unused
@@ -244,7 +241,6 @@ overlay002	0x0223be40	func_ov002_0223be40	23	combined-pointer+trigger-pointer+fi
 overlay002	0x0223cb40	func_ov002_0223cb40	16	prompt-buffer	prototype	prototype
 overlay002	0x0223d1ec	func_ov002_0223d1ec	16	prompt-buffer	prototype	prototype
 overlay002	0x0223e21c	func_ov002_0223e21c	16	name-format	pointer-width	pointer-width
-overlay002	0x0223f5b4	func_ov002_0223f5b4	16	slot-callback	member	member
 overlay002	0x0223f684	func_ov002_0223f684	2	parameters	member	member
 overlay002	0x0223fdb4	func_ov002_0223fdb4	22	dispatch-choose+prompt-buffer+slot-callback	prototype	prototype
 overlay002	0x02240f88	func_ov002_02240f88	16	name-format+prompt-buffer	member	member
@@ -288,7 +284,6 @@ overlay002	0x022768b4	func_ov002_022768b4	1	original	type	identifier
 overlay002	0x02276bb8	func_ov002_02276bb8	1	original	type	identifier
 overlay002	0x02277e4c	func_ov002_02277e4c	17	eur-arena	type	identifier
 overlay002	0x02278780	func_ov002_02278780	1	original	other-error	member
-overlay002	0x022796ec	func_ov002_022796ec	1	original	pointer-width	pointer-width
 overlay002	0x0227b9b8	func_ov002_0227b9b8	17	eur-arena	other-error	target-or-count
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member

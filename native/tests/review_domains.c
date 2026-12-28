@@ -109,6 +109,114 @@ static int selectors(const DuelCardTables *cards) {
     puts("30 material thresholds, 32 paired IDs and two empty Last Turn starts");
     return 0;
 }
+#include "command_queue.h"
+#include "board_message.h"
+extern BoardMessage data_ov002_022d1b7c;
+#include "list_owner.h"
+#include "links/trigger_actions.h"
+extern PcCommandQueue data_ov002_022ce950;
+extern int data_ov002_022cd744[];
+extern int func_ov002_021c3d84(int),func_ov002_02221ab8(Ov002Node *,void *);
+extern int func_ov002_022796ec(void);
+extern void func_ov002_021cfda8(void);
+_Static_assert(offsetof(PcCommandQueue,current.kind)==2 && offsetof(PcCommandQueue,current.id)==4 &&
+               offsetof(PcCommandQueue,active)==0x80c && offsetof(PcCommandQueue,next)==0x810,"EUR command");
+_Static_assert(offsetof(LegacyEvents,second_result)==0x5b8 && offsetof(Ov002Selection,list)==16,"EUR selection");
+
+static int shuffled_words(void) {
+    Ov002Duel *d=&data_ov002_022cf16c;
+    for(int p=0;p<2;p++)for(int n=0;n<=80;n++)for(int open=0;open<2;open++){
+        memset(d,0,sizeof *d);
+        Ov002Player *r=&d->players[p];
+        r->handCount=n;
+        unsigned char *bytes=(unsigned char *)r;
+        bytes[0x11c]=open<<1;
+        for(int i=0;i<80;i++) r->hand[i]=(Ov002CardWord){.id=4200+i,.player=i&1,.index=80-i,.unk17=i&1};
+        u32 seed=0x456789abu+31*n+p;
+        d->randomSeed=seed;
+        Ov002Duel expected=*d;
+        u32 words[80];
+        memcpy(words,bytes+0x120,sizeof words);
+        if(!open)for(int i=n-1;i>0;i--){
+            seed=seed*0x343fdu+0x269ec3u;
+            int pick=(((seed>>16)&32767)*(i+1))>>15;
+            u32 tmp=words[pick]; words[pick]=words[i]; words[i]=tmp;
+        }
+        memcpy(expected.players[p].hand,words,sizeof words);
+        memcpy(&expected.randomSeed,&seed,sizeof seed);
+        CHECK(func_ov002_021c3d84(p)==(!open && n>0));
+        CHECK(!memcmp(d,&expected,sizeof expected));
+    }
+    puts("324 complete duel states after hand shuffle");
+    return 0;
+}
+static int commands(void) {
+    Ov002Duel *d=&data_ov002_022cf16c;
+    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Selection *s=&data_ov002_022cd300;
+    for(int side=0;side<2;side++){
+        memset(d,0,sizeof *d);
+        for(int kind=0;kind<=17;kind++)if(kind<12||kind>=16){
+            *q=(PcCommandQueue){.current={.number=side<<15,.kind=kind,.id=17},.active=1};
+            func_ov002_021cfda8();
+            CHECK(!q->active && !q->next);
+        }
+        for(int variant=0;variant<2;variant++){
+            Ov002Player *r=&d->players[side];
+            r->graveCount=2;
+            r->grave[0]=(Ov002CardWord){.id=0x1316,.index=5,.player=side,.unk17=1};
+            r->grave[1]=(Ov002CardWord){.id=0x1570+variant,.index=8,.player=1,.unk17=1};
+            d->records[17].id=r->grave[1].id;
+            Ov002Duel expected=*d;
+            unsigned char *grave=(unsigned char *)&expected+side*0x868+0x418+4;
+            if(variant)grave[2]&=~2u;
+            *q=(PcCommandQueue){.current={.number=side<<15,.kind=14,.id=17},.active=1};
+            func_ov002_021cfda8();
+            CHECK(q->active && q->next==1 && !memcmp(d,&expected,sizeof expected));
+            CHECK(data_ov002_022d1b7c.mode==8 && data_ov002_022d1b7c.selected.slot==14);
+            CHECK(data_ov002_022d1b7c.selected.index==1 && data_ov002_022d1b7c.selected.side==(unsigned)side);
+            func_ov002_021cfda8();
+            CHECK(q->active);
+            data_ov002_022d1b7c.mode=0;
+            func_ov002_021cfda8();
+            CHECK(!q->active);
+        }
+        PcTrigger t={.side=side};
+        for(int key=0;key<=1;key++)for(int sub=0;sub<16;sub++)for(int i=0;i<=4;i++){
+            u16 values[]={0,1,2,1235,65535};
+            Ov002Node node={.pair=0x14bf+key,.unk2=sub,.value=values[i]};
+            data_ov002_022ce288=(LegacyEvents){0};
+            *q=(PcCommandQueue){0};
+            CHECK(!func_ov002_02221ab8(&node,&t));
+            int gain=key && !sub ? values[i]/2 : 0;
+            CHECK(q->count==(unsigned)(gain!=0));
+            if(gain)CHECK(q->entries[0].number==(0x24|(side<<15)) && q->entries[0].kind==gain);
+        }
+        memset(d,0,sizeof *d);
+        *q=(PcCommandQueue){0};
+        data_ov002_022ce288=(LegacyEvents){.second_result=1};
+        CHECK(!func_ov002_0223f5b4(&t,NULL) && !data_ov002_022ce288.second_result);
+        data_ov002_022ce288.second_result=1;
+        d->selectionDone=1;
+        d->selectedAction=11;
+        d->selectedPlayer=side;
+        d->selectedArea=1;
+        d->selectedIndex=2;
+        d->players[side].slots[3].card=(Ov002CardWord){.id=0x1316,.index=7,.player=side};
+        CHECK(func_ov002_0223f5b4(&t,NULL)==1 && t.target_count==1);
+        CHECK(t.target_slots[0]==(side|6|((14+side)<<5)));
+        data_ov002_022cd744[side]=1;
+        d->phase=3;
+        d->players[side].slots[11].chain=1;
+        d->nodes[1]=(Ov002Node){.pair=0x1669};
+        *s=(Ov002Selection){.player=side,.card=0x196b,.mode=2,.count=2,.list={0x100,0x200},.part1=7};
+        Ov002Selection expected=*s;
+        expected.phase=1;
+        CHECK(!func_ov002_022796ec() && d->dialogResult==1 && !memcmp(s,&expected,sizeof expected));
+    }
+    puts("28 command exits, four grave messages, 320 life gain nodes, two target confirmations and AI posture starts");
+    return 0;
+}
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -117,5 +225,6 @@ int main(int argc,char **argv){
     CardData_Load(gSave.language);
     CHECK(!run());
     CHECK(!selectors(&cards));
+    CHECK(!shuffled_words() && !commands());
     CardData_Free();
 }

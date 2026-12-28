@@ -1829,3 +1829,21 @@ attributes and both states of effect 14a0, plus the two-name request.
 The low byte at 022cd318 is the phase at 022cd300+18 hex. This checks
 message composition and routing, not DS pixels. Linux and Wine passed
 review-providers, review-layout, review-domains and review-pick.
+
+### Card words, queue fields and acknowledgement
+
+Five equal pairs in obj2411 (53 positive controls and 212 negatives).
+021c3d84 passes complete four-byte words. review-domains compares the
+entire duel after 324 shuffles including all counts 0..80, open and
+closed hands, both sides and the EUR LCG state. 021cfda8 uses the
+three queue halfwords and active/next at 80c/810. 28 early exits and
+four grave messages verify 1571 clears only bit 17, 1570 leaves it
+alone, the adjacent copy is unchanged and command 21 waits for mode 8
+to end. The test explicitly ends that mode, not a timing oracle.
+
+02221ab8 reads node pair, subkind, value and trigger side. 320 inputs
+check the gain command and half-value including odd values. 0223f5b4
+uses second_result at +5b8, exercised on pending and confirmed targets.
+022796ec passes the three-halfword list without truncation and uses
+the phase alias. Both AI starts take the 1669 early result, not a full
+posture evaluation. Linux and Wine passed.

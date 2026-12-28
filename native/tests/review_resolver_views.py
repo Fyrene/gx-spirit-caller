@@ -4,6 +4,11 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_022796ec': 'bcf009f214692236363757bb7bd9017c71bb310fd82c15723ba2742e135da360',
+    'func_ov002_0223f5b4': 'd28314bf234a725b525e6e4c121c212e8b2e21ea879ef67649fae1e971ba3925',
+    'func_ov002_02221ab8': '7e27060f2c8821039d0b5184ddaa00f89362a2eebd3c5efafa71d554e973387c',
+    'func_ov002_021cfda8': 'd398d715e0a5d3cfa33ea6e172e2046c0a9a96c4e2e7fdd9d31d5e925ee4d415',
+    'func_ov002_021c3d84': '32b2deb240a71079c72aaa7b4ae0b2d57e973b3308597db726b81e04f44d11cb',
     'func_ov002_02273d74': '50533373889a286b4a86fec9b611828c4414f85fcda5900abd5ba4f04e5a530c',
     'func_ov002_02273ca4': '95b4358db893c2183ff1d3b6b31475912872ec1e74d34ec0d1254679eedc9d9f',
     'func_ov002_022737dc': 'a60387c6c4f37a9491cdc3c1c201b83236b88c7d6850c3b356dad69004d232fe',
@@ -67,7 +72,36 @@ def prompt(buf):
     player='data_ov002_022cd300.player,'
     return 'func_ov002_021ae400('+player+'(int)'+buf+')', 'pc_request_text('+player+buf+')'
 
+QUEUE = 'data_ov002_022ce950.'
+COUNTS = {
+    'ReturnOfTheDoomed': {SIDE:5,ID:3},
+    'BeastSoulSwap': {'CE288->f_5ac':3},
+    'func_ov002_022737dc': {'(int)func_ov002_022713a8':2},
+    'func_ov002_02273d74': {'func_ov002_0229cf10(out,tmp,amount)':2},
+    'func_ov002_021c3d84': {'(int *)pick':2,'(int *)last':2},
+    'func_ov002_021cfda8': {QUEUE+'f80c':3,QUEUE+'f810':2},
+    'func_ov002_0223f5b4': {EVENTS+'.step':3},
+    'func_ov002_022796ec': {'data_ov002_022cd318.phase':2},
+}
 RULES = {
+    'func_ov002_021c3d84': ('shuffle-word','int', [
+        ('int temp;', 'Ov002CardWord temp;'),('int off;', ''),('int index;', ''),
+        ('(int *)pick','pick'), ('(int *)last','last')]),
+    'func_ov002_021cfda8': ('queue-word',(), [
+        *[(QUEUE+old,QUEUE+new) for old,new in [
+            ('f0','current.number'),('f2','current.kind'),('f4','current.id'),
+            ('f80c','active'),('f810','next')]],
+        ('unsigned int *p = (unsigned int *)Ov002_GetCardWordByCopy(f4);',
+         'Ov002CardWord *p = Ov002_GetCardWordByCopy(f4);'),
+        ('*p &= ~0x20000;', 'p->unk17 = 0;')]),
+    'func_ov002_02221ab8': ('gain-node',('Ov002Node *','void *'), [
+        ('if (self->f0 == 0x14c0)', 'const PcTrigger *self = context; if (node->pair == 0x14c0)'),
+        ('self->b4_7 == 0', 'node->unk2 == 0'),
+        ('arg1->bit0, (unsigned int)self->f4 >> 1', 'self->side, (unsigned int)node->value >> 1')]),
+    'func_ov002_0223f5b4': ('pick-ack',('PcTrigger *','PcTrigger *'), [
+        (EVENTS+'.step',EVENTS+'.second_result'), ('(int)Ov002_EffectFitsSlot','Ov002_EffectFitsSlot')]),
+    'func_ov002_022796ec': ('posture-list',(), [
+        ('(int)s->list','s->list'), ('data_ov002_022cd318.phase','data_ov002_022cd300.phase')]),
     'func_ov002_02272e84': ('choice-filter', (), [reference('callback')]),
     'func_ov002_0227309c': ('choice-hand', (), [
         reference('func_ov002_02270ca8'),
@@ -285,10 +319,7 @@ def candidate(name, body, params, legacy):
         check_chain()
     label, owner, edits = RULES[key]
     expected = owner if isinstance(owner,tuple) else (owner,)
-    counts = {SIDE:5,ID:3} if key=='ReturnOfTheDoomed' else {}
-    if key=='BeastSoulSwap': counts = {'CE288->f_5ac':3}
-    if key=='func_ov002_022737dc': counts = {'(int)func_ov002_022713a8':2}
-    if key=='func_ov002_02273d74': counts = {'func_ov002_0229cf10(out,tmp,amount)':2}
+    counts = COUNTS.get(key,{})
     if params is None or tuple(t for t,_ in params)!=expected or any(
             body.count(old)!=counts.get(old,1) for old,_ in edits):
         return body, 'original'
@@ -313,10 +344,9 @@ if __name__ == '__main__':
         name = full_name(key)
         source = Path('../src/overlay002', name+'.c').read_text()
         params = [(t,'x') for t in (owner if isinstance(owner,tuple) else (owner,))]
-        body = ' '.join([old for old,_ in edits]+([SIDE]*4+[ID]*2 if key=='ReturnOfTheDoomed' else []))
-        if key=='BeastSoulSwap': body += ' CE288->f_5ac CE288->f_5ac'
-        if key=='func_ov002_022737dc': body += ' (int)func_ov002_022713a8'
-        if key=='func_ov002_02273d74': body += ' func_ov002_0229cf10(out,tmp,amount)'
+        counts = COUNTS.get(key,{})
+        assert counts.keys() <= {old for old,_ in edits}
+        body = ' '.join(old for old,_ in edits for _ in range(counts.get(old,1)))
         assert candidate(name,body,params,source)[1]=='resolver-view-'+label
         for bad in [body+body,body[1:]]:
             assert candidate(name,bad,params,source)[1]=='original'
