@@ -28,14 +28,10 @@ overlay002	0x021c3754	Ov002_AddToHand	17	eur-arena	void-owner	member
 overlay002	0x02285df0	Ov002_AiChooseAttackTarget	2	parameters	conversion	conversion
 overlay002	0x02290500	Ov002_AiPickTarget	17	eur-arena	conversion	prototype
 overlay002	0x0228b894	Ov002_AiRepliesWithTheFluteOfSummoningKuriboh	1	original	conversion	conversion
-overlay002	0x02292dac	Ov002_AiUsesCostDown	1	original	conversion	prototype
-overlay002	0x022932c0	Ov002_AiUsesMonsterReborn	1	original	other-error	other-error
 overlay002	0x02296d78	Ov002_AiUsesObeliskTheTormentor	1	original	other-error	pointer-width
 overlay002	0x02296ebc	Ov002_AiUsesShiftingShadows	17	eur-arena	member	member
-overlay002	0x02205080	Ov002_CanActivateToonDefense	17	eur-arena	type	type
 overlay002	0x021bf294	Ov002_CanAttackMonster	1	original	identifier	identifier
 overlay002	0x0225b338	Ov002_ChooseAttackTarget	1	original	pointer-width	pointer-width
-overlay002	0x0225ada4	Ov002_ChooseAttacker	17	eur-arena	site-or-order	site-or-order
 overlay002	0x022432b4	Ov002_ChooseFormationUnion	17	eur-arena	conversion	conversion
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
 overlay002	0x021cf85c	Ov002_CommandCardActivation	1	original	member	member
@@ -233,12 +229,9 @@ overlay002	0x021f781c	func_ov002_021f781c	3	unused+trigger-pointer	prototype	pro
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
 overlay002	0x021f8fc0	func_ov002_021f8fc0	16	filter-id	identifier	identifier
 overlay002	0x021facbc	func_ov002_021facbc	1	original	pointer-width	pointer-width
-overlay002	0x021fbf30	func_ov002_021fbf30	1	original	conversion	conversion
 overlay002	0x021fdc08	func_ov002_021fdc08	1	original	conversion	conversion
-overlay002	0x0220472c	func_ov002_0220472c	2	unused	code-or-inline	equal
 overlay002	0x02206780	func_ov002_02206780	2	unused	other-error	target-or-count
 overlay002	0x02206eb0	func_ov002_02206eb0	1	original	sign	equal
-overlay002	0x0220e254	func_ov002_0220e254	1	original	other-error	equal
 overlay002	0x02210810	func_ov002_02210810	16	filter-id+prompt-buffer	prototype	prototype
 overlay002	0x022115cc	func_ov002_022115cc	2	slot-pointer	pointer-width	pointer-width
 overlay002	0x0221365c	func_ov002_0221365c	34	relay-abi+request-id+trigger-pointer	pointer-width	pointer-width
@@ -272,7 +265,6 @@ overlay002	0x02253bec	func_ov002_02253bec	17	eur-arena	member	member
 overlay002	0x02253d2c	func_ov002_02253d2c	17	eur-arena	pointer-width	pointer-width
 overlay002	0x0225490c	func_ov002_0225490c	17	eur-arena	identifier	identifier
 overlay002	0x022555a4	func_ov002_022555a4	17	eur-arena	identifier	identifier
-overlay002	0x02256150	func_ov002_02256150	2	unused	member	member
 overlay002	0x022561e0	func_ov002_022561e0	17	eur-arena	type	type
 overlay002	0x022593a8	func_ov002_022593a8	17	eur-arena	conversion	conversion
 overlay002	0x02259420	func_ov002_02259420	-	-	ambiguous	ambiguous
@@ -289,7 +281,6 @@ overlay002	0x02269758	func_ov002_02269758	1	original	member	member
 overlay002	0x02269874	func_ov002_02269874	1	original	member	member
 overlay002	0x022699a4	func_ov002_022699a4	1	original	member	member
 overlay002	0x02269ba0	func_ov002_02269ba0	17	eur-arena	identifier	identifier
-overlay002	0x0226a488	func_ov002_0226a488	2	unused	target-or-count	site-or-order
 overlay002	0x0226a928	func_ov002_0226a928	1	original	identifier	identifier
 overlay002	0x0226b400	func_ov002_0226b400	16	filter-id	sign	pointer-width
 overlay002	0x0226b73c	func_ov002_0226b73c	1	original	pointer-width	pointer-width
@@ -317,7 +308,6 @@ overlay002	0x0227b9b8	func_ov002_0227b9b8	17	eur-arena	other-error	target-or-cou
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
 overlay002	0x02281760	func_ov002_02281760	17	eur-arena	member	member
-overlay002	0x02281a74	func_ov002_02281a74	1	original	identifier	identifier
 overlay002	0x02283c70	func_ov002_02283c70	1	original	other-error	member
 overlay002	0x02284324	func_ov002_02284324	1	original	identifier	identifier
 overlay002	0x022848e0	func_ov002_022848e0	17	eur-arena	other-error	member
@@ -333,7 +323,6 @@ overlay002	0x0228c9bc	func_ov002_0228c9bc	17	eur-arena	member	member
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
 overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier
 overlay002	0x0228fa1c	func_ov002_0228fa1c	17	eur-arena	storage	storage
-overlay002	0x022930ec	func_ov002_022930ec	3	unused+trigger-pointer	unused	unused
 overlay002	0x02297158	func_ov002_02297158	17	eur-arena	member	member
 overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier

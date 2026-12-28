@@ -117,6 +117,8 @@ static int duel_layout(void) {
             s->card.player=side;
             s->active=0x8900+i;
             s->chain=i+2;
+            s->counter=0x89000000u+i+side;
+            put(dest+12,0x89000000u+i+side,4);
             s->flags=0xf0000010+i;
             put(dest,(4100+i)|(side<<13)|((73+i)<<22),4);
             put(dest+8,0x8900+i,2);
@@ -214,7 +216,55 @@ static int save_layout(void) {
     CHECK(!memcmp(bytes,actual,sizeof bytes));
     return 0;
 }
+extern int func_ov002_021fbf30(int);
+extern int func_ov002_0220472c(void *, int);
+extern int func_ov002_02256150(Ov002Node *, void *);
+extern int func_ov002_0226a488(int, int);
+
+static int packed_decisions(void) {
+    LegacyEvents *events=&data_ov002_022ce288;
+    unsigned char expected[sizeof *events];
+    for (unsigned n=0;n<=16;n++) {
+        memset(events,0x50,sizeof *events);
+        for (unsigned j=0;j<16;j++)
+            events->entries[32+j].id=j%3==0 ? 0x12d3 : j%3==1 ? 0x147e : 0x1500+j;
+        memcpy(expected,events,sizeof expected);
+        for (unsigned j=2;j<n;j+=3)
+            expected[(0x022ce588-0x022ce288)+24*j+4]|=14;
+        CHECK(func_ov002_0226a488(n&1,n)==1);
+        CHECK(!memcmp(expected,events,sizeof expected));
+    }
+    memset(events,0,sizeof *events);
+    for (unsigned j=0;j<32;j++) events->entries[j].copy=511-j;
+    for (int n=0;n<=32;n++) {
+        events->primary_count=n;
+        memcpy(expected,events,sizeof expected);
+        put(expected+0x490,n,4);
+        CHECK(!memcmp(expected,events,sizeof expected));
+        for (int v=-1;v<=512;v++)
+            CHECK(func_ov002_021fbf30(v)==(v<=511 && v>511-n));
+    }
+    for (unsigned i=0;i<65536;i++) {
+        PcTrigger t={0};
+        u16 half=i;
+        memcpy((unsigned char *)&t+2,&half,2);
+        for (unsigned b=0;b<2;b++) {
+            u32 value=b ? 0xffffffffu : 0xffdfffffu;
+            memcpy((unsigned char *)&t+20,&value,4);
+            CHECK(func_ov002_0220472c(&t,17)==
+                  (((i>>6)&63)==15 && (value<<10>>31)!=(i&1)));
+            Ov002Node node={.pair=0x1598+b};
+            memcpy((unsigned char *)&node+2,&half,2);
+            unsigned k=i&15;
+            CHECK(func_ov002_02256150(&node,&t)==
+                  ((k==2 && !b) || k==10 || k==11 || ((k==6 || k==7) && (i&16))));
+        }
+    }
+    return 0;
+}
+
 int main(void) {
+    CHECK(!packed_decisions());
     CHECK(!triggers() && !duel_layout() && !save_layout());
     puts("EUR layouts: 48 triggers, 24 slots, 160 hand, 220 grave, 6924-byte save");
     return 0;

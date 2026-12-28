@@ -4,6 +4,17 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_022930ec': '796f45b59a46ff73195c16a831998b3b23bf6e0b8be670bca134abc7d42dff01',
+    'func_ov002_02281a74': '2c975a3ca7f6f26bdb900b1d257fbccd7724ada1ce29fda300bc0d47ec7d13cf',
+    'func_ov002_0226a488': '8c2b2342da17f2b4452422052889410cbfdb8b4528fabc97b6b67f41dda7d2b2',
+    'func_ov002_02256150': 'b608e88adb0a6e5f9ae15231d81b12abadf45ede7946cbddff224d639adf84ce',
+    'func_ov002_0220e254': 'c634ddcf597a9a41370912fadebf674f4931618dd14a130ff2815c2e5a192243',
+    'func_ov002_0220472c': '14bed259a3d75dae005a614aa31aea3d09f922302a60317059a146accd537ed3',
+    'func_ov002_021fbf30': '13756a146439705b6dee64f3ec7b522d219096afe60bb3c1f67036f7a664bfe7',
+    'Ov002_ChooseAttacker': 'f55116f85f452f9cb26b9732f1e5616a7b7d86b6ef44c5f49b097fa6cd8f114d',
+    'Ov002_CanActivateToonDefense': '5cc3a22f24c1dff449be293437d0feb7a1eeb013d8fc0dc66844be1067a47848',
+    'Ov002_AiUsesMonsterReborn': '059d3c6f9ebc6096c198c815876109828f141be417a87bf0c9a3c0a70783b279',
+    'Ov002_AiUsesCostDown': '52067177439721904972eee90d202184d9d6b7ae39cd5d5b6168d810967d23d2',
     'Ov002_StartPhantasmalMartyrs': '80b4be5ff5b613243769fd5cd55b4ca53678a51149bb0ec661b95b84c88be59e',
     'func_ov002_021f1e94': '799b6242a95cc07f53cca7fa32a955603d4defa9047d0b2ba58a757443603797',
     'func_ov002_021ea2b4': '90ad4c58be9d5ce2f625b2169c8adb71bd643b9939c0e6991c2563afbe894dd7',
@@ -38,6 +49,45 @@ EVENTS = 'data_ov002_022ce288'
 FILTER = 'func_ov002_022107b4'
 PICK = ('func_ov002_022592ec((int)'+FILTER+')','func_ov002_022592ec(pc_request_reference('+FILTER+'))')
 RULES = {
+    'Ov002_AiUsesCostDown': ('ai-discard', 'Self *', [
+        ('self->side, func_ov002_02292da4,', 'self->side, allow_discard,'),
+        ('if (i < '+BASE,'if ((unsigned)i < '+BASE),
+        ('while (i < '+BASE,'while ((unsigned)i < '+BASE)]),
+    'Ov002_AiUsesMonsterReborn': ('ai-revive', 'struct Self *', [
+        ('int max;', ''), ('if (Card_GetAttack(id) > 0x6a4 &&','if ((Card_GetAttack(id) > 0x6a4 &&'),
+        ('> (a > b ? a : b) ||','> (a > b ? a : b)) ||'),
+        ('Card_GetFrame(id) != 0 && Card_GetFlipKind(id) == 0)',
+         '(Card_GetFrame(id) != 0 && Card_GetFlipKind(id) == 0))')]),
+    'Ov002_CanActivateToonDefense': ('dead-row', ('Obj *','Obj *'), [
+        ('char *entry;', ''), ('entry = (char *)'+BASE+' + sideOffset;', ''), ('entry += slotOffset;', '')]),
+    'Ov002_ChooseAttacker': ('attack-counter', 'int', [
+        ('char *p;', ''), ('p='+BASE+'+(player&1)*0x868;', ''),
+        ('i++,p+=0x14','i++'), ('*(int *)(p+0x3c)!=0',BASE+'.players[player&1].slots[i].counter!=0')]),
+    'func_ov002_021fbf30': ('copy-index','int', [
+        ('int i = 0;', ''), ('char *p = '+EVENTS+';', 'const LegacyEvents *events = &'+EVENTS+';'),
+        ('unsigned int count = *(unsigned int *)(p + 0x490);', ''),
+        ('for (; i < count; i++)','for (u32 i = 0; i < events->primary_count; ++i)'),
+        ('unsigned short h = *(unsigned short *)(p + 4);', ''),
+        ('(int)(((unsigned)h << 17) >> 23)', 'events->entries[i].copy'), ('p += 0x18;', '')]),
+    'func_ov002_0220472c': ('bit21', ('void *','int'), [
+        ('struct S0220472c *s =','(void)unused1; struct S0220472c *s ='),
+        ('(unsigned)(*(int *)((char *)self + 0x14) << 10) >> 31',
+         '(*(unsigned int *)((char *)self + 0x14) >> 21) & 1u')]),
+    'func_ov002_0220e254': ('summon-fit', ('struct Ov002PackedSelf2 *','int'), [
+        ('((int (*)(void *, int))func_ov002_021ff3bc)(self,', 'func_ov002_021ff3bc((void *)self,')]),
+    'func_ov002_02256150': ('node-tags', ('Ov002Node *','void *'), [
+        ('switch (e->type)', '(void)context; switch (e->kind)'),
+        ('e->id ==', 'e->pair =='), ('e->sub &', 'e->unk2 &')]),
+    'func_ov002_0226a488': ('descending', ('int','int'), [
+        ('int i = arg1 - 1;', '(void)unused0; int i = arg1 - 1;'),
+        ('struct Ce588Entry *e = &data_ov002_022ce588[i];',''),
+        ('do {','do { struct Ce588Entry *e = &data_ov002_022ce588[i];'), ('e--;','')]),
+    'func_ov002_02281a74': ('ai-any', 'int', [
+        ('(void *)func_ov002_02281a20', 'accept_card')]),
+    'func_ov002_022930ec': ('ai-minimum', ('Card021c1e44 *','int'), [
+        ('int excluded2, excluded1, minimum;', '(void)unused1; int minimum;'),
+        ('excluded2 = 0x1596;', ''), ('excluded1 = 0x13c3;', ''),
+        ('Ov002_EffectFitsSlot((int)self,', 'Ov002_EffectFitsSlot(self,')]),
     'func_ov002_0220b7ac': ('summon', SELF, [
         ('((Fn1)Ov002_CanSpecialSummon)', 'Ov002_CanSpecialSummon')]),
     'func_ov002_02230ff4': ('summon-word', SELF, [
@@ -134,6 +184,8 @@ RULES = {
 # 0223be40 forwards arg1 only to 0223bdb8, whose definition takes
 # exactly one argument. Pin both contracts, including the native wrapper.
 CHAIN = {
+    '../src/overlay002/ov002_02292da4.c': '9cde713c01cf38993a1a9da93440846854d8fdbafa259153c08973f8112ff4e7',
+    '../src/overlay002/ov002_02281a20.c': '7bb258680b5854223e4839a934023367528f9beef0c182f4b31d6ef2ed252035',
     '../src/overlay002/func_ov002_021ff46c.c': '9d7908ad50f163f4f267cb1dd49d7732c7b2faa038dc414e2fc649118b15d197',
     '../src/overlay002/func_ov002_021ff3bc.c': '3057d2558a8bef97fe236aa2bdff2feb02c67c87af11611396e2daeda8cf3237',
     'pc/resolve/func_ov002_022287c4.c': 'd4ca54dfcb8ab939fb41476394fee3fe4bd978eb60d46b808d0772216ff71ee9',
@@ -151,13 +203,14 @@ def check_chain():
             raise ValueError(path)
 
 def full_name(key):
-    return key if key.startswith(('func_ov002_', 'Ov002_Start')) else 'Ov002_Resolve'+key
+    return key if key.startswith(('func_ov002_', 'Ov002_')) else 'Ov002_Resolve'+key
 
 def candidate(name, body, params, legacy):
     key = name.removeprefix('Ov002_Resolve')
     if name != full_name(key) or EUR.get(key) != sha256(legacy.encode()).hexdigest():
         return body, 'original'
-    if key in ('InstantFusion','DramaticRescue','BeastSoulSwap','func_ov002_02234650',
+    if key in ('Ov002_AiUsesCostDown','func_ov002_02281a74','func_ov002_0220e254',
+               'InstantFusion','DramaticRescue','BeastSoulSwap','func_ov002_02234650',
                'func_ov002_0220b7ac','func_ov002_02230ff4'):
         check_chain()
     label, owner, edits = RULES[key]
@@ -193,6 +246,6 @@ if __name__ == '__main__':
         assert candidate(name,body,params,source)[1]=='resolver-view-'+label
         for bad in [body+body,body[1:]]:
             assert candidate(name,bad,params,source)[1]=='original'
-        assert candidate(name,body,[('int','x')],source)[1]=='original'
+        assert candidate(name,body,[('double','x')],source)[1]=='original'
         assert candidate(name,body,params,source+' changed')[1]=='original'
     print(len(EUR),'resolver views,',4*len(EUR),'negative controls')

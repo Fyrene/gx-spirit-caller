@@ -1743,3 +1743,24 @@ restores Serial Spell. No change to start or resolve. Linux and Wine
 layout, provider and resource suites passed, including 302 effects in
 303 forwarding cases per side. These are caller comparisons with the
 native interfaces, not independent ROM results for each effect.
+
+### AI predicates and packed decisions
+
+obj2400 adds eleven ELF/COFF pairs. 36 pinned rules, 144 negative
+controls. Cost Down preserves unsigned handCount comparisons and wraps
+02292da4. 02281a74 uses a three-argument predicate matching 02281a20
+(constant true). Monster Reborn makes existing && precedence explicit.
+022930ec drops two never-read assignments, preserves the minimum and
+passes the slot context at full width. Toon Defense loses only a dead
+pointer. 0220e254 calls 021ff3bc with its declared pointer contract.
+ChooseAttacker tests a nonzero counter at 30+14*i+c hex. The layout
+test now writes distinct counters on both sides.
+
+Linux and Wine review-layout execute the linked readers. 0220472c and
+02256150 each receive 131072 inputs covering every tag word with both
+outcomes of bit 21 or the ID comparison. 021fbf30 matches 33 counts by
+514 copy queries. 0226a488 indexes descending instead of forming a
+pointer before the array. All lengths 0..16 at 022ce588 (entry 32)
+match full event bytes including protected 12d3 and 147e. No live AI
+strategy or DS match equivalence inferred. Resource tests from ms2399
+use these same unmodified production objects.
