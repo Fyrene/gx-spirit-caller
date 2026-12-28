@@ -794,6 +794,7 @@ $(OUT)/host/review-lesson_scene $(OUT)/win64/review-lesson_scene.exe: private CP
 .PHONY: review-lesson-scene
 review-lesson-scene: $(OUT)/host/review-lesson_scene $(OUT)/win64/review-lesson_scene.exe
 	python3 -B tests/review_lesson_owners.py "$(ROM)"
+	python3 -B tests/review_lesson_updates.py "$(ROM)"
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-lesson_scene.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-lesson-scene

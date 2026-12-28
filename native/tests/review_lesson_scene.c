@@ -32,7 +32,7 @@ static int lesson(int mode,int lang){
     }
     PcLessonView (*view)(void)=mode==MODE_TUTORIAL?pc_tutorial_view:pc_puzzle_view;
     int start=view().row;
-    for(int t=0;t<24;t++){
+    for(int t=0;t<126;t++){
         pc_sample_controls(t==2?KEY_DOWN:t==13?KEY_UP:0,0,0,0);
         CHECK(!Ov010_UpdateScene());
         if(t==11 && view().row!=start) movements[mode]++;

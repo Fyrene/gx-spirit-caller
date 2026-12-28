@@ -65,6 +65,7 @@ static int check(int lang,int n){
         CHECK(s->list->iconSpacing==spacing[lang] && s->bar->page==151);
         CHECK(s->bar->max==(n>9?(n-9)*16:0));
         CHECK(icons[lang][0]<6 && s->newIcon==s->sequences[icons[lang][0]]);
+        CHECK(s->newIcon && s->newIcon->control.speed==4096 && s->newIcon->control.active);
         CHECK(s->cursor.animation==s->sequences[0]);
     }
     for(int i=0;i<(n?11:2);i++){

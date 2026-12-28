@@ -121,11 +121,7 @@ overlay009	0x021ad32c	Ov009_InitPassword	1	original	conversion	conversion
 overlay009	0x021ad1bc	Ov009_IsCardAvailable	2	unused	identifier	identifier
 overlay009	0x021aacc4	Ov009_LayOutDialog	1	original	pointer-width	other-error
 overlay009	0x021ad6bc	Ov009_RunPassword	1	original	target-or-count	target-or-count
-overlay010	0x021b799c	Ov010_LoadPuzzleGraphics	18	shared-ui	prototype	prototype
-overlay010	0x021b5898	Ov010_LoadTutorialGraphics	18	shared-ui	prototype	prototype
 overlay010	0x021b4320	Ov010_OpenTutorialPage	18	shared-ui	target-or-count	target-or-count
-overlay010	0x021b7eac	Ov010_UpdatePuzzles	18	shared-ui	conversion	conversion
-overlay010	0x021b5d88	Ov010_UpdateTutorial	18	shared-ui	conversion	conversion
 overlay010	0x021b4d58	Ov010_UpdateTutorialPage	18	shared-ui	code-or-inline	code-or-inline
 overlay011	0x021cbb64	Ov011_AddRadarSprites	2	unused	site-or-order	site-or-order
 overlay011	0x021ca0c4	Ov011_InitMap	1	original	conversion	conversion
