@@ -495,7 +495,7 @@ class Batch:
     prefixes = {'owners':'owner-alias', 'project':'project-', 'started':'started-',
                 'capacities':'capacity-', 'names':'prompt-name-', 'sprites':'sprite-owner',
                 'relays':'relay-', 'returns':'r0-', 'tables':'tables-',
-                'members':'member-view-'}
+                'members':'member-view-', 'duel_members':'duel-member-'}
 
     def __init__(self,args,addr):
         self.active={k for k in self.prefixes if args.batch or getattr(args,k)}
@@ -563,6 +563,12 @@ class Batch:
         print(len(expected),'retained,',len(found)-len(expected),'new pairs before archive checks')
 
     def candidates(self,module,name,src,a,legacy,b,body):
+        if module=="overlay002" and "duel_members" in self.active:
+            import review_duel_members
+            adapted,_=adapt(name,src,a,legacy,b,body,True)
+            result,key=review_duel_members.candidate(name,adapted,parameters(name,src,a),legacy)
+            if key!='original':
+                yield result,key
         if module=="overlay002" and "members" in self.active:
             import review_member_views
             adapted,_=adapt(name,src,a,legacy,b,body,True)
@@ -613,6 +619,7 @@ def main():
     mode.add_argument('--spare',action='store_true')
     mode.add_argument('--combined',type=Path)
     mode.add_argument('--dispatch',type=Path)
+    mode.add_argument('--duel-members',action='store_true')
     mode.add_argument('--members',action='store_true')
     mode.add_argument('--relays',action='store_true')
     mode.add_argument('--returns',type=Path)

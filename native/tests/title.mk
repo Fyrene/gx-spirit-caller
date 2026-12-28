@@ -631,9 +631,11 @@ review-backgrounds: $(OUT)/host/review-backgrounds $(OUT)/win64/review-backgroun
 review-tests: review-backgrounds
 
 $(eval $(call review_trace,member_views))
+$(OUT)/host/review-member_views $(OUT)/win64/review-member_views.exe: .EXTRA_PREREQS := tests/review_requests.inc pc/links/move.c $(addprefix ../src/overlay002/func_ov002_021de,5d4.c 940.c a48.c)
 .PHONY: review-member_views
 review-member_views: $(OUT)/host/review-member_views $(OUT)/win64/review-member_views.exe
 	python3 -B tests/review_member_views.py
+	python3 -B tests/review_duel_members.py
 	$<
 	$(WINE) $(OUT)/win64/review-member_views.exe
 review-tests: review-member_views

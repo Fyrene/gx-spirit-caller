@@ -1394,3 +1394,25 @@ storage only. No added row in the fixed 1627-function population.
   not ARM execution. Numeric and packed IDs only. No raw pointer handles.
   Playback, allocation policy, interpolation and device gain remain outside
   this proof. Sound_PlayEffect and Sound_PlayMusic remain open.
+
+### Duel records and move requests
+
+- obj2202 (--batch), 76 previous pairs retained, 10 new ELF/COFF matches in
+  15.8 s plus 4.2 s for archive comparison (30 new matches/minute of machine
+  time). 294 cumulative. The 13 candidates require the exact EUR unit, named
+  parameter types and occurrence counts. 52 negative controls. AI side and
+  gear slot use unsigned extraction of the ARM bits at +2. Copy number fits
+  0..511. The move filter gets a pointer without narrowing. Stat words 5/6
+  are at 20/24 of 44. Slot id is low 13 bits at +0x30.
+- node-rows: review-member_views checks 65536 packed values, both players,
+  slot stride 20 and chain heads at +0x3a, independent EUR byte walk over
+  256 starts at +0x14e4, kind nibble 0..5 and next at +6. Signed reference
+  comparison would trigger Werror, so the byte walk compares as int.
+  Three requests still have different objects. Compare calls instead,
+  compiling both sources against recording providers. 37748736 pairs per
+  target across both sides, 12 slots, two orientations, all u16 values,
+  four reply masks. Compare call count, first six bytes, mask, action,
+  flags and result. The filter only delegates to CanMoveSlotByEffect,
+  which passes zero as the last argument to 021c2084. Its branch to
+  021b59b0 reading longer records is unreachable here. This does not
+  license short records for other callers or prove all movement outcomes.
