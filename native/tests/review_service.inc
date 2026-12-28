@@ -24,6 +24,17 @@ static void *service_pointer(void){return data_021a524c;}
 /* SOURCES */
 #undef func_02038984
 #undef func_02088d7c
+static int wait_flag,parts;
+static int record_part(int *pos,void *buf,int len,int wait){
+    assert(*pos>0 && buf && len>0 && wait==wait_flag);
+    parts++;
+    return len;
+}
+#define func_02038984 record_part
+#define File_Read read_parts
+#include "../src/main/File_Read.c"
+#undef File_Read
+#undef func_02038984
 static Trace run(int eur,int pos,int len,int wait,int error){
     calls=0;fail=error;memset(&t,0,sizeof t);
     t.result=(eur?eur_func_02038984:observed)(&pos,t.bytes,len,wait);
@@ -35,6 +46,9 @@ int main(void){
         if(stage==1)card_begin_batch();
         if(stage==2)card_finish_frame();
         for(unsigned v=0;v<32;v++){
+            alarm_ready=v&1;
+            thread_ready=(v>>1)&1;
+            tick_ready=(v>>2)&1;
             *(unsigned short*)data_021a66d0=v&1;
             data_021a63cc=v&2?&t:NULL;
             *(unsigned short*)data_021a66c0=(v>>2)&1;
@@ -43,11 +57,24 @@ int main(void){
             flags[0]+=OS_IsAlarmAvailable()!=eur_OS_IsAlarmAvailable();
             flags[1]+=OS_IsThreadAvailable()!=(eur_OS_IsThreadAvailable()!=NULL);
             flags[2]+=func_020931e8()!=eur_func_020931e8();
+            wait_flag=eur_OS_IsThreadAvailable() && eur_func_020931e8() && eur_OS_IsAlarmAvailable();
+            for(int offset=0;offset<512;offset++){
+                strm_t file={.pos=512+offset};
+                parts=0;
+                assert(read_parts(&file,t.bytes,513)==513 && parts==1+!!offset);
+            }
             locks+=func_02037ab8((void*)1)!=eur_func_02037ab8((void*)1);
             pointers+=(func_02088d7c()!=NULL)!=(eur_func_02088d7c()!=NULL);
         }
     }
-    assert(flags[0]==48 && flags[1]==48 && flags[2]==48 && locks==48 && pointers==48);
+    assert(!flags[0] && !flags[1] && !flags[2] && locks==48 && pointers==48);
+    for(unsigned i=0;i<65536;i++){
+        alarm_ready=i;tick_ready=65535-i;
+        memcpy(data_021a66d0,&alarm_ready,2);
+        memcpy(data_021a66c0,&tick_ready,2);
+        assert(OS_IsAlarmAvailable()==eur_OS_IsAlarmAvailable());
+        assert(func_020931e8()==eur_func_020931e8());
+    }
     busy=0;
     int lengths[]={0,1,511,512,513,1024,4097,8192};
     for(int mode=0;mode<2;mode++)for(first=0;first<263;first++)
@@ -59,5 +86,5 @@ int main(void){
         else {assert(!memcmp(&a,&b,sizeof a));same++;}
     }
     assert(different==3682 && same==29982);
-    printf("service %d equal %d retry differences, 5 x 48 independent state differences\n",same,different);
+    printf("service %d equal %d retry differences, 96 availability triples and 49152 wait decisions equal, 2 x 48 lock/context differences\n",same,different);
 }

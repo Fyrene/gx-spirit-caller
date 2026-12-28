@@ -124,8 +124,9 @@ int card_open(void) {
     ok=ok && fgetc(f)==EOF;
     fclose(f);
     // The original 0202c0c0 scratch buffer has a fixed size.
-    if (!ok) return 0;
-    return validate_game_text();
+    if (!ok || !validate_game_text()) return 0;
+    card_init_read_services();
+    return 1;
 }
 static int validate_game_text(void) {
     int idx=find("bin/GAME_Indx_F.bin"),txt=find("bin/GAME_Text_F.bin");
@@ -488,8 +489,10 @@ int card_open_eur(const char *path) {
         count = 0;
         free(image);
     }
-    if (ok)
+    if (ok) {
         eur_rom = image;
+        card_init_read_services();
+    }
     return ok;
 }
 #endif

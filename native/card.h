@@ -11,6 +11,7 @@ unsigned script_file(const char *path,int align,int flags);
 extern struct MessageTable { unsigned *offsets; char *base; } data_ov000_021c9d58;
 extern char *func_ov000_021b32f4(int index);
 int card_load_game_text(void);
+void card_init_read_services(void);
 void card_begin_batch(void);
 void card_submit(void);
 int card_complete(void);

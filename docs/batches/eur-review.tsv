@@ -194,8 +194,8 @@ NNS_G3dInit	main	src/main/NNS_G3dInit.legacy_sp3.c	native/pc/geometry_init.c	rev
 NNS_GfdInitFrmTexVramManager	main	src/main/NNS_GfdInitFrmTexVramManager.legacy_sp3.c	native/pc/frame_vram.c	reviewed	expressions	justified	machine
 NNS_GfdResetFrmTexVramState	main	src/main/NNS_GfdResetFrmTexVramState.legacy_sp3.c	native/pc/frame_vram.c	reviewed	layout-or-index	justified	texture-reset
 OS_InitTick	main	src/main/OS_InitTick.legacy.c	native/pc/vblank.c	other	possible-mmio	justified	blank
-OS_IsAlarmAvailable	main	src/main/OS_IsAlarmAvailable.c	native/io_clock.c	other	expressions	unproven	pending
-OS_IsThreadAvailable	main	src/main/OS_IsThreadAvailable.c	native/io_clock.c	other	expressions	unproven	pending
+OS_IsAlarmAvailable	main	src/main/OS_IsAlarmAvailable.c	native/io_clock.c	other	expressions	restored	read-services
+OS_IsThreadAvailable	main	src/main/OS_IsThreadAvailable.c	native/io_clock.c	other	expressions	restored	read-services
 Object3d_Draw	main	src/main/Object3d_Draw.c	native/pc/object_draw.c	other	possible-mmio	restored	camera-nodes
 Object3d_FindFree	main	src/main/Object3d_FindFree.c	native/pc/model_instance.c	reviewed	layout-or-index	justified	model-controls
 Object3d_Finish	main	src/main/Object3d_Finish.c	native/pc/object_pool.c	unproven	control	justified	object-life
@@ -1040,7 +1040,7 @@ func_0208f2a8	main	src/main/func_0208f2a8.legacy.c	native/video_memory.c	other	g
 func_0208f368	main	src/main/func_0208f368.legacy.c	native/video_memory.c	other	guard	restored	banks
 func_0208f38c	main	src/main/func_0208f38c.legacy.c	native/video_memory.c	other	guard	justified	banks
 func_0208f920	main	src/main/func_0208f920.legacy.c	native/video_memory.c	other	control	justified	banks
-func_020931e8	main	src/main/func_020931e8.c	native/io_clock.c	other	expressions	unproven	pending
+func_020931e8	main	src/main/func_020931e8.c	native/io_clock.c	other	expressions	restored	read-services
 func_02093820	main	src/main/func_02093820.legacy.c	native/pc/vblank.c	other	native-adapter	justified	blank
 func_02094a20	main	src/main/func_02094a20.legacy.c	native/pc/save/match.c	reviewed	control	justified	word-domains
 func_020a9950	main	src/main/func_020a9950.c	native/pc/janken/state.c	unproven	calls	justified	word-domains

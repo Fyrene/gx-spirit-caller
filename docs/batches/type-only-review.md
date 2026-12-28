@@ -5089,3 +5089,31 @@ and its observed completion release the wait. No claim that normal play
 fills the ring or automatically retries. Linking the updated unit beside
 the old Win64 archive initially duplicated symbols. Use private archive
 copies with freshly compiled members for both targets.
+
+### File_Read availability predicates (read-services)
+
+The EUR thread initializer at 02091e2c stores the integer one at
+021a63cc. File_Read tests it for zero. Keep the integer caller ABI
+despite the pointer spelling in OS_IsThreadAvailable.c. The tick and
+alarm initializers independently set halfwords at 021a66c0 and 021a66d0.
+Main_Init calls OS_Init (including OS_InitThread), OS_InitTick and
+OS_InitAlarm before FS_Init. In the native reader initialize these
+three fields on successful mount before the first file read. Starting,
+suspending or completing transfer accounting no longer toggles availability.
+An unmetered wait does not charge the next batch.
+
+From native with WINCC, compile card.c, io_clock.c and File_Read.c
+strictly into the host and Win64 archives. Run python3 -B tests/review_service.py,
+python3 -B tests/review_read_services.py ../../../orig/baserom_eur.nds
+and python3 -B tests/review_raw_files.py. Linux and Win64/Wine agree.
+
+* Check ARM getters, stores, caller targets and order against the image.
+  Compare 96 injected triples, all 65536 values per halfword, and 49152
+  File_Read wait decisions including both parts of split reads.
+* On a fresh process check startup, failed mount and successful EUR mount.
+  Compare 2560 reads of CARD_Prop.bin to the raw image across five stages
+  including submit and finish. The two measured batches each read 1280
+  sectors. The alternate prepared-card mount was compiled only.
+* Retain 3682 retry differences, 48 lock and 48 capture-context differences
+  and all previous raw-file negative controls. These three predicates do
+  not validate scheduling, capture ownership or sector error recovery.

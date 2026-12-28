@@ -7,8 +7,6 @@ main	0x020347b8	Link_IsConnected	1	original	prototype	prototype
 main	0x02034844	Link_IsHost	1	original	prototype	prototype
 main	0x020349ec	Link_Receive	2	parameters	prototype	prototype
 main	0x02034888	Link_Send	2	parameters	prototype	prototype
-main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
-main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
@@ -28,7 +26,6 @@ main	0x020379f8	func_020379f8	1	original	identifier	identifier
 main	0x02037ab8	func_02037ab8	2	parameters	prototype	prototype
 main	0x02038984	func_02038984	-	-	scope	scope
 main	0x02088d7c	func_02088d7c	1	original	identifier	identifier
-main	0x020931e8	func_020931e8	1	original	identifier	identifier
 overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order

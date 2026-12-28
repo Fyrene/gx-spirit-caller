@@ -37,12 +37,23 @@ void card_expand_cost(unsigned bytes) {
     if (active) { decoded+=bytes; elapsed+=8ull*bytes; card_progress(); }
 }
 static unsigned scanline(void) { return active?(192+elapsed/LINE)%263:0; }
-int OS_IsThreadAvailable(void) { return active; }
-unsigned OS_IsAlarmAvailable(void) { return active; }
-unsigned func_020931e8(void) { return active; }
+/* Main_Init sets these once, before FS_Init. Suspending a transfer or
+ * ending a batch changes accounting only. OS_InitThread stores the word
+ * 1 at 021a63cc, which File_Read consumes as an integer predicate. */
+static uint32_t thread_ready;
+static uint16_t tick_ready, alarm_ready;
+void card_init_read_services(void) {
+    if (!thread_ready) thread_ready=1;
+    if (!tick_ready) tick_ready=1;
+    if (!alarm_ready) alarm_ready=1;
+}
+int OS_IsThreadAvailable(void) { return thread_ready; }
+unsigned OS_IsAlarmAvailable(void) { return alarm_ready; }
+unsigned func_020931e8(void) { return tick_ready; }
 void *func_02088d7c(void) { return &active; }
 int func_02037ab8(void *lock) { (void)lock; return 0; }
 void func_02091768(int millis) {
+    if (!active) return; /* No batch to charge for this wait. */
     elapsed+=((uint64_t)millis*MS>>6)<<6;
     card_progress();
 }
