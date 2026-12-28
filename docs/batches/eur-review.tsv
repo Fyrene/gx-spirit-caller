@@ -817,7 +817,7 @@ Text_DrawOwn	main	src/main/Text_DrawOwn.c	native/pc/mono_text.c	other	layout-or-
 Text_DrawOwnWithDropShadow	main	src/main/Text_DrawOwnWithDropShadow.c	native/pc/mono_text.c	other	layout-or-index	restored	mono-ink
 Text_DrawOwnWithOutline	main	src/main/Text_DrawOwnWithOutline.c	native/pc/mono_text.c	other	layout-or-index	restored	mono-ink
 Text_DrawWithDropShadow	main	src/main/Text_DrawWithDropShadow.c	native/pc/glyph.c	other	expressions	justified	glyphs
-Text_DrawWithRuby	main	src/main/Text_DrawWithRuby.c	native/pc/card_name.c	other	guard	unproven	pending
+Text_DrawWithRuby	main	src/main/Text_DrawWithRuby.c	native/pc/card_name.c	other	guard	justified	ruby-tiles
 Text_FreeFonts	main	src/main/Text_FreeFonts.c	native/pc/font.c	other	calls	justified	font-state
 Text_GetEndPoint	main	src/main/Text_GetEndPoint.c	native/pc/font.c	reviewed	layout-or-index	justified	machine
 Text_GetRest	main	src/main/Text_GetRest.c	native/pc/font.c	unproven	layout-or-index	justified	font-state

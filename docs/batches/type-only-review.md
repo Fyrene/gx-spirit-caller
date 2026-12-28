@@ -2828,3 +2828,21 @@ device copies. All four native RGB555 streams match the pre-fix replays.
 Continue remains 1193/1195 pairs, final tournament 6188/8057, combat
 1850/1880 with first state gap at 6972. No visual improvement claimed
 on these routes. The colour fixes were observed in the focused tests.
+
+### Japanese reading annotations
+
+tests/review_ink.py additionally compiles the EUR ruby parser with typed
+pointers and the EUR LC blitter. Compare all 1460 card name rows (991
+annotated) on Linux and Wine at the real 64 x 3 tile destination, including
+the destructively split name, state, cursor and pixels. Use the same input
+address each time. The first attempt used different addresses, mismatching
+the retained rest pointer for ID 4006 despite equal pixels. The native
+4096-byte prefix matches the full LC08 font prefix. The test shares the
+base glyph and layout services and covers guards on actual EUR data.
+
+Clean f7e6a62e5 took 85.717 seconds, 5399 objects, no Python. Release
+SHA256 f43c7ad486575e3348168c484d0a145be35619dfc313ac127ab27d0764981db7
+matches warm and cold builds. smokef7e6.DHPXSb --play through Wine
+matched the previous input/scene trace over four scenes and 1692 frames
+with identical backup. Updated build/solo locally after validation and
+kept the prior executable.

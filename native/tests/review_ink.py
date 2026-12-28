@@ -68,7 +68,12 @@ for name in ['Text_DrawOwn','Text_DrawOwnWithDropShadow','Text_DrawOwnWithOutlin
         body=body.replace(f'gTextSettings[{n}]',key).replace(f'*(int *)(gTextSettings + {hex(n*4)})',key)
     args='TextState *a0,char *a1,char *a2,int a3,int a4,int a5' if name=='Text_DrawOwn' else 'TextState *a,char *b,char *c,int d,int e,int f'
     wrappers+=f'void eur_{name}({args})'+body
-(out/'wrappers.c').write_text(wrappers)
+ruby=(src/'Text_DrawWithRuby.c').read_text()
+ruby=ruby[ruby.index('void Text_DrawWithRuby('):]
+ruby=ruby.replace('Text_DrawWithRuby(signed char *p, int a','eur_ruby(signed char *p, char *a')
+ruby=ruby.replace('(int)&gTextState, base','&gTextState, (char *)base')
+ruby=ruby.replace('Text_DrawOwn(&gTextState, (int)ruby','eur_Text_DrawOwn(&gTextState, (char *)ruby')
+(out/'wrappers.c').write_text(wrappers+ruby)
 sources.append(str(out/'wrappers.c'))
 flags='-std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -DGX_DIRECT -I. -Ipc -I../include -I../libs/nitro/include'.split()
 rom=str(Path(sys.argv[1]).resolve())

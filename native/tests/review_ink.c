@@ -7,6 +7,7 @@ extern void Text_DrawOwn(TextState *,char *,char *,int,int,int);
 extern void eur_Text_DrawOwn(TextState *,char *,char *,int,int,int);
 extern void eur_Text_DrawOwnWithOutline(TextState *,char *,char *,int,int,int);
 extern void eur_Text_DrawOwnWithDropShadow(TextState *,char *,char *,int,int,int);
+#include "review_ruby.inc"
 int main(int argc,char **argv){
     if(argc!=2 || !card_open_eur(argv[1]))return 2;
     Text_LoadFonts(0x1e0);  /* only the four LC sizes, both columns */
@@ -43,5 +44,5 @@ int main(int argc,char **argv){
         fail+=bad;
     }
     Text_FreeFonts();
-    return fail!=0;
+    return fail!=0 || ruby_names();
 }
