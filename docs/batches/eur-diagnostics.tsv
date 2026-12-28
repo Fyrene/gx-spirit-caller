@@ -65,15 +65,11 @@ overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
 overlay005	0x021ab858	Ov005_UpdateTreeList	1	original	conversion	conversion
 overlay006	0x021b2a58	Ov006_CloseDeckNameEntry	1	original	target-or-count	other-error
 overlay006	0x021b2bd4	Ov006_CloseRecipeNameEntry	1	original	target-or-count	other-error
-overlay006	0x021b7010	Ov006_CountSameCards	1	original	other-error	site-or-order
 overlay006	0x021ca6f4	Ov006_DrawDialogTexts	1	original	member	member
 overlay006	0x021caea8	Ov006_DrawDraggedCard	1	original	pointer-width	pointer-width
 overlay006	0x021bf844	Ov006_DrawListRows	1	original	pointer-width	pointer-width
 overlay006	0x021c82ac	Ov006_DrawPopupSections	1	original	other-error	site-or-order
-overlay006	0x021b81dc	Ov006_FilterList	1	original	other-error	site-or-order
-overlay006	0x021ba090	Ov006_FinishListPage	1	original	identifier	identifier
 overlay006	0x021b8544	Ov006_IndexSections	1	original	type	identifier
-overlay006	0x021b9ef8	Ov006_InitListPage	1	original	identifier	identifier
 overlay006	0x021b66c4	Ov006_InitStoreForDeckTune	1	original	conversion	other-error
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
@@ -82,7 +78,6 @@ overlay006	0x021ca264	Ov006_OpenDialog	20	script-root	member	member
 overlay006	0x021bd8ac	Ov006_OpenListMenu	1	original	other-error	site-or-order
 overlay006	0x021c2280	Ov006_OpenRecipeList	20	script-root+script-row	pointer-width	pointer-width
 overlay006	0x021b2b28	Ov006_OpenRecipeNameEntry	1	original	target-or-count	other-error
-overlay006	0x021b9a00	Ov006_PassesFilters	1	original	identifier	identifier
 overlay006	0x021b9e08	Ov006_PrintWideNumber	2	unused	code-or-inline	code-or-inline
 overlay006	0x021c40b0	Ov006_RunRecipeRequest	1	original	target-or-count	target-or-count
 overlay006	0x021c9030	Ov006_UpdatePopupItems	1	original	other-error	site-or-order

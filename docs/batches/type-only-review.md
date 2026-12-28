@@ -1847,3 +1847,20 @@ uses second_result at +5b8, exercised on pending and confirmed targets.
 022796ec passes the three-halfword list without truncation and uses
 the phase alias. Both AI starts take the 1669 early result, not a full
 posture evaluation. Linux and Wine passed.
+
+### Overlay 6 list preferences and filter aliases
+
+Five full EUR bodies match both object formats (obj2415, --deck-views).
+The pinned rules check the unique page argument in both scene headers,
+the save byte alias +8 and all six halfword column aliases. The two
+default exits protect invalid indices outside the five-list domain.
+review-related exercises 384 solo mode/timer/preference combinations per
+target with whole-save sentinels, duplicate counts and ten frame filters
+on all five lists. Both targets passed 5,836 list comparisons and 1,460
+prices/passwords. review-store-owners passed 25 read-only device cycles
+against the independent store capture per target. This checks data,
+not displayed pixels. No game code changed.
+
+The separate board test proposal (new review_board_ref.c, review_positions.c
+and title.mk changes, review-positions run) was denied before execution to
+protect title.mk. No retry. 022b809c, 022b84c0 and 022b859c remain open.

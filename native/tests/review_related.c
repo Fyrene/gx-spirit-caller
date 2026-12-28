@@ -63,6 +63,71 @@ static Predicate *const predicates[35] = {
     func_0202f430, func_0202f410, func_0202f46c, func_0202f500,
     Card_IsElementalOrDestinyHero, func_0202f59c, Card_IsGadget,
 };
+_Static_assert(offsetof(Save,pad008)==8 && LISTS==5 && FILTERS==7,"EUR preferences");
+_Static_assert(FILTER_MARK==0 && FILTER_FRAME==1 && FILTER_LEVEL==2 &&
+               FILTER_ATTRIBUTE==3 && FILTER_TYPE==4 && FILTER_ICON==5 &&
+               FILTER_GENRE==6 && sizeof gOv006_Filters[0]==14,"EUR columns");
+
+static int views(void){
+    static Save original,expected;
+    static CardStore test;
+    const int modes[]={PAGE_DECK_EDIT,PAGE_LIMIT_LIST,PAGE_CARD_LIST,PAGE_DECK_TUNE,
+                       PAGE_RECIPE,PAGE_SIDE_EXCHANGE};
+    ListPage *page=&gOv006_ListPage;
+    memcpy(&original,&gSave,sizeof original);
+    for(int m=0;m<6;m++)for(int t=0;t<2;t++)for(int b=0;b<32;b++){
+        unsigned char *prefs=(unsigned char*)&expected+8;
+        int band=m<3?m:0;
+        memcpy(&expected,&original,sizeof expected);
+        for(int i=0;i<3;i++)prefs[i]=(b+11*i)&31;
+        memcpy(&gSave,&expected,sizeof expected);
+        memset(page,0xa5,sizeof *page);
+        CHECK(Ov006_InitListPage(page,modes[m],t)==1 && page->cursorOnList==1);
+        CHECK(page->timed==(m==5 && t) && page->secondsLeft==(m==5 && t?180:0));
+        CHECK(page->list==(band?LIST_TRUNK:LIST_DECK) && page->buttonPlace==(m==3));
+        CHECK(!memcmp(&gSave,&expected,sizeof expected));
+        for(int i=0;i<5;i++){
+            CHECK(page->views[i].pictures==((prefs[band]>>i)&1));
+            page->views[i].pictures^=1;
+        }
+        prefs[band]^=31;
+        CHECK(Ov006_FinishListPage(page)==1 && !memcmp(&gSave,&expected,sizeof expected));
+    }
+    memcpy(&gSave,&original,sizeof original);
+    CardEntry *src[]={test.trunk,test.deckCards,test.sideCards,test.fusionCards,test.relatedCards};
+    CardEntry *dst[]={test.trunkFiltered,test.deckFiltered,test.sideFiltered,
+                      test.fusionFiltered,test.relatedFiltered};
+    int spell=0,trap=0;
+    for(int id=4007;id<7000 && (!spell||!trap);id++){
+        if(Card_GetFrame(id)==FRAME_SPELL)spell=id;
+        if(Card_GetFrame(id)==FRAME_TRAP)trap=id;
+    }
+    CHECK(spell && trap);
+    memset(gOv006_Filters,0xff,sizeof gOv006_Filters);
+    for(int l=0;l<5;l++){
+        int found[4]={0};
+        test.counts[l]=3;
+        for(int i=0;i<3;i++){
+            src[l][i].id=i==1?trap:spell;
+            src[l][i].amount=i?2:1;
+        }
+        CHECK(Ov006_CountSameCards(&test,l,spell,found)==3 && !found[3]);
+        for(int j=0;j<3;j++)CHECK(found[j]==spell);
+        CHECK(Ov006_CountSameCards(&test,l,trap,NULL)==2);
+        for(short frame=7;frame<=8;frame++){
+            memcpy((unsigned char*)&gOv006_Filters+l*14+2,&frame,2);
+            CHECK(Ov006_FilterList(&test,l)==1 && gOv006_Order.filterMask==2);
+            CHECK(test.filteredCounts[l]==(frame==7?2:1));
+            CHECK(dst[l][0].id==(frame==7?spell:trap) && dst[l][0].amount==(frame==7?1:2));
+            if(frame==7)CHECK(dst[l][1].id==spell && dst[l][1].amount==2);
+        }
+    }
+    CHECK(!Ov006_FilterList(&test,5) && !Ov006_CountSameCards(&test,-1,spell,NULL));
+    memset(gOv006_Filters,0xff,sizeof gOv006_Filters);
+    fprintf(stderr,"views: 384 preferences, 5 list pairs, 10 frame filters passed\n");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     CHECK(!arrays());
@@ -70,6 +135,7 @@ int main(int argc,char **argv){
     gSave.language=1;
     pc_bind_card_tables(&cards);
     CardData_Load(1);
+    CHECK(!views());
     CardStore *s=&gOv006_CardStore;
     CHECK(pc_deck_load_tables());
     Ov006_LoadGenres(s);

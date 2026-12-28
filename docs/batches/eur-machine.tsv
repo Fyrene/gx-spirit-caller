@@ -425,7 +425,7 @@ overlay006	0x021b5a2c	Ov006_CloseClearSaveDialog	outside	-
 overlay006	0x021b5924	Ov006_CloseClearSaveScreens	outside	-
 overlay006	0x021b2a58	Ov006_CloseDeckNameEntry	relocations/compile	original
 overlay006	0x021b2bd4	Ov006_CloseRecipeNameEntry	relocations/compile	original
-overlay006	0x021b7010	Ov006_CountSameCards	compile/relocations	original
+overlay006	0x021b7010	Ov006_CountSameCards	equal/equal	deck-view-CountSameCards
 overlay006	0x021b79ac	Ov006_DeleteRecipe	relocations/relocations	original
 overlay006	0x021b5994	Ov006_DrawClearSaveScripts	outside	-
 overlay006	0x021ca6f4	Ov006_DrawDialogTexts	compile/compile	original
@@ -433,10 +433,10 @@ overlay006	0x021caea8	Ov006_DrawDraggedCard	compile/compile	original
 overlay006	0x021cb158	Ov006_DrawGlyph	relocations/relocations	original
 overlay006	0x021bf844	Ov006_DrawListRows	compile/compile	original
 overlay006	0x021c82ac	Ov006_DrawPopupSections	compile/relocations	original
-overlay006	0x021b81dc	Ov006_FilterList	compile/relocations	original
+overlay006	0x021b81dc	Ov006_FilterList	equal/equal	deck-view-FilterList
 overlay006	0x021b8e4c	Ov006_FindRelatedCards	relocations/relocations	original
 overlay006	0x021b56d8	Ov006_FinishClearSave	outside	-
-overlay006	0x021ba090	Ov006_FinishListPage	compile/compile	original
+overlay006	0x021ba090	Ov006_FinishListPage	equal/equal	deck-view-FinishListPage
 overlay006	0x021b5db4	Ov006_FinishStoreForDeckEdit	compile/compile	original
 overlay006	0x021b8d9c	Ov006_HasGenre	equal/equal	original
 overlay006	0x021b6ad8	Ov006_HasRecipe	equal/equal	original
@@ -447,7 +447,7 @@ overlay006	0x021b5704	Ov006_InitClearSaveScreens	outside	-
 overlay006	0x021b2324	Ov006_InitDeckEdit	equal/equal	tables-store-DeckEdit
 overlay006	0x021b3a64	Ov006_InitDeckTune	equal/equal	tables-store-DeckTune
 overlay006	0x021b49fc	Ov006_InitLimitList	equal/equal	tables-store-LimitList
-overlay006	0x021b9ef8	Ov006_InitListPage	compile/compile	original
+overlay006	0x021b9ef8	Ov006_InitListPage	equal/equal	deck-view-InitListPage
 overlay006	0x021b40ac	Ov006_InitRecipeView	equal/equal	tables-store-Recipes
 overlay006	0x021b5c2c	Ov006_InitStoreForDeckEdit	compile/compile	original
 overlay006	0x021b66c4	Ov006_InitStoreForDeckTune	compile/compile	original
@@ -472,7 +472,7 @@ overlay006	0x021c2280	Ov006_OpenRecipeList	compile/compile	original
 overlay006	0x021c1cc0	Ov006_OpenRecipeMenu	equal/equal	script-root
 overlay006	0x021b2b28	Ov006_OpenRecipeNameEntry	relocations/compile	original
 overlay006	0x021b805c	Ov006_PackDeck	relocations/relocations	original
-overlay006	0x021b9a00	Ov006_PassesFilters	compile/compile	original
+overlay006	0x021b9a00	Ov006_PassesFilters	equal/equal	deck-view-PassesFilters
 overlay006	0x021b9dec	Ov006_PrintNumber	compile/compile	original
 overlay006	0x021b9e08	Ov006_PrintWideNumber	instructions/instructions	unused
 overlay006	0x021b5b70	Ov006_RunClearSaveRequest	outside	-
