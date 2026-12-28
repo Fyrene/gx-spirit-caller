@@ -4109,3 +4109,19 @@ tables, direction, yield, resume and double release. Compare operand
 requests, timer, continuation, return and all 32 light bytes. Remap
 the slot offset for widened PC, share vector normalization and script
 the dispatcher boundary. This does not certify the common dispatcher.
+
+### Trap movement destination remains open
+
+Run review_trap_scan.py from native with WINCC. Strict full unit and
+paired Linux and Win64/Wine tests for func_ov002_022555a4. Compare the
+EUR destruction and move wrappers with native mask, descriptor prefix,
+target, flags and subsequent queue calls. Vary both turn orders, single
+and multiple traps, copied index, player mismatch, free spell zones,
+occupancy, activity, icon, flag and move outcome. Each target matches
+258,048 traces and differs on 36,864 synthetic same-owner destinations
+12..15 with zero backing bytes. EUR reads those bytes within the duel
+object and PC immediately requests destruction. The EUR FindCard body
+produces all four location tags in isolated zones. 02278780 passes its
+low half to command 45 for flagged trap monsters and 021d35fc uses f6
+for effect 1472. This does not prove such a summon can originate in
+those zones during play. Need a bound at that producer before closure.
