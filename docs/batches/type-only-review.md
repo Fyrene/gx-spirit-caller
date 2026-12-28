@@ -4432,3 +4432,23 @@ The EUR parser alone handles the leading backslash and rom: variants here.
 A failed command 6 leaves the EUR context populated, while the port opens
 an indexed name without that command. No claim about physical media or
 other archive providers. Both cases remain open.
+
+### Silent driver control (three open)
+
+Run tests/review_voice_slots.py and tests/review_capture_state.py from native
+with WINCC. No media or playback. Linux and Win64/Wine agree.
+
+* Compare the EUR selector, 02037414, 02037378, 02037780 and dispatch
+  wrappers using synthetic kind-one records. Represent the +5c pointers by
+  slot-indexed side storage and normalize returned pointers to state+1.
+  73728 music requests match for occupancy, key reuse, partner creation,
+  flags, rejected loads, busy replies, immediate releases, deferral, ordered
+  callbacks and final slot state. 512 effects match through the load
+  boundary. With initialized host records and disabled EUR flags both EUR
+  wrappers reject while the port issues requests. The driver is a test
+  double, not proof of actual 02036d7c allocation or hardware busy behavior.
+* 020379f8 with EUR 0208aec8, callback identity tokens, an IRQ observer
+  and injected capture result. 277 matching gate and history transitions,
+  20 unsupported-ID probes (2 and 4), three available-handle cases where
+  the first EUR start fails but the port accepts 0, 1 or 3. No equivalence
+  claimed for the effect processing or the reachability of forced states.
