@@ -2230,3 +2230,14 @@ ARM 022a1100 reserves 264 bytes with buffers at SP+8 and SP+136.
 Italian 1b1 needs 142 bytes before NUL or 136 when stripped and prefixed.
 Keep the larger native arrays. The ROM check reads data and instructions
 without executing an overlong copy.
+
+### Longest choice height
+
+0229f9a4 mode 3 via 021ae514 uses seven headings including the
+dynamic 021f5824 case. Choices from 021f4260 and direct callers lie
+within 196..1d7 hex. Compare stripping digit tags (0229cfa0) and byte
+length (020aaddc) for that superset in five languages. All fit 256
+including NUL. For 2,310 four-choice layouts per ABI, use first strict
+maximum, tile 32*row+1 and the original 24 by 18 area. Compare tile
+bytes and height, rounding nonnegative y plus 12 for a partial line
+up to eight pixels then subtracting one. Shared font, no pixel oracle.
