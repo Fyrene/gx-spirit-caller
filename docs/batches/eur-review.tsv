@@ -1,5 +1,5 @@
 name	module	eur	native	cohort	signal	status	evidence
-Area_PickDuelists	main	src/main/Area_PickDuelists.c	native/pc/Area_PickDuelists.c	reviewed	guard	unproven	pending
+Area_PickDuelists	main	src/main/Area_PickDuelists.c	native/pc/Area_PickDuelists.c	reviewed	guard	justified	schedule-bound
 Array_FindSorted	main	src/main/Array_FindSorted.c	native/pc/Array_FindSorted.c	other	layout-or-index	justified	related-rows
 Array_RemoveDuplicates	main	src/main/Array_RemoveDuplicates.c	native/pc/deck/Array_RemoveDuplicates.c	other	calls	justified	related-rows
 CardData_Free	main	src/main/CardData_Free.c	native/card_assets.c	unproven	layout-or-index	justified	cards

@@ -2709,3 +2709,16 @@ parts 0..9, both preview values and seeds 0..15 for list cells. The 161,728
 RNG changes each advanced by exactly one EUR LCG step. No preview changed
 the seed. This compares isolated callers' input domains including synthetic
 combinations and checks the memcpy views and guards, not menu rendering.
+
+### Upper bound for the map's NPC selection
+
+`python3 -B tests/review_schedule.py "$rom"` measures the overlap of
+inclusive EUR schedule intervals. For each of eight phases it covers both
+weekday classes, 16 time slots, all 95 NPCs and all 21 categories requested
+by Area_PlaceAllDuelists via Area_PlaceDuelists. Occupancy increases only at
+an interval start. Even without excluding disabled characters, spirits or
+story-gated rows the phase maxima are 4,4,6,6,6,7,8,9. The 16-entry check
+cannot fire for these schedules. Independent EUR types plus the same guard
+and an unused parameter annotation produce identical ELF and timestamp-
+normalized COFF with native compile flags and debug disabled. This proof
+does not apply to the unrelated 32/48 duel trigger capacity discrepancy.

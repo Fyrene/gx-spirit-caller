@@ -1,5 +1,4 @@
 module	address	name	pass	rule	host	win64
-main	0x0201afdc	Area_PickDuelists	2	unused	target-or-count	target-or-count
 main	0x0201261c	Duel_RunScene	1	original	type	identifier
 main	0x02098038	FS_OpenFile	2	parameters	type	identifier
 main	0x0201e5b8	GraphicsLoad_Run	2	parameters	type	identifier
