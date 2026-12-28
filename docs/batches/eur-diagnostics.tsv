@@ -92,8 +92,4 @@ overlay002	0x022a9144	func_ov002_022a9144	2	parameters	prototype	prototype
 overlay002	0x022a96a8	func_ov002_022a96a8	2	parameters	void-owner	void-owner
 overlay002	0x022a9d9c	func_ov002_022a9d9c	2	parameters	other-error	other-error
 overlay002	0x022b595c	func_ov002_022b595c	2	parameters	type	identifier
-overlay002	0x022b95cc	func_ov002_022b95cc	1	original	member	member
 overlay002	0x022b9da4	func_ov002_022b9da4	20	script-root	type	identifier
-overlay002	0x022bb294	func_ov002_022bb294	2	parameters	type	identifier
-overlay002	0x022bc4fc	func_ov002_022bc4fc	2	parameters	storage	storage
-overlay002	0x022bca80	func_ov002_022bca80	2	parameters	storage	storage

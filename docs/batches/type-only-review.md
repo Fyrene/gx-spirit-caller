@@ -3793,3 +3793,23 @@ Strict full units and paired GCC and Win64/Wine comparisons per target.
   flags and both vectors. Check both private paths for all 8192 IDs
   and no format directive in the fixed path before using %s. Inject
   destination coordinates and observe the slot allocation request.
+
+
+### Remaining field message effects
+
+Run review_scene_effects.py from native with the EUR image and WINCC.
+Strict full field_effects.c and paired GCC and Win64/Wine runs.
+Compare message bytes 8..d37 with the eight-byte pointer expansion,
+return, HUD visibility and ordered effect, camera, lookup and sound
+observations. Supply native object handles and matched 16-slot pools.
+Check both name formats against overlay 2 and the five IDs at 022ccc48.
+
+* 022bb294, 022bc4fc and 022bca80 each match 135296 pairs over seven
+  steps, timers 0..301 and 64 variants. Include both face bits, signed
+  positions, terrain fallback, signed terrain index, old and new sound
+  gates, all 16 effect positions, inactive and wrong-ID slots.
+* 022b95cc matches 272160 pairs, seven steps, timers 0..80, ten IDs
+  including all eight popup routes, both sides, three summon modes,
+  popup, toon and shared-value gates. Shorten padding by four after
+  widening the first handle and assert offsets c54 and d30. Inject
+  the six signed camera values. Calls do not exercise audio playback.
