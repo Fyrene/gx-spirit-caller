@@ -47,7 +47,7 @@ extern int func_ov002_021afaf0(void),func_ov002_021afbc4(void),func_ov002_021aff
 #undef func_ov002_022a10fc
 unsigned residue;
 extern int pc_call_eur_hats(PcTrigger *,PcTrigger *);
-static int pass,frames,limit;
+static int pass,frames,limit,reply;
 static struct Frame {
     Ov002Duel duel;
     PcTrigger trigger;
@@ -76,7 +76,16 @@ static void check(PcTrigger *t){
     assert(!memcmp(f->cards,data_ov002_022cdc88,sizeof f->cards));
     assert(!memcmp(f->ranks,data_ov002_022ce088,sizeof f->ranks));
     LegacyEvents copy=E;
-    if(!E.result)for(unsigned j=0;j<R.count;j++){
+    if(reply)for(int j=0;j<48;j++){
+        PcTrigger *a=copy.entries+j;
+        if(!a->id)continue;
+        assert(a->id==reply && (a->kind==8 || a->kind==9));
+        assert((a->value>>18)==residue);
+        a->value&=0x3ffff;
+    }
+    for(unsigned j=0;j<32;j++){
+        if(R.value[j]==f->events.reactions.value[j])continue;
+        assert(reply || !E.result);
         assert(R.kind[j]==8 || R.kind[j]==9 || R.kind[j]==11);
         assert((R.value[j]>>18)==residue);
         copy.reactions.value[j]&=0x3ffff;
@@ -114,6 +123,12 @@ static void run(int p,int slot,int mode,int variant,unsigned random){
     r->deckCount=5;
     int ids[]={0x1460,0x1318,0xfa7,0x148d,0xfa7};
     for(int i=0;i<5;i++)r->deck[i]=word(p,i+3,ids[i]);
+    if(reply){
+        D.players[1-p].slots[5].card=word(1-p,9,reply);
+        if(reply==0x192e)for(int j=0;j<3;j++)
+            D.players[1-p].slots[j]=(Ov002Slot){.card=word(1-p,10+j,0xfa7),.active=1};
+        data_ov002_022cd744[1-p]=1;
+    }
     PcTrigger t={.id=0x1362,.side=p,.slot=5,.index=4+p};
     Ov002_AddTarget(&t,p,slot);
     drain();
@@ -197,15 +212,80 @@ static void run(int p,int slot,int mode,int variant,unsigned random){
         if(index==1 && old==2+active)continue;
         assert(n<R.count);
         assert(R.kind[n]==(index!=1?8:(old&1)!=active?9:11));
+        assert((R.value[n]>>18)==(pass?residue:0));
         assert((R.value[n]&0x3ffff)==(unsigned)(2*index+p+(p<<9)+(dest<<10)+0x4000+(active<<15)));
         n++;
     }
     assert(seen==7 && n==R.count);
+    if(!reply)return;
+    extern int func_ov002_021b0930(void);
+    unsigned first=R.kind[0]==11;
+    u32 value=R.value[first];
+    int kind=R.kind[first];
+    int primary=0,promoted=0,targeted=0;
+    for(int k=0;k<64 && (R.running||E.primary_count||E.chain_active||E.resolving);k++){
+        assert(!func_ov002_021b0930());
+        if(E.primary_count){
+            assert(E.primary_count==1 && E.entries[0].id==reply);
+            assert(E.entries[0].kind==kind && E.entries[0].value==value);
+            primary=1;
+        }
+        if(E.secondary_count){
+            PcTrigger *a=E.entries+32;
+            assert(primary && E.secondary_count==1 && a->id==reply);
+            assert(a->kind==kind && a->value==value && a->side==1-p);
+            promoted=1;
+            if(E.chain_step==6){
+                assert(a->target_count==1+(reply==0x192e));
+                u16 first_target=a->target_slots[0];
+                assert((first_target&1)==p && ((first_target>>5)&511)>0);
+                int dest=(first_target>>1)&15;
+                assert(dest<5 && r->slots[dest].card.id);
+                assert(((first_target>>5)&511)==2*(int)r->slots[dest].card.index+p);
+                if(reply==0x192e)assert((a->target_slots[1]&1)==1-p);
+                targeted=1;
+            }
+        }
+        check(&t);
+        drain();
+    }
+    check(&t);
+    assert(primary && promoted && targeted);
+    assert(!R.running && !E.primary_count && !E.secondary_count && !E.chain_active && !E.resolving);
+    Ov002Player *other=&D.players[1-p];
+    assert(other->graveCount==1 && other->grave[0].id==reply);
+    int dd=reply==0x192e;
+    assert(r->removedCount==(unsigned)dd && other->removedCount==(unsigned)dd);
+    if(dd)assert(other->removed[0].id==0xfa7);
+    else{
+        int faceup=0;
+        for(int i=0;i<5;i++)faceup+=!!r->slots[i].active;
+        assert(faceup==1);
+    }
 }
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
     static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
+    static int offsets[1000];db.dialog_offsets=offsets;db.dialog="decline";
     unsigned total=0;
+    for(int p=0;p<2;p++)for(int dd=0;dd<2;dd++)for(int old=0;old<4;old++){
+        reply=dd?0x192e:0x140f;
+        int slot=(p+2*dd+old)%5;
+        int mode=(old+dd+2*p)%7;
+        unsigned rng=old*234567+dd*12345+p*123456789;
+        pass=0;
+        run(p,slot,mode,6+old,rng);
+        limit=frames;
+        pass=1;
+        for(residue=0;residue<16384;residue++){
+            run(p,slot,mode,6+old,rng);
+            assert(frames==limit);
+            total++;
+        }
+    }
+    printf("Hats AI %u paired replies\n",total);
+    assert(total==262144);
+    total=0;reply=0;
     for(int p=0;p<2;p++)for(int slot=0;slot<5;slot++)for(int mode=0;mode<7;mode++)
     for(int v=0;v<=13;v++){
         unsigned rng=4+slot+5*mode+35*p+70*v;

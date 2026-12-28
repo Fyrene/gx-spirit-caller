@@ -6418,3 +6418,32 @@ the signed duel field.
 Linux, instrumented Linux fixture and Win64/Wine agree on 1149610
 pairs. The resolver still hands different full words to the reaction
 queue. Keep the verdict open pending downstream coverage.
+
+### Automatic replies after Magical Hats
+
+Extend review_hats_flow.py through the local 021b0930 scheduler.
+Check both EUR trap rows, choice addresses and AI reply rows. Set
+140f or 192e on the opposite field. Supply three ordinary monsters
+to the 192e player to meet the AI threshold. Vary prior position on
+both sides. Rotate target slot, list choice and shuffle seed between
+the sixteen setups. Use synthetic dialog labels and no screen output.
+
+Check that an initial 11 is skipped and the first 8 or 9 supplies the
+entire primary and promoted value. The AI selects its own targets.
+Check the first target against the live field record independently of
+the triggering event. Require the second target on the trap owner's
+side for 192e. Follow resolution until both lists, the chain and the
+response dispatcher finish. The trap reaches the grave. For 192e each
+side loses one card to removal. For 140f one monster turns face up.
+
+Compare the command and state snapshots after each tick and cleanup,
+including stale trigger records. A position change can already emit
+11 before Hats step 120. Compare unchanged words directly, and verify
+the actual high bits on all Hats events and their trigger copies before
+normalizing a scratch copy. Sweep 16384 residues per setup.
+
+Linux, instrumented Linux fixture and Win64/Wine agree on 262144
+paired replies and the earlier 1149610 resolutions. This closes the
+choice and cleanup gap for these two AI replies. It does not establish
+a stack invariant or independence of every other listener. Leave
+ResolveMagicalHats pending.
