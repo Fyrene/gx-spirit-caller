@@ -938,8 +938,8 @@ func_02022540	main	src/main/func_02022540.c	native/pc/script_shared.c	other	cont
 func_02022580	main	src/main/func_02022580.c	native/pc/script_shared.c	other	guard	justified	script
 func_020225b4	main	src/main/func_020225b4.c	native/pc/script_shared.c	other	guard	justified	script
 func_02022608	main	src/main/func_02022608.c	native/pc/script_shared.c	other	guard	justified	script
-func_02022644	main	src/main/func_02022644.c	native/pc/script_motion.c	other	native-adapter	unproven	pending
-func_0202290c	main	src/main/func_0202290c.c	native/pc/script_motion.c	other	control	unproven	pending
+func_02022644	main	src/main/func_02022644.c	native/pc/script_motion.c	other	native-adapter	justified	motion-cursors
+func_0202290c	main	src/main/func_0202290c.c	native/pc/script_motion.c	other	control	justified	motion-cursors
 func_02022b74	main	src/main/func_02022b74.c	native/pc/script_shared.c	other	native-adapter	justified	script
 func_02022d54	main	src/main/func_02022d54.c	native/pc/script_shared.c	other	native-adapter	justified	script
 func_02023188	main	src/main/func_02023188.c	native/pc/script_shared.c	other	control	justified	script

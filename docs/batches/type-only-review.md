@@ -2992,3 +2992,31 @@ this evidence. Static type checks do not prove call order or operands.
 Fresh archive build 92.709 seconds, empty Zig caches, 5399 objects, no Python.
 Fixed epoch warm/cold PE SHA256 d641fc8ce945e2835c6895e90446da7a4a0546a535c9a27d0ef85bb55bdea122.
 Wine --play 1692 frames, four scenes, identical window trace and test backup.
+
+### Motion cursor readers (motion-cursors)
+
+tests/review_motion.py "$ROM" compiles the original two bodies in temporary
+test units. Adapt frame and slot declarations, signed scale by 16, typed vector
+callbacks and one cursor copy at host width. ARM9 pointers at 02022908 and
+02022a7c select 020c6894, verified to hold linear and shake in that order.
+The second callback ignores its third argument. The six coordinate reads
+are shared through destination. Script_GetFrame and operand reads are pure on
+valid indices. Skipping those reads for a pending negative duration or moving
+the frame read past lookup cannot change state. Both valid callbacks overwrite
+all three output coordinates. One stored cursor fits the 12-byte payload.
+
+396 paths and 1638 snapshots per ABI including both modes, immediate, blocking,
+asynchronous, busy, cancellation, negative duration, signed endpoints, local
+and shared operands. Compare flags including seven neighboring bits, position,
+vector, id, return, advancement, frame and cursor identity. Also test a freed slot.
+Initial busy fixture issued a new command after completion and rejected its
+new cursor on both sides. Stop that trace when the original motion ends.
+
+Domain: valid live items, supported modes, immutable aligned GXS6 script streams.
+Among all aligned words across 103 scripts and embedded data, 280 candidate
+nonzero-duration motion words with subcommand outside 0..2 all occur inside
+printable NUL-delimited EUR asset names, outside script entries and interior
+reference targets. Invalid selectors and exhausted pools remain explicit stops.
+No claim for malformed data, older packs or all rendered trajectories.
+review-script, review-script-state, review-script-pools and review-rotations
+passed on both targets including 96 pool lifetimes and 816 reused slots.

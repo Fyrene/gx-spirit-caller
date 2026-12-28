@@ -86,8 +86,6 @@ main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member
-main	0x02022644	func_02022644	2	parameters	type	identifier
-main	0x0202290c	func_0202290c	2	parameters	type	identifier
 main	0x02023274	func_02023274	1	original	type	identifier
 main	0x0202359c	func_0202359c	2	parameters	type	identifier
 main	0x020240bc	func_020240bc	2	parameters	void-owner	void-owner
