@@ -288,15 +288,12 @@ overlay002	0x021aa558	func_ov002_021aa558	1	original	other-error	other-error
 overlay002	0x021ab874	func_ov002_021ab874	1	original	member	member
 overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
-overlay002	0x021b004c	func_ov002_021b004c	1	original	type	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
 overlay002	0x021b1cf0	func_ov002_021b1cf0	17	eur-arena	identifier	identifier
-overlay002	0x021b1d48	func_ov002_021b1d48	2	parameters+unused	target-or-count	target-or-count
 overlay002	0x021b4354	func_ov002_021b4354	1	original	member	member
 overlay002	0x021b59b0	func_ov002_021b59b0	1	original	pointer-width	pointer-width
-overlay002	0x021ba834	func_ov002_021ba834	1	original	target-or-count	target-or-count
 overlay002	0x021bd45c	func_ov002_021bd45c	17	eur-arena	sign	sign
 overlay002	0x021bdde0	func_ov002_021bdde0	1	original	identifier	identifier
 overlay002	0x021c034c	func_ov002_021c034c	17	eur-arena	member	member

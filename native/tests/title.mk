@@ -711,3 +711,11 @@ review-over: $(OUT)/host/review-over $(OUT)/win64/review-over.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-over.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-over
+
+$(eval $(call review_trace,bounds))
+$(OUT)/host/review-bounds $(OUT)/win64/review-bounds.exe: .EXTRA_PREREQS := ../src/overlay002/func_ov002_021ba834.c ../src/overlay002/func_ov002_021b1d48.c tests/review_deal.inc ../src/overlay002/func_ov002_021ae89c.c
+.PHONY: review-bounds
+review-bounds: $(OUT)/host/review-bounds $(OUT)/win64/review-bounds.exe
+	$<
+	$(WINE) $(OUT)/win64/review-bounds.exe
+review-tests: review-bounds
