@@ -102,9 +102,9 @@ extern int func_ov002_02272e84(void),func_ov002_0227309c(void),func_ov002_022737
 extern int func_ov002_02273ca4(void),func_ov002_02273d74(void);
 extern char *Card_GetTypeName(int);
 extern unsigned Card_GetType(int),Card_GetAttribute(int);
-static int tiles_mode(const char *text,int mode) {
+static int tiles_options(const char *text,int mode,unsigned bits) {
     PcMenu *m=pc_menu_state();
-    CHECK(m->active && m->mode==mode && !m->bits);
+    CHECK(m->active && m->mode==mode && m->bits==bits);
     unsigned char tiles[0x7500];
     unsigned char *base=G2S_GetBG2CharPtr();
     memcpy(tiles,base+64,sizeof tiles);
@@ -114,10 +114,62 @@ static int tiles_mode(const char *text,int mode) {
     CHECK(m->row==row && !memcmp(tiles,base+64,sizeof tiles));
     return 0;
 }
+static int tiles_mode(const char *text,int mode) { return tiles_options(text,mode,0); }
 static int check_tiles(const char *text) { return tiles_mode(text,0); }
 extern void func_ov002_0223e21c(PcTrigger *,PcTrigger *);
 extern int func_ov002_022651c4(void);
 _Static_assert(offsetof(PcTrigger,target_slots[2])==12,"EUR message mode");
+#include "command_queue.h"
+#include "duel_setup.h"
+extern PcCommandQueue data_ov002_022ce950;
+extern int data_ov002_022ca9b4;
+extern void Ov002_CommandShowPrompt(void);
+_Static_assert(offsetof(PcDuelSetup,local)==4 && offsetof(PcDuelSetup,controllers)==8,"EUR controller");
+static int queued_prompts(void) {
+    PcCommandQueue *q=&data_ov002_022ce950;
+    PcMenu *m=pc_menu_state();
+    CHECK(data_ov002_022ca9b4==10);
+    for(int p=0;p<2;p++)for(int cpu=0;cpu<2;cpu++)for(int i=0;i<38;i++){
+        int id=i==37?0x8c:0xa8+i;
+        int mode=i==37?1:(id>=0xa9 && id<=0xcb?2:0);
+        data_ov002_022cd73c.local=p;
+        data_ov002_022cd744[p]=cpu;
+        data_ov002_022cd744[1-p]=!cpu;
+        *q=(PcCommandQueue){.current={.id=id,.flags=4507},.active=1};
+        *m=(PcMenu){0};
+        Ov002_CommandShowPrompt();
+        CHECK(q->next==1);
+        if(!mode && cpu){
+            CHECK(!m->active && !q->active);
+            continue;
+        }
+        CHECK(q->active);
+        const char *f=DialogText_Get(id);
+        char out[256];
+        CHECK(f && strlen(f)<sizeof out);
+        if(mode==2){
+            const char *suffix=DialogText_Get(0xcc);
+            CHECK(strlen(f)+1+strlen(suffix)<sizeof out);
+            strcpy(out,f);
+            strcat(out,"\n");
+            strcat(out,suffix);
+        }else if(mode==1){
+            CHECK(strlen(f)+strlen(Card_GetName(4507))<sizeof out);
+            expand(out,f,'s',Card_GetName(4507));
+        }else strcpy(out,f);
+        CHECK(!tiles_options(out,mode,mode==2?3:0));
+        m->choice=1;
+        Ov002_CommandShowPrompt();
+        CHECK(q->active && q->next==1 && m->choice==1);
+        m->active=0;
+        Ov002_CommandShowPrompt();
+        CHECK(!q->active && q->next==1);
+    }
+    *q=(PcCommandQueue){0};
+    data_ov002_022cd73c.local=0;
+    data_ov002_022cd744[0]=data_ov002_022cd744[1]=0;
+    return 0;
+}
 static int effect_questions(void){
     static const int key[]={0x13e9,0x1475,0x13b0,0x14cd,0x14ce,0x1402,0x143b,0x14fc,0x17f6,0x1298,0x1298};
     static const int fmt[]={0x45,0x97,0x98,0x98,0x98,0x99,0x99,0x127,0x127,0x8b,0x119};
@@ -374,11 +426,12 @@ int main(int argc,char **argv) {
             pc_request_number(out,fmt,i==1 ? 3 : 2);
             CHECK(!strcmp(out,ref));
         }
-        CHECK(!prompts(lang) && !effect_questions());
+        CHECK(!prompts(lang) && !effect_questions() && !queued_prompts());
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
     }
     Text_FreeFonts();
+    puts("760 queued prompt routes");
     puts("220 effect messages and 40 end phase branches");
     puts("90 choice prompts from nine EUR dispatch keys");
     puts("370 selection prompts across five languages OK");

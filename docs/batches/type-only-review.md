@@ -2095,3 +2095,20 @@ their CPU gates, including the two 1298 modes, and 40 end-phase branches
 (hand, controller, side) across five languages. Independent expansion used
 EUR strings. Tile comparisons share the native renderer and establish
 message selection, not pixel parity with DS hardware.
+
+### Queue text at 021d1c1c
+
+The two EUR scratch buffers have disjoint lifetimes. Command fields +4/+6,
++80c/+810 use the verified queue layout. Next increments from zero once.
+For a9..cb the EUR copy and two appends become one bounded concatenation
+with the same separator (private overlay 022ca9b4 checked as 0a000000 in
+byte order) and cc suffix. All 175 localized strings fit. For 8c the name
+expansion already covers all nonempty EUR names in review-providers. Both
+paths call the command 49 menu directly, preserving mode and options. Other
+IDs keep the original gated provider, and all paths keep the busy check.
+
+ms2455 Linux and Wine checked 760 routes including a8/cc neighbors, both
+controller assignments, mode/option, heading tiles, waiting without reopening
+and completion. The test clears menu active to exercise completion, without
+claiming a real user dismissed every prompt. The separate record-index guard
+at 021ae4bc remains open.

@@ -264,7 +264,7 @@ Ov002_ChooseTailorOfTheFickle	overlay002	src/overlay002/Ov002_ChooseTailorOfTheF
 Ov002_CommandAttackDirectly	overlay002	src/overlay002/Ov002_CommandAttackDirectly.c	native/pc/commands/attack_direct.c	other	control	unproven	pending
 Ov002_CommandCardActivation	overlay002	src/overlay002/Ov002_CommandCardActivation.c	native/pc/command_activation.c	unproven	layout-or-index	justified	machine
 Ov002_CommandCycleHandHighlight	overlay002	src/overlay002/Ov002_CommandCycleHandHighlight.c	native/pc/commands/Ov002_CommandCycleHandHighlight.c	other	control	unproven	pending
-Ov002_CommandShowPrompt	overlay002	src/overlay002/Ov002_CommandShowPrompt.c	native/pc/commands/show_prompt.c	other	native-adapter	unproven	pending
+Ov002_CommandShowPrompt	overlay002	src/overlay002/Ov002_CommandShowPrompt.c	native/pc/commands/show_prompt.c	other	native-adapter	justified	queue-text
 Ov002_CommandShowSummon	overlay002	src/overlay002/Ov002_CommandShowSummon.c	native/pc/commands/show_summon.c	other	layout-or-index	justified	machine
 Ov002_ComputeSlotLevel	overlay002	src/overlay002/Ov002_ComputeSlotLevel.c	native/pc/battle/Ov002_ComputeSlotLevel.c	unproven	layout-or-index	justified	machine
 Ov002_CountEnabledCardsWithCounter	overlay002	src/overlay002/Ov002_CountEnabledCardsWithCounter.c	native/pc/slot_counter.c	other	control	justified	dispatch
