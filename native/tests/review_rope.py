@@ -111,4 +111,25 @@ if len(sys.argv)>1:
     assert ids==sorted(ids) and 0x1aac not in ids
     assert word(rows[ids.index(0x1b2c)]+12)==0x220e3c8
     flow=Path(__file__).with_name('review_rope_flow.inc').read_text()
+    # Direct kind-seven requests in the start and choice regions.
+    def sites(target):
+        return [a for a in callers(target) if 0x21f49d0<=a<0x2200000 or 0x223de04<=a<0x2244fc4]
+    assert sites(0x22592ec)==[0x21f86b0,0x21f8c38,0x21f8d78,0x21f9050,
+                             0x21f9740,0x21fb544,0x21fb90c]
+    assert not sites(0x2259324) and not sites(0x22592b8)
+    assert sites(0x2259774)==[0x21f73d4]
+    states={0x21f862c:10,0x21f8b00:2,0x21f8d10:0,0x21f8fc0:0,
+            0x21f96d8:0,0x21fb488:1,0x21fb714:2}
+    expected=[]
+    for table,n,mode in [(0x22be1ac,193,2),(0x22bf3c4,224,3),
+                         (0x22c08c4,477,1),(0x22c357c,812,0)]:
+        for i in range(n):
+            row=table+24*i
+            start=word(row+16)
+            if start in states:
+                expected.append((word(row),mode,states[start]))
+    import re
+    fixture=flow.split('static const int rows[][3]={')[1].split('};')[0]
+    rows=[(int(a,16),int(b),int(c)) for a,b,c in re.findall(r'{(0x[0-9a-f]+),([0-3]),([0-9]+)}',fixture)]
+    assert len(rows)==17 and sorted(expected)==sorted(rows),expected
     pair(flow,[],rom=str(Path(sys.argv[1]).resolve()))

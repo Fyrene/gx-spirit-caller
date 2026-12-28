@@ -528,11 +528,61 @@ static void retry(void){
     }
     puts("Rope hand target on rejected link 50 retained, 50 inserted");
 }
+/* Skip only prompt rendering. Inject the same hand answer even for filters
+ * which would hide this spell. This tests continuation, not eligibility. */
+void func_ov002_021ae400(int side,int msg){assert((unsigned)side<2 && msg>0);}
+extern int func_ov002_021b1254(void),func_ov002_022ae284(int);
+extern void func_ov002_02259834(void);
+extern u32 data_ov002_022cdc68;
+extern int data_ov002_022cd73c[];
+static void hand_paths(void){
+    static const int rows[][3]={
+        {0x16f9,2,2},{0x1a24,2,1},{0x1a25,2,1},{0x1a61,2,2},
+        {0x14d7,3,0},{0x1727,3,0},{0x1748,3,0},{0x1754,3,0},
+        {0x1758,3,0},{0x17da,3,0},{0x17db,3,0},{0x1895,3,0},
+        {0x16c1,1,10},{0x197c,0,0},{0x1764,0,0},{0x18cb,0,0},{0x1b26,0,0}
+    };
+    int saved=data_ov002_022cd73c[1];
+    u32 flags=data_ov002_022cdc68;
+    for(int p=0;p<2;p++)for(unsigned i=0;i<sizeof rows/sizeof *rows;i++){
+        init(0,p,1);
+        data_ov002_022cdc68=0;
+        data_ov002_022cd73c[1]=p;
+        D.phase=3;
+        D.players[p].handCount=1;
+        D.players[p].hand[0]=(Ov002CardWord){.id=0x1318,.index=3,.player=p};
+        D.records[6+p].id=0x1318;
+        func_ov002_02259774(p,11,0,11);
+        R.player=p;R.step=30;R.count=1;R.kind[0]=0x16;R.blocked=1;
+        E.chain_active=1;E.secondary_count=1;E.chain_step=3;E.first_result=rows[i][2];
+        PcTrigger *t=E.entries+32;
+        *t=(PcTrigger){.id=rows[i][0],.mode=rows[i][1],.side=p,.slot=0,.index=4+p};
+        PcTrigger *old=pc_swap_list_owner(t);
+        for(int pick=0;pick<2;pick++){
+            assert(func_ov002_021e73a4() && E.chain_step==3 && D.selectionKind==7);
+            D.selectionActive=1;
+            assert(func_ov002_021b1254() && func_ov002_022ae284(1));
+            if(pick)func_ov002_02259774(p,11,0,11);
+            else func_ov002_02259834();
+            assert(!func_ov002_021b1254() && D.selectionDone==pick);
+            assert(func_ov002_021e73a4());
+            if(!pick)assert(E.chain_step==3 && E.first_result==rows[i][2] && !D.selectionDone);
+        }
+        for(int j=0;j<4 && E.chain_step==3;j++)assert(func_ov002_021e73a4());
+        assert(E.chain_step==4 && t->disabled);
+        assert(func_ov002_021e73a4() && E.chain_step==6 && t->blocked);
+        pc_swap_list_owner(old);
+    }
+    data_ov002_022cd73c[1]=saved;
+    data_ov002_022cdc68=flags;
+    puts("Rope hand prompt gates 34");
+}
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
     static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
     catalog(&db);
     exits();
+    hand_paths();
     retry();
     pile();
     int cases=0;

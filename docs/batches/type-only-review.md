@@ -5901,3 +5901,23 @@ Linux, Win64/Wine and the Linux instrumented fixture agree, including
 59400 starts over 356400 battle passes with a maximum of two ordinary
 targets. Keep the guard and both pending verdicts until reentry with
 changed selections is accounted for.
+
+### Local hand prompts during chain construction (Rope of Life)
+
+Check the seven direct 022592ec callers in the EUR start region and
+the absence of direct calls in the choice region. Read the start
+column of all four EUR tables and match the 17 card/mode pairs to
+the linked fixture. Neither region directly calls 022592b8.
+
+For each side enter step 3 at the hand request with a saved hand
+spell and a pending battle destruction. Skip prompt rendering, mark
+the menu active and check the busy return from 021b1254. Cancellation
+through 02259834 returns the start to its request state. Reopening and
+injecting the hand answer through 02259774 lets the start complete.
+With no additional candidates, step 6 sees both acceptance bits set
+in all 34 cases. The answer deliberately bypasses card eligibility.
+This rules out an immediate rejection in these continuations, leaving
+indirect selections and subsequent target changes outside this test.
+
+Linux, Win64/Wine and the instrumented Linux fixture agree. Keep the
+capacity and predecessor verdicts pending.
