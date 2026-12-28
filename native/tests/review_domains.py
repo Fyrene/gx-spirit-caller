@@ -52,3 +52,16 @@ for address in (0x0223fdb4,0x0224215c):
                 assert (struct.unpack_from('<I',data,ptr-base)[0]==address)==('Choose_'+name in line)
     assert sorted(expected)==sorted(actual) and keys==sorted(key for ptr,key in actual)
     print(name,len(keys),'EUR choices and relocations')
+
+# The reconstructed void declaration loses r0. Check the header read, literal,
+# routing and all three BL targets including their immediate returns.
+start=0x021efd38
+code=struct.unpack_from('<16I',data,start-base)
+assert code[:9]==(0xe92d4008,0xe1d0c0ba,0xe59f302c,0xe15c0003,0x0a000003,
+                  0xe2833003,0xe15c0003,0x0a000002,0xea000003)
+assert code[15]==0x1706
+for i,target in ((9,0x021e99a4),(11,0x021eb964),(13,0x021ea390)):
+    assert code[i]>>24==0xeb and code[i+1]==0xe8bd8008
+    displacement=((code[i]&0xffffff)^0x800000)-0x800000
+    assert start+i*4+8+4*displacement==target
+print("021efd38 EUR header and three preserved filter returns")

@@ -563,6 +563,34 @@ static int score_dispatch(void) {
     return 0;
 }
 
+#include "fits/fits.h"
+extern int FN(02270184)(int,int,int);
+extern int func_02031838(int);
+static int tribute_views(void) {
+    Ov002Duel *d=&data_ov002_022cf16c;
+    for(int p=0;p<2;p++) for(int m=0;m<5;m++){
+        memset(d,0,sizeof *d);
+        for(int k=0;k<3;k++){
+            u16 card[16]={0x1708,(0x23<<6)|p,0,0,0,k==0?0x1706:k==1?0x1709:0x1708};
+            PcFit *fn=k==0?fit_func_ov002_021e99a4:k==1?fit_func_ov002_021eb964:fit_func_ov002_021ea390;
+            CHECK(fn(card,p,m)==(k==2));
+            CHECK(fit_func_ov002_021efd38(card,p,m)==(k==2));
+        }
+        Ov002Slot *row=d->players[p].slots;
+        row[m].card.id=4507;
+        for(int id=0x164a;id<=0x164f;id++) for(int j=5;j<10;j++){
+            data_ov002_022cd300=(Ov002Selection){.player=p,.active=1,.card=id};
+            row[j].card.id=func_02031838(id);
+            CHECK(row[j].card.id && !FN(02270184)(p,0,m));
+            row[j].active=1;
+            CHECK(FN(02270184)(p,0,m)==0x800);
+            row[j]=(Ov002Slot){0};
+        }
+    }
+    puts("30 fit exits and 600 tribute scans");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -573,6 +601,6 @@ int main(int argc,char **argv){
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
     CHECK(!ai_rows() && !choices() && !link_records() && !trial_rows() && !material_rows());
-    CHECK(!attack_views() && !score_dispatch());
+    CHECK(!attack_views() && !score_dispatch() && !tribute_views());
     CardData_Free();
 }

@@ -1118,7 +1118,7 @@ overlay002	0x021ea1b4	func_ov002_021ea1b4	equal/equal	dead-local
 overlay002	0x021ea2b4	func_ov002_021ea2b4	equal/equal	resolver-view-fit-context
 overlay002	0x021ebacc	func_ov002_021ebacc	equal/equal	row-address
 overlay002	0x021ee81c	func_ov002_021ee81c	outside	-
-overlay002	0x021efd38	func_ov002_021efd38	compile/compile	original
+overlay002	0x021efd38	func_ov002_021efd38	equal/equal	resolver-view-fit-return
 overlay002	0x021f1e94	func_ov002_021f1e94	equal/equal	resolver-view-fit-row
 overlay002	0x021f2ca8	func_ov002_021f2ca8	equal/equal	resolver-view-unused-index
 overlay002	0x021f49d0	func_ov002_021f49d0	compile/compile	original
@@ -1365,7 +1365,7 @@ overlay002	0x0226c884	func_ov002_0226c884	equal/equal	duel-words+parameters
 overlay002	0x0226c988	func_ov002_0226c988	compile/compile	original
 overlay002	0x0226d00c	func_ov002_0226d00c	equal/equal	resolver-view-selection-word
 overlay002	0x0226d9e4	func_ov002_0226d9e4	equal/equal	resolver-view-three-materials
-overlay002	0x02270184	func_ov002_02270184	compile/compile	original
+overlay002	0x02270184	func_ov002_02270184	equal/equal	resolver-view-tribute-row
 overlay002	0x02271ab4	func_ov002_02271ab4	equal/equal	count-format+filter-id+yes-no-buffer
 overlay002	0x022726b4	func_ov002_022726b4	equal/equal	filter-id+name-format+prompt-buffer
 overlay002	0x02272b98	func_ov002_02272b98	equal/equal	filter-id+name-format+prompt-buffer

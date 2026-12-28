@@ -188,7 +188,6 @@ overlay002	0x021e4ba8	func_ov002_021e4ba8	17	eur-arena	member	member
 overlay002	0x021e71a4	func_ov002_021e71a4	1	original	identifier	identifier
 overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
 overlay002	0x021e7418	func_ov002_021e7418	1	original	storage	storage
-overlay002	0x021efd38	func_ov002_021efd38	1	original	other-error	other-error
 overlay002	0x021f52f0	func_ov002_021f52f0	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	13	unused-context	pointer-width	pointer-width
 overlay002	0x021f781c	func_ov002_021f781c	3	unused+trigger-pointer	prototype	prototype
@@ -235,7 +234,6 @@ overlay002	0x0226bfa8	func_ov002_0226bfa8	16	filter-id+name-format+prompt-buffer
 overlay002	0x0226c368	func_ov002_0226c368	17	eur-arena	identifier	identifier
 overlay002	0x0226c708	func_ov002_0226c708	17	eur-arena	identifier	identifier
 overlay002	0x0226c988	func_ov002_0226c988	1	original	identifier	identifier
-overlay002	0x02270184	func_ov002_02270184	1	original	identifier	identifier
 overlay002	0x02275c28	func_ov002_02275c28	16	filter-id	member	member
 overlay002	0x022768b4	func_ov002_022768b4	1	original	type	identifier
 overlay002	0x02276bb8	func_ov002_02276bb8	1	original	type	identifier

@@ -4,6 +4,8 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_021efd38': 'd97bfaeb061b0d27ab2f25d63940009fc02ac9d70ba8b39084599189fbcf7a4d',
+    'func_ov002_02270184': '5e418e7eaa178344040a8fb6004d68ba5fb7b285c213c1c68d1562d60926689f',
     'Ov002_AiPickTarget': 'e0060004fff3ed8d5a78fd3376b92692dc8b39b58dd3a6ecffe423767e0d0cc2',
     'Ov002_ChooseAttackTarget': '93f7d3692cfaac4d801ef24cc2e038f139ffe8ea81c4f544368b95f2544a1ba8',
     'Ov002_PayMonsterAttackCost': 'b054fc3321ba11c514bbd92add3d6946c08314d7e892cf71d3c6dc71e0a834ac',
@@ -136,6 +138,20 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    # EUR ARM: BL followed by POP {r3, pc} on each exit (review_domains.py).
+    'func_ov002_021efd38': ('fit-return', ('struct self_t021efd38 *','int','int'), [
+        (f'func_ov002_{a}(self, player, idx);\n        return;',
+         f'return func_ov002_{a}(self, player, idx);')
+        for a in ('021e99a4','021eb964','021ea390')]),
+    'func_ov002_02270184': ('tribute-row', ('int',)*3, [
+        ('int pos;', ''),
+        ('count=5,pos=100;count<10;count++,pos+=20','count=5;count<10;count++'),
+        ('char *row;', ''),
+        ('row=(char *)&data_ov002_022cf16c.players[side&1];',
+         'const Ov002Slot *item = &data_ov002_022cf16c.players[side&1].slots[count];'),
+        ('((Slot *)(row+pos+0x30))->id','item->card.id'),
+        ('*(u16 *)(pos+(row+0x38))!=0','item->active'),
+        ('if(v!=Card_GetType(id))','if((unsigned)v!=Card_GetType(id))')]),
     'Ov002_AiPickTarget': ('target-score', ('int','int','TargetFilter'), [
         ('u32 offset=(player&1)*0x868;', ''),
         ('*(u32 *)(data_ov002_022cf178+offset)', 'data_ov002_022cf16c.players[player&1].handCount'),

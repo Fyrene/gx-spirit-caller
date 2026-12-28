@@ -2066,3 +2066,17 @@ resetting the fixture, then scores 2 versus 1 and the winning ID, area,
 side, action and copy for 320 calls (both sides, five placements, 32 seeds).
 Linux and Wine passed, as did review-scores ms2448. No production changes
 or independent DS replay in this batch.
+
+### Predicate returns and tribute rows
+
+At 021efd38 the EUR header halfword +10 routes 1706, 1709 and the fallback
+to three BL instructions immediately followed by POP {r3,pc}. review_domains.py
+checks the literal, conditional jumps, call destinations and preservation of r0
+directly in the private EUR overlay. Return the int from each call despite
+the inferred void prototype. For 02270184, pos starts at 100 and increments
+by 20, so pos = 20 * count for slots 5..9. ID and active are at player
+offsets 0x30+pos and 0x38+pos. The comparison against unsigned Card_GetType
+already converts its int operand. Two new obj2450 dual matches. ms2451 passed
+30 filter exits (including a positive default) and 600 inactive/active scans
+across six cards, both sides and all five monster and back-row locations on
+Linux and Wine. No claim about every downstream predicate.
