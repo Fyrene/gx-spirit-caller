@@ -3657,3 +3657,21 @@ WINCC. Strict full units and replays passed Linux GCC and Win64 Zig/Wine.
   Verify three no-op callees against BX LR in the image. Shared PC
   handles represent the EUR storage. Provider and parser calls are
   observed, not a validation of their interiors or of transport.
+
+
+### Board nodes and story dispatch
+
+Run review_board_nodes.py and review_story_vm.py from native with the
+EUR image and WINCC. Strict full units and paired GCC and Win64/Wine runs.
+
+* 0229d258, 0229d5c0 and 0229ec04 compare all 4096 sine pairs with
+  ARM9 at 020bef80, 1047552 node draws and 8388608 offsets per target.
+  Cover 31 matrix pairs, 32 angles, 16 views, both faces and fades
+  0 through 32. Compare ordered affine, OAM and blend decisions.
+  Inject the base position and sweep signed amounts for side and slot.
+* Ov000_StepScript compares 28033 call sites from 1137 BSC scripts.
+  The 48 used IDs match the sparse port table. IDs 0,15,19,26,37,41
+  have no calls in this corpus. Check EUR command and argument tables
+  at 021b68ec and 021b6ac4. Compare stack and dispatch on 112132 pairs
+  per target including wait, repeat and signed results. Handlers are
+  observers. This checks dispatch only.

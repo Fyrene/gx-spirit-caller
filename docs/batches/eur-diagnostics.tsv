@@ -10,7 +10,6 @@ main	0x02034888	Link_Send	2	parameters	prototype	prototype
 main	0x02022ee4	LoadQueue_Run	1	original	type	identifier
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
-overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error
 overlay002	0x021c3754	Ov002_AddToHand	17	eur-arena	void-owner	member
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
@@ -96,9 +95,6 @@ overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
 overlay002	0x0229ade0	func_ov002_0229ade0	1	original	identifier	identifier
 overlay002	0x0229cd70	func_ov002_0229cd70	2	parameters	prototype	prototype
-overlay002	0x0229d258	func_ov002_0229d258	1	original	identifier	identifier
-overlay002	0x0229d5c0	func_ov002_0229d5c0	12	private-view	sign	identifier
-overlay002	0x0229ec04	func_ov002_0229ec04	2	parameters	member	member
 overlay002	0x022a215c	func_ov002_022a215c	1	original	type	identifier
 overlay002	0x022a3b84	func_ov002_022a3b84	1	original	pointer-width	pointer-width
 overlay002	0x022a57b8	func_ov002_022a57b8	1	original	identifier	identifier
