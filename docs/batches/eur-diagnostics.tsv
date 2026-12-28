@@ -83,15 +83,9 @@ overlay008	0x021af71c	Ov008_DealCards	1	original	flow	site-or-order
 overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
 overlay008	0x021ac5d0	Ov008_DrawNewSign	1	original	other-error	target-or-count
 overlay008	0x021aeeac	Ov008_StartOpeningScript	20	script-root	identifier	identifier
-overlay008	0x021aaab4	Ov008_UpdatePackShop	1	original	target-or-count	target-or-count
-overlay009	0x021acff8	Ov009_CheckPassword	1	original	identifier	identifier
-overlay009	0x021ab374	Ov009_DrawDisplay	1	original	type	identifier
-overlay009	0x021ab9f8	Ov009_DrawKeypad	1	original	type	identifier
 overlay009	0x021ad73c	Ov009_FinishPassword	1	original	prototype	prototype
 overlay009	0x021ad32c	Ov009_InitPassword	1	original	conversion	conversion
-overlay009	0x021ad1bc	Ov009_IsCardAvailable	2	unused	identifier	identifier
 overlay009	0x021aacc4	Ov009_LayOutDialog	1	original	pointer-width	other-error
-overlay009	0x021ad6bc	Ov009_RunPassword	1	original	target-or-count	target-or-count
 overlay010	0x021b4320	Ov010_OpenTutorialPage	18	shared-ui	target-or-count	target-or-count
 overlay010	0x021b4d58	Ov010_UpdateTutorialPage	18	shared-ui	code-or-inline	code-or-inline
 overlay011	0x021cbb64	Ov011_AddRadarSprites	2	unused	site-or-order	site-or-order

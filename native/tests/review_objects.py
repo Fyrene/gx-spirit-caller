@@ -496,7 +496,7 @@ class Batch:
                 'capacities':'capacity-', 'names':'prompt-name-', 'sprites':'sprite-owner',
                 'relays':'relay-', 'returns':'r0-', 'tables':'tables-',
                 'members':'member-view-', 'duel_members':'duel-member-',
-                'resolver_views':'resolver-view-', 'deck_views':'deck-view-'}
+                'resolver_views':'resolver-view-', 'counter_views':'counter-view-', 'deck_views':'deck-view-'}
 
     def __init__(self,args,addr):
         self.active={k for k in self.prefixes if args.batch or getattr(args,k)}
@@ -564,6 +564,11 @@ class Batch:
         print(len(expected),'retained,',len(found)-len(expected),'new pairs before archive checks')
 
     def candidates(self,module,name,src,a,legacy,b,body):
+        if module in ("overlay008","overlay009") and "counter_views" in self.active:
+            import review_counter_views
+            result,key=review_counter_views.candidate(name,body,parameters(name,src,a),legacy)
+            if key!='original':
+                yield result,key
         if module=="overlay006" and "deck_views" in self.active:
             import review_deck_views
             result,key=review_deck_views.candidate(name,body,parameters(name,src,a),legacy)
@@ -631,6 +636,7 @@ def main():
     mode.add_argument('--combined',type=Path)
     mode.add_argument('--dispatch',type=Path)
     mode.add_argument('--refresh-original', nargs='+', help='rebuild named original-body proofs after a neighbouring function changed')
+    mode.add_argument('--counter-views',action='store_true')
     mode.add_argument('--deck-views',action='store_true')
     mode.add_argument('--resolver-views',action='store_true')
     mode.add_argument('--duel-members',action='store_true')

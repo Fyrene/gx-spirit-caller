@@ -11,6 +11,62 @@ extern unsigned short Card_GetIndex(int id);
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "password line %d\n", __LINE__); return 1; } } while (0)
 
+#include <string.h>
+extern unsigned int Card_GetId(int index);
+extern int pc_password_resources(void);
+extern u16 gOv009_CursorColours[6];
+extern u8 gOv009_CursorTiles[16];
+
+_Static_assert(offsetof(Save,spiritStates[12].level)==0xa00+2*0x70 &&
+               sizeof gSave.spiritStates[12].level==2,"discount level alias");
+_Static_assert(offsetof(Save,unk1864)==0x1864 && sizeof gSave.unk1864==4,"pack bits");
+_Static_assert(sizeof(Button)==12 && offsetof(Button,x)==0 && offsetof(Button,y)==2 &&
+               offsetof(Button,priority)==8 && offsetof(Button,list)==10,"EUR picture halfwords");
+
+#include "script_data.h"
+
+static int password_art(const char *scripts) {
+    CHECK(duel_script_data_load(scripts));
+    u16 icons[12], colours[5];
+    u8 tiles[16];
+    CHECK(pc_password_resources());
+    CHECK(card_overlay_data(9,0x21adad8-0x21aa4a0,icons,sizeof icons));
+    CHECK(!memcmp(icons,&gOv009_MoneyIcon,sizeof(Button)));
+    CHECK(!memcmp(icons+6,&gOv009_MoneyBox,sizeof(Button)));
+    CHECK(card_overlay_data(9,0x21ad84c-0x21aa4a0,colours,sizeof colours));
+    CHECK(card_overlay_data(9,0x21ad82c-0x21aa4a0,tiles,sizeof tiles));
+    CHECK(!memcmp(colours,gOv009_CursorColours,sizeof colours));
+    CHECK(!memcmp(tiles,gOv009_CursorTiles,sizeof tiles));
+    puts("password: EUR cursor and money icons OK");
+    return 0;
+}
+
+static int password_views(Keypad *keypad) {
+    static Save before;
+    memcpy(&before,&gSave,sizeof before);
+    int zero=0;
+    for(int i=1;i<1460;i++){
+        int id=Card_GetId(i);
+        unsigned pack=Card_GetPack(id);
+        CHECK(pack<=31);
+        zero+=pack==0;
+        Card_SetMark(id,0,0);
+        /* EUR TST at 021ad1f4 shifts 1 by the low byte of pack-1.
+           For pack zero this gives shift 255 and a clear test. */
+        for(unsigned bit=0;bit<32;bit++){
+            u32 mask=1u<<bit;
+            memcpy((unsigned char*)&gSave+0x1864,&mask,sizeof mask);
+            CHECK(Ov009_IsCardAvailable(keypad,id)==(pack==bit+1));
+        }
+        gSave.unk1864=0;
+        Card_SetMark(id,0,1);
+        CHECK(Ov009_IsCardAvailable(keypad,id));
+    }
+    memcpy(&gSave,&before,sizeof before);
+    printf("password: 48147 availability checks, %d without a pack\n",zero);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     static const int code[4][4] = {
         {1,2,3,KEY_CODE_EMPTY}, {4,5,6,KEY_CODE_ERASE_ALL},
@@ -49,10 +105,12 @@ int main(int argc, char **argv) {
             CHECK(dest[i] == (f == 32 ? 0x7fff : colours[i]));
     }
     puts("password: 26496 touch positions, release and palette pulse");
-    CHECK(argc == 2 && card_open_eur(argv[1]));
+    CHECK((argc == 2 || argc == 3) && card_open_eur(argv[1]));
+    if(argc==3) CHECK(!password_art(argv[2]));
     DuelCardTables tables = {0};
     pc_bind_card_tables(&tables);
     CardData_Load(1);
+    CHECK(!password_views(&keypad));
     const int *codes = func_02006c0c("bin/CARD_Pass.bin", 4, 0);
     const u16 *prices = func_02006c0c("bin/CARD_PwCost.bin", 4, 0);
     CHECK(codes && prices && Card_FindByPassword(0) == -1);
@@ -98,7 +156,8 @@ int main(int argc, char **argv) {
     const int expectedPrice[] = {960,910,850,1000};
     for (int level = 0; level < 4; ++level) {
         gSave.looks = level < 3 ? 13u << LOOKS_SPIRIT_SHIFT : 0;
-        gSave.spiritStates[12].level = level;
+        u16 raw=(u16)level;
+        memcpy((unsigned char*)&gSave+0xae0,&raw,sizeof raw);
         CHECK(!Ov009_CheckPassword(&gOv009_Keypad));
         CHECK(gOv009_Keypad.step == STEP_CHECK && gOv009_Keypad.card == 5418);
         CHECK(gOv009_Keypad.price == expectedPrice[level]);

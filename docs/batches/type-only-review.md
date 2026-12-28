@@ -1885,3 +1885,30 @@ that flag and OpenPopup adds one or two columns before UpdatePopupItems.
 Both targets verified the 58 fixed dimensions and the two dynamic
 templates with both related-card flags. This establishes initializer
 irrelevance on solo inputs, not pixel parity or a zero-size caller.
+
+### Shop and password contracts
+
+Six complete bodies matched obj2420 --counter-views on both targets
+(24 negative controls). CheckPassword reads a halfword at gSave+AE0,
+not a new discount policy. In the EUR overlay, 021ad1e8 subtracts one
+from the pack and 021ad1f4 tests 1 shifted left by the register. A zero
+pack gives shift byte 255, hence zero on ARM. The C guard avoids a
+negative shift. The literal at 021ad200 plus 864 is gSave+1864.
+password-test passed 48,147 checks (1,459 IDs, all 32 individual bits
+then owned without packs, 68 pack-zero IDs) per target. The original
+price, cancel, purchase, title and 26,496 touch checks passed with the
+discount fixture writing the raw EUR offset.
+
+From build/, pass solo/pc-scripts.bin after the ROM to password-test
+for the additional resource check. Both binaries passed it. The
+initial attempt lacked the script headers. The corrected test runs
+from build/ as required by card_open_eur. Button halfwords 0/1/4/5
+are x/y/priority/list, both currency labels match their independent
+overlay addresses. All 16 cursor tiles and five active colours match.
+Only setup loads those arrays. Drawing reads them without mutation.
+
+The shop writes swap word 1. Password initializes manual=1, W=0.
+G3_SwapBuffers preserves bits 0/1 separately in the submitted frame.
+Existing unchanged resource tests (ms2389) cycle all four pairs across
+546 swaps per target. These checks cover submission and resource views,
+not DS raster output or a complete interactive session.
