@@ -66,19 +66,18 @@ def rewrite(key,s):
         s=re.sub(r'(out->|tmp\.)(\w+)',lambda m:m[1]+names[m[2]],s)
     return s
 
-if __name__=='__main__':
-    out=Path(sys.argv[1])
+def compare_batch(out,evidence,keys,project,negative=None):
     out.resolve().relative_to(Path('build').resolve())
     out.mkdir()
     flags=obj.production_flags()
     seen=set()
-    for r,p in opened({'choice-views'}):
+    for r,p in opened({evidence}):
         name=r['name']
         key=name.removeprefix('func_ov002_')
-        if key not in KEYS:
+        if key not in keys:
             continue
         ((eur,b),(src,a))=p
-        body=rewrite(key,eur[slice(*b)])
+        body=project(key,eur[slice(*b)])
         unit=Path(r['native']).relative_to('native')
         folder=out/name
         folder.mkdir()
@@ -87,9 +86,20 @@ if __name__=='__main__':
                 o,err=obj.build(folder/unit.name,target,label,folder,s,unit.parent,flags[target,str(unit)])
                 assert o and name in obj.sp.check_output(['nm','-g','--defined-only',o],text=True).split(),err
                 return o
-            status,digest=obj.compare(build('native',src),build('eur',src[:a[0]]+body+src[a[1]:]))
+            native=build('native',src)
+            def substitute(value):
+                return src[:a[0]]+value+src[a[1]:]
+            status,digest=obj.compare(native,build('eur',substitute(body)))
+            if negative:
+                old,new=negative[key]
+                assert old in body
+                control=build('negative',substitute(body.replace(old,new,1)))
+                assert obj.compare(native,control)[0]!='equal',(key,target)
             print(name,target,status,digest[:12])
             if status=='equal':
                 seen.add((key,target))
-    print(len(seen),'of',2*len(KEYS),'identical')
-    assert len(seen)==2*len(KEYS), "incomplete comparison"
+    print(len(seen),'of',2*len(keys),'identical')
+    assert len(seen)==2*len(keys), "incomplete comparison"
+
+if __name__=='__main__':
+    compare_batch(Path(sys.argv[1]),'choice-views',KEYS,rewrite)

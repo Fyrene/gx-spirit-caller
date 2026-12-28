@@ -2950,3 +2950,23 @@ target. Per ABI review-ai_stats, review-scores and review-ai_rows passed includi
 19,200 attack predicates. Four title replay RGB555 streams stayed byte-identical.
 EUR still matches 1193/1195 and 6188/8057 pairs, combat 1850/1880 (first delta 6972).
 These are native-context proofs, not full ARM or animation equivalence.
+
+### Battle state and field columns (battle-queue)
+
+Run PYTHONPATH=. python3 -B tests/review_damage.py build/NEW "$ROM" from native.
+The private EUR instructions at 021ab934, 021ab9b0 and 021ab9e8 confirm the
+post-loop read for effect 1930 uses 022cd420 + 2*56 = 022cd490. That is the
+first damage amount. The PC accesses that word directly without indexing beyond
+the participants. Both native projections compare the same 32 bits for equality.
+For direct attacks, the five opposing spell slots start at 0x94, with opposite
+columns 4-i and 9-i on legal monster indices. For both queue readers the current
+halfwords are at 0,2,4,6 and active/next at 80c/810. A full Loc word is packed
+from 1+5+8+1+1 assigned bits. Copy ids use the low 13 record bits, player bit 13,
+index bits 22..29, mode bits 15..16. Grave count uses signed subtraction.
+
+All eight ELF/COFF comparisons equal. Wrong damage, column, status and queue
+fields rejected on each ABI. The shared runner also rechecked the five choice
+functions. tests/review_damage.c linked to both game archives checks 110 columns,
+20 redirects, 10 saved slots and 6 fallback copies per platform. Initial fixture
+lacked card data and crashed at Card_GetData. Load EUR tables before testing.
+These checks do not cover every effect or prove the whole duel.
