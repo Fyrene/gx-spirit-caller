@@ -226,11 +226,6 @@ overlay020	0x021aad10	Ov020_DrawTitle	1	original	member	member
 overlay021	0x021ab150	Ov021_DealCards	20	script-root	pointer-width	pointer-width
 overlay021	0x021aa848	Ov021_DrawScripts	1	original	target-or-count	target-or-count
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
-overlay022	0x021aa6e0	Ov022_AddCellSprites	1	original	identifier	identifier
-overlay022	0x021aadf0	Ov022_AnimateGameOver	34	owner-alias-overlay022	prototype	prototype
-overlay022	0x021ab3f0	Ov022_FinishGameOver	34	owner-alias-overlay022	target-or-count	target-or-count
-overlay022	0x021aa758	Ov022_InitGameOver	34	owner-alias-overlay022	identifier	identifier
-overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	34	owner-alias-overlay022	identifier	identifier
 main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x02021cd8	ScriptObject_RunCommand	2	parameters	void-owner	void-owner

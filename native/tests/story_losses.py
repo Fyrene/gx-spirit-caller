@@ -39,7 +39,31 @@ def physical(titan):
     return [keys.get(i, 0) for i in range(count)]
 
 
-def compare(rom, source, out, native, titan, verify):
+def game_over(rows, oracle, native):
+    # During loads the same counter can be sampled more than once.
+    # Require every physical DS sample to match, even on a repeated tick.
+    def frames(path):
+        return np.memmap(path, '<u2', 'r').reshape(-1, 2, 192, 256)
+    ds = frames(oracle/'screens.bin')
+    samples = np.flatnonzero(rows[:, 2] == 36)
+    ticks, counts = np.unique(rows[samples, 1], return_counts=True)
+    if len(ds) != len(rows) or len(samples) != 949 or len(ticks) != 944:
+        raise ValueError('incomplete Titan Game Over capture')
+    for target in ('host', 'win'):
+        pc = frames(native/(target+'.rgb555'))
+        if len(pc) != rows[-1, 1]+1:
+            raise ValueError((target, 'incomplete replay'))
+        for i in samples:
+            tick = rows[i, 1]
+            diff = (pc[tick] != ds[i]).sum(axis=(1, 2))
+            if diff.any():
+                raise ValueError((target, 'Game Over', rows[i, 0], tick, diff.tolist()))
+        print(target, 'Game Over pairs', len(samples), 'including', sum(counts == 1), 'single ticks')
+
+
+def compare(rom, source, out, native, titan, verify, pixels=False):
+    if pixels and not titan:
+        raise ValueError('Game Over requires the Titan route')
     original = source.read_bytes()
     pads = physical(titan)
     oracle = out/'eur'
@@ -61,7 +85,7 @@ def compare(rom, source, out, native, titan, verify):
         native.mkdir()
         os.environ.update(GX_TEST_BOOT='1', GX_TEST_DECK='1', GX_TEST_COMMANDS='1', GX_TEST_SCHEDULE='1')
         for target in ('host', 'win'):
-            play(rom, native, target, keys, int(rows[-1, 1])+1, source)
+            play(rom, native, target, keys, int(rows[-1, 1])+1, source, frames=pixels)
     for path in (source, oracle/'device.bin', native/'host.bin', native/'win.bin'):
         if path.read_bytes() != original:
             raise ValueError('unexpected save change')
@@ -83,9 +107,11 @@ def compare(rom, source, out, native, titan, verify):
             or f'battle-deck 1 {deck} ' not in log or f'campaign {handoff} mode 4' not in log
             or any(f'transition {t} frame {t} mode {mode} ' not in log for t, mode in transitions)):
         raise ValueError('unexpected deck, destination or transition timing')
+    if pixels:
+        game_over(rows, oracle, native)
     print('EUR', expected, 'native', transitions, 'unchanged save', chapter)
 
 
 if __name__ == '__main__':
     compare(*(Path(p).resolve() for p in sys.argv[1:5]),
-            '--titan' in sys.argv, '--verify' in sys.argv)
+            '--titan' in sys.argv, '--verify' in sys.argv, '--pixels' in sys.argv)

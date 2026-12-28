@@ -705,3 +705,9 @@ review-counters: $(OUT)/host/review-counters $(OUT)/win64/review-counters.exe
 	$<
 	$(WINE) $(OUT)/win64/review-counters.exe
 review-tests: review-counters
+$(eval $(call review_trace,over))
+.PHONY: review-over
+review-over: $(OUT)/host/review-over $(OUT)/win64/review-over.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-over.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-over

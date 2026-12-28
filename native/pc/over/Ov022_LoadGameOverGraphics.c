@@ -11,12 +11,10 @@ int Ov022_LoadGameOverGraphics(void) {
 
     Ov022_LoadBackground(FILE_UPPER_BG, LAYER_BG0, 1, gOv022_GameOver.colours[UPPER]);
     Ov022_LoadBackground(FILE_LOWER_BG, LAYER_DB_BG0, 1, gOv022_GameOver.colours[LOWER]);
-    PcSpriteData picture = pc_sprite_picture(data_ov022_021ab9a0[FILE_NCGR]);
+    pc_load_obj_image(data_ov022_021ab9a0[FILE_NCGR], VRAM_2D_MAIN, 0);
     PcSpriteData colours = pc_sprite_colors(data_ov022_021ab9a0[FILE_NCLR]);
-    GX_LoadOBJ(picture.data, 0, picture.bytes);
     PcScriptSprite main = {0};
     func_02029c80(&main, colours.data, 0, colours.bytes);
-    Task_InvokeLocked(picture.file);
     Task_InvokeLocked(colours.file);
     Copy32(OBJ_PALETTE(0), game->letterColours, PALETTE_SIZE);
 

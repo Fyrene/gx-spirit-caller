@@ -747,12 +747,9 @@ int Ov020_AddResultMarks(int lastRound, SpriteManager *manager, Sprite **out) {
 void Ov020_LoadSpriteGraphics(int set, int vram, int pictureOffset, int coloursOffset) {
     PcScriptSprite obj = {.screen = vram == VRAM_2D_SUB};
     const SpriteFiles *files = &pc_quiz_sets[set];
-    PcSpriteData image = pc_sprite_picture(files->ncgr);
+    pc_load_obj_image(files->ncgr, vram, pictureOffset);
     PcSpriteData palette = pc_sprite_colors(files->nclr);
-    if (obj.screen) GXS_LoadOBJ(image.data, pictureOffset, image.bytes);
-    else GX_LoadOBJ(image.data, pictureOffset, image.bytes);
     func_02029c80(&obj, palette.data, coloursOffset, palette.bytes);
-    Task_InvokeLocked(image.file);
     Task_InvokeLocked(palette.file);
 }
 
