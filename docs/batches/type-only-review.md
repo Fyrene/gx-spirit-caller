@@ -4060,3 +4060,24 @@ units and paired GCC and Win64/Wine tests.
   resulting continuation and complete record. PC second=1 selects
   e->choose as EUR 02257ca8 selects callback +20. The observer tests
   the caller, not the contents of the selected callback.
+
+### Upper bits of deck and slot events remain open
+
+Run review_departure_bits.py from native with the EUR image and WINCC.
+Strict full units and paired GCC and Win64/Wine tests. Inspect the
+EUR loads and stores for [sp+16] at 021e1164..021e11c4 and [sp+4]
+at 0221931c..022193c4. The former preserves bits 16..31, the latter
+18..31. Downstream calls take whole words. Use explicit seeds 0,
+a5a50000 and ffffffff rather than reading indeterminate C storage.
+
+* Ov002_ResolveMagicalHats matches the defined fields and call order
+  across 3648 transitions. The full words differ 256 times per target.
+* Ov002_QueueSendDeckTop exercises 1536 deck requests on both sides,
+  including the two fallthroughs, clamping, slot flags, activations
+  and reactions. 9182 observed words differ per target.
+
+Both counts measure sensitivity to the synthetic stack seeds, not
+frequency in play. 02244fe4 stores the full payload. 021e30b4 passes
+it through trigger eligibility and insertion. Need a proof that high
+bits never affect downstream behavior or an actual EUR stack invariant.
+No ledger credit.
