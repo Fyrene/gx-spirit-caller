@@ -4,6 +4,10 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'Ov002_AiUsesObeliskTheTormentor':'8bc5604827612bd1ff15be1ec09a5bb360d60e410621e1be291a6bd26e03497b',
+    'Ov002_AiUsesShiftingShadows':'aff2d061c8dfb762873df0a2a7e6926d917b09f040a72e4d52fbc70b10a70038',
+    'func_ov002_02281760':'3747e0c25b67ee99d2cf2cca2556aa02fdad198a2cc317d2e4b29763d6acbe94',
+    'func_ov002_0228c3d4':'0a09ddbcc7843edf52c00d569ad3a1d0ffd12e6738b0f8323784594501579659',
     'func_ov002_022796ec': 'bcf009f214692236363757bb7bd9017c71bb310fd82c15723ba2742e135da360',
     'func_ov002_0223f5b4': 'd28314bf234a725b525e6e4c121c212e8b2e21ea879ef67649fae1e971ba3925',
     'func_ov002_02221ab8': '7e27060f2c8821039d0b5184ddaa00f89362a2eebd3c5efafa71d554e973387c',
@@ -84,6 +88,37 @@ COUNTS = {
     'func_ov002_022796ec': {'data_ov002_022cd318.phase':2},
 }
 RULES = {
+    'Ov002_AiUsesObeliskTheTormentor':('negated-count','Obj *',[
+        ('if ((!Ov002_CountMonsters(self->side)) < 3)',
+         'int empty = !Ov002_CountMonsters(self->side); if (empty < 3)'),
+        ('(int)self, 1 - self->side','self, 1 - self->side')]),
+    'Ov002_AiUsesShiftingShadows':('ai-active',('PcAiCard *','int'),[
+        ('struct Entry *cards;', 'const Ov002Slot *cards;'),
+        ('unsigned offset;', ''),('unsigned int player;', ''),
+        ('self, unused1','self, arg'),
+        ('player = (unsigned int)&((struct Player *)data_ov002_022cf16c)[side & 1];',''),
+        ('cards = ((struct Player *)player)->cards;', 'cards = data_ov002_022cf16c.players[side].slots;'),
+        ('i=0, offset=0; i<5; i++, cards++, offset+=0x14','i=0; i<5; i++'),
+        ('cards->card.id','cards[i].card.id'),
+        ('char *p;', ''),('p = (char *)(player + offset);',''),
+        ('*(unsigned short *)(p+0x38)','cards[i].active'),
+        ('*(unsigned *)(p+0x40)','cards[i].flags')]),
+    'func_ov002_02281760':('ai-fit',('void *','int','int'),[
+        ('int result = 0;', '(void)mode; int result = 0;'),
+        ('char *row = data_ov002_022cf16c + (player & 1) * 0x868;',
+         'const Ov002Slot *slots = data_ov002_022cf16c.players[player & 1].slots;'),
+        ('char *id_ptr = row + 0x30;', ''),
+        ('i++, row += 0x14, id_ptr += 0x14', 'i++'),
+        ('*(unsigned int *)(row + 0x40)','slots[i].flags'),
+        ('Ov002_EffectFitsSlot(a0,', 'Ov002_EffectFitsSlot(card,'),
+        ('((struct Slot *)id_ptr)->id','slots[i].card.id')]),
+    'func_ov002_0228c3d4':('ai-trap',('int','int'),[
+        ('char *row = data_ov002_022cf16c + (player & 1) * 0x868;',
+         'const Ov002Slot *slots = data_ov002_022cf16c.players[player & 1].slots;'),
+        ('char *id_ptr = row + 0x94;', ''),
+        ('((struct Ov002Slot *)id_ptr)->id','slots[i].card.id'),
+        ('player, player, i, 0','player, player, i, NULL'),
+        ('id_ptr += 0x14;', '')]),
     'func_ov002_021c3d84': ('shuffle-word','int', [
         ('int temp;', 'Ov002CardWord temp;'),('int off;', ''),('int index;', ''),
         ('(int *)pick','pick'), ('(int *)last','last')]),

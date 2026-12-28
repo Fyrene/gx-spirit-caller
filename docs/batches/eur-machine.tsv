@@ -240,8 +240,8 @@ overlay002	0x0228b894	Ov002_AiRepliesWithTheFluteOfSummoningKuriboh	equal/equal	
 overlay002	0x0229183c	Ov002_AiUsesBeastSoulSwap	equal/equal	duel-member-side
 overlay002	0x02292dac	Ov002_AiUsesCostDown	equal/equal	resolver-view-ai-discard
 overlay002	0x022932c0	Ov002_AiUsesMonsterReborn	equal/equal	resolver-view-ai-revive
-overlay002	0x02296d78	Ov002_AiUsesObeliskTheTormentor	compile/compile	original
-overlay002	0x02296ebc	Ov002_AiUsesShiftingShadows	compile/compile	original
+overlay002	0x02296d78	Ov002_AiUsesObeliskTheTormentor	equal/equal	resolver-view-negated-count
+overlay002	0x02296ebc	Ov002_AiUsesShiftingShadows	equal/equal	resolver-view-ai-active
 overlay002	0x02291900	Ov002_AiUsesSpiritualEarthArtKurogane	equal/equal	duel-member-side
 overlay002	0x022961a0	Ov002_AiUsesThunderDragon	equal/equal	r0-call
 overlay002	0x02205188	Ov002_CanActivateCardOfSanctity	outside	-
@@ -1413,7 +1413,7 @@ overlay002	0x02280a1c	func_ov002_02280a1c	compile/compile	original
 overlay002	0x02280ad8	func_ov002_02280ad8	outside	-
 overlay002	0x02280b74	func_ov002_02280b74	equal/equal	slot-walk
 overlay002	0x02280d18	func_ov002_02280d18	equal/equal	signed-stats
-overlay002	0x02281760	func_ov002_02281760	compile/compile	original
+overlay002	0x02281760	func_ov002_02281760	equal/equal	resolver-view-ai-fit
 overlay002	0x02281a74	func_ov002_02281a74	equal/equal	resolver-view-ai-any
 overlay002	0x0228387c	func_ov002_0228387c	compile/compile	original
 overlay002	0x02283908	func_ov002_02283908	compile/compile	original
@@ -1433,7 +1433,7 @@ overlay002	0x02288aa0	func_ov002_02288aa0	compile/compile	original
 overlay002	0x0228bcd0	func_ov002_0228bcd0	compile/compile	original
 overlay002	0x0228c1d0	func_ov002_0228c1d0	compile/compile	original
 overlay002	0x0228c330	func_ov002_0228c330	compile/compile	original
-overlay002	0x0228c3d4	func_ov002_0228c3d4	relocations/relocations	eur-arena
+overlay002	0x0228c3d4	func_ov002_0228c3d4	equal/equal	resolver-view-ai-trap
 overlay002	0x0228c460	func_ov002_0228c460	compile/compile	original
 overlay002	0x0228c584	func_ov002_0228c584	equal/equal	stat-output
 overlay002	0x0228c700	func_ov002_0228c700	equal/equal	stat-output

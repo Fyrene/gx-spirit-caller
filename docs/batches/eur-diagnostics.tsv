@@ -26,8 +26,6 @@ overlay000	0x021ac578	Ov000_UpdateButton	1	original	sign	sign
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error
 overlay002	0x021c3754	Ov002_AddToHand	17	eur-arena	void-owner	member
 overlay002	0x02290500	Ov002_AiPickTarget	17	eur-arena	conversion	prototype
-overlay002	0x02296d78	Ov002_AiUsesObeliskTheTormentor	1	original	other-error	pointer-width
-overlay002	0x02296ebc	Ov002_AiUsesShiftingShadows	17	eur-arena	member	member
 overlay002	0x021bf294	Ov002_CanAttackMonster	1	original	identifier	identifier
 overlay002	0x0225b338	Ov002_ChooseAttackTarget	1	original	pointer-width	pointer-width
 overlay002	0x022432b4	Ov002_ChooseFormationUnion	17	eur-arena	conversion	conversion
@@ -268,7 +266,6 @@ overlay002	0x02278780	func_ov002_02278780	1	original	other-error	member
 overlay002	0x0227b9b8	func_ov002_0227b9b8	17	eur-arena	other-error	target-or-count
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
-overlay002	0x02281760	func_ov002_02281760	17	eur-arena	member	member
 overlay002	0x02283c70	func_ov002_02283c70	1	original	other-error	member
 overlay002	0x02284324	func_ov002_02284324	1	original	identifier	identifier
 overlay002	0x022848e0	func_ov002_022848e0	17	eur-arena	other-error	member
@@ -278,7 +275,6 @@ overlay002	0x02286110	func_ov002_02286110	17	eur-arena	identifier	identifier
 overlay002	0x022864d0	func_ov002_022864d0	1	original	conversion	conversion
 overlay002	0x02288aa0	func_ov002_02288aa0	3	trigger-pointer+trigger-pointer	sign	sign
 overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
-overlay002	0x0228c3d4	func_ov002_0228c3d4	17	eur-arena	site-or-order	site-or-order
 overlay002	0x0228c460	func_ov002_0228c460	17	eur-arena	member	member
 overlay002	0x0228c9bc	func_ov002_0228c9bc	17	eur-arena	member	member
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order

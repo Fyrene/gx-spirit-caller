@@ -1931,3 +1931,23 @@ on the sub engine and shows page zero.
 Credits uses the same validated swap contract as password, with the
 original use3d condition intact. InitScreens sets manual=1 and W=0.
 No new credits run or pixel comparison in this test-only batch.
+
+### Overlay 2 AI slot scans
+
+obj2426 --resolver-views: 57 equal pairs, 228 rejection controls.
+Four added contracts. Keep the EUR logical negation before comparison
+with 3 for Obelisk: even with five monsters the left side is at most 1.
+The converted pointer in the next condition is unreachable. The other
+three use player stride 868, slot stride 14 hex, id low 13, active +8
+and flags +10 hex. 94 is the first back slot. A null fourth argument
+denotes no opposing trigger.
+
+review-domains passed both ABIs with 65,536 occupancy / flag / active
+masks, the mode-zero delegate, 128 fit scans and 80 comparisons of
+0228c3d4 with the direct eligibility call for 137d, including full
+duel structure comparisons and wrong side/ID checks. The first
+positive fixture lacked life points. 021fd270 rejects LP <= cost
+even for zero cost. Keeping zero alongside 8000, only the ten live
+face-down cases with a legal grave target accepted. The initial
+expectation was wrong. No production changes. This tests placement
+and dispatch, not every effect callable via the predicate.

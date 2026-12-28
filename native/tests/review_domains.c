@@ -217,6 +217,78 @@ static int commands(void) {
     puts("28 command exits, four grave messages, 320 life gain nodes, two target confirmations and AI posture starts");
     return 0;
 }
+#include "battle/ai.h"
+#include "ai/tests.h"
+extern int FN(02281760)(void *,int,int);
+extern int FN(0228c3d4)(int,int);
+extern int FN(021fbf74)(int,int,int,PcAiCard *);
+extern int Ov002_CountMonsters(int);
+_Static_assert(sizeof(Ov002Player)==0x868 && offsetof(Ov002Player,slots)==0x30 &&
+               offsetof(Ov002Player,slots[5])==0x94 && sizeof(Ov002Slot)==20 &&
+               offsetof(Ov002Slot,active)==8 && offsetof(Ov002Slot,flags)==16,
+               "EUR AI rows");
+
+static int ai_rows(void){
+    Ov002Duel *d=&data_ov002_022cf16c;
+    static Ov002Duel before,after;
+    int accepted=0;
+    for(int p=0;p<2;p++){
+        unsigned char *base=(unsigned char*)d+p*0x868;
+        PcAiCard q={.id=0xfa6,.side=p,.mode=1};
+        CHECK(q.location==(0x1000|p));
+        for(unsigned present=0;present<32;present++)
+        for(unsigned visible=0;visible<32;visible++)
+        for(unsigned active=0;active<32;active++){
+            memset(d,0,sizeof *d);
+            for(int i=0;i<5;i++){
+                unsigned bit=1u<<i;
+                u32 word=(present&bit?0x1466u:0u)|(i<<17);
+                u16 face=active&bit?0x8001:0;
+                u32 flags=visible&bit?0x300u:0x200u;
+                memcpy(base+0x30+i*20,&word,sizeof word);
+                memcpy(base+0x38+i*20,&face,sizeof face);
+                memcpy(base+0x40+i*20,&flags,sizeof flags);
+            }
+            CHECK(Ov002_CountMonsters(p)==__builtin_popcount(present));
+            CHECK(!test_Ov002_AiUsesObeliskTheTormentor(&q,NULL));
+            CHECK(test_Ov002_AiUsesShiftingShadows(&q,NULL)==!!(present&visible&~active));
+            if(present==31 && !active){
+                for(int mode=0;mode<2;mode++)
+                    CHECK(FN(02281760)(&q,p,mode)==__builtin_popcount(visible));
+            }
+        }
+        memset(d,0,sizeof *d);
+        q.mode=0;
+        CHECK(test_Ov002_AiUsesShiftingShadows(&q,NULL)==1);
+        for(int live=0;live<2;live++)
+        for(int grave=0;grave<2;grave++)
+        for(int i=5;i<10;i++)for(int face=0;face<2;face++){
+            memset(d,0,sizeof *d);
+            d->phase=2;
+            d->turnPlayer=p;
+            d->players[p].lifePoints=live?8000:0;
+            d->players[p].graveCount=grave;
+            if(grave){
+                d->players[p].grave[0]=(Ov002CardWord){.id=0xfa6,.player=p,.index=1};
+                d->records[2+p].id=0xfa6;
+            }
+            d->players[p].slots[i].card=(Ov002CardWord){.id=0x137d,.player=p,.index=2};
+            d->records[4+p].id=0x137d;
+            d->players[p].slots[i].active=face;
+            CHECK(!FN(0228c3d4)(1-p,0x137d) && !FN(0228c3d4)(p,0x1316));
+            before=*d;
+            int direct=!!FN(021fbf74)(p,p,i,NULL);
+            after=*d;
+            *d=before;
+            CHECK(FN(0228c3d4)(p,0x137d)==direct && !memcmp(d,&after,sizeof after));
+            CHECK(direct==(live && grave && !face));
+            accepted+=direct;
+        }
+    }
+    printf("AI: 65536 field masks, 128 fit scans, 80 back row calls (%d accepted)\n",accepted);
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -226,5 +298,6 @@ int main(int argc,char **argv){
     CHECK(!run());
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
+    CHECK(!ai_rows());
     CardData_Free();
 }
