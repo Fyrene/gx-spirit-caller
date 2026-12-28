@@ -4472,3 +4472,27 @@ read indeterminate host storage. With seed 2 and a nonzero palette, EUR
 shifts by three where the port shifts by four. Counts are synthetic.
 Need a reachable-state proof excluding such palette/format combinations
 or establishing the effective stack value before closing.
+
+### Partial transfers and recovery (two open)
+
+Run tests/review_plane_order.py and tests/review_blank_trace.py from
+native with WINCC. Both Linux and Win64/Wine passed.
+
+* GraphicsLoad_Run uses actual dispatch and the three EUR child bodies,
+  split descriptor views, observed map requests and synthetic banks.
+  Compare plane presence at return or the intercepted native stop across
+  ten layers, eight slots, extended and normal palettes, disabled map,
+  palette and tile offsets and inhibited tiles. 2000 matching plane
+  outcomes, 512 map-only stops (EUR requests map, native rejects tile -1),
+  48 nonzero OBJ extended slot offsets folded into one native bank.
+  Cutting one byte off the advertised backing in 2560 more probes stops
+  the port before the second block, retaining any PALT already written.
+  The reference always has full safe backing. No hardware alias claim.
+* Save_DeleteAll runs only against in-memory event recorders. No device,
+  file, backup or real erase provider is used. EUR block, friend and
+  recipe helpers generate the same 59 zero-write offsets and sizes as
+  the port on success. An absent save produces none. Injecting failure at
+  each write shows that EUR can finish the eight block attempts before
+  its error halt, whereas the port returns immediately. A separate flush
+  failure and three combinations of unchecked or nonwritable state also
+  diverge. Retain the native protections and both pending statuses.
