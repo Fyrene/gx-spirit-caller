@@ -81,6 +81,6 @@ int main(void){
     /* Observe arguments only. Never invoke the bit setter with a continuation. */
     PcMenu end={.mode=11,.count=2,.icons={1,0x8001}};
     close_rows(&end,0);CHECK(n==2 && observed[0]==-3 && observed[1]==32765);
-    n=0;close_rows(&end,1);CHECK(n==1 && observed[0]==-3);
+    n=0;close_rows(&end,1);CHECK(n==2 && observed[0]==-3 && observed[1]==32765);
     printf("%d payout frames, %d added continuation rows\n",runs,continued);
 }

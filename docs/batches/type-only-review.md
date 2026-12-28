@@ -5597,3 +5597,30 @@ Observe the native guard before entry 17 in 1310 no-match cases,
 without running a reference read beyond the array. Linux, Wine Win64
 and the UBSan Linux harness agree. The producer bound for oversized
 positive counts without an early match is still missing.
+
+### Menu close and wrapped reward rows (reward-lines)
+
+Restore every call at 022a2268 including continuation IDs. The unsigned
+load, subtraction and setter at 022b0444 produce word indices 1023..1027
+for kinds 1..117 with bit 15 set. From 021064a8 these address five words
+starting at 021074a4. Sound_Start gives 02106a58 to 02034d58, which
+assigns base+600 to 0219d06c. The second worker in 0203abe0 uses this
+pointer plus 600 as stack top. Model just the addressed guest words as
+separate scratch storage. Preserve the word OR for any initial pattern,
+including repeated writes. No continuation touches the save or a native
+thread stack. This establishes the menu's writes, without simulating
+concurrent DS worker stack contents. Retain the guard on other unsupported
+indices. The earlier bonus evidence for ordinary saved flags still holds.
+
+From native with WINCC run review_reward_close.py with the EUR image,
+review_reward_frames.py and review-bonus. Linux and Win64/Wine agree.
+Verify the machine instructions, all 59904 fresh reward closes including
+38974 continuations, both handle releases and display bytes. The full
+menu fixture compares 347136 steps (modes -80..32), including confirmation,
+rank removal, cursor changes, fades, busy and touch handling, button
+priority, dialog result and ordered calls. Adapt the two pointer views
+and MMIO in the reference. Both close and menu fixtures also pass host
+UBSan. The 696320 payout frames include 121084 continuation additions.
+The linked setter matches 59904 scratch writes against the original with
+1028 backed words. Another 1024 linked menu closes compare the complete
+save and scratch range after mixed primary and wrapped rows.

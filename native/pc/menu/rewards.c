@@ -48,9 +48,18 @@ int func_ov002_022b03f4(int v) {
         return 0;
     return !(bonus_bits()[v / 8] & (1u << (v % 8)));
 }
+/* Mode 11 emits 0x8000 | kind for a second line. The unsigned
+ * halfword minus four addresses 021074a4..021074b7 in the second
+ * EUR sound worker stack. Keep these guest words separate from
+ * both the serialized flags and the host thread's stack. */
+uint32_t pc_reward_stack_words[5];
 void func_ov002_022b0444(int v) {
     if (v <= 7)
         return;
+    if (v >= 0x8001 - 4 && v <= 0x8000 + 117 - 4) {
+        pc_reward_stack_words[v / 32 - 1023] |= 1u << (v % 32);
+        return;
+    }
     if (v >= 128)
         abort();
     bonus_bits()[v / 8] |= 1u << (v % 8);

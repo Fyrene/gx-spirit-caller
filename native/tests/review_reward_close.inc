@@ -23,7 +23,7 @@ static void add(PcMenu *p,int kind,int native){
     }
 }
 int main(void){
-    int matched=0,different=0;
+    int matched=0,wrapped=0;
     for(int k=1;k<=117;k++)for(int width=0;width<=255;width++)for(finished=0;finished<=1;finished++){
         gTextState.x=gTextState.width=width;
         PcMenu a={.active=1,.mode=11,.closing=1,.invalid=1,.ids=handles,.entries=handles+1},b=a;
@@ -35,13 +35,14 @@ int main(void){
         released=n=0;ref(&a);
         assert(released==2 && !data_ov002_022d0f2c.state && n==a.count && calls[0]==k-4);
         memcpy(image,host_io+0x1000,sizeof image);
-        if(n==2){assert(calls[1]==(0x8000|k)-4);different++;}
+        if(n==2){assert(calls[1]==(0x8000|k)-4);wrapped++;}
         else matched++;
         memset(host_io+0x1000,width,sizeof image);
         data_ov002_022d0f2c.state=2;
         released=n=0;func_ov002_022a215c(&b);
-        assert(released==2 && !data_ov002_022d0f2c.state && n==1 && calls[0]==k-4);
+        assert(released==2 && !data_ov002_022d0f2c.state && n==b.count && calls[0]==k-4);
+        if(n==2)assert(calls[1]==(0x8000|k)-4);
         assert(!memcmp(&a,&b,sizeof a) && !memcmp(image,host_io+0x1000,sizeof image));
     }
-    printf("reward close %d single and %d continuation differences\n",matched,different);
+    printf("reward close %d single and %d matching continuations\n",matched,wrapped);
 }

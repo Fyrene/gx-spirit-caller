@@ -82,13 +82,8 @@ static void finish(PcMenu *s) {
         return;
     }
     if (s->mode == 11)
-        for (int i = 0; i < s->count; i++) {
-            /* EUR 022a2260 reads an unsigned halfword. A continuation is not
-               another achievement. Its bit index would land in Sound_Start's
-               buffer beyond the serialized save. Only mark primary rows. */
-            if (!(s->icons[i] & 0x8000))
-                func_ov002_022b0444(s->icons[i] - 4);
-        }
+        for (int i = 0; i < s->count; i++)
+            func_ov002_022b0444(s->icons[i] - 4);
 }
 static void toggle(PcMenu *s) {
     int rank = func_ov002_022ac028(s, s->index);

@@ -8,7 +8,7 @@
 extern int func_ov002_022b03f4(int);
 extern unsigned char data_ov002_022d0fe4[];
 int read_words[4],shared[0x2ec],duel[0x342],scene[0x34];
-unsigned write_words[4],save_words[0x29a];
+unsigned write_words[1028],save_words[0x29a];
 unsigned short levels[0x4d];
 #define data_021064a8 read_words
 #define func_ov002_022b03f4 eur_read
@@ -56,6 +56,38 @@ int main(void) {
             memcpy(bits,read_words,16);
             CHECK(!memcmp(&before,&gSave,sizeof before));
         }
+        /* Direct EUR word indexing in a fully backed guest window.
+         * Use nonzero initial bits and repeat writes in both orders. */
+        for(int i=4;i<1028;i++)write_words[i]=0x01010101u*k+i;
+        memcpy(pc_reward_stack_words,write_words+1023,sizeof pc_reward_stack_words);
+        for(int j=0;j<234;j++){
+            int kind=j<117?j+1:234-j;
+            int arg=(kind|0x8000)-4;
+            eur_set(arg);
+            func_ov002_022b0444(arg);
+            CHECK(!memcmp(pc_reward_stack_words,write_words+1023,sizeof pc_reward_stack_words));
+            CHECK(!memcmp(&before,&gSave,sizeof before));
+        }
+        /* Run the linked menu and setter together with repeated rows. */
+        for(int i=0;i<1028;i++)write_words[i]=i*0x01010101u+k;
+        memcpy(bits,write_words,16);
+        memcpy(&before,&gSave,sizeof before);
+        memcpy(pc_reward_stack_words,write_words+1023,sizeof pc_reward_stack_words);
+        for(int start=1;start<=117;start+=31){
+            PcMenu end={.active=1,.mode=11,.closing=1};
+            for(int j=0;j<31 && start+j<=117;j++){
+                int kind=start+j;
+                end.icons[end.count++]=kind;
+                end.icons[end.count++]=kind|0x8000;
+                eur_set(kind-4);
+                eur_set((kind|0x8000)-4);
+            }
+            func_ov002_022a215c(&end);
+            memcpy((unsigned char *)&before+0x155c,write_words,16);
+            CHECK(!end.active && !memcmp(&before,&gSave,sizeof before));
+            CHECK(!memcmp(pc_reward_stack_words,write_words+1023,sizeof pc_reward_stack_words));
+        }
+        memcpy(bits,read_words,16);
         int sum=0;
         for(int i=0;i<=96;i++){
             p.count=i;
@@ -94,6 +126,6 @@ int main(void) {
             amounts++;
         }
     }
-    printf("reward flags 33280 reads 33024 writes 24832 prefixes %d solo amounts\n",amounts);
+    printf("reward flags 33280 reads 33024 save writes 59904 scratch writes 1024 linked closes 24832 prefixes %d solo amounts\n",amounts);
     return 0;
 }
