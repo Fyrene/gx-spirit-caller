@@ -3592,3 +3592,40 @@ units and fixtures passed strict GCC on Linux and Zig Win64 under Wine.
   entry selection, validation and sound, button state and busy delay.
   Hit tests, slider output and coordinates are controlled inputs.
   No transport, online or multiplayer behavior is covered.
+
+### Solo menu opening, drawing and results (menu-render)
+
+From native run tests/review_menu_start.py and tests/review_result_panel.py
+with python3, WINCC and the EUR image argument. Run review_menu_paint.py,
+review_menu_strip.py and review_reward_frames.py in the same folder
+without the image argument. Strict Linux GCC/G++ and Zig Win64/Wine passed
+for the full units and comparisons. Solo suppliers only.
+
+* 0229f9a4 matches 14,854 opens across 16 modes. Compare buttons,
+  ordered layout arguments, slider reset, sub BG maps, control words,
+  delay and result gates. Limit phase masks to three buttons and card
+  keys to 0..255. Link kind fixed to zero, layout callees observed.
+* 022a2b2c and 022a2f58 match 765,952 paired frames across 11 modes
+  and 17 fade values. Compare focus and button sprite order, six-byte
+  attributes, map, scroll, plane and blend decisions. Shared scalar
+  sprite packers and controlled button and list positions.
+* 022ad7e4 matches 344,064 C++ frames across eight sorts, ordered OBJ
+  submissions, pulsing colors and slider calls. The EUR six-icon array
+  is sufficient because 021afc6c sets 0400 and 0800 in mutually
+  exclusive cases. The latter also clears earlier upper bits. Exclude
+  the impossible pair before any writes. Slider drawing is observed.
+* 022b1570 and 022b26fc agree on 204 label loads and 417,792 result
+  frames. All six languages, streamed and resident labels, no partner
+  or any of 16 partners, three ranks. Exact OBJ and palette bytes,
+  ordered digits, arrows and label coordinates. Thresholds supplied.
+* 022b2048 agrees on 696,320 payout frames including 121,084 added
+  continuation rows. Compare save prefix, menu fields, row IDs,
+  delay, busy word and ordered award, sound and draw calls. The EUR
+  absent-partner pointer is formed only for an existing partner.
+  Controlled row count and amount providers, no persistent save I/O.
+* 022a215c stays open. The close loops for rows 1 and 8001 supply
+  arguments -3 and 32765 on EUR versus only -3 on PC. Both targets
+  reproduce this difference with a call recorder. No bit write is
+  executed. The first reward uses two rows in draw_row. Index 32765
+  would exceed the 16-byte achievement field. A defined equivalent
+  side effect for that continuation has not been demonstrated.
