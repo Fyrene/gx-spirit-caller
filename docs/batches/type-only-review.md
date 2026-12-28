@@ -5799,3 +5799,23 @@ events across these response exits. The test supplies battle inputs and
 choices, skips presentation and does not prove that other activations
 or interruptions always clear the count before battle resumes. Keep
 the eight-copy guard and the pending verdict.
+
+### Rope of Life from damage calculation
+
+Start the three local routes at step 7 with two face-up 0xfa7 copies.
+Save the attack choices, run command 16 (hex), decline both reactions
+and check equal attack and both destruction flags. Execute both 21
+snapshot/removal commands after presentation, check the exact copy keys
+and empty slots, then reach step 10 through damage and after-damage.
+The 39600 starts now cover 237600 passes from live field slots.
+
+An additional 9900 passes seed 0..32 older destruction events with and
+without an outer group. The tag 13 (decimal) prompt clears the batch
+after two declines, leaving only two fresh events at destruction.
+In 300 isolated command 1f resumes, both stale destruction flags clear
+and step 10 emits nothing. In 900 attacker substitutions at substates
+0, 2 and 3, execution reaches step 11 without a new event.
+
+Linux, Win64/Wine and the instrumented Linux fixture pass. Presentation,
+the producer of 1f and arbitrary intervening card activations are not
+covered here. Keep the pending verdict.

@@ -19,11 +19,11 @@ extern int Ov002_RunDamageStepRequest(int,int);
 extern void Ov002_CommandDestroyInBattle(void);
 extern void func_ov002_021e2b3c(void);
 extern int Ov002_ListCards(int,int,int);
-extern int gOv002_Battle[];
+#include "battle/snapshot.h"
+extern void func_ov002_021cb30c(void);
+extern void Ov002_CommandResumeBattleAtStepNine(void);
 extern Ov002Slot gOv002_SavedBattleSlots,gOv002_SavedTargetSlot;
-typedef struct {int side,slot,mode,key,id,pad[6],special,disabled,last;} Side;
-extern Side gOv002_BattleSides[2];
-_Static_assert(sizeof(Side)==0x38 && offsetof(Side,special)==0x2c,"battle sides");
+#define G gOv002_Battle
 static int (*phase)(void);
 static void decline(void){
     R.step=2;
@@ -31,21 +31,70 @@ static void decline(void){
     assert(func_ov002_021e73a4() && R.step==50 && R.running);
     assert(func_ov002_021e73a4());
 }
-static void battle(int p,int owner,int a,int b,int round,int mask){
-    gOv002_Battle[0]=p;
-    gOv002_Battle[1]=1-p;
-    gOv002_Battle[7]=a;
-    gOv002_Battle[8]=b;
+extern void Ov002_CommandCalculateBattleDamage(void);
+static void init(int route,int p,int outer){
+    memset(&D,0,sizeof D);
+    memset(&E,0,sizeof E);
+    memset(&Q,0,sizeof Q);
+    D.players[0].lifePoints=D.players[1].lifePoints=8000;
+    D.turnPlayer=p;
+    if(!route){phase=func_ov002_02265d24;D.stepState=22;}
+    else if(route==1){phase=func_ov002_02299b5c;data_ov002_022cd524[2]=2;}
+    else{phase=func_ov002_022663cc;D.lastTurnState=6;}
+    if(outer)func_ov002_021e2b3c();
+}
+static void setup(int p,int owner,int a,int b,int round,int mask){
+    memset(&G,0,sizeof G);
+    G.player=p;
+    G.other=1-p;
+    G.slot=a;
+    G.otherSlot=b;
     for(int j=0;j<2;j++){
         int side=p^j,slot=j?b:a,index=2+2*round+j;
-        Ov002Slot *s=j?&gOv002_SavedTargetSlot:&gOv002_SavedBattleSlots;
         int original=(mask&(1<<j))?owner:1-owner;
-        *s=(Ov002Slot){.card={.id=0xfa7,.player=original,.index=index},.active=1};
+        D.players[side].slots[slot]=(Ov002Slot){
+            .card={.id=0xfa7,.player=original,.index=index},.active=1};
         D.records[2*index+original].id=0xfa7;
-        gOv002_BattleSides[side]=(Side){.side=side,.slot=slot,.key=2*index+original,.id=0xfa7,.special=1};
     }
-    D.battleStep=10;
+    G.packed=attack_copy(p,a);
+    Ov002_SaveAttackChoices(&gOv002_AttackSnapshot);
+    assert(!Ov002_HaveBattleParticipantsChanged());
+}
+static void battle(int p,int owner,int a,int b,int round,int mask){
+    setup(p,owner,a,b,round,mask);
+    unsigned prior=R.active?R.count:0;
+    D.battleStep=7;
     D.battleStepState=0;
+    for(unsigned i=1;i<=6;i++){
+        assert(!phase() && D.battleStep==7 && D.battleStepState==i);
+        if(i==3){
+            assert(Q.count==1 && (Q.entries[0].number&32767)==0x16);
+            Q.current=Q.entries[--Q.count];
+            Ov002_CommandCalculateBattleDamage();
+            assert(R.running && R.count==(prior==32?32:prior+1));
+            assert(R.kind[R.count-1]==13);
+            decline();decline();
+            assert(!R.count && !R.running);
+        }
+    }
+    assert(G.sides[0].atk>0 && G.sides[0].atk==G.sides[1].atk);
+    assert(G.sides[0].destroy && G.sides[1].destroy);
+    assert(Q.count==1 && (Q.entries[0].number&32767)==0x17);
+    Q.count=0;
+    assert(!phase() && D.battleStep==8 && !D.battleStepState);
+    assert(Q.count==2);
+    for(int j=0;j<2;j++){
+        Q.current=Q.entries[j];
+        assert(Q.current.number==(((p^j)<<15)|0x21) && Q.current.id==j);
+        Q.next=1;
+        func_ov002_021cb30c();
+        Ov002Slot *s=j?&gOv002_SavedTargetSlot:&gOv002_SavedBattleSlots;
+        assert(s->card.id==0xfa7 && s->card.index==2+2*round+j);
+        assert(!D.players[p^j].slots[j?b:a].card.id);
+    }
+    Q.count=0;
+    for(int k=0;k<6;k++)assert(!phase());
+    assert(D.battleStep==10 && !D.battleStepState && !Q.count && !R.count);
     for(unsigned i=1;i<=3;i++){
         assert(!phase());
         assert(D.battleStepState==i && D.battleStep==10);
@@ -166,6 +215,40 @@ int main(int argc,char **argv){
         D.battleStepState=3;
         assert(Ov002_RunDamageStepRequest(p,0) && D.battleStep==9 && !D.battleStepState);
     }
+    for(int route=0;route<3;route++)for(int p=0;p<2;p++)
+    for(int a=0;a<5;a++)for(int b=0;b<5;b++)for(int outer=0;outer<2;outer++){
+        for(int n=0;n<=32;n++){
+            init(route,p,outer);
+            R.count=n;
+            for(int i=0;i<n;i++){
+                R.kind[i]=0x16;
+                R.value[i]=(14u<<19)|(7u<<15)|(2*i+p);
+            }
+            battle(p,p,a,b,0,3);
+        }
+        init(route,p,outer);
+        setup(p,p,a,b,0,3);
+        G.sides[0].destroy=G.sides[1].destroy=1;
+        Ov002_CommandResumeBattleAtStepNine();
+        assert(D.battleStep==9 && !D.battleStepState);
+        assert(!G.sides[0].destroy && !G.sides[1].destroy);
+        for(int i=0;i<5;i++)assert(!phase());
+        assert(D.battleStep==10 && D.battleStepState==3);
+        assert(!Q.count && !R.count && !R.running);
+        for(int state=0;state<=3;state++){
+            if(state==1)continue;
+            init(route,p,outer);
+            setup(p,p,a,b,0,3);
+            D.battleStep=7;
+            D.battleStepState=state;
+            D.players[p].slots[a].card.index++;
+            assert(Ov002_HaveBattleParticipantsChanged());
+            assert(!phase());
+            if(!state)assert(D.battleStepState==10 && !phase());
+            assert(D.battleStep==11 && !D.battleStepState);
+            assert(!Q.count && !R.count && !R.running);
+        }
+    }
     const int hands[]={1,2,3,4,5,6,7,8,20,40,60};
     for(int cancel=0;cancel<2;cancel++)
     for(int route=0;route<3;route++)
@@ -173,15 +256,7 @@ int main(int argc,char **argv){
     for(int a=0;a<5;a++)for(int b=0;b<5;b++)
     for(int mask=1;mask<=3;mask++)for(int outer=0;outer<2;outer++)
     for(unsigned h=0;h<sizeof hands/sizeof *hands;h++){
-        memset(&D,0,sizeof D);
-        memset(&E,0,sizeof E);
-        memset(&Q,0,sizeof Q);
-        D.players[0].lifePoints=D.players[1].lifePoints=8000;
-        D.turnPlayer=p;
-        if(!route){phase=func_ov002_02265d24;D.stepState=22;}
-        else if(route==1){phase=func_ov002_02299b5c;data_ov002_022cd524[2]=2;}
-        else{phase=func_ov002_022663cc;D.lastTurnState=6;}
-        if(outer)func_ov002_021e2b3c();
+        init(route,p,outer);
         for(int round=0;round<6;round++){
             battle(p,owner,a,b,round,mask);
             assert(R.active==outer);
