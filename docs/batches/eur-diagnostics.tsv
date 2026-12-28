@@ -158,10 +158,8 @@ overlay002	0x0225490c	func_ov002_0225490c	17	eur-arena	identifier	identifier
 overlay002	0x022555a4	func_ov002_022555a4	17	eur-arena	identifier	identifier
 overlay002	0x02259420	func_ov002_02259420	-	-	ambiguous	ambiguous
 overlay002	0x02262994	func_ov002_02262994	1	original	prototype	prototype
-overlay002	0x02263b54	func_ov002_02263b54	17	eur-arena	type	identifier
 overlay002	0x02265d24	func_ov002_02265d24	1	original	prototype	prototype
 overlay002	0x02267644	func_ov002_02267644	2	parameters	type	identifier
-overlay002	0x02267f90	func_ov002_02267f90	2	parameters	sign	sign
 overlay002	0x02267fd4	func_ov002_02267fd4	16	yes-no-buffer	identifier	identifier
 overlay002	0x02269758	func_ov002_02269758	1	original	member	member
 overlay002	0x02269874	func_ov002_02269874	1	original	member	member

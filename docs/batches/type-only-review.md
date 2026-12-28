@@ -2879,3 +2879,13 @@ using review_objects.build and compare. No observed game regression was
 attributed to the prior code. review-store-owners ms2535 on Linux and
 Wine passed three independent owners, nine loads and 25 read-only cycles
 using recipes920.bin and ref920/store.bin.
+
+### Duel bank at e917c7e61
+
+Run python3 -B tests/review_duel_bank.py build/new-directory with WINCC set. Clang AST found 172 typed member occurrences (24 fields, 31 of 36 bodies); both targets checked offset and width for those fields. Five indirect cases have no such witness. These are partial checks only.
+
+Only 02263b54 and 02267f90 had identical complete EUR substitution objects on both targets. The other 34 failed compilation of the substitution and stay open. Time for the 36 comparisons including AST and static checks: 11.1 s.
+
+* 02263b54 uses player stride 0x868, slot origin 0x30, stride 20, active +8, flags +16. The original shifts select bits 22..29 and 13. tests/review_duel_bank.c linked to each direct archive checks these bits with all 512 combinations across both players and all twelve distinct slots, including adjacent active and flags sentinels. Both 12288/12288.
+* 02267f90 uses int turnPlayer at 0x1cec and unsigned unk1d24 at 0x1d24. XOR already converts the former and the signed player operand of equality to unsigned. Only that comparison cast and parameter names were adjusted in the original nested conditions. Short circuit and callee unchanged.
+* review-ai_rows, review-scores and review-hand_rows passed Linux and Wine, including 12288 AI field checks, 40960 hand reads and 2918 hand rows each. No claim of DS visual equivalence.
