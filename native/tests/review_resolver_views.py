@@ -4,6 +4,8 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_0226bbb8': '4bbaf662725d509aae5dc6f82ef5888e8586dd97894945a1bc031c224c6be1fc',
+    'func_ov002_0226b73c': '8c8682035e0c16ca779f0bc88304e59032f6c7d650ac557a70fe892fc90a2cf8',
     'func_ov002_021f781c': '2e970fce5747303fa97c8126badf6c6ecb5787e53ffad5c94c187042dbd0b4f5',
     'func_ov002_0223e21c': '87834165254c6ada964dbffdb9dc4ba5c7a00853f5be2a85f72c2568e76d03e2',
     'func_ov002_022651c4': '2912fbda87ffd2543813fd91c6489ae9c9281ff9dc931c81c1bf00a0ddd3c3bd',
@@ -113,6 +115,7 @@ QUEUE = 'data_ov002_022ce950.'
 LIFE='*(int *)(data_ov002_022cf16c + (player & 1) * 0x868)'
 COUNTER='*(int *)(data_ov002_022cf1a8 + (a & 1) * 0x868 + slot * 0x14)'
 COUNTS = {
+    'func_ov002_0226b73c': {'(unsigned int)side':4},
     'func_ov002_021f781c': {'COUNT(data_ov002_022cf16c,self->side)':4,
         'COUNT(data_ov002_022cf17c,1-self->side)':4, 'COUNT(data_ov002_022cf17c,self->side)':2,
         'Ov002_CountFittingSlotsOf((int)self,':4},
@@ -145,6 +148,13 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_0226b73c': ('hand-player', ('int','int','int','int'), [
+        ('(unsigned int)side','side'), ('(int)side','side'), ('(void *)(flag != 0)','flag != 0')]),
+    'func_ov002_0226bbb8': ('hand-filter', ('int','int','int'), [
+        ('int callback = (int)func_ov002_0226bad0','TargetFilter callback = func_ov002_0226bad0'),
+        ('(int)func_ov002_0226baf8','func_ov002_0226baf8'),
+        ('(int)func_ov002_0226bb58','func_ov002_0226bb58'),
+        ('func_ov002_022592ec(callback)','func_ov002_022592ec(pc_request_reference(callback))')]),
     'func_ov002_021f781c': ('effect-rows', ('Self *','int'), [
         ('int flags;', '(void)unused1; int flags;'),
         ('COUNT(data_ov002_022cf16c,self->side)','data_ov002_022cf16c.players[self->side].lifePoints'),

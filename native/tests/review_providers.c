@@ -15,7 +15,7 @@
 extern int data_ov002_022cd744[];
 extern PcFit Ov002_EffectFitsSlot,func_ov002_0225764c,func_ov002_022410f0;
 #define FILTERS(F) F(0223ba28) F(022107b4) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
-                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624) F(02270ba0) F(02270ca8) F(022713a8) F(022717f8)
+                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624) F(02270ba0) F(02270ca8) F(022713a8) F(022717f8) F(0226bad0) F(0226baf8) F(0226bb58)
 #define DECL(id) extern int func_ov002_##id(int,int,int);
 FILTERS(DECL)
 #define PAIR(id) {0x##id,func_ov002_##id},
@@ -126,6 +126,46 @@ extern PcCommandQueue data_ov002_022ce950;
 extern int data_ov002_022ca9b4;
 extern void Ov002_CommandShowPrompt(void);
 _Static_assert(offsetof(PcDuelSetup,local)==4 && offsetof(PcDuelSetup,controllers)==8,"EUR controller");
+static int hand_requests(void){
+    static const int ids[]={4007,0x1509,0x14ab,0x1546,0x1a70};
+    static const int refs[]={0x0226bad0,0x0226baf8,0x0226bb58,0x0226bb58,0x0226bb58};
+    Ov002Duel *d=&data_ov002_022cf16c;
+    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel saved=*d;
+    PcCommandQueue old=*q;
+    int local=data_ov002_022cd73c.local;
+    for(int p=0;p<2;p++){
+        int controller=data_ov002_022cd744[p];
+        data_ov002_022cd744[p]=0;
+        for(int i=0;i<5;i++) for(int flag=0;flag<2;flag++){
+            *d=(Ov002Duel){.requestState=2,.selectionDone=1,.actionRunning=1};
+            data_ov002_022cd73c.local=p;
+            CHECK(!func_ov002_0226bbb8(p,ids[i],flag));
+            CHECK(d->selectionKind==7 && d->selectionFilter==refs[i] &&
+                d->selectionPlayer==p && d->requestState==3 &&
+                !d->actionRunning && !d->selectionDone);
+        }
+        for(int mode=0;mode<2;mode++) for(int flag=0;flag<2;flag++){
+            *d=(Ov002Duel){0};
+            *q=(PcCommandQueue){0};
+            CHECK(func_ov002_0226b73c(p,flag,1,mode) && !d->randomSeed && !q->count);
+            d->players[p].handCount=1;
+            d->players[p].hand[0]=(Ov002CardWord){.id=4007,.player=p,.index=3};
+            CHECK(!func_ov002_0226b73c(p,flag,1,mode) && d->requestState==1);
+            CHECK(!func_ov002_0226b73c(p,flag,1,mode) && !d->replyValues[1]);
+            CHECK(q->count>=3 && q->entries[0].number==(0x53|(p<<15)));
+            CHECK(q->entries[1].number==(41|(p<<15)) && q->entries[1].id==6+p &&
+                q->entries[1].kind==11 && d->replyValues[0]==6+p);
+            CHECK(!func_ov002_0226b73c(p,flag,1,mode) && d->requestState==2);
+            CHECK(func_ov002_0226b73c(p,flag,1,mode) && d->randomSeed==0x269ec3);
+        }
+        data_ov002_022cd744[p]=controller;
+    }
+    data_ov002_022cd73c.local=local;
+    *q=old;
+    *d=saved;
+    return 0;
+}
 static int queued_prompts(void) {
     PcCommandQueue *q=&data_ov002_022ce950;
     PcMenu *m=pc_menu_state();
@@ -601,7 +641,7 @@ int main(int argc,char **argv) {
     for (int lang=1;lang<=5;lang++) {
         gSave.language=lang;
         CardData_Load(lang);
-        if (lang==1) CHECK(!menu_rows());
+        if (lang==1) CHECK(!menu_rows() && !hand_requests());
         char out[256],ref[768],second[256];
         for (int id=4000;id<4000+(int)(duel_block_length(cards.indices)/2);id++) {
             const char *name=Card_GetName(id);
@@ -678,6 +718,6 @@ int main(int argc,char **argv) {
     puts("1725 gated and rendered duel prompts OK");
     CHECK(tests>10000 && counts==10050);
     printf("%u bounded number formats OK\n",counts);
-    printf("18 filter IDs, 14 slot dispatches, 15 numbers and %u name formats OK\n",tests);
+    printf("21 filter IDs, 14 slot dispatches, 15 numbers and %u name formats OK\n",tests);
     return 0;
 }

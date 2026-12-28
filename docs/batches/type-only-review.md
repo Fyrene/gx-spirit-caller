@@ -2285,3 +2285,17 @@ open for capacity and other paths. Its unmodified EUR reference alone
 emits GCC sign-compare at line 50, visible without treating that TU's
 warnings as errors. No production flag changes. This compares compiled
 C on both hosts, not ARM execution.
+
+### Hand requests (obj2481)
+
+The dispatcher passes integer requestPlayer in cases 3, 4 and 6.
+Masking its low bit and passing flag != 0 need no pointer carrier.
+Keep TargetFilter until the stored reference is required. Check all
+three constants against the independent EUR overlay and reject adjacent
+addresses and incorrect filter kinds. Same objects on both targets
+after these changes only. The 92-rule run took 10.7 seconds and passed
+368 negative controls. The full machine ledger grows from 408 to 410
+equal pairs. Per ABI, review-providers exercises 20 filter selections
+and eight empty then single-card hand sequences through the real
+queue, both sides, flags and send/discard modes. Check reply identity,
+command ordering and one RNG advance. No general AI equivalence claim.

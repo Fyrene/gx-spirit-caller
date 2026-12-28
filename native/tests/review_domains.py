@@ -115,3 +115,7 @@ for address,count in [(0x022c357c,812),(0x022c08c4,477),(0x022be1ac,193),(0x022b
     meteor=[r for r in rows if r[0]==0x1460]
     assert meteor==([(0x1460,0x02210104,0,0x02203738,0,0)] if address==0x022c357c else [])
 print("Meteor activation address and three negative EUR tables")
+
+for src,target in [(0x0226be18,0x0226bad0),(0x0226be20,0x0226baf8),(0x0226be24,0x0226bb58)]:
+    assert struct.unpack_from('<I',data,src-base)[0]==target
+print("3 hand request filter literals")

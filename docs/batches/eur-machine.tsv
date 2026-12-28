@@ -1355,9 +1355,9 @@ overlay002	0x0226a928	func_ov002_0226a928	compile/compile	original
 overlay002	0x0226b054	func_ov002_0226b054	outside	-
 overlay002	0x0226b3f0	func_ov002_0226b3f0	equal/equal	eur-arena
 overlay002	0x0226b400	func_ov002_0226b400	compile/compile	original
-overlay002	0x0226b73c	func_ov002_0226b73c	compile/compile	original
+overlay002	0x0226b73c	func_ov002_0226b73c	equal/equal	resolver-view-hand-player
 overlay002	0x0226baf8	func_ov002_0226baf8	equal/relocations	duel-words+parameters
-overlay002	0x0226bbb8	func_ov002_0226bbb8	compile/compile	original
+overlay002	0x0226bbb8	func_ov002_0226bbb8	equal/equal	resolver-view-hand-filter
 overlay002	0x0226bfa8	func_ov002_0226bfa8	compile/compile	original
 overlay002	0x0226c368	func_ov002_0226c368	compile/compile	original
 overlay002	0x0226c708	func_ov002_0226c708	compile/compile	original
