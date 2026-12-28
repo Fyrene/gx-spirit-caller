@@ -4558,3 +4558,27 @@ native with WINCC. Linux and Win64/Wine agree.
   arguments, return masks and error transitions match. This does not
   validate every external filter binding or establish that a previous
   record is always live. Keep both rows pending.
+
+### Reverse resolution (021e4ba8)
+
+tests/review_chain_reverse.py passes on Linux and Win64/Wine. Compare the
+EUR and native resolution loops after every step on 4096 chains (322304
+steps), lengths 1..16. Vary marker, cancellation, delayed callbacks,
+nested changes to the previous record, active 1534 replacement, target
+counts 0..3, and side. Compare actual pending storage, native bound owner
+and predecessor identity, command traces, known bits and the transition
+through cleanup and exit. Exercise EUR 021de598 separately against the
+typed move wrapper. Test the bit-15 store over all 256 legal record
+indices with 256 patterns each.
+
+The runner also compares the entire switch text after explicit field,
+offset, alias, callback and pointer translations. 0225764c is the direct
+target wrapper, effect dispatch receives r and prev, the local entry
+passes the same events and chain. The last lookahead is decisive: when
+current is 15, f480 is 16. EUR 022ce588 + 16*24 is 022ce708, precisely
+022ce288 + 0x480. Its low halfword is 16, never 1975 hex. Observe this
+with memcpy inside the event object, so the native short circuit is
+equivalent. With zero count the cleanup states never consume r.
+This proves the solo resolution loop on its defined trigger and card
+storage, not the upstream creation of additional records or the child
+resolvers themselves.
