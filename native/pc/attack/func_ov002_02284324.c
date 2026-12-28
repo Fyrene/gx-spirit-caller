@@ -89,8 +89,8 @@ int func_ov002_02284324(int player, int idx, int target, int flag) {
                 return 0;
         }
     } else {
-        int attack = data_ov002_022cd538.cards[player][idx].attack;
-        if (attack >= data_ov002_022cf16c.players[opponent & 1].lifePoints)
+        const Ov002CardStats *row = data_ov002_022cd538.cards[player];
+        if (row[idx].attack >= data_ov002_022cf16c.players[opponent & 1].lifePoints)
             return 1;
         switch (Ov002_GetSlotCardId(player, idx)) {
         case 0x1419:
@@ -106,7 +106,7 @@ int func_ov002_02284324(int player, int idx, int target, int flag) {
             break;
         default:
             if (Ov002_CanChangeBattlePosition(player, idx)) {
-                if (attack < life || attack + 1000 <= func_ov002_02283bc8(opponent, -1, 1))
+                if (row[idx].attack < life || row[idx].attack + 1000 <= func_ov002_02283bc8(opponent, -1, 1))
                     return 0;
             }
             break;

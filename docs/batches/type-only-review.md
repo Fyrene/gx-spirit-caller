@@ -2932,3 +2932,21 @@ Cold build 101.079 s in parallel with frame replay, 5399 objects, no Python. War
 Five complete dual matches using tests/review_prompt_project.py. Its negative controls change one used buffer per function to sixteen bytes; each is refused. The checks bind keys 13,24,39,45 and 4b (hex), existing stack strings and data arguments separately. Time Wizard expands two names successively, then uses the original mode 1 and option 0. Formation Union passes a card name pointer. 021f52f0 keeps the 512-byte buffer and the typed fit adapter forwarding all three arguments to 021ea390. 02210810 uses the registered kind-7 filter. Chosen One uses the same filter reference 0221beac for kinds 7 and 9; the selected name and returned hand pointer no longer pass through an int. Both original and adapted discard loops preserve the selected index.
 
 tests/review_prompt_data.c linked against each direct archive: 22020 substitutions in five EUR languages, up to 120 bytes, plus filter round trips and an invalid kind. review-handfilters, review-domains and review-providers passed on both platforms. This verifies the localized providers and object-level adaptations; full duel play with each card remains unverified.
+
+### CPU attack choices (choice-views)
+
+Offline tests/review_ai_choice.py places each original body into its own PC context.
+Use the 44-byte records after 022cd524+20, preserving unsigned counter comparisons,
+both side aliases at 022cd3f4+44, the two damage records and the eight words at
+022cd71c. Copying these disjoint 32-byte records by assignment has the same
+destination-first contract as 0229cd70. Damage additions compare in the domain of
+representable duel totals. tests/review_ai_choice.c stamps offsets on all records
+and reads both aliases, all eight words and both slot-5 windows on Linux and Wine.
+
+Initially 8/10 equal objects. 02284324 cached ATK across card lookup and position
+checks. Restored EUR reads through the original row, now 10/10 identical including
+relocations. This restores evaluation order without claiming an observed change of
+target. Per ABI review-ai_stats, review-scores and review-ai_rows passed including
+19,200 attack predicates. Four title replay RGB555 streams stayed byte-identical.
+EUR still matches 1193/1195 and 6188/8057 pairs, combat 1850/1880 (first delta 6972).
+These are native-context proofs, not full ARM or animation equivalence.

@@ -108,7 +108,6 @@ main	0x02038984	func_02038984	-	-	scope	scope
 main	0x0207f138	func_0207f138	1	original	type	identifier
 main	0x02088d7c	func_02088d7c	1	original	identifier	identifier
 main	0x020931e8	func_020931e8	1	original	identifier	identifier
-overlay002	0x021aa558	func_ov002_021aa558	1	original	other-error	other-error
 overlay002	0x021ab874	func_ov002_021ab874	1	original	member	member
 overlay002	0x021ae4bc	func_ov002_021ae4bc	2	parameters	conversion	conversion
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
@@ -161,10 +160,6 @@ overlay002	0x02277e4c	func_ov002_02277e4c	17	eur-arena	type	identifier
 overlay002	0x02278780	func_ov002_02278780	1	original	other-error	member
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
-overlay002	0x02283c70	func_ov002_02283c70	1	original	other-error	member
-overlay002	0x02284324	func_ov002_02284324	1	original	identifier	identifier
-overlay002	0x022848e0	func_ov002_022848e0	17	eur-arena	other-error	member
-overlay002	0x02284b3c	func_ov002_02284b3c	1	original	pointer-width	pointer-width
 overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
 overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier
