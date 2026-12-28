@@ -813,9 +813,9 @@ Task_InvokeLocked	main	src/main/Task_InvokeLocked.c	native/duel_heap.c	other	gua
 Task_PostLocked	main	src/main/Task_PostLocked.c	native/duel_heap.c	other	guard	justified	heap
 Text_Draw	main	src/main/Text_Draw.legacy_sp3.c	native/pc/glyph.c	reviewed	expressions	justified	glyphs
 Text_DrawGlyph	main	src/main/Text_DrawGlyph.c	native/pc/glyph.c	other	control	justified	glyphs
-Text_DrawOwn	main	src/main/Text_DrawOwn.c	native/pc/mono_text.c	other	layout-or-index	unproven	pending
-Text_DrawOwnWithDropShadow	main	src/main/Text_DrawOwnWithDropShadow.c	native/pc/mono_text.c	other	layout-or-index	unproven	pending
-Text_DrawOwnWithOutline	main	src/main/Text_DrawOwnWithOutline.c	native/pc/mono_text.c	other	layout-or-index	unproven	pending
+Text_DrawOwn	main	src/main/Text_DrawOwn.c	native/pc/mono_text.c	other	layout-or-index	justified	mono-ink
+Text_DrawOwnWithDropShadow	main	src/main/Text_DrawOwnWithDropShadow.c	native/pc/mono_text.c	other	layout-or-index	restored	mono-ink
+Text_DrawOwnWithOutline	main	src/main/Text_DrawOwnWithOutline.c	native/pc/mono_text.c	other	layout-or-index	restored	mono-ink
 Text_DrawWithDropShadow	main	src/main/Text_DrawWithDropShadow.c	native/pc/glyph.c	other	expressions	justified	glyphs
 Text_DrawWithRuby	main	src/main/Text_DrawWithRuby.c	native/pc/card_name.c	other	guard	unproven	pending
 Text_FreeFonts	main	src/main/Text_FreeFonts.c	native/pc/font.c	other	calls	justified	font-state

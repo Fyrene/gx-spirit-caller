@@ -2800,3 +2800,31 @@ original reward branches and encounter roll. The postduel regression
 (ms2530) also passed 456 EUR payload fingerprints and 408 empty lookups
 per target including 32 gift scripts. Domain assumes a free pending slot
 and valid encounter state. This does not replay every campaign encounter.
+
+### Restore LC foreground, shadow and tile write extent
+
+Run `python3 -B tests/review_ink.py "$rom"` with WINCC and Wine configured.
+The offline comparator compiles the three original wrappers, both glyph
+selectors and both packed-word blitters with host pointers, bounded
+unaligned reads and defined ARM shifts. Text layout and sheets are shared.
+The real ARM9 verifies the conditional loads at 02002c68/70 and 0200301c/28
+and two different branches at 02002c8c and 02003044. The initial test
+requested an absent proportional 16-pixel font. Only the eight LC sheets
+are needed here.
+
+Each platform initially differed on 1,500 outlined and 2,560 shadow rows
+of 5,120 each. A@3B changes the context ink during layout. Restore the
+initial foreground for the last pass and select shadow independently.
+The remaining 112 outline differences included Japanese 8px glyphs. The
+EUR short row path writes only two tiles even when the widened bits
+would reach a third. Restoring that limit removes all differences.
+Expanded to all ten controls, 4 sizes, 8 alignments, 16 colour pairs,
+Latin and Japanese layouts, mixed text, newlines and nonzero backgrounds.
+All 84,480 comparisons per target matched tiles, state and colours.
+
+review-texts ms2533 passed. Production test entries ink.FzFN0P used
+the saved independent EUR recordings with unmodified inputs and separate
+device copies. All four native RGB555 streams match the pre-fix replays.
+Continue remains 1193/1195 pairs, final tournament 6188/8057, combat
+1850/1880 with first state gap at 6972. No visual improvement claimed
+on these routes. The colour fixes were observed in the focused tests.

@@ -86,9 +86,6 @@ main	0x0202111c	ScriptPlayer_Update	1	original	type	identifier
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
-main	0x02005240	Text_DrawOwn	2	parameters	storage	storage
-main	0x02005298	Text_DrawOwnWithDropShadow	1	original	other-error	other-error
-main	0x02005374	Text_DrawOwnWithOutline	1	original	other-error	other-error
 main	0x0202ce78	Text_DrawWithRuby	1	original	pointer-width	pointer-width
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x020092c8	func_020092c8	1	original	identifier	identifier
