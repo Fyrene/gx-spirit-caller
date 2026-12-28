@@ -190,3 +190,45 @@ static int scroll_bg(void) {
     }
     return 0;
 }
+
+/* EUR 0278dc, including the state kept across the descriptor reset. */
+static int setup_bg(void) {
+    const unsigned modes[]={0,1,2,3,5,6,7,8};
+    const unsigned slots[]={2,3,2,3,2,3,2,3};
+    const unsigned masks[]={16,32,64,96};
+    int runs=0;
+    for (int k=0;k<4;k++) {
+        memset(host_io+0x244,0,3);
+        GX_SetBankForBGExtPltt(masks[k]);
+        for (int l=0;l<8;l++) for (int f=0;f<16;f++)
+        for (int i=0;i<128;i++) {
+            PcScriptBg obj={.layer=l,.priority=3,.animate=1,.busy=1,.duration=54};
+            obj.state.values[i%32]=i+256;
+            unsigned offset=(unsigned)(i%15)*16384+192;
+            PcBgInput r={.size=i&3,.colors=(i>>2)&1,.offset=offset,.palette=i*32,
+                         .position={.x=(i-64)*16+3,.y=(63-i)*16+1,.z=83},.flags=f};
+            unsigned char *io=host_io+4096*(l>=4);
+            unsigned short old=0xffff,ctrl;
+            memcpy(io+8+2*(l%4),&old,2);
+            io[1]=0xf0;
+            CHECK(func_020278dc(&obj,&r)==1);
+            memcpy(&ctrl,io+8+2*(l%4),2);
+            unsigned bank=(f&2)?i%15:0;
+            unsigned slot=(l<2 && masks[k]==32)?(unsigned)l:slots[l];
+            unsigned ext=(l%4<2 && slot>=2)?8192:0;
+            CHECK(ctrl==64+16384*r.size+128*r.colors+512*(l%4)+4*(bank+1)+ext);
+            CHECK(io[1]==(0xf0|(1<<(l%4))));
+            CHECK(obj.layer==l && obj.active && obj.visible && obj.loaded && obj.motion.id==-1);
+            CHECK(!obj.busy && !obj.priority && !obj.animate && !obj.duration && !obj.palette);
+            CHECK(obj.state.values[i%32]==256+i && !memcmp(&obj.position,&r.position,sizeof r.position));
+            CHECK(obj.target.mode==modes[l] && obj.target.palette_slot==slot);
+            CHECK(obj.target.flag==(f&1) && obj.target.x==((i+64)%128) && obj.target.y==((191-i)%128));
+            CHECK(obj.target.a==((f&4)?-1:(int)(offset-bank*16384)));
+            CHECK(obj.target.b==((f&8)?-1:r.palette));
+            runs++;
+        }
+    }
+    memset(host_io+0x244,0,3);
+    printf("%d background initializations\n",runs);
+    return 0;
+}

@@ -16,7 +16,6 @@ typedef struct {
     PcBgInput input;
     const unsigned *record;
     PcRequestTarget target;
-    unsigned x, y;
     PcMotionVector position;
     PcMotionState motion;
     unsigned short *palette;

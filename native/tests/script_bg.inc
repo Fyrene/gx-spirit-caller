@@ -153,7 +153,7 @@ static int check_bg_input(void) {
         PcBgInput r = {
             .name = path, .colors = 1, .offset = 0x4060, .flags = 2, .position = {.x = -48, .y = 32}};
         CHECK(func_020278dc(o, &r) && o->busy && o->motion.id == -1);
-        CHECK(o->state.pc == script && o->state.values[4] == 71 && o->x == 125 && o->y == 2);
+        CHECK(o->state.pc == script && o->state.values[4] == 71 && o->target.x == 125 && o->target.y == 2);
         const Request *q = duel_pending(0);
         CHECK(q && q->arg == o && q->sub == &o->target && q->type == 1 &&
               !strcmp((char *)q->name, path));

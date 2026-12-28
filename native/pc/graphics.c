@@ -59,7 +59,7 @@ static int load_sprites(BackgroundLoad *b, const u8 *p, size_t size, PcSpriteVie
 
 /* Iterate the actual block count. Compact card thumbnails omit PALT
  * and retain the full file length in the header. */
-int pc_graphics_load(BackgroundLoad *b, PcSpriteView *view) {
+static int load_blocks(BackgroundLoad *b, PcSpriteView *view, int queued) {
     const u8 *file = b->file;
     size_t n = card_length(file);
     if (view)
@@ -84,7 +84,10 @@ int pc_graphics_load(BackgroundLoad *b, PcSpriteView *view) {
                 return 0;
             /* GraphicsLoad_LoadBackground checks these destinations independently.
              * PALT was already transferred even if both BGDT destinations are off. */
-            if ((b->map != -1 || b->tileOffset != -1) && !upload_text_bg(b))
+            if (queued) {
+                if (!upload_text_cells(b, NULL, 0, 1))
+                    return 0;
+            } else if ((b->map != -1 || b->tileOffset != -1) && !upload_text_bg(b))
                 return 0;
             break;
         case 0x444a424f:
@@ -96,13 +99,20 @@ int pc_graphics_load(BackgroundLoad *b, PcSpriteView *view) {
     }
     return 1;
 }
-int GraphicsLoad_Run(BackgroundLoad *load) {
-    if (!pc_graphics_load(load, NULL)) {
+int pc_graphics_load(BackgroundLoad *b, PcSpriteView *view) {
+    return load_blocks(b, view, 0);
+}
+static int run_load(BackgroundLoad *load, int queued) {
+    if (!load_blocks(load, NULL, queued)) {
         fprintf(stderr, "Unsupported graphics request layer=%u tile=%d palette=%d bytes=%zu\n",
                 load->layer, load->tileOffset, load->paletteOffset, card_length(load->file));
         abort();
     }
     return 0;
+}
+
+int GraphicsLoad_Run(BackgroundLoad *load) {
+    return run_load(load, 0);
 }
 
 void pc_upload_request(PcRequestTarget *target, void *file) {
@@ -114,6 +124,8 @@ void pc_upload_request(PcRequestTarget *target, void *file) {
     b.layer = target->mode;
     b.useExtendedPalette = target->flag;
     b.extendedSlot = target->palette_slot;
-    GraphicsLoad_Run(&b);
+    b.x = target->x;
+    b.y = target->y;
+    run_load(&b, 1);
     target->pad12 = b.unk12;
 }

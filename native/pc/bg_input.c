@@ -53,8 +53,8 @@ int func_020278dc(PcScriptBg *o, const PcBgInput *r) {
     }
     func_02028024(o);
     func_02027ee4(o);
-    o->x = (o->position.x >> 4) & 127;
-    o->y = (o->position.y >> 4) & 127;
+    o->target.x = (o->position.x >> 4) & 127;
+    o->target.y = (o->position.y >> 4) & 127;
     o->target.a = (r->flags & 4) ? -1 : (int)(r->offset - (bank << 14));
     o->target.b = (r->flags & 8) ? -1 : (short)r->palette;
     o->target.flag = r->flags & 1;

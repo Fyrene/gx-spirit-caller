@@ -1437,3 +1437,24 @@ storage only. No added row in the fixed 1627-function population.
   white, queue cancellation and repeated stop for all 747 BGDT files,
   including eleven full-width sheets with short palettes and data
   following them. 0278dc remains open for nonzero map origins.
+
+### Queued BG map origin
+
+- bg-origin: 020278dc kept x/y outside the target sent to LoadQueue_Run.
+  Store the two seven-bit fields on its native target. A queued BG uses
+  GraphicsLoad_Init's 32x32 dimensions. 0201ddac returns zero for that
+  shape. LoadBackground subtracts 32 once on each high axis. WriteMap
+  bypasses both coordinates for width 32, otherwise copies rows with
+  pitch 32. Keep software destinations and general rectangles separate.
+- review-backgrounds exercises staging and consumption through the queue
+  on both engines. Chosen origins (3,5) and (35,37), 706 EUR resources
+  fitting the test banks and two-byte cells. Narrow mismatches 382/382
+  to 0/382 on Linux and Wine, full 0/1030 unchanged, checking the first
+  8192 map bytes including untouched neighbors. Script pools add 65536
+  initializations across eight layers, four palette bank profiles, all
+  four flag bits, signed positions, preserved cursor and destination.
+- stage2217 passed, including progress and collection. res2216 covered
+  144 deck rows and 1586 activation/registration calls per target.
+  p2214/2215 traces and RGB unchanged from p2191/2192. Independent DS
+  captures still match 1193/1195 and 6188/8057 pairs, combat 1850/1880
+  with first mismatch 6972. No visual improvement claimed in those runs.

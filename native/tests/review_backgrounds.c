@@ -34,6 +34,41 @@ static int background_fade(const char *path, const unsigned char *src, int mode)
     return 0;
 }
 
+#include "bg_banks.h"
+static int tested[2],different[2];
+static int placement(const char *path,const unsigned char *f,int m,int mode) {
+    unsigned short w,h;
+    unsigned bytes;
+    memcpy(&w,f+m-12,2);
+    memcpy(&h,f+m-10,2);
+    memcpy(&bytes,f+m-4,4);
+    if (w>32 || h>32 || bytes>0x18000 || bytes%(32<<mode) || strlen(path)>=32) return 0;
+    int baseline=duel_live_bytes(0);
+    for (int sub=0;sub<2;sub++) {
+        unsigned char expected[8192];
+        memset(expected,0xa5,sizeof expected);
+        unsigned char *vram=pc_bg_base(sub);
+        memset(vram,0xa5,sizeof expected);
+        unsigned x=3+sub*32,y=5+sub*32;
+        for (int row=0;row<h;row++) {
+            int target=w==32?32*row:(row+5)*32+3;
+            memcpy(expected+2*target,f+m+2*w*row,w*2);
+        }
+        CHECK(Script_InitShared(1));
+        PcScriptBg obj={.layer=4*sub};
+        obj.state.values[31]=77;
+        PcBgInput r={.name=path,.colors=mode,.position={.x=x*16+3,.y=y*16+5}};
+        CHECK(func_020278dc(&obj,&r)==1 && obj.busy && obj.state.values[31]==77);
+        CHECK(obj.active && obj.visible && obj.loaded && obj.motion.id==-1);
+        CHECK(LoadQueue_Run(1)==1 && obj.busy && duel_pending(0)->data);
+        CHECK(LoadQueue_Run(2)==1 && !obj.busy && !duel_pending(0));
+        CHECK(duel_live_bytes(0)==baseline);
+        tested[w==32]++;
+        different[w==32]+=memcmp(expected,vram,sizeof expected)!=0;
+    }
+    return 0;
+}
+
 static int check_dma(void){
     unsigned dst[258],expected[258];
     for(int channel=0;channel<4;channel++)for(int async=0;async<2;async++)
@@ -80,12 +115,16 @@ int main(int argc,char **argv){
             int mode=f[m-20];
             CHECK((mode==0 || mode==1) && n>=p+(mode?512:32));
             CHECK(!background_fade(path,f+p,mode));
+            if (width==2) CHECK(!placement(path,f,m,mode));
             maps++;
             wide+=width==4;
         }
         count++;
     }
     printf("%d palettes, %d maps including %d wide, 2056 fills\n",count,maps,wide);
+    fprintf(stderr,"map origin mismatch: narrow %d/%d full %d/%d\n",
+            different[0],tested[0],different[1],tested[1]);
+    CHECK(tested[0]==382 && tested[1]==1030 && !different[0] && !different[1]);
     CHECK(count==1666 && maps==747 && wide==2);
     return 0;
 }

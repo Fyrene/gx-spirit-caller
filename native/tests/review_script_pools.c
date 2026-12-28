@@ -95,7 +95,7 @@ int main(int argc,char **argv) {
         for (int count=1;count<=16;count++) CHECK(!run(kind,count));
     puts("6 pools, 96 lifetimes, 816 slots released and reused");
     CHECK(!planes() && !requests_bg() && !release_visuals());
-    CHECK(!scroll_bg() && !fade_tests());
+    CHECK(!setup_bg() && !scroll_bg() && !fade_tests());
     puts("10240 plane changes, 655360 priorities, 256 requests, 768 teardowns");
     return 0;
 }

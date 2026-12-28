@@ -39,7 +39,7 @@ static int upload_palette_only(const BackgroundLoad *b) {
     return 1;
 }
 
-int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
+static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,int queued) {
     const u8 *p=b->file;
     size_t n=host_size(p);
     unsigned s=b->layer/5,l=b->layer%5;
@@ -69,7 +69,7 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
                                  !!(ctrl&BG_256_COLOURS)!=bg[8])) || !width || !height ||
         width>127 || height>127 || width*height*2!=word(bg+12) ||
         /* A tiles-only sheet need not fit a 32x32 screen. */
-        (b->map>=0 && (b->x+right-left>32*columns || b->y+bottom-top>32*rows)) ||
+        (!queued && b->map>=0 && (b->x+right-left>32*columns || b->y+bottom-top>32*rows)) ||
         b->tileOffset<0 || b->tileOffset%stride || bytes%stride ||
         b->paletteOffset< -1 || (b->useExtendedPalette && !bg[8])) return 0;
     size_t start=pos+28+((width*height*2+3)&~3u);
@@ -103,6 +103,17 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
 #endif
     /* GraphicsLoad_WriteMap retains a 32-cell pitch even for narrow sheets. */
     if (output && (b->map || b->x || b->y || 32*(bottom-top)!=cells)) return 0;
+    /* Script requests use the 32x32 default destination, no rectangle.
+     * GraphicsLoad_LoadBackground subtracts 32 once per axis. WriteMap
+     * ignores both coordinates for a complete 32-wide sheet and otherwise
+     * copies rows with a linear 32-cell pitch, even across a block edge. */
+    unsigned origin=0;
+    if (queued) {
+        if (output || b->map || b->useArea || b->width!=32 || b->height!=32) return 0;
+        if (width!=32)
+            origin=(b->x>=32?b->x-32:b->x)+32*(b->y>=32?b->y-32:b->y);
+        if (map+2*(origin+32*(height-1)+width)>addressSpace) return 0;
+    }
     if (b->map>=0) {
         unsigned bank=pal/(bg[8]?512:32);
         for (unsigned y=top;y<bottom;y++) {
@@ -117,6 +128,7 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
                 unsigned dx=b->x+x-left,dy=b->y+y-top;
                 unsigned block=(dy/32)*columns+dx/32;
                 unsigned dst=(block ? block*1024 : first/2)+(dy%32)*32+dx%32;
+                if (queued) dst=origin+y*32+x;
                 if (output) output[dst]=cell;
                 /* F+G cover only the first 32 KiB. Unmapped writes must
                  * neither wrap into the active screen nor alter textures. */
@@ -132,6 +144,10 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     }
     text_banks[s]|=1u<<l;
     return 1;
+}
+
+int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
+    return upload_text_cells(b,output,cells,0);
 }
 
 static int upload_text_bg(const BackgroundLoad *b) {

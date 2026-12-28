@@ -6,6 +6,7 @@ typedef struct {
     int a;
     short b, pad12;
     unsigned short mode:4, flag:1, palette_slot:3;
+    unsigned short x:7, y:7; /* queued BG origin in tiles */
 } PcRequestTarget;
 
 typedef struct {
