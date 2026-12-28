@@ -4898,3 +4898,23 @@ or a masked byte to 100. No other selected name is absent. The native
 preflight therefore cannot reject a live missing member on these inputs.
 This is a provider and initialization comparison. It does not resolve
 the whole command interpreter or infer DS continuation on invalid inputs.
+
+### Recipe pool reuse and shape rejection (02025f00 remains open)
+
+Run python3 tests/review_recipe_queue.py in native with WINCC. Extract the
+125 tile offsets and palette submission from the private solo scripts.
+Use the real 168-entry sprite pool, the 126 recipe parts, both single
+image submitters, release, shared request queue and reset. Substitute
+nonempty picture paths without reading files. Recreate each starting
+state independently before the EUR or PC shape submission.
+
+Both Linux and Win64/Wine have 126 pending after the first population
+and still 126 after release. Reserve the 36 popup objects to shift pool
+reuse and submit the same recipe destinations again without a drain.
+The ring reaches 143. EUR then returns one with bit 10 set, whereas PC
+hits the observed rejection without setting it. Inserting 02023188, as
+Ov006_UpdateRecipeCards does when a recipe exists, leaves 126 before
+the shape and both succeed with 127. This is a controlled schedule,
+not an observed menu transition. It rules out a bound based on distinct
+tile offsets or live sprite count alone. Closure requires a bound on
+the actual release, reset and drain order across menu transitions.
