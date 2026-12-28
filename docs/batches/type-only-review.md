@@ -3325,3 +3325,43 @@ on both ABIs. The guards prevent invalid reads. Unmapped VRAM bytes
 and the unused cache tag need not match EUR. This does not predict
 the discarded bytes, cover arbitrary substituted names or prove
 hardware pixels for layouts that would wrap an extra row onto the map.
+
+### Shop and credits draws
+
+From native/ with WINCC set, run python3 tests/review_draws.py. Each
+strict Linux and Win64/Wine build compared the production units to EUR.
+For Ov008_DealCards the EUR displacement is 0x34 times the row plus
+0x10 to the pack, with luck at 0x28. The byte view avoids a fictitious
+PackShop array. All 26 rows, four rarity selectors, 64 ownership masks,
+both opening modes and 256 luck bytes gave 3,407,872 matches per ABI.
+The controlled stream forces duplicate retries. Checks cover RNG calls,
+shared rarity, hand, full shop and opening page. Lists and ownership
+are fixtures, so this does not verify the catalog or RNG provider.
+
+Ov021_DealCards uses the pairs header (020c72f0 in duel_scripts.py)
+and native pointers for the six paths at stride 32. The original picker
+and shuffle ran with 5 or 1,100 distinct eligible cards, ten cursor
+positions, new and existing scripts, and 256 seeds. All 10,240 rounds
+per ABI matched complete game state, paths and ordered object, display
+and script calls. Script services are observers. Fewer than five distinct
+cards cannot complete the EUR picker. The native count guard and failed
+script startup remain outside the successful domain.
+
+### Title fade and whirl
+
+Run python3 tests/review_title_fade.py with WINCC. The complete title
+unit compiled strictly on both targets. For Ov018_FadeInTitle, EUR
+bit fields at offsets 0 and 4096 and native masks agreed over all pairs
+of five-bit plane selections, both music branches, 30 timer values and
+a fractional final frame. All 63,488 comparisons per ABI matched the
+title, both register banks, result and service trace.
+
+Ov018_AddWhirlSprites starts at the sub list base. The EUR capacity
+helper and native clamp agree through exhaustion. The reference uses
+multiplication for negative fixed-point values. All 132,612 calls per
+ABI matched the cursor, count, single tick and complete sprite list
+for offsets -256 through 0, 129 cursors and four cell sizes. Independent
+integer translation checks the production non-affine emitter. The first
+fixture conflicted with SDK prototypes, resolved with private observer
+names. Animation, bank lookup, display and sound are observed boundaries.
+No claim about resource decoding, rendered frames or audio.
