@@ -993,7 +993,7 @@ func_020285bc	main	src/main/func_020285bc.c	native/pc/script_sprite.c	other	poss
 func_020286a0	main	src/main/func_020285bc.c	native/pc/script_sprite.c	other	native-adapter	justified	script-pools
 func_02028790	main	src/main/func_020285bc.c	native/pc/script_sprite.c	other	control	justified	script-pools
 func_02028804	main	src/main/func_02028804.c	native/pc/script_sprite.c	other	layout-or-index	justified	script-pools
-func_0202884c	main	src/main/func_0202884c.c	native/pc/sprite_update.c	other	native-adapter	unproven	pending
+func_0202884c	main	src/main/func_0202884c.c	native/pc/sprite_update.c	other	native-adapter	justified	sprite-steps
 func_02029204	main	src/main/func_02029204.c	native/pc/sprite_draw.c	other	layout-or-index	justified	script-draw
 func_0202928c	main	src/main/func_0202928c.c	native/pc/sprite_image.c	other	possible-mmio	justified	single-image
 func_02029458	main	src/main/func_02029458.c	native/pc/script_sprite.c	other	native-adapter	justified	visual-script

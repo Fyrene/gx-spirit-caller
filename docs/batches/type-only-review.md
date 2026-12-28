@@ -4270,3 +4270,20 @@ both screens. Sort uses 128 colours followed by OBJD in a 512-byte copy.
 Raw owner bytes match. An initial raw-byte expectation for output was
 wrong because 02029f74 repacks RGB555 even at zero amount. Use that
 EUR body to compute all output bytes, retaining the raw owner check.
+
+
+### Live sprite updates
+
+Run review_sprite_steps.py from native with the EUR image and WINCC.
+Strict full units and 372 paired command boundaries on each Linux and
+Win64/Wine target for 0202884c. Map packed record pointers and paths to
+fixture references. Use the real shared interpreter, resource banks,
+queue, callbacks, palette fade and motion providers. Exercise 80..90,
+4e and 6b..6e, immediate and variable operands, two display engines,
+single and animated images, retained peer, replacement during pending
+upload, blocked fill, callback, immediate fade cancellation and release.
+Compare continuation and timer separately, registers, palette, owner
+bytes, frame indices, live storage, request path and callback, instance
+fields and final tile banks. Normalize allocated pointers and only
+alignment padding in the two input types and around the request target.
+The separate fade-path review covers the image sources in the pack.
