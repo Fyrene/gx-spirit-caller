@@ -4776,3 +4776,18 @@ PC preflights and returns before model decode. EUR requests model decode
 first. This is a demonstrated ordering difference for constructed inputs.
 02025fe4 remains pending without a presence invariant for live names, including
 borrowed archives. The failed-mount comparisons remain separate.
+
+### Reward close after line wrapping (open)
+
+From native run python3 tests/review_reward_close.py with WINCC. Linux and
+Win64/Wine each compare 59,904 fresh row cases across IDs 1..117, widths
+0..255 and both text completion responses. Use the actual wrapping decisions
+and append statements, then both active mode 11 close branches on shadow
+registers. Both release handles in order, clear the same state and produce
+identical display and blend bytes for all 256 initial byte values. 20,930
+single-row cases match. 38,974 have one additional EUR achievement request.
+Kind 1 forces a continuation even at width zero with complete text. The
+first append produces 1 then 0x8001, and the unsigned second argument after
+subtracting four is 32765. Neither setter is executed. These counts describe
+the response grid, not natural text frequencies. There is no equivalent
+in-range achievement index for those extra calls. 022a215c stays pending.
