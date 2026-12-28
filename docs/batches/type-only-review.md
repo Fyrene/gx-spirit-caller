@@ -4164,3 +4164,16 @@ and paired Linux and Win64/Wine results per target.
   32,258 differences confined to overlapping higher destinations.
   This models memory results, not instruction execution. No proof of
   non-overlap across all call sites. No excluded routes exercised.
+
+### Local reaction steps only
+
+Run review_local_response.py from native with WINCC. Strict full units
+and 533,964 matching steps for 022465d4 on each of Linux and Win64/Wine.
+Compare the EUR message assembly and mode-2 gate with pc_reaction_prompt,
+pc_offer_message and the native callback table. Labels are distinct
+synthetic strings. Compare calls, text, duel and queue on both sides,
+preferences 0..4 at +38, kinds 0..34, automatic and manual choices,
+availability filters, cancellation, reentry and responder exchange.
+The EUR side token is numeric and the queue views share native storage.
+Only steps 0,1,2,5,10,11,30,50 are exercised. Steps 20 and 21 are
+excluded from both fixtures. Keep the whole mixed function pending.
