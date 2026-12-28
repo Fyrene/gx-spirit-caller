@@ -7,7 +7,6 @@ main	0x020347b8	Link_IsConnected	1	original	prototype	prototype
 main	0x02034844	Link_IsHost	1	original	prototype	prototype
 main	0x020349ec	Link_Receive	2	parameters	prototype	prototype
 main	0x02034888	Link_Send	2	parameters	prototype	prototype
-main	0x02022ee4	LoadQueue_Run	1	original	type	identifier
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error

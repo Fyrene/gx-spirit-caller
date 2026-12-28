@@ -154,7 +154,7 @@ Link_IsConnected	main	src/main/Link_IsConnected.c	native/pc/offline_link.c	other
 Link_IsHost	main	src/main/Link_IsHost.c	native/pc/offline_link.c	other	guard	unproven	pending
 Link_Receive	main	src/main/Link_Receive.c	native/pc/offline_link.c	other	guard	unproven	pending
 Link_Send	main	src/main/Link_Send.c	native/pc/offline_link.c	other	guard	unproven	pending
-LoadQueue_Run	main	src/main/LoadQueue_Run.c	native/pc/script_shared.c	other	native-adapter	unproven	pending
+LoadQueue_Run	main	src/main/LoadQueue_Run.c	native/pc/script_shared.c	other	native-adapter	justified	staged-queue
 MI_DmaFill32	main	src/main/MI_DmaFill32.legacy.c	native/duel_gx_io.c	other	possible-mmio	justified	bg-blocks
 MI_DmaFill32Async	main	src/main/MI_DmaFill32Async.legacy.c	native/duel_gx_io.c	other	possible-mmio	justified	bg-blocks
 MI_SendGXCommand	main	src/main/itcm/MI_SendGXCommand.legacy.c	native/pc/model_lists.c	other	possible-mmio	restored	geometry-lists

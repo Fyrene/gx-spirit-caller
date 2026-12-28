@@ -4334,3 +4334,18 @@ isolated bodies. All counts below are per target.
   different continuations for 42. For 60 all 1,024 failed replacements
   advance three words on EUR and stop on PC. These are injected provider
   failures, not evidence that shipped archives fail to mount.
+
+
+### Staged graphics requests
+
+Run review_staged_queue.py from native with WINCC. Strict full units
+and 460,512 paired LoadQueue_Run calls on each of Linux and Win64/Wine.
+All 144 ring positions, three modes, empty reads, staged consumption
+including a second mode 1, all path families, replacement, cancellation
+and a callback that enqueues and stages a request before the outer
+cursor advances. Include three complete laps with reused slots.
+Compare return, queue, destination metadata and ordered read, upload,
+free and callback traces. Represent the EUR transient destination
+pointer separately so the upload consumes exactly the handle staged
+earlier. Native keeps it in the request. Resource readers and hardware
+uploads are observed at their call boundaries, not certified here.
