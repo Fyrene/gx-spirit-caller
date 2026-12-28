@@ -584,3 +584,10 @@ review-gx: $(OUT)/host/review-gx $(OUT)/win64/review-gx.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-gx.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-gx
+$(eval $(call review_trace,lessons))
+.PHONY: review-lessons
+review-lessons: $(OUT)/host/review-lessons $(OUT)/win64/review-lessons.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" >"$(abspath $<.trace)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-lessons.exe)" "Z:$(abspath $(ROM))" >"$(abspath $(OUT)/win64/review-lessons.trace)"
+	python3 -B tests/review_lessons.py "$(ROM)" $<.trace $(OUT)/win64/review-lessons.trace
+review-tests: review-lessons
