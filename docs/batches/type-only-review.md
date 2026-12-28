@@ -4391,3 +4391,26 @@ zero edge eax is zero, on the other edge GetPathTime overwrites edi before
 the join. The same 32-bit add feeds Time_GetPartOfDay. No claim of byte
 identity for that caller. story_check, resource_eur and progress_records
 compile with strict warnings on both targets.
+
+### Local chain records (two open)
+
+Run tests/review_rope.py and tests/review_equip_chain.py from native with
+WINCC. Both passed on Linux and Win64/Wine.
+
+* Rope of Life uses the actual EUR list callback with synthetic event and
+  grave stores, successful eligibility predicates, and one discard per
+  resumption. Both sides, hand sizes 0..8, generated counts 0..32. The 162
+  in-capacity sequences agree. In 432 sequences the ninth entry reaches
+  pc_bad_target after 16 lookups. The widened reference backing records a
+  write beyond the 24-byte trigger without overrunning the test buffer.
+  The list predicate alone cannot establish the required bound. Simultaneous
+  production of nine eligible events in a legal duel remains unproved.
+* Collected Power compares both records and ordered calls through 80,
+  repeated 7f retargeting and 7e destruction, both turn orders, all 1024
+  acceptance masks, four combinations of equip flags, all ten previous
+  locations and no predecessor, blocked, lost and live targets. 264198
+  completions match. In 6138 synthetic inputs the reference reaches the
+  missing dereference and the port calls pc_missing_link. Stop before the
+  reference access. Use adjacent mask storage and a full-width destroy
+  argument. These stops are not completed comparisons. The legal producer
+  invariant connecting equip flags and a previous chain record is missing.
