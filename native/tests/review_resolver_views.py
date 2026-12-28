@@ -4,6 +4,8 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'ReturnOfTheDoomed': '1ac909bfc58d57785ccabe9fc22eec7b926933bbc8caaf6001502dd2ed1f3fe2',
+    'HumanWaveTactics': 'f981f551d00e619d3b14ababbcd5862dcb218fcdf67617c9eb7a18e264a7bb14',
     'AncientGearExplosive': 'bae847e0c07d8053c7f3a88217cfdf1b751b36a5e470b7cf428b527b58f7b71c',
     'ClayCharge': 'f82dc86d52e8d4c5d0465d24511e97fa60ddcefc3abd7452f5687a307be304b7',
     'Conscription': '145903972cd62d2c1baa455b2ea335e1537095051b2009f8b27c16764d0ab9a3',
@@ -15,7 +17,17 @@ EUR = {
 }
 BASE = 'data_ov002_022cf16c'
 SELF = 'struct Ov002Self *'
+SIDE = '(unsigned int)(*(unsigned short *)((char *)arg0 + 2) << 0x1F) >> 0x1F'
+ID = '*(unsigned short *)((char *)arg0 + 0)'
 RULES = {
+    'HumanWaveTactics': ('reply', ('S021ff3bc *','int'), [
+        ('n = (int)func_ov002_021b004c(', 'entry = func_ov002_021b004c('),
+        ('func_ov002_0227adb8(p->bit0, (void *)n,', 'func_ov002_0227adb8(p->bit0, entry,')]),
+    'ReturnOfTheDoomed': ('trigger', 'PcTrigger *', [
+        ('*(int *)(data_ov002_022d016c + 0xCF8)',BASE+'.phase'),
+        ('((unsigned int)(*(unsigned short *)((char *)arg0 + 4) << 0x1D) >> 0x1F) != 0','arg0->flag2'),
+        ('*(int *)(data_ov002_022ce288 + 0x5A8)','data_ov002_022ce288.result'),
+        (SIDE,'arg0->side'),(ID,'arg0->id')]),
     'AncientGearExplosive': ('base', 'Card *', [
         ('unsigned base;', 'char *base;'),
         ('func_ov002_0225764c((int)self,', 'func_ov002_0225764c(self,'),
@@ -66,7 +78,10 @@ def candidate(name, body, params, legacy):
     if key=='InstantFusion':
         check_chain()
     label, owner, edits = RULES[key]
-    if not params or [t for t,_ in params] != [owner] or any(body.count(old)!=1 for old,_ in edits):
+    expected = owner if isinstance(owner,tuple) else (owner,)
+    counts = {SIDE:5,ID:3} if key=='ReturnOfTheDoomed' else {}
+    if not params or tuple(t for t,_ in params)!=expected or any(
+            body.count(old)!=counts.get(old,1) for old,_ in edits):
         return body, 'original'
     for old,new in edits:
         body = body.replace(old,new)
@@ -88,8 +103,8 @@ if __name__ == '__main__':
     for key,(label, owner, edits) in RULES.items():
         name = 'Ov002_Resolve'+key
         source = Path('../src/overlay002', name+'.c').read_text()
-        params = [(owner,'x')]
-        body = ' '.join(old for old,_ in edits)
+        params = [(t,'x') for t in (owner if isinstance(owner,tuple) else (owner,))]
+        body = ' '.join([old for old,_ in edits]+([SIDE]*4+[ID]*2 if key=='ReturnOfTheDoomed' else []))
         assert candidate(name,body,params,source)[1]=='resolver-view-'+label
         for bad in [body+body,body[1:]]:
             assert candidate(name,bad,params,source)[1]=='original'

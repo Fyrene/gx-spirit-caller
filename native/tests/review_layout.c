@@ -68,6 +68,15 @@ static int triggers(void) {
 }
 
 static int duel_layout(void) {
+    _Static_assert(offsetof(Ov002Duel,phase)==0x022d016c-0x022cf16c+0xcf8 &&
+                   sizeof(((Ov002Duel*)0)->phase)==4, "EUR phase word");
+    _Static_assert(sizeof(Ov002CardWord)==4, "selected reply stride");
+    for(unsigned i=0;i<65536;i++) {
+        unsigned short words[3]={(unsigned short)~i,i,i};
+        PcTrigger t={0};
+        memcpy(&t, words, sizeof words);
+        CHECK(t.id==words[0] && t.side==(i&1) && t.flag2==((i>>2)&1));
+    }
     Ov002Duel d={0};
     unsigned char bytes[0x1dc0]={0};
     for (unsigned side=0;side<2;side++) {

@@ -353,7 +353,7 @@ Ov002_ResolveGilasaurus	overlay002	src/overlay002/Ov002_ResolveGilasaurus.c	nati
 Ov002_ResolveGrandConvergence	overlay002	src/overlay002/Ov002_ResolveGrandConvergence.c	native/pc/links/destroy.c	other	layout-or-index	justified	filters
 Ov002_ResolveGraverobber	overlay002	src/overlay002/Ov002_ResolveGraverobber.c	native/pc/resolve/Ov002_ResolveGraverobber.c	unproven	layout-or-index	justified	machine
 Ov002_ResolveHelpoemer	overlay002	src/overlay002/Ov002_ResolveHelpoemer.c	native/pc/resolve/Ov002_ResolveHelpoemer.c	other	layout-or-index	justified	machine
-Ov002_ResolveHumanWaveTactics	overlay002	src/overlay002/Ov002_ResolveHumanWaveTactics.c	native/pc/resolve/Ov002_ResolveHumanWaveTactics.c	unproven	layout-or-index	unproven	pending
+Ov002_ResolveHumanWaveTactics	overlay002	src/overlay002/Ov002_ResolveHumanWaveTactics.c	native/pc/resolve/Ov002_ResolveHumanWaveTactics.c	unproven	layout-or-index	justified	machine
 Ov002_ResolveInstantFusion	overlay002	src/overlay002/Ov002_ResolveInstantFusion.c	native/pc/resolve/Ov002_ResolveInstantFusion.c	other	layout-or-index	justified	machine
 Ov002_ResolveJudgmentOfAnubis	overlay002	src/overlay002/Ov002_ResolveJudgmentOfAnubis.c	native/pc/resolve/Ov002_ResolveJudgmentOfAnubis.c	other	layout-or-index	justified	machine
 Ov002_ResolveLastWill	overlay002	src/overlay002/Ov002_ResolveLastWill.c	native/pc/resolve/Ov002_ResolveLastWill.c	other	layout-or-index	justified	last-will
@@ -370,7 +370,7 @@ Ov002_ResolveOrdealOfATraveler	overlay002	src/overlay002/Ov002_ResolveOrdealOfAT
 Ov002_ResolveOverDestiny	overlay002	src/overlay002/Ov002_ResolveOverDestiny.c	native/pc/resolve/Ov002_ResolveOverDestiny.c	other	layout-or-index	justified	machine
 Ov002_ResolvePainfulChoice	overlay002	src/overlay002/Ov002_ResolvePainfulChoice.c	native/pc/resolve/Ov002_ResolvePainfulChoice.c	other	native-adapter	justified	machine
 Ov002_ResolveReasoning	overlay002	src/overlay002/Ov002_ResolveReasoning.c	native/pc/resolve/Ov002_ResolveReasoning.c	other	native-adapter	justified	machine
-Ov002_ResolveReturnOfTheDoomed	overlay002	src/overlay002/Ov002_ResolveReturnOfTheDoomed.c	native/pc/resolve/Ov002_ResolveReturnOfTheDoomed.c	other	layout-or-index	unproven	pending
+Ov002_ResolveReturnOfTheDoomed	overlay002	src/overlay002/Ov002_ResolveReturnOfTheDoomed.c	native/pc/resolve/Ov002_ResolveReturnOfTheDoomed.c	other	layout-or-index	justified	machine
 Ov002_ResolveRiryoku	overlay002	src/overlay002/Ov002_ResolveRiryoku.c	native/pc/resolve/Ov002_ResolveRiryoku.c	unproven	layout-or-index	justified	machine
 Ov002_ResolveRollOut	overlay002	src/overlay002/Ov002_ResolveRollOut.c	native/pc/resolve/Ov002_ResolveRollOut.c	other	native-adapter	justified	machine
 Ov002_ResolveRouletteBarrel	overlay002	src/overlay002/Ov002_ResolveRouletteBarrel.c	native/pc/resolve/Ov002_ResolveRouletteBarrel.c	other	layout-or-index	justified	machine
