@@ -107,6 +107,7 @@ static int tune_records(const CardStore *s,int lang){
     return 0;
 }
 
+#include "review_deck_dialogs.inc"
 static int stores(const char *oracle) {
     unsigned char reference[0xca88];
     FILE *f=fopen(oracle,"rb");
@@ -143,6 +144,7 @@ static int stores(const char *oracle) {
         }
         if (i==1) {
             CHECK(!tune_records(s,lang));
+            CHECK(!solo_dialogs(lang));
             const char *label=GameText_Get(1158);
             CHECK(label && !strchr(label,'%') && !strcmp(label,s->deck.name));
             CHECK(s->amounts[LIST_DECK]==43 && s->amounts[LIST_TRUNK]==85);
@@ -164,6 +166,7 @@ static int stores(const char *oracle) {
 }
 int main(int argc,char **argv) {
     CHECK(argc==4 && card_open_eur(argv[1]) && pc_backup_open_readonly(argv[2]));
+    CHECK(duel_script_data_load("pc-scripts.bin"));
     CHECK(Save_CheckBackup() && Save_Read() && !tables() && !stores(argv[3]));
     CHECK(pc_backup_close());
     puts("3 independent card/pack/image owners, 9 loads and 25 read-only store cycles OK");

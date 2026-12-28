@@ -2485,3 +2485,27 @@ and has no percent directive. All copies from the first record match deck,
 side and fusion lists, and the second matches the trunk by ID and multiplicity.
 The backup is unchanged. The native early exits cover missing tables, bad labels
 and load failures outside these EUR inputs.
+
+### Solo list names and dialog arguments
+
+Run python3 -B tests/review_deck_dialogs.py and review-store-owners as above.
+The source check restricts all three bodies to the reviewed differences.
+Only the unused outer j is removed. ARM 02094688 copies the specified bytes,
+masking adjacent bytes on unaligned ends. Each of four sites reads card data
+into a disjoint 36-byte stack buffer. The fixed prefix lengths leave three bytes
+for dots and NUL. For EUR languages 1–5, 3040 IDs at widths 156/180/192 gave
+45600 width checks per ABI with 2259 truncations. Every shortened prefix was
+0..33 bytes and fit, including the related-list width of 192. The native
+width call retains the full pointer. This checks the copy domain separately
+from drawing every list row.
+
+ms2512 ran the real open, draw and close path for 24 solo layouts in five
+languages per ABI. Compare the records at overlay 6 address 021cee4e,
+argument identity, dimensions and live script root 91 (020fbd50, see
+review-headers). Initialization requires the private pc-scripts.bin.
+Only card formats had a directive, one %s. Even the longest name in each
+language (45/49/52/53/48 bytes) fits the 256-byte formatted result. The
+other labels contain no directive. Host-sized recipe references are stored
+separately, never inferred from card IDs. This conclusion is scoped to solo.
+No runtime claim for send/receive, trade or time-out layouts, Japanese text
+or final screen parity.
