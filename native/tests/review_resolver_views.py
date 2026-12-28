@@ -4,6 +4,7 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_02247b6c': 'e525c2f039ce94f1089e184f56a8933eb828c5486ce94053c3454ea15dac7fef',
     'func_ov002_0226c708': 'b3b67f55298c72b5ebf78859f5f4a313738b739ce97136e46c3607c3b89f68a9',
     'func_ov002_0226c368': '1c2083b4cde03669be03ee89b2d28904ff2a6fefd4f742630a4066f6dfb9487f',
     'func_ov002_02275c28': 'a1636662c5367a6761c7282b024bfbc126f4a94b1f5d11bef084d069007984d0',
@@ -154,6 +155,10 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_02247b6c': ('ritual-trigger', 'struct PcTrigger *', [
+        ('Card *slots;', 'Request *self = (void *)trigger; Card *slots;'),
+        reference('func_ov002_022476e8'), reference('func_ov002_022477a0'),
+        ('func_ov002_021dec10((int)self, bits)', 'func_ov002_021dec10(trigger, bits)')]),
     'func_ov002_0226c708': ('hand-slot-filter', ('int','int','int'), [
         ('data_ov002_022d016c.cur', BASE+'.requestPlayer'),
         ('side = (a & 1) * 0x868;', 'side = a & 1;'),
@@ -702,7 +707,8 @@ if __name__ == '__main__':
     assert RULES.keys()==EUR.keys()
     for key,(label, owner, edits) in RULES.items():
         name = full_name(key)
-        source = Path('../src/overlay002', name+'.c').read_text()
+        unit = 'func_ov002_02246e5c' if name=='func_ov002_02247b6c' else name
+        source = Path('../src/overlay002', unit+'.c').read_text()
         params = [(t,'x') for t in (owner if isinstance(owner,tuple) else (owner,))]
         counts = COUNTS.get(key,{})
         assert counts.keys() <= {old for old,_ in edits}

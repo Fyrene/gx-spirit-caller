@@ -1,4 +1,5 @@
 #include "trigger_actions.h"
+#include "ritual.h"
 
 int Ov002_ReturnSlotToHand(PcTrigger *self, int player, int slot) {
     u32 mask = 1u << (slot + player * 16);

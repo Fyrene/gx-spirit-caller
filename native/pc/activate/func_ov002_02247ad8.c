@@ -110,7 +110,7 @@ extern int Ov002_GetSlotLevel(int player, int slot);
 extern int Ov002_CanSpecialSummon(int a);
 extern int func_ov002_021ca3f0(int arg0, int arg1);
 extern void Ov002_TributeHandCard(int player, int index, int flag);
-extern int func_ov002_021dec10(Request *a, int b);
+#include "links/ritual.h"
 extern void Ov002_QueueDeckShuffle(int arg0);
 extern void func_ov002_02259324(int arg0);
 extern int Ov002_IsTargetPicked(void);
@@ -118,7 +118,6 @@ extern void func_ov002_0227adb8(int side, void *p, int c, int d);
 typedef int (*TargetFilter)(int, int, int);
 extern void Ov002_AiPickTarget(int player, int kind, TargetFilter callback);
 extern int pc_request_reference(TargetFilter);
-struct PcTrigger;
 extern struct PcTrigger *pc_list_owner(void);
 #include <stddef.h>
 _Static_assert(sizeof(Player) == 0x868 && sizeof(Entry) == 20, "duel player");
@@ -398,7 +397,8 @@ int func_ov002_02247ad8(Request *arg0) {
     return 0;
 }
 
-int func_ov002_02247b6c(Request *self) {
+int func_ov002_02247b6c(struct PcTrigger *trigger) {
+    Request *self = (void *)trigger;
     Card *slots;
     unsigned int n;
     int id;
@@ -509,7 +509,7 @@ int func_ov002_02247b6c(Request *self) {
             if ((u32)i <= 0xa) bits |= 1 << (i + ((unsigned char)result << 4));
             else Ov002_TributeHandCard((unsigned char)result, (u16)((u32)result >> 16), 1);
         }
-        func_ov002_021dec10(self, bits);
+        func_ov002_021dec10(trigger, bits);
         return 0x63;
     case 0x63:
         i = Ov002_FindInHandById(self->side, data_ov002_022cacc0[self->index].id);

@@ -165,3 +165,35 @@ static int filtered_tributes(void){
     puts("20 filter entries and cancellations, 176 slot gates, 30 tribute requests");
     return 0;
 }
+
+#include "links/ritual.h"
+static int ritual_field(void){
+    LegacyEvents *e=&data_ov002_022ce288;
+    Ov002Duel *d=&data_ov002_022cf16c;
+    PcCommandQueue *q=&data_ov002_022ce950;
+    for(int p=0;p<2;p++) for(int i=0;i<5;i++){
+        *e=(LegacyEvents){.result=0x64,.list_start=127};
+        *d=(Ov002Duel){.turnPlayer=p};
+        *q=(PcCommandQueue){0};
+        PcTrigger t={.id=0x1245,.side=p,.slot=6,.ritual_index=1,.ritual_count=1};
+        Ov002Slot *r=&d->players[p].slots[i];
+        r->card=(Ov002CardWord){.id=4007,.player=p,.index=2};
+        r->active=1;
+        d->records[4+p].id=4007;
+        e->list_ring[127]=4+p;
+        CHECK(pc_resolve_effect(&t,NULL)==0x63);
+        int found=0;
+        for(unsigned j=0;j<q->count;j++){
+            PcCommand c=q->entries[j];
+            if(c.number!=(0x46|(p<<15))) continue;
+            CHECK(c.kind==i && c.id==14 && c.flags==4+p);
+            found++;
+        }
+        CHECK(found==1 && t.ritual_index==1 && t.ritual_count==1);
+    }
+    *e=(LegacyEvents){0};
+    *d=(Ov002Duel){0};
+    *q=(PcCommandQueue){0};
+    puts("10 ritual field offerings through the resolver");
+    return 0;
+}

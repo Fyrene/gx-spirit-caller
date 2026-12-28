@@ -643,8 +643,8 @@ int main(int argc,char **argv) {
     for (int lang=1;lang<=5;lang++) {
         gSave.language=lang;
         CardData_Load(lang);
-        if (lang==1) CHECK(!menu_rows() && !hand_requests() && !filtered_tributes());
-        if(lang==1) puts("20 packed kind-10 replies");
+        if (lang==1) CHECK(!menu_rows() && !hand_requests() && !filtered_tributes() && !ritual_field());
+        if(lang==1) puts("20 packed kind-10 replies and ritual queue checks");
         CHECK(!filtered_requests(4000+(int)(duel_block_length(cards.indices)/2)));
         char out[256],ref[768],second[256];
         for (int id=4000;id<4000+(int)(duel_block_length(cards.indices)/2);id++) {

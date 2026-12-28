@@ -203,7 +203,6 @@ overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
 overlay002	0x02244554	func_ov002_02244554	1	original	member	member
 overlay002	0x022465d4	func_ov002_022465d4	1	original	member	member
 overlay002	0x02246a50	func_ov002_02246a50	16	name-format	conversion	conversion
-overlay002	0x02247b6c	func_ov002_02247b6c	16	filter-id	pointer-width	pointer-width
 overlay002	0x02253390	func_ov002_02253390	2	unused	other-error	target-or-count
 overlay002	0x02253bec	func_ov002_02253bec	17	eur-arena	member	member
 overlay002	0x02253d2c	func_ov002_02253d2c	17	eur-arena	pointer-width	pointer-width

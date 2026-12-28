@@ -2372,3 +2372,22 @@ picked copy still comes from Ov002_GetCardCopyAt. On both targets,
 test all ten keys and both sides, cancel, restart, pack selected slot
 four with copy 510/511, then finish. Synthetic replies exercise packing,
 not legality of that slot for every filter. No network coverage.
+
+### Ritual activation and field costs (obj2501)
+
+02247b6c used to declare 021dec10 with a private Request pointer,
+while its implementation expects the full trigger. Declare both once
+in links/ritual.h. The dispatcher passes its original PcTrigger and
+the resolver uses Request only as a local view at 0/2/4/8/10/12.
+The move provider takes the complete trigger, including slot and flags.
+Preserve the two typed references to 022476e8 and 022477a0, checked
+by review-bindings and owner filter tests. The original source unit
+is 02246e5c, not a file named after the entry.
+
+98 pairs match both targets in 12.8 s with 392 negative controls.
+test-eur and test-eur-windows include the fixed ritual from hand.
+review-providers exercises 1245 step 64 hex at ring index 127 with
+each of five field slots on each side. The first test incorrectly
+expected regular departure 40. EUR 021dec10 supplies flag 1000 hex,
+which selects command 46. Verify side, slot, kind 14 and copy 4/5.
+No change to payment or selection rules.

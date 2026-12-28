@@ -1258,7 +1258,7 @@ overlay002	0x022465d4	func_ov002_022465d4	compile/compile	original
 overlay002	0x02246a50	func_ov002_02246a50	compile/compile	original
 overlay002	0x022476e8	func_ov002_022476e8	compile/compile	original
 overlay002	0x022477a0	func_ov002_022477a0	compile/compile	original
-overlay002	0x02247b6c	func_ov002_02247b6c	compile/compile	original
+overlay002	0x02247b6c	func_ov002_02247b6c	equal/equal	resolver-view-ritual-trigger
 overlay002	0x02249090	func_ov002_02249090	compile/relocations	unused
 overlay002	0x0224a3d0	func_ov002_0224a3d0	compile/relocations	original
 overlay002	0x0224b49c	func_ov002_0224b49c	compile/relocations	unused
