@@ -5819,3 +5819,18 @@ and step 10 emits nothing. In 900 attacker substitutions at substates
 Linux, Win64/Wine and the instrumented Linux fixture pass. Presentation,
 the producer of 1f and arbitrary intervening card activations are not
 covered here. Keep the pending verdict.
+
+### Step 9 resume from 1370
+
+Start at step 6 substate 3 with the revealed defender. Check tag 20
+(decimal), primary identity and promotion. Enter single-link resolution
+directly and run through step 6 of the resolver. With one free spell
+zone, verify 3d, 42, 36 and 1f (hex) in order, the moved card and the
+kind 10 link on the attacker. With all five occupied, verify 31 and
+1f and the defender in its owner's grave. Execute the resume and check
+that step 10 emits no battle destruction even in the full-zone case.
+
+Linux, Win64/Wine and the instrumented Linux fixture pass 1500 moves
+and 300 destructions. The fixture skips presentation, intervening chain
+offers and post-effect cleanup. This covers both outcomes of the 1f
+producer but leaves the general Rope of Life bound open.

@@ -204,6 +204,70 @@ static void activate(int owner,int hand,int mask){
     }
     assert(t->target_base==n && own->graveCount==6*n+hand);
 }
+extern void Ov002_CommandDestroyCard(void);
+extern void Ov002_CommandMoveSlot(void),Ov002_CommandLinkSlots(void);
+static void resume(int p,int a,int b,int z){
+    int q=1-p;
+    setup(p,q,a,b,0,2);
+    Ov002Slot *s=&D.players[q].slots[b];
+    s->card.id=D.records[6+q].id=0x1370;
+    s->value=1;
+    for(int k=5;k<10;k++)if(k!=z)D.players[q].slots[k].card.id=0x148d;
+    /* Resume after the defender was revealed. */
+    G.unk24=0x1370;
+    D.battleStep=6;
+    D.battleStepState=3;
+    assert(!phase() && E.primary_count==1 && !Q.count);
+    PcTrigger *t=E.entries;
+    assert(t->id==0x1370 && t->side==q && t->slot==b && t->kind==20 && t->index==6+q);
+    assert(R.running && R.count==1 && R.kind[0]==20);
+    assert(func_ov002_021e73a4() && E.secondary_count==1 && E.entries[32].id==0x1370);
+    /* Enter one-link resolution directly after promotion. */
+    PcChain chain={0};
+    assert(pc_resolve_chain(&E,&chain) && E.resolution_step==2);
+    for(int k=0;k<8 && E.resolution_step<6;k++)assert(pc_resolve_chain(&E,&chain));
+    assert(E.resolution_step==6 && !Q.count);
+    assert(pc_resolve_chain(&E,&chain) && E.resolution_step==7);
+    if(z<5){ /* No free spell zone. */
+        assert(Q.count==2);
+        Q.current=Q.entries[0];
+        assert(Q.current.number==((q<<15)|0x31) && Q.current.kind==b &&
+               Q.current.id==14 && Q.current.flags==6+q);
+        Q.next=2;
+        Ov002_CommandDestroyCard();
+        assert(!s->card.id && D.players[q].graveCount==1 && D.players[q].grave[0].id==0x1370);
+        Q.current=Q.entries[1];
+    }else{
+        assert(Q.count==4);
+        int dst=q|(z<<8);
+        Q.current=Q.entries[0];
+        assert(Q.current.number==((q<<15)|0x3d) && Q.current.kind==(q|(b<<8)) && Q.current.id==dst);
+        Q.next=1;
+        Ov002_CommandMoveSlot();
+        assert(!s->card.id && D.players[q].slots[z].card.id==0x1370);
+        Q.current=Q.entries[1];
+        assert(Q.current.number==((q<<15)|0x42) && Q.current.kind==dst &&
+               Q.current.id==(p|(a<<8)) && Q.current.flags==10);
+        Q.next=1;
+        Ov002_CommandLinkSlots();
+        unsigned node=D.players[p].slots[a].chain;
+        assert(node && D.nodes[node].kind==10 && D.nodes[node].pair==dst);
+        Q.current=Q.entries[2];
+        assert(Q.current.number==((q<<15)|0x36) && Q.current.kind==(z|0x2100) && Q.current.id==0x1370);
+        Ov002_CommandAddSlotEffect();
+        Q.current=Q.entries[3];
+    }
+    assert(Q.current.number==0x1f);
+    Q.count=0;
+    Ov002_CommandResumeBattleAtStepNine();
+    assert(D.battleStep==9 && !D.battleStepState);
+    assert(!G.sides[0].destroy && !G.sides[1].destroy);
+    unsigned before=R.count;
+    for(int k=0;k<5;k++)assert(!phase());
+    assert(!Q.count && D.battleStep==10 && D.battleStepState==3);
+    for(unsigned k=0;k<R.count;k++)assert(R.kind[k]!=0x16);
+    assert(R.count<=before);
+}
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
     static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
@@ -217,6 +281,10 @@ int main(int argc,char **argv){
     }
     for(int route=0;route<3;route++)for(int p=0;p<2;p++)
     for(int a=0;a<5;a++)for(int b=0;b<5;b++)for(int outer=0;outer<2;outer++){
+        for(int z=4;z<10;z++){
+            init(route,p,outer);
+            resume(p,a,b,z);
+        }
         for(int n=0;n<=32;n++){
             init(route,p,outer);
             R.count=n;
