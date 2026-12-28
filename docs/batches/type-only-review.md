@@ -4742,3 +4742,21 @@ scroll before final screen publication. No overlay 11 affine read consumes
 the earlier words. Unknown off-array pivots are treated as arbitrary hidden
 words, never indexed. The pivot cancels at identity. This justifies the
 skipped writes by layer visibility, without asserting equal hidden registers.
+
+### Filtered copy drag (open)
+
+Run python3 tests/review_copy_drag.py ../../../orig/baserom_eur.nds from
+native with WINCC. Linux and Win64/Wine each produced 128 matching unfiltered
+controls and 128 negative-index requests on EUR alone. The fixture uses 32
+actual spells, deck and side destinations in edit and tune, one copy in
+each of trunk and destination. The production frame filter (traps only),
+RebuildList, SelectIndex and UpdateListView leave zero visible trunk cards.
+GetCardAmount still sees the underlying copy. The actual hit test accepts
+(40,175) as TOUCH_COPY and (100,80) as TOUCH_LIST. UpdateListInput's
+corresponding assignments set dragFrom and request.b to trunk. With a valid
+destination cursor, the second GetSelectedIndex now returns -1. EUR calls
+GetShownAmount on the displayed list with that index, whereas PC returns
+before the call. The observer stops before the invalid read. Movement itself
+is a recorded call. This establishes the discrepancy for constructed stores
+through real hit tests, not whether every page navigation preserves that
+store. Ov006_MoveSelectedCard remains pending.
