@@ -3675,3 +3675,30 @@ EUR image and WINCC. Strict full units and paired GCC and Win64/Wine runs.
   at 021b68ec and 021b6ac4. Compare stack and dispatch on 112132 pairs
   per target including wait, repeat and signed results. Handlers are
   observers. This checks dispatch only.
+
+
+### Creation and two open solo UI comparisons
+
+Run review_solo_ui.py from native with the EUR image and WINCC. Strict full
+units and paired GCC and Win64/Wine runs, assertions enabled on both.
+
+* Ov014_InitPlayer matches on 200 fresh and resumed pairs with all ten
+  face and hair choices. Check the sixteen linked paths against overlay
+  14 and all expansions against PATH_SIZE. Use %s for the eight fixed
+  strings only after excluding format characters. Compare player storage,
+  palette reset, four ordered sets, destination identities, offsets, path
+  bytes and callback installation. Observe loads synchronously.
+* Ov006_MoveSelectedCard remains open. 518400 pairs match for edit,
+  tune and side exchange with aligned selections, including empty lists,
+  capacity and three-copy limits. Independent cursors matter for related
+  popup and copy drag sources (UpdateListInput). For a selected related
+  card with empty deck source, EUR requests amount at index -1 while PC
+  stops. Intercept before dereference. Need a caller invariant ruling out
+  stale or filtered source selections in those paths.
+* Ov011_UpdateMap remains open. Sweep steps 0..22, two phases, two views,
+  highlight 0..5, timers 0..512 and two returns with frozen observers.
+  All other calls and flags agree. Zoom matches on 281124 pairs. PC omits
+  283176 area calls and 2052 island calls during unhighlighted zoom out.
+  Counts include synthetic combinations. Need EUR BG3 and affine state
+  through ChangeView and first highlight to prove hidden writes unobservable.
+  Do not invoke the highlight helper with a negative derived index.
