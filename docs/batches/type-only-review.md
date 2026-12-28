@@ -4496,3 +4496,20 @@ native with WINCC. Both Linux and Win64/Wine passed.
   its error halt, whereas the port returns immediately. A separate flush
   failure and three combinations of unchecked or nonwritable state also
   diverge. Retain the native protections and both pending statuses.
+
+### Copy choice and dialog resumption (02269ba0, 021ae4bc open)
+
+tests/review_dialog_copy.py passes on Linux and Win64/Wine. Compare all
+8192 card IDs with two sides and 16 controller, hand, field, turn, life
+and result patterns. Use the linked FindCopyByCardId against actual
+interleaved records, typed text substitutions, command 49 as a full-width
+sink, and include both prompt bodies. Verify the selected index against
+the planted copy, not only against the other result. This bounds indices
+from FindCopyByCardId, not direct packed trigger/list callers.
+
+The 262174 pairs include all 30 ordered distinct mode-9 choices. The
+isolated menu confirmation block ORs each selected bit but increments the
+count unconditionally. Six same-index pairs thus produce one bit and
+hit the port guard. Never execute the uninitialized reference second
+value. Need to exclude duplicates upstream of confirmation before closing.
+No request router or remote path is invoked.

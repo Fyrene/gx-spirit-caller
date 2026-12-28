@@ -1,0 +1,77 @@
+#undef NDEBUG
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <setjmp.h>
+static jmp_buf halt;
+#include <stdlib.h>
+#define abort() longjmp(halt,1)
+#include "request/func_ov002_02269ba0.c"
+#include "request/text.c"
+#include "request/number.c"
+#define duel data_ov002_022cf16c
+extern int data_ov002_022cd744[];
+static int env;
+typedef struct {int mode,key,option,state,result,ret;char text[256];} Trace;
+static Trace t;
+char *DialogText_Get(int i){t.key=i;return i==0x129?"%d or %d":i==0x1ac?"@1ready":"use %s";}
+char *Card_GetName(int id){static char name[16];snprintf(name,sizeof name,"card%d",id);return name;}
+char *Card_GetTypeName(int n){return n?"@2type":"none";}
+char *Card_GetAttributeName(int n){return n?"@3earth":"none";}
+void pc_show_prompt_text(int m,const char *s,int o){t.mode=m;t.option=o;strcpy(t.text,s);}
+void func_ov002_021ae400(int p,int key){t.mode=p;t.key=key;}
+int Ov002_AskYesNo(int k){t.key=k;return 0;}
+int func_ov002_021ae514(int a,int b,int c,int d,int e,int f){
+    snprintf(t.text,sizeof t.text,"%d/%d/%d/%d/%d/%d",a,b,c,d,e,f);return 0;
+}
+int Ov002_CountMonsters(int p){return (env>>p)&3;}
+int func_ov002_021f4260(int id,int i){return id+i;}
+int func_ov002_02281ae8(int p){return p^(env&1);}
+int func_ov002_02281b5c(int p,int i){return p^(i&1);}
+/* SOURCES */
+#undef abort
+static int confirm(int i,int *answer){
+    static struct {int mask,index,total,bits;} selection,*s=&selection;
+    if(s->total==2)s->mask=s->total=0;
+    s->bits=0xff0002;s->index=i;
+    /* CONFIRM */
+    return 0;
+}
+static Trace run(int native,int id,int p,int arg){
+    duel.requestState=0;duel.replyValues[0]=0xffff;t=(Trace){0};
+    for(int i=0;i<3;i++){
+        int r=(native?func_ov002_02269ba0:original)(p,id,arg);
+        t.state=t.state*10+duel.requestState;t.ret=t.ret*10+r;
+        if(r){t.result=duel.replyValues[0];return t;}
+    }
+    assert(0);
+}
+static int rejected(int arg){
+    duel.requestState=1;
+    if(setjmp(halt))return 1;
+    (void)func_ov002_02269ba0(0,0x1739,arg);return 0;
+}
+int main(void){
+    int total=0,duplicates=0;
+    for(env=0;env<16;env++)for(int p=0;p<2;p++)for(int id=0;id<8192;id++){
+        int i=(id+env*67+p)&255;
+        duel.records[i].id=id;
+        duel.turnPlayer=env&1;duel.dialogResult=env*0x1111;
+        duel.players[p].handCount=(env>>1)&1;
+        duel.players[p].lifePoints=2999+(env%3);duel.players[1-p].lifePoints=3000;
+        data_ov002_022cd744[p]=(env>>2)&1;
+        int arg=id==0x1739?0x60:env;
+        Trace a=run(0,id,p,arg),b=run(1,id,p,arg);
+        assert(!memcmp(&a,&b,sizeof a));total++;
+        if(id && (a.key==0xe || a.key==0xfa))assert(a.option==i);
+        duel.records[i].id=0;
+    }
+    data_ov002_022cd744[0]=0;
+    for(int i=0;i<6;i++)for(int j=0;j<6;j++){
+        int mask=0;assert(!confirm(i,&mask) && confirm(j,&mask));
+        if(i==j){assert(rejected(mask));duplicates++;}
+        else {Trace a=run(0,0x1739,0,mask),b=run(1,0x1739,0,mask);
+            assert(!memcmp(&a,&b,sizeof a));total++;}
+    }
+    printf("requests %d paired %d duplicate masks rejected\n",total,duplicates);
+}
