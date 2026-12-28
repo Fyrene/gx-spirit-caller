@@ -3275,3 +3275,17 @@ in the same six banks. The packed descriptors use the tested bounded map
 output API in both versions. Existing field_map.inc separately checks
 individual cells, palette and tile payloads. Scope is valid loaded maps
 and final state, not I/O failures, transient bus writes or scanout.
+
+### Field captions
+
+Run tests/review_captions.py ROM OUTPUT with WINCC. The two original EUR
+loops share native font and card services with the extracted caption helper.
+The only caller in field_status.c selects zone types 12–15, so the low byte
+of the negative lookup key is 10–17 and cannot carry. Card IDs carry colour
+selectors 0, 2 or 3, distinct from the native dialog sentinel. The fixture
+checks both players' four count fields, selection and repeat, four layouts,
+six languages and card indices 1–1459. Per ABI 43,448 paired calls (3,264
+at positive scroll offsets) matched eight owner words, text state, ink,
+8 KiB of tiles and 2 KiB of map, including a complete scroll period and
+clear. A nonblank caption is required. This tests caption logic, not the
+underlying font rasterizer against a DS frame.
