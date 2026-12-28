@@ -30,18 +30,15 @@ overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
 overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	17	eur-arena	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
 overlay002	0x021dcc48	Ov002_QueueDependentDepartures	1	original	type	identifier
-overlay002	0x021dee94	Ov002_QueueDestroyCardInBattleBuffer	1	original	storage	storage
 overlay002	0x021d730c	Ov002_QueueHandCardDeparture	1	original	member	member
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
 overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	17	eur-arena	sign	site-or-order
-overlay002	0x021dd950	Ov002_QueueSlotDeparture	17	eur-arena	type	identifier
 overlay002	0x0221bfb0	Ov002_ResolveChosenOne	23	combined-count+count-format+filter-id+prompt-buffer	conversion	conversion
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
 overlay002	0x02210ce8	Ov002_ResolveTimeWizard	23	combined-pointer+trigger-pointer+slot-callback+yes-no-buffer	prototype	prototype
 overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
-overlay002	0x021ded8c	Ov002_SendBattleDestroyedMonster	1	original	type	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	16	filter-id	identifier	identifier
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
@@ -147,7 +144,6 @@ overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-ord
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
 overlay002	0x021b1cf0	func_ov002_021b1cf0	17	eur-arena	identifier	identifier
-overlay002	0x021b4354	func_ov002_021b4354	1	original	member	member
 overlay002	0x021b59b0	func_ov002_021b59b0	1	original	pointer-width	pointer-width
 overlay002	0x021bdde0	func_ov002_021bdde0	1	original	identifier	identifier
 overlay002	0x021c034c	func_ov002_021c034c	17	eur-arena	member	member
@@ -156,7 +152,6 @@ overlay002	0x021cb30c	func_ov002_021cb30c	1	original	member	member
 overlay002	0x021d1b70	func_ov002_021d1b70	1	original	storage	storage
 overlay002	0x021d2d88	func_ov002_021d2d88	17	eur-arena	member	member
 overlay002	0x021d7d0c	func_ov002_021d7d0c	1	original	pointer-width	pointer-width
-overlay002	0x021d9778	func_ov002_021d9778	2	parameters	void-owner	void-owner
 overlay002	0x021d9828	func_ov002_021d9828	1	original	member	member
 overlay002	0x021df2c4	func_ov002_021df2c4	1	original	storage	storage
 overlay002	0x021e2e80	func_ov002_021e2e80	17	eur-arena	type	identifier

@@ -2595,3 +2595,29 @@ Cases include both sides, all five positions, both modes, empty targets,
 activity and suppression bits, linked nodes 1 and 255 and five effect kinds.
 This isolates the two caller adaptations, not the shared providers or every
 possible combination of cards.
+
+### Five departure and effect-list callers
+
+Run bash tests/review_departures.sh with WINCC and the EUR ROM. The separate
+test links four renamed original units unchanged. The fifth uses 32-bit
+unsigned int for ARM long bitfields and parentheses around the existing !
+operand to preserve precedence under strict Clang diagnostics. Its object
+is 20 bytes and the event passed by value is four bytes. DepartureEvent
+preserves the nine-bit copy, side, four-bit slot, flags 14..18, four-bit
+kind and bit 23. The two battle slots and the field slot array use the
+same 20-byte stride. The head halfword at +10 indexes eight-byte nodes.
+The callback reads pair as low player byte and high row byte, kind in
+the low nibble, and the same packed context.
+
+ms2521 passed both native ABIs. Compare duel, battle, both trigger queues,
+command queue, request and result for 1920 battle-buffer cases, 3840
+destroyed-monster cases, 34560 slot departures and 3840 node callbacks.
+Empty and nonempty command queues occur for each producer. With zero LP
+the callback never inserted a trigger. The final fixture uses 8000 LP
+and requires 20 successful insertions. For 1024 walks over lengths 0..255,
+clear next during visitation and verify early stop, visit order and the
+returned node address. The successor must be read before the callback.
+
+These comparisons exercise the binary call boundary with shared providers,
+not every dependent departure, activation or trigger. The temporary EUR
+objects never enter the game archive. No production changes.
