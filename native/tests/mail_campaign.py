@@ -45,6 +45,12 @@ def compare(oracle, frames, device, log):
     flags = np.array([[int(pair.split('/')[1]) for pair in s[10:]] for s in rows])
     np.testing.assert_array_equal(flags, ds[ticks+7,7:10])
     page = ds[ticks+7,4] == [int(s[3]) for s in rows]
+    # Report the exact sampling windows. Do not shift either observation.
+    def runs(values):
+        return [(int(group[0]),int(group[-1]))
+                for group in np.split(values,np.flatnonzero(np.diff(values)!=1)+1) if group.size]
+    print('different pages',runs(ticks[~page]))
+    print('unchanged EUR counter',runs(ticks[ds[ticks+7,1]==ds[ticks+6,1]]))
     def screens(path):
         return np.memmap(path, dtype='<u2', mode='r', shape=(2207,2,192,256))[ticks+7]
     delta = (screens(frames) != screens(oracle/'screens.bin')).sum(axis=(2,3))

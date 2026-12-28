@@ -154,11 +154,7 @@ overlay013	0x021ca15c	Ov013_LoadBackgrounds	2	unused	type	identifier
 overlay013	0x021ca2b8	Ov013_OpenPlaceMenu	1	original	unused	pointer-width
 overlay013	0x021ca7cc	Ov013_UpdateAcademy	1	original	type	identifier
 overlay014	0x021b3c20	Ov014_InitPlayer	1	original	target-or-count	other-error
-overlay015	0x021b59a4	Ov015_FinishMail	3	mail-owner	target-or-count	target-or-count
-overlay015	0x021b4ba0	Ov015_LoadMailGraphics	3	mail-owner	member	member
 overlay015	0x021b37fc	Ov015_OpenMail	3	mail-owner	type	identifier
-overlay015	0x021b47cc	Ov015_StartMail	3	mail-owner	type	identifier
-overlay015	0x021b52c4	Ov015_UpdateMail	3	mail-owner	type	identifier
 overlay015	0x021b4444	Ov015_UpdateMessage	3	mail-owner	prototype	prototype
 overlay017	0x021b22ec	Ov017_InitCloset	1	original	conversion	conversion
 overlay017	0x021b7578	Ov017_LoadSpirit	1	original	target-or-count	target-or-count

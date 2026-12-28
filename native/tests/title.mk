@@ -782,3 +782,10 @@ review-portraits: $(OUT)/host/review-portraits $(OUT)/win64/review-portraits.exe
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-portraits.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/portraits.bin)"
 review-tests: review-portraits
 $(OUT)/host/tree-test $(OUT)/win64/tree-test.exe: .EXTRA_PREREQS := tests/review_list_cells.inc
+$(eval $(call review_trace,mail_scene))
+.PHONY: review-mail-scene
+review-mail-scene: $(OUT)/host/review-mail_scene $(OUT)/win64/review-mail_scene.exe
+	python3 -B tests/review_mail_contract.py "$(ROM)" "$(OUT)/mail-parts.bin"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/mail-parts.bin)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-mail_scene.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/mail-parts.bin)"
+review-tests: review-mail-scene

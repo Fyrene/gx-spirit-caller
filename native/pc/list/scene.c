@@ -339,7 +339,6 @@ int Ov015_LoadMailGraphics(void) {
     pc_load_mail_sprites();
     Ov015_SetButtonCells(&screen->button, screen->animations, buttonCells);
     Ov015_SetButtonArea(&screen->button, BAR_X, 4, 24, 24);
-    Ov015_SetButtonArea(&screen->button, BAR_X, 4, 24, 24);
     Ov015_SetButtonCallback(&screen->button, Ov015_OnReturnButton, CALL_ON_RELEASE);
     Ov015_SetButtonKind(&screen->button, BUTTON_PUSH);
     if (screen->file != 0) {

@@ -653,6 +653,8 @@ def main():
     mode.add_argument('--signed', type=Path, help='raw audit report with sign diagnostics')
     mode.add_argument('--layouts',action='store_true')
     mode.add_argument('--contracts',action='store_true')
+    mode.add_argument('--refresh-mail', action='store_true',
+                      help='refresh only existing mail-owner proofs in the shared scene unit')
     mode.add_argument('--adapt',action='store_true')
     parser.add_argument('--limit',type=int)
     args = parser.parse_args()
@@ -724,6 +726,16 @@ def main():
                         dead[prior['name']] = folder, prior['variant']
         rows = [r for r in rows if r['name'] in dead]
     jobs = defaultdict(list)
+    if args.refresh_mail:
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                   if r['module']=='overlay015' and r['comparison']=='equal/equal'
+                   and r['rule'] in ('mail-owner','unused+mail-owner')}
+        rows=[r for r in rows if r['name'] in prior and r['evidence']=='machine'
+              and r['native']=='native/pc/list/scene.c' and r['module']=='overlay015']
+        if not rows:
+            raise ValueError('no existing mail-owner proofs')
+        args.contracts=True
     if args.refresh_original:
         with open('../docs/batches/eur-machine.tsv') as stream:
             permitted = {r['name'] for r in csv.DictReader(stream, delimiter='\t')
