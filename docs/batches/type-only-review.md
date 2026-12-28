@@ -3514,3 +3514,20 @@ GCC on Linux and Zig Win64 under Wine.
 * Drawing is scoped to valid visible kinds 0..2 with populated objects
   and nonnegative hand offsets. The visibility predicates and geometry
   sink are observers, without exercising rasterization or missing objects.
+
+### Solo board requests and focus text (board-calls)
+
+From native run python3 tests/review_board_calls.py with WINCC and the
+solo duel records. Full units and fixtures passed strict Linux GCC and
+Win64 Zig/Wine after isolating observer names from library symbols.
+
+* 022b809c matches 98,304 requests across modes 0..31, both sides,
+  overlapping cards, vacant, closed and live effects. Compare the
+  full c54..d4f range after adjusting for native handles, then both
+  widened effect slots separately. Observe coordinates and closes.
+* 022b52e4 and 022b53c4 match 112,672 paired selections and updates,
+  IDs -1..7040. Verify the EUR format fits before reference formatting,
+  page key at 0x54, active and repeated selections, request bytes
+  through palette, zero remaining handles, lookup and Boolean assignment.
+  Text, location, queue and close calls are observed at their boundaries,
+  with the real script object lookup and private EUR format.
