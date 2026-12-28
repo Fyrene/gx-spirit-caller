@@ -4,6 +4,7 @@
 
 /* Matrix loads emitted by the three SDK functions. 4x4 projection and
  * 4x3 view have separate storage. No polygon drawing happens here. */
+extern unsigned char host_io[8192];
 static _Thread_local int texture[16];
 static _Thread_local int projection[16],view[12],vectors[9],active_mode;
 void camera_load(int mode,const int *values,ptrdiff_t count) {
@@ -20,6 +21,9 @@ void camera_load(int mode,const int *values,ptrdiff_t count) {
         if (mode==2) memcpy(vectors,values,sizeof vectors);
     }
     else abort();
+    /* The next GX command and the geometry snapshot read the mode
+     * register. Camera math reads active_mode. Publish the same selection. */
+    memcpy(host_io+0x440,&mode,sizeof mode);
     active_mode=mode;
 }
 const int *camera_projection(void) { return projection; }
@@ -118,12 +122,7 @@ void camera_reset_stacks(int reset_projection) {
     if (view_depth) camera_restore_view(0);
     view_depth=0;
     camera_load(2,identity,12);
-    /* Both EUR resets finish in position/vector mode. G3_LoadMtx43
-     * reads the command register, while matrix arithmetic uses active_mode.
-     * Publish both and clear stack levels and the sticky stack error. */
-    extern unsigned char host_io[8192];
-    const unsigned mode=2;
-    memcpy(host_io+0x440,&mode,sizeof mode);
+    /* Clear stack levels and the sticky stack error. */
     memset(host_io+0x454,0,4);
     host_io[0x601]&=~0xbfu;
     status&=~0xbf00u;

@@ -96,9 +96,9 @@ G3X_InitTable	main	src/main/G3X_InitTable.legacy.c	native/pc/geometry_init.c	rev
 G3X_SetClearColor	main	src/main/G3X_SetClearColor.legacy.c	native/g3_init.c	reviewed	possible-mmio	justified	gx-contract
 G3X_SetFog	main	src/main/G3X_SetFog.legacy.c	native/pc/geometry_init.c	reviewed	possible-mmio	justified	gx-contract
 G3_LoadMtx43	main	src/main/G3_LoadMtx43.c	native/pc/geometry_state.c	other	possible-mmio	justified	gx-contract
-G3i_LookAt_	main	src/main/G3i_LookAt_.legacy.c	native/pc/camera_lookat.c	other	possible-mmio	unproven	pending
-G3i_OrthoW_	main	src/main/G3i_OrthoW_.legacy.c	native/pc/ortho.c	reviewed	possible-mmio	unproven	pending
-G3i_PerspectiveW_	main	src/main/G3i_PerspectiveW_.legacy.c	native/pc/camera_projection.c	other	possible-mmio	unproven	pending
+G3i_LookAt_	main	src/main/G3i_LookAt_.legacy.c	native/pc/camera_lookat.c	other	possible-mmio	restored	camera-ports
+G3i_OrthoW_	main	src/main/G3i_OrthoW_.legacy.c	native/pc/ortho.c	reviewed	possible-mmio	restored	camera-ports
+G3i_PerspectiveW_	main	src/main/G3i_PerspectiveW_.legacy.c	native/pc/camera_projection.c	other	possible-mmio	restored	camera-ports
 GXS_LoadBGExtPltt	main	src/main/GXS_LoadBGExtPltt.legacy.c	native/video_memory.c	other	possible-mmio	justified	banks
 GXS_LoadBGPltt	main	src/main/GXS_LoadBGPltt.legacy.c	native/video_memory.c	other	possible-mmio	justified	banks
 GXS_LoadOAM	main	src/main/GXS_LoadOAM.legacy.c	native/duel_oam.c	other	possible-mmio	justified	sprites
@@ -915,9 +915,9 @@ func_0201083c	main	src/main/func_0201083c.c	native/pc/texture_queue.c	other	layo
 func_020109a8	main	src/main/func_020109a8.c	native/pc/texture_queue.c	other	layout-or-index	justified	texture
 func_02010a98	main	src/main/func_02010a98.c	native/pc/texture_queue.c	other	layout-or-index	justified	texture
 func_02010b08	main	src/main/func_02010b08.c	native/pc/texture_queue.c	other	guard	justified	texture
-func_02010eb8	main	src/main/func_02010eb8.c	native/pc/object_camera.c	unproven	calls	unproven	pending
-func_02010f84	main	src/main/func_02010f84.c	native/pc/object_camera.c	other	layout-or-index	unproven	pending
-func_02011098	main	src/main/func_02011098.c	native/pc/object_camera.c	reviewed	layout-or-index	unproven	pending
+func_02010eb8	main	src/main/func_02010eb8.c	native/pc/object_camera.c	unproven	calls	justified	camera-ports
+func_02010f84	main	src/main/func_02010f84.c	native/pc/object_camera.c	other	layout-or-index	justified	camera-ports
+func_02011098	main	src/main/func_02011098.c	native/pc/object_camera.c	reviewed	layout-or-index	justified	camera-ports
 func_02011620	main	src/main/func_02011620.c	native/pc/object_rotation.c	other	native-adapter	justified	rotation-table
 func_02011688	main	src/main/func_02011688.c	native/pc/object_rotation.c	other	native-adapter	justified	rotation-table
 func_020116ec	main	src/main/func_020116ec.c	native/pc/object_rotation.c	other	native-adapter	justified	rotation-table
@@ -949,7 +949,7 @@ func_02023478	main	src/main/func_02023274.c	native/pc/script_camera.c	other	poss
 func_020234f8	main	src/main/func_02023274.c	native/pc/script_camera.c	other	control	justified	script-pools
 func_02023574	main	src/main/func_02023574.c	native/pc/script_camera.c	other	native-adapter	justified	script-pools
 func_0202359c	main	src/main/func_0202359c.c	native/pc/script_providers.c	other	possible-mmio	unproven	pending
-func_02023a68	main	src/main/func_02023a68.c	native/pc/camera_projection.c	other	possible-mmio	unproven	pending
+func_02023a68	main	src/main/func_02023a68.c	native/pc/camera_projection.c	other	possible-mmio	justified	camera-ports
 func_02023f7c	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	control	justified	script-pools
 func_02023fec	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	layout-or-index	justified	script-pools
 func_02024024	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	control	justified	script-pools

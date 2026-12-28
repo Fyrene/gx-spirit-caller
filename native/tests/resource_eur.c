@@ -405,7 +405,9 @@ static int check_camera_script(void) {
     puts("EUR camera 0, reset both engines, clear color, movement and reuse OK");
     return 0;
 }
+#include "review_camera_slots.inc"
 static int check_camera_draw(void) {
+    extern u8 host_io[8192];
     extern struct M43 data_02186b00;
     Camera *s = func_02010f84(0, 0), *other = func_02010f84(1, 1);
     Camera copy = *other;
@@ -414,7 +416,10 @@ static int check_camera_draw(void) {
     CHECK(before.f68 == 0x8fb2);
     CHECK(func_02023a68(&p) && !memcmp(s, &before, sizeof before));
     p.active = 1;
-    CHECK(func_02023a68(&p) && p.eye.z == 256 && p.offset.x == -128);
+    PcCameraScript original=p;
+    CHECK(func_02023a68(&p) && !memcmp(&p,&original,sizeof p));
+    CHECK(s->f78==0 && s->f7c==4096 && s->f80==0 && s->fa0==0x41f00000);
+    CHECK(read32(host_io+0x440)==3 && !read32(host_io+0x454));
     const int view[] = {4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 2048, -1024, -4096};
     CHECK(!memcmp(view, camera_view(), 48) && !memcmp(view, s->view.m, 48) &&
           !memcmp(view, s->normal.m, 48));
@@ -1992,6 +1997,7 @@ int main(int argc, char **argv) {
     CHECK(!check_shared_commands());
     CHECK(!check_lights());
     CHECK(!check_screen_scripts());
+    CHECK(!check_camera_slots());
     CHECK(!check_camera_draw());
     CHECK(!check_gfd());
     CHECK(!check_frame_vram());

@@ -1,3 +1,4 @@
+#include "camera_math.h"
 #include "camera_ports.h"
 typedef long long s64;
 typedef unsigned long long u64;

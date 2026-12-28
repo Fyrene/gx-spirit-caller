@@ -1,3 +1,4 @@
+#include "camera_math.h"
 #include "card_focus.h"
 #include "board_message.h"
 #include "card_model.h"
@@ -10,7 +11,6 @@ extern char data_ov002_022d11bc[];
 extern int func_ov002_022a1784(void *);
 extern int func_020216bc(void *, int);
 extern void func_0208e890(void);
-extern void G3i_OrthoW_(int, int, int, int, int, int, int, int, int *);
 
 int func_ov002_022b859c(BoardMessage *message) {
     int index = pc_focus_kind() + 46;

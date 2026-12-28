@@ -27,7 +27,6 @@ void func_0208ea74(const unsigned *m) {
     int v[16];
     for (int i = 0; i < 16; i++)
         v[i] = (int)(i < 12 ? m[i] << 4 : m[i]);
-    mode(3);
     camera_load(3, v, 16);
 }
 static unsigned next_word(const unsigned *words, unsigned at, unsigned count) {

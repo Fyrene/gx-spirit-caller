@@ -1,3 +1,4 @@
+#include "camera_math.h"
 #include "object_draw.h"
 #include "camera_ports.h"
 #include <string.h>
@@ -8,7 +9,6 @@ _Static_assert(offsetof(Camera, normal) == 48 && offsetof(Camera, fa8) == 0xa8 &
                    offsetof(Camera, fac) == 0xb0 && offsetof(Camera, fb0) == 0xb8 &&
                    offsetof(Camera, fb4) == 0xc0 && sizeof(Camera) == 0xc8,
                "camera callback layout");
-extern void G3i_OrthoW_(int a, int b, int c, int d, int e, int f, int g, int h, int *out);
 
 int func_02010eb8(Camera *self) {
     int buf[16];

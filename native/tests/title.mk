@@ -586,6 +586,7 @@ review-store-owners: $(OUT)/host/review-store_owners $(OUT)/win64/review-store_o
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(STORE_IMAGE))" "$(abspath $(STORE_ORACLE))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-store_owners.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(STORE_IMAGE))" "Z:$(abspath $(STORE_ORACLE))"
 $(eval $(call review_trace,gx))
+$(OUT)/host/review-gx $(OUT)/win64/review-gx.exe: .EXTRA_PREREQS := tests/review_gx_camera.inc
 .PHONY: review-gx
 review-gx: $(OUT)/host/review-gx $(OUT)/win64/review-gx.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"

@@ -125,7 +125,10 @@ static int stacks(void) {
     }
     return 0;
 }
+#include "review_gx_camera.inc"
 int main(void) {
+    int ortho=projection_cases(0), perspective=projection_cases(1), view=look_cases();
+    CHECK(!ortho && !perspective && !view);
     CHECK(!registers() && !stacks());
     for (int off=-11;off<=8;off++) {
         int in[36],out[36];
