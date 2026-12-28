@@ -1516,3 +1516,22 @@ storage only. No added row in the fixed 1627-function population.
   2318f21c0da9eb4690d25b0437f785f0d7c1a10f9e331a0e6f43604d7d86fb12.
   p2231 under Wine --play matched p2220 across 1692 frames, four scenes,
   identical save, exit 0. Audio disabled. No physical Windows test.
+
+### Native list owner at the target filter boundary
+
+- filter-owner: EUR pointer at event +0x48c is a separate host binding.
+  Four named callbacks in review-hand_rows use the actual registry,
+  both players, nested owners and a packed-field sentinel. 021f8a14 and
+  021f9624 take player 0/1 as int instead of u32. Side at +2 bit zero,
+  attack limit +12, same owner passed without narrowing to the fitting
+  slot provider. Compare wrapper outcomes against the original predicates
+  using shared providers over 2918 rows, including wrong-side and zone
+  rejections, 142 discard accepts and 128 fitting results. Armed Dragon
+  requires table mode 3 per 02257464. The initial mode-zero fixture
+  produced no positive cases and was rejected.
+- 022476e8 and 022477a0 only change how they obtain the owner, preserving
+  the ritual index and offer count at +8 and +10. Verify all 28 EUR records
+  at 022cacc0 for both sides, absence then presence of material, remaining
+  levels, first offer and exclusion across ring wrap. Both builds passed
+  review-bindings too. This covers the filter contracts, leaving the full
+  ritual sequence 02247b6c and its final slot transfer open.

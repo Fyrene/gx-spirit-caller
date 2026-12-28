@@ -208,6 +208,7 @@ static int capacity(const DuelCardTables *cards){
     printf("%d synthetic grave capacity checks\n",trials);
     return 0;
 }
+#include "review_owner_filters.inc"
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -217,5 +218,6 @@ int main(int argc,char **argv){
     CHECK(!run(&cards));
     CHECK(!paired(&cards));
     CHECK(!capacity(&cards));
+    CHECK(!owner_filters(&cards));
     CardData_Free();
 }

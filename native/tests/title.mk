@@ -456,6 +456,7 @@ review-domains: $(OUT)/host/review-domains $(OUT)/win64/review-domains.exe
 	python3 -B tests/review_domains.py "$(ROM)"
 review-tests: review-domains
 $(eval $(call review_trace,hand_rows))
+$(OUT)/host/review-hand_rows $(OUT)/win64/review-hand_rows.exe: .EXTRA_PREREQS := tests/review_owner_filters.inc
 .PHONY: review-hand_rows
 review-hand_rows: $(OUT)/host/review-hand_rows $(OUT)/win64/review-hand_rows.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
