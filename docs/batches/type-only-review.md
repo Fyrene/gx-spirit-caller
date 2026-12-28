@@ -5699,3 +5699,23 @@ Linux, Win64/Wine and the instrumented Linux fixture also pass the
 review_departure_bits.py on both rebuilt archives. No change in results.
 This does not establish reachable list depths or validate overflowing
 appends. Keep the row pending.
+
+### Collected Power placement and cleanup (148d)
+
+With the EUR image argument, review_equip_chain.py also runs a linked
+solo fixture. Activate 1318 directly from hand via 022583b4 or set it
+first and activate via 02258168. Check the queued placement, flip or
+player flag, the promoted record and the real eligibility predicates.
+Both routes yield an active equip with bit 1 set and a matching record.
+At resolution step 6 with depths 2 through 16, compare the full previous
+record for matching and different slots. Only a matching link receives
+the target. For the base case, first exercise step 100 on the equip
+above it. Command 39 clears bit 1 and advances the serial. Resolution
+then queues 42, links the slots with kind 10 and exits after retry.
+
+All 3100 combinations pass on Linux, Win64/Wine and the instrumented
+Linux fixture. The paired test still reports 264198 completions and
+6138 stops. The fixture selects command phases after presentation waits,
+supplies the chain ordering and resets reactions before a later flip.
+It does not prove that every possible producer of bits 1 and 2 preserves
+a predecessor until cleanup. Keep the row pending.
