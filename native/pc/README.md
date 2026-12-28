@@ -2851,7 +2851,13 @@ d’état apparaissent à 710, 705 et 725 respectivement. Les trois retours
 ont lieu à la même image que sur DS. Aucun échange sans fil testé ou activé.
 La table EUR 020fa0e0 alimente le lecteur commun de géométrie. La liste
 des limites s’arrête au dernier identifiant valide, sans la lecture hors
-table de la version DS. Les compteurs correspondent sur ce fichier.
+table de la version DS. Les compteurs correspondent sur ce fichier. À l’image DS 1010 (entrée
+native 1011 avant mise à jour), le comparateur exige aussi les 51 848 octets
+identiques du début de CardStore pour chacun des trois menus. Les anciennes
+captures sans menu-store.bin nécessitent une nouvelle observation pour ce test.
+Dans le mode 18, l’identifiant observé à cette image après la table de 1 460
+entrées vaut 5444. Sa limite vaut 3, donc il ne change aucune liste. Ce relevé
+ne garantit pas la même valeur pour tous les états mémoire de la DS.
 
 ### Contrôles de fidélité du code EUR
 

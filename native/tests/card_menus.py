@@ -16,6 +16,7 @@ CASES = {
 
 def verify(rom, source, root):
     os.environ['GX_TEST_DECK'] = '1'
+    os.environ['GX_TEST_MENU_STORE'] = '1'
     original = source.read_bytes()
     root.mkdir()
     for mode, (actions, expected) in CASES.items():
@@ -45,12 +46,34 @@ def read_states(out,target):
     return np.array([list(map(int,line.split()[1:])) for line in lines if line.startswith('lists ')])
 
 
+def compare_store(out,oracle,target,mode):
+    # tick 1011 in the pre-update trace equals the DS post-update sample 1010.
+    reference=(oracle/'menu-store.bin').read_bytes()
+    [value]=[r.split()[1] for r in (out/(target+'.log')).read_text().splitlines()
+             if r.startswith('menustore ')]
+    data=bytes.fromhex(value)
+    if len(data)!=0xca88 or len(reference)!=len(data):
+        raise ValueError('bad CardStore prefix length')
+    if data!=reference:
+        first=next(i for i,(l,r) in enumerate(zip(data,reference)) if l!=r)
+        raise ValueError((target,mode,'CardStore difference',hex(first)))
+    if mode==18:
+        count,extra,limit=map(int,(oracle/'limit-tail.txt').read_text().split())
+        if count!=1460 or limit!=3:
+            raise ValueError(('unverified limit tail',count,extra,limit))
+        values=np.frombuffer(data,dtype='<u2',offset=0x8160,count=15)
+        np.testing.assert_array_equal(values,[95,31,53,11,0]*3)
+        print(target,'mapped word after EUR properties',extra,'limit',limit)
+    print(target,mode,len(data),'matching CardStore bytes')
+
+
 def compare(out,oracle):
     ds = np.loadtxt(oracle/'rows.txt',dtype=np.int64)
     for target in ('host','win'):
         if (out/(target+'.bin')).read_bytes() != (oracle/'device.bin').read_bytes():
             raise ValueError('different device')
         pc = read_states(out,target)
+        compare_store(out,oracle,target,int(pc[0,1]))
         ticks = pc[:,0]-1
         rows = ticks+7
         np.testing.assert_array_equal(ticks, ds[ds[:,2]==pc[0,1],0])

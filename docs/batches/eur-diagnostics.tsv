@@ -176,7 +176,6 @@ overlay006	0x021ba090	Ov006_FinishListPage	1	original	identifier	identifier
 overlay006	0x021b8544	Ov006_IndexSections	1	original	type	identifier
 overlay006	0x021b9ef8	Ov006_InitListPage	1	original	identifier	identifier
 overlay006	0x021b66c4	Ov006_InitStoreForDeckTune	1	original	conversion	other-error
-overlay006	0x021b6898	Ov006_InitStoreForLimitList	1	original	target-or-count	target-or-count
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay006	0x021c12fc	Ov006_LoadAttributeIcon	2	unused	identifier	identifier
 overlay006	0x021c148c	Ov006_LoadSpellTrapIcon	2	unused	identifier	identifier

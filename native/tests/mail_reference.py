@@ -107,6 +107,25 @@ def capture(rom, source, inputs, out, *, lessons=False, pda=False, closet=False,
         if menus:
             values = (0,)*11
             if mode in (16, 18, 20):
+                if t == 1010:
+                    # Same post-frame observation as card_menus.py. Do not
+                    # follow any DS pointer without checking main RAM bounds.
+                    (out/'menu-store.bin').write_bytes(ctypes.string_at(ram+0x24f448,0xca88))
+                    if mode == 18:
+                        def offset(pointer,size):
+                            index=pointer-0x02000000
+                            if not 0 <= index <= core.retro_get_memory_size(2)-size:
+                                raise ValueError('EUR card table outside main RAM')
+                            return index
+                        table=offset(word(0x19a93c),0x34)
+                        count=word(0xb4768)
+                        if count!=1460:
+                            raise ValueError('unexpected EUR table count')
+                        props=offset(word(table+0x30),8*count+4)
+                        # Sample mapped DS RAM, never index a host card array past its end.
+                        extra=word(props+8*count)&8191
+                        limits={word(0xbe820+i*4)&65535:word(0xbe820+i*4)>>16 for i in range(98)}
+                        (out/'limit-tail.txt').write_text(f'{count} {extra} {limits.get(extra,3)}\n')
                 recipe, pack, page = 0x25cbb8, 0x25dc34, 0x25c4dc
                 counts = ctypes.string_at(ram+0x24f448+0x816a, 8)
                 values = (word(recipe+0x68), word(recipe+0x64), word(pack+0x50),
