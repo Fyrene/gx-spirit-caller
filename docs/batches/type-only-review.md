@@ -5719,3 +5719,28 @@ Linux fixture. The paired test still reports 264198 completions and
 supplies the chain ordering and resets reactions before a later flip.
 It does not prove that every possible producer of bits 1 and 2 preserves
 a predecessor until cleanup. Keep the row pending.
+
+### Explicit resident effect slots (Sound_PlayEffect open)
+
+Follow 0203694c for requested slots 0..15. Limit one selects entry
+4 + slot directly. With larger limits count eligible occupants sharing
+the slot, keeping a matching ID as replacement candidate. Automatic
+requests only count matching automatic voices. Keep the priority and
+pending-start checks after selection.
+
+* review_voice_slots.py now runs 200000 silent requests. Linux,
+  Win64/Wine and the Linux UBSan harness agree on 39785 vacant and
+  71445 reused entries, 78902 priority refusals and 1314 pending
+  refusals. Of the successes, 5540 use pinned and 28769 use shared
+  explicit slots. In 8554 other cases EUR would dereference a null
+  candidate at the limit. Stop the reference there and separately
+  check that native refusal leaves the pool unchanged.
+* review_effect_requests.c against both rebuilt archives checks all
+  16 slots for 101 supported records, with release between calls.
+  1216 pinned and 400 shared requests pass along with the 85 automatic
+  replacements. No archive samples were mixed. Capture, service and
+  synthetic stream checks pass on both platforms.
+
+Six supported records have nonzero repeat delay. Release between
+requests does not test their live timing. Unsupported sequences,
+resource exhaustion and the unmatched full-slot case remain open.

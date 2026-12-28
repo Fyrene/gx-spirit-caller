@@ -33,13 +33,15 @@ effect=get('Sound_PlayEffect').replace('int Sound_PlayEffect','u8 *effect').repl
 src=Path(__file__).with_suffix('.inc').read_text()
 pair(src.replace('/* ORIGINAL */',sel+play+link+partner+music+effect),[])
 
-# Automatic one-shot selection, with real pool replacement and release.
+# Automatic and explicit one-shot selection, with real pool replacement and release.
 units=['effect_audio']
 select=(main/'func_0203694c.c').read_text()
 select=select.replace('extern unsigned char gSound[];', 'static Info groups[64];')
 select=select.replace('extern Entry gSoundEntries[];', 'static Entry gSoundEntries[28];')
 select=select.replace('extern void *func_02088d7c','static void *func_02088d7c')
 select=select.replace('(*(Info **)(gSound + 0x34))','groups')
+# Stop before the EUR null dereference if no ID matches at a full slot.
+select=select.replace('result = best->active;', 'return best ? best->active : -2;')
 rank=(main/'func_02036c6c.c').read_text()
 rank=rank[rank.index('void func_02036c6c'):].replace('->slot','->active').replace('->group','->age').replace('->same','->priority')
 rank=rank.replace('int id;', 'unsigned int id;')

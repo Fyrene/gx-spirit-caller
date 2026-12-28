@@ -86,9 +86,10 @@ typedef struct {
     double position, gain, pitch;
     int gain_ticks, pitch_ticks, stop;
     unsigned age;
+    int requested_slot;
 } Effect;
 /* 0203694c reserves entries 20..27 for kind 4. The resident
- * one-shot driver handles automatic slots and ungrouped records. */
+ * one-shot driver handles ungrouped records in entries 4..19. */
 enum { EFFECT_COUNT = 16 };
 static Effect pool[EFFECT_COUNT];
 
@@ -96,24 +97,32 @@ static int active_effect(const Effect *e) {
     return e->adpcm.p && e->voice.state >= 0;
 }
 
-static int effect_slot(const PcSoundRecord *r, unsigned key, int flags) {
+static int effect_slot(const PcSoundRecord *r, unsigned key, int slot, int flags) {
+    if (slot < -1 || slot >= EFFECT_COUNT) return -1;
     unsigned limit = flags & 31;
     if (limit <= 1) limit = (r->limit & 15) + 1;
     int vacant = -1, same = -1, oldest = -1;
     unsigned count = 0;
-    for (int i = 0; i < EFFECT_COUNT; ++i) {
+    /* 0203694c pins a single voice. Larger limits count all occupants
+     * of the requested slot but only replace a matching ID at the limit. */
+    int pinned = slot >= 0 && limit == 1;
+    for (int i = 0; !pinned && i < EFFECT_COUNT; ++i) {
         const Effect *e = &pool[i];
         if (!active_effect(e)) {
             vacant = i;
             continue;
         }
         if (oldest < 0 || e->age < pool[oldest].age) oldest = i;
-        if ((uint16_t)e->voice.key != (uint16_t)key || (e->voice.flags & 0x3003))
-            continue;
-        ++count;
+        if (e->requested_slot != slot || (e->voice.flags & 0x3003)) continue;
+        int matches = (uint16_t)e->voice.key == (uint16_t)key;
+        if (slot >= 0 || matches) ++count;
+        if (!matches) continue;
         if (same < 0 || e->age < pool[same].age) same = i;
     }
-    int pick = count >= limit ? same : vacant >= 0 ? vacant : same >= 0 ? same : oldest;
+    /* No matching victim at a full explicit slot would dereference
+     * a null best pointer in the original. Refuse without eviction. */
+    int pick = pinned ? slot : count >= limit ? same :
+               vacant >= 0 ? vacant : same >= 0 ? same : oldest;
     if (pick < 0 || !active_effect(&pool[pick])) return pick;
     /* 020366b0 compares record priorities, independently of age. */
     return (r->priority & 127) >= (pool[pick].voice.priority & 127) ? pick : -1;
@@ -123,8 +132,8 @@ static void pitch(PcVoice *, int, unsigned);
 
 /* 02036c6c orders both the pool and each ID by insertion. Compact
  * surviving ranks on reuse so that releases cannot cause wraparound. */
-static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned key, int flags) {
-    int i = effect_slot(r, key, flags);
+static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned key, int slot, int flags) {
+    int i = effect_slot(r, key, slot, flags);
     if (i < 0) return NULL;
     /* 020353cc only counts other pending starts for this key. */
     unsigned pending = 0;
@@ -135,6 +144,7 @@ static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned ke
     if (pending > (r->limit & 15u)) return NULL;
     unsigned ranks[EFFECT_COUNT] = {0};
     fresh.age = 1;
+    fresh.requested_slot = slot;
     for (int j = 0; j < EFFECT_COUNT; ++j) {
         if (j == i || !active_effect(&pool[j])) continue;
         ++fresh.age;
@@ -323,9 +333,9 @@ static PcVoice *load(const PcSoundRecord *r, unsigned key, int slot, int value, 
     if ((r->kind & 15) == 4 && !value)
         return load_stream(r, key, slot, flags);
     Effect fresh = {0};
-    if (slot != -1 || value || !resolve(r,&fresh))
+    if ((slot != -1 && !(key & 0x1000000)) || value || !resolve(r,&fresh))
         return NULL;
-    return install_effect(fresh,r,key,flags);
+    return install_effect(fresh,r,key,slot,flags);
 }
 static int busy(const PcVoice *except) {
     for (int i = 0; i < EFFECT_COUNT; ++i)

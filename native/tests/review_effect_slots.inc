@@ -27,7 +27,8 @@ int main(void) {
         records[i].priority = (i < 32 ? 64 : draw() & 255);
         records[i].limit = i % 3;
     }
-    for (int n = 0; n < 100000; ++n) {
+    unsigned pinned=0, shared=0, guarded=0;
+    for (int n = 0; n < 200000; ++n) {
         if (draw()%5 == 0) release_slot(4+draw()%16);
         if (draw()%9 == 0) {
             int16_t sample;
@@ -38,14 +39,24 @@ int main(void) {
         PcSoundRecord *r = records+id;
         int flags = 0x1400 | (draw()%5);
         int limit = (flags & 31) <= 1 ? r->limit+1 : flags & 31;
-        int pick = func_0203694c(key,id,-1,limit,0x1000);
+        int slot = n < 100000 ? -1 : (int)(draw()%17)-1;
+        int pick = func_0203694c(key,id,slot,limit,0x1000);
+        Effect e = {.adpcm={silence,sizeof silence}};
+        if (pick == -2) {
+            assert(slot >= 0 && limit > 1);
+            Effect before[EFFECT_COUNT];
+            memcpy(before,pool,sizeof pool);
+            assert(!install_effect(e,r,key,slot,flags));
+            assert(!memcmp(before,pool,sizeof pool));
+            ++guarded;
+            continue;
+        }
         assert(pick >= 4 && pick < 20);
         Entry *p = &gSoundEntries[pick];
         int ok = func_020366b0(key,pick);
         if (!ok) ++denied;
         else if (func_020353cc((Obj_020353cc *)p,key)) { ok = 0; ++pending; }
-        Effect e = {.adpcm={silence,sizeof silence}};
-        PcVoice *v = install_effect(e,r,key,flags);
+        PcVoice *v = install_effect(e,r,key,slot,flags);
         assert((v != NULL) == ok);
         if (ok) {
             assert(v->state == pick && v->key == key);
@@ -59,7 +70,9 @@ int main(void) {
             p->flags = 0x4000;
             p->id = key;
             p->arg = id;
-            p->slot = -1;
+            p->slot = slot;
+            if (slot >= 0 && limit == 1) { assert(pick == 4+slot); ++pinned; }
+            if (slot >= 0 && limit > 1) ++shared;
             func_02036c6c(p,0);
         }
         for (int i = 4; i < 20; ++i) {
@@ -68,6 +81,7 @@ int main(void) {
             assert(active_effect(a) == (q->active >= 0));
             if (q->active >= 0) {
                 assert(a->voice.key == q->id && a->voice.flags == q->flags);
+                assert(a->requested_slot == q->slot);
                 if (ok) assert((int)a->age == q->age);
             }
         }
@@ -75,7 +89,7 @@ int main(void) {
     for (int i = 4; i < 20; ++i) release_slot(i);
     assert(!busy(NULL));
     Effect one = {.adpcm={silence,sizeof silence}};
-    PcVoice *v = install_effect(one,records,0x9300000,0x1401);
+    PcVoice *v = install_effect(one,records,0x9300000,-1,0x1401);
     assert(v && busy(NULL) && !busy(v) && v->flags == 0x4000);
     v->gain = 76;
     v->pitch = 128;
@@ -87,6 +101,8 @@ int main(void) {
     pc_effect_mix(samples,256);
     assert(v->state < 0 && !busy(NULL));
     assert(denied && pending && reused && free_slots);
-    printf("automatic effects %u free %u reused %u priority refusals %u pending refusals\n",
+    assert(pinned && shared && guarded);
+    printf("pinned %u shared %u guarded %u\n",pinned,shared,guarded);
+    printf("mixed effects %u free %u reused %u priority refusals %u pending refusals\n",
            free_slots,reused,denied,pending);
 }
