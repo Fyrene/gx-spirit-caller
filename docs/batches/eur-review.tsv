@@ -1024,7 +1024,7 @@ func_02037dc0	main	src/main/func_02037dc0.c	native/pc/sound.c	other	control	just
 func_02038984	main	src/main/func_02038984.c	native/pc/sector_read.inc	other	possible-mmio	unproven	pending
 func_0207f138	main	src/main/func_0207f138.legacy_sp3.c	native/oam.c	other	control	restored	oam-reservations
 func_0207fce8	main	src/main/func_0207fce8.c	native/pc/cell_player.c	other	calls	justified	animation
-func_02088d7c	main	src/main/func_02088d7c.c	native/io_clock.c	other	expressions	unproven	pending
+func_02088d7c	main	src/main/func_02088d7c.c	native/io_clock.c	other	expressions	restored	capture-active
 func_0208b0f0	main	src/main/func_0208b0f0.c	native/matrix22.c	other	layout-or-index	justified	gx-contract
 func_0208b300	main	src/main/func_0208b300.c	native/camera_ports.c	other	control	justified	gx-contract
 func_0208cc08	main	src/main/func_0208cc08.c	native/video_memory.c	other	control	justified	banks

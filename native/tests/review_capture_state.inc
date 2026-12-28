@@ -27,7 +27,9 @@ int main(void){
         callback=old;decay=old==1?0x3000:0;
         history[0]=history[1]=7;
         memset(data_021023d8,7,sizeof data_021023d8);
+        assert(pc_capture_active()==(old>=0 || rev>=0));
         int a=original(id),b=func_020379f8(id);
+        assert(pc_capture_active()==(old>=0 || rev>=0 || b));
         assert(!irq);
         if(!attached || rev>=0){
             assert(!a && !b && capture==old && data_020fe480==old && history[0]==7 && data_021023d8[0]==7);

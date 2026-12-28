@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "card.h"
+#include "effect_audio.h"
+extern int func_02088d7c(void);
 #include "nitro/fs.h"
 extern int OS_IsThreadAvailable(void);
 extern unsigned func_020931e8(void),OS_IsAlarmAvailable(void);
@@ -29,7 +31,15 @@ int main(int argc,char **argv){
     assert(fread(expected,1,sizeof expected,rom)==sizeof expected);
     fclose(rom);
     int reads=0;
-    for(int stage=0;stage<5;stage++){
+    static const unsigned char bank[116]={
+        [0]='S','D','A','T',[8]=116,[24]=64,[28]=40,[32]=104,[36]=12,
+        [64]='I','N','F','O',[104]='F','A','T',' '
+    };
+    assert(!func_02088d7c() && pc_effect_attach(bank,sizeof bank));
+    for(int pass=0;pass<3;pass++)for(int stage=0;stage<5;stage++){
+        if(pass==1 && !stage)assert(func_020379f8(0));
+        if(pass==2 && !stage)pc_effect_detach();
+        assert(func_02088d7c()==(pass==1));
         if(stage==1 || stage==3)card_begin_batch();
         if(stage==2)card_submit();
         if(stage==4)card_finish_frame();
@@ -44,5 +54,5 @@ int main(int argc,char **argv){
         }
     }
     assert(FS_CloseFile(file));
-    printf("read services %d EUR reads across five batch states\n",reads);
+    printf("read services %d EUR reads across five batch states before, during and after capture\n",reads);
 }

@@ -5,6 +5,7 @@
 enum { PC_EFFECT_HZ = 22050 };
 int pc_effect_attach(const void *sdat, size_t length);
 void pc_effect_detach(void);
+int pc_capture_active(void);
 PcSoundDriver pc_effect_driver(void);
 size_t pc_effect_mix(int16_t *mono, size_t count);
 int func_020379f8(int id);

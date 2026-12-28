@@ -28,6 +28,13 @@ for a,value in [(0x2091e34,0xe59f3110),(0x2091e5c,0xe3a06001),(0x2091ebc,0xe5836
                 (0x2093200,0xe59f1074),(0x2093218,0xe3a02001),(0x2093220,0xe1c120b0),
                 (0x2093634,0xe59f1040),(0x209364c,0xe3a00001),(0x2093650,0xe1c100b0)]:
     assert word(a)==value
+# The capture getter reads the word cleared by Init and Stop, set by Start.
+assert struct.unpack_from('<4I',arm,0x2088d7c-base)==(0xe59f0004,0xe5900000,0xe12fff1e,0x21a524c)
+for a,value in [(0x2088d60,0xe3a02000),(0x2088d64,0xe59f000c),(0x2088d6c,0xe5802000),
+                (0x208899c,0xe59f4310),(0x2088c0c,0xe3a00001),(0x2088c10,0xe5840000),
+                (0x208887c,0xe59f40dc),(0x2088950,0xe3a00000),(0x2088954,0xe5840000)]:
+    assert word(a)==value
+assert word(0x2088d78)==word(0x2088cb4)==word(0x2088960)==0x21a524c
 with tempfile.TemporaryDirectory() as tmp:
     for target,compiler in [('host','cc'),('win64',os.environ['WINCC'])]:
         cc=shlex.split(compiler)+'-DGX_DIRECT -std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -I. -Ipc -I../include -I../libs/nitro/include'.split()

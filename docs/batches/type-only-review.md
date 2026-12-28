@@ -5117,3 +5117,28 @@ and python3 -B tests/review_raw_files.py. Linux and Win64/Wine agree.
 * Retain 3682 retry differences, 48 lock and 48 capture-context differences
   and all previous raw-file negative controls. These three predicates do
   not validate scheduling, capture ownership or sector error recovery.
+
+### Capture status in the direct reader (capture-active)
+
+02088d7c loads the active word at 021a524c. NNSi_SndCaptureInit and
+NNSi_SndCaptureStop store zero. NNSi_SndCaptureStart stores one after
+the channel setup. The return is tested for zero, never dereferenced.
+For GX_DIRECT query the native capture or reverb owner as an integer.
+An attached but idle driver does not reserve the channel. Effect ID
+zero does. The older generated reader outside GX_DIRECT is unchanged.
+
+Run tests/review_service.py, tests/review_read_services.py (EUR image),
+tests/review_capture_state.py, tests/review_raw_files.py and
+tests/review_copy_indices.py (EUR image) from native with WINCC after
+rebuilding io_clock and effect_audio. Linux and Win64/Wine agree.
+
+* Check ARM loads and stores, then 96 capture states with a minimal
+  empty archive. Compare both sector branches using actual native
+  capture transitions. Previously 48 presence checks differed.
+* 7680 byte-checked EUR reads before, during and after capture. The
+  three measured batches make 1032, 1280 and 1032 transfer calls.
+  The 45 puzzle pairs and 1308672 generated copies still pass.
+* Check channel occupancy across 300 silent driver probes including
+  injected reverb. Keep 020379f8 open for unsupported IDs and unavailable
+  starts. Keep 02037ab8 and 02038984 open for lock and retry semantics.
+  No playback or hardware timing claim.

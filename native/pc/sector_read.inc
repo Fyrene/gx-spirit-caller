@@ -1,7 +1,7 @@
 /* EUR 02038984. Stop on a failed archive read instead of retrying forever. */
 extern int func_01ff8000(int *pos, int offset, void *buf, int count);
 extern int func_02037ab8(void *p);
-extern void *func_02088d7c(void);
+extern int func_02088d7c(void);
 extern void func_02091768(int ticks);
 
 int func_02038984(int *pos, void *buf, int len, int wait) {

@@ -19,11 +19,22 @@ int func_01ff8000(int *p,int off,void *buf,int size){
     return 1;
 }
 #define func_02038984 observed
-#define func_02088d7c service_pointer
-static void *service_pointer(void){return data_021a524c;}
+/* Minimal empty SDAT. Attach without starting capture, then switch
+ * the real native provider between an idle and an occupied channel. */
+static void set_capture(int enabled){
+    static const unsigned char bank[116]={
+        [0]='S','D','A','T',[8]=116,[24]=64,[28]=40,[32]=104,[36]=12,
+        [64]='I','N','F','O',[104]='F','A','T',' '
+    };
+    pc_effect_detach();
+    assert(!func_02088d7c() && !func_020379f8(0));
+    assert(pc_effect_attach(bank,sizeof bank) && !func_02088d7c());
+    if(enabled)assert(func_020379f8(1) && func_02088d7c() &&
+                      func_020379f8(3) && func_02088d7c() && func_020379f8(0));
+    data_021a524c=enabled?&t:NULL;
+}
 /* SOURCES */
 #undef func_02038984
-#undef func_02088d7c
 static int wait_flag,parts;
 static int record_part(int *pos,void *buf,int len,int wait){
     assert(*pos>0 && buf && len>0 && wait==wait_flag);
@@ -52,7 +63,7 @@ int main(void){
             *(unsigned short*)data_021a66d0=v&1;
             data_021a63cc=v&2?&t:NULL;
             *(unsigned short*)data_021a66c0=(v>>2)&1;
-            data_021a524c=v&8?&t:NULL;
+            set_capture(v&8);
             busy=v>>4;
             flags[0]+=OS_IsAlarmAvailable()!=eur_OS_IsAlarmAvailable();
             flags[1]+=OS_IsThreadAvailable()!=(eur_OS_IsThreadAvailable()!=NULL);
@@ -64,10 +75,10 @@ int main(void){
                 assert(read_parts(&file,t.bytes,513)==513 && parts==1+!!offset);
             }
             locks+=func_02037ab8((void*)1)!=eur_func_02037ab8((void*)1);
-            pointers+=(func_02088d7c()!=NULL)!=(eur_func_02088d7c()!=NULL);
+            pointers+=func_02088d7c()!=(eur_func_02088d7c()!=NULL);
         }
     }
-    assert(!flags[0] && !flags[1] && !flags[2] && locks==48 && pointers==48);
+    assert(!flags[0] && !flags[1] && !flags[2] && locks==48 && !pointers);
     for(unsigned i=0;i<65536;i++){
         alarm_ready=i;tick_ready=65535-i;
         memcpy(data_021a66d0,&alarm_ready,2);
@@ -77,14 +88,16 @@ int main(void){
     }
     busy=0;
     int lengths[]={0,1,511,512,513,1024,4097,8192};
-    for(int mode=0;mode<2;mode++)for(first=0;first<263;first++)
-    for(int wait=0;wait<2;wait++)for(int pos=0;pos<2;pos++)for(int i=0;i<8;i++)
-    for(int err=-1;err<=0;err++){
-        data_021a524c=mode?&t:NULL;
-        Trace a=run(1,pos,lengths[i],wait,err),b=run(0,pos,lengths[i],wait,err);
-        if(mode && pos && i && !err){assert(a.result==lengths[i] && b.result==-1);different++;}
-        else {assert(!memcmp(&a,&b,sizeof a));same++;}
+    for(int mode=0;mode<2;mode++){
+        set_capture(mode);
+        for(first=0;first<263;first++)
+        for(int wait=0;wait<2;wait++)for(int pos=0;pos<2;pos++)for(int i=0;i<8;i++)
+        for(int err=-1;err<=0;err++){
+            Trace a=run(1,pos,lengths[i],wait,err),b=run(0,pos,lengths[i],wait,err);
+            if(mode && pos && i && !err){assert(a.result==lengths[i] && b.result==-1);different++;}
+            else {assert(!memcmp(&a,&b,sizeof a));same++;}
+        }
     }
     assert(different==3682 && same==29982);
-    printf("service %d equal %d retry differences, 96 availability triples and 49152 wait decisions equal, 2 x 48 lock/context differences\n",same,different);
+    printf("service %d equal %d retry differences, 96 availability triples and 49152 wait decisions equal, 96 capture states equal, 48 lock differences\n",same,different);
 }

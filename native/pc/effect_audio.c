@@ -10,6 +10,9 @@ static Span archive, info, fat;
  * uses the mixer's own storage, so attachment supplies the handle. */
 static int reverb = -1, capture = -1;
 static int history[2];
+int pc_capture_active(void) {
+    return capture >= 0 || reverb >= 0;
+}
 int func_020379f8(int id) {
     if (!archive.p || reverb >= 0)
         return 0;
