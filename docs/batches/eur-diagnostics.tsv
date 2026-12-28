@@ -49,15 +49,12 @@ overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-ord
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
 overlay002	0x021b59b0	func_ov002_021b59b0	1	original	pointer-width	pointer-width
-overlay002	0x021df2c4	func_ov002_021df2c4	1	original	storage	storage
 overlay002	0x021e2e80	func_ov002_021e2e80	17	eur-arena	type	identifier
 overlay002	0x021e3dac	func_ov002_021e3dac	1	original	identifier	identifier
 overlay002	0x021e4ba8	func_ov002_021e4ba8	17	eur-arena	member	member
 overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	13	unused-context	pointer-width	pointer-width
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
-overlay002	0x021fdc08	func_ov002_021fdc08	1	original	conversion	conversion
-overlay002	0x02218068	func_ov002_02218068	1	original	member	member
 overlay002	0x02229b54	func_ov002_02229b54	34	relay-abi+trigger-pointer+trigger-pointer	identifier	identifier
 overlay002	0x02240f88	func_ov002_02240f88	16	name-format+prompt-buffer	member	member
 overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
@@ -82,7 +79,6 @@ overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier
 overlay002	0x0228fa1c	func_ov002_0228fa1c	17	eur-arena	storage	storage
 overlay002	0x02297158	func_ov002_02297158	17	eur-arena	member	member
 overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
-overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
 overlay002	0x0229ade0	func_ov002_0229ade0	1	original	identifier	identifier
 overlay002	0x0229cd70	func_ov002_0229cd70	2	parameters	prototype	prototype
 overlay002	0x022a215c	func_ov002_022a215c	1	original	type	identifier

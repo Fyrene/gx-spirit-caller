@@ -3847,3 +3847,25 @@ keyboard.c. Compare two sides and 15 kinds, all 2048 low key masks,
 16 combinations of empty hands, controller, release, mode and busy
 state. Check full board, callbacks, status, value and four save option
 bytes. Supply replies for navigation helpers. No navigation body runs.
+
+
+### Solo reaction, summon, flip and departure
+
+Run review_solo_summon.py from native with WINCC. Strict full units,
+GCC and Win64/Wine comparisons per target. Observe command producers
+without processing queues or invoking card-specific handlers.
+
+* 021fdc08 compares 1081344 pairs across all 64 kinds, 512 low
+  values and lengths 0..32. Advance a byte pointer through the EUR
+  kinds instead of forming a misaligned state. Include different high
+  bits, last-position matches and misses.
+* 02218068 matches 1441792 pairs on all 8192 IDs, both sides, flip
+  and block gates, six stages and fallback, all 16 start decisions.
+  Check ordered calls, chosen record identity and list index at +8.
+* 02298a98 compares 655360 pairs across every ID, five slots on each
+  side and eight gate and count combinations. Compare all six words of
+  the temporary target, including the copy and mode bits.
+* 021df2c4 compares 196608 pairs across both saved slots and players,
+  all 512 copies, zero, ordinary and 16f8 IDs, both slot bits and
+  eight token, destination and special-case decisions. Keep EUR long
+  at 32 bits and compare raw departure event, dependent flags and order.
