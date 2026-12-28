@@ -4094,3 +4094,18 @@ retries, action precedence and exhaustion. Provider replies are scripted.
 Represent the EUR side token as an integer, preserve unsigned cursor
 comparison and check the callback relocation against the unique filter
 row through the native lookup body with that row isolated.
+
+
+### Scene light commands
+
+Run review_light_steps.py from native with the EUR image and WINCC.
+Strict full units and 655,484 paired updates per target on Linux and
+Win64/Wine for func_020240bc. Follow both conditional edges and jumps
+from six light roots in the 103-script collection. At 168 reachable
+instruction sites all 124 direction and colour commands select immediate
+slots 0..3, RGB components 0..31. Replay these commands individually
+and sweep all 32,768 RGB555 combinations per slot with reset from EUR
+tables, direction, yield, resume and double release. Compare operand
+requests, timer, continuation, return and all 32 light bytes. Remap
+the slot offset for widened PC, share vector normalization and script
+the dispatcher boundary. This does not certify the common dispatcher.

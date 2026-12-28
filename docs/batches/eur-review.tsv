@@ -954,7 +954,7 @@ func_02023f7c	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	contr
 func_02023fec	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	layout-or-index	justified	script-pools
 func_02024024	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	control	justified	script-pools
 func_020240a0	main	src/main/func_020240a0.c	native/pc/script_light.c	other	layout-or-index	justified	script-pools
-func_020240bc	main	src/main/func_020240bc.c	native/pc/script_providers.c	other	native-adapter	unproven	pending
+func_020240bc	main	src/main/func_020240bc.c	native/pc/script_providers.c	other	native-adapter	justified	light-steps
 func_020242d4	main	src/main/func_020242d4.c	native/pc/script_light.c	other	possible-mmio	justified	script-draw
 func_02024430	main	src/main/func_02024430.c	native/pc/card_pool.c	other	control	justified	script-pools
 func_020244e8	main	src/main/func_02024430.c	native/pc/card_pool.c	other	control	justified	script-pools
