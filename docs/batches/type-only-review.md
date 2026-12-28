@@ -5770,3 +5770,32 @@ and resets the count. Replacing a different key starts a fresh delay.
 This covers the resident delay step with the normal foreground update.
 The scanline-dependent skip in 02035954, unsupported sequences, resource
 exhaustion and the null candidate at a full slot remain unproved.
+
+### Rope of Life through battle and reaction dispatch (open)
+
+Run review_rope.py with the EUR image. Check both ARM calls to
+021ded8c, the step 10 and 11 table entries and all four relocated
+calls to Ov002_RunBattleStep. The damage request returns when step 8
+advances to 9. Exercise the other three routes at 02265d24 state 22,
+02299b5c state 2 and 022663cc state 6. Supply six consecutive pairs
+of saved participants at step 10. Run destruction, check the exact two
+event words and execute command 32 after the presentation wait.
+
+On each of the first five passes resume both negative answers at
+reaction step 2 through 021e73a4. Step 50 clears the count after the
+second answer even with an outer batch open. Check dispatcher idle,
+advance to step 11 and run its first substep. On the sixth pass select
+14a7 at step 11. Check the flip, promotion, blocked reactions, start
+callback and actual hand departures (commands 3f and 36). Verify the
+ordered copy keys after 1..8, 20, 40 or 60 discards. With two negative
+chain answers the count clears before resolution. Separately inject a
+rejected link at chain step 6 and verify command 39 and re-offer before
+declining the remaining reactions.
+
+Linux, Win64/Wine and the instrumented Linux fixture pass 39600 starts
+and 237600 destruction passes with at most two copies. This narrows the
+earlier 32-copy construction. An outer batch alone cannot preserve the
+events across these response exits. The test supplies battle inputs and
+choices, skips presentation and does not prove that other activations
+or interruptions always clear the count before battle resumes. Keep
+the eight-copy guard and the pending verdict.

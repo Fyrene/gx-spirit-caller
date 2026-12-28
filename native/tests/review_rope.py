@@ -43,3 +43,25 @@ pair(battle,flags,unit)
 import sys
 if len(sys.argv)>1:
     pair(battle,flags+['-DREPEATED_BATTLES'],unit,str(Path(sys.argv[1]).resolve()))
+
+    # Check the step table and each relocated caller against the EUR image.
+    import struct
+    sys.path.insert(0,str(Path.cwd()))
+    from overlay_data import overlay
+    base,data=overlay(Path(sys.argv[1]).read_bytes(),2)
+    def word(addr):
+        return struct.unpack_from('<I',data,addr-base)[0]
+    reloc=Path('../config/eur/arm9/overlays/ov002/relocs.txt').read_text().splitlines()
+    def callers(target):
+        return [int(line[5:15],16) for line in reloc if f'to:0x{target:08x} ' in line]
+    assert callers(0x225ee48)==[0x22cb994]
+    assert word(0x2262800)==0x22cb96c and word(0x22cb994)==0x225ee48
+    assert word(0x22cb998)==0x2260ce0
+    for target,sites in [(0x21ded8c,[0x225faf8,0x22609a4]),
+                         (0x22627ac,[0x22628b8,0x22660d8,0x22665c4,0x2299c28])]:
+        assert callers(target)==sites
+        for site in sites:
+            ins=word(site)
+            assert ins>>24==0xeb and ((site+8+4*ins-target)&0x3ffffff)==0
+    flow=Path(__file__).with_name('review_rope_flow.inc').read_text()
+    pair(flow,[],rom=str(Path(sys.argv[1]).resolve()))
