@@ -4601,3 +4601,17 @@ actual target table and request initializer round-trip kind 7 to 02267f40
 for tribute and 02267f90 for counter selection. The EUR side uses typed
 pointers for question and target arguments. Child predicates and queue
 consumers are test boundaries.
+
+### AI slot routing (0228fa1c open)
+
+tests/review_slot_routing.py passed on Linux and Win64/Wine. Compare all
+8192 card keys, both players and 64 owner/eligibility patterns using an
+instrumented synthetic predicate, both 02257750 mask walkers, EUR shuffle
+and fallback, and the previous-record scoring bodies. Other rankers are
+deterministic observers. 1048552 traces match including random state.
+24 change the selected side for keys 1768, 1928, 192a and 1a9a at the
+first secondary record. With both sides eligible and a matching target
+in entry 31, EUR scores that target while the port falls back to the
+other player. This demonstrates propagation of the existing 0228dc90
+difference under the fixture mask, not legality for each real card.
+No external fit table is dispatched.
