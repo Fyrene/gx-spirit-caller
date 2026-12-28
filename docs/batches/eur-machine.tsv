@@ -1129,7 +1129,7 @@ overlay002	0x021f5824	func_ov002_021f5824	compile/compile	original
 overlay002	0x021f60fc	func_ov002_021f60fc	equal/equal	unused-context
 overlay002	0x021f634c	func_ov002_021f634c	equal/equal	relay-abi
 overlay002	0x021f6940	func_ov002_021f6940	equal/equal	private-view
-overlay002	0x021f781c	func_ov002_021f781c	compile/compile	original
+overlay002	0x021f781c	func_ov002_021f781c	equal/equal	resolver-view-effect-rows
 overlay002	0x021f81a4	func_ov002_021f81a4	equal/equal	unused-context
 overlay002	0x021f82b8	func_ov002_021f82b8	outside	-
 overlay002	0x021f8348	func_ov002_021f8348	compile/compile	original

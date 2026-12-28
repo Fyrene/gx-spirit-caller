@@ -93,3 +93,18 @@ for i,(name,offset) in enumerate(rows):
     address,tile=struct.unpack_from('<II',data,0x022cc658-base+8*i)
     assert string_at(address)==f'/duel2d/{name}.LZ5bg' and tile==int(offset,16)
 print("14 EUR card strip paths and tile offsets")
+
+# Handler identity comparison in 02257db4 is not an eighth dispatch.
+starts=[struct.unpack_from('<6I',data,0x022c08c4-base+24*i) for i in range(476)]
+assert [r[0] for r in starts if r[4]==0x021f781c]==[0x1388,0x1532,0x161e,0x1656,0x1685,0x1686,0x1a80]
+for addr,insn in [(0x022a1100,0xe24ddf42),(0x022a1540,0xe28d0008),
+                  (0x022a154c,0xe28d0088),(0x022a1550,0xe28d2008),(0x022a1564,0xe28d0088)]:
+    assert struct.unpack_from('<I',data,addr-base)[0]==insn
+from prepare import read_file
+rom=Path(sys.argv[1]).read_bytes()
+idx=read_file(rom,'bin/DLG_Indx_I.bin',ignore_case=True)
+body=read_file(rom,'bin/DLG_Text_I.bin',ignore_case=True)
+off=struct.unpack_from('<I',idx,4*0x1b1)[0]
+it=body[off:body.index(0,off)]
+assert len(it)==142 and len(re.sub(rb'@[0-9]',b'',it))==134
+print("7 mode-1 rows, 128-byte ARM buffer spacing and 142/134 Italian bytes")

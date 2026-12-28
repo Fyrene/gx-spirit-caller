@@ -4,6 +4,7 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_021f781c': '2e970fce5747303fa97c8126badf6c6ecb5787e53ffad5c94c187042dbd0b4f5',
     'func_ov002_0223e21c': '87834165254c6ada964dbffdb9dc4ba5c7a00853f5be2a85f72c2568e76d03e2',
     'func_ov002_022651c4': '2912fbda87ffd2543813fd91c6489ae9c9281ff9dc931c81c1bf00a0ddd3c3bd',
     'func_ov002_021efd38': 'd97bfaeb061b0d27ab2f25d63940009fc02ac9d70ba8b39084599189fbcf7a4d',
@@ -112,6 +113,9 @@ QUEUE = 'data_ov002_022ce950.'
 LIFE='*(int *)(data_ov002_022cf16c + (player & 1) * 0x868)'
 COUNTER='*(int *)(data_ov002_022cf1a8 + (a & 1) * 0x868 + slot * 0x14)'
 COUNTS = {
+    'func_ov002_021f781c': {'COUNT(data_ov002_022cf16c,self->side)':4,
+        'COUNT(data_ov002_022cf17c,1-self->side)':4, 'COUNT(data_ov002_022cf17c,self->side)':2,
+        'Ov002_CountFittingSlotsOf((int)self,':4},
     'func_ov002_0223e21c': {'message = (int)buf;\n        break;':9},
     'Ov002_ChooseAttackTarget':{'(int)Ov002_FilterAttackTarget':2},
     'Ov002_CommandCardActivation':{'.f810':4,'index != data_ov002_022cf16c':2},
@@ -141,6 +145,13 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_021f781c': ('effect-rows', ('Self *','int'), [
+        ('int flags;', '(void)unused1; int flags;'),
+        ('COUNT(data_ov002_022cf16c,self->side)','data_ov002_022cf16c.players[self->side].lifePoints'),
+        ('COUNT(data_ov002_022cf178,1-self->side)','data_ov002_022cf16c.players[1-self->side].handCount'),
+        ('COUNT(data_ov002_022cf17c,1-self->side)','data_ov002_022cf16c.players[1-self->side].deckCount'),
+        ('COUNT(data_ov002_022cf17c,self->side)','data_ov002_022cf16c.players[self->side].deckCount'),
+        ('Ov002_CountFittingSlotsOf((int)self,','Ov002_CountFittingSlotsOf(self,')]),
     'func_ov002_022651c4': ('end-card', (), [
         ('char buf[256];',''),
         ('{ Ov002_FormatText(buf,(const char *)0xee,(const char *)Card_GetName(id)); Ov002_AskYesNo((int)buf); }',

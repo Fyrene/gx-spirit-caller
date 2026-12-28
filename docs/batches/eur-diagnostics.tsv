@@ -189,7 +189,6 @@ overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
 overlay002	0x021e7418	func_ov002_021e7418	1	original	storage	storage
 overlay002	0x021f52f0	func_ov002_021f52f0	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	13	unused-context	pointer-width	pointer-width
-overlay002	0x021f781c	func_ov002_021f781c	3	unused+trigger-pointer	prototype	prototype
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
 overlay002	0x021f8fc0	func_ov002_021f8fc0	16	filter-id	identifier	identifier
 overlay002	0x021facbc	func_ov002_021facbc	1	original	pointer-width	pointer-width

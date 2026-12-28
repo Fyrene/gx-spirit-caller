@@ -2215,3 +2215,18 @@ full call exposed missing audio initialization in the test. Attach local
 SDAT and advance the native audio driver. Verify transition away from card
 focus via the script bit, panel and pressed flag. No active focus animation
 or audible playback comparison. Collection sorting is covered separately.
+
+### Mode 1 choice entry (obj2471)
+
+The only non-table reference compares handler identity in 02257db4.
+Seven mode-1 rows match the private EUR overlay. After typing four slot
+arguments and mapping eleven player reads, both objects match. The
+first step through the actual dispatcher for 1656 covers both sides,
+CPU/human and empty/nonempty opposing deck in five languages (40 starts
+per ABI). Compare enabled and disabled tiles using independently formed
+strings and the same PC font. No claim about later resolution or DS pixels.
+
+ARM 022a1100 reserves 264 bytes with buffers at SP+8 and SP+136.
+Italian 1b1 needs 142 bytes before NUL or 136 when stripped and prefixed.
+Keep the larger native arrays. The ROM check reads data and instructions
+without executing an overlong copy.
