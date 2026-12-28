@@ -108,6 +108,7 @@ static int walks(void){
     }
     return 0;
 }
+#include "review_hand_events.inc"
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -135,6 +136,7 @@ int main(int argc,char **argv){
         if(op<3) CHECK(commands[op]>0 && commands[op]<rows[op]);
     }
     CHECK(triggers[3]==20 && commands[3]==0);
+    CHECK(!hand_events());
     CardData_Free();
     printf("EUR matches: %u buffers, %u destroyed, %u slots, %u callbacks, %u walks\n",rows[0],rows[1],rows[2],rows[3],rows[4]);
     return 0;

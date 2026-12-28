@@ -30,9 +30,7 @@ overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
 overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	17	eur-arena	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
 overlay002	0x021dcc48	Ov002_QueueDependentDepartures	1	original	type	identifier
-overlay002	0x021d730c	Ov002_QueueHandCardDeparture	1	original	member	member
 overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
-overlay002	0x021e2d94	Ov002_QueueSetSlotFlag	17	eur-arena	sign	site-or-order
 overlay002	0x0221bfb0	Ov002_ResolveChosenOne	23	combined-count+count-format+filter-id+prompt-buffer	conversion	conversion
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member

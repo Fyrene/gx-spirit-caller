@@ -2621,3 +2621,20 @@ returned node address. The successor must be read before the callback.
 These comparisons exercise the binary call boundary with shared providers,
 not every dependent departure, activation or trigger. The temporary EUR
 objects never enter the game archive. No production changes.
+
+### Hand events and slot flags
+
+The same differential driver now includes the EUR hand caller with
+a fallthrough comment and flag caller with its implicit unsigned
+comparison made explicit. Both compare full state and queue contents.
+The hand side is card bit 13, the player field on PC. Index bits 22..29
+and owner give the low nine bits of the event. The original zeroed
+word is read via memcpy in the native version. Preserve the 14a5 to
+16f9 fallthrough. ms2522 passed both ABIs for all 26 named switch IDs
+plus a default, both owners and players, hand positions 0 and 79,
+three modes, activation, enabled, removal and command flags. Of
+5184 cases, 2384 queued primary triggers. For the flag caller, 3072
+combinations exercise both sides, 12 slots, 32 bits and all old/new
+boolean pairs. Check neighboring bits and require exactly one command
+on a change and none otherwise. These are storage boundary tests, not
+a claim that 80 cards occur in a normal hand.
