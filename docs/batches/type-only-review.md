@@ -4349,3 +4349,22 @@ free and callback traces. Represent the EUR transient destination
 pointer separately so the upload consumes exactly the handle staged
 earlier. Native keeps it in the request. Resource readers and hardware
 uploads are observed at their call boundaries, not certified here.
+
+### Read service and availability (six open)
+
+Run tests/review_service.py from native with WINCC. Linux and Win64/Wine each
+gave 29982 equal traces and 3682 distinct returns for 02038984. Feed each
+body the same lock presence, initial line 0..262 then line zero, free lock,
+sleep recorder and in-memory sectors. Compare offsets, sizes, writes, waits
+and result for both position states and eight lengths through 8192. In the
+locked branch a one-shot failure at zero is retried by EUR and terminates
+the port with -1. The unlocked branch is injected to compare the two bodies
+even though the actual host service never returns a null pointer.
+
+Separately, use actual io_clock.c before, during and after a batch against
+all 32 combinations of alarm, thread presence, 020931e8, pointer presence
+and delegated lock result. Each observer differs 48 times in 96 synthetic
+states, even after reducing thread and 02088d7c to presence. 02037ab8
+ignores the supplied busy result. These are counterexamples to unrestricted
+equivalence, not evidence that every combination occurs during game play.
+No ledger promotions.

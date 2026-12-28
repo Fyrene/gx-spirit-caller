@@ -1,0 +1,63 @@
+#undef NDEBUG
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "io_clock.c"
+_Alignas(unsigned short) char data_021a66d0[2],data_021a66c0[2];
+void *data_021a63cc,*data_021a524c;
+static int busy,first,calls,fail;
+static unsigned line(void){return calls++ ? 0u : (unsigned)first;}
+int func_02037a70(void *p){assert(p==(void *)1);return busy;}
+typedef struct {int n,events[96],result; unsigned char bytes[8192];} Trace;
+static Trace t;
+void OS_Sleep(int n){assert(n==1 && t.n<96);t.events[t.n++]=-1;}
+int func_01ff8000(int *p,int off,void *buf,int size){
+    assert(*p==1 && off>=0 && size>0 && off+size<=8192 && buf==t.bytes+off && t.n<96);
+    t.events[t.n++]=size;
+    if(fail==off){fail=-1;return 0;}
+    memset(buf,1+off/512,size);
+    return 1;
+}
+#define func_02038984 observed
+#define func_02088d7c service_pointer
+static void *service_pointer(void){return data_021a524c;}
+/* SOURCES */
+#undef func_02038984
+#undef func_02088d7c
+static Trace run(int eur,int pos,int len,int wait,int error){
+    calls=0;fail=error;memset(&t,0,sizeof t);
+    t.result=(eur?eur_func_02038984:observed)(&pos,t.bytes,len,wait);
+    return t;
+}
+int main(void){
+    int same=0,different=0,flags[3]={0},locks=0,pointers=0;
+    for(int stage=0;stage<3;stage++){
+        if(stage==1)card_begin_batch();
+        if(stage==2)card_finish_frame();
+        for(unsigned v=0;v<32;v++){
+            *(unsigned short*)data_021a66d0=v&1;
+            data_021a63cc=v&2?&t:NULL;
+            *(unsigned short*)data_021a66c0=(v>>2)&1;
+            data_021a524c=v&8?&t:NULL;
+            busy=v>>4;
+            flags[0]+=OS_IsAlarmAvailable()!=eur_OS_IsAlarmAvailable();
+            flags[1]+=OS_IsThreadAvailable()!=(eur_OS_IsThreadAvailable()!=NULL);
+            flags[2]+=func_020931e8()!=eur_func_020931e8();
+            locks+=func_02037ab8((void*)1)!=eur_func_02037ab8((void*)1);
+            pointers+=(func_02088d7c()!=NULL)!=(eur_func_02088d7c()!=NULL);
+        }
+    }
+    assert(flags[0]==48 && flags[1]==48 && flags[2]==48 && locks==48 && pointers==48);
+    busy=0;
+    int lengths[]={0,1,511,512,513,1024,4097,8192};
+    for(int mode=0;mode<2;mode++)for(first=0;first<263;first++)
+    for(int wait=0;wait<2;wait++)for(int pos=0;pos<2;pos++)for(int i=0;i<8;i++)
+    for(int err=-1;err<=0;err++){
+        data_021a524c=mode?&t:NULL;
+        Trace a=run(1,pos,lengths[i],wait,err),b=run(0,pos,lengths[i],wait,err);
+        if(mode && pos && i && !err){assert(a.result==lengths[i] && b.result==-1);different++;}
+        else {assert(!memcmp(&a,&b,sizeof a));same++;}
+    }
+    assert(different==3682 && same==29982);
+    printf("service %d equal %d retry differences, 5 x 48 independent state differences\n",same,different);
+}
