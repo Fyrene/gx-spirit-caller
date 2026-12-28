@@ -4,7 +4,6 @@
 #include <nitro/g3.h>
 #include <stdlib.h>
 #include <stddef.h>
-extern unsigned char host_io[8192];
 _Static_assert(sizeof(ModelNode) == 104 && offsetof(ModelNode, pose) == 72 && sizeof(PoseTrack) == 56,
                "node storage");
 
@@ -29,6 +28,8 @@ static void visit(Context *o, int idx, Mtx *a, Mtx *b, const PoseData *anim, uns
     if (!o)
         return;
     ModelNode *nodes = o->model.f08;
+    if (!nodes && !idx)
+        return;
     if (depth >= 128 || (unsigned)idx >= 128 ||
         (unsigned)idx >= duel_block_length(nodes) / sizeof *nodes)
         abort();
@@ -67,10 +68,10 @@ static void visit(Context *o, int idx, Mtx *a, Mtx *b, const PoseData *anim, uns
             out[2 * i] = pos;
             out[2 * i + 1] = dir;
         } else {
-            host_io[0x440] = 2;
+            camera_select(2);
             G3_LoadMtx43(&dir);
             camera_store_view(i);
-            host_io[0x440] = 1;
+            camera_select(1);
             G3_LoadMtx43(&pos);
             camera_store_view(i);
         }
@@ -82,6 +83,8 @@ static void visit(Context *o, int idx, Mtx *a, Mtx *b, const PoseData *anim, uns
 void func_0200c874(Context *o, int i, Mtx *a, Mtx *b) { visit(o, i, a, b, NULL, 0); }
 void func_0200cb50(Context *o, int i, Mtx *a, Mtx *b) {
     if (!o)
+        return;
+    if (!i && !o->model.f08)
         return;
     if (!o->f80)
         abort();

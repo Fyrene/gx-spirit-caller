@@ -1,6 +1,5 @@
 #include "object_draw.h"
 #include "camera_ports.h"
-extern unsigned char host_io[8192];
 struct M43 data_02186b00;
 void Object3d_Draw(void) {
     unsigned group;
@@ -16,9 +15,8 @@ void Object3d_Draw(void) {
         if (cam->fa8) {
             if (cam->fb0)
                 cam->fb0(cam);
-            *(volatile int *)(host_io + 0x440) = 3;
             camera_identity(3);
-            *(volatile int *)(host_io + 0x440) = 2;
+            camera_select(2);
             func_02011178(&cam->view, &baseA);
             func_02011178(&cam->normal, &baseB);
             for (i = 0; i < gObject3dState.count; i++) {

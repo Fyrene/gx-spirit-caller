@@ -22,7 +22,6 @@ void MI_SendGXCommand(unsigned dma, const void *data, unsigned bytes) {
     submit(dma, data, bytes);
 }
 
-static void mode(unsigned n) { memcpy(host_io + 0x440, &n, sizeof n); }
 void func_0208ea74(const unsigned *m) {
     int v[16];
     for (int i = 0; i < 16; i++)
@@ -77,7 +76,7 @@ void func_0200da18(Context *o, int idx) {
             const unsigned *transform = o->f280[material];
             if (transform) {
                 func_0208ea74(transform);
-                mode(2);
+                camera_select(2);
             }
         }
         if (!o->model.f10)
@@ -91,9 +90,9 @@ void func_0200da18(Context *o, int idx) {
                     if (k >= (unsigned)o->model.f20)
                         abort();
                     Mtx *matrices = o->model.f10;
-                    mode(2);
+                    camera_select(2);
                     G3_LoadMtx43(&matrices[k * 2 + 1]);
-                    mode(1);
+                    camera_select(1);
                     G3_LoadMtx43(&matrices[k * 2]);
                     j = next;
                 } else {

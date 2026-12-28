@@ -17,7 +17,6 @@ main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
 main	0x0207e0a8	NNS_GfdResetFrmTexVramState	1	original	member	member
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
-main	0x0200e9c4	Object3d_Draw	1	original	type	identifier
 overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
 overlay000	0x021b1e40	Ov000_FillInNames	1	original	conversion	conversion
 overlay000	0x021acaac	Ov000_FreePortrait	1	original	pointer-width	pointer-width
@@ -170,8 +169,6 @@ main	0x0202ce78	Text_DrawWithRuby	1	original	pointer-width	pointer-width
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
-main	0x0200c874	func_0200c874	1	original	type	identifier
-main	0x0200cb50	func_0200cb50	1	original	type	identifier
 main	0x0200ce5c	func_0200ce5c	1	original	member	member
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member

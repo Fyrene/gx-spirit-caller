@@ -7,6 +7,12 @@
 extern unsigned char host_io[8192];
 static _Thread_local int texture[16];
 static _Thread_local int projection[16],view[12],vectors[9],active_mode;
+/* Arithmetic, command loads and batch snapshots must agree on the mode. */
+void camera_select(int mode) {
+    if ((unsigned)mode>3) abort();
+    memcpy(host_io+0x440,&mode,sizeof mode);
+    active_mode=mode;
+}
 void camera_load(int mode,const int *values,ptrdiff_t count) {
     if (mode==0 && count==16) memcpy(projection,values,sizeof projection);
     else if (mode==3 && count==16) memcpy(texture,values,sizeof texture);
@@ -21,10 +27,7 @@ void camera_load(int mode,const int *values,ptrdiff_t count) {
         if (mode==2) memcpy(vectors,values,sizeof vectors);
     }
     else abort();
-    /* The next GX command and the geometry snapshot read the mode
-     * register. Camera math reads active_mode. Publish the same selection. */
-    memcpy(host_io+0x440,&mode,sizeof mode);
-    active_mode=mode;
+    camera_select(mode);
 }
 const int *camera_projection(void) { return projection; }
 const int *camera_view(void) { return view; }
@@ -34,7 +37,8 @@ const int *camera_texture(void) { return texture; }
 void camera_identity(int mode) {
     int *m=mode==0 ? projection : mode==3 ? texture : NULL;
     if (!m) abort();
-    active_mode=mode;
+    camera_select(mode);
+    memset(host_io+0x454,0,4);
     for (int i=0;i<16;i++) m[i]=i%5==0 ? 4096 : 0;
 }
 
@@ -100,10 +104,14 @@ void camera_restore_projection(void) {
     memcpy(projection,saved_projection,sizeof projection);
     projection_depth=0;
 }
-void camera_store_view(unsigned slot) {
+static void save_view(unsigned slot) {
     if (slot>=32) abort();
     memcpy(slots[slot].position,view,sizeof view);
     memcpy(slots[slot].direction,vectors,sizeof vectors);
+}
+void camera_store_view(unsigned slot) {
+    save_view(slot);
+    memcpy(host_io+0x44c,&slot,sizeof slot);
 }
 void camera_restore_view(unsigned slot) {
     if (slot>=32) abort();
@@ -112,7 +120,7 @@ void camera_restore_view(unsigned slot) {
 }
 void camera_push_view(void) {
     if (view_depth>=31) abort();
-    camera_store_view(view_depth++);
+    save_view(view_depth++);
 }
 void camera_reset_stacks(int reset_projection) {
     static const int identity[12]={4096,0,0,0,4096,0,0,0,4096};
@@ -123,7 +131,6 @@ void camera_reset_stacks(int reset_projection) {
     view_depth=0;
     camera_load(2,identity,12);
     /* Clear stack levels and the sticky stack error. */
-    memset(host_io+0x454,0,4);
     host_io[0x601]&=~0xbfu;
     status&=~0xbf00u;
 }

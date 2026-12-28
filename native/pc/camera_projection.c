@@ -77,7 +77,6 @@ void G3i_PerspectiveW_(int a, int b, int aspect, int nearz, int farz, int scale,
     if (load)
         camera_load(0, words, port - words);
 }
-extern unsigned char host_io[8192];
 extern struct M43 data_02186b00;
 extern void func_0208b300(int *, int *);
 /* 02023a68. Keep the source vectors in script units. Signed shifts in
@@ -117,8 +116,5 @@ int func_02023a68(void *entry) {
     camera_identity(0);
     G3i_PerspectiveW_(0x800, 0xddb, 0x1555, 0x100, 0x800000, 0x1000, 1, 0);
     camera_identity(3);
-    unsigned mode = 3;
-    memcpy(host_io + 0x440, &mode, 4);
-    memset(host_io + 0x454, 0, 4);
     return 1;
 }

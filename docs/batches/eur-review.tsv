@@ -196,7 +196,7 @@ NNS_GfdResetFrmTexVramState	main	src/main/NNS_GfdResetFrmTexVramState.legacy_sp3
 OS_InitTick	main	src/main/OS_InitTick.legacy.c	native/pc/vblank.c	other	possible-mmio	justified	blank
 OS_IsAlarmAvailable	main	src/main/OS_IsAlarmAvailable.c	native/io_clock.c	other	expressions	unproven	pending
 OS_IsThreadAvailable	main	src/main/OS_IsThreadAvailable.c	native/io_clock.c	other	expressions	unproven	pending
-Object3d_Draw	main	src/main/Object3d_Draw.c	native/pc/object_draw.c	other	possible-mmio	unproven	pending
+Object3d_Draw	main	src/main/Object3d_Draw.c	native/pc/object_draw.c	other	possible-mmio	restored	camera-nodes
 Object3d_FindFree	main	src/main/Object3d_FindFree.c	native/pc/model_instance.c	reviewed	layout-or-index	justified	model-controls
 Object3d_Finish	main	src/main/Object3d_Finish.c	native/pc/object_pool.c	unproven	control	justified	object-life
 Object3d_Init	main	src/main/Object3d_Init.c	native/pc/object_pool.c	other	guard	justified	object-life
@@ -884,8 +884,8 @@ func_0200c6fc	main	src/main/func_0200c6fc.c	native/pc/model_controls.c	reviewed	
 func_0200c74c	main	src/main/func_0200c74c.c	native/pc/model_controls.c	reviewed	control	justified	model-controls
 func_0200c79c	main	src/main/func_0200c79c.c	native/pc/model_controls.c	other	calls	justified	model-controls
 func_0200c824	main	src/main/func_0200c824.c	native/pc/model_controls.c	other	control	justified	model-controls
-func_0200c874	main	src/main/func_0200c874.c	native/pc/object_nodes.c	other	possible-mmio	unproven	pending
-func_0200cb50	main	src/main/func_0200cb50.c	native/pc/object_nodes.c	other	possible-mmio	unproven	pending
+func_0200c874	main	src/main/func_0200c874.c	native/pc/object_nodes.c	other	possible-mmio	restored	camera-nodes
+func_0200cb50	main	src/main/func_0200cb50.c	native/pc/object_nodes.c	other	possible-mmio	restored	camera-nodes
 func_0200ce5c	main	src/main/func_0200ce5c.c	native/pc/model_material.c	unproven	possible-mmio	unproven	pending
 func_0200cf64	main	src/main/func_0200cf64.c	native/pc/model_material.c	reviewed	possible-mmio	justified	machine
 func_0200cf88	main	src/main/func_0200cf88.sp1p2.c	native/pc/model_material.c	other	native-adapter	unproven	pending

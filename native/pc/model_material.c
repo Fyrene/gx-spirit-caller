@@ -60,8 +60,6 @@ void func_0200cf64(unsigned int x, int mode) {
     *(volatile u32 *)(host_io + 0x4ac) = x >> shift;
 }
 
-#define REG_MTX_MODE (*(volatile u32 *)(host_io + 0x440))
-#define REG_MTX_IDENTITY (*(volatile u32 *)(host_io + 0x454))
 #define REG_POLYGON_ATTR (*(volatile u32 *)(host_io + 0x4a4))
 #define REG_DIF_AMB (*(volatile u32 *)(host_io + 0x4c0))
 #define REG_SPE_EMI (*(volatile u32 *)(host_io + 0x4c4))
@@ -164,8 +162,6 @@ int func_0200cf88(Context *o, int idx) {
     }
     lights |= o->poly.mode << 4;
     REG_POLYGON_ATTR = attr | (lights | (cull << 6)) | (o->poly.id << 24) | (alpha << 16);
-    REG_MTX_MODE = 3;
-    REG_MTX_IDENTITY = 0;
     camera_identity(3);
     if (o->animdata && (unsigned)idx < o->animdata->count && o->animdata->groups &&
         o->animdata->groups[idx] && o->animdata->groups[idx]->count) {
@@ -213,7 +209,7 @@ int func_0200cf88(Context *o, int idx) {
         matrix[11] = 0;
         G3_LoadMtx43(matrix);
     }
-    REG_MTX_MODE = 2;
+    camera_select(2);
     {
         Texture *texture = 0;
         u32 texaddr = 0;
