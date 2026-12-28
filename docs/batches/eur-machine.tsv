@@ -1224,7 +1224,7 @@ overlay002	0x02237e00	func_ov002_02237e00	equal/equal	unused-forward
 overlay002	0x0223876c	func_ov002_0223876c	equal/equal	spare-register
 overlay002	0x02239934	func_ov002_02239934	equal/equal	unused-forward
 overlay002	0x0223ba28	func_ov002_0223ba28	compile/compile	original
-overlay002	0x0223bcb4	func_ov002_0223bcb4	compile/compile	original
+overlay002	0x0223bcb4	func_ov002_0223bcb4	equal/equal	resolver-view-material-records
 overlay002	0x0223be40	func_ov002_0223be40	equal/equal	resolver-view-materials-prompt
 overlay002	0x0223c918	func_ov002_0223c918	equal/equal	row-address
 overlay002	0x0223cb40	func_ov002_0223cb40	equal/equal	resolver-view-materials-delegate
@@ -1236,12 +1236,12 @@ overlay002	0x0223dc14	func_ov002_0223dc14	compile/compile	original
 overlay002	0x0223e21c	func_ov002_0223e21c	compile/compile	original
 overlay002	0x0223f5b4	func_ov002_0223f5b4	equal/equal	resolver-view-pick-ack
 overlay002	0x0223f684	func_ov002_0223f684	equal/equal	resolver-view-choice-link
-overlay002	0x0223fdb4	func_ov002_0223fdb4	compile/compile	original
+overlay002	0x0223fdb4	func_ov002_0223fdb4	equal/equal	resolver-view-count-keys
 overlay002	0x02240a10	func_ov002_02240a10	equal/equal	private-view
 overlay002	0x02240f88	func_ov002_02240f88	compile/compile	original
 overlay002	0x022414ec	func_ov002_022414ec	equal/equal	combined-count+dispatch-choose+prompt-buffer
 overlay002	0x022420ec	func_ov002_022420ec	equal/equal	private-view
-overlay002	0x0224215c	func_ov002_0224215c	compile/compile	original
+overlay002	0x0224215c	func_ov002_0224215c	equal/equal	resolver-view-pair-keys
 overlay002	0x022423dc	func_ov002_022423dc	compile/compile	original
 overlay002	0x02242570	func_ov002_02242570	outside	-
 overlay002	0x022427ec	func_ov002_022427ec	equal/equal	resolver-view-pair-prompt
@@ -1274,7 +1274,7 @@ overlay002	0x0225490c	func_ov002_0225490c	compile/compile	original
 overlay002	0x02254efc	func_ov002_02254efc	equal/equal	implicit-unsigned
 overlay002	0x022555a4	func_ov002_022555a4	compile/compile	original
 overlay002	0x02256150	func_ov002_02256150	equal/equal	resolver-view-node-tags
-overlay002	0x022561e0	func_ov002_022561e0	compile/compile	original
+overlay002	0x022561e0	func_ov002_022561e0	equal/equal	resolver-view-battle-walk
 overlay002	0x02257464	func_ov002_02257464	outside	-
 overlay002	0x0225753c	func_ov002_0225753c	outside	-
 overlay002	0x02257594	func_ov002_02257594	outside	-

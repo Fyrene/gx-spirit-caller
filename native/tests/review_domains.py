@@ -22,3 +22,33 @@ for address in (0x02249090,0x0224a3d0,0x0224b49c,0x0224c69c,0x0224e8fc):
     assert [s for s in clean.splitlines() if s.strip()]==[s for s in original.splitlines() if s.strip()]
     print(unit,len(keys),'keys')
 assert rows[-1]==(65535,0x02253390)
+
+# Compare every reference to these choice callbacks, including references
+# outside the four known tables. Neither a shared row nor a new caller may
+# silently expand the default-guard domain.
+relocs=Path('../config/eur/arm9/overlays/ov002/relocs.txt').read_text()
+catalog=Path('pc/effects/catalog.c').read_text()
+for address in (0x0223fdb4,0x0224215c):
+    name=f'func_ov002_{address:08x}'
+    original=Path('../src/overlay002',name+'.c').read_text()
+    keys=sorted(int(x,16) for x in re.findall(r'case (0x[0-9a-f]{4}):',original))
+    refs=[line for line in relocs.splitlines() if f'to:0x{address:08x} ' in line]
+    assert all(f'kind:load to:0x{address:08x} module:overlay(2)' in line for line in refs)
+    actual=[]
+    for line in refs:
+        pointer=int(line.split()[0].split(':')[1],16)
+        assert struct.unpack_from('<I',data,pointer-base)[0]==address
+        actual.append((pointer,struct.unpack_from('<I',data,pointer-base-20)[0]))
+    expected=[]
+    for start,length in [(0x022be1ac,192),(0x022bf3c4,223),(0x022c08c4,476),(0x022c357c,811)]:
+        table=catalog.split(f'data_ov002_{start:08x}[] = {{',1)[1].split('};',1)[0]
+        lines=[l for l in table.splitlines() if l.strip().startswith('{')]
+        assert len(lines)>=length
+        for index,line in enumerate(lines):
+            ptr=start+24*index+20
+            if 'Choose_'+name in line:
+                expected.append((ptr,int(line.split(',')[0].split('{')[1],16)))
+            if index<length:
+                assert (struct.unpack_from('<I',data,ptr-base)[0]==address)==('Choose_'+name in line)
+    assert sorted(expected)==sorted(actual) and keys==sorted(key for ptr,key in actual)
+    print(name,len(keys),'EUR choices and relocations')

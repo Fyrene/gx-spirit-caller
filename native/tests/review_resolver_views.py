@@ -4,6 +4,10 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_022561e0':'355955a5269f67f982eaeba9048b615a0f1c2994905dd4385d3599ab94ffb1a1',
+    'func_ov002_0223bcb4':'b2ed435d76fbe6ea643bea6949b698a7b438bdf858969b8075faa58938d73d22',
+    'func_ov002_0223fdb4':'43648a1ce618e57111be8001310e52379e494ba1a75024bc27bb897f0487ea6f',
+    'func_ov002_0224215c':'c7035ed49daec25c583eed53d78c802c1b2fd2c4b8abce7b675c2b14920e42a5',
     'func_ov002_021bd45c':'804830f735b80faad1afca9ab405a0b36eed8bacc4d5bec08160e2f512ec00f4',
     'func_ov002_0227b9b8':'22e953bd83effa75ba695d637bc51d5266a4d5d8ed0d80b27cae7ce8c334be2e',
     'func_ov002_0228c460':'4f512175fea18cf1c3051ada31e0611a66a88255058b3a4e19c1d2615f8f60df',
@@ -98,6 +102,10 @@ QUEUE = 'data_ov002_022ce950.'
 LIFE='*(int *)(data_ov002_022cf16c + (player & 1) * 0x868)'
 COUNTER='*(int *)(data_ov002_022cf1a8 + (a & 1) * 0x868 + slot * 0x14)'
 COUNTS = {
+    'func_ov002_0224215c':{'(int)self,':4,'(int)func_ov002_022420ec':2},
+    'func_ov002_0223fdb4':{'(int)func_ov002_0223fd74':2},
+    'func_ov002_0223bcb4':{'arg0':3,'*(int *)(data_ov002_022ce288 + 0x69C)':2,
+        '*(int *)(data_ov002_022ce288 + 0x6A4)':3,'*(int *)(data_ov002_022ce288 + 0x6A8)':2},
     'func_ov002_0227b9b8':{LIFE:3},
     'func_ov002_02286110':{COUNTER:3,'out[6]':2},
     'func_ov002_022864d0':{'stats[5]':4,'stats[6]':4},
@@ -120,6 +128,41 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_022561e0':('battle-walk',(),[
+        ('int player, j, i;', 'int player, j, i; Ov002Duel *d=&data_ov002_022cf16c;'),
+        ('char *base, *p;', ''),
+        ('*(u32 *)(data_ov002_022d016c + 0xd0)','d->flags'),
+        ('*(u32 *)(data_ov002_022d016c + 0xd2c)','d->battleStep'),
+        ('*(int *)(data_ov002_022d016c + 0xcec)','d->turnPlayer'),
+        ('base = data_ov002_022cf16c + (player & 1) * 0x868;', ''),
+        ('p = base;', ''),('j++, p += 0x14','j++'),
+        ('*(u32 *)(p + 0x40)','d->players[player&1].slots[j].flags'),
+        ('*(u16 *)(p + 0x38)','d->players[player&1].slots[j].active'),
+        ('(int (*)(Node *, u32))func_ov002_02256150','func_ov002_02256150')]),
+    'func_ov002_0223bcb4':('material-records',('int','int','int *'),[
+        ('arg0','id'),('arg1','count'),
+        *[(f'*(int *)(data_ov002_022ce288 + 0x{off})','pc_fusion_work.'+field)
+          for off,field in [('69C','id'),('6A4','count'),('6A8','value'),('6B0','forbid_substitute')]],
+        ('*(int *)(data_ov002_022ce288 + 0x6B4)','data_ov002_022ce93c[0]'),
+        ('int val;', 'Ov002CardWord card;'),
+        ('int *p;', ''),('p = arg2;', ''), ('p += 1;', ''),
+        ('val = *p;', 'memcpy(&card,&entries[i],sizeof card);'),
+        ('(unsigned int)(*(unsigned short *)(data_ov002_022d0250 +\n'
+         '                    ((((unsigned int)(val * 4) >> 0x18) * 2) + ((unsigned int)(val << 0x12) >> 0x1F)) * 4) << 0x13) >> 0x13',
+         'data_ov002_022cf16c.records[card.index*2+card.player].id')]),
+    'func_ov002_0224215c':('pair-keys',('struct Self *','void *'),[
+        ('second = 0x7c; break;\n    }','second = 0x7c; break;\n    default: pc_bad_effect_id(__func__, self->id);\n    }'),
+        ('(struct F02203330_Self *)self, other)', '(struct F02203330_Self *)self, other != 0)'),
+        ('(int)self,','self,'),('(int)func_ov002_022420ec','func_ov002_022420ec')]),
+    'func_ov002_0223fdb4':('count-keys','struct Self *',[
+        *[(f'func_ov002_0229cd88(buf,{key});',f'pc_request_text(self->side, DialogText_Get({key}));')
+          for key in ('0x69','0x119')],
+        *[(f'func_ov002_0229cf10(buf,(const char *){key},count);',
+           f'pc_request_number(buf, DialogText_Get({key}), count); pc_request_text(self->side,buf);')
+          for key in ('0x71','0x116','0x6d')],
+        ('}\n        func_ov002_021ae400(self->side,(int)buf);',
+         'default: pc_bad_effect_id(__func__, self->id); }'),
+        ('(int)func_ov002_0223fd74','func_ov002_0223fd74')]),
     'func_ov002_021bd45c':('ai-grave-icon',('int','int'),[
         ('int off = (player & 1) * 0x868;','const Ov002Player *p = &data_ov002_022cf16c.players[player & 1];'),
         ('unsigned int precheck = *(unsigned int *)(data_ov002_022cf180 + off);',''),

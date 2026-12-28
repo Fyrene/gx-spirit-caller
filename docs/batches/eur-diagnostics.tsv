@@ -208,11 +208,8 @@ overlay002	0x02216a08	func_ov002_02216a08	3	trigger-pointer	equal	site-or-order
 overlay002	0x02218068	func_ov002_02218068	1	original	member	member
 overlay002	0x0221e194	func_ov002_0221e194	1	original	member	member
 overlay002	0x02229b54	func_ov002_02229b54	34	relay-abi+trigger-pointer+trigger-pointer	identifier	identifier
-overlay002	0x0223bcb4	func_ov002_0223bcb4	17	eur-arena	identifier	identifier
 overlay002	0x0223e21c	func_ov002_0223e21c	16	name-format	pointer-width	pointer-width
-overlay002	0x0223fdb4	func_ov002_0223fdb4	22	dispatch-choose+prompt-buffer+slot-callback	prototype	prototype
 overlay002	0x02240f88	func_ov002_02240f88	16	name-format+prompt-buffer	member	member
-overlay002	0x0224215c	func_ov002_0224215c	22	dispatch-choose+slot-callback	conversion	conversion
 overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
 overlay002	0x02244554	func_ov002_02244554	1	original	member	member
 overlay002	0x022465d4	func_ov002_022465d4	1	original	member	member
@@ -223,7 +220,6 @@ overlay002	0x02253bec	func_ov002_02253bec	17	eur-arena	member	member
 overlay002	0x02253d2c	func_ov002_02253d2c	17	eur-arena	pointer-width	pointer-width
 overlay002	0x0225490c	func_ov002_0225490c	17	eur-arena	identifier	identifier
 overlay002	0x022555a4	func_ov002_022555a4	17	eur-arena	identifier	identifier
-overlay002	0x022561e0	func_ov002_022561e0	17	eur-arena	type	type
 overlay002	0x02259420	func_ov002_02259420	-	-	ambiguous	ambiguous
 overlay002	0x02262994	func_ov002_02262994	1	original	prototype	prototype
 overlay002	0x02263b54	func_ov002_02263b54	17	eur-arena	type	identifier

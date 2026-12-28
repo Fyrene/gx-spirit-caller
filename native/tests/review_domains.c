@@ -449,6 +449,47 @@ static int trial_rows(void){
     return 0;
 }
 
+_Static_assert(offsetof(Ov002Duel,records)==0x10e4 && sizeof(Ov002CardRecord)==4 &&
+               offsetof(Ov002Duel,flags)==0x10d0 && offsetof(Ov002Duel,turnPlayer)==0x1cec &&
+               offsetof(Ov002Duel,battleStep)==0x1d2c,"EUR records and battle steps");
+static int material_rows(void){
+    Ov002Duel *d=&data_ov002_022cf16c;
+    const int ids[]={0x18a6,0x18a7,0x18a8,0x18f9};
+    CHECK((uintptr_t)&pc_fusion_work==(uintptr_t)&data_ov002_022ce288+0x69c);
+    CHECK((uintptr_t)data_ov002_022ce93c==(uintptr_t)&data_ov002_022ce288+0x6b4);
+    for(unsigned start=0;start<256;start++){
+        int entries[4];
+        memset(d,0,sizeof *d);
+        for(unsigned j=0;j<4;j++){
+            unsigned copy=(start+j*63)&255;
+            u32 raw=0xc03fc000u | ((copy>>1)<<22) | ((copy&1)<<13) | 4007;
+            memcpy(entries+j,&raw,4);
+            d->records[copy].id=ids[j];
+        }
+        CHECK(FN(0223bcb4)(0x19ef,4,entries)==1);
+        CHECK(pc_fusion_work.id==0x19ef && pc_fusion_work.count==4);
+        for(unsigned j=0;j<4;j++){
+            unsigned copy=(start+j*63)&255;
+            d->records[copy].id=4007;
+            CHECK(FN(0223bcb4)(0x19ef,4,entries)==0);
+            d->records[copy].id=ids[j];
+        }
+    }
+    for(int p=0;p<2;p++)for(int i=0;i<5;i++)for(int step=8;step<=9;step++){
+        memset(d,0,sizeof *d);
+        data_ov002_022ce950=(PcCommandQueue){0};
+        data_ov002_022ce288=(LegacyEvents){0};
+        d->turnPlayer=1-p;
+        d->flags=1;
+        d->battleStep=step;
+        d->players[p].slots[i]=(Ov002Slot){.card={.id=0x1596,.player=p},.active=1,.chain=4};
+        d->nodes[4]=(Ov002Node){.kind=2,.pair=0x1598};
+        CHECK(FN(022561e0)()==(step==9));
+    }
+    puts("1280 fusion material cases and 20 battle step checks");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -458,6 +499,6 @@ int main(int argc,char **argv){
     CHECK(!run());
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
-    CHECK(!ai_rows() && !choices() && !link_records() && !trial_rows());
+    CHECK(!ai_rows() && !choices() && !link_records() && !trial_rows() && !material_rows());
     CardData_Free();
 }

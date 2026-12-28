@@ -2013,3 +2013,27 @@ two full-field fallback stat checks including untouched words and both
 player rows, and actual count-three returns. Reuse unchanged trial_eur
 (ms2404), which exercised summon evaluation with real cards and backup
 restoration. No claim of fresh full-game play or new ROM traces.
+
+### Overlay 2 material records, node walks and choice keys
+
+obj2440 reaches 79 dual matches with 316 negative controls. Initial
+0223bcb4 used a walking pointer. COFF compared the loop bound with
+32 bits instead of sign-extending it for indexed addressing, changing
+branch distances and relocation offsets. Indexing the same input word
+at i (p begins at entries and both advance exactly once) reproduces
+both objects without normalizing these differences. The original
+unsigned shifts extract bits 22..29 and 13. Only in-range copies
+0..255 are claimed. Both targets passed 1,280 material combinations
+for 19EF with all four positions independently invalidated across
+the full record array. This does not test the Dark Zane chronology.
+The typed node callback accepts the extra null context, reading the
+same pair, kind and subfields. Twenty checks exercise steps 8 and 9
+from the second player searched across slots 0..4.
+
+review_domains.py cross-checks the four effect tables, EUR relocation
+addresses and actual overlay words against the nine card keys of
+0223fdb4 and 0224215c. No other EUR references were found. 02203330
+ignores its second parameter. review-providers verified all nine
+prompts on both sides in five languages, including the slot counter
+variant and second selection for 0224215c. The tile comparison uses
+the native renderer and independently expanded strings, not DS pixels.

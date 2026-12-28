@@ -137,6 +137,36 @@ static int prompt(int side,const char *name) {
     pc_request_name(side,name);
     return check_tiles(message);
 }
+#include "list_owner.h"
+extern int pc_call_func_ov002_0223fdb4(PcTrigger *);
+extern int pc_call_func_ov002_0224215c(PcTrigger *,PcTrigger *);
+
+static int choice_messages(void){
+    static const int keys[]={0x1147,0x11f0,0x18f8,0x184a,0x17ea,0x1a35,0x1430,0x14b0,0x1668};
+    static const int messages[]={0x69,0x71,0x71,0x116,0x6d,0x119,0x95,0x7c,0x7c};
+    Ov002Duel *d=&data_ov002_022cf16c;
+    for(int p=0;p<2;p++)for(int k=0;k<9;k++){
+        memset(d,0,sizeof *d);
+        *pc_menu_state()=(PcMenu){0};
+        data_ov002_022cd744[p]=0;
+        PcTrigger t={.side=p,.id=keys[k],.slot=3};
+        d->players[p].slots[3].counter=3;
+        data_ov002_022ce288=(LegacyEvents){.second_result=k<6?1:2};
+        const char *fmt=DialogText_Get(messages[k]);
+        char out[768];
+        CHECK(fmt && *fmt && strlen(fmt)<254);
+        expand(out,fmt,'d',k==2?"3":"2");
+        if(k<6) CHECK(!pc_call_func_ov002_0223fdb4(&t));
+        else CHECK(!pc_call_func_ov002_0224215c(&t,NULL));
+        CHECK(data_ov002_022ce288.second_result==(k<6?2:3));
+        CHECK(d->selectionKind==8 && d->selectionPlayer==p && d->selectionCard==t.id);
+        CHECK(d->selectionFilter==(k<6?0x0223fd74:0x022420ec));
+        CHECK(!check_tiles(out));
+    }
+    data_ov002_022ce288=(LegacyEvents){0};
+    return 0;
+}
+
 static int selection_messages(void) {
     static const int ids[]={0x1466,0x1483,0x1484,0x1485,0x1486,0x1487,0x16c5,0x16c6,
                            0x16c7,0x16c8,0x16c9,0x16cb,0x16e4,0x18b4,0x19ca};
@@ -204,7 +234,7 @@ static int prompts(int lang) {
         0x1656,0x1679,0x1685,0x1686,0x1776,0x1841,0x184e,0x1885,0x19d3,0x1a1c,0x1a32,0x1a80
     };
     Text_SetLanguage(lang);
-    CHECK(!selection_messages());
+    CHECK(!choice_messages() && !selection_messages());
     for (unsigned i=0;i<sizeof cards/sizeof *cards;i++) {
         CHECK(!prompt(i&1,Card_GetName(cards[i])));
         for (int j=-1;j<=6;j++) {
@@ -291,6 +321,7 @@ int main(int argc,char **argv) {
         CHECK(duel_live_bytes(0)==baseline);
     }
     Text_FreeFonts();
+    puts("90 choice prompts from nine EUR dispatch keys");
     puts("370 selection prompts across five languages OK");
     puts("1725 gated and rendered duel prompts OK");
     CHECK(tests>10000 && counts==10050);
