@@ -173,7 +173,8 @@ void func_ov002_0228fa1c(int player, int card, PcFit *cb)
         if (slot >= 0) { func_ov002_02259774(player, slot, 0, 11); return; }
         break;
     case 0x1a98:
-        if (owner->target_slots[2]) { func_ov002_02259834(); return; }
+        /* 0229036c reloads the owner after the mask callbacks. */
+        if (pc_list_owner()->target_slots[2]) { func_ov002_02259834(); return; }
         slot = func_ov002_0228c864(player, mask, func_ov002_0228de58);
         if (slot >= 0) { func_ov002_02259774(player, slot, 0, 11); return; }
         break;

@@ -5645,3 +5645,25 @@ Exercise both manual initializers on the 30 included slot callbacks.
 3332 linked checks use 02216530 and 02244b08 with borrowed owners,
 hand bounds, occupied slots and a previous choice. No held predicate
 is called. A required predecessor above depth 16 remains unproved.
+
+### AI owner reload and two live filters (0228fa1c open)
+
+Run tests/review_slot_routing.py from native with WINCC and the EUR image.
+0228fa28 passes the original owner to the mask walker. For 1a98,
+0229036c reloads the owner before testing the halfword at +12. The
+previous native local incorrectly retained the earlier pointer on that
+path. A paired test failed before the fix. Rebind during each of the
+22 predicate visits in turn, retaining the initial argument of the
+walker, and vary old and new cancellation flags, side, depth and both
+halves of the mask. All 11264 decisions now agree along with 2097152
+existing routing pairs. Rebinding here is injected, not a claim about
+a particular predicate changing the owner during play.
+
+For Ground Collapse (1432) and Seismic Shockwave (1aa9) compare EUR
+callback bodies and the EUR mask walker with the linked type-10 AI
+path. Exercise both players, 1024 availability patterns, occupied and
+flagged slots, and zero to two prior choices. Check opponent-first
+fallback, PRNG advancement, selection fields and unchanged selection on
+empty masks. All 12288 checks including 458 empty masks pass on Linux,
+Win64/Wine and the instrumented Linux fixture. Other predicates are not
+covered by this integrated test. Keep the row pending.

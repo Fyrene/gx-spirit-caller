@@ -18,6 +18,17 @@ def pair(source, flags):
             sp.run(cc+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
             sp.run((['wine'] if target=='win64' else [])+[exe],check=True)
 
+import sys,struct
+if len(sys.argv)>1:
+    sys.path.insert(0,str(Path.cwd()))
+    from overlay_data import overlay
+    base,data=overlay(Path(sys.argv[1]).read_bytes(),2)
+    assert struct.unpack_from('<I',data,0x229045c-base)[0]==0x22ce288
+    assert struct.unpack_from('<6I',data,0x228fa20-base)==(
+        0xe59f3a34,0xe1a05000,0xe593048c,0xe1a06001,0xe1a01002,0xebff1f45)
+    assert struct.unpack_from('<6I',data,0x2290368-base)==(
+        0xe59f00ec,0xe590048c,0xe1d000bc,0xe3500000,0x0a000001,0xebff252c)
+
 def orig(s):
     return Path('../src/overlay002/func_ov002_'+s+'.c').read_text()
 b=orig('0228dc90')
@@ -50,4 +61,14 @@ rank=body("../src/overlay002/func_ov002_0228de58.c","func_ov002_0228de58")
 pc+=rank
 eur=rank.replace("func_ov002_0228dc90","eur_previous").replace("func_ov002_0228de58","eur_rank")+eur.replace("func_ov002_0228de58","eur_rank")
 src=Path(__file__).with_suffix('.inc').read_text()
-pair(src.replace('/* SOURCES */',t+b+pc+eur),[])
+a=Path('pc/activation.c').read_text()
+owner=a[a.index('PcTrigger *pc_swap_list_owner'):a.index('/* Ov002_CanActivateEffect')]
+pair(src.replace('/* OWNER */',owner).replace('/* SOURCES */',t+b+pc+eur),[])
+
+# The two type-10 board filters share the EUR opponent-first fallback.
+# Keep the real PC initializers, mask, ranker, RNG and publication.
+ground=orig('022423dc').replace('field_08[1]','field_08[5]').replace('func_ov002_022423dc','eur_ground')
+seismic=orig('02244b08').replace('func_ov002_02244b08','eur_seismic')
+walker=mask.replace('func_ov002_02257750','raw_mask').replace('data_ov002_022cf16c +','(unsigned char*)&data_ov002_022cf16c +')
+src=Path(__file__).with_name('review_slot_live.inc').read_text()
+pair(src.replace('/* FILTERS */',ground+seismic+walker),[])

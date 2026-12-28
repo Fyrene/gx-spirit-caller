@@ -1,13 +1,15 @@
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "links/func_ov002_0228fa1c.c"
 LegacyEvents data_ov002_022ce288;
 Ov002Duel data_ov002_022cf16c;
 int data_ov002_022cd524;
-static PcTrigger *current;
-PcTrigger *pc_list_owner(void){return current;}
+static PcTrigger *current_owner;
+/* OWNER */
+#define current current_owner
 typedef struct {unsigned id:13,rest:19;} CardBits;
 u16 Ov002_GetTargetSlot(PcTrigger *p,int i);
 typedef struct {unsigned mask,seen,rng;int player,slot,done;} Trace;
@@ -40,7 +42,46 @@ static Trace run(int native,int p,int id,unsigned mask){
     assert(data_ov002_022cd524==p && data_ov002_022cf16c.selectionPlayer==p);
     return t;
 }
+static PcTrigger *initial,*next_owner;
+static int swap_at,visits;
+static int rebind(void *owner,int side,int slot){
+    /* All 22 callback invocations use the original mask argument. */
+    assert(owner==initial && side*11+slot==visits);
+    if(visits++==swap_at)assert(pc_swap_list_owner(next_owner)==initial);
+    unsigned bit=1u<<(16*side+slot);
+    t.seen|=bit;
+    return !!(t.mask&bit);
+}
+static Trace change_owner(int native,int p,unsigned mask){
+    t=(Trace){.mask=mask};visits=0;
+    pc_swap_list_owner(initial);
+    data_ov002_022cd524=data_ov002_022cf16c.selectionPlayer=-1;
+    (native?func_ov002_0228fa1c:original)(p,0x1a98,rebind);
+    assert(visits==22 && current==next_owner && t.seen==0x7ff07ffu);
+    assert(data_ov002_022cd524==p && data_ov002_022cf16c.selectionPlayer==p);
+    return t;
+}
+static void changes(void){
+    int n=0;
+    for(int p=0;p<2;p++)for(int depth=0;depth<16;depth++)
+    for(int flags=0;flags<4;flags++)for(swap_at=0;swap_at<22;swap_at++){
+        initial=&data_ov002_022ce288.entries[32+depth];
+        next_owner=&data_ov002_022ce288.entries[32+(depth+8)%16];
+        initial->target_slots[2]=flags&1;
+        next_owner->target_slots[2]=flags>>1;
+        next_owner[-1]=(PcTrigger){.side=1-p,.target_count=1,.target_slots={(depth%5)<<1|p}};
+        for(int k=0;k<4;k++){
+            unsigned mask=(k&1?0x7ffu:0)|(k&2?0x7ff0000u:0);
+            Trace a=change_owner(0,p,mask),b=change_owner(1,p,mask);
+            assert(a.done==(flags>>1?2:!!mask));
+            assert(!memcmp(&a,&b,sizeof a));n++;
+        }
+    }
+    assert(n==11264);
+    printf("slot owner changes %d equal\n",n);
+}
 int main(void){
+    changes();
     int same=0;
     for(int packed=0;packed<2;packed++)for(int id=0;id<8192;id++)for(int p=0;p<2;p++)for(int j=0;j<64;j++){
         current=&data_ov002_022ce288.entries[32+j%16];
