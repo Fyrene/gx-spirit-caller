@@ -341,14 +341,14 @@ overlay002	0x02237704	Ov002_ResolveDShield	equal/equal	unused-forward
 overlay002	0x0222c100	Ov002_ResolveDangerousMachineTYPE6	equal/equal	combined-pointer+trigger-pointer+slot-forwarder
 overlay002	0x0222483c	Ov002_ResolveDarkCoffin	equal/equal	prompt-name-trigger-pointer
 overlay002	0x022177d4	Ov002_ResolveDarknessApproaches	equal/equal	dead-local
-overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	compile/compile	original
+overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	equal/equal	relay-abi+trigger-pointer
 overlay002	0x022215e8	Ov002_ResolveDramaticRescue	compile/compile	original
 overlay002	0x0221a858	Ov002_ResolveEarthshaker	equal/equal	prompt-name-trigger-pointer
 overlay002	0x02238bfc	Ov002_ResolveElementalHeroAquaNeos	compile/compile	original
 overlay002	0x0223b1c4	Ov002_ResolveEternalDread	outside	-
 overlay002	0x0221c7f0	Ov002_ResolveFairyBox	instructions/equal	implicit-unsigned
 overlay002	0x02234090	Ov002_ResolveFeatherShot	outside	-
-overlay002	0x022307c8	Ov002_ResolveFuhRinKaZan	compile/compile	original
+overlay002	0x022307c8	Ov002_ResolveFuhRinKaZan	equal/equal	relay-abi+trigger-pointer
 overlay002	0x022203e4	Ov002_ResolveGilasaurus	compile/compile	original
 overlay002	0x022374e8	Ov002_ResolveGrandConvergence	outside	-
 overlay002	0x0221a140	Ov002_ResolveGraverobber	equal/equal	dead-local
@@ -373,7 +373,7 @@ overlay002	0x02225814	Ov002_ResolveReasoning	equal/equal	prompt-name-original
 overlay002	0x0221c6e8	Ov002_ResolveReturnOfTheDoomed	compile/compile	original
 overlay002	0x0221b278	Ov002_ResolveRiryoku	equal/equal	dead-local
 overlay002	0x02234950	Ov002_ResolveRollOut	equal/equal	name-format+prompt-buffer+slot-callback
-overlay002	0x02226e8c	Ov002_ResolveRouletteBarrel	compile/compile	original
+overlay002	0x02226e8c	Ov002_ResolveRouletteBarrel	equal/equal	relay-abi+trigger-pointer
 overlay002	0x0222fcb0	Ov002_ResolveSasukeSamurai4	equal/equal	original
 overlay002	0x022301a8	Ov002_ResolveSerialSpell	compile/compile	original
 overlay002	0x0221d218	Ov002_ResolveShift	equal/equal	spare-register
@@ -398,9 +398,9 @@ overlay002	0x021b3ecc	Ov002_SlotHasEffect	outside	-
 overlay002	0x021f7f08	Ov002_StartCardOfSanctity	equal/equal	original
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	outside	-
 overlay002	0x021f60dc	Ov002_StartDarkMagicCurtain	equal/equal	spare-register
-overlay002	0x021f89e8	Ov002_StartDarkMagicianOfChaos	compile/compile	original
+overlay002	0x021f89e8	Ov002_StartDarkMagicianOfChaos	equal/equal	relay-abi
 overlay002	0x021fb714	Ov002_StartDestinyHeroDasher	equal/equal	request-id
-overlay002	0x021fa8d4	Ov002_StartForestGuardGreenBaboon	compile/compile	original
+overlay002	0x021fa8d4	Ov002_StartForestGuardGreenBaboon	equal/equal	relay-abi
 overlay002	0x021f639c	Ov002_StartInjectionFairyLily	equal/equal	unused-forward
 overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	compile/compile	original
 overlay002	0x021fae7c	Ov002_StartPhantasmalMartyrs	compile/compile	original
@@ -1127,7 +1127,7 @@ overlay002	0x021f4ea8	func_ov002_021f4ea8	equal/equal	unused-context
 overlay002	0x021f52f0	func_ov002_021f52f0	compile/compile	original
 overlay002	0x021f5824	func_ov002_021f5824	compile/compile	original
 overlay002	0x021f60fc	func_ov002_021f60fc	equal/equal	unused-context
-overlay002	0x021f634c	func_ov002_021f634c	compile/compile	original
+overlay002	0x021f634c	func_ov002_021f634c	equal/equal	relay-abi
 overlay002	0x021f6940	func_ov002_021f6940	equal/equal	private-view
 overlay002	0x021f781c	func_ov002_021f781c	compile/compile	original
 overlay002	0x021f81a4	func_ov002_021f81a4	equal/equal	unused-context
@@ -1198,7 +1198,7 @@ overlay002	0x02229ee8	func_ov002_02229ee8	relocations/equal	filter7
 overlay002	0x0222c524	func_ov002_0222c524	equal/equal	unused-forward
 overlay002	0x0222ca78	func_ov002_0222ca78	outside	-
 overlay002	0x0222d230	func_ov002_0222d230	relocations/equal	original
-overlay002	0x0222d2f8	func_ov002_0222d2f8	compile/compile	original
+overlay002	0x0222d2f8	func_ov002_0222d2f8	equal/equal	relay-abi+trigger-pointer
 overlay002	0x0222e404	func_ov002_0222e404	equal/equal	dispatch-resolve+typed-slot
 overlay002	0x0222e5e4	func_ov002_0222e5e4	equal/equal	unused-forward+pointer
 overlay002	0x0222edb0	func_ov002_0222edb0	equal/equal	spare-register
