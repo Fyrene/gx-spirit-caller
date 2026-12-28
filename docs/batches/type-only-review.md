@@ -2134,3 +2134,21 @@ this solo domain. The fourth apparent EUR entry aliases shrink at byte 40.
 Across five languages ms2457 checked all 10,240 masks, 150 distinct reachable
 entry-position pairs, negative selections and 20 solo result labels in
 Linux and Wine. No multiplayer result branch or DS pixel comparison.
+
+### Cursor uploads and menu closure
+
+ms2458 Linux/Wine checked modes -1..32 against five independently read
+EUR files. Extract 16 halfwords from PALT and bound the aligned OBJD
+payload by the actual allocation length. Compare 8 KiB covering both tile
+destinations and 96 palette bytes, including unchanged bytes, icon-only
+tiles, palette-only pointer, three skipped modes and the menu palette copy.
+The DS palette at 05000740 maps to host_palette+740 hex. The destination
+member follows widened pointers. No assertion of identical struct offsets
+past those pointers. All allocations returned to baseline.
+
+The close wrapper binds 0229a414 to the common routine. Verify closing
+at byte 68 and the shared focus/busy words at 022d0fe4+16/+28 (decimal).
+100 combinations cover both active states, modes including 12 and 32,
+focus and five delays around 16. The unfocused cases use the public entry.
+Focused cases observe the callback argument and count without executing
+the focus scene. Both paths verify 022ae9c0 resets all three action slots.

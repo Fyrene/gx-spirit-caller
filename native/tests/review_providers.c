@@ -240,6 +240,78 @@ static int headings(void) {
     memcpy(host_io+0x100c,&saved,2);
     return 0;
 }
+extern u8 host_palette[2048];
+extern u8 data_ov002_022d0fe4[40];
+extern PcActions data_ov002_022d1a9c;
+_Static_assert(offsetof(PcMenu,closing)==0x44 && offsetof(PcMenu,mode)==4 &&
+               sizeof(((PcMenu *)0)->palette)==32,"EUR menu fields");
+static int focus_seen;
+static void record_focus(int v) { focus_seen+=v==0?1:100; }
+static int close_cases(void) {
+    const int modes[]={0,7,12,32,-1}, delays[]={-1,0,15,16,17};
+    for(int active=0;active<2;active++) for(int focus=0;focus<2;focus++)
+    for(int i=0;i<5;i++) for(int j=0;j<5;j++){
+        PcMenu menu={.active=active,.mode=modes[i]};
+        PcActions *a=&data_ov002_022d1a9c;
+        *a=(PcActions){.active=1,.entries={1,2,3},.count=3};
+        int busy=delays[j];
+        memcpy(data_ov002_022d0fe4+16,&focus,4);
+        memcpy(data_ov002_022d0fe4+28,&busy,4);
+        focus_seen=0;
+        if(focus) pc_close_menu(&menu,record_focus);
+        else func_ov002_0229f788(&menu);
+        int after;
+        memcpy(&after,data_ov002_022d0fe4+28,4);
+        CHECK(menu.closing==1 && focus_seen==focus);
+        CHECK(after==(active && modes[i]!=12 && modes[i]!=32 && busy<16?16:busy));
+        CHECK(!a->active && (a->flags&62)==62 && !a->count && !a->blink);
+        for(int k=0;k<3;k++) CHECK(a->entries[k]==-1);
+    }
+    memset(data_ov002_022d0fe4+16,0,4);
+    return 0;
+}
+static int cursor_cases(void) {
+    const char *names[]={"btn_cur","btn_cur2","phase_cur","icon_cur","cursor"};
+    u8 *files[5];
+    size_t off[5],size[5];
+    int live=duel_live_bytes(0);
+    for(int i=0;i<5;i++){
+        char path[64];
+        snprintf(path,sizeof path,"/duel2d/%s.LZ5bg",names[i]);
+        u8 *f=files[i]=File_Load(path,4,0);
+        CHECK(f && duel_block_length(f)>=92 && !memcmp(f+16,"PALT",4) && !memcmp(f+60,"OBJD",4));
+        u32 meta,n,colors;
+        memcpy(&colors,f+24,4);
+        memcpy(&meta,f+72,4);
+        memcpy(&n,f+88,4);
+        off[i]=92+((meta+3u)&~3u);
+        size[i]=n;
+        CHECK(colors==16 && n && n<=4096 && off[i]+n<=duel_block_length(f));
+    }
+    for(int mode=-1;mode<=32;mode++){
+        PcMenu menu={.mode=mode};
+        u8 tiles[8192],colors[96];
+        memset(tiles,0x55,sizeof tiles);
+        memset(colors,0x33,sizeof colors);
+        memcpy(host_obj_tiles[1]+0xb980,tiles,sizeof tiles);
+        memcpy(host_palette+0x720,colors,sizeof colors);
+        int k=mode==4?2:mode==7?1:0;
+        int skip=mode==11 || mode==12 || mode==32;
+        if(!skip){
+            memcpy(tiles,files[k]+off[k],size[k]);
+            memcpy(colors+32,files[k]+28,32);
+        }
+        if(mode<0) memcpy(colors+64,files[4]+28,32);
+        if(mode==5 || mode==6 || mode==9) memcpy(tiles+4096,files[3]+off[3],size[3]);
+        func_ov002_0229f7e8(&menu);
+        CHECK(!memcmp(tiles,host_obj_tiles[1]+0xb980,sizeof tiles));
+        CHECK(!memcmp(colors,host_palette+0x720,sizeof colors));
+        CHECK(!memcmp(menu.palette,skip?(const u8[32]){0}:colors+32,32));
+    }
+    for(int i=4;i>=0;i--) Task_Invoke(files[i]);
+    CHECK(duel_live_bytes(0)==live);
+    return 0;
+}
 static int labels(void) {
     PcActions s={.selected=-1,.width=77};
     func_ov002_022af1f0(&s);
@@ -527,6 +599,8 @@ int main(int argc,char **argv) {
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
     }
+    CHECK(!cursor_cases() && !close_cases());
+    puts("34 cursor states and 100 close cases");
     Text_FreeFonts();
     puts("30 headings, 30720 tile map cells");
     puts("10240 action masks, 150 action and 20 result labels");
