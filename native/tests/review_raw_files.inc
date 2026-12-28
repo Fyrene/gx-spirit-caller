@@ -13,14 +13,17 @@ int FSi_SendCommand(void *p,int cmd){
         Context *ctx=p;
         assert(ctx->node==&root && !ctx->mode);
         if(strcmp((const char*)ctx->name,"a.bin"))return 0;
-        *ctx->value=(Pair){1,0};
+        *ctx->value=(Pair){1,fail_open?5176:0};
         return 1;
     }
-    Self *s=p;assert(cmd==6 && s->ctx==1 && !s->rec.b);
+    Self *s=p;assert(cmd==6 && s->ctx==1 && s->rec.b==(fail_open?5176:0));
+    int *words=p;
+    words[4]=6;words[5]=fail_open;
+    s->flags&=~0x4fu;
     if(fail_open)return 0;
-    int range[]={128,160,128};
-    memcpy((char*)p+0x24,range,sizeof range);
-    return 1;
+    s->rec=(Pair){128,160};
+    s->tail[0]=0;
+    return !func_02096794(s);
 }
 static unsigned char media[256];
 static int lock_failed,stage,data_0219b318;
@@ -41,11 +44,10 @@ int main(void){
     for(int i=0;i<256;i++)media[i]=i;
     const char *names[]={"a.bin","/a.bin","missing","bad:/a.bin","\\a.bin","rom:/a.bin","rom:a.bin","rom:\\a.bin"};
     for(fail_open=0;fail_open<2;fail_open++)for(int i=0;i<8;i++){
-        Self a={0},b={0};
+        entries[0].file_id=fail_open?5176:0;
+        Self a={.flags=0x120},b=a;
         int x=eur_open(&a,names[i]),y=FS_OpenFile(&b,names[i]);
-        assert(x==(!fail_open && (i<2 || i>=4)) && y==(i<2));
-        if(x==y)assert(a.flags==b.flags && !memcmp((char*)&a+0x24,(char*)&b+0x24,12));
-        if(fail_open && (i<2 || i>=4))assert(a.ctx==1 && !b.ctx);
+        assert(x==(!fail_open && (i<2 || i>=4)) && x==y && !memcmp(&a,&b,sizeof a));
     }
     int equal=0,cross=0,zero=0,busy=0;
     for(lock_failed=0;lock_failed<2;lock_failed++){

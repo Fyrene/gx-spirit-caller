@@ -24,6 +24,8 @@ path=next(main.glob('FSi_FindPath*.c')).read_text().split('\n',1)[1]
 path=path.replace('int value;', 'Pair *value;').replace('int a2, int a3','Pair *a2, Pair *a3')
 fast=next(main.glob('FS_OpenFileFast*.c')).read_text()
 fast=fast[fast.index('typedef struct {\n    char pad0'):]
+fast=fast.replace('Pair rec;', 'Pair rec; int tail[4];')
+fast+=body(next(main.glob('func_02096794*.c')),'func_02096794')
 conv=body(next(main.glob('FS_ConvertPathToFileID*.c')),'FS_ConvertPathToFileID')
 conv=conv.replace('char ctx[0x4c];','Context store={0},*ctx=&store;').replace('FS_InitFile(ctx);','').replace('ctx, name,','ctx, (const unsigned char*)name,')
 op=body(main/'FS_OpenFile.legacy.c','FS_OpenFile').replace('FS_OpenFile(','eur_open(')

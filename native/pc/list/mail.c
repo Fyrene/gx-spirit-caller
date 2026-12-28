@@ -43,7 +43,7 @@ int Ov015_ReadMessage(int message, void *dest) {
     if (!dest || !size) return size;
     _Alignas(void *) unsigned char file[0x48];
     FS_InitFile(file);
-    if (!FS_OpenFile(file, "/Mail/Mail_Text_#.bin") || !FS_SeekFile(file, row->textOffset, 0) ||
+    if (!card_open_localized(file, "/Mail/Mail_Text_#.bin") || !FS_SeekFile(file, row->textOffset, 0) ||
         File_Read(file, dest, size) != size || !FS_CloseFile(file) || !memchr(dest, 0, size))
         abort();
     return size;

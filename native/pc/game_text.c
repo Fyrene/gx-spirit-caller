@@ -26,7 +26,7 @@ void GameText_Load(int language) {
 static void read_part(const char *name, int offset, int length) {
     _Alignas(void *) unsigned char file[0x48];
     FS_InitFile(file);
-    if (!FS_OpenFile(file, name) || !FS_SeekFile(file, offset, 0) ||
+    if (!card_open_localized(file, name) || !FS_SeekFile(file, offset, 0) ||
         File_Read(file, data_0219a948, length) != length || !FS_CloseFile(file))
         abort();
 }

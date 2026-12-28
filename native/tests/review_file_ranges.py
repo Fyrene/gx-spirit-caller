@@ -29,5 +29,5 @@ for name,fid in zip(listing(rom),ids(),strict=True):
     seen.add(fid)
     lo,hi=struct.unpack_from('<II',rom,fat+8*fid)
     assert 0<=lo<=hi<=len(rom)
-    print(lo,hi,name.decode('ascii'))
+    print(fid,lo,hi,name.decode('ascii'))
 assert len(seen)==5152

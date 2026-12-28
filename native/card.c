@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { char name[64]; int start,size; size_t decoded; uint8_t *data,*cache; unsigned epoch; } Entry;
+typedef struct { char name[64]; int start,size; size_t decoded; uint8_t *data,*cache; unsigned epoch, file_id; } Entry;
 #ifdef GX_DIRECT
 enum { EUR_SIZE = 128*1024*1024, EUR_FOLDERS=47, EUR_FILES=5152, EUR_OVERLAYS=24 };
 static const unsigned char *eur_rom;
@@ -116,6 +116,7 @@ int card_open(void) {
     size_t total=0;
     for (unsigned i=0;ok && i<count;i++) {
         Entry *e=entries+i;
+        e->file_id=i;
         ok=fread(e->name,64,1,f)==1 && !e->name[63] && fread(&e->start,4,1,f)==1 &&
            fread(&e->size,4,1,f)==1 && e->size>0 &&
            (e->size<=0x100000 || (same_name(e->name,"card/CARD_5bg26.bin") &&
@@ -144,7 +145,7 @@ static int validate_game_text(void) {
 /* Shared SDK handle prefix. Keep the opaque byte buffers used by callers
  * valid at any alignment. No host address is stored in this layout. */
 typedef struct {
-    uint32_t links[2], archive, flags, command, reserved, sync[2];
+    uint32_t links[2], archive, flags, command, result, sync[2];
     uint32_t handle;
     int start, end, position;
 } FilePrefix;
@@ -160,21 +161,120 @@ static void file_flags(void *file, unsigned set) {
 void FS_InitFile(void *file) {
     unsigned char *bytes=file;
     const FilePrefix empty={.command=14};
-    memcpy(bytes,&empty,offsetof(FilePrefix,reserved));
+    memcpy(bytes,&empty,offsetof(FilePrefix,result));
     memset(bytes+offsetof(FilePrefix,sync),0,sizeof empty.sync);
     /* Keep an empty range for callers that seek after a failed open. */
     memset(bytes+offsetof(FilePrefix,start),0,3*sizeof(int));
 }
+#ifdef GX_DIRECT
+/* FSi_FindPath and command 4. The solo mount has one archive, rom,
+ * rooted at directory zero. Every EUR directory contains a file. */
+static int rom_file(const char *path) {
+    if (!path) return -1;
+    if (strcspn(path,":/\\")==3 && path[3]==':') {
+        char archive[4]={path[0],path[1],path[2],0};
+        if (!same_name(archive,"rom")) return -1;
+        path+=4;
+    }
+    if (*path=='/' || *path=='\\') path++;
+    char name[sizeof entries[0].name];
+    size_t used=0;
+    while (*path) {
+        size_t n=strcspn(path,"/\\");
+        if (!n) return -1;
+        int last=!path[n];
+        if (n==1 && *path=='.') {
+            if (last) return -1;
+        } else if (n==2 && !memcmp(path,"..",2)) {
+            if (last) return -1;
+            if (used) {
+                /* Do not let a missing directory disappear through '..'. */
+                unsigned i;
+                for (i=0;i<count;i++) {
+                    if (strlen(entries[i].name)<used) continue;
+                    char prefix[sizeof name];
+                    memcpy(prefix,entries[i].name,used);
+                    prefix[used]=0;
+                    if (same_name(name,prefix)) break;
+                }
+                if (i==count) return -1;
+                used--;
+                while (used && name[used-1]!='/') used--;
+                name[used]=0;
+            }
+        } else {
+            if (n>=sizeof name-used) return -1;
+            memcpy(name+used,path,n);
+            used+=n;
+            name[used]=0;
+            if (last) {
+                for (unsigned i=0;i<count;i++)
+                    if (same_name(entries[i].name,name)) return (int)i;
+                return -1;
+            }
+            if (used+1>=sizeof name) return -1;
+            name[used++]='/';
+            name[used]=0;
+        }
+        path+=n+1;
+    }
+    return -1;
+}
+
+/* The mounted table replaces commands 6 and 7. Preserve the 32-bit
+ * handle and command scratch words, never a native archive pointer. */
+static int open_rom_file(void *file,const Entry *e) {
+    enum { ROM_HANDLE=1 };
+    unsigned char *p=file;
+    FilePrefix h;
+    memcpy(&h,p,sizeof h);
+    h.links[0]=h.links[1]=0;
+    h.archive=ROM_HANDLE;
+    h.command=6;
+    h.flags&=~0x4fu;
+    uint32_t args[3]={ROM_HANDLE,e->file_id,0};
+    if (e->file_id>=EUR_FILES+EUR_OVERLAYS || e->size<=0 ||
+        !card_has_span(e->start,0,e->size)) {
+        h.result=1;
+        memcpy(p,&h,sizeof h);
+        memcpy(p+sizeof h,args,2*sizeof *args);
+        return 0;
+    }
+    h.result=0;
+    h.flags=(h.flags & ~0x20u)|0x10;
+    h.handle=e->file_id;
+    h.start=h.position=e->start;
+    h.end=e->start+e->size;
+    args[0]=h.start;args[1]=h.end;args[2]=h.handle;
+    memcpy(p,&h,sizeof h);
+    memcpy(p+sizeof h,args,sizeof args);
+    return 1;
+}
+#endif
+
 int FS_OpenFile(void *file,const void *name) {
+#ifdef GX_DIRECT
+    int i=rom_file(name);
+    if (i<0 || !open_rom_file(file,&entries[i])) return 0;
+#else
     int i=find(name);
     if (i<0) return 0;
-    if (getenv("GX_READ_TRACE"))
-        fprintf(stderr,"read-open %u %d %s\n",epoch,entries[i].size,entries[i].name);
-    card_open_cost(entries[i].size);
     file_flags(file,0x10);
     int range[]={entries[i].start,entries[i].start+entries[i].size,entries[i].start};
     memcpy((char *)file+offsetof(FilePrefix,start),range,sizeof range);
+#endif
+    if (getenv("GX_READ_TRACE"))
+        fprintf(stderr,"read-open %u %d %s\n",epoch,entries[i].size,entries[i].name);
+    card_open_cost(entries[i].size);
     return 1;
+}
+int card_open_localized(void *file,const char *path) {
+#ifdef GX_DIRECT
+    if (!path || strlen(path)>=32 || gSave.language>=6) return 0;
+    return LocalizedFile_Open(file,path);
+#else
+    return FS_OpenFile(file,path);
+#endif
 }
 int FS_CloseFile(void *file) {
     unsigned char *bytes=file;
@@ -416,6 +516,7 @@ static int mount_directory(PcNitroFs *fs,unsigned id,const char *prefix){
                 return 0;
             path[length + n] = 0;
             Entry *e = entries + count++;
+            e->file_id=file-1;
             memcpy(e->name, path, length + n + 1);
             e->start = start;
             e->size = end - start;

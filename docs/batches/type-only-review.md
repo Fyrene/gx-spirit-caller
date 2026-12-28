@@ -5191,3 +5191,32 @@ the last two. Linux and Win64/Wine agree.
 * Check a missing second sector and real image end guards. The 4290 raw
   pairs, 10352 file boundaries, 7680 File_Read comparisons, 5022 deck
   setups and 45 puzzle pairs still pass. No timing or scheduler claim.
+
+### FS_OpenFile on the mounted solo ROM (rom-open)
+
+FSi_SendCommand uses mask 0x1fc, so both path lookup (4) and FAT
+open (6) finish synchronously. FSi_FindPath selects the archive and
+func_02096c08 walks components from the root on this mount. Resolve
+against the validated FNT, retaining the FAT ID rather than the order
+of traversal. Represent the sole archive by token 1. Mirror 020967bc,
+02096794 and FSi_ReleaseCommand in the handle, including the argument
+area. Failed lookup leaves caller memory intact. Move # substitution
+to the explicit localized opener for game text and mail.
+
+With strict direct builds on Linux and Win64/Wine run review-file_ranges,
+review-mail-rows and python3 -B tests/review_raw_files.py from native.
+Also rerun review_read_services.py and review_copy_indices.py with the
+EUR image. Per platform the results are as follows.
+
+* Independently enumerate 5152 file IDs and ranges. Check the original
+  paths and nine variants each, including missing directories before
+  parent traversal, mixed case, separators and unknown archive names.
+  Zero discrepancies in 618240 seek checks, initialization, flags or close.
+* Compare 16 opens using the EUR path and fast-open bodies with command
+  doubles, including an out-of-table ID. All 4290 raw reads agree.
+* Compare three templates against explicit names in six languages,
+  reject two invalid language values and retain all 732 mail rows.
+  The two read regressions pass with 10352 boundaries and 5022 setups.
+
+This evidence covers the mounted EUR image. The optional prepared
+pack has synthetic ordinal IDs. No scheduler timing equivalence is inferred.
