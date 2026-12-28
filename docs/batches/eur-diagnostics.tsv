@@ -39,7 +39,6 @@ overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	16	filter-id	identifier	identifier
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
-overlay003	0x021cd7dc	Ov003_AddCoins	1	original	target-or-count	other-error
 overlay005	0x021ad35c	Ov005_AddKeyboardSprites	34	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
 overlay005	0x021adf3c	Ov005_LoadKeyboardGraphics	1	original	pointer-width	pointer-width

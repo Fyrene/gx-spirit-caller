@@ -2678,3 +2678,16 @@ The 1459 IDs with nonzero EUR mapping gave 58360 paired states including
 IDs that have no distinct EUR row. Compared duel, battle, queue and
 event states, not all downstream callbacks or DS playthroughs. No test
 source rewriting occurs in the production build.
+
+### Two janken coin sets
+
+Run `python3 -B tests/review_coins.py` from native with WINCC set.
+At 021cd7dc all six loops advance the view by one CoinSet per side.
+For i = 0,1 the EUR address is owner + offsetof(coins) + i*sizeof(CoinSet).
+The host indexes the actual array and never forms a shifted Janken pointer.
+The script checks both bounds, both increment orders and all thirteen
+member accesses. The only other change removes a redundant negative
+test under a nonzero signed result with no intervening call or assignment.
+Production flags, same path, debug info off, identical ELF and COFF
+(including relocations, only COFF timestamp normalized). This establishes
+the view and branch adaptation, not parity of the sprite backend.
