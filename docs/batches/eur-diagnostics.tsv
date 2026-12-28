@@ -286,9 +286,6 @@ overlay002	0x022aab4c	func_ov002_022aab4c	2	unused	type	identifier
 overlay002	0x022aacc0	func_ov002_022aacc0	2	parameters+unused	type	identifier
 overlay002	0x022ab0a4	func_ov002_022ab0a4	1	original	member	member
 overlay002	0x022ab294	func_ov002_022ab294	1	original	member	member
-overlay002	0x022ac03c	func_ov002_022ac03c	2	unused	type	identifier
-overlay002	0x022ac2fc	func_ov002_022ac2fc	2	parameters	prototype	prototype
-overlay002	0x022ac67c	func_ov002_022ac67c	2	parameters	type	identifier
 overlay002	0x022ad7e4	func_ov002_022ad7e4	-	-	scope	scope
 overlay002	0x022ae2e0	func_ov002_022ae2e0	2	parameters+unused	type	identifier
 overlay002	0x022af304	func_ov002_022af304	2	parameters	type	identifier

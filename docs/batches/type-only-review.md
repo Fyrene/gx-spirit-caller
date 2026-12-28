@@ -2192,3 +2192,26 @@ lists and three synthetic full-table collections. Selection, slider,
 ownership and allocation balance checked. These synthetic collections
 exercise capacity without assuming eligibility for each card. Marker
 appearance and physical DS ordering were not separately captured.
+
+### Card strip resources, list entry and marker rows
+
+ms2465 checked all 14 path and destination pairs directly at EUR 022cc658.
+OBJD payloads reconstructed from the individual files matched 128 KiB of
+sub OBJ including holes, with no palette changes or live allocation delta.
+
+ms2468 Linux and Wine compared 58,360 marker rows for all 1,459 card indices,
+five languages and eight sorts. Blocks 3+122 tiles, 4+58 and 4+62 map to
+de80, 10e80 and 10f80 hex. Text takes the first four bytes within the
+allocation, shortening until it fits. The native bounded copy may stop at
+NUL since bytes after it are unobserved. Numeric rows use a separate
+per-pixel address calculation with distinct synthetic source tiles and
+decimal digits. Unwritten rows remain poisoned.
+
+The two numeric list formats fit for all 0..256 (2,570 cases). The
+022ac2fc wrapper calls the original focus transition after opening.
+740 cases cover kinds 1..74, same/other player and counts six/seven,
+checking heading, actions, stable indices and slider bounds. The first
+full call exposed missing audio initialization in the test. Attach local
+SDAT and advance the native audio driver. Verify transition away from card
+focus via the script bit, panel and pressed flag. No active focus animation
+or audible playback comparison. Collection sorting is covered separately.

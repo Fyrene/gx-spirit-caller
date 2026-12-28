@@ -1,3 +1,4 @@
+#include "effect_audio.h"
 #include "duel_trigger.h"
 #include "records.h"
 #include "request/request.h"
@@ -586,6 +587,10 @@ int main(int argc,char **argv) {
     CHECK(!merge_cases());
     CHECK(duel_records_load("duel-records.bin"));
     CHECK(argc==2 && card_open_eur(argv[1]) && !callbacks());
+    void *sdat=func_02006c0c("sound/sound_data.sdat",4,0);
+    CHECK(sdat && pc_effect_attach(sdat,card_length(sdat)));
+    void *sounds=func_02006c0c("sound/ds_data_hed.sdat",4,0);
+    CHECK(sounds && pc_sound_open(sounds,card_length(sounds),pc_effect_driver()));
     DuelCardTables cards={0};
     pc_bind_card_tables(&cards);
     Text_LoadHalfWidthFonts(15);
@@ -646,15 +651,20 @@ int main(int argc,char **argv) {
         }
         CHECK(!prompts(lang) && !effect_questions() && !queued_prompts());
         GameText_Load(lang);
-        CHECK(!labels() && !headings() && !button_cases() && !sorted_lists());
+        CHECK(!labels() && !headings() && !button_cases() && !sorted_lists() && !markers(&cards) && !open_lists());
         GameText_Free();
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
     }
-    CHECK(!cursor_cases() && !close_cases());
+    CHECK(!strip_assets() && !cursor_cases() && !close_cases());
+    puts("14 strip uploads checked across 128 KiB");
     puts("34 cursor states and 100 close cases");
     Text_FreeFonts();
+    pc_sound_close();
+    pc_effect_detach();
+    puts("740 list openings and 2570 heading formats");
     puts("160 sorted lists");
+    puts("58360 card marker rows");
     puts("90 button records and 1440 two-layer maps");
     puts("30 headings, 30720 tile map cells");
     puts("10240 action masks, 150 action and 20 result labels");

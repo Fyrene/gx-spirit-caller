@@ -85,3 +85,11 @@ for i,(suffix,null) in enumerate(suffixes):
         assert string_at(pointer)==suffix
         assert len(string_at(0x022cbb58)%suffix)<32
 print("18 EUR button suffix and palette rows")
+
+strip=Path("tests/review_sort.inc").read_text().split("static int strip_assets(void)",1)[1]
+rows=re.findall(r'\{"(\w+)",(0x[0-9a-f]+)\}',strip.split("};",1)[0])
+assert len(rows)==14
+for i,(name,offset) in enumerate(rows):
+    address,tile=struct.unpack_from('<II',data,0x022cc658-base+8*i)
+    assert string_at(address)==f'/duel2d/{name}.LZ5bg' and tile==int(offset,16)
+print("14 EUR card strip paths and tile offsets")
