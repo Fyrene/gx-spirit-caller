@@ -3106,3 +3106,24 @@ initialization and comment, plus 2048 draws including Appropriate active and ina
 No claim of matching incidental stack data. No change to either platform's RGB555
 replays. DS pairs remain 1193/1195 and 6188/8057, combat states 1850/1880.
 Provider and AI row regressions passed on both targets.
+
+### Solo queue, grave event and context calls
+
+review_packed_calls.py produced six matching comparisons and rejected six controls.
+The queue maps halfword 2 and int 0x80c, with record words at 0 and 2.
+0229cd54 returns one in EUR, so the record dereference is unreachable here.
+The grave lookup consumes a card address and the event initializes its 21 spare bits.
+review_packed_calls.c linked against each direct archive and ran 65536 queue kinds
+(only active cleared) and 2048 grave return events for card 4007 (both players,
+all 512 packed identities, both initiators). The missing-card result is zero and
+the original >=0 condition is preserved. These are isolated payload tests.
+
+021facbc retains the actual context for 021f4a84. For the other calls, 0220cdd4
+and native 0220b7ac have one input. EUR 0220b7ac, 021ff500 and 021ff3bc ignore
+input two. 0220bcdc and 0220ae74 pass it only to 021ff3bc, so pointer truth
+preserves the consumed inputs. This is a call contract proof, not a playthrough.
+
+Clean 2b740831f release with empty Zig caches took 84.916 s, 5399 objects, no
+Python. Warm and clean SHA256 4232422c11fefb1ddd41028b07daad4f5afc78197244a821d53dfc9dacbaf14f.
+Wine --play matched all 1692 input frames, four scenes and both save copies.
+The previous local binary is retained under smokedraw.yNuxdn.
