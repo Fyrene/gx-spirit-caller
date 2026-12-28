@@ -4040,3 +4040,23 @@ cannot place padding at +3 and count at +5 instead of the EUR +6.
   read occurs. Both targets reproduce the discrepancy. Need a proof
   that owner 32 cannot occur at these selection callbacks or that
   entry 31 contains no matching targets then. No excluded filter ran.
+
+
+### Activation choices and copied effect
+
+Run review_activation_choice.py from native with WINCC. Strict full
+units and paired GCC and Win64/Wine tests.
+
+* 0227ddf8 matches 4194304 choices per target across all 8192 IDs,
+  with 512 decision scenarios. Compare selected side, ordered helper
+  arguments, owner, attack and defense words at 20 and 24, hand
+  iteration, position and slot flags, battle opponent, signed thresholds
+  and list outcomes. Stats are supplied at the provider boundary.
+* 02244554 matches 20480 pairs. Exercise five stages including default,
+  all 256 target record indices, all 512 packed chosen copies, both
+  orientations and null and live previous arguments. A nested choice
+  observer checks the borrowed ID, changes the step, ID and value and
+  returns both retry and completion. Compare the restored 1935 ID,
+  resulting continuation and complete record. PC second=1 selects
+  e->choose as EUR 02257ca8 selects callback +20. The observer tests
+  the caller, not the contents of the selected callback.

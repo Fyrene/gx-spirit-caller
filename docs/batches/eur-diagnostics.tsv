@@ -55,7 +55,6 @@ overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	13	unused-context	pointer-width	pointer-width
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
 overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
-overlay002	0x02244554	func_ov002_02244554	1	original	member	member
 overlay002	0x022465d4	func_ov002_022465d4	1	original	member	member
 overlay002	0x02246a50	func_ov002_02246a50	16	name-format	conversion	conversion
 overlay002	0x02253390	func_ov002_02253390	2	unused	other-error	target-or-count
@@ -68,7 +67,6 @@ overlay002	0x022699a4	func_ov002_022699a4	1	original	member	member
 overlay002	0x02269ba0	func_ov002_02269ba0	17	eur-arena	identifier	identifier
 overlay002	0x0226a928	func_ov002_0226a928	1	original	identifier	identifier
 overlay002	0x0226b400	func_ov002_0226b400	16	filter-id	sign	pointer-width
-overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
 overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
