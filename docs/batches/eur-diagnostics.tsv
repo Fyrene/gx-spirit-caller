@@ -73,9 +73,6 @@ overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
 main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x02021cd8	ScriptObject_RunCommand	2	parameters	void-owner	void-owner
-main	0x02021158	ScriptPlayer_Draw	1	original	type	identifier
-main	0x02021064	ScriptPlayer_Init	1	original	conversion	conversion
-main	0x0202111c	ScriptPlayer_Update	1	original	type	identifier
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype

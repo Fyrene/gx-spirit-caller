@@ -3042,3 +3042,19 @@ adds at most two, below the 32-row ring capacity. This establishes the host boun
 guards on valid content, not equivalence to bytes outside the EUR allocation.
 No frame-level parity claim. review-lesson-scene passed both platforms with
 12 cycles, 480 fade steps and 46 puzzle masks.
+
+### Player state gates (script-gates)
+
+tests/review_frame.py build/NEW projects only the typed owner, header words
+and clear extent. The seven original loop stores and both switches match the
+native memcpy and conditional dispatch byte for byte, 6/6 object comparisons.
+Removing the seventh copy or changing a dispatch case fails on both targets.
+The 52-byte header and eight DS slots (24+128*12 each) clear 0x30f4 bytes.
+The PC uses a 56-byte aligned header and eight (48+128*24) slots.
+
+tests/review_frame.c loads the seven words directly from EUR 020c6878.
+Check all formerly poisoned player bytes, frame count and iteration cursor in
+states -1 through 3. Updates only in state 1, drawing in 1 and 2, using the
+real empty-slot handlers. review-headers also compared 103 roots, 101 F1
+headers and 757 part kinds and initial commands against the ROM on both ABIs.
+This establishes dispatch, not every command handled by the player.

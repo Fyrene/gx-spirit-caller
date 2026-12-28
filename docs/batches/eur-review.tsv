@@ -742,12 +742,12 @@ Screen_Reset	main	src/main/Screen_Reset.c	native/video_memory.c	other	possible-m
 ScriptObject_Calculate	main	src/main/ScriptObject_Calculate.c	native/pc/script_calculate.c	other	native-adapter	justified	rotation-table
 ScriptObject_GetValue	main	src/main/ScriptObject_GetValue.c	native/pc/script_slots.c	reviewed	calls	justified	script-state
 ScriptObject_RunCommand	main	src/main/ScriptObject_RunCommand.c	native/pc/script_dispatch.c	other	native-adapter	unproven	pending
-ScriptPlayer_Draw	main	src/main/ScriptPlayer_Update.c	native/pc/script_frame.c	other	control	unproven	pending
+ScriptPlayer_Draw	main	src/main/ScriptPlayer_Update.c	native/pc/script_frame.c	other	control	justified	script-gates
 ScriptPlayer_Finish	main	src/main/ScriptPlayer_Finish.c	native/pc/script_lifecycle.c	other	control	justified	script-state
-ScriptPlayer_Init	main	src/main/ScriptPlayer_Init.c	native/pc/script_frame.c	other	control	unproven	pending
+ScriptPlayer_Init	main	src/main/ScriptPlayer_Init.c	native/pc/script_frame.c	other	control	justified	script-gates
 ScriptPlayer_SetObjectLimit	main	src/main/ScriptPlayer_Update.c	native/pc/script_owner.c	reviewed	guard	justified	script-state
 ScriptPlayer_SetOption	main	src/main/ScriptPlayer_Update.c	native/pc/script_owner.c	reviewed	guard	justified	script-state
-ScriptPlayer_Update	main	src/main/ScriptPlayer_Update.c	native/pc/script_frame.c	other	control	unproven	pending
+ScriptPlayer_Update	main	src/main/ScriptPlayer_Update.c	native/pc/script_frame.c	other	control	justified	script-gates
 Script_Close	main	src/main/ScriptPlayer_Update.c	native/pc/script_lifecycle.c	other	native-adapter	justified	script-state
 Script_CountFrame	main	src/main/Script_CountFrame.c	native/pc/script_shared.c	unproven	layout-or-index	justified	script
 Script_DrawAll	main	src/main/Script_DrawAll.c	native/pc/script_lifecycle.c	other	native-adapter	justified	script-state
