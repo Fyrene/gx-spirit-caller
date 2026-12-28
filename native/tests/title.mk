@@ -781,3 +781,4 @@ review-portraits: $(OUT)/host/review-portraits $(OUT)/win64/review-portraits.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/portraits.bin)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-portraits.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/portraits.bin)"
 review-tests: review-portraits
+$(OUT)/host/tree-test $(OUT)/win64/tree-test.exe: .EXTRA_PREREQS := tests/review_list_cells.inc

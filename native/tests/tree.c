@@ -12,6 +12,7 @@ extern void Mail_Add(int id, int value);
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "tree:%d %s\n", __LINE__, #x); return 1; } } while (0)
 
+#include "review_list_cells.inc"
 static unsigned message_steps, clipped_rows;
 static int check_message_rows(SpriteManager *manager) {
     MessagePicture *picture = &pc_mail_list.picture;
@@ -248,6 +249,7 @@ static int pages(Tree *tree) {
 
 int main(int argc, char **argv) {
     CHECK(argc == 2 && card_open_eur(argv[1]));
+    CHECK(!list_cells());
     gSave.language = 2;
     Text_SetLanguage(gSave.language);
     Text_LoadHalfWidthFonts((1 << 3) | (1 << 2));
