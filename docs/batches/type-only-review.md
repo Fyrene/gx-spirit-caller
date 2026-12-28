@@ -3255,3 +3255,23 @@ against overlay 2 including the duplicate. On each ABI 48 cases change display
 memory and match across all 1,255,424 captured bytes, owner fields and live
 allocation totals. The comparison shares the graphics backend and does not
 establish hardware pixel parity.
+
+### Two-layer field maps and shared registers
+
+After eac8ca51c the 185 open cases split into 65 control flow, 44 guards,
+35 providers, 10 layouts, five expressions and 26 reserved or exceptional
+cases. This classifies the first diagnostic only. tests/review_registers.py
+OUTPUT checks all 35 scene2d register addresses, alignment, pointer types and
+full-bank write footprints against the linked bank on Linux and Win64.
+A wrong width fails compilation and the opposite display bank fails execution.
+This contract alone closes no caller.
+
+tests/review_field_steps.py now adds 400 cases per ABI via review_map_layers.py.
+The independent EUR body uses all 49 overlay name pointers and format strings
+read from the image, the original split copies, clears at indices 768–770
+and signed row and column arithmetic. All four layouts, selectors 0 through
+49 and spell values 0 and 4336 match the production loop and inner upload
+in the same six banks. The packed descriptors use the tested bounded map
+output API in both versions. Existing field_map.inc separately checks
+individual cells, palette and tile payloads. Scope is valid loaded maps
+and final state, not I/O failures, transient bus writes or scanout.

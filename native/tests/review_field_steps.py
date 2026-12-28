@@ -62,6 +62,8 @@ for key in ('022a37c4','022aacc0','0229f57c'):
                     ('arr[j].f0','buttons[j].f0'),('arr[j].f18','buttons[j].state')]:
             s=s.replace('self->'+x,'self->'+y)
     text+=s+'\n'
+from review_map_layers import reference
+text+=reference(image,base)
 unit=out/'reference.c'
 unit.write_text(text)
 for t,cc in [('host','cc'),('win64',os.environ['WINCC'])]:

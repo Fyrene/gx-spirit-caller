@@ -16,6 +16,8 @@ _Static_assert(offsetof(PcMenu,entries)==0x68 && offsetof(PcMenu,ids)==0x78 &&
 #define CHECK(x) do { if(!(x)) {fprintf(stderr,"field:%d %s\n",__LINE__,#x);return 1;} } while(0)
 static u8 snapshot[2][sizeof host_io+sizeof host_vram+sizeof host_obj_tiles+
                        sizeof host_palette+sizeof extended_obj+sizeof host_sub_bg_ext];
+extern u8 data_ov002_022d016c[];
+void eur_022aa7b8(void *),func_ov002_022aa7b8(void *);
 int main(int argc,char **argv)
 {
     CHECK(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
@@ -23,7 +25,7 @@ int main(int argc,char **argv)
     size_t sizes[]={sizeof host_io,sizeof host_vram,sizeof host_obj_tiles,
                     sizeof host_palette,sizeof extended_obj,sizeof host_sub_bg_ext};
     int used=duel_live_bytes(0),runs=0;
-    for(int test=0;test<3;test++)for(int n=0;n<16;n++){
+    for(int test=0;test<4;test++)for(int n=0;n<(test==3?400:16);n++){
         PcMenu menu[2];
         int sequence[]={1,2,3,n};
         PcFieldSequence f={1,2,3,n};
@@ -46,7 +48,13 @@ int main(int argc,char **argv)
                 if(variant)func_ov002_022a37c4(&f);
                 else eur_022a37c4(sequence);
             }else if(test==1)(variant?func_ov002_022aacc0:eur_022aacc0)(NULL);
-            else (variant?func_ov002_0229f57c:eur_0229f57c)(&menu[variant]);
+            else if(test==3){
+                int spell=n>=200?4336:0;
+                memcpy(data_ov002_022d016c+0xdc,&spell,4);
+                gSharedState.unkb84=n%200/4;
+                *((u8 *)&gSave+4)=(n%4)<<3;
+                (variant?func_ov002_022aa7b8:eur_022aa7b8)(NULL);
+            }else (variant?func_ov002_0229f57c:eur_0229f57c)(&menu[variant]);
             size_t pos=0;
             for(int i=0;i<6;i++){
                 memcpy(snapshot[variant]+pos,regions[i],sizes[i]);
