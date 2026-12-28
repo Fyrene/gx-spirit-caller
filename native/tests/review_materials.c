@@ -171,6 +171,7 @@ static void count_packet(unsigned dma, const void *data, unsigned bytes) {
     calls++;
 }
 #include "review_model_lists.inc"
+#include "review_object_life.inc"
 int main(void) {
     pc_bind_geometry(count_packet);
     MI_SendGXCommand(3, &calls, 0);
@@ -178,6 +179,7 @@ int main(void) {
     CHECK(!calls);
     MI_SendGXCommand(3,NULL,0);
     CHECK(!fifo() && !model_lists());
+    CHECK(!pool_life() && !fades() && !playback());
     int before=duel_live_bytes(0);
     CHECK(!slots() && !constructors() && !masks() && !lights() && !palette());
     CHECK(duel_live_bytes(0)==before);

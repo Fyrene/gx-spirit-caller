@@ -198,10 +198,10 @@ OS_IsAlarmAvailable	main	src/main/OS_IsAlarmAvailable.c	native/io_clock.c	other	
 OS_IsThreadAvailable	main	src/main/OS_IsThreadAvailable.c	native/io_clock.c	other	expressions	unproven	pending
 Object3d_Draw	main	src/main/Object3d_Draw.c	native/pc/object_draw.c	other	possible-mmio	unproven	pending
 Object3d_FindFree	main	src/main/Object3d_FindFree.c	native/pc/model_instance.c	reviewed	layout-or-index	justified	model-controls
-Object3d_Finish	main	src/main/Object3d_Finish.c	native/pc/object_pool.c	unproven	control	unproven	pending
-Object3d_Init	main	src/main/Object3d_Init.c	native/pc/object_pool.c	other	guard	unproven	pending
-Object3d_Update	main	src/main/Object3d_Update.c	native/pc/object_update.c	reviewed	layout-or-index	unproven	pending
-Object3d_UpdateFade	main	src/main/Object3d_UpdateFade.c	native/pc/object_fade.c	other	possible-mmio	unproven	pending
+Object3d_Finish	main	src/main/Object3d_Finish.c	native/pc/object_pool.c	unproven	control	justified	object-life
+Object3d_Init	main	src/main/Object3d_Init.c	native/pc/object_pool.c	other	guard	justified	object-life
+Object3d_Update	main	src/main/Object3d_Update.c	native/pc/object_update.c	reviewed	layout-or-index	justified	object-life
+Object3d_UpdateFade	main	src/main/Object3d_UpdateFade.c	native/pc/object_fade.c	other	possible-mmio	justified	object-life
 Ov000_AddButtonSprite	overlay000	src/overlay000/Ov000_AddButtonSprite.c	native/pc/Ov000_AddButtonSprite.c	reviewed	native-adapter	justified	machine
 Ov000_AddCursorSprite	overlay000	src/overlay000/Ov000_AddCursorSprite.c	native/pc/Ov000_AddCursorSprite.c	reviewed	native-adapter	justified	machine
 Ov000_ClearName	overlay000	src/overlay000/Ov000_ClearName.c	native/pc/Ov000_ClearName.c	unproven	layout-or-index	justified	tile-addresses
@@ -890,7 +890,7 @@ func_0200ce5c	main	src/main/func_0200ce5c.c	native/pc/model_material.c	unproven	
 func_0200cf64	main	src/main/func_0200cf64.c	native/pc/model_material.c	reviewed	possible-mmio	justified	machine
 func_0200cf88	main	src/main/func_0200cf88.sp1p2.c	native/pc/model_material.c	other	native-adapter	unproven	pending
 func_0200da18	main	src/main/func_0200da18.c	native/pc/model_lists.c	other	possible-mmio	restored	geometry-lists
-func_0200dd58	main	src/main/func_0200dd58.c	native/pc/object_update.c	unproven	calls	unproven	pending
+func_0200dd58	main	src/main/func_0200dd58.c	native/pc/object_update.c	unproven	calls	justified	object-life
 func_0200edb8	main	src/main/func_0200edb8.c	native/pc/model_instance.c	unproven	layout-or-index	justified	model-controls
 func_0200eea8	main	src/main/func_0200eea8.c	native/pc/model_instance.c	reviewed	calls	justified	model-controls
 func_0200eef0	main	src/main/func_0200eef0.c	native/pc/model_instance.c	unproven	calls	justified	model-controls

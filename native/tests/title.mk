@@ -549,9 +549,10 @@ review-tracks: $(OUT)/host/review-tracks $(OUT)/win64/review-tracks.exe
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-tracks.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/host/review-banks.txt)"
 review-tests: review-tracks
 $(eval $(call review_trace,materials))
-$(OUT)/host/review-materials $(OUT)/win64/review-materials.exe: .EXTRA_PREREQS := tests/review_model_lists.inc
+$(OUT)/host/review-materials $(OUT)/win64/review-materials.exe: .EXTRA_PREREQS := tests/review_model_lists.inc tests/review_object_life.inc
 .PHONY: review-materials
 review-materials: $(OUT)/host/review-materials $(OUT)/win64/review-materials.exe
+	python3 -B tests/review_object_life.py
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-materials.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-materials

@@ -18,10 +18,6 @@ main	0x0207e0a8	NNS_GfdResetFrmTexVramState	1	original	member	member
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 main	0x0200e9c4	Object3d_Draw	1	original	type	identifier
-main	0x0200ad90	Object3d_Finish	1	original	member	member
-main	0x0200ad0c	Object3d_Init	2	parameters	type	identifier
-main	0x0200ddc4	Object3d_Update	1	original	type	identifier
-main	0x0200ac60	Object3d_UpdateFade	1	original	prototype	prototype
 overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
 overlay000	0x021b1e40	Ov000_FillInNames	1	original	conversion	conversion
 overlay000	0x021acaac	Ov000_FreePortrait	1	original	pointer-width	pointer-width
@@ -178,7 +174,6 @@ main	0x0200c874	func_0200c874	1	original	type	identifier
 main	0x0200cb50	func_0200cb50	1	original	type	identifier
 main	0x0200ce5c	func_0200ce5c	1	original	member	member
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
-main	0x0200dd58	func_0200dd58	2	parameters	member	member
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member
 main	0x0201bfb4	func_0201bfb4	1	original	prototype	prototype
 main	0x02022644	func_02022644	2	parameters	type	identifier
