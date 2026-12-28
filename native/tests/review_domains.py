@@ -108,3 +108,10 @@ off=struct.unpack_from('<I',idx,4*0x1b1)[0]
 it=body[off:body.index(0,off)]
 assert len(it)==142 and len(re.sub(rb'@[0-9]',b'',it))==134
 print("7 mode-1 rows, 128-byte ARM buffer spacing and 142/134 Italian bytes")
+
+# 02257464 uses mode 0 also for mode 2 with kind 0x23.
+for address,count in [(0x022c357c,812),(0x022c08c4,477),(0x022be1ac,193),(0x022bf3c4,224)]:
+    rows=[struct.unpack_from('<6I',data,address-base+24*i) for i in range(count)]
+    meteor=[r for r in rows if r[0]==0x1460]
+    assert meteor==([(0x1460,0x02210104,0,0x02203738,0,0)] if address==0x022c357c else [])
+print("Meteor activation address and three negative EUR tables")

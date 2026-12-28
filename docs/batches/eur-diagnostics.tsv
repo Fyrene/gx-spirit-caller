@@ -180,8 +180,6 @@ overlay002	0x021d9778	func_ov002_021d9778	2	parameters	void-owner	void-owner
 overlay002	0x021d9828	func_ov002_021d9828	1	original	member	member
 overlay002	0x021df2c4	func_ov002_021df2c4	1	original	storage	storage
 overlay002	0x021e2e80	func_ov002_021e2e80	17	eur-arena	type	identifier
-overlay002	0x021e311c	func_ov002_021e311c	1	original	member	member
-overlay002	0x021e3354	func_ov002_021e3354	2	parameters	member	member
 overlay002	0x021e3dac	func_ov002_021e3dac	1	original	identifier	identifier
 overlay002	0x021e4ba8	func_ov002_021e4ba8	17	eur-arena	member	member
 overlay002	0x021e71a4	func_ov002_021e71a4	1	original	identifier	identifier

@@ -2262,3 +2262,26 @@ across the six-row boundary in 74 list types, alternating high-byte
 ranks and leaving single-choice button states untouched. Hidden phase
 4 ID visibility remains delegated to 021afbd4. Other nonnegative modes
 return untouched, including 9.
+
+### Primary and secondary activation
+
+Run bash tests/review_reactions.sh with WINCC and the two direct archives.
+The EUR bodies differ only in previous pointer and insertion mode.
+PcTrigger keeps 1/5/6/2/1 bits and nine copy bits at bit 6. Unsigned
+packing avoids signed left shifts. Queue count is capped at 32 by
+pc_queue_reaction, kind starts at 5dc and value at 5fc. Both paths
+pass the same mutable card through checks in order, keep any mutations,
+then encode its fields, using zero kind/value on exhaustion. Secondary
+insertion remains secondary for NULL. The same real activation predicate
+runs on both sides. EUR 1460 has 02203738 only in the mode-zero table,
+also selected by mode two for kind 23 hex. The initial test incorrectly
+expected the LP gate in every table. The ROM check pins all four.
+
+12,672 full event comparisons per ABI cover both sides, 0..32 reactions,
+3000/3001 LP, first/last/no match and both secondary contexts. 32,768
+additional in-capacity insertions compare the original and canonical
+objects with distinct occupied bytes and duplicate indices. Keep 021e2e80
+open for capacity and other paths. Its unmodified EUR reference alone
+emits GCC sign-compare at line 50, visible without treating that TU's
+warnings as errors. No production flag changes. This compares compiled
+C on both hosts, not ARM execution.
