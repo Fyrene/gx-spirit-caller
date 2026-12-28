@@ -4513,3 +4513,24 @@ count unconditionally. Six same-index pairs thus produce one bit and
 hit the port guard. Never execute the uninitialized reference second
 value. Need to exclude duplicates upstream of confirmation before closing.
 No request router or remote path is invoked.
+
+### Shared start choice (021f5824)
+
+tests/review_shared_start.py passes on Linux and Win64/Wine. Compare the
+EUR body and GX_RECORDS entry for all 14 catalog IDs (including the three
+delegated by 021f81a4), both sides, manual legal replies, AI, 512 predicate
+and packed-field patterns, and tribute counts zero through five for 1581.
+151552 sequences per ABI check refusal or the complete 0/1/2 sequence,
+choice, opponent notification, field result, cost, slot effects and
+follow-up requests. Provider boundaries use the same observed outcomes
+and per-side stores. The full native unit also compiles separately.
+
+The fitting-slot argument remains the actual self pointer. EUR's unused
+second register receives a distinct nonzero token for present links.
+022059d8 passes this argument only to 021ff320 and 021ff3bc, both ignore it.
+021f49d0 and 021f4a4c ignore it directly. The live exception is 15f1:
+its catalog activation 02200908 rejects null in both builds before testing
+the other card. The start dispatch uses GX_PREVIOUS. The EUR target test
+reads field6 unconditionally, so null here is outside its defined domain.
+Use the actual previous record and target-count check on this route.
+No other ID requires a predecessor in this body.
