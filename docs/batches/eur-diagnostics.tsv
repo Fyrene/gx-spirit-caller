@@ -36,7 +36,6 @@ overlay000	0x021b1e40	Ov000_FillInNames	1	original	conversion	conversion
 overlay000	0x021acaac	Ov000_FreePortrait	1	original	pointer-width	pointer-width
 overlay000	0x021b0e18	Ov000_FreeWindow	1	original	target-or-count	target-or-count
 overlay000	0x021b3458	Ov000_GetLabelTiles	1	original	pointer-width	pointer-width
-overlay000	0x021aa4c4	Ov000_InitCamera	1	original	identifier	identifier
 overlay000	0x021b1200	Ov000_InitScripts	1	original	identifier	identifier
 overlay000	0x021ad660	Ov000_LoadMenuGraphics	1	original	target-or-count	target-or-count
 overlay000	0x021ad8dc	Ov000_LoadMenuGraphicsOnBg0	1	original	target-or-count	target-or-count
@@ -237,7 +236,6 @@ overlay022	0x021aa758	Ov022_InitGameOver	34	owner-alias-overlay022	identifier	id
 overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	34	owner-alias-overlay022	identifier	identifier
 main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
-main	0x020222a0	ScriptObject_Calculate	1	original	identifier	identifier
 main	0x02021cd8	ScriptObject_RunCommand	2	parameters	void-owner	void-owner
 main	0x02021158	ScriptPlayer_Draw	1	original	type	identifier
 main	0x02021064	ScriptPlayer_Init	1	original	conversion	conversion
@@ -245,7 +243,6 @@ main	0x0202111c	ScriptPlayer_Update	1	original	type	identifier
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
-main	0x0201e818	SpriteList_MakeMatrix	1	original	identifier	identifier
 main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
 main	0x0201c6a0	Story_PrepareScript	1	original	prototype	prototype
 main	0x02005240	Text_DrawOwn	2	parameters	storage	storage
@@ -269,9 +266,6 @@ main	0x0200f684	func_0200f684	1	original	member	member
 main	0x02010eb8	func_02010eb8	1	original	member	member
 main	0x02010f84	func_02010f84	1	original	conversion	conversion
 main	0x02011098	func_02011098	1	original	site-or-order	site-or-order
-main	0x02011620	func_02011620	1	original	identifier	identifier
-main	0x02011688	func_02011688	1	original	identifier	identifier
-main	0x020116ec	func_020116ec	1	original	identifier	identifier
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member
 main	0x0201bfb4	func_0201bfb4	1	original	prototype	prototype
 main	0x02022644	func_02022644	2	parameters	type	identifier

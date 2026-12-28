@@ -665,3 +665,11 @@ review-map_rows: $(OUT)/host/review-map_rows $(OUT)/win64/review-map_rows.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $<.rows)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-map_rows.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $<.rows)"
 review-tests: review-map_rows
+
+$(eval $(call review_trace,rotations))
+$(OUT)/host/review-rotations $(OUT)/win64/review-rotations.exe: .EXTRA_PREREQS := ../src/overlay000/Ov000_InitCamera.c
+.PHONY: review-rotations
+review-rotations: $(OUT)/host/review-rotations $(OUT)/win64/review-rotations.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-rotations.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-rotations

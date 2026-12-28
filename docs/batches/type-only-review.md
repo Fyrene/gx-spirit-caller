@@ -1497,3 +1497,22 @@ storage only. No added row in the fixed 1627-function population.
   passed on both targets. p2226 and p2227 match previous event logs,
   still 1193/1195 and 6188/8057 exact screen pairs and 1850/1880 combat
   states against the independent DS captures.
+
+### EUR trigonometric table across four consumers
+
+- rotation-table: review-rotations compares all 4096 signed pairs to
+  ARM9 at 020bef80 on Linux and Win64. The three object axes use u16
+  angles from NodePose. Compare 196608 full matrices with neighboring
+  sentinels. 65536 sprite matrices use unequal positive Q12 scales and
+  independent reciprocal and rounding, with review-fx passing 5824
+  vectors per target. The two script operations mask to eight low
+  input bits before indexing in steps of 16. Compare 262144 writes for
+  both destinations across every signed halfword. Other operations
+  unchanged. Camera table alias 020bf280 starts at pair 192. Check
+  pair 215 against the dump and compare all bytes with the original C
+  in 16 default or selected camera initializations, idle timer.
+- clean2230 at ebba397e5 compiled 5399 objects in 103 seconds, empty
+  caches, no Python. Warm and clean PE SHA256
+  2318f21c0da9eb4690d25b0437f785f0d7c1a10f9e331a0e6f43604d7d86fb12.
+  p2231 under Wine --play matched p2220 across 1692 frames, four scenes,
+  identical save, exit 0. Audio disabled. No physical Windows test.
