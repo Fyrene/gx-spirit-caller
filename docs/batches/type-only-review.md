@@ -2241,3 +2241,24 @@ including NUL. For 2,310 four-choice layouts per ABI, use first strict
 maximum, tile 32*row+1 and the original 24 by 18 area. Compare tile
 bytes and height, rounding nonnegative y plus 12 for a partial line
 up to eight pixels then subtracting one. Shared font, no pixel oracle.
+
+### Selection updates on the solo menu
+
+The five drawing branches share 0x680 bytes and 32 map cells cleared
+per remaining row. EUR tile starts 1/b9/49 (hex) and offsets 88/6/18/46
+in bytes correspond to typed u16 map indices. The 14 headings from
+021ae514/5f0/60c/70c/770 all stay in bounds. Compare full 64 KiB
+character and 2 KiB map windows against independent placements with
+sentinels, original formats, common native font, enabled/blocked/absent
+choices, 20 types, six attributes with three masks, 256 numbers and
+five boundary values per 0226b400 label. 6,225 comparisons per ABI.
+512-byte buffers preserve complete Italian labels, without promising
+DS overflow behaviour.
+
+Negative modes retain the ID lookup and zero fallback. With bounded
+indices the two scroll branches are disjoint. The typed slider holds
+f234 and buttons 1/2 hold f1b8/f1d0 and f1d8/f1f0. Check 1,480 moves
+across the six-row boundary in 74 list types, alternating high-byte
+ranks and leaving single-choice button states untouched. Hidden phase
+4 ID visibility remains delegated to 021afbd4. Other nonnegative modes
+return untouched, including 9.

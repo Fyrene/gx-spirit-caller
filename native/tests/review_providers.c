@@ -652,7 +652,7 @@ int main(int argc,char **argv) {
         }
         CHECK(!prompts(lang) && !effect_questions() && !queued_prompts());
         GameText_Load(lang);
-        CHECK(!labels() && !headings() && !button_cases() && !sorted_lists() && !markers(&cards) && !open_lists() && !choices_height() && !scorpion_choice());
+        CHECK(!labels() && !headings() && !button_cases() && !sorted_lists() && !markers(&cards) && !open_lists() && !choices_height() && !scorpion_choice() && !selection_images());
         GameText_Free();
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
@@ -661,6 +661,7 @@ int main(int argc,char **argv) {
     puts("14 strip uploads checked across 128 KiB");
     puts("34 cursor states and 100 close cases");
     Text_FreeFonts();
+    puts("6225 selection images and BG maps, 1480 list moves");
     puts("2310 longest-choice layouts and 40 mode-1 Scorpion starts");
     pc_sound_close();
     pc_effect_detach();

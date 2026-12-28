@@ -94,3 +94,90 @@ static int scorpion_choice(void){
     *m=(PcMenu){0};
     return 0;
 }
+
+/* EUR 022a10fc. Keep the two address spaces separate, including bytes
+ * cleared beyond a short label and bytes written beyond the clear. */
+static int selection_images(void){
+    static const int heads[]={0x67,0x7f,0x81,0x103,0x104,0x117,0x126,
+                              0xf1,0xf2,0x12d,0x3d,0x14,0x29,0xeb};
+    static char chars[65536];
+    static u16 cells[1024];
+    u16 saved,control=4u<<2;
+    memcpy(&saved,host_io+0x100c,2);
+    memcpy(host_io+0x100c,&control,2);
+    char *bg=G2S_GetBG2CharPtr();
+    u16 *map=G2S_GetBG2ScrPtr();
+    CHECK(bg==(char *)map+65536);
+    PcMenu *m=pc_menu_state();
+    data_ov002_022cdc78=(PcListState){.count=1};
+    for(int h=0;h<14;h++){
+        int mode=h<7?3:h==7?5:h==8?6:h==9?10:12;
+        *m=(PcMenu){.mode=mode,.count=1};
+        func_ov002_022a0e60(m,heads[h]);
+        int row=m->row;
+        CHECK(row>=0 && row<=18);
+        int n=mode==3?133:mode==5?20:mode==6?18:mode==10?256:5;
+        for(int j=0;j<n;j++){
+            char s[256]={0},digits[8];
+            int i=j,tile=26*row+1,top=row,col=3,x=0,y=2,w=26,ht=2;
+            if(mode==3){
+                int id=j==132?0:0x196+j/2;
+                i=0;
+                data_ov002_022cdc88[0]=(Ov002CardWord){.id=id,.marked=j&1};
+                if(id && (j&1)) strcpy(s,DialogText_Get(id));
+                if(id && !(j&1)){
+                    memcpy(s,"@4",2);
+                    plain_choice(s+2,DialogText_Get(id));
+                }
+                w=24;ht=18;y=5;col=68;
+            }else if(mode==5 || mode==6){
+                if(mode==5){
+                    tile=26*row+0xb9;top+=4;
+                    CHECK(snprintf(s,sizeof s,"@1%s",Card_GetTypeName(i+1))<128);
+                }else{
+                    tile=26*row+0x49;top+=2;i=j%6;
+                    m->bits=j<12?1u<<(17+i):0;
+                    m->mask=j>=6 && j<12?2<<i:0;
+                    CHECK(snprintf(s,sizeof s,"@%d%s",j<6?1:4,Card_GetAttributeName(i+1))<128);
+                }
+            }else if(mode==10){
+                m->bits=0x12e;
+                const char *fmt=DialogText_Get(0x12e);
+                CHECK(strlen(fmt)<240);
+                snprintf(digits,sizeof digits,"%u",(unsigned char)i);
+                memcpy(s,"@1",2);
+                expand(s+2,fmt,'d',digits);
+                col=12;
+            }else{
+                static const int limits[]={0,1,255,32768,65535};
+                i=limits[j];
+                snprintf(s,sizeof s,"@1\x81~%d",i);
+                ht=18;x=104;y=4;col=35;
+            }
+            memset(bg,0x55,sizeof chars);
+            memset(map,0x55,sizeof cells);
+            memset(chars,0x55,sizeof chars);
+            memset(cells,0x55,sizeof cells);
+            char *dst=chars+64*tile;
+            u16 *p=cells+32*top;
+            memset(dst,0,(18-row)*0x680);
+            memset(p,0,(18-row)*64);
+            if(*s){
+                Text_InitArea(&gTextState,w,ht);
+                if(mode==5 || mode==6) x=104-Text_GetWidth(s,12)/2;
+                if(mode==10 || mode==12) func_020051cc(&gTextState,s,dst,x,y,12);
+                else func_02005188(&gTextState,s,dst,x,y,12);
+                Text_WriteMap(&gTextState,p+col,tile,0);
+                if(mode==12){
+                    p[46]=0x2281;p[47]=0x2282;p[78]=0x2283;p[79]=0x2284;
+                }
+            }
+            func_ov002_022a10fc(m,i);
+            CHECK(!memcmp(chars,bg,sizeof chars) && !memcmp(cells,map,sizeof cells));
+        }
+    }
+    memcpy(host_io+0x100c,&saved,2);
+    *m=(PcMenu){0};
+    data_ov002_022cdc78=(PcListState){0};
+    return 0;
+}

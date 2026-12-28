@@ -196,6 +196,23 @@ static int open_lists(void) {
         Text_InitArea(&gTextState,26,2);
         Text_DrawWithOutline(&gTextState,out,tiles,4,1,12);
         CHECK(!memcmp((u8 *)G2S_GetBG2CharPtr()+64,tiles,sizeof tiles));
+        if(away){
+            static const int indices[]={5,6,1,0};
+            for(int j=0;j<4;j++){
+                int k=indices[j],scroll=j==1 || j==2;
+                u16 prev=data_ov002_022ce088[k];
+                data_ov002_022ce088[k]=(j&1)?0xff00:0xff;
+                m->buttons[1].state=m->buttons[2].state=7;
+                func_ov002_022a10fc(m,k);
+                CHECK(m->index==k && m->scroll==scroll && slider->position==scroll);
+                if(kind!=4) CHECK(m->choice==(kind==74?1:4007+k));
+                if(multi){
+                    CHECK(m->buttons[1].f0==!(j&1) && m->buttons[2].f0==(j&1));
+                    CHECK(!m->buttons[1].state && !m->buttons[2].state);
+                }else CHECK(m->buttons[1].state==7 && m->buttons[2].state==7);
+                data_ov002_022ce088[k]=prev;
+            }
+        }
     }
     data_ov002_022cdc78=(PcListState){0};
     func_ov002_022ac0c0(m);
