@@ -1136,7 +1136,7 @@ overlay002	0x021f8348	func_ov002_021f8348	compile/compile	original
 overlay002	0x021f84c8	func_ov002_021f84c8	equal/equal	spare-register
 overlay002	0x021f862c	func_ov002_021f862c	equal/equal	request-id
 overlay002	0x021f8a14	func_ov002_021f8a14	compile/compile	original
-overlay002	0x021f8d10	func_ov002_021f8d10	compile/compile	original
+overlay002	0x021f8d10	func_ov002_021f8d10	equal/equal	project-selected+filter-id
 overlay002	0x021f8fc0	func_ov002_021f8fc0	compile/compile	original
 overlay002	0x021f93a0	func_ov002_021f93a0	equal/equal	original
 overlay002	0x021f9624	func_ov002_021f9624	compile/compile	original
@@ -1145,7 +1145,7 @@ overlay002	0x021f980c	func_ov002_021f980c	equal/equal	side-index
 overlay002	0x021fa310	func_ov002_021fa310	equal/equal	name-format+prompt-buffer+slot-callback
 overlay002	0x021faab4	func_ov002_021faab4	equal/equal	unused-context
 overlay002	0x021facbc	func_ov002_021facbc	compile/compile	original
-overlay002	0x021fb488	func_ov002_021fb488	compile/compile	original
+overlay002	0x021fb488	func_ov002_021fb488	equal/equal	project-selected+filter-id
 overlay002	0x021fb640	func_ov002_021fb640	equal/equal	unused-context
 overlay002	0x021fbe90	func_ov002_021fbe90	equal/equal	spare-register
 overlay002	0x021fbf30	func_ov002_021fbf30	compile/compile	original
@@ -1406,7 +1406,7 @@ overlay002	0x0227e88c	func_ov002_0227e88c	compile/compile	original
 overlay002	0x0227e9d4	func_ov002_0227e9d4	compile/compile	original
 overlay002	0x0227edc4	func_ov002_0227edc4	compile/compile	original
 overlay002	0x0227f03c	func_ov002_0227f03c	compile/compile	original
-overlay002	0x022806a4	func_ov002_022806a4	compile/compile	original
+overlay002	0x022806a4	func_ov002_022806a4	equal/equal	project-first
 overlay002	0x02280714	func_ov002_02280714	equal/equal	duel-subview
 overlay002	0x02280794	func_ov002_02280794	equal/equal	duel-subview
 overlay002	0x02280a1c	func_ov002_02280a1c	compile/compile	original
@@ -1470,7 +1470,7 @@ overlay002	0x02297c80	func_ov002_02297c80	compile/compile	original
 overlay002	0x02297d08	func_ov002_02297d08	compile/compile	original
 overlay002	0x02297d68	func_ov002_02297d68	compile/compile	original
 overlay002	0x02298a98	func_ov002_02298a98	compile/compile	original
-overlay002	0x02299a98	func_ov002_02299a98	compile/compile	original
+overlay002	0x02299a98	func_ov002_02299a98	equal/equal	project-turn
 overlay002	0x0229a0a4	func_ov002_0229a0a4	compile/compile	original
 overlay002	0x0229a19c	func_ov002_0229a19c	compile/compile	original
 overlay002	0x0229a414	func_ov002_0229a414	compile/compile	original
@@ -1531,10 +1531,10 @@ overlay002	0x022aacc0	func_ov002_022aacc0	compile/compile	original
 overlay002	0x022aaf38	func_ov002_022aaf38	equal/equal	parameters
 overlay002	0x022ab0a4	func_ov002_022ab0a4	compile/compile	original
 overlay002	0x022ab294	func_ov002_022ab294	compile/compile	original
-overlay002	0x022abf88	func_ov002_022abf88	compile/compile	original
-overlay002	0x022abfc0	func_ov002_022abfc0	compile/compile	original
-overlay002	0x022abff4	func_ov002_022abff4	compile/compile	original
-overlay002	0x022ac028	func_ov002_022ac028	compile/compile	original
+overlay002	0x022abf88	func_ov002_022abf88	equal/equal	project-menu
+overlay002	0x022abfc0	func_ov002_022abfc0	equal/equal	project-menu
+overlay002	0x022abff4	func_ov002_022abff4	equal/equal	project-menu
+overlay002	0x022ac028	func_ov002_022ac028	equal/equal	project-menu
 overlay002	0x022ac03c	func_ov002_022ac03c	compile/compile	original
 overlay002	0x022ac0c0	func_ov002_022ac0c0	outside	-
 overlay002	0x022ac2fc	func_ov002_022ac2fc	compile/compile	original

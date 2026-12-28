@@ -483,12 +483,10 @@ overlay002	0x021f634c	func_ov002_021f634c	2	parameters	prototype	prototype
 overlay002	0x021f781c	func_ov002_021f781c	3	unused+trigger-pointer	prototype	prototype
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
 overlay002	0x021f8a14	func_ov002_021f8a14	1	original	storage	storage
-overlay002	0x021f8d10	func_ov002_021f8d10	16	filter-id	identifier	identifier
 overlay002	0x021f8fc0	func_ov002_021f8fc0	16	filter-id	identifier	identifier
 overlay002	0x021f9624	func_ov002_021f9624	1	original	member	member
 overlay002	0x021f96d8	func_ov002_021f96d8	16	filter-id	pointer-width	pointer-width
 overlay002	0x021facbc	func_ov002_021facbc	1	original	pointer-width	pointer-width
-overlay002	0x021fb488	func_ov002_021fb488	16	filter-id	pointer-width	pointer-width
 overlay002	0x021fbf30	func_ov002_021fbf30	1	original	conversion	conversion
 overlay002	0x021fdc08	func_ov002_021fdc08	1	original	conversion	conversion
 overlay002	0x0220472c	func_ov002_0220472c	2	unused	code-or-inline	equal
@@ -585,7 +583,6 @@ overlay002	0x0227b9b8	func_ov002_0227b9b8	17	eur-arena	other-error	target-or-cou
 overlay002	0x0227dd6c	func_ov002_0227dd6c	17	eur-arena	identifier	identifier
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
-overlay002	0x022806a4	func_ov002_022806a4	17	eur-arena	member	other-error
 overlay002	0x02281760	func_ov002_02281760	17	eur-arena	member	member
 overlay002	0x02281a74	func_ov002_02281a74	1	original	identifier	identifier
 overlay002	0x02283c70	func_ov002_02283c70	1	original	other-error	member
@@ -612,7 +609,6 @@ overlay002	0x02293418	func_ov002_02293418	1	original	conversion	other-error
 overlay002	0x02297158	func_ov002_02297158	17	eur-arena	member	member
 overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
-overlay002	0x02299a98	func_ov002_02299a98	1	original	identifier	identifier
 overlay002	0x0229a19c	func_ov002_0229a19c	1	original	identifier	identifier
 overlay002	0x0229a414	func_ov002_0229a414	1	original	identifier	identifier
 overlay002	0x0229a7e8	func_ov002_0229a7e8	1	original	identifier	identifier
@@ -668,10 +664,6 @@ overlay002	0x022aab4c	func_ov002_022aab4c	2	unused	type	identifier
 overlay002	0x022aacc0	func_ov002_022aacc0	2	parameters+unused	type	identifier
 overlay002	0x022ab0a4	func_ov002_022ab0a4	1	original	member	member
 overlay002	0x022ab294	func_ov002_022ab294	1	original	member	member
-overlay002	0x022abf88	func_ov002_022abf88	1	original	member	member
-overlay002	0x022abfc0	func_ov002_022abfc0	1	original	member	member
-overlay002	0x022abff4	func_ov002_022abff4	1	original	member	member
-overlay002	0x022ac028	func_ov002_022ac028	1	original	member	member
 overlay002	0x022ac03c	func_ov002_022ac03c	2	unused	type	identifier
 overlay002	0x022ac2fc	func_ov002_022ac2fc	2	parameters	prototype	prototype
 overlay002	0x022ac67c	func_ov002_022ac67c	2	parameters	type	identifier

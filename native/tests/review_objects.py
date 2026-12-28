@@ -500,6 +500,7 @@ def main():
     mode.add_argument('--dispatch',type=Path)
     mode.add_argument('--sprites',type=Path)
     mode.add_argument('--owners',type=Path)
+    mode.add_argument('--project',action='store_true')
     mode.add_argument('--ui',action='store_true')
     mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
@@ -559,6 +560,13 @@ def main():
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior_owners={r['name'] for r in csv.DictReader(stream,delimiter='\t')
                          if r['rule'].startswith('owner-alias')}
+    if args.project:
+        import review_project
+        import review_providers
+        projection=review_providers.registry(addr,EXCLUDED)
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior_project={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                         if r['rule'].startswith('project-')}
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -609,6 +617,8 @@ def main():
             continue
         if args.owners and row['evidence']!='pending' and row['name'] not in prior_owners:
             continue
+        if args.project and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_project)):
+            continue
         if args.ui and row['module'] not in ('overlay010','overlay015'):
             continue
         if args.arena and (row['module']!='overlay002' or
@@ -651,7 +661,12 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.owners:
+            if args.project:
+                body,variant=review_project.rewrite(name,body,legacy,src,projection,layout_pass)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.owners:
                 body,variant=review_owners.rewrite(body,module)
                 if variant=='original':
                     row.extend(['no-rule']*2)

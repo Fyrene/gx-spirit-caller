@@ -11,7 +11,7 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"providers:%d %s\n",__LINE__,#x); return 1; } } while (0)
 extern int data_ov002_022cd744[];
 extern PcFit Ov002_EffectFitsSlot,func_ov002_0225764c,func_ov002_022410f0;
-#define FILTERS(F) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
+#define FILTERS(F) F(022107b4) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
                    F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c)
 #define DECL(id) extern int func_ov002_##id(int,int,int);
 FILTERS(DECL)
@@ -22,6 +22,36 @@ static const struct { int addr; PcFit *filter; } slots[]={
     {0x022575c8,Ov002_EffectFitsSlot},{0x0225764c,func_ov002_0225764c},
     {0x022410f0,func_ov002_022410f0}
 };
+#include "menu/menu.h"
+#include "card_list_storage.h"
+#include <stddef.h>
+
+_Static_assert(offsetof(PcMenu,mode)==4 && offsetof(PcMenu,entries)==0x68 &&
+               offsetof(PcMenu,scratch)==0x70 && offsetof(PcMenu,ids)==0x78,
+               "two intervening 32-bit pointer slots widen on PC");
+extern int func_ov002_021afc6c(int index);
+static int menu_rows(void) {
+    int entries[256], scratch[256], ids[256];
+    PcMenu menu={.entries=entries, .scratch=scratch, .ids=ids};
+    for (int i=0;i<256;i++) {
+        entries[i]=255-i;
+        scratch[i]=i;
+        ids[i]=5000+i;
+        data_ov002_022cdc88[i].id=4001+i;
+        data_ov002_022ce088[i]=(i<<8)|(1+i%13);
+    }
+    for (int m=-78;m<=-74;m++) for (int i=0;i<256;i++) {
+        menu.mode=m;
+        int j=255-i, special=m>=-77 && m<=-75;
+        CHECK(func_ov002_022abf88(&menu,i)==(special?5000+i:4001+j));
+        CHECK(func_ov002_022abfc0(&menu,i)==(special?0:func_ov002_021afc6c(j)));
+        CHECK(func_ov002_022abff4(&menu,i)==(special?0:1+j%13));
+        CHECK(func_ov002_022ac028(&menu,i)==j);
+    }
+    puts("1280 duel menu rows across 5 modes OK");
+    return 0;
+}
+
 static int callbacks(void) {
     for (unsigned i=0;i<sizeof requests/sizeof *requests;i++) {
         CHECK(pc_request_reference(requests[i].filter)==requests[i].addr);
@@ -59,6 +89,7 @@ int main(int argc,char **argv) {
     for (int lang=1;lang<=5;lang++) {
         gSave.language=lang;
         CardData_Load(lang);
+        if (lang==1) CHECK(!menu_rows());
         char out[256],ref[768],second[256];
         for (int id=4000;id<4000+(int)(duel_block_length(cards.indices)/2);id++) {
             const char *name=Card_GetName(id);
@@ -112,6 +143,6 @@ int main(int argc,char **argv) {
     }
     CHECK(tests>10000 && counts==7035);
     printf("%u bounded number formats OK\n",counts);
-    printf("10 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
+    printf("11 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
     return 0;
 }
