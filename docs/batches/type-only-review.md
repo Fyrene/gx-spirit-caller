@@ -5862,3 +5862,42 @@ individual choices and fresh combatants. It does not show these can
 coexist across six attacks in a legal duel. A general bound now needs
 an independent restriction on group lifetime or reachable inputs.
 Keep the guard and pending verdict.
+
+### EUR card domain and response reentry (Rope of Life)
+
+The previous twelve-copy construction depends on a noncatalog card.
+Check CARD_IntID against every CARD_Prop record in the local EUR image.
+The 3040 lookups give 1459 distinct nonzero cards and the zero sentinel.
+Both 1aac and 1b2c map to zero. Neither occurs among the 6037 entries
+in the three sections of all 143 supplied YDC files. Card_HasSameName
+does not alias any catalog ID to either of them. In 02259b4c a single
+tag above 5 blocks all other summon rows and the 1a04 branch. Exercise
+all 32 positions of tag 16 hex in the queue, both players and all four
+piles. None of the 373504 kind-4 action masks offers action 3. Keep the
+noncatalog inputs as negative controls.
+
+Check the EUR start/list dispatch rows, sender tag and local tick gate
+in review_rope.py. A busy 021e73a4 prevents ordinary phase dispatch.
+Step 50 clears the count on final decline. A terminal step 0 sets over.
+The ordinary completed field and hand choices go through 021e311c,
+including its fallback, into primary insertion. Check 87540 mode-zero
+inserts with no earlier primary and 768 local response transitions.
+With the original field selection intact, a forced final rejection
+reenters step 30 and inserts again. This is separate from the earlier
+fixture that manually returned to the decline prompt.
+
+Also vary a hand target injected before a forced chain step 6 rejection.
+When selectionDone remains set, the next response waits for placement
+then inserts 1318 in 50 cases. In 50 controls use 022592b8(4) to clear
+selectionDone before rejection. Step 30 then exits on the first call
+to 022583b4. After command 50 the equip has bit 1 and passes the
+Collected Power predicates, yet the response dispatcher is idle with
+one destruction event and no predecessor. No missing link is accessed.
+This directly steps the dispatcher, bypassing selection scheduling.
+It does not establish that a live callback can yield that combination
+of target, cleared selection and rejection through the full tick.
+
+Linux, Win64/Wine and the Linux instrumented fixture agree, including
+59400 starts over 356400 battle passes with a maximum of two ordinary
+targets. Keep the guard and both pending verdicts until reentry with
+changed selections is accounted for.

@@ -147,6 +147,15 @@ static void finish(int cancel){
         assert(Q.count==1 && (Q.entries[0].number&32767)==0x39);
         Q.current=Q.entries[--Q.count];
         Ov002_CommandClearSlotFlagOne();
+        assert(R.step==30);
+        if(cancel==2){
+            /* Leave the response cursor alone after rejecting the link. */
+            assert(func_ov002_021e73a4() && E.primary_count==1 && !R.running);
+            assert(E.entries[0].id==0x14a7 && R.count==2);
+            assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
+            return;
+        }
+        /* Separately supply two declines from the prompt. */
         decline();
         if(R.running)decline();
         assert(!R.running && !R.count && !func_ov002_021e73a4());
@@ -371,11 +380,160 @@ static void pile(void){
             assert(!phase() && D.battleStepState==1);
         }
     }
-    puts("Rope pile controls 48, six-battle sequences 600, 300 stops before 12 copies");
+    puts("Rope noncatalog pile controls 48, six-battle sequences 600, 300 stops before 12 copies");
+}
+extern int func_ov002_02259420(int,int,unsigned);
+extern int Card_HasSameName(int,int);
+extern void func_ov002_021e2e80(int,u32,int,u32);
+static void catalog(const DuelCardTables *db){
+    int masks=0,appends=0;
+    for(int p=0;p<2;p++){
+        init(0,p,1);
+        D.selectionKind=4;
+        D.selectionActive=1;
+        D.selectionPlayer=p;
+        Ov002Player *own=&D.players[p];
+        own->graveCount=1;
+        R.running=1;
+        R.count=32;
+        for(int i=1;i<1460;i++){
+            int id=db->properties[i][0]&8191;
+            assert(id>=4000 && id<7040 && db->indices[id-4000]==i);
+            assert(!Card_HasSameName(id,0x1aac) && !Card_HasSameName(id,0x1b2c));
+            own->grave[0]=(Ov002CardWord){.id=id,.index=2,.player=p};
+            D.records[4+p].id=id;
+            for(int pos=0;pos<32;pos++){
+                R.kind[pos]=0x16;
+                R.value[pos]=(14u<<19)|(7u<<15)|(4+p);
+                D.phase=2+pos%3;
+                for(int zone=12;zone<=15;zone++){
+                    assert(!(func_ov002_02259420(p,zone,0)&8));
+                    assert(!Ov002_ListCards(p,0xfffe,zone));
+                    masks++;
+                }
+                R.kind[pos]=0;
+            }
+            /* Both success and fallback in 021e311c use mode zero.
+             * With no older primary there is no duplicate to suppress. */
+            for(int tag=0;tag<=0x16;tag+=0x16)for(int z=0;z<=14;z++){
+                E.primary_count=0;
+                func_ov002_021e2e80(0,((u32)p<<31)|(tag<<25)|(z<<16)|id,4+p,0);
+                assert(E.primary_count==1 && E.entries[0].id==id && E.entries[0].slot==z);
+                appends++;
+            }
+        }
+    }
+    assert(masks==373504 && appends==87540);
+    printf("Rope catalog %d action masks, %d primary insertions\n",masks,appends);
+}
+static void exits(void){
+    const int ids[]={0xfa7,0x1318,0x14a7,0xfee};
+    for(int p=0;p<2;p++)for(int outer=0;outer<2;outer++)
+    for(int n=1;n<=32;n++)for(int route=0;route<6;route++){
+        init(0,p,outer);
+        R.count=n;R.running=1;R.player=p;
+        R.kind[n-1]=0x16;
+        R.value[n-1]=(14u<<19)|(7u<<15)|(8+p);
+        if(route==0){
+            D.players[p].lifePoints=0;
+            assert(func_ov002_021e73a4() && D.over && !R.running);
+            continue;
+        }
+        if(route==1){
+            decline();decline();
+            assert(!R.count && !R.running);
+            continue;
+        }
+        /* Exercise the three hand paths and a face-down field card
+         * at selection completion. The fixture supplies the choice. */
+        int id=ids[route-2],hand=route!=4;
+        Ov002CardWord card={.id=id,.index=2,.player=p};
+        D.records[4+p].id=id;
+        if(hand){
+            D.players[p].handCount=1;
+            D.players[p].hand[0]=card;
+        }else D.players[p].slots[5].card=card;
+        R.step=11;
+        D.selectedPlayer=D.selectionPlayer=p;
+        D.selectedArea=hand?11:5;
+        D.selectedId=id;D.selectedCopy=4+p;D.selectedAction=3;D.selectionDone=1;
+        assert(func_ov002_021e73a4() && R.step==30);
+        assert(func_ov002_021e73a4());
+        if(D.selectionDone){
+            assert(R.running && !E.primary_count && D.actionState==1);
+            assert(func_ov002_021e73a4());
+        }
+        assert(!R.running && !D.selectionDone && R.result && E.primary_count==1);
+        assert(E.entries[0].id==id && E.entries[0].index==4+p);
+        assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
+    }
+    puts("Rope local response exits 768");
+}
+extern void func_ov002_02259774(int,int,int,int);
+extern void func_ov002_022592b8(int);
+extern void Ov002_CommandPlaceSpellOrTrap(void);
+extern int Ov002_CanActivateCollectedPower(void);
+extern int func_ov002_021b3ac0(int,int,int,int);
+static void retry(void){
+    for(int p=0;p<2;p++)for(int clear=0;clear<2;clear++)
+    for(int t=0;t<5;t++)for(int j=5;j<10;j++){
+        init(0,p,1);
+        R.running=1;R.player=p;R.step=11;R.count=1;R.kind[0]=0x16;
+        D.players[p].slots[j].card=(Ov002CardWord){.id=0x14a7,.index=2,.player=p};
+        D.records[4+p].id=0x14a7;
+        D.players[p].handCount=1;
+        D.players[p].hand[0]=(Ov002CardWord){.id=0x1318,.index=3,.player=p};
+        D.records[6+p].id=0x1318;
+        D.players[p].slots[t]=(Ov002Slot){.card={.id=0xfa7,.player=p,.index=5},.active=1};
+        D.records[10+p].id=D.records[8+p].id=0xfa7;
+        D.players[p].graveCount=1;
+        D.players[p].grave[0]=(Ov002CardWord){.id=0xfa7,.player=p,.index=4};
+        R.value[0]=(14u<<19)|(7u<<15)|(8+p);
+        assert(func_ov002_021fbf74(p,p,j,NULL));
+        func_ov002_02259774(p,j,0,3);
+        assert(func_ov002_021e73a4() && R.step==30);
+        assert(func_ov002_021e73a4() && E.primary_count==1 && !R.running);
+        assert(Q.count==1);
+        Q.current=Q.entries[--Q.count];
+        Q.next=1;
+        Ov002_CommandFlipCard();Ov002_CommandFlipCard();
+        assert(func_ov002_021e73a4() && E.secondary_count==1 && E.chain_active);
+        /* Inject an intervening hand target and a rejected link. */
+        E.chain_step=6;
+        R.blocked=1;
+        func_ov002_02259774(p,11,0,11);
+        if(clear)func_ov002_022592b8(4);
+        assert(func_ov002_021e73a4() && !E.chain_active && R.running && R.step==30);
+        assert(Q.count==1 && (Q.entries[0].number&32767)==0x39);
+        Q.current=Q.entries[--Q.count];
+        Ov002_CommandClearSlotFlagOne();
+        assert(func_ov002_021e73a4());
+        assert(R.running==!clear && !E.primary_count && R.count==1 && Q.count==1);
+        Q.current=Q.entries[--Q.count];
+        assert((Q.current.number&32767)==0x50);
+        Q.next=1;
+        Ov002_CommandPlaceSpellOrTrap();
+        Ov002_CommandPlaceSpellOrTrap();
+        assert(!D.players[p].handCount);
+        Ov002Slot *s=&D.players[p].slots[D.actionSlot];
+        assert(s->card.id==0x1318 && s->active && (s->flags&6)==2);
+        if(clear){
+            assert(!func_ov002_021e73a4() && R.count==1 && !E.secondary_count);
+            assert(Ov002_ListCards(p,0x14a7,0)==1);
+            assert(Ov002_CanActivateCollectedPower() && func_ov002_021b3ac0(p,D.actionSlot,p,t));
+        }else{
+            assert(func_ov002_021e73a4() && E.primary_count==1 && !R.running);
+            assert(E.entries[0].id==0x1318);
+        }
+    }
+    puts("Rope hand target on rejected link 50 retained, 50 inserted");
 }
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
     static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
+    catalog(&db);
+    exits();
+    retry();
     pile();
     int cases=0;
     /* The fourth caller finishes its request when step 8 advances to 9. */
@@ -424,7 +582,7 @@ int main(int argc,char **argv){
         }
     }
     const int hands[]={1,2,3,4,5,6,7,8,20,40,60};
-    for(int cancel=0;cancel<2;cancel++)
+    for(int cancel=0;cancel<3;cancel++)
     for(int route=0;route<3;route++)
     for(int p=0;p<2;p++)for(int owner=0;owner<2;owner++)
     for(int a=0;a<5;a++)for(int b=0;b<5;b++)
@@ -451,6 +609,6 @@ int main(int argc,char **argv){
         }
         cases++;
     }
-    assert(cases==39600);
+    assert(cases==59400);
     printf("Rope %d starts after %d battle passes, ordinary peak two copies\n",cases,cases*6);
 }

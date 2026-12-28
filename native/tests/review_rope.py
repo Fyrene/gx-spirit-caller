@@ -48,12 +48,47 @@ if len(sys.argv)>1:
     import struct
     sys.path.insert(0,str(Path.cwd()))
     from overlay_data import overlay
-    base,data=overlay(Path(sys.argv[1]).read_bytes(),2)
+    from prepare import read_file
+    rom=Path(sys.argv[1]).read_bytes()
+    base,data=overlay(rom,2)
+    indices=struct.unpack('<3040H',read_file(rom,'bin/CARD_IntID.bin'))
+    cards=[a&8191 for a,_ in struct.iter_unpack('<II',read_file(rom,'bin/CARD_Prop.bin'))]
+    assert len(cards)==len(set(cards))==1460 and cards[0]==0
+    assert {4000+i for i,x in enumerate(indices) if x}==set(cards[1:])
+    assert all(indices[x-4000]==i for i,x in enumerate(cards) if i)
+    assert not set(cards).intersection((0x1aac,0x1b2c))
+    decks=read_file(rom,'deck',listing=True)
+    total=0
+    for name in decks:
+        assert name.endswith('.ydc')
+        raw=read_file(rom,'deck/'+name)
+        pos=8
+        for limit in (80,31,15):
+            count,=struct.unpack_from('<H',raw,pos)
+            assert count<=limit
+            pos+=2
+            for card in struct.unpack_from(f'<{count}H',raw,pos):
+                assert 4000<=card<7040 and indices[card-4000]
+            total+=count
+            pos+=2*count
+        assert pos==len(raw)
+    assert (len(decks),total)==(143,6037)
     def word(addr):
         return struct.unpack_from('<I',data,addr-base)[0]
     reloc=Path('../config/eur/arm9/overlays/ov002/relocs.txt').read_text().splitlines()
     def callers(target):
         return [int(line[5:15],16) for line in reloc if f'to:0x{target:08x} ' in line]
+    # Sole start and list rows. The selection mask uses the same ID.
+    assert callers(0x21f71a0)==[0x22c5224] and word(0x22c5214)==0x14a7
+    assert callers(0x224ac6c)==[0x22cafb0] and word(0x22cafac)==0x14a7
+    assert word(0x22c5224)==0x21f71a0 and word(0x22cafb0)==0x224ac6c
+    # The local tick returns before phase dispatch on a busy event.
+    assert callers(0x21e73a4)==[0x21b09c8] and callers(0x21b08a8)==[0x21b0a14]
+    assert struct.unpack_from('<4I',data,0x21b09dc-base)==(
+        0xe3500000,0xe5812d14,0x13a00000,0x18bd8010)
+    assert [word(a) for a in (0x21e73ac,0x21e73c0,0x21e73e8,0x21e73fc)]==[
+        0xe5901598,0xe59005a0,0xe5901490,0xe5900688]
+    assert word(0x21dee5c)==0xe3a00016 and 0x21dee60 in callers(0x2244fe4)
     assert callers(0x225ee48)==[0x22cb994]
     assert word(0x2262800)==0x22cb96c and word(0x22cb994)==0x225ee48
     assert word(0x22cb998)==0x2260ce0
