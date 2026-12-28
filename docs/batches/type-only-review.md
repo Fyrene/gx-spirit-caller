@@ -3365,3 +3365,43 @@ integer translation checks the production non-affine emitter. The first
 fixture conflicted with SDK prototypes, resolved with private observer
 names. Animation, bank lookup, display and sound are observed boundaries.
 No claim about resource decoding, rendered frames or audio.
+
+### Academy, map scripts, password and credits
+
+Run python3 tests/review_scene_edges.py ROM from native with WINCC,
+both direct archives and the solo resources. Strict complete units
+and the following tests passed on Linux and Win64/Wine.
+
+* Six script starts compared the EUR stack, flags and two portraits.
+  The native loads of the chapter and reward tables are separate from
+  this state. Loaded text, synthetic owned code and text allocations
+  returned to the starting group-zero count after release. Academy
+  shutdown adds this release after clearing VBlank, before the seven
+  shared calls finish. This checks order, not active portrait playback.
+* The two background paths belong to a const table. Three times of day
+  agree on request bytes, file identity, load order and release.
+  All 4,122 six-language mask/page combinations with two to four
+  choices agree on the work record and menu arguments. Longest text
+  before name substitution was 100 bytes of 132. Other counts leave
+  EUR size undefined. No claim that every mask is reachable.
+* The Academy update checks 200 arrival and pack cases. The single
+  native button forwards its actual address. Pack number is byte 26
+  of the event. The map's direct and RUN paths agree in 768 calls
+  including movement, window flags and null code. Both scenes consume
+  a pending pointer once instead of widening the 32-byte event.
+  Preparation and script execution are observers.
+* The password initializer compares all I/O, OAM, palettes and VRAM
+  in six languages. Consecutive starts in one process differed at
+  DISPCNT bit 8. Separate EUR and PC processes with the same sequence
+  matched. The reference adopts sprite lists after init for cleanup.
+  A stale work declaration is bridged through pc_bind_card_tables.
+  Win64 rejected unguarded variable formats. The EUR fixture uses
+  bounded formatting after checking all five literal texts for percent
+  signs. Each run compares 11,838 dialogs including card names and
+  sampled prices against the native maps, tiles, cursor and registers.
+* Four password exits compare ordered calls at step 2. Native list
+  release follows player shutdown and geometry release follows blackout.
+  Six actual launches reached credits. All 24 credits dispatch cases
+  match stepped state and return target with observed step handlers
+  and real password resource loading. The initial resource run failed
+  outside build/solo. No complete campaign or hardware replay.
