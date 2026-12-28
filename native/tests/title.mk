@@ -697,3 +697,11 @@ review-panels: $(OUT)/host/review-panels $(OUT)/win64/review-panels.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-panels.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-panels
+
+$(eval $(call review_trace,counters))
+$(OUT)/host/review-counters $(OUT)/win64/review-counters.exe: .EXTRA_PREREQS := ../src/main/Card_HasSameName.c
+.PHONY: review-counters
+review-counters: $(OUT)/host/review-counters $(OUT)/win64/review-counters.exe
+	$<
+	$(WINE) $(OUT)/win64/review-counters.exe
+review-tests: review-counters

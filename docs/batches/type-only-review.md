@@ -1554,3 +1554,8 @@ storage only. No added row in the fixed 1627-function population.
 
 - clean2245 at 17f995729 compiled 5399 objects from the index with fresh caches in 112 seconds. No Python in build log. Identical clean and warm release SHA256 6d1c9beadb42c857dbce4988329d7275d4073de3e938fb410068c1d8a94d65fd. Wine --play p2246 traversed four scenes over 1692 frames with unchanged log and disposable save, audio disabled. Windows hardware untested.
 - p2243/2244 reloaded the two private saves on Linux and Wine. Host captures and traces identical to p2226/2227. Independent EUR pairs remain 1193/1195 and 6188/8057. Combat states 1850/1880 with first divergence 6972.
+
+### Player rows and callback bounds
+
+- pile-counters: review-counters writes the EUR bytes of both 0x868 rows through four side arguments. Linux and Wine each match 648 deck counts including alternate IDs against the EUR name predicate, 49284 callback orders and bounds including growth and shrink on first visit, and 227328 grave counts across all 512 packed owner/index pairs and lengths 0 to 110. A kind 6 node must be skipped before a kind 5 match. Test distinct IDs, used flags and high bits.
+- The five-slot predicate matches callback IDs, order and counts on 2097152 scans covering every active halfword and combinations of flag bits 1/2/6. Flags suppress the low bit only. Slot ID transforms for special cards remain the supplier's responsibility. review-hand_rows and review-member_views also pass.

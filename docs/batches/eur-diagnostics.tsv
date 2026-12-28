@@ -67,9 +67,6 @@ overlay002	0x021cf85c	Ov002_CommandCardActivation	1	original	member	member
 overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	17	eur-arena	conversion	other-error
 overlay002	0x021d1c1c	Ov002_CommandShowPrompt	1	original	member	member
 overlay002	0x021d3488	Ov002_CommandShowSummon	1	original	unused	unused
-overlay002	0x021ba6cc	Ov002_CountInDeck	17	eur-arena	identifier	identifier
-overlay002	0x021c32d4	Ov002_CountInGraveWhere	17	eur-arena+implicit-unsigned	type-or-addend	target-or-count
-overlay002	0x021c3008	Ov002_CountUnusedInGraveWithoutPlayerEffect	1	original	identifier	identifier
 overlay002	0x021c10e8	Ov002_GetSlotController	17	eur-arena	identifier	identifier
 overlay002	0x0225a874	Ov002_HaveBattleParticipantsChanged	1	original	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
@@ -429,7 +426,6 @@ overlay002	0x02277e4c	func_ov002_02277e4c	17	eur-arena	type	identifier
 overlay002	0x02278780	func_ov002_02278780	1	original	other-error	member
 overlay002	0x022796ec	func_ov002_022796ec	1	original	pointer-width	pointer-width
 overlay002	0x0227b9b8	func_ov002_0227b9b8	17	eur-arena	other-error	target-or-count
-overlay002	0x0227dd6c	func_ov002_0227dd6c	17	eur-arena	identifier	identifier
 overlay002	0x0227ddf8	func_ov002_0227ddf8	3	trigger-pointer	member	member
 overlay002	0x0227f03c	func_ov002_0227f03c	2	unused	member	member
 overlay002	0x02281760	func_ov002_02281760	17	eur-arena	member	member
