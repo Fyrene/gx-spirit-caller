@@ -146,8 +146,6 @@ overlay002	0x022a2f58	func_ov002_022a2f58	1	original	type	type
 overlay002	0x022a3b84	func_ov002_022a3b84	1	original	pointer-width	pointer-width
 overlay002	0x022a57b8	func_ov002_022a57b8	1	original	identifier	identifier
 overlay002	0x022a74e0	func_ov002_022a74e0	2	parameters	prototype	prototype
-overlay002	0x022a8084	func_ov002_022a8084	2	parameters	type	identifier
-overlay002	0x022a8190	func_ov002_022a8190	2	parameters	type	identifier
 overlay002	0x022a86ec	func_ov002_022a86ec	-	-	outside	outside
 overlay002	0x022a9144	func_ov002_022a9144	2	parameters	prototype	prototype
 overlay002	0x022a96a8	func_ov002_022a96a8	2	parameters	void-owner	void-owner

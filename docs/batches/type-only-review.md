@@ -3289,3 +3289,18 @@ at positive scroll offsets) matched eight owner words, text state, ink,
 8 KiB of tiles and 2 KiB of map, including a complete scroll period and
 clear. A nonblank caption is required. This tests caption logic, not the
 underlying font rasterizer against a DS frame.
+
+### Chain mark entry points
+
+tests/field_marks.inc now also calls the production menu wrappers. The original
+022a8084 low bit and five-bit kind occupy a halfword at 0x5c4 + 2*n;
+022a8190 decrements without erasing. Both share the layer 9 upload at
+0xb980, palette -1, then effect 0x36. On each ABI 4,096 calls check
+the entire owner at each step, both sides, 32 kinds and all 16 valid depths.
+Each of 2,048 accepted operations produced a finite PCM span via the real
+archive and driver. Rejected counts produced no samples or state change.
+The existing observer checks sound arguments and the extracted tiles.
+An initial test lacked SDAT initialization and aborted; the fixture now
+attaches and detaches the real driver. Both resource suites passed, with
+the known missing e0009 animation. These are valid-depth tests of the
+display stack only, not a proof of maximum engine depth or DS sound fidelity.

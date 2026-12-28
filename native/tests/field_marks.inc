@@ -1,4 +1,5 @@
 #include "field_menu.h"
+#include "effect_audio.h"
 #include "game/ov002_duel.h"
 extern void *func_ov002_021afb90(int);
 extern unsigned short data_ov002_022d1a9c[];
@@ -29,7 +30,57 @@ static int mark_tiles(const char *name, int offset) {
     Task_Invoke(file);
     return 0;
 }
+/* 022a8084 / 022a8190: index only within the EUR sixteen-entry array.
+ * Exercise the actual dispatch targets, including rejected counts. */
+static int check_chain_stack(void) {
+    _Static_assert(offsetof(PcFieldMenu,chainCount)==0x5e4 &&
+                   sizeof(((PcFieldMenu *)0)->chain)==32,"EUR chain stack");
+    void *sdat=func_02006c0c("sound/sound_data.sdat",4,0);
+    void *sounds=func_02006c0c("sound/ds_data_hed.sdat",4,0);
+    CHECK(sdat && sounds && pc_effect_attach(sdat,card_length(sdat)));
+    CHECK(pc_sound_open(sounds,card_length(sounds),pc_effect_driver()));
+    static int16_t pcm[120000];
+    int calls=0,used=duel_live_bytes(0);
+    for(int side=0;side<2;side++) for(int kind=0;kind<32;kind++){
+        PcFieldMenu actual,expected;
+        memset(&actual,0xa7,sizeof actual);
+        actual.chainCount=0;
+        memcpy(&expected,&actual,sizeof actual);
+        for(int count=1;count<=16;count++){
+            func_ov002_022a8084(&actual,side,kind,count-1);
+            CHECK(!memcmp(&actual,&expected,sizeof actual));
+            CHECK(!pc_effect_mix(pcm,1));
+            func_ov002_022a8084(&actual,side,kind,count);
+            size_t samples=pc_effect_mix(pcm,120000);
+            CHECK(samples && samples<120000);
+            u16 entry=side+2*kind;
+            memcpy((char *)&expected+0x5c4+(count-1)*2,&entry,2);
+            expected.chainCount=count;
+            expected.chainTimer=16;
+            CHECK(!memcmp(&actual,&expected,sizeof actual));
+            calls+=2;
+        }
+        for(int count=16;count>0;count--){
+            func_ov002_022a8190(&actual,count-1);
+            CHECK(!memcmp(&actual,&expected,sizeof actual));
+            CHECK(!pc_effect_mix(pcm,1));
+            func_ov002_022a8190(&actual,count);
+            size_t samples=pc_effect_mix(pcm,120000);
+            CHECK(samples && samples<120000);
+            expected.chainCount=count-1;
+            expected.chainTimer=-16;
+            CHECK(!memcmp(&actual,&expected,sizeof actual));
+            calls+=2;
+        }
+        CHECK(duel_live_bytes(0)==used);
+    }
+    pc_sound_close();
+    pc_effect_detach();
+    printf("chain stack: %d calls\n",calls);
+    return 0;
+}
 static int check_field_marks(void) {
+    CHECK(!check_chain_stack());
     PcFieldMenu m = {0};
     unsigned *entry = func_ov002_021afb90(0);
     unsigned saved = *entry;
