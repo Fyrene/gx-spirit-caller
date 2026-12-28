@@ -5921,3 +5921,26 @@ indirect selections and subsequent target changes outside this test.
 
 Linux, Win64/Wine and the instrumented Linux fixture agree. Keep the
 capacity and predecessor verdicts pending.
+
+### Deck departure payload at resolution (021e105c)
+
+Verify the resolver, start and choice addresses for the eleven mode-2
+cards in the EUR table. The previous description of 13e3 needs a
+correction. 021e8a18 is the fit column. All eleven activation columns
+are null. Only 13e3 has a choice handler.
+
+For each side vary all 65536 high halfwords of a kind-28 trigger
+with a copy in the grave. Probe highlight, 021fdc08 and start. For
+13e3 add a matching reaction with zero upper bits and resume after a
+positive answer. Capture prompt IDs without rendering. Test resolution
+independently, even on rejected starts, supplying a field target for
+13e3. Compare the return sequence from 80 hex to zero, queued commands,
+duel and events to the zero-high run after checking and normalizing
+the single trigger payload. Include Penguin Knight's 7f and 7e steps,
+the empty-list branch for 17c5 and the repeated Dandylion step.
+
+Linux, Win64/Wine and the instrumented Linux fixture agree for 1572864
+probes in review_departure_bits.py. The steps run without executing
+intermediate commands. These fixtures do not cover all responses to
+the reaction payload or other links reading the previous record.
+Keep 021e105c pending.

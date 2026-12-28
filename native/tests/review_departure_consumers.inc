@@ -66,6 +66,79 @@ static void listeners(void){
     assert(n==196608);
     printf("departure listener pairs %d equal\n",n);
 }
+#include "command_queue.h"
+#include "links/dispatch.h"
+extern PcCommandQueue data_ov002_022ce950;
+#define CMD data_ov002_022ce950
+static int prompt;
+extern int func_ov002_021fdc08(PcTrigger *);
+void func_ov002_021ae400(int side,int msg){prompt=msg*2+side;}
+static void resolutions(const unsigned *ids,unsigned count){
+    int n=0;
+    for(unsigned i=0;i<count;i++)for(int p=0;p<2;p++)
+    for(int matched=0;matched<=(ids[i]==0x13e3);matched++){
+        int id=ids[i],key=2+p;
+        unsigned low=0xe000u|(p<<9)|((1-p)<<11)|key;
+        static Ov002Duel baseline;
+        static LegacyEvents events;
+        static PcCommandQueue queue;
+        int expected[10]={0};
+        for(unsigned hi=0;hi<=65535;hi++){
+            memset(&D,0,sizeof D);
+            memset(&E,0,sizeof E);
+            memset(&CMD,0,sizeof CMD);
+            prompt=0;
+            D.turnPlayer=p;
+            D.players[0].lifePoints=D.players[1].lifePoints=8000;
+            D.players[p].graveCount=1;
+            D.players[p].grave[0]=(Ov002CardWord){.id=id,.index=1,.player=p};
+            D.records[key].id=id;
+            D.players[p].slots[0]=(Ov002Slot){.card={.id=0xfa7,.index=2,.player=p},.active=1};
+            D.records[4+p].id=0xfa7;
+            E.secondary_count=1;
+            E.depth=1;
+            PcTrigger *r=E.entries+32;
+            *r=(PcTrigger){.id=id,.side=p,.slot=14,.mode=2,.index=key,.kind=28,.value=(hi<<16)|low};
+            PcTrigger *old=pc_swap_list_owner(r);
+            if(matched){Q.count=1;Q.kind[0]=28;Q.value[0]=low;}
+            int highlight=pc_chain_highlight(r);
+            assert(func_ov002_021fdc08(r)==!matched);
+            if(matched){E.first_result=1;D.dialogResult=1;}
+            int start=pc_chain_dispatch(r,NULL,0);
+            assert(start==((id==0x17c5 || (id==0x13e3 && !matched))?-1:1));
+            /* Probe resolution independently of any intermediate selection. */
+            if(id==0x13e3){
+                r->target_count=1;
+                r->target_slots[0]=((4+p)<<5)|p;
+            }
+            E.result=0x80;
+            int first=pc_resolve_effect(r,NULL),result=first;
+            int returns[6]={0};
+            for(int j=0;result && j<6;j++){
+                E.result=result;
+                returns[j]=result=pc_resolve_effect(r,NULL);
+            }
+            assert(!result && CMD.count>0);
+            assert(first==((id==0x106d || id==0x19fe)?0x7f:id==0x17c5?0x78:0));
+            pc_swap_list_owner(old);
+            assert(r->value==((hi<<16)|low));
+            r->value=low;
+            int got[10]={highlight,start,first,prompt};
+            memcpy(got+4,returns,sizeof returns);
+            if(!hi){
+                memcpy(&baseline,&D,sizeof D);
+                memcpy(&events,&E,sizeof E);
+                memcpy(&queue,&CMD,sizeof CMD);
+                memcpy(expected,got,sizeof got);
+            }
+            assert(!memcmp(expected,got,sizeof got) && !memcmp(&baseline,&D,sizeof D));
+            assert(!memcmp(&events,&E,sizeof E) && !memcmp(&queue,&CMD,sizeof CMD));
+            n++;
+        }
+    }
+    assert(n==24*65536);
+    printf("deck start and resolution probes %d\n",n);
+}
 static void triggers(void){
     static const unsigned ids[]={0x106d,0x1653,0x1655,0x1185,0x12a2,0x1309,
                                  0x13e3,0x1687,0x16f5,0x17c5,0x19fe};
@@ -111,6 +184,7 @@ static void triggers(void){
             n++;
         }
     }
+    resolutions(ids,sizeof ids/sizeof *ids);
     assert(n==1572864 && accepted==1441792);
     printf("deck trigger attempts %d promoted %d\n",n,accepted);
 }

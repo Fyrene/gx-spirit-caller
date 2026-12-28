@@ -51,6 +51,11 @@ src=Path(__file__).with_name('review_departure_consumers.inc').read_text()
 ids=[int(x,16) for x in src.split('ids[]={')[1].split('}')[0].split(',')]
 rows=[struct.unpack_from('<6I',data,0x22be1ac+24*i-base) for i in range(193)]
 assert len(set(ids))==11
-for card_id in ids:
+resolve=[0x2211934,0x22287c4,0x22287c4,0x2211b38,0x2210104,0x2211b38,
+         0x221baa4,0x2229a40,0x2210104,0x2211b64,0x221c9a4]
+starts={0x13e3:0x21facbc,0x17c5:0x21f93a0,0x19fe:0x21fb138}
+for card_id,handler in zip(ids,resolve,strict=True):
+    assert [(r[1],r[4],r[5]) for r in rows if r[0]==card_id]==[
+        (handler,starts.get(card_id,0),0x223f684 if card_id==0x13e3 else 0)]
     assert [r[2:4] for r in rows if r[0]==card_id]==[(0x021e8a18 if card_id==0x13e3 else 0,0)]
 pair(src.replace('/* PROMPTS */',msg+port),[],str(Path(sys.argv[1]).resolve()))
