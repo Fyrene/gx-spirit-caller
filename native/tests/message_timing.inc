@@ -41,12 +41,79 @@ static int check_effect_owner(void) {
     puts("16 script positions, signed flags, paired objects, close, full and reset OK");
     return 0;
 }
+static int placement_sound;
+static int check_placement_sound(int id, int channel, int volume, int flags) {
+    if (channel != -1 || volume || flags != 1 || placement_sound) abort();
+    placement_sound = id;
+    return 0;
+}
+/* Initial step uses the actual effect allocator and script argument slots.
+ * The review-messages target independently compares waits and exits. */
+static int check_placement_scripts(void) {
+    extern char data_ov002_022d1410[];
+    extern int Card_GetFrame(int);
+    int prior = data_ov002_022d1af8.visible;
+    const int samples[] = {4335, 4307, 4007, 4021, 4366};
+    const int frames[] = {8, 7, 0, 3, 2};
+    int tested = 0;
+    for (int kind = -1; kind < 5; kind++) {
+        if (kind >= 0) CHECK(Card_GetFrame(samples[kind]) == frames[kind]);
+        for (int j = 0; j < (kind < 0 ? 4 : 32); j++) {
+            int side = j & 1;
+            BoardMessage m = {.mode = kind < 0 ? 4 : 5,
+                              .card_id = kind < 0 ? 4007 : samples[kind],
+                              .position = {-21, 33, 75}};
+            int id, flags;
+            placement_sound = 0;
+            data_ov002_022d1af8.visible = 2;
+            if (kind < 0) {
+                unsigned short original, bits = (j >> 1) << 15;
+                char *flag = data_ov002_022d1410 + side*0xdc + 10;
+                memcpy(&original, flag, 2);
+                memcpy(flag, &bits, 2);
+                m.selected.side = side;
+                CHECK(pc_place_message(&m, check_placement_sound));
+                memcpy(flag, &original, 2);
+                id = 28;
+                flags = j >> 1;
+                CHECK(placement_sound == 0x92 && data_ov002_022d1af8.visible == 2);
+            } else {
+                m.selected.slot = j;
+                CHECK(pc_activation_message(&m, check_placement_sound));
+                id = j < 16 ? 48 : 49;
+                flags = kind | (j == 14 ? 256 : 0);
+                CHECK(placement_sound == (j < 16 ? 0x41 : 0) && !data_ov002_022d1af8.visible);
+                char expected[32];
+                snprintf(expected, sizeof expected, "/card128/%04d.5tx", samples[kind]);
+                CHECK(!strcmp(m.paths[58].name, expected));
+                CHECK(!strcmp(m.paths[59].name, "/card128/0000.5tx") && m.off_board == (j >= 16));
+            }
+            CHECK(m.step == 1 && m.timer == 1);
+            BoardEffect *slot = data_ov002_022d28fc.slots;
+            CHECK(slot->id == id && slot->script && Script_IsOpen(slot->script));
+            CHECK(data_ov002_022cd090[id].count == (id == 49 ? 2 : 1));
+            for (int k = 0; k < data_ov002_022cd090[id].count; k++) {
+                void *o = Script_FindObject(slot->script, 3, k);
+                CHECK(o && ScriptObject_GetValue(o, 13) == flags && !ScriptObject_GetValue(o, 15));
+                for (int n = 0; n < 3; n++)
+                    CHECK(ScriptObject_GetValue(o, 3+n) == m.position[n] && !ScriptObject_GetValue(o, 6+n));
+            }
+            CHECK(Script_Close(slot->script) && !slot->script && !slot->id);
+            tested++;
+        }
+    }
+    data_ov002_022d1af8.visible = prior;
+    printf("EUR placement/activation scripts %d, IDs %d %d %d %d %d\n",
+           tested, samples[0], samples[1], samples[2], samples[3], samples[4]);
+    return 0;
+}
 static int check_message_timing(void) {
     PcSoundDriver d = observer();
     void CardData_Free(void);
     CHECK(exercise_card_tables());
     CHECK(!check_views());
     CHECK(!check_effect_owner());
+    CHECK(!check_placement_scripts());
     CHECK(pc_sound_open(func_02006c0c("sound/ds_data_hed.sdat", 4, 0), 2880, d));
     BoardMessage m = {.mode = 21, .value = 5};
     CHECK(func_ov002_022bd1fc(&m) && m.pulseTarget == 5 && m.step == 1 && m.timer == 1);

@@ -622,11 +622,7 @@ overlay002	0x022b9350	func_ov002_022b9350	2	parameters+unused	conversion	convers
 overlay002	0x022b9544	func_ov002_022b9544	2	parameters	type	identifier
 overlay002	0x022b95cc	func_ov002_022b95cc	1	original	member	member
 overlay002	0x022b9da4	func_ov002_022b9da4	20	script-root	type	identifier
-overlay002	0x022baf44	func_ov002_022baf44	2	parameters	type	identifier
-overlay002	0x022bb074	func_ov002_022bb074	2	parameters	type	identifier
 overlay002	0x022bb294	func_ov002_022bb294	2	parameters	type	identifier
-overlay002	0x022bb4b8	func_ov002_022bb4b8	2	parameters	type	identifier
 overlay002	0x022bbcb4	func_ov002_022bbcb4	2	parameters	type	identifier
 overlay002	0x022bc4fc	func_ov002_022bc4fc	2	parameters	storage	storage
 overlay002	0x022bca80	func_ov002_022bca80	2	parameters	storage	storage
-overlay002	0x022bd9c0	func_ov002_022bd9c0	17	eur-arena	type	identifier

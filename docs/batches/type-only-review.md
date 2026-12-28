@@ -1267,3 +1267,26 @@ storage only. No added row in the fixed 1627-function population.
   both selection branches, both markers, both side initializations in the
   existing field suite and 1586 resolver checks. This checks EUR inputs and
   writes, not DS scanout or every possible marker sequence.
+
+### Placement, activation, recent cards and outcome
+
+- board-steps: review-messages now compares 18 compiled original handlers
+  with native code. message2179 passed 1854464 steps per target including
+  37472 sound effects and 225088 effect requests. The five-card history
+  uses all five insertion indices, both variants and flag bit 15. The
+  outcome timer runs through 321 for values 0..3, including fade, music,
+  effect 76, and the shared HUD callback (already checked separately).
+  The EUR caller reads 022d016c+dc, PC uses 022cf16c+10dc. A first
+  same-unit witness failed because GCC compared the previous value before
+  storing to the other extern symbol, despite identical link addresses.
+  The independent reader now lives in a separate unit like the EUR caller.
+  This does not establish safety for arbitrary same-unit aliases.
+- Placement and activation compare waits, return, paths and close state
+  starting at step 1. Step 0 uses real script allocation in resource-eur
+  and expectations from the EUR branches instead of a mocked allocation.
+  The two native entry wrappers pass Sound_PlayEffect unchanged. res2180
+  passed 164 initializations on Linux and Wine, both player rows, both
+  flag values, five frame classes times 32 slot codes, object count,
+  signed coordinates, effect flags, path strings and actual release.
+  Both targets also passed the 29 uploads, decks and 1586 resolver checks.
+  This verifies requests, not audio output or DS rendering.

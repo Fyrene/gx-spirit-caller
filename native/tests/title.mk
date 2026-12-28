@@ -225,19 +225,23 @@ review-catalog: $(OUT)/host/review-catalog $(OUT)/win64/review-catalog.exe
 
 # Compile the original wait-state handlers separately. Only the test
 # objects get alternate names. The game archive has normal symbol names.
-message_ids := bb6fc bb84c bb9d8 bbb18 bd080 bd2c4 bc0b8 bced8 bbe88 bd1fc bd428 bd5a4 bd804 bd940
+message_ids := baf44 bb074 bb4b8 bd9c0 bb6fc bb84c bb9d8 bbb18 bd080 bd2c4 bc0b8 bced8 bbe88 bd1fc bd428 bd5a4 bd804 bd940
 message_eur := $(addprefix func_ov002_022,$(message_ids))
 message_renames := $(message_eur) data_ov002_022d28fc data_ov002_022d1af8
 message_flags := $(foreach sym,$(message_renames),-D$(sym)=eur_$(sym))
 define message_original
 $(OUT)/$(1)/review-msg-%.o: ../src/overlay002/%.c tests/title.mk tests/review_message_paths.h
 	@mkdir -p $$(@D)
-	$(2) $$(CPPFLAGS) $$(CFLAGS) $$(message_flags) -Dfunc_ov002_022bdb88=$$(if $$(findstring 022bbe88,$$*),eur_pointer_effect,eur_func_ov002_022bdb88) -include tests/review_message_paths.h -DSound_PlayEffect=observe_Sound_PlayEffect -Dfunc_ov002_022a6324=observe_func_ov002_022a6324 -c $$< -o $$@
+	$(2) $$(CPPFLAGS) $$(CFLAGS) $$(message_flags) \
+	    -Dfunc_ov002_022bdb88=$$(if $$(filter func_ov002_022bbe88 func_ov002_022bb4b8,$$*),eur_pointer_effect,eur_func_ov002_022bdb88) \
+	    -Dfunc_ov002_022b867c=eur_locate -DSound_PlayMusic=observe_Sound_PlayMusic -DSound_FadeOut=eur_fade \
+	    -Dfunc_ov002_022b3898=eur_hud -include tests/review_message_paths.h \
+	    -DSound_PlayEffect=observe_Sound_PlayEffect -Dfunc_ov002_022a6324=observe_func_ov002_022a6324 -c $$< -o $$@
 endef
 $(eval $(call message_original,host,$(CC)))
 $(eval $(call message_original,win64,$(WINCC)))
-review_messages := pc/message/field_effects.c $(addprefix pc/message/state_,1fc.c 428.c 5a4.c 804.c 940.c)
-observe_messages := Sound_PlayEffect func_ov002_022a6324 func_ov002_022bdb88
+review_messages := tests/review_spell_read.c pc/message/field_effects.c $(addprefix pc/message/state_,1fc.c 428.c 5a4.c 804.c 940.c)
+observe_messages := func_ov002_022b867c func_ov002_022b35d8 Sound_PlayMusic Sound_FadeOut Sound_PlayEffect func_ov002_022a6324 func_ov002_022bdb88
 $(OUT)/host/review-messages: $(addprefix $(OUT)/host/review-msg-,$(addsuffix .o,$(message_eur)))
 $(OUT)/win64/review-messages.exe: $(addprefix $(OUT)/win64/review-msg-,$(addsuffix .o,$(message_eur)))
 $(eval $(call review_target,messages))
