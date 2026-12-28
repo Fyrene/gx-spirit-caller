@@ -854,7 +854,7 @@ VEC_Mag	main	src/main/VEC_Mag.legacy.c	native/host_fx.c	other	possible-mmio	rest
 VEC_Normalize	main	src/main/VEC_Normalize.legacy.c	native/host_fx.c	other	possible-mmio	justified	fx
 Vram_GetBankBaseCD	main	src/main/Vram_GetBankBaseCD.c	native/video_memory.c	other	possible-mmio	justified	banks
 Vram_GetBankBaseE	main	src/main/Vram_GetBankBaseE.c	native/video_memory.c	other	possible-mmio	justified	banks
-func_01ff8000	main	src/main/itcm/func_01ff8000.c	native/card.c	other	control	unproven	pending
+func_01ff8000	main	src/main/itcm/func_01ff8000.c	native/card.c	other	control	restored	raw-spans
 func_02001b18	main	src/main/func_02001b18.c	native/pc/font.c	other	control	justified	font-state
 func_020038c0	main	src/main/func_020038c0.c	native/pc/glyph.c	other	guard	restored	resident-glyph
 func_02003c68	main	src/main/func_02003c68.c	native/pc/glyph.c	other	control	justified	glyphs

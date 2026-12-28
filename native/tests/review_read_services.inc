@@ -10,6 +10,32 @@ extern int OS_IsThreadAvailable(void);
 extern unsigned func_020931e8(void),OS_IsAlarmAvailable(void);
 extern int File_Read(void *,void *,int);
 
+extern int func_01ff8000(int *,int,void *,int);
+static void check_spans(FILE *rom){
+    uint32_t table[2],ranges[5176][2];
+    assert(!fseek(rom,72,SEEK_SET) && fread(table,1,8,rom)==8 && table[1]==sizeof ranges);
+    assert(!fseek(rom,table[0],SEEK_SET) && fread(ranges,1,sizeof ranges,rom)==sizeof ranges);
+    int reads=0;
+    for(unsigned i=0;i<5176;i++)for(int j=0;j<2;j++){
+        int pos=ranges[i][j];
+        unsigned char expected[1026],got[1028];
+        assert(pos>=513 && !fseek(rom,pos-513,SEEK_SET));
+        assert(fread(expected,1,sizeof expected,rom)==sizeof expected);
+        memset(got,0x55,sizeof got);
+        assert(func_01ff8000(&pos,-513,got+1,sizeof expected));
+        assert(pos==(int)ranges[i][j] && !memcmp(got+1,expected,sizeof expected));
+        assert(got[0]==0x55 && got[1027]==0x55);
+        reads++;
+    }
+    int pos=0x8000000;
+    unsigned char byte=7;
+    assert(func_01ff8000(&pos,0,NULL,0));
+    assert(!func_01ff8000(&pos,0,&byte,1) && !func_01ff8000(&pos,0,&byte,-1));
+    assert(!func_01ff8000(&pos,0x7fffffff,&byte,1));
+    pos=0;
+    assert(!func_01ff8000(&pos,-1,&byte,1) && byte==7);
+    printf("raw EUR boundaries %d matched\n",reads);
+}
 static void ready(unsigned expected){
     assert((unsigned)OS_IsThreadAvailable()==expected);
     assert(func_020931e8()==expected && OS_IsAlarmAvailable()==expected);
@@ -29,6 +55,7 @@ int main(int argc,char **argv){
     assert(pos>0 && !fseek(rom,pos,SEEK_SET));
     unsigned char expected[2048],actual[1536];
     assert(fread(expected,1,sizeof expected,rom)==sizeof expected);
+    check_spans(rom);
     fclose(rom);
     int reads=0;
     static const unsigned char bank[116]={

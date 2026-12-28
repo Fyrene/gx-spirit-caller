@@ -48,18 +48,38 @@ int main(void){
         if(fail_open && (i<2 || i>=4))assert(a.ctx==1 && !b.ctx);
     }
     int equal=0,cross=0,zero=0,busy=0;
-    for(lock_failed=0;lock_failed<2;lock_failed++)for(int off=0;off<=64;off++)
-    for(int n=0;n<=64-off;n++){
-        int pos=128;
-        unsigned char a[64]={0},b[64]={0};
-        stage=0;
-        int x=eur_read(&pos,off,a,n),y=func_01ff8000(&pos,off,b,n);
-        assert(stage==(lock_failed?0:5) && pos==128);
-        if(x==y){assert(!memcmp(a,b,sizeof a));equal++;}
-        else if(lock_failed){assert(!x && y);busy++;}
-        else if(!n)zero++;
-        else {assert(off<32 && off+n>32 && x && !y);cross++;}
+    for(lock_failed=0;lock_failed<2;lock_failed++){
+        if(lock_failed){
+            for(int i=0;i<48;i++)assert(take_card_id()==0x40+i);
+            assert(take_card_id()==-3);
+        }
+        for(int off=0;off<=64;off++)for(int n=0;n<=64-off;n++){
+            int pos=128;
+            unsigned char a[64]={0},b[64]={0};
+            stage=0;
+            int x=eur_read(&pos,off,a,n),y=func_01ff8000(&pos,off,b,n);
+            assert(stage==(lock_failed?0:5) && pos==128);
+            assert(x==y && !memcmp(a,b,sizeof a));
+            equal++;
+            if(lock_failed)busy++;
+            else if(!n)zero++;
+            else if(off<32 && off+n>32)cross++;
+        }
     }
-    assert(cross==1024 && busy==1056 && zero==65 && equal==2145);
-    printf("raw files 16 opens %d equal reads %d crossing %d zero %d unavailable lock\n",equal,cross,zero,busy);
+    for(int id=0x6f;id>=0x40;id--){
+        release_card_id(id);
+        int pos=128;
+        unsigned char got[2]={0};
+        assert(func_01ff8000(&pos,31,got,2) && got[0]==159 && got[1]==160);
+        assert(take_card_id()==id && take_card_id()==-3);
+    }
+    for(int id=0x40;id<=0x6f;id++)release_card_id(id);
+    entries[1].start++;
+    int pos=128;
+    unsigned char untouched[2]={7,8};
+    assert(!func_01ff8000(&pos,31,untouched,2) && untouched[0]==7 && untouched[1]==8);
+    assert(free_ids[0]==UINT32_MAX && free_ids[1]==0xffff0000u);
+    assert(cross==1024 && busy==2145 && zero==65 && equal==4290);
+    printf("raw files 16 opens %d equal reads including %d crossing %d zero %d unavailable lock\n",
+           equal,cross,zero,busy);
 }

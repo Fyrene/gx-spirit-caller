@@ -9,7 +9,9 @@
 
 typedef struct { char name[64]; int start,size; size_t decoded; uint8_t *data,*cache; unsigned epoch; } Entry;
 #ifdef GX_DIRECT
-static Entry entries[5152];
+enum { EUR_SIZE = 128*1024*1024, EUR_FOLDERS=47, EUR_FILES=5152, EUR_OVERLAYS=24 };
+static const unsigned char *eur_rom;
+static Entry entries[EUR_FILES];
 #else
 static Entry entries[4096];
 #endif
@@ -193,17 +195,68 @@ int FS_SeekFile(void *file,int offset,int origin) {
     memcpy((char *)file+offsetof(FilePrefix,start),range,sizeof range);
     return 1;
 }
-int func_01ff8000(int *pos,int offset,void *buf,int len) {
-    for (unsigned i=0;i<count;i++) {
-        Entry *e=entries+i;
-        int64_t at=(int64_t)*pos+offset-e->start;
-        if (at>=0 && len>0 && at+len<=e->size) {
-            card_sector_cost();
-            memcpy(buf,e->data+at,len);
-            return 1;
-        }
+/* 02090b54 initializes the two free words to ffffffff and ffff0000.
+ * Reads share the foreground thread and can yield while holding an ID.
+ * The card image itself is immutable, so no DMA cache flush is needed. */
+static uint32_t free_ids[2]={UINT32_MAX,0xffff0000u};
+static int take_card_id(void) {
+    for (unsigned bank=0;bank<2;bank++) {
+        if (!free_ids[bank]) continue;
+        unsigned bit=0;
+        while (!(free_ids[bank] & (0x80000000u>>bit))) bit++;
+        free_ids[bank]&=~(0x80000000u>>bit);
+        return 0x40+32*bank+bit;
     }
-    return 0;
+    return -3;
+}
+static void release_card_id(unsigned id) {
+    unsigned index=id-0x40;
+    free_ids[index/32]|=0x80000000u>>(index%32);
+}
+
+/* Prepared packs can store adjacent ROM spans in separate allocations.
+ * Check the whole interval before copying so gaps leave the buffer intact. */
+static int packed_span(int64_t at,int len,unsigned char *dst) {
+    while (len>0) {
+        unsigned i;
+        for (i=0;i<count;i++) {
+            const Entry *e=&entries[i];
+            int64_t delta=at-e->start;
+            if (delta<0 || delta>=e->size) continue;
+            int n=e->size-(int)delta;
+            if (n>len) n=len;
+            if (dst) {
+                memcpy(dst,e->data+delta,n);
+                dst+=n;
+            }
+            at+=n;
+            len-=n;
+            break;
+        }
+        if (i==count) return 0;
+    }
+    return 1;
+}
+
+int func_01ff8000(int *pos,int offset,void *buf,int len) {
+    if (!pos || len<0 || (!buf && len)) return 0;
+    int64_t at=(int64_t)*pos+offset;
+    if (at<0 || at+len>0x8000000) return 0;
+    int id=take_card_id();
+    if (id<0) return 0;
+    int ok=1;
+#ifdef GX_DIRECT
+    if (eur_rom) {
+        card_sector_cost();
+        if (len) memcpy(buf,eur_rom+at,len);
+    } else
+#endif
+    if (packed_span(at,len,NULL)) {
+        card_sector_cost();
+        packed_span(at,len,buf);
+    } else ok=0;
+    release_card_id(id);
+    return ok;
 }
 #ifdef GX_DIRECT
 #define func_02038ad4 File_Read
@@ -312,7 +365,6 @@ int card_bind_properties(uint16_t *ids) {
 /* Native AYXP mount. Keep the original file offsets for the sector clock.
  * A file's raw span belongs to the one read-only image for the entire
  * process. Decompression and writable copies use the normal file API. */
-enum { EUR_SIZE = 128*1024*1024, EUR_FOLDERS=47, EUR_FILES=5152, EUR_OVERLAYS=24 };
 typedef struct {
     unsigned char *image;
     unsigned fnt, names, fat, ranges;
@@ -369,8 +421,6 @@ static int mount_directory(PcNitroFs *fs,unsigned id,const char *prefix){
 }
 /* AYXP overlay data access. The decompressed bytes are temporary. Only
  * the requested data interval is returned, never an executable mapping. */
-static const unsigned char *eur_rom;
-
 static int unpack_overlay(const unsigned char *src, size_t packed, unsigned char *out, size_t size) {
     if (packed < 8 || packed > size || get32(src + packed - 4) != size - packed)
         return 0;

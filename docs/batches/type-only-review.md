@@ -5142,3 +5142,26 @@ rebuilding io_clock and effect_audio. Linux and Win64/Wine agree.
   injected reverb. Keep 020379f8 open for unsupported IDs and unavailable
   starts. Keep 02037ab8 and 02038984 open for lock and retry semantics.
   No playback or hardware timing claim.
+
+### Raw ROM spans (raw-spans)
+
+01ff8000 addresses the immutable card by position plus offset. Use the
+whole mounted image within its 128 MiB bounds. Prepared packs preflight
+the entire span before copying adjacent entries, so a missing interval
+cannot leave partial output. Keep negative lengths and invalid addresses
+out of the copy. A zero-byte request still takes and releases an ID.
+
+02090b54 initializes the two OS_GetLockID words to ffffffff and ffff0000.
+Mirror their MSB-first allocation and OS_ReleaseLockID in the synchronous
+card provider. Hold the ID across the sector cost and transfer. The host
+has no DMA cache or second CPU. This is a local ID pool, with no claim
+about hardware timing or use of IDs by other DS services.
+
+Rebuild card.c on Linux and Win64 and run python3 -B tests/review_raw_files.py
+and python3 -B tests/review_read_services.py ../../../orig/baserom_eur.nds
+from native with WINCC. Both targets pass 4290 paired reads including
+1024 cross-entry successes, 65 empty successes and 2145 refusals when
+all 48 IDs are held. Check individual ID reuse and a one-byte gap.
+Compare a guarded 1026-byte window at both ends of all 5176 FAT ranges
+with a separate file read, 10352 matches per target. The 7680 File_Read
+comparisons still pass. This does not resolve 02038984 retry behavior.
