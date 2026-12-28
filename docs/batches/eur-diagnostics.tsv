@@ -237,7 +237,6 @@ overlay002	0x02283c70	func_ov002_02283c70	1	original	other-error	member
 overlay002	0x02284324	func_ov002_02284324	1	original	identifier	identifier
 overlay002	0x022848e0	func_ov002_022848e0	17	eur-arena	other-error	member
 overlay002	0x02284b3c	func_ov002_02284b3c	1	original	pointer-width	pointer-width
-overlay002	0x02288aa0	func_ov002_02288aa0	3	trigger-pointer+trigger-pointer	sign	sign
 overlay002	0x0228bcd0	func_ov002_0228bcd0	1	original	member	member
 overlay002	0x0228dbe4	func_ov002_0228dbe4	1	original	site-or-order	site-or-order
 overlay002	0x0228dc90	func_ov002_0228dc90	2	parameters	identifier	identifier

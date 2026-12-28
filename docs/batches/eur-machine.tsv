@@ -1429,7 +1429,7 @@ overlay002	0x02286110	func_ov002_02286110	equal/equal	resolver-view-ai-stats
 overlay002	0x022862cc	func_ov002_022862cc	equal/equal	duel-member-stats
 overlay002	0x0228635c	func_ov002_0228635c	equal/equal	hand-word
 overlay002	0x022864d0	func_ov002_022864d0	equal/equal	resolver-view-ai-tributes
-overlay002	0x02288aa0	func_ov002_02288aa0	compile/compile	original
+overlay002	0x02288aa0	func_ov002_02288aa0	equal/equal	resolver-view-reply-hand
 overlay002	0x0228bcd0	func_ov002_0228bcd0	compile/compile	original
 overlay002	0x0228c1d0	func_ov002_0228c1d0	compile/compile	original
 overlay002	0x0228c330	func_ov002_0228c330	compile/compile	original

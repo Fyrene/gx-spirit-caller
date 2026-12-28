@@ -119,3 +119,14 @@ print("Meteor activation address and three negative EUR tables")
 for src,target in [(0x0226be18,0x0226bad0),(0x0226be20,0x0226baf8),(0x0226be24,0x0226bb58)]:
     assert struct.unpack_from('<I',data,src-base)[0]==target
 print("3 hand request filter literals")
+
+# Magical Hats 02288aa0. Player stride, count, hand base, 13-bit ID,
+# increment and unsigned loop bound. The deck is a separate list gate.
+for a,v in [(0x2289a34,0x868),(0x2289a5c,0x22cf16c),(0x2289a78,0x22cf178),
+            (0x2289988,0xe59f10e8),(0x2289998,0xe0030092),(0x228999c,0xe7911003),
+            (0x22899b0,0xe59f00a4),(0x22899b8,0xe0800003),(0x22899c4,0xe2800e12),
+            (0x22899dc,0xe590c000),(0x22899e0,0xe1a0c98c),(0x22899e8,0xe1a0c9ac),
+            (0x2289a94,0xe2822001),(0x2289a98,0xe1520001),(0x2289a9c,0xe2800004),
+            (0x2289aa0,0x3affffcd)]:
+    assert struct.unpack_from('<I',data,a-base)[0]==v
+print("Magical Hats EUR hand scan and unsigned loop")

@@ -2299,3 +2299,24 @@ equal pairs. Per ABI, review-providers exercises 20 filter selections
 and eight empty then single-card hand sequences through the real
 queue, both sides, flags and send/discard modes. Check reply identity,
 command ordering and one RNG advance. No general AI equivalence claim.
+
+### Magical Hats hand storage (obj2490)
+
+EUR 02289988 selects handCount at 022cf178 and 022899c4 starts at
+player + 120 hex, not the deck at 260. review_domains checks the
+independent ARM loads, four-byte stride and unsigned loop. Rename the
+misleading private deck[60] to hand[80] and take 80 bytes from the
+following padding. The stride remains 868 hex. The old view would index
+outside its declared array from 60 onward. No claim that normal play
+produces a hand of 80.
+
+review-scores exercises both players, six matching IDs and a deck decoy
+at hand indices 0,1,59,60,79 with each match excluded, included and
+removed (180 decisions per ABI). The first fixture used 4007 and failed
+the low attack precondition. Equal attackers and defenders with 4002
+meet it. The direct host and Win64 objects retain the same allocated
+sections, relocations and instructions before and after the declaration
+change. The independent substitution keeps the hand loop unsigned,
+types two slot arguments, maps the field and retains four fallthrough
+comments required by GCC. 93 equal pairs and 372 negative controls.
+test-eur, test-eur-windows and review-scores passed.

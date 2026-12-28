@@ -4,6 +4,7 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_02288aa0': '672163ee6dba8a6c2b2a8e5f3b9dda27411552359a57344f909b4584336c0ff5',
     'func_ov002_0226bbb8': '4bbaf662725d509aae5dc6f82ef5888e8586dd97894945a1bc031c224c6be1fc',
     'func_ov002_0226b73c': '8c8682035e0c16ca779f0bc88304e59032f6c7d650ac557a70fe892fc90a2cf8',
     'func_ov002_021f781c': '2e970fce5747303fa97c8126badf6c6ecb5787e53ffad5c94c187042dbd0b4f5',
@@ -148,6 +149,12 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_02288aa0': ('reply-hand', ('struct Self *','struct Self *'), [
+        ('for(i=0;i<data_ov002_022cf178','for(unsigned i=0;i<data_ov002_022cf178'),
+        ('.deck[i].id','.hand[i].id'),
+        *((f'case 0x{n}:',f'/* fall through */\n case 0x{n}:') for n in ('1907','12c4','1103','1636')),
+        ('Ov002_EffectFitsSlot((int)self','Ov002_EffectFitsSlot(self'),
+        ('Ov002_CountFittingSlotsOf((int)self','Ov002_CountFittingSlotsOf(self')]),
     'func_ov002_0226b73c': ('hand-player', ('int','int','int','int'), [
         ('(unsigned int)side','side'), ('(int)side','side'), ('(void *)(flag != 0)','flag != 0')]),
     'func_ov002_0226bbb8': ('hand-filter', ('int','int','int'), [

@@ -1,8 +1,13 @@
+#include <stddef.h>
 typedef unsigned short u16;
 struct Self { u16 f0; u16 b0:1; u16 pad:5; u16 kind:6; u16 rest:4; };
 struct Slot { unsigned id:13; unsigned rest:19; };
 struct Entry { unsigned id:13; unsigned rest:19; u16 pad, defense, shown; char tail[10]; };
-struct Player { int life; char pad[44]; struct Entry cards[12]; struct Slot deck[60]; char tail[1624]; };
+struct Player { int life; char pad[44]; struct Entry cards[12]; struct Slot hand[80]; char tail[1544]; };
+/* EUR 022899c4 starts at the hand. The deck follows at 0x260. */
+_Static_assert(offsetof(struct Player,hand)==0x120 && sizeof(struct Slot)==4 &&
+               offsetof(struct Player,tail)==0x260 && sizeof(struct Player)==0x868,
+               "AI hand view");
 typedef struct { u16 f0; u16 flag0:1; u16 field:5; u16 :10; } Card021c1e44;
 struct F02291214_Self;
 extern int gOv002_Battle[];
@@ -224,7 +229,7 @@ int func_ov002_02288aa0(struct Self *self,struct Self *other) {
                     if(defense>=1800) return 1;
                     if(Ov002_CountSlotMatches(side,0x12f3)!=0) {
                         for(unsigned i=0;i<data_ov002_022cf178[self->b0&1].value;i++) {
-                            switch(data_ov002_022cf16c[self->b0&1].deck[i].id) {
+                            switch(data_ov002_022cf16c[self->b0&1].hand[i].id) {
                             case 0x1386: case 0x1387: case 0x1388: case 0x13b5: case 0x154b: case 0x1905:
                                 return 1;
                             }

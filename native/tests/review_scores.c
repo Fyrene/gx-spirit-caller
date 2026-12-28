@@ -97,12 +97,48 @@ static int scores(void){
     printf("40960 hand reads, 30 list scores, 200 battle scores, 96 maxima, %d picks %d misses\n",hits,misses);
     return 0;
 }
+#include "replies/tests.h"
+extern int Ov002_CountListableCards(int,int,int);
+extern int Ov002_CountSlotMatches(int,int);
+static int magical_hats(void){
+    static const int hits[]={0x1386,0x1387,0x1388,0x13b5,0x154b,0x1905};
+    static const int places[]={0,1,59,60,79};
+    for(int p=0;p<2;p++){
+        Ov002Duel *d=&data_ov002_022cf16c;
+        memset(d,0,sizeof *d);
+        Ov002Player *r=&d->players[p];
+        gOv002_Battle=(Ov002Battle){.player=1-p,.other=p,.slot=2,.otherSlot=4};
+        r->slots[4].card.id=4002;
+        r->slots[5].card.id=0x12f3;
+        d->players[1-p].slots[2].card.id=4002;
+        r->deckCount=3;
+        r->deck[0].id=r->deck[1].id=0x1460;
+        r->deck[2].id=hits[0];
+        data_ov002_022cdc78.count=0;
+        CHECK(Ov002_CountListableCards(p,0x1362,0)>=2);
+        CHECK(Ov002_CountSlotMatches(p,0x12f3)==1);
+        CHECK(Ov002_GetSlotAttack(1-p,2)==Ov002_GetSlotAttack(p,4) && Ov002_GetSlotAttack(p,4)<1800);
+        for(unsigned j=0;j<sizeof places/sizeof *places;j++) for(int k=0;k<6;k++){
+            PcTrigger t={.id=0x1362,.side=p,.kind=18+(k&1)};
+            int pos=places[j];
+            r->hand[pos].id=hits[k];
+            r->handCount=pos;
+            CHECK(!test_func_ov002_02288aa0(&t,NULL));
+            r->handCount++;
+            CHECK(test_func_ov002_02288aa0(&t,NULL)==1);
+            r->hand[pos].id=0;
+            CHECK(!test_func_ov002_02288aa0(&t,NULL));
+        }
+    }
+    puts("Magical Hats hand boundary and deck decoy OK");
+    return 0;
+}
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
-    CHECK(!scores());
+    CHECK(!scores() && !magical_hats());
     CardData_Free();
 }
