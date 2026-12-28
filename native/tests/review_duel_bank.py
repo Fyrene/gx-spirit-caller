@@ -54,6 +54,53 @@ def project(name,body):
         if body.count(a)!=count:
             raise ValueError((name,a,body.count(a)))
         body=body.replace(a,b)
+    if name=='func_ov002_02253bec':
+        edit('char *base; struct View *p;', 'const Ov002Slot *p;')
+        edit('*(int *)(data_ov002_022d016c + 0xcec)',BANK+'.turnPlayer')
+        edit('(struct View *)(data_ov002_022cf16c + (side & 1) * 0x868 + lo * 20)',
+             '&'+BANK+'.players[side & 1].slots[lo]')
+        edit('((struct Entry *)(data_ov002_022cf16c + (side & 1) * 0x868 + 0x30))[j].high','p->card.index')
+        edit('((struct Entry *)(data_ov002_022cf16c + (side & 1) * 0x868 + 0x30))[j].flag','p->card.player')
+        edit('(side << 31)','((u32)side << 31)')
+        edit('p = (struct View *)((char *)p + 20);','p++;')
+    if name=='func_ov002_02253d2c':
+        edit('struct Entry *q;', '')
+        edit('struct View *p;', 'const Ov002Slot *p;')
+        edit('int index=b*20;', '')
+        edit('int offset=(a&1)*0x868;', '')
+        edit('u32 flags=(u32)data_ov002_022cf1ac+offset;', 'const Ov002Slot *source=&'+BANK+'.players[a&1].slots[b];')
+        edit('*(u32 *)(flags+index)','source->flags',2)
+        edit('q=(struct Entry *)(data_ov002_022cf16c+offset+0x30);','')
+        edit('((struct Entry *)((char *)q+index))->high','source->card.index')
+        edit('((struct Entry *)((char *)q+index))->flag','source->card.player')
+        edit('p=(struct View *)(data_ov002_022cf16c+(i&1)*0x868);','p='+BANK+'.players[i].slots;')
+        edit('q=(struct Entry *)((char *)p+0x30);','')
+        edit('q->id','p->card.id')
+        edit('q++;','')
+        edit('p=(struct View *)((char *)p+20);','p++;')
+    if name=='func_ov002_0225490c':
+        edit('int i, player, j, side;', 'int i, player, j;')
+        edit('struct Bits *q;', '')
+        edit('struct Slot *p;', 'const Ov002Slot *p;')
+        edit('data_ov002_022d016c.w',BANK+'.turnPlayer')
+        edit('q = (struct Bits *)(data_ov002_022cf16c + (player & 1) * 0x868 + 0x94);','')
+        edit('p = (struct Slot *)(data_ov002_022cf16c + (player & 1) * 0x868 + 0x64);',
+             'p = &'+BANK+'.players[player & 1].slots[5];')
+        for old,new in [('q->idx','p->card.index'),('q->id','p->card.id'),('q->flag','p->card.player'),
+                        ('p->w40','p->flags'),('p->h38','p->active')]:
+            edit(old,new)
+        edit('p->w3c','p->counter',2)
+        edit('q = (struct Bits *)((char *)q + 0x14);','')
+        edit('p = (struct Slot *)((char *)p + 0x14);','p++;')
+    if name=='func_ov002_02267644':
+        edit('Player *p;', 'const Ov002Player *p;')
+        for item in ('u32 offset;', 'u32 stride;', 'u32 base;', 'stride = 0x868;',
+                     'base = (u32)&data_ov002_022cf16c.players[0];','offset = stride * (a & 1);'):
+            edit(item,'')
+        edit('(Player *)(offset + base)','&'+BANK+'.players[a & 1]')
+        edit('p->entries[i].active','p->slots[i].active')
+        edit('p->entries[i].flag','p->slots[i].card.player')
+        edit('p->entries[i].value','p->slots[i].card.index')
     if name=='func_ov002_021bdde0':
         edit('u32 row = b * 0x14;', 'const Ov002Slot *slot=&data_ov002_022cf16c.players[a & 1].slots[b];')
         edit('u32 off = (a & 1) * 0x868;', '')
@@ -100,6 +147,11 @@ def project(name,body):
         key='arg0 == (data_ov002_022cf16c.turnPlayer ^ data_ov002_022cf16c.unk1d24)'
         assert body.count(key)==1
         body=body.replace(key,'(u32)'+key)
+    # Rename only identifier tokens for these exact signatures. The new
+    # player name also occurs as a member of Ov002CardWord.
+    if name in ('func_ov002_02253d2c','func_ov002_02267644'):
+        params={'a':'player','b':'slot','c':'skip'}
+        body=obj.token.sub(lambda m:params.get(m[0],m[0]),body)
     return body
 
 def main():
@@ -108,7 +160,7 @@ def main():
     out.resolve().relative_to(Path('build').resolve())
     out.mkdir()
     flags=obj.production_flags()
-    jobs=[(r,p) for r,p in opened({'duel-bank','slot-consumers'}) if len(p)==2 and BANK in rank(*(tokens(*v) for v in p))[3]]
+    jobs=[(r,p) for r,p in opened({'duel-bank','slot-consumers','slot-scan'}) if len(p)==2 and BANK in rank(*(tokens(*v) for v in p))[3]]
     def test(job):
         r,((eur,b),(src,a))=job
         name=r['name']

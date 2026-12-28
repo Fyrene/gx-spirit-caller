@@ -2903,3 +2903,14 @@ Extended the same 36-body comparison (11.11 seconds). Five complete dual object 
 The 02253bec and 02267644 differential runs diverged on IDs 1ad6 and 1ad7 in 78 and 91 cases. 021b3958 returns u16. Native GCC put ffffffff in eax on a miss while callers 021fffa8 and 0220db18 compared the full register to 0000ffff. The third caller (battle damage) already used the right return type. All now include one host declaration. The activation bodies are unchanged.
 
 Run python3 -B tests/review_slot_pair.py "$rom" after building both archives. The oracle checks LDRH, the failure literal and the three calls and comparisons in EUR overlay 2. Empty chains, unrelated nodes, last-node hits with zero and nonzero pairs, both players, five slots and both cards: Linux went from 80 failures in 160 checks to zero. Wine stayed at zero. The shared duel test now gives identical state on both targets. Also passed review-providers, review-ai_rows, review-hand_rows and review-scores.
+
+### Slot scans, behavioural evidence only
+
+Four differing object pairs required separate control-flow review. Run tests/review_duel_bank.py first, then bash tests/review_slot_scan.sh "$rom" build/new-directory. Each comparison replaces four objects with the EUR bodies projected onto the tested slot views. All other providers come from the game archive. No simulated callbacks. Two native archives and two projected runs agreed byte-for-byte on the result, duel state, event lists and command queue (94,714,880 bytes per trace). The cases are synthetic, not a DS replay.
+
+* 02253bec: monster bounds 0..4 and spell bounds 5..9 give first through first+4. Both visit turn player first, then the opposite side. The two flag bits reduce to mask 6; shift the side as unsigned, slot never exceeds nine. 1525 flag commands, 1074 accepted triggers.
+* 02253d2c: test bit 5 then counter limit, enqueue before the skip check and reread bit 6. Advancing two field cursors by 20 gives the same slot for id, active and flags. Both traverse 2x5 positions. 1658 commands including 353 effects and 695 counter changes.
+* 0225490c: 0x94=0x30+5*20 and 0x64+0x38=0x94+8. Both views traverse slots 5..9, preserving the counter read after queueing. 27795 commands, 1677 positive returns.
+* 02267644: the loop reads the current unsigned scanIndex on entry and after each increment. The same twelve IDs, same first active hit and same index increment before either loop exit. Tested indices 0..7, 295 accepted triggers. All four scans had 2080 inputs each.
+
+Regression at 5fa5e7ff2: fresh archive built 5399 Win64 objects with empty caches in 87.379 seconds. No Python. Cold and warm PE identical at fixed epoch. Wine --play 1692 frames, four scenes, same trace and backup (audio disabled). Unchanged prior RGB555 output on both platforms. DS pairs 1193/1195 and 6188/8057, combat states 1850/1880, first mismatch 6972. Physical Windows untested.
