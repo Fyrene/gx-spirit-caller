@@ -4287,3 +4287,26 @@ bytes, frame indices, live storage, request path and callback, instance
 fields and final tile banks. Normalize allocated pointers and only
 alignment padding in the two input types and around the request target.
 The separate fade-path review covers the image sources in the pack.
+
+
+### Common command dispatcher
+
+Run review_dispatch_steps.py from native with the private solo pack
+and WINCC. Strict full units and 15,232 paired calls per target under
+Linux and Win64/Wine for ScriptObject_RunCommand. Compare state, timer,
+shared values, event and return stacks, slot replacement and ordered
+lifecycle calls. Use widened command references, the EUR 020214ac and
+Script_CreateObjects bodies, seven reusable test owners and controlled
+operand providers. Exercise nested four-level calls, return, waiting,
+resume, conditional timeout, computed branches, event saturation and
+both replacement forms including reuse of the executing actor.
+
+Walk the 103 packed groups from 458 distinct entry/type pairs. Check
+8,264 instruction sites, relocation targets, common operand indices
+and stack transitions. Maximum live depth two. Neither replacement
+form occurs in this pack. The pairs cursor enters the shared tile loop
+by jump. Its writers set ON and MOVE only and the two calculations
+only clear flags. Thus it skips the LEAVE arm at word 568. LEAVE is
+set on the ten tile objects, which enter by call. The return at word
+596 always has a continuation at word 485 or 497. No inference from
+malformed commands outside the packed script domain.

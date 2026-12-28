@@ -741,7 +741,7 @@ Scene_SetFunction	main	src/main/Scene_SetFunction.c	native/pc/janken/entry.c	unp
 Screen_Reset	main	src/main/Screen_Reset.c	native/video_memory.c	other	possible-mmio	justified	banks
 ScriptObject_Calculate	main	src/main/ScriptObject_Calculate.c	native/pc/script_calculate.c	other	native-adapter	justified	rotation-table
 ScriptObject_GetValue	main	src/main/ScriptObject_GetValue.c	native/pc/script_slots.c	reviewed	calls	justified	script-state
-ScriptObject_RunCommand	main	src/main/ScriptObject_RunCommand.c	native/pc/script_dispatch.c	other	native-adapter	unproven	pending
+ScriptObject_RunCommand	main	src/main/ScriptObject_RunCommand.c	native/pc/script_dispatch.c	other	native-adapter	justified	dispatch-steps
 ScriptPlayer_Draw	main	src/main/ScriptPlayer_Update.c	native/pc/script_frame.c	other	control	justified	script-gates
 ScriptPlayer_Finish	main	src/main/ScriptPlayer_Finish.c	native/pc/script_lifecycle.c	other	control	justified	script-state
 ScriptPlayer_Init	main	src/main/ScriptPlayer_Init.c	native/pc/script_frame.c	other	control	justified	script-gates
