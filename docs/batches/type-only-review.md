@@ -5036,3 +5036,33 @@ keys from 256 through 511 without altering them. Direct consumers such as
 022183b8 use the nine-bit value without a second lookup. These controls
 stop before indexing any record. Retain the guard until provenance of all
 direct inputs is established.
+
+### Trap origin and secondary chain capacity (both open)
+
+Run from native with WINCC, using the EUR image as the argument to
+tests/review_knight_depth.py. Linux and Win64/Wine results per target:
+
+* tests/review_trap_origin.py follows all five 0222831c trap IDs through
+  the shared 0227ac64 setup and both versions of 02278780 phases 0..2.
+  Observe setup, solo choices and both commands with eligibility and
+  free zone supplied. Each version rejects 101600 stale keys. In 50800
+  stable cases command 45 retains the spell slot. Moving the copy between
+  phases 1 and 2 in 50800 controls makes the command carry the new pile
+  tag 12..15. The initial identity check cannot establish stability until
+  the second lookup. These relocations are injected. Keep 022555a4 open.
+  tests/review_trap_scan.py still gives 258048 matches and 36864 differences.
+* tests/review_knight_depth.py compares phase 11 of 021e3dac through the
+  boundary before phase 12. Both scans use the linked eligibility path
+  through 021fd81c with EUR card properties, and pc_insert_trigger with
+  the actual secondary capacity. Compare all event bytes, return and
+  append counts over 6400 pairs covering depths 1..16, both turn orders,
+  two 1771 positions, disabled flags and active 13f2. In 50 depth-15
+  cases both copies qualify and the second append returns PC_FULL.
+  The observer stops there. No seventeenth record is written. This
+  removes forced acceptance from the earlier example. The preceding
+  chain is synthetic, so reachability in play and the general bounds
+  for 021e2e80 and 02259420 remain open.
+
+Initial harness runs lacked card tables. The direct build needs
+CardData_SetWork and CardData_Load after opening the image. No production
+change or ledger credit.
