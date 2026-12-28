@@ -743,3 +743,11 @@ review-hud: $(OUT)/host/review-hud $(OUT)/win64/review-hud.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/hud-images.bin)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-hud.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/hud-images.bin)"
 review-tests: review-hud
+$(eval $(call review_trace,grid))
+.PHONY: review-grid
+review-grid: $(OUT)/host/review-grid $(OUT)/win64/review-grid.exe
+	python3 -B tests/review_grid_sources.py
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-grid.exe)" "Z:$(abspath $(ROM))"
+$(OUT)/host/review-grid $(OUT)/win64/review-grid.exe: .EXTRA_PREREQS := tests/review_grid_routes.inc
+review-tests: review-grid
