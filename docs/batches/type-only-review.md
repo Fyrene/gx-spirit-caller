@@ -4197,3 +4197,19 @@ use a three-word backing array to model both reads without invalid C
 indexing. Both searches pass the full key to Card_HasSameName. All
 16,384 comparisons including name aliases fail. These extra searches
 only read state, so the native zero-count return preserves the result.
+
+
+### Screen effects and overlapping window updates
+
+Run review_screen_steps.py from native with WINCC. Strict full units
+and 493,568 paired updates with draws per target on Linux and Win64/Wine
+for 0202a320. Map EUR object fields to widened storage, signed coordinate
+shifts to multiplication, and both register banks to aligned host bytes.
+Compare the original window helpers, update and draw against the native
+provider, all 8192 register bytes after each update and each draw,
+object state, timer, operand and motion calls. Exercise a0..aa, both
+engines, all windows, every pair of six-bit plane masks, enabled and
+disabled states, signed brightness, both blends, waiting and resumed
+tracks. Include competing window objects with every order across four
+frames. Dispatcher and motion replies are scripted, register providers
+shared. This validates screen handling at those boundaries.

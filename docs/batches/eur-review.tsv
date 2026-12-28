@@ -1013,7 +1013,7 @@ func_0202a1cc	main	src/main/func_0202a1cc.c	native/pc/script_screen.c	other	cont
 func_0202a240	main	src/main/func_0202a1cc.c	native/pc/script_screen.c	other	calls	restored	window-reset
 func_0202a27c	main	src/main/func_0202a1cc.c	native/pc/script_screen.c	other	control	justified	script-pools
 func_0202a2f8	main	src/main/func_0202a2f8.c	native/pc/script_screen.c	other	native-adapter	justified	script-pools
-func_0202a320	main	src/main/func_0202a320.c	native/pc/script_providers.c	other	native-adapter	unproven	pending
+func_0202a320	main	src/main/func_0202a320.c	native/pc/script_providers.c	other	native-adapter	justified	screen-steps
 func_0202a718	main	src/main/func_0202a718.c	native/pc/script_screen.c	other	possible-mmio	justified	script-draw
 func_0202c9a0	main	src/main/func_0202c9a0.c	native/pc/card_text.c	unproven	layout-or-index	justified	card-panel
 func_0202cc8c	main	src/main/func_0202cc8c.c	native/pc/card_text.c	unproven	layout-or-index	justified	card-panel

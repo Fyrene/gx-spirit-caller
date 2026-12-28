@@ -36,7 +36,6 @@ main	0x02026b38	func_02026b38	1	original	type	identifier
 main	0x02027180	func_02027180	2	parameters	type	identifier
 main	0x0202884c	func_0202884c	1	original	type	identifier
 main	0x02029d40	func_02029d40	1	original	type	identifier
-main	0x0202a320	func_0202a320	2	parameters	type	identifier
 main	0x020379f8	func_020379f8	1	original	identifier	identifier
 main	0x02037ab8	func_02037ab8	2	parameters	prototype	prototype
 main	0x02038984	func_02038984	-	-	scope	scope
