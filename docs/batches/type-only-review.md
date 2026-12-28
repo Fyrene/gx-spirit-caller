@@ -3813,3 +3813,24 @@ Check both name formats against overlay 2 and the five IDs at 022ccc48.
   popup, toon and shared-value gates. Shorten padding by four after
   widening the first handle and assert offsets c54 and d30. Inject
   the six signed camera values. Calls do not exercise audio playback.
+
+
+### Field marks, cursor and attack arrow
+
+Run review_field_marks.py from native with the EUR image and WINCC.
+Strict full units and paired GCC and Win64/Wine runs. Use the private
+ARM9 trigonometry table, capture affine words and six significant OAM
+bytes in order, and compare the entire menu. Supply coordinates, touch
+state, navigation replies and angles without invoking navigation.
+
+* 022a9144 matches 524288 pairs on all 65536 injected angles with
+  eight ticks including 127..129 and 256, cached and fresh eligibility,
+  touch and slot endpoints. Widen matrix and point outputs and use
+  unsigned shifts for masked X coordinates.
+* 022a96a8 matches 168960 pairs over 256 angles, timers 0..32, ten
+  indices and both record sources. Compare blend bytes, filtered marks,
+  duplicate pile suppression and hand visibility.
+* 022a9d9c matches 524288 pairs over all cursor words and eight
+  variants including missing and blinking cursors, hand counts 0..10,
+  both palettes and the 0..256 alpha range. Compare both colours and
+  adjacent palette sentinels. Helpers supply deterministic positions.
