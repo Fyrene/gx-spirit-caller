@@ -272,6 +272,7 @@ int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_wo
     return 1;
 }
 int pc_finish_tick(void) {
+    pc_sound_update();
     LoadQueue_Run(1);
     pc_vblank();
     pc_finish_vblank_wait();

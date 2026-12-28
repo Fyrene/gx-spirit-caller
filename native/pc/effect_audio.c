@@ -142,6 +142,11 @@ static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned ke
             (pool[j].voice.flags & 0x4000))
             ++pending;
     if (pending > (r->limit & 15u)) return NULL;
+    /* 02036d7c releases a different key before testing the old delay. */
+    const Effect *old = &pool[i];
+    if (active_effect(old) && old->voice.key == key &&
+        old->voice.repeat_delay > pc_sound_elapsed())
+        return NULL;
     unsigned ranks[EFFECT_COUNT] = {0};
     fresh.age = 1;
     fresh.requested_slot = slot;
@@ -155,6 +160,7 @@ static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned ke
     }
     for (int j = 0; j < EFFECT_COUNT; ++j) pool[j].age = ranks[j];
     fresh.voice = (PcVoice){.state=i+4,.key=key,.priority=r->priority,.flags=0x4000,
+                            .repeat_delay=2*(r->attr & 15),
                             .gain=127,.move_pitch=pitch,.alias=65535};
     fresh.gain = 127;
     pool[i] = fresh;

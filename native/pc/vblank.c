@@ -1,5 +1,6 @@
 #include "game/scene2d.h"
 #include "duel_video.h"
+#include "sound.h"
 #include "scanout.h"
 #include <string.h>
 extern unsigned char host_io[8192];
@@ -56,6 +57,8 @@ void pc_vblank(void) {
         visible ^= 1;
         pending = 0;
     }
+    /* EUR callback314 (sound) precedes callback30c (display). */
+    pc_sound_vblank();
     if (handler)
         handler();
 }

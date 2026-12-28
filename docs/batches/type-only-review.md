@@ -5744,3 +5744,29 @@ pending-start checks after selection.
 Six supported records have nonzero repeat delay. Release between
 requests does not test their live timing. Unsupported sequences,
 resource exhaustion and the unmatched full-slot case remain open.
+
+### Resident effect repeat delays (Sound_PlayEffect open)
+
+Count blanks in a wrapping halfword while the manager is enabled.
+gSharedState is at 021040ac, offset 308 from 02103da4. Its sound
+callback at +c runs before the display callback at +4. Follow
+Main_RunLoop by consuming the ticks before LoadQueue_Run(1). A repeat
+tests the selected live entry's signed delay against the raw elapsed
+count. The foreground update subtracts 1..4 from each nonzero delay
+and resets the count. Replacing a different key starts a fresh delay.
+
+* review_voice_slots.py extracts the timer arithmetic from 020351e8,
+  02035954 and 02036d7c. Compare all signed byte values, 16 delay
+  settings, elapsed counts 0..32 and a full halfword sweep at delay
+  30. All 200704 decisions and updates plus 65536 blank increments
+  agree on Linux, Win64/Wine and the instrumented Linux fixture.
+* review_effect_requests.c fills the allowed voices for each of the
+  six delayed resident records. Confirm refusal until the exact tick
+  both across consecutive blanks and through pc_finish_tick. Observe
+  the count inside the display callback. No archive samples mixed.
+  Both targets pass, including the blank, voice, capture and service
+  regressions.
+
+This covers the resident delay step with the normal foreground update.
+The scanline-dependent skip in 02035954, unsupported sequences, resource
+exhaustion and the null candidate at a full slot remain unproved.

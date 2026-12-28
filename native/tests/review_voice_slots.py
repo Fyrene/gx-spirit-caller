@@ -53,3 +53,18 @@ block=block.replace('extern int func_02037dc0(Obj_020353cc *self, int val, int z
 block=block.replace('func_02037dc0(self, e->f_26, 0);','abort();').replace('func_02036298(e, -1);','abort();')
 src=Path('tests/review_effect_slots.inc').read_text()
 pair(src.replace('/* ORIGINAL */',select+rank+priority+block),[])
+
+# Isolate the signed byte and elapsed halfword in the resident path.
+units=['sound','effect_audio']
+blank=(main/'func_020351e8.c').read_text().replace('extern state_020351e8_t','static state_020351e8_t')
+step=(main/'func_02035954.c').read_text()
+clamp=step[step.index('i = gSound.tick;'):step.index('changed = 0;')]
+subtract=next(line.strip() for line in step.splitlines() if 'p->delay -=' in line)
+reset=step[step.rindex('gSound.tick = 0;'):].splitlines()[0]
+request=(main/'func_02036d7c.c').read_text()
+guard=request[request.index('if (iscard && H(entry,0x74)'):request.index('    switch (kind)')]
+guard=guard.replace('H(gSound,6)','gSound.f_6').replace('H(entry,0x74)','entry->original')
+init=next(line.strip() for line in request.splitlines() if 'B(entry,0x2b) = ' in line)
+src=Path('tests/review_repeat_delay.inc').read_text()
+src=src.replace('/* BLANK */',blank).replace('/* STEP */',(clamp+subtract+'\n'+reset).replace('gSound.tick','gSound.f_6'))
+pair(src.replace('/* REQUEST */',(guard+init).replace('B(entry,0x2b)','entry->delay')),[])

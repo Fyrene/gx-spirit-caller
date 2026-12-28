@@ -9,6 +9,7 @@ static struct {
     PcVoice *effects[24];
     int current, status;
     uint16_t flags; /* EUR gSound + 0x12 */
+    uint16_t elapsed;
     PcSoundDriver driver;
 } sound = {.current = -1};
 static unsigned word(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
@@ -33,6 +34,7 @@ int pc_sound_open(const void *data, size_t size, PcSoundDriver driver) {
 }
 void pc_sound_close(void) {
     sound.flags = 0;
+    sound.elapsed = 0;
     for (int i = 0; i < 24; i++) {
         if (sound.effects[i] && sound.effects[i]->state >= 0)
             sound.driver.fade(sound.effects[i], 0);
@@ -47,6 +49,26 @@ void pc_sound_close(void) {
     sound.records = NULL;
     sound.current = -1;
     sound.status = 0;
+}
+/* 020351e8 counts blanks since 02035954. Requests between updates
+ * compare against the raw halfword, before the update clamps it. */
+void pc_sound_vblank(void) {
+    if (sound.flags & 0x8000) ++sound.elapsed;
+}
+uint16_t pc_sound_elapsed(void) {
+    return sound.elapsed;
+}
+void pc_sound_update(void) {
+    int ticks = sound.elapsed;
+    sound.elapsed = 0;
+    if (!(sound.flags & 0x8000)) return;
+    if (!ticks) ticks = 1;
+    if (ticks > 4) ticks = 4;
+    for (int i = 0; i < 24; ++i) {
+        PcVoice *v = sound.effects[i];
+        if (v && v->state >= 0 && v->repeat_delay)
+            v->repeat_delay = (int8_t)(v->repeat_delay - ticks);
+    }
 }
 /* 02034a84. Duel callers pass numeric IDs or packed handles only. Never
    reinterpret a host address as the 32-bit handle on this interface. */
