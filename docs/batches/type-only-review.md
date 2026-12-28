@@ -2722,3 +2722,25 @@ cannot fire for these schedules. Independent EUR types plus the same guard
 and an unused parameter annotation produce identical ELF and timestamp-
 normalized COFF with native compile flags and debug disabled. This proof
 does not apply to the unrelated 32/48 duel trigger capacity discrepancy.
+
+### Place, portrait and button owners
+
+Run `python3 -B tests/review_sprite_owners.py "$rom"` with WINCC set.
+Five callers, ten equal objects with the same production flags and debug
+disabled. The comparison uses the existing non-affine cell contract and
+checks the three distinct indices and orders before folding the loop.
+Overlay 19 has four physical ten-byte buttons at 021b5ba0. The highlight
+runs for positive selection only. GO and BACK toggle as 3 minus selection,
+so the old indices 1 and 0 mean GoButton[0] and BackButton respectively.
+All four records match ROM bytes.
+
+The four SpriteSet_Load calls keep the owner and destinations. The map
+caller in VIEW_AREA uses areas 1..5. Overlay 11 at 021d3138 has twenty
+pointers, including the separately named north row at 021d3178. Its five
+animation counts are 4,8,6,6,4 against capacity eight. All 96 Bustup banks
+contain 18 sequences against 19 slots. For portraits the EUR negative
+size disables SpriteFile_SendPalette (s4 > 0), represented by zero in
+pc_load_cell_set. The explicit subsequent palette loads remain in place.
+These are caller proofs on the valid input domain. The native helper skips
+the temporary palette load and release on that path. No inference about
+transfer timing, transient allocations, or final pixel equality.
