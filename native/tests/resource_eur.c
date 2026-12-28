@@ -1182,6 +1182,7 @@ static int check_shapes(void) {
     puts("EUR 40/41: 17 shapes, 92 vertices, 5 texture paths, offsets, rotations and callback OK");
     return 0;
 }
+#include "review_card_model.inc"
 static int check_model_controls(void) {
     int used = duel_live_bytes(0);
     Context o = {0};
@@ -1998,6 +1999,8 @@ int main(int argc, char **argv) {
     CHECK(!check_camera_script());
     CHECK(!check_models());
     CHECK(!check_model_controls());
+    CHECK(!check_shape_reset() && !check_card_words());
+    CHECK(!check_card_dispatch());
     CHECK(!check_shapes());
     CHECK(!check_card_input());
     CHECK(!check_board_graphics());

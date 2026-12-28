@@ -196,12 +196,8 @@ main	0x0202359c	func_0202359c	2	parameters	type	identifier
 main	0x02023a68	func_02023a68	2	parameters	type	identifier
 main	0x020240bc	func_020240bc	2	parameters	void-owner	void-owner
 main	0x02024630	func_02024630	2	parameters	type	identifier
-main	0x02025678	func_02025678	2	parameters	void-owner	void-owner
-main	0x02025880	func_02025880	2	parameters	member	member
-main	0x020258c4	func_020258c4	2	parameters	type	identifier
 main	0x02025f00	func_02025f00	1	original	type	identifier
 main	0x02025fe4	func_02025fe4	1	original	type	identifier
-main	0x020265e4	func_020265e4	1	original	member	member
 main	0x0202695c	func_0202695c	1	original	member	member
 main	0x02026b38	func_02026b38	1	original	type	identifier
 main	0x02026d50	func_02026d50	1	original	type	identifier
