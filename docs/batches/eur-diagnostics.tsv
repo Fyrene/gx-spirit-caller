@@ -27,7 +27,6 @@ overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-co
 overlay011	0x021d07b0	Ov011_UpdateMap	1	original	target-or-count	site-or-order
 overlay014	0x021b3c20	Ov014_InitPlayer	1	original	target-or-count	other-error
 overlay017	0x021b4570	Ov017_OpenList	1	original	other-error	target-or-count
-main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x02021cd8	ScriptObject_RunCommand	2	parameters	void-owner	void-owner
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
@@ -95,9 +94,6 @@ overlay002	0x0228fa1c	func_ov002_0228fa1c	17	eur-arena	storage	storage
 overlay002	0x02297158	func_ov002_02297158	17	eur-arena	member	member
 overlay002	0x02297d68	func_ov002_02297d68	17	eur-arena	conversion	conversion
 overlay002	0x02298a98	func_ov002_02298a98	1	original	type	identifier
-overlay002	0x0229a19c	func_ov002_0229a19c	1	original	identifier	identifier
-overlay002	0x0229a7e8	func_ov002_0229a7e8	1	original	identifier	identifier
-overlay002	0x0229a98c	func_ov002_0229a98c	1	original	member	member
 overlay002	0x0229ade0	func_ov002_0229ade0	1	original	identifier	identifier
 overlay002	0x0229cd70	func_ov002_0229cd70	2	parameters	prototype	prototype
 overlay002	0x0229d258	func_ov002_0229d258	1	original	identifier	identifier
@@ -111,9 +107,7 @@ overlay002	0x022a86ec	func_ov002_022a86ec	-	-	outside	outside
 overlay002	0x022a9144	func_ov002_022a9144	2	parameters	prototype	prototype
 overlay002	0x022a96a8	func_ov002_022a96a8	2	parameters	void-owner	void-owner
 overlay002	0x022a9d9c	func_ov002_022a9d9c	2	parameters	other-error	other-error
-overlay002	0x022b5590	func_ov002_022b5590	1	original	type	identifier
 overlay002	0x022b595c	func_ov002_022b595c	2	parameters	type	identifier
-overlay002	0x022b9350	func_ov002_022b9350	2	parameters+unused	conversion	conversion
 overlay002	0x022b9544	func_ov002_022b9544	2	parameters	type	identifier
 overlay002	0x022b95cc	func_ov002_022b95cc	1	original	member	member
 overlay002	0x022b9da4	func_ov002_022b9da4	20	script-root	type	identifier

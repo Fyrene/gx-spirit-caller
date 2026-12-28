@@ -3629,3 +3629,31 @@ for the full units and comparisons. Solo suppliers only.
   executed. The first reward uses two rows in draw_row. Index 32765
   would exceed the 16-byte achievement field. A defined equivalent
   side effect for that continuation has not been demonstrated.
+
+### Solo duel scene entry and frame loop (solo-scene)
+
+From native run tests/review_video_puzzle.py, tests/review_board_init.py
+and tests/review_duel_steps.py with python3, the EUR image argument and
+WINCC. Strict full units and replays passed Linux GCC and Win64 Zig/Wine.
+
+* Puzzle_GetFile agrees for all 50 ARM9 pointers at 020c4f20 up to
+  020c4fe8. The first attempted load of puzzle01 failed. The private
+  filesystem has no file for indices 0, 1, 20, 29 and 34. Check missing
+  resources without requiring a load, and confirm the low halfwords of
+  all 45 leaf groups in the puzzle tree match exactly the present set.
+* 0229a19c agrees for 12 independent video starts per implementation.
+  Compare full register storage, OAM, VRAM and palette, 1460 card marks,
+  picture index, 112 object slots, player options and release balance.
+  Use host table owners and geometry lifetime on the EUR path.
+* 022b5590 and 022b9350 match across 65 scene keys plus fallback,
+  six languages and eight variants. 3168 openings compare 69 path
+  addresses relative to their owner, display bit, shared script values
+  and owner bytes through EUR d10. Observe two successful script starts,
+  texture arguments and release of the actual loaded resource.
+* 0229a7e8 and 0229a98c match 384 starts and 15120 frame schedules.
+  Compare setup copy, 45 puzzle payloads before parsing, injected
+  terminator, call order and owner identities, extra-frame cap, early
+  completion, timer and music boundary, and real geometry front modes.
+  Verify three no-op callees against BX LR in the image. Shared PC
+  handles represent the EUR storage. Provider and parser calls are
+  observed, not a validation of their interiors or of transport.
