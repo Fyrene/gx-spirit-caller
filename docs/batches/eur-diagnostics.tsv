@@ -1,6 +1,5 @@
 module	address	name	pass	rule	host	win64
 main	0x0201afdc	Area_PickDuelists	2	unused	target-or-count	target-or-count
-main	0x0202bf90	Card_LoadTexture128	1	original	member	member
 main	0x020117e4	Deck_ChooseForPerson	1	original	storage	storage
 main	0x0201261c	Duel_RunScene	1	original	type	identifier
 main	0x02098038	FS_OpenFile	2	parameters	type	identifier
@@ -125,7 +124,6 @@ overlay009	0x021ad6bc	Ov009_RunPassword	1	original	target-or-count	target-or-cou
 overlay010	0x021b799c	Ov010_LoadPuzzleGraphics	18	shared-ui	prototype	prototype
 overlay010	0x021b5898	Ov010_LoadTutorialGraphics	18	shared-ui	prototype	prototype
 overlay010	0x021b4320	Ov010_OpenTutorialPage	18	shared-ui	target-or-count	target-or-count
-overlay010	0x021b2e44	Ov010_UnpackCardPicture	1	original	other-error	prototype
 overlay010	0x021b7eac	Ov010_UpdatePuzzles	18	shared-ui	conversion	conversion
 overlay010	0x021b5d88	Ov010_UpdateTutorial	18	shared-ui	conversion	conversion
 overlay010	0x021b4d58	Ov010_UpdateTutorialPage	18	shared-ui	code-or-inline	code-or-inline

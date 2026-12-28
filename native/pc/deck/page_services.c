@@ -1,12 +1,10 @@
 #include "game/ov006_core.h"
 #include <string.h>
 
-typedef struct Header Header;
-typedef struct Block Block;
-extern Block *GraphicsFile_FindBlock(Header *, u32);
+#include "../graphics_file.h"
 
 u16 *GraphicsFile_GetPalette(void *file) {
-    Block *block = GraphicsFile_FindBlock(file, 0x50414c54u);
+    struct Block *block = GraphicsFile_FindBlock(file, 0x50414c54u);
     return block ? (u16 *)((u8 *)block + 12) : NULL;
 }
 

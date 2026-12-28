@@ -38,7 +38,7 @@ Card_HasMark	main	src/main/Card_HasMark.c	native/pc/resources.c	other	control	ju
 Card_ListLinked	main	src/main/Card_ListLinked.c	native/pc/deck/Card_ListLinked.c	other	guard	justified	related-rows
 Card_LoadLinks	main	src/main/Card_LoadLinks.c	native/pc/deck/recipes.c	other	guard	justified	recipe-storage
 Card_LoadSmallPicture	main	src/main/Card_LoadSmallPicture.c	native/pc/resources.c	other	guard	justified	cards
-Card_LoadTexture128	main	src/main/Card_LoadTexture128.c	native/pc/load_queue.c	other	guard	unproven	pending
+Card_LoadTexture128	main	src/main/Card_LoadTexture128.c	native/pc/load_queue.c	other	guard	justified	card-images
 Card_ReadGenres	main	src/main/Card_ReadGenres.c	native/pc/card_genre.c	other	guard	justified	catalog-rows
 Card_ReadText	main	src/main/Card_ReadText.c	native/card_readers.c	other	guard	justified	catalog-rows
 Card_SetMark	main	src/main/Card_SetMark.c	native/pc/resources.c	other	calls	justified	cards
@@ -536,7 +536,7 @@ Ov010_ReadTutorialText	overlay010	src/overlay010/ov010_tutorial.c	native/pc/acad
 Ov010_StartScene	overlay010	src/overlay010/ov010_scene.c	native/pc/academy/lessons/ov010_scene.c	other	native-adapter	justified	lesson-owners
 Ov010_TogglePuzzleBranch	overlay010	src/overlay010/ov010_puzzles.c	native/pc/academy/lessons/ov010_puzzles.c	other	calls	justified	machine
 Ov010_ToggleTutorialBranch	overlay010	src/overlay010/ov010_tutorial.c	native/pc/academy/lessons/ov010_tutorial.c	other	calls	justified	machine
-Ov010_UnpackCardPicture	overlay010	src/overlay010/Ov010_UnpackCardPicture.c	native/pc/academy/lessons/Ov010_UnpackCardPicture.c	other	calls	unproven	pending
+Ov010_UnpackCardPicture	overlay010	src/overlay010/Ov010_UnpackCardPicture.c	native/pc/academy/lessons/Ov010_UnpackCardPicture.c	other	calls	restored	card-images
 Ov010_UpdatePuzzleList	overlay010	src/overlay010/ov010_puzzles.c	native/pc/academy/lessons/ov010_puzzles.c	other	calls	justified	machine
 Ov010_UpdatePuzzles	overlay010	src/overlay010/ov010_puzzles.c	native/pc/academy/lessons/ov010_puzzles.c	other	native-adapter	unproven	pending
 Ov010_UpdateStartButton	overlay010	src/overlay010/ov010_puzzles.c	native/pc/academy/lessons/ov010_puzzles.c	other	calls	justified	machine

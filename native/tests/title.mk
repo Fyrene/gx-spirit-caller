@@ -797,3 +797,10 @@ review-lesson-scene: $(OUT)/host/review-lesson_scene $(OUT)/win64/review-lesson_
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-lesson_scene.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-lesson-scene
+$(eval $(call review_trace,card_images))
+.PHONY: review-card-images
+review-card-images: $(OUT)/host/review-card_images $(OUT)/win64/review-card_images.exe
+	python3 -B tests/review_card_images.py "$(ROM)" "$(OUT)/card-images.bin"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/card-images.bin)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-card_images.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/card-images.bin)"
+review-tests: review-card-images

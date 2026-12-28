@@ -1,6 +1,6 @@
 #include "game/ov010_core.h"
 
-extern char *GraphicsFile_FindBlock(void *, u32);
+#include "../../graphics_file.h"
 
 #define BLOCKS 32                   /* 128 pixels, across and down */
 #define OPAQUE 0x8000
@@ -25,8 +25,8 @@ void Ov010_UnpackCardPicture(void *dest, void *file) {
     int r, g, b;
     int r0, g0, b0, r1, g1, b1;
 
-    block = (u32 *)(GraphicsFile_FindBlock(file, 0x494d4745u) + 0x14);
-    palette = (u16 *)(GraphicsFile_FindBlock(file, 0x50414c54u) + 12);
+    block = (u32 *)((unsigned char *)GraphicsFile_FindBlock(file, 0x494d4745u) + 0x14);
+    palette = GraphicsFile_GetPalette(file);
     info = (u16 *)((char *)block + BLOCKS * BLOCKS * 4);
     for (i = 0; i < 4; i++) {
         rows[i] = (u16 *)dest + i * 128;
