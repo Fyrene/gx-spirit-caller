@@ -19,9 +19,12 @@ int func_ov002_0228bcd0(int side, const PcAiEntry *req, Card *other) {
     int i, j, player, index;
     if (Card_GetType(id) == 23) {
         const LegacyEvents *events = &data_ov002_022ce288;
-        if (events->secondary_count > 16)
-            abort();
-        for (unsigned k = 0; k < events->secondary_count; k++) {
+        /* EUR 0228bd08 skips a nonpositive signed count. A duplicate
+         * returns before the next record, even with an oversized count. */
+        const int count = (int)events->secondary_count;
+        for (int k = 0; k < count; k++) {
+            if (k == 16)
+                abort();
             const PcTrigger *entry = &events->entries[32 + k];
             if (side == entry->side && id == entry->id)
                 return 0;

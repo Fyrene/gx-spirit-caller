@@ -3,7 +3,17 @@
 #include <stdio.h>
 #include <string.h>
 #include "pc/battle/func_ov002_02297158.c"
+#include <stdlib.h>
+#include <setjmp.h>
+static jmp_buf overrun;
+static int observing_limit;
+static _Noreturn void at_limit(void){
+    assert(observing_limit);
+    longjmp(overrun,1);
+}
+#define abort() at_limit()
 #include "pc/replies/candidate.c"
+#undef abort
 Ov002Duel data_ov002_022cf16c;
 LegacyEvents data_ov002_022ce288;
 typedef struct {int n,v[1200];} Trace;
@@ -82,7 +92,51 @@ static void compare(int mode,int row){
         else assert(v==r && n==visits && t.n==trace.n && !memcmp(t.v,trace.v,t.n*sizeof(int)));
     }
 }
+static void check_limit(void){
+    const PcAiEntry rec={card_id,hook};
+    trace.n=0;
+    observing_limit=1;
+    if(!setjmp(overrun)){
+        (void)func_ov002_0228bcd0(turn,&rec,&other);
+        assert(0);
+    }
+    observing_limit=0;
+    assert(trace.n==4 && trace.v[0]==11);
+}
+static void reply_boundaries(void){
+    LegacyEvents *e=&data_ov002_022ce288;
+    int pairs=0;
+    const u32 counts[]={17,18,32,48,65535,0x7fffffff,0x80000000,0x80000001,0xffffffff};
+    for(turn=0;turn<2;turn++)for(int row=0;row<655;row++){
+        card_id=reply_ids[row];
+        scenario=1;first=which=0;
+        for(int pos=0;pos<16;pos++){
+            for(int j=0;j<16;j++){
+                /* Near misses on side alone and on ID alone. */
+                e->entries[32+j]=(PcTrigger){.id=card_id^(j!=pos && (j&1)),
+                                              .side=turn^(j!=pos && !(j&1))};
+            }
+            for(unsigned k=0;k<sizeof counts/sizeof *counts;k++){
+                e->secondary_count=counts[k];
+                compare(1,row);
+                /* Only Card_GetType and the final observation on early return.
+                 * Negative counts must continue to the icon lookup. */
+                if(counts[k]<=0x7fffffff)assert(trace.n==8 && trace.v[4]==29);
+                else assert(trace.n>8 && trace.v[4]==12);
+                pairs++;
+            }
+        }
+        /* Without a matching record, the seventeenth access stays guarded. */
+        e->secondary_count=17;
+        e->entries[47].id=0;
+        check_limit();
+    }
+    memset(e,0,sizeof *e);
+    assert(pairs==188640);
+    printf("%d signed and early duplicate pairs\n",pairs);
+}
 int main(void){
+    reply_boundaries();
     int n=0;
     for(int i=0;i<276;i++)raw_rows[i].id=data_ov002_022c9ad0[i].card;
     for(turn=0;turn<2;turn++){

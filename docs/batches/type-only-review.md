@@ -5579,3 +5579,21 @@ Stop 1296 oversized cases before the copy loop. The real filters admit
 up to 32 entries, so a filter bound cannot justify the eight-entry
 record. A ninth entry needs at least five destruction passes in this
 model. Whether an outer group can span those passes in play is unresolved.
+
+### AI reply duplicate scan (0228bcd0 open)
+
+The signed BLE at 0228bd08 skips the scan for a nonpositive count.
+The conditional return at 0228bd30 precedes the increment and the
+signed BLT. Defer the capacity guard to the first unavailable record
+so an earlier matching side and ID still rejects the candidate.
+
+Run tests/review_battle_choice.py from native with WINCC and the EUR
+image. Verify the ARM loop, both bases and read all 655 input IDs
+from the five tables. Force type 23 for this branch test, vary side,
+first matching position 0..15 with earlier near misses, six positive
+oversized counts and three negative bit patterns. Compare 188640
+additional traces and the original 827944 battle decisions per target.
+Observe the native guard before entry 17 in 1310 no-match cases,
+without running a reference read beyond the array. Linux, Wine Win64
+and the UBSan Linux harness agree. The producer bound for oversized
+positive counts without an early match is still missing.

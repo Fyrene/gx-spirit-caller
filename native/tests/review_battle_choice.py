@@ -22,6 +22,12 @@ import re,sys,struct
 sys.path.insert(0,str(Path.cwd()))
 from overlay_data import overlay
 base,data=overlay(Path(sys.argv[1]).read_bytes(),2)
+# Signed count, conditional return on matching side and ID, 24-byte step.
+assert struct.unpack_from('<18I',data,0x228bd00-base)==(
+    0xe5934480,0xe3540000,0xda00000e,0xe59f24a4,0xe1d200b0,0xe1a00f80,
+    0xe15a0fa0,0x02830c03,0x01d000b0,0x015b0000,0x028dd060,0x03a00000,
+    0x08bd8ff8,0xe2811001,0xe1510004,0xe2822018,0xe2833018,0xbafffff1)
+assert struct.unpack_from('<II',data,0x228c1b4-base)==(0x22ce288,0x22ce58a)
 symbols=Path('../config/eur/arm9/overlays/ov002/symbols.txt').read_text()
 addr={n:int(x,16) for n,x in re.findall(r'^(\w+) kind:function.*?addr:(0x[0-9a-f]+)',symbols,re.M)}
 rows=re.findall(r'\{ (0x[0-9a-f]+), test_(\w+) \}',Path('pc/ai/data_ov002_022c9ad0.c').read_text())
@@ -50,5 +56,13 @@ table+='static int real[]={'+','.join(str({'func_ov002_0229110c':1,'func_ov002_0
 handler=Path('../src/overlay002/func_ov002_022912c8.c').read_text().replace('Card','HandlerCard')
 handler+=Path('../src/overlay002/func_ov002_0227da98.c').read_text()
 handler+=Path('../src/overlay002/ov002_0229110c.c').read_text()
+# All five input tables, including the two halfword lists.
+keys=[]
+for addr,n,stride in [(0x22c8610,23,2),(0x22c863e,61,2),(0x22c86b8,93,8),
+                      (0x22c89a0,202,8),(0x22c9ad0,276,8)]:
+    fmt='<H' if stride==2 else '<I'
+    keys.extend(struct.unpack_from(fmt,data,addr-base+stride*i)[0] for i in range(n))
+assert len(keys)==655 and all(0<key<8192 for key in keys)
+table+='static const int reply_ids[]={'+','.join(map(str,keys))+'};'
 src=Path(__file__).with_suffix('.inc').read_text()
 pair(src.replace('/* EUR */',a+b+c).replace('/* TABLE */',table).replace('/* RULES */',handler),[])
