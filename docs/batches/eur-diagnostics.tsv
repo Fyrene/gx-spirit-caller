@@ -9,7 +9,6 @@ main	0x020349ec	Link_Receive	2	parameters	prototype	prototype
 main	0x02034888	Link_Send	2	parameters	prototype	prototype
 main	0x02022ee4	LoadQueue_Run	1	original	type	identifier
 main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
-main	0x0202c4e8	MonsterPicture_LoadIndex	34	tables-images	target-or-count	equal
 main	0x0207f294	NNS_G2dGetNewOamManagerInstance	1	original	type	identifier
 main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier

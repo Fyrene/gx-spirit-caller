@@ -2865,3 +2865,17 @@ untouched sentinels, overlapping runs and ties, 0..8192 positions and
 eight lengths across five patterns. 327720 comparisons including
 189360 matches per platform. This concerns compression, not the whole
 save protocol.
+
+### Restore image owner sequencing
+
+The historical tables-images pass retained the owner in RBX across
+File_Load only on Linux. Restore the original temporary as a real pointer
+before assigning through picture_slot. This makes the lookup follow the
+load explicitly even if a future provider changes the binding.
+The existing tests/review_tables.py rewrite applied to the complete EUR
+body in card_readers.c now gives equal/equal instead of relocations/equal
+in the historical machine snapshot. ELF 4a92343a4000, COFF c9abaf69a252
+using review_objects.build and compare. No observed game regression was
+attributed to the prior code. review-store-owners ms2535 on Linux and
+Wine passed three independent owners, nine loads and 25 read-only cycles
+using recipes920.bin and ref920/store.bin.

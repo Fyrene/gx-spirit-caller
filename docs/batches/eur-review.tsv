@@ -173,7 +173,7 @@ Mail_TakeNew	main	src/main/Mail_TakeNew.c	native/pc/save/mail.c	other	control	ju
 MapPlace_IsOpen	main	src/main/MapPlace_IsOpen.c	native/pc/map_records.c	other	calls	justified	map
 Memory_FreeGroups	main	src/main/Memory_FreeGroups.c	native/pc/janken/entry.c	other	calls	unproven	pending
 MonsterPicture_FreeIndex	main	src/main/MonsterPicture_FreeIndex.c	native/card_readers.c	other	control	justified	machine
-MonsterPicture_LoadIndex	main	src/main/MonsterPicture_LoadIndex.c	native/card_readers.c	unproven	expressions	unproven	pending
+MonsterPicture_LoadIndex	main	src/main/MonsterPicture_LoadIndex.c	native/card_readers.c	unproven	expressions	restored	image-sequence
 MonsterPicture_SetWork	main	src/main/MonsterPicture_SetWork.c	native/card_readers.c	reviewed	calls	justified	machine
 NNS_G2dApplyOamManagerToHW	main	src/main/NNS_G2dApplyOamManagerToHW.legacy_sp3.c	native/oam.c	other	control	restored	oam-transfer
 NNS_G2dEntryOamManagerAffine	main	src/main/NNS_G2dEntryOamManagerAffine.legacy_sp3.c	native/oam.c	other	control	justified	oam-transfer

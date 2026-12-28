@@ -21,8 +21,10 @@ void MonsterPicture_SetWork(void **slot)
 
 void MonsterPicture_LoadIndex(void)
 {
+    void *index;
     MonsterPicture_FreeIndex();
-    *picture_slot = File_Load(data_020c6b58, 4, 0);
+    index = File_Load(data_020c6b58, 4, 0);
+    *picture_slot = index;
 }
 
 void MonsterPicture_FreeIndex(void)
