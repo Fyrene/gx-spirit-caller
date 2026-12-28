@@ -1,27 +1,36 @@
 #include "effect_audio.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct { const uint8_t *p; size_t n; } Span;
 static Span archive, info, fat;
 
-/* EUR 020379f8. Reverb owns the capture channel while active. WinMM
- * uses the mixer's own storage, so attachment supplies the handle. */
-static int reverb = -1, capture = -1;
-static int history[2];
+/* 020379f8 stores the signed halfword only after start succeeds.
+ * 0208aec8 selects the full-width callback mode before that attempt.
+ * The window thread owns the two capture planes and the filter state. */
+static int16_t reverb = -1, capture = -1;
+static int capture_mode = -1, history[48];
+enum { CAPTURE_FRAMES = 0x3000 / (2 * sizeof(int16_t)) };
+static int16_t (*planes)[CAPTURE_FRAMES];
 int pc_capture_active(void) {
-    return capture >= 0 || reverb >= 0;
+    return planes != NULL || reverb >= 0;
 }
 int func_020379f8(int id) {
     if (!archive.p || reverb >= 0)
         return 0;
-    if (id != 0 && id != 1 && id != 3)
-        return 0;
-    if (id != capture) {
-        history[0] = history[1] = 0;
-        capture = id;
+    if (capture_mode != id) {
+        memset(history, 0, sizeof history);
+        capture_mode = id;
     }
+    if (capture < 0) {
+        free(planes);
+        planes = calloc(2, sizeof *planes);
+        if (!planes)
+            return 0;
+    }
+    capture = (int16_t)id;
     return 1;
 }
 static unsigned le16(const uint8_t *p) { return p[0] | p[1] << 8; }
@@ -243,7 +252,10 @@ void pc_effect_detach(void) {
     archive = info = fat = (Span){0};
     memset(pool,0,sizeof pool);
     memset(streams, 0, sizeof streams);
-    capture = reverb = -1;
+    free(planes);
+    planes = NULL;
+    capture_mode = capture = reverb = -1;
+    memset(history, 0, sizeof history);
 }
 static size_t mix(int16_t *out, size_t count, int stereo) {
     int ended = 0;
@@ -288,19 +300,6 @@ static size_t mix(int16_t *out, size_t count, int stereo) {
             played = n + 1;
         }
         if (stereo) {
-        /* EUR 0208ac90 operates backwards on two planar buffers.
-         * A two-sample FIFO gives the same history across short writes. */
-        left = clamp_sample(left);
-        right = clamp_sample(right);
-        if (capture == 1) {
-            int delay = history[0];
-            history[0] = history[1];
-            history[1] = clamp_sample(left - right);
-            left += delay;
-            right -= delay;
-        } else if (capture == 3) {
-            left = right = (left + right + 1) >> 1;
-        }
             out[2*n] = clamp_sample(left);
             out[2*n+1] = clamp_sample(right);
         } else {
@@ -316,8 +315,64 @@ size_t pc_effect_mix(int16_t *mono, size_t count) {
     return mix(mono, count, 0);
 }
 
+/* The last partial group in 0208aa98 feeds back the clipped samples.
+ * Complete preceding groups feed back the wider intermediate sums. */
+static void cross_delay(int16_t *left, int16_t *right, size_t count) {
+    while (count) {
+        size_t n = count > 24 ? 24 : count;
+        int next[48];
+        for (size_t i = 0; i < n; ++i) {
+            int x = left[i] + history[2*i], y = right[i] + history[2*i+1];
+            left[i] = clamp_sample(x);
+            right[i] = clamp_sample(y);
+            next[2*i] = ((count > 24 ? y : right[i]) + 1) >> 2;
+            next[2*i+1] = ((count > 24 ? x : left[i]) + 1) >> 2;
+        }
+        memmove(history, history+2*n, (48-2*n)*sizeof *history);
+        memcpy(history+48-2*n, next, 2*n*sizeof *history);
+        left += n;
+        right += n;
+        count -= n;
+    }
+}
+
+static void filter_stereo(int16_t *out, size_t count) {
+    if (!planes || capture_mode < 1 || capture_mode > 3)
+        return;
+    while (count) {
+        size_t n = count > CAPTURE_FRAMES ? CAPTURE_FRAMES : count;
+        int16_t *left = planes[0], *right = planes[1];
+        for (size_t i = 0; i < n; ++i) {
+            left[i] = out[2*i];
+            right[i] = out[2*i+1];
+        }
+        if (capture_mode == 2)
+            cross_delay(left, right, n);
+        for (size_t i = 0; i < n; ++i) {
+            int x = left[i], y = right[i];
+            if (capture_mode == 1) {
+                /* 0208ac90 uses full differences inside the block and
+                 * retains two saturated differences across callbacks. */
+                int delay = history[0];
+                history[0] = history[1];
+                history[1] = i+2 >= n ? clamp_sample(x-y) : x-y;
+                x += delay;
+                y -= delay;
+            } else if (capture_mode == 3) {
+                x = y = (x+y+1) >> 1;
+            }
+            out[2*i] = clamp_sample(x);
+            out[2*i+1] = clamp_sample(y);
+        }
+        out += 2*n;
+        count -= n;
+    }
+}
+
 size_t pc_audio_stereo(int16_t *output, size_t frames) {
-    return mix(output, frames, 1);
+    size_t played = mix(output, frames, 1);
+    filter_stereo(output, frames);
+    return played;
 }
 
 /* Advance a muted device by the DS display period, without rounding

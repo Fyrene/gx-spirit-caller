@@ -38,7 +38,7 @@ int main(int argc, char **argv) {
     CHECK(Sound_FadeOut(56,1) && Sound_FadeOut(58,1));
     CHECK(pc_effect_mix(pcm,400) == PC_EFFECT_HZ/60);
     /* Counts derived from the nine EUR STRM headers at 32728 Hz. */
-    CHECK(func_020379f8(0) && !func_020379f8(2));
+    CHECK(func_020379f8(0) && func_020379f8(2) && func_020379f8(0));
     static const unsigned frames[] = {81801,127482,132868,199027,148831,222537,206712,192430,2038813};
     for (int id = 40; id <= 48; ++id) {
         CHECK(Sound_PlayMusic(id, 1, 0, -1));
@@ -63,7 +63,9 @@ int main(int argc, char **argv) {
     CHECK(pc_audio_stereo(wet, 1) == 1 && pc_audio_stereo(wet+2, 511) == 511);
     for (unsigned j = 0; j < 1024; j += 2) {
         int d = j < 4 ? 0 : dry[j-4] - dry[j-3];
-        d = d < -32768 ? -32768 : d > 32767 ? 32767 : d;
+        /* The first call saved one clipped difference. Subsequent
+         * differences in the same callback retain their full range. */
+        if (j == 4) d = d < -32768 ? -32768 : d > 32767 ? 32767 : d;
         int l = dry[j] + d, r = dry[j+1] - d;
         CHECK(wet[j] == (l < -32768 ? -32768 : l > 32767 ? 32767 : l));
         CHECK(wet[j+1] == (r < -32768 ? -32768 : r > 32767 ? 32767 : r));

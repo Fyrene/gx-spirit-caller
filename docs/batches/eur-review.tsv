@@ -1018,7 +1018,7 @@ func_0202a718	main	src/main/func_0202a718.c	native/pc/script_screen.c	other	poss
 func_0202c9a0	main	src/main/func_0202c9a0.c	native/pc/card_text.c	unproven	layout-or-index	justified	card-panel
 func_0202cc8c	main	src/main/func_0202cc8c.c	native/pc/card_text.c	unproven	layout-or-index	justified	card-panel
 func_0202d1d8	main	src/main/func_0202d1d8.c	native/pc/card_selection.c	other	native-adapter	justified	card-panel
-func_020379f8	main	src/main/func_020379f8.c	native/pc/effect_audio.c	other	control	unproven	pending
+func_020379f8	main	src/main/func_020379f8.c	native/pc/effect_audio.c	other	control	restored	capture-start
 func_02037ab8	main	src/main/func_02037ab8.c	native/io_clock.c	other	calls	unproven	pending
 func_02037dc0	main	src/main/func_02037dc0.c	native/pc/sound.c	other	control	justified	voice-commands
 func_02038984	main	src/main/func_02038984.c	native/pc/sector_read.inc	other	possible-mmio	restored	sector-retry

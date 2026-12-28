@@ -5303,3 +5303,34 @@ agree per target.
 * 6662 bank checks, 1412 map origins, 2056 fills and 460512 queue
   calls pass. Also run the plane fixture with GCC undefined behavior
   and strict bounds traps on Linux. No address sanitizer result.
+
+### 020379f8 capture start and callback selection (capture-start)
+
+Keep the signed halfword at 020fe480 distinct from the full-width
+callback mode at 021023c0. The setter precedes NNS_SndCaptureStartEffect,
+so a failed start can still clear the 192-byte history and select a mode.
+An attached archive supplies the manager handle. Use the actual allocation
+of two planar buffers totaling 0x3000 bytes as the native start boundary.
+Existing channels switch without reallocating. Detach releases the buffers.
+A nonnegative reverb state still excludes a start. The window thread owns
+the mixer, without emulating IRQ masking or the hardware decay register.
+
+From native build effect_audio.c strictly for each direct archive. Run
+tests/review_capture_state.py, tests/review_service.py,
+tests/review_read_services.py with the EUR image, and tests/review_raw_files.py
+using python3 -B and WINCC. Linux and Win64/Wine agree.
+
+* Compare the EUR setter and caller with allocation success and failure.
+  All 300 transitions agree including 20 formerly unsupported modes and
+  three former false successes. Compare 13 consecutive calls including
+  retries, signed truncation, default callback and unchanged modes.
+* Compare 960 deterministic synthetic stereo buffers against the three
+  original callback bodies and bypass. Check samples and retained state
+  across lengths 2..3072, including both sides of 24. Mode 2 feeds back
+  raw sums except for the clipped final group. Mode 1 retains clipped
+  differences only at the callback boundary. Check a single native frame
+  followed by 3073 silent frames. Linux bounds and undefined behavior
+  traps pass. Compile effect_audio_test.c on both targets without running
+  its soundtrack integration.
+* Keep all 33664 sector traces, 7680 image reads and 4290 raw reads.
+  The independent 48 busy-provider differences still belong to 02037ab8.
