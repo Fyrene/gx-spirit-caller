@@ -4213,3 +4213,17 @@ disabled states, signed brightness, both blends, waiting and resumed
 tracks. Include competing window objects with every order across four
 frames. Dispatcher and motion replies are scripted, register providers
 shared. This validates screen handling at those boundaries.
+
+
+### Concurrent scene camera tracks
+
+Run review_camera_steps.py from native with WINCC. Strict full units
+and 376,832 paired frames per Linux and Win64/Wine target for 0202359c.
+Compare EUR 20..29, layer, priority and colour helpers with the native
+provider and bank reset. Map widened fields and signed coordinate
+scaling. Share the archive motion engine with controlled frame, cursor
+and dispatcher providers. Check simultaneous eye, target and offset
+tracks, durations 1..8, inactive frames, a blocking eye move, release
+and final continuation. Compare complete camera, cursor records, layer
+and priority registers, ordered operands, bank calls and clear colour
+over all RGB555 values. No video hardware access.
