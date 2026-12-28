@@ -8,6 +8,7 @@ static struct {
     PcVoice *music[4];
     PcVoice *effects[24];
     int current, status;
+    uint16_t flags; /* EUR gSound + 0x12 */
     PcSoundDriver driver;
 } sound = {.current = -1};
 static unsigned word(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
@@ -27,9 +28,11 @@ int pc_sound_open(const void *data, size_t size, PcSoundDriver driver) {
     sound.first = first;
     sound.end = end;
     sound.driver = driver;
+    sound.flags = 0xc000; /* 02034d58 enables both gates after initialization. */
     return 1;
 }
 void pc_sound_close(void) {
+    sound.flags = 0;
     for (int i = 0; i < 24; i++) {
         if (sound.effects[i] && sound.effects[i]->state >= 0)
             sound.driver.fade(sound.effects[i], 0);
@@ -65,6 +68,8 @@ static uint32_t resolve(unsigned id) {
     return key;
 }
 int Sound_PlayEffect(int id, int slot, int value, int flags) {
+    if (!(sound.flags & 0x4000))
+        return 0;
     unsigned key = resolve(id);
     if (!key)
         return 0;
@@ -157,6 +162,8 @@ int Sound_GetCurrentMusic(void) {
 /* 02037414 */
 static PcVoice *play(int id, int flags, int value, int fade, int options) {
     sound.status = 0;
+    if (!(sound.flags & 0x4000))
+        return NULL;
     if (options & 0x20)
         flags |= 0x600;
     if (id == INT_MIN)
@@ -254,6 +261,8 @@ load_slot:
 }
 /* 02037378 and 02037780 */
 int Sound_PlayMusic(int id, int flags, int value, int fade) {
+    if (!(sound.flags & 0x8000))
+        return 0;
     unsigned key = resolve(id);
     if (!key)
         return 0;

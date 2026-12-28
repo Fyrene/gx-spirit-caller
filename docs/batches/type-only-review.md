@@ -5367,3 +5367,15 @@ Win64/Wine agree.
 
 This validates the thunk and observable polling in the resident driver.
 It does not establish ARM thread scheduling or async archive timing.
+
+### Manager enable bits (Sound_PlayEffect and Sound_PlayMusic, still open)
+
+Mirror the successful 02034d58 initialization and the disabled state.
+Check the outer gates before resolving an ID and the 02037780 gate
+after resetting the request status. Test before open, after a failed
+open and after close. With WINCC set, review_voice_slots.py matches
+all 65536 manager masks for both wrappers, 73728 music requests and
+512 effect requests with a silent driver on Linux and Win64/Wine.
+review_voices.c retains 3670016 status and 10752 pitch comparisons.
+Capture, service, stream and raw read checks pass on both targets.
+Driver allocation and replacement still need independent evidence.

@@ -167,6 +167,9 @@ static int check_groups(PcSoundRecord *records) {
 int main(void) {
     struct { unsigned header[5]; PcSoundRecord records[28]; } data={{0x130,28*12,28,0,0},{{0}}};
     PcSoundDriver observer={load,fade,defer,busy,gain};
+    CHECK(!Sound_PlayEffect(4,-1,0,1) && !Sound_PlayMusic(1,0,0,0));
+    CHECK(!pc_sound_open(&data,19,observer));
+    CHECK(!Sound_PlayEffect(4,-1,0,1) && !Sound_PlayMusic(1,0,0,0));
     CHECK(pc_sound_open(&data,sizeof data,observer));
     CHECK(Sound_GetCurrentMusic()==eur_current());
     for (int i=0;i<4;i++) {
@@ -181,6 +184,7 @@ int main(void) {
     CHECK(!check_queries());
     CHECK(!check_groups(data.records));
     pc_sound_close();
+    CHECK(!Sound_PlayEffect(4,-1,0,1) && !Sound_PlayMusic(1,0,0,0));
     CHECK(Sound_GetCurrentMusic()==-1);
     puts("28 voices, 262144 current IDs, 768 groups, 28 alias collisions");
     return 0;

@@ -54,7 +54,7 @@ static int busy_voice(const PcVoice *v){assert(!v);return busy;}
 static void init(int bits,int style){
     static const int flags[]={0,0x2000,0x1000,0x200,0x600,1};
     memset(gSoundEntries,0,sizeof gSoundEntries);memset(partners,0,sizeof partners);
-    gSound.current=sound.current=-1;gSound.flags=0xc000;
+    gSound.current=sound.current=-1;sound.flags=gSound.flags=0xc000;
     gSound.status=sound.status=0;
     for(int i=0;i<4;i++){
         sound.music[i]=NULL;data_0219b344[i]=NULL;
@@ -96,8 +96,22 @@ int main(void){
         int b=Sound_PlayEffect(2,0,77,f);
         assert(b==(p?slotof(p)+1:0) && !memcmp(&tr,&expected,sizeof tr));
     }
-    reject=0;init(0,0);gSound.flags=0;
-    assert(!effect(2,0,77,0) && !original(1,0,0,0) && !tr.n);
-    assert(Sound_PlayEffect(2,0,77,0) && Sound_PlayMusic(1,0,0,0));
-    printf("silent slots %d music 512 effects, two disabled differences\n",total);
+    reject=busy=release=0;
+    records[1].partner=255;
+    for(unsigned mask=0;mask<=65535;mask++){
+        init(0,0);
+        sound.flags=gSound.flags=mask;
+        sound.status=gSound.status=77;
+        u8 *p=effect(2,0,77,0);
+        Trace expected=tr;tr=(Trace){0};
+        assert(Sound_PlayEffect(2,0,77,0)==(p?slotof(p)+1:0));
+        assert(!memcmp(&tr,&expected,sizeof tr));
+        tr=(Trace){0};
+        u8 *q=original(1,0,0,0);
+        expected=tr;tr=(Trace){0};
+        assert(Sound_PlayMusic(1,0,0,0)==(q?slotof(q)+1:0));
+        assert(!memcmp(&tr,&expected,sizeof tr));
+        assert(gSound.status==sound.status && gSound.current==sound.current);
+    }
+    printf("silent slots %d music 512 effects, 65536 manager masks for both gates\n",total);
 }
