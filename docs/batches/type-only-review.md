@@ -3212,3 +3212,18 @@ portrait remained pending and its final palette agreed byte for byte.
 This explicitly tests the extra cancellation behavior. review-portraits
 verified 570 normal uploads against private data. review-materials passed
 including 96 constructors and 32 matrix slots.
+
+### Island initialization and room lifetime
+
+review_scene_owners.py verified the six path entries of overlay 12 and matched
+six objects with six negative controls rejected. The port loads the ROM tables
+before the map step and uses the common four-byte-aligned scene allocator.
+review-map_rows and review-grid passed on Linux and Wine including 25 routes,
+28 reversed sections, 81920 colour checks and blocked and open paths.
+
+review_room_life.c uses the real local SDAT driver during room startup. On
+both targets all six languages returned to baseline with a pending portrait,
+including the script, window and fonts started by Ov012_StartRoom. The unused
+path still occupies offset 50 hex in its owner. The 36 VIEW_MAP path loads
+are isolated probes, not a claim that the campaign selects that dormant view.
+The bounds checks cover all six original table entries.

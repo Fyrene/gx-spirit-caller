@@ -38,12 +38,9 @@ overlay009	0x021ad73c	Ov009_FinishPassword	1	original	prototype	prototype
 overlay009	0x021ad32c	Ov009_InitPassword	1	original	conversion	conversion
 overlay009	0x021aacc4	Ov009_LayOutDialog	1	original	pointer-width	other-error
 overlay011	0x021cbb64	Ov011_AddRadarSprites	2	unused	site-or-order	site-or-order
-overlay011	0x021ca0c4	Ov011_InitMap	1	original	conversion	conversion
 overlay011	0x021cf358	Ov011_RunStoryScript	1	original	member	member
 overlay011	0x021d07b0	Ov011_UpdateMap	1	original	target-or-count	site-or-order
 overlay011	0x021cf640	Ov011_UpdateScript	1	original	member	member
-overlay012	0x021cbeb4	Ov012_FreeRoom	1	original	member	member
-overlay012	0x021ca2a0	Ov012_LoadHitMap	1	original	other-error	target-or-count
 overlay012	0x021cb088	Ov012_ReadInput	1	original	type-or-addend	site-or-order
 overlay012	0x021cb49c	Ov012_UpdateRoom	1	original	member	member
 overlay013	0x021cb644	Ov013_FreeAcademy	1	original	target-or-count	target-or-count
