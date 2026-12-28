@@ -155,8 +155,6 @@ overlay002	0x021b4354	func_ov002_021b4354	1	original	member	member
 overlay002	0x021b59b0	func_ov002_021b59b0	1	original	pointer-width	pointer-width
 overlay002	0x021bdde0	func_ov002_021bdde0	1	original	identifier	identifier
 overlay002	0x021c034c	func_ov002_021c034c	17	eur-arena	member	member
-overlay002	0x021c2798	func_ov002_021c2798	2	parameters	member	member
-overlay002	0x021c2850	func_ov002_021c2850	1	original	type	identifier
 overlay002	0x021ca6f8	func_ov002_021ca6f8	17	eur-arena	identifier	identifier
 overlay002	0x021cb30c	func_ov002_021cb30c	1	original	member	member
 overlay002	0x021d1b70	func_ov002_021d1b70	1	original	storage	storage

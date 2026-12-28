@@ -2509,3 +2509,24 @@ other labels contain no directive. Host-sized recipe references are stored
 separately, never inferred from card IDs. This conclusion is scoped to solo.
 No runtime claim for send/receive, trade or time-out layouts, Japanese text
 or final screen parity.
+
+### Target keys and rejection result
+
+review-actions ms2513 on both targets exercises 16 depths by 133 positions
+(five inline plus a 128-entry ring wrapping from 127). The same owner starts
+at ce288 with ce588 at +768 and ce720 at +1176. Write packed location,
+byte count and high-bit noise and test the original target reader through
+both matching and mismatched source, target, depth and count. The native
+reverse loop avoids forming a pointer before the first entry.
+
+For 021c2850, EUR overlay 2 BL at 021c2924 targets 021fca38. The next words
+e28dd018 e8bd8038 preserve r0. At 021c8334 BL to 021c2850 is immediately
+followed by e3500000 0a000004, requiring that value despite the missing
+return in reconstructed C. The provider reads only id, side, zone, mode,
+flip and key from its six-byte Card prefix. Its only pointer escape to
+021f3ba0 reads just the initial halfword. The unused remainder of the
+24-byte EUR temporary is not needed. The 13-bit ID, bit 13 owner and
+bits 22..29 index map to id and 9-bit key owner+2*index. 448 decisions
+exercise zones 4 through 10, both sides, local identity, owners, four
+indices and an active/inactive matching prohibition. Both the return
+and the conditional message 20 agree. No claim for all downstream effects.

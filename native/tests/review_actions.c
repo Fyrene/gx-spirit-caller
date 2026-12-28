@@ -42,6 +42,7 @@ static int presence(void){
     return 0;
 }
 
+#include "review_link_keys.inc"
 int main(int argc,char **argv){
     CHECK(!presence());
     CHECK(argc==2 && card_open_eur(argv[1]));
@@ -49,6 +50,7 @@ int main(int argc,char **argv){
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
+    CHECK(!link_keys());
     Ov002Duel *d=&data_ov002_022cf16c;
     PcCommandQueue *q=&data_ov002_022ce950;
     memset(d,0,sizeof *d);
