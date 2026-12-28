@@ -12,6 +12,8 @@ extern void Mail_Add(int id, int value);
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "tree:%d %s\n", __LINE__, #x); return 1; } } while (0)
 
+/* Each manager below starts an independent capacity fixture. */
+extern void NNS_G2dInitOamManagerModule(void);
 #include "review_list_cells.inc"
 static unsigned message_steps, clipped_rows;
 static int check_message_rows(SpriteManager *manager) {
@@ -95,6 +97,7 @@ static int mail_test(int language) {
     TreeList *list = pc_mail_list.list;
     pc_load_mail_sprites();
     SpriteManager manager;
+    NNS_G2dInitOamManagerModule();
     CHECK(func_0207f138(&manager, 0, 128, 1));
     unsigned changes = 0;
     const unsigned char *last = pc_mail_list.icons[ICON_NEW].data;
@@ -187,6 +190,7 @@ static int icons(TreeList *list, int bg) {
     SpriteManager manager;
     Sprite sprites[3] = {0};
     Sprite *out = sprites;
+    NNS_G2dInitOamManagerModule();
     CHECK(func_0207f138(&manager, 0, 1, bg % 2));
     Ov005_SetTreeListIcons(list, 1, cells, NULL, NULL);
     for (int i = 0; i < list->height / 2 + 2; i++)
@@ -212,6 +216,7 @@ static int icons(TreeList *list, int bg) {
     memcpy(copy, row, sizeof copy);
     Ov005_DrawTreeList(list);
     CHECK(!memcmp(copy, row, sizeof copy));
+    NNS_G2dInitOamManagerModule();
     CHECK(func_0207f138(&manager, 0, 2, bg % 2));
     out = sprites;
     CHECK(!Ov005_UpdateTreeList(list, 1, &manager, &out));

@@ -10,20 +10,51 @@ extern unsigned char host_oam[2048];
 _Static_assert(sizeof(SpriteManager)==28 && sizeof(Sprite)==8,"OAM ABI");
 int host_obj_shown[2],host_obj_queued[2];
 static Sprite pending[2][128];
+static u16 owners[2][128], affineOwners[2][32];
+static u16 nextOwner;
+
+/* The EUR SDK checks both endpoints, then passes (last-first)*2 bytes
+ * to MIi_CpuClear16. A one-entry allocation therefore marks no entries. */
+static int all_free(const u16 *table, unsigned first, unsigned last) {
+    for (unsigned i=first;i<=last;i++)
+        if (table[i]!=0xffff) return 0;
+    return 1;
+}
+static void reserve(u16 *table, unsigned first, unsigned last, u16 id) {
+    for (unsigned i=first;i<last;i++) table[i]=id;
+}
 void NNS_G2dInitOamManagerModule(void) {
     /* EUR initializes every halfword before either transfer mode runs. */
     for (unsigned s=0;s<2;s++)
         for (unsigned i=0;i<128;i++)
             pending[s][i]=(Sprite){0x00c000c0,0xc0,0xc0};
+    memset(owners,0xff,sizeof owners);
+    memset(affineOwners,0xff,sizeof affineOwners);
     memset(host_obj_queued,0,sizeof host_obj_queued);
     memset(host_obj_shown,0,sizeof host_obj_shown);
 }
 int NNS_G2dGetNewOamManagerInstance(void *mem,u16 first,u16 count,u16 af,u16 ac,int screen) {
     if ((unsigned)screen>=2 || !count || first+count>128 || af+ac>32) return 0;
-    if (!ac) af=32;
     SpriteManager *m=mem;
-    *m=(SpriteManager){.screen=screen,.first=first,.next=first,.last=first+count-1,
-        .firstAffine=af,.nextAffine=af,.lastAffine=ac ? af+ac-1 : 0};
+    u16 last=first+count-1;
+    if (!all_free(owners[screen],first,last)) return 0;
+    m->id=nextOwner++;
+    m->first=m->next=first;
+    m->last=last;
+    reserve(owners[screen],first,last,m->id);
+    /* Slot reservations persist even if the second allocation fails. */
+    if (ac) {
+        u16 end=af+ac-1;
+        if (!all_free(affineOwners[screen],af,end)) return 0;
+        m->firstAffine=m->nextAffine=af;
+        m->lastAffine=end;
+        reserve(affineOwners[screen],af,end,m->id);
+    } else {
+        m->firstAffine=m->nextAffine=32;
+        m->lastAffine=0;
+    }
+    m->copyWhole=0;
+    m->screen=screen;
     return 1;
 }
 int func_0207f138(SpriteManager *m,u16 first,u16 count,int screen) {

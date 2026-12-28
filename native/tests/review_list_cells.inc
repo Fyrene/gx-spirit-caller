@@ -49,6 +49,7 @@ static int list_cells(void){
     int frame=0,age=0;
     for(int room=1;room<=128;room++){
         SpriteManager manager;
+        NNS_G2dInitOamManagerModule();
         CHECK(func_0207f138(&manager,0,room,1));
         for(int t=0;t<70;t++){
             Sprite actual[130],expected[130],*out=actual+1;

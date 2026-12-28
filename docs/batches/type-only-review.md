@@ -3058,3 +3058,27 @@ states -1 through 3. Updates only in state 1, drawing in 1 and 2, using the
 real empty-slot handlers. review-headers also compared 103 roots, 101 F1
 headers and 757 part kinds and initial commands against the ROM on both ABIs.
 This establishes dispatch, not every command handled by the player.
+
+### Hardware OBJ reservations (oam-reservations)
+
+tests/review_reservations.py "$ROM" checks the nine ARM9 bank fills and four
+reservation lengths. The two real display engines previously accepted overlaps,
+left ids at zero and cleared the trailing word. Restore independent owner tables,
+the shared wrapping 16-bit sequence, and partial success when the second table
+is busy. The SDK scans the inclusive range but fills exactly (last-first)*2
+bytes, preserving the last entry. Module initialization frees both tables
+without rewinding the sequence. Whole-copy mode derives its matrix area from
+the slot range. Tests cover hardware engines 0 and 1, legal areas and whole
+requests with at least four entries. No third SDK software bank or invalid
+underflowing range is exposed by this hardware port.
+
+The two original legacy_sp3 units compile offline with their fill destination
+typed as a pointer. On each ABI 405510 calls, 198660 conflicts. Before: 198660
+wrong returns and 405510 wrong manager records. After: zero of either, including
+the partial failure, boundary probes, sequence wrap and untouched trailing word.
+No overlap was demonstrated in a normal campaign. The isolated tree suite
+previously requested each independent manager over the last one and failed
+at review_list_cells.inc:52. Initialize the module between capacity fixtures.
+All prior assertions retained. Both targets passed tree-test, review-lesson-scene,
+review-oam, review-blank and review-hud. All four replay streams unchanged.
+EUR 1193/1195 and 6188/8057 pairs, combat 1850/1880, first gap 6972.
