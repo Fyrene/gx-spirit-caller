@@ -4310,3 +4310,27 @@ only clear flags. Thus it skips the LEAVE arm at word 568. LEAVE is
 set on the ten tile objects, which enter by call. The return at word
 596 always has a continuation at word 485 or 497. No inference from
 malformed commands outside the packed script domain.
+
+### Model loading and shape queue limits remain open
+
+Run review_shape_capacity.py and review_model_failure.py from native
+with WINCC. Strict full units and paired Linux and Win64/Wine tests.
+Replace native fatal guards by observable test returns only in the
+isolated bodies. All counts below are per target.
+
+* 02025f00 with the native request queue at all 144 positions and
+  occupancies 0..143. 331,056 matching calls including 144 replacements
+  in full rings. For 720 nonempty rejected requests EUR still sets bit
+  10 while PC stops. Reachability of a full ring in play is unresolved.
+* 02025fe4 through failed heap check or archive mount. 512 matching
+  object states, parameters and shared value 28 with owned or borrowed
+  sources. This does not cover later missing members or track setup.
+* 02026b38 occupied slots 0 and 1. Observe release calls without
+  freeing any live memory. On failed archive mount EUR requests release
+  of the old borrowed slot and PC retains it, 256 differences. Pose
+  decoding after a successful mount remains a separate question.
+* 02024630 commands 42 and 60. Heap refusal clears the active bit and
+  both advance. Mount failure with the active bit still set gives 128
+  different continuations for 42. For 60 all 1,024 failed replacements
+  advance three words on EUR and stop on PC. These are injected provider
+  failures, not evidence that shipped archives fail to mount.
