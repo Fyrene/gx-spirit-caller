@@ -4452,3 +4452,23 @@ with WINCC. No media or playback. Linux and Win64/Wine agree.
   20 unsupported-ID probes (2 and 4), three available-handle cases where
   the first EUR start fails but the port accepts 0, 1 or 3. No equivalence
   claimed for the effect processing or the reachability of forced states.
+
+### Material track composition (0200cf88 open)
+
+Run tests/review_material_tracks.py with the EUR image from native and
+WINCC. Linux and Win64/Wine each gave 129413 equal traces and 1659
+differences confined to the final palette word. Compare both bodies at
+all 32 indices with local and parent resources, last-slot cache hits, 13
+color quotients, five matrix curves, texture and palette frames, polygon
+ID wrap, overrides, visibility and alpha. Observe register order, matrix
+words, setter inputs, palette shift and return. Model camera_identity(3)
+as mode 3 and identity, omit CPU cache stores. Read the actual EUR sine
+table and fixed-point shift. Compile the full native unit separately.
+
+The texture-negative branch at 0200d814 skips the second format store
+after missing the first. The EUR call at 0200d9dc takes its mode from
+sp+12 at 0200d9d4. Model the unassigned local with seeds 0 and 2, never
+read indeterminate host storage. With seed 2 and a nonzero palette, EUR
+shifts by three where the port shifts by four. Counts are synthetic.
+Need a reachable-state proof excluding such palette/format combinations
+or establishing the effective stack value before closing.
