@@ -1,3 +1,4 @@
+#include "records.h"
 #include "request/request.h"
 #include "links/slot_selection.h"
 #include "prompt_text.h"
@@ -79,10 +80,76 @@ static void expand(char *out,const char *fmt,char spec,const char *insert) {
     }
     *out=0;
 }
+#include <nitro/g2.h>
+#include "card_text.h"
+extern void Text_FreeFonts(void);
+extern int func_ov002_021f4260(int,int);
+extern char *Card_GetAttributeName(int);
+static int prompt(int side,const char *name) {
+    char plain[256],message[768];
+    unsigned n=0;
+    for (const char *s=name;*s;s++) {
+        if (*s=='@' && s[1]>='0' && s[1]<='9') s++;
+        else {
+            CHECK(n<255);
+            plain[n++]=*s;
+        }
+    }
+    plain[n]=0;
+    const char *fmt=DialogText_Get(0x108);
+    CHECK(fmt && strlen(fmt)+n<sizeof message);
+    expand(message,fmt,'s',plain);
+    CHECK(strlen(message)<256);
+    PcMenu *m=pc_menu_state();
+    *m=(PcMenu){0};
+    data_ov002_022cd744[side]=1;
+    pc_request_name(side,name);
+    CHECK(!m->active);
+    data_ov002_022cd744[side]=0;
+    pc_request_name(side,name);
+    CHECK(m->active && m->mode==0 && !m->bits);
+    unsigned char tiles[0x7500];
+    unsigned char *base=G2S_GetBG2CharPtr();
+    memcpy(tiles,base+64,sizeof tiles);
+    int row=m->row;
+    memset(base+64,0x55,sizeof tiles);
+    func_ov002_022a0e60(m,(uintptr_t)message);
+    CHECK(m->row==row && !memcmp(tiles,base+64,sizeof tiles));
+    return 0;
+}
+static int prompts(int lang) {
+    static const int cards[]={
+        0x10f8,0x1298,0x12c6,0x153d,0x175a,0x1388,0x14e0,0x14fd,0x1519,0x1522,0x153f,0x15a5,
+        0x1746,0x1532,0x1544,0x1581,0x1599,0x15cf,0x15d3,0x1916,0x15e7,0x15f1,0x15f7,0x161e,
+        0x1656,0x1679,0x1685,0x1686,0x1776,0x1841,0x184e,0x1885,0x19d3,0x1a1c,0x1a32,0x1a80
+    };
+    Text_SetLanguage(lang);
+    for (unsigned i=0;i<sizeof cards/sizeof *cards;i++) {
+        CHECK(!prompt(i&1,Card_GetName(cards[i])));
+        for (int j=-1;j<=6;j++) {
+            int id=func_ov002_021f4260(cards[i],j);
+            CHECK(id>0 && id<0x20000);
+            CHECK(!prompt((j+1)&1,DialogText_Get(id)));
+        }
+    }
+    for (int i=1;i<=7;i++) CHECK(!prompt(i&1,Card_GetAttributeName(i)));
+    for (int i=0;i<=12;i++) {
+        char buf[256],ref[768],digits[8];
+        snprintf(digits,sizeof digits,"%d",i);
+        expand(ref,DialogText_Get(0x130),'d',digits);
+        pc_request_number(buf,DialogText_Get(0x130),i);
+        CHECK(!strcmp(buf,ref) && !prompt(i&1,buf));
+    }
+    CHECK(!prompt(0,"@3Alpha@4B@7eta"));
+    return 0;
+}
+
 int main(int argc,char **argv) {
+    CHECK(duel_records_load("duel-records.bin"));
     CHECK(argc==2 && card_open_eur(argv[1]) && !callbacks());
     DuelCardTables cards={0};
     pc_bind_card_tables(&cards);
+    Text_LoadHalfWidthFonts(15);
     int baseline=duel_live_bytes(0);
     int ids[]={0x8c,0x45,0x143,0x13,0xd1,0xd2,0xd3};
     unsigned tests=0, counts=0;
@@ -138,9 +205,12 @@ int main(int argc,char **argv) {
             pc_request_number(out,fmt,i==1 ? 3 : 2);
             CHECK(!strcmp(out,ref));
         }
+        CHECK(!prompts(lang));
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
     }
+    Text_FreeFonts();
+    puts("1725 gated and rendered duel prompts OK");
     CHECK(tests>10000 && counts==7035);
     printf("%u bounded number formats OK\n",counts);
     printf("11 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);

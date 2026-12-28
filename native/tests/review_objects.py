@@ -503,6 +503,7 @@ def main():
     mode.add_argument('--project',action='store_true')
     mode.add_argument('--started',action='store_true')
     mode.add_argument('--capacities',type=Path)
+    mode.add_argument('--names',action='store_true')
     mode.add_argument('--ui',action='store_true')
     mode.add_argument('--arena',action='store_true')
     mode.add_argument('--providers',action='store_true')
@@ -581,6 +582,12 @@ def main():
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior_capacities={r['name'] for r in csv.DictReader(stream,delimiter='\t')
                          if r['rule'].startswith('capacity-')}
+    if args.names:
+        import review_names
+        review_names.ids()
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prior_names={r['name'] for r in csv.DictReader(stream,delimiter='\t')
+                         if r['rule'].startswith('prompt-name-')}
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -637,6 +644,8 @@ def main():
             continue
         if args.capacities and row['evidence']!='pending' and row['name'] not in prior_capacities:
             continue
+        if args.names and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_names)):
+            continue
         if args.ui and row['module'] not in ('overlay010','overlay015'):
             continue
         if args.arena and (row['module']!='overlay002' or
@@ -679,7 +688,13 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.capacities:
+            if args.names:
+                body,contract=adapt(name,src,a,legacy,b,body,True)
+                body,variant=review_names.rewrite(body,contract)
+                if variant=='original':
+                    row.extend(['no-rule']*2)
+                    continue
+            elif args.capacities:
                 body,variant=review_capacities.rewrite(module,body,caps)
                 if variant=='original':
                     row.extend(['no-rule']*2)

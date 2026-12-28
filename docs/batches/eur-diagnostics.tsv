@@ -132,10 +132,8 @@ overlay002	0x0221bfb0	Ov002_ResolveChosenOne	23	combined-count+count-format+filt
 overlay002	0x02234bc0	Ov002_ResolveClayCharge	3	trigger-pointer	unused	unused
 overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
 overlay002	0x022335d8	Ov002_ResolveConscription	17	eur-arena	type	type
-overlay002	0x0222483c	Ov002_ResolveDarkCoffin	17	eur-arena	identifier	identifier
 overlay002	0x02237254	Ov002_ResolveDestinyHeroDreadmaster	3	trigger-pointer	identifier	identifier
 overlay002	0x022215e8	Ov002_ResolveDramaticRescue	16	filter-id	member	member
-overlay002	0x0221a858	Ov002_ResolveEarthshaker	3	trigger-pointer	prototype	prototype
 overlay002	0x02238bfc	Ov002_ResolveElementalHeroAquaNeos	17	eur-arena	pointer-width	pointer-width
 overlay002	0x022307c8	Ov002_ResolveFuhRinKaZan	23	combined-pointer+trigger-pointer+slot-forwarder	identifier	identifier
 overlay002	0x022203e4	Ov002_ResolveGilasaurus	1	original	pointer-width	pointer-width
@@ -143,9 +141,6 @@ overlay002	0x0222df4c	Ov002_ResolveHumanWaveTactics	1	original	pointer-width	poi
 overlay002	0x0223d9dc	Ov002_ResolveInstantFusion	1	original	identifier	identifier
 overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
 overlay002	0x02218aa0	Ov002_ResolveMajorRiot	17	eur-arena	pointer-width	pointer-width
-overlay002	0x02224404	Ov002_ResolveOrdealOfATraveler	3	trigger-pointer	prototype	prototype
-overlay002	0x02217b50	Ov002_ResolvePainfulChoice	1	original	prototype	prototype
-overlay002	0x02225814	Ov002_ResolveReasoning	1	original	prototype	prototype
 overlay002	0x0221c6e8	Ov002_ResolveReturnOfTheDoomed	17	eur-arena	storage	storage
 overlay002	0x02226e8c	Ov002_ResolveRouletteBarrel	23	combined-pointer+trigger-pointer+slot-forwarder	identifier	identifier
 overlay002	0x022301a8	Ov002_ResolveSerialSpell	1	original	prototype	prototype
@@ -544,7 +539,6 @@ overlay002	0x02269758	func_ov002_02269758	1	original	member	member
 overlay002	0x02269874	func_ov002_02269874	1	original	member	member
 overlay002	0x022699a4	func_ov002_022699a4	1	original	member	member
 overlay002	0x02269ba0	func_ov002_02269ba0	17	eur-arena	identifier	identifier
-overlay002	0x0226a284	func_ov002_0226a284	1	original	prototype	prototype
 overlay002	0x0226a488	func_ov002_0226a488	2	unused	target-or-count	site-or-order
 overlay002	0x0226a928	func_ov002_0226a928	1	original	identifier	identifier
 overlay002	0x0226b400	func_ov002_0226b400	16	filter-id	sign	pointer-width
