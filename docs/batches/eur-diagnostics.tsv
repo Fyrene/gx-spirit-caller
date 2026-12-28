@@ -211,10 +211,7 @@ overlay006	0x021c3c78	Ov006_UpdateRecipeCards	1	original	other-error	site-or-ord
 overlay008	0x021af71c	Ov008_DealCards	1	original	flow	site-or-order
 overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
 overlay008	0x021ac5d0	Ov008_DrawNewSign	1	original	other-error	target-or-count
-overlay008	0x021b2064	Ov008_InitInfo	20	script-root	target-or-count	target-or-count
 overlay008	0x021ab3ac	Ov008_LoadSprites	1	original	target-or-count	target-or-count
-overlay008	0x021b22e4	Ov008_ShowCardInfo	20	script-root+script-path	target-or-count	target-or-count
-overlay008	0x021b18a4	Ov008_ShowPackInfo	20	script-root+script-path	target-or-count	target-or-count
 overlay008	0x021aeeac	Ov008_StartOpeningScript	20	script-root	identifier	identifier
 overlay008	0x021aaab4	Ov008_UpdatePackShop	1	original	target-or-count	target-or-count
 overlay009	0x021acff8	Ov009_CheckPassword	1	original	identifier	identifier
@@ -315,7 +312,6 @@ overlay020	0x021ab4a0	Ov020_DrawResultNumber	1	original	identifier	identifier
 overlay020	0x021aad10	Ov020_DrawTitle	1	original	member	member
 overlay021	0x021ab150	Ov021_DealCards	20	script-root	pointer-width	pointer-width
 overlay021	0x021aa848	Ov021_DrawScripts	1	original	target-or-count	target-or-count
-overlay021	0x021aaadc	Ov021_OpenStaffRoll	20	script-root	target-or-count	target-or-count
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
 overlay022	0x021aa6e0	Ov022_AddCellSprites	1	original	identifier	identifier
 overlay022	0x021aadf0	Ov022_AnimateGameOver	25	owner-alias-overlay022	prototype	prototype

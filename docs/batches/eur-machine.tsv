@@ -492,13 +492,13 @@ overlay008	0x021af71c	Ov008_DealCards	compile/relocations	original
 overlay008	0x021abcdc	Ov008_DrawFrame	compile/compile	original
 overlay008	0x021ac5d0	Ov008_DrawNewSign	compile/relocations	original
 overlay008	0x021ac658	Ov008_DrawOrderedCount	equal/equal	dead-local
-overlay008	0x021b2064	Ov008_InitInfo	relocations/relocations	script-root
+overlay008	0x021b2064	Ov008_InitInfo	equal/equal	started-script-root
 overlay008	0x021aa94c	Ov008_InitPackShop	equal/equal	scene-card+scene-pack
 overlay008	0x021aa6a4	Ov008_LoadPacks	equal/equal	dead-local
 overlay008	0x021ab3ac	Ov008_LoadSprites	relocations/relocations	original
 overlay008	0x021aceac	Ov008_OrderAll	equal/equal	original
-overlay008	0x021b22e4	Ov008_ShowCardInfo	relocations/relocations	script-root+script-path
-overlay008	0x021b18a4	Ov008_ShowPackInfo	relocations/relocations	script-root+script-path
+overlay008	0x021b22e4	Ov008_ShowCardInfo	equal/equal	started-script-root+script-path
+overlay008	0x021b18a4	Ov008_ShowPackInfo	equal/equal	started-script-root+script-path
 overlay008	0x021aeeac	Ov008_StartOpeningScript	compile/compile	original
 overlay008	0x021af4c4	Ov008_TakeCopyRarity	equal/equal	original
 overlay008	0x021aaab4	Ov008_UpdatePackShop	relocations/relocations	original
@@ -676,7 +676,7 @@ overlay021	0x021aa848	Ov021_DrawScripts	relocations/relocations	original
 overlay021	0x021aa5cc	Ov021_InitScreens	equal/equal	scene-port
 overlay021	0x021aadbc	Ov021_InitStaffRollLayer	equal/equal	original
 overlay021	0x021aa514	Ov021_LoadTexts	equal/equal	scene-card
-overlay021	0x021aaadc	Ov021_OpenStaffRoll	relocations/relocations	script-root
+overlay021	0x021aaadc	Ov021_OpenStaffRoll	equal/equal	started-script-root
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	compile/compile	original
 overlay021	0x021aab7c	Ov021_ScrollStaffRoll	equal/equal	original
 overlay022	0x021aa6e0	Ov022_AddCellSprites	compile/compile	original
