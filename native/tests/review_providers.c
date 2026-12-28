@@ -312,6 +312,56 @@ static int cursor_cases(void) {
     CHECK(duel_live_bytes(0)==live);
     return 0;
 }
+/* Independent EUR rows at 022ca3d8 + kind*8 (filename, palette). */
+static int button_cases(void) {
+    static const char *names[]={"_ok","_back","#_yes","#_yes","#_no","#_no","_space",
+        "#_coin0","#_coin1","_result","_ok","_ok_2","_back","_back","_decide",NULL,"_left","_right"};
+    u16 saved[2],ctrl[2]={0x1e90,0x1f80};
+    memcpy(saved,host_io+0x100c,4);
+    memcpy(host_io+0x100c,ctrl,4);
+    u16 *map[2]={G2S_GetBG3ScrPtr(),G2S_GetBG2ScrPtr()};
+    u8 *tiles[2]={G2S_GetBG3CharPtr(),G2S_GetBG2CharPtr()};
+    CHECK(map[0]!=map[1] && tiles[0]!=tiles[1]);
+    int live=duel_live_bytes(0);
+    for(int k=0;k<18;k++){
+        int w=k==6 || k==9?6:4, h=k==6 || k==9 || k==15?4:3;
+        int layer=k>=16, offset=0xa040;
+        u8 expected[2][3074];
+        memset(expected,0x55,sizeof expected);
+        for(int i=0;i<2;i++) memcpy(tiles[i]+offset-1,expected[i],sizeof expected[i]);
+        if(k!=15){
+            char path[32];
+            int n=snprintf(path,sizeof path,"/duel2d/dlg_btn%s.LZ5bg",names[k]);
+            CHECK(n>0 && n<32);
+            u8 *f=File_Load(path,4,0);
+            size_t bytes=w*h*128;
+            CHECK(f && duel_block_length(f)==568+4*w*h+bytes && !memcmp(f+540,"BGDT",4));
+            memcpy(expected[layer]+1,f+568+4*w*h,bytes);
+            Task_Invoke(f);
+        }
+        PcMenuButton b;
+        memset(&b,0x66,sizeof b);
+        func_ov002_0229f088(&b,7,5,k,offset,21);
+        PcMenuButton ref={.f0=1,.kind=k,.x=7,.y=5,.offset=offset,.value=21};
+        CHECK(sizeof b==32 && !memcmp(&b,&ref,sizeof b));
+        for(int i=0;i<2;i++) CHECK(!memcmp(tiles[i]+offset-1,expected[i],sizeof expected[i]));
+        for(int state=0;state<8;state++)for(int frame=0;frame<2;frame++){
+            b.state=state;
+            b.f4=frame;
+            u16 cells[2][1024];
+            memset(cells,0x55,sizeof cells);
+            for(int i=0;i<2;i++) memcpy(map[i],cells[i],2048);
+            int first=(k==9?5:3)*4096+offset/64+w*h*(state?!(state&4):frame);
+            if(k!=15) for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+                cells[layer][(5+y)*32+7+x]=first+y*w+x;
+            func_ov002_0229f41c(&b);
+            for(int i=0;i<2;i++) CHECK(!memcmp(map[i],cells[i],2048));
+        }
+    }
+    memcpy(host_io+0x100c,saved,4);
+    CHECK(duel_live_bytes(0)==live);
+    return 0;
+}
 static int labels(void) {
     PcActions s={.selected=-1,.width=77};
     func_ov002_022af1f0(&s);
@@ -594,7 +644,7 @@ int main(int argc,char **argv) {
         }
         CHECK(!prompts(lang) && !effect_questions() && !queued_prompts());
         GameText_Load(lang);
-        CHECK(!labels() && !headings());
+        CHECK(!labels() && !headings() && !button_cases());
         GameText_Free();
         CardData_Free();
         CHECK(duel_live_bytes(0)==baseline);
@@ -602,6 +652,7 @@ int main(int argc,char **argv) {
     CHECK(!cursor_cases() && !close_cases());
     puts("34 cursor states and 100 close cases");
     Text_FreeFonts();
+    puts("90 button records and 1440 two-layer maps");
     puts("30 headings, 30720 tile map cells");
     puts("10240 action masks, 150 action and 20 result labels");
     puts("760 queued prompt routes");

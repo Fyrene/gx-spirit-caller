@@ -260,8 +260,6 @@ overlay002	0x0229d01c	func_ov002_0229d01c	2	parameters+unused	conversion	convers
 overlay002	0x0229d258	func_ov002_0229d258	1	original	identifier	identifier
 overlay002	0x0229d5c0	func_ov002_0229d5c0	12	private-view	sign	identifier
 overlay002	0x0229ec04	func_ov002_0229ec04	2	parameters	member	member
-overlay002	0x0229f088	func_ov002_0229f088	2	parameters	type	identifier
-overlay002	0x0229f41c	func_ov002_0229f41c	1	original	member	member
 overlay002	0x0229f57c	func_ov002_0229f57c	2	parameters	type	identifier
 overlay002	0x0229f9a4	func_ov002_0229f9a4	2	parameters	type	identifier
 overlay002	0x022a0c1c	func_ov002_022a0c1c	2	parameters	conversion	conversion

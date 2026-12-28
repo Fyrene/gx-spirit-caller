@@ -65,3 +65,23 @@ for i,target in ((9,0x021e99a4),(11,0x021eb964),(13,0x021ea390)):
     displacement=((code[i]&0xffffff)^0x800000)-0x800000
     assert start+i*4+8+4*displacement==target
 print("021efd38 EUR header and three preserved filter returns")
+
+# Compare the two columns before host pointer widening. The row with no
+# filename is the phase toggle. Its draw/upload branches are both skipped.
+def string_at(pointer):
+    pos=pointer-base
+    assert 0<=pos<len(data)
+    return data[pos:data.index(0,pos)].decode('ascii')
+
+assert string_at(0x022cbb58)=='/duel2d/dlg_btn%s.LZ5bg'
+buttons=Path("tests/review_providers.c").read_text().split("static int button_cases(void)",1)[1]
+suffixes=re.findall(r'"([^"]+)"|(NULL)',buttons.split("};",1)[0])
+assert len(suffixes)==18
+for i,(suffix,null) in enumerate(suffixes):
+    pointer,palette=struct.unpack_from('<II',data,0x022ca3d8-base+i*8)
+    assert palette==(5 if i==9 else 3)
+    assert (pointer==0)==bool(null)==(i==15)
+    if pointer:
+        assert string_at(pointer)==suffix
+        assert len(string_at(0x022cbb58)%suffix)<32
+print("18 EUR button suffix and palette rows")

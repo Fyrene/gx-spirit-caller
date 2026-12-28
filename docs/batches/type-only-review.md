@@ -2152,3 +2152,20 @@ at byte 68 and the shared focus/busy words at 022d0fe4+16/+28 (decimal).
 focus and five delays around 16. The unfocused cases use the public entry.
 Focused cases observe the callback argument and count without executing
 the focus scene. Both paths verify 022ae9c0 resets all three action slots.
+
+### EUR button table across widened pointers
+
+review_domains.py ms2460 reads all 18 filename and palette rows from the
+private overlay at 022ca3d8. Kind zero uses the first filename, later names
+follow the previous palette in the typed table. The last palette stands
+alone. Only kind 15 has no filename. All formatted paths fit the EUR 32
+bytes. Initializers in menu/open.c and menu/list.c supply constants 0..17
+or labels derived from modes 1,2,7,8 (2..8). Draw consumes these records.
+The guard addresses invalid table indices. This does not certify the
+separate menu option count guard.
+
+ms2459 verified 90 initialized records and the exact localized BGDT payload
+or skipped upload on isolated BG2/BG3 destinations. 1,440 frame combinations
+compared both full tile maps with the EUR width/height, state and palette
+rules, including skipped phase buttons. Linux and Wine passed with balanced
+allocations. No claim about final compositing.
