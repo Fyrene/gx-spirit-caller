@@ -84,6 +84,7 @@ static int registers(void) {
         table();
         memset(ref+0x400,0,16);
         word(0x504,0); half(0x60,16); word(0x600,0x80000000); word(16,0);
+        word(0x440,2); word(0x454,0); ref[0x601]&=0x40;
         memset(ref+0x350,0,14); half(0x354,32767); ref[8]&=252;
         word(0x4a4,0x1f0080); word(0x4a8,0); word(0x4ac,0);
         CHECK(*camera_status_port()==0x80000000 && !memcmp(ref,host_io,sizeof ref));
@@ -107,7 +108,8 @@ static int stacks(void) {
         for (int i=0;i<16;i++)
             CHECK(camera_texture()[i]==(i%4==3?(i==15?4096:0):a[i-i/4]));
         memset(host_io+0x4a4,0xab,12);
-        host_io[0x601]=0xbf;
+        host_io[0x601]=0x80 | (pj<<5) | pv;
+        *camera_status_port()=0x80000000u | ((unsigned)host_io[0x601]<<8);
         host_io[0x61]=0xff;
         if (!op) G3X_InitMtxStack();
         else if (op==1) func_0208e700();
@@ -115,7 +117,10 @@ static int stacks(void) {
         CHECK(!memcmp(camera_projection(),op?a:i44,64) && !memcmp(camera_texture(),i44,64));
         CHECK(!memcmp(camera_view(),i43,48) && !memcmp(camera_vectors(),i43,36));
         CHECK(host_io[0x61]==(op==2?0xcf:0xff));
-        if (op) CHECK(host_io[0x440]==2 && host_io[0x601]==0);
+        CHECK(host_io[0x440]==2 && host_io[0x601]==0);
+        CHECK(*camera_status_port()==0x80000000);
+        G3_LoadMtx43(b);
+        CHECK(!memcmp(camera_view(),b,48) && !memcmp(camera_vectors(),b,36));
         if (op==2) CHECK(!memcmp(host_io+0x4a4,(int[]){0x1f0080,0,0},12));
     }
     return 0;
@@ -137,6 +142,6 @@ int main(void) {
         func_0208b0f0(&m,x,y);
         CHECK(!memcmp(&m,(int[]){x,0,0,y},16));
     }
-    puts("GX OK 65536 register patterns, 192 resets, 576 loads, 20 aliases, 131072 Thumb matrices");
+    puts("GX OK 65536 register patterns, 192 resets, 768 loads, 20 aliases, 131072 Thumb matrices");
     return 0;
 }

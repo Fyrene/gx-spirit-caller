@@ -16,10 +16,6 @@ void G3_LoadMtx43(const void *matrix) {
 }
 void func_0208e700(void) {
     camera_reset_stacks(0);
-    uint32_t mode = 2;
-    memcpy(host_io + 0x440, &mode, 4);
-    memset(host_io + 0x454, 0, 4);
-    host_io[0x601] &= ~0xbfu;
 }
 void func_0208e890(void) {
     if (*camera_status_port() & 0x08004000u)

@@ -118,4 +118,13 @@ void camera_reset_stacks(int reset_projection) {
     if (view_depth) camera_restore_view(0);
     view_depth=0;
     camera_load(2,identity,12);
+    /* Both EUR resets finish in position/vector mode. G3_LoadMtx43
+     * reads the command register, while matrix arithmetic uses active_mode.
+     * Publish both and clear stack levels and the sticky stack error. */
+    extern unsigned char host_io[8192];
+    const unsigned mode=2;
+    memcpy(host_io+0x440,&mode,sizeof mode);
+    memset(host_io+0x454,0,4);
+    host_io[0x601]&=~0xbfu;
+    status&=~0xbf00u;
 }
