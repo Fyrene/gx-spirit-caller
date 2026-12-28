@@ -6022,3 +6022,26 @@ and 9 with the hand boundary. The 25608 contexts complement the
 Win64/Wine and the instrumented Linux fixture agree. This verdict
 covers dispatch and argument binding. It gives no credit to filter
 bodies, held cases, insertion overflow or peer handling.
+
+### Deck departure replies through a second counter (021e105c open)
+
+Check the eleven producer IDs against CARD_IntID and CARD_Prop in
+review_departure_bits.py. Only 106d, 1653, 12a2, 1309, 13e3 and 19fe
+are in the EUR catalog. Check the mode-zero rows for 1849 and 12ff.
+Execute the deck command and promote a single record, then resume at
+the response boundary. Replicate each of the 65536 high halfwords
+in the reaction and both copies of the event before offering 1849.
+
+The five effect monsters pass. 1309 fails the monster check. Exercise
+the actual field predicate, insertion, flip, one-card cost request,
+hand movement and optional 12ff response. Observe display requests,
+provide the hand answer and resume the move after its display step.
+Resolve the top card directly with the life cost still queued in the
+counter case. Check the negation bits and the subsequent 021fd928
+refusal. Every secondary record inherits the complete word through
+021e3354. Compare the screen calls, command queue, duel and events
+after checking and normalizing the individual copies.
+
+Linux, Win64/Wine and the instrumented Linux fixture agree for 1310720
+accepted cases and 131072 refusals. Other replies and mixed reaction
+queues remain outside this check. Keep the producer pending.

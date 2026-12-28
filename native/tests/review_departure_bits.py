@@ -59,3 +59,21 @@ for card_id,handler in zip(ids,resolve,strict=True):
         (handler,starts.get(card_id,0),0x223f684 if card_id==0x13e3 else 0)]
     assert [r[2:4] for r in rows if r[0]==card_id]==[(0x021e8a18 if card_id==0x13e3 else 0,0)]
 pair(src.replace('/* PROMPTS */',msg+port),[],str(Path(sys.argv[1]).resolve()))
+
+# Check which producers exist in the EUR deck domain and the two
+# responding trap rows (resolve, fit, activate, start, choose).
+from prepare import read_file
+image=Path(sys.argv[1]).read_bytes()
+indices=struct.unpack('<3040H',read_file(image,'bin/CARD_IntID.bin'))
+present=[key for key in ids if indices[key-4000]]
+assert present==[0x106d,0x1653,0x12a2,0x1309,0x13e3,0x19fe]
+prop={a&8191 for a,_ in struct.iter_unpack('<II',read_file(image,'bin/CARD_Prop.bin'))}
+assert prop.intersection(ids)==set(present) and {0x1849,0x12ff}<=prop
+traps=[struct.unpack_from('<6I',data,0x22c357c+24*i-base) for i in range(812)]
+assert [r for r in traps if r[0] in (0x1849,0x12ff)]==[
+    (0x12ff,0x22101c4,0,0x2200908,0x21f49d0,0),
+    (0x1849,0x22304d4,0,0x2209940,0x21f4a00,0)]
+units=['links/activate_reaction','card_action','resolve/func_ov002_022304d4',
+       'resolve/func_ov002_022101c4','request/func_ov002_0226b400']
+src=Path(__file__).with_name('review_deck_replies.inc').read_text()
+pair(src.replace('/* CATALOG */',','.join(map(str,present))),[],str(Path(sys.argv[1]).resolve()))
