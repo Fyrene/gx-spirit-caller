@@ -2914,3 +2914,9 @@ Four differing object pairs required separate control-flow review. Run tests/rev
 * 02267644: the loop reads the current unsigned scanIndex on entry and after each increment. The same twelve IDs, same first active hit and same index increment before either loop exit. Tested indices 0..7, 295 accepted triggers. All four scans had 2080 inputs each.
 
 Regression at 5fa5e7ff2: fresh archive built 5399 Win64 objects with empty caches in 87.379 seconds. No Python. Cold and warm PE identical at fixed epoch. Wine --play 1692 frames, four scenes, same trace and backup (audio disabled). Unchanged prior RGB555 output on both platforms. DS pairs 1193/1195 and 6188/8057, combat states 1850/1880, first mismatch 6972. Physical Windows untested.
+
+### Union pair ABI
+
+The earlier overlay inventory also showed mixed return declarations for 021b39c4. Five of eight canonical consumers declared int. All eight now include slot_pair.h. The two pair providers have ten distinct importing units and eleven calls in ARM. The ROM checks verify three shift pairs and five literal comparisons for Union plus zero extension on success and a 65535 literal on failure. The archive import list matches the header dependency set on each platform.
+
+The C harness exercises both sides, five field positions, node kinds 9..12, absent chains, a non-Union card and inactive/active Union 5552 at the last node. Check both lookup modes. In callers 02205d70, 021e7918 and 021e8fcc, Linux failed 120 of 160 each before this change and zero afterwards. Wine stayed at zero. No edits to game rules or DS sources. The remaining consumers are covered by interface checks, not individual behavioural tests. These issues lie outside the 1627 residual ledger.

@@ -1,3 +1,4 @@
+#include "slot_pair.h"
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
@@ -13,7 +14,6 @@ extern int Card_IsSpirit(int unused0);
 extern int Ov002_GetSlotCardId(int player, int idx);
 extern int func_ov002_021b30ac(int arg0,int arg1,int arg2);
 extern int Ov002_CanOpposingCardDestroySlot(int a,int b,int c,int d,int e);
-extern int func_ov002_021b39c4(int a,int b,int c);
 extern int Ov002_SlotHasEffect(int arg0,int arg1,int arg2);
 extern int func_ov002_021b34f4(int row_sel,int col_idx,int lo_want,int hi_want);
 extern int func_ov002_021b3618(int player,int idx);

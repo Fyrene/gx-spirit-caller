@@ -1,3 +1,4 @@
+#include "slot_pair.h"
 #include "game/ov002_duel.h"
 
 struct node { char pad[8]; u16 arr8[5]; u16 f18; };
@@ -11,7 +12,6 @@ extern struct State data_ov002_022ce288;
 extern u16 Ov002_GetTargetSlot(struct node *, int);
 extern int Ov002_IsTargetStillThere(struct Node *, int, int *);
 extern int func_ov002_0225764c(void *, int, int);
-extern u16 func_ov002_021b39c4(int, int, int);
 extern int func_ov002_021ff3bc(S021ff3bc *, int);
 extern int Ov002_SlotHasEffect(int, int, int);
 extern int Ov002_FindFreeMonsterZone(int);

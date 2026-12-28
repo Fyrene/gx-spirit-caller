@@ -5,4 +5,6 @@
  * sixteen return bits are defined by the host ABI for this provider. */
 unsigned short func_ov002_021b3958(int player, int slot);
 
+unsigned short func_ov002_021b39c4(int player, int slot, int active_only);
+
 #endif

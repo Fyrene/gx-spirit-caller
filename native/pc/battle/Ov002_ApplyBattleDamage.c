@@ -14,7 +14,6 @@ extern Player data_ov002_022cf16c[];
 extern char data_ov002_022cf1ac[];
 extern char data_ov002_022d016c[];
 extern int func_ov002_021b33b0(int,int,int,int);
-extern u16 func_ov002_021b39c4(int,int,int);
 extern int Ov002_SlotHasEffectValue(int,int,int,int);
 extern int Ov002_GetSlotCardId(int,int);
 extern int Ov002_IsCardActiveAt(int,int,int);

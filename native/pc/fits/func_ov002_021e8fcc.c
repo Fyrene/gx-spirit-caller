@@ -1,3 +1,4 @@
+#include "slot_pair.h"
 #include "card_stats.h"
 #include "game/ov002_duel.h"
 
@@ -7,7 +8,6 @@ extern int func_ov002_021c1ef0(Card *, int, int);
 extern int func_ov002_021c1e44(Card *, int, int);
 extern int Ov002_GetSlotType(int player, int slot);
 extern int Ov002_GetSlotDefense(int, int);
-extern int func_ov002_021b39c4(int, int, int);
 extern int Ov002_GetSlotCardId(int, int);
 extern int Card_IsArchfiend(int);
 extern int Ov002_GetSlotAttack(int, int);

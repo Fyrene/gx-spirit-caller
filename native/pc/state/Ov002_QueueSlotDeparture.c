@@ -1,3 +1,4 @@
+#include "slot_pair.h"
 #include "departure.h"
 extern int data_ov002_022ce93c[];
 extern unsigned int Card_GetType(int id);
@@ -5,7 +6,6 @@ extern unsigned int Card_GetIcon(int id);
 extern int Card_IsMonster(int x);
 extern int Card_IsToken(int unused0);
 extern int func_ov002_021b30ac(int, int, int);
-extern u16 func_ov002_021b39c4(int a, int b, int c);
 extern int Ov002_SlotHasEffect(int, int, int);
 extern int Ov002_IsCardActiveAt(int, int, int);
 extern int Ov002_CountActiveCards(int id);
