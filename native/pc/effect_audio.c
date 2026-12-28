@@ -85,8 +85,71 @@ typedef struct {
     unsigned volume;
     double position, gain, pitch;
     int gain_ticks, pitch_ticks, stop;
+    unsigned age;
 } Effect;
-static Effect pool[24];
+/* 0203694c reserves entries 20..27 for kind 4. The resident
+ * one-shot driver handles automatic slots and ungrouped records. */
+enum { EFFECT_COUNT = 16 };
+static Effect pool[EFFECT_COUNT];
+
+static int active_effect(const Effect *e) {
+    return e->adpcm.p && e->voice.state >= 0;
+}
+
+static int effect_slot(const PcSoundRecord *r, unsigned key, int flags) {
+    unsigned limit = flags & 31;
+    if (limit <= 1) limit = (r->limit & 15) + 1;
+    int vacant = -1, same = -1, oldest = -1;
+    unsigned count = 0;
+    for (int i = 0; i < EFFECT_COUNT; ++i) {
+        const Effect *e = &pool[i];
+        if (!active_effect(e)) {
+            vacant = i;
+            continue;
+        }
+        if (oldest < 0 || e->age < pool[oldest].age) oldest = i;
+        if ((uint16_t)e->voice.key != (uint16_t)key || (e->voice.flags & 0x3003))
+            continue;
+        ++count;
+        if (same < 0 || e->age < pool[same].age) same = i;
+    }
+    int pick = count >= limit ? same : vacant >= 0 ? vacant : same >= 0 ? same : oldest;
+    if (pick < 0 || !active_effect(&pool[pick])) return pick;
+    /* 020366b0 compares record priorities, independently of age. */
+    return (r->priority & 127) >= (pool[pick].voice.priority & 127) ? pick : -1;
+}
+
+static void pitch(PcVoice *, int, unsigned);
+
+/* 02036c6c orders both the pool and each ID by insertion. Compact
+ * surviving ranks on reuse so that releases cannot cause wraparound. */
+static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned key, int flags) {
+    int i = effect_slot(r, key, flags);
+    if (i < 0) return NULL;
+    /* 020353cc only counts other pending starts for this key. */
+    unsigned pending = 0;
+    for (int j = 0; j < EFFECT_COUNT; ++j)
+        if (j != i && active_effect(&pool[j]) && pool[j].voice.key == key &&
+            (pool[j].voice.flags & 0x4000))
+            ++pending;
+    if (pending > (r->limit & 15u)) return NULL;
+    unsigned ranks[EFFECT_COUNT] = {0};
+    fresh.age = 1;
+    for (int j = 0; j < EFFECT_COUNT; ++j) {
+        if (j == i || !active_effect(&pool[j])) continue;
+        ++fresh.age;
+        ranks[j] = 1;
+        for (int k = 0; k < EFFECT_COUNT; ++k)
+            if (k != i && active_effect(&pool[k]) && pool[k].age < pool[j].age)
+                ++ranks[j];
+    }
+    for (int j = 0; j < EFFECT_COUNT; ++j) pool[j].age = ranks[j];
+    fresh.voice = (PcVoice){.state=i+4,.key=key,.priority=r->priority,.flags=0x4000,
+                            .gain=127,.move_pitch=pitch,.alias=65535};
+    fresh.gain = 127;
+    pool[i] = fresh;
+    return &pool[i].voice;
+}
 
 /* Accept only a single instrument at its root pitch, full velocity,
  * zero gate, end. More complex sequences need a separate sequencer. */
@@ -165,6 +228,7 @@ static void fade(PcVoice *v, int frames) {
     Effect *e = (Effect *)v;
     e->stop = 1;
     v->gain = 0;
+    if (frames > 0 && e->adpcm.p) v->flags |= 0x400;
     gain(v, frames);
     if (!e->gain_ticks) v->state = -1;
 }
@@ -261,20 +325,11 @@ static PcVoice *load(const PcSoundRecord *r, unsigned key, int slot, int value, 
     Effect fresh = {0};
     if (slot != -1 || value || !resolve(r,&fresh))
         return NULL;
-    for (int i = 0; i < 24; ++i) {
-        if (pool[i].adpcm.p && pool[i].voice.state >= 0)
-            continue;
-        fresh.voice = (PcVoice){.state=i+4,.key=key,.priority=r->priority,.flags=flags,
-                                .gain=127,.move_pitch=pitch,.alias=65535};
-        fresh.gain = 127;
-        pool[i] = fresh;
-        return &pool[i].voice;
-    }
-    return NULL;
+    return install_effect(fresh,r,key,flags);
 }
 static int busy(const PcVoice *except) {
-    for (int i = 0; i < 24; ++i)
-        if (pool[i].adpcm.p && pool[i].voice.state >= 0 && &pool[i].voice != except)
+    for (int i = 0; i < EFFECT_COUNT; ++i)
+        if (active_effect(&pool[i]) && &pool[i].voice != except)
             return 1;
     return 0;
 }
@@ -301,10 +356,15 @@ static size_t mix(int16_t *out, size_t count, int stereo) {
     size_t played = 0;
     for (size_t n = 0; n < count; ++n) {
         int total = 0;
-        for (int i = 0; i < 24; ++i) {
+        for (int i = 0; i < EFFECT_COUNT; ++i) {
             Effect *e = &pool[i];
-            if (!e->adpcm.p || e->voice.state < 0)
+            if (!active_effect(e))
                 continue;
+            if (e->voice.flags & 0x4000) {
+                e->voice.flags &= ~0x4000;
+                if (!e->gain_ticks) e->gain = e->voice.gain;
+                if (!e->pitch_ticks) e->pitch = e->voice.pitch;
+            }
             while (e->cursor <= (size_t)e->position && e->cursor/2 < e->adpcm.n)
                 advance(e);
             if ((size_t)e->position/2 >= e->adpcm.n) {

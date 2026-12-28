@@ -5379,3 +5379,31 @@ all 65536 manager masks for both wrappers, 73728 music requests and
 review_voices.c retains 3670016 status and 10752 pitch comparisons.
 Capture, service, stream and raw read checks pass on both targets.
 Driver allocation and replacement still need independent evidence.
+
+### Automatic kind-3 effect allocation (Sound_PlayEffect still open)
+
+All 156 EUR effect records have priority 64, zero variant and group
+bytes and limits 1..3. The old resident allocator took the first free
+entry in 4..27. Use the last free entry in 4..19, the oldest matching
+entry at the limit and the oldest effect on overflow. Keep request
+bits separate from voice state. Mark starts pending until the first
+mix and apply pending pitch and gain there.
+
+* From native with WINCC, review_voice_slots.py compares the real pool
+  against 0203694c, 020366b0, 020353cc and 02036c6c. Adapt table
+  addresses and field names, trap the unused zero-ID branch. Across
+  100000 synthetic automatic requests with intervening releases and
+  starts, 19980 vacant, 54706 reused, 24634 priority refusals and 680
+  pending refusals agree on Linux and Win64/Wine. Check busy exclusion,
+  deferred pitch and gain, one-frame fade and release. GCC undefined
+  behavior and bounds traps pass too.
+* Link tests/review_effect_requests.c with the direct archive on each
+  target and run from build/solo with the EUR image path. 101 simple
+  records accept, release and reuse slot 19. Filling and overflowing
+  the pool gives 85 expected replacements. No archive samples mixed.
+  Capture, service and raw read suites also pass on both targets.
+
+This covers the resident automatic subset. Repeat delays, explicit
+slots, unsupported sequences, resource exhaustion and deferred music
+remain outside this comparison. The first mix approximates the EUR
+update tick. Neither wrapper is promoted.
