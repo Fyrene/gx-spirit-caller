@@ -1535,3 +1535,8 @@ storage only. No added row in the fixed 1627-function population.
   levels, first offer and exclusion across ring wrap. Both builds passed
   review-bindings too. This covers the filter contracts, leaving the full
   ritual sequence 02247b6c and its final slot transfer open.
+
+### Solo reward storage and amounts
+
+- bonus: review-bonus compiles three EUR bodies alongside the production archive. 021064a8 minus 02104f4c gives save byte 155c. Across 256 patterns each byte takes every value. Both Linux and Wine match 33280 reads and 33024 writes including adjacent save bytes, with the PC limit at 128 retained outside the valid write domain.
+- 1101600 amount comparisons on each target cover levels 0 through 99, three results, four modes, 17 partner IDs, three ranks, card present or absent and nine kinds including default delegation. The first fixture lacked DR01 and divided by zero. Require a loaded table and positive supplier samples. Compare kind 116 at lengths zero and one with the original one-element declaration, then check 24832 prefixes through 96 independently via the EUR bit predicate including continuation rows. Solo only. No claim for payout sequencing, individual default providers or link play.

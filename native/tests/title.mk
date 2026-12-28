@@ -674,3 +674,10 @@ review-rotations: $(OUT)/host/review-rotations $(OUT)/win64/review-rotations.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-rotations.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-rotations
+$(eval $(call review_trace,bonus))
+$(OUT)/host/review-bonus $(OUT)/win64/review-bonus.exe: .EXTRA_PREREQS := ../src/overlay002/func_ov002_022b03f4.c ../src/overlay002/func_ov002_022b0444.c ../src/overlay002/func_ov002_022b18a0.c
+.PHONY: review-bonus
+review-bonus: $(OUT)/host/review-bonus $(OUT)/win64/review-bonus.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-bonus.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-bonus

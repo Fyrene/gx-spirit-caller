@@ -517,11 +517,8 @@ overlay002	0x022af304	func_ov002_022af304	2	parameters	type	identifier
 overlay002	0x022afcf0	func_ov002_022afcf0	1	original	member	member
 overlay002	0x022b005c	func_ov002_022b005c	2	parameters	identifier	identifier
 overlay002	0x022b02d4	func_ov002_022b02d4	2	parameters	member	member
-overlay002	0x022b03f4	func_ov002_022b03f4	1	original	identifier	identifier
-overlay002	0x022b0444	func_ov002_022b0444	2	parameters	identifier	identifier
 overlay002	0x022b1494	func_ov002_022b1494	2	parameters	conversion	conversion
 overlay002	0x022b1570	func_ov002_022b1570	2	parameters	type	identifier
-overlay002	0x022b18a0	func_ov002_022b18a0	17	eur-arena	storage	storage
 overlay002	0x022b2048	func_ov002_022b2048	1	original	type	identifier
 overlay002	0x022b26fc	func_ov002_022b26fc	2	parameters	member	member
 overlay002	0x022b303c	func_ov002_022b303c	2	parameters	storage	storage
