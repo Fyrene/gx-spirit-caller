@@ -2638,3 +2638,22 @@ combinations exercise both sides, 12 slots, 32 bits and all old/new
 boolean pairs. Check neighboring bits and require exactly one command
 on a change and none otherwise. These are storage boundary tests, not
 a claim that 80 cards occur in a normal hand.
+
+### Dependent departures
+
+review_departures.sh ms2523 compared 23936 paired inputs per ABI,
+including all 33 IDs in the original switch, one default, two players,
+11 field slots and 32 mode combinations. The EUR comparison unit
+uses the provider's u16 card-ID declaration and a fallthrough comment.
+The 13-bit source ID fits this parameter. Full duel, battle, event and
+command states agreed. 17892 inputs produced commands, 6140 more than
+one. The initial slot is already leaving, as in the actual caller.
+Include a return link and a second edge through the last node.
+
+The old link view read only the pair and kind nibble at the start of
+each eight-byte record. 021b43a4 only reads those two fields and never
+stores the argument. Its native local input therefore needs neither
+the rest of the node nor the address of the original slot. The next
+link is still read after the predicate, before recursively enqueueing
+the departure. These comparisons use common downstream providers and
+do not assert that every conditional branch fires for each ID.
