@@ -1310,3 +1310,17 @@ storage only. No added row in the fixed 1627-function population.
   rule development and runtime tests. The adapter checks reviewed source
   digests, typed parameters and unique substitutions. A digest only guards
   against changes, it does not demonstrate equivalence by itself.
+
+### Editor text ABI and packed glyphs
+
+- editor-tiles: the EUR text copy spans 13 words. Its last three words
+  are pointers at 40, 44 and 48. The PC assignment preserves these at
+  40, 48 and 56. The one-byte transfer from a stack local at 02094688
+  preserves adjacent bytes for odd and even destinations. The PC store
+  is appropriate in RAM. The overlay 6 call at 021b9df8 leaves r2 intact
+  for OS_SPrintf with %d at 021cbf24, requiring the explicit PC argument.
+- review-editor_glyphs checked all three pointers, 65538 signed decimal
+  strings with trailing canaries and 62464 draws per target. The test
+  decodes all 61 tiles of the five EUR banks independently, at 64 offsets
+  and 16 colours, comparing the entire nonzero destination. This does
+  not check subsequent compositing or deck name entry.

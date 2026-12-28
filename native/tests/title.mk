@@ -637,3 +637,9 @@ review-member_views: $(OUT)/host/review-member_views $(OUT)/win64/review-member_
 	$<
 	$(WINE) $(OUT)/win64/review-member_views.exe
 review-tests: review-member_views
+$(eval $(call review_trace,editor_glyphs))
+.PHONY: review-editor_glyphs
+review-editor_glyphs: $(OUT)/host/review-editor_glyphs $(OUT)/win64/review-editor_glyphs.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-editor_glyphs.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-editor_glyphs
