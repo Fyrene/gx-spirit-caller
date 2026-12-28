@@ -1246,3 +1246,24 @@ storage only. No added row in the fixed 1627-function population.
 
 - bg-blocks: review-backgrounds derives block offsets via independent NitroFS and LZ10 readers, excluding the WiFi folder. Both direct archives matched all 1666 palettes, 747 maps including two four-byte formats and the following tile offsets. Entry size zero on 919 missing blocks. Keep the intentional NULL guard instead of constructing a pointer near zero from a failed lookup. String_Find over all nonempty substrings of the same paths, negative and high-bit patterns, and the original end-of-string result for an empty pattern. String_GetLength and strlen both stop at the first zero on this bounded corpus.
 - review-video checks Layer_GetTiles through 10752 character-base configurations per target against the EUR mode tables, both OBJ stores and invalid selectors. Check 2056 aligned fills on four channels with adjacent sentinels. Synchronous completion is justified for the callback-free asynchronous use from G3X_InitTable, paired with a blocking transfer before reads. No IRQ callbacks, arbitrary DMA sizes or timing equivalence claimed.
+
+### Overlay 2 sprite descriptors (126c7ca6c)
+
+- field-uploads: eight routines share the file group 4, layer 9, tile +0xc,
+  signed palette +0x10 and extended flag 0x10 at +0x14 contract. Reviewed
+  the EUR assignments, init/run/release sequence and both -1 sentinels.
+  The PC passes the native file pointer and retains descriptor defaults.
+  The format at 022cc364 contains no conversion. Button labels and palettes
+  are read independently via EUR 022ca4d0 and 022ca4c8, text from 020b4728.
+- 022a5d28 resets +578/+580, +5b4/+5b8/+5c0 and +5e4/+5e8, preserves bit 15
+  and sets cursor bits 0..14 to side | 22. Piles start at +280 stride 44,
+  hands at +3e0 stride 204. 022a7e00 takes the +5a0 subobject directly,
+  preserving the ten u16 entries and adjacent words. Flag, count maximum,
+  card lookup, duplicate return and clear-bit operations match the source.
+- From native run PYTHONPATH=. python3 -B tests/review_field_uploads.py
+  ROM OUT/field.bin and set GX_FIELD_UPLOADS=field.bin when running both
+  resource-eur binaries in OUT. res2174 passed 10 snapshots of 29 transfers
+  per target including untouched engine and adjacent bytes, English icon,
+  both selection branches, both markers, both side initializations in the
+  existing field suite and 1586 resolver checks. This checks EUR inputs and
+  writes, not DS scanout or every possible marker sequence.

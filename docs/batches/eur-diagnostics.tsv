@@ -534,8 +534,6 @@ overlay002	0x0229cd70	func_ov002_0229cd70	2	parameters	prototype	prototype
 overlay002	0x0229d01c	func_ov002_0229d01c	2	parameters+unused	conversion	conversion
 overlay002	0x0229d258	func_ov002_0229d258	1	original	identifier	identifier
 overlay002	0x0229d5c0	func_ov002_0229d5c0	12	private-view	sign	identifier
-overlay002	0x0229d820	func_ov002_0229d820	1	original	conversion	conversion
-overlay002	0x0229e4e8	func_ov002_0229e4e8	1	original	type	identifier
 overlay002	0x0229ec04	func_ov002_0229ec04	2	parameters	member	member
 overlay002	0x0229f088	func_ov002_0229f088	2	parameters	type	identifier
 overlay002	0x0229f354	func_ov002_0229f354	1	original	other-error	member
@@ -563,13 +561,9 @@ overlay002	0x022a3b84	func_ov002_022a3b84	1	original	pointer-width	pointer-width
 overlay002	0x022a4a30	func_ov002_022a4a30	1	original	member	member
 overlay002	0x022a4ed8	func_ov002_022a4ed8	1	original	member	member
 overlay002	0x022a57b8	func_ov002_022a57b8	1	original	identifier	identifier
-overlay002	0x022a5d28	func_ov002_022a5d28	2	parameters	type	identifier
 overlay002	0x022a74e0	func_ov002_022a74e0	2	parameters	prototype	prototype
-overlay002	0x022a7e00	func_ov002_022a7e00	1	original	type	identifier
 overlay002	0x022a8084	func_ov002_022a8084	2	parameters	type	identifier
 overlay002	0x022a8190	func_ov002_022a8190	2	parameters	type	identifier
-overlay002	0x022a822c	func_ov002_022a822c	2	parameters+unused	conversion	conversion
-overlay002	0x022a8530	func_ov002_022a8530	2	parameters+unused	conversion	other-error
 overlay002	0x022a8668	func_ov002_022a8668	1	original	member	member
 overlay002	0x022a86ec	func_ov002_022a86ec	-	-	outside	outside
 overlay002	0x022a9144	func_ov002_022a9144	2	parameters	prototype	prototype
@@ -587,11 +581,9 @@ overlay002	0x022ac8f0	func_ov002_022ac8f0	2	parameters	type	identifier
 overlay002	0x022ac9ec	func_ov002_022ac9ec	2	parameters	member	member
 overlay002	0x022ad7e4	func_ov002_022ad7e4	-	-	scope	scope
 overlay002	0x022ae2e0	func_ov002_022ae2e0	2	parameters+unused	type	identifier
-overlay002	0x022ae7b4	func_ov002_022ae7b4	2	parameters	type	identifier
 overlay002	0x022af1f0	func_ov002_022af1f0	2	parameters	member	member
 overlay002	0x022af304	func_ov002_022af304	2	parameters	type	identifier
 overlay002	0x022afcf0	func_ov002_022afcf0	1	original	member	member
-overlay002	0x022affe4	func_ov002_022affe4	2	parameters	conversion	conversion
 overlay002	0x022b005c	func_ov002_022b005c	2	parameters	identifier	identifier
 overlay002	0x022b02d4	func_ov002_022b02d4	2	parameters	member	member
 overlay002	0x022b03f4	func_ov002_022b03f4	1	original	identifier	identifier
