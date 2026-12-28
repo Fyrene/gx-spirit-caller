@@ -4227,3 +4227,20 @@ tracks, durations 1..8, inactive frames, a blocking eye move, release
 and final continuation. Compare complete camera, cursor records, layer
 and priority registers, ordered operands, bank calls and clear colour
 over all RGB555 values. No video hardware access.
+
+
+### Background script command boundaries
+
+Run review_bg_steps.py from native with the private solo script pack
+and WINCC. Strict full units and 78,832 paired steps per Linux and
+Win64/Wine target for 02027180. Pin packed data and exercise the 12
+and 30 numeric BG records delimited by EUR labels on all eight layers.
+Use synthetic names and mapped record/path references. Check the two
+aligned 6c000000 commands have 128-byte fills. Compare 70..78, path
+modes 0..2, 6b..6e, offset sentinels, signed positioning, motion waits,
+palette fill, delayed callback, resume and cancellation. Share the
+layer and input providers, observe queue requests, motion and palette
+boundaries. Compare calls, register banks and instance state except
+the C padding between size and offset and after flags in PcBgInput
+(two and four bytes respectively on Win64). No asset loading or
+claim about queue internals.

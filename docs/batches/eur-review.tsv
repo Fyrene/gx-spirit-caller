@@ -978,7 +978,7 @@ func_02026fd8	main	src/main/func_02026fd8.c	native/pc/script_bg.c	other	control	
 func_02027048	main	src/main/func_02026fd8.c	native/pc/script_bg.c	other	possible-mmio	justified	script-pools
 func_020270d0	main	src/main/func_02026fd8.c	native/pc/script_bg.c	other	control	justified	script-pools
 func_02027144	main	src/main/func_02027144.c	native/pc/script_bg.c	other	layout-or-index	justified	script-pools
-func_02027180	main	src/main/func_02027180.c	native/pc/script_providers.c	other	native-adapter	unproven	pending
+func_02027180	main	src/main/func_02027180.c	native/pc/script_providers.c	other	native-adapter	justified	bg-steps
 func_02027738	main	src/main/func_02027738.c	native/pc/bg_draw.c	other	possible-mmio	justified	visual-script
 func_020278dc	main	src/main/func_020278dc.c	native/pc/bg_input.c	other	control	restored	bg-origin
 func_02027ddc	main	src/main/func_02027ddc.c	native/pc/script_bg.c	other	native-adapter	justified	visual-script
