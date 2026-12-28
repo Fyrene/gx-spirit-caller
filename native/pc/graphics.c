@@ -39,20 +39,14 @@ static int load_sprites(BackgroundLoad *b, const u8 *p, size_t size, PcSpriteVie
         if (view)
             *view = (PcSpriteView){p + 32, metadata / p[10], p[8] & 3, p[9] & 15, half(p + 24) & 127};
     }
-    if (b->tileOffset != -1 && bytes) {
+    if (b->tileOffset != -1 && bytes && (b->layer == 4 || b->layer == 9)) {
         size_t limit = b->layer == 4 ? 0x40000 : 0x20000;
         if ((unsigned)b->tileOffset > limit || bytes > limit - b->tileOffset)
             return 0;
-        switch (b->layer) {
-        case 4:
+        if (b->layer == 4)
             GX_LoadOBJ(p + at, b->tileOffset, bytes);
-            break;
-        case 9:
+        else
             GXS_LoadOBJ(p + at, b->tileOffset, bytes);
-            break;
-        default:
-            return 0;
-        }
     }
     return 1;
 }
@@ -64,9 +58,9 @@ static int load_blocks(BackgroundLoad *b, PcSpriteView *view, int queued) {
     size_t n = card_length(file);
     if (view)
         *view = (PcSpriteView){0};
-    if (n < 16 || b->layer >= 10 || half(file + 12) != 16 || !half(file + 14))
+    if (n < 16 || b->layer >= 10 || half(file + 12) < 16 || half(file + 12) > n)
         return 0;
-    size_t at = 16;
+    size_t at = half(file + 12);
     for (unsigned i = 0; i < half(file + 14); i++) {
         if (n - at < 8)
             return 0;
@@ -76,18 +70,16 @@ static int load_blocks(BackgroundLoad *b, PcSpriteView *view, int queued) {
             return 0;
         switch (word(p)) {
         case 0x544c4150:
-            if (at != 16 || (b->paletteOffset != -1 && !upload_palette_only(b)))
+            if (b->paletteOffset != -1 && !upload_palette_block(b, p, size))
                 return 0;
             break;
         case 0x54444742:
-            if (at == 16 || at != 16u + word(file + 20) || size < 28)
+            /* PALT was dispatched separately. Do not copy it a second
+             * time or consume bytes from the next block as tile data. */
+            if (size < 28)
                 return 0;
-            /* GraphicsLoad_LoadBackground checks these destinations independently.
-             * PALT was already transferred even if both BGDT destinations are off. */
-            if (queued) {
-                if (!upload_text_cells(b, NULL, 0, 1))
-                    return 0;
-            } else if ((b->map != -1 || b->tileOffset != -1) && !upload_text_bg(b))
+            if (b->layer % 5 != 4 && (b->map != -1 || b->tileOffset != -1) &&
+                !upload_bg_block(b, p, size, NULL, 0, queued))
                 return 0;
             break;
         case 0x444a424f:

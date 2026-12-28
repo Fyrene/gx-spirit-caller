@@ -1,6 +1,5 @@
 module	address	name	pass	rule	host	win64
 main	0x0201261c	Duel_RunScene	1	original	type	identifier
-main	0x0201e5b8	GraphicsLoad_Run	2	parameters	type	identifier
 main	0x02034810	Link_GetSignalStrength	1	original	prototype	prototype
 main	0x020347b8	Link_IsConnected	1	original	prototype	prototype
 main	0x02034844	Link_IsHost	1	original	prototype	prototype

@@ -2,6 +2,23 @@
  * text-mode cells and tiles in video memory, never in the scrolling cache. */
 #ifdef GX_DIRECT
 #include "pc/bg_banks.h"
+
+/* OBJ palettes display only the first 8 KiB. Nitro adds the complete
+ * slot displacement to the LCDC base of F, G or I during upload.
+ * Keep the upper half of the bank separate from the displayed colors.
+ * Slots 2 and 3 can only reach a neighbor if it is mapped to LCDC. */
+static inline unsigned char *pc_obj_ext_destination(unsigned sub,unsigned slot) {
+    extern unsigned char extended_obj[2][8192],host_main_bg_ext[2][0x8000];
+    extern unsigned char host_sub_bg_ext[0x8000];
+    if (!slot) return extended_obj[sub];
+    if (slot>=4) return NULL;
+    if (sub) return slot==1 ? host_vram+0xa2000 : NULL;
+    int g=(host_io[0x246]&0x87)==0x85;
+    if (!g && (host_io[0x245]&0x87)!=0x85) return NULL;
+    if (slot==1) return host_main_bg_ext[1]+(g?0x6000:0x2000);
+    if (g) return host_io[0x248]==0x80 ? host_sub_bg_ext+(slot-2)*8192 : NULL;
+    return host_io[0x246]==0x80 ? host_main_bg_ext[1]+slot*8192 : NULL;
+}
 #endif
 static unsigned text_banks[2];
 extern u8 host_sub_bg_ext[0x8000];
@@ -18,37 +35,44 @@ static u8 *ext_slot(int s,unsigned slot) {
 
 /* GraphicsLoad_Run dispatches PALT independently of the following block.
  * A BGDT palette can be routed to OBJ and conversely. */
-static int upload_palette_only(const BackgroundLoad *b) {
-    extern u8 extended_obj[2][8192];
-    const u8 *p=b->file;
-    size_t n=host_size(p);
+static int upload_palette_block(const BackgroundLoad *b,const u8 *p,size_t block) {
     unsigned sub=b->layer/5,obj=b->layer%5==4;
-    if (sub>1 || n<28 || half(p+12)!=16 || !half(p+14) ||
-        memcmp(p+16,"PALT",4)) return 0;
-    size_t block=word(p+20);
-    if (block<12 || block>n-16 || word(p+24)>(block-12)/2) return 0;
+    if (sub>1 || block<12) return 0;
     if (b->paletteOffset<0 || b->extendedSlot>=4) return 1;
     unsigned limit=b->useExtendedPalette?8192:512;
-    size_t bytes=b->unk20?(unsigned)b->unk20:word(p+24)*2;
+    if (!b->unk20 && word(p+8)>(block-12)/2) return 0;
+    size_t bytes=b->unk20?(unsigned)b->unk20:word(p+8)*2;
     unsigned offset=b->paletteOffset;
+    if (!bytes) return 1;
     if (bytes>block-12 || offset>limit || bytes>limit-offset) return 0;
     u8 *dst=host_palette+sub*1024+obj*512;
-    if (b->useExtendedPalette)
+    if (b->useExtendedPalette) {
+#ifdef GX_DIRECT
+        dst=obj?pc_obj_ext_destination(sub,b->extendedSlot):ext_slot(sub,b->extendedSlot);
+        if (!dst) return 1; /* outside an enabled LCDC bank */
+#else
+        extern u8 extended_obj[2][8192];
         dst=obj?extended_obj[sub]:ext_slot(sub,b->extendedSlot);
-    memcpy(dst+offset,p+28,bytes);
+#endif
+    }
+    memcpy(dst+offset,p+12,bytes);
     return 1;
 }
 
-static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,int queued) {
+static int upload_palette_only(const BackgroundLoad *b) {
     const u8 *p=b->file;
     size_t n=host_size(p);
+    if (n<28 || half(p+12)!=16 || !half(p+14) || memcmp(p+16,"PALT",4)) return 0;
+    size_t block=word(p+20);
+    return block<=n-16 && upload_palette_block(b,p+16,block);
+}
+
+static int upload_bg_block(const BackgroundLoad *b,const u8 *bg,size_t n,
+                           u16 *output,size_t cells,int queued) {
     unsigned s=b->layer/5,l=b->layer%5;
-    if (s>1 || l>3 || b->map < -1 || (b->map >= 0 && (b->map & 1)) ||
-        n<28 || memcmp(p+16,"PALT",4)) return 0;
-    size_t pos=16u+(size_t)word(p+20);
-    unsigned colors=word(p+24);
-    if (!colors || colors>256 || pos<28+2*colors || pos+28>n || memcmp(p+pos,"BGDT",4)) return 0;
-    const u8 *bg=p+pos,*io=host_io+s*4096;
+    if (s>1 || l>3 || b->map < -1 || (b->map >= 0 && (b->map & 1)) || n<28) return 0;
+    const u8 *io=host_io+s*4096;
+    unsigned entry=bg[10]==4?4:2;
     unsigned ctrl=half(io+8+2*l),width=half(bg+16),height=half(bg+18);
     unsigned stride=bg[8]?64:32,bytes=word(bg+24);
     /* GraphicsLoad_WriteMap selects a source rectangle without cropping
@@ -67,12 +91,12 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
      * a map write interprets them using the layer's current color depth. */
     if (bg[8]>1 || (b->map>=0 && (extended ? (ctrl&0x80) || !bg[8] :
                                  !!(ctrl&BG_256_COLOURS)!=bg[8])) || !width || !height ||
-        width>127 || height>127 || width*height*2!=word(bg+12) ||
+        width>127 || height>127 || width*height*entry!=word(bg+12) ||
         /* A tiles-only sheet need not fit a 32x32 screen. */
         (!queued && b->map>=0 && (b->x+right-left>32*columns || b->y+bottom-top>32*rows)) ||
         b->tileOffset< -1 || (b->tileOffset!=-1 && b->tileOffset%stride) || bytes%stride ||
         b->paletteOffset< -1 || (b->useExtendedPalette && !bg[8])) return 0;
-    size_t start=pos+28+((width*height*2+3)&~3u);
+    size_t start=28+((width*height*entry+3)&~3u);
     size_t limit=s?0x20000:0x80000;
 #ifdef GX_DIRECT
     limit=pc_bg_length(s);
@@ -88,15 +112,11 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
     int split=(b->x<32 && b->x+b->right-b->left>=32) ||
               (b->y<32 && b->y+b->bottom-b->top>=32);
     unsigned first=split && b->map>0?(unsigned)b->map:0;
-    unsigned pal=b->paletteOffset<0?0:b->paletteOffset,base=b->tileOffset/stride;
-    unsigned paletteBytes=b->unk20?(unsigned)b->unk20:colors*2;
-    /* A sign-extended negative slot selects a bank already in VRAM.
-     * Still validate every referenced map index below. */
-    unsigned paletteLimit=b->useExtendedPalette?8192u:512u;
-    if (start>n || bytes>n-start || (b->tileOffset!=-1 && tiles+b->tileOffset+bytes>limit) ||
-        (b->map>=0 && !output && (map+2048*columns*rows>addressSpace || map+first+2048>addressSpace)) ||
-        paletteBytes>pos-28 || (b->paletteOffset>=0 && b->extendedSlot<4 &&
-        (pal>paletteLimit || paletteBytes>paletteLimit-pal))) return 0;
+    unsigned base=(unsigned)b->tileOffset/stride;
+    if (start>n || bytes>n-start ||
+        (b->tileOffset!=-1 && !b->keepTiles && tiles+b->tileOffset+bytes>limit) ||
+        (b->map>=0 && !output && (map+2048*columns*rows>addressSpace || map+first+2048>addressSpace)))
+        return 0;
     u8 *mem=host_vram+s*0x80000;
 #ifdef GX_DIRECT
     mem=pc_bg_base(s);
@@ -118,17 +138,13 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
         /* WriteMap still adds the disabled offsets. The tile division
          * is unsigned and the palette shift is arithmetic. Narrow the
          * sum only once, when writing the complete 16-bit cell. */
-        unsigned bank=pal/(bg[8]?512:32);
-        unsigned bias=base+(b->paletteOffset==-1?0xf000u:bank<<12);
+        unsigned bias=b->paletteOffset==-1?0xf000u:((unsigned)b->paletteOffset/(bg[8]?512:32))<<12;
         for (unsigned y=top;y<bottom;y++) {
             for (unsigned x=left;x<right;x++) {
-                unsigned cell=half(bg+28+2*(y*width+x));
-                if ((b->tileOffset!=-1 && (cell&1023)+base>1023) || (cell>>12)+bank>15) return 0;
-            }
-        }
-        for (unsigned y=top;y<bottom;y++) {
-            for (unsigned x=left;x<right;x++) {
-                u16 cell=half(bg+28+2*(y*width+x))+bias;
+                const u8 *src=bg+28+entry*(y*width+x);
+                unsigned value=entry==4 ? (((base+half(src))&1023)|half(src+2))
+                                        : base+half(src);
+                u16 cell=(u16)(value+bias);
                 unsigned dx=b->x+x-left,dy=b->y+y-top;
                 unsigned block=(dy/32)*columns+dx/32;
                 unsigned dst=(block ? block*1024 : first/2)+(dy%32)*32+dx%32;
@@ -140,21 +156,21 @@ static int upload_text_cells(const BackgroundLoad *b,u16 *output,size_t cells,in
             }
         }
     }
-    if (b->tileOffset!=-1 && !b->keepTiles) memcpy(mem+tiles+b->tileOffset,p+start,bytes);
-    /* The SDK sign-extends the three-bit slot before testing it. */
-    if (b->paletteOffset>=0 && b->extendedSlot<4) {
-        u8 *palette=b->useExtendedPalette?ext_slot(s,b->extendedSlot):host_palette+s*1024;
-        memcpy(palette+pal,p+28,paletteBytes);
-    }
+    if (b->tileOffset!=-1 && !b->keepTiles) memcpy(mem+tiles+b->tileOffset,bg+start,bytes);
     text_banks[s]|=1u<<l;
     return 1;
 }
 
 int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
-    return upload_text_cells(b,output,cells,0);
+    const u8 *p=b->file;
+    size_t n=host_size(p);
+    if (!upload_palette_only(b)) return 0;
+    size_t pos=16u+(size_t)word(p+20);
+    if (n-pos<28 || memcmp(p+pos,"BGDT",4) || word(p+pos+4)>n-pos) return 0;
+    return upload_bg_block(b,p+pos,word(p+pos+4),output,cells,0);
 }
 
-static int upload_text_bg(const BackgroundLoad *b) {
+static inline int upload_text_bg(const BackgroundLoad *b) {
     return upload_text_map(b,NULL,0);
 }
 

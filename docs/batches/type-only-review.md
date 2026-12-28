@@ -5261,3 +5261,45 @@ Win64/Wine agree on 28800 sequences and a peak of two matching copies
 in this single-battle fixture. This does not exclude prior battle events
 in an already active outer group across battle steps. Keep the eight-copy
 guard and the unproven status.
+
+### GraphicsLoad_Run ordered transfers (graphics-blocks)
+
+Walk from headerSize for count blocks, skip unknown tags, and dispatch
+PALT, BGDT and OBJD independently. This removes a second palette write
+in BGDT and bounds tile reads by the current record. The map format at
++10 selects two-byte sums or four-byte tile/attribute pairs. Preserve
+the host sprite view for interior pointers. The cache flush is implicit
+with synchronous native memory. A non-OBJ layer receives the metadata
+but no OBJ tiles.
+
+In the direct adapter, use the actual slot displacement instead of
+overwriting the first 8 KiB. GX_BeginLoadOBJExtPltt selects 06890000
+or 06894000 and GXS_LoadOBJExtPltt uses 068a0000. Retain the upper half
+of F/G/I separately. Only expose neighboring G/H when mapped for LCDC.
+The last two sub slots are beyond I. Tests compare requested offsets
+and native storage effects within the bank model, without claiming
+cycle timing or general DS bus behavior.
+
+From native with strict direct archives and WINCC, run python3 -B
+tests/review_plane_order.py ../../../orig/baserom_eur.nds, review-banks,
+review-backgrounds and tests/review_staged_queue.py. Linux and Win64/Wine
+agree per target.
+
+* EUR dispatcher and child bodies with address-width copy observers
+  versus the direct loader on both engines for all 1666 solo graphics
+  files. Compare palettes, maps and tiles including untouched bytes,
+  and sprite counts. 747 maps including two wide, 916 sprites, three
+  palette-only files. Full-sheet fixed rectangles use 32 or 64 cells
+  per axis as required. No online resources in the fixture.
+* 2560 matching plane outcomes including the 48 previously folded
+  offsets. Check 12288 OBJ destinations with F/G/I, adjacent banks on
+  and off, eight encoded slots and all aligned 32-byte spans. Check
+  simultaneous BG and OBJ palettes on both screens in both orders
+  with a 16-byte count override. Retain 524288 cell comparisons.
+* Keep all 2560 shortened-buffer stops. In 2364 additional prefix
+  probes with reordered and repeated blocks, compare the state at
+  the native guard with the safely backed complete EUR prefix. Never
+  run an out-of-range reference read.
+* 6662 bank checks, 1412 map origins, 2056 fills and 460512 queue
+  calls pass. Also run the plane fixture with GCC undefined behavior
+  and strict bounds traps on Linux. No address sanitizer result.

@@ -143,7 +143,7 @@ GraphicsFile_GetMap	main	src/main/GraphicsFile_GetMap.c	native/map_bgdt.c	other	
 GraphicsFile_GetMapEntrySize	main	src/main/GraphicsFile_GetMapEntrySize.c	native/map_bgdt.c	unproven	control	justified	bg-blocks
 GraphicsFile_GetPalette	main	src/main/GraphicsFile_GetPalette.c	native/pc/deck/page_services.c	other	control	justified	bg-blocks
 GraphicsLoad_Init	main	src/main/GraphicsLoad_Init.c	native/pc/resources.c	unproven	calls	justified	cards
-GraphicsLoad_Run	main	src/main/GraphicsLoad_Run.c	native/pc/graphics.c	other	native-adapter	unproven	pending
+GraphicsLoad_Run	main	src/main/GraphicsLoad_Run.c	native/pc/graphics.c	other	native-adapter	restored	graphics-blocks
 Keys_SetFastRepeat	main	src/main/Keys_SetFastRepeat.c	native/pc/keyboard.c	reviewed	native-adapter	justified	lcd-input
 Keys_Update	main	src/main/Keys_Update.c	native/pc/keyboard.c	other	native-adapter	justified	lcd-input
 Layer_GetMap	main	src/main/Layer_GetMap.c	native/pc/layers.c	reviewed	control	justified	display
