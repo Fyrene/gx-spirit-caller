@@ -48,8 +48,18 @@ void Ov002_CommandShowPrompt(void)
 int func_ov002_021ae4bc(int message,int index)
 {
     char text[256];
-    if ((unsigned)index>=256) abort();
-    int id=data_ov002_022cf16c.records[index].id;
+    if ((unsigned)index >= 512) abort();
+    int id;
+    if (index < 256) {
+        id = data_ov002_022cf16c.records[index].id;
+    } else {
+        /* The EUR halfword load uses 022d0250 + 4*index. The high
+         * half of a nine-bit key addresses the first 128 effect nodes.
+         * Use their own fields, never an out-of-range record pointer. */
+        const Ov002Node *node = &data_ov002_022cf16c.nodes[(index - 256) / 2];
+        id = ((index & 1) ? node->value : node->pair) & 0x1fff;
+        if (id >= 7040) abort(); /* Outside CARD_IntID.bin. */
+    }
     pc_expand_text(text,DialogText_Get(message),"%s",Card_GetName(id));
     pc_show_prompt_text(1,text,index);
     return 1;

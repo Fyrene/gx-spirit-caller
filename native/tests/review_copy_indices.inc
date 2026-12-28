@@ -2,6 +2,8 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stddef.h>
+#include <setjmp.h>
 #include <string.h>
 #include "card.h"
 #include "resources.h"
@@ -13,6 +15,9 @@ extern int func_ov002_021aeb00(char *,int,char **),func_ov002_021aec04(char *);
 extern const char *Puzzle_GetFile(int);
 extern int Ov002_TakeNextCardIndex(int);
 #include "prompt_text.h"
+#include "game/scene2d.h"
+#include "card_storage.h"
+#include "card_readers.h"
 static int heading,selected;
 static char text[256];
 static void observe(int mode,const char *s,int key){
@@ -23,7 +28,54 @@ static const char *card_name(int id){
 }
 #define Card_GetName card_name
 #define DialogText_Get(msg) ((heading=(msg)),"select %s")
+_Static_assert(offsetof(Ov002Duel,records)==0x10e4 && offsetof(Ov002Duel,nodes)==0x14e4 &&
+               sizeof(Ov002Node)==8 && offsetof(Ov002Node,value)==4,"EUR prompt offsets");
+static jmp_buf denied;
+#define abort() longjmp(denied,1)
 /* PROMPTS */
+#undef abort
+static int refuses(int index){
+    if(setjmp(denied))return 1;
+    pc_prompt(0x35,index);
+    return 0;
+}
+#undef Card_GetName
+#undef DialogText_Get
+/* REAL PROMPT */
+static void names(void){
+    DuelCardTables cards={0};
+    pc_bind_card_tables(&cards);
+    const int messages[]={0xe,0x17,0x18,0x1c,0x2f,0x34,0x35,0x72,0xec,
+                          0xfa,0x12b,0x13f,0x142,0x148,0x149};
+    unsigned cases=0;
+    for(int lang=1;lang<=5;lang++){
+        gSave.language=lang;
+        CardData_Load(lang);
+        assert(duel_block_length(cards.indices)==6080);
+        for(unsigned j=0;j<sizeof messages/sizeof *messages;j++){
+            int msg=messages[j];
+            const char *fmt=DialogText_Get(msg);
+            const char *token=strstr(fmt,"%s");
+            for(int id=0;id<7040;id++){
+                int key=(id+31*j)&511;
+                unsigned char *p=(unsigned char *)&D+0x10e4+4*key;
+                p[0]=(u8)id;p[1]=(u8)((id>>8)|0xe0);
+                unsigned row=id<4000?0:cards.indices[id-4000];
+                const char *name=cards.names+cards.name_offsets[2*row];
+                char expected[512];
+                int n=token?snprintf(expected,sizeof expected,"%.*s%s%s",
+                        (int)(token-fmt),fmt,name,token+2):snprintf(expected,sizeof expected,"%s",fmt);
+                assert(n>=0 && n<256);
+                selected=-1;text[0]=0;
+                assert(linked_prompt(msg,key)==1 && selected==key);
+                assert(!strcmp(expected,text));
+                cases++;
+            }
+        }
+        CardData_Free();
+    }
+    printf("localized copy prompts %u across five languages\n",cases);
+}
 /* SETUP */
 static unsigned maxindex,steps;
 static void check_next(int p,int last){
@@ -92,9 +144,31 @@ int main(int argc,char **argv){
     }
     printf("%d setups 45 puzzle pairs peak %d, %u generated copies max %u\n",setups,peak,steps,maxindex);
     assert(maxindex==255);
+    unsigned high=0;
+    memset(&D,0x5a,sizeof D);
     for(unsigned key=256;key<512;key++){
         PcTrigger t;u32 count=0;
         assert(pc_insert_trigger(&t,1,&count,1,0x1339,key,0)==PC_INSERTED);
-        assert(t.index==key); /* Do not dereference this as a record. */
+        assert(t.index==key);
+        /* Model the pinned EUR ldrh with duel bytes, never records[key]. */
+        unsigned char *p=(unsigned char *)&D+0x10e4+4*key;
+        for(unsigned id=0;id<7040;id++){
+            p[0]=(u8)id;
+            p[1]=(u8)((id>>8)|(((key+id)&7)<<5));
+            unsigned raw=p[0]+256u*p[1];
+            char expected[64];
+            snprintf(expected,sizeof expected,"select card%u",raw&8191u);
+            selected=heading=-1;text[0]=0;
+            assert(pc_prompt(0x35,t.index)==1 && selected==(int)key && heading==0x35);
+            assert(!strcmp(text,expected));
+            high++;
+        }
+        p[0]=0x80;p[1]=0x1b;
+        assert(refuses(key));
+        p[0]=p[1]=255;
+        assert(refuses(key));
     }
+    assert(refuses(-1) && refuses(512));
+    printf("high copy prompt words %u, 514 guarded inputs\n",high);
+    names();
 }

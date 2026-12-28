@@ -5438,3 +5438,37 @@ Run from native with WINCC, on Linux and Win64/Wine:
   bounds traps. The linked archive itself uses normal release flags.
 * bash tests/review_departures.sh ../../../orig/baserom_eur.nds still
   passes, including 3072 slot flags and 34560 slot departures.
+
+### Copy prompt halfword and command 49 (prompt-halfword, 021ae4bc)
+
+The EUR instructions at 021ae4c4 use 022d0250 + 4*index, load a
+halfword and keep its low 13 bits. Command 49 receives the original
+index. Preserve the full nine-bit domain. For 256..511 the address
+falls in pair or value of nodes 0..127. Use those typed members and
+check the resulting ID before the 3040-entry external name mapping.
+Keep the ordinary records path. This removes the need to assume that
+all inserted keys came from the initial allocator.
+
+From native with WINCC run tests/review_copy_indices.py with the EUR
+image. Verify the instructions, literal and 22 direct calls against
+overlay 2. Eleven callers extract a nine-bit trigger field and four
+extract a nine-bit selection field. Five use FindCopyByCardId. One
+combines an eight-bit list index and side. The remaining 02241fec
+reads player effect 1415, supplied in both battle destruction branches
+as twice the opposing card index plus side.
+
+Linux and Win64/Wine each retain 1308672 allocator comparisons. For
+each high key, compare all name inputs 0..7039 with the raw EUR byte
+offset and the original key at the text sink, 1802240 matches. Verify
+514 guard stops separately. Never index the original C records array
+past 255. The high keys are synthetic, with no claim that a normal
+deck allocates them. No equivalence claimed for missing name resources
+or malformed keys outside nine bits.
+
+Compare 528000 prompts using loaded EUR name and dialog tables for
+five languages, all 15 formats and all supported IDs. Independent
+first-token substitution matches the emitted bytes and every result
+fits the 256-byte buffer. The instrumented host fixture passes GCC
+undefined behavior and bounds traps. Retain review_dialog_copy.py
+and review_screen_routes.py on both targets, including the 262174
+request comparisons and 258048 screen dispatch pairs.

@@ -1046,7 +1046,7 @@ func_02094a20	main	src/main/func_02094a20.legacy.c	native/pc/save/match.c	review
 func_020a9950	main	src/main/func_020a9950.c	native/pc/janken/state.c	unproven	calls	justified	word-domains
 func_ov002_021aa558	overlay002	src/overlay002/func_ov002_021aa558.c	native/pc/battle/func_ov002_021aa558.c	other	native-adapter	justified	choice-views
 func_ov002_021ab874	overlay002	src/overlay002/func_ov002_021ab874.c	native/pc/battle/func_ov002_021ab874.c	unproven	layout-or-index	justified	battle-queue
-func_ov002_021ae4bc	overlay002	src/overlay002/func_ov002_021ae4bc.c	native/pc/commands/show_prompt.c	other	native-adapter	unproven	pending
+func_ov002_021ae4bc	overlay002	src/overlay002/func_ov002_021ae4bc.c	native/pc/commands/show_prompt.c	other	native-adapter	restored	prompt-halfword
 func_ov002_021ae89c	overlay002	src/overlay002/func_ov002_021ae89c.c	native/pc/func_ov002_021ae89c.c	other	layout-or-index	unproven	pending
 func_ov002_021afb64	overlay002	src/overlay002/func_ov002_021afb64.c	native/pc/card_index.c	unproven	layout-or-index	justified	machine
 func_ov002_021afffc	overlay002	src/overlay002/func_ov002_021afffc.c	native/pc/links/func_ov002_021afffc.c	unproven	layout-or-index	justified	copy-list
