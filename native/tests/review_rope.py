@@ -63,5 +63,17 @@ if len(sys.argv)>1:
         for site in sites:
             ins=word(site)
             assert ins>>24==0xeb and ((site+8+4*ins-target)&0x3ffffff)==0
+    # Grave actions use mode 2, tag 0. The EUR table has no 1aac
+    # handler here, even though the grave action table contains it.
+    for i,card in [(12,0x1aac),(14,0x1b2c)]:
+        row=0x22c819c+16*i
+        assert [word(row+k) for k in range(0,16,4)]==[card,14,0x2259914,0x2259a68]
+    blocked=[word(0x22c819c+16*i) for i in range(27)
+             if word(0x22c819c+16*i) in (0x1aac,0x1b2c)]
+    assert blocked==[0x1aac,0x1b2c]
+    rows=[0x22be1ac+24*i for i in range(0xc1)]
+    ids=[word(row) for row in rows]
+    assert ids==sorted(ids) and 0x1aac not in ids
+    assert word(rows[ids.index(0x1b2c)]+12)==0x220e3c8
     flow=Path(__file__).with_name('review_rope_flow.inc').read_text()
     pair(flow,[],rom=str(Path(sys.argv[1]).resolve()))

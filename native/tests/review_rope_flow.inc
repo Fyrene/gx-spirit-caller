@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "card.h"
+#include "card_list_storage.h"
 #include "card_assets.h"
 #include "records.h"
 #include "list_owner.h"
@@ -60,7 +61,8 @@ static void setup(int p,int owner,int a,int b,int round,int mask){
     Ov002_SaveAttackChoices(&gOv002_AttackSnapshot);
     assert(!Ov002_HaveBattleParticipantsChanged());
 }
-static void battle(int p,int owner,int a,int b,int round,int mask){
+static void reject_copy(int p);
+static void battle(int p,int owner,int a,int b,int round,int mask,int reject){
     setup(p,owner,a,b,round,mask);
     unsigned prior=R.active?R.count:0;
     D.battleStep=7;
@@ -73,6 +75,10 @@ static void battle(int p,int owner,int a,int b,int round,int mask){
             Ov002_CommandCalculateBattleDamage();
             assert(R.running && R.count==(prior==32?32:prior+1));
             assert(R.kind[R.count-1]==13);
+            if(reject){
+                reject_copy(owner);
+                continue;
+            }
             decline();decline();
             assert(!R.count && !R.running);
         }
@@ -94,17 +100,19 @@ static void battle(int p,int owner,int a,int b,int round,int mask){
     }
     Q.count=0;
     for(int k=0;k<6;k++)assert(!phase());
-    assert(D.battleStep==10 && !D.battleStepState && !Q.count && !R.count);
+    assert(D.battleStep==10 && !D.battleStepState && !Q.count);
+    unsigned older=reject && R.active?3*round+1:0;
+    assert(R.count==older);
     for(unsigned i=1;i<=3;i++){
         assert(!phase());
         assert(D.battleStepState==i && D.battleStep==10);
     }
-    assert(R.running && R.count==2 && !E.primary_count && Q.count==2);
+    assert(R.running && R.count==older+2 && !E.primary_count && Q.count==2);
     for(int j=0;j<2;j++){
         int original=(mask&(1<<j))?owner:1-owner;
         unsigned key=2*(2+2*round+j)+original;
         unsigned word=key|((p^j)<<9)|((j?b:a)<<10)|(7u<<15)|((1-(p^j))<<18)|(14u<<19);
-        assert(R.kind[j]==0x16 && R.value[j]==word);
+        assert(R.kind[older+j]==0x16 && R.value[older+j]==word);
         Q.current=Q.entries[j];
         assert(Q.current.number==(((p^j)<<15)|0x32) && Q.current.id==14);
         Q.next=2; /* After the destruction animation. */
@@ -113,8 +121,8 @@ static void battle(int p,int owner,int a,int b,int round,int mask){
     }
     Q.count=0;
     int kept=(mask&1)+(mask>>1);
-    assert(D.players[owner].graveCount==(unsigned)kept*(round+1));
-    assert(Ov002_ListCards(owner,0x14a7,0)==kept);
+    assert(D.players[owner].graveCount==(unsigned)kept*(round+1)+2*reject);
+    assert(Ov002_ListCards(owner,0x14a7,0)==kept*(reject && R.active?round+1:1));
 }
 extern void Ov002_CommandFlipCard(void),Ov002_CommandMoveCopy(void);
 extern void Ov002_CommandAddSlotEffect(void),Ov002_CommandClearSlotFlagOne(void);
@@ -151,7 +159,8 @@ static void finish(int cancel){
         assert(!R.blocked && !R.running && !R.count);
     }
 }
-static void activate(int owner,int hand,int mask){
+extern int func_ov002_021fbf74(int,int,int,void *);
+static void activate(int owner,int hand,int mask,int retained){
     Ov002Player *own=&D.players[owner];
     int key=60+owner;
     own->slots[5].card=(Ov002CardWord){.id=0x14a7,.index=30,.player=owner};
@@ -165,6 +174,7 @@ static void activate(int owner,int hand,int mask){
         decline();
         assert(R.running && R.player==owner);
     }
+    assert(func_ov002_021fbf74(owner,owner,5,NULL));
     R.step=11;
     D.selectedAction=3;
     D.selectedId=0x14a7;D.selectedPlayer=D.selectionPlayer=owner;
@@ -179,8 +189,9 @@ static void activate(int owner,int hand,int mask){
     assert(own->slots[5].active);
     assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
     PcTrigger *t=E.entries+32;
-    assert(t->kind==0x16 && t->side==owner && t->id==0x14a7);
+    assert(t->kind==(retained?13:0x16) && t->side==owner && t->id==0x14a7);
     for(int i=0;i<hand+8 && E.chain_step<4;i++){
+        if(retained && E.chain_step==3 && E.first_result==2)break;
         assert(func_ov002_021e73a4());
         for(unsigned j=0;j<Q.count;j++){
             Q.current=Q.entries[j];
@@ -196,7 +207,16 @@ static void activate(int owner,int hand,int mask){
         }
         Q.count=0;
     }
-    assert(E.chain_step==4 && !own->handCount && R.blocked && R.count==2);
+    assert(!own->handCount && R.blocked);
+    if(retained){
+        assert(E.chain_step==3 && E.first_result==2 && R.count==18);
+        assert(Ov002_ListCards(owner,0x14a7,0)==12);
+        for(int i=0;i<12;i++){
+            assert(data_ov002_022cdc88[i].index==2u+i && data_ov002_022cdc88[i].player==owner);
+        }
+        return; /* No write beyond the eight target slots. */
+    }
+    assert(E.chain_step==4 && R.count==2);
     unsigned n=0;
     for(int j=0;j<2;j++)if(mask&(1<<j)){
         assert(t->target_slots[n]==2*(12+j)+owner);
@@ -268,9 +288,95 @@ static void resume(int p,int a,int b,int z){
     for(unsigned k=0;k<R.count;k++)assert(R.kind[k]!=0x16);
     assert(R.count<=before);
 }
+extern void Ov002_AddPlayerEffect(int,int,int,int);
+static void choose_copy(int p,int i){
+    if(R.player!=p)decline();
+    assert(R.running && R.player==p && !E.primary_count);
+    assert(Ov002_ListCards(p,0xfffe,14)==2);
+    assert(data_ov002_022cdc88[0].index==21 && data_ov002_022cdc88[1].index==20);
+    data_ov002_022cdc78.index=i; /* Resume after the local choice. */
+    R.step=11;
+    D.selectedAction=3;
+    D.selectedArea=14;D.selectedPlayer=D.selectionPlayer=p;
+    D.selectionDone=1;D.actionState=2;
+    PcReactions old=R;
+    assert(func_ov002_021e73a4() && R.step==30);
+    assert(func_ov002_021e73a4() && R.result && !R.running);
+    assert(R.count==old.count && !memcmp(old.kind,R.kind,sizeof R.kind) &&
+           !memcmp(old.value,R.value,sizeof R.value));
+}
+static void reject_copy(int p){
+    choose_copy(p,1);
+    assert(!E.primary_count && !func_ov002_021e73a4());
+}
+static void prepare_pile(int owner,int id,int ban){
+    D.phase=3;
+    D.players[owner].graveCount=2;
+    for(int i=0;i<2;i++){
+        D.players[owner].grave[i]=(Ov002CardWord){.id=id,.index=20+i,.player=owner};
+        D.records[40+2*i+owner].id=id;
+    }
+    if(!ban)return;
+    Ov002_AddPlayerEffect(D.turnPlayer,0x15ff,4,40+owner+2*(ban-1));
+    Q.current=Q.entries[--Q.count];
+    Ov002_CommandAddSlotEffect();
+}
+/* A tag above 5 leaves only these two grave actions in 02259b4c.
+ * The list tests the last copy, then includes every copy of its ID. */
+static void pile_controls(void){
+    for(int p=0;p<2;p++)for(int id=0x1aac;id<=0x1b2c;id+=0x80)
+    for(int hit=0;hit<2;hit++)for(int ban=0;ban<=2;ban++)for(int i=0;i<2;i++){
+        init(0,1-p,1);
+        setup(1-p,p,1,2,0,2);
+        D.players[p].slots[2].card.id=D.records[6+p].id=0x1291;
+        prepare_pile(p,id,ban);
+        R.count=1+hit;
+        R.kind[0]=0x16;
+        R.kind[1]=18;R.value[1]=1;
+        R.player=p;R.running=1;
+        int n=Ov002_ListCards(p,0xfffe,14);
+        if(ban==2 || (id==0x1b2c && !hit)){
+            assert(!n);
+            continue;
+        }
+        assert(n==2);
+        int key=42+p-2*i;
+        choose_copy(p,i);
+        if(ban && i){
+            assert(!E.primary_count && !func_ov002_021e73a4());
+        }else{
+            PcTrigger *t=E.entries;
+            assert(E.primary_count==1 && t->id==id && t->side==p && t->slot==14 && t->index==key);
+            assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
+        }
+    }
+}
+static void pile(void){
+    pile_controls();
+    /* Supply the outer group and the copy restriction. Refill the
+     * board at step 7, leaving the reaction queue untouched. */
+    for(int route=0;route<3;route++)for(int p=0;p<2;p++)
+    for(int owner=0;owner<2;owner++)for(int a=0;a<5;a++)for(int b=0;b<5;b++)
+    for(int outer=0;outer<2;outer++){
+        init(route,p,outer);
+        prepare_pile(owner,0x1aac,1);
+        for(int round=0;round<6;round++){
+            battle(p,owner,a,b,round,3,1);
+            if(round==5 && outer){
+                activate(owner,3,3,1);
+                break;
+            }
+            reject_copy(owner);
+            assert(!phase() && D.battleStep==11);
+            assert(!phase() && D.battleStepState==1);
+        }
+    }
+    puts("Rope pile controls 48, six-battle sequences 600, 300 stops before 12 copies");
+}
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
     static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
+    pile();
     int cases=0;
     /* The fourth caller finishes its request when step 8 advances to 9. */
     for(int p=0;p<2;p++){
@@ -292,7 +398,7 @@ int main(int argc,char **argv){
                 R.kind[i]=0x16;
                 R.value[i]=(14u<<19)|(7u<<15)|(2*i+p);
             }
-            battle(p,p,a,b,0,3);
+            battle(p,p,a,b,0,3,0);
         }
         init(route,p,outer);
         setup(p,p,a,b,0,3);
@@ -326,10 +432,10 @@ int main(int argc,char **argv){
     for(unsigned h=0;h<sizeof hands/sizeof *hands;h++){
         init(route,p,outer);
         for(int round=0;round<6;round++){
-            battle(p,owner,a,b,round,mask);
+            battle(p,owner,a,b,round,mask,0);
             assert(R.active==outer);
             if(round==5){
-                activate(owner,hands[h],mask);
+                activate(owner,hands[h],mask,0);
                 finish(cancel);
                 break;
             }
@@ -346,5 +452,5 @@ int main(int argc,char **argv){
         cases++;
     }
     assert(cases==39600);
-    printf("Rope %d starts after %d battle passes, peak two copies\n",cases,cases*6);
+    printf("Rope %d starts after %d battle passes, ordinary peak two copies\n",cases,cases*6);
 }

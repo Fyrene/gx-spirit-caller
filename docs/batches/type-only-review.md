@@ -5834,3 +5834,31 @@ Linux, Win64/Wine and the instrumented Linux fixture pass 1500 moves
 and 300 destructions. The fixture skips presentation, intervening chain
 offers and post-effect cleanup. This covers both outcomes of the 1f
 producer but leaves the general Rope of Life bound open.
+
+### Rope of Life after rejected grave actions
+
+The implication "finished local choice clears the reactions or starts
+a chain" fails for constructed grave states. With a tag above 5,
+02259b4c keeps 1aac and 1b2c. Verify both EUR table rows at 022c819c.
+For mode 2 tag 0 the 193 sorted EUR entries at 022be1ac have no 1aac
+row. The 1b2c activation uses 0220e3c8 and needs an attack event.
+Test both sides, with and without that event, both choices and a 15ff
+restriction on neither, the earlier or the last copy (48 controls).
+Blocking the last copy removes both from the list. Blocking only the
+earlier one leaves both listed. Selecting the restricted copy through
+02258500 state 2 sets the response result but creates no primary entry.
+The dispatcher goes idle with the previous event words intact.
+
+Use that exit at the damage prompt and again after destruction, keeping
+the real queue between six step 7 starts. Without nesting, step 8 clears
+the earlier events. With an outer group, the six pairs accumulate.
+Check slot activation eligibility, promotion with the initial tag 13,
+three discards and all twelve ordered keys at start substate 2. Stop
+before dispatching the copy loop. Linux, Win64/Wine and the instrumented
+Linux fixture agree on 600 sequences including 300 oversized lists.
+
+The fixture supplies the group, two 1aac copies, the 15ff restriction,
+individual choices and fresh combatants. It does not show these can
+coexist across six attacks in a legal duel. A general bound now needs
+an independent restriction on group lifetime or reachable inputs.
+Keep the guard and pending verdict.
