@@ -1356,3 +1356,23 @@ storage only. No added row in the fixed 1627-function population.
   remain 1193/1195 and 6188/8057. Combat states 1850/1880, first gap
   6972. Register correctness does not demonstrate a visible improvement
   on scenes that already selected the expected mapping.
+
+### Single script objects and Windows release
+
+- single-image: EUR 0202928c preserves header and engine, enables the OBJ
+  plane and sets target layer, flags and signed destinations. The request
+  keeps these fields, pc_upload_request recreates GraphicsLoad_Init
+  defaults at consumption. 02029624 uses the name at the start of the
+  active union and allows 31 characters plus terminator. The callback
+  clears bit 6. tracks2198 passed 128 single-image inputs, 48 queued,
+  128 flag masks and 1536 raw OAM triples per target. Dimensions checked
+  against all 24 words at 020c68f8. Limited to valid names, queue space,
+  frames 0..3, two depths, 12 shapes, both engines, both blends and
+  four priorities. Animated resource reload remains separate.
+- clean2195 at 00d43e821 compiled 5399 objects in 109 seconds from the
+  index with empty caches, no Python. Warm and cold release PE SHA256
+  923a45695be837fea61dbb9f180a6b3e21975a9a9ed5115c6dc65d9a908ae98e.
+  p2196 launched --play through the regular Wine window, 1692 frames,
+  four scenes, exit 0. Output save and trace matched the previous run.
+  No physical Windows test. Local build/solo refreshed after comparison,
+  previous executable retained in the private run directory.

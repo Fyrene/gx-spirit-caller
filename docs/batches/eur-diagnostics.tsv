@@ -320,11 +320,7 @@ main	0x02028238	func_02028238	1	original	member	member
 main	0x0202838c	func_0202838c	1	original	member	member
 main	0x0202884c	func_0202884c	1	original	type	identifier
 main	0x02029204	func_02029204	2	parameters	void-owner	void-owner
-main	0x0202928c	func_0202928c	1	original	type	identifier
 main	0x02029458	func_02029458	1	original	member	member
-main	0x020294c0	func_020294c0	1	original	member	member
-main	0x02029624	func_02029624	1	original	type	identifier
-main	0x020296b8	func_020296b8	2	parameters	void-owner	void-owner
 main	0x020296cc	func_020296cc	1	original	type	identifier
 main	0x020298f8	func_020298f8	1	original	member	member
 main	0x02029d40	func_02029d40	1	original	type	identifier

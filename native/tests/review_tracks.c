@@ -106,6 +106,86 @@ static int check_draws(CellAnimation **slots, unsigned count, void **files, Spri
 #include <nitro/gx.h>
 extern unsigned char host_io[8192],host_obj_tiles[2][0x40000],extended_obj[2][8192],host_palette[2048];
 static unsigned mapping_errors, mapping_cases;
+/* Single image requests share the same two-engine pools as animated cells. */
+static int check_requests(void) {
+    extern int Script_InitShared(int);
+    static const char name[]="1234567890123456789012345678901";
+    unsigned words[4]={1,2,3,4};
+    unsigned enqueued=0;
+    for (unsigned i=0;i<128;i++) {
+        int screen=i&1;
+        unsigned mode=(i>>1)&1, has_name=(i>>2)&1, flags=i>>3;
+        CHECK(Script_InitShared(1));
+        PcScriptSprite o={.screen=screen, .motion.id=4, .blend=1, .busy=1};
+        o.state.pc=words;
+        o.state.stack[3]=words+3;
+        o.state.values[31]=-19;
+        PcObjInput image={.name=has_name ? name : NULL,.mode=mode,.tile=0x3400,
+                          .palette=0x160,.flags=flags,.position.components={-128,19,401}};
+        unsigned prior[2]={0x58412406,0x82136902};
+        for(int e=0;e<2;e++) memcpy(host_io+e*4096,prior+e,4);
+        CHECK(func_0202928c(&o,&image));
+        CHECK(o.screen==screen && o.state.pc==words && o.state.stack[3]==words+3 &&
+              o.state.values[31]==-19 && !o.blend && o.single && o.visible && o.active);
+        CHECK(o.motion.id==-1 && !memcmp(&o.position,&image.position,sizeof o.position));
+        CHECK(le32(host_io+screen*4096)==(prior[screen]|0x1000));
+        CHECK(le32(host_io+(1-screen)*4096)==prior[1-screen]);
+        CHECK(o.target.a==((flags&4)?-1:0x3400) && o.target.b==((flags&8)?-1:0x160));
+        CHECK(o.target.mode==(screen ? 9 : 4) && o.target.flag==mode);
+        const Request *r=duel_pending(0);
+        int pending=has_name && (flags&12)!=12;
+        CHECK(!!r==pending && !duel_pending(1) && o.busy==pending);
+        if (r) {
+            CHECK(r->type==2 && !memcmp(r->name,name,sizeof name) && !r->data);
+            CHECK(r->a==o.target.a && r->b==o.target.b && r->sub==&o.target);
+            CHECK(r->callback==func_020296b8 && r->arg==&o);
+            r->callback(r->arg);
+            CHECK(!o.busy);
+            enqueued++;
+        }
+    }
+    for (int i=0;i<128;i++) {
+        PcScriptSprite o={.active=i&1,.visible=(i>>1)&1,.single=(i>>2)&1,.blend=(i>>3)&1,
+                          .animate=(i>>4)&1,.wait=(i>>5)&1,.busy=(i>>6)&1};
+        PcScriptSprite expected;
+        memcpy(&expected,&o,sizeof o);
+        expected.busy=0;
+        func_020296b8(&o);
+        CHECK(!memcmp(&expected,&o,sizeof o));
+    }
+    CHECK(enqueued==48 && Script_InitShared(1));
+    puts("128 image requests, 48 queued, 128 callback masks");
+    return 0;
+}
+static int check_packing(void) {
+    /* EUR interleaved width/height table at 020c68f8. */
+    const int dim[][2]={{8,8},{16,16},{32,32},{64,64},{16,8},{32,8},
+                        {32,16},{64,32},{8,16},{8,32},{16,32},{32,64}};
+    unsigned checks=0;
+    for (int engine=1;engine<=2;engine++)
+    for (int shape=0;shape<12;shape++)
+    for (int frame=0;frame<4;frame++)
+    for (int bits=0;bits<16;bits++) {
+        int mode=bits&1, blend=(bits>>1)&1, priority=bits>>2;
+        int w=dim[shape][0],h=dim[shape][1],order=shape+frame;
+        PcScriptSprite o={.screen=engine-1,.slot=order,.frame=frame,.blend=blend,.priority=priority,
+                          .image={.size=shape,.mode=mode,.tile=0x200,.palette=mode ? 1536 : 256},
+                          .position.components={-1,4099,0}};
+        SpriteList_Clear(engine);
+        CHECK(func_020294c0(&o));
+        const u8 *pool=data_02103d6c[engine-1], *node=pool+0x400;
+        CHECK(le16(pool+0xa00)==1 && !le16(pool+0xa02+order*2));
+        unsigned y=(256-h/2)&255, x=(-1-w/2)&511;
+        unsigned tile=4+w*h*frame/(mode ? 128 : 256);
+        CHECK(le16(node)==(y|(mode<<13)|(blend<<10)|((shape/4)<<14)));
+        CHECK(le16(node+2)==(x|((shape%4)<<14)));
+        CHECK(le16(node+4)==(tile|(priority<<10)|((mode ? 3 : 8)<<12)));
+        checks++;
+    }
+    printf("%u packed single sprites\n",checks);
+    return 0;
+}
+
 static int check_images(SpriteFiles paths) {
     char image[260], colours[260];
     int stem = (int)strlen(paths.ncer) - 4;
@@ -253,6 +333,8 @@ int main(int argc,char **argv) {
     GX_SetBankForOBJExtPltt(32);
     GX_SetBankForSubOBJExtPltt(256);
     CHECK(!check_palette_modes());
+    CHECK(!check_requests());
+    CHECK(!check_packing());
     CHECK(!check_banks(argv[2]));
     fprintf(stderr,"%u/%u image mapping mismatches\n",mapping_errors,mapping_cases);
     CHECK(mapping_cases==172 && !mapping_errors);
