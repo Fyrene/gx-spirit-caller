@@ -1545,3 +1545,12 @@ storage only. No added row in the fixed 1627-function population.
 
 - mode-bits: review-modes compiles all five EUR controls unchanged in the reference harness. Independent host graphs hold three channels and a sentinel, five animation values, thirteen tile cells including zero heights, and two track formats with 1/3/5 keys and repeated timestamps. Compare complete packed entries for 256 initial patterns, nine modes, three loop selections and 19 values, plus null and absent inputs.
 - Linux and Wine each found 0/0/0/27930/27930 differences in 131328 cases per function. Rewind and seek assigned a whole TrackValue, losing bits 30 and 31. Write only index, previous and tick as in both EUR bodies. Now all five match. No inference that the reserved bits are visible. Both targets also pass review-track_memory, review-tracks and review-rotations, including 19200 track frames and 41390 script draws.
+
+### Six shared duel panel transfers
+
+- panels: review-panels uses the EUR overlay addresses independently of the production DR01 paths. On both Linux and Wine 3762 filter draws match the complete sub BG bank and ordinary palette for rows 0 through 18, one-hot and complementary masks, all and none. Three sheet pairs use distinct strides of 92/36/24. Another 4279 layouts match sub BG and OBJ banks, ordinary and sub BG extended palettes, and the menu including software row padding. Cover ritual, results, negative mode, generic frame heights through 32, all seven-bit phase selections and every in-bounds tab row/count pair. Reference reads raw BGDT and OBJD payloads via the shared file service. This checks uploads and layout, not the final composite. review-providers passes including 1280 menu rows.
+
+### Release after the track fix
+
+- clean2245 at 17f995729 compiled 5399 objects from the index with fresh caches in 112 seconds. No Python in build log. Identical clean and warm release SHA256 6d1c9beadb42c857dbce4988329d7275d4073de3e938fb410068c1d8a94d65fd. Wine --play p2246 traversed four scenes over 1692 frames with unchanged log and disposable save, audio disabled. Windows hardware untested.
+- p2243/2244 reloaded the two private saves on Linux and Wine. Host captures and traces identical to p2226/2227. Independent EUR pairs remain 1193/1195 and 6188/8057. Combat states 1850/1880 with first divergence 6972.

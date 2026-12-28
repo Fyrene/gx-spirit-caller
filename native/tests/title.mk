@@ -691,3 +691,9 @@ review-modes: $(OUT)/host/review-modes $(OUT)/win64/review-modes.exe
 	$<
 	$(WINE) $(OUT)/win64/review-modes.exe
 review-tests: review-modes
+$(eval $(call review_trace,panels))
+.PHONY: review-panels
+review-panels: $(OUT)/host/review-panels $(OUT)/win64/review-panels.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-panels.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-panels

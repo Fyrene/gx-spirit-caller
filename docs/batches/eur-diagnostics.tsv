@@ -469,13 +469,7 @@ overlay002	0x0229f57c	func_ov002_0229f57c	2	parameters	type	identifier
 overlay002	0x0229f788	func_ov002_0229f788	2	parameters	prototype	prototype
 overlay002	0x0229f7e8	func_ov002_0229f7e8	1	original	type	identifier
 overlay002	0x0229f9a4	func_ov002_0229f9a4	2	parameters	type	identifier
-overlay002	0x022a04b0	func_ov002_022a04b0	1	original	type	identifier
-overlay002	0x022a0654	func_ov002_022a0654	2	parameters	type	identifier
-overlay002	0x022a07f4	func_ov002_022a07f4	2	parameters	identifier	identifier
-overlay002	0x022a096c	func_ov002_022a096c	2	parameters	identifier	identifier
-overlay002	0x022a0ac4	func_ov002_022a0ac4	2	parameters	identifier	identifier
 overlay002	0x022a0c1c	func_ov002_022a0c1c	2	parameters	conversion	conversion
-overlay002	0x022a0d10	func_ov002_022a0d10	2	parameters	identifier	identifier
 overlay002	0x022a0e60	func_ov002_022a0e60	2	parameters	conversion	conversion
 overlay002	0x022a10fc	func_ov002_022a10fc	2	parameters	conversion	conversion
 overlay002	0x022a19a8	func_ov002_022a19a8	1	original	prototype	prototype
