@@ -3127,3 +3127,18 @@ Clean 2b740831f release with empty Zig caches took 84.916 s, 5399 objects, no
 Python. Warm and clean SHA256 4232422c11fefb1ddd41028b07daad4f5afc78197244a821d53dfc9dacbaf14f.
 Wine --play matched all 1692 input frames, four scenes and both save copies.
 The previous local binary is retained under smokedraw.yNuxdn.
+
+### Save and enum domains
+
+review_enum_guards.py matched 10/10 objects and rejected all ten mutations.
+Both archives have the same seven importing units for the four bounded APIs.
+The 21-byte player name starts at 02105989, and 02105f3c+874 maps to the 32-bit
+pack mask at save offset 1864 (hex). The list visits 26 packs. Card_GetPack
+is five bits and the other caller excludes zero before subtracting one.
+No out-of-range shift is required. The keyboard switch covers all five kinds
+and preserves the full BG pointer. The shop sign handles every defined state
+after its early return. The activation predicate uses bit zero of the side
+halfword and its five cases cover all registered IDs through both forwarders,
+direct checks and 0222831c. No equivalence claimed for corrupt enum values.
+Both platforms passed review-actions, review-packs (30356 comparisons),
+review-catalog (327680 queries) and review-texts (486 localized fingerprints).

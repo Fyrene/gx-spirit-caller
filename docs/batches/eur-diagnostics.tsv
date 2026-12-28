@@ -12,7 +12,6 @@ main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
 overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
-overlay000	0x021b1e40	Ov000_FillInNames	1	original	conversion	conversion
 overlay000	0x021acaac	Ov000_FreePortrait	1	original	pointer-width	pointer-width
 overlay000	0x021b1200	Ov000_InitScripts	1	original	identifier	identifier
 overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
@@ -31,14 +30,12 @@ overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
 overlay005	0x021ad35c	Ov005_AddKeyboardSprites	34	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
-overlay005	0x021adf3c	Ov005_LoadKeyboardGraphics	1	original	pointer-width	pointer-width
 overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
 overlay005	0x021ab858	Ov005_UpdateTreeList	1	original	conversion	conversion
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
 overlay008	0x021af71c	Ov008_DealCards	1	original	flow	site-or-order
 overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
-overlay008	0x021ac5d0	Ov008_DrawNewSign	1	original	other-error	target-or-count
 overlay008	0x021aeeac	Ov008_StartOpeningScript	20	script-root	identifier	identifier
 overlay009	0x021ad73c	Ov009_FinishPassword	1	original	prototype	prototype
 overlay009	0x021ad32c	Ov009_InitPassword	1	original	conversion	conversion
@@ -75,7 +72,6 @@ main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
-main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member
@@ -114,7 +110,6 @@ overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	13	unused-context	pointer-width	pointer-width
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
 overlay002	0x021fdc08	func_ov002_021fdc08	1	original	conversion	conversion
-overlay002	0x02206780	func_ov002_02206780	2	unused	other-error	target-or-count
 overlay002	0x02206eb0	func_ov002_02206eb0	1	original	sign	equal
 overlay002	0x02216a08	func_ov002_02216a08	3	trigger-pointer	equal	site-or-order
 overlay002	0x02218068	func_ov002_02218068	1	original	member	member
