@@ -22,9 +22,6 @@ overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
-overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
-overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
-overlay005	0x021ab858	Ov005_UpdateTreeList	1	original	conversion	conversion
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
 overlay011	0x021d07b0	Ov011_UpdateMap	1	original	target-or-count	site-or-order

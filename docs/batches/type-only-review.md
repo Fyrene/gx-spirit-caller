@@ -3550,3 +3550,23 @@ Zig/Wine. The observer macro was narrowed to call the real Script_Start.
   to index 80. Opening and closing are observed, with real start flags
   and player state verified. No claim for failed allocation, missing
   scripts, intermediate hardware timing or rendered output.
+
+### Overlay 5 list and dialog family (list-dialog)
+
+Run python3 tests/review_tree_rows.py and tests/review_dialog_window.py
+from native with the EUR image argument and WINCC. Strict full units
+and separate-process comparisons passed Linux GCC and Win64 Zig/Wine.
+
+* DrawTreeList and UpdateTreeList replay 392 draws and 400 updates
+  across four BG layers and six languages of mail. Compare row IDs,
+  areas, cached line numbers, icon state, BG registers, page, tile bytes,
+  scrolling and OAM against raw six-byte cell parts. An initial Win64
+  difference was in stale coordinates of unused icons. Seed the entire
+  icon array before each paired draw and compare even inactive entries.
+  Stop before any EUR backwards ellipsis read outside the text. None
+  occurred. Only valid scroll directions and ordinary list widths tested.
+* OpenDialog matches 216 windows, both appearances, three button modes,
+  three labels and six languages with resident or streamed text. Prove
+  OK fits 32 bytes and contains no percent before using a literal %s
+  for the reference copy. Compare dialog bytes, registers, palette,
+  full VRAM and heap balance. The EUR tile pointer is host-width.
