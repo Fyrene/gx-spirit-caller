@@ -5516,3 +5516,25 @@ and script_data in both direct archives. Results on Linux and Win64/Wine:
 This comparison uses the same EUR script, resource and valid pool domain
 as scene-domain and track-rows. It does not claim matching behavior on
 corrupt archives or a complete visual replay of all scripts.
+
+### Retained list selection (pile-register)
+
+For the sole ffff table entry at 022cb964, the missing switch arm in
+02253390 has a defined machine result. The branch at 022533a8 goes to
+02253418 with r7 unchanged. OpenCardList sets r7 to player at 021af9d8.
+Both clears, ListCards and its binary search preserve it. The other
+dispatch, CountListableCards, sets r7 to player at 022536f4. The loop
+therefore adds no card for side zero and exactly index zero for side one.
+This also covers retained action 1 outside the four piles without assuming
+that all selection producers recompute the action mask. For game areas
+0..15 the sentinel opens with phase area-11 (or fixed deck), below
+the phase 6 threshold for further AI dispatch.
+
+Run tests/review_pile_selection.py from native with the EUR image and
+WINCC. It verifies the relocation sites and ARM path, runs the local
+opening body with screen submission recorded, and compares 724 fresh and
+185344 accumulated cases per target. The original C reference runs only
+for assigned counts. For other areas the ARM model checks all list and
+tag bytes including the last saturated write and the saved count. Values
+16..31 are extra packed-field probes for manual opening and count only.
+Linux, Win64 under Wine and the UBSan host harness agree.

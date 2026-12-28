@@ -24,7 +24,13 @@ void func_ov002_02253390(int player, int unused, int kind) {
     case 13:
         count = *(int *)((char *)data_ov002_022cf17c + (player & 1) * 0x868);
         break;
-    default: abort(); /* outside the EUR dispatch domain */
+    default:
+        /* EUR 022533a8 jumps to the loop with incoming r7 intact.
+         * OpenCardList (through ListCards) and CountListableCards
+         * both keep the player in r7 for the ffff selection. */
+        if ((unsigned)player > 1 || (unsigned)kind > 31) abort();
+        count = player;
+        break;
     }
 
     for (i = 0; i < count; i++) {
