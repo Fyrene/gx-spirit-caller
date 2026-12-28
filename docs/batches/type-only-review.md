@@ -5624,3 +5624,24 @@ UBSan. The 696320 payout frames include 121084 continuation additions.
 The linked setter matches 59904 scratch writes against the original with
 1028 backed words. Another 1024 linked menu closes compare the complete
 save and scratch range after mixed primary and wrapped rows.
+
+### Zone lookup order and primary tail (02259420 open)
+
+Run tests/review_zone_binding.py with WINCC and the EUR image. The
+instructions at 02259628 compute 022ce588 + 24*(depth-1), so depth
+zero selects entry 31 in the shared array. Bind that record. For pile
+queries, absent hand cards and the other player's hand, 02259124 never
+uses the address. Defer the depth check to requests that forward it.
+The ARM hand and signed slot gates at 022596ec and 02259718 also precede
+indirect calls. Skip native filter resolution for rejected positions and
+unsupported modes, including when no owner is installed.
+
+Linux, Win64/Wine and the instrumented Linux harness match 1270408
+zone queries, including depth zero, stale filter tokens and unused
+predecessors. For unused out-of-range depths supply a valid unused
+reference pointer. Check 77 permitted kind/reference mappings against
+symbols, relocated EUR literals and linked native function pointers.
+Exercise both manual initializers on the 30 included slot callbacks.
+3332 linked checks use 02216530 and 02244b08 with borrowed owners,
+hand bounds, occupied slots and a previous choice. No held predicate
+is called. A required predecessor above depth 16 remains unproved.

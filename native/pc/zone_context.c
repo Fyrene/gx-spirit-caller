@@ -17,22 +17,32 @@ int func_ov002_02259420(int player, int area, unsigned index)
 {
     Ov002Duel *duel = &data_ov002_022cf16c;
     ZoneContext context = {.local=data_ov002_022cd73c[1]};
-    if (duel->selectionActive && duel->selectionKind == 5) {
-        int count = data_ov002_022ce288.depth;
-        if (count < 1 || count > 16) {
+    if (!duel->selectionActive)
+        return 0;
+    int kind = duel->selectionKind;
+    int past_hand = area == 11 && index >= duel->players[player & 1].handCount;
+    /* 02259124 never passes the preceding record on a pile query,
+     * a missing hand entry or the other player's hand. */
+    if (kind == 5 && !(area >= 12 && area <= 15) && !past_hand &&
+        (area != 11 || duel->selectionPlayer == player)) {
+        int depth = data_ov002_022ce288.depth;
+        if (depth < 0 || depth > 16) {
             fputs("Invalid response chain depth\n", stderr);
             abort();
         }
-        context.previous = (ReactionCard *)&data_ov002_022ce288.entries[32 + count - 1];
+        /* EUR 022ce588 + (depth - 1) * 24. Depth zero selects the
+         * final primary record in the same contiguous array. */
+        context.previous = (ReactionCard *)&data_ov002_022ce288.entries[31 + depth];
     }
-    if (duel->selectionActive && duel->selectionKind >= 7 && duel->selectionFilter) {
+    if (duel->selectionFilter) {
+        if ((kind == 7 || kind == 9) && !past_hand)
+            context.filter = pc_battle_target_filter(kind, duel->selectionFilter);
 #ifdef GX_DIRECT
-        if (duel->selectionKind == 8 || duel->selectionKind == 10) {
+        if ((kind == 8 || kind == 10) && (int)(area + index) <= 10) {
             context.source = pc_list_owner();
             context.slot_filter = pc_slot_filter(duel->selectionFilter);
-        } else
+        }
 #endif
-            context.filter = pc_battle_target_filter(duel->selectionKind, duel->selectionFilter);
     }
     return pc_zone_actions(player, area, index, &context);
 }

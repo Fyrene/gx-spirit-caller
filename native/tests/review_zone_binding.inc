@@ -45,7 +45,7 @@ int main(void){
         }
         for(int i=0;i<11;i++)duel.players[p].slots[i].card.id=i%3?i+p:0;
     }
-    for(int d=1;d<=16;d++)for(int k=1;k<=10;k++)for(int mask=0;mask<32;mask++){
+    for(int d=0;d<=16;d++)for(int k=1;k<=10;k++)for(int mask=0;mask<32;mask++){
         events.depth=d;expected_owner=&events.entries[31+d];
         PcTrigger *outer=pc_swap_list_owner(expected_owner);
         data_ov002_022cd73c[1]=mask&1;duel.selectionPlayer=mask>>1&1;
@@ -56,6 +56,32 @@ int main(void){
             assert(!memcmp(&x,&y,sizeof x));count++;
         }
         assert(pc_swap_list_owner(outer)==expected_owner);
+    }
+    /* Stale selectors in branches that never call a predicate. No
+     * owner is installed and neither resolver accepts this token. */
+    assert(!current_owner);
+    duel.selectionFilter=999;
+    duel.selectionActive=enabled=1;
+    for(int k=7;k<=12;k++)for(int p=0;p<2;p++)for(int a=0;a<32;a++)for(int i=0;i<32;i++){
+        if((k==7 || k==9) && (a!=11 || i<8))continue;
+        if((k==8 || k==10) && a+i<=10)continue;
+        duel.selectionKind=k;
+        Trace x=run(0,p,a,i),y=run(1,p,a,i);
+        assert(!x.n && !memcmp(&x,&y,sizeof x));count++;
+    }
+    /* 02259124 ignores this argument on the branches below. Compare
+     * with an in-array reference address, never form a bad pointer. */
+    duel.selectionKind=5;
+    for(int p=0;p<2;p++)for(int a=11;a<16;a++)for(int i=0;i<16;i++){
+        duel.selectionPlayer=p^(i&1);
+        if(a==11 && i<8 && duel.selectionPlayer==p)continue;
+        events.depth=1;
+        Trace x=run(0,p,a,i);
+        for(int d=-1;d<=17;d+=18){
+            events.depth=d;
+            Trace y=run(1,p,a,i);
+            assert(!memcmp(&x,&y,sizeof x));count++;
+        }
     }
     printf("zones %d paired\n",count);
 }
