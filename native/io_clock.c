@@ -55,10 +55,11 @@ unsigned func_020931e8(void) { return tick_ready; }
 /* The first word at 021a524c is the capture active flag, not a pointer
  * to the transfer clock. Capture mode zero still owns the channel. */
 int func_02088d7c(void) { return pc_capture_active(); }
+#include "../src/main/func_02037ab8.c"
 #else
 void *func_02088d7c(void) { return &active; }
-#endif
 int func_02037ab8(void *lock) { (void)lock; return 0; }
+#endif
 void func_02091768(int millis) {
     if (!active) return; /* No batch to charge for this wait. */
     elapsed+=((uint64_t)millis*MS>>6)<<6;

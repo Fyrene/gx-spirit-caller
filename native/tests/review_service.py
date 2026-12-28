@@ -26,3 +26,14 @@ eur=eur.replace('*(volatile unsigned short *)0x04000006','line()')
 pc=Path('pc/sector_read.inc').read_text().replace('scanline()', 'line()').replace('func_02091768','OS_Sleep')
 src=Path(__file__).with_suffix('.inc').read_text()
 pair(src.replace('/* SOURCES */',eur+pc),[])
+
+# Exercise the real linked thunk and the resident stream provider
+# independently of the scripted waits in the sector timing fixture.
+main=Path('../src/main')
+depth=(main/'func_0203b830.c').read_text()
+depth=depth[depth.index('typedef struct Sub'):]
+reference=depth+'\nstatic Obj data_0219d388[8];\n'
+for fn in ['func_0203c3dc','func_02037ac4','func_02037a70']:
+    reference+=body(main/(fn+'.c'),fn).replace('func_02037a70','reference_busy')
+unit=Path(__file__).with_name('review_stream_reads.inc').read_text()
+pair(unit.replace('/* REFERENCE */',reference),[])

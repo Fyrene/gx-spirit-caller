@@ -3,6 +3,9 @@
 #include <stdio.h>
 #include <string.h>
 #define card_has_span simulated_span
+/* Pair the original and native thunks against the same wake observer.
+ * review_stream_reads.inc separately exercises the linked provider. */
+#define func_02037a70 observed_delegate
 #include "io_clock.c"
 static int missing, failures, refusals;
 int simulated_span(int pos,int off,int len){
@@ -49,11 +52,8 @@ static void set_capture(int enabled){
                       func_020379f8(3) && func_02088d7c() && func_020379f8(0));
     data_021a524c=enabled?&t:NULL;
 }
-/* For the sector comparison only, present identical busy intervals.
- * The independent availability loop below still uses the real provider. */
-#define func_02037ab8 func_02037a70
 /* SOURCES */
-#undef func_02037ab8
+#undef func_02037a70
 #undef func_02038984
 static int wait_flag,parts;
 static int record_part(int *pos,void *buf,int len,int wait){
@@ -98,7 +98,7 @@ int main(void){
             pointers+=func_02088d7c()!=(eur_func_02088d7c()!=NULL);
         }
     }
-    assert(!flags[0] && !flags[1] && !flags[2] && locks==48 && !pointers);
+    assert(!flags[0] && !flags[1] && !flags[2] && !locks && !pointers);
     for(unsigned i=0;i<65536;i++){
         alarm_ready=i;tick_ready=65535-i;
         memcpy(data_021a66d0,&alarm_ready,2);
@@ -145,5 +145,5 @@ int main(void){
     assert(bad.result==-1 && bad.n==2 && bad.bytes[511] && !bad.bytes[512]);
     printf("service %d equal including %d retries, %d capture failure sequences, "
            "2104 busy sequences, 96 availability triples and 49152 wait decisions equal, 96 capture states equal, "
-           "48 lock differences\n",same,retries,later);
+           "96 delegated lock decisions equal\n",same,retries,later);
 }

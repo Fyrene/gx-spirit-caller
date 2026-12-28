@@ -4,6 +4,8 @@
 #include <string.h>
 #include "card.h"
 #include "effect_audio.h"
+#include "review_impulse_bank.h"
+extern int func_02037ab8(void *);
 extern int func_02088d7c(void);
 #include "nitro/fs.h"
 extern int OS_IsThreadAvailable(void);
@@ -86,6 +88,19 @@ int main(int argc,char **argv){
             assert(!memcmp(expected+i,actual,len) && !actual[len]);
             ready(1); reads++;
         }
+    }
+    for(int wait=0;wait<2;wait++){
+        attach_impulses(32728);
+        PcSoundRecord r={.kind=4};
+        PcSoundDriver driver=pc_effect_driver();
+        int16_t out[2*370];
+        assert(driver.load(&r,0,0x8000,0,0));
+        assert(!func_02037ab8(NULL));
+        assert(pc_audio_stereo(out,370)==370);
+        assert(func_02037ab8(NULL));
+        assert(func_02038984(&pos,actual,sizeof actual,wait)==(int)sizeof actual);
+        assert(!func_02037ab8(NULL) && !memcmp(actual,expected,sizeof actual));
+        pc_effect_detach();
     }
     assert(FS_CloseFile(file));
     printf("read services %d EUR reads across five batch states before, during and after capture\n",reads);

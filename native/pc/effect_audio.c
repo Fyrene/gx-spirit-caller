@@ -175,9 +175,47 @@ typedef struct {
     Effect effect;
     const int8_t *left, *right;
     uint64_t phase;
-    unsigned rate, length;
+    unsigned rate, length, produced;
+    const int8_t *rows[8][2];
 } Stream;
 static Stream streams[4];
+
+/* 0203bdec starts with three rows of lead. 0203b8fc fills an
+ * eight-row ring to at most seven ahead. The resident PCM8 bank
+ * allows each row to borrow its two planes without a sector copy. */
+enum { ROW_SAMPLES = 512 };
+static void stream_fill(Stream *s, unsigned rows) {
+    unsigned consumed = (unsigned)(s->phase / PC_EFFECT_HZ) / ROW_SAMPLES;
+    while (rows-- && s->produced < consumed + 7) {
+        size_t start = (size_t)s->produced * ROW_SAMPLES;
+        if (start >= s->length)
+            break;
+        unsigned slot = s->produced++ & 7;
+        s->rows[slot][0] = s->left + start;
+        s->rows[slot][1] = s->right + start;
+    }
+}
+
+/* 02037ac4 / 0203c3dc / 0203b830. Archive loads complete inline
+ * on the window thread, so there is no outstanding archive job.
+ * Only four of the eight SDK stream slots have native owners.
+ * An exhausted source (flag 2) no longer competes for reads.
+ * Service the wake after sampling pressure, before the next poll. */
+int func_02037a70(void *wake) {
+    int busy = 0;
+    for (unsigned i = 0; i < 4; ++i) {
+        Stream *s = &streams[i];
+        if (!s->length || s->effect.voice.state < 0 ||
+            (size_t)s->produced * ROW_SAMPLES >= s->length)
+            continue;
+        unsigned consumed = (unsigned)(s->phase / PC_EFFECT_HZ) / ROW_SAMPLES;
+        if (s->produced <= consumed + 2)
+            busy = 1;
+        if (wake)
+            stream_fill(s, 1);
+    }
+    return busy;
+}
 
 static PcVoice *load_stream(const PcSoundRecord *r, unsigned key, int slot, int flags) {
     if (slot < 0x8000 || slot > 0x8003)
@@ -202,6 +240,7 @@ static PcVoice *load_stream(const PcSoundRecord *r, unsigned key, int slot, int 
         .left = (const int8_t *)s.p + 104, .right = (const int8_t *)s.p + 104 + length,
         .rate = le16(s.p+28), .length = length
     };
+    stream_fill(stream, 3);
     return &stream->effect.voice;
 }
 
@@ -290,8 +329,11 @@ static size_t mix(int16_t *out, size_t count, int stereo) {
             unsigned index = (unsigned)(s->phase / PC_EFFECT_HZ);
             advance_gain(e);
             double scale = 256.0 * e->gain * e->volume / (127.0 * 127.0);
-            left += (int)(s->left[index] * scale);
-            right += (int)(s->right[index] * scale);
+            unsigned row = index / ROW_SAMPLES, sample = index % ROW_SAMPLES;
+            if (row >= s->produced)
+                stream_fill(s, 4);
+            left += (int)(s->rows[row & 7][0][sample] * scale);
+            right += (int)(s->rows[row & 7][1][sample] * scale);
             s->phase += s->rate;
             if (s->phase >= (uint64_t)s->length * PC_EFFECT_HZ || e->voice.state < 0) {
                 e->voice.state = -1;

@@ -5334,3 +5334,36 @@ using python3 -B and WINCC. Linux and Win64/Wine agree.
   its soundtrack integration.
 * Keep all 33664 sector traces, 7680 image reads and 4290 raw reads.
   The independent 48 busy-provider differences still belong to 02037ab8.
+
+### 02037ab8 delegates the stream wake and busy result (original)
+
+Compile the unmodified EUR thunk in direct io_clock.c. It forwards the
+wake argument and returns the provider result. The legacy non-direct
+clock is outside this review. In the native provider, validated resident
+PCM8 streams borrow 512-sample rows instead of copying the same planes.
+0203bdec initializes the lead to three. 0203b8fc uses an eight-slot ring
+and stops filling at seven. 0203af58 sets the end bit. Service each wake
+after taking the pressure snapshot, so the next poll observes progress.
+There is no background SDAT archive transaction on the window thread.
+
+Strictly rebuild io_clock.c and pc/effect_audio.c. Run review_service.py,
+review_read_services.py with the EUR image, review_capture_state.py and
+review_raw_files.py from native with python3 -B and WINCC. Linux and
+Win64/Wine agree.
+
+* The same observer now sits below the two thunks. Compare 96 delegate
+  results, 33664 sector sequences, 25248 failure sequences and 2104
+  delays. This includes the former 48 differences.
+* Separately call the linked thunk with the actual stream provider.
+  Compare 02037a70, 02037ac4, 0203c3dc and 0203b830 with synchronous
+  archive completion, validated headers and the four native stream
+  owners. Test all combinations of lead 0..7, stopped and exhausted,
+  with and without wake. 15198 busy and 4802 ready. Compare every
+  frame of eight synthetic impulse streams across ring wrap and end.
+  The service probes also pass GCC undefined behavior and bounds traps.
+* Force contention at 32728 Hz and check the next 1536 bytes against
+  the raw image with both wait settings. Retain all 7680 ordinary reads,
+  10352 boundaries, 4290 raw reads and 300 capture transitions.
+
+This validates the thunk and observable polling in the resident driver.
+It does not establish ARM thread scheduling or async archive timing.
