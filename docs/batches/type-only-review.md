@@ -2530,3 +2530,27 @@ bits 22..29 index map to id and 9-bit key owner+2*index. 448 decisions
 exercise zones 4 through 10, both sides, local identity, owners, four
 indices and an active/inactive matching prohibition. Both the return
 and the conditional message 20 agree. No claim for all downstream effects.
+
+### Shared trigger storage and response state
+
+The EUR literal pairs at 021e72a0 and 021e739c both point to 022ce288
+and 022ce588, 32 records apart. The insertion table spans 48 records
+before the counter at +0x480. In the **bulk** promotion, 021e71f0
+compares against 16, branching before the loop increment. The shift at
+021e724c reads after the first copies, including any overwritten rows.
+review-actions ms2514 compared entire work areas for every physical
+count 0..48 on Linux and Wine, with a byte oracle using two sequential
+range operations. This is a storage test, not a claim that every count
+occurs in play.
+
+021e7418 retains the exact dispatch body after naming words at 0x688,
+0x5a0, 0x598 and 0x490 and replacing 022cd318 byte 1 with selection
+byte 25. Check all 256 step values at five counts with no eligible
+trigger, preserving all adjacent bytes. This does not certify callees.
+
+021e72a8 remains OPEN. All 561 count/first-match combinations through
+32 passed, including multiple matches. EUR scans up to the primary
+count at 021e7364 and uses the same secondary base. Above 32 the
+selective copy could overwrite a pending entry. The port stops before
+that operation. The insertion path 021e2e80 also remains open pending
+evidence of real counts and transition behavior. No guard was changed.

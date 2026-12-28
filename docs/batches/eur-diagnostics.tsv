@@ -166,9 +166,7 @@ overlay002	0x021df2c4	func_ov002_021df2c4	1	original	storage	storage
 overlay002	0x021e2e80	func_ov002_021e2e80	17	eur-arena	type	identifier
 overlay002	0x021e3dac	func_ov002_021e3dac	1	original	identifier	identifier
 overlay002	0x021e4ba8	func_ov002_021e4ba8	17	eur-arena	member	member
-overlay002	0x021e71a4	func_ov002_021e71a4	1	original	identifier	identifier
 overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
-overlay002	0x021e7418	func_ov002_021e7418	1	original	storage	storage
 overlay002	0x021f52f0	func_ov002_021f52f0	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	13	unused-context	pointer-width	pointer-width
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
