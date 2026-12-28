@@ -3405,3 +3405,34 @@ and the following tests passed on Linux and Win64/Wine.
   match stepped state and return target with observed step handlers
   and real password resource loading. The initial resource run failed
   outside build/solo. No complete campaign or hardware replay.
+
+### Story menus, radar and scene allocations
+
+Run python3 tests/review_story_menu.py ROM and python3 tests/review_radar_heap.py
+ROM from native with WINCC. Both targets compiled strictly and passed.
+
+* The button origin has nine bits and the extent eight. Each sum
+  fits int and converts to unsigned against the touch coordinate.
+  Moving that conversion to the extent in the EUR observer gave
+  12,813,312 identical button records across circle, rectangle, maximum
+  fields, all touch flags, held/cleared/active and screen edges.
+* The menu size is 0 through 2 for the three EUR layouts at 021b56b4.
+  Its counter never exceeds four. Keeping address arithmetic in uintptr_t
+  in EUR gave matching 16 KiB BG2 windows and story window records in
+  1,152 calls with all heading/choice combinations, both tile offsets
+  and six languages. The temporary line pointer is excluded. An initial
+  font mask lacked the 12-pixel mono font. The fixture uses Academy's 0xc0.
+* Background selection stays open. 46,075 paths agreed including
+  blackBG at 021b68d0 without format directives. Nonblack kind 1
+  fallback can index format 9 or 10 at 021b5764 with too few arguments.
+  Reachability is unresolved. The fixture avoids those calls.
+* The EUR Sprite field truncates mode to two bits. The two radar calls
+  pass 0 and 0x2000 and neither forwards its matrix. Separate players
+  on the EUR radar files matched full OAM, cell and playback fields
+  for 1,312 pairs including all explicit frames and 256 ticks per
+  animation. Both paths use the native emitter.
+* The EUR heap visitor and group predicate were compared with native
+  group release on all 4,096 assignments of six blocks to four groups.
+  Groups 0 through 2 empty even for retained blocks. Group 3 preserves
+  size and contents through a second pass. This checks lifetime at
+  scene end, not allocator address order or concurrent users.

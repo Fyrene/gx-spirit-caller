@@ -8,12 +8,9 @@ main	0x02034844	Link_IsHost	1	original	prototype	prototype
 main	0x020349ec	Link_Receive	2	parameters	prototype	prototype
 main	0x02034888	Link_Send	2	parameters	prototype	prototype
 main	0x02022ee4	LoadQueue_Run	1	original	type	identifier
-main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
 main	0x0209361c	OS_IsAlarmAvailable	1	original	identifier	identifier
 main	0x02091678	OS_IsThreadAvailable	1	original	identifier	identifier
-overlay000	0x021adfc4	Ov000_DrawMenu	1	original	pointer-width	pointer-width
 overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
-overlay000	0x021ac578	Ov000_UpdateButton	1	original	sign	sign
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error
 overlay002	0x021c3754	Ov002_AddToHand	17	eur-arena	void-owner	member
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
@@ -32,7 +29,6 @@ overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifi
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
 overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
 overlay008	0x021aeeac	Ov008_StartOpeningScript	20	script-root	identifier	identifier
-overlay011	0x021cbb64	Ov011_AddRadarSprites	2	unused	site-or-order	site-or-order
 overlay011	0x021d07b0	Ov011_UpdateMap	1	original	target-or-count	site-or-order
 overlay012	0x021cb088	Ov012_ReadInput	1	original	type-or-addend	site-or-order
 overlay012	0x021cb49c	Ov012_UpdateRoom	1	original	member	member
