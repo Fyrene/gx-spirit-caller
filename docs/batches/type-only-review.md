@@ -4615,3 +4615,24 @@ in entry 31, EUR scores that target while the port falls back to the
 other player. This demonstrates propagation of the existing 0228dc90
 difference under the fixture mask, not legality for each real card.
 No external fit table is dispatched.
+
+### Pile list capacity and action 1 (02253390 open)
+
+tests/review_pile_selection.py with the EUR image and WINCC passed on
+Linux and Win64/Wine. Verify all 65536 lookup keys (only ffff selects
+this provider), the last ROM row, the four count literals and the ARM
+default branch. For all 8192 action masks, EUR 022ae744 offers action 1
+iff bit 1 is set. 022591e4 provides it for nonempty eligible piles.
+The solo 021b12bc action-1 branch forwards selectedArea as kind and
+selectedArea minus 11 as phase, with -1 as card. The analogous local
+022465d4 branch also forwards the area. 0226cf50 supplies 13 directly.
+
+668 fresh openings and 171008 paired accumulated calls with prior counts
+0..255 compare both arrays and the restored count. The shared AddToCardList
+saturates the count at 255 while writing slot 255, so accumulation alone
+cannot overrun the 256 entries. The reference local is initialized only
+after restricting the fixture to the four assigned cases. Outside that
+domain 022533a8 jumps to 02253418 and 0225341c consumes incoming r7.
+No invalid original list is executed. Remaining gap: exclude every
+indirect or retained selection with bit 1 outside areas 12..15, including
+callbacks outside the tested pile path. No expansion of filter scope.
