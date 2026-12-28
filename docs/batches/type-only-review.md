@@ -3082,3 +3082,9 @@ at review_list_cells.inc:52. Initialize the module between capacity fixtures.
 All prior assertions retained. Both targets passed tree-test, review-lesson-scene,
 review-oam, review-blank and review-hud. All four replay streams unchanged.
 EUR 1193/1195 and 6188/8057 pairs, combat 1850/1880, first gap 6972.
+
+Release a20778c5a, fixed epoch warm and clean archives match, 5399 Win64
+objects without Python, 85.287 seconds with fresh caches. SHA256
+8c74749069e7142d9959996e3c564966f9e81d16a635f9c98a46db791e29c8be.
+Wine --play, 1692 frames, four scenes, exit 0. Window trace and both
+test saves byte-identical to their pre-reservation references.
