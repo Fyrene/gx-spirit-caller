@@ -6306,3 +6306,37 @@ the observer's missing event declaration and signed ID comparison.
 The slot and deck seeds are correlated. This establishes the tested
 readers' decisions, not a complete account of trigger propagation or
 an invariant on the original stack. Both producers stay pending.
+
+### Fiend Comedian into automatic Knight replies (021e2e80 open)
+
+A local counterexample to the proposed bound starts from a supplied
+mid-duel board. No trigger count or previous link is supplied. Run
+review_knight_depth.py with the EUR image and WINCC. Check the EUR
+activation, start, resolution and AI rows for the relevant effects
+and the 98-record deck limit table. Account for 40 main-deck cards
+on each side and check their individual limits. An exploratory board
+had excess Dandylion copies. The retained test uses one per player.
+
+Each side has a set 151d. The human has seven cards in the grave
+and the AI one. Verify the initial field choice and the AI's reply,
+run the builder, decline the next offer and follow reverse resolution.
+Use seed four, the real two coin requests and command handlers, a
+supplied human call of one, dummy decline text and no screen output.
+Both tosses miss. The AI sends seven cards and the human then sends
+eight. The first seven on each side are three 1309, three 12a2 and
+one 19fe. Check all 14 primary identities, promotion, acceptance and
+depth through step 11. No forced Knight eligibility.
+
+On each turn side, compare the EUR and PC step-11 bodies on that
+state. Two active Knights fill the list. With a second Knight on the
+human field the third call asks for position 17. Check the packed
+arguments and stop before that insertion in both scans. Linux and
+Win64/Wine agree, as does the instrumented Linux fixture. Rerun
+review_trigger_limits.py on both targets, including 238041 matching
+local insertions and 8527 refusals.
+
+This reproduces the excessive request from an initialized board,
+not a replay from a shuffled opening deck. The PC insertion refuses
+at capacity and the wrapper aborts. EUR has no corresponding check.
+Keep the guard and leave insertion unproven. Do not execute a write
+past the list.

@@ -30,3 +30,28 @@ pair(Path(__file__).with_suffix('.inc').read_text().replace('/* STEPS */',steps)
 # Resume after a local answer through the production builder entry.
 units=['links/local','chain_response','links/place_spell','card_action','links/activate_reaction']
 pair(Path(__file__).with_name('review_build_accept.inc').read_text(),[])
+
+# Compare the two step-11 scans after producing real primary records.
+import struct
+sys.path.insert(0,str(Path.cwd()))
+from overlay_data import backwards,overlay
+image=Path(rom).read_bytes()
+off,_,base,n=struct.unpack_from('<4I',image,32)
+arm=image[off:off+n]
+arm=backwards(arm,n+int.from_bytes(arm[-4:],'little'))
+limits=dict(struct.iter_unpack('<HH',arm[0x20be820-base:0x20be820-base+98*4]))
+assert [limits.get(k,3) for k in (0x151d,0x1771,0x1309,0x12a2,0x19fe)]==[3,3,3,3,1]
+base,data=overlay(image,2)
+def row(start,count,key):
+    return [r[1:] for r in struct.iter_unpack('<6I',data[start-base:start-base+24*count])
+            if r[0]==key]
+assert row(0x22c357c,812,0x151d)==[(0x22237f0,0,0x2204a68,0,0)]
+assert row(0x22c08c4,477,0x1771)==[(0x222ceac,0,0x2208394,0x21f923c,0)]
+assert row(0x22be1ac,193,0x19fe)==[(0x221c9a4,0,0,0x21fb138,0)]
+assert [fn for key,fn in struct.iter_unpack('<II',data[0x22c89a0-base:0x22c89a0-base+202*8])
+        if key==0x151d]==[0x2287f2c]
+units=['chain','resolve_chain','trigger_insert','trigger_promote','ai/Card_GetDeckLimit',
+       'state/func_ov002_021b0930','request/func_ov002_0226a504',
+       'resolve/Ov002_ResolveFiendComedian','trial/Ov002_QueueSendDeckTop']
+mill=Path(__file__).with_name('review_knight_mill.inc').read_text()
+pair(mill.replace('/* STEPS */',steps),[])
