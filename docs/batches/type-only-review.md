@@ -2970,3 +2970,25 @@ functions. tests/review_damage.c linked to both game archives checks 110 columns
 20 redirects, 10 saved slots and 6 fallback copies per platform. Initial fixture
 lacked card data and crashed at Card_GetData. Load EUR tables before testing.
 These checks do not cover every effect or prove the whole duel.
+
+### Resource ABI survey at 442543033
+
+228 open, first distinguishing change: 80 flow, 51 guards, 51 providers,
+13 layout, 7 expressions, 13 held, 7 offline exclusions, 4 shared units and
+2 special cases. Categories describe triage and can include previously held
+scene cases. No attempt to clear those cases.
+
+tests/review_resource_abi.py measures 38 functions touching common video,
+resource and script services. Clang identifies 72 direct native references
+across 22 functions. The other 16 need helper or missing-call analysis.
+For example 96 original operand reads move out of the nine entry bodies.
+Both archives have the same 13 operand reader importers. Added those units
+and the actual providers to the tests. 47 type checks on 33 units produced
+identical objects before/after on each ABI. Both compilers rejected an
+integer File_Load return. Seven additional units have no direct reference.
+33.23 seconds alongside a cold build. Zero whole functions closed on
+this evidence. Static type checks do not prove call order or operands.
+
+Fresh archive build 92.709 seconds, empty Zig caches, 5399 objects, no Python.
+Fixed epoch warm/cold PE SHA256 d641fc8ce945e2835c6895e90446da7a4a0546a535c9a27d0ef85bb55bdea122.
+Wine --play 1692 frames, four scenes, identical window trace and test backup.

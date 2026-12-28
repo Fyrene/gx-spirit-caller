@@ -28,7 +28,7 @@ def walk(node):
     for sub in node.get('inner',[]):
         yield from walk(sub)
 
-def accesses(unit,name,flags):
+def function_tree(unit,name,flags):
     cmd=shlex.split(os.environ['WINCC'])+flags+['-fsyntax-only','-Xclang','-ast-dump=json',
           '-Xclang','-ast-dump-filter='+name,str(unit)]
     # The Zig driver expects an output object even for an AST dump. Use the
@@ -45,7 +45,10 @@ def accesses(unit,name,flags):
                 n['kind']=='CompoundStmt' for n in tree.get('inner',[])):
             roots.append(tree)
     assert len(roots)==1
-    return Counter(n['name'] for n in walk(roots[0]) if n.get('kind')=='MemberExpr' and
+    return roots[0]
+
+def accesses(unit,name,flags):
+    return Counter(n['name'] for n in walk(function_tree(unit,name,flags)) if n.get('kind')=='MemberExpr' and
         n['inner'][0]['type']['qualType'] in ('Ov002Duel','Ov002Duel *','const Ov002Duel *'))
 
 def project(name,body):
