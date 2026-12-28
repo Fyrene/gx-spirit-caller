@@ -26,3 +26,7 @@ def phase(path,name):
             +part+'break;} return 0;}\n')
 steps=phase('../src/overlay002/func_ov002_021e3dac.c','original')+phase('pc/chain.c','current')
 pair(Path(__file__).with_suffix('.inc').read_text().replace('/* STEPS */',steps),[])
+
+# Resume after a local answer through the production builder entry.
+units=['links/local','chain_response','links/place_spell','card_action','links/activate_reaction']
+pair(Path(__file__).with_name('review_build_accept.inc').read_text(),[])

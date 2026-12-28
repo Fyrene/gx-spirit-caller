@@ -18,7 +18,7 @@ def pair(source, flags):
             sp.run(cc+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
             sp.run((['wine'] if target=='win64' else [])+[exe],check=True)
 
-units=['chain']
+units=['chain','links/local']
 eur=body('../src/overlay002/func_ov002_021e3dac.c','func_ov002_021e3dac')
 eur=eur.replace('struct Card','PcTrigger').replace('data_ov002_022ce588','cards')
 eur=eur.replace('struct Scan *bits=&data_ov002_022ce58a','PcTrigger *bits=&cards')
@@ -31,5 +31,28 @@ for a,b in [('current','depth'),('count','secondary_count'),('scan','pending'),(
 eur=eur.replace('i<q.secondary_count','i<(int)q.secondary_count').replace('q.depth<q.secondary_count','q.depth<(int)q.secondary_count')
 eur=eur.replace(' case 3:', ' /* fall through */\n case 3:').replace(' case 5:', ' /* fall through */\n case 5:')
 for n in (7,12,14):eur=eur.replace(' case '+str(n)+':',' /* fall through */\n case '+str(n)+':')
+# Compare all switch arms, including the ones that can request more
+# insertions than the separate insertion routine can safely accept.
+def check_builder():
+    local=Path('pc/links/local.c').read_text()
+    for binding in ['.flags = &data_ov002_022cdc68', '.highlight = pc_chain_highlight',
+                    '.dispatch = pc_chain_dispatch', '.offer = offer',
+                    'return pc_build_chain(&data_ov002_022ce288, &chain);']:
+        assert binding in local
+    pc=body('pc/chain.c','pc_build_chain')
+    def start(s):
+        return s[s.index(' int current='):].replace('/* fall through */','')
+    port=start(pc).replace('events->','q.').replace('*chain->flags','F')
+    port=port.replace('chain->owner=p; pc_swap_list_owner(p);','owner=p;')
+    port=port.replace('remote(chain,p)','0').replace('offer(chain,last,','func_ov002_021e3968(last,')
+    port=port.replace('chain->highlight(p)','func_ov002_02257db4(p)')
+    for k,target in enumerate(('02257c54','02257ca8')):
+        port=port.replace(f'chain->dispatch(p,prev,{k})',f'func_ov002_{target}(p,prev)')
+    ref=start(eur)
+    for off,key in [('0xd0c','linked'),('0xcec','turnPlayer'),('0xcf8','phase')]:
+        ref=ref.replace('D('+off+')','data_ov002_022cf16c.'+key)
+    ref=ref.replace('func_ov002_0229cd70(&cards[i],&cards[i+1],24);','cards[i]=cards[i+1];')
+    assert ref.split()==port.split()
+check_builder()
 src=Path(__file__).with_suffix('.inc').read_text()
 pair(src.replace('/* ORIGINAL */',eur),[])

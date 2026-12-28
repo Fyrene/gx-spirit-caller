@@ -6154,3 +6154,44 @@ The initial new helper was unused until called from the fixture.
 review_owner_boundary.py adds 262144 checks per target. This verifies
 the selector for matching callback behavior. No filter implementation
 receives credit and held filters were not invoked.
+
+### Solo chain construction through the insertion call (chain-build)
+
+Accept the local 021e3dac adapter. As for reverse-chain, separate the
+builder from its callees. Compare the entire switch in review_chain_build.py
+after mapping the fields, owner writes, flags, callbacks and three duel
+offsets. Each compaction copies a distinct adjacent 24-byte record.
+Check the entry bindings in links/local.c. Compare state, ordered calls,
+owner, flags and return on both targets.
+
+* A promotion activates the builder only with 1..16 entries. The
+  preceding rejection exit has depth zero and the last reverse step 2
+  sets depth to zero before the final decrement. Step 0 resets both
+  cursors after waiting. Check 1344 wait states and the short circuits.
+  At step 6 the consumed prefix grows by one or the suffix shrinks by
+  one. In either case depth cannot exceed count. At depth 16 the
+  one-past pointer is never dereferenced. Enumerate all rejection subsets
+  at either callback for lengths 1..16. Check stable compaction and both
+  exits in 262140 sequences, 15531699 paired steps. The original 2121728
+  steps still agree.
+* Steps 11..14 restart at 1 on additions. The local area 12..15 masks
+  in 022591e4 cannot select action 3. The exceptional primary hand
+  placement has speed one and 021fc818 requires at least two with a
+  previous link. Resume at the supplied selection for 1200 linked
+  completions on both offers including the two-call placement. Each
+  advances count once and retains depth through the next highlight.
+  No claim about eligibility of the injected answers.
+* Force all 4096 subsets of field and saved candidates across both
+  orders and 16 counts. All 131072 comparisons agree, including the
+  exact first excessive call in 40962 cases. Stop there in both
+  fixtures. This resolves whether the builder itself requests a
+  different insertion. It does not show that excessive calls are
+  unreachable or that insertion handles them equivalently. Retain
+  021e2e80 as pending.
+
+Run review_chain_build.py, review_knight_depth.py (EUR image),
+review_chain_reverse.py and review_zone_binding.py (EUR image) with
+WINCC. Linux and Win64/Wine agree including 83200 Knight pairs,
+322304 reverse steps, 600 offers and 1200 menus. Linux instrumented
+builder and Knight fixtures pass. An initial missing Card_IsMonster
+declaration was corrected.
