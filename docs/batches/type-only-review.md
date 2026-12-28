@@ -2391,3 +2391,24 @@ each of five field slots on each side. The first test incorrectly
 expected regular departure 40. EUR 021dec10 supplies flag 1000 hex,
 which selects command 46. Verify side, slot, kind 14 and copy 4/5.
 No change to payment or selection rules.
+
+### Deck and recipe keyboard transfers
+
+Run bash tests/review_names.sh "$ROM" with WINCC and the two direct
+archives. Keep the two overlays' private Dialog types in separate
+test units. The four EUR bodies match exactly after one bounded copy
+substitution each. Pin the four ARM calls and typed buffer literals.
+Deck.name stores 24 bytes plus NUL. The keyboard allows up to twice
+12 bytes and returns through 28 bytes. Both records are cleared by
+the original callers. The guard rejects unterminated or oversized
+input. These transfers are justified for safety. All five symbol pages
+include percent at index six. Keep it literal rather than passing a
+user string to a variadic formatter. DS behavior for format characters
+is unverified.
+
+102 open/close pairs on each target include lengths 0..24, cancellation,
+a literal percent and a Japanese/non-Japanese mismatch. Supply bytes
+at the keyboard boundary, without simulating typing. Check language,
+record padding, card data, adjacent recipe, 24 persisted names and
+read-only reopen. Fresh 256 KiB backups match byte for byte including
+the tag at 10000 hex, name at 10009 and unmodified second slot.
