@@ -5,7 +5,9 @@
 int func_ov002_021b4b64(int id);
 int func_ov002_021e72a8(void) {
     LegacyEvents *e = &data_ov002_022ce288;
-    if (e->primary_count > 32)
+    /* The secondary list starts at 32 inside the primary storage.
+     * Keep the EUR write before the shift even when their ranges overlap. */
+    if (e->primary_count > sizeof e->entries / sizeof e->entries[0])
         abort();
     e->secondary_count = 0;
     for (unsigned i = 0; i < e->primary_count; i++) {

@@ -27,7 +27,9 @@ ref=body(base+name+'.c',name).replace(name,'eur').replace('(int)&','&')
 ref=ref.replace('data_ov002_022ce588','secondary').replace('func_ov002_0229cd70','forward')
 for loc,field in [('480','secondary_count'),('490','primary_count'),('598','chain_active'),('59c','chain_step')]:
     ref=ref.replace('f_'+loc,field)
-pc=body('pc/links/promote.c',name).replace('abort();','return -1;')
+pc=body('pc/links/promote.c',name)
+pc+='\n'+pc.replace(name,'checked_promotion').replace('abort();','return -1;')
+pc=body(base+'func_ov002_021b4b64.c','func_ov002_021b4b64')+pc
 dup=body(base+'Ov002_AllowsDuplicateTrigger.c','Ov002_AllowsDuplicateTrigger')
 raw=Path(base+'func_ov002_021e2e80.c').read_text()
 # Only the local post-lookup branch. The caller has already checked id.

@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #undef NDEBUG
 #include <stdint.h>
 #include <assert.h>
@@ -13,8 +14,7 @@ _Static_assert(offsetof(LegacyEvents,entries[32])==0x300 &&
     offsetof(LegacyEvents,primary_count)==0x490 &&
     offsetof(LegacyEvents,chain_active)==0x598 &&
     offsetof(LegacyEvents,chain_step)==0x59c,"trigger fields");
-static int match;
-int func_ov002_021b4b64(int id){return id==match;}
+
 /* 02094688 forward access order. Use the same halfword carry across
  * the odd-source loop and snapshot each word before its store. */
 static void forward(void *dst,const void *src,int n){
@@ -43,6 +43,7 @@ static void forward(void *dst,const void *src,int n){
     }
     if(n)*d=*s;
 }
+int func_ov002_021b4b64(int);
 /* SOURCE */
 static void insertions(void){
     LegacyEvents *e=CE288;
@@ -96,26 +97,31 @@ int main(void){
     insertions();
     LegacyEvents *e=CE288;
     int equal=0,guard=0,overwritten=0;
+    const unsigned ids[]={0x12fd,0x1300,0x1517,0x1932,0x1a38,0x1b06};
+    for(unsigned v=0;v<6;v++)
     for(unsigned n=0;n<=48;n++)for(unsigned k=0;k<=n;k++){
         memset(e,0,sizeof *e);
         for(unsigned j=0;j<n;j++)
-            assert(pc_insert_trigger(e->entries,48,&e->primary_count,0,0x1000+j,2+j,j)==PC_INSERTED);
-        match=0x1000+k;
+            assert(pc_insert_trigger(e->entries,48,&e->primary_count,0,(j==k?ids[v]:0x1000+j)|(j<<16),2+j,j)==PC_INSERTED);
+        e->secondary_count=16;
+        e->chain_active=1;
         e->chain_step=77;
         LegacyEvents before=*e;
         assert(eur()==1);
         LegacyEvents expected=*e;
         *e=before;
         int r=func_ov002_021e72a8();
-        if(n<=32){
-            assert(r==1 && !memcmp(e,&expected,sizeof *e));
-            equal++;
-        }else{
-            assert(r==-1 && !memcmp(e,&before,sizeof *e));
-            guard++;
-            if(k<n && expected.entries[32].id!=match)overwritten++;
-        }
+        assert(r==1 && !memcmp(e,&expected,sizeof *e));
+        equal++;
+        if(n>32 && k<n && expected.entries[32].id!=ids[v])overwritten++;
     }
-    assert(overwritten);
+    const unsigned invalid[]={49,50,255,65535,UINT32_MAX};
+    for(int i=0;i<5;i++){
+        e->primary_count=invalid[i];
+        LegacyEvents before=*e;
+        assert(checked_promotion()==-1 && !memcmp(e,&before,sizeof *e));
+        guard++;
+    }
+    assert(equal==7350 && overwritten==2970 && guard==5);
     printf("promotion %d equal %d guarded %d overwritten\n",equal,guard,overwritten);
 }

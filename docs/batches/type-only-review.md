@@ -4944,3 +4944,23 @@ Use the actual 0228de58 level scorer on both sides, including the nested
 previous-record lookup. The resulting 2,097,152 decisions agree per
 target. 0228fa1c remains open for external filter coverage. These
 fixtures exercise a controlled eligibility predicate only.
+
+### Single-trigger promotion over the full primary array (promotion-range)
+
+021e72a8 previously rejected counts above 32 even though the primary
+producer and EUR array both hold 48 records. Bound the guard to the actual
+array extent. The output count starts at zero and the only promotion
+writes entry 32 before shifting individual records left. Even when the
+source is entry 32 itself, the two 24-byte ranges are identical or disjoint.
+The later shift may replace that output. Preserve this order exactly.
+
+Run tests/review_trigger_limits.py with WINCC from native. Use the actual
+EUR six-ID predicate and primary insertion routine. Compare the entire
+event block, return and slot contents for every count 0..48, every first
+match and no match. Linux and Win64/Wine agree in all 7,350 cases including
+2,970 overwritten outputs. Observe the guard in a separate test copy
+for five excessive counts, including UINT32_MAX, before any mutation.
+The normal comparisons use the unmodified guard. Linux also passed GCC
+undefined-behavior trap checks for this fixture and the previous owner
+and routing fixtures. The 17th secondary insertion remains out of range
+and is not part of this restoration.
