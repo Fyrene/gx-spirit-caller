@@ -1,3 +1,4 @@
+#include "script_providers.h"
 #include "cell_set.h"
 #include "script_sprite.h"
 #include "quiz/storage.h"
@@ -95,6 +96,10 @@ static int check_draws(CellAnimation **slots, unsigned count, void **files, Spri
                 SpriteList_Clear(engine);
                 CHECK(func_02029a88(&o));
                 CHECK(!inspect_nodes(engine,order,parts,n,x,y,dx,dy,blend,NULL,1));
+                SpriteList_Clear(engine);
+                o.active=o.visible=1;
+                CHECK(func_02029204(&o));
+                CHECK(!inspect_nodes(engine,order,parts,n,x,y,dx,dy,blend,NULL,1));
                 script_frames++;
             }
         }
@@ -157,6 +162,24 @@ static int check_requests(void) {
     puts("128 image requests, 48 queued, 128 callback masks");
     return 0;
 }
+static int draw_gate(void) {
+    unsigned short src[16]={0};
+    for (int engine=1;engine<=2;engine++) for (int i=0;i<256;i++) {
+        PcScriptSprite o={.active=i&1,.visible=(i>>1)&1,.single=(i>>2)&1,.blend=(i>>3)&1,
+                          .animate=(i>>4)&1,.wait=(i>>5)&1,.busy=(i>>6)&1,
+                          .palette=(i&128)?src:NULL,.duration=4,.screen=engine-1,
+                          .position={.x=32*16,.y=32*16}};
+        SpriteList_Clear(engine);
+        CHECK(func_02029204(&o)==1);
+        unsigned enabled=(i&3)==3;
+        CHECK(le16((const u8 *)data_02103d6c[engine-1]+0xa00)==
+              (enabled && (i&4) && (i&96)!=96));
+        CHECK(o.counter==(enabled && (i&144)==144));
+    }
+    puts("512 sprite draw masks");
+    return 0;
+}
+
 static int check_packing(void) {
     /* EUR interleaved width/height table at 020c68f8. */
     const int dim[][2]={{8,8},{16,16},{32,32},{64,64},{16,8},{32,8},
@@ -335,6 +358,7 @@ int main(int argc,char **argv) {
     CHECK(!check_palette_modes());
     CHECK(!check_requests());
     CHECK(!check_packing());
+    CHECK(!draw_gate());
     CHECK(!check_banks(argv[2]));
     fprintf(stderr,"%u/%u image mapping mismatches\n",mapping_errors,mapping_cases);
     CHECK(mapping_cases==172 && !mapping_errors);

@@ -232,3 +232,87 @@ static int setup_bg(void) {
     printf("%d background initializations\n",runs);
     return 0;
 }
+
+/* EUR 020242d4, 0202a718 and 0202abdc. */
+#include "script_providers.h"
+static int light_words(void) {
+    PcLightScript light={0};
+    for (unsigned i=0;i<65536;i++) {
+        unsigned expected[4][2];
+        for (unsigned j=0;j<4;j++) {
+            PcLight *s=&light.slots[j];
+            s->direction[0]=(short)(i+j);
+            s->direction[1]=(short)(i*13+j);
+            s->direction[2]=(short)(i*31-j);
+            s->color=(unsigned short)(i*7+j);
+            unsigned x=(unsigned)(s->direction[0]>>3);
+            unsigned y=(unsigned)(s->direction[1]>>3);
+            unsigned z=(unsigned)(s->direction[2]>>3);
+            expected[j][0]=(x&1023)|((y<<22)>>12)|((z<<22)>>2)|(j<<30);
+            expected[j][1]=s->color|(j<<30);
+        }
+        CHECK(func_020242d4(&light)==1);
+        CHECK(!memcmp(pc_lights,expected,sizeof expected));
+        CHECK(!memcmp(host_io+0x4c8,expected[3],8));
+    }
+    puts("262144 tagged light directions and colors");
+    return 0;
+}
+static void put_half(unsigned char *dst,int offset,unsigned short value) {
+    memcpy(dst+offset,&value,2);
+}
+static unsigned short master(int value) {
+    return value<0 ? 0x8000-value : value>0 ? 0x4000+value : 0;
+}
+static int screen_words(void) {
+    unsigned char expected[8192],saved[8192];
+    memcpy(saved,host_io,sizeof saved);
+    const int edges[]={-17,-1,0,1,16,191,192,255,256,257};
+    int checked=0;
+    for (int i=0;i<10000;i++) for (int win=-1;win<=4;win++) {
+        int a=edges[i%10],b=edges[i/10%10],c=edges[i/100%10],d=edges[i/1000];
+        PcScreenScript o={.active=1,.mode=2,.window=win,
+            .v1={.x=a*16+1,.y=b*16+2},.v2={.x=c*16+7,.y=d*16+15}};
+        memset(expected,0xa5,sizeof expected);
+        memcpy(host_io,expected,sizeof expected);
+        int visible=(a>0 || c<256) && a<c && b<d;
+        if ((unsigned)win<4) {
+            int base=win>=2?4096:0,sel=win&1;
+            put_half(expected,base+64+2*sel,(unsigned)a*256+(c&255));
+            put_half(expected,base+68+2*sel,(unsigned)b*256+(d&255));
+            if (visible) expected[base+1]|=32<<sel;
+            else expected[base+1]&=~(32<<sel);
+        }
+        CHECK(func_0202a718(&o)==1 && o.visible==visible && !memcmp(expected,host_io,sizeof expected));
+        checked++;
+    }
+    for (int i=-16;i<=16;i++) for (int j=-16;j<=16;j++) {
+        PcScreenScript o={.active=1,.mode=1,.v0={.x=i*16+7,.y=j*16+1}};
+        put_half(expected,108,master(i));
+        put_half(expected,4096+108,master(j));
+        CHECK(func_0202a718(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        checked++;
+    }
+    for (int e=-1;e<=2;e++) for (int blend=0;blend<3;blend++)
+    for (int i=0;i<4096;i++) {
+        int top=i&63,bottom=i>>6,c=i%17,d=(i/17)%17,v=i%33-16;
+        PcScreenScript o={.active=1,.mode=3,.engine=e,.blend=blend,.top=top,.bottom=bottom,
+                          .v3={.x=c*16+7,.y=d*16+1,.z=v*16+2}};
+        if ((unsigned)e<2 && blend<2) {
+            int base=e*4096+80;
+            put_half(expected,base,top+bottom*256+(blend?(v<0?192:128):64));
+            put_half(expected,base+2,c+d*256);
+            if (blend) put_half(expected,base+4,v<0?-v:v);
+        }
+        CHECK(func_0202a718(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        checked++;
+    }
+    for (int mode=0;mode<=4;mode++) {
+        PcScreenScript o={.active=mode==0 || mode==4,.mode=mode};
+        CHECK(func_0202a718(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        checked++;
+    }
+    memcpy(host_io,saved,sizeof saved);
+    printf("%d screen draw updates\n",checked);
+    return 0;
+}

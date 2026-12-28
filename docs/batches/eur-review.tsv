@@ -955,7 +955,7 @@ func_02023fec	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	layou
 func_02024024	main	src/main/func_02023f7c.c	native/pc/script_light.c	other	control	justified	script-pools
 func_020240a0	main	src/main/func_020240a0.c	native/pc/script_light.c	other	layout-or-index	justified	script-pools
 func_020240bc	main	src/main/func_020240bc.c	native/pc/script_providers.c	other	native-adapter	unproven	pending
-func_020242d4	main	src/main/func_020242d4.c	native/pc/script_light.c	other	possible-mmio	unproven	pending
+func_020242d4	main	src/main/func_020242d4.c	native/pc/script_light.c	other	possible-mmio	justified	script-draw
 func_02024430	main	src/main/func_02024430.c	native/pc/card_pool.c	other	control	justified	script-pools
 func_020244e8	main	src/main/func_02024430.c	native/pc/card_pool.c	other	control	justified	script-pools
 func_0202455c	main	src/main/func_02024430.c	native/pc/card_pool.c	reviewed	layout-or-index	justified	script-pools
@@ -994,7 +994,7 @@ func_020286a0	main	src/main/func_020285bc.c	native/pc/script_sprite.c	other	nati
 func_02028790	main	src/main/func_020285bc.c	native/pc/script_sprite.c	other	control	justified	script-pools
 func_02028804	main	src/main/func_02028804.c	native/pc/script_sprite.c	other	layout-or-index	justified	script-pools
 func_0202884c	main	src/main/func_0202884c.c	native/pc/sprite_update.c	other	native-adapter	unproven	pending
-func_02029204	main	src/main/func_02029204.c	native/pc/sprite_draw.c	other	layout-or-index	unproven	pending
+func_02029204	main	src/main/func_02029204.c	native/pc/sprite_draw.c	other	layout-or-index	justified	script-draw
 func_0202928c	main	src/main/func_0202928c.c	native/pc/sprite_image.c	other	possible-mmio	justified	single-image
 func_02029458	main	src/main/func_02029458.c	native/pc/script_sprite.c	other	native-adapter	justified	visual-script
 func_020294c0	main	src/main/func_020294c0.c	native/pc/sprite_image.c	other	guard	justified	single-image
@@ -1014,7 +1014,7 @@ func_0202a240	main	src/main/func_0202a1cc.c	native/pc/script_screen.c	other	call
 func_0202a27c	main	src/main/func_0202a1cc.c	native/pc/script_screen.c	other	control	justified	script-pools
 func_0202a2f8	main	src/main/func_0202a2f8.c	native/pc/script_screen.c	other	native-adapter	justified	script-pools
 func_0202a320	main	src/main/func_0202a320.c	native/pc/script_providers.c	other	native-adapter	unproven	pending
-func_0202a718	main	src/main/func_0202a718.c	native/pc/script_screen.c	other	possible-mmio	unproven	pending
+func_0202a718	main	src/main/func_0202a718.c	native/pc/script_screen.c	other	possible-mmio	justified	script-draw
 func_0202c9a0	main	src/main/func_0202c9a0.c	native/pc/card_text.c	unproven	layout-or-index	justified	card-panel
 func_0202cc8c	main	src/main/func_0202cc8c.c	native/pc/card_text.c	unproven	layout-or-index	justified	card-panel
 func_0202d1d8	main	src/main/func_0202d1d8.c	native/pc/card_selection.c	other	native-adapter	justified	card-panel

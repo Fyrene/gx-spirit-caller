@@ -1458,3 +1458,20 @@ storage only. No added row in the fixed 1627-function population.
   p2214/2215 traces and RGB unchanged from p2191/2192. Independent DS
   captures still match 1193/1195 and 6188/8057 pairs, combat 1850/1880
   with first mismatch 6972. No visual improvement claimed in those runs.
+
+### Script draw providers and verified queued-map release
+
+- script-draw: both builds passed review-script-pools and review-tracks.
+  262144 directions/colors use EUR ARM9 020be72c indices (0,1,2,3),
+  signed shifts and 10-bit components. Compare all four retained pairs
+  and final register words. 110246 screen draws check both engines,
+  4 windows and invalid selectors, signed edge coordinates, inactive
+  calls, 33 legal brightness values and all 4096 plane pairs. Excludes
+  out-of-range coefficients and hardware FIFO timing. 512 sprite masks
+  check the wait/busy gate independently of palette advance. 41390 real
+  animation draws also pass through 029204 with unchanged OAM checks.
+- clean2219 at 60a711a87 built 5399 objects in 101 s from a clean index
+  with empty caches, zero Python commands. Warm PE byte-identical.
+  SHA256 d8f1f5397261637c4507270b94b62631161bc22117fe6c8af6d57f5f57984a25.
+  Wine --play p2220 exited 0 after 1692 frames, four scenes, identical
+  trace and private save, audio disabled. Physical Windows untested.
