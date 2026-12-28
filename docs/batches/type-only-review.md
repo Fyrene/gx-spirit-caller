@@ -4674,3 +4674,24 @@ slots). On successful open Script_Start necessarily sees a populated slot.
 The observers exercise the caller, including script ownership transitions,
 without playing audio or rendering. No claim for an invalid ninth script slot
 or for the outer board update.
+
+### Outer board update (board-frames)
+
+From native, `python3 tests/review_board_frames.py ../../../orig/baserom_eur.nds`
+with WINCC. 022b595c matched 688,128 paired frames on Linux and Win64/Wine.
+All 28 states, 17 cursor areas, both perspectives and three successive frames
+per setup. Compare through both tracking pointers, the field including hands,
+shared variables and ordered script writes, closes, effects, stats and fade
+requests. The actual field and hand accessors cover the secondary bank
+(sub 256), both pile orders and 66,240 refreshed entries per target, with
+card creation and visibility observed at the child boundary. The inactive
+scan can end early in PC because the remaining type 0..4, sub 256 lookups
+only compute addresses. EUR and PC consume the same camera eye and low two
+ready bits with busy predicate, and the same ROM neighbours and path formats.
+All child dispatch IDs are observed, including same-frame mode reset, step
+advance and timer writes before tracking and camera selection. Live, closed,
+sentinel and absent effects coexist with the two scene scripts. State 2 has
+its own complete child trace in attack-steps. This checks the caller for
+valid selections and available objects, not rendering or malformed indices.
+Host GCC undefined-behaviour trap builds also passed this test, attack-steps
+and screen-routes.
