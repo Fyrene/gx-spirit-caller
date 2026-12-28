@@ -13,6 +13,7 @@ _Static_assert(offsetof(SystemWork, chapter) + 12 == offsetof(Save, chapter) &&
                offsetof(SystemWork, spiritDuel) + 12 == 0x938, "EUR story continuation");
 People gOv011_People;
 MapArea gOv011_Areas[AREAS];
+u8 pc_map_zero_picture[AREAS];
 MapPoint gOv011_IslandPositions[AREAS], gOv011_RouteSections[6][6];
 AreaRoutes gOv011_AreaRoutes;
 u8 gOv011_SpotTexts[1 + AREAS], gOv011_PlaceTexts[1 + AREAS];
@@ -54,6 +55,11 @@ int pc_map_tables_load(void) {
         if (n < 2 || n == 6)
             return 0;
     }
+    /* Spot zero reads the byte immediately before each EUR picture row.
+     * For the first row that is the high byte of the final NorthFiles
+     * pointer (021d3184 -> 021d3a80), never a byte of a host pointer. */
+    for (int i = 0; i < AREAS; ++i)
+        pc_map_zero_picture[i] = data[0x3187 - begin + i * AREA_SPOTS];
     gOv011_AreaRoutes = routes;
     memcpy(gOv011_Areas, areas, sizeof areas);
     memcpy(gOv011_RouteSections, sections, sizeof sections);

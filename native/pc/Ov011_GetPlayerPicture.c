@@ -23,12 +23,7 @@ int Ov011_GetPlayerPicture(int *area, int *spot) {
         return PLACE_PICTURE(map->area, number - 1);
     }
     *spot = colour;
-    /* Index zero reads the final byte of the preceding row on DS.
-     * Never inspect an adjacent host pointer for the first area. */
-    if (!colour) {
-        if (map->area == AREA_CENTRE)
-            abort();
-        return gOv011_SpotPictures[map->area - 2][AREA_SPOTS - 1];
-    }
+    if (!colour)
+        return pc_map_zero_picture[map->area - 1];
     return SPOT_PICTURE(map->area, colour);
 }

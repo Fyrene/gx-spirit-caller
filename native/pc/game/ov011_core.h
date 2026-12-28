@@ -381,6 +381,7 @@ typedef struct {
     PixelPoint entrances[AREA_PLACES];      /* 0x52 */
 } MapArea;                          /* 0x72 bytes */
 int pc_map_tables_load(void);
+extern u8 pc_map_zero_picture[AREAS];
 extern MapArea gOv011_Areas[AREAS];
 #define PLACE_X(area, index) (gOv011_Areas[area].centres[index].x)
 #define PLACE_Y(area, index) (gOv011_Areas[area].centres[index].y)

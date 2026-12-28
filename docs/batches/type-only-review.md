@@ -1475,3 +1475,25 @@ storage only. No added row in the fixed 1627-function population.
   SHA256 d8f1f5397261637c4507270b94b62631161bc22117fe6c8af6d57f5f57984a25.
   Wine --play p2220 exited 0 after 1692 frames, four scenes, identical
   trace and private save, audio disabled. Physical Windows untested.
+
+### Island overlay records and picture lookup
+
+- map-rows: review-map_rows reads independent EUR overlay 11 data and
+  resolves the six paths at 021d38e8 with NitroFS case folding. Both
+  builds match all six files, tile and map offsets and entry widths.
+  Replacement releases the previous file. Clearing dangling views after
+  release is intentional, including null and repeat cleanup. All ten
+  people checked in permuted order with whole-pool comparisons. EUR BSS
+  021d4660 has aliases at +4, +16, +20. Host stride includes two native
+  callbacks. Areas start at 021d334a, exactly 114 bytes past 021d32d8.
+  Compare 2580 searches including absent values, all 13 place slots and
+  their touched-place pictures, retaining the colour vs number distinction.
+- Restored the byte preceding each picture row, including centre spot
+  zero at 021d3187 (high byte of relocation 021d3184 to 021d3a80).
+  Read only serialized overlay bytes. 1045039 samples matched before
+  with centre zeros excluded due to the abort. All 1122432 now match
+  the EUR lookup for the hit colour, including 77393 centre zeros.
+  This does not establish that these coordinates are walkable. pc-check
+  passed on both targets. p2226 and p2227 match previous event logs,
+  still 1193/1195 and 6188/8057 exact screen pairs and 1850/1880 combat
+  states against the independent DS captures.

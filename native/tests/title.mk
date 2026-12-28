@@ -657,3 +657,11 @@ review-voices: $(OUT)/host/review-voices $(OUT)/win64/review-voices.exe
 	$<
 	$(WINE) $(OUT)/win64/review-voices.exe
 review-tests: review-voices
+
+$(eval $(call review_trace,map_rows))
+.PHONY: review-map_rows
+review-map_rows: $(OUT)/host/review-map_rows $(OUT)/win64/review-map_rows.exe
+	python3 -B tests/review_map_rows.py "$(ROM)" >$<.rows
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $<.rows)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-map_rows.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $<.rows)"
+review-tests: review-map_rows
