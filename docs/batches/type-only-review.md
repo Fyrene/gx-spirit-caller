@@ -4791,3 +4791,26 @@ first append produces 1 then 0x8001, and the unsigned second argument after
 subtracting four is 32765. Neither setter is executed. These counts describe
 the response grid, not natural text frequencies. There is no equivalent
 in-range achievement index for those extra calls. 022a215c stays pending.
+
+### EUR material and animation combinations (material-domain)
+
+Run python3 tests/review_material_domain.py ../../../orig/baserom_eur.nds from
+native with WINCC. Resolves 0200cf88 for the game's drawable materials.
+Read all 1,035 model descriptors in the three standard tables and eight
+MODEL tables in script_data.c. Independently inspect every YIMD and colour
+YIMA member in the 1,026 present unique archives. Of 1,886 materials, 125
+lack texture. Every one also lacks palette, and no archive containing such
+a material has an active colour texture track. The native directory reader
+on Linux and Win64/Wine independently checks 1,032 loaded rows (131 plain
+materials including reuse). Even borrowing resolves model and colour track
+against the same resources[0]. A parent supplies texture and palette arrays,
+not the child's material indices. Cache replacements require nonnegative
+indices. With neither index and no active frame replacement paladdr is zero,
+so both shifts of the unspecified EUR format produce zero.
+
+Replayed the synthetic 1,659 differences as a negative control. Both targets
+then matched 131,072 paired traces under the archive invariant, retaining
+both format seeds. Three absent card00/01/02 containers and two missing
+animation names in e0009_back were confirmed on both targets. No absent
+resource is assumed to decode. Creation and script continuation on failure
+(02025fe4, 02024630) remain separate open questions.

@@ -888,7 +888,7 @@ func_0200c874	main	src/main/func_0200c874.c	native/pc/object_nodes.c	other	possi
 func_0200cb50	main	src/main/func_0200cb50.c	native/pc/object_nodes.c	other	possible-mmio	restored	camera-nodes
 func_0200ce5c	main	src/main/func_0200ce5c.c	native/pc/model_material.c	unproven	possible-mmio	justified	machine
 func_0200cf64	main	src/main/func_0200cf64.c	native/pc/model_material.c	reviewed	possible-mmio	justified	machine
-func_0200cf88	main	src/main/func_0200cf88.sp1p2.c	native/pc/model_material.c	other	native-adapter	unproven	pending
+func_0200cf88	main	src/main/func_0200cf88.sp1p2.c	native/pc/model_material.c	other	native-adapter	justified	material-domain
 func_0200da18	main	src/main/func_0200da18.c	native/pc/model_lists.c	other	possible-mmio	restored	geometry-lists
 func_0200dd58	main	src/main/func_0200dd58.c	native/pc/object_update.c	unproven	calls	justified	object-life
 func_0200edb8	main	src/main/func_0200edb8.c	native/pc/model_instance.c	unproven	layout-or-index	justified	model-controls
