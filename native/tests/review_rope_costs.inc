@@ -7,7 +7,9 @@ int func_ov002_0229ade0(int cmd,int a,int b,int c){
     (void)a;(void)b;(void)c;assert(cmd>0);return 1;
 }
 extern void Ov002_CommandMoveCopy(void);
-int func_ov002_021ae770(int x){assert(x==0xeb);return 1;}
+int func_ov002_021ae770(int x){assert(x==0xeb || x==0x14 || x==0x3d);return 1;}
+extern void Ov002_CommandAddSlotEffect(void);
+extern int func_ov002_0226b2b8(int,int,int);
 static void costs(void){
     static const int costs[][3]={
         {0x15b1,3,0x223f684},{0x15b4,3,0x223f684},{0x15f9,3,0x223f684},
@@ -23,6 +25,9 @@ static void costs(void){
         {0x187a,0,0x223fa20},{0x1887,0,0x223f684},{0x188e,0,0},
         {0x192d,0,0x223f684},{0x19ae,0,0},{0x19b6,0,0},
         {0x19db,0,0x223f684},{0x1a42,0,0},{0x1a9b,0,0x223fa20},
+        {0x16b2,3,0x223f684},{0x18c6,3,0x223f684},{0x1900,3,0},
+        {0x191e,3,0x223fa20},{0x198c,3,0},
+        {0x165f,0,0x223fb48},{0x1661,0,0x223fb48},
     };
     int saved=data_ov002_022cd73c[1],n=0,counters=0;
     u32 flags=data_ov002_022cdc68;
@@ -46,7 +51,15 @@ static void costs(void){
         PcTrigger *old=pc_swap_list_owner(t);
         assert(tick() && E.chain_step==4 && t->disabled);
         assert(D.requestActive && D.requestPlayer==p && D.requestValues[0]==count);
+        int flags16=D.requestValues[1];
+        assert(flags16==(i<39?16:i<43?24:48));
+        if(flags16==24){
+            assert(Q.count==1 && (Q.entries[0].number&32767)==0x36);
+            Q.current=Q.entries[0];Q.count=0;
+            Ov002_CommandAddSlotEffect();
+        }
         for(int h=0;h<count;h++){
+            assert(func_ov002_0226b2b8(p,11,0)==0x800);
             if(!h)assert(tick() && D.requestState==2);
             for(int answer=0;answer<2;answer++){
                 assert(tick() && D.selectionKind==9);
@@ -95,11 +108,84 @@ static void costs(void){
     }
     data_ov002_022cd73c[1]=saved;
     data_ov002_022cdc68=flags;
-    assert(n==156 && counters==4);
+    assert(n==184 && counters==4);
     printf("Rope indirect costs %d, counters %d\n",n,counters);
+}
+extern int func_ov002_0226c2b8(int,int,int);
+static void tributes(void){
+    static const int rows[][3]={
+        {0x11a6,3,1},{0x1386,3,2},{0x144b,3,2},{0x1455,3,2},
+        {0x1565,3,1},{0x1627,3,1},{0x1319,0,1},{0x15ed,0,1},
+        {0x175c,0,1},{0x195d,0,1},
+    };
+    int saved=data_ov002_022cd73c[1],n=0;
+    u32 flags=data_ov002_022cdc68;
+    for(int p=0;p<2;p++)for(int first=0;first<5;first++)
+    for(unsigned i=0;i<sizeof rows/sizeof *rows;i++){
+        int count=rows[i][2];
+        init(0,p,1);
+        resumes=0;
+        data_ov002_022cd73c[1]=p;
+        data_ov002_022cdc68=0;
+        D.phase=3;
+        D.players[p].handCount=1;
+        D.players[p].hand[0]=(Ov002CardWord){.id=0x1318,.index=3,.player=p};
+        D.records[6+p].id=0x1318;
+        func_ov002_02259774(p,11,0,11);
+        for(int j=0;j<count;j++){
+            D.players[p].slots[(first+j)%5]=(Ov002Slot){
+                .card={.id=0xfa7,.player=p,.index=4+j},.active=1};
+            D.records[8+2*j+p].id=0xfa7;
+        }
+        R.player=p;R.step=30;R.count=1;R.kind[0]=0x16;R.blocked=1;
+        E.chain_active=1;E.secondary_count=1;E.chain_step=2;
+        PcTrigger *t=E.entries+32;
+        *t=(PcTrigger){.id=rows[i][0],.mode=rows[i][1],.side=p,.slot=5,.index=4+p,.kind=22};
+        PcTrigger *old=pc_swap_list_owner(t);
+        assert(tick() && E.chain_step==4 && t->disabled);
+        assert(D.requestActive && D.requestKind==9 && D.requestValues[1]==count);
+        assert(tick() && D.requestState==1);
+        for(int j=0;j<count;j++){
+            int slot=(first+j)%5;
+            assert(!func_ov002_0226c2b8(p,11,0));
+            assert(func_ov002_0226c2b8(p,slot,0)==0x800);
+            assert(tick() && D.selectionKind==7);
+            D.selectionActive=1;
+            assert(tick() && D.requestState==2);
+            func_ov002_02259834();
+            assert(tick() && !D.requestState && E.chain_step==4);
+            assert(tick() && D.requestState==1 && !D.replyValues[p+1]);
+            for(int r=0;r<=j;r++){
+                int pos=(first+r)%5;
+                assert(tick() && D.selectionKind==7);
+                func_ov002_02259774(p,pos,0,11);
+                assert(tick() && D.requestState==3);
+                assert(!func_ov002_0226c2b8(p,pos,0));
+                assert(tick() && D.requestState==(r+1<count?1:4));
+            }
+        }
+        assert((int)Q.count==2*count);
+        for(int j=0;j<count;j++){
+            assert((Q.entries[2*j].number&32767)==0x46);
+            assert((Q.entries[2*j+1].number&32767)==0x36);
+        }
+        assert(tick() && D.requestActive && E.chain_step==4);
+        /* Acknowledge the queued departures, without running movement. */
+        Q.count=0;
+        assert(tick() && !D.requestActive && E.chain_step==4);
+        assert(tick() && E.chain_step==6 && t->blocked && !resumes);
+        assert((int)D.selectedArea==(first+count-1)%5 && D.players[p].handCount==1);
+        pc_swap_list_owner(old);
+        n++;
+    }
+    data_ov002_022cd73c[1]=saved;
+    data_ov002_022cdc68=flags;
+    assert(n==100);
+    printf("Rope indirect tribute costs %d\n",n);
 }
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
     static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
     costs();
+    tributes();
 }

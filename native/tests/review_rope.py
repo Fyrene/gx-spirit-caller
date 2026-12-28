@@ -121,14 +121,18 @@ if len(sys.argv)>1:
     states={0x21f862c:10,0x21f8b00:2,0x21f8d10:0,0x21f8fc0:0,
             0x21f96d8:0,0x21fb488:1,0x21fb714:2}
     expected=[]
-    indirect=[]
+    indirect={start:[] for start in (0x21f4a00,0x21f8530,0x21f8490)}
+    tributes=[]
     for table,n,mode in [(0x22be1ac,193,2),(0x22bf3c4,224,3),
                          (0x22c08c4,477,1),(0x22c357c,812,0)]:
         for i in range(n):
             row=table+24*i
             start=word(row+16)
-            if start==0x21f4a00:
-                indirect.append((word(row),mode,word(row+20)))
+            if start in (0x21f5180,0x21f6754):
+                assert not word(row+20)
+                tributes.append((word(row),mode,1 if start==0x21f5180 else 2))
+            if start in indirect:
+                indirect[start].append((word(row),mode,word(row+20)))
             if start in states:
                 expected.append((word(row),mode,states[start]))
     import re
@@ -141,8 +145,13 @@ if len(sys.argv)>1:
     fixture=costs.split('static const int costs[][3]={')[1].split('};')[0]
     rows=[(int(a,16),int(b),int(c,16))
           for a,b,c in re.findall(r'{(0x[0-9a-f]+),([0-3]),(0x[0-9a-f]+|0)}',fixture)]
-    assert len(rows)==39 and rows==indirect,indirect
+    assert [len(group) for group in indirect.values()]==[39,4,3]
+    assert rows==[item for group in indirect.values() for item in group],indirect
+    fixture=costs.split('static void tributes(void){')[1].split('};')[0]
+    rows=[(int(a,16),int(b),int(c))
+          for a,b,c in re.findall(r'{(0x[0-9a-f]+),([0-3]),([12])}',fixture)]
+    assert len(rows)==10 and rows==tributes,tributes
     # Keep presentation stubs out of the ordinary battle fixture.
     source=flow.replace('int main(', 'int battle_cases(')+costs
-    units.append("request/func_ov002_0226b400")
+    units.extend(["request/func_ov002_0226b400","request/func_ov002_0226c368"])
     pair(source,[],rom=str(Path(sys.argv[1]).resolve()))

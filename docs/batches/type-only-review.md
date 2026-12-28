@@ -6253,3 +6253,28 @@ stubs in the separate cost executable. Equipment comparisons repeat
 264198 equal cases, 6138 missing-predecessor stops and 3100 placements
 and resolutions per target. Other request families still need review.
 Neither the capacity nor the predecessor verdict changes.
+
+### Hand eligibility and tribute retries at local chain step four
+
+Extend review_rope.py and the separate cost fixture. Match the EUR
+start and choice columns for the four 021f8530 and three 021f8490
+rows. Check the additional slot effect and spell restriction for
+the first group, grave eligibility for the second and the actual
+0226b2b8 result for every offered hand index zero. All 184 hand
+cases still reach both acceptance bits, including the original 156.
+
+Check the seven 021f5180 and three 021f6754 rows against the image.
+On both sides start with a saved hand choice and one or two monsters,
+rotating through the five slots. Request nine refuses the hand.
+Cancel at each requested position, including after the first tribute.
+Check mask reset, prohibition of repeated picks, and the final field
+selection. The first probe expected one command per tribute. Each
+actually queues a 46 and 36 pair. A further tick waits for the queue.
+Acknowledge those commands without moving the monsters, then check
+request completion and step six. All 100 cases retain the hand card
+and select the last field slot. Linux, the instrumented Linux cost
+fixture and Win64/Wine agree.
+
+These comparisons cover request handling in isolation. They do not
+establish legality of every start, slot movement or later reentry.
+Keep both verdicts pending.
