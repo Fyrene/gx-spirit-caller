@@ -3702,3 +3702,31 @@ units and paired GCC and Win64/Wine runs, assertions enabled on both.
   Counts include synthetic combinations. Need EUR BG3 and affine state
   through ChangeView and first highlight to prove hidden writes unobservable.
   Do not invoke the highlight helper with a negative derived index.
+
+
+### Camera setup and card tracks
+
+Run review_camera_start.py and review_card_tracks.py from native with
+WINCC. Strict full units, GCC and Win64/Wine comparisons per target.
+
+* 02023274 compares 8192 IO bytes after each of 256 initializations
+  with FIFO idle. Reuse linked graphics helpers, map EUR 0208e4d0 to
+  IO, retain the write-only local allocator and check zeroed EUR pool.
+  Verify exact PC capacity 1..16 by allocating through first exhaustion
+  and releasing before reuse. Scope is successful fresh pools.
+* 0202695c compares 16797952 ordered traces. All 16-bit modes and 256
+  animation masks, both flag parities with and without high bits and
+  seven operand boundaries on active modes. The sole 5f caller ignores
+  the constant EUR result. Compare the five distinct target operations.
+* 02026d50 compares 12288 detach traces on the primary and both
+  replaceable archive slots with all 256 flags, owned and borrowed,
+  presence of slot and both tracks. Map 98+4*i to resources[1+i].
+  Check remaining references and release of track retains separately
+  from the slot. Scope is valid live owners, signed command indices
+  -1,0,1. The model member is not a releasable archive.
+* 02025f00 stays open for nonempty queue exhaustion as recorded above.
+  02025fe4 needs equivalent heap-failure and partial model state for
+  missing members. 02026b38 needs a lifetime trace when replacing a
+  borrowed slot and on failed pose replacement. EUR releases an old
+  slot before borrowing and detaches before opening the new pose.
+  PC retains owners and validates the replacement first.

@@ -31,15 +31,12 @@ main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
-main	0x02023274	func_02023274	1	original	type	identifier
 main	0x0202359c	func_0202359c	2	parameters	type	identifier
 main	0x020240bc	func_020240bc	2	parameters	void-owner	void-owner
 main	0x02024630	func_02024630	2	parameters	type	identifier
 main	0x02025f00	func_02025f00	1	original	type	identifier
 main	0x02025fe4	func_02025fe4	1	original	type	identifier
-main	0x0202695c	func_0202695c	1	original	member	member
 main	0x02026b38	func_02026b38	1	original	type	identifier
-main	0x02026d50	func_02026d50	1	original	type	identifier
 main	0x02027180	func_02027180	2	parameters	type	identifier
 main	0x0202884c	func_0202884c	1	original	type	identifier
 main	0x02029d40	func_02029d40	1	original	type	identifier

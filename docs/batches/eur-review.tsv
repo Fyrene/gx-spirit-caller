@@ -944,7 +944,7 @@ func_02022b74	main	src/main/func_02022b74.c	native/pc/script_shared.c	other	nati
 func_02022d54	main	src/main/func_02022d54.c	native/pc/script_shared.c	other	native-adapter	justified	script
 func_02023188	main	src/main/func_02023188.c	native/pc/script_shared.c	other	control	justified	script
 func_02023214	main	src/main/func_02023214.c	native/pc/script_shared.c	unproven	calls	justified	script
-func_02023274	main	src/main/func_02023274.c	native/pc/geometry_init.c	other	possible-mmio	unproven	pending
+func_02023274	main	src/main/func_02023274.c	native/pc/geometry_init.c	other	possible-mmio	justified	camera-tracks
 func_02023478	main	src/main/func_02023274.c	native/pc/script_camera.c	other	possible-mmio	justified	script-pools
 func_020234f8	main	src/main/func_02023274.c	native/pc/script_camera.c	other	control	justified	script-pools
 func_02023574	main	src/main/func_02023574.c	native/pc/script_camera.c	other	native-adapter	justified	script-pools
@@ -970,9 +970,9 @@ func_02025f00	main	src/main/func_02025f00.c	native/pc/card_shape.c	other	guard	u
 func_02025fe4	main	src/main/func_02025fe4.c	native/pc/card_model.c	other	guard	unproven	pending
 func_020264f0	main	src/main/func_020264f0.c	native/pc/card_pool.c	other	control	justified	script-pools
 func_020265e4	main	src/main/func_020265e4.c	native/pc/card_model.c	other	native-adapter	justified	card-dispatch
-func_0202695c	main	src/main/func_0202695c.c	native/pc/card_model.c	other	control	unproven	pending
+func_0202695c	main	src/main/func_0202695c.c	native/pc/card_model.c	other	control	justified	camera-tracks
 func_02026b38	main	src/main/func_02026b38.c	native/pc/card_model.c	other	guard	unproven	pending
-func_02026d50	main	src/main/func_02026d50.c	native/pc/card_model.c	other	guard	unproven	pending
+func_02026d50	main	src/main/func_02026d50.c	native/pc/card_model.c	other	guard	justified	camera-tracks
 func_02026f78	main	src/main/func_02026f78.c	native/pc/card_pool.c	other	layout-or-index	justified	script-pools
 func_02026fd8	main	src/main/func_02026fd8.c	native/pc/script_bg.c	other	control	justified	script-pools
 func_02027048	main	src/main/func_02026fd8.c	native/pc/script_bg.c	other	possible-mmio	justified	script-pools
