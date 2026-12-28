@@ -3242,3 +3242,16 @@ The same native driver handled both callers. No audio sample parity claim.
 The unchanged resource tests passed on Linux and Wine including 24 transfers
 and 120 touch checks. Both still report the documented missing animation
 e0009_back_mdlanm.bin. No replacement was added.
+
+### Field register steps and descriptor consumers
+
+Run tests/review_field_steps.py ROM OUTPUT with WINCC and the prepared solo directory.
+For 022a4a30 and 022a4ed8 the four indexed sequence words, save view and sub-engine
+register bindings yield four matching object comparisons across ELF and COFF.
+Changing the 32 or 48 boundary fails the comparison. For the other three
+initializers, independent EUR bodies decode the low layer nibble, extended bit
+and slot bits 14–16 into native descriptors. The six filename pointers are checked
+against overlay 2 including the duplicate. On each ABI 48 cases change display
+memory and match across all 1,255,424 captured bytes, owner fields and live
+allocation totals. The comparison shares the graphics backend and does not
+establish hardware pixel parity.

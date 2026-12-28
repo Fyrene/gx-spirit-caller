@@ -137,17 +137,13 @@ overlay002	0x0229cd70	func_ov002_0229cd70	2	parameters	prototype	prototype
 overlay002	0x0229d258	func_ov002_0229d258	1	original	identifier	identifier
 overlay002	0x0229d5c0	func_ov002_0229d5c0	12	private-view	sign	identifier
 overlay002	0x0229ec04	func_ov002_0229ec04	2	parameters	member	member
-overlay002	0x0229f57c	func_ov002_0229f57c	2	parameters	type	identifier
 overlay002	0x0229f9a4	func_ov002_0229f9a4	2	parameters	type	identifier
 overlay002	0x022a19a8	func_ov002_022a19a8	1	original	prototype	prototype
 overlay002	0x022a1e60	func_ov002_022a1e60	2	parameters	prototype	prototype
 overlay002	0x022a215c	func_ov002_022a215c	1	original	type	identifier
 overlay002	0x022a2b2c	func_ov002_022a2b2c	1	original	type	type
 overlay002	0x022a2f58	func_ov002_022a2f58	1	original	type	type
-overlay002	0x022a37c4	func_ov002_022a37c4	2	parameters	type	identifier
 overlay002	0x022a3b84	func_ov002_022a3b84	1	original	pointer-width	pointer-width
-overlay002	0x022a4a30	func_ov002_022a4a30	1	original	member	member
-overlay002	0x022a4ed8	func_ov002_022a4ed8	1	original	member	member
 overlay002	0x022a57b8	func_ov002_022a57b8	1	original	identifier	identifier
 overlay002	0x022a74e0	func_ov002_022a74e0	2	parameters	prototype	prototype
 overlay002	0x022a8084	func_ov002_022a8084	2	parameters	type	identifier
@@ -158,7 +154,6 @@ overlay002	0x022a96a8	func_ov002_022a96a8	2	parameters	void-owner	void-owner
 overlay002	0x022a9d9c	func_ov002_022a9d9c	2	parameters	other-error	other-error
 overlay002	0x022aa7b8	func_ov002_022aa7b8	17	eur-arena	identifier	identifier
 overlay002	0x022aab4c	func_ov002_022aab4c	2	unused	type	identifier
-overlay002	0x022aacc0	func_ov002_022aacc0	2	parameters+unused	type	identifier
 overlay002	0x022ab0a4	func_ov002_022ab0a4	1	original	member	member
 overlay002	0x022ab294	func_ov002_022ab294	1	original	member	member
 overlay002	0x022ad7e4	func_ov002_022ad7e4	-	-	scope	scope
