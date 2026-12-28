@@ -4695,3 +4695,24 @@ its own complete child trace in attack-steps. This checks the caller for
 valid selections and available objects, not rendering or malformed indices.
 Host GCC undefined-behaviour trap builds also passed this test, attack-steps
 and screen-routes.
+
+### Background palette reachability (background-change)
+
+From native run tests/review_background_change.py and tests/review_story_menu.py
+with python3, WINCC and ../../../orig/baserom_eur.nds. Linux and Win64/Wine
+each passed 786,432 paired state transitions and 46,075 path comparisons.
+The four EUR call relocations and BL targets and both archive import lists
+restrict kind 1 to UpdateBackground → LoadBackgroundPalette →
+WriteBackgroundPalettePath. Only CHANGE_WHITE requests it, at time 1.
+The ten background-address loads refer to the object start. Its overlay 11
+reader takes nextPicture. The Story alias is the same storage. BSS and
+ClearBackground initialize change to NONE. ChangeBackground sets only next
+fields and SetBackground writes variant/picture/day, preserving the low
+nibble. UpdateBackground is the sole assignment site and either retains
+change, ends the transition with NONE or assigns DARK. Neither branch
+can enter WHITE. Checked both reachable states, all 256 times, 16 effect
+values, next-field equality combinations and wipe families, with a forced
+WHITE positive control intercepted before formatting. The two frame sources
+differ only in register mapping. The only path-source change is copying a
+verified directive-free black path. This resolves Ov000_WriteBackgroundFilePath
+for in-game calls without invoking the undersupplied format 9/10 fallback.

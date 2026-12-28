@@ -229,7 +229,7 @@ Ov000_SendPortraitColours	overlay000	src/overlay000/Ov000_SendPortraitColours.c	
 Ov000_StepScript	overlay000	src/overlay000/Ov000_StepScript.c	native/pc/Ov000_StepScript.c	other	native-adapter	justified	nodes-story
 Ov000_UpdateButton	overlay000	src/overlay000/Ov000_UpdateButton.c	native/pc/Ov000_UpdateButton.c	unproven	layout-or-index	justified	story-input
 Ov000_UpdateFade	overlay000	src/overlay000/Ov000_UpdateFade.c	native/pc/Ov000_UpdateFade.c	reviewed	layout-or-index	justified	display
-Ov000_WriteBackgroundFilePath	overlay000	src/overlay000/Ov000_WriteBackgroundFilePath.c	native/pc/Ov000_WriteBackgroundFilePath.c	other	calls	unproven	pending
+Ov000_WriteBackgroundFilePath	overlay000	src/overlay000/Ov000_WriteBackgroundFilePath.c	native/pc/Ov000_WriteBackgroundFilePath.c	other	calls	justified	background-change
 Ov000_WritePortraitPaths	overlay000	src/overlay000/Ov000_WritePortraitPaths.c	native/pc/story_portrait.c	reviewed	guard	justified	story-banks
 Ov002_AddDeckCardToHand	overlay002	src/overlay002/Ov002_AddDeckCardToHand.c	native/pc/links/transfer.c	reviewed	expressions	justified	moves
 Ov002_AddToExtraDeck	overlay002	src/overlay002/Ov002_AddToExtraDeck.c	native/pc/deck_write.c	other	layout-or-index	justified	query
