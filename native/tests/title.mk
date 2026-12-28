@@ -761,3 +761,13 @@ review-tile-rows: $(OUT)/host/review-tile_rows $(OUT)/win64/review-tile_rows.exe
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-icon_rows.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-tile-rows
 $(OUT)/host/review-tile_rows $(OUT)/win64/review-tile_rows.exe: .EXTRA_PREREQS := tests/review_tile_dialog.inc
+$(OUT)/host/review-mail_rows: tests/review_mail_rows.c $(OUT)/host/libgxpc.a
+	$(CC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/review-mail_rows.exe: tests/review_mail_rows.c $(OUT)/win64/libgxpc.a
+	$(WINCC) -iquote ../include $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+.PHONY: review-mail-rows
+review-mail-rows: $(OUT)/host/review-mail_rows $(OUT)/win64/review-mail_rows.exe
+	python3 -B tests/review_mail_rows.py "$(ROM)" "$(OUT)/mail-rows.bin"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/mail-rows.bin)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-mail_rows.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/mail-rows.bin)"
+review-tests: review-mail-rows

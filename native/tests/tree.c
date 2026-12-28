@@ -12,10 +12,35 @@ extern void Mail_Add(int id, int value);
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "tree:%d %s\n", __LINE__, #x); return 1; } } while (0)
 
+static unsigned message_steps, clipped_rows;
 static int check_message_rows(SpriteManager *manager) {
     MessagePicture *picture = &pc_mail_list.picture;
     Sprite sprites[128], *out = sprites;
+    unsigned y0=picture->y;
+    size_t width=26*64;
+    static unsigned char expected[32*26*64+128];
+    unsigned char *start=Vram_GetBankBaseCD();
+    memcpy(expected,start,sizeof expected);
+    int prior[32];
+    for(int i=0;i<32;i++) prior[i]=picture->rows[i];
     int used = Ov015_UpdateMessage(manager, &out);
+    CHECK(REG_DB_BG0OFS==(((y0-36)&511u)<<16));
+    message_steps++;
+    if(picture->oldY!=picture->y){
+        for(int i=0;i<20;i++){
+            int row=picture->y/8+i;
+            if(row>=picture->height){
+                clipped_rows+=row==picture->height;
+                break;
+            }
+            int slot=row&31;
+            if(prior[slot]==row) continue;
+            memcpy(expected+64+slot*width,picture->tiles+row*width,width);
+            prior[slot]=row;
+        }
+    }
+    for(int i=0;i<32;i++) CHECK(picture->rows[i]==prior[i]);
+    CHECK(!memcmp(expected,start,sizeof expected));
     CHECK(out == sprites + used && !!used == !!Ov015_CanScroll(pc_mail_list.bar));
     int top = picture->y / 8;
     for (int y = top; y < top + 20 && y < picture->height; y++) {
@@ -122,7 +147,17 @@ static int mail_test(int language) {
         gKeys.held = 0;
         Ov015_ReadMessageKeys();
         CHECK(picture->speed == 1);
+        u16 control=REG_DB_BG0CNT;
+        int live=duel_live_bytes(0);
+        int length=(int)duel_block_length(picture->tiles);
+        pc_mail_list.redraw=0;
         Ov015_CloseMail(&picture->tiles);
+        CHECK(REG_DB_BG0CNT==(control&~128) && pc_mail_list.redraw);
+        CHECK(duel_live_bytes(0)==live-length);
+        pc_mail_list.redraw=0;
+        Ov015_CloseMail(&picture->tiles);
+        CHECK(pc_mail_list.redraw && REG_DB_BG0CNT==(control&~128));
+        CHECK(duel_live_bytes(0)==live-length);
         CHECK(!picture->tiles && !(REG_DB_BG0CNT & 128));
     }
     printf("pictures %d: %d scrollable, %d tall, %08x\n", language, scrollable, tall, hash);
@@ -271,6 +306,7 @@ int main(int argc, char **argv) {
     Ov005_ClearTree(tree);
     for (int language = 0; language < 6; language++)
         CHECK(!mail_test(language));
+    printf("%u message updates, %u end-row guards\n",message_steps,clipped_rows);
     Text_FreeFonts();
     return 0;
 }

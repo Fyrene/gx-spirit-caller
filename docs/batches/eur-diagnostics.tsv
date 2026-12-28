@@ -163,16 +163,10 @@ overlay013	0x021ca15c	Ov013_LoadBackgrounds	2	unused	type	identifier
 overlay013	0x021ca2b8	Ov013_OpenPlaceMenu	1	original	unused	pointer-width
 overlay013	0x021ca7cc	Ov013_UpdateAcademy	1	original	type	identifier
 overlay014	0x021b3c20	Ov014_InitPlayer	1	original	target-or-count	other-error
-overlay015	0x021b3e14	Ov015_CloseMail	3	mail-owner	type	identifier
 overlay015	0x021b59a4	Ov015_FinishMail	3	mail-owner	target-or-count	target-or-count
-overlay015	0x021b36c4	Ov015_GetListScrollMax	3	mail-owner	identifier	identifier
-overlay015	0x021b3ecc	Ov015_GetMailRow	1	original	type	identifier
-overlay015	0x021b35d0	Ov015_GetSubject	3	mail-owner	target-or-count	target-or-count
 overlay015	0x021b3170	Ov015_InitCursor	1	original	prototype	prototype
-overlay015	0x021b3718	Ov015_InsertPlayerName	1	original	prototype	prototype
 overlay015	0x021b4ba0	Ov015_LoadMailGraphics	3	mail-owner	member	member
 overlay015	0x021b37fc	Ov015_OpenMail	3	mail-owner	type	identifier
-overlay015	0x021b3614	Ov015_ReadMessage	1	original	type	identifier
 overlay015	0x021b28f0	Ov015_SetButtonCells	2	parameters	prototype	prototype
 overlay015	0x021b25f8	Ov015_SetScrollBarCells	2	parameters	prototype	prototype
 overlay015	0x021b47cc	Ov015_StartMail	3	mail-owner	type	identifier
