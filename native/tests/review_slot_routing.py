@@ -46,5 +46,8 @@ i=m.index('unsigned func_ov002_02257750')
 pc+=m[i:m.index('\n}',i)+2]
 for k in ('0228c864','0228cb48'):
     pc+=body('../src/overlay002/func_ov002_'+k+'.c','func_ov002_'+k)
+rank=body("../src/overlay002/func_ov002_0228de58.c","func_ov002_0228de58")
+pc+=rank
+eur=rank.replace("func_ov002_0228dc90","eur_previous").replace("func_ov002_0228de58","eur_rank")+eur.replace("func_ov002_0228de58","eur_rank")
 src=Path(__file__).with_suffix('.inc').read_text()
 pair(src.replace('/* SOURCES */',t+b+pc+eur),[])

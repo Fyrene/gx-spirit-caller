@@ -21,7 +21,7 @@ static int test(void *owner,int side,int i){
 unsigned Card_GetLevel(int i){return i%13;}
 int Card_IsFusion(int i){return i&1;}
 int Ov002_GetSlotLevel(int p,int i){return (p+i)%7;}
-int Ov002_CountListableCards(int p,int card,int l){assert(card==0x140b);return (p+l)%3;}
+int Ov002_CountListableCards(int p,int card,int l){assert(card==0x140b || card==0x1a98);return (p+l)%3;}
 void func_ov002_02259774(int p,int i,int v,int flag){
     assert(!v && flag==11 && !t.done);t.player=p;t.slot=i;t.done=1;
 }
@@ -31,7 +31,6 @@ int func_ov002_0228d0ac(int p,u32 m,int f){return f?-1:func_ov002_0228cb48(p,m);
 int func_ov002_0228cf94(int p,u32 m){return func_ov002_0228cb48(p,m);}
 int func_ov002_0228c584(int p,u32 m,int a,int b){return a==b?func_ov002_0228cb48(p,m):-1;}
 int func_ov002_0228dbe4(int p,int i){return p+i;}
-int func_ov002_0228de58(int p,int i){return p-i;}
 int func_ov002_0228db8c(int p,int i){return (p+i)%3;}
 /* SOURCES */
 u16 Ov002_GetTargetSlot(PcTrigger *p,int i){assert(p==current-1);return target(p,i);}
@@ -42,23 +41,20 @@ static Trace run(int native,int p,int id,unsigned mask){
     return t;
 }
 int main(void){
-    int same=0,different=0;
-    for(int id=0;id<8192;id++)for(int p=0;p<2;p++)for(int j=0;j<64;j++){
+    int same=0;
+    for(int packed=0;packed<2;packed++)for(int id=0;id<8192;id++)for(int p=0;p<2;p++)for(int j=0;j<64;j++){
         current=&data_ov002_022ce288.entries[32+j%16];
         current->target_slots[2]=j&1;
-        current[-1]=(PcTrigger){.side=1-p,.target_count=1,.target_slots={(j%5)<<8|p}};
+        current[-1]=(PcTrigger){.side=1-p,.target_count=1,.target_slots={(j%5)<<(packed?1:8)|p}};
         for(int s=0;s<2;s++)for(int i=0;i<11;i++){
             Ov002Slot *v=&data_ov002_022cf16c.players[s].slots[i];
             v->flags=((j+i)%4)<<22|((i+j)%7==6?4:0);v->card.id=100+j+i;
         }
         unsigned mask=j%16?j*2654435761u:0x7ff07ffu;
         Trace a=run(0,p,id,mask),b=run(1,p,id,mask);
-        if(!memcmp(&a,&b,sizeof a))same++;
-        else {
-            assert(!(j%16) && (id==0x1768 || id==0x1928 || id==0x192a || id==0x1a9a));
-            assert(a.done && a.player==p && b.done && b.player==1-p);different++;
-        }
+        assert(!memcmp(&a,&b,sizeof a));
+        same++;
     }
-    printf("slot routing %d equal %d side changes\n",same,different);
-    assert(same+different==1048576 && different);
+    assert(same==2097152);
+    printf("slot routing %d equal\n",same);
 }

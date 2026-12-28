@@ -4918,3 +4918,29 @@ the shape and both succeed with 127. This is a controlled schedule,
 not an observed menu transition. It rules out a bound based on distinct
 tile offsets or live sprite count alone. Closure requires a bound on
 the actual release, reset and drain order across menu transitions.
+
+### First chain link and score propagation (owner-boundary)
+
+Supersedes the previous-record mismatch at 0228dc90. The verified ARM
+subtraction of 24 bytes at 0228dca4 selects entry 31 for owner 32.
+Both entries are inside the same 48-element array. Restore this one
+lookup in the scoring callback. Keep the separate Serial Spell hand
+filter restricted to a genuine preceding chain link. No pointer is
+constructed from a serialized address. Unrelated owners still return
+no match. This changes PC behavior for the demonstrated counterexample.
+
+From native with WINCC run review_previous_zones.py with the EUR image
+and review_owner_boundary.py and review_slot_routing.py without arguments
+(all under tests). Linux and Win64/Wine independently give 8,192 first
+link matches and 122,880 later matches with identical target reads.
+The 1,289,216 query controls still pass. Replacing slot_selection.o in
+temporary copies of both archives gives 262,144 additional checks using
+the real owner binding and target reader. Cover all byte counts, both
+players, all sixteen packed slot values and wrap from ring index 127.
+
+Repeat the original routing corpus including the 24 changed decisions,
+then pack slot numbers at bit one as consumed by the target accessor.
+Use the actual 0228de58 level scorer on both sides, including the nested
+previous-record lookup. The resulting 2,097,152 decisions agree per
+target. 0228fa1c remains open for external filter coverage. These
+fixtures exercise a controlled eligibility predicate only.

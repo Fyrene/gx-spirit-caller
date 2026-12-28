@@ -103,9 +103,13 @@ int func_ov002_02216530(int player, int area, int index) {
 
 /* The previous chain entry is the record preceding the owner, never
  * an integer address read from the serialized owner word. */
-static PcTrigger *previous_owner(void) {
+static PcTrigger *previous_owner(int allow_primary_tail) {
     PcTrigger *owner = pc_list_owner();
     PcTrigger *chain = &data_ov002_022ce288.entries[32];
+    /* 0228dc90 subtracts one complete record even at the first link.
+     * Entry 31 is inside the same array. Serial Spell needs a real link. */
+    if (allow_primary_tail && owner == chain)
+        return &data_ov002_022ce288.entries[31];
     for (unsigned i = 1; i < 16; ++i)
         if (owner == &chain[i]) return &chain[i - 1];
     return NULL;
@@ -115,14 +119,14 @@ int func_ov002_022107b4(int player, int area, int index) {
     PcTrigger *owner = pc_list_owner();
     if (player != (owner->side ^ owner->flag14) || area != 11) return 0;
     if (owner->id == 0x183e) {
-        owner = previous_owner();
+        owner = previous_owner(0);
         if (!owner) pc_missing_link("Serial Spell hand filter");
     }
     return Ov002_CountListableCards(player, owner->id, index) ? 0x800 : 0;
 }
 
 int func_ov002_0228dc90(int player, int slot) {
-    PcTrigger *previous = previous_owner();
+    PcTrigger *previous = previous_owner(1);
     if (previous) {
         if (previous->side == player) return 0;
         for (int j = 0; j < previous->target_count; ++j) {

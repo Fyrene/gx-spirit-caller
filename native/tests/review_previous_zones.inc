@@ -44,12 +44,13 @@ int main(void){
     }
     printf("%d query pairs\n",n);
     n=0;
-    int skipped=0;
+    int base=0;
     for(int idx=32;idx<48;idx++)
     for(int p=0;p<2;p++)
     for(int slot=0;slot<16;slot++)
     for(int j=0;j<256;j++){
         current=&data_ov002_022ce288.entries[idx];
+        assert(previous_owner(0)==(idx==32?NULL:current-1));
         current[-1]=(PcTrigger){.side=1-p,.target_count=1+j%12,.extra=j%128};
         memset(data_ov002_022ce288.list_ring,0,sizeof data_ov002_022ce288.list_ring);
         int last=current[-1].target_count-1;
@@ -58,8 +59,9 @@ int main(void){
         int r=eur_previous(p,slot),m=reads;reads=0;
         assert(r==1);
         int q=func_ov002_0228dc90(p,slot);
-        if(idx==32){assert(!q && !reads);skipped++;}
+        if(idx==32){assert(q==r && m==reads);base++;}
         else{assert(q==r && m==reads);n++;}
     }
-    printf("%d prior-owner matches, %d base differences\n",n,skipped);
+    assert(n==122880 && base==8192);
+    printf("%d prior-owner matches, %d base matches\n",n,base);
 }
