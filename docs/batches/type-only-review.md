@@ -5558,3 +5558,24 @@ movement and compare the entire store and page in edit and tune modes.
 Linux, Win64/Wine and the instrumented Linux fixture agree. The solo
 move section of tests/review_solo_ui.py also passes 518400 pairs and
 the independent empty-source case on both targets. No trade exercised.
+
+### Rope of Life across repeated batches (open)
+
+Pass the local EUR image to tests/review_rope.py from native with WINCC
+to add 3456 repeated-batch cases per target. Use actual card properties,
+monster and 021c33e4 eligibility, grave lookup, battle sender, reaction
+storage and list callback. Populate the grave with 32 different eligible
+cards for each side. Group 1..32 events in pairs, varying an outer group
+(absent, closed before start or still open), blocking and 0..8 discards.
+The event fields and group lifetime are constructed, effects recorded,
+and hand removal modeled as before.
+
+Linux, Win64/Wine and the instrumented Linux fixture agree. Without an
+outer group at most two survive. Closing the outer group before an
+unblocked start clears the list. A blocked start can retain the complete
+group. In an open outer group an unblocked discard replaces slot 32
+at saturation. Check every ordered card and 2160 completed starts.
+Stop 1296 oversized cases before the copy loop. The real filters admit
+up to 32 entries, so a filter bound cannot justify the eight-entry
+record. A ninth entry needs at least five destruction passes in this
+model. Whether an outer group can span those passes in play is unresolved.
