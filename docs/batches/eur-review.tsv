@@ -791,11 +791,11 @@ SpriteSet_Load	main	src/main/SpriteSet_Load.c	native/pc/cell_player.c	other	nati
 Store_ChooseScripts	main	src/main/Store_ChooseScripts.c	native/pc/academy/Store_ChooseScripts.c	other	guard	justified	academy-gifts
 Store_GetPresentCount	main	src/main/Store_GetPresentCount.c	native/pc/academy/Store_GetPresentCount.c	other	layout-or-index	justified	academy-rows
 Store_GetScriptPath	main	src/main/Store_GetScriptPath.c	native/pc/academy/Store_GetScriptPath.c	other	guard	justified	academy-gifts
-StoryEvent_HandleDuelEnd	main	src/main/StoryEvent_HandleDuelEnd.c	native/pc/StoryEvent_HandleDuelEnd.c	unproven	native-adapter	unproven	pending
+StoryEvent_HandleDuelEnd	main	src/main/StoryEvent_HandleDuelEnd.c	native/pc/StoryEvent_HandleDuelEnd.c	unproven	native-adapter	justified	story-fields
 Story_LoadGoHomeScript	main	src/main/Story_LoadGoHomeScript.c	native/pc/story_code.c	reviewed	native-adapter	justified	script-transfer
 Story_LoadGoToScript	main	src/main/Story_LoadGoToScript.c	native/pc/story_code.c	reviewed	native-adapter	restored	original
 Story_LoadResultScript	main	src/main/Story_LoadResultScript.c	native/pc/story_rewards.c	unproven	native-adapter	justified	script-transfer
-Story_PrepareScript	main	src/main/Story_PrepareScript.c	native/pc/Story_PrepareScript.c	other	calls	unproven	pending
+Story_PrepareScript	main	src/main/Story_PrepareScript.c	native/pc/Story_PrepareScript.c	other	calls	justified	story-fields
 Story_StartChapterScript	main	src/main/Story_StartChapterScript.c	native/pc/story_code.c	reviewed	native-adapter	justified	script-transfer
 String_Find	main	src/main/Memory_Init.c	native/pc/deck/page_services.c	other	calls	justified	bg-blocks
 SysWork_CanSleep	main	src/main/SysWork_CanSleep.c	native/pc/SysWork_CanSleep.c	other	control	justified	spirits
@@ -925,7 +925,7 @@ func_020125ac	main	src/main/func_020125ac.c	native/pc/story_scene.c	unproven	lay
 func_02017290	main	src/main/func_02017290.c	native/pc/chapter_state.c	unproven	calls	justified	records
 func_02019494	main	src/main/func_02019494.c	native/pc/func_02019494.c	other	control	justified	spirits
 func_0201b690	main	src/main/func_0201b690.c	native/pc/map_schedule.c	reviewed	calls	justified	spirits
-func_0201bfb4	main	src/main/func_0201bfb4.c	native/pc/func_0201bfb4.c	other	native-adapter	unproven	pending
+func_0201bfb4	main	src/main/func_0201bfb4.c	native/pc/func_0201bfb4.c	other	native-adapter	justified	story-fields
 func_020211a4	main	src/main/ScriptPlayer_Update.c	native/pc/script_owner.c	reviewed	guard	justified	script-state
 func_0202142c	main	src/main/ScriptPlayer_Update.c	native/pc/script_owner.c	other	layout-or-index	justified	script-state
 func_020215ec	main	src/main/func_020215ec.c	native/pc/script_owner.c	other	calls	justified	script-state

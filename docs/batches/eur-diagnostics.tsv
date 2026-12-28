@@ -86,8 +86,6 @@ main	0x0202111c	ScriptPlayer_Update	1	original	type	identifier
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
-main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
-main	0x0201c6a0	Story_PrepareScript	1	original	prototype	prototype
 main	0x02005240	Text_DrawOwn	2	parameters	storage	storage
 main	0x02005298	Text_DrawOwnWithDropShadow	1	original	other-error	other-error
 main	0x02005374	Text_DrawOwnWithOutline	1	original	other-error	other-error
@@ -97,7 +95,6 @@ main	0x020092c8	func_020092c8	1	original	identifier	identifier
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x020125ac	func_020125ac	2	parameters+unused	member	member
-main	0x0201bfb4	func_0201bfb4	1	original	prototype	prototype
 main	0x02022644	func_02022644	2	parameters	type	identifier
 main	0x0202290c	func_0202290c	2	parameters	type	identifier
 main	0x02023274	func_02023274	1	original	type	identifier

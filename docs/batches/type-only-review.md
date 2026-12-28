@@ -2779,3 +2779,24 @@ gave identical SHA256 fcc27fa0bf66cc2aeb992b7978e40b9544cefe6c6c8832f0eaf2f1713a
 Wine --play smoke8e70.rNH7ys on the release matched all 1,692 frames of
 the previous window input and scene trace and the test backup. No physical
 Windows or sound output test. Prior private executable retained.
+
+### Encounter preparation, duel return and script handoff
+
+Run tests/review_story_fields.py from native with WINCC set. Build
+tests/review_story_fields.c as a direct test on both targets (-DGX_DIRECT
+-I. -Ipc -I../include -I../libs/nitro/include, corresponding libgxpc.a
+and -lm). The raw word masks are checked against the entire save after
+each field write on 256 byte patterns, including the met bit for every
+duelist ID 1..95. GetSystemWork is gSave + 12. The script record starts
+at system offset 0x810 and remains 32 bytes. Check the queued pointer
+survives one take, cannot be taken twice and clears only the old reference.
+The only caller of HandleDuelEnd passes that same owner. The preparation
+thunk ignores its pointer. The high 32 bits of the unsigned 64-bit state
+already fit u32 before the 64-bit multiply by 101.
+
+Rebinding those accesses, six script pointer stores and provider signatures
+in the EUR bodies gives six equal ELF/COFF comparisons, including the
+original reward branches and encounter roll. The postduel regression
+(ms2530) also passed 456 EUR payload fingerprints and 408 empty lookups
+per target including 32 gift scripts. Domain assumes a free pending slot
+and valid encounter state. This does not replay every campaign encounter.
