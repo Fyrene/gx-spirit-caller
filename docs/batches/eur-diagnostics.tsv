@@ -11,8 +11,6 @@ main	0x0201d6f8	GraphicsFile_GetMap	2	parameters	member	member
 main	0x0201d6b4	GraphicsFile_GetMapEntrySize	2	parameters	conversion	conversion
 main	0x0201d760	GraphicsFile_GetPalette	2	parameters	member	member
 main	0x0201e5b8	GraphicsLoad_Run	2	parameters	type	identifier
-main	0x020057c8	Keys_SetFastRepeat	2	parameters	identifier	identifier
-main	0x020056a4	Keys_Update	1	original	type	identifier
 main	0x0201d530	Layer_GetTiles	2	parameters	conversion	conversion
 main	0x02034810	Link_GetSignalStrength	1	original	prototype	prototype
 main	0x020347b8	Link_IsConnected	1	original	prototype	prototype
@@ -283,9 +281,6 @@ main	0x0201ef90	SpriteSet_Load	2	parameters	member	member
 main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
 main	0x0201c6a0	Story_PrepareScript	1	original	prototype	prototype
 main	0x02007104	String_Find	1	original	prototype	prototype
-main	0x02099c50	TP_GetCalibratedPoint	1	original	identifier	identifier
-main	0x0209a210	TP_RequestSamplingAsync	1	original	prototype	prototype
-main	0x0209a1b8	TP_WaitRawResult	2	parameters	prototype	prototype
 main	0x02005240	Text_DrawOwn	2	parameters	storage	storage
 main	0x02005298	Text_DrawOwnWithDropShadow	1	original	other-error	other-error
 main	0x02005374	Text_DrawOwnWithOutline	1	original	other-error	other-error

@@ -612,3 +612,9 @@ review-related: $(OUT)/host/review-related $(OUT)/win64/review-related.exe
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-related.exe)" "Z:$(abspath $(ROM))" >"$(abspath $(OUT)/win64/review-related.trace)"
 	python3 -B tests/review_related.py "$(ROM)" $<.trace $(OUT)/win64/review-related.trace
 review-tests: review-related
+$(eval $(call review_trace,lcd))
+.PHONY: review-lcd
+review-lcd: $(OUT)/host/review-lcd $(OUT)/win64/review-lcd.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-lcd.exe)" "Z:$(abspath $(ROM))"
+review-tests: review-lcd
