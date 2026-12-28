@@ -165,12 +165,9 @@ overlay002	0x022ad7e4	func_ov002_022ad7e4	-	-	scope	scope
 overlay002	0x022ae2e0	func_ov002_022ae2e0	2	parameters+unused	type	identifier
 overlay002	0x022af304	func_ov002_022af304	2	parameters	type	identifier
 overlay002	0x022afcf0	func_ov002_022afcf0	1	original	member	member
-overlay002	0x022b005c	func_ov002_022b005c	2	parameters	identifier	identifier
-overlay002	0x022b02d4	func_ov002_022b02d4	2	parameters	member	member
 overlay002	0x022b1570	func_ov002_022b1570	2	parameters	type	identifier
 overlay002	0x022b2048	func_ov002_022b2048	1	original	type	identifier
 overlay002	0x022b26fc	func_ov002_022b26fc	2	parameters	member	member
-overlay002	0x022b3784	func_ov002_022b3784	2	parameters	conversion	conversion
 overlay002	0x022b5180	func_ov002_022b5180	20	script-root	identifier	identifier
 overlay002	0x022b52e4	func_ov002_022b52e4	2	parameters	storage	storage
 overlay002	0x022b53c4	func_ov002_022b53c4	2	parameters	member	member

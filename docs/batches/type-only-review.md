@@ -3227,3 +3227,18 @@ including the script, window and fonts started by Ov012_StartRoom. The unused
 path still occupies offset 50 hex in its owner. The 36 VIEW_MAP path loads
 are isolated probes, not a claim that the campaign selects that dormant view.
 The bounds checks cover all six original table entries.
+
+### Phase strip and life change display
+
+review_phase_bar.py compiles the original routines separately for the tests.
+The private EUR path literals lead to six 1024-byte frames in each OBJD.
+Phase 7 clears the selection, 6 has no resource and is outside this proof.
+Both direct archives agreed with the original on 588 phase transitions,
+comparing all five state words and both OBJ banks. Four save layouts with
+opposite neighboring bits, both selectors -1..6 and selection priority gave
+512 full OAM comparisons. Sixty life change cases checked HUD bytes, OBJ,
+palettes, transfer and no-transfer controls and three effect statuses.
+The same native driver handled both callers. No audio sample parity claim.
+The unchanged resource tests passed on Linux and Wine including 24 transfers
+and 120 touch checks. Both still report the documented missing animation
+e0009_back_mdlanm.bin. No replacement was added.
