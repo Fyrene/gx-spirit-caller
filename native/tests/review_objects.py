@@ -486,6 +486,93 @@ def typed_owner(old,new,body,native,legacy,src):
     return '{\n    '+'\n    '.join(prefix)+body[1:],'private-view'
 
 
+class Batch:
+    """Share one definition index and compilation plan between independent contracts.
+
+    Every rule starts at the EUR body. A second applicable rule is a conflict,
+    never a reason to take the result nearest to the port.
+    """
+    prefixes = {'owners':'owner-alias', 'project':'project-', 'started':'started-',
+                'capacities':'capacity-', 'names':'prompt-name-', 'sprites':'sprite-owner'}
+
+    def __init__(self,args,addr):
+        self.active={k for k in self.prefixes if args.batch or getattr(args,k)}
+        if not self.active:
+            return
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            prefixes=tuple(self.prefixes[k] for k in self.active)
+            self.prior={(r['module'],r['name']) for r in csv.DictReader(stream,delimiter='\t')
+                        if r['rule'].startswith(prefixes)}
+        path=args.batch or args.capacities or args.sprites or args.owners
+        rom=path.read_bytes() if path else None
+        if 'owners' in self.active:
+            import review_owners
+            review_owners.check(rom)
+        if 'project' in self.active:
+            import review_providers
+            self.filters=review_providers.registry(addr,EXCLUDED)
+        if 'started' in self.active:
+            import review_started
+            self.roots=review_started.registry()
+        if 'capacities' in self.active:
+            import review_capacities
+            self.sizes=review_capacities.capacities(rom)
+        elif 'sprites' in self.active:
+            import review_sprites
+            review_sprites.banks(rom)
+
+        if 'names' in self.active:
+            import review_names
+            review_names.ids()
+
+    def accepts(self,row):
+        if not self.active:
+            return True
+        if row['module']!='overlay002' and self.active <= {'project','names'}:
+            return False
+        return row['evidence']=='pending' or (row['module'],row['name']) in self.prior
+
+    def retained(self,report):
+        # A missing pass must not be hidden by an earlier cumulative report.
+        expected = {}
+        with open('../docs/batches/eur-machine.tsv') as stream:
+            for r in csv.DictReader(stream,delimiter='\t'):
+                if (r['module'],r['name']) in self.prior and r['comparison']=='equal/equal':
+                    expected[r['module'],r['address'],r['name']]=r['rule']
+        found = {}
+        for r in report:
+            if r['host']==r['win64']=='equal':
+                key=r['module'],r['address'],r['name']
+                if key in found:
+                    raise ValueError(('duplicate',key))
+                found[key]=r['variant']
+        lost={k:v for k,v in expected.items() if found.get(k)!=v}
+        if lost:
+            raise ValueError(('missing or changed prior comparisons',lost))
+        print(len(expected),'retained,',len(found)-len(expected),'new pairs before archive checks')
+
+    def candidates(self,module,name,src,a,legacy,b,body):
+        if module=='overlay002':
+            if 'names' in self.active:
+                import review_names
+                yield review_names.rewrite(*adapt(name,src,a,legacy,b,body,True))
+            if 'project' in self.active:
+                import review_project
+                yield review_project.rewrite(name,body,legacy,src,self.filters,layout_pass)
+        if 'capacities' in self.active:
+            import review_capacities
+            yield review_capacities.rewrite(module,body,self.sizes)
+        if 'started' in self.active:
+            import review_started
+            yield review_started.rewrite(module,body,self.roots)
+        if 'owners' in self.active:
+            import review_owners
+            yield review_owners.rewrite(body,module)
+        if 'sprites' in self.active:
+            import review_sprites
+            yield review_sprites.rewrite(body,module)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
@@ -498,6 +585,7 @@ def main():
     mode.add_argument('--spare',action='store_true')
     mode.add_argument('--combined',type=Path)
     mode.add_argument('--dispatch',type=Path)
+    mode.add_argument('--batch',type=Path,help='shared audit of sprite, owner, menu, script and prompt contracts')
     mode.add_argument('--sprites',type=Path)
     mode.add_argument('--owners',type=Path)
     mode.add_argument('--project',action='store_true')
@@ -551,43 +639,7 @@ def main():
         with open('../docs/batches/eur-machine.tsv') as stream:
             prior_dispatch={r['name'] for r in csv.DictReader(stream,delimiter='\t')
                          if r['rule'].startswith('combined-' if args.combined else 'dispatch-')}
-    if args.sprites:
-        import review_sprites
-        review_sprites.banks(args.sprites.read_bytes())
-        with open('../docs/batches/eur-machine.tsv') as stream:
-            prior_sprites={r['name'] for r in csv.DictReader(stream,delimiter='\t')
-                         if r['rule'].startswith('sprite-owner')}
-    if args.owners:
-        import review_owners
-        review_owners.check(args.owners.read_bytes())
-        with open('../docs/batches/eur-machine.tsv') as stream:
-            prior_owners={r['name'] for r in csv.DictReader(stream,delimiter='\t')
-                         if r['rule'].startswith('owner-alias')}
-    if args.project:
-        import review_project
-        import review_providers
-        projection=review_providers.registry(addr,EXCLUDED)
-        with open('../docs/batches/eur-machine.tsv') as stream:
-            prior_project={r['name'] for r in csv.DictReader(stream,delimiter='\t')
-                         if r['rule'].startswith('project-')}
-    if args.started:
-        import review_started
-        roots=review_started.registry()
-        with open('../docs/batches/eur-machine.tsv') as stream:
-            prior_started={r['name'] for r in csv.DictReader(stream,delimiter='\t')
-                         if r['rule'].startswith('started-')}
-    if args.capacities:
-        import review_capacities
-        caps=review_capacities.capacities(args.capacities.read_bytes())
-        with open('../docs/batches/eur-machine.tsv') as stream:
-            prior_capacities={r['name'] for r in csv.DictReader(stream,delimiter='\t')
-                         if r['rule'].startswith('capacity-')}
-    if args.names:
-        import review_names
-        review_names.ids()
-        with open('../docs/batches/eur-machine.tsv') as stream:
-            prior_names={r['name'] for r in csv.DictReader(stream,delimiter='\t')
-                         if r['rule'].startswith('prompt-name-')}
+    batch_rules=Batch(args,addr)
     if args.ui:
         import review_shared_ui
         shared=review_shared_ui.approved(flags,TARGETS)
@@ -634,17 +686,7 @@ def main():
             continue
         if (args.dispatch or args.combined) and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_dispatch)):
             continue
-        if args.sprites and row['evidence']!='pending' and row['name'] not in prior_sprites:
-            continue
-        if args.owners and row['evidence']!='pending' and row['name'] not in prior_owners:
-            continue
-        if args.project and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_project)):
-            continue
-        if args.started and row['evidence']!='pending' and row['name'] not in prior_started:
-            continue
-        if args.capacities and row['evidence']!='pending' and row['name'] not in prior_capacities:
-            continue
-        if args.names and (row['module']!='overlay002' or (row['evidence']!='pending' and row['name'] not in prior_names)):
+        if not batch_rules.accepts(row):
             continue
         if args.ui and row['module'] not in ('overlay010','overlay015'):
             continue
@@ -688,37 +730,13 @@ def main():
                 row.extend(['unchanged']*2)
                 continue
             variant = 'original'
-            if args.names:
-                body,contract=adapt(name,src,a,legacy,b,body,True)
-                body,variant=review_names.rewrite(body,contract)
-                if variant=='original':
-                    row.extend(['no-rule']*2)
+            if batch_rules.active:
+                hits=[(candidate,rule) for candidate,rule in
+                      batch_rules.candidates(module,name,src,a,legacy,b,body) if rule!='original']
+                if len(hits)!=1:
+                    row.extend(['conflict' if hits else 'no-rule']*2)
                     continue
-            elif args.capacities:
-                body,variant=review_capacities.rewrite(module,body,caps)
-                if variant=='original':
-                    row.extend(['no-rule']*2)
-                    continue
-            elif args.started:
-                body,variant=review_started.rewrite(module,body,roots)
-                if variant=='original':
-                    row.extend(['no-rule']*2)
-                    continue
-            elif args.project:
-                body,variant=review_project.rewrite(name,body,legacy,src,projection,layout_pass)
-                if variant=='original':
-                    row.extend(['no-rule']*2)
-                    continue
-            elif args.owners:
-                body,variant=review_owners.rewrite(body,module)
-                if variant=='original':
-                    row.extend(['no-rule']*2)
-                    continue
-            elif args.sprites:
-                body,variant=review_sprites.rewrite(body,module)
-                if variant=='original':
-                    row.extend(['no-rule']*2)
-                    continue
+                [(body,variant)]=hits
             elif args.combined:
                 body,pointer=adapt(name,src,a,legacy,b,body,True)
                 body,variant=review_combined.rewrite(name,body,legacy,src,domains,dispatch_contracts,pointer)
@@ -881,6 +899,9 @@ def main():
                 out.writerow(row)
                 counts[tuple(row[4:6])]+=1
             stream.flush()
+    if args.batch and not args.limit:
+        with (args.out/'report.tsv').open() as stream:
+            batch_rules.retained(csv.DictReader(stream,delimiter='\t'))
     print(sum(counts.values()),'functions',round(time.monotonic()-start,1),'s',counts)
 
 
