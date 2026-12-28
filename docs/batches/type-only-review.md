@@ -4582,3 +4582,22 @@ equivalent. With zero count the cleanup states never consume r.
 This proves the solo resolution loop on its defined trigger and card
 storage, not the upstream creation of additional records or the child
 resolvers themselves.
+
+### Standby continuation (02267fd4)
+
+tests/check_standby.py with the EUR image verified all 71 table entries
+and relocations and 43 thunk bodies. tests/review_standby_walk.py with
+WINCC passes on Linux and Win64/Wine, 618842 paired steps per target.
+The native binding supplies the controller pair and events.pending, and
+its question callback forwards text unchanged. Compare the entire phase
+and the native scan with the EUR body on the original byte offsets.
+Inject a pause at each possible gate, reassert pending on the first
+phase 3 visit, then complete, including early skip paths. Use both turns,
+all four controller pairs, 31 ID fixtures, life thresholds, counters,
+active flags, both time nodes, cost formatting, manual replies, AI,
+cancellation and reselection. Compare the duel after each call, pending,
+return, ordered provider arguments and complete question. Check that the
+actual target table and request initializer round-trip kind 7 to 02267f40
+for tribute and 02267f90 for counter selection. The EUR side uses typed
+pointers for question and target arguments. Child predicates and queue
+consumers are test boundaries.
