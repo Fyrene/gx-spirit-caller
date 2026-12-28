@@ -42,7 +42,7 @@ static int check_defeat(Ov002Duel *duel, int delay, int held) {
         CHECK(!pc_result_ready());
     } else {
         CHECK(finished > result && Sound_GetCurrentMusic() < 42);
-        extern int SysWork_GetTime(void);
+        extern unsigned int SysWork_GetTime(void);
         extern unsigned char host_io[];
         int before = SysWork_GetTime();
         for (unsigned frame = 1; frame <= 16; ++frame) {
@@ -61,7 +61,7 @@ static int check_defeat(Ov002Duel *duel, int delay, int held) {
               !memcmp((unsigned char *)&gSharedState + offsetof(SharedState, random),
                       data_ov002_022cd73c, 556));
         CHECK(!((read32(host_io + 0x6c) | read32(host_io + 0x106c)) & 65535));
-        CHECK(SysWork_GetTime() == (before > 233 ? 255 : before + 22));
+        CHECK((int)SysWork_GetTime() == (before > 233 ? 255 : before + 22));
         CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
         puts("Duel returned 556 bytes after fade, time and cleanup OK");
     }

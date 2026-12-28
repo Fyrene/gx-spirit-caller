@@ -4368,3 +4368,26 @@ states, even after reducing thread and 02088d7c to presence. 02037ab8
 ignores the supplied busy result. These are counterexamples to unrestricted
 equivalence, not evidence that every combination occurs during game play.
 No ledger promotions.
+
+### Restore the two unsigned time signatures
+
+The provider and map declaration now agree with the EUR definitions,
+day/day.h, shop, academy, room and PDA. Update the three stale test
+declarations and keep signed diagnostics and comparisons explicit.
+Keep the byte access at 0x8d2, avoiding the EUR signed shift. These are
+signature restorations, not identical EUR instruction claims.
+
+Run tests/review_clock_word.py from native with WINCC. Linux and Win64/Wine
+each passed 65536 initial reads and paired writes (including bit 31), with
+an aligned EUR word and full surrounding buffer check, and 1048832 sums
+for path values 0..4096 and every clock byte against the actual part-of-day
+provider. The EUR getter shifts unsigned to model the ARM register.
+
+Compared -O2 -g0 direct assembly before and after on both targets. The
+complete provider, map_records, ov011_time_bar and ov011_script match.
+ov011_phases matches on Win64. GCC changes local labels and replaces
+zeroing edi before the HasPath test by moving eax after the test. On the
+zero edge eax is zero, on the other edge GetPathTime overwrites edi before
+the join. The same 32-bit add feeds Time_GetPartOfDay. No claim of byte
+identity for that caller. story_check, resource_eur and progress_records
+compile with strict warnings on both targets.

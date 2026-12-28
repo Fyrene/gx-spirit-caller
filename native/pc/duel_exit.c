@@ -26,8 +26,8 @@ int pc_result_ready(void) { return ready; }
 
 /* System work's byte at bits 16..23 in the EUR time word. Avoid
  * shifting a signed, potentially negative word as in the ARM getter. */
-int SysWork_GetTime(void) { return (unsigned char)GetSystemWork()[0x8d2]; }
-void SysWork_SetTime(int value) { ((unsigned char *)GetSystemWork())[0x8d2] = (unsigned char)value; }
+unsigned int SysWork_GetTime(void) { return (unsigned char)GetSystemWork()[0x8d2]; }
+void SysWork_SetTime(unsigned int value) { ((unsigned char *)GetSystemWork())[0x8d2] = (unsigned char)value; }
 
 _Static_assert(offsetof(SharedState, random) + sizeof(PcDuelSetup) == 0xe64, "duel result copy");
 _Static_assert(offsetof(PcDuelSetup, trailing) == 548, "result pair");

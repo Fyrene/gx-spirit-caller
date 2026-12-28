@@ -69,7 +69,7 @@ static int play_map_result(Ov002Duel *d, const char *path) {
     CHECK(!fclose(stream));
     CHECK(finished && d->duelStep == 3 && d->winner == 2 && !d->players[0].lifePoints);
     CHECK(d->turnCount == 29 && d->players[1].lifePoints == 8400);
-    extern int SysWork_GetTime(void);
+    extern unsigned int SysWork_GetTime(void);
     int before = SysWork_GetTime();
     for (unsigned frame = 1; frame <= 16; ++frame) {
         CHECK(!pc_result_ready() && pc_duel_step(0, 0, 0, 0));
@@ -81,8 +81,8 @@ static int play_map_result(Ov002Duel *d, const char *path) {
     CHECK(pc_result_ready() &&
           !memcmp((unsigned char *)&gSharedState + offsetof(SharedState, random),
                   data_ov002_022cd73c, 556));
-    CHECK(SysWork_GetTime() == (before > 197 ? 255 : before + 58));
+    CHECK((int)SysWork_GetTime() == (before > 197 ? 255 : before + 58));
     fprintf(stderr, "map result handoff %d clock %d time %d to %d\n",
-            tick + 16, gSharedState.frame, before, SysWork_GetTime());
+            tick + 16, gSharedState.frame, before, (int)SysWork_GetTime());
     return 0;
 }

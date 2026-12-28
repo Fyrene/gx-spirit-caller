@@ -21,7 +21,7 @@ static int follow_map_path(MapWork *map, Vec3 end) {
     REQUIRE(map->pathTime == PATH_END && map->playerX == end.x && map->playerY == end.y);
     Ov011_EndWalking();
     Ov011_SpendPathTime();
-    REQUIRE(SysWork_GetTime() == (previous + time > 255 ? 255 : previous + time));
+    REQUIRE((int)SysWork_GetTime() == (previous + time > 255 ? 255 : previous + time));
     printf("walk %d %d %d %d\n", map->view, map->area, frames, time);
     return 0;
 }

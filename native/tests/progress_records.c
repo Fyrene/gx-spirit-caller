@@ -121,7 +121,7 @@ static int reward_records(void)
     return 0;
 }
 
-extern void SysWork_SetTime(int);
+extern void SysWork_SetTime(unsigned int);
 extern int SysWork_GetPartOfDay(void);
 
 static int map_records(void)
@@ -131,14 +131,14 @@ static int map_records(void)
     for (unsigned v=0;v<=65535;v++) {
         unsigned original=0xa55ac33cu^(v*0x10001u);
         memcpy(sys+0x8d0,&original,4);
-        SysWork_SetTime((int)v);
+        SysWork_SetTime(v);
         SysWork_SetArea((int)(v>>8));
         unsigned actual;
         memcpy(&actual,sys+0x8d0,4);
         CHECK(actual==((original&0xff00fff0u)|((v&255)<<16)|((v>>8)&15)));
         CHECK(Duelist_GetArea(0)==((v>>8)&15));
         int hour=v&255;
-        CHECK(SysWork_GetTime()==hour && SysWork_GetTimeSlot()==hour/16);
+        CHECK((int)SysWork_GetTime()==hour && SysWork_GetTimeSlot()==hour/16);
         CHECK(SysWork_GetPartOfDay()==(hour<144?0:hour<192?1:2));
     }
     for (int id=0;id<=95;id++) {
