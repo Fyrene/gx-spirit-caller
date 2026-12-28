@@ -3436,3 +3436,40 @@ ROM from native with WINCC. Both targets compiled strictly and passed.
   Groups 0 through 2 empty even for retained blocks. Group 3 preserves
   size and contents through a second pass. This checks lifetime at
   scene end, not allocator address order or concurrent users.
+
+### Pack opening, cart reset and sprite files
+
+From native run python3 tests/review_pack_scene.py ROM and
+python3 tests/review_sprite_banks.py ROM with WINCC. Strict full
+units and both paired runs passed on Linux and Win64/Wine.
+
+* The EUR opening call starts header 020f87d8. Word one is nonzero
+  and bit zero of word zero already clear. Script_Open clears its slot
+  before creating objects. Starting that slot therefore gives the same
+  active player and unchanged header. With a background open, 64
+  paired starts and closes checked users, slot flags, object count,
+  picture value and six no-card path identities.
+* The stopped cart reset cannot fire callbacks. The original selects
+  valid frame zero twice then enables playback. The host enables it
+  after the same controller reset, then applies zero before any tick.
+  22,528 paired frames across all 11 steps and 2,048 button masks
+  matched sprite/point requests, timer, button mask, pulse palette,
+  selected frame, cell, direction and playback state including 956
+  resets. These observers do not compare final compositing.
+* For 146 NCLR files the independent NitroFS reader found TTLP data
+  at 24 and 512 bytes of colors at 40. EUR unpacks the offset into
+  a DS pointer. SpriteFile_LoadPalette preserves the offset and
+  returns the header plus its owning file. All colors and allocation
+  lifetimes agree. Scope excludes WiFi, FriendMenu, CharaMake and
+  failed loads.
+* For 020296cc the preserved prefix is script state, the position
+  copies three words and bits 0/1 enable display. Motion starts inactive
+  with ID -1. 256 paired owners checked both engines, all initial
+  plane masks, skip flag, NCGR and palette uploads, independent players,
+  retention, both release orders and byte balance. The child must
+  leave modified OBJ data alone. Scope is the four-track rarity bank.
+* 02029d40 stays open. 590 valid fade lifetimes match. A test expecting
+  a PALT in every small card failed. Index zero supplies one, but
+  1,459 numbered entries each have one OBJD and no PALT. The fixture
+  verifies this structure without dereferencing absent data. Whether
+  scripts request a fade for those pictures remains unproved.

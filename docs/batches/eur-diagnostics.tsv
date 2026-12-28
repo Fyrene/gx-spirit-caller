@@ -27,8 +27,6 @@ overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
 overlay005	0x021ab858	Ov005_UpdateTreeList	1	original	conversion	conversion
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
-overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
-overlay008	0x021aeeac	Ov008_StartOpeningScript	20	script-root	identifier	identifier
 overlay011	0x021d07b0	Ov011_UpdateMap	1	original	target-or-count	site-or-order
 overlay012	0x021cb088	Ov012_ReadInput	1	original	type-or-addend	site-or-order
 overlay012	0x021cb49c	Ov012_UpdateRoom	1	original	member	member
@@ -42,7 +40,6 @@ main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x02021cd8	ScriptObject_RunCommand	2	parameters	void-owner	void-owner
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
-main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x02023274	func_02023274	1	original	type	identifier
@@ -56,7 +53,6 @@ main	0x02026b38	func_02026b38	1	original	type	identifier
 main	0x02026d50	func_02026d50	1	original	type	identifier
 main	0x02027180	func_02027180	2	parameters	type	identifier
 main	0x0202884c	func_0202884c	1	original	type	identifier
-main	0x020296cc	func_020296cc	1	original	type	identifier
 main	0x02029d40	func_02029d40	1	original	type	identifier
 main	0x0202a320	func_0202a320	2	parameters	type	identifier
 main	0x020379f8	func_020379f8	1	original	identifier	identifier
