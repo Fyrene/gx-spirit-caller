@@ -1786,3 +1786,25 @@ Linux and Wine review-domains passed 748 list checks, 30 threshold
 checks, 32 paired IDs and two empty Last Turn starts. test-eur and
 review-providers passed on both, including attack estimates and
 request lookup. No new ROM gameplay comparison.
+
+### Field selection window
+
+review-pick compiles the three original EUR bodies separately from the
+production archive. The first compilation detected +4 at d48 and d84
+because the original f_d10 is a pointer. The test now uses a 32-bit
+reference in the packed view with thirteen static offset checks and
+the real 022d016c alias. No production layout change. 02259774 can
+read once because GetCardWord only resolves addresses, and neither
+selection IDs nor copies alias a card. Both sides, both owner bits,
+every normal field sum through ten, every hand, extra, deck, grave and
+removed index give 1904 identical full duel states per platform. Includes
+the effective 19a6 to 18f9 alias. Saved battle slots beyond sum ten
+were not exercised.
+
+The shared select_slot routes kind 8 and 10. Forty whole-state pairs
+cover five registered filters, both sides, controller zero and AI.
+The first AI fixture lacked an owner. The corrected test binds a live
+trigger, restores its predecessor and exercises real 0228fa1c with no
+eligible slots. EUR translates the reference at the call boundary.
+This tests the wrappers, not AI scoring or the filter bodies. Both
+Linux and Wine passed.

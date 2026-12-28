@@ -57,7 +57,6 @@ overlay002	0x021ded8c	Ov002_SendBattleDestroyedMonster	1	original	type	identifie
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	16	filter-id	identifier	identifier
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
-overlay002	0x0225935c	Ov002_StartSlotSelection	2	parameters	conversion	conversion
 overlay003	0x021cd7dc	Ov003_AddCoins	1	original	target-or-count	other-error
 overlay005	0x021ad35c	Ov005_AddKeyboardSprites	34	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
@@ -262,9 +261,7 @@ overlay002	0x02253d2c	func_ov002_02253d2c	17	eur-arena	pointer-width	pointer-wid
 overlay002	0x0225490c	func_ov002_0225490c	17	eur-arena	identifier	identifier
 overlay002	0x022555a4	func_ov002_022555a4	17	eur-arena	identifier	identifier
 overlay002	0x022561e0	func_ov002_022561e0	17	eur-arena	type	type
-overlay002	0x022593a8	func_ov002_022593a8	17	eur-arena	conversion	conversion
 overlay002	0x02259420	func_ov002_02259420	-	-	ambiguous	ambiguous
-overlay002	0x02259774	func_ov002_02259774	17	eur-arena	member	member
 overlay002	0x02262994	func_ov002_02262994	1	original	prototype	prototype
 overlay002	0x02263b54	func_ov002_02263b54	17	eur-arena	type	identifier
 overlay002	0x022651c4	func_ov002_022651c4	16	name-format+yes-no-buffer	prototype	prototype

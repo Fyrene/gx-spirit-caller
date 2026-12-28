@@ -820,3 +820,15 @@ review-nodes: $(OUT)/host/review-nodes $(OUT)/win64/review-nodes.exe
 	$<
 	$(WINE) $(OUT)/win64/review-nodes.exe
 review-tests: review-nodes
+
+pick_sources := tests/review_pick.c tests/review_pick_ref.c
+pick_inputs := $(OV)/Ov002_StartSlotSelection.c $(OV)/func_ov002_022593a8.c $(OV)/func_ov002_02259774.c $(OV)/ov002_core.h
+$(OUT)/host/review-pick: $(pick_sources) $(OUT)/host/libgxpc.a $(pick_inputs)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(pick_sources) $(OUT)/host/libgxpc.a -lm -o $@
+$(OUT)/win64/review-pick.exe: $(pick_sources) $(OUT)/win64/libgxpc.a $(pick_inputs)
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $(pick_sources) $(OUT)/win64/libgxpc.a -lm -o $@
+.PHONY: review-pick
+review-pick: $(OUT)/host/review-pick $(OUT)/win64/review-pick.exe
+	$<
+	$(WINE) $(OUT)/win64/review-pick.exe
+review-tests: review-pick
