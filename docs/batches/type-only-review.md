@@ -4534,3 +4534,27 @@ the other card. The start dispatch uses GX_PREVIOUS. The EUR target test
 reads field6 unconditionally, so null here is outside its defined domain.
 Use the actual previous record and target-count check on this route.
 No other ID requires a predecessor in this body.
+
+### Local buildup and zone binding (021e3dac, 02259420 open)
+
+Run tests/review_chain_build.py and tests/review_zone_binding.py from
+native with WINCC. Linux and Win64/Wine agree.
+
+* 2121728 lockstep build calls cover 32768 solo sequences with 1..16
+  records, highlights, delayed start and choice, rejected entries and
+  compaction, previous-record identity, owner changes, repeated offers
+  to both sides, accepted replies and handoff to resolution. Compare
+  event storage, flags, owner and ordered calls after each step. No
+  remote provider is called. In an additional phase 11 fixture at depth
+  15 with two active 1771 slots and forced successful eligibility both
+  bodies request a seventeenth append. The observer stops that write.
+  The initial count check alone does not bound the loop. Actual simultaneous
+  acceptance at this depth remains unproved.
+* 1187840 zone calls compare all ten modes, both sides, all in-range
+  response depths, local and selection owners, occupied and empty slots,
+  hand boundaries, piles, inactive states and callback outcomes. Use the
+  actual list-owner swap, observed filter identities, a native pointer for
+  the EUR owner word, and the EUR mode 4/5 child bodies. Ordered callback
+  arguments, return masks and error transitions match. This does not
+  validate every external filter binding or establish that a previous
+  record is always live. Keep both rows pending.
