@@ -4125,3 +4125,20 @@ produces all four location tags in isolated zones. 02278780 passes its
 low half to command 45 for flagged trap monsters and 021d35fc uses f6
 for effect 1472. This does not prove such a summon can originate in
 those zones during play. Need a bound at that producer before closure.
+
+
+### Ordered solo AI candidate selection
+
+Run review_candidate_order.py from native with WINCC. Strict full
+unit and paired Linux and Win64/Wine for func_ov002_0227f03c. All
+13-bit IDs on both sides at counts 0,1,2,5,8,16,32,256 plus additional
+fixtures for each hexadecimal constant in the EUR handler. Compare
+ordered predicate and random requests and returned indices under
+scripted eligibility, changed owners, ties, zone bonuses and opponent
+stats. Map the EUR packed candidate and type views onto the same list
+bytes and check stat offsets 20/24. Per target 192,076 terminating
+comparisons plus four retry traces. For 132f and 13ed both bodies use
+the same unbounded draw-until-eligible loop with no state writes. With
+no eligible slot and no priority override, stop both observers after
+4,096 matching calls. No completion claimed for that loop or for the
+providers themselves.
