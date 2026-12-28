@@ -17,10 +17,7 @@ main	0x0202b294	Card_ReadText	1	original	other-error	other-error
 main	0x0202ba38	Card_SetOwnedCount	1	original	identifier	identifier
 main	0x020117e4	Deck_ChooseForPerson	1	original	storage	storage
 main	0x0201261c	Duel_RunScene	1	original	type	identifier
-main	0x02097ff0	FS_CloseFile	2	parameters	prototype	prototype
-main	0x02098388	FS_InitFile	2	parameters	void-owner	void-owner
 main	0x02098038	FS_OpenFile	2	parameters	type	identifier
-main	0x02097ea4	FS_SeekFile	2	parameters	void-owner	void-owner
 main	0x0208eb40	G3i_LookAt_	1	original	conversion	conversion
 main	0x0208ecd8	G3i_OrthoW_	1	original	target-or-count	target-or-count
 main	0x0208efd4	G3i_PerspectiveW_	1	original	identifier	identifier

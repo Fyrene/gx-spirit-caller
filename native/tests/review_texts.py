@@ -53,12 +53,13 @@ def fields(rom):
                     yield f'{lang} {j} {column} {pos} {end-pos} {value:08x}'
 
 
-rom=Path(sys.argv[1]).read_bytes()
-if len(sys.argv)==2:
-    sys.stdout.buffer.write(b'\n'.join(listing(rom))+b'\n')
-else:
-    expected=list(fields(rom))
-    for file in sys.argv[2:]:
-        if Path(file).read_text().splitlines()!=expected:
-            raise ValueError(file)
-        print(file,len(expected),'pack string offsets and fingerprints verified')
+if __name__=="__main__":
+    rom=Path(sys.argv[1]).read_bytes()
+    if len(sys.argv)==2:
+        sys.stdout.buffer.write(b'\n'.join(listing(rom))+b'\n')
+    else:
+        expected=list(fields(rom))
+        for file in sys.argv[2:]:
+            if Path(file).read_text().splitlines()!=expected:
+                raise ValueError(file)
+            print(file,len(expected),'pack string offsets and fingerprints verified')

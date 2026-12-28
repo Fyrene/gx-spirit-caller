@@ -591,3 +591,10 @@ review-lessons: $(OUT)/host/review-lessons $(OUT)/win64/review-lessons.exe
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-lessons.exe)" "Z:$(abspath $(ROM))" >"$(abspath $(OUT)/win64/review-lessons.trace)"
 	python3 -B tests/review_lessons.py "$(ROM)" $<.trace $(OUT)/win64/review-lessons.trace
 review-tests: review-lessons
+$(eval $(call review_trace,file_ranges))
+.PHONY: review-file_ranges
+review-file_ranges: $(OUT)/host/review-file_ranges $(OUT)/win64/review-file_ranges.exe
+	python3 -B tests/review_file_ranges.py "$(ROM)" >$<.names
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $<.trace)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-file_ranges.exe)" "Z:$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $(OUT)/win64/review-file_ranges.trace)"
+review-tests: review-file_ranges

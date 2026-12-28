@@ -66,10 +66,10 @@ Duelist_GetState	main	src/main/Duelist_GetState.c	native/pc/map_records.c	unprov
 Duelist_GiveCard	main	src/main/Duelist_GiveCard.c	native/pc/story_rewards.c	unproven	native-adapter	justified	script-transfer
 Duelist_PickCardOfKind	main	src/main/Duelist_PickCardOfKind.c	native/pc/Duelist_PickCardOfKind.c	other	guard	justified	academy-gifts
 Duelist_SetPosition	main	src/main/Duelist_SetPosition.c	native/pc/map_records.c	other	calls	justified	map
-FS_CloseFile	main	src/main/FS_CloseFile.legacy.c	native/card.c	other	control	unproven	pending
-FS_InitFile	main	src/main/FS_InitFile.c	native/card.c	other	calls	unproven	pending
+FS_CloseFile	main	src/main/FS_CloseFile.legacy.c	native/card.c	other	control	restored	fs-prefix
+FS_InitFile	main	src/main/FS_InitFile.c	native/card.c	other	calls	restored	fs-prefix
 FS_OpenFile	main	src/main/FS_OpenFile.legacy.c	native/card.c	other	control	unproven	pending
-FS_SeekFile	main	src/main/FS_SeekFile.c	native/card.c	other	control	unproven	pending
+FS_SeekFile	main	src/main/FS_SeekFile.c	native/card.c	other	control	restored	fs-prefix
 FX_DivAsync	main	src/main/FX_DivAsync.legacy.c	native/host_fx.c	reviewed	possible-mmio	justified	fx
 FX_GetDivResult	main	src/main/FX_GetDivResult.legacy.c	native/host_fx.c	reviewed	possible-mmio	justified	fx
 FX_GetDivResultFx64c	main	src/main/FX_GetDivResultFx64c.legacy.c	native/host_fx.c	other	control	justified	fx

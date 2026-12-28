@@ -1214,3 +1214,9 @@ storage only. No added row in the fixed 1627-function population.
 ### Shared tutorial records
 
 - lesson-files: review-lessons loads 18 paths from overlay 10 pointers, language markers and letter table. Compare Linux and Wine to independently indexed NitroFS, 2508 records including returned lengths and 465876 payload bytes per target. All writes checked with adjacent sentinels. Both text and name have a zero index at row 0 in all languages, the name table starts cleared. Japanese name 75 has length four. Local eight-byte index staging keeps returned data and avoids overwriting caller padding or short buffers. No guarantee for malformed resources or the unused bytes of the old scratch area.
+
+### Shared read-only NitroFS handles
+
+- fs-prefix: tests/title.mk review-file_ranges, direct Linux and Wine. Pair all 5152 independent FNT paths with FAT extents. Before, 206080/618240 seeks per target returned failure instead of clamping. Compare with the original C for three positions, five origins (two invalid), eight signed offsets per file. After, zero differences. Widen the sum to avoid overflow. No overflow cases in this domain.
+- Restore the initialized handle prefix including idle command 14 and preserved reserved word. Keep zero bounds for safety after failed opens. Match the successful close fields for synchronous ROM handles, preserving unrelated bits, ranges and surrounding storage. Previously all 5152 prefix and close checks failed per target, now zero. Open flags corrected, but keep FS_OpenFile open for archive identity and asynchronous command semantics. No SDK queue or I/O timing claim.
+- review-lessons, review-texts, both pc-check suites, 1586 resolver observations, activation and asset checks passed. Continue and tournament traces unchanged from p2142 and p2143, 1193/1195 and 6188/8057 exact screen pairs, 1850/1880 combat states.

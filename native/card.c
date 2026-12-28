@@ -138,26 +138,58 @@ static int validate_game_text(void) {
     }
     return 1;
 }
-void FS_InitFile(void *file) { memset(file,0,0x48); }
+/* Shared SDK handle prefix. Keep the opaque byte buffers used by callers
+ * valid at any alignment. No host address is stored in this layout. */
+typedef struct {
+    uint32_t links[2], archive, flags, command, reserved, sync[2];
+    uint32_t handle;
+    int start, end, position;
+} FilePrefix;
+_Static_assert(offsetof(FilePrefix,start)==0x24 && sizeof(FilePrefix)==0x30,
+               "File_Read requires position at 0x2c");
+static void file_flags(void *file, unsigned set) {
+    unsigned flags;
+    unsigned char *p=(unsigned char *)file+offsetof(FilePrefix,flags);
+    memcpy(&flags,p,sizeof flags);
+    flags=(flags & ~0x30u) | set;
+    memcpy(p,&flags,sizeof flags);
+}
+void FS_InitFile(void *file) {
+    unsigned char *bytes=file;
+    const FilePrefix empty={.command=14};
+    memcpy(bytes,&empty,offsetof(FilePrefix,reserved));
+    memset(bytes+offsetof(FilePrefix,sync),0,sizeof empty.sync);
+    /* Keep an empty range for callers that seek after a failed open. */
+    memset(bytes+offsetof(FilePrefix,start),0,3*sizeof(int));
+}
 int FS_OpenFile(void *file,const void *name) {
     int i=find(name);
     if (i<0) return 0;
     if (getenv("GX_READ_TRACE"))
         fprintf(stderr,"read-open %u %d %s\n",epoch,entries[i].size,entries[i].name);
     card_open_cost(entries[i].size);
+    file_flags(file,0x10);
     int range[]={entries[i].start,entries[i].start+entries[i].size,entries[i].start};
-    memcpy((char *)file+0x24,range,sizeof range);
+    memcpy((char *)file+offsetof(FilePrefix,start),range,sizeof range);
     return 1;
 }
-int FS_CloseFile(void *file) { FS_InitFile(file); return 1; }
+int FS_CloseFile(void *file) {
+    unsigned char *bytes=file;
+    const uint32_t idle=14;
+    memset(bytes+offsetof(FilePrefix,archive),0,sizeof idle);
+    memcpy(bytes+offsetof(FilePrefix,command),&idle,sizeof idle);
+    file_flags(file,0);
+    return 1;
+}
 int FS_SeekFile(void *file,int offset,int origin) {
     int range[3];
-    memcpy(range,(char *)file+0x24,sizeof range);
+    memcpy(range,(char *)file+offsetof(FilePrefix,start),sizeof range);
     if ((unsigned)origin>2) return 0;
     int64_t pos=(int64_t)range[origin==1?2:origin==2?1:0]+offset;
-    if (pos<range[0] || pos>range[1]) return 0;
+    if (pos<range[0]) pos=range[0];
+    if (pos>range[1]) pos=range[1];
     range[2]=(int)pos;
-    memcpy((char *)file+0x24,range,sizeof range);
+    memcpy((char *)file+offsetof(FilePrefix,start),range,sizeof range);
     return 1;
 }
 int func_01ff8000(int *pos,int offset,void *buf,int len) {
