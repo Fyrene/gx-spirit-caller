@@ -4760,3 +4760,19 @@ before the call. The observer stops before the invalid read. Movement itself
 is a recorded call. This establishes the discrepancy for constructed stores
 through real hit tests, not whether every page navigation preserves that
 store. Ov006_MoveSelectedCard remains pending.
+
+### Missing model and track entries (open)
+
+From native run python3 tests/review_missing_member.py with WINCC. Linux and
+Win64/Wine agree on 512 owned/borrowed controls at entry to the model decoder.
+A one-entry NARC exercises the real PC directory provider. The reference
+lookup mirrors 0207dca8 (zero on failed open) and the EUR ARC:/%s format at
+020c68f0. Stop at decoder entry, never parse placeholder bytes. On 512
+missing-model paths both clear the old tracks and agree on the object and
+shared value 28, but EUR already published both global parameters and passes
+null to 0200b384, whose allocated-result path reads the source. PC returns
+before either global write. On 2,560 missing-animation paths (all five names)
+PC preflights and returns before model decode. EUR requests model decode
+first. This is a demonstrated ordering difference for constructed inputs.
+02025fe4 remains pending without a presence invariant for live names, including
+borrowed archives. The failed-mount comparisons remain separate.
