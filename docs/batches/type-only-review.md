@@ -1912,3 +1912,22 @@ G3_SwapBuffers preserves bits 0/1 separately in the submitted frame.
 Existing unchanged resource tests (ms2389) cycle all four pairs across
 546 swaps per target. These checks cover submission and resource views,
 not DS raster output or a complete interactive session.
+
+### Overlay 20 text flags and overlay 21 submission
+
+obj2424 --counter-views adds five full matches, 11 contracts / 44
+negative controls. quiz-test on Linux and Wine checked line bit 23 and
+the two margin nibbles (8 and 12) against 65,536 low words with their
+complements in the high word. No callback intervenes between the two
+margin assignments. Titles at rounds 0..10 and result literals fit
+the 64-byte buffer for all six languages. All ten score labels fit
+12 bytes. The existing five European quiz corpora and two sessions
+passed. Image and palette proxies have no consumer outside the two
+upload calls in the EUR unit. The restored over-cells supplier loads
+directly to the selected bank with a local descriptor, retaining no
+previous proxy. The negative-round path still loads the lower set
+on the sub engine and shows page zero.
+
+Credits uses the same validated swap contract as password, with the
+original use3d condition intact. InitScreens sets manual=1 and W=0.
+No new credits run or pixel comparison in this test-only batch.

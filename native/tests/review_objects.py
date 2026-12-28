@@ -564,7 +564,7 @@ class Batch:
         print(len(expected),'retained,',len(found)-len(expected),'new pairs before archive checks')
 
     def candidates(self,module,name,src,a,legacy,b,body):
-        if module in ("overlay008","overlay009") and "counter_views" in self.active:
+        if module in ("overlay008","overlay009","overlay020","overlay021") and "counter_views" in self.active:
             import review_counter_views
             result,key=review_counter_views.candidate(name,body,parameters(name,src,a),legacy)
             if key!='original':

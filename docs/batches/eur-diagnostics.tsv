@@ -118,12 +118,7 @@ overlay019	0x021b3068	Ov019_AddListSprites	1	original	target-or-count	target-or-
 overlay019	0x021b4a4c	Ov019_AddPortraitSprites	34	sprite-owner	target-or-count	equal
 overlay019	0x021b2280	Ov019_InitDuelistList	1	original	conversion	conversion
 overlay019	0x021b4fdc	Ov019_LoadPortraits	1	original	target-or-count	target-or-count
-overlay020	0x021ab1dc	Ov020_DrawAnswer	1	original	member	member
-overlay020	0x021aaeac	Ov020_DrawQuestion	1	original	member	member
-overlay020	0x021ab4a0	Ov020_DrawResultNumber	1	original	identifier	identifier
-overlay020	0x021aad10	Ov020_DrawTitle	1	original	member	member
 overlay021	0x021ab150	Ov021_DealCards	20	script-root	pointer-width	pointer-width
-overlay021	0x021aa848	Ov021_DrawScripts	1	original	target-or-count	target-or-count
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
 main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype

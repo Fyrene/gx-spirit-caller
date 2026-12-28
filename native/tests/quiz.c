@@ -20,6 +20,43 @@ extern int CellAnimation_GetFrame(CellAnimation *);
 extern int CellAnimation_IsPlaying(CellAnimation *);
 extern void func_0207fce8(CellAnimation *);
 
+extern char gOv020_ResultNumberFormat[12];
+
+static int text_bits(void) {
+    TextState t={0};
+    for(unsigned low=0;low<65536;low++){
+        unsigned seed=low|((~low & 65535u)<<16);
+        t.flags=seed;
+        t.unk24=(int)seed;
+        t.flags&=~TEXT_ONE_LINE;
+        CHECK(t.flags==(seed&~(1u<<23)));
+        t.marginRight=t.marginBottom=1;
+        CHECK((unsigned)t.unk24==((seed&~0xff00u)|0x1100));
+        t.marginRight=t.marginBottom=0;
+        CHECK((unsigned)t.unk24==(seed&~0xff00u));
+    }
+    for(int round=1;round<=10;round++){
+        char full[128],small[12];
+        int n=snprintf(full,sizeof full,gOv020_ResultNumberFormat,round);
+        CHECK(n>0 && n<12 && snprintf(small,sizeof small,gOv020_ResultNumberFormat,round)==n);
+        CHECK(!strcmp(full,small));
+    }
+    return 0;
+}
+
+static int title_bounds(void) {
+    const char *question=GameText_Get(0x6eb), *result=GameText_Get(0x6ec);
+    char full[256],title[64];
+    CHECK(question && result && strlen(result)<sizeof title);
+    CHECK(snprintf(title,sizeof title,"%s",result)==(int)strlen(result) && !strcmp(result,title));
+    for(int round=0;round<=10;round++){
+        int n=snprintf(full,sizeof full,question,round);
+        CHECK(n>=0 && n<64 && snprintf(title,sizeof title,question,round)==n);
+        CHECK(!strcmp(full,title));
+    }
+    return 0;
+}
+
 static unsigned read16(const unsigned char *p) {
     return p[0] | (unsigned)p[1] << 8;
 }
@@ -72,6 +109,7 @@ int main(int argc, char **argv) {
     CHECK(control.active == 1 && control.speed == 4096 && !control.mode);
     for (int i = 0; i < 4; ++i) CHECK(!control.callback[i]);
     CHECK(pc_quiz_graphics());
+    CHECK(!text_bits());
     for (int i = 0; i < 6; ++i) CHECK(func_02006c0c(gOv020_BgFiles[i],4,0));
     for (int i = 0; i < 2; ++i) {
         PcSpriteData sequences = pc_sprite_sequences(pc_quiz_sets[i].nanr);
@@ -104,10 +142,17 @@ int main(int argc, char **argv) {
     CHECK(!arrow && !loaded[0] && !loaded[1]);
     DuelCardTables tables = {0};
     pc_bind_card_tables(&tables);
+    gSave.language=0;
+    CardData_Load(0);
+    GameText_Load(0);
+    CHECK(!title_bounds());
+    GameText_Free();
+    CardData_Free();
     for (int lang = 1; lang <= 5; ++lang) {
         gSave.language = lang;
         CardData_Load(lang);
         GameText_Load(lang);
+        CHECK(!title_bounds());
         char path[64];
         Ov020_MakeQuizPath(path, QUIZ_FILE_INDEX);
         const int *raw = func_02006c0c(path,4,0);

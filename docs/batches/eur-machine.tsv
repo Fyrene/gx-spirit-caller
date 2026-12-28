@@ -653,10 +653,10 @@ overlay020	0x021abb2c	Ov020_AddSelectionFrame	outside	-
 overlay020	0x021ab81c	Ov020_AddTimeBar	outside	-
 overlay020	0x021abac0	Ov020_AddWrongBar	outside	-
 overlay020	0x021ab964	Ov020_AddWrongMark	outside	-
-overlay020	0x021ab1dc	Ov020_DrawAnswer	compile/compile	original
-overlay020	0x021aaeac	Ov020_DrawQuestion	compile/compile	original
-overlay020	0x021ab4a0	Ov020_DrawResultNumber	compile/compile	original
-overlay020	0x021aad10	Ov020_DrawTitle	compile/compile	original
+overlay020	0x021ab1dc	Ov020_DrawAnswer	equal/equal	counter-view-DrawAnswer
+overlay020	0x021aaeac	Ov020_DrawQuestion	equal/equal	counter-view-DrawQuestion
+overlay020	0x021ab4a0	Ov020_DrawResultNumber	equal/equal	counter-view-DrawResultNumber
+overlay020	0x021aad10	Ov020_DrawTitle	equal/equal	counter-view-DrawTitle
 overlay020	0x021aa4a0	Ov020_ExpandNameCodes	outside	-
 overlay020	0x021ad910	Ov020_FinishQuiz	outside	-
 overlay020	0x021abbe8	Ov020_InitQuiz	outside	-
@@ -672,7 +672,7 @@ overlay020	0x021ab364	Ov020_ShowAnswer	outside	-
 overlay020	0x021ab43c	Ov020_ShowAnswerDimmed	outside	-
 overlay020	0x021aaa80	Ov020_UpdateCursor	equal/equal	original
 overlay021	0x021ab150	Ov021_DealCards	compile/compile	original
-overlay021	0x021aa848	Ov021_DrawScripts	relocations/relocations	original
+overlay021	0x021aa848	Ov021_DrawScripts	equal/equal	counter-view-DrawScripts
 overlay021	0x021aa5cc	Ov021_InitScreens	equal/equal	scene-port
 overlay021	0x021aadbc	Ov021_InitStaffRollLayer	equal/equal	original
 overlay021	0x021aa514	Ov021_LoadTexts	equal/equal	scene-card
