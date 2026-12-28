@@ -62,4 +62,3 @@ overlay002	0x0229cd70	func_ov002_0229cd70	2	parameters	prototype	prototype
 overlay002	0x022a215c	func_ov002_022a215c	1	original	type	identifier
 overlay002	0x022a86ec	func_ov002_022a86ec	-	-	outside	outside
 overlay002	0x022b595c	func_ov002_022b595c	2	parameters	type	identifier
-overlay002	0x022b9da4	func_ov002_022b9da4	20	script-root	type	identifier

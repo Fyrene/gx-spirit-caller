@@ -4656,3 +4656,21 @@ events, twice without reset per input, including null, sentinel and live slots.
 The reference projects the unchanged EUR offsets up to the widened handles.
 This justifies 0229ade0 at the dispatch boundary. Subsequent animation frames
 are reviewed independently.
+
+### Battle cut-in (attack-steps)
+
+Run `python3 tests/review_attack_steps.py ../../../orig/baserom_eur.nds` from native
+with WINCC. 022b9da4 matched 4,096 complete encounters and 815,104 frame pairs
+on each of Linux and Win64/Wine. Compare the ordered child trace, script handles,
+both displayed names, life visibility and loss, selected effects, strength and
+numeric sound requests, damage flags, step/timer, card tracking and cleanup.
+Both player orders, perspectives, rotations, direct and contested battles,
+delayed view readiness, inactive reply fallback, zero to ten supports with
+ties and saturation, thresholds 1299/1300 and 2499/2500, independent destruction
+and damage masks are included. The test reads the 18 EUR records and terminated
+timings, checks all 13-bit IDs against the actual format and uses the existing
+script-open contract (review_headers.py rechecked, roots 81 and 82, available
+slots). On successful open Script_Start necessarily sees a populated slot.
+The observers exercise the caller, including script ownership transitions,
+without playing audio or rendering. No claim for an invalid ninth script slot
+or for the outer board update.
