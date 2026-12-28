@@ -1764,3 +1764,25 @@ pointer before the array. All lengths 0..16 at 022ce588 (entry 32)
 match full event bytes including protected 12d3 and 147e. No live AI
 strategy or DS match equivalence inferred. Resource tests from ms2399
 use these same unmodified production objects.
+
+### Attack calls, command flow and material selectors
+
+Seven equal pairs (obj2402, 43 resolver-view rules with 172 negative
+controls). Attack selection passes the same four inputs plus the address
+of the 32-byte choice. The Flute reply keeps the second record for
+0228b5f4 and null testing. Only 02291214 ignores its second parameter.
+021f2ca8 and CommandShowSummon lose unused offset calculations. The
+fallthrough from zero to one is unchanged. 022663cc reads the 32-bit
+turn owner directly at +1cec for CountListableCards(int,int,int).
+
+0226f4dc selects 0226d9e4 only on 19a3,19a4,19c8. It selects 0226df10
+only on 196b..196e. That function stores the key before 0227548c. The
+other path through 02275ebc and 02275670 dispatches on the same four
+keys. Proof restricted to these valid selections. Default aborts stay.
+02253390 remains pending because list capacity tests alone cannot
+establish its complete caller domain.
+
+Linux and Wine review-domains passed 748 list checks, 30 threshold
+checks, 32 paired IDs and two empty Last Turn starts. test-eur and
+review-providers passed on both, including attack estimates and
+request lookup. No new ROM gameplay comparison.

@@ -234,9 +234,9 @@ overlay000	0x021b0e74	Ov000_WritePortraitPaths	relocations/relocations	original
 overlay002	0x021d8288	Ov002_AddDeckCardToHand	outside	-
 overlay002	0x021ba1e8	Ov002_AddToExtraDeck	outside	-
 overlay002	0x021c3754	Ov002_AddToHand	compile/compile	original
-overlay002	0x02285df0	Ov002_AiChooseAttackTarget	compile/compile	original
+overlay002	0x02285df0	Ov002_AiChooseAttackTarget	equal/equal	resolver-view-attack-choice
 overlay002	0x02290500	Ov002_AiPickTarget	compile/compile	original
-overlay002	0x0228b894	Ov002_AiRepliesWithTheFluteOfSummoningKuriboh	compile/compile	original
+overlay002	0x0228b894	Ov002_AiRepliesWithTheFluteOfSummoningKuriboh	equal/equal	resolver-view-reply-unused
 overlay002	0x0229183c	Ov002_AiUsesBeastSoulSwap	equal/equal	duel-member-side
 overlay002	0x02292dac	Ov002_AiUsesCostDown	equal/equal	resolver-view-ai-discard
 overlay002	0x022932c0	Ov002_AiUsesMonsterReborn	equal/equal	resolver-view-ai-revive
@@ -265,7 +265,7 @@ overlay002	0x021cab30	Ov002_CommandAttackDirectly	compile/compile	original
 overlay002	0x021cf85c	Ov002_CommandCardActivation	compile/compile	original
 overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	compile/compile	original
 overlay002	0x021d1c1c	Ov002_CommandShowPrompt	compile/compile	original
-overlay002	0x021d3488	Ov002_CommandShowSummon	compile/compile	original
+overlay002	0x021d3488	Ov002_CommandShowSummon	equal/equal	resolver-view-summon-screen
 overlay002	0x021c84f0	Ov002_ComputeSlotLevel	equal/equal	row-address
 overlay002	0x021bba5c	Ov002_CountEnabledCardsWithCounter	outside	-
 overlay002	0x022577dc	Ov002_CountFittingSlots	outside	-
@@ -1120,7 +1120,7 @@ overlay002	0x021ebacc	func_ov002_021ebacc	equal/equal	row-address
 overlay002	0x021ee81c	func_ov002_021ee81c	outside	-
 overlay002	0x021efd38	func_ov002_021efd38	compile/compile	original
 overlay002	0x021f1e94	func_ov002_021f1e94	equal/equal	resolver-view-fit-row
-overlay002	0x021f2ca8	func_ov002_021f2ca8	compile/compile	original
+overlay002	0x021f2ca8	func_ov002_021f2ca8	equal/equal	resolver-view-unused-index
 overlay002	0x021f49d0	func_ov002_021f49d0	compile/compile	original
 overlay002	0x021f4a84	func_ov002_021f4a84	outside	-
 overlay002	0x021f4ea8	func_ov002_021f4ea8	equal/equal	unused-context
@@ -1341,7 +1341,7 @@ overlay002	0x02264ffc	func_ov002_02264ffc	outside	-
 overlay002	0x022651c4	func_ov002_022651c4	compile/compile	original
 overlay002	0x02265bd8	func_ov002_02265bd8	equal/equal	implicit-unsigned
 overlay002	0x02265d24	func_ov002_02265d24	compile/compile	original
-overlay002	0x022663cc	func_ov002_022663cc	compile/compile	original
+overlay002	0x022663cc	func_ov002_022663cc	equal/equal	resolver-view-turn-owner
 overlay002	0x02267644	func_ov002_02267644	compile/compile	original
 overlay002	0x02267f90	func_ov002_02267f90	compile/compile	original
 overlay002	0x02267fd4	func_ov002_02267fd4	compile/compile	original
@@ -1364,7 +1364,7 @@ overlay002	0x0226c708	func_ov002_0226c708	compile/compile	original
 overlay002	0x0226c884	func_ov002_0226c884	equal/equal	duel-words+parameters
 overlay002	0x0226c988	func_ov002_0226c988	compile/compile	original
 overlay002	0x0226d00c	func_ov002_0226d00c	compile/compile	original
-overlay002	0x0226d9e4	func_ov002_0226d9e4	compile/relocations	original
+overlay002	0x0226d9e4	func_ov002_0226d9e4	equal/equal	resolver-view-three-materials
 overlay002	0x02270184	func_ov002_02270184	compile/compile	original
 overlay002	0x02271ab4	func_ov002_02271ab4	equal/equal	count-format+filter-id+yes-no-buffer
 overlay002	0x022726b4	func_ov002_022726b4	equal/equal	filter-id+name-format+prompt-buffer
@@ -1382,7 +1382,7 @@ overlay002	0x02273d74	func_ov002_02273d74	compile/compile	original
 overlay002	0x022745f0	func_ov002_022745f0	equal/equal	count-format+filter-id+yes-no-buffer
 overlay002	0x02274880	func_ov002_02274880	equal/equal	filter-id
 overlay002	0x02274bc0	func_ov002_02274bc0	outside	-
-overlay002	0x0227548c	func_ov002_0227548c	compile/relocations	original
+overlay002	0x0227548c	func_ov002_0227548c	equal/equal	resolver-view-four-materials
 overlay002	0x02275670	func_ov002_02275670	equal/equal	filter-id
 overlay002	0x02275c28	func_ov002_02275c28	compile/compile	original
 overlay002	0x022768b4	func_ov002_022768b4	compile/compile	original

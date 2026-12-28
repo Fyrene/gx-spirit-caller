@@ -4,6 +4,13 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_0227548c': 'ddbe6826d51decd6a2ae365beff94606213e6673dd0a03976225e228f5f56c61',
+    'func_ov002_0226d9e4': '1af6251e9f1bdb9cd714197d8f9715806dcfbab2e9de12fc030cd1637cf17b61',
+    'func_ov002_022663cc': '21c5f48d25b2b0b74ea6473def52b512ad6961a3c3ed7fbdb889aa6a38db63bf',
+    'func_ov002_021f2ca8': '154362295d7747b39a15ee8fc8616f9df77a9122aeb380094edfa3c8dfc99be0',
+    'Ov002_CommandShowSummon': '0d5dbd5b01cf37fcf23110cdcec1b59df6f4507c0d2d6577507244e4e8b0e460',
+    'Ov002_AiRepliesWithTheFluteOfSummoningKuriboh': '758a2e8d3fa0a2453cdca9dd0fb8f558ec56559486e227b1c8d086d94e036c9d',
+    'Ov002_AiChooseAttackTarget': '75ee3a5996423ec1a74034586313faa9d14ff002f8deb4b03e48bfb09fd40bc2',
     'func_ov002_022930ec': '796f45b59a46ff73195c16a831998b3b23bf6e0b8be670bca134abc7d42dff01',
     'func_ov002_02281a74': '2c975a3ca7f6f26bdb900b1d257fbccd7724ada1ce29fda300bc0d47ec7d13cf',
     'func_ov002_0226a488': '8c2b2342da17f2b4452422052889410cbfdb8b4528fabc97b6b67f41dda7d2b2',
@@ -49,6 +56,26 @@ EVENTS = 'data_ov002_022ce288'
 FILTER = 'func_ov002_022107b4'
 PICK = ('func_ov002_022592ec((int)'+FILTER+')','func_ov002_022592ec(pc_request_reference('+FILTER+'))')
 RULES = {
+    'Ov002_AiChooseAttackTarget': ('attack-choice', ('int',)*4, [
+        ('func_ov002_0228387c(a)', 'func_ov002_0228387c(player)'),
+        ('func_ov002_022848e0(a, b, c, data_ov002_022cd71c, d)',
+         'func_ov002_022848e0(player, slot, mode, &data_ov002_022cd71c, flag)')]),
+    'Ov002_AiRepliesWithTheFluteOfSummoningKuriboh': ('reply-unused', ('struct Func0228b894Self *','void *'), [
+        ('func_ov002_02291214(self, arg1)', 'func_ov002_02291214(self, 0)')]),
+    'Ov002_CommandShowSummon': ('summon-screen', (), [
+        ('case 1:', '/* fall through */\n    case 1:'),
+        ('int slotOffset = slot * 0x14;', ''), ('int playerOffset = (flag & 1) * 0x868;', '')]),
+    'func_ov002_021f2ca8': ('unused-index', ('Card021c1e44 *','int','int'), [
+        ('int side;', ''), ('int off;', ''), ('side = (player & 1) * 0x868;', ''), ('off = slot * 0x14;', '')]),
+    'func_ov002_022663cc': ('turn-owner', (), [
+        ('void *self = *(void * *)&'+BASE+'.turnPlayer;', ''),
+        ('int player = (int)self;', 'int player = '+BASE+'.turnPlayer;'),
+        ('Ov002_CountListableCards(self, 0x151e, 0)', 'Ov002_CountListableCards(player, 0x151e, 0)')]),
+    'func_ov002_0226d9e4': ('three-materials', ('int','int'), [
+        ('count = 2;\n        break;', 'count = 2;\n        break;\n    default: abort();')]),
+    'func_ov002_0227548c': ('four-materials', ('int',)*3, [
+        ('case 0x196e: wanted = 0x18c2; break;',
+         'case 0x196e: wanted = 0x18c2; break;\n        default: abort();')]),
     'Ov002_AiUsesCostDown': ('ai-discard', 'Self *', [
         ('self->side, func_ov002_02292da4,', 'self->side, allow_discard,'),
         ('if (i < '+BASE,'if ((unsigned)i < '+BASE),
@@ -184,6 +211,11 @@ RULES = {
 # 0223be40 forwards arg1 only to 0223bdb8, whose definition takes
 # exactly one argument. Pin both contracts, including the native wrapper.
 CHAIN = {
+    '../src/overlay002/func_ov002_02275670.c': '28213c221222f63b2ab0f0cf8ca849c87a9a6861564764c5e45fe106cf9c3845',
+    '../src/overlay002/func_ov002_0226df10.c': '0b8b8cfc0495b4c7e814412b67d87a2e178e9ea9df67c69f8df3344c639d9281',
+    '../src/overlay002/func_ov002_02275ebc.c': '96bd3c55dfe7df373a92f5864b847e56a1a138477ebb8d675fe18bdbf3033b2c',
+    '../src/overlay002/func_ov002_0226f4dc.c': '4006f7ffab5a6287a9b994165e310e10e1d654abed2d068d6e64b1e52336c9af',
+    '../src/overlay002/func_ov002_02291214.c': '5bf3155918c2ef0f8d2a5333ce4a935accff8a9b3bf9453d911bd111612e09c4',
     '../src/overlay002/ov002_02292da4.c': '9cde713c01cf38993a1a9da93440846854d8fdbafa259153c08973f8112ff4e7',
     '../src/overlay002/ov002_02281a20.c': '7bb258680b5854223e4839a934023367528f9beef0c182f4b31d6ef2ed252035',
     '../src/overlay002/func_ov002_021ff46c.c': '9d7908ad50f163f4f267cb1dd49d7732c7b2faa038dc414e2fc649118b15d197',
@@ -209,7 +241,8 @@ def candidate(name, body, params, legacy):
     key = name.removeprefix('Ov002_Resolve')
     if name != full_name(key) or EUR.get(key) != sha256(legacy.encode()).hexdigest():
         return body, 'original'
-    if key in ('Ov002_AiUsesCostDown','func_ov002_02281a74','func_ov002_0220e254',
+    if key in ('Ov002_AiRepliesWithTheFluteOfSummoningKuriboh','func_ov002_0226d9e4',
+               'func_ov002_0227548c','Ov002_AiUsesCostDown','func_ov002_02281a74','func_ov002_0220e254',
                'InstantFusion','DramaticRescue','BeastSoulSwap','func_ov002_02234650',
                'func_ov002_0220b7ac','func_ov002_02230ff4'):
         check_chain()
@@ -217,7 +250,7 @@ def candidate(name, body, params, legacy):
     expected = owner if isinstance(owner,tuple) else (owner,)
     counts = {SIDE:5,ID:3} if key=='ReturnOfTheDoomed' else {}
     if key=='BeastSoulSwap': counts = {'CE288->f_5ac':3}
-    if not params or tuple(t for t,_ in params)!=expected or any(
+    if params is None or tuple(t for t,_ in params)!=expected or any(
             body.count(old)!=counts.get(old,1) for old,_ in edits):
         return body, 'original'
     for old,new in edits:

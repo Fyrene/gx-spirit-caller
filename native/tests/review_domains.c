@@ -69,6 +69,46 @@ static int run(void){
     printf("%d list domain checks\n",trials);
     return 0;
 }
+#include "game/ov002_selection.h"
+extern unsigned Card_GetType(int),Card_GetIcon(int);
+extern int func_ov002_0226d9e4(int,int),func_ov002_0226df10(int,int);
+extern int func_ov002_022663cc(void);
+static int selectors(const DuelCardTables *cards) {
+    Ov002Duel *d=&data_ov002_022cf16c;
+    int spell=0;
+    for(int i=1;i<1460 && !spell;i++){
+        int id=cards->properties[i][0]&8191;
+        if(Card_GetType(id)==22 && Card_GetIcon(id)==4) spell=id;
+    }
+    CHECK(spell && Card_GetType(0x1316)==23);
+    for(int side=0;side<2;side++){
+        Ov002Slot *slots=d->players[side].slots;
+        const int picks[][3]={{0x19a3,0x1316,3},{0x19a4,spell,3},{0x19c8,0x1315,2}};
+        for(int i=0;i<3;i++)for(int n=0;n<=4;n++){
+            memset(d,0,sizeof *d);
+            for(int j=0;j<n;j++){
+                slots[5+j].card.id=picks[i][1];
+                slots[5+j].active=1;
+            }
+            CHECK(func_ov002_0226d9e4(side,picks[i][0])==(n>=picks[i][2]));
+            CHECK(data_ov002_022cd300.player==side && data_ov002_022cd300.card==picks[i][0]);
+        }
+        for(int k=0;k<4;k++)for(int i=0;i<4;i++){
+            memset(d,0,sizeof *d);
+            slots[0].card.id=0x18bf+i;
+            slots[4].card.id=0x196b+k;
+            slots[0].active=slots[4].active=1;
+            CHECK(func_ov002_0226df10(side,0x196b+k)==(i==k));
+        }
+        memset(d,0,sizeof *d);
+        d->turnPlayer=side;
+        d->phase=7;
+        CHECK(!func_ov002_022663cc() && d->lastTurnState==1 && d->savedPhase==7);
+        CHECK(!func_ov002_022663cc() && d->lastTurnState==8);
+    }
+    puts("30 material thresholds, 32 paired IDs and two empty Last Turn starts");
+    return 0;
+}
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -76,5 +116,6 @@ int main(int argc,char **argv){
     gSave.language=3;
     CardData_Load(gSave.language);
     CHECK(!run());
+    CHECK(!selectors(&cards));
     CardData_Free();
 }
