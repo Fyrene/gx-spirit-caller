@@ -2412,3 +2412,23 @@ at the keyboard boundary, without simulating typing. Check language,
 record padding, card data, adjacent recipe, 24 persisted names and
 read-only reopen. Fresh 256 KiB backups match byte for byte including
 the tag at 10000 hex, name at 10009 and unmodified second slot.
+
+### Recipe request and display storage (obj2505)
+
+12 deck pairs in 8.2 seconds, 48 controls. Four new dual matches.
+review_names.sh checks 82 own/sample choices with a cleared request
+after the copy. A deck pointer at offset 8 needs a 16-byte request,
+not a 12-byte list command. The dialog branch passes it to the typed
+recipe entry. No claim about exchange scenes. The recipe path table
+has exactly 125 rows of 32 bytes. Check all 125 addresses, script
+roots 88/90/93 against overlay literals and review-headers (103 roots,
+757 part kinds on each target). review-script passes 727091 checks.
+Both ARM callers of UpdateRecipeCards set r1 to 1 so the three counts
+are explicitly filled before use. The initializer also makes the
+otherwise unreadied array deterministic outside that domain.
+
+Compare wide decimal output for all signed halfwords and both signed
+int extremes at both alignments, terminator and neighbors included.
+131076 writes on each target. The EUR table has 824f..8258 and 817c.
+Unsigned magnitude matches the normal range and avoids negating INT_MIN.
+That extra boundary is a native safety check, not a DS result.

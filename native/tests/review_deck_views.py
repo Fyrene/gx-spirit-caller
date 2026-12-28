@@ -3,6 +3,10 @@ from hashlib import sha256
 from pathlib import Path
 
 EUR = {
+    'Ov006_PrintWideNumber': '2a2ae29feeb972b03b16ccf19060048b6ed0631c1ad84f1d2beef75db0ca02c4',
+    'Ov006_UpdateRecipeCards': 'eb5adff552960f138c3c381149d4aed5b461f46785f141c8186da55b5d476e1e',
+    'Ov006_RunRecipeRequest': 'cbd03d0674ed7176ebe57ca63a942e98a1a3fe1e4d11ae15d7f9f37fafb09941',
+    'Ov006_OpenRecipeList': 'd3cd35a9fa2a9aed93d8e0aeed1896bfaf89949542e32ffbbce991c3343970e3',
     'Ov006_DrawPopupSections': 'a7828ed6b9b72424177a166c6bd63000290e115b5a235e530bf5f25ddcb96c52',
     'Ov006_UpdatePopupItems': '5cd703177e6d7602289aec81b3c91600f12e5570da24387cfa8ab39cb1c5ec8b',
     'Ov006_IndexSections': '70119be37badc6808dd6d1317b8ee78cd6168c369e4dcbcc16cb23f09bb0cb12',
@@ -32,6 +36,25 @@ COLUMNS=('FRAME','LEVEL','ATTRIBUTE','TYPE','ICON','GENRE')
 BOUNDS=('    }\n    count = store->counts[list];',
         '    default: return 0;\n    }\n    count = store->counts[list];',1)
 RULES={
+    'Ov006_OpenRecipeList':(('RecipePage *',),[
+        ('Script_Open(data_020fb5c0)','Script_Open(duel_script_header(PC_RECIPE_FRAME))',1),
+        ('Script_Open(data_020fb980)','Script_Open(duel_script_header(PC_RECIPE_LIST))',1),
+        ('Script_Open(data_020fc160)','Script_Open(duel_script_header(PC_RECIPE_CARDS))',1),
+        ('Script_SetPath(i, (int)path)','Script_SetPath(i, path)',1),
+        ('(int)Ov006_GetRecipe','Ov006_GetRecipe',1)]),
+    'Ov006_RunRecipeRequest':(('RecipePage *',),[
+        ('ListRequest copy;','RecipeRequest copy;',1),
+        ('ListRequest *request','RecipeRequest *request',1),
+        ('Copy32(&page->request, request, sizeof(ListRequest));','copy = page->request;',1),
+        ('Ov006_OpenDialog(dialog, request->a, request->b)','Ov006_OpenRecipeDialog(dialog, request->a, request->b)',1)]),
+    'Ov006_UpdateRecipeCards':(('RecipePage *','int'),[('int counts[3];','int counts[3] = {0};',1)]),
+    'Ov006_PrintWideNumber':(('void *','u8 *','int'),[
+        ('int digits[16];','(void)unused; int digits[16];',1),
+        ('int rest = number >= 0 ? number : -number;','unsigned rest = number >= 0 ? (unsigned)number : 0u - (unsigned)number;',1),
+        ('*(u16 *)out = gOv006_LetterTables[WIDE_DIGITS][WIDE_MINUS];',
+         'memcpy(out, &gOv006_LetterTables[WIDE_DIGITS][WIDE_MINUS], sizeof(u16));',1),
+        ('*(u16 *)(out + (i + sign) * 2) = letters[digit];',
+         'memcpy(out + (i + sign) * 2, &letters[digit], sizeof(u16));',1)]),
     'Ov006_DrawPopupSections':(('Popup *',),[('int section;', 'int section = -1;',1)]),
     'Ov006_UpdatePopupItems':(('Popup *',),[('int item;', 'int item = 0;',1)]),
     'Ov006_IndexSections':(('CardStore *','int'),[
@@ -80,4 +103,4 @@ if __name__=='__main__':
             assert candidate(name,bad,params,src)[1]=='original'
         assert candidate(name,body,params[:-1],src)[1]=='original'
         assert candidate(name,body,params,src+'!')[1]=='original'
-    print('8 deck contracts, 32 negative controls')
+    print(len(RULES),'deck contracts,',4*len(RULES),'negative controls')

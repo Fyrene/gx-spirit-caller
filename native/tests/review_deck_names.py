@@ -43,3 +43,16 @@ assert struct.unpack_from('<H',record,40+78)[0]==4507
 assert struct.unpack_from('<H',record,290)[0]==0x1234
 assert left[0x10200:0x10400]==b'\xff'*512
 print('4 EUR name sites, 5 symbol pages and identical 256 KiB test backups')
+
+for addr,root in [(0x21c2504,0x20fb5c0),(0x21c2508,0x20fb980),(0x21c250c,0x20fc160),
+                  (0x21cbbc8,0x21cbbd8)]:
+    assert struct.unpack_from('<I',data,addr-base)[0]==root
+digits=data[0x21cbbd8-base:0x21cbbd8-base+22]
+assert digits==b''.join(bytes([0x82,0x4f+i]) for i in range(10))+bytes([0x81,0x7c])
+relocs=Path('../config/eur/arm9/overlays/ov006/relocs.txt').read_text()
+calls=re.findall(r'from:0x(\w+) kind:arm_call to:0x021c3c78 ',relocs)
+assert calls==['021c2484','021c2f10']
+for pc in map(lambda x:int(x,16),calls):
+    load,branch=struct.unpack_from('<II',data,pc-base-4)
+    assert load==0xe3a01001 and branch==0xeb000000 | (((0x21c3c78-pc-8)//4)&0xffffff)
+print("3 recipe script roots, 11 digit glyphs and both load=1 callers")

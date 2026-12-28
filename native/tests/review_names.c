@@ -62,6 +62,7 @@ static int transfers(int recipe){
     CHECK(record->language==LANGUAGE_JAPANESE && record->name[23]=='B');
     return 0;
 }
+#include "review_recipe_rows.inc"
 int main(int argc,char **argv){
     CHECK(argc==3 && card_open_eur(argv[1]));
     CHECK(pc_backup_create(argv[2]) && Save_CheckBackup());
@@ -69,6 +70,7 @@ int main(int argc,char **argv){
     pc_bind_card_tables(&cards);
     gSave.language=3;
     pc_reset_deck_editor();
+    CHECK(!recipe_rows());
     CHECK(!transfers(0) && !transfers(1));
     Text_FreeFonts();
     CHECK(pc_backup_close() && pc_backup_open_readonly(argv[2]) && Save_CheckBackup());
