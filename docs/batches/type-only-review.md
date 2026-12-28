@@ -4142,3 +4142,25 @@ the same unbounded draw-until-eligible loop with no state writes. With
 no eligible slot and no priority override, stop both observers after
 4,096 matching calls. No completion claimed for that loop or for the
 providers themselves.
+
+### Shared trigger capacity and forward copies remain open
+
+Run review_trigger_limits.py from native with WINCC. Strict full units
+and paired Linux and Win64/Wine results per target.
+
+* 021e2e80 local post-lookup insertion only. Compare the EUR field
+  writes and duplicate test to pc_insert_trigger across simultaneous
+  counts 0..48 and 0..16, duplicate policies and nine-bit truncation.
+  238,041 matching states. Observe 8,527 PC_FULL results without
+  performing EUR writes beyond capacity. No assertion of reachability.
+* 021e72a8 receives lists produced by pc_insert_trigger. All 561
+  promotions through 32 match. Observe the PC abort site via a test
+  return in 664 cases at 33..48. In 495 cases the EUR shift replaces
+  the just-promoted ID at entry 32. Both views use the same 48 records.
+  Need the simultaneous count bound at the solo producers.
+* 0229cd70 against a forward copy model of the pinned 02094688 assembly
+  including halfword carry and word access order. Lengths 0..128, all
+  source alignments, displacement -128..128. 100,354 matching buffers,
+  32,258 differences confined to overlapping higher destinations.
+  This models memory results, not instruction execution. No proof of
+  non-overlap across all call sites. No excluded routes exercised.
