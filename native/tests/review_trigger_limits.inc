@@ -45,6 +45,29 @@ static void forward(void *dst,const void *src,int n){
 }
 int func_ov002_021b4b64(int);
 /* SOURCE */
+static void duplicate_prefix(void){
+    LegacyEvents *e=CE288;
+    unsigned counts[]={49,50,255,65535,UINT32_MAX};
+    int n=0;
+    for(unsigned i=0;i<5;i++)for(unsigned slot=0;slot<48;slot++)
+    for(unsigned key=2;key<=511;key++){
+        memset(e,0,sizeof *e);
+        e->primary_count=counts[i];
+        e->entries[slot].id=0x18ec;
+        e->entries[slot].copy_bits=0x803fu|(key<<6);
+        LegacyEvents before=*e;
+        /* EUR always returns at this slot, before an invalid access. */
+        local_insert(0,0x18ec,key,123);
+        assert(!memcmp(e,&before,sizeof *e));
+        assert(pc_insert_trigger(e->entries,48,&e->primary_count,0,0x18ec,key,123)==PC_DUPLICATE);
+        assert(pc_insert_trigger(e->entries,48,&e->primary_count,0,0x18ec,key+512,123)==PC_FULL);
+        assert(pc_insert_trigger(e->entries,48,&e->primary_count,0,0x1460,key,123)==PC_FULL);
+        assert(!memcmp(e,&before,sizeof *e));
+        n++;
+    }
+    assert(n==122400);
+    printf("primary prefix %d duplicates, %d guarded misses\n",n,2*n);
+}
 static void insertions(void){
     LegacyEvents *e=CE288;
     int pairs=0,full=0;
@@ -94,6 +117,7 @@ static void copies(void){
 }
 int main(void){
     copies();
+    duplicate_prefix();
     insertions();
     LegacyEvents *e=CE288;
     int equal=0,guard=0,overwritten=0;

@@ -6,17 +6,16 @@ PcInsertResult pc_insert_trigger(PcTrigger *entries, unsigned capacity, u32 *cou
                                  int secondary, u32 packed, unsigned index, u32 value)
 {
     u16 id = packed;
-    if (*count > capacity)
-        return PC_FULL;
     if (!secondary) {
-        for (unsigned i = 0; i < *count; ++i) {
+        /* EUR can reject a duplicate before reaching an invalid entry. */
+        for (unsigned i = 0; i < *count && i < capacity; ++i) {
             const PcTrigger *entry = &entries[i];
             if (index == ((entry->copy_bits >> 6) & 511u) && entry->id == id &&
                 !Ov002_AllowsDuplicateTrigger(id))
                 return PC_DUPLICATE;
         }
     }
-    if (*count == capacity)
+    if (*count >= capacity)
         return PC_FULL;
     unsigned side = packed >> 31, slot = (packed >> 16) & 31;
     unsigned kind = (packed >> 25) & 63, flags = (packed >> 21) & 3;

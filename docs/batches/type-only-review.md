@@ -5683,3 +5683,19 @@ the entire original payload in both records before normalizing those
 two fields to compare the remaining event state. Linux, Win64/Wine and
 the UBSan Linux harness agree. Both producers remain pending because
 the differing bits survive promotion and later uses remain unproved.
+
+### Primary duplicate before capacity refusal (021e2e80, local only)
+
+When the recorded count exceeds 48, EUR can still return on a duplicate
+18ec before accessing the first invalid entry. Bound the local scan by
+both capacity and count, then refuse any out-of-range append. In
+review_trigger_limits.py vary five oversized counts, all 48 positions
+and keys 2 through 511. All 122400 duplicate returns leave the event
+block unchanged. The 244800 misses (different ID or key plus 512) are
+native guard checks only. Never run EUR beyond the valid prefix.
+
+Linux, Win64/Wine and the instrumented Linux fixture also pass the
+238041 insertion, 7350 promotion and 132612 copy comparisons. Rerun
+review_departure_bits.py on both rebuilt archives. No change in results.
+This does not establish reachable list depths or validate overflowing
+appends. Keep the row pending.
