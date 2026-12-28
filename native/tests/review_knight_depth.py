@@ -2,15 +2,23 @@
 from pathlib import Path
 import os, shlex, subprocess as sp, tempfile
 
-def pair(source, flags):
+def pair(source, flags, power=None):
     with tempfile.TemporaryDirectory() as tmp:
         test=Path(tmp)/'pair.c'
         test.write_text(source)
+        extra=[]
+        if power:
+            unit=Path(tmp)/'power.c'
+            unit.write_text(power)
+            extra.append(unit)
+            pc=Path(tmp)/"pc_power.c"
+            pc.write_text('#define pc_call_Ov002_ResolveCollectedPower pc_power\n#include "resolve/Ov002_ResolveCollectedPower.c"\n')
+            extra.append(pc)
         for target,compiler in [('host','cc'),('win64',os.environ['WINCC'])]:
             cc=shlex.split(compiler)+flags+'-DGX_DIRECT -std=c11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -I. -Ipc -I../include -I../libs/nitro/include'.split()
             for unit in units: sp.run(cc+["-c","pc/"+unit+".c","-o",Path(tmp)/"unit.o"],check=True)
             exe=Path(tmp)/(target+'.exe')
-            sp.run(cc+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
+            sp.run(cc+extra+[test,f'build/direct/{target}/libgxpc.a','-lm','-o',exe],check=True)
             sp.run((['wine'] if target=='win64' else [])+[exe,('Z:' if target=='win64' else '')+rom],cwd='build/solo',check=True)
 
 import sys
@@ -76,3 +84,18 @@ units=['resolve/Ov002_ResolveSkullDescoveryKnight','resolve/func_ov002_022304d4'
        'resolve/func_ov002_0221c9a4','resolve/func_ov002_02211b38','links/send_top',
        'resolve/Ov002_ResolvePenguinKnight','resolve/func_ov002_022287c4','resolve/func_ov002_0221baa4']
 pair(src.replace('/* EUR DECK */',deck),[])
+
+# Replay the follow-up with identical (zero) deck residue on both sides.
+# Widen the original pointer path only. The illegal-target branch
+# involving adjacent mask fields is not taken by this fixture.
+power=Path('../src/overlay002/Ov002_ResolveCollectedPower.c').read_text()
+power=power.replace('Ov002_ResolveCollectedPower(', 'eur_power(')
+power=power.replace('Ov002_DestroySlots(int a','Ov002_DestroySlots(void *a')
+power=power.replace('Ov002_DestroySlots((int)self','Ov002_DestroySlots(self')
+power+='''
+#include "resolve/adapter.h"
+GX_RECORDS(eur_power, 0)
+'''
+units=['resolve/Ov002_ResolveCollectedPower','activate/Ov002_CanActivateCollectedPower']
+extra=Path(__file__).with_name('review_deck_equip.inc').read_text()
+pair(src.replace('/* EUR DECK */',deck).split('int main(')[0]+extra,[],power)

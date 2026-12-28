@@ -6367,3 +6367,23 @@ Linux, the instrumented Linux fixture and Win64/Wine agree. This checks
 the effects of supplied bits on those chains, without establishing EUR
 stack contents, every pair of residues or every field response. Keep
 QueueSendDeckTop open.
+
+### Collected Power after a graveyard equip
+
+The follow-up in review_knight_depth.py uses zero deck residue on both
+runs. After the five-link chain, finish the outstanding reactions and
+supply a set 148d on the human side. Compare the activation predicate
+and field gate for both orders. The reverse order denies activation.
+Forward, use the field action and supply a local target in step 5.
+Keep the original 11d8 target or transfer to 1653. Check both ends of
+the equip relation after resolution.
+
+Compare both turn sides with the PC and EUR Collected Power bodies
+behind the same dispatcher, widening the EUR destroy argument to carry
+the pointer. Check the base link, absent predecessor and settled equip
+flags on each callback. Keeping the target returns 127, 126, 0.
+Changing it adds a second 127. Compare the same state snapshots through
+cleanup. All six paired scenarios agree on Linux, instrumented Linux
+fixture and Win64/Wine. This covers a settled equip placed from the
+grave. It does not rule out a pending equip with no predecessor.
+Leave ResolveCollectedPower open.
