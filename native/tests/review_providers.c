@@ -13,7 +13,7 @@
 extern int data_ov002_022cd744[];
 extern PcFit Ov002_EffectFitsSlot,func_ov002_0225764c,func_ov002_022410f0;
 #define FILTERS(F) F(022107b4) F(0221292c) F(02270184) F(02271710) F(022705f8) F(02270de8) \
-                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624)
+                   F(02270fcc) F(022716a8) F(02271524) F(02271608) F(0227548c) F(021f9624) F(02270ba0) F(02270ca8) F(022713a8) F(022717f8)
 #define DECL(id) extern int func_ov002_##id(int,int,int);
 FILTERS(DECL)
 #define PAIR(id) {0x##id,func_ov002_##id},
@@ -53,7 +53,11 @@ static int menu_rows(void) {
     return 0;
 }
 
+extern int func_ov002_02271278(int,int,int);
 static int callbacks(void) {
+    CHECK(pc_request_reference(func_ov002_02271278)==0x02271278);
+    CHECK(pc_request_filter(9,0x02271278)==func_ov002_02271278);
+    CHECK(!pc_request_filter(7,0x02271278));
     for (unsigned i=0;i<sizeof requests/sizeof *requests;i++) {
         CHECK(pc_request_reference(requests[i].filter)==requests[i].addr);
         CHECK(pc_request_filter(7,requests[i].addr)==requests[i].filter);
@@ -85,6 +89,23 @@ static void expand(char *out,const char *fmt,char spec,const char *insert) {
 extern void Text_FreeFonts(void);
 extern int func_ov002_021f4260(int,int);
 extern char *Card_GetAttributeName(int);
+#include "game/ov002_selection.h"
+extern int func_ov002_02272e84(void),func_ov002_0227309c(void),func_ov002_022737dc(void);
+extern int func_ov002_02273ca4(void),func_ov002_02273d74(void);
+extern char *Card_GetTypeName(int);
+extern unsigned Card_GetType(int),Card_GetAttribute(int);
+static int check_tiles(const char *text) {
+    PcMenu *m=pc_menu_state();
+    CHECK(m->active && m->mode==0 && !m->bits);
+    unsigned char tiles[0x7500];
+    unsigned char *base=G2S_GetBG2CharPtr();
+    memcpy(tiles,base+64,sizeof tiles);
+    int row=m->row;
+    memset(base+64,0x55,sizeof tiles);
+    func_ov002_022a0e60(m,(uintptr_t)text);
+    CHECK(m->row==row && !memcmp(tiles,base+64,sizeof tiles));
+    return 0;
+}
 static int prompt(int side,const char *name) {
     char plain[256],message[768];
     unsigned n=0;
@@ -107,14 +128,66 @@ static int prompt(int side,const char *name) {
     CHECK(!m->active);
     data_ov002_022cd744[side]=0;
     pc_request_name(side,name);
-    CHECK(m->active && m->mode==0 && !m->bits);
-    unsigned char tiles[0x7500];
-    unsigned char *base=G2S_GetBG2CharPtr();
-    memcpy(tiles,base+64,sizeof tiles);
-    int row=m->row;
-    memset(base+64,0x55,sizeof tiles);
-    func_ov002_022a0e60(m,(uintptr_t)message);
-    CHECK(m->row==row && !memcmp(tiles,base+64,sizeof tiles));
+    return check_tiles(message);
+}
+static int selection_messages(void) {
+    static const int ids[]={0x1466,0x1483,0x1484,0x1485,0x1486,0x1487,0x16c5,0x16c6,
+                           0x16c7,0x16c8,0x16c9,0x16cb,0x16e4,0x18b4,0x19ca};
+    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Selection *s=&data_ov002_022cd300;
+    char tmp[768],out[1024];
+    for(int side=0;side<2;side++){
+        memset(d,0,sizeof *d);
+        data_ov002_022cd744[side]=0;
+        for(int variant=0;variant<2;variant++){
+            *s=(Ov002Selection){.player=side,.card=variant?0x1a65:0x19a5,.phase=1};
+            CHECK(!func_ov002_02272e84() && s->phase==2 && d->selectionKind==7);
+            CHECK(d->selectionFilter==(variant?0x022717f8:0x02270ba0));
+            d->players[side].handCount=variant;
+            *s=(Ov002Selection){.player=side,.card=0x194c,.phase=15};
+            CHECK(func_ov002_02273ca4()==1);
+        }
+        *pc_menu_state()=(PcMenu){0};
+        *s=(Ov002Selection){.player=side,.card=0x19a6};
+        CHECK(!func_ov002_0227309c() && s->phase==1 && d->selectionFilter==0x02270ca8);
+        CHECK(func_ov002_0227309c()==-1);
+        *pc_menu_state()=(PcMenu){0};
+        *s=(Ov002Selection){.player=side,.card=0x13e9};
+        CHECK(strlen(DialogText_Get(0xda))+strlen(Card_GetName(0x13e5))<sizeof tmp);
+        expand(tmp,DialogText_Get(0xda),'s',Card_GetName(0x13e5));
+        CHECK(strlen(tmp)+strlen(Card_GetName(0x13e7))<sizeof out);
+        expand(out,tmp,'s',Card_GetName(0x13e7));
+        CHECK(strlen(tmp)<256 && strlen(out)<256);
+        CHECK(!func_ov002_022737dc() && s->phase==1 && d->selectionFilter==0x022713a8);
+        CHECK(!check_tiles(out));
+        for(unsigned j=0;j<sizeof ids/sizeof *ids;j++)for(int effect=0;effect<2;effect++){
+            int id=ids[j],pair=id==0x16c9||id==0x16cb||id==0x16e4;
+            int amount=id==0x1466?3:(id==0x1483||id==0x16c6||id==0x19ca)?2:1;
+            d->players[side].slots[11].chain=effect;
+            d->nodes[1]=(Ov002Node){.pair=0x14a0};
+            for(int part=0;part<=pair;part++){
+                const char *label=id==0x1466||id==0x18b4||id==0x19ca
+                    ?Card_GetTypeName(Card_GetType(id))
+                    :Card_GetAttributeName(pair?(unsigned)part+1:Card_GetAttribute(id));
+                const char *fmt=DialogText_Get((amount>1?0xd7:0xd9)-effect);
+                CHECK(strlen(fmt)+strlen(label)<sizeof tmp);
+                expand(tmp,fmt,'s',label);
+                if(amount>1) expand(out,tmp,'d',amount==3?"3":"2");
+                else strcpy(out,tmp);
+                CHECK(strlen(tmp)<256 && strlen(out)<256);
+                *pc_menu_state()=(PcMenu){0};
+                *s=(Ov002Selection){.player=side,.card=id,.phase=4,.part2=part};
+                CHECK(!func_ov002_02273d74() && s->part1==(unsigned)amount);
+                CHECK(s->phase==(effect?5u:1u) && !check_tiles(out));
+                if(effect){
+                    CHECK(!func_ov002_02273d74() && d->selectionKind==9);
+                    CHECK(d->selectionFilter==0x02271278);
+                }
+            }
+        }
+    }
+    *s=(Ov002Selection){0};
+    memset(d,0,sizeof *d);
     return 0;
 }
 static int prompts(int lang) {
@@ -124,6 +197,7 @@ static int prompts(int lang) {
         0x1656,0x1679,0x1685,0x1686,0x1776,0x1841,0x184e,0x1885,0x19d3,0x1a1c,0x1a32,0x1a80
     };
     Text_SetLanguage(lang);
+    CHECK(!selection_messages());
     for (unsigned i=0;i<sizeof cards/sizeof *cards;i++) {
         CHECK(!prompt(i&1,Card_GetName(cards[i])));
         for (int j=-1;j<=6;j++) {
@@ -210,9 +284,10 @@ int main(int argc,char **argv) {
         CHECK(duel_live_bytes(0)==baseline);
     }
     Text_FreeFonts();
+    puts("370 selection prompts across five languages OK");
     puts("1725 gated and rendered duel prompts OK");
     CHECK(tests>10000 && counts==7035);
     printf("%u bounded number formats OK\n",counts);
-    printf("12 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
+    printf("17 filter IDs, 10 slot dispatches, 15 numbers and %u name formats OK\n",tests);
     return 0;
 }

@@ -92,6 +92,12 @@ static int duel_layout(void) {
     _Static_assert(offsetof(Ov002Duel,phase)==0x022d016c-0x022cf16c+0xcf8 &&
                    sizeof(((Ov002Duel*)0)->phase)==4, "EUR phase word");
     _Static_assert(sizeof(Ov002CardWord)==4, "selected reply stride");
+    for (unsigned copy=0;copy<512;copy++) {
+        Ov002CardWord card={.id=0x1316,.index=copy>>1,.player=copy&1};
+        u32 value;
+        memcpy(&value,&card,sizeof value);
+        CHECK((value<<18>>31)+2*(value<<2>>24)==copy);
+    }
     for(unsigned i=0;i<65536;i++) {
         unsigned short words[3]={(unsigned short)~i,i,i};
         u32 raw=0xabcd0000u|i;

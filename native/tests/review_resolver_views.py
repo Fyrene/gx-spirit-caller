@@ -4,6 +4,11 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_02273d74': '50533373889a286b4a86fec9b611828c4414f85fcda5900abd5ba4f04e5a530c',
+    'func_ov002_02273ca4': '95b4358db893c2183ff1d3b6b31475912872ec1e74d34ec0d1254679eedc9d9f',
+    'func_ov002_022737dc': 'a60387c6c4f37a9491cdc3c1c201b83236b88c7d6850c3b356dad69004d232fe',
+    'func_ov002_0227309c': '1e879d275db9874b49d5cf386a4339a148fd779bbe2bdff683a11763510cc4d8',
+    'func_ov002_02272e84': '03c53f3198053bd8e15e9c27beff23bcab5ac697fcd0ace67ff7410753806574',
     'func_ov002_0227548c': 'ddbe6826d51decd6a2ae365beff94606213e6673dd0a03976225e228f5f56c61',
     'func_ov002_0226d9e4': '1af6251e9f1bdb9cd714197d8f9715806dcfbab2e9de12fc030cd1637cf17b61',
     'func_ov002_022663cc': '21c5f48d25b2b0b74ea6473def52b512ad6961a3c3ed7fbdb889aa6a38db63bf',
@@ -55,7 +60,39 @@ ID = '*(unsigned short *)((char *)arg0 + 0)'
 EVENTS = 'data_ov002_022ce288'
 FILTER = 'func_ov002_022107b4'
 PICK = ('func_ov002_022592ec((int)'+FILTER+')','func_ov002_022592ec(pc_request_reference('+FILTER+'))')
+def reference(fn):
+    return '(int)'+fn, 'pc_request_reference('+fn+')'
+
+def prompt(buf):
+    player='data_ov002_022cd300.player,'
+    return 'func_ov002_021ae400('+player+'(int)'+buf+')', 'pc_request_text('+player+buf+')'
+
 RULES = {
+    'func_ov002_02272e84': ('choice-filter', (), [reference('callback')]),
+    'func_ov002_0227309c': ('choice-hand', (), [
+        reference('func_ov002_02270ca8'),
+        ('data_ov002_022d016c.a',BASE+'.selectedPlayer'),
+        ('data_ov002_022d016c.b',BASE+'.selectedArea'),
+        ('data_ov002_022d016c.c',BASE+'.selectedIndex'),
+        (BASE+'+(data_ov002_022cd300.player & 1)*0x868+0x120+index*4',
+         '&'+BASE+'.players[data_ov002_022cd300.player & 1].hand[index]')]),
+    'func_ov002_02273ca4': ('choice-copy', (), [
+        ('int off = (player & 1) * 0x868;', 'Ov002Player *p = &'+BASE+'.players[player & 1];'),
+        ('*(u32 *)(data_ov002_022cf178 + off)', 'p->handCount'),
+        ('u32 v = *(u32 *)('+BASE+' + off + 0x120);', ''),
+        ('u32 lvl = (u32)(v << 2) >> 24;', ''), ('u32 flag = (u32)(v << 18) >> 31;', ''),
+        ('flag + (lvl << 1)', 'p->hand[0].player + 2 * p->hand[0].index')]),
+    'func_ov002_022737dc': ('choice-pair', (), [
+        ('u32 v;', ''), reference('func_ov002_022713a8'), prompt('text2'),
+        ('Ov002_FormatText(text,0xda,', 'pc_expand_text(text,DialogText_Get(0xda),"%s",'),
+        ('Ov002_FormatText(text2,(int)text,', 'pc_expand_text(text2,text,"%s",')]),
+    'func_ov002_02273d74': ('choice-amount', (), [
+        ('case 4:', '/* fall through */\n case 4:'),
+        reference('func_ov002_02271278'), prompt('out'),
+        ('func_ov002_0229cf10(out,tmp,amount)', 'pc_request_number(out,tmp,amount)'),
+        *[('Ov002_FormatText('+buf+','+key+',text)',
+           'pc_expand_text('+buf+',DialogText_Get('+key+'),"%s",text)')
+          for buf,key in [('tmp','0xd6'),('tmp','0xd7'),('out','0xd8'),('out','0xd9')]]]),
     'Ov002_AiChooseAttackTarget': ('attack-choice', ('int',)*4, [
         ('func_ov002_0228387c(a)', 'func_ov002_0228387c(player)'),
         ('func_ov002_022848e0(a, b, c, data_ov002_022cd71c, d)',
@@ -250,6 +287,8 @@ def candidate(name, body, params, legacy):
     expected = owner if isinstance(owner,tuple) else (owner,)
     counts = {SIDE:5,ID:3} if key=='ReturnOfTheDoomed' else {}
     if key=='BeastSoulSwap': counts = {'CE288->f_5ac':3}
+    if key=='func_ov002_022737dc': counts = {'(int)func_ov002_022713a8':2}
+    if key=='func_ov002_02273d74': counts = {'func_ov002_0229cf10(out,tmp,amount)':2}
     if params is None or tuple(t for t,_ in params)!=expected or any(
             body.count(old)!=counts.get(old,1) for old,_ in edits):
         return body, 'original'
@@ -276,6 +315,8 @@ if __name__ == '__main__':
         params = [(t,'x') for t in (owner if isinstance(owner,tuple) else (owner,))]
         body = ' '.join([old for old,_ in edits]+([SIDE]*4+[ID]*2 if key=='ReturnOfTheDoomed' else []))
         if key=='BeastSoulSwap': body += ' CE288->f_5ac CE288->f_5ac'
+        if key=='func_ov002_022737dc': body += ' (int)func_ov002_022713a8'
+        if key=='func_ov002_02273d74': body += ' func_ov002_0229cf10(out,tmp,amount)'
         assert candidate(name,body,params,source)[1]=='resolver-view-'+label
         for bad in [body+body,body[1:]]:
             assert candidate(name,bad,params,source)[1]=='original'

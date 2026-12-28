@@ -1808,3 +1808,24 @@ trigger, restores its predecessor and exercises real 0228fa1c with no
 eligible slots. EUR translates the reference at the call boundary.
 This tests the wrappers, not AI scoring or the filter bodies. Both
 Linux and Wine passed.
+
+### Selection messages and hand copy fields
+
+Five additional exact pairs in obj2408. 48 pinned rules reject 192
+controls. 02272e84 chooses 022717f8 or 02270ba0. 0227309c keeps
+02270ca8, the three selected fields at 1d70..78 and the indexed hand
+word for a valid 15a3 search. 02273ca4 uses player stride 868 hex
+and combines hand[0] bits 13 and 22..29, checked for all 512 copies.
+Execution covers stopping at hand sizes zero and one. The later
+discard is not an independent gameplay check.
+
+022737dc uses 022713a8 twice and expands two names in order.
+02273d74 uses kind 9 for 02271278, and formats the five prompts
+d6..da together with 022737dc. Across five languages and both sides,
+review-providers compares the tiles and row from actual requests to
+the same renderer given independently expanded strings. 370 prompts
+per ABI cover all 15 amount keys, both stages of the three paired
+attributes and both states of effect 14a0, plus the two-name request.
+The low byte at 022cd318 is the phase at 022cd300+18 hex. This checks
+message composition and routing, not DS pixels. Linux and Wine passed
+review-providers, review-layout, review-domains and review-pick.
