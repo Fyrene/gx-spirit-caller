@@ -5014,3 +5014,25 @@ one-bit human formatting stops as negative controls. They require a
 different producer/recipient combination from a human versus AI duel.
 No transport or external request router is invoked. This resolves the
 solo formatter guard, not record-index provenance in 021ae4bc.
+
+### Copy indices from deck creation through the prompt (021ae4bc open)
+
+Run tests/review_copy_indices.py from native with the EUR image and
+WINCC. Compare original and linked native deck setup on both sides for
+every 0..80 main and 0..30 extra count, 5,022 states per target. The
+largest initial index is 110. Also run the linked line reader and parser
+over the 45 EUR puzzle tree leaves. Peak initial count is 23, before
+the scripted field placements that use the ordinary index allocator.
+
+For each setup and both puzzle players run the actual next-index allocator
+256 times, checking the reset to lastIndex + 2. Carry each packed identity
+through pc_insert_trigger and compare the EUR and PC prompt bodies using
+typed text observers. Linux and Win64/Wine agree on 1,308,672 copies with
+maximum record key 255. No network request or live prompt is sent.
+
+This proves the card allocator bound, not that every trigger is built from
+an allocated card. The same insertion operation accepts all 256 synthetic
+keys from 256 through 511 without altering them. Direct consumers such as
+022183b8 use the nine-bit value without a second lookup. These controls
+stop before indexing any record. Retain the guard until provenance of all
+direct inputs is established.
