@@ -4636,3 +4636,23 @@ domain 022533a8 jumps to 02253418 and 0225341c consumes incoming r7.
 No invalid original list is executed. Remaining gap: exclude every
 indirect or retained selection with bit 1 outside areas 12..15, including
 callbacks outside the tested pile path. No expansion of filter scope.
+
+### Screen dispatch and message ownership (screen-routes)
+
+From native run `python3 tests/review_screen_routes.py` with WINCC. Linux and Win64
+under Wine each matched 258,048 EUR/PC steps across commands 0..62, including
+defaults, case 61 falling into 8, ordered child arguments, entry edits, HUD,
+board and shared writes. Numeric sound calls are observers. The marks owner
+starts at board +0x5a0 (EUR State prefix), timer words at GUI +0x3c/+0x40.
+All 65,536 position words round-trip through message_card. Command 49 passes
+a 32-bit word to the same menu owner (owner.cpp). The 021ae638 and 021ae6a4
+routes pass dialog IDs 0xf7 and 0x140. Heading distinguishes IDs through
+65535 from strings. The actual show_prompt helper delivered the original
+pointer in both text modes with the same option and owner.
+The persistent 022d1b7c owner in board_storage.c receives copied positions.
+A separate 221,184 paired requests through pc_board_request compare the
+message region from mode through both widened effect handles and exact close
+events, twice without reset per input, including null, sentinel and live slots.
+The reference projects the unchanged EUR offsets up to the widened handles.
+This justifies 0229ade0 at the dispatch boundary. Subsequent animation frames
+are reviewed independently.
