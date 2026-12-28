@@ -1,11 +1,5 @@
 module	address	name	pass	rule	host	win64
 main	0x0201afdc	Area_PickDuelists	2	unused	target-or-count	target-or-count
-main	0x020059b0	Array_FindSorted	1	original	identifier	identifier
-main	0x02005a60	Array_RemoveDuplicates	1	original	identifier	identifier
-main	0x0202b74c	Card_FindByPassword	1	original	identifier	identifier
-main	0x0202c028	Card_GetPasswordPrice	2	parameters	identifier	identifier
-main	0x0202b3d4	Card_HasGenre	2	parameters	target-or-count	target-or-count
-main	0x0202b4f4	Card_ListLinked	1	original	type	identifier
 main	0x0202bf90	Card_LoadTexture128	1	original	member	member
 main	0x020117e4	Deck_ChooseForPerson	1	original	storage	storage
 main	0x0201261c	Duel_RunScene	1	original	type	identifier
@@ -146,7 +140,6 @@ overlay006	0x021cb158	Ov006_DrawGlyph	1	original	target-or-count	target-or-count
 overlay006	0x021bf844	Ov006_DrawListRows	1	original	pointer-width	pointer-width
 overlay006	0x021c82ac	Ov006_DrawPopupSections	1	original	other-error	site-or-order
 overlay006	0x021b81dc	Ov006_FilterList	1	original	other-error	site-or-order
-overlay006	0x021b8e4c	Ov006_FindRelatedCards	1	original	site-or-order	site-or-order
 overlay006	0x021ba090	Ov006_FinishListPage	1	original	identifier	identifier
 overlay006	0x021b8544	Ov006_IndexSections	1	original	type	identifier
 overlay006	0x021b9ef8	Ov006_InitListPage	1	original	identifier	identifier

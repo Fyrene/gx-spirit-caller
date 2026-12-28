@@ -605,3 +605,10 @@ review-card_rows: $(OUT)/host/review-card_rows $(OUT)/win64/review-card_rows.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $<.fixture)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-card_rows.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $<.fixture)"
 review-tests: review-card_rows
+$(eval $(call review_trace,related))
+.PHONY: review-related
+review-related: $(OUT)/host/review-related $(OUT)/win64/review-related.exe
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" >"$(abspath $<.trace)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-related.exe)" "Z:$(abspath $(ROM))" >"$(abspath $(OUT)/win64/review-related.trace)"
+	python3 -B tests/review_related.py "$(ROM)" $<.trace $(OUT)/win64/review-related.trace
+review-tests: review-related
