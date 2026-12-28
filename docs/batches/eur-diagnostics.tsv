@@ -56,13 +56,11 @@ overlay005	0x021adf3c	Ov005_LoadKeyboardGraphics	1	original	pointer-width	pointe
 overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
 overlay005	0x021ab858	Ov005_UpdateTreeList	1	original	conversion	conversion
 overlay006	0x021ca6f4	Ov006_DrawDialogTexts	1	original	member	member
-overlay006	0x021caea8	Ov006_DrawDraggedCard	1	original	pointer-width	pointer-width
 overlay006	0x021bf844	Ov006_DrawListRows	1	original	pointer-width	pointer-width
 overlay006	0x021b66c4	Ov006_InitStoreForDeckTune	1	original	conversion	other-error
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay006	0x021be0b0	Ov006_MoveSelectedCard	1	original	other-error	target-or-count
 overlay006	0x021ca264	Ov006_OpenDialog	20	script-root	member	member
-overlay006	0x021bd8ac	Ov006_OpenListMenu	1	original	other-error	site-or-order
 overlay008	0x021af71c	Ov008_DealCards	1	original	flow	site-or-order
 overlay008	0x021abcdc	Ov008_DrawFrame	1	original	prototype	prototype
 overlay008	0x021ac5d0	Ov008_DrawNewSign	1	original	other-error	target-or-count

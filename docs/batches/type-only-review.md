@@ -2432,3 +2432,23 @@ int extremes at both alignments, terminator and neighbors included.
 131076 writes on each target. The EUR table has 824f..8258 and 817c.
 Unsigned magnitude matches the normal range and avoids negating INT_MIN.
 That extra boundary is a native safety check, not a DS result.
+
+### Sub BG2 and solo popup domains
+
+Run bash tests/review_names.sh with WINCC and the EUR ROM. Both archives passed
+in review-names.Tdq5bj. At length one, ARM 02094688 preserves the adjacent
+byte by masking the paired halfword. The native byte assignment is on
+disjoint source and destination storage. All 1460 distinct NTBG rows selected
+by the 3040 raw IDs gave the expected 24 by 31 crop (source x=2, target y=1),
+12 map cells, 512 palette bytes and intact sentinels elsewhere across 128 KiB
+sub BG and 32 KiB extended palettes. Live heap bytes returned to baseline.
+Bank H must be configured as in the scene. The first fixture omitted that step
+and hit the expected bank check. No production change.
+
+OpenListMenu only initializes and checks menu. Each of five card cases assigns a
+nonnegative enum. The two solo button tables match the eleven EUR records at
+021cc0dc and 021cc3a0, menus 13 through 21. Jump overrides select nonnegative
+menu enums or clear found, which already exits before the new check, as do
+unmatched buttons. This proves guard redundancy within the solo domain, not
+execution of every popup. MoveSelectedCard remains separate because the related
+list and drag path may use a different source index.

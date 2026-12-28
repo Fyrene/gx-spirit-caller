@@ -56,3 +56,13 @@ for pc in map(lambda x:int(x,16),calls):
     load,branch=struct.unpack_from('<II',data,pc-base-4)
     assert load==0xe3a01001 and branch==0xeb000000 | (((0x21c3c78-pc-8)//4)&0xffffff)
 print("3 recipe script roots, 11 digit glyphs and both load=1 callers")
+
+# The only two changes guard an unassigned menu. Keep the whole dispatch pinned.
+source=Path('../src/overlay006/Ov006_OpenListMenu.c').read_text()
+native=Path('pc/deck/Ov006_OpenListMenu.c').read_text()
+assert source.replace('int menu;', 'int menu = -1;').replace(
+    '    Ov006_SetPopupWindowTiles','    if (menu < 0) return 0;\n    Ov006_SetPopupWindowTiles')==native
+assert set(re.findall(r'case LIST_(\w+):',source))=={'TRUNK','SIDE','DECK','FUSION','RELATED'}
+assert 'menu = -1;\n                found = 0;' in source
+assert 'if (!found) {\n            return 0;' in source
+print("11 EUR popup records, five list cases and unassigned menu guard")

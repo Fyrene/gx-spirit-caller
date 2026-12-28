@@ -63,8 +63,9 @@ static int transfers(int recipe){
     return 0;
 }
 #include "review_recipe_rows.inc"
+#include "review_drag.inc"
 int main(int argc,char **argv){
-    CHECK(argc==3 && card_open_eur(argv[1]));
+    CHECK(argc==4 && card_open_eur(argv[1]));
     CHECK(pc_backup_create(argv[2]) && Save_CheckBackup());
     DuelCardTables cards={0};
     pc_bind_card_tables(&cards);
@@ -73,6 +74,7 @@ int main(int argc,char **argv){
     CHECK(!recipe_rows());
     CHECK(!transfers(0) && !transfers(1));
     Text_FreeFonts();
+    CHECK(!drag_rows(argv[3]));
     CHECK(pc_backup_close() && pc_backup_open_readonly(argv[2]) && Save_CheckBackup());
     Deck loaded;
     CHECK(Recipe_Load(RECIPE_OWN,0,&loaded) && loaded.language==3 && strlen(loaded.name)==24);
