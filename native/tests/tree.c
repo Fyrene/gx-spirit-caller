@@ -15,7 +15,19 @@ extern void Mail_Add(int id, int value);
 /* Each manager below starts an independent capacity fixture. */
 extern void NNS_G2dInitOamManagerModule(void);
 #include "review_list_cells.inc"
-static unsigned message_steps, clipped_rows;
+extern DuelCardTables *gCardData;
+_Static_assert(sizeof(PcMailEntry)==6 && offsetof(PcMailEntry,flags)==4 &&
+               offsetof(DuelCardTables,language)==0,"mail record and text domain");
+static unsigned message_steps, clipped_rows, short_pictures, mapped_clips;
+static int check_mail_map(void) {
+    MessagePicture *p=&pc_mail_list.picture;
+    u16 *map=Ov015_GetLayerMap(SUB_BG0);
+    for(int y=0;y<32;y++) for(int x=0;x<32;x++){
+        unsigned tile=y<p->height && x>=1 && x<=26 ? y*26+x : 0;
+        CHECK(map[32*y+x]==tile);
+    }
+    return 0;
+}
 static int check_message_rows(SpriteManager *manager) {
     MessagePicture *picture = &pc_mail_list.picture;
     Sprite sprites[128], *out = sprites;
@@ -34,6 +46,10 @@ static int check_message_rows(SpriteManager *manager) {
             int row=picture->y/8+i;
             if(row>=picture->height){
                 clipped_rows+=row==picture->height;
+                if(row==picture->height){
+                    mapped_clips+=row>=32;
+                    CHECK(!check_mail_map());
+                }
                 break;
             }
             int slot=row&31;
@@ -125,10 +141,15 @@ static int mail_test(int language) {
     unsigned hash = 2166136261u;
     for (int id = 1; id <= messages; id++) {
         MessagePicture *picture = &pc_mail_list.picture;
+        u16 prior_ctrl=REG_DB_BG0CNT;
         Ov015_OpenMail(id, &picture->tiles);
+        CHECK(gCardData==&pc_mail_list.gameText && gCardData->language==language);
+        CHECK(REG_DB_BG0CNT==(prior_ctrl|128) && REG_DB_BG0OFS==(476u<<16));
+        CHECK(!check_mail_map());
+        short_pictures+=picture->height<32;
         CHECK(picture->width == 26 && picture->height && (REG_DB_BG0CNT & 128));
         unsigned bytes = picture->width * picture->height * 64u;
-        CHECK(bytes <= duel_block_length(picture->tiles));
+        CHECK(bytes == duel_block_length(picture->tiles));
         CHECK(!memcmp(picture->tiles, (char *)Vram_GetBankBaseCD() + 64,
                       picture->height > 32 ? 32 * 26 * 64 : bytes));
         for (unsigned i = 0; i < bytes; i++)
@@ -313,6 +334,8 @@ int main(int argc, char **argv) {
     Ov005_ClearTree(tree);
     for (int language = 0; language < 6; language++)
         CHECK(!mail_test(language));
+    CHECK(short_pictures==425 && clipped_rows==4 && !mapped_clips);
+    printf("%u short pictures, %u mapped end-row slots\n",short_pictures,mapped_clips);
     printf("%u message updates, %u end-row guards\n",message_steps,clipped_rows);
     Text_FreeFonts();
     return 0;

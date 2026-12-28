@@ -3304,3 +3304,24 @@ An initial test lacked SDAT initialization and aborted; the fixture now
 attaches and detaches the real driver. Both resource suites passed, with
 the known missing e0009 animation. These are valid-depth tests of the
 display stack only, not a proof of maximum engine depth or DS sound fidelity.
+
+### Mail picture limits
+
+The EUR sender occupies bits 3–9 at byte four of the six-byte entry.
+The native table binding calls CardData_SetWork and the language remains
+word zero. On valid list IDs Mail_Get succeeds. Initializing senderX is
+inert without a sender. Rebuilding BG0CNT with 0x43 plus bits 2–5 and
+8–15 preserves every bit except bit 7, set in both implementations.
+SCROLL_Y places the low nine bits at bit 16, including -36.
+
+The original opening copy requests 32 rows regardless of allocation.
+Update breaks only after height, allowing one row past the buffer.
+tests/tree.c checks exact allocation, owner identity, control words,
+all 1,024 map cells, row cache, tile window and control updates. For
+72 available messages in six languages with player Test, 425 of 432
+are short. Entries beyond the last short row select blank tile 0.
+In 2,316 updates all four equal-height requests are likewise unmapped
+on both ABIs. The guards prevent invalid reads. Unmapped VRAM bytes
+and the unused cache tag need not match EUR. This does not predict
+the discarded bytes, cover arbitrary substituted names or prove
+hardware pixels for layouts that would wrap an extra row onto the map.
