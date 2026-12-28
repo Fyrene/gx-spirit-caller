@@ -39,6 +39,7 @@ int main(void){
         FIELD(event->duelist,v,0x824,255,0);
         FIELD(event->duelKind,v&31,0x82c,31u<<16,16);
         FIELD(event->chapterLoaded,v&1,0x828,1u<<25,25);
+        FIELD(event->yourPack,v,0x828,255u<<16,16);
         FIELD(event->noEvent,v&1,0x828,1u<<24,24);
         FIELD(sys->showWindow,v&1,0x8e8,1u<<19,19);
         FIELD(sys->hideWindow,v&1,0x8e8,1u<<20,20);
@@ -54,6 +55,6 @@ int main(void){
         CHECK(pc_take_story_code()==&marker && !pc_take_story_code());
         CHECK(!memcmp(&expected,&gSave,sizeof expected));
     }
-    puts("Story: 256 save patterns, 95 duelists, seven bit fields, one-shot script transfer");
+    puts("Story: 256 save patterns, 95 duelists, eight bit fields, one-shot script transfer");
     return 0;
 }
