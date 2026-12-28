@@ -11,6 +11,8 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%d: %s\n", __LINE__, #x); return 1; } } while (0)
 typedef unsigned short *(*Screen)(void);
 typedef void *(*Tiles)(void);
+extern void *Layer_GetTiles(int);
+extern unsigned char host_obj_tiles[2][0x40000];
 static const Screen maps[2][4] = {
     {G2_GetBG0ScrPtr,G2_GetBG1ScrPtr,G2_GetBG2ScrPtr,G2_GetBG3ScrPtr},
     {G2S_GetBG0ScrPtr,G2S_GetBG1ScrPtr,G2S_GetBG2ScrPtr,G2S_GetBG3ScrPtr}
@@ -56,6 +58,7 @@ static unsigned check_bases(int sub, unsigned layer, int tiles) {
                     /* Stay in range on the pre-fix implementation too. */
                     if (tiles && index*16384+(sub?0:page*65536) >= (sub?0x20000u:0x80000u)) continue;
                     void *got = tiles ? chars[sub][layer]() : (void *)maps[sub][layer]();
+                    if (tiles && Layer_GetTiles(sub*5+layer)!=got) mismatches++;
                     checks++;
                     if (got != (valid ? base+off : NULL)) mismatches++;
                 }
@@ -65,6 +68,8 @@ static unsigned check_bases(int sub, unsigned layer, int tiles) {
 
 int main(void) {
     unsigned differences = 0;
+    CHECK(Layer_GetTiles(4)==host_obj_tiles[0] && Layer_GetTiles(9)==host_obj_tiles[1]);
+    CHECK(!Layer_GetTiles(-1) && !Layer_GetTiles(10) && !Layer_GetTiles(255));
     for (int sub=0; sub<2; sub++) {
         unsigned char *io = host_io + sub*4096;
         for (unsigned layer=0; layer<4; layer++)

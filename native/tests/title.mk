@@ -618,3 +618,10 @@ review-lcd: $(OUT)/host/review-lcd $(OUT)/win64/review-lcd.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-lcd.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-lcd
+$(eval $(call review_trace,backgrounds))
+.PHONY: review-backgrounds
+review-backgrounds: $(OUT)/host/review-backgrounds $(OUT)/win64/review-backgrounds.exe
+	python3 -B tests/review_backgrounds.py "$(ROM)" >$<.names
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $<.trace)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-backgrounds.exe)" "Z:$(abspath $(ROM))" <"$(abspath $<.names)" >"$(abspath $(OUT)/win64/review-backgrounds.trace)"
+review-tests: review-backgrounds
