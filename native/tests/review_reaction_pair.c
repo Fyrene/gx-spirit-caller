@@ -8,9 +8,97 @@ extern PcTrigger data_ov002_022ce588[];
 _Static_assert(offsetof(LegacyEvents,reactions.kind)==0x5dc &&
                offsetof(LegacyEvents,reactions.value)==0x5fc,"EUR reaction arrays");
 #define CHECK(x) do { if(!(x)){ fprintf(stderr,"pair line %d: %s\n",__LINE__,#x); return 1; } } while(0)
+/* Build both lists through the reaction producers. A primary entry in
+ * 32..47 and a secondary entry in 0..15 share one physical destination. */
+static int interleave(void){
+    LegacyEvents *e=&data_ov002_022ce288;
+    int pairs=0,alias=0,dupes=0;
+    for(int reverse=0;reverse<2;reverse++)for(int n=0;n<=48;n++)
+    for(int m=0;m<=16;m++)for(int side=0;side<2;side++){
+        *e=(LegacyEvents){.list_start=127,.owner_handle=0x5a5a,.first_result=123};
+        for(int batch=0;batch<2;batch++){
+            int secondary=reverse^batch;
+            for(int j=0;j<(secondary?m:n);j++){
+                int key=2*(j+1+secondary*48)+side;
+                u32 packed=((u32)side<<31)|((j%11)<<16)|0x18ec;
+                LegacyEvents before=*e;
+                if(secondary)eur_secondary(packed,key,NULL);
+                else eur_primary(packed,key);
+                LegacyEvents expected=*e;
+                *e=before;
+                if(secondary)func_ov002_021e3354(packed,key,NULL);
+                else func_ov002_021e311c(packed,key);
+                CHECK(!memcmp(&expected,e,sizeof expected));
+                CHECK(e->entries[(secondary?32:0)+j].copy==key);
+                pairs++;
+            }
+        }
+        CHECK(e->primary_count==(unsigned)n && e->secondary_count==(unsigned)m);
+        for(int j=0;j<n;j++){
+            int overlap=j>=32 && j-32<m;
+            unsigned key=2*(j+1+(overlap && !reverse?16:0))+side;
+            alias+=overlap;
+            CHECK(e->entries[j].copy==key);
+            LegacyEvents before=*e;
+            eur_primary(0x18ec,key);
+            CHECK(!memcmp(&before,e,sizeof before));
+            func_ov002_021e311c(0x18ec,key);
+            CHECK(!memcmp(&before,e,sizeof before));
+            dupes++;
+        }
+    }
+    CHECK(pairs==106624 && alias==5984 && dupes==79968);
+    printf("shared lists %d appends %d aliases %d duplicate returns\n",pairs,alias,dupes);
+    return 0;
+}
+
+/* Index zero and one trigger a search before even the empty-ID test.
+ * Two copies on the preferred side and one on the other distinguish
+ * side-first from globally increasing order. */
+static int lookups(void){
+    LegacyEvents *e=&data_ov002_022ce288;
+    Ov002Duel *d=&data_ov002_022cf16c;
+    int total=0;
+    for(unsigned side=0;side<2;side++)for(int key=0;key<=1;key++)
+    for(unsigned pos=0;pos<128;pos++)for(int pattern=0;pattern<4;pattern++)
+    for(int secondary=0;secondary<2;secondary++)for(int pass=0;pass<2;pass++){
+        unsigned id=pattern?0x18ec:0;
+        u32 packed=(side<<31)|0x7fff0000u|id;
+        memset(d->records,0,sizeof d->records);
+        unsigned want=0;
+        if(pattern>=2){
+            want=2*(127-pos)+1-side;
+            d->records[want].id=id;
+        }
+        if(pattern==3){
+            want=2*pos+side;
+            d->records[want].id=d->records[254+side].id=id;
+        }
+        *e=(LegacyEvents){.primary_count=pass?48:32,.secondary_count=pass?15:0};
+        e->entries[31]=(PcTrigger){.id=0x18ec,.copy=pass?want:want+1};
+        LegacyEvents before=*e;
+        eur_insert(secondary,packed,key,~packed);
+        LegacyEvents expected=*e;
+        *e=before;
+        func_ov002_021e2e80(secondary,packed,key,~packed);
+        CHECK(!memcmp(e,&expected,sizeof expected));
+        if(!id || (!secondary && pass))CHECK(!memcmp(e,&before,sizeof before));
+        else{
+            unsigned dest=secondary?32+before.secondary_count:before.primary_count;
+            PcTrigger *r=e->entries+dest;
+            CHECK(r->id==id && r->copy==want && r->side==side && r->slot==31);
+            CHECK(r->kind==63 && r->mode==3 && r->flag14 && r->value==~packed);
+        }
+        total++;
+    }
+    CHECK(total==8192);
+    printf("fallback lookup %d insertion pairs\n",total);
+    return 0;
+}
 int main(void){
     LegacyEvents *e=&data_ov002_022ce288, before, expected;
     CHECK(e->entries+32==data_ov002_022ce588);
+    CHECK(!interleave() && !lookups());
     unsigned pairs=0, inserts=0;
     PcTrigger prev={.id=4507};
     for(int path=0;path<3;path++) for(unsigned n=0;n<=32;n++)

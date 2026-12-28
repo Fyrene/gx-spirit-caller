@@ -6195,3 +6195,31 @@ WINCC. Linux and Win64/Wine agree including 83200 Knight pairs,
 322304 reverse steps, 600 offers and 1200 menus. Linux instrumented
 builder and Knight fixtures pass. An initial missing Card_IsMonster
 declaration was corrected.
+
+### Interleaved primary and secondary insertion (021e2e80 open)
+
+Run tests/review_reactions.sh from native with WINCC. Fill through
+both reaction producers in both orders, with every pair of final
+lengths from 0..48 and 0..16. Compare the whole event object after
+each insertion. In the shared range the later producer wins. Replay
+18ec with the surviving key, including at a full primary count.
+Both targets agree for 106624 appends, 5984 shared positions and
+79968 duplicate returns. These are synthetic lists with empty
+reaction queues.
+
+Exercise the lookup before insertion with indices zero and one,
+both preferred owners and all 128 positions. Include a later match
+on that side, a match only on the opposite side, no match and zero
+ID. Check the packed fields, payload and full-list returns. Linux and
+Win64/Wine agree on 8192 pairs as well as the existing 12672 reaction
+pairs and 32768 insertions. Rerun review_trigger_limits.py on both.
+238041 local pairs and 8527 capacity refusals are unchanged.
+
+The original insertion TU retains its known signed comparison warning.
+Instrumenting the EUR producers trapped on the signed high-bit shift.
+The instrumented observer with unchanged reference objects passes.
+A separate Linux instrumented test with unsigned side and indexbits
+shifts and unsigned index comparison in temporary EUR copies also
+passes. No production edits. These tests resolve the overlapping
+in-range and fallback cases. They cannot establish an upper bound
+on all live producers. Do not retry an append beyond the array.
