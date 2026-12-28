@@ -2571,3 +2571,27 @@ destinations. For each of five targets verify changed copy, changed count,
 an adjacent count, direct attack and attacker changes. The alternating
 empty and ordinary slots verify the five eligibility results only in this
 domain. The separate CanAttackMonster rule audit stays open.
+
+### Differential slot reads for eligibility and control
+
+Run bash tests/review_attack_rules.sh with WINCC and the EUR ROM. The previous
+interrupted run left just the two ELF comparison objects. The driver needed
+pc/duel.h explicitly because -I. also contains the older duel.h. No changes
+to production. The offline driver renames both original functions and
+removes one narrowing cast before byte-pointer addition in the attack scan.
+The control unit only gains a fallthrough comment. Both use the same linked
+providers and storage as the native units.
+
+The 0x868 player stride and 20-byte slot stride give slot fields at player
+offsets 0x30, 0x36, 0x38, 0x3a, 0x3c and 0x40. Effect nodes start at
+0x14e4, stride eight. The four EUR pointer walks start on the first
+opposing slot and advance once per iteration. The corresponding native
+subscripts i, j, k and l preserve those reads. The controller's chained
+effect lookup preserves pair, low kind nibble, value and next.
+
+ms2516 passed Linux and Wine. Per ABI 123200 eligibility and 64000 controller
+queries agreed in return value and the complete Ov002Duel after each pair.
+Cases include both sides, all five positions, both modes, empty targets,
+activity and suppression bits, linked nodes 1 and 255 and five effect kinds.
+This isolates the two caller adaptations, not the shared providers or every
+possible combination of cards.

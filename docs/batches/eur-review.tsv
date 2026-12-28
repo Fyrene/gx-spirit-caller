@@ -252,7 +252,7 @@ Ov002_CanActivateMausoleumOfTheEmperor	overlay002	src/overlay002/Ov002_CanActiva
 Ov002_CanActivateSupercharge	overlay002	src/overlay002/Ov002_CanActivateSupercharge.c	native/pc/activate/Ov002_CanActivateSupercharge.c	unproven	layout-or-index	restored	activation
 Ov002_CanActivateTheDragonsBead	overlay002	src/overlay002/Ov002_CanActivateTheDragonsBead.c	native/pc/activate/Ov002_CanActivateTheDragonsBead.c	unproven	layout-or-index	justified	machine
 Ov002_CanActivateToonDefense	overlay002	src/overlay002/Ov002_CanActivateToonDefense.c	native/pc/activate/Ov002_CanActivateToonDefense.c	unproven	layout-or-index	justified	machine
-Ov002_CanAttackMonster	overlay002	src/overlay002/Ov002_CanAttackMonster.c	native/pc/attack_target.c	other	calls	unproven	pending
+Ov002_CanAttackMonster	overlay002	src/overlay002/Ov002_CanAttackMonster.c	native/pc/attack_target.c	other	calls	justified	attack-rules
 Ov002_ChangeLifePoints	overlay002	src/overlay002/Ov002_ChangeLifePoints.c	native/pc/command_life.c	unproven	layout-or-index	justified	life
 Ov002_ChooseAttackTarget	overlay002	src/overlay002/Ov002_ChooseAttackTarget.c	native/pc/battle/Ov002_ChooseAttackTarget.c	other	layout-or-index	justified	machine
 Ov002_ChooseAttacker	overlay002	src/overlay002/Ov002_ChooseAttacker.c	native/pc/battle/Ov002_ChooseAttacker.c	unproven	layout-or-index	justified	machine
@@ -291,7 +291,7 @@ Ov002_FitsSlotShadowOfEyes	overlay002	src/overlay002/Ov002_FitsSlotShadowOfEyes.
 Ov002_GetFittingSlots	overlay002	src/overlay002/Ov002_GetFittingSlots.c	native/pc/effects/slots.c	other	calls	justified	dispatch
 Ov002_GetLowestSteelScorpionValue	overlay002	src/overlay002/Ov002_GetLowestSteelScorpionValue.c	native/pc/effect_walk.c	reviewed	expressions	justified	walk
 Ov002_GetSlotAttributeWithPriority	overlay002	src/overlay002/Ov002_GetSlotAttributeWithPriority.c	native/pc/battle/Ov002_GetSlotAttributeWithPriority.c	unproven	layout-or-index	justified	machine
-Ov002_GetSlotController	overlay002	src/overlay002/Ov002_GetSlotController.c	native/pc/effects/Ov002_GetSlotController.c	other	layout-or-index	unproven	pending
+Ov002_GetSlotController	overlay002	src/overlay002/Ov002_GetSlotController.c	native/pc/effects/Ov002_GetSlotController.c	other	layout-or-index	justified	attack-rules
 Ov002_GetSpellImmunityMask	overlay002	src/overlay002/Ov002_GetSpellImmunityMask.c	native/pc/spell_immunity.c	other	control	justified	immunity
 Ov002_HaveBattleParticipantsChanged	overlay002	src/overlay002/Ov002_HaveBattleParticipantsChanged.c	native/pc/battle/Ov002_HaveBattleParticipantsChanged.c	other	calls	justified	attack-snapshots
 Ov002_IsScreenCommandBusy	overlay002	src/overlay002/Ov002_IsScreenCommandBusy.c	native/pc/screen_busy.c	other	layout-or-index	unproven	pending
