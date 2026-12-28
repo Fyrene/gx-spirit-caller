@@ -2037,3 +2037,16 @@ ignores its second parameter. review-providers verified all nine
 prompts on both sides in five languages, including the slot counter
 variant and second selection for 0224215c. The tile comparison uses
 the native renderer and independently expanded strings, not DS pixels.
+
+### Attack requests, activation queue and hand scoring
+
+Five new ELF/COFF matches in obj2443 (84 matching rules, 336 rejection controls).
+The two fall-through comments preserve the EUR switch edges. EUR symbols 0225b2e8
+and 0225bcf4 resolve to the original predicates for requests 7/9 and 7 respectively.
+The menu halfword at 022d0e6c+0xb2 is replyValues[1] relative to 022cf16c.
+The queue index comparisons already undergo unsigned conversion against u32
+counts. The list reset writes the third int. Hand indices 0..79 fit both int
+and unsigned callback arguments. review-domains ms2444 checked offsets, all
+three mappings, a distinct reply among eight and 162 scans (empty through 80
+on both sides) on Linux and Wine. These are storage and dispatch checks,
+without a new DS duel replay.

@@ -490,6 +490,44 @@ static int material_rows(void){
     return 0;
 }
 
+#include "battle/target.h"
+#include "pick/target.h"
+#include "menu/reply_value.h"
+extern int Ov002_FilterAttackTarget(int,int,int), Ov002_FilterAttackTribute(int,int,int);
+_Static_assert(offsetof(PcCommandQueue,current.number)==0 && offsetof(PcCommandQueue,current.flags)==6 &&
+               offsetof(PcListState,index)==8 && offsetof(Ov002Player,lifePoints)==0 &&
+               offsetof(Ov002Player,handCount)==12 && offsetof(Ov002Player,hand)==0x120 &&
+               sizeof(Ov002CardWord)==4 && offsetof(Ov002Duel,replyValues[1])==0x1db2,
+               "EUR command, hand and reply");
+static int selected_side, selected_index, visits;
+static int accept_one(int side,int area,int index) {
+    if (side!=selected_side || area!=11 || index!=visits) visits=-1000;
+    visits++;
+    return index==selected_index;
+}
+static int attack_views(void) {
+    Ov002Duel *d=&data_ov002_022cf16c;
+    CHECK(pc_battle_target_filter(7,0x0225b2e8)==Ov002_FilterAttackTarget);
+    CHECK(pc_battle_target_filter(9,0x0225b2e8)==Ov002_FilterAttackTarget);
+    CHECK(pc_battle_target_filter(7,0x0225bcf4)==Ov002_FilterAttackTribute);
+    memset(d,0,sizeof(*d));
+    for(unsigned i=0;i<8;i++) d->replyValues[i]=0x9000+i;
+    CHECK(FN(0226b3f0)()==0x9001);
+    for(selected_side=0;selected_side<2;selected_side++){
+        Ov002Player *r=&d->players[selected_side];
+        for(unsigned i=0;i<80;i++) r->hand[i].id=(i&1)?0x1117:0x12de;
+        for(selected_index=-1;selected_index<80;selected_index++){
+            r->handCount=selected_index+1;
+            visits=0;
+            CHECK(FN(0228c9bc)(selected_side,accept_one,1,1)==selected_index);
+            CHECK(visits==selected_index+1);
+        }
+        r->handCount=0;
+    }
+    puts("3 attack bindings, reply and 162 hand scans");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -500,5 +538,6 @@ int main(int argc,char **argv){
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
     CHECK(!ai_rows() && !choices() && !link_records() && !trial_rows() && !material_rows());
+    CHECK(!attack_views());
     CardData_Free();
 }

@@ -254,7 +254,7 @@ overlay002	0x02204380	Ov002_CanActivateTheDragonsBead	equal/equal	unused-context
 overlay002	0x02205080	Ov002_CanActivateToonDefense	equal/equal	resolver-view-dead-row
 overlay002	0x021bf294	Ov002_CanAttackMonster	compile/compile	original
 overlay002	0x021d40b0	Ov002_ChangeLifePoints	outside	-
-overlay002	0x0225b338	Ov002_ChooseAttackTarget	compile/compile	original
+overlay002	0x0225b338	Ov002_ChooseAttackTarget	equal/equal	resolver-view-attack-filter
 overlay002	0x0225ada4	Ov002_ChooseAttacker	equal/equal	resolver-view-attack-counter
 overlay002	0x02244160	Ov002_ChooseBubbleShuffle	equal/equal	slot-forwarder
 overlay002	0x022432b4	Ov002_ChooseFormationUnion	compile/compile	original
@@ -262,7 +262,7 @@ overlay002	0x02242450	Ov002_ChooseGroundCollapse	equal/equal	count-format+prompt
 overlay002	0x022439b4	Ov002_ChooseSwordOfTheSoulEater	equal/equal	dead-local
 overlay002	0x022411a4	Ov002_ChooseTailorOfTheFickle	equal/equal	name-format+prompt-buffer+slot-callback
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	compile/compile	original
-overlay002	0x021cf85c	Ov002_CommandCardActivation	compile/compile	original
+overlay002	0x021cf85c	Ov002_CommandCardActivation	equal/equal	resolver-view-activation-queue
 overlay002	0x021d20b0	Ov002_CommandCycleHandHighlight	compile/compile	original
 overlay002	0x021d1c1c	Ov002_CommandShowPrompt	compile/compile	original
 overlay002	0x021d3488	Ov002_CommandShowSummon	equal/equal	resolver-view-summon-screen
@@ -305,9 +305,9 @@ overlay002	0x0224f4a0	Ov002_ListCardsForDoubleAttack	compile/compile	original
 overlay002	0x0224f178	Ov002_ListCardsForVampireGenesis	compile/compile	original
 overlay002	0x02251f70	Ov002_ListCardsForWonderGarage	compile/compile	original
 overlay002	0x021de134	Ov002_MoveSlotsByEffect	equal/equal	duel-member-move
-overlay002	0x021af9d0	Ov002_OpenCardList	compile/compile	original
+overlay002	0x021af9d0	Ov002_OpenCardList	equal/equal	resolver-view-list-index
 overlay002	0x021be4a0	Ov002_PassesAttackRestrictions	compile/compile	original
-overlay002	0x0225bd4c	Ov002_PayMonsterAttackCost	compile/compile	original
+overlay002	0x0225bd4c	Ov002_PayMonsterAttackCost	equal/equal	resolver-view-tribute-filter
 overlay002	0x021ba1a0	Ov002_PutOnBottomOfDeck	outside	-
 overlay002	0x021dcc48	Ov002_QueueDependentDepartures	compile/compile	original
 overlay002	0x021dee94	Ov002_QueueDestroyCardInBattleBuffer	compile/compile	original
@@ -1438,7 +1438,7 @@ overlay002	0x0228c460	func_ov002_0228c460	equal/equal	resolver-view-ai-rows
 overlay002	0x0228c584	func_ov002_0228c584	equal/equal	stat-output
 overlay002	0x0228c700	func_ov002_0228c700	equal/equal	stat-output
 overlay002	0x0228c81c	func_ov002_0228c81c	relocations/relocations	original
-overlay002	0x0228c9bc	func_ov002_0228c9bc	compile/compile	original
+overlay002	0x0228c9bc	func_ov002_0228c9bc	equal/equal	resolver-view-hand-score
 overlay002	0x0228cdc0	func_ov002_0228cdc0	equal/equal	selection-words
 overlay002	0x0228d0ac	func_ov002_0228d0ac	equal/equal	stat-output
 overlay002	0x0228d9ec	func_ov002_0228d9ec	equal/equal	row-address

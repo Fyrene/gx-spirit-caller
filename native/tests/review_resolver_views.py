@@ -4,6 +4,11 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'Ov002_ChooseAttackTarget': '93f7d3692cfaac4d801ef24cc2e038f139ffe8ea81c4f544368b95f2544a1ba8',
+    'Ov002_PayMonsterAttackCost': 'b054fc3321ba11c514bbd92add3d6946c08314d7e892cf71d3c6dc71e0a834ac',
+    'Ov002_CommandCardActivation': 'c2f4018ba17cb5dd986301a7084575ab03f7f6acd862ea9bd5b06c734ac83968',
+    'Ov002_OpenCardList': '2872cc8d7ae7a70ad623b71716daf51071c8153f0a991a06068e9e10e9efc3b4',
+    'func_ov002_0228c9bc': '95aaa7867bbc4d2c8825418783c712f0420718ead9b4597b64229d9e7db40bc0',
     'func_ov002_022561e0':'355955a5269f67f982eaeba9048b615a0f1c2994905dd4385d3599ab94ffb1a1',
     'func_ov002_0223bcb4':'b2ed435d76fbe6ea643bea6949b698a7b438bdf858969b8075faa58938d73d22',
     'func_ov002_0223fdb4':'43648a1ce618e57111be8001310e52379e494ba1a75024bc27bb897f0487ea6f',
@@ -102,6 +107,8 @@ QUEUE = 'data_ov002_022ce950.'
 LIFE='*(int *)(data_ov002_022cf16c + (player & 1) * 0x868)'
 COUNTER='*(int *)(data_ov002_022cf1a8 + (a & 1) * 0x868 + slot * 0x14)'
 COUNTS = {
+    'Ov002_ChooseAttackTarget':{'(int)Ov002_FilterAttackTarget':2},
+    'Ov002_CommandCardActivation':{'.f810':4,'index != data_ov002_022cf16c':2},
     'func_ov002_0224215c':{'(int)self,':4,'(int)func_ov002_022420ec':2},
     'func_ov002_0223fdb4':{'(int)func_ov002_0223fd74':2},
     'func_ov002_0223bcb4':{'arg0':3,'*(int *)(data_ov002_022ce288 + 0x69C)':2,
@@ -128,6 +135,28 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'Ov002_ChooseAttackTarget': ('attack-filter', 'int', [
+        ('(int)Ov002_FilterAttackTarget','PC_ATTACK_TARGET'),
+        ('S.state=st+1;\n    case 1:', 'S.state=st+1; /* fall through */\n    case 1:'),
+        ('S.state=st+1;\n    case 3:', 'S.state=st+1; /* fall through */\n    case 3:')]),
+    'Ov002_PayMonsterAttackCost': ('tribute-filter', 'int', [
+        ('v, flag6, flag12, hp','v, hp'),
+        ('(int)Ov002_FilterAttackTribute','PC_ATTACK_TRIBUTE'),
+        ('*(unsigned short *)(data_ov002_022d0e6c+0xb2)','func_ov002_0226b3f0()'),
+        ('*(int *)(data_ov002_022cf16c+(a&1)*0x868)','data_ov002_022cf16c.players[a&1].lifePoints')]),
+    'Ov002_CommandCardActivation': ('activation-queue', (), [
+        ('.f0','.current.number'),('.f6','.current.flags'),('.f2','.current.kind'),
+        ('.f4','.current.id'),('.f810','.next'),('.f80c','.active'),
+        ('index != data_ov002_022cf16c','(u32)index != data_ov002_022cf16c')]),
+    'Ov002_OpenCardList': ('list-index', ('int',)*4, [
+        ('data_ov002_022cdc78.result','data_ov002_022cdc78.index')]),
+    'func_ov002_0228c9bc': ('hand-score', ('int','TargetFilter','int','int'), [
+        ('unsigned int offset = (a & 1) * 0x868;', 'const Ov002Player *player = &data_ov002_022cf16c.players[a & 1];'),
+        ('struct CardEntry *entry;', 'const Ov002CardWord *entry;'), ('char *base;', ''),
+        ('*(unsigned int *)(data_ov002_022cf178 + offset)','player->handCount'),
+        ('base = data_ov002_022cf16c + offset;', ''),
+        ('(struct CardEntry *)(base + 0x120)','player->hand'),
+        ('*(unsigned int *)(base + 0xc)','player->handCount')]),
     'func_ov002_022561e0':('battle-walk',(),[
         ('int player, j, i;', 'int player, j, i; Ov002Duel *d=&data_ov002_022cf16c;'),
         ('char *base, *p;', ''),
