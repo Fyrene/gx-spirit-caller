@@ -5472,3 +5472,47 @@ fits the 256-byte buffer. The instrumented host fixture passes GCC
 undefined behavior and bounds traps. Retain review_dialog_copy.py
 and review_screen_routes.py on both targets, including the 262174
 request comparisons and 258048 screen dispatch pairs.
+
+### Kind-3 script command loop (card-loop, 02024630)
+
+Restore the EUR continuation for command 60. A decoded request consumes
+three words even if the replacement returns zero. Keep the invalid
+relocation guard. The provider retains ownership of its archive slots.
+
+From native with WINCC run review_card_steps.py, review_scene_domain.py,
+review_track_rows.py and review_scene_member.py under tests with the EUR
+image, then review_model_failure.py and review_recipe_queue.py without
+arguments. Rebuild card_update, card_model, card_shape, script_providers
+and script_data in both direct archives. Results on Linux and Win64/Wine:
+
+* 155520 matching single steps and 512 matching sequences. Extract the
+  entire EUR switch, timer and six motion updates, adapting record layout
+  and pointers. Compare the PC wrapper and loop with ordered observations
+  for common commands, operand reads, providers and motion. Compare the
+  card, pool, context and shared dirty word. All 2409 card-specific sites
+  in the 458-root walk are represented with controlled operands, including
+  waits and failed loads. Add 4c and 5c, direct texture mode and both
+  transfer comparisons. The generated host tests pass GCC undefined
+  behavior and bounds traps.
+* Separately run the linked 69/42/f0 sequence in group 101 twice through
+  the stop. Use the real relocations of all 18 track commands in groups
+  1, 82 and 94. Stop after each command, check its cursor, timer, archive,
+  selected tracks and heap balance after disposal. The one-node plane
+  and guard are a matching pair from the EUR views. Guard 9 has no
+  float variant. The wider track-rows test covers all 614 views with
+  4936 swaps, including guard 9.
+* The 1024 failed replacement mount cases now advance identically.
+  The 256 synthetic borrowed release differences are unchanged. All
+  three scripts with 60 use owned planes, as checked by track-rows.
+  For 42/43 retain the scene-domain test of 1031 loaded models, eight
+  child sources and three absent containers. File-fit refusal clears
+  active and advances. The 128 forced failures of mounting an already
+  loaded model still stop on PC. Every applicable shipped container
+  mounts. The excluded group-12 row 21 still stops at the missing
+  animation guard. Its sole immediate use is outside the actual effect
+  selectors established in scene-domain. No guard was removed for
+  missing model members or a null model target.
+
+This comparison uses the same EUR script, resource and valid pool domain
+as scene-domain and track-rows. It does not claim matching behavior on
+corrupt archives or a complete visual replay of all scripts.

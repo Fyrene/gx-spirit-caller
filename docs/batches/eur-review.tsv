@@ -961,7 +961,7 @@ func_020244e8	main	src/main/func_02024430.c	native/pc/card_pool.c	other	control	
 func_0202455c	main	src/main/func_02024430.c	native/pc/card_pool.c	reviewed	layout-or-index	justified	script-pools
 func_02024574	main	src/main/func_02024430.c	native/pc/card_pool.c	other	control	justified	script-pools
 func_020245e8	main	src/main/func_020245e8.c	native/pc/card_pool.c	reviewed	layout-or-index	justified	script-pools
-func_02024630	main	src/main/func_02024630.c	native/pc/script_providers.c	other	native-adapter	unproven	pending
+func_02024630	main	src/main/func_02024630.c	native/pc/script_providers.c	other	native-adapter	restored	card-loop
 func_02025678	main	src/main/func_02025678.c	native/pc/card_shape.c	other	possible-mmio	justified	card-dispatch
 func_02025880	main	src/main/func_02025880.c	native/pc/card_model.c	unproven	control	justified	card-dispatch
 func_020258c4	main	src/main/func_020258c4.c	native/pc/card_shape.c	other	calls	justified	card-dispatch

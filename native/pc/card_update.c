@@ -216,9 +216,11 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
         case 0x60: {
             PcCardInput info;
             n = read_arg(s, mode, p[1]);
-            if (!pc_decode_card_track(p + 2, n, &info) ||
-                !func_02026b38(o, (signed char)(p[1] >> 24), (p[1] >> 16) & 255, &info))
+            if (!pc_decode_card_track(p + 2, n, &info))
                 invalid_command(word, "track");
+            /* EUR consumes the request even if the replacement archive
+             * cannot be mounted. The track provider owns its resources. */
+            (void)func_02026b38(o, (signed char)(p[1] >> 24), (p[1] >> 16) & 255, &info);
             s->pc += 3;
             break;
         }

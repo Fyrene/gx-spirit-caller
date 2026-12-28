@@ -18,7 +18,6 @@ overlay017	0x021b4570	Ov017_OpenList	1	original	other-error	target-or-count
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
-main	0x02024630	func_02024630	2	parameters	type	identifier
 overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous

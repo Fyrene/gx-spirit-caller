@@ -81,13 +81,15 @@ int main(void){
             assert(original(&a)==1 && a.state.pc==words+3);
             int freed=releases;
             releases=0;
-            assert(native(&b)==-1 && b.state.pc==words);
+            assert(native(&b)==1 && b.state.pc==words+3);
+            assert(!memcmp(&a,&b,sizeof a));
             assert(freed==!!(seed&2) && releases==(!borrow && freed));
             release_diff+=freed!=releases;
             assert(a.resources[1+idx]==&archive_token && b.resources[1+idx]==&archive_token);
-            stops++;
+            matches++;
         }
     }
+    assert(matches==1536 && stops==128 && release_diff==256);
     printf("model %d paired failures, %d continuation differences, %d release differences\n",
            matches,stops,release_diff);
 }
