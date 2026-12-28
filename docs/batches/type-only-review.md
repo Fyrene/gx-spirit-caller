@@ -5407,3 +5407,34 @@ This covers the resident automatic subset. Repeat delays, explicit
 slots, unsupported sequences, resource exhaustion and deferred music
 remain outside this comparison. The first mix approximates the EUR
 update tick. Neither wrapper is promoted.
+
+### Trap monster destinations (trap-destinations, 022555a4)
+
+The previous 36864 differences came from treating every tag above
+11 as occupied. Preserve the EUR 20-byte stride for the FindCard
+locations 0..15 and the 0x1000 miss. Starting at 12 the low 13 bits
+come from hand words 0, 5, 10, 15 and 20. The subsequent bit-20
+update is four words further on. Read it again after movement and use
+the original WriteSlotFlag alias and queue semantics. No indexing
+past slots[11]. Retain a guard for malformed tags above 16, outside
+the board, saved monster slots, piles, hand, miss and free spell zone
+results. A missing effect returns -1 and fails the owner comparison.
+
+Run from native with WINCC, on Linux and Win64/Wine:
+
+* python3 -B tests/review_trap_origin.py still produces 50800 stable,
+  50800 relocated and 101600 stale cases on both sides. The scan now
+  agrees for the relocated locations regardless of reachability.
+* python3 -B tests/review_trap_scan.py ../../../orig/baserom_eur.nds
+  compares 1253376 scans, no differences. Vary occupancy including
+  nonzero high bits, move result, a flag change during the move,
+  both owners and turn orders. Compare ordered calls, descriptor
+  fields, full duel after flag writes and queued command words.
+  The second fixture links both scanners to the direct movement
+  engine, actual effect chain lookup and EUR card tables. Compare
+  result, duel, events and queue for 19200 cases with all five trap
+  IDs, 16800 nonempty queues and 2400 destination flag commands.
+  The generated host fixtures also pass GCC undefined behavior and
+  bounds traps. The linked archive itself uses normal release flags.
+* bash tests/review_departures.sh ../../../orig/baserom_eur.nds still
+  passes, including 3072 slot flags and 34560 slot departures.

@@ -3,6 +3,15 @@
 #include <string.h>
 u32 Ov002_MoveSlotsByEffect(Card021c1e44 *, u32, int, int);
 _Static_assert(offsetof(PcTrigger, rest) == sizeof(Card021c1e44), "EUR move descriptor prefix");
+/* FindCard tags 12..15 and its 0x1000 miss still use the EUR
+ * 20-byte stride. Those reads fall in the hand, outside slots[]. */
+_Static_assert(offsetof(Ov002Player, hand) == 0x120 && sizeof(Ov002CardWord) == 4 &&
+               sizeof(Ov002Slot) == 20, "EUR trap destination");
+static int occupied(const Ov002Player *row, unsigned dest) {
+    if (dest < 12) return row->slots[dest].card.id != 0;
+    if (dest > 16) return 1;
+    return row->hand[(dest - 12) * 5].id != 0;
+}
 static int move_trap(PcTrigger *source, int player, int slot, int kind, int flags) {
     Card021c1e44 card;
     memcpy(&card, source, sizeof card);
@@ -36,7 +45,7 @@ int func_ov002_022555a4(void) {
                     n.slot = (u16)j;
                     n.id = id;
                     n.mode = 1;
-                    if (dest >= 12 || row->slots[dest].card.id) {
+                    if (occupied(row, dest)) {
                         move_trap(&n, player, j, 14, 2);
                         return 1;
                     }
