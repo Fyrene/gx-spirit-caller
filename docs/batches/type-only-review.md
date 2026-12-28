@@ -3869,3 +3869,20 @@ without processing queues or invoking card-specific handlers.
   all 512 copies, zero, ordinary and 16f8 IDs, both slot bits and
   eight token, destination and special-case decisions. Keep EUR long
   at 32 bits and compare raw departure event, dependent flags and order.
+
+
+### Slot choice and target retry
+
+Run review_slot_choices.py from native with WINCC. Strict full units,
+19824640 paired comparisons on GCC and Win64/Wine.
+
+* 02229b54 compares all 65536 reply words, result stages 80 through
+  7c hex, 22 locations and both availability and confirmation outcomes.
+  Use EUR offsets from the duel base for reply, player, area and index.
+  Widen self and compare the two filter identities and destruction mask.
+* 02240f88 covers the two direct catalog IDs and 140a via ChooseShift.
+  Compare stages 0..4, every 13-bit prior card ID, both answers and
+  22 locations. Check owner before selection and after return, callback
+  identity, retries, target and direct text request. Supply one-token
+  text and a name containing a percent sign. This isolates selection
+  from the previously tested localization provider.
