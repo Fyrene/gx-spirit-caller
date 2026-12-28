@@ -30,11 +30,17 @@ int func_ov002_0229ade0(int cmd,int a,int b,int c){
     (void)a;(void)b;(void)c;assert(cmd>0);return 1;
 }
 static int mills;
+#ifdef DECK_LIFETIME
+static void check_frame(void);
+#endif
 static void drain(void){
+#ifdef DECK_LIFETIME
+    check_frame();
+#endif
     for(unsigned i=0;i<Q.count;i++){
         Q.current=Q.entries[i]; Q.active=1; Q.next=0;
         int cmd=Q.current.number&32767;
-        if(cmd==0x56){
+        if(cmd==0x56 && !Q.current.flags){
             assert(mills<2 && Q.current.kind==7+mills);
             assert((Q.current.number>>15)==(D.turnPlayer^(1-mills)));
             mills++;
@@ -59,24 +65,6 @@ static void tick(void){
         assert(!func_ov002_021b0930() && !D.requestActive && !D.replyValues[1]);
     }
 }
-/* Only the extracted step sees this observer. Stop before any write
- * to record 17. The local dispatcher above uses production insertion. */
-static int attempts,full;
-static void observe(int mode,u32 packed,int index,u32 ordinal){
-    int p=D.turnPlayer,second=D.players[p].slots[1].card.id!=0;
-    int side=attempts<=second?p:1-p;
-    int slot=second && attempts==1;
-    assert(mode==1 && ordinal==(unsigned)attempts);
-    assert(packed==(((u32)side<<31)|0x201771u|((u32)slot<<16)));
-    assert(index==2*(slot?19:1)+side);
-    attempts++;
-    if(E.secondary_count==16){full++;return;}
-    func_ov002_021e2e80(mode,packed,index,ordinal);
-}
-#define func_ov002_021e2e80 observe
-/* STEPS */
-#undef func_ov002_021e2e80
-
 static void board(int s,int knights){
     Ov002Player *r=&D.players[s];
     r->lifePoints=8000;
@@ -107,7 +95,12 @@ static void board(int s,int knights){
         assert(n<=Card_GetDeckLimit(id));
     }
 }
-static void run(int p,int knights){
+static void load_cards(int argc,char **argv){
+    assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
+    static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
+    static int offsets[256];db.dialog_offsets=offsets;db.dialog="decline";
+}
+static void build(int p,int knights){
     mills=0;
     memset(&D,0,sizeof D);memset(&E,0,sizeof E);memset(&Q,0,sizeof Q);
     data_ov002_022cd73c[1]=D.turnPlayer=p;
@@ -155,6 +148,28 @@ static void run(int p,int knights){
     for(int i=0;i<140 && E.chain_step!=11;i++)tick();
     assert(E.chain_step==11 && E.secondary_count==14 && E.depth==14);
     assert(!E.primary_count && E.entries[45].id==0x19fe);
+}
+#ifndef DECK_LIFETIME
+/* Only the extracted step sees this observer. Stop before any write
+ * to record 17. The local dispatcher above uses production insertion. */
+static int attempts,full;
+static void observe(int mode,u32 packed,int index,u32 ordinal){
+    int p=D.turnPlayer,second=D.players[p].slots[1].card.id!=0;
+    int side=attempts<=second?p:1-p;
+    int slot=second && attempts==1;
+    assert(mode==1 && ordinal==(unsigned)attempts);
+    assert(packed==(((u32)side<<31)|0x201771u|((u32)slot<<16)));
+    assert(index==2*(slot?19:1)+side);
+    attempts++;
+    if(E.secondary_count==16){full++;return;}
+    func_ov002_021e2e80(mode,packed,index,ordinal);
+}
+#define func_ov002_021e2e80 observe
+/* STEPS */
+#undef func_ov002_021e2e80
+
+static void run(int p,int knights){
+    build(p,knights);
     LegacyEvents before=E,after;
     for(int pc=0;pc<2;pc++){
         E=before;
@@ -167,9 +182,8 @@ static void run(int p,int knights){
     }
 }
 int main(int argc,char **argv){
-    assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
-    static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
-    static int offsets[256];db.dialog_offsets=offsets;db.dialog="decline";
+    load_cards(argc,argv);
     for(int p=0;p<2;p++)for(int n=2;n<=3;n++)run(p,n);
     puts("Fiend Comedian 4 chains, 14 deck triggers each, 2 stops before entry 17");
 }
+#endif

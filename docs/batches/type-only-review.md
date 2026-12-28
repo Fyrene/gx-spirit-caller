@@ -6340,3 +6340,30 @@ not a replay from a shuffled opening deck. The PC insertion refuses
 at capacity and the wrapper aborts. EUR has no corresponding check.
 Keep the guard and leave insertion unproven. Do not execute a write
 past the list.
+
+### Deck departure words through reverse resolution
+
+Run review_knight_depth.py with the EUR image. In review_deck_lifetime.inc
+compare the PC QueueSendDeckTop against the EUR C body with its untouched
+halfword supplied explicitly and the side shift unsigned. Use the same
+native scheduler and command handlers for both. Check duel, queue, flags
+and the entire event object before each drain and at the end of the chain.
+Verify the high halves in kind-28 reactions and triggers, including stale
+records, then remove only those halves in the comparison copy.
+
+* Carry the two-Knight fixture through all 16 links. Check 11000 life
+  per side, grave counts 14 and 7, decks 26 and 33. Compare 266 snapshots
+  for each of 131136 runs. Sweep equal halves on one turn side and
+  complementary halves on the other, plus independent single bits.
+* Start a separate small board at Needle Worm resolution. Check the
+  five promoted cards on both sides and in both orders, with every
+  high halfword (262144 runs). The AI targets Needle Worm with 13e3.
+  Forward, 1653 and 13e3 occupy slots 2 and 7 and four cards remain
+  in deck. In reverse Penguin Knight returns the grave first, leaving
+  both slots empty and six in deck. Check 81 and 75 snapshots respectively.
+  Check the six primary card rows across these fixtures in EUR data.
+
+Linux, the instrumented Linux fixture and Win64/Wine agree. This checks
+the effects of supplied bits on those chains, without establishing EUR
+stack contents, every pair of residues or every field response. Keep
+QueueSendDeckTop open.

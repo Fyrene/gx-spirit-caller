@@ -55,3 +55,24 @@ units=['chain','resolve_chain','trigger_insert','trigger_promote','ai/Card_GetDe
        'resolve/Ov002_ResolveFiendComedian','trial/Ov002_QueueSendDeckTop']
 mill=Path(__file__).with_name('review_knight_mill.inc').read_text()
 pair(mill.replace('/* STEPS */',steps),[])
+
+# Compare the unmodified PC producer with the EUR body on the same
+# complete 16-link scenario. Supply the original untouched halfword.
+assert row(0x22c08c4,477,0x11d8)==[(0x2212c64,0,0x225745c,0,0)]
+assert row(0x22be1ac,193,0x106d)==[(0x2211934,0,0,0,0)]
+assert row(0x22be1ac,193,0x1653)==[(0x22287c4,0,0,0,0)]
+assert row(0x22be1ac,193,0x13e3)==[(0x221baa4,0x21e8a18,0,0x21facbc,0x223f684)]
+assert row(0x22be1ac,193,0x1309)==[(0x2211b38,0,0,0,0)]
+assert row(0x22be1ac,193,0x12a2)==[(0x2210104,0,0,0,0)]
+deck=Path('../src/overlay002/Ov002_QueueSendDeckTop.c').read_text()
+assert 'u32 type:4; u32 rest:16;' in deck and deck.count('struct Cmd cmd;')==1
+deck=deck[deck.index('void Ov002_QueueSendDeckTop'):].replace('Ov002_QueueSendDeckTop','eur_deck')
+deck=deck.replace('struct Cmd cmd;', 'struct Cmd cmd = {.rest=seed[player]};')
+deck=deck.replace('(player << 31)','((u32)player << 31)')
+for label in ('case 0x16f9:', 'case 0x1185:'):
+    deck=deck.replace(label,'/* fall through */\n            '+label)
+src=Path(__file__).with_name('review_deck_lifetime.inc').read_text()
+units=['resolve/Ov002_ResolveSkullDescoveryKnight','resolve/func_ov002_022304d4',
+       'resolve/func_ov002_0221c9a4','resolve/func_ov002_02211b38','links/send_top',
+       'resolve/Ov002_ResolvePenguinKnight','resolve/func_ov002_022287c4','resolve/func_ov002_0221baa4']
+pair(src.replace('/* EUR DECK */',deck),[])
