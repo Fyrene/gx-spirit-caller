@@ -7,6 +7,10 @@ _Static_assert(LIST_TRUNK==0 && LIST_DECK==1 && LIST_SIDE==2 && LIST_FUSION==3 &
 extern unsigned char host_io[8192],host_vram[0xa4000],host_sub_bg_ext[0x8000];
 extern int duel_live_bytes(unsigned);
 extern void CardData_Load(int),CardData_Free(void);
+extern unsigned char extended_obj[2][8192],host_obj_tiles[2][0x40000];
+extern int func_ov002_0229d01c(void *,int,int);
+typedef struct { int keys[53],vals[53]; } ReviewTiles;
+extern int func_ov002_0229d0b0(ReviewTiles *,int);
 static int drag_rows(const char *path){
     static unsigned char expected[0x20000],pal[0x8000],raw[1571484];
     unsigned short rows[3040],seen[1460]={0};
@@ -24,6 +28,19 @@ static int drag_rows(const char *path){
     GX_SetBankForSubBGExtPltt(128);
     memset(pal,0x71,sizeof pal);
     memcpy(pal+0x4400,raw+28,512);
+    GX_SetBankForSubOBJExtPltt(256);
+    ReviewTiles table={0};
+    static unsigned char obj[0x20000],ext[8192];
+    memset(ext,0xb7,sizeof ext);
+    memset(extended_obj[1],0xb7,sizeof ext);
+    memcpy(ext,raw+28,512);
+    memset(obj,0xc3,sizeof obj);
+    memset(host_obj_tiles[1],0xc3,sizeof obj);
+    memcpy(obj+0x12800,raw+576,1024);
+    CHECK(func_ov002_0229d01c(&table,0,0)==0x12800);
+    CHECK(!memcmp(extended_obj[1],ext,sizeof ext) && !memcmp(host_obj_tiles[1],obj,sizeof obj));
+    CHECK(duel_live_bytes(0)==baseline);
+    unsigned n=0;
     for(int id=4000;id<7040;id++){
         unsigned row=rows[id-4000];
         CHECK(row<1460 && Card_GetIndex(id)==row);
@@ -43,6 +60,14 @@ static int drag_rows(const char *path){
                 expected[65536+(cell+1)*64+k]=tiles[(y/8*4+x/8)*64+y%8*8+x%8];
             }
         }
+        unsigned slot=n++%53;
+        table.vals[slot]=9;
+        int offset=0x12800+1024*(slot+1);
+        memcpy(obj+offset,tiles,1024);
+        CHECK(func_ov002_0229d0b0(&table,id)==offset);
+        CHECK(table.keys[slot]==id && !table.vals[slot]);
+        CHECK(!memcmp(extended_obj[1],ext,sizeof ext) && !memcmp(host_obj_tiles[1],obj,sizeof obj));
+        CHECK(duel_live_bytes(0)==baseline);
         Drag drag={.card=id};
         CHECK(Ov006_DrawDraggedCard(&drag)==1);
         CHECK(!memcmp(host_sub_bg_ext,pal,sizeof pal));
@@ -51,6 +76,6 @@ static int drag_rows(const char *path){
     }
     for(int i=0;i<1460;i++) CHECK(seen[i]);
     CardData_Free();
-    puts("1460 raw NTBG drag crops, map and palette guards");
+    puts("1460 duel thumbnails across 53 slots, 1460 raw NTBG drag crops, map and palette guards");
     return 0;
 }

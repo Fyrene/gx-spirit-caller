@@ -2452,3 +2452,21 @@ menu enums or clear found, which already exits before the new check, as do
 unmatched buttons. This proves guard redundancy within the solo domain, not
 execution of every popup. MoveSelectedCard remains separate because the related
 list and drag path may use a different source index.
+
+### Duel thumbnail requests
+
+The same raw NTBG input now checks a second consumer, the overlay 2 OBJ cache.
+The original 40-byte record writes +0 file handle, +0xc tile offset, +0x10
+signed palette offset and +0x14 low five bits 9|16. BackgroundLoad uses a
+native file pointer and the named tileOffset, paletteOffset, layer and
+useExtendedPalette fields, retaining GraphicsLoad_Init defaults and releasing
+after the synchronous transfer. The unused table argument is passed as an
+object pointer on both target ABIs. This checks the binary calling convention,
+not C type identity across all caller declarations.
+
+review-names.VT1FF0 passed Linux and Wine. Slot 0 uploaded the raw palette and
+default tiles. The real 0229d0b0 filled all 53 slots then selected each forced
+oldest slot in rotation. All 1460 distinct rows matched raw 1024-byte tiles,
+return offsets, table key and zero age, the entire sub OBJ aperture and
+extended palette and baseline live bytes. This is a cache test, not a replay
+of the menu or a comparison of final composited frames.
