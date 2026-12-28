@@ -897,11 +897,11 @@ func_0200eef0	main	src/main/func_0200eef0.c	native/pc/model_instance.c	unproven	
 func_0200ef60	main	src/main/func_0200ef60.c	native/pc/model_instance.c	other	calls	justified	model-controls
 func_0200efe0	main	src/main/func_0200efe0.c	native/pc/model_instance.c	unproven	layout-or-index	justified	model-controls
 func_0200f01c	main	src/main/func_0200f01c.c	native/pc/card_pool.c	reviewed	layout-or-index	restored	original
-func_0200f044	main	src/main/func_0200f044.c	native/pc/object_modes.c	unproven	control	unproven	pending
-func_0200f13c	main	src/main/func_0200f13c.c	native/pc/object_modes.c	unproven	control	unproven	pending
-func_0200f2ac	main	src/main/func_0200f2ac.c	native/pc/object_modes.c	unproven	control	unproven	pending
-func_0200f4b4	main	src/main/func_0200f4b4.c	native/pc/object_modes.c	other	control	unproven	pending
-func_0200f684	main	src/main/func_0200f684.c	native/pc/object_modes.c	other	control	unproven	pending
+func_0200f044	main	src/main/func_0200f044.c	native/pc/object_modes.c	unproven	control	justified	mode-bits
+func_0200f13c	main	src/main/func_0200f13c.c	native/pc/object_modes.c	unproven	control	justified	mode-bits
+func_0200f2ac	main	src/main/func_0200f2ac.c	native/pc/object_modes.c	unproven	control	justified	mode-bits
+func_0200f4b4	main	src/main/func_0200f4b4.c	native/pc/object_modes.c	other	control	restored	mode-bits
+func_0200f684	main	src/main/func_0200f684.c	native/pc/object_modes.c	other	control	restored	mode-bits
 func_0200fb18	main	src/main/func_0200fb18.c	native/pc/texture_queue.c	reviewed	layout-or-index	justified	residency
 func_0200fbd4	main	src/main/func_0200fbd4.c	native/pc/texture_queue.c	reviewed	layout-or-index	justified	residency
 func_0200fd1c	main	src/main/func_0200fd1c.c	native/pc/texture_queue.c	other	layout-or-index	justified	residency

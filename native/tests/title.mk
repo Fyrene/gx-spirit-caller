@@ -681,3 +681,13 @@ review-bonus: $(OUT)/host/review-bonus $(OUT)/win64/review-bonus.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-bonus.exe)" "Z:$(abspath $(ROM))"
 review-tests: review-bonus
+
+# Legacy EUR switches fall through from rewind to seek to stop.
+$(eval $(call review_trace,modes))
+$(OUT)/host/review-modes: private CC = $(REFCC)
+$(OUT)/host/review-modes $(OUT)/win64/review-modes.exe: .EXTRA_PREREQS := $(addprefix ../src/main/func_0200f,044.c 13c.c 2ac.c 4b4.c 684.c)
+.PHONY: review-modes
+review-modes: $(OUT)/host/review-modes $(OUT)/win64/review-modes.exe
+	$<
+	$(WINE) $(OUT)/win64/review-modes.exe
+review-tests: review-modes

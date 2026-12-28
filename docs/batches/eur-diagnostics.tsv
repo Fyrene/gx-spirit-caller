@@ -258,11 +258,6 @@ main	0x0200ce5c	func_0200ce5c	1	original	member	member
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
 main	0x0200da18	func_0200da18	2	parameters	type	identifier
 main	0x0200dd58	func_0200dd58	2	parameters	member	member
-main	0x0200f044	func_0200f044	1	original	member	member
-main	0x0200f13c	func_0200f13c	1	original	member	member
-main	0x0200f2ac	func_0200f2ac	1	original	member	member
-main	0x0200f4b4	func_0200f4b4	1	original	member	member
-main	0x0200f684	func_0200f684	1	original	member	member
 main	0x02010eb8	func_02010eb8	1	original	member	member
 main	0x02010f84	func_02010f84	1	original	conversion	conversion
 main	0x02011098	func_02011098	1	original	site-or-order	site-or-order

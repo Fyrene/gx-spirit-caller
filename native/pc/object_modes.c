@@ -95,7 +95,10 @@ static void set_track(TrackEntry *e, unsigned mode, int value, int loop, int cou
     if (!mode || mode == 6) {
         if (!mode)
             value = 0;
-        e->pos = (TrackValue){.tick = value};
+        /* Both EUR tracks update only the low 30 bits of the position. */
+        e->pos.index = 0;
+        e->pos.previous = 0;
+        e->pos.tick = value;
         for (int j = 0; j < count - 1; j++) {
             if (lengths[j + 1] > value)
                 break;
