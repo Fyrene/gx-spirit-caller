@@ -3142,3 +3142,22 @@ halfword and its five cases cover all registered IDs through both forwarders,
 direct checks and 0222831c. No equivalence claimed for corrupt enum values.
 Both platforms passed review-actions, review-packs (30356 comparisons),
 review-catalog (327680 queries) and review-texts (486 localized fingerprints).
+
+### Duel storage sweep and local screen gates
+
+review_shared_views.py measured 38 functions in 32 units, 11.47 s. Clang found
+188 references in 32 functions. 41 complete type extents in 29 functions fit
+the ELF/COFF ranges with unchanged objects, and the inverted bound failed on
+both targets. Three functions had only incomplete arrays, six had no direct
+reference. An extent alone proves neither valid indexing nor equivalent logic.
+
+review_busy.py compared all 27 message mode reads (+8 after two widened pointers),
+seven field state and three HUD arguments. Both objects matched and rejected the
+adjacent-field control. With the original C gate and signed bitfield readers in
+separate translation units, 262144 local states and 1024 screen decisions matched
+per target. Includes both players, queue activity/count, turn state, selection,
+menu modes 12 and 32, all signed nibbles and opposing neighboring bits.
+022cd968+300 is the flags word 022cdc68. The four-bit sign extension maps
+8..15 to -8..-1. The count helper retains the original short-circuit and adds
+the same Boolean before comparison. Only solo was run. No remote session tested.
+These three closures use the independent field or body proofs above.
