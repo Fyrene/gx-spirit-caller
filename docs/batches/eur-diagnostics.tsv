@@ -43,7 +43,7 @@ main	0x020940ac	MI_DmaFill32	2	parameters	type	identifier
 main	0x02093ee0	MI_DmaFill32Async	2	parameters	other-error	other-error
 main	0x01ff87c0	MI_SendGXCommand	2	parameters	type	identifier
 main	0x02006918	Memory_FreeGroups	1	original	prototype	prototype
-main	0x0202c4e8	MonsterPicture_LoadIndex	30	tables-images	target-or-count	equal
+main	0x0202c4e8	MonsterPicture_LoadIndex	31	tables-images	target-or-count	equal
 main	0x0207f294	NNS_G2dGetNewOamManagerInstance	1	original	type	identifier
 main	0x0207f420	NNS_G2dInitOamManagerModule	1	original	identifier	identifier
 main	0x0207e0a8	NNS_GfdResetFrmTexVramState	1	original	member	member
@@ -87,7 +87,6 @@ overlay002	0x022932c0	Ov002_AiUsesMonsterReborn	1	original	other-error	other-err
 overlay002	0x02296d78	Ov002_AiUsesObeliskTheTormentor	1	original	other-error	pointer-width
 overlay002	0x02296ebc	Ov002_AiUsesShiftingShadows	17	eur-arena	member	member
 overlay002	0x02291900	Ov002_AiUsesSpiritualEarthArtKurogane	2	unused	code-or-inline	code-or-inline
-overlay002	0x022961a0	Ov002_AiUsesThunderDragon	1	original	flow	flow
 overlay002	0x02205080	Ov002_CanActivateToonDefense	17	eur-arena	type	type
 overlay002	0x021bf294	Ov002_CanAttackMonster	1	original	identifier	identifier
 overlay002	0x0225b338	Ov002_ChooseAttackTarget	1	original	pointer-width	pointer-width
@@ -101,7 +100,6 @@ overlay002	0x021d3488	Ov002_CommandShowSummon	1	original	unused	unused
 overlay002	0x021ba6cc	Ov002_CountInDeck	17	eur-arena	identifier	identifier
 overlay002	0x021c32d4	Ov002_CountInGraveWhere	17	eur-arena+implicit-unsigned	type-or-addend	target-or-count
 overlay002	0x021c3008	Ov002_CountUnusedInGraveWithoutPlayerEffect	1	original	identifier	identifier
-overlay002	0x021eeea4	Ov002_FitsSlotAWingbeatOfGiantDragon	1	original	flow	flow
 overlay002	0x021c10e8	Ov002_GetSlotController	17	eur-arena	identifier	identifier
 overlay002	0x0225a874	Ov002_HaveBattleParticipantsChanged	1	original	conversion	other-error
 overlay002	0x0229c7f8	Ov002_IsScreenCommandBusy	1	original	storage	storage
@@ -146,9 +144,8 @@ overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	16	filter-id	identifier	ide
 overlay002	0x021fae7c	Ov002_StartPhantasmalMartyrs	17	eur-arena	conversion	conversion
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
 overlay002	0x0225935c	Ov002_StartSlotSelection	2	parameters	conversion	conversion
-overlay002	0x021f8560	Ov002_StartStrikeNinja	1	original	flow	flow
 overlay003	0x021cd7dc	Ov003_AddCoins	1	original	target-or-count	other-error
-overlay005	0x021ad35c	Ov005_AddKeyboardSprites	30	owner-alias-overlay005	type	identifier
+overlay005	0x021ad35c	Ov005_AddKeyboardSprites	31	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
 overlay005	0x021adf3c	Ov005_LoadKeyboardGraphics	1	original	pointer-width	pointer-width
 overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
@@ -274,7 +271,7 @@ overlay018	0x021ab1c4	Ov018_InitTitle	1	original	conversion	conversion
 overlay018	0x021aa880	Ov018_LoadSpriteGraphics	1	original	identifier	identifier
 overlay018	0x021ab694	Ov018_RunTitle	1	original	member	member
 overlay019	0x021b3068	Ov019_AddListSprites	1	original	target-or-count	target-or-count
-overlay019	0x021b4a4c	Ov019_AddPortraitSprites	30	sprite-owner	target-or-count	equal
+overlay019	0x021b4a4c	Ov019_AddPortraitSprites	31	sprite-owner	target-or-count	equal
 overlay019	0x021b2280	Ov019_InitDuelistList	1	original	conversion	conversion
 overlay019	0x021b4fdc	Ov019_LoadPortraits	1	original	target-or-count	target-or-count
 overlay020	0x021ab1dc	Ov020_DrawAnswer	1	original	member	member
@@ -285,10 +282,10 @@ overlay021	0x021ab150	Ov021_DealCards	20	script-root	pointer-width	pointer-width
 overlay021	0x021aa848	Ov021_DrawScripts	1	original	target-or-count	target-or-count
 overlay021	0x021aa4a0	Ov021_RunCreditsScene	1	original	prototype	prototype
 overlay022	0x021aa6e0	Ov022_AddCellSprites	1	original	identifier	identifier
-overlay022	0x021aadf0	Ov022_AnimateGameOver	30	owner-alias-overlay022	prototype	prototype
-overlay022	0x021ab3f0	Ov022_FinishGameOver	30	owner-alias-overlay022	target-or-count	target-or-count
-overlay022	0x021aa758	Ov022_InitGameOver	30	owner-alias-overlay022	identifier	identifier
-overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	30	owner-alias-overlay022	identifier	identifier
+overlay022	0x021aadf0	Ov022_AnimateGameOver	31	owner-alias-overlay022	prototype	prototype
+overlay022	0x021ab3f0	Ov022_FinishGameOver	31	owner-alias-overlay022	target-or-count	target-or-count
+overlay022	0x021aa758	Ov022_InitGameOver	31	owner-alias-overlay022	identifier	identifier
+overlay022	0x021aaa34	Ov022_LoadGameOverGraphics	31	owner-alias-overlay022	identifier	identifier
 main	0x02011b8c	Puzzle_GetFile	2	parameters	identifier	identifier
 main	0x02008548	Save_DeleteAll	1	original	prototype	prototype
 main	0x020222a0	ScriptObject_Calculate	1	original	identifier	identifier
@@ -487,7 +484,6 @@ overlay002	0x02240f88	func_ov002_02240f88	16	name-format+prompt-buffer	member	me
 overlay002	0x0224215c	func_ov002_0224215c	22	dispatch-choose+slot-callback	conversion	conversion
 overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
 overlay002	0x022427ec	func_ov002_022427ec	23	combined-count+count-format+prompt-buffer+slot-callback	flow	equal
-overlay002	0x02242ea8	func_ov002_02242ea8	1	original	flow	flow
 overlay002	0x02244064	func_ov002_02244064	1	original	prototype	prototype
 overlay002	0x02244554	func_ov002_02244554	1	original	member	member
 overlay002	0x022465d4	func_ov002_022465d4	1	original	member	member

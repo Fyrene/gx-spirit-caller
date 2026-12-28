@@ -494,7 +494,7 @@ class Batch:
     """
     prefixes = {'owners':'owner-alias', 'project':'project-', 'started':'started-',
                 'capacities':'capacity-', 'names':'prompt-name-', 'sprites':'sprite-owner',
-                'tables':'tables-'}
+                'returns':'r0-', 'tables':'tables-'}
 
     def __init__(self,args,addr):
         self.active={k for k in self.prefixes if args.batch or getattr(args,k)}
@@ -504,8 +504,11 @@ class Batch:
             prefixes=tuple(self.prefixes[k] for k in self.active)
             self.prior={(r['module'],r['name']) for r in csv.DictReader(stream,delimiter='\t')
                         if r['rule'].startswith(prefixes)}
-        path=args.batch or args.capacities or args.sprites or args.owners
+        path=args.batch or args.returns or args.capacities or args.sprites or args.owners
         rom=path.read_bytes() if path else None
+        if 'returns' in self.active:
+            import review_returns
+            review_returns.prove(rom,addr)
         if 'tables' in self.active:
             import review_tables
             review_tables.check()
@@ -556,6 +559,9 @@ class Batch:
         print(len(expected),'retained,',len(found)-len(expected),'new pairs before archive checks')
 
     def candidates(self,module,name,src,a,legacy,b,body):
+        if module=="overlay002" and "returns" in self.active:
+            import review_returns
+            yield review_returns.rewrite(name,body,legacy,src)
         if 'tables' in self.active:
             import review_tables
             yield review_tables.rewrite(module,name,body,src)
@@ -592,6 +598,7 @@ def main():
     mode.add_argument('--spare',action='store_true')
     mode.add_argument('--combined',type=Path)
     mode.add_argument('--dispatch',type=Path)
+    mode.add_argument('--returns',type=Path)
     mode.add_argument('--tables',action='store_true')
     mode.add_argument('--batch',type=Path,help='shared audit of sprite, owner, menu, script and prompt contracts')
     mode.add_argument('--sprites',type=Path)

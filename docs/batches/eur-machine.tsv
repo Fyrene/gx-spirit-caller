@@ -243,7 +243,7 @@ overlay002	0x022932c0	Ov002_AiUsesMonsterReborn	compile/compile	original
 overlay002	0x02296d78	Ov002_AiUsesObeliskTheTormentor	compile/compile	original
 overlay002	0x02296ebc	Ov002_AiUsesShiftingShadows	compile/compile	original
 overlay002	0x02291900	Ov002_AiUsesSpiritualEarthArtKurogane	instructions/instructions	unused
-overlay002	0x022961a0	Ov002_AiUsesThunderDragon	compile/compile	original
+overlay002	0x022961a0	Ov002_AiUsesThunderDragon	equal/equal	r0-call
 overlay002	0x02205188	Ov002_CanActivateCardOfSanctity	outside	-
 overlay002	0x02209940	Ov002_CanActivateDivineWrath	outside	-
 overlay002	0x02203eb4	Ov002_CanActivateDramaticRescue	equal/equal	unused-context
@@ -284,7 +284,7 @@ overlay002	0x021d7970	Ov002_DiscardHandCard	outside	-
 overlay002	0x021d79d0	Ov002_DiscardHandCardForHandLimit	outside	-
 overlay002	0x022575c8	Ov002_EffectFitsSlot	outside	-
 overlay002	0x021b947c	Ov002_FindCard	compile/compile	original
-overlay002	0x021eeea4	Ov002_FitsSlotAWingbeatOfGiantDragon	compile/compile	original
+overlay002	0x021eeea4	Ov002_FitsSlotAWingbeatOfGiantDragon	equal/equal	r0-call
 overlay002	0x021ece34	Ov002_FitsSlotDeFusion	equal/equal	slot-byte-cursor
 overlay002	0x021ecd6c	Ov002_FitsSlotMaskOfDispel	equal/equal	slot-byte-cursor
 overlay002	0x021ecf60	Ov002_FitsSlotShadowOfEyes	equal/equal	slot-byte-cursor
@@ -406,7 +406,7 @@ overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	compile/compile	original
 overlay002	0x021fae7c	Ov002_StartPhantasmalMartyrs	compile/compile	original
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	compile/compile	original
 overlay002	0x0225935c	Ov002_StartSlotSelection	compile/compile	original
-overlay002	0x021f8560	Ov002_StartStrikeNinja	compile/compile	original
+overlay002	0x021f8560	Ov002_StartStrikeNinja	equal/equal	r0-call
 overlay002	0x021debe0	Ov002_TributeSlot	outside	-
 overlay002	0x021d6808	Ov002_TryChangePosition	compile/compile	original
 overlay003	0x021cd7dc	Ov003_AddCoins	relocations/compile	original
@@ -1245,7 +1245,7 @@ overlay002	0x0224215c	func_ov002_0224215c	compile/compile	original
 overlay002	0x022423dc	func_ov002_022423dc	compile/compile	original
 overlay002	0x02242570	func_ov002_02242570	outside	-
 overlay002	0x022427ec	func_ov002_022427ec	compile/equal	count-format+prompt-buffer+slot-callback
-overlay002	0x02242ea8	func_ov002_02242ea8	compile/compile	original
+overlay002	0x02242ea8	func_ov002_02242ea8	equal/equal	r0-store
 overlay002	0x02243508	func_ov002_02243508	equal/equal	private-view
 overlay002	0x02243ae4	func_ov002_02243ae4	equal/equal	dispatch-choose+slot-callback
 overlay002	0x02243d28	func_ov002_02243d28	compile/compile	original
