@@ -1,0 +1,74 @@
+/* Compare the two solo deck-selection callers' domains against EUR data.
+ * The original selector uses its own arrays, loaded from the private ROM. */
+#include <stdio.h>
+#include <string.h>
+#define Deck_ChooseForPerson eur_choose
+#define data_020b4d60 eur_rows
+#define data_020b4b1c eur_choices
+#include "../../src/main/Deck_ChooseForPerson.c"
+#undef data_020b4b1c
+#undef data_020b4d60
+#undef Deck_ChooseForPerson
+short eur_rows[87][8];
+unsigned short eur_choices[92];
+extern int Deck_ChooseForPerson(int,int,int,int,int);
+extern int Duelist_GetPerson(int),Story_GetPhase(int),func_02011a94(int);
+extern int data_02102aa0;
+extern const unsigned char data_020b4b1c[184];
+typedef struct {short field0,field1,field2,field3,field4,field5,field6,field7;} Record020b4d60;
+extern const Record020b4d60 data_020b4d60[87];
+_Static_assert(sizeof data_020b4d60==1392 && sizeof eur_rows==1392,"row widths");
+#define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} }while(0)
+
+int main(int argc,char **argv){
+    CHECK(argc==2);
+    FILE *f=fopen(argv[1],"rb");
+    CHECK(f && fread(eur_rows,1,sizeof eur_rows,f)==sizeof eur_rows);
+    CHECK(fread(eur_choices,1,sizeof eur_choices,f)==sizeof eur_choices && fgetc(f)==EOF);
+    CHECK(!fclose(f));
+    CHECK(!memcmp(eur_rows,data_020b4d60,sizeof eur_rows));
+    CHECK(!memcmp(eur_choices,data_020b4b1c,sizeof eur_choices));
+    unsigned seen[87]={0},counts[28]={0},offset=0;
+    for(int id=0;id<96;id++){
+        int who=Duelist_GetPerson(id);
+        CHECK((unsigned)who<87);
+        seen[who]++;
+    }
+    for(int i=0;i<28;i++){
+        CHECK(offset<92);
+        counts[i]=eur_choices[offset];
+        CHECK(i==0?counts[i]==0:counts[i]>=(i==21?3u:2u));
+        offset+=1+counts[i];
+    }
+    CHECK(offset==92);
+    unsigned total=0,randoms=0,lists=0;
+    for(int who=0;who<87;who++){
+        CHECK(seen[who]);
+        for(int b=0;b<8;b++){
+            int v=eur_rows[who][b];
+            CHECK(v>=-27);
+            if(v<0) lists++;
+            for(int chapter=0;chapter<=45;chapter++){
+                CHECK(Story_GetPhase(chapter)-1==func_02011a94(chapter));
+                CHECK((unsigned)func_02011a94(chapter)<8);
+                for(int part=0;part<=9;part++) for(int preview=0;preview<2;preview++)
+                for(int seed=0;seed<(v<0?16:1);seed++){
+                    data_02102aa0=seed;
+                    int ref=eur_choose(who,b,chapter,part,preview);
+                    int next=data_02102aa0;
+                    data_02102aa0=seed;
+                    CHECK(Deck_ChooseForPerson(who,b,chapter,part,preview)==ref);
+                    CHECK(data_02102aa0==next);
+                    if(next!=seed){
+                        CHECK(!preview && v<0 && (unsigned)next==seed*0x41c64e6du+12345u);
+                        randoms++;
+                    }
+                    total++;
+                }
+            }
+        }
+    }
+    CHECK(lists && randoms);
+    printf("696 deck cells, %u list cells, %u selections and %u RNG advances\n",lists,total,randoms);
+    return 0;
+}

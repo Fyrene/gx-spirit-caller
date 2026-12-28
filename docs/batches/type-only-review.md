@@ -2691,3 +2691,21 @@ test under a nonzero signed result with no intervening call or assignment.
 Production flags, same path, debug info off, identical ELF and COFF
 (including relocations, only COFF timestamp normalized). This establishes
 the view and branch adaptation, not parity of the sprite backend.
+
+### NPC deck table and preview
+
+Run `bash tests/review_person.sh "$rom"` with WINCC and Wine configured.
+Both archives match all 1,392 bytes at 020b4d60 and all 184 at 020b4b1c
+from the private decompressed ARM9. Test-only arrays back the original
+EUR selector. All 96 duelist IDs map into 87 rows, covering each one.
+Duelist_ChooseDeck uses func_02011a94 and Ov019_DrawInfo uses phase minus
+one after the same person mapping. Both column computations agree in 0..45
+and stay within eight cells. The 31 negative cells reference lists 1..27
+with enough elements for fixed offsets, including three for list 21.
+The walk consumes exactly 92 halfwords including the empty leading list.
+
+Linux and Wine each matched 1,068,120 calls over all cells, chapters 0..45,
+parts 0..9, both preview values and seeds 0..15 for list cells. The 161,728
+RNG changes each advanced by exactly one EUR LCG step. No preview changed
+the seed. This compares isolated callers' input domains including synthetic
+combinations and checks the memcpy views and guards, not menu rendering.
