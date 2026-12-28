@@ -3753,3 +3753,23 @@ Strict complete units, GCC and Win64/Wine comparisons per target.
   Verify BL at 021c37c4 and both returns directly in overlay 2. At
   021ba214 the extra count is loaded, incremented in r0 and stored.
   Both pops leave r0 intact. Use this return for the C fallthrough.
+
+
+### Solo activation and slot masks
+
+Run review_solo_masks.py from native with WINCC. Strict full units,
+GCC and Win64/Wine paired runs including the native adapters. Preserve
+32-bit high bits using unsigned left shifts on the reference path.
+
+* 02206eb0 compares 4194304 pairs with every location halfword and
+  all 32 face-up combinations on both the special and ordinary branch.
+  Compare turn, phase gate and exact lookup sequence at CEC and CF8.
+* 02216a08 compares 393216 pairs including all five IDs and default,
+  both sides and 16 mask positions, all 512 previous copy values,
+  bit 2 initially clear and set, full records and ordered effects.
+  Pass the actual previous record and widen the owner address.
+* 0221e194 compares 270336 pairs across both sides and eleven slots,
+  all 512 packed identities, matching and stale copies, zero through
+  five zone pairs, both ID paths and mask bit 31. Extend the EUR
+  one-element view to the five slots at offset eight in PcTrigger.
+  Scope is valid zone pairs, not malformed shifts or a sixth target.
