@@ -1358,7 +1358,7 @@ overlay002	0x0226b400	func_ov002_0226b400	compile/compile	original
 overlay002	0x0226b73c	func_ov002_0226b73c	equal/equal	resolver-view-hand-player
 overlay002	0x0226baf8	func_ov002_0226baf8	equal/relocations	duel-words+parameters
 overlay002	0x0226bbb8	func_ov002_0226bbb8	equal/equal	resolver-view-hand-filter
-overlay002	0x0226bfa8	func_ov002_0226bfa8	compile/compile	original
+overlay002	0x0226bfa8	func_ov002_0226bfa8	equal/equal	resolver-view-hand-name
 overlay002	0x0226c368	func_ov002_0226c368	compile/compile	original
 overlay002	0x0226c708	func_ov002_0226c708	compile/compile	original
 overlay002	0x0226c884	func_ov002_0226c884	equal/equal	duel-words+parameters
@@ -1384,7 +1384,7 @@ overlay002	0x02274880	func_ov002_02274880	equal/equal	filter-id
 overlay002	0x02274bc0	func_ov002_02274bc0	outside	-
 overlay002	0x0227548c	func_ov002_0227548c	equal/equal	resolver-view-four-materials
 overlay002	0x02275670	func_ov002_02275670	equal/equal	filter-id
-overlay002	0x02275c28	func_ov002_02275c28	compile/compile	original
+overlay002	0x02275c28	func_ov002_02275c28	equal/equal	resolver-view-multi-slot
 overlay002	0x022768b4	func_ov002_022768b4	compile/compile	original
 overlay002	0x02276bb8	func_ov002_02276bb8	compile/compile	original
 overlay002	0x02277e4c	func_ov002_02277e4c	compile/compile	original

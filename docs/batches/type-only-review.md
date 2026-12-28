@@ -2320,3 +2320,21 @@ change. The independent substitution keeps the hand loop unsigned,
 types two slot arguments, maps the field and retains four fallthrough
 comments required by GCC. 93 equal pairs and 372 negative controls.
 test-eur, test-eur-windows and review-scores passed.
+
+### Hand names and multi-slot requests (obj2491)
+
+Keep native callbacks for the AI and store only the ROM filter ID for
+human selection. Pin both literals, the BL at 02275e4c and all five
+words of the SendSlotsToGrave wrapper, which preserves the first two
+arguments and supplies 14 and 0. Only the six-byte effect prefix is
+read. The zero descriptor has just the player bit set. Filter 02275ab4
+admits slot 0..10 for player 0/1, hence unsigned shifts stay below 27.
+For 16d3 the human-only 021ae400 route takes a formatted pointer, not
+an integer. Template 60 now joins the full five-language name sweep.
+
+95 object pairs match in 10.8 seconds, 380 controls. On each ABI,
+review-providers checks 10 human prompts through rendered tiles and
+hand copy replies, plus 30 multi-slot sequences for 19a3/19a4/19c8.
+Check the callback, duplicate rejection, stored keys and 80 actual
+slot departure commands. Inject selected inputs at the request boundary.
+These tests do not establish stylus navigation or DS font identity.

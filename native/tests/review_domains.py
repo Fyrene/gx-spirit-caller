@@ -130,3 +130,11 @@ for a,v in [(0x2289a34,0x868),(0x2289a5c,0x22cf16c),(0x2289a78,0x22cf178),
             (0x2289aa0,0x3affffcd)]:
     assert struct.unpack_from('<I',data,a-base)[0]==v
 print("Magical Hats EUR hand scan and unsigned loop")
+
+for src,target in [(0x0226c2b4,0x0226be44),(0x02275ea8,0x02275ab4)]:
+    assert struct.unpack_from('<I',data,src-base)[0]==target
+branch=struct.unpack_from('<I',data,0x02275e4c-base)[0]
+assert branch==0xeb000000 | (((0x021ded1c-0x02275e54)//4)&0xffffff)
+assert struct.unpack_from('<5I',data,0x021ded1c-base)==(
+    0xe59fc008,0xe3a0200e,0xe3a03000,0xe12fff1c,0x021de134)
+print("Two request filters and direct grave wrapper arguments 14,0")

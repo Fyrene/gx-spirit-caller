@@ -4,6 +4,8 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_02275c28': 'a1636662c5367a6761c7282b024bfbc126f4a94b1f5d11bef084d069007984d0',
+    'func_ov002_0226bfa8': '8cc25196cbe13f46b378f77c513bdf15a1fe862b7b7d6770a65cabc764606546',
     'func_ov002_02288aa0': '672163ee6dba8a6c2b2a8e5f3b9dda27411552359a57344f909b4584336c0ff5',
     'func_ov002_0226bbb8': '4bbaf662725d509aae5dc6f82ef5888e8586dd97894945a1bc031c224c6be1fc',
     'func_ov002_0226b73c': '8c8682035e0c16ca779f0bc88304e59032f6c7d650ac557a70fe892fc90a2cf8',
@@ -149,6 +151,16 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_0226bfa8': ('hand-name', ('int','int'), [
+        ('Ov002_FormatText(buffer, 0x60,','pc_expand_text(buffer, DialogText_Get(0x60), "%s",'),
+        ('func_ov002_021ae400(side, (int)buffer)','pc_request_text(side, buffer)'),
+        ('Ov002_AiPickTarget(side, id, (int)func_ov002_0226be44)','Ov002_AiPickTarget(side, id, func_ov002_0226be44)'),
+        ('func_ov002_022592ec((int)func_ov002_0226be44)','func_ov002_022592ec(pc_request_reference(func_ov002_0226be44))')]),
+    'func_ov002_02275c28': ('multi-slot', (), [
+        reference('func_ov002_02275ab4'), ('case 2:', '/* fall through */\n case 2:'),
+        ('struct Card card','Card021c1e44 card'), ('card.player','card.flag0'),
+        ('int mask = 0','u32 mask = 0'), ('mask |= 1 <<','mask |= 1u <<'),
+        ('Ov002_SendSlotsToGrave((int)&card, mask)','Ov002_MoveSlotsByEffect(&card, mask, 14, 0)')]),
     'func_ov002_02288aa0': ('reply-hand', ('struct Self *','struct Self *'), [
         ('for(i=0;i<data_ov002_022cf178','for(unsigned i=0;i<data_ov002_022cf178'),
         ('.deck[i].id','.hand[i].id'),
