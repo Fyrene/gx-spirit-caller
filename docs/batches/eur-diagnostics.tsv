@@ -33,7 +33,6 @@ overlay002	0x02210ce8	Ov002_ResolveTimeWizard	23	combined-pointer+trigger-pointe
 overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
-overlay002	0x021f8b00	Ov002_StartManticoreOfDarkness	16	filter-id	identifier	identifier
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
 overlay005	0x021ad35c	Ov005_AddKeyboardSprites	34	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
@@ -121,7 +120,6 @@ overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
 overlay002	0x021b1cf0	func_ov002_021b1cf0	17	eur-arena	identifier	identifier
 overlay002	0x021b59b0	func_ov002_021b59b0	1	original	pointer-width	pointer-width
-overlay002	0x021bdde0	func_ov002_021bdde0	1	original	identifier	identifier
 overlay002	0x021c034c	func_ov002_021c034c	17	eur-arena	member	member
 overlay002	0x021ca6f8	func_ov002_021ca6f8	17	eur-arena	identifier	identifier
 overlay002	0x021cb30c	func_ov002_021cb30c	1	original	member	member
@@ -136,7 +134,6 @@ overlay002	0x021e72a8	func_ov002_021e72a8	1	original	identifier	identifier
 overlay002	0x021f52f0	func_ov002_021f52f0	1	original	identifier	identifier
 overlay002	0x021f5824	func_ov002_021f5824	13	unused-context	pointer-width	pointer-width
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
-overlay002	0x021f8fc0	func_ov002_021f8fc0	16	filter-id	identifier	identifier
 overlay002	0x021facbc	func_ov002_021facbc	1	original	pointer-width	pointer-width
 overlay002	0x021fdc08	func_ov002_021fdc08	1	original	conversion	conversion
 overlay002	0x02206780	func_ov002_02206780	2	unused	other-error	target-or-count

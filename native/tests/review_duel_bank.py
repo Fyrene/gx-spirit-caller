@@ -49,6 +49,42 @@ def accesses(unit,name,flags):
         n['inner'][0]['type']['qualType'] in ('Ov002Duel','Ov002Duel *','const Ov002Duel *'))
 
 def project(name,body):
+    def edit(a,b,count=1):
+        nonlocal body
+        if body.count(a)!=count:
+            raise ValueError((name,a,body.count(a)))
+        body=body.replace(a,b)
+    if name=='func_ov002_021bdde0':
+        edit('u32 row = b * 0x14;', 'const Ov002Slot *slot=&data_ov002_022cf16c.players[a & 1].slots[b];')
+        edit('u32 off = (a & 1) * 0x868;', '')
+        for cast in ('','(u32)'):
+            edit('*(u32 *)('+cast+'data_ov002_022cf1ac + off + row)','slot->flags')
+        edit('*(u16 *)(data_ov002_022cf1a4 + off + row)','slot->active',2)
+        edit('*(u32 *)(data_ov002_022cf1a8 + off + row)','slot->counter',2)
+        edit('struct Card *p = (struct Card *)(data_ov002_022cf16c + off + 0x30 + row);',
+             'const Ov002CardWord *p = &slot->card;')
+        edit('p->code * 2 + p->owner','p->index * 2 + p->player')
+        edit('case 0x1411:', '/* fall through */'+chr(10)+'case 0x1411:')
+    if name in ('Ov002_StartManticoreOfDarkness','func_ov002_021f8fc0'):
+        pending='data_ov002_022d016c.'
+        if name.startswith('Ov002'):
+            edit('(int)func_ov002_021f8a14','pc_request_reference(func_ov002_021f8a14)')
+            edit(pending+'choice',BANK+'.dialogResult',3)
+            edit(pending+'kind',BANK+'.selectedArea',2)
+            # Snapshot only after the selector returns. No intervening
+            # call, assignment or volatile read before either consumer.
+            edit('(int)'+pending+'side','side')
+            edit(pending+'side','side',2)
+            edit(pending+'index','index',2)
+            edit(BANK+'[(u32)side & 1].cards',BANK+'.players[side & 1].hand')
+            edit('if(Ov002_IsTargetPicked() != 0) {',
+                 'if(Ov002_IsTargetPicked() != 0) { int side='+BANK+'.selectedPlayer; int index='+BANK+'.selectedIndex;')
+        else:
+            edit('void *side = '+pending+'side','int side = '+BANK+'.selectedPlayer')
+            edit(pending+'index',BANK+'.selectedIndex')
+            edit('struct Card *card','Ov002CardWord *card')
+            edit(BANK+'[(u32)side & 1].cards',BANK+'.players[side & 1].hand',2)
+            edit('card->value * 2 + card->bit','card->index * 2 + card->player')
     if name=='func_ov002_02263b54':
         for a,b in [
             ('Bank *base = (Bank *)((player & 1) * 0x868 + (int)data_ov002_022cf16c);',
@@ -72,7 +108,7 @@ def main():
     out.resolve().relative_to(Path('build').resolve())
     out.mkdir()
     flags=obj.production_flags()
-    jobs=[(r,p) for r,p in opened({'duel-bank'}) if len(p)==2 and BANK in rank(*(tokens(*v) for v in p))[3]]
+    jobs=[(r,p) for r,p in opened({'duel-bank','slot-consumers'}) if len(p)==2 and BANK in rank(*(tokens(*v) for v in p))[3]]
     def test(job):
         r,((eur,b),(src,a))=job
         name=r['name']

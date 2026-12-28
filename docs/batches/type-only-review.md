@@ -2889,3 +2889,11 @@ Only 02263b54 and 02267f90 had identical complete EUR substitution objects on bo
 * 02263b54 uses player stride 0x868, slot origin 0x30, stride 20, active +8, flags +16. The original shifts select bits 22..29 and 13. tests/review_duel_bank.c linked to each direct archive checks these bits with all 512 combinations across both players and all twelve distinct slots, including adjacent active and flags sentinels. Both 12288/12288.
 * 02267f90 uses int turnPlayer at 0x1cec and unsigned unk1d24 at 0x1d24. XOR already converts the former and the signed player operand of equality to unsigned. Only that comparison cast and parameter names were adjusted in the original nested conditions. Short circuit and callee unchanged.
 * review-ai_rows, review-scores and review-hand_rows passed Linux and Wine, including 12288 AI field checks, 40960 hand reads and 2918 hand rows each. No claim of DS visual equivalence.
+
+### Slot consumers at 6ca92d955
+
+Extended the same 36-body comparison (11.11 seconds). Five complete dual object matches including the previous two, 31 substitution diagnostics remain open. No change to production code.
+
+* 021bdde0 addresses 022cf1a4/a8/ac select active, counter and flags at offsets 8/12/16 within the same slot. Preserve both loads of flags across calls, signedness and switch fallthrough. The packed-card fixture now also distinguishes all 12288 counter values.
+* 021f8fc0 and StartManticoreOfDarkness use selection words at 022d016c+d70/d74/d78. The DS side word is a player index even where declared void pointer. Hand offset 0x120 plus 0x1d2 four-byte words gives the DS player stride 0x868. Guarded live range is 80 hand cards. The test visits every index on both sides, distinguishing id, player and copy. Filters 022107b4 and 021f8a14 round-trip for kind 7 and reject kind 9.
+* The first Manticore projection reread the side word and differed on COFF by one bank reference. The second takes nonvolatile side/index locals immediately after the successful pick with no call or write before either consumer. Complete ELF and COFF now identical including relocation positions. review-providers passed both builds (31 filters, 14 dispatches, 1725 rendered prompts). This proves the host representation adaptation, not every card sequence.

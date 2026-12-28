@@ -1,6 +1,8 @@
 /* Independent byte addresses from EUR overlays, including 02263b54. */
 #include "game/ov002_duel.h"
+#include "request/request.h"
 #include <stdio.h>
+extern int func_ov002_022107b4(int,int,int),func_ov002_021f8a14(int,int,int);
 #include <string.h>
 #include <stddef.h>
 
@@ -27,6 +29,8 @@ int main(void)
             unsigned flags=0x80800000u+(j<<9)+v;
             memcpy(p,&word,4);
             memcpy(p+8,&active,2);
+            unsigned counter=0x5a5a0000u+(j<<9)+v;
+            memcpy(p+12,&counter,4);
             memcpy(p+16,&flags,4);
         }
         for (unsigned j=0;j<24;j++) {
@@ -34,12 +38,34 @@ int main(void)
             unsigned word;
             memcpy(&word,raw+(j/12)*0x868+0x30+(j%12)*20,4);
             CHECK(slot->card.id==j+1 && slot->active==0x5a00+j);
+            CHECK(slot->counter==0x5a5a0000u+(j<<9)+v);
             CHECK(slot->flags==0x80800000u+(j<<9)+v);
             CHECK(slot->card.index==((word<<2)>>24));
             CHECK(slot->card.player==((word<<18)>>31));
             count++;
         }
     }
+    for(unsigned side=0;side<2;side++) {
+        for(unsigned i=0;i<80;i++) {
+            unsigned word=0x2000*side+(i<<22)+1+i+80*side;
+            memcpy(raw+side*0x868+0x120+i*4,&word,4);
+        }
+    }
+    for(int side=0;side<2;side++) for(int i=0;i<80;i++) {
+        unsigned area=11;
+        memcpy(raw+0x1d70,&side,4);
+        memcpy(raw+0x1d74,&area,4);
+        memcpy(raw+0x1d78,&i,4);
+        CHECK(duel->selectedArea==area && duel->selectedPlayer==side && duel->selectedIndex==i);
+        Ov002CardWord card=duel->players[duel->selectedPlayer].hand[duel->selectedIndex];
+        CHECK(card.id==1+i+80*side && card.player==side && card.index==i);
+    }
+    CHECK(pc_request_reference(func_ov002_021f8a14)==0x021f8a14);
+    CHECK(pc_request_reference(func_ov002_022107b4)==0x022107b4);
+    CHECK(pc_request_filter(7,0x021f8a14)==func_ov002_021f8a14);
+    CHECK(pc_request_filter(7,0x022107b4)==func_ov002_022107b4);
+    CHECK(!pc_request_filter(9,0x021f8a14) && !pc_request_filter(9,0x022107b4));
+    puts("160 selected hand entries, two filter round trips and two wrong kinds rejected");
     printf("%u packed cards, 2 players x 12 slots x 512 copies\n",count);
     return 0;
 }
