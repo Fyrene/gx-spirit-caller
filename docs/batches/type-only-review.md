@@ -3496,3 +3496,21 @@ fixtures passed on Linux GCC and Win64 Zig/Wine.
   pointer-width adaptation, an independent raw cell lookup and
   explicit reference font/list cleanup. Save, sound and callback
   boundaries are simulated. No actual save is read or erased.
+
+### Solo card focus (focus-stream)
+
+Run python3 tests/review_focus.py from native with WINCC and the solo
+duel records. Both full units and the comparison fixture passed strict
+GCC on Linux and Zig Win64 under Wine.
+
+* 022b84c0 agrees for 555,008 positions. Cover all side, index and
+  spare bits at slots 0 through 15, with all 256 window origins at
+  slot 11, including negative remainders for the default coordinates.
+* 022b859c and 022b540c agree over 4,702,208 scenarios. Use the real
+  slot lookup with interleaved object types. The EUR repeated lookup
+  is pure on this stable slot. Observe selected object, short circuit
+  order, matrix arguments and every word of the 49-word submission
+  against decoded EUR port writes. Include the no-submit branches.
+* Drawing is scoped to valid visible kinds 0..2 with populated objects
+  and nonnegative hand offsets. The visibility predicates and geometry
+  sink are observers, without exercising rasterization or missing objects.
