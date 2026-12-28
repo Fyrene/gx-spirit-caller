@@ -1007,7 +1007,7 @@ func_02029a88	main	src/main/func_02029a88.c	native/pc/cell_player.c	other	contro
 func_02029b6c	main	src/main/func_02029b6c.c	native/pc/cell_player.c	other	guard	justified	track-control
 func_02029c30	main	src/main/func_02029c30.c	native/pc/cell_player.c	reviewed	guard	justified	track-control
 func_02029c80	main	src/main/func_02029c80.c	native/pc/sprite_palette.c	other	control	justified	sprite-sets
-func_02029d40	main	src/main/func_02029d40.c	native/pc/sprite_palette.c	other	native-adapter	unproven	pending
+func_02029d40	main	src/main/func_02029d40.c	native/pc/sprite_palette.c	other	native-adapter	justified	fade-paths
 func_02029f74	main	src/main/func_02029f74.c	native/pc/sprite_palette.c	unproven	native-adapter	justified	visual-script
 func_0202a1cc	main	src/main/func_0202a1cc.c	native/pc/script_screen.c	other	control	justified	script-pools
 func_0202a240	main	src/main/func_0202a1cc.c	native/pc/script_screen.c	other	calls	restored	window-reset

@@ -4244,3 +4244,29 @@ boundaries. Compare calls, register banks and instance state except
 the C padding between size and offset and after flags in PcBgInput
 (two and four bytes respectively on Win64). No asset loading or
 claim about queue internals.
+
+
+### Sprite palette sources and fade lifetime
+
+Run review_fade_paths.py and review_sprite_banks.py from native with
+the EUR image, private solo pack and WINCC. Strict full units for
+02029d40. Walk all 77 sprite roots of 103 scripts with calls, returns,
+branches, jump tables, event targets and last image source. All 21
+fade sites covered. The initial 200 root/site/source triples include
+a dynamic replacement at stream offset 182804. It is called only
+behind the 0x200 test. In list group 87, cursor sprites 0/1 can set
+mask 0x08 but never 0x200. Card sprites 3..42 can set 0x200
+but never 0x08, so they bypass the fade call at 182780 via the
+conditional at 182768. Check the two writers and the script operations
+on VALUE_FLAGS. After these restrictions 36 triples remain at the same
+21 sites, all immediate record indices. The only small card is 0000,
+which has PALT. No numbered card lacking a palette is passed to a fade.
+
+Per Linux and Win64/Wine target, compare 4,608 paired fade transitions
+including pending requests, replacement, immediate update and release.
+The existing bank fixture also passes 146 headers and 590 lifetimes.
+Check five animated palette files and eight live static transfers across
+both screens. Sort uses 128 colours followed by OBJD in a 512-byte copy.
+Raw owner bytes match. An initial raw-byte expectation for output was
+wrong because 02029f74 repacks RGB555 even at zero amount. Use that
+EUR body to compute all output bytes, retaining the raw owner check.
