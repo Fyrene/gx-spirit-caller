@@ -489,17 +489,7 @@ overlay002	0x022b1494	func_ov002_022b1494	2	parameters	conversion	conversion
 overlay002	0x022b1570	func_ov002_022b1570	2	parameters	type	identifier
 overlay002	0x022b2048	func_ov002_022b2048	1	original	type	identifier
 overlay002	0x022b26fc	func_ov002_022b26fc	2	parameters	member	member
-overlay002	0x022b303c	func_ov002_022b303c	2	parameters	storage	storage
-overlay002	0x022b31a4	func_ov002_022b31a4	2	unused	type	identifier
-overlay002	0x022b32c8	func_ov002_022b32c8	2	parameters	type	identifier
-overlay002	0x022b3448	func_ov002_022b3448	2	parameters	type	identifier
-overlay002	0x022b35d8	func_ov002_022b35d8	2	parameters+unused+unused	member	member
-overlay002	0x022b36f0	func_ov002_022b36f0	2	parameters	member	member
 overlay002	0x022b3784	func_ov002_022b3784	2	parameters	conversion	conversion
-overlay002	0x022b394c	func_ov002_022b394c	1	original	prototype	prototype
-overlay002	0x022b3fbc	func_ov002_022b3fbc	2	parameters	member	member
-overlay002	0x022b4588	func_ov002_022b4588	2	parameters	member	member
-overlay002	0x022b4df0	func_ov002_022b4df0	2	parameters	storage	storage
 overlay002	0x022b5180	func_ov002_022b5180	20	script-root	identifier	identifier
 overlay002	0x022b52e4	func_ov002_022b52e4	2	parameters	storage	storage
 overlay002	0x022b53c4	func_ov002_022b53c4	2	parameters	member	member

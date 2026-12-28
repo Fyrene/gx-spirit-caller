@@ -74,7 +74,7 @@ void func_ov002_022b35d8(PcLifeHud *self, int kind, int unused) {
 void func_ov002_022b303c(PcLifeHud *hud, int enabled) {
     volatile u32 *display = (volatile u32 *)host_io;
     hud->visible = enabled;
-    hud->held = !gKeys.pressed;
+    hud->held = !gKeys.held;
     if (!hud->enabled)
         return;
     if (enabled) {

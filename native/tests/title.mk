@@ -734,3 +734,12 @@ review-positions: $(OUT)/host/review-positions $(OUT)/win64/review-positions.exe
 	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(OUT)/positions.bin)"
 	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-positions.exe)" "Z:$(abspath $(OUT)/positions.bin)"
 review-tests: review-positions
+$(eval $(call review_trace,hud))
+$(OUT)/host/review-hud $(OUT)/win64/review-hud.exe: .EXTRA_PREREQS := tests/review_hud_eur.inc tests/review_hud_steps.inc
+.PHONY: review-hud
+review-hud: $(OUT)/host/review-hud $(OUT)/win64/review-hud.exe
+	python3 -B tests/review_hud_sources.py
+	python3 -B tests/review_hud_images.py "$(ROM)" "$(OUT)/hud-images.bin"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(ROM))" "$(abspath $(OUT)/hud-images.bin)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-hud.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath $(OUT)/hud-images.bin)"
+review-tests: review-hud
