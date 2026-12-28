@@ -71,7 +71,6 @@ int Ov017_InitCloset(void) {
     SpriteList_Create(ENGINE_MAIN | ENGINE_SUB);
     Touch_Init();
     pc_bind_card_tables(&gOv017_GameText);
-    gOv017_GameText.language = gSave.language;
     CardData_Load(gSave.language);
     GameText_Load(gSave.language);
     Text_LoadHalfWidthFonts(6);

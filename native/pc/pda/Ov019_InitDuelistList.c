@@ -46,7 +46,6 @@ int Ov019_InitDuelistList(void) {
     SpriteList_Create(ENGINE_MAIN | ENGINE_SUB);
     Touch_Init();
     pc_bind_card_tables(&gOv019_GameText);
-    gOv019_GameText.language = gSave.language;
     CardData_Load(gSave.language);
     GameText_Load(gSave.language);
     Text_LoadHalfWidthFonts(6);

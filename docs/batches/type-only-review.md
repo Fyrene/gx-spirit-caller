@@ -2744,3 +2744,21 @@ pc_load_cell_set. The explicit subsequent palette loads remain in place.
 These are caller proofs on the valid input domain. The native helper skips
 the temporary palette load and release on that path. No inference about
 transfer timing, transient allocations, or final pixel equality.
+
+### Restore card language initialization order
+
+The closet and PDA now reproduce both EUR source files with only
+CardData_SetWork(array) replaced by pc_bind_card_tables(&typedOwner).
+CardData_Load sets language after releasing old tables and loading three
+language-independent resources. Both extra pre-load writes were removed.
+
+Before and after, rebuild title-run from tests/title.mk on both targets
+and run tests/closet.py and tests/pda_records.py from a fresh resource
+directory with a disposable copy of the same post-puzzle device. Local
+runs review-menus-before.4yEXKn and review-menus-after.QeZPSe compared
+780 closet rows and 265 PDA rows per platform including return to the
+dorm, preview, undo, R and disabled Go. All four 256 KiB output devices
+are unchanged. Identical full RGB555 streams before/after for 1,757
+closet pairs on Linux and Wine plus 1,057 PDA pairs on Linux. PDA Wine
+records screen hashes only. These are native regressions, not new DS
+captures or a physical Windows run.
