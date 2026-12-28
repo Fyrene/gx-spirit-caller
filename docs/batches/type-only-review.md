@@ -1324,3 +1324,35 @@ storage only. No added row in the fixed 1627-function population.
   decodes all 61 tiles of the five EUR banks independently, at 64 offsets
   and 16 colours, comparing the entire nonzero destination. This does
   not check subsequent compositing or deck name entry.
+
+### Shared sprite sets, engine mapping and cell submission
+
+- sprite-sets: EUR SpriteSet_Load calls NNS_G2dLoadImage1DMapping. ARM
+  0207f628 loads the NCGR mapping at +8, 0207f644 and 0207f660 select
+  the two DISPCNT registers and apply mask ffcfffef. The common PC
+  loader previously used raw object writes. Reuse pc_load_obj_image
+  for this path only. Script GX_LoadOBJ calls still retain their mapping.
+  The available one-sequence calls supply paired NCER/NANR, optional
+  tiles and positive palette sizes for uploaded colours. This evidence
+  excludes arbitrary missing files, unused proxies and unsupported sizes.
+- review-tracks with intentionally different previous register bits,
+  43 single banks, both engines, ordinary and extended palettes. 172/172
+  incorrect on Linux and Wine before, zero after. Tile and palette
+  destinations and neighbours intact. 16 additional palette choices
+  exercise screen, single, image and animation flags and bank restore.
+- 4198 raw EUR frames, four translated, 41980 public draws and 41390
+  script draws per target. Raw NCER/NANR offsets and six-byte parts
+  independently checked against the pending lists including ordering,
+  clipping before translation at -64/-63/191/192, negative fractional
+  coordinates, priority, 32/128 mappings, blend, palette and last node.
+  140658 emitted and 97392 rejected parts. A first sparse test assumed
+  slot 23 visible. It is empty on entry. Slots 0 and 22 exercise mask
+  composition, a null slot and a shorter declared count. Non-affine,
+  available pool only. No EUR return assumed when all parts are clipped.
+- stage2187 full review and collection/progress passed before the fix.
+  res2191 rechecked resources, decks, scripts, 1586 resolver checks.
+  p2191/2192 both hosts replayed Continue and the final tournament.
+  Host logs and entire RGB streams unchanged against p2152/2153. DS pairs
+  remain 1193/1195 and 6188/8057. Combat states 1850/1880, first gap
+  6972. Register correctness does not demonstrate a visible improvement
+  on scenes that already selected the expected mapping.

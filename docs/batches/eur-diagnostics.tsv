@@ -261,9 +261,7 @@ main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
 main	0x020373cc	Sound_PlayMusic	2	parameters	prototype	prototype
 main	0x020380dc	Sound_SetPitch	1	original	type	identifier
 main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
-main	0x0201eaa0	SpriteList_AddAnimation	2	parameters	identifier	identifier
 main	0x0201e818	SpriteList_MakeMatrix	1	original	identifier	identifier
-main	0x0201ef90	SpriteSet_Load	2	parameters	member	member
 main	0x0201c2a8	StoryEvent_HandleDuelEnd	1	original	member	member
 main	0x0201c6a0	Story_PrepareScript	1	original	prototype	prototype
 main	0x02005240	Text_DrawOwn	2	parameters	storage	storage
@@ -329,8 +327,6 @@ main	0x02029624	func_02029624	1	original	type	identifier
 main	0x020296b8	func_020296b8	2	parameters	void-owner	void-owner
 main	0x020296cc	func_020296cc	1	original	type	identifier
 main	0x020298f8	func_020298f8	1	original	member	member
-main	0x02029a88	func_02029a88	1	original	type	identifier
-main	0x02029c80	func_02029c80	2	parameters	member	member
 main	0x02029d40	func_02029d40	1	original	type	identifier
 main	0x02029f74	func_02029f74	1	original	member	member
 main	0x0202a320	func_0202a320	2	parameters	type	identifier

@@ -11,6 +11,160 @@ extern int CellAnimation_GetFrameCount(CellAnimation *);
 extern int CellAnimation_GetFrame(CellAnimation *);
 extern int CellAnimation_IsPlaying(CellAnimation *);
 
+#include "sprite_list.h"
+extern void *SpriteList_AddAnimation(int, CellAnimation *, int *, int, int, void *, int, int, int, int, int, int);
+extern void *data_02103d6c[2];
+extern int data_02191e30[2];
+static unsigned frames, clipped, emitted, script_frames, shifted;
+static unsigned le16(const u8 *p) { return p[0] + 256u*p[1]; }
+static unsigned le32(const u8 *p) { return le16(p) + 65536u*le16(p+2); }
+
+static int inspect_nodes(int engine, int order, const u8 *parts, unsigned n, int x, int y,
+                         int dx, int dy, int blend, void *last, int script) {
+    const u8 *pool = data_02103d6c[engine-1];
+    unsigned taken = 0;
+    for (unsigned j = n < 32 ? n : 32; j; --j) {
+        const u8 *part = parts + (j-1)*6;
+        int sy = y + (part[0] >= 128 ? part[0] - 256 : part[0]);
+        if (sy <= -64 || sy >= 192) {
+            ++clipped;
+            continue;
+        }
+        unsigned a = le16(part), b = le16(part+2), c = le16(part+4);
+        const u8 *node = pool + 0x400 + 12*taken;
+        /* Separate priority, palette and tile fields before adding. */
+        unsigned tile = ((c & 1023) + 0x1f80/(engine == 1 ? 32 : 128)) % 1024;
+        unsigned palette = ((c >> 12) + (engine == 1 ? 3 : 7)) % 16;
+        CHECK(le16(node) == ((a & 0xe300) | (blend << 10) | ((sy+dy)&255)));
+        CHECK(le16(node+2) == ((b & 0xfe00) | ((b+x+dx)&511)));
+        CHECK(le16(node+4) == (tile | (2 << 10) | (palette << 12)));
+        CHECK(le16(node+8) == ((taken-1) & 65535));
+        ++taken;
+    }
+    emitted += taken;
+    CHECK(le16(pool+0xa00) == taken && le16(pool+0xa02+order*2) == ((taken-1)&65535));
+    if (!script && taken) CHECK(last == pool + 0x400 + (taken-1)*12);
+    return 0;
+}
+
+/* Index the packed files directly, independently of the player's resolved
+ * pointers. The game loader validated each frame span before this test. */
+static int check_draws(CellAnimation **slots, unsigned count, void **files, SpriteFiles *paths) {
+    const u8 *cells = (const u8 *)files[0]+24, *bank = (const u8 *)files[1]+24;
+    unsigned stride = (le16(cells+2)&1) ? 16 : 8;
+    const u8 *table = cells + le32(cells+4);
+    PcScriptSprite o = {0};
+    PcObjSet set = {.cells=paths->ncer,.animations=paths->nanr,.count=count,.flags=2};
+    if (count <= 24) CHECK(func_020296cc(&o, &set, -1));
+    for (unsigned i=0; i<count; i++) {
+        const u8 *seq = bank + le32(bank+4) + 16*i;
+        const u8 *first = bank + le32(bank+8) + le32(seq+12);
+        CHECK(le16(seq) == (unsigned)CellAnimation_GetFrameCount(slots[i]));
+        for (unsigned j=0; j<le16(seq); j++) {
+            const u8 *element = bank + le32(bank+12) + le32(first+8*j);
+            unsigned id = le16(element), type = seq[4], offset = type == 2 ? 4 : 12;
+            int dx = type ? (short)le16(element+offset) : 0;
+            int dy = type ? (short)le16(element+offset+2) : 0;
+            const u8 *cell = table + stride*id;
+            const u8 *parts = table + stride*le16(cells) + le32(cell+4);
+            unsigned n = le16(cell);
+            CellAnimation_SetFrame(slots[i],j);
+            CHECK(slots[i]->cell == (int)id && slots[i]->x == dx && slots[i]->y == dy);
+            frames++;
+            shifted += !!(dx || dy);
+            if (count <= 24) CHECK(func_02029b6c(&o,0,1,i,j));
+            int row = n ? (signed char)parts[0] : 0;
+            int levels[] = {-64-row,-63-row,30,191-row,192-row};
+            for (int k=0;k<5;k++) for (int engine=1;engine<=2;engine++) {
+                int x = -17, y = levels[k], blend = k&1, order = (i+j)%32;
+                int xy[] = {x*4096 + 2047, y*4096 - 2048};
+                int pal = engine == 1 ? 96 : 3584;
+                SpriteList_Clear(engine);
+                void *last = SpriteList_AddAnimation(engine,slots[i],xy,0,0,NULL,order,2,0x1f80,pal,blend,0);
+                CHECK(!inspect_nodes(engine,order,parts,n,x,y,dx,dy,blend,last,0));
+                if (count > 24) continue;
+                o.mask = 1u << i;
+                o.screen = engine-1;
+                o.position.x = x*16+15;
+                o.position.y = y*16+7;
+                o.slot = order;
+                o.priority = 2;
+                o.blend = blend;
+                o.set.tile = 0x1f80;
+                o.set.palette = pal;
+                SpriteList_Clear(engine);
+                CHECK(func_02029a88(&o));
+                CHECK(!inspect_nodes(engine,order,parts,n,x,y,dx,dy,blend,NULL,1));
+                script_frames++;
+            }
+        }
+    }
+    if (count <= 24) CHECK(func_020298f8(&o));
+    return 0;
+}
+
+#include <nitro/gx.h>
+extern unsigned char host_io[8192],host_obj_tiles[2][0x40000],extended_obj[2][8192],host_palette[2048];
+static unsigned mapping_errors, mapping_cases;
+static int check_images(SpriteFiles paths) {
+    char image[260], colours[260];
+    int stem = (int)strlen(paths.ncer) - 4;
+    CHECK(stem > 0 && stem < 256);
+    snprintf(image,sizeof image,"%.*sncgr",stem,paths.ncer);
+    snprintf(colours,sizeof colours,"%.*snclr",stem,paths.ncer);
+    paths.ncgr=image;
+    paths.nclr=colours;
+    PcSpriteData tiles=pc_sprite_picture(image), pal=pc_sprite_colors(colours);
+    CHECK(tiles.bytes<=0x1f000 && pal.bytes==512);
+    CHECK(le32((const u8 *)tiles.file+32)==0x200010);
+    for (int sub=0;sub<2;sub++) for (int extended=0;extended<2;extended++) {
+        unsigned prior[2]={0x80e11008,0x80d11008};
+        unsigned expected[2]={prior[0],prior[1]};
+        expected[sub]=(expected[sub]&0xffcfffef)|0x200010;
+        for(int i=0;i<2;i++) memcpy(host_io+4096*i,prior+i,4);
+        memset(host_obj_tiles,0xa5,sizeof host_obj_tiles);
+        memset(host_palette,0xa5,sizeof host_palette);
+        memset(extended_obj,0xa5,sizeof extended_obj);
+        int target=extended ? 0x600 : 0x60, size=extended ? 512 : 32;
+        AnimationBank *bank;
+        CellBank *cells;
+        CellAnimation *slot=NULL;
+        void *loaded[2];
+        SpriteSet_Load(&bank,&cells,&slot,0x1000,target,sub+1,&paths,extended,size,loaded);
+        CHECK(bank && cells && slot && loaded[0] && loaded[1]);
+        mapping_cases++;
+        mapping_errors+=le32(host_io+4096*sub)!=expected[sub];
+        CHECK(le32(host_io+4096*(1-sub))==prior[1-sub]);
+        CHECK(!memcmp(host_obj_tiles[sub]+0x1000,tiles.data,tiles.bytes));
+        memset(host_obj_tiles[sub]+0x1000,0xa5,tiles.bytes);
+        for (size_t j=0;j<sizeof host_obj_tiles;j++) CHECK(((u8 *)host_obj_tiles)[j]==0xa5);
+        u8 *dest=extended ? extended_obj[sub] : host_palette+0x200+1024*sub;
+        CHECK(!memcmp(dest+target,pal.data,size));
+        memset(dest+target,0xa5,size);
+        for (size_t j=0;j<sizeof host_palette;j++) CHECK(host_palette[j]==0xa5);
+        for (size_t j=0;j<sizeof extended_obj;j++) CHECK(((u8 *)extended_obj)[j]==0xa5);
+        SpriteSet_Free(bank,&slot,loaded);
+        CHECK(!slot && !loaded[0] && !loaded[1]);
+    }
+    Task_InvokeLocked(tiles.file);
+    Task_InvokeLocked(pal.file);
+    return 0;
+}
+static int check_palette_modes(void) {
+    unsigned short src[16];
+    for(int i=0;i<16;i++) src[i]=0x1234+i;
+    for(int bits=0;bits<16;bits++) {
+        int sub=bits&1, single=(bits>>1)&1, image=(bits>>2)&1, set=(bits>>3)&1;
+        PcScriptSprite o={.screen=sub,.single=single,.image.flags=image,.set.flags=set};
+        u8 *dest=(single ? image : set) ? extended_obj[sub] : host_palette+0x200+1024*sub;
+        memset(host_palette,0xa5,sizeof host_palette);
+        memset(extended_obj,0xa5,sizeof extended_obj);
+        CHECK(func_02029c80(&o,src,32,32) && !memcmp(dest+32,src,32));
+        CHECK(dest[31]==0xa5 && dest[64]==0xa5 && host_io[0x245]==0x85 && host_io[0x249]==0x83);
+    }
+    return 0;
+}
+
 static int check_banks(const char *path) {
     FILE *f=fopen(path,"r");
     CHECK(f);
@@ -32,9 +186,12 @@ static int check_banks(const char *path) {
             for (unsigned j=1;j<i;j++) CHECK(slots[j]!=slots[i]);
         }
         CHECK(slots[0]==&sentinel && slots[n+1]==&sentinel);
+        CHECK(!check_draws(slots+1,n,loaded,&files));
         SpriteSet_Free(bank,slots+1,loaded);
         CHECK(!loaded[0] && !loaded[1] && duel_live_bytes(0)==before);
         for (unsigned i=0;i<31;i++) CHECK(slots[i]==((i && i<=n)?NULL:&sentinel));
+        if (n==1) CHECK(!check_images(files));
+        CHECK(duel_live_bytes(0)==before);
         count++;
         total+=n;
     }
@@ -44,10 +201,65 @@ static int check_banks(const char *path) {
     return 0;
 }
 
+/* Combining two non-adjacent slots preserves ascending request order.
+ * Only enabled, present elements below the declared count participate. */
+static int check_masked_draws(PcScriptSprite *group) {
+    u8 expected[64][6];
+    const u8 *pool=data_02103d6c[0];
+    group->position.x=30*16;
+    group->position.y=65*16;
+    group->slot=11;
+    int total=0, first=-1, last=-1;
+    /* Empty initial cells are legal. Choose two visible slots. */
+    for (int i=0;i<24;i++) {
+        SpriteList_Clear(1);
+        group->mask=1u<<i;
+        CHECK(func_02029a88(group));
+        if (le16(pool+0xa00)) {
+            if (first<0) first=i;
+            last=i;
+        }
+    }
+    CHECK(first>=0 && last>first+1);
+    printf("visible initial animation slots %d through %d\n",first,last);
+    for (int i=0;i<2;i++) {
+        SpriteList_Clear(1);
+        group->mask=1u<<(i?last:first);
+        CHECK(func_02029a88(group));
+        int n=le16(pool+0xa00);
+        CHECK(n>0 && n<=32);
+        for (int j=0;j<n;j++)
+            memcpy(expected[total++],pool+0x400+j*12,6);
+    }
+    PcScriptSprite sparse=*group;
+    sparse.animations[first+1]=NULL;
+    sparse.mask=(1u<<last)|(3u<<first);
+    SpriteList_Clear(1);
+    CHECK(func_02029a88(&sparse) && le16(pool+0xa00)==(unsigned)total);
+    for (int j=0;j<total;j++) CHECK(!memcmp(pool+0x400+j*12,expected[j],6));
+    sparse.set.count=last;
+    sparse.mask=(1u<<last)|(2u<<first);
+    SpriteList_Clear(1);
+    CHECK(func_02029a88(&sparse) && le16(pool+0xa00)==0);
+    return 0;
+}
+
 int main(int argc,char **argv) {
     CHECK(argc==3 && card_open_eur(argv[1]));
     CHECK(pc_quiz_graphics());
+    SpriteList_Create(3);
+    data_02191e30[0]=0;
+    data_02191e30[1]=2;
+    GX_SetBankForOBJExtPltt(32);
+    GX_SetBankForSubOBJExtPltt(256);
+    CHECK(!check_palette_modes());
     CHECK(!check_banks(argv[2]));
+    fprintf(stderr,"%u/%u image mapping mismatches\n",mapping_errors,mapping_cases);
+    CHECK(mapping_cases==172 && !mapping_errors);
+    SpriteList_Free(1);
+    SpriteList_Free(2);
+    printf("%u frames (%u translated) %u script draws %u emitted %u clipped\n",
+           frames,shifted,script_frames,emitted,clipped);
     int before=duel_live_bytes(0);
     PcScriptSprite owners[24]={0}, group={0};
     AnimationBank *banks[24];
@@ -71,6 +283,9 @@ int main(int argc,char **argv) {
         ++used;
     }
     group.set.count=24;
+    SpriteList_Create(1);
+    CHECK(!check_masked_draws(&group));
+    SpriteList_Free(1);
     for (int bit=-2;bit<32;bit++) for (int on=0;on<=1;on++) {
         group.mask=on ? 0 : ~0u;
         unsigned bits=bit<0 ? ~0u : (1u<<bit);

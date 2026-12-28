@@ -333,8 +333,11 @@ void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimatio
     *cells = sprites[0]->cellBank;
     loaded[0] = cell_data.file;
     loaded[1] = sequences.file;
-    o.set = (PcObjSet){.picture = files->ncgr, .tile = picture, .flags = extended != 0};
-    load_set(&o);
+    /* SpriteSet_Load uses NNS_G2dLoadImage1DMapping. Unlike script
+     * GX_LoadOBJ transfers this also sets the engine's DISPCNT mapping. */
+    if (files->ncgr)
+        pc_load_obj_image(files->ncgr, engine, picture);
+    o.set.flags = extended != 0;
     if (files->nclr && palette_size) {
         PcSpriteData colors = pc_sprite_colors(files->nclr);
         if ((unsigned)palette_size > colors.bytes)
