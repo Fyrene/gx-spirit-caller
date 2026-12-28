@@ -4861,3 +4861,40 @@ from 0207dca8 therefore precludes a defined C continuation on that path.
 No invalid read was attempted. Script presence does not establish a
 live invocation or the DS result of that lookup. A live EUR trace or
 a proof excluding this root is required. Neither case is promoted.
+
+### Owned and borrowed scene inputs (scene-domain)
+
+Run python3 tests/review_scene_domain.py ../../../orig/baserom_eur.nds from
+native with WINCC. Resolves 02025fe4 for the EUR scripts under the existing
+valid object and context pool contract. Retain the group 12 negative control
+and earlier failed-mount, heap and synthetic directory cases.
+
+Compare all seven name columns in 1,035 rows against ARM9. Use the original
+initialization prefix and its ordered d/a/b/c/e member and flag choices.
+On each of Linux and Win64/Wine 1,031 successful native initializations match
+on return, shared 28, flags, animation mask, cursor, position, scale, axes
+and published parameters. Check target and deferred disposal. All three
+absent containers match the early file-fit failure (Memory_Init.c returns
+zero on failed open). For borrowed archives resolve script kind-3 ordinals.
+All eight distinct source rows match including the child flag and retained
+owner. In 26 and 63 only nonzero children of variant 5 borrow row 46 from
+child zero in the same variant. In 28 the first copy loads row 64. The
+remaining owners load the same immediate row as the child. Parent-only
+references with low half ffff still own the archive.
+
+The incomplete row 21 at 020dcfc0 has just one immediate caller in group 12.
+It is effect 10 (effect_headers.collect and the two initial scripts). The
+sole EUR table reference is 022bdd3c. Reviewed the 29 calls to 022bdb88
+against both implementations. None of the 21 constant IDs is 10. Variable
+selectors in bb074, bb4b8, bbe88 and bccec choose 48/49, 54/58, 15/63 and
+24/61. b95cc uses 65/29/16/59/62 or 64 and 66..72. Both attack selectors
+use 20 or the 18 EUR table values 30..47. No script replacement in the
+458-root walk. The isolated failing group is outside these game calls.
+
+Other selectors into this table use shared 24 set immediately to ten plus
+a clamped 1..6 or to 61/62, or local 14. Local constants exclude 21.
+Computed offsets add an ordinal 0..4 to 49/56/127/132, a bit to 138,
+or a masked byte to 100. No other selected name is absent. The native
+preflight therefore cannot reject a live missing member on these inputs.
+This is a provider and initialization comparison. It does not resolve
+the whole command interpreter or infer DS continuation on invalid inputs.

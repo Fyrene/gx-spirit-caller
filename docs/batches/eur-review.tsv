@@ -967,7 +967,7 @@ func_02025880	main	src/main/func_02025880.c	native/pc/card_model.c	unproven	cont
 func_020258c4	main	src/main/func_020258c4.c	native/pc/card_shape.c	other	calls	justified	card-dispatch
 func_02025a10	main	src/main/func_02025a10.c	native/pc/card_pool.c	other	native-adapter	justified	script-pools
 func_02025f00	main	src/main/func_02025f00.c	native/pc/card_shape.c	other	guard	unproven	pending
-func_02025fe4	main	src/main/func_02025fe4.c	native/pc/card_model.c	other	guard	unproven	pending
+func_02025fe4	main	src/main/func_02025fe4.c	native/pc/card_model.c	other	guard	justified	scene-domain
 func_020264f0	main	src/main/func_020264f0.c	native/pc/card_pool.c	other	control	justified	script-pools
 func_020265e4	main	src/main/func_020265e4.c	native/pc/card_model.c	other	native-adapter	justified	card-dispatch
 func_0202695c	main	src/main/func_0202695c.c	native/pc/card_model.c	other	control	justified	camera-tracks
