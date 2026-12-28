@@ -528,6 +528,41 @@ static int attack_views(void) {
     return 0;
 }
 
+static int own_monsters(int side,int area,int index) {
+    return side==selected_side && (area==selected_index || area==(selected_index+1)%5) && !index;
+}
+static int score_dispatch(void) {
+    Ov002Duel *d=&data_ov002_022cf16c;
+    for(selected_side=0;selected_side<2;selected_side++)
+    for(int best=0;best<5;best++) for(unsigned seed=1;seed<=32;seed++){
+        memset(d,0,sizeof *d);
+        d->randomSeed=seed;
+        Ov002Player *r=&d->players[selected_side];
+        selected_index=best;
+        int other=(best+1)%5;
+        r->slots[best].card=(Ov002CardWord){.id=4507,.player=selected_side,.index=best};
+        r->slots[other].card=(Ov002CardWord){.id=4007,.player=selected_side,.index=other};
+        r->deckCount=3;
+        for(int i=0;i<3;i++)
+            r->deck[i]=(Ov002CardWord){.id=i==0?4007:4507,.player=selected_side,.index=i+5};
+        /* EUR AddToCardList saturates the shared cursor even for a count-only call. */
+        for(int count=253;count<=255;count++){
+            data_ov002_022cdc78.count=count;
+            CHECK(FN(0228de34)(selected_side,best)==255-count);
+            CHECK(FN(0228de34)(selected_side,other)==(count<255));
+            CHECK(data_ov002_022cdc78.count==count);
+        }
+        data_ov002_022cdc78=(PcListState){0};
+        CHECK(FN(0228de34)(selected_side,best)==2 && FN(0228de34)(selected_side,other)==1);
+        Ov002_AiPickTarget(selected_side,0x198e,own_monsters);
+        CHECK(d->selectionDone && d->selectedAction==11 && d->selectedPlayer==selected_side);
+        CHECK(d->selectedArea==(unsigned)best && d->selectedId==4507 &&
+              d->selectedCopy==2*best+selected_side);
+    }
+    puts("320 score callback selections");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -538,6 +573,6 @@ int main(int argc,char **argv){
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
     CHECK(!ai_rows() && !choices() && !link_records() && !trial_rows() && !material_rows());
-    CHECK(!attack_views());
+    CHECK(!attack_views() && !score_dispatch());
     CardData_Free();
 }

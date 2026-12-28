@@ -2050,3 +2050,19 @@ and unsigned callback arguments. review-domains ms2444 checked offsets, all
 three mappings, a distinct reply among eight and 162 scans (empty through 80
 on both sides) on Linux and Wine. These are storage and dispatch checks,
 without a new DS duel replay.
+
+### AI target dispatch and saturated list counts
+
+obj2445 adds one dual object match. The call site now uses the previously
+verified 0228de34 integer return contract directly, with hashes for the
+provider, declaration and integer callback consumer. The 198d branch reads
+the same u32 hand count as the hand-score rule. The random hand branch
+already holds an Ov002Player pointer.
+
+The first test inherited a list count of 255. EUR AddToCardList saturates
+at 255 and CountListableCards computes the delta then restores the count.
+Both scores were correctly zero. ms2449 now checks counts 253..255 before
+resetting the fixture, then scores 2 versus 1 and the winning ID, area,
+side, action and copy for 320 calls (both sides, five placements, 32 seeds).
+Linux and Wine passed, as did review-scores ms2448. No production changes
+or independent DS replay in this batch.

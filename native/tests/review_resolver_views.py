@@ -4,6 +4,7 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'Ov002_AiPickTarget': 'e0060004fff3ed8d5a78fd3376b92692dc8b39b58dd3a6ecffe423767e0d0cc2',
     'Ov002_ChooseAttackTarget': '93f7d3692cfaac4d801ef24cc2e038f139ffe8ea81c4f544368b95f2544a1ba8',
     'Ov002_PayMonsterAttackCost': 'b054fc3321ba11c514bbd92add3d6946c08314d7e892cf71d3c6dc71e0a834ac',
     'Ov002_CommandCardActivation': 'c2f4018ba17cb5dd986301a7084575ab03f7f6acd862ea9bd5b06c734ac83968',
@@ -135,6 +136,12 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'Ov002_AiPickTarget': ('target-score', ('int','int','TargetFilter'), [
+        ('u32 offset=(player&1)*0x868;', ''),
+        ('*(u32 *)(data_ov002_022cf178+offset)', 'data_ov002_022cf16c.players[player&1].handCount'),
+        ('union { void (*effect)(void *, int); int (*score)(int,int); } cb; cb.effect=func_ov002_0228de34;', ''),
+        ('cb.score','func_ov002_0228de34'),
+        ('((Ov002Player *)state)->handCount','state->handCount')]),
     'Ov002_ChooseAttackTarget': ('attack-filter', 'int', [
         ('(int)Ov002_FilterAttackTarget','PC_ATTACK_TARGET'),
         ('S.state=st+1;\n    case 1:', 'S.state=st+1; /* fall through */\n    case 1:'),
@@ -516,6 +523,11 @@ RULES = {
         ('func_ov002_0223be40(self, arg1)', 'func_ov002_0223be40(self)')]),
 }
 
+SCORE = {
+    'pc/pick/scores.c': '1c38c9d399f319fda1ea34f021b6cb7cbadd6f5484bd244772f76158b75b293d',
+    'pc/pick/target.h': 'cfc3a5a4aaf5127147f86e9e25bdc05b331641ab314a131de0aa57d51378eb13',
+    '../src/overlay002/func_ov002_0228c864.c': 'a010f804ee3c2152b486ce185ced58293182d7cfd9d25cabea2bf42f520dc2f2',
+}
 # 0223be40 forwards arg1 only to 0223bdb8, whose definition takes
 # exactly one argument. Pin both contracts, including the native wrapper.
 CHAIN = {
@@ -558,6 +570,11 @@ def candidate(name, body, params, legacy):
         for addr in ('02210104','0221a798','0221074c','0220e75c','02221fc0'):
             origin=Path('../src/overlay002/func_ov002_'+addr+'.c').read_text()
             assert origin.count('unused1')==1 and 'int unused1)' in origin
+    if key=='Ov002_AiPickTarget':
+        # The score contract was verified against the ARM return at 0228de50.
+        for path, digest in SCORE.items():
+            if sha256(Path(path).read_bytes()).hexdigest()!=digest:
+                raise ValueError(path)
     label, owner, edits = RULES[key]
     expected = owner if isinstance(owner,tuple) else (owner,)
     counts = COUNTS.get(key,{})

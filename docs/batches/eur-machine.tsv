@@ -235,7 +235,7 @@ overlay002	0x021d8288	Ov002_AddDeckCardToHand	outside	-
 overlay002	0x021ba1e8	Ov002_AddToExtraDeck	outside	-
 overlay002	0x021c3754	Ov002_AddToHand	compile/compile	original
 overlay002	0x02285df0	Ov002_AiChooseAttackTarget	equal/equal	resolver-view-attack-choice
-overlay002	0x02290500	Ov002_AiPickTarget	compile/compile	original
+overlay002	0x02290500	Ov002_AiPickTarget	equal/equal	resolver-view-target-score
 overlay002	0x0228b894	Ov002_AiRepliesWithTheFluteOfSummoningKuriboh	equal/equal	resolver-view-reply-unused
 overlay002	0x0229183c	Ov002_AiUsesBeastSoulSwap	equal/equal	duel-member-side
 overlay002	0x02292dac	Ov002_AiUsesCostDown	equal/equal	resolver-view-ai-discard

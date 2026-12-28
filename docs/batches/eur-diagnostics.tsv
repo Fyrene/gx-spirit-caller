@@ -25,7 +25,6 @@ overlay000	0x021b1444	Ov000_StepScript	1	original	identifier	identifier
 overlay000	0x021ac578	Ov000_UpdateButton	1	original	sign	sign
 overlay000	0x021b0f94	Ov000_WriteBackgroundFilePath	1	original	target-or-count	other-error
 overlay002	0x021c3754	Ov002_AddToHand	17	eur-arena	void-owner	member
-overlay002	0x02290500	Ov002_AiPickTarget	17	eur-arena	conversion	prototype
 overlay002	0x021bf294	Ov002_CanAttackMonster	1	original	identifier	identifier
 overlay002	0x022432b4	Ov002_ChooseFormationUnion	17	eur-arena	conversion	conversion
 overlay002	0x021cab30	Ov002_CommandAttackDirectly	17	eur-arena	member	member
