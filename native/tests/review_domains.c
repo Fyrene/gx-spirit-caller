@@ -319,6 +319,69 @@ static int choices(void){
     return 0;
 }
 
+extern int pc_call_func_ov002_022115cc(PcTrigger *);
+extern int pc_call_func_ov002_0221365c(PcTrigger *);
+extern int pc_call_func_ov002_0221eda8(PcTrigger *,PcTrigger *);
+extern int pc_call_func_ov002_02222cac(PcTrigger *,PcTrigger *);
+extern int pc_call_func_ov002_0223f684(PcTrigger *,PcTrigger *);
+_Static_assert(offsetof(LegacyEvents,result)==0x5a8,"EUR resolver step");
+
+static int link_records(void){
+    Ov002Duel *d=&data_ov002_022cf16c;
+    PcCommandQueue *q=&data_ov002_022ce950;
+    PcTrigger prev={.id=0x1316};
+    for(int p=0;p<2;p++){
+        for(int rev=0;rev<2;rev++)for(int ai=0;ai<2;ai++)for(int link=0;link<2;link++){
+            memset(d,0,sizeof *d);
+            data_ov002_022ce288=(LegacyEvents){.second_result=1};
+            data_ov002_022cd744[p^rev]=ai;
+            data_ov002_022cd744[1^(p^rev)]=!ai;
+            PcTrigger t={.id=0xffa,.side=p,.flag14=rev,.mode=1};
+            CHECK(pc_call_func_ov002_0223f684(&t,link?&prev:NULL)==ai);
+            CHECK(data_ov002_022ce288.second_result==ai && !t.target_count);
+        }
+        data_ov002_022cd744[p]=0;
+        for(int h=0;h<2;h++)for(int j=0;j<2;j++){
+            memset(d,0,sizeof *d);
+            data_ov002_022ce288=(LegacyEvents){.result=0x7c};
+            PcTrigger t={.id=j?0x188c:0x123b,.side=p};
+            d->players[1-p].handCount=h;
+            d->players[1-p].hand[0].id=0xfa6;
+            CHECK(pc_call_func_ov002_0221365c(&t)==(h?0x7b:0));
+            if(h) CHECK(d->selectionKind==7 && d->selectionFilter==0x02213654);
+        }
+        for(int i=0;i<10;i++)for(int face=0;face<2;face++){
+            memset(d,0,sizeof *d);
+            data_ov002_022ce288=(LegacyEvents){0};
+            *q=(PcCommandQueue){0};
+            Ov002Slot *slot=&d->players[p].slots[i];
+            slot->card=(Ov002CardWord){.id=0xfa6,.index=4,.player=p};
+            slot->active=face;
+            slot->flags=4; /* Protected, including during temporary reveal. */
+            PcTrigger t={.id=0xffa,.side=1-p,.mode=1,.target_count=1};
+            t.target_slots[0]=p|(i<<1)|((8+p)<<5);
+            CHECK(!pc_call_func_ov002_022115cc(&t));
+            CHECK(slot->active==face && slot->card.id==0xfa6);
+            CHECK(q->count==(face?0u:4u));
+            if(!face){
+                PcCommand expected[]={{0x35|(p<<15),i,1,8},{43|(p<<15),0xfa6,1,0},
+                                      {10,30,0,0},{0x35|(p<<15),i,0,8}};
+                CHECK(!memcmp(q->entries,expected,sizeof expected));
+            }
+            PcTrigger stale={.id=0x1450,.side=p,.slot=i,.index=10+p};
+            Ov002Duel snapshot=*d;
+            CHECK(!pc_call_func_ov002_0221eda8(&stale,face?&prev:NULL));
+            stale.id=0x14fd;
+            stale.mode=1;
+            stale.kind=5;
+            CHECK(!pc_call_func_ov002_02222cac(&stale,face?&prev:NULL));
+            CHECK(!memcmp(&snapshot,d,sizeof snapshot));
+        }
+    }
+    puts("16 choice routes, 8 hand gates, 40 protected targets and 80 stale links");
+    return 0;
+}
+
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
@@ -328,6 +391,6 @@ int main(int argc,char **argv){
     CHECK(!run());
     CHECK(!selectors(&cards));
     CHECK(!shuffled_words() && !commands());
-    CHECK(!ai_rows() && !choices());
+    CHECK(!ai_rows() && !choices() && !link_records());
     CardData_Free();
 }

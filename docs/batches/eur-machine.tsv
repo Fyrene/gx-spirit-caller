@@ -1164,12 +1164,12 @@ overlay002	0x0220e988	func_ov002_0220e988	outside	-
 overlay002	0x02210104	func_ov002_02210104	outside	-
 overlay002	0x022107b4	func_ov002_022107b4	outside	-
 overlay002	0x02210810	func_ov002_02210810	compile/compile	original
-overlay002	0x022115cc	func_ov002_022115cc	compile/compile	original
+overlay002	0x022115cc	func_ov002_022115cc	equal/equal	resolver-view-slot-address
 overlay002	0x022123fc	func_ov002_022123fc	outside	-
 overlay002	0x0221292c	func_ov002_0221292c	compile/compile	original
 overlay002	0x02212954	func_ov002_02212954	equal/equal	filter-id
 overlay002	0x02212c64	func_ov002_02212c64	outside	-
-overlay002	0x0221365c	func_ov002_0221365c	compile/compile	original
+overlay002	0x0221365c	func_ov002_0221365c	equal/equal	resolver-view-hand-filter
 overlay002	0x022140cc	func_ov002_022140cc	outside	-
 overlay002	0x022153bc	func_ov002_022153bc	equal/equal	dispatch-resolve
 overlay002	0x022157e4	func_ov002_022157e4	outside	-
@@ -1185,10 +1185,10 @@ overlay002	0x0221af90	func_ov002_0221af90	equal/equal	dispatch-resolve+copy-addr
 overlay002	0x0221beac	func_ov002_0221beac	compile/compile	original
 overlay002	0x0221e194	func_ov002_0221e194	compile/compile	original
 overlay002	0x0221e2a4	func_ov002_0221e2a4	equal/equal	combined-count+trigger-pointer+prompt-buffer+slot-callback
-overlay002	0x0221eda8	func_ov002_0221eda8	compile/compile	original
+overlay002	0x0221eda8	func_ov002_0221eda8	equal/equal	resolver-view-previous-link
 overlay002	0x02221ab8	func_ov002_02221ab8	equal/equal	resolver-view-gain-node
 overlay002	0x02221f9c	func_ov002_02221f9c	equal/equal	unused-forward
-overlay002	0x02222cac	func_ov002_02222cac	compile/compile	original
+overlay002	0x02222cac	func_ov002_02222cac	equal/equal	resolver-view-event-tail
 overlay002	0x02223b74	func_ov002_02223b74	equal/equal	spare-register
 overlay002	0x022260cc	func_ov002_022260cc	equal/equal	dispatch-resolve+phase-fallthrough
 overlay002	0x02226be0	func_ov002_02226be0	equal/equal	spare-register
@@ -1235,7 +1235,7 @@ overlay002	0x0223db04	func_ov002_0223db04	compile/compile	original
 overlay002	0x0223dc14	func_ov002_0223dc14	compile/compile	original
 overlay002	0x0223e21c	func_ov002_0223e21c	compile/compile	original
 overlay002	0x0223f5b4	func_ov002_0223f5b4	equal/equal	resolver-view-pick-ack
-overlay002	0x0223f684	func_ov002_0223f684	compile/compile	original
+overlay002	0x0223f684	func_ov002_0223f684	equal/equal	resolver-view-choice-link
 overlay002	0x0223fdb4	func_ov002_0223fdb4	compile/compile	original
 overlay002	0x02240a10	func_ov002_02240a10	equal/equal	private-view
 overlay002	0x02240f88	func_ov002_02240f88	compile/compile	original

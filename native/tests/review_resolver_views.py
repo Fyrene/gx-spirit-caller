@@ -4,6 +4,11 @@ from pathlib import Path
 
 # EUR digests pin the local use counts, loop bounds and exact argument flow.
 EUR = {
+    'func_ov002_022115cc':'63e50c3a0ca77f053c7b3d1112f4b597752f7e4e60d49e96498678b58242a0d7',
+    'func_ov002_0221365c':'5dea13c2b0426d1b90b566aaec28c5966639690b7c647a941b2ecc90397d44e2',
+    'func_ov002_0221eda8':'837391e7cce1a16b3acd081365c7156020d6b82071c9fe25c8624f6045b157ab',
+    'func_ov002_02222cac':'06371fb3506c9671cf8a56d9946062e84217dba544236ee35d003309580c730b',
+    'func_ov002_0223f684':'ef52f4b3366a85eaf90a19b93c69ef55ccde490ebe9b8b1e370dafa81c9bb2a2',
     'func_ov002_022321e0':'27003a37b8ad2b97f1025d9a2813d9f979014d5175db65446988555ac1502447',
     'func_ov002_0223be40':'eed0f9ab32f2a4ee3a651a01d18f83a71c7976104a5f65a75af5bf9398580388',
     'func_ov002_0223cb40':'44b05dbdc516a9d13318327fcefec54217bc838fa94b1530d74c4d12f6404c25',
@@ -84,6 +89,8 @@ def prompt(buf):
 
 QUEUE = 'data_ov002_022ce950.'
 COUNTS = {
+    'func_ov002_022115cc':{'func_ov002_0225764c((int)self,':2},
+    'func_ov002_0221365c':{'func_ov002_021e8b34':3},
     'ReturnOfTheDoomed': {SIDE:5,ID:3},
     'BeastSoulSwap': {'CE288->f_5ac':3},
     'func_ov002_022737dc': {'(int)func_ov002_022713a8':2},
@@ -101,6 +108,27 @@ def number_prompt(buf, key, value, side, gap=' '):
              else f'pc_request_text({side}, {buf})')]
 
 RULES = {
+    'func_ov002_022115cc':('slot-address','struct Ov002Self *',[
+        ('(int)(data_ov002_022cf16c + sideoff)','(data_ov002_022cf16c + sideoff)'),
+        ('func_ov002_0225764c((int)self,','func_ov002_0225764c(self,')]),
+    'func_ov002_0221365c':('hand-filter','Card021c1e44 *',[
+        ('func_ov002_021e8b34','fit_func_ov002_021e8b34'),
+        ('Ov002_DestroySlots((int)self,','Ov002_DestroySlots(self,'),
+        ('(int (*)(void *,int,int))func_ov002_021f1e94','func_ov002_021f1e94'),
+        ('(int)&data_ov002_022cf16c.players','&data_ov002_022cf16c.players'),
+        ('(int)func_ov002_02213654','pc_request_reference(func_ov002_02213654)')]),
+    'func_ov002_0221eda8':('previous-link',('struct Self0221eda8 *','void *'),[
+        ('(void *)param2','param2'),
+        ('func_ov002_02210104(self, param2)','func_ov002_02210104(self, param2 != 0)')]),
+    'func_ov002_02222cac':('event-tail',('struct Event *','int'),[
+        ('Ov002_ReturnSlotToHand((int)self,','Ov002_ReturnSlotToHand(self,'),
+        *[(f'func_ov002_{a}({cast}self, arg)',f'func_ov002_{a}({cast}self)')
+          for a,cast in [('0221a798','(struct Arg *)'),('0221074c','(struct Obj1074c *)'),
+                         ('0220e75c',''),('02221fc0','(struct Self02221fc0 *)')]]]),
+    'func_ov002_0223f684':('choice-link',('PcTrigger *','PcTrigger *'),[
+        ('self->bit0 ^ self->bit14','self->side ^ self->flag14'),
+        ('func_ov002_0228df3c(self, arg1, self->f0)','func_ov002_0228df3c((void *)self, (void *)previous, self->id)'),
+        ('func_ov002_0223f5b4(self, arg1)','func_ov002_0223f5b4(self, previous)')]),
     'func_ov002_0226d00c':('selection-word',('int','int'),[
         ('u32 *p;', 'Ov002CardWord *p;'),
         ('int *q;', 'Ov002CardWord chosen;'),
@@ -400,6 +428,10 @@ def candidate(name, body, params, legacy):
                'InstantFusion','DramaticRescue','BeastSoulSwap','func_ov002_02234650',
                'func_ov002_0220b7ac','func_ov002_02230ff4'):
         check_chain()
+    if key in ('func_ov002_0221eda8','func_ov002_02222cac'):
+        for addr in ('02210104','0221a798','0221074c','0220e75c','02221fc0'):
+            origin=Path('../src/overlay002/func_ov002_'+addr+'.c').read_text()
+            assert origin.count('unused1')==1 and 'int unused1)' in origin
     label, owner, edits = RULES[key]
     expected = owner if isinstance(owner,tuple) else (owner,)
     counts = COUNTS.get(key,{})

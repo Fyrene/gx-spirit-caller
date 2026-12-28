@@ -1973,3 +1973,21 @@ to a separate owner. Taking one snapshot and using bits 0..12, 13,
 22..29 leaves all other bits unobserved. review-domains exercised all
 256 positions including the tail and 44 reversed tag selections with
 sentinels in unused halfwords. All previous AI and queue checks passed.
+
+### Overlay 2 previous links and protected slots
+
+obj2433 --resolver-views adds five complete matches (68 positives,
+272 rejected edits). The five EUR callees of 02222cac that receive
+arg have no read of unused1. Four PC prototypes drop it. The fifth
+(02210104) ignores the presence bit, also after 0221eda8 has passed
+the actual previous pointer to CanActivateEffect. 0223f684 keeps the
+previous pointer for both routes. 0221365c uses the existing typed
+021e8b34 forwarding wrapper, direct hand pointer and kind-7 reference.
+022115cc keeps the row pointer and trigger full-width.
+
+Both review-domains binaries exercised the canonical entry adapters:
+16 owner / reverse / controller / previous combinations, eight hand
+selection gates, 40 protected targets (including exact temporary flip,
+card, wait and hide commands) and 80 mismatched copy references with
+whole-duel sentinels. No claim that these inputs exercise successful
+destruction or every chain branch.
