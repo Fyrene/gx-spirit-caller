@@ -3570,3 +3570,25 @@ and separate-process comparisons passed Linux GCC and Win64 Zig/Wine.
   OK fits 32 bytes and contains no percent before using a literal %s
   for the reference copy. Compare dialog bytes, registers, palette,
   full VRAM and heap balance. The EUR tile pointer is host-width.
+
+### Solo action panels and menu inputs (menu-events)
+
+Run python3 tests/review_action_panel.py with the EUR image argument,
+then python3 tests/review_menu_events.py from native with WINCC. Full
+units and fixtures passed strict GCC on Linux and Zig Win64 under Wine.
+
+* 022afcf0 matches 2,372,112 slider inputs, excluding the EUR leading
+  owner word. Compare all remaining bytes, both axes, six modes, drag
+  limits, presses, releases, off-bar starts, disabled and repeat ticks.
+* 022ae2e0 matches the overlay 2 pointer table at 022ca4e4, format at
+  022cc764 and independent NTBG tile extraction. Test 11 icons and
+  target 11 across three slots, untouched OBJ bytes, palette and heap.
+  022af304 matches cache state, affine matrix and ordered six-byte OAM
+  entries over 186,624 panels, including compact, inactive, shrink,
+  delayed and held states. Label width and cache calls are observed.
+* 022a19a8 and 022a1e60 match 524,288 key and 3,145,728 stylus cases
+  across eight modes. Include original list and press helper bodies
+  with native field offsets, a single choice, calls to sort, refresh,
+  entry selection, validation and sound, button state and busy delay.
+  Hit tests, slider output and coordinates are controlled inputs.
+  No transport, online or multiplayer behavior is covered.
