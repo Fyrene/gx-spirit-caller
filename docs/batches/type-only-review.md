@@ -3181,3 +3181,19 @@ adjacent state bytes. This is not exhaustive gameplay or a Dark Zane replay.
 pc.mk test-entry and test-entry-windows passed. The fixed entry fixture reached
 draw 354, summon 584, AI 1501, target 2500, damage 2715 and resumed at 2960
 on both, with 8000/8000 LP after equal attack and defense.
+
+### Keyboard, closet and duel preparation
+
+review_local_views.py found 6/6 matching objects, with six rejected mutations.
+The ten keyboard buttons and 20-byte key/palette object match the private EUR
+overlay bytes on both targets. Return is element five. The four constant
+colours are read only by PulseColours. The solo setup compares fourteen
+32-bit field offsets and the deck selection call. Both control values are one.
+
+The closet's second rectangle writes at x=44 on a 512-pixel layer, equivalent
+to x=12 at map base +2048. review_spirit_window.c calls the original window
+through its native providers for all 16 spirit choices, French text, checking
+288 cells from the private BGDT and 1760 untouched cells per choice on Linux
+and Wine. Initial fixture lacked display_regs.h and faulted at a DS register
+write. Using the same two platform includes as the closet units fixed the
+fixture. No production change. This comparison covers BG2, not text pixels.

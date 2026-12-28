@@ -27,7 +27,6 @@ overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
 overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
-overlay005	0x021ad35c	Ov005_AddKeyboardSprites	34	owner-alias-overlay005	type	identifier
 overlay005	0x021abe5c	Ov005_DrawTreeList	1	original	prototype	prototype
 overlay005	0x021b0b30	Ov005_OpenDialog	1	original	pointer-width	pointer-width
 overlay005	0x021ab858	Ov005_UpdateTreeList	1	original	conversion	conversion
@@ -56,7 +55,6 @@ overlay014	0x021b3c20	Ov014_InitPlayer	1	original	target-or-count	other-error
 overlay015	0x021b37fc	Ov015_OpenMail	3	mail-owner	type	identifier
 overlay015	0x021b4444	Ov015_UpdateMessage	3	mail-owner	prototype	prototype
 overlay017	0x021b4570	Ov017_OpenList	1	original	other-error	target-or-count
-overlay017	0x021b5f24	Ov017_ShowEffectWindow	1	original	pointer-width	pointer-width
 overlay018	0x021aace4	Ov018_AddWhirlSprites	1	original	member	member
 overlay018	0x021ab4f4	Ov018_FadeInTitle	19	scene-port	identifier	identifier
 overlay018	0x021acda0	Ov018_FinishTitle	1	original	member	member
@@ -73,7 +71,6 @@ main	0x0201ede4	SpriteFile_LoadPalette	2	parameters	prototype	prototype
 main	0x01ff8000	func_01ff8000	2	parameters	prototype	prototype
 main	0x0200ade8	func_0200ade8	1	original	conversion	conversion
 main	0x0200cf88	func_0200cf88	1	original	type	identifier
-main	0x020125ac	func_020125ac	2	parameters+unused	member	member
 main	0x02023274	func_02023274	1	original	type	identifier
 main	0x0202359c	func_0202359c	2	parameters	type	identifier
 main	0x020240bc	func_020240bc	2	parameters	void-owner	void-owner
