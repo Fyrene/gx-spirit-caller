@@ -719,3 +719,18 @@ review-bounds: $(OUT)/host/review-bounds $(OUT)/win64/review-bounds.exe
 	$<
 	$(WINE) $(OUT)/win64/review-bounds.exe
 review-tests: review-bounds
+
+$(OUT)/host/review-pair.o: tests/review_position_pair.cpp $(OV)/func_ov002_022b8430.cpp
+	$(CXX) -O2 -Wall -Wextra -Werror -fno-strict-aliasing -std=c++11 -c $< -o $@
+$(OUT)/win64/review-pair.o: tests/review_position_pair.cpp $(OV)/func_ov002_022b8430.cpp
+	$(WINCC) -x c++ -O2 -Wall -Wextra -Werror -fno-strict-aliasing -std=c++11 -c $< -o $@
+$(eval $(call review_trace,positions))
+$(OUT)/host/review-positions: $(OUT)/host/review-pair.o
+$(OUT)/win64/review-positions.exe: $(OUT)/win64/review-pair.o
+$(OUT)/host/review-positions $(OUT)/win64/review-positions.exe: .EXTRA_PREREQS := $(OV)/func_ov002_022b867c.c
+.PHONY: review-positions
+review-positions: $(OUT)/host/review-positions $(OUT)/win64/review-positions.exe
+	python3 -B -c 'from overlay_data import overlay,Path; import sys; b,d=overlay(Path(sys.argv[1]).read_bytes(),2); i=0x022ccc5c-b; assert i+66==0x022ccbdc+194-b; Path(sys.argv[2]).write_bytes(d[i:i+96])' "$(ROM)" "$(OUT)/positions.bin"
+	cd "$(REVIEW_ASSETS)" && "$(abspath $<)" "$(abspath $(OUT)/positions.bin)"
+	cd "$(REVIEW_ASSETS)" && $(WINE) "$(abspath $(OUT)/win64/review-positions.exe)" "Z:$(abspath $(OUT)/positions.bin)"
+review-tests: review-positions

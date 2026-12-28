@@ -507,10 +507,8 @@ overlay002	0x022b540c	func_ov002_022b540c	2	parameters	conversion	conversion
 overlay002	0x022b5590	func_ov002_022b5590	1	original	type	identifier
 overlay002	0x022b595c	func_ov002_022b595c	2	parameters	type	identifier
 overlay002	0x022b809c	func_ov002_022b809c	2	parameters	prototype	prototype
-overlay002	0x022b8430	func_ov002_022b8430	2	parameters	conversion	conversion
 overlay002	0x022b84c0	func_ov002_022b84c0	2	unused	equal	site-or-order
 overlay002	0x022b859c	func_ov002_022b859c	2	parameters	type	identifier
-overlay002	0x022b867c	func_ov002_022b867c	1	original	identifier	identifier
 overlay002	0x022b9350	func_ov002_022b9350	2	parameters+unused	conversion	conversion
 overlay002	0x022b9544	func_ov002_022b9544	2	parameters	type	identifier
 overlay002	0x022b95cc	func_ov002_022b95cc	1	original	member	member
