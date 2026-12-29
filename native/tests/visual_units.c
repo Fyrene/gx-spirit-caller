@@ -4,6 +4,7 @@
 #include "pc/duel_host.h"
 #include "pc/duel_video.h"
 #include "pc/texture_queue.h"
+#include "pc/model_instance.h"
 #include "game/scene2d.h"
 #include <stdio.h>
 #include <string.h>
@@ -218,8 +219,46 @@ static int check_publication(void) {
     return 0;
 }
 
+static int check_geometry_publication(void) {
+    unsigned list[] = {0x20, 1};
+    unsigned char color = host_io[0x480], palette = host_io[0x4ac];
+    pc_geometry_begin();
+    CHECK(!pc_geometry_front());
+    host_io[0x480] = 3;
+    MI_SendGXCommand(0, list, sizeof list);
+    G3_SwapBuffers(1, 0);
+    pc_vblank();
+    const PcGeometryFrame *frame = pc_geometry_front();
+    CHECK(frame && frame->count == 1 && (frame->batches[0].color & 255) == 3);
+    /* A new submission must not replace the scan in progress. */
+    host_io[0x480] = 7;
+    MI_SendGXCommand(0, list, sizeof list);
+    G3_SwapBuffers(1, 0);
+    CHECK((pc_geometry_front()->batches[0].color & 255) == 3);
+    pc_vblank();
+    CHECK((pc_geometry_front()->batches[0].color & 255) == 7);
+    pc_vblank();
+    CHECK((pc_geometry_front()->batches[0].color & 255) == 7);
+    /* A replacement binding cannot borrow the previous palette. */
+    host_io[0x4ac] ^= 1;
+    MI_SendGXCommand(0, list, sizeof list);
+    G3_SwapBuffers(1, 0);
+    CHECK((pc_geometry_front()->batches[0].palette & 255) == (palette ^ 1));
+    pc_vblank();
+    list[1] = 9;
+    MI_SendGXCommand(0, list, sizeof list);
+    G3_SwapBuffers(1, 0);
+    CHECK(pc_geometry_front()->words[1] == 9);
+    pc_geometry_release();
+    CHECK(!pc_geometry_front());
+    host_io[0x480] = color;
+    host_io[0x4ac] = palette;
+    return 0;
+}
+
 int main(void) {
     CHECK(!check_publication());
+    CHECK(!check_geometry_publication());
     CHECK(!check_transfer_window());
     puts("VBlank LCD routing, bulk texture transfers and finishLoads OK");
     CHECK(!check_light());

@@ -21,9 +21,10 @@ typedef struct {
     int manual_sort, w_buffer;
 } PcGeometryFrame;
 
-/* The front buffer remains readable until the next swap or release.
+/* The visible list remains readable until submission resumes or VBlank.
  * Geometry and display run on the same thread. */
 void pc_geometry_begin(void);
+void pc_geometry_vblank(void);
 void G3_SwapBuffers(int manual_sort, int w_buffer);
 const PcGeometryFrame *pc_geometry_front(void);
 void pc_geometry_release(void);

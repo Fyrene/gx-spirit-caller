@@ -1,5 +1,6 @@
 #include "game/scene2d.h"
 #include "duel_video.h"
+#include "geometry_buffer.h"
 #include "sound.h"
 #include "scanout.h"
 #include <string.h>
@@ -60,6 +61,7 @@ void pc_vblank(void) {
     gSharedState.interruptFlags |= 1u;
     ++gSharedState.vblanks;
     pc_tick_display_clock();
+    pc_geometry_vblank();
     if (pending) {
         visible ^= 1;
         pending = 0;

@@ -12,8 +12,8 @@ typedef struct {
     size_t count, capacity, length, allocated;
 } Storage;
 static _Thread_local Storage buffers[2];
-static _Thread_local PcGeometryFrame front;
-static _Thread_local int writing, bound, valid;
+static _Thread_local PcGeometryFrame front, latched;
+static _Thread_local int writing, bound, valid, latched_slot = -1;
 
 static unsigned reg(unsigned offset) {
     unsigned value;
@@ -39,6 +39,9 @@ static void submit(unsigned channel, const void *data, unsigned bytes) {
     size_t n = bytes / sizeof(unsigned);
     if (!bound || !n || (bytes & 3) || n > SIZE_MAX - s->length || s->count == SIZE_MAX)
         abort();
+    /* A second submission before VBlank can reuse the old storage. */
+    if (writing == latched_slot)
+        latched_slot = -1;
     s->batches = grow(s->batches, &s->capacity, s->count + 1, sizeof *s->batches);
     s->words = grow(s->words, &s->allocated, s->length + n, sizeof *s->words);
     PcGeometryBatch *b = s->batches + s->count++;
@@ -87,7 +90,33 @@ void G3_SwapBuffers(int manual_sort, int w_buffer) {
     buffers[writing].count = buffers[writing].length = 0;
 }
 
-const PcGeometryFrame *pc_geometry_front(void) { return valid ? &front : NULL; }
+void pc_geometry_vblank(void) {
+    if (valid) {
+        latched = front;
+        latched_slot = writing ^ 1;
+    }
+}
+
+/* Geometry owns the command words but borrows texture and palette memory.
+ * Apply VBlank publication to a continuing list only. When the list or
+ * its bindings change, keep the immediate rebuild path: the old resources
+ * may have been retired and we have no snapshot of the old VRAM. */
+static int continuing_list(void) {
+    if (!front.count || front.count != latched.count || front.length != latched.length)
+        return 0;
+    for (size_t i = 0; i < front.count; ++i) {
+        const PcGeometryBatch *a = front.batches + i, *b = latched.batches + i;
+        if (a->length != b->length || a->texture != b->texture || a->palette != b->palette)
+            return 0;
+    }
+    return memcmp(front.words, latched.words, front.length * sizeof(*front.words)) == 0;
+}
+
+const PcGeometryFrame *pc_geometry_front(void) {
+    if (latched_slot == writing && continuing_list())
+        return &latched;
+    return valid ? &front : NULL;
+}
 
 void pc_geometry_release(void) {
     if (bound)
@@ -97,6 +126,7 @@ void pc_geometry_release(void) {
         free(buffers[i].batches);
         buffers[i] = (Storage){0};
     }
-    front = (PcGeometryFrame){0};
+    latched_slot = -1;
+    front = latched = (PcGeometryFrame){0};
     writing = valid = bound = 0;
 }
