@@ -119,7 +119,9 @@ int Duel_RunScene(void) {
     if (!gSharedState.duelStep) {
         if (!puzzle && !prepare_local())
             return -1;
-        memset(&gSharedState.gameNumber, 0, sizeof gSharedState.gameNumber);
+        gSharedState.gameNumber = 0;
+        gSharedState.gamesWon[1] = 0;
+        gSharedState.gamesWon[0] = 0;
         memset(&gSharedState.unkbb8, 0, sizeof gSharedState.unkbb8);
         gSharedState.duelResult = 0;
         ++gSharedState.duelStep;
