@@ -17,7 +17,6 @@ overlay002	0x021ae89c	func_ov002_021ae89c	1	original	identifier	identifier
 overlay002	0x021b1458	func_ov002_021b1458	2	parameters	site-or-order	site-or-order
 overlay002	0x021b1570	func_ov002_021b1570	-	-	ambiguous	ambiguous
 overlay002	0x021b15ec	func_ov002_021b15ec	1	original	member	member
-overlay002	0x021e2e80	func_ov002_021e2e80	17	eur-arena	type	identifier
 overlay002	0x021f8348	func_ov002_021f8348	16	prompt-buffer	prototype	prototype
 overlay002	0x02242570	func_ov002_02242570	-	-	outside	outside
 overlay002	0x022465d4	func_ov002_022465d4	1	original	member	member

@@ -6546,3 +6546,76 @@ Two capacity questions remain open.
   offset 0x480, the secondary count itself. Neither dropping an effect
   nor overwriting that count is supported by a game rule. Keep the
   guard.
+
+### Solo insertion contract (trigger-capacity, reviewed at 4896cce5c)
+
+Justify 021e2e80 as a safety adaptation on defined local operations.
+This verdict concerns one insertion, including a defined early return.
+Whether all solo duels stay within storage remains an open gameplay
+question. No claim of graceful recovery or a rule limiting replies.
+
+* trigger_insert.c preserves the lookup for index 0 or 1 before the
+  zero-ID return. For local calls, primary mode scans the live prefix
+  in ascending order. The EUR nine-bit extraction of the stored key
+  is bits 6..14, compared to the unmasked incoming index. Only 18ec
+  rejects a matching ID and key. duel_trigger.c performs that check
+  before the capacity check, even at 48. Secondary mode never scans.
+* For old count n, the destination is exactly 24*n for n in 0..47
+  or 0x300 + 24*n for n in 0..15, relative to LegacyEvents. Both
+  end at exclusive offset 0x480. Each increments only its own count,
+  clears the record and writes ID, side, slot, kind, low two of three
+  mode bits, flag14, low nine copy bits and value. The declared
+  halfwords cover the record with no unused byte between fields.
+  Thus equal starting tables yield equal tables after one defined
+  operation, and by induction after any defined sequence. Within
+  each list appends keep the previous order. Physical slots 32..47
+  are shared, so the latest writer wins exactly as in EUR. This
+  does not promise independent persistence of overlapping lists.
+* A required append to a full list has no destination record.
+  EUR specifies no valid continuation for that store. PC_FULL leaves
+  the table unchanged and the production wrapper diagnoses and aborts.
+  This is a deliberate stop, not successful resolution of the prefix
+  or permission to drop a reply. The pre-scan check in 021e3dac step
+  11 does not reserve space for all candidates. Retain that risk.
+* Existing Linux and Win64/Wine comparisons recorded above after
+  2148a5c58 cover 106624 appends, 5984 overlaps, 79968 duplicate
+  returns, 8192 lookups and 32768 in-range insertions. Static review
+  only in this pass. No new runtime or boundary experiment.
+
+### Rope of Life suspension review (still pending)
+
+* ResolveBattleDamage states 0 and 2 close their respective groups
+  before yielding. ResolveBattleDestruction returns busy or advances
+  states 0 and 1 before opening. State 2 opens once, has at most two
+  SendBattleDestroyedMonster calls, closes and advances before yielding.
+  FinishAttack state 0 closes before any state 1 branch. An unlocked
+  outermost opening clears old events. A retained count at response
+  step 30 alone cannot carry an old batch through that opening.
+* In chain.c step 0 sets blocked after the waits. Step 1 clears
+  first_result (+0x5b4). StartRopeOfLife state 0 advances once,
+  state 1 repeats the hand cost without reopening and closes on empty
+  hand before state 2 lists keys. While blocked both group operations
+  and event emission are inert. The callback yields to construction,
+  not to another ordinary battle. Rejection of the last link unblocks
+  and can rearm responses without adding a group. Acceptance clears
+  the count and unblocks on transition to resolution.
+* resolve_chain.c step 6 stays current for nonzero results. Rope
+  resolution can fail before opening at 0x80. Otherwise 0x7f advances
+  even over stale keys, then exhaustion or no space leads to 0x7e
+  and a single close. Request 0226b400 retries from 3 to 1 or 4 to 2,
+  bypassing the opener and closing at 2. 0226b73c closes at 2 after
+  the state 1 loop. 0226b8f8 pairs both calls under the same mode
+  condition if mode stays fixed. 02273d74 retries from 3 to 4, not
+  through its state 0 opener, then closes at final success in 3.
+* These paths balance on normal resumption. A global invariant would
+  also require stable guards and proof against abandonment of every
+  enclosing suspended group before resuming battle. No such leak
+  established. Eight follows from (24 - 8) / 2, not an activation
+  rule. 021ff400 tests for available space and a nonempty list.
+  ListCardsForRopeOfLife scans all retained events. The later zone
+  check cannot limit the keys stored. Also, the PC resolver includes
+  the EUR Self.ids[1] declaration directly via GX_CONTEXT_FLAG.
+  While the backing record has eight physical slots, the declaration
+  alone does not establish portable C indexing for keys two to eight.
+  The earlier widened start fixture does not verify that consumer.
+  Retain the guard and pending verdict. No gameplay changes.
