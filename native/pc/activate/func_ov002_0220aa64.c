@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_0220aa64.c"
+#include "../../../src/overlay002/Ov002_CanActivateSendUmiWithHandOption.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220aa64(void *card, void *context)
+int check_Ov002_CanActivateSendUmiWithHandOption(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220aa64(card);
+    return Ov002_CanActivateSendUmiWithHandOption(card);
 }

@@ -3,28 +3,28 @@
 #include "commands/screen.h"
 #include "reaction_step.h"
 #include <string.h>
-extern int data_ov002_022cd73c[], data_ov002_022cd744[];
-extern u32 data_ov002_022cdc68;
-extern unsigned char data_ov002_022d1a9c[];
+extern int gOv002_DuelInfo[], gOv002_PlayerTypes[];
+extern u32 gOv002_LinkState;
+extern unsigned char gOv002_ActionMenu[];
 extern int gOv002_Battle;
 void Ov002_OpenCardList(int, int, int, int);
-void func_ov002_022582b4(int);
-void func_ov002_022583b4(int, int, void *);
-void func_ov002_02258500(int, int, int);
-void func_ov002_02258168(int);
-static int choose(int player, void *context) { return func_ov002_0228c1d0(player, context); }
+void Ov002_ActivateSelectedHandMonster(int);
+void Ov002_PlaceSelectedSpellOrTrap(int, int, void *);
+void Ov002_ChooseAreaAction(int, int, int);
+void Ov002_ActivateSelectedFieldCard(int);
+static int choose(int player, void *context) { return Ov002_AiChooseEventReply(player, context); }
 static void show(const char *text, int options) { pc_show_prompt_text(2, text, options); }
-int func_ov002_022465d4(void) {
+int Ov002_RunEventReplies(void) {
     static const PcReactionActions actions = {.ai_choice = choose,
                                               .open_message = show,
                                               .open_list = Ov002_OpenCardList,
-                                              .use_monster = func_ov002_022582b4,
-                                              .use_spell = func_ov002_022583b4,
-                                              .use_pile = func_ov002_02258500,
-                                              .use_slot = func_ov002_02258168};
+                                              .use_monster = Ov002_ActivateSelectedHandMonster,
+                                              .use_spell = Ov002_PlaceSelectedSpellOrTrap,
+                                              .use_pile = Ov002_ChooseAreaAction,
+                                              .use_slot = Ov002_ActivateSelectedFieldCard};
     int preference;
-    memcpy(&preference, data_ov002_022d1a9c + 0x38, sizeof preference);
-    return pc_reaction_step(&data_ov002_022ce288.reactions, data_ov002_022cd73c[1], gOv002_Battle,
-                            preference, data_ov002_022cd744, (unsigned char *)&data_ov002_022cdc68,
+    memcpy(&preference, gOv002_ActionMenu + 0x38, sizeof preference);
+    return pc_reaction_step(&gOv002_Chain.reactions, gOv002_DuelInfo[1], gOv002_Battle,
+                            preference, gOv002_PlayerTypes, (unsigned char *)&gOv002_LinkState,
                             &actions);
 }

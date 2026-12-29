@@ -3,12 +3,12 @@
 #include <string.h>
 /* Main 0200dd58. Defer release until the third update and remove pending
  * texture references before notifying the owner. */
-void func_0200dd58(Context *object) {
+void Object3d_ProcessRemoval(Context *object) {
     object->releaseCount++;
     if (object->releaseCount <= 2)
         return;
-    func_020109a8(object);
-    func_02010a98(object);
+    Object3d_ReleaseTextures(object);
+    TextureVram_CancelObjectUploads(object);
     if (object->release)
         object->release(object->self);
     memset(object, 0, sizeof *object);
@@ -20,13 +20,13 @@ void Object3d_Update(void) {
     for (n = 0; n < gObject3dState.count; n++) {
         Context *o = &gObject3dState.objects[n];
         if (o->reset)
-            func_0200dd58(o);
+            Object3d_ProcessRemoval(o);
         if ((o->parent && o->parent->active) || o->active)
             continue;
-        func_0200f2ac(o, 7, 0, -1);
-        func_0200f13c(o, 7, 0, -1);
-        func_0200f4b4(o, 7, 0, -1);
-        func_0200f684(o, 7, 0, -1);
+        Object3d_SetColourAnimationMode(o, 7, 0, -1);
+        Object3d_SetMatrixAnimationMode(o, 7, 0, -1);
+        Object3d_SetTextureFrameMode(o, 7, 0, -1);
+        Object3d_SetVisibilityFrameMode(o, 7, 0, -1);
         if (o->simple && o->simpleflags.on) {
             struct SimpleFlags *s = &o->simpleflags;
             int old = s->value;

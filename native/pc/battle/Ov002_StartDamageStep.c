@@ -5,11 +5,11 @@ struct S { char pad[0xd2c]; int reset; u32 state; };
 struct Row { u32 id:13; u32 bit:1; u32 pad:8; u32 value:8; u32 top:2; char tail[16]; };
 extern struct G gOv002_Battle;
 extern struct S data_ov002_022d016c;
-extern char gOv002_AttackSnapshot[], data_ov002_022cf16c[], data_ov002_022cf1ac[], data_ov002_022cf1a4[];
+extern char gOv002_AttackSnapshot[], gOv002_Duel[], gOv002_Duel_SlotFlags[], gOv002_Duel_SlotActive[];
 extern int Ov002_GetSlotCardId(int,int);
 extern int Ov002_IsSlotFaceUpWithoutFlags1Or2(int,int);
 extern int Ov002_SlotHasEffect(int,int,int);
-extern int func_ov002_021b4054(int,int,int,int);
+extern int Ov002_SlotHasEffectKind(int,int,int,int);
 extern int Ov002_GetSlotEffectValue(int,int,int);
 extern void Ov002_QueueCommand(u16,u16,u16,u16);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
@@ -21,17 +21,17 @@ extern void Ov002_QueueSendCardId(int,int);
 extern void Ov002_AddPlayerEffect(int,int,int,int);
 extern void Ov002_QueueSetDuelFlag(int,int);
 extern void Ov002_QueueSetPlayerFlag(int,int,int);
-extern int func_ov002_021e30b4(int,int,int);
-extern void func_ov002_02244fe4(int,u32);
+extern int Ov002_TryTriggerEffect(int,int,int);
+extern void Ov002_RecordEvent(int,u32);
 extern void Ov002_SaveAttackChoices(void *);
 extern int Ov002_HaveBattleParticipantsChanged(void);
 extern int Ov002_GetBattleStatModifier(int,int);
-extern void func_ov002_021ab864(int);
+extern void Ov002_RefreshBattleStats(int);
 #define G gOv002_Battle
 #define S data_ov002_022d016c
-#define ROW(p,i) ((struct Row *)(data_ov002_022cf16c + ((p)&1)*0x868 + 0x30 + (i)*20))
-#define FLAGS(p,i) (*(u32 *)(data_ov002_022cf1ac + ((p)&1)*0x868 + (i)*20))
-#define HP(p,i) (*(u16 *)(data_ov002_022cf1a4 + ((p)&1)*0x868 + (i)*20))
+#define ROW(p,i) ((struct Row *)(gOv002_Duel + ((p)&1)*0x868 + 0x30 + (i)*20))
+#define FLAGS(p,i) (*(u32 *)(gOv002_Duel_SlotFlags + ((p)&1)*0x868 + (i)*20))
+#define HP(p,i) (*(u16 *)(gOv002_Duel_SlotActive + ((p)&1)*0x868 + (i)*20))
 #define VALUE(p,i) (ROW(p,i)->value*2 + ROW(p,i)->bit)
 #define PACK(p,i,c) (((((u32)(p)<<31)&0x80000000)|0x28200000)|(((i)<<16)&0x1f0000)|(u16)(c))
 int Ov002_StartDamageStep(int a) {
@@ -51,7 +51,7 @@ int Ov002_StartDamageStep(int a) {
         return 0;
     case 1:
         Ov002_SaveAttackChoices(gOv002_AttackSnapshot);
-        if(func_ov002_021b4054(0,11,0x19b8,1) || func_ov002_021b4054(1,11,0x19b8,1))
+        if(Ov002_SlotHasEffectKind(0,11,0x19b8,1) || Ov002_SlotHasEffectKind(1,11,0x19b8,1))
             Ov002_QueueShowCardEffect(a,0x19b8);
         if(Ov002_SlotHasEffect(a,11,0x15ff)) {
             int opponent=1-a;
@@ -80,12 +80,12 @@ int Ov002_StartDamageStep(int a) {
         if(G.active==0 && Ov002_IsSlotFaceUpWithoutFlags1Or2(G.player,G.card)) {
             switch(card) {
             case 0x1524: case 0x15e0: case 0x17d7: case 0x17d8: case 0x17df: case 0x1823: case 0x1829: case 0x1963: case 0x19c2:
-                if(G.flag==0) func_ov002_021e30b4(PACK(G.player,G.card,card),(u16)VALUE(G.player,G.card),packed);
+                if(G.flag==0) Ov002_TryTriggerEffect(PACK(G.player,G.card,card),(u16)VALUE(G.player,G.card),packed);
                 break;
             }
         }
         if(G.flag==0 && G.active==0 && Ov002_IsSlotFaceUpWithoutFlags1Or2(G.other,G.slot) && card2==0x1829)
-            func_ov002_021e30b4((((u32)G.other<<31)&0x80000000)|0x200000|((G.slot<<16)&0x1f0000)|(u16)card2,(u16)VALUE(G.other,G.slot),packed);
+            Ov002_TryTriggerEffect((((u32)G.other<<31)&0x80000000)|0x200000|((G.slot<<16)&0x1f0000)|(u16)card2,(u16)VALUE(G.other,G.slot),packed);
         S.state++;
         return 0;
     case 2:
@@ -101,12 +101,12 @@ int Ov002_StartDamageStep(int a) {
         S.state++;
         return 0;
     case 3:
-        func_ov002_021ab864(0);
+        Ov002_RefreshBattleStats(0);
         {
             int offset=(a&1)*0x868;
             int index=G.card*20;
-            u32 v=*(u32 *)(data_ov002_022cf1ac+offset+index);
-            u32 hp=*(u16 *)(data_ov002_022cf1a4+offset+index);
+            u32 v=*(u32 *)(gOv002_Duel_SlotFlags+offset+index);
+            u32 hp=*(u16 *)(gOv002_Duel_SlotActive+offset+index);
             if(hp & ~((v>>6)&1) & ~(((v>>1)|(v>>2))&1)) {
                 int id=Ov002_GetSlotCardId(a,G.card);
                 int result=Ov002_GetBattleStatModifier(id,1);
@@ -121,8 +121,8 @@ int Ov002_StartDamageStep(int a) {
         if(G.flag==0) {
             int offset=(other&1)*0x868;
             int index=G.slot*20;
-            u32 v=*(u32 *)(data_ov002_022cf1ac+offset+index);
-            u32 hp=*(u16 *)(data_ov002_022cf1a4+offset+index);
+            u32 v=*(u32 *)(gOv002_Duel_SlotFlags+offset+index);
+            u32 hp=*(u16 *)(gOv002_Duel_SlotActive+offset+index);
             if(hp & ~((v>>6)&1) & ~(((v>>1)|(v>>2))&1)) {
                 int id=Ov002_GetSlotCardId(other,G.slot);
                 int result=Ov002_GetBattleStatModifier(id,0);
@@ -142,17 +142,17 @@ int Ov002_StartDamageStep(int a) {
         if(G.active!=0) return 1;
         if(G.flag==0 && G.other!=G.player) {
             if(G.active==0 && Ov002_IsSlotFaceUpWithoutFlags1Or2(G.player,G.card) && (card==0x1752 || card==0x18f3))
-                func_ov002_021e30b4(PACK(G.player,G.card,card),(u16)VALUE(G.player,G.card),packed);
+                Ov002_TryTriggerEffect(PACK(G.player,G.card,card),(u16)VALUE(G.player,G.card),packed);
             switch(card2) {
             case 0x1286: case 0x1370: case 0x1476: case 0x19bd:
                 if(G.saved==0) break;
                 /* fall through */
             case 0x148a:
-                func_ov002_021e30b4(PACK(G.other,G.slot,card2),(u16)VALUE(G.other,G.slot),packed);
+                Ov002_TryTriggerEffect(PACK(G.other,G.slot,card2),(u16)VALUE(G.other,G.slot),packed);
                 break;
             }
         }
-        func_ov002_02244fe4(0x14,packed);
+        Ov002_RecordEvent(0x14,packed);
         S.state++;
         return 0;
     }

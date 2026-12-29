@@ -7,10 +7,22 @@ extern Ov002BattleDamage gOv002_BattleDamage[];
 void Ov002_CommandCancelBattleDamage(void) {
     int player = COMMAND_PLAYER;
     int i;
-    char *cursor = (char *)&BATTLE;
+#ifdef GX_DIRECT
 
+#else
+    char *cursor = (char *)&BATTLE;
+#endif
+
+#ifdef GX_DIRECT
+    for (i = 0; i < 2; i++) {
+#else
     for (i = 0; i < 2; i++, cursor += sizeof(Ov002BattleDamage)) {
+#endif
+#ifdef GX_DIRECT
+        if (player == BATTLE.damage[i].target) {
+#else
         if (player == ((Ov002Battle *)cursor)->damage[0].target) {
+#endif
             gOv002_BattleDamage[i].amount = 0;
             goto done;
         }

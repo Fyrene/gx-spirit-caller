@@ -7,10 +7,10 @@ extern void Ov002_AddPlayerEffect(int, int, int, int);
 
 /* EUR 0221e194. The original local view declares entries[1], but the
  * zone selectors store multiple pairs in the shared trigger array. */
-int func_ov002_0221e194(PcTrigger *self) {
+int Ov002_ResolveBlockSelectedZones(PcTrigger *self) {
     int player = self->side;
     int idx = self->slot;
-    Ov002CardWord *row = &data_ov002_022cf16c.players[player].slots[idx].card;
+    Ov002CardWord *row = &gOv002_Duel.players[player].slots[idx].card;
     if (self->index != row->index * 2 + row->player)
         return 0;
     if (self->target_base > sizeof self->target_slots / sizeof self->target_slots[0])
@@ -32,4 +32,4 @@ int func_ov002_0221e194(PcTrigger *self) {
     return 0;
 }
 
-GX_TRIGGER(func_ov002_0221e194)
+GX_TRIGGER(Ov002_ResolveBlockSelectedZones)

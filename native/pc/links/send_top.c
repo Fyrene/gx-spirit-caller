@@ -5,7 +5,7 @@ extern void Ov002_SendDeckTopToGrave(int side, int count, int reason);
 
 /* EUR 02212c64. The second resolver argument is unused. The low bit
  * of the location halfword selects the owner, not the active player. */
-int func_ov002_02212c64(PcTrigger *self) {
+int Ov002_ResolveMillOpponentDeck(PcTrigger *self) {
     int r = 1;
     switch (self->id) {
     case 0x11d8:

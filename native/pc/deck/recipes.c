@@ -7,9 +7,9 @@
 #include <string.h>
 
 extern DuelCardTables *gCardData;
-extern void func_02008c10(void);
+extern void Recipe_DoNothing(void);
 _Static_assert(sizeof(Deck) == 292 && offsetof(Deck, deckCount) == 28 &&
-               offsetof(Save, deckNameLanguage) + sizeof(Deck) <= sizeof(Save), "EUR saved deck");
+               offsetof(Save, namedDeck.language) + sizeof(Deck) <= sizeof(Save), "EUR saved deck");
 
 /* Use the same two packed records as the Janken and battle scenes.
  * Only the label and language live outside the setup. */
@@ -44,11 +44,11 @@ void Duel_SetDeck(int index, const Deck *src) {
 }
 
 void pc_get_player_deck(Deck *out) {
-    memcpy(out, (const u8 *)&gSave + offsetof(Save, deckNameLanguage), sizeof *out);
+    memcpy(out, (const u8 *)&gSave + offsetof(Save, namedDeck.language), sizeof *out);
 }
 
 void pc_set_player_deck(const Deck *deck) {
-    memcpy((u8 *)&gSave + offsetof(Save, deckNameLanguage), deck, sizeof *deck);
+    memcpy((u8 *)&gSave + offsetof(Save, namedDeck.language), deck, sizeof *deck);
 }
 
 void Card_LoadLinks(void) {
@@ -62,7 +62,7 @@ void Card_LoadLinks(void) {
 /* Recipe_GetDeckName and Recipe_GetDeckFile share a 33-entry index.
  * Keep the catalog lookup in its original one-based numbering. */
 int Recipe_Load(int kind, int number, Deck *out) {
-    func_02008c10();
+    Recipe_DoNothing();
     if (kind == RECIPE_OWN) {
         unsigned char bytes[sizeof(Deck)];
         if (pc_read_recipe(number, bytes) != 1)
@@ -89,7 +89,7 @@ int Recipe_Load(int kind, int number, Deck *out) {
 extern void Recipe_SetAvailable(int, int, int);
 
 int Recipe_Save(int kind, int number, const Deck *deck) {
-    func_02008c10();
+    Recipe_DoNothing();
     switch (kind) {
     case RECIPE_OWN:
         if (!pc_write_recipe(number, (const u8 *)deck))
@@ -107,7 +107,7 @@ int Recipe_Save(int kind, int number, const Deck *deck) {
 }
 
 int Recipe_Delete(int kind, int number) {
-    func_02008c10();
+    Recipe_DoNothing();
     switch (kind) {
     case RECIPE_OWN:
         if (!pc_write_recipe(number, NULL))

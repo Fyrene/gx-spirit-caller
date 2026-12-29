@@ -42,7 +42,7 @@ static int hit(PcSliderState *s, int x, int y) {
         return 2;
     return 3;
 }
-int func_ov002_022afcf0(PcSliderState *s) {
+int Ov002_HandleSliderTouch(PcSliderState *s) {
     if (!s->active)
         return 0;
     int x, y;

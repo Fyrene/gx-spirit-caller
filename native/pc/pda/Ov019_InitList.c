@@ -2,7 +2,7 @@
 
 /* Collects the duelists and builds the screens: backgrounds, sprites and the first rows. */
 int Ov019_InitList(DuelistList *list) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     SpriteFiles files;
     u16 colours[16];
     int i, y;
@@ -20,7 +20,7 @@ int Ov019_InitList(DuelistList *list) {
     load.paletteOffset = 0;
     load.extendedSlot = 3;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     if (list->count > 0) {
         /* The bars behind the name, the deck and the strength. */
@@ -49,7 +49,7 @@ int Ov019_InitList(DuelistList *list) {
         load.x = 13;
         load.y = 13;
         GraphicsLoad_Run(&load);
-        Task_Invoke(load.file);
+        Memory_Free(load.file);
     }
 
     GraphicsLoad_Init(&load);
@@ -60,7 +60,7 @@ int Ov019_InitList(DuelistList *list) {
     load.paletteOffset = 0;
     load.extendedSlot = 3;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     if (list->count > 0) {
         /* A plate for each row. */
@@ -86,7 +86,7 @@ int Ov019_InitList(DuelistList *list) {
     }
 
     files = pc_pda_sprite_files;
-    func_0201e7e0();
+    Sprite_DoNothing();
     pc_load_cell_set(&list->sprites.animationBank, &list->sprites.cellBank, list->sprites.sprites,
         PDA_SPRITES, 0,
         0, ENGINE_SUB, &files, 1, EXTENDED_PALETTE_SIZE, list->sprites.files);

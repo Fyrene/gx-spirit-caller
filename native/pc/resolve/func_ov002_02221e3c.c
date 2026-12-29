@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02221e3c.c"
+#include "../../../src/overlay002/Ov002_ResolveNegateFromActiveSource.c"
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_02221e3c, 1)
+GX_RECORDS(Ov002_ResolveNegateFromActiveSource, 1)

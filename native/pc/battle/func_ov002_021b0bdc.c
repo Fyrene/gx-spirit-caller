@@ -1,18 +1,18 @@
-/* func_ov002_021b0bdc: C-42 — 2-arg, helper1(self) → if arg<=ret return, else helper2.
+/* Ov002_UpdateDuelRecordMax: C-42 — 2-arg, helper1(self) → if arg<=ret return, else helper2.
  *
  *   push {r3, r4, r5, lr}; mov r4, r1; mov r5, r0
- *   bl func_ov002_021b0b0c(self)
+ *   bl Ov002_GetDuelRecord(self)
  *   cmp r4, r0; pople
  *   mov r0, r5; mov r1, r4
- *   bl func_ov002_021b0b54(self, arg)
+ *   bl Ov002_SetDuelRecord(self, arg)
  *   pop
  */
 
-extern int func_ov002_021b0b0c(int self);
-extern void func_ov002_021b0b54(int self, int arg);
+extern int Ov002_GetDuelRecord(int self);
+extern void Ov002_SetDuelRecord(int self, int arg);
 
-void func_ov002_021b0bdc(int self, int arg) {
-    int n = func_ov002_021b0b0c(self);
+void Ov002_UpdateDuelRecordMax(int self, int arg) {
+    int n = Ov002_GetDuelRecord(self);
     if (arg <= n) return;
-    func_ov002_021b0b54(self, arg);
+    Ov002_SetDuelRecord(self, arg);
 }

@@ -1,4 +1,6 @@
-/* Ov002_ResolveKarmaCut: CE288->f_5a8 state-machine ticker (sibling of the
+#include "game/ov002_chain_state.h"
+#include "game/ov002_duel_bytes.h"
+/* Ov002_ResolveKarmaCut: gOv002_Chain.resolveResult state-machine ticker (sibling of the
  * other ov002 tickers). Dispatches on state-125 via a dense jump table
  * (0..3 -> 125..128), no default catch beyond the table's own range
  * check. */
@@ -18,28 +20,26 @@ extern int Ov002_FindLastInGraveById(int player, int arg1);
 extern int Ov002_CanRemoveFromGrave(int arg0, int arg1);
 extern void Ov002_QueueRemoveFromPlayByGraveCopy(int arg0, void *arg1, int arg2);
 extern int Ov002_RemoveSlotFromPlay(void *a, int b, int c, int d);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
-extern int Ov002_IsTargetStillThere(void *self, int flag, int *outPtr);
-extern int func_ov002_0225764c(void *a, int b, int c);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 
 int Ov002_ResolveKarmaCut(struct S022360ac *self)
 {
-    int state = CE288->f_5a8;
+    int state = gOv002_Chain.resolveResult;
 
     switch (state) {
     case 128: {
         int val, lo, hi;
 
-        if (Ov002_IsTargetStillThere(self, 0, 0) == 0) {
+        if (Ov002_IsTargetStillThere((void *)self, 0, 0) == 0) {
             goto fail128;
         }
 
-        val = Ov002_GetTargetSlot((struct node *)self, 0);
+        val = Ov002_GetTargetSlot((void *)self, 0);
         lo = val & 0xff;
         hi = (((u16)val) >> 8) & 0xff;
 
-        if (func_ov002_0225764c(self, lo, hi) == 0) {
+        if (Ov002_EffectStillFitsSlot(self, lo, hi) == 0) {
             goto fail128;
         }
         if (Ov002_RemoveSlotFromPlay(self, lo, hi, 0) == 0) {
@@ -47,8 +47,8 @@ int Ov002_ResolveKarmaCut(struct S022360ac *self)
         }
 
         {
-            struct Ov002Slot *slot = (struct Ov002Slot *)
-                (data_ov002_022cf16c + (lo & 1) * 0x868 + hi * 20 + 0x30);
+            Ov002CardWord *slot = (Ov002CardWord *)
+                (gOv002_Duel + (lo & 1) * 0x868 + hi * 20 + 0x30);
             self->fc = slot->id;
         }
         return 0x7f;
@@ -62,7 +62,7 @@ fail128:
         if (Ov002_CanRemoveFromGrave(bit0, opp) == 0) {
             return 0;
         }
-        func_ov002_021e2b3c();
+        Ov002_BeginEventGroup();
         return 0x7e;
     }
     case 126: {
@@ -74,14 +74,14 @@ fail128:
         }
         {
             int opp2 = 1 - self->b0;
-            struct Ov002Slot *rec = (struct Ov002Slot *)
-                (data_ov002_022cf16c + (opp2 & 1) * 0x868 + 0x418 + idx * 4);
+            Ov002CardWord *rec = (Ov002CardWord *)
+                (gOv002_Duel + (opp2 & 1) * 0x868 + 0x418 + idx * 4);
             Ov002_QueueRemoveFromPlayByGraveCopy(opp2, rec, 1);
         }
         return 0x7e;
     }
     case 125:
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
         return 0;
     default:
         return 0;

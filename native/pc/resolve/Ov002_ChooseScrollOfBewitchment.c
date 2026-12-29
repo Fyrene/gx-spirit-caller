@@ -1,4 +1,4 @@
-/* Ov002_ChooseScrollOfBewitchment: dispatch on data_ov002_022ce288.f_5b8 (0 and 1 share
+/* Ov002_ChooseScrollOfBewitchment: dispatch on gOv002_Chain.f_5b8 (0 and 1 share
  * a body; 2 and 3 each have their own body; default returns 1).
  */
 typedef struct {
@@ -11,22 +11,22 @@ struct CE288 {
     int f_5b8;
 };
 
-extern struct CE288 data_ov002_022ce288;
-extern char data_ov002_022d0e6c[];
+extern struct CE288 gOv002_Chain;
+extern char gOv002_DuelRequestAndReply[];
 
-extern int func_ov002_0223fb48(Self *self, void *arg1);
+extern int Ov002_ChooseEquipTarget(Self *self, void *arg1);
 extern unsigned short Ov002_GetTargetSlot(Self *self, int arg1);
 extern int Ov002_GetSlotAttribute(int a, int b);
-extern void func_ov002_0226b0f0(int arg0, int arg1, int arg2, int arg3);
-extern void func_ov002_0223dad0(Self *self, unsigned short val);
-extern void func_ov002_0226b0b0(int arg0, int arg1, int arg2);
+extern void Ov002_RequestAttribute(int arg0, int arg1, int arg2, int arg3);
+extern void Ov002_AppendEffectChoice(Self *self, unsigned short val);
+extern void Ov002_RequestCardPromptWithValue(int arg0, int arg1, int arg2);
 
 int Ov002_ChooseScrollOfBewitchment(Self *self, void *arg1) {
-    switch (data_ov002_022ce288.f_5b8) {
+    switch (gOv002_Chain.f_5b8) {
     case 0:
     case 1:
-        if (func_ov002_0223fb48(self, arg1) != 0) {
-            data_ov002_022ce288.f_5b8 = 2;
+        if (Ov002_ChooseEquipTarget(self, arg1) != 0) {
+            gOv002_Chain.f_5b8 = 2;
         }
         return 0;
     case 2: {
@@ -34,15 +34,15 @@ int Ov002_ChooseScrollOfBewitchment(Self *self, void *arg1) {
         int b0 = v & 0xff;
         int b1 = (unsigned char)((v & 0xffff) >> 8);
         int shift = Ov002_GetSlotAttribute(b0, b1);
-        func_ov002_0226b0f0(self->bit0, self->f_0, 1, (1 << shift) ^ 0xff);
-        data_ov002_022ce288.f_5b8++;
+        Ov002_RequestAttribute(self->bit0, self->f_0, 1, (1 << shift) ^ 0xff);
+        gOv002_Chain.f_5b8++;
         return 0;
     }
     case 3: {
-        unsigned short val = *(unsigned short *)(data_ov002_022d0e6c + 0xb2);
-        func_ov002_0223dad0(self, val);
-        func_ov002_0226b0b0(1 - self->bit0, 0x171f, val);
-        data_ov002_022ce288.f_5b8++;
+        unsigned short val = *(unsigned short *)(gOv002_DuelRequestAndReply + 0xb2);
+        Ov002_AppendEffectChoice(self, val);
+        Ov002_RequestCardPromptWithValue(1 - self->bit0, 0x171f, val);
+        gOv002_Chain.f_5b8++;
         return 0;
     }
     default:

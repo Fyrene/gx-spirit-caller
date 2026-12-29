@@ -1,4 +1,4 @@
-extern int func_ov002_02264f00(int, int, int);
-int func_ov002_02264fcc(int player) { return func_ov002_02264f00(player, 0x123b, 3); }
-int func_ov002_02264fe4(int player) { return func_ov002_02264f00(player, 0x188c, 3); }
-int func_ov002_02264ffc(int player) { return func_ov002_02264f00(player, 0x18d5, 2); }
+extern int Ov002_UpdateEndPhaseTurnCounter(int, int, int);
+int Ov002_EndPhaseCrushCardVirus(int player) { return Ov002_UpdateEndPhaseTurnCounter(player, 0x123b, 3); }
+int Ov002_EndPhaseDeckDevastationVirus(int player) { return Ov002_UpdateEndPhaseTurnCounter(player, 0x188c, 3); }
+int Ov002_EndPhasePikerusSecondSight(int player) { return Ov002_UpdateEndPhaseTurnCounter(player, 0x18d5, 2); }

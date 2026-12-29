@@ -1,4 +1,4 @@
-/* func_ov002_02206454: C-39b — helper-reuse via callee-saved + cross-call compare.
+/* Ov002_CanActivateSpendOwnSpellCounters: C-39b — helper-reuse via callee-saved + cross-call compare.
  *
  * Orig shape (60 B, 15 ARM insns):
  *
@@ -9,10 +9,10 @@
  *     lsl   r2, r0, #31               ; bit 0 to top
  *     lsr   r0, r2, #31               ; r0 = bit0
  *     lsr   r1, r1, #27               ; r1 = field5 (bits 1-5)
- *     bl    func_ov002_021b9e00       ; helper1(bit0, field5)
+ *     bl    Ov002_GetSlotSpellCounterCount       ; helper1(bit0, field5)
  *     mov   r4, r0                    ; r4 = n (callee-saved, survives helper2)
  *     mov   r0, r5                    ; helper2(self)
- *     bl    func_ov002_021f4194
+ *     bl    Ov002_GetSpellCounterCost
  *     cmp   r4, r0                    ; compare n with helper2's return
  *     movge r0, #1
  *     movlt r0, #0
@@ -39,18 +39,18 @@ struct Func02206454Self {
     struct Func02206454F2 f2;
 };
 
-extern int func_ov002_021b9e00(unsigned int bit, unsigned int field5);
-extern int func_ov002_021f4194(struct Func02206454Self *self);
+extern int Ov002_GetSlotSpellCounterCount(unsigned int bit, unsigned int field5);
+extern int Ov002_GetSpellCounterCost(struct Func02206454Self *self);
 
-int func_ov002_02206454(struct Func02206454Self *self, int unused1) {
+int Ov002_CanActivateSpendOwnSpellCounters(struct Func02206454Self *self, int unused1) {
     (void)unused1;
-    int n = func_ov002_021b9e00(self->f2.bit0, self->f2.field5);
-    return n >= func_ov002_021f4194(self);
+    int n = Ov002_GetSlotSpellCounterCount(self->f2.bit0, self->f2.field5);
+    return n >= Ov002_GetSpellCounterCost(self);
 }
 
 #include "checks.h"
 
-int check_func_ov002_02206454(void *card, void *context)
+int check_Ov002_CanActivateSpendOwnSpellCounters(void *card, void *context)
 {
-    return func_ov002_02206454(card, context != 0);
+    return Ov002_CanActivateSpendOwnSpellCounters(card, context != 0);
 }

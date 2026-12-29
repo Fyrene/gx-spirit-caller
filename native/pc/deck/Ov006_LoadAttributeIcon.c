@@ -3,7 +3,7 @@
 /* For one of the rows; attribute 0 clears it. */
 int Ov006_LoadAttributeIcon(ListPage *page, int attribute, int row) {
     (void)page;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
 
     if (attribute != 0) {
         char *file;
@@ -18,7 +18,7 @@ int Ov006_LoadAttributeIcon(ListPage *page, int attribute, int row) {
         load.tileOffset = ((row << 2) + TILE_ATTRIBUTES) * TILE_SIZE;
         load.paletteOffset = (row + PALETTE_ATTRIBUTES) * PALETTE_SIZE;
         GraphicsLoad_Run(&load);
-        Task_Invoke(file);
+        Memory_Free(file);
     } else {
         MIi_CpuClearFast(0,
             (char *)G2S_GetBG3CharPtr() + (((row << 2) + TILE_ATTRIBUTES) * TILE_SIZE),

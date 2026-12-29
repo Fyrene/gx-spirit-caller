@@ -6,6 +6,6 @@ unsigned short SysWork_GetDay(void);
 unsigned SysWork_GetDuelResult(void);
 int SysWork_GetPlace(void);
 unsigned Save_GetSchoolLevel(void);
-unsigned func_02017290(void);
+unsigned Duel_GetOpponentSummonFlagForThreeCards(void);
 void Card_GiveWithData(int card, int count);
 void Spirit_Obtain(int id);

@@ -1,4 +1,6 @@
-/* Ov002_ResolveConscription: opponent (1-self->b0) per-player guard chain.
+#include "game/ov002_duel_bytes.h"
+#include "game/ov002_effect.h"
+/* Ov002_ResolveConscription: opponent (1-self->player) per-player guard chain.
  * If cf17c[opp*0x868] is 0, bail. Else pull slot id from
  * cf16c[opp*0x868+0x260], run several guard predicates, and dispatch to
  * one of three tail actions depending on which guards pass. Every path
@@ -6,48 +8,47 @@
 #include "../../../src/overlay002/ov002_core.h"
 
 extern int Card_IsMonster(int a);
-extern int func_020305d8(int a);
+extern int Card_CanBeNormalSummoned(int a);
 extern int Ov002_CountFreeMonsterZones(int a);
-extern int func_ov002_021c988c(int a, int b, int c);
-extern int func_ov002_021ca440(int player, int id);
-extern int Ov002_QueueMoveCopyDeckToHand(int a, void *b, int c);
+extern int Ov002_IsCardVisible(int a, int b, int c);
+extern int Ov002_CanSpecialSummonCard(int player, int id);
 extern void Ov002_QueueShowTargetAtDeckTop(int a);
 extern void Ov002_SendDeckTopToGrave(int a, int b, int c);
 extern void Ov002_QueueFlipDeckTopDisplay(int a);
 extern void Ov002_QueueSetPlayerFlag(int a0, int a1, int a2);
-extern void func_ov002_0227adb8(int side, void *p, int c, int d);
+extern void Ov002_StartSpecialSummonAskPosition(int side, void *p, int c, int d);
 
-int Ov002_ResolveConscription(struct Ov002Self *self)
+int Ov002_ResolveConscription(Ov002Effect *self)
 {
-    unsigned int opp = (1 - self->b0) & 1;
+    unsigned int opp = (1 - self->player) & 1;
 
-    if (*(int *)((char *)data_ov002_022cf17c + opp * 0x868) == 0) {
+    if (*(int *)((char *)gOv002_Duel_DeckCount + opp * 0x868) == 0) {
         goto end;
     }
 
     {
-        int slotId = ((struct Ov002Slot *)(data_ov002_022cf16c + opp * 0x868 + 0x260))->id;
+        int slotId = ((Ov002CardWord *)(gOv002_Duel + opp * 0x868 + 0x260))->id;
 
-        if (func_ov002_021c988c(1 - self->b0, 0xd, 0) == 0) {
-            Ov002_QueueFlipDeckTopDisplay(1 - self->b0);
+        if (Ov002_IsCardVisible(1 - self->player, 0xd, 0) == 0) {
+            Ov002_QueueFlipDeckTopDisplay(1 - self->player);
         }
-        Ov002_QueueShowTargetAtDeckTop(1 - self->b0);
+        Ov002_QueueShowTargetAtDeckTop(1 - self->player);
 
         if (Card_IsMonster(slotId) != 0
-            && func_020305d8(slotId) != 0
-            && func_ov002_021ca440(self->b0, slotId) != 0) {
-            if (Ov002_CountFreeMonsterZones(self->b0) != 0
-                && Ov002_CanSpecialSummon(self->b0) != 0) {
-                func_ov002_0227adb8(self->b0,
-                    data_ov002_022cf16c + (((1 - self->b0) & 1) * 0x868) + 0x260, 1, 0);
+            && Card_CanBeNormalSummoned(slotId) != 0
+            && Ov002_CanSpecialSummonCard(self->player, slotId) != 0) {
+            if (Ov002_CountFreeMonsterZones(self->player) != 0
+                && Ov002_CanSpecialSummon(self->player) != 0) {
+                Ov002_StartSpecialSummonAskPosition(self->player,
+                    gOv002_Duel + (((1 - self->player) & 1) * 0x868) + 0x260, 1, 0);
                 goto end;
             }
-            Ov002_SendDeckTopToGrave(1 - self->b0, 1, 1);
+            Ov002_SendDeckTopToGrave(1 - self->player, 1, 1);
             goto end;
         }
-        Ov002_QueueMoveCopyDeckToHand(1 - self->b0,
-            data_ov002_022cf16c + (((1 - self->b0) & 1) * 0x868) + 0x260, 0);
-        Ov002_QueueSetPlayerFlag(1 - self->b0, 2, 1);
+        Ov002_QueueMoveCopyDeckToHand(1 - self->player,
+            (Ov002CardWord *)(gOv002_Duel + (((1 - self->player) & 1) * 0x868) + 0x260), 0);
+        Ov002_QueueSetPlayerFlag(1 - self->player, 2, 1);
     }
 end:
     return 0;

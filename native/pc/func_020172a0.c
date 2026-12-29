@@ -1,13 +1,13 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern void SysWork_ClearMusic(void);
 extern void SysWork_SetPlace(unsigned int value);
 extern void MapPlace_Close(int a0);
 extern void SysWork_MarkStoryDay(void);
 struct Bit0 { unsigned int b : 1; };
 struct Bit1 { unsigned int pad : 1; unsigned int b : 1; };
-void func_020172a0(void *o) {
-    char *w = GetSystemWork();
+void Story_HandleChapter33(void *o) {
+    char *w = (char *)GetSystemWork();
     if (((struct Bit0 *)(w + 0x8d8))->b == 0) return;
     switch (*(int *)(w + 0x920)) {
     case 1:
@@ -29,7 +29,7 @@ void func_020172a0(void *o) {
         case 3:
             if (((struct Bit0 *)(w + 0x8e0))->b != 0) return;
             if (SysWork_GetDuelResult() == 0) {
-                if (func_02017290() != 0) {
+                if (Duel_GetOpponentSummonFlagForThreeCards() != 0) {
                     *(int *)((char *)o + 8) = 0x00210201;
                     return;
                 }
@@ -65,7 +65,7 @@ void func_020172a0(void *o) {
         case 3:
             if (((struct Bit0 *)(w + 0x8e0))->b != 0) return;
             if (SysWork_GetDuelResult() == 0) {
-                if (func_02017290() != 0) {
+                if (Duel_GetOpponentSummonFlagForThreeCards() != 0) {
                     *(int *)((char *)o + 8) = 0x00210301;
                     return;
                 }
@@ -101,7 +101,7 @@ void func_020172a0(void *o) {
         case 3:
             if (((struct Bit0 *)(w + 0x8e0))->b != 0) return;
             if (SysWork_GetDuelResult() == 0) {
-                if (func_02017290() != 0) {
+                if (Duel_GetOpponentSummonFlagForThreeCards() != 0) {
                     *(int *)((char *)o + 8) = 0x00210401;
                     return;
                 }

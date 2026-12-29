@@ -35,8 +35,8 @@ void pc_ask_card(const StandbyActions *actions, int message, int id, int cost)
 }
 
 extern int Card_IsMonster(int);
-extern int func_ov002_021b31b8(int,int,int,int);
-extern int func_ov002_021b4098(int,int,int);
+extern int Ov002_CountEffectiveLinksFromPlayer(int,int,int,int);
+extern int Ov002_SlotHasCurrentTurnEffect(int,int,int);
 extern int Ov002_GetSlotEffectValue(int,int,int);
 extern u32 Ov002_FindCard(u32);
 extern int Ov002_GetSlotCounterBelowLimit(int,int);
@@ -44,36 +44,36 @@ extern int Ov002_CanIncreaseSlotCounter(int,int);
 extern int Ov002_CountActiveCards(int);
 extern int Ov002_CountTributableMonstersExcept(int,int);
 extern int Ov002_CountSpellCountersOf(int);
-extern void func_ov002_021d9144(int,int,int);
-extern void func_ov002_021d91e0(int,int,int);
+extern void Ov002_QueueIncrementOrResetSlotCounter(int,int,int);
+extern void Ov002_QueueChangeCappedCounters(int,int,int);
 extern int Ov002_DestroySlotByCardId(int,int,int,int);
-extern void func_ov002_021deb28(int,int);
+extern void Ov002_TributeOwnSlot(int,int);
 extern void Ov002_QueueCardActivation(int,int,int);
 extern void Ov002_QueueLoseLifePointsAsCost(int,int);
 extern int Ov002_QueueLoseLifePointsByEffect(int,int,int,int);
 extern void Ov002_QueueHandShuffle(int);
-extern void func_ov002_02253d2c(int,int,int);
-extern void func_ov002_02253ea4(int,int);
-extern void func_ov002_02255ac8(int,int,int);
+extern void Ov002_UpdateCastleOfDarkIllusions(int,int,int);
+extern void Ov002_UpdatePumpking(int,int);
+extern void Ov002_UpdateViserDes(int,int,int);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_02267df4(int);
-extern int func_ov002_02280980(int);
+extern int Ov002_GetStandbyLifePointCost(int);
+extern int Ov002_AiCompareBoards(int);
 
 int pc_standby_phase(const int controllers[2], int *pending, const StandbyActions *actions)
 {
     int id, remove;
     int slot;
-    Ov002Duel *duel = &data_ov002_022cf16c;
+    Ov002Duel *duel = &gOv002_Duel;
     int player = duel->turnPlayer;
     Ov002Player *self = &duel->players[player & 1];
     unsigned skip=1;
     int marked=(self->slots[11].flags >> 24)&1;
     u32 i;
-    if (!marked && func_ov002_021b4098(player,11,0x137e)==0) skip=0;
+    if (!marked && Ov002_SlotHasCurrentTurnEffect(player,11,0x137e)==0) skip=0;
     switch (duel->stepState) {
     case 0:
         if(skip) {
-            if(!marked) func_ov002_021ae400(player,0x134);
+            if(!marked) Ov002_ShowPrompt(player,0x134);
             duel->stepState=200;
             return 0;
         }
@@ -87,7 +87,7 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
         duel->stepState++;
         return 0;
     case 2:
-        func_ov002_02244fe4(2,0);
+        Ov002_RecordEvent(2,0);
         *pending=0;
         duel->stepState++;
         return 0;
@@ -123,7 +123,7 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
                         case 0x134a: case 0x1360: case 0x1381: case 0x13f4: case 0x13f9: case 0x151a: case 0x1639:
                             if(who==player) {
                                 Ov002_QueueCardActivation(player,slot,self->slots[slot].card.index*2+self->slots[slot].card.player);
-                                if(self->lifePoints<=func_ov002_02267df4(id)) remove=1;
+                                if(self->lifePoints<=Ov002_GetStandbyLifePointCost(id)) remove=1;
                                 else {duel->stepState=110;return 0;}
                             }
                             break;
@@ -158,19 +158,19 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
                         if(!Ov002_CountActiveCards(0x169f)) {
                             int cost;
                             Ov002_QueueCardActivation(player,slot,self->slots[slot].card.index*2+self->slots[slot].card.player);
-                            if(self->lifePoints<func_ov002_02267df4(id)) remove=1;
+                            if(self->lifePoints<Ov002_GetStandbyLifePointCost(id)) remove=1;
                             else {
-                                cost=func_ov002_02267df4(id);
+                                cost=Ov002_GetStandbyLifePointCost(id);
                                 Ov002_QueueLoseLifePointsAsCost(player,cost);
-                                if(func_ov002_021b31b8(player,duel->scanIndex,0x16a2,player) && duel->players[1-player].lifePoints>=cost) Ov002_QueueLoseLifePointsAsCost((1-player),cost);
-                                if(func_ov002_021b31b8(player,duel->scanIndex,0x16a2,(1-player)) && self->lifePoints>=cost*2) Ov002_QueueLoseLifePointsAsCost(player,cost);
+                                if(Ov002_CountEffectiveLinksFromPlayer(player,duel->scanIndex,0x16a2,player) && duel->players[1-player].lifePoints>=cost) Ov002_QueueLoseLifePointsAsCost((1-player),cost);
+                                if(Ov002_CountEffectiveLinksFromPlayer(player,duel->scanIndex,0x16a2,(1-player)) && self->lifePoints>=cost*2) Ov002_QueueLoseLifePointsAsCost(player,cost);
                             }
                         }
                         break;
                     case 0x1afc:
                         Ov002_QueueCardActivation(player,slot,self->slots[slot].card.index*2+self->slots[slot].card.player);
-                        if(self->lifePoints<func_ov002_02267df4(id)) remove=1;
-                        else Ov002_QueueLoseLifePointsAsCost(player,func_ov002_02267df4(id));
+                        if(self->lifePoints<Ov002_GetStandbyLifePointCost(id)) remove=1;
+                        else Ov002_QueueLoseLifePointsAsCost(player,Ov002_GetStandbyLifePointCost(id));
                         break;
                     }
                     if(remove) {
@@ -188,8 +188,8 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
             duel->dialogResult=1;
             switch(id) {
             case 0x1381: duel->dialogResult=self->lifePoints>0x1770;break;
-            case 0x1360: duel->dialogResult=func_ov002_02280980(player)<=0;break;
-            case 0x1639: duel->dialogResult=func_ov002_02280980(player)<0;break;
+            case 0x1360: duel->dialogResult=Ov002_AiCompareBoards(player)<=0;break;
+            case 0x1639: duel->dialogResult=Ov002_AiCompareBoards(player)<0;break;
             }
             {
                 u32 flags=self->slots[duel->scanIndex].flags;
@@ -197,12 +197,12 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
                 if(!(active & ~((flags>>6)&1) & ~(((flags>>1)|(flags>>2))&1))) duel->dialogResult=0;
             }
         } else {
-            pc_ask_card(actions, 0xe8, id, func_ov002_02267df4(id));
+            pc_ask_card(actions, 0xe8, id, Ov002_GetStandbyLifePointCost(id));
         }
         duel->stepState++;return 0;
     }
     case 111:
-        if(duel->dialogResult) Ov002_QueueLoseLifePointsAsCost(player,func_ov002_02267df4(Ov002_GetSlotCardId(player,duel->scanIndex)));
+        if(duel->dialogResult) Ov002_QueueLoseLifePointsAsCost(player,Ov002_GetStandbyLifePointCost(Ov002_GetSlotCardId(player,duel->scanIndex)));
         else Ov002_DestroySlotByCardId(player,duel->scanIndex,0,0);
         duel->scanIndex++;duel->stepState=101;return 0;
     case 120:
@@ -210,12 +210,12 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
         pc_ask_card(actions, 0xe9, Ov002_GetSlotCardId(player,duel->scanIndex), 0);
         duel->stepState++;return 0;
     case 121:
-        if(duel->dialogResult) {duel->stepState++;request_target(actions, func_ov002_02267f40);return 0;}
+        if(duel->dialogResult) {duel->stepState++;request_target(actions, Ov002_FilterStandbyTribute);return 0;}
         Ov002_DestroySlotByCardId(player,duel->scanIndex,0,0);
         duel->scanIndex++;duel->stepState=101;return 0;
     case 122:
         if(Ov002_IsTargetPicked()) {
-            func_ov002_021deb28(duel->selectedPlayer,duel->selectedArea+duel->selectedIndex);
+            Ov002_TributeOwnSlot(duel->selectedPlayer,duel->selectedArea+duel->selectedIndex);
             duel->scanIndex++;duel->stepState=101;return 0;
         }
         duel->stepState=120;return 0;
@@ -226,12 +226,12 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
         duel->stepState++;return 0;
     }
     case 131:
-        if(duel->dialogResult) {duel->stepState++;request_target(actions, func_ov002_02267f90);return 0;}
+        if(duel->dialogResult) {duel->stepState++;request_target(actions, Ov002_FilterStandbySpellCounter);return 0;}
         Ov002_DestroySlotByCardId(player^duel->unk1d24,duel->scanIndex,0,0);
         duel->scanIndex++;duel->stepState=101;return 0;
     case 132:
         if(Ov002_IsTargetPicked()) {
-            func_ov002_021d91e0(duel->selectedPlayer,duel->selectedArea+duel->selectedIndex,-1);
+            Ov002_QueueChangeCappedCounters(duel->selectedPlayer,duel->selectedArea+duel->selectedIndex,-1);
             duel->scanIndex++;duel->stepState=101;return 0;
         }
         duel->stepState=130;return 0;
@@ -241,19 +241,19 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
             int id=self->slots[slot].card.id;
             if(id && self->slots[slot].active) {
                 switch(id) {
-                case 0xff9:func_ov002_02253d2c(player,slot,skip);break;
-                case 0x14ac:func_ov002_02255ac8(player,slot,skip);break;
+                case 0xff9:Ov002_UpdateCastleOfDarkIllusions(player,slot,skip);break;
+                case 0x14ac:Ov002_UpdateViserDes(player,slot,skip);break;
                 }
             }
         }
-        func_ov002_02253ea4(player,skip);
+        Ov002_UpdatePumpking(player,skip);
         for(slot=5;slot<10;slot++) {
             if(self->slots[slot].card.id && self->slots[slot].active && Ov002_CanIncreaseSlotCounter(player,slot)) {
                 switch(self->slots[slot].card.id) {
                 case 0x130d:case 0x131a:case 0x180f:
-                    func_ov002_021d9144(player,slot,1);break;
+                    Ov002_QueueIncrementOrResetSlotCounter(player,slot,1);break;
                 case 0x159c:
-                    func_ov002_021d9144(player,slot,1);
+                    Ov002_QueueIncrementOrResetSlotCounter(player,slot,1);
                     if(!skip && !((self->slots[slot].flags>>6)&1) && Ov002_GetSlotCounterBelowLimit(player,slot)+1==2) {
                         int pair=Ov002_GetSlotEffectValue(player,slot,0x159c);
                         Ov002_QueueCardActivation(player,slot,self->slots[slot].card.index*2+self->slots[slot].card.player);
@@ -262,33 +262,33 @@ int pc_standby_phase(const int controllers[2], int *pending, const StandbyAction
                     }
                     break;
                 case 0x15a0:
-                    func_ov002_021d9144(player,slot,1);
+                    Ov002_QueueIncrementOrResetSlotCounter(player,slot,1);
                     if(!skip && !((self->slots[slot].flags>>6)&1)) {
                         int n=Ov002_GetSlotCounterBelowLimit(player,slot);
                         Ov002_QueueCardActivation(player,slot,self->slots[slot].card.index*2+self->slots[slot].card.player);
-                        func_ov002_021e2b3c();
+                        Ov002_BeginEventGroup();
                         n=200<<n;
                         Ov002_QueueLoseLifePointsByEffect(player,n,0,0x15a0);
                         Ov002_QueueLoseLifePointsByEffect(1-player,n,1,0x15a0);
-                        func_ov002_021e2c5c();
+                        Ov002_EndEventGroup();
                     }
                     break;
-                case 0x15ee:func_ov002_021d9144(player,slot,1);break;
+                case 0x15ee:Ov002_QueueIncrementOrResetSlotCounter(player,slot,1);break;
                 case 0x17a1:case 0x187c:
-                    func_ov002_021d9144(player,slot,1);
+                    Ov002_QueueIncrementOrResetSlotCounter(player,slot,1);
                     if(!skip && Ov002_GetSlotCounterBelowLimit(player,slot)+1==2) {
                         Ov002_QueueCardActivation(player,slot,self->slots[slot].card.index*2+self->slots[slot].card.player);
                         Ov002_DestroySlotByCardId(player,slot,0,0);
                     }
                     break;
                 case 0x1aa9:
-                    func_ov002_021d9144(player,slot,1);
+                    Ov002_QueueIncrementOrResetSlotCounter(player,slot,1);
                     if(!skip && Ov002_GetSlotCounterBelowLimit(player,slot)+1==3) {
                         Ov002_QueueCardActivation(player,slot,self->slots[slot].card.index*2+self->slots[slot].card.player);
                         Ov002_DestroySlotByCardId(player,slot,0,self->slots[slot].card.id);
                     }
                     break;
-                case 0x1a7e:if(skip)func_ov002_021d9144(player,slot,1);break;
+                case 0x1a7e:if(skip)Ov002_QueueIncrementOrResetSlotCounter(player,slot,1);break;
                 }
             }
         }

@@ -27,9 +27,17 @@ enum {
 int Ov002_CanDestroyOtherFaceUpSpellTrap(Ov002Effect *effect, int player, int slot);
 int Ov002_CheckSlotActivationProhibition(int player, int slot, int index);
 int Ov002_CompareFieldSpellIds(const void *left, const void *right);
+#ifdef GX_DIRECT
+
+#else
 char *Ov002_FindFieldSpellEntry(int cardId);
+#endif
 int Ov002_GetFieldSpellSound(int cardId);
+#ifdef GX_DIRECT
+int Ov002_GetSpellTrapThreatClass(void *effect);
+#else
 int Ov002_GetSpellTrapThreatClass(Ov002Effect *effect);
+#endif
 int Ov002_HasChosenSlot(Ov002Effect *effect, u32 player, u32 slot);
 int Ov002_IsActivationProhibited(Ov002Effect *effect);
 int Ov002_IsLockedByYataGarasu(int a);

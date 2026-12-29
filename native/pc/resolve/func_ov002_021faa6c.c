@@ -9,11 +9,11 @@ typedef struct {
 extern int Ov002_GetSlotEffectValue(int, int, int);
 extern void Ov002_QueueRemoveSlotEffect(int, int, int, int);
 
-int func_ov002_021faa6c(S021faa6c *p) {
+int Ov002_StartConsumePlayerEffectValue(S021faa6c *p) {
     p->field14 = Ov002_GetSlotEffectValue(p->bit0, 11, p->w0);
     Ov002_QueueRemoveSlotEffect(p->bit0, 11, p->w0, 0);
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021faa6c)
+GX_TRIGGER(Ov002_StartConsumePlayerEffectValue)

@@ -55,13 +55,13 @@ typedef struct {
     u16 head, tail, countQ;
 } State;
 typedef State Globals;
-State data_0218cbc8;
+State gTextureVram;
 _Static_assert(offsetof(State, arg) == offsetof(State, palette) &&
                    offsetof(State, source) == offsetof(State, compressed) &&
                    offsetof(State, size) == offsetof(State, ranges),
                "texture range aliases");
 int TextureVram_Init(u16 a, u16 b, u32 size, u32 source, u32 arg) {
-    State *s = &data_0218cbc8;
+    State *s = &gTextureVram;
     GX_SetBankForTex(a);
     GX_SetBankForTexPltt(b);
     memset(s, 0, sizeof *s);
@@ -142,7 +142,7 @@ int TextureVram_Init(u16 a, u16 b, u32 size, u32 source, u32 arg) {
     }
     return 1;
 }
-Node *func_0200fa90(Node *n, Node *at) {
+Node *TextureVram_InsertByAddress(Node *n, Node *at) {
     Node *cur = at->next;
 
     if (cur != 0) {
@@ -168,8 +168,8 @@ Node *func_0200fa90(Node *n, Node *at) {
     }
     return 0;
 }
-Node *func_0200fb18(Query *q) {
-    State *t = &data_0218cbc8;
+Node *TextureVram_FindReusableTexture(Query *q) {
+    State *t = &gTextureVram;
     Node *n;
     unsigned int i;
 
@@ -190,11 +190,11 @@ Node *func_0200fb18(Query *q) {
     }
     return 0;
 }
-Node *func_0200fd1c(Other *q) {
+Node *TextureVram_FindReusablePalette(Other *q) {
     Node *n;
     int s;
 
-    for (n = data_0218cbc8.other; n != 0; n = n->next) {
+    for (n = gTextureVram.other; n != 0; n = n->next) {
         s = n->skip;
         if (s == 0) {
             if (n->value == q->f0) {
@@ -231,11 +231,11 @@ static inline Node *findSlot(Node *pool) {
     }
     return 0;
 }
-int func_0200fdfc(void *arg, Node *node, int kind, int locked, int skip) {
+int TextureVram_AcquireBlock(void *arg, Node *node, int kind, int locked, int skip) {
     if (!arg)
         return 0;
     Query *q = 0;
-    Globals *g = &data_0218cbc8;
+    Globals *g = &gTextureVram;
     Other *other = 0;
     Node *pool;
     Node **head;
@@ -295,14 +295,14 @@ int func_0200fdfc(void *arg, Node *node, int kind, int locked, int skip) {
             node->next = *head;
             *head = node;
         } else
-            func_0200fa90(node, *head);
+            TextureVram_InsertByAddress(node, *head);
     }
     node->refs++;
     return 1;
 }
 
-unsigned int func_020101b4(Query *q) {
-    Globals *g = &data_0218cbc8;
+unsigned int TextureVram_FindTextureSpace(Query *q) {
+    Globals *g = &gTextureVram;
     Node *node;
     Node *next;
     unsigned int start;
@@ -362,14 +362,14 @@ unsigned int func_020101b4(Query *q) {
     return 0x80000;
 }
 
-unsigned int func_02010354(Other *q) {
+unsigned int TextureVram_FindPaletteSpace(Other *q) {
     Globals *g;
     Node *node;
     Node *next;
     unsigned int start;
     unsigned int size;
-    node = data_0218cbc8.other;
-    g = &data_0218cbc8;
+    node = gTextureVram.other;
+    g = &gTextureVram;
     if (node == 0)
         return g->palette.start;
     start = g->palette.start;
@@ -393,10 +393,10 @@ found:
     return start;
 }
 
-int func_02010408(void *item, Context *arg, int kind, int flag) {
-    Entry *entry = &data_0218cbc8.entries[data_0218cbc8.tail];
+int TextureVram_QueueUpload(void *item, Context *arg, int kind, int flag) {
+    Entry *entry = &gTextureVram.entries[gTextureVram.tail];
     Query *q = 0;
-    Globals *g = &data_0218cbc8;
+    Globals *g = &gTextureVram;
     u32 size;
     if (!item || !arg || (unsigned)kind > 1)
         return 0;
@@ -411,7 +411,7 @@ int func_02010408(void *item, Context *arg, int kind, int flag) {
     if (chunks + g->countQ >= 256 || (!flag && chunks + arg->refs > 31))
         return 0;
     memset(entry, 0, sizeof(Entry));
-    if (data_0218cbc8.countQ >= 256)
+    if (gTextureVram.countQ >= 256)
         return 0;
     entry->item = item;
     entry->kind = kind;
@@ -506,7 +506,7 @@ int func_02010408(void *item, Context *arg, int kind, int flag) {
     }
     return 1;
 }
-int func_0201083c(Context *arg) {
+int Object3d_PrepareTextures(Context *arg) {
     int i;
     Query *item;
     if (!arg || (unsigned)arg->model.f24 > 32 || (unsigned)arg->model.f28 > 32)
@@ -516,12 +516,12 @@ int func_0201083c(Context *arg) {
         return 0;
     for (i = 0; i < arg->model.f24; i++, item++) {
         if (item->w8 != 0 && !(arg->mask & (1u << i))) {
-            Node *n = func_0200fb18(item);
+            Node *n = TextureVram_FindReusableTexture(item);
             if (n != 0) {
-                if (!func_0200fdfc(item, n, 0, 0, 0))
+                if (!TextureVram_AcquireBlock(item, n, 0, 0, 0))
                     return 0;
             } else {
-                if (!func_02010408(item, arg, 0, 0))
+                if (!TextureVram_QueueUpload(item, arg, 0, 0))
                     return 0;
             }
         }
@@ -532,12 +532,12 @@ int func_0201083c(Context *arg) {
             int j;
             for (j = 0; j < arg->model.f28; j++, item2++) {
                 if (item2->f0 != 0 && !(arg->mask2 & (1u << j))) {
-                    Node *n = func_0200fd1c(item2);
+                    Node *n = TextureVram_FindReusablePalette(item2);
                     if (n != 0) {
-                        if (!func_0200fdfc(item2, n, 1, 0, 0))
+                        if (!TextureVram_AcquireBlock(item2, n, 1, 0, 0))
                             return 0;
                     } else {
-                        if (!func_02010408(item2, arg, 1, 0))
+                        if (!TextureVram_QueueUpload(item2, arg, 1, 0))
                             return 0;
                     }
                 }
@@ -547,11 +547,11 @@ int func_0201083c(Context *arg) {
     return 1;
 }
 
-int func_02010a98(Context *key) {
-    Globals *g = &data_0218cbc8;
-    u16 i = data_0218cbc8.head;
+int TextureVram_CancelObjectUploads(Context *key) {
+    Globals *g = &gTextureVram;
+    u16 i = gTextureVram.head;
 
-    if (i != data_0218cbc8.tail) {
+    if (i != gTextureVram.tail) {
         do {
             Entry *e = &g->entries[i];
             if (e->ctx == key) {
@@ -565,10 +565,10 @@ int func_02010a98(Context *key) {
     }
     return 1;
 }
-int func_02010b08(void) {
-    Globals *g = &data_0218cbc8;
+int TextureVram_ProcessUpload(void) {
+    Globals *g = &gTextureVram;
     Entry *e;
-    if (data_0218cbc8.countQ == 0)
+    if (gTextureVram.countQ == 0)
         return 0;
     if (g->tail == g->head)
         return 0;
@@ -578,10 +578,10 @@ int func_02010b08(void) {
         case 0: {
             Query *item = e->item;
             if (!e->skip) {
-                Node *n = func_0200fb18((Query *)item);
+                Node *n = TextureVram_FindReusableTexture((Query *)item);
                 if (n != 0) {
                     if (e->alloc) {
-                        if (!func_0200fdfc(item, (Node *)n, 0, 0, 0))
+                        if (!TextureVram_AcquireBlock(item, (Node *)n, 0, 0, 0))
                             return 0;
                     }
                     break;
@@ -593,13 +593,13 @@ int func_02010b08(void) {
                         if (e->clear)
                             ctx->cached = 0;
                     } else
-                        addr = func_020101b4((Query *)item);
+                        addr = TextureVram_FindTextureSpace((Query *)item);
                     if (addr == 0x80000) {
                         abort();
                     }
                     item->w18 = addr;
                     if (e->alloc) {
-                        if (!func_0200fdfc(item, 0, 0, 0, 0))
+                        if (!TextureVram_AcquireBlock(item, 0, 0, 0, 0))
                             return 0;
                     }
                 }
@@ -619,10 +619,10 @@ int func_02010b08(void) {
         case 1: {
             Other *item = e->item;
             if (!e->skip) {
-                Node *n = func_0200fd1c(item);
+                Node *n = TextureVram_FindReusablePalette(item);
                 if (n != 0) {
                     if (e->alloc) {
-                        if (!func_0200fdfc(item, (Node *)n, 1, 0, 0))
+                        if (!TextureVram_AcquireBlock(item, (Node *)n, 1, 0, 0))
                             return 0;
                     }
                     break;
@@ -634,13 +634,13 @@ int func_02010b08(void) {
                         if (e->clear)
                             ctx->cached2 = 0;
                     } else
-                        addr = func_02010354(item);
+                        addr = TextureVram_FindPaletteSpace(item);
                     if (addr == 0x80000) {
                         abort();
                     }
                     item->f8 = addr;
                     if (e->alloc) {
-                        if (!func_0200fdfc(item, 0, 1, 0, 0))
+                        if (!TextureVram_AcquireBlock(item, 0, 1, 0, 0))
                             return 0;
                     }
                 }
@@ -666,8 +666,8 @@ int func_02010b08(void) {
         g->head = 0;
     return 1;
 }
-Node *func_0200fbd4(Query *q) {
-    State *t = &data_0218cbc8;
+Node *TextureVram_FindTextureBySource(Query *q) {
+    State *t = &gTextureVram;
     Node *n;
     unsigned int i;
 
@@ -688,8 +688,8 @@ Node *func_0200fbd4(Query *q) {
     }
     return 0;
 }
-Node *func_0200fd84(Other *arg) {
-    Node *n = data_0218cbc8.other;
+Node *TextureVram_FindPaletteBySource(Other *arg) {
+    Node *n = gTextureVram.other;
     if (n != 0) {
         const char *k = arg->f0;
         do {
@@ -709,8 +709,8 @@ static int texture_unlink(Node *node) {
         prev->prev = next;
     return 0;
 }
-int func_02010040(void *arg, Node *node, int kind) {
-    Globals *g = &data_0218cbc8;
+int TextureVram_ReleaseBlock(void *arg, Node *node, int kind) {
+    Globals *g = &gTextureVram;
     Node **head;
     if (!arg || !node || (unsigned)kind > 1)
         return 0;
@@ -730,7 +730,7 @@ int func_02010040(void *arg, Node *node, int kind) {
     return 1;
 }
 
-int func_020109a8(Context *arg0) {
+int Object3d_ReleaseTextures(Context *arg0) {
     if (!arg0 || (unsigned)arg0->model.f24 > 32 || (unsigned)arg0->model.f28 > 32)
         return 0;
 
@@ -740,9 +740,9 @@ int func_020109a8(Context *arg0) {
             Query *item = arg0->model.f18;
             do {
                 if (item->w8 != 0 && !(arg0->mask & (1u << i))) {
-                    Node *result = func_0200fbd4(item);
+                    Node *result = TextureVram_FindTextureBySource(item);
                     if (result != 0) {
-                        func_02010040(item, result, 0);
+                        TextureVram_ReleaseBlock(item, result, 0);
                     }
                 }
                 i++;
@@ -757,9 +757,9 @@ int func_020109a8(Context *arg0) {
         if (arg0->model.f28 > 0) {
             do {
                 if (item->f0 != 0 && !(arg0->mask2 & (1u << j))) {
-                    Node *result = func_0200fd84(item);
+                    Node *result = TextureVram_FindPaletteBySource(item);
                     if (result != 0) {
-                        func_02010040(item, result, 1);
+                        TextureVram_ReleaseBlock(item, result, 1);
                     }
                 }
                 j++;
@@ -776,7 +776,7 @@ int func_020109a8(Context *arg0) {
 /* 0200fc78/0200fdc0 search by old VRAM address, unlike the normal
  * source-key lookup. Preserve the typed host list after an address move. */
 static Node **by_address(unsigned addr, int palette, int compressed) {
-    State *s = &data_0218cbc8;
+    State *s = &gTextureVram;
     for (unsigned i = 0; i < (palette || compressed ? 1 : s->count); i++) {
         Node **head = palette ? &s->other : compressed ? &s->special : s->heads + i;
         for (Node *n = *head; n; n = n->next)
@@ -801,7 +801,7 @@ static void relocate(unsigned prior, unsigned key, int palette, int compressed) 
             (*head)->prev = n;
         *head = n;
     } else
-        func_0200fa90(n, *head);
+        TextureVram_InsertByAddress(n, *head);
 }
 static Context *ready(int kind) {
     if (!gObject3dState.objects)
@@ -816,7 +816,7 @@ static Context *ready(int kind) {
     }
     return NULL;
 }
-int func_0200c0e4(void) {
+int Object3d_MovePendingTexture(void) {
     Context *t = ready(0);
     if (!t)
         return 0;
@@ -849,16 +849,16 @@ static int upload_palette(int move) {
         t->armed = 0;
     return 1;
 }
-int func_0200c2f8(void) { return upload_palette(1); }
-int func_0200c594(void) { return upload_palette(0); }
-/* Main_RunLoop, data_02103da4.f328 aliases the shared dirty word. */
+int Object3d_MovePendingPalette(void) { return upload_palette(1); }
+int Object3d_UploadAdjustedPalette(void) { return upload_palette(0); }
+/* Main_RunLoop, gMainThread.f328 aliases the shared dirty word. */
 void pc_move_resident_textures(void) {
     unsigned pending;
-    memcpy(&pending, gSharedState.pad020, sizeof pending);
+    memcpy(&pending, &gSharedState.vramMovesPending, sizeof pending);
     if (pending) {
-        while (func_0200c0e4() || func_0200c2f8()) {
+        while (Object3d_MovePendingTexture() || Object3d_MovePendingPalette()) {
         }
-        memset(gSharedState.pad020, 0, sizeof pending);
+        memset(&gSharedState.vramMovesPending, 0, sizeof pending);
     }
 }
-unsigned pc_pending_uploads(void) { return data_0218cbc8.countQ; }
+unsigned pc_pending_uploads(void) { return gTextureVram.countQ; }

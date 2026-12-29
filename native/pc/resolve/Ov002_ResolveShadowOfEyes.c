@@ -1,3 +1,4 @@
+#include "game/ov002_effect.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 typedef struct {
@@ -5,9 +6,8 @@ typedef struct {
     unsigned short f4;
 } SelfLocal_0221d864;
 
-extern int Ov002_IsTargetStillThere(void *self, int arg1, int *arg2);
-extern int Ov002_TryChangePosition(struct Ov002Self *self, int player, int idx, int arg3, int arg4);
-extern unsigned char data_ov002_022cf1a2[];
+extern int Ov002_TryChangePosition(Ov002Effect *self, int player, int idx, int arg3, int arg4);
+extern unsigned char gOv002_Duel_BattlePosition[];
 
 int Ov002_ResolveShadowOfEyes(void *self) {
     unsigned int f4 = ((SelfLocal_0221d864 *)self)->f4;
@@ -26,14 +26,14 @@ int Ov002_ResolveShadowOfEyes(void *self) {
 
         rowOff = (player & 1) * 0x868;
 
-        if (*(unsigned short *)(data_ov002_022cf1a2 + rowOff + idx * 0x14) == 0) {
+        if (*(unsigned short *)(gOv002_Duel_BattlePosition + rowOff + idx * 0x14) == 0) {
             return 0;
         }
-        if (*(unsigned short *)((unsigned char *)data_ov002_022cf1a4 + rowOff + idx * 0x14) != 0) {
+        if (*(unsigned short *)((unsigned char *)gOv002_Duel_SlotActive + rowOff + idx * 0x14) != 0) {
             return 0;
         }
 
-        Ov002_TryChangePosition((struct Ov002Self *)self, player, idx, 1, 2);
+        Ov002_TryChangePosition((Ov002Effect *)self, player, idx, 1, 2);
     }
     return 0;
 }

@@ -155,11 +155,16 @@ extern Keys gKeys;
 
 /* The state that all scenes share; Main_Init clears it in one call. */
 typedef struct {
+#ifdef GX_DIRECT
+    /* The native scene dispatcher owns the callbacks outside the EUR image. */
+    u32 sceneId, vblankId, wirelessCallbackId, soundCallbackId, pollId;
+#else
     SceneStep scene;
     void (*vblank)(void);
     void (*wirelessCallback)(void);
     void (*soundCallback)(void);
     int (*poll)(void);
+#endif
     u32 interruptFlags;
     int resetEnabled;
     union { int unk01c, finishLoads; };       /* drain the queues before the next frame */
@@ -277,11 +282,19 @@ typedef struct {
 
 /* Sound */
 struct SoundEntry;
+#ifdef GX_DIRECT
+extern int Sound_PlayEffect(int sound, int slot, int value, int flags);   /* plays a sound effect */
+#else
 extern struct SoundEntry *Sound_PlayEffect(int sound, int slot, int value, int flags);   /* plays a sound effect */
+#endif
 #define PLAY_SOUND(sound) Sound_PlayEffect(sound, -1, 0, 1)
 /* Sound effects: 49 + the number of the archive of that name in sound_data.sdat. */
 enum { SOUND_CURSOR = 0x38, SOUND_DECIDE = 0x3a, SOUND_RETURN = 0x42, SOUND_UNABLE = 0x43 };
+#ifdef GX_DIRECT
+extern int Sound_PlayMusic(int music, int flags, int value, int fade);   /* starts music */
+#else
 extern struct SoundEntry *Sound_PlayMusic(int music, int flags, int value, int fade);   /* starts music */
+#endif
 /* Sound_FadeOut  fades a group of sounds out */
 #define SOUND_GROUP(n) (0x8f00000 + (n))
 
@@ -339,10 +352,14 @@ extern int G2d_ReserveSpriteSlots(SpriteManager *manager, u16 first, u16 count, 
 
 /* The bank and sequence members below are the prefixes used by the game. */
 #include "animation_data.h"
+#ifdef GX_DIRECT
+typedef struct AnimationBank AnimationBank;
+#else
 typedef struct AnimationBank {
     u16 count, unk2;
     G2dAnimSequence *sequences;
 } AnimationBank;
+#endif
 typedef G2dAnimSequence SpriteSequence;
 typedef struct G2dCellBank CellBank;
 
@@ -361,7 +378,11 @@ typedef struct AnimationControl {
 typedef struct CellAnimation {
     AnimationControl control;
     union {
+#ifdef GX_DIRECT
+        unsigned cell;              /* native cell bank index */
+#else
         char *cell;                 /* byte address, some scenes add multiples of CELL_SIZE */
+#endif
         SpriteCell *currentCell;
     };
     CellBank *cellBank;

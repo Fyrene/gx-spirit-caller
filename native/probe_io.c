@@ -37,14 +37,14 @@ void *File_Load(const char *path, int align, int flags) {
     }
     abort();
 }
-void Task_InvokeLocked(void *p) {
+void Memory_FreeBlock(void *p) {
     if (!live || !p) abort();
     free(p);
     live--;
 }
 unsigned live_hits(void) { return live; }
 unsigned hit_hash(int area) { return hashes[area]; }
-void *Task_PostLocked(int size, int align, int flags) {
+void *Memory_AllocForGroup(int size, int align, int flags) {
     if (size<=0 || align!=4 || flags) abort();
     void *p=malloc(size);
     if (!p) abort();

@@ -1,17 +1,17 @@
-/* func_ov002_0224bdd4: if this hand card has level 4 (func_ov002_021c38c4) and func_ov002_021ca440
+/* Ov002_ListCardsForLevelFourHandSummon: if this hand card has level 4 (Ov002_GetHandCardLevel) and Ov002_CanSpecialSummonCard
  * allows it, start action 11 on it. */
 #include "game/ov002_duel.h"
 
-extern int func_ov002_021c38c4(int player, int copy);
-extern int func_ov002_021ca440(int player, int id);
+extern int Ov002_GetHandCardLevel(int player, int copy);
+extern int Ov002_CanSpecialSummonCard(int player, int id);
 extern void Ov002_AddToCardList(int player, int kind, int index);
 
-void func_ov002_0224bdd4(int player, int unused, int index) {
+void Ov002_ListCardsForLevelFourHandSummon(int player, int unused, int index) {
     (void)unused;
-    Ov002CardWord *card = &data_ov002_022cf16c.players[player & 1].hand[index];
+    Ov002CardWord *card = &gOv002_Duel.players[player & 1].hand[index];
     int id = card->id;
 
-    if (func_ov002_021c38c4(player, card->index * 2 + card->player) != 4) return;
-    if (func_ov002_021ca440(player, id) == 0) return;
+    if (Ov002_GetHandCardLevel(player, card->index * 2 + card->player) != 4) return;
+    if (Ov002_CanSpecialSummonCard(player, id) == 0) return;
     Ov002_AddToCardList(player, 11, index);
 }

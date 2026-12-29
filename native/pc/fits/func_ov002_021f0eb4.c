@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_021f0eb4.c"
+#include "../../../src/overlay002/Ov002_FitsSlotDestroySpellTrapTarget.c"
 
 #include "fits.h"
 
 int fit_func_ov002_021f0eb4(void *card, int side, int slot)
 {
-    return func_ov002_021f0eb4(card, side, slot);
+    return Ov002_FitsSlotDestroySpellTrapTarget(card, side, slot);
 }

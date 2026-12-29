@@ -3,45 +3,45 @@
 
 typedef struct { u32 id:13; u32 player:1; u32 rest:18; } Card;
 typedef struct { int pad[3]; unsigned count; Card cards[256]; u16 kinds[256]; } Output;
-extern char data_ov002_022ce288[];
+extern char gOv002_Chain[];
 
-extern Output data_ov002_022cdc78;
+extern Output gOv002_CardList;
 extern int Ov002_FindInGrave(int player, int id);
 extern void *Ov002_GetCardWord(int player, int kind, int extra);
 extern int Ov002_GetRawCardIdAt(int player, int kind, int extra);
 extern u32 Ov002_CountCardsInArea(u32 side, int kind);
-extern int func_ov002_021fd81c(u32 packed, u16 value, int extra);
-void func_ov002_02259b4c(int player, int unused, int kind) {
+extern int Ov002_CheckPackedEffectActivation(u32 packed, u16 value, int extra);
+void Ov002_ListCardsForAvailableAreaActions(int player, int unused, int kind) {
     (void)unused;
     int list[32];
     int count = 0;
     int blocked = 0;
     unsigned i;
-    for (i=0; i<*(u32 *)(data_ov002_022ce288+0x5d4); i++) {
-        if ((unsigned char)data_ov002_022ce288[0x5dc+i]>5) blocked=1;
+    for (i=0; i<*(u32 *)(gOv002_Chain+0x5d4); i++) {
+        if ((unsigned char)gOv002_Chain[0x5dc+i]>5) blocked=1;
     }
     for (i=0; i<27; i++) {
-        if (kind == data_ov002_022c819c[i].kind) {
-            int id=data_ov002_022c819c[i].id;
+        if (kind == gOv002_AreaActions[i].kind) {
+            int id=gOv002_AreaActions[i].id;
         if (
             (!blocked || id==0x1aac || id==0x1b2c)) {
-            if (data_ov002_022c819c[i].test(player,id)) list[count++]=i;
+            if (gOv002_AreaActions[i].test(player,id)) list[count++]=i;
         }
         }
     }
-    if (data_ov002_022cf16c.turnPlayer==player &&
-        (data_ov002_022cf16c.phase==2 || data_ov002_022cf16c.phase==4) &&
+    if (gOv002_Duel.turnPlayer==player &&
+        (gOv002_Duel.phase==2 || gOv002_Duel.phase==4) &&
         !blocked && kind==14) {
-        i=data_ov002_022cf16c.players[player&1].slots[11].chain;
+        i=gOv002_Duel.players[player&1].slots[11].chain;
         if (i) {
             blocked=(((u32)player<<31)&0x80000000)|0x464e0000;
             do {
-                Ov002Node *p = &data_ov002_022cf16c.nodes[i];
+                Ov002Node *p = &gOv002_Duel.nodes[i];
                 i=p->next;
                 if (p->kind==1 && p->pair==0x1a04 && p->unk2==0) {
                     int value=p->value;
                     if (Ov002_FindInGrave(player,value)>=0) {
-                        if (func_ov002_021fd81c(blocked | (u16)(int)data_ov002_022cf16c.records[value].id, (u16)value,0))
+                        if (Ov002_CheckPackedEffectActivation(blocked | (u16)(int)gOv002_Duel.records[value].id, (u16)value,0))
                             list[count++]=-value;
                     }
                 }
@@ -54,27 +54,27 @@ void func_ov002_02259b4c(int player, int unused, int kind) {
             int index=list[k];
             if(index<0) {
                 int slot=Ov002_FindInGrave(player,-index);
-                data_ov002_022cdc78.cards[data_ov002_022cdc78.count]=*(Card *)Ov002_GetCardWord(player,kind,slot);
-                data_ov002_022cdc78.kinds[data_ov002_022cdc78.count]=kind;
-                data_ov002_022cdc78.count += data_ov002_022cdc78.count<255;
+                gOv002_CardList.cards[gOv002_CardList.count]=*(Card *)Ov002_GetCardWord(player,kind,slot);
+                gOv002_CardList.kinds[gOv002_CardList.count]=kind;
+                gOv002_CardList.count += gOv002_CardList.count<255;
             } else {
-                int id=data_ov002_022c819c[index].id;
-                if(data_ov002_022c819c[index].action != pc_summon_without_index) {
+                int id=gOv002_AreaActions[index].id;
+                if(gOv002_AreaActions[index].action != pc_summon_without_index) {
                     int j;
                     for(j=Ov002_CountCardsInArea(player,kind)-1;j>=0;j--) {
                         if(id==Ov002_GetRawCardIdAt(player,kind,j)) {
-                            data_ov002_022cdc78.cards[data_ov002_022cdc78.count]=*(Card *)Ov002_GetCardWord(player,kind,j);
-                            data_ov002_022cdc78.kinds[data_ov002_022cdc78.count]=kind;
-                            data_ov002_022cdc78.count+=data_ov002_022cdc78.count<255;
+                            gOv002_CardList.cards[gOv002_CardList.count]=*(Card *)Ov002_GetCardWord(player,kind,j);
+                            gOv002_CardList.kinds[gOv002_CardList.count]=kind;
+                            gOv002_CardList.count+=gOv002_CardList.count<255;
                         }
                     }
                 } else {
                     Card card={0};
                     card.id=id;
                     card.player=player;
-                    data_ov002_022cdc78.cards[data_ov002_022cdc78.count]=card;
-                    data_ov002_022cdc78.kinds[data_ov002_022cdc78.count]=16;
-                    data_ov002_022cdc78.count+=data_ov002_022cdc78.count<255;
+                    gOv002_CardList.cards[gOv002_CardList.count]=card;
+                    gOv002_CardList.kinds[gOv002_CardList.count]=16;
+                    gOv002_CardList.count+=gOv002_CardList.count<255;
                 }
             }
         }

@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateTheFluteOfSummoningDragon(void *card, void *context)
 {
-    return Ov002_CanActivateTheFluteOfSummoningDragon(card, context != 0);
+    return Ov002_CanActivateTheFluteOfSummoningDragon(card, context);
 }

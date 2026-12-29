@@ -4,7 +4,7 @@
 extern int Ov002_FindFreeSpellZone(int self);
 extern void Ov002_QueueSetSlotFlag(int arg0, int arg1, int arg2, int arg3);
 extern void Ov002_QueueLinkSlots(int, unsigned short, unsigned short, int);
-int func_ov002_022140cc(PcTrigger *self) {
+int Ov002_ResolveEquipTargetToSelf(PcTrigger *self) {
     int packed;
     int player, idx, target, other;
     const Ov002Slot *source;
@@ -12,12 +12,12 @@ int func_ov002_022140cc(PcTrigger *self) {
     if (Ov002_IsTargetStillThere(self, 0, &packed)) {
         player = (u8)packed;
         idx = (u8)((u16)packed >> 8);
-        if (func_ov002_0225764c(self, player, idx)) {
+        if (Ov002_EffectStillFitsSlot(self, player, idx)) {
             target = Ov002_FindFreeSpellZone(self->side);
-            source = &data_ov002_022cf16c.players[self->side].slots[self->slot];
+            source = &gOv002_Duel.players[self->side].slots[self->slot];
             if (source->card.id && source->active && target >= 0) {
                 other = 1 - player;
-                func_ov002_021ded54(self, player, idx, other, target);
+                Ov002_MoveSlotByEffect(self, player, idx, other, target);
                 if (self->id == 0x15d8) {
                     Ov002_QueueLinkSlots(self->side, (u16)((u8)self->side | ((u8)target << 8)), (u16)((u8)self->side | ((u8)self->slot << 8)), 10);
                 } else {
@@ -35,4 +35,4 @@ int func_ov002_022140cc(PcTrigger *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022140cc)
+GX_TRIGGER(Ov002_ResolveEquipTargetToSelf)

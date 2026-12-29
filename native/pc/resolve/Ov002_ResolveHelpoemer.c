@@ -13,11 +13,11 @@ struct F02224dd0_Self {
 };
 
 extern int Ov002_FindInGrave(unsigned int bit, unsigned int field9);
-extern int func_ov002_022117e0(struct F02224dd0_Self *self);
+extern int Ov002_ResolveRandomOpponentDiscard(struct F02224dd0_Self *self);
 
 int Ov002_ResolveHelpoemer(struct F02224dd0_Self *self) {
     if (Ov002_FindInGrave(self->f2.bit0, self->f4.field9) < 0) return 0;
-    return func_ov002_022117e0(self);
+    return Ov002_ResolveRandomOpponentDiscard(self);
 }
 
 #include "adapter.h"

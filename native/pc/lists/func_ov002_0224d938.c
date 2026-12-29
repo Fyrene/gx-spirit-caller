@@ -8,9 +8,9 @@ struct Command {
 };
 
 extern unsigned int Card_GetIcon(int id);
-extern int func_ov002_021e797c(void *self, int player, int idx);
+extern int Ov002_MeetsEquipRules(void *self, int player, int idx);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_0224d938(int player, int unused, int idx) {
+void Ov002_ListCardsForGraveEquipsForSlot(int player, int unused, int idx) {
     (void)unused;
  struct Command cmd;
  int *z = (int *)&cmd;
@@ -20,16 +20,16 @@ void func_ov002_0224d938(int player, int unused, int idx) {
  cmd.side=(u16)player;
  cmd.slot=11;
  cmd.mode=0;
- if (i < data_ov002_022cf16c.players[player & 1].graveCount) {
+ if (i < gOv002_Duel.players[player & 1].graveCount) {
   do {
-   id=data_ov002_022cf16c.players[player & 1].grave[i].id;
+   id=gOv002_Duel.players[player & 1].grave[i].id;
    if (Card_GetIcon(id)==3) {
     cmd.id=id;
-    cmd.value=(u16)(data_ov002_022cf16c.players[player & 1].grave[i].index*2+data_ov002_022cf16c.players[player & 1].grave[i].player);
-    if (func_ov002_021e797c(&cmd,player,idx)==1)
+    cmd.value=(u16)(gOv002_Duel.players[player & 1].grave[i].index*2+gOv002_Duel.players[player & 1].grave[i].player);
+    if (Ov002_MeetsEquipRules(&cmd,player,idx)==1)
      Ov002_AddToCardList(player,14,i);
    }
    i++;
-  } while (i<data_ov002_022cf16c.players[player & 1].graveCount);
+  } while (i<gOv002_Duel.players[player & 1].graveCount);
  }
 }

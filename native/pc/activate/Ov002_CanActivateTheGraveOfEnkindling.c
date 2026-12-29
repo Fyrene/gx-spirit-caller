@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateTheGraveOfEnkindling(void *card, void *context)
 {
-    return Ov002_CanActivateTheGraveOfEnkindling(card, context != 0);
+    return Ov002_CanActivateTheGraveOfEnkindling(card, context);
 }

@@ -1,9 +1,9 @@
 #include "object_draw.h"
 extern unsigned char host_io[8192];
-extern void func_0208e2f4(volatile unsigned short *, int, int);
-FadeState data_02186a58;
+extern void G2x_SetPlaneBrightness(volatile unsigned short *, int, int);
+FadeState gObject3dFade;
 void Object3d_UpdateFade(void) {
-    FadeState *p = &data_02186a58;
+    FadeState *p = &gObject3dFade;
     int duration;
     int start;
     float ratio;
@@ -19,5 +19,5 @@ void Object3d_UpdateFade(void) {
         start = p->start;
         p->value = start + (int)(ratio * (float)(p->end - start));
     }
-    func_0208e2f4((volatile unsigned short *)(host_io + 0x50), 3, p->value);
+    G2x_SetPlaneBrightness((volatile unsigned short *)(host_io + 0x50), 3, p->value);
 }

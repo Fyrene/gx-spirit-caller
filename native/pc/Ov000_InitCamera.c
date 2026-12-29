@@ -1,6 +1,6 @@
 #include "game/ov000_story.h"
 
-/* The field of view is entry 215 of the sines and cosines, about 19 degrees; data_020bf280 is entry
+/* The field of view is entry 215 of the sines and cosines, about 19 degrees; gSinCosTable_From192 is entry
  * 192 of the same table. */
 Camera *gOv000_Camera;
 

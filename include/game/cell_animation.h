@@ -19,8 +19,10 @@ extern int GetPtrOamArrayHead_(G2dCellBank *bank);
 extern int NNS_G2dBindAnimCtrl(void *animation, const void *sequence);
 extern G2dAnimElement *NNS_G2dGetAnimCtrlCurrentElement(AnimationControl *control);
 extern unsigned int NNS_G2dGetAnimCtrlCurrentFrame(AnimationControl *control);
+#ifndef GX_DIRECT
 extern int NNS_G2dGetNewOamManagerInstance(OamManager *manager, u16 first, u16 count,
     u16 firstMatrix, u16 matrixCount, int engine);
+#endif
 extern int NNS_G2dGetUnpackedCellBank(void *file, G2dCellBank **cellBank);
 extern int NNS_G2dGetUnpackedPaletteData(G2dBinaryFile *container, void **out);
 extern void NNS_G2dInitAnimCallBackFunctor(G2dAnimCallback *callback);

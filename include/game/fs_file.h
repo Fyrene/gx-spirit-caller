@@ -79,6 +79,10 @@ typedef struct FsFile {
     } arg;                  /* 0x30 */
 } FsFile;                   /* 0x48 bytes */
 
+#ifdef GX_DIRECT
+extern int File_Read(void *file, void *dst, int length);
+#else
 extern int File_Read(FsFile *file, void *dst, int length);
+#endif
 
 #endif

@@ -4,24 +4,24 @@ typedef struct { u16 w0; u16 bit0:1; u16 pad1:13; u16 bit14:1; u16 pad15:1; } S0
 struct node { char pad[8]; u16 arr8[5]; u16 f18; };
 struct Input { u16 id; u16 side:1; u16 rest:15; u16 pad; u16 count:8; u16 rest2:8; };
 #include "list_owner.h"
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
 extern int Card_IsAmazoness(int);
-extern void func_ov002_021ae400(int,int);
+extern void Ov002_ShowPrompt(int,int);
 extern int Ov002_GetSlotCardId(int,int);
 extern u32 Ov002_ReturnSlotsToHand(void *, u32);
 extern void Ov002_QueueSetHandOpen(int,int);
-extern int func_ov002_021ff3bc(S021ff3bc *,int);
-extern int func_ov002_022107b4(int,int,int);
+extern int Ov002_CanActivateSpecialSummonWithFreeZone(S021ff3bc *,int);
+extern int Ov002_GetOwnListableHandAction(int,int,int);
 extern u16 Ov002_GetTargetSlot(struct node *,int);
 extern int Ov002_CountListableCards(int,int,int);
-extern void func_ov002_022592ec(int);
+extern void Ov002_StartKind7LocalSelection(int);
 extern int Ov002_IsTargetPicked(void);
-extern void func_ov002_0226b094(int,int);
-extern void func_ov002_0227adb8(int,void *,int,int);
+extern void Ov002_RequestCardPrompt(int,int);
+extern void Ov002_StartSpecialSummonAskPosition(int,void *,int,int);
 int Ov002_ResolveDramaticRescue(struct Input *self, struct node *node) {
     int i, mask, side, slot, v;
-    switch (data_ov002_022ce288.result) {
+    switch (gOv002_Chain.result) {
     case 0x80:
         mask=0;
         for(i=0;i<((struct Input *)node)->count;i++) {
@@ -29,7 +29,7 @@ int Ov002_ResolveDramaticRescue(struct Input *self, struct node *node) {
             slot=(u8)((u16)v>>8);
             if((u32)slot<=4) {
                 side=(u8)v;
-                if(data_ov002_022cf16c.players[side&1].slots[slot].active!=0) {
+                if(gOv002_Duel.players[side&1].slots[slot].active!=0) {
                     if(Card_IsAmazoness(Ov002_GetSlotCardId(side,slot))!=0)
                         mask|=1<<(slot+(side<<4));
                 }
@@ -37,14 +37,14 @@ int Ov002_ResolveDramaticRescue(struct Input *self, struct node *node) {
         }
         mask=Ov002_ReturnSlotsToHand(self,mask);
         if(mask==0) return 0;
-        LegacyEvents *events = &data_ov002_022ce288;
+        LegacyEvents *events = &gOv002_Chain;
         unsigned head = events->list_start & 127;
         events->list_ring[head] = 0;
         for(side=0;side<2;side++) {
             int slot;
             for(slot=0;slot<=4;slot++) {
                 if(mask & (1<<(slot+(side<<4)))) {
-                    Ov002CardWord *s = &data_ov002_022cf16c.players[side&1].slots[slot].card;
+                    Ov002CardWord *s = &gOv002_Duel.players[side&1].slots[slot].card;
                     events->list_ring[head]++;
                     events->list_ring[(head + events->list_ring[head]) & 127] =
                         s->player + (s->index << 1);
@@ -53,32 +53,32 @@ int Ov002_ResolveDramaticRescue(struct Input *self, struct node *node) {
         }
         return 0x7f;
     case 0x7f:
-        if(func_ov002_021ff3bc((S021ff3bc *)self,node != 0)==0) return 0;
+        if(Ov002_CanActivateSpecialSummonWithFreeZone((S021ff3bc *)self,node != 0)==0) return 0;
         side=self->side;
         i=0;
-        if((u32)i<data_ov002_022cf16c.players[side&1].handCount) do {
+        if((u32)i<gOv002_Duel.players[side&1].handCount) do {
             if(Ov002_CountListableCards(side,self->id,i)!=0) {
-                func_ov002_021ae400(self->side,0x11e);
+                Ov002_ShowPrompt(self->side,0x11e);
                 return 0x7e;
             }
             side=self->side;
             i++;
-        } while((u32)i<data_ov002_022cf16c.players[side&1].handCount);
-        func_ov002_021ae400(side,0x122);
+        } while((u32)i<gOv002_Duel.players[side&1].handCount);
+        Ov002_ShowPrompt(side,0x122);
         return 0x78;
     case 0x7e:
         side=self->side;
-        if(data_ov002_022cd744[side]==1) Ov002_AiPickTarget(side,self->id,func_ov002_022107b4);
-        else func_ov002_022592ec(pc_request_reference(func_ov002_022107b4));
+        if(gOv002_PlayerTypes[side]==1) Ov002_AiPickTarget(side,self->id,Ov002_GetOwnListableHandAction);
+        else Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_GetOwnListableHandAction));
         return 0x7d;
     case 0x7d:
         if(Ov002_IsTargetPicked()==0) return 0x7f;
         side=self->side;
-        func_ov002_0227adb8(side,(&data_ov002_022cf16c.players[side&1].hand[data_ov002_022cf16c.selectedIndex]),1,self->id<<16);
+        Ov002_StartSpecialSummonAskPosition(side,(&gOv002_Duel.players[side&1].hand[gOv002_Duel.selectedIndex]),1,self->id<<16);
         return 0;
     case 0x78:
         Ov002_QueueSetHandOpen(self->side,1);
-        func_ov002_0226b094(1-self->side,self->id);
+        Ov002_RequestCardPrompt(1-self->side,self->id);
         return 0x77;
     case 0x77:
         Ov002_QueueSetHandOpen(self->side,0);

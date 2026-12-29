@@ -7,11 +7,11 @@ void Ov002_ListCardsForWroughtweiler(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
-    if (data_ov002_022cf16c.players[player & 1].graveCount > i) {
+    if (gOv002_Duel.players[player & 1].graveCount > i) {
         do {
-            if (Card_IsElementalHero(data_ov002_022cf16c.players[player & 1].grave[i].id) != 0)
+            if (Card_IsElementalHero(gOv002_Duel.players[player & 1].grave[i].id) != 0)
                 Ov002_AddToCardList(player, 14, i);
             i++;
-        } while (i < data_ov002_022cf16c.players[player & 1].graveCount);
+        } while (i < gOv002_Duel.players[player & 1].graveCount);
     }
 }

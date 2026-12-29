@@ -1,7 +1,7 @@
 #include "stats.h"
 extern unsigned int Ov002_Random(unsigned int x);
 
-int func_ov002_0228c584(int player, unsigned int mask, int attack, int defense) {
+int Ov002_AiPickMaskedMonsterByStats(int player, unsigned int mask, int attack, int defense) {
     int list[11];
     Ov002CardStats info;
     int best = -1;
@@ -27,7 +27,7 @@ int func_ov002_0228c584(int player, unsigned int mask, int attack, int defense) 
         do {
             slot = list[i];
             value = 0;
-            func_ov002_0227b090(player, slot, &info);
+            Ov002_AiGetMonsterStats(player, slot, &info);
             if (attack && defense) {
                 value = info.attack > info.defense ? info.attack : info.defense;
             } else if (attack) {

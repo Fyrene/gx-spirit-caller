@@ -195,8 +195,8 @@ int Ov014_UpdateMenu(CharaMakeMenu *menu) {
 }
 
 /* Draws the lower screen: background, texts, the tiles of the dialog, and the sprites. */
-int func_ov014_021b2fb8(CharaMakeMenu *menu) {
-    BackgroundLoad load;
+int Ov014_InitLowerScreen(CharaMakeMenu *menu) {
+    GraphicsLoadRequest load;
     char *tiles;
     char *text;
 
@@ -208,7 +208,7 @@ int func_ov014_021b2fb8(CharaMakeMenu *menu) {
     load.paletteOffset = PALETTE_SIZE;
     load.map = 0;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     {
         u16 *map;
@@ -275,7 +275,7 @@ int func_ov014_021b2fb8(CharaMakeMenu *menu) {
     load.paletteOffset = 2 * PALETTE_SIZE;
     load.map = -1;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     GraphicsLoad_Init(&load);
     load.file = File_Load(gOv014_PathDialogUnite, 4, 0);
     load.layer = LAYER_DB_OBJ;
@@ -283,7 +283,7 @@ int func_ov014_021b2fb8(CharaMakeMenu *menu) {
     load.tileOffset = 0x3000;
     load.paletteOffset = PALETTE_SIZE;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     MIi_CpuCopyFast(gTextPalette, DB_BG_PALETTE(3), PALETTE_SIZE);
 
     GraphicsLoad_Init(&load);
@@ -293,7 +293,7 @@ int func_ov014_021b2fb8(CharaMakeMenu *menu) {
     load.useExtendedPalette = 0;
     load.paletteOffset = 0;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     GraphicsLoad_Init(&load);
     load.file = File_Load(gOv014_PathCursor02, 4, 0);
     load.layer = LAYER_DB_OBJ;
@@ -301,7 +301,7 @@ int func_ov014_021b2fb8(CharaMakeMenu *menu) {
     load.tileOffset = CURSOR_ARROW_TILE * 128;
     load.paletteOffset = -1;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     GraphicsLoad_Init(&load);
     load.file = File_Load(gOv014_PathCursor03, 4, 0);
     load.layer = LAYER_DB_OBJ;
@@ -309,7 +309,7 @@ int func_ov014_021b2fb8(CharaMakeMenu *menu) {
     load.tileOffset = CURSOR_OK_TILE * 128;
     load.paletteOffset = -1;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     {
         SpriteFiles files = {
@@ -317,7 +317,7 @@ int func_ov014_021b2fb8(CharaMakeMenu *menu) {
             gOv014_PathBottanNclr
         };
 
-        func_0201e7e0();
+        Sprite_DoNothing();
         SpriteSet_Load(&menu->sprites.animationBank, &menu->sprites.cellBank,
             &menu->sprites.sprite, BUTTONS_PICTURE_OFFSET, 0, ENGINE_SUB, &files, 1,
             EXTENDED_PALETTE_SIZE, menu->sprites.files);

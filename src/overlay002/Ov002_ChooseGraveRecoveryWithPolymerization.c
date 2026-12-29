@@ -11,6 +11,7 @@ int Ov002_ChooseGraveRecoveryWithPolymerization(Ov002Effect *effect, Ov002Effect
         if (Ov002_CanActivateRecoverFusionMaterial(effect, previous) == 0) {
             return 1;
         }
+        /* fall through */
     case 1:
         return Ov002_ChooseListTarget(effect, previous);
     case 2: {

@@ -1,4 +1,4 @@
 #pragma once
 #include "battle/ai.h"
-extern const PcAiEntry data_ov002_022c86b8[93], data_ov002_022c89a0[202];
-int func_ov002_0228bcd0(int side, const PcAiEntry *record, PcAiCard *other);
+extern const PcAiEntry gOv002_AiChainReplyRules[93], gOv002_AiEventReplyCards[202];
+int Ov002_AiTryReplyCard(int side, const PcAiEntry *record, PcAiCard *other);

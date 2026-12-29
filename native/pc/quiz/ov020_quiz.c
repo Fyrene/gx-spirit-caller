@@ -216,7 +216,7 @@ extern void Text_InitArea(TextState *text, int width, int height);  /* starts an
 extern void Text_SetLanguage(int language);        /* 0 for Japanese letters */
 extern void Text_GetEndPoint(TextState *text, int *x, int *y);         /* where the text ended */
 extern int Text_IsFinished(TextState *text);      /* did all of it fit? */
-extern int Text_GetWidth(char *string, int size);                   /* the width in pixels */
+extern int Text_GetWidth(const char *string, int size);                   /* the width in pixels */
 extern void Text_Measure(TextState *, char *, int, int, int);
 extern void Text_DrawWithDropShadow(TextState *text, char *string, char *dest, int x, int y, int size);
 extern void Text_DrawWithOutline(TextState *text, char *string, char *dest, int x, int y, int size);
@@ -232,14 +232,14 @@ extern int Sound_PlayMusic(int music, int b, int c, int d);   /* starts music */
 extern int Sound_FadeOut(u32 group, int frames);            /* fades a group of sounds out */
 
 extern void NNS_G2dInitOamManagerModule(void);                            /* empties both lists of sprites */
-extern int func_0207f138(SpriteManager *manager, u16 first, u16 count, int screen); /* sets up */
+extern int G2d_ReserveSpriteSlots(SpriteManager *manager, u16 first, u16 count, int screen); /* sets up */
 
 /* Screens and video memory */
 extern void Screen_Reset(void);                /* resets the video memory and the scrolling */
 extern void SpriteList_Create(int engines);
-extern int func_0208cc90(void);                 /* and no longer */
+extern int GX_DisableBankForLCDC(void);                 /* and no longer */
 
-extern int func_020a991c(void);                 /* rand */
+extern int rand(void);                 /* rand */
 extern void PlayerTitle_Unlock(int title);
 
 void Ov020_LoadSpriteGraphics(int set, int vram, int pictureOffset, int coloursOffset);
@@ -344,7 +344,7 @@ u32 Ov020_AddCellSprites(SpriteManager *manager, Sprite **out, PcCellParts cell,
 
 /* Loads the cursor, a layer in front of the others, and keeps a copy of its colours. */
 void Ov020_LoadCursorBg(void) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file = File_Load(gOv020_BgFiles[BACKGROUND_CURSOR], 4, 0);
 
     GraphicsLoad_Init(&load);
@@ -355,7 +355,7 @@ void Ov020_LoadCursorBg(void) {
     load.paletteOffset = CURSOR_PALETTE * 0x20;
     load.useExtendedPalette = 0;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
     MIi_CpuCopy16(BG_PALETTE(CURSOR_PALETTE), gOv020_Quiz.cursorColours, 0x20);
 }
 
@@ -393,7 +393,7 @@ void Ov020_UpdateCursor(int answer) {
 }
 
 void Ov020_LoadUpperBg(void) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file = File_Load(gOv020_BgFiles[BACKGROUND_UPPER], 4, 0);
 
     GraphicsLoad_Init(&load);
@@ -402,12 +402,12 @@ void Ov020_LoadUpperBg(void) {
     load.file = file;
     load.useExtendedPalette = 1;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
 }
 
 /* The picture for three or four answers has two layers: this one is in front of the texts. */
 void Ov020_LoadAnswerBg0(int answers) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file;
 
     if (answers == 3) {
@@ -421,12 +421,12 @@ void Ov020_LoadAnswerBg0(int answers) {
     load.file = file;
     load.useExtendedPalette = 1;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
 }
 
 /* And this one is behind everything. */
 void Ov020_LoadAnswerBg3(int answers) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file;
 
     if (answers == 3) {
@@ -442,7 +442,7 @@ void Ov020_LoadAnswerBg3(int answers) {
     load.tileOffset = 0;
     load.paletteOffset = 13 * 0x20;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
 }
 
 /* Draws "Question 1" and so on, or "Result" after the last round. */
@@ -512,10 +512,10 @@ void Ov020_DrawQuestion(int question) {
 
     tiles = Vram_GetBankBaseCD();
     size = (Ov020_ReadQuizText(question, PART_QUESTION, 0) + 4) & ~3;
-    Fill32(0, rawText = Task_PostLocked(size, 4, 0), size);
+    Fill32(0, rawText = Memory_AllocForGroup(size, 4, 0), size);
     Ov020_ReadQuizText(question, PART_QUESTION, rawText);
     size = (Ov020_ExpandNameCodes(0, (signed char *)rawText) + 4) & ~3;
-    text = Task_PostLocked(size, 4, 0);
+    text = Memory_AllocForGroup(size, 4, 0);
     Fill32(0, text, size);
     Ov020_ExpandNameCodes(text, (signed char *)rawText);
 
@@ -536,8 +536,8 @@ void Ov020_DrawQuestion(int question) {
     Text_SetColours(15, 1);
     gTextState.marginRight = gTextState.marginBottom = 0;
     Text_DrawWithDropShadow(&gTextState, text, tiles + QUESTION_TILE * 0x20, 1, 1, 14);
-    Task_InvokeLocked(text);
-    Task_InvokeLocked(rawText);
+    Memory_FreeBlock(text);
+    Memory_FreeBlock(rawText);
 }
 
 void Ov020_HideQuestion(void) {
@@ -603,11 +603,11 @@ void Ov020_DrawAnswer(int place, int question, int answer) {
     tiles = (char *)G2_GetBG1CharPtr() + 0x20;
     offset = place * ANSWER_SIZE;
     size = (Ov020_ReadQuizText(question, answer + PART_ANSWERS, 0) + 4) & ~3;
-    rawText = Task_PostLocked(size, 4, 0);
+    rawText = Memory_AllocForGroup(size, 4, 0);
     Fill32(0, rawText, size);
     Ov020_ReadQuizText(question, answer + PART_ANSWERS, rawText);
     size = (Ov020_ExpandNameCodes(0, (signed char *)rawText) + 4) & ~3;
-    text = Task_PostLocked(size, 4, 0);
+    text = Memory_AllocForGroup(size, 4, 0);
     Fill32(0, text, size);
     Ov020_ExpandNameCodes(text, (signed char *)rawText);
 
@@ -627,8 +627,8 @@ void Ov020_DrawAnswer(int place, int question, int answer) {
         textSize = 12;
     }
     Text_DrawWithOutline(&gTextState, text, tiles + offset, 1, y, textSize);
-    Task_InvokeLocked(text);
-    Task_InvokeLocked(rawText);
+    Memory_FreeBlock(text);
+    Memory_FreeBlock(rawText);
 }
 
 /* In the next four functions the first argument, the number of answers, is not used. */
@@ -749,8 +749,8 @@ void Ov020_LoadSpriteGraphics(int set, int vram, int pictureOffset, int coloursO
     const SpriteFiles *files = &pc_quiz_sets[set];
     pc_load_obj_image(files->ncgr, vram, pictureOffset);
     PcSpriteData palette = pc_sprite_colors(files->nclr);
-    func_02029c80(&obj, palette.data, coloursOffset, palette.bytes);
-    Task_InvokeLocked(palette.file);
+    Script_UploadSpritePalette(&obj, palette.data, coloursOffset, palette.bytes);
+    Memory_FreeBlock(palette.file);
 }
 
 /* The functions that begin with Add put sprites on the list of a screen and return how many. */
@@ -885,7 +885,7 @@ int Ov020_InitQuiz(void) {
     /* Clear the video memory, both lists of sprites and the palettes. */
     GX_SetBankForLCDC(VRAM_ALL_BANKS);
     MIi_CpuClearFast(0, ALL_VRAM, ALL_VRAM_SIZE);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
     NNS_G2dInitAnimCtrl(&gOv020_Quiz.unusedControl);
     MIi_CpuClearFast(ATTR0_HIDDEN, MAIN_OAM, 0x400);
     MIi_CpuClearFast(ATTR0_HIDDEN, SUB_OAM, 0x400);
@@ -929,8 +929,8 @@ int Ov020_InitQuiz(void) {
     REG_DISPCNT = (REG_DISPCNT & ~SPRITE_MAPPING_MASK) | SPRITE_MAPPING_1D_128K;
     REG_DB_DISPCNT = (REG_DB_DISPCNT & ~SPRITE_MAPPING_MASK) | SPRITE_MAPPING_1D_128K;
     NNS_G2dInitOamManagerModule();
-    func_0207f138(&gOv020_Quiz.screens[0].manager, 0, 128, 0);
-    func_0207f138(&gOv020_Quiz.screens[1].manager, 0, 128, 1);
+    G2d_ReserveSpriteSlots(&gOv020_Quiz.screens[0].manager, 0, 128, 0);
+    G2d_ReserveSpriteSlots(&gOv020_Quiz.screens[1].manager, 0, 128, 1);
     gOv020_Quiz.phase = PHASE_FADE_IN;
 
     /* With the right spirit some rounds have three answers instead of four. */
@@ -953,8 +953,8 @@ int Ov020_InitQuiz(void) {
         q->answerCounts[i] = 4;
     }
     for (i = 0; i < 100; i++) {
-        a = func_020a991c() % ROUNDS;
-        b = func_020a991c() % ROUNDS;
+        a = rand() % ROUNDS;
+        b = rand() % ROUNDS;
         swap = q->answerCounts[a];
         q->answerCounts[a] = q->answerCounts[b];
         q->answerCounts[b] = swap;
@@ -965,7 +965,7 @@ int Ov020_InitQuiz(void) {
         /* List the questions never seen, then if needed those never answered right, then if
          * needed the rest. Shuffle each group, take the first ten and shuffle those. */
         int counts[3] = {0, 0, 0};
-        list = Task_PostLocked(QUESTION_NUMBERS * 2, 4, 0);
+        list = Memory_AllocForGroup(QUESTION_NUMBERS * 2, 4, 0);
         cur = list;
         for (i = 1; i < QUESTION_NUMBERS; i++) {
             u32 mask = 1u << (i & 31);
@@ -1000,8 +1000,8 @@ int Ov020_InitQuiz(void) {
             if (counts[j] != 0) {
                 int t;
                 for (t = 0; t < QUESTION_NUMBERS * 2; t++) {
-                    u16 *first = cur + func_020a991c() % counts[j];
-                    u16 *second = cur + func_020a991c() % counts[j];
+                    u16 *first = cur + rand() % counts[j];
+                    u16 *second = cur + rand() % counts[j];
                     swap = *first;
                     *first = *second;
                     *second = swap;
@@ -1011,8 +1011,8 @@ int Ov020_InitQuiz(void) {
         }
         MIi_CpuCopy16(list, q->questions, sizeof(q->questions));
         for (i = 0; i < 100; i++) {
-            u16 from = func_020a991c() % ROUNDS;
-            u16 to = func_020a991c() % ROUNDS;
+            u16 from = rand() % ROUNDS;
+            u16 to = rand() % ROUNDS;
             swap = q->questions[from];
             q->questions[from] = q->questions[to];
             q->questions[to] = swap;
@@ -1024,7 +1024,7 @@ int Ov020_InitQuiz(void) {
     initial = *(const Order *)gOv020_WrongAnswerTexts;
     for (k = 0; k < ROUNDS; k++) {
         if (Ov020_ReadQuizText(q->questions[k], PART_SECOND_RIGHT_ANSWER, 0)) {
-            q->answers[k][0] = func_020a991c() & 1;
+            q->answers[k][0] = rand() & 1;
         } else {
             q->answers[k][0] = 0;
         }
@@ -1032,8 +1032,8 @@ int Ov020_InitQuiz(void) {
             int m;
             shuffled = initial;
             for (m = 0; m < 100; m++) {
-                u16 from = func_020a991c() & 3;
-                u16 to = func_020a991c() & 3;
+                u16 from = rand() & 3;
+                u16 to = rand() & 3;
                 swap = shuffled.texts[from];
                 shuffled.texts[from] = shuffled.texts[to];
                 shuffled.texts[to] = swap;
@@ -1047,7 +1047,7 @@ int Ov020_InitQuiz(void) {
             q->answers[k][3] = 4;
         }
     }
-    Task_InvokeLocked(list);
+    Memory_FreeBlock(list);
     return 1;
 }
 
@@ -1505,8 +1505,8 @@ int Ov020_RunQuizRounds(void) {
             if (q->answerCounts[q->round - 1] != 0) {
                 int round = q->round - 1;
                 for (i = 0; i < 100; i++) {
-                    int a = func_020a991c() % q->answerCounts[q->round - 1];
-                    int b = func_020a991c() % q->answerCounts[q->round - 1];
+                    int a = rand() % q->answerCounts[q->round - 1];
+                    int b = rand() % q->answerCounts[q->round - 1];
                     u16 swap = q->answers[round][a];
                     q->answers[round][a] = q->answers[round][b];
                     q->answers[round][b] = swap;
@@ -1621,7 +1621,7 @@ void pc_discard_quiz(void) {
         }
     }
     if (q->textIndex) {
-        Task_Invoke(q->textIndex);
+        Memory_Free(q->textIndex);
         q->textIndex = NULL;
     }
     GameText_Free();

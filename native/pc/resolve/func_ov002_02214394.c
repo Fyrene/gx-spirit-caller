@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02214394.c"
+#include "../../../src/overlay002/Ov002_ResolveAttachOrDestroyEquippedMonster.c"
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02214394)
+GX_RECORDS(Ov002_ResolveAttachOrDestroyEquippedMonster, 0)

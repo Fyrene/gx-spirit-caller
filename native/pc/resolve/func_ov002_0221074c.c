@@ -7,12 +7,12 @@ struct Obj1074c {
     u16 c : 1;
     u16 d : 1;
 };
-extern int func_ov002_02210264(struct Obj1074c *self);
+extern int Ov002_GetEffectDrawCount(struct Obj1074c *self);
 extern int Ov002_DrawCards(int a, int b);
 
-int func_ov002_0221074c(struct Obj1074c *self) {
+int Ov002_ResolveDrawCards(struct Obj1074c *self) {
     int side = self->a ^ self->c;
-    int result = func_ov002_02210264(self);
+    int result = Ov002_GetEffectDrawCount(self);
     if (self->id == 0x19c7 || self->id == 0x1a63) {
         side = 1 - self->a;
     }
@@ -25,4 +25,4 @@ int func_ov002_0221074c(struct Obj1074c *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0221074c)
+GX_TRIGGER(Ov002_ResolveDrawCards)

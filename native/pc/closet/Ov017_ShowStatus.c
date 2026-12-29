@@ -19,7 +19,7 @@ typedef struct {
  * there is a new title, opens a dialog instead. */
 void Ov017_ShowStatus(ClosetMenu *menu) {
     (void)menu;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     char buffer[0x20];
     u16 colours[16];
     int y, x;
@@ -57,7 +57,7 @@ void Ov017_ShowStatus(ClosetMenu *menu) {
     load.paletteOffset = 0;
     load.x = 2;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     G2x_SetBlendAlpha_(&REG_DB_BLDCNT, PLANE_BG2, PLANE_BG3, 15, 4);
 
     /* The labels. */

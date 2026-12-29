@@ -43,7 +43,7 @@ void camera_identity(int mode) {
 }
 
 /* 0208b300 reads all nine source words before the first store. */
-void func_0208b300(int *src,int *dst) {
+void Matrix_TransposeBasis(int *src,int *dst) {
     int m[9];
     memcpy(m,src,sizeof m);
     for (int i=0;i<9;i++) dst[i]=m[3*(i%3)+i/3];

@@ -18,15 +18,15 @@ struct RowSlot {
     unsigned int pad2 : 2;
 };
 
-extern char data_ov002_022cf16c[];
-extern u16 data_ov002_022cf1a4[];
+extern char gOv002_Duel[];
+extern u16 gOv002_Duel_SlotActive[];
 extern int Ov002_CanActivateEffect(void *p, void *q);
-extern int func_ov002_02210104(void *self, int param2);
+extern int Ov002_ResolveLifePointChanges(void *self, int param2);
 
-int func_ov002_0221eda8(struct Self0221eda8 *self, void *param2) {
+int Ov002_ResolveRecheckLifePointEffect(struct Self0221eda8 *self, void *param2) {
     int bit0 = self->b0 & 1;
     int idx5 = self->idx5;
-    struct RowSlot *slot = (struct RowSlot *)((char *)data_ov002_022cf16c + bit0 * 0x868 + 0x30 + idx5 * 20);
+    struct RowSlot *slot = (struct RowSlot *)((char *)gOv002_Duel + bit0 * 0x868 + 0x30 + idx5 * 20);
     int combined = slot->slotHi * 2 + slot->slotLo;
 
     if (self->f4_9bit != combined) {
@@ -34,7 +34,7 @@ int func_ov002_0221eda8(struct Self0221eda8 *self, void *param2) {
     }
 
     {
-        u16 v = *(u16 *)((char *)data_ov002_022cf1a4 + bit0 * 0x868 + idx5 * 20);
+        u16 v = *(u16 *)((char *)gOv002_Duel_SlotActive + bit0 * 0x868 + idx5 * 20);
         if (v == 0) {
             return 0;
         }
@@ -44,9 +44,9 @@ int func_ov002_0221eda8(struct Self0221eda8 *self, void *param2) {
         return 0;
     }
 
-    return func_ov002_02210104(self, param2 != 0);
+    return Ov002_ResolveLifePointChanges(self, param2 != 0);
 }
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_0221eda8, 0)
+GX_RECORDS(Ov002_ResolveRecheckLifePointEffect, 0)

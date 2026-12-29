@@ -2,11 +2,11 @@
 #include "game/ov002_duel.h"
 
 extern int Card_HasSameName(int id, int arg);
-extern int func_ov002_021ca3f0(int arg0, int arg1);
+extern int Ov002_IsSummonTypeAndAttributeAllowed(int arg0, int arg1);
 extern void Ov002_AddToCardList(int player, int area, int index);
-void func_ov002_0224a3d0(int player, int card, int index) {
+void Ov002_ListCardsForNamedHandSummon(int player, int card, int index) {
     int replacement;
-    int id = data_ov002_022cf16c.players[player & 1].hand[index].id;
+    int id = gOv002_Duel.players[player & 1].hand[index].id;
     switch (card) {
     case 0x1476: replacement = 0x1121; break;
     case 0x15d0: replacement = 0x15d1; break;
@@ -19,6 +19,6 @@ void func_ov002_0224a3d0(int player, int card, int index) {
     default: abort(); /* outside the EUR dispatch domain */
     }
     if (Card_HasSameName(id, replacement) == 0) return;
-    if (func_ov002_021ca3f0(player, replacement) == 0) return;
+    if (Ov002_IsSummonTypeAndAttributeAllowed(player, replacement) == 0) return;
     Ov002_AddToCardList(player, 11, index);
 }

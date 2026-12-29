@@ -1,10 +1,10 @@
-/* func_ov002_021f5058: C-39 bit-extract under a sign-check (gotcha 5 —
+/* Ov002_StartOptionalGraveReturnWithMark: C-39 bit-extract under a sign-check (gotcha 5 —
  * if-then, not early-return). Run pre(); if its result is negative,
  * call the bit-extract helper; return the pre() result.
  *
  *     push  {r3, r4, r5, lr}
  *     mov   r5, r0
- *     bl    func_ov002_021f4a84
+ *     bl    Ov002_StartOptionalActivation
  *     movs  r4, r0
  *     bpl   .L                   ; if (r >= 0) skip
  *     ldrh  r0, [r5, #0x2]
@@ -27,11 +27,11 @@ struct S021f5058 {
     u16 rest : 15;
 };
 
-extern int func_ov002_021f4a84(struct S021f5058 *self, void *);
+extern int Ov002_StartOptionalActivation(struct S021f5058 *self, void *);
 extern void Ov002_AddPlayerEffect(int a0, int a1, int a2, int a3);
 
-int func_ov002_021f5058(struct S021f5058 *self, void *arg1) {
-    int r = func_ov002_021f4a84(self, arg1);
+int Ov002_StartOptionalGraveReturnWithMark(struct S021f5058 *self, void *arg1) {
+    int r = Ov002_StartOptionalActivation(self, arg1);
     if (r < 0) {
         Ov002_AddPlayerEffect(self->bit0, self->f0, 1, 0);
     }
@@ -39,4 +39,4 @@ int func_ov002_021f5058(struct S021f5058 *self, void *arg1) {
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f5058, 0)
+GX_RECORDS(Ov002_StartOptionalGraveReturnWithMark, 0)

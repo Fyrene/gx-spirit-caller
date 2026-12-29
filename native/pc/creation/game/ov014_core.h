@@ -4,7 +4,7 @@
  * face and the hair with buttons to change them, and "OK"; the upper screen shows the character.
  * The name opens the keyboard again. After "Is this OK?" the name and the looks are saved.
  *
- * The files are in /CharaMake; the table of scenes in main (data_020c4204) calls the scene
+ * The files are in /CharaMake; the table of scenes in main (gSceneTable) calls the scene
  * "character creation". */
 #ifndef GAME_OV014_CORE_H_
 #define GAME_OV014_CORE_H_
@@ -153,7 +153,7 @@ extern int Ov014_InitMenu(CharaMakeMenu *menu);
 extern int Ov014_FinishMenu(CharaMakeMenu *menu);
 extern int Ov014_AddMenuSprites(CharaMakeMenu *menu);
 extern int Ov014_UpdateMenu(CharaMakeMenu *menu);
-extern int func_ov014_021b2fb8(CharaMakeMenu *menu);        /* draws the menu, loads its sprites */
+extern int Ov014_InitLowerScreen(CharaMakeMenu *menu);        /* draws the menu, loads its sprites */
 extern int Ov014_IsButtonTouched(CharaMakeMenu *menu, MenuButton *button);
 extern int Ov014_IsButtonReleased(CharaMakeMenu *menu, MenuButton *button);
 extern int Ov014_ReadMenuInput(CharaMakeMenu *menu);

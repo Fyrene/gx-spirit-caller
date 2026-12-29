@@ -24,7 +24,7 @@ int pc_quiz_paths(void) {
  * row uses cells directly even though its NANR is present. */
 SpriteFiles pc_quiz_sets[2];
 char gOv020_ResultNumberFormat[12];
-char *gOv020_BgFiles[6];
+const char *gOv020_BgFiles[6];
 static char graphics[14][32];
 
 static char *graphic(uint32_t address, int slot) {

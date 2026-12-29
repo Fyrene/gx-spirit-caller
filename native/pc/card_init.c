@@ -7,7 +7,7 @@ void CardText_Init(int background, int foreground)
 {
     gCardText.background = background;
     gCardText.foreground = foreground;
-    func_0202cc8c(0);
+    CardText_SetView(0);
     CardText_SetVisible(0);
     gCardText.id = -1;
     gCardText.more = 0;

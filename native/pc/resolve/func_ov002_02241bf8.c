@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02241bf8.c"
+#include "../../../src/overlay002/Ov002_ChooseThreeNamedGraveCopies.c"
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_02241bf8)
+GX_TRIGGER(Ov002_ChooseThreeNamedGraveCopies)

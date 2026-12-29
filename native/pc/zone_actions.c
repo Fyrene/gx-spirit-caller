@@ -5,26 +5,26 @@
 #include "game/ov002_selection.h"
 #include <stddef.h>
 
-extern int func_ov002_02258690(int card, int player, int slot);
-extern int func_ov002_022589c0(u16 card, int player, int slot);
-extern int func_ov002_02258d4c(u16 card, int player, int slot);
-extern int func_ov002_022591e4(int player, int area);
-extern int func_ov002_02259278(int player, int area);
-extern int func_ov002_0226eb5c(int player, int copy, int mode, int kind);
-extern int func_ov002_021fbf74(int player, int owner, int slot, ReactionCard *previous);
-extern int func_ov002_021fc0c8(int player, int index, ReactionCard *previous);
+extern int Ov002_GetHandActionMask(int card, int player, int slot);
+extern int Ov002_GetMonsterActionMask(u16 card, int player, int slot);
+extern int Ov002_GetSpellTrapActionMask(u16 card, int player, int slot);
+extern int Ov002_GetAreaViewMask(int player, int area);
+extern int Ov002_GetAreaEffectMask(int player, int area);
+extern int Ov002_GetNormalSummonOrSetMaskByMode(int player, int copy, int mode, int kind);
+extern int Ov002_CanActivateSlotAgainstEffect(int player, int owner, int slot, ReactionCard *previous);
+extern int Ov002_CanActivateHandAgainstEffect(int player, int index, ReactionCard *previous);
 
 static int pile_actions(int player, int area, int local, int deck_action)
 {
-    int result = func_ov002_022591e4(player, area);
-    result |= func_ov002_02259278(player, area);
+    int result = Ov002_GetAreaViewMask(player, area);
+    result |= Ov002_GetAreaEffectMask(player, area);
     if (player == local && area == 13) result |= deck_action;
     return result;
 }
 
 int pc_zone_actions(int player, int area, unsigned index, const ZoneContext *context)
 {
-    Ov002Duel *duel = &data_ov002_022cf16c;
+    Ov002Duel *duel = &gOv002_Duel;
     if (!duel->selectionActive) return 0;
     const Ov002Player *p = &duel->players[player & 1];
     int slot = (int)(area + index);
@@ -36,30 +36,30 @@ int pc_zone_actions(int player, int area, unsigned index, const ZoneContext *con
         if ((unsigned)area <= 10) {
             if (!p->slots[slot].card.id) return 0;
             int id = Ov002_GetSlotCardId(player, slot);
-            return area < 5 ? func_ov002_022589c0(id, player, slot)
-                            : func_ov002_02258d4c(id, player, slot);
+            return area < 5 ? Ov002_GetMonsterActionMask(id, player, slot)
+                            : Ov002_GetSpellTrapActionMask(id, player, slot);
         }
         if (area == 11 && index < p->handCount)
-            return func_ov002_02258690(p->hand[index].id, player, index);
+            return Ov002_GetHandActionMask(p->hand[index].id, player, index);
         return pile ? pile_actions(player, area, context->local, 0x400) : 0;
     case 4: case 5: {
         int chained = duel->selectionKind == 5;
         ReactionCard *previous = chained ? context->previous : NULL;
         if (area == 11) {
             if (index >= p->handCount || duel->selectionPlayer != player) return 0;
-            return func_ov002_021fc0c8(player, index, previous) ? 8 : 0;
+            return Ov002_CanActivateHandAgainstEffect(player, index, previous) ? 8 : 0;
         }
         if (pile) {
-            if (chained) return func_ov002_022591e4(player, area);
+            if (chained) return Ov002_GetAreaViewMask(player, area);
             return pile_actions(player, area, context->local, 0);
         }
-        return func_ov002_021fbf74(duel->selectionPlayer, player, slot, previous) ? 8 : 0;
+        return Ov002_CanActivateSlotAgainstEffect(duel->selectionPlayer, player, slot, previous) ? 8 : 0;
     }
     case 6:
         if (player == context->local && area == 11 && index < p->handCount) {
             const Ov002CardWord *card = &p->hand[index];
-            return func_ov002_0226eb5c(player, card->index * 2 + card->player,
-                                       1, data_ov002_022cd300.option);
+            return Ov002_GetNormalSummonOrSetMaskByMode(player, card->index * 2 + card->player,
+                                       1, gOv002_Selection.option);
         }
         break;
     case 7: case 9:

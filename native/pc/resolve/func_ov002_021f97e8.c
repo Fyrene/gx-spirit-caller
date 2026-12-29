@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f97e8.c"
+#include "../../../src/overlay002/Ov002_StartSendSelf.c"
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021f97e8)
+GX_TRIGGER(Ov002_StartSendSelf)

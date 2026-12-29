@@ -22,14 +22,14 @@ void Ov011_AddRadarSprites(int animation, int frame, int priority, int order, in
 }
 
 void Ov011_SetTarget(int x, int y) {
-    data_ov011_021d4000.work.targetX = x;
-    data_ov011_021d4000.work.targetY = y;
+    gOv011_MapScene.work.targetX = x;
+    gOv011_MapScene.work.targetY = y;
 }
 
 static inline void stopSearchSound(void) {
     MapWork *map = &gOv011_Map;
 
-    if (data_ov011_021d4000.work.searchSound) {
+    if (gOv011_MapScene.work.searchSound) {
         Sound_FadeOut(SOUND_SEARCH, 0);
         map->searchSound = 0;
     }
@@ -120,10 +120,10 @@ void Ov011_DrawRadar(void) {
     int matrix[4];
     int difference, speed;
     Point position = gOv011_Target;
-    u32 signal = data_ov011_021d4000.work.signal;
+    u32 signal = gOv011_MapScene.work.signal;
 
-    position.x -= data_ov011_021d4000.work.scroll.x;
-    position.y -= data_ov011_021d4000.work.scroll.y;
+    position.x -= gOv011_MapScene.work.scroll.x;
+    position.y -= gOv011_MapScene.work.scroll.y;
     Ov011_AddRadarSprites(signal, FRAME_RUNNING, 2, 26, &position.x, 0, 0);
     if (signal - SIGNAL_WEAK > SIGNAL_STRONG - SIGNAL_WEAK) {
         return;

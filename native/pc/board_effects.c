@@ -8,26 +8,26 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern char data_ov002_022d1410[], data_ov002_022cd000[], data_ov002_022cd07c[];
+extern char gOv002_BoardView[], gOv002_SmallCardPictureNameFormat[], gOv002_CardMoveSecondPicturePath[];
 extern void *Script_Open(unsigned *);
 extern void ScriptObject_SetValue(void *, int, int);
-extern void *func_ov002_022a6324(char *, int, int, int);
-extern int func_ov002_022b867c(char *, int, int, int, void *);
+extern void *Ov002_FetchBoardCardEntry(char *, int, int, int);
+extern int Ov002_GetDuelEffectPosition(char *, int, int, int, void *);
 
 _Static_assert(sizeof(PcBoardEffects)==264 && offsetof(BoardMessage,cooldown)==0xcc8+8,
                "native effects and cooldown");
-void func_ov002_022bdb18(PcBoardEffects *owner)
+void Ov002_InitSpriteEffects(PcBoardEffects *owner)
 {
     *owner = (PcBoardEffects){0};
 }
-void func_ov002_022bdd44(void *opaque)
+void Ov002_ClearSpriteEffectSlot(void *opaque)
 {
     *(BoardEffect *)opaque = (BoardEffect){0};
 }
-void *func_ov002_022bdb88(BoardEffect *slots, int id, unsigned flags, int *from, int *to)
+void *Ov002_StartSpriteEffect(BoardEffect *slots, int id, unsigned flags, int *from, int *to)
 {
     if ((unsigned)id >= 78) abort();
-    const PcEffectDefinition *def = &data_ov002_022cd090[id];
+    const PcEffectDefinition *def = &gOv002_SpriteEffectDefinitions[id];
     unsigned i = 0;
     while (i < 16 && slots[i].script) ++i;
     if (i == 16) return NULL;
@@ -39,7 +39,7 @@ void *func_ov002_022bdb88(BoardEffect *slots, int id, unsigned flags, int *from,
     }
     slot->id = id;
     if (!Script_Start(slot->script)) abort();
-    Script_SetCloseCallback(slot->script,func_ov002_022bdd44,slot);
+    Script_SetCloseCallback(slot->script,Ov002_ClearSpriteEffectSlot,slot);
     for (int j=0; j<def->count; ++j) {
         void *object = Script_FindObject(slot->script,3,j);
         if (!object) abort();
@@ -57,22 +57,22 @@ static unsigned move_flags(BoardCard card)
 {
     return (card.rest >> 1) | ((card.rest & 1) << 1) | ((card.slot == 11) << 2);
 }
-int func_ov002_022bbcb4(char *owner)
+int Ov002_UpdateCardMoveEffect(char *owner)
 {
     BoardMessage *msg = (BoardMessage *)owner;
     if (!msg->step) {
         BoardCard dst = msg->destination;
         unsigned flags = move_flags(msg->source) | (move_flags(dst) << 4);
         if (msg->source.slot == 11) msg->from[1] += 29;
-        func_ov002_022b867c(owner,dst.side,dst.slot,dst.index,msg->to);
+        Ov002_GetDuelEffectPosition(owner,dst.side,dst.slot,dst.index,msg->to);
         msg->to[1] += dst.slot == 11 ? 29 : 2;
-        func_ov002_022bdb88(data_ov002_022d28fc.slots,0x49,flags,msg->from,msg->to);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots,0x49,flags,msg->from,msg->to);
         BoardPath *primary = &msg->paths[BOARD_PRIMARY];
         BoardPath *secondary = &msg->paths[BOARD_SECONDARY];
         if ((unsigned)snprintf(primary->name,sizeof primary->name,
-                              data_ov002_022cd000,msg->card_id) >= sizeof primary->name ||
+                              gOv002_SmallCardPictureNameFormat,msg->card_id) >= sizeof primary->name ||
             (unsigned)snprintf(secondary->name,sizeof secondary->name,
-                              "%s",data_ov002_022cd07c) >= sizeof secondary->name) abort();
+                              "%s",gOv002_CardMoveSecondPicturePath) >= sizeof secondary->name) abort();
         msg->step = 1;
         msg->timer = 0;
     }
@@ -91,11 +91,11 @@ int pc_place_message(BoardMessage *msg, BoardSound sound)
     switch (msg->step) {
     case 0: {
         BoardCard card = msg->selected;
-        const char *entry = func_ov002_022a6324(data_ov002_022d1410,card.side,card.slot,card.index);
+        const char *entry = Ov002_FetchBoardCardEntry(gOv002_BoardView,card.side,card.slot,card.index);
         uint16_t flags;
         if (!entry) abort();
         memcpy(&flags,entry + 10,sizeof flags);
-        func_ov002_022bdb88(data_ov002_022d28fc.slots,0x1c,flags >> 15,msg->position,NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots,0x1c,flags >> 15,msg->position,NULL);
         sound(0x92,-1,0,1);
         msg->step = 1;
         msg->timer = 0;
@@ -103,7 +103,7 @@ int pc_place_message(BoardMessage *msg, BoardSound sound)
     }
     case 1:
         for (unsigned i=0; i<16; ++i)
-            if (data_ov002_022d28fc.slots[i].script && data_ov002_022d28fc.slots[i].id == 0x1c)
+            if (gOv002_SpriteEffects.slots[i].script && gOv002_SpriteEffects.slots[i].id == 0x1c)
                 goto waiting;
         msg->step = 2;
         msg->timer = 0;
@@ -120,7 +120,7 @@ waiting:
 
 /* 022bb074 shares the native effect pool with movement and placement. */
 extern int Card_GetFrame(int);
-extern char data_ov002_022ccfd8[], data_ov002_022ccfec[];
+extern char gOv002_CardPictureNameFormat[], gOv002_SharedCardEffectPath[];
 static unsigned activation_kind(int frame)
 {
     switch (frame) {
@@ -139,15 +139,15 @@ int pc_activation_message(BoardMessage *msg, BoardSound sound)
     case 0: {
         unsigned flags = activation_kind(Card_GetFrame(msg->card_id));
         if (msg->selected.slot == 14) flags |= 0x100;
-        func_ov002_022bdb88(data_ov002_022d28fc.slots,effect,flags,msg->position,NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots,effect,flags,msg->position,NULL);
         BoardPath *activation = &msg->paths[BOARD_ACTIVATION];
         BoardPath *frame = &msg->paths[BOARD_FRAME];
         if ((unsigned)snprintf(activation->name,sizeof activation->name,
-                              data_ov002_022ccfd8,msg->card_id) >= sizeof activation->name ||
+                              gOv002_CardPictureNameFormat,msg->card_id) >= sizeof activation->name ||
             (unsigned)snprintf(frame->name,sizeof frame->name,
-                              "%s",data_ov002_022ccfec) >= sizeof frame->name) abort();
+                              "%s",gOv002_SharedCardEffectPath) >= sizeof frame->name) abort();
         if (on_board) sound(0x41,-1,0,1);
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         msg->off_board = !on_board;
         msg->step = 1;
         msg->timer = 0;
@@ -156,13 +156,13 @@ int pc_activation_message(BoardMessage *msg, BoardSound sound)
     case 1:
         if (!on_board && msg->timer == 0x2d) sound(0x41,-1,0,1);
         for (unsigned i=0; i<16; ++i)
-            if (data_ov002_022d28fc.slots[i].script && data_ov002_022d28fc.slots[i].id == effect)
+            if (gOv002_SpriteEffects.slots[i].script && gOv002_SpriteEffects.slots[i].id == effect)
                 goto waiting;
         msg->step = 2;
         msg->timer = 0;
         break;
     case 2:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         msg->off_board = 0;
         msg->cooldown = 12;
         msg->mode = 0;

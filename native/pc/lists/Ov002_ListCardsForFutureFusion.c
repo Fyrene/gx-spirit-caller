@@ -1,11 +1,11 @@
 struct Slot { unsigned int id : 13; };
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 struct CountRow { unsigned int count; char padding[0x864]; };
-extern struct CountRow data_ov002_022cf17c[];
-extern struct CountRow data_ov002_022cf184[];
-extern int func_ov002_021ca3f0(int arg0, int arg1);
-extern int func_ov002_0223cfec(int player, int id);
-extern int func_ov002_0223cf18(int player, int kind, int idx);
+extern struct CountRow gOv002_Duel_DeckCount[];
+extern struct CountRow gOv002_Duel_ExtraCount[];
+extern int Ov002_IsSummonTypeAndAttributeAllowed(int arg0, int arg1);
+extern int Ov002_CanFuseFromDeck(int player, int id);
+extern int Ov002_GetDeckFusionMaterialAction(int player, int kind, int idx);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 void Ov002_ListCardsForFutureFusion(int playerArg, int unused, int modeArg) {
     (void)unused;
@@ -18,16 +18,16 @@ void Ov002_ListCardsForFutureFusion(int playerArg, int unused, int modeArg) {
         unsigned int count;
         side = player & 1;
         offset = side * 0x868;
-        count = data_ov002_022cf184[side].count;
+        count = gOv002_Duel_ExtraCount[side].count;
         i = 0;
         if (count > i) {
             struct Slot *slot;
-            char *base = offset + data_ov002_022cf16c;
+            char *base = offset + gOv002_Duel;
             slot = (struct Slot *)(base + 0x3a0);
             do {
                 int id = slot->id;
-                if (func_ov002_021ca3f0(player, id) != 0) {
-                    if (func_ov002_0223cfec(player, id) != 0)
+                if (Ov002_IsSummonTypeAndAttributeAllowed(player, id) != 0) {
+                    if (Ov002_CanFuseFromDeck(player, id) != 0)
                         Ov002_AddToCardList(player, 12, i);
                 }
                 i++;
@@ -38,12 +38,12 @@ void Ov002_ListCardsForFutureFusion(int playerArg, int unused, int modeArg) {
         unsigned int count;
         side = player & 1;
         offset = side * 0x868;
-        count = data_ov002_022cf17c[side].count;
+        count = gOv002_Duel_DeckCount[side].count;
         i = 0;
         if (count > i) {
-            char *base = offset + data_ov002_022cf16c;
+            char *base = offset + gOv002_Duel;
             do {
-                if (func_ov002_0223cf18(player, 13, i) != 0)
+                if (Ov002_GetDeckFusionMaterialAction(player, 13, i) != 0)
                     Ov002_AddToCardList(player, 13, i);
                 i++;
             } while (i < *(unsigned int *)(base + 0x10));

@@ -8,40 +8,40 @@ struct S {
     char pad1[0x104];
     int key, f6a0, count, f6a8, used, flag;
 };
-extern struct S data_ov002_022ce288;
+extern struct S gOv002_Chain;
 extern int Card_GetFrame(int unused0);
-extern int func_02030b84(int a0);
-extern int func_02031684(int x);
+extern int Card_AllowsFusionSummon(int a0);
+extern int Card_AllowsFusionSubstitute(int x);
 extern int Ov002_IsCardProhibited(int a, int b);
-extern int func_ov002_0223b468(int key);
-extern void func_ov002_0223b584(void);
-extern void *func_ov002_0223ba60(int a);
+extern int Ov002_GetFusionMaterialCount(int key);
+extern void Ov002_LoadFusionRequirements(void);
+extern void *Ov002_FindHandOrFieldFusionMaterial(int a);
 extern int Ov002_FindInHand(u32 a, u32 b);
-extern int func_ov002_0223b5cc(int arg0, int arg1);
+extern int Ov002_MatchFusionMaterialCard(int arg0, int arg1);
 extern int Ov002_FindCard(int a);
-extern int func_ov002_0223b6ec(int arg0, int arg1, int arg2);
-int func_ov002_0223bb28(int arg0, int arg1)
+extern int Ov002_MatchFusionMaterialSlot(int arg0, int arg1, int arg2);
+int Ov002_CanFuseFromHandOrField(int arg0, int arg1)
 {
     int i;
     Entry *p;
     int result;
     if (Card_GetFrame(arg1) != 3) return 0;
     if (Ov002_IsCardProhibited(arg1, -1) != 0) return 0;
-    if (func_02030b84(arg1) == 0) return 0;
-    data_ov002_022ce288.key = arg1;
-    data_ov002_022ce288.count = func_ov002_0223b468(arg1);
-    data_ov002_022ce288.used = 0;
-    data_ov002_022ce288.flag = func_02031684(arg1) == 0;
-    func_ov002_0223b584();
-    for (i = 0; i < data_ov002_022ce288.count; i++) {
-        p = func_ov002_0223ba60(arg0);
+    if (Card_AllowsFusionSummon(arg1) == 0) return 0;
+    gOv002_Chain.key = arg1;
+    gOv002_Chain.count = Ov002_GetFusionMaterialCount(arg1);
+    gOv002_Chain.used = 0;
+    gOv002_Chain.flag = Card_AllowsFusionSubstitute(arg1) == 0;
+    Ov002_LoadFusionRequirements();
+    for (i = 0; i < gOv002_Chain.count; i++) {
+        p = Ov002_FindHandOrFieldFusionMaterial(arg0);
         if (p == 0) return 0;
-        data_ov002_022ce288.entries[(u32)(data_ov002_022ce288.head + data_ov002_022ce288.used++) % 128] = ((p->word << 2) >> 24) * 2 + ((p->word << 18) >> 31);
+        gOv002_Chain.entries[(u32)(gOv002_Chain.head + gOv002_Chain.used++) % 128] = ((p->word << 2) >> 24) * 2 + ((p->word << 18) >> 31);
         if (Ov002_FindInHand(arg0, ((p->word << 2) >> 24) * 2 + ((p->word << 18) >> 31)) >= 0) {
-            func_ov002_0223b5cc(p->bits.id, 1);
+            Ov002_MatchFusionMaterialCard(p->bits.id, 1);
         } else {
             result = Ov002_FindCard(((p->word << 2) >> 24) * 2 + ((p->word << 18) >> 31));
-            func_ov002_0223b6ec(result & 255, ((u16)result >> 8) & 255, 1);
+            Ov002_MatchFusionMaterialSlot(result & 255, ((u16)result >> 8) & 255, 1);
         }
     }
     return 1;

@@ -29,7 +29,7 @@ void G3_LoadMtx43(const void *p) {
     if(!observing) abort();
     for(int i=0;i<4;i++) memcpy(matrix+4*i,(const char *)p+12*i,12);
 }
-void func_0208ea74(const void *p) {
+void G3d_LoadTextureMatrix(const void *p) {
     if(!observing) abort();
     const unsigned *v=p;
     for(unsigned i=0;i<16;i++) matrix[i]=i<12?v[i]<<4:v[i];

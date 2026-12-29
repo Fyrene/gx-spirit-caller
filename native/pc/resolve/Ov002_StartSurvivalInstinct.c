@@ -13,33 +13,33 @@ typedef struct {
     int state;
 } D022ce288;
 
-extern D022ce288 data_ov002_022ce288;
+extern D022ce288 gOv002_Chain;
 
-extern void func_ov002_021ae400(int, int);
+extern void Ov002_ShowPrompt(int, int);
 extern void Ov002_OpenCardList(int, int, int, int);
-extern u32 *func_ov002_021b004c(int);
+extern u32 *Ov002_GetListCardByOrder(int);
 extern void Ov002_QueueRemoveFromPlayByGraveCopy(int, void *, int);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 
 int Ov002_StartSurvivalInstinct(S021fbd90 *p) {
     int i;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0:
-        func_ov002_021ae400(p->bit0, 0x56);
-        data_ov002_022ce288.state++;
+        Ov002_ShowPrompt(p->bit0, 0x56);
+        gOv002_Chain.state++;
         return 0;
     case 1:
         Ov002_OpenCardList(p->bit0, 0x47, *(unsigned short *)p, 0);
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     case 2:
-        func_ov002_021e2b3c();
-        for (i = 0; i < data_ov002_022cf16c.dialogResult; i++) {
-            Ov002_QueueRemoveFromPlayByGraveCopy(p->bit0, func_ov002_021b004c(i + 1), 0);
+        Ov002_BeginEventGroup();
+        for (i = 0; i < gOv002_Duel.dialogResult; i++) {
+            Ov002_QueueRemoveFromPlayByGraveCopy(p->bit0, Ov002_GetListCardByOrder(i + 1), 0);
         }
-        func_ov002_021e2c5c();
-        p->field8 = data_ov002_022cf16c.dialogResult;
+        Ov002_EndEventGroup();
+        p->field8 = gOv002_Duel.dialogResult;
         return 1;
     }
     return 1;

@@ -8,12 +8,12 @@ typedef struct {
     u16 side : 1, zone : 5, tag : 6, mode : 2, flip : 1, rest : 1;
     u16 unused : 6, key : 9, spare : 1;
 } Card;
-int func_ov002_021fca38(Card *);
-int func_ov002_021c2850(int player, int zone, int index) {
+int Ov002_IsActivationProhibited(Card *);
+int Ov002_CheckSlotActivationProhibition(int player, int zone, int index) {
     if (zone <= 4)
         return 0;
     const Ov002CardWord *word = Ov002_GetCardWord(player, zone, index);
     Card candidate = {
         .side = player, .zone = zone, .id = word->id, .key = word->player + 2 * word->index};
-    return func_ov002_021fca38(&candidate);
+    return Ov002_IsActivationProhibited(&candidate);
 }

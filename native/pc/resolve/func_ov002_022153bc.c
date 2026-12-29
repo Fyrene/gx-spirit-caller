@@ -2,13 +2,13 @@
 
 struct Obj { u16 id; u16 side:1, rest:15; u16 pad4; u16 pad6; u16 flags; };
 struct State { char pad[0x5a8]; int state; int saved; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
 extern int Ov002_SlotHasEffectValue(int arg0, int arg1, int arg2, int arg3);
 extern int Ov002_DrawCards(int a, int b);
-extern void func_ov002_0226ad5c(int arg0, int arg1, int arg2, int arg3);
+extern void Ov002_RequestDiscard(int arg0, int arg1, int arg2, int arg3);
 #include "adapter.h"
-int func_ov002_022153bc(struct Obj *p) {
+int Ov002_ResolveDrawThenDiscard(struct Obj *p) {
     int side;
     int mode=0;
     switch(p->id) {
@@ -17,20 +17,20 @@ int func_ov002_022153bc(struct Obj *p) {
     case 0x19b7: mode=2; side=p->side; break;
     default: pc_bad_effect_id(__func__, p->id);
     }
-    switch(data_ov002_022ce288.state) {
+    switch(gOv002_Chain.state) {
     case 0x80:
-        data_ov002_022ce288.saved=data_ov002_022cf16c.players[side & 1].handCount;
+        gOv002_Chain.saved=gOv002_Duel.players[side & 1].handCount;
         Ov002_DrawCards(side, mode);
         return 0x7f;
     case 0x7f: {
-        u32 count=data_ov002_022cf16c.players[side & 1].handCount;
+        u32 count=gOv002_Duel.players[side & 1].handCount;
         u32 i;
         int hits=0;
         i=0;
-        int delta=count-data_ov002_022ce288.saved;
+        int delta=count-gOv002_Chain.saved;
         if(i<count) {
             Ov002CardWord *node;
-            Ov002Player *player = &data_ov002_022cf16c.players[side & 1];
+            Ov002Player *player = &gOv002_Duel.players[side & 1];
             node=player->hand;
             do {
                 if(Ov002_SlotHasEffectValue(side,11,0x12a1,node->index*2+node->player)!=0) hits++;
@@ -39,7 +39,7 @@ int func_ov002_022153bc(struct Obj *p) {
         }
         int amount=delta-1;
         if(hits>1) amount-=hits-1;
-        if(amount>0) func_ov002_0226ad5c(side,amount,0,0);
+        if(amount>0) Ov002_RequestDiscard(side,amount,0,0);
         return 0x7e;
     }
     }
@@ -48,4 +48,4 @@ int func_ov002_022153bc(struct Obj *p) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022153bc)
+GX_TRIGGER(Ov002_ResolveDrawThenDiscard)

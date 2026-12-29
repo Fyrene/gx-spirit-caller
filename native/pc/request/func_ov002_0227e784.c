@@ -1,13 +1,13 @@
 #include "../card_list.h"
-extern Ov002CardWord data_ov002_022cdc88[];
+extern Ov002CardWord gOv002_CardListCards[];
 
-extern int func_ov002_0227e76c(int index);
+extern int Ov002_AiIsListCardSelected(int index);
 
-int func_ov002_0227e784(int target) {
+int Ov002_AiFindUnselectedCardById(int target) {
     int index;
-    for (index = 0; index < data_ov002_022cdc78.count; index++) {
-        if (func_ov002_0227e76c(index) == 0) {
-            if (target == (int)data_ov002_022cdc88[index].id)
+    for (index = 0; index < gOv002_CardList.count; index++) {
+        if (Ov002_AiIsListCardSelected(index) == 0) {
+            if (target == (int)gOv002_CardListCards[index].id)
                 return index;
         }
     }

@@ -7,7 +7,7 @@
  * menus, the scripts and the fades.
  *
  * Here the main engine has the lower screen. The files are in /MyRoom; the table of scenes in main
- * (data_020c4204) calls the scene "ROOM". The code can also show a map (VIEW_MAP, files in /map),
+ * (gSceneTable) calls the scene "ROOM". The code can also show a map (VIEW_MAP, files in /map),
  * but nothing sets that view. */
 #ifndef GAME_OV012_CORE_H_
 #define GAME_OV012_CORE_H_

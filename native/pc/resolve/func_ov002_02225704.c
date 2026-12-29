@@ -1,4 +1,4 @@
-/* func_ov002_02225704: if self's kind==0x16, pick a cd42c row by
+/* Ov002_ResolveDestroyBattlePartner: if self's kind==0x16, pick a cd42c row by
  * whether self's low-9-bit id at +0x14 matches cd3f4.f_38, resolve via
  * Ov002_FindCard, split into bytes, gate byte1<=4, then dispatch
  * Ov002_DestroySlot(self, byte0, byte1). */
@@ -15,11 +15,11 @@ struct Ov002F14Id {
 };
 
 extern char gOv002_Battle[];
-extern char data_ov002_022cd42c[];
+extern char gOv002_BattleSides_CardCopy[];
 extern int Ov002_FindCard(int a);
 extern int Ov002_DestroySlot(void *arg0, int arg1, int arg2);
 
-int func_ov002_02225704(struct Ov002SelfBitKind *self) {
+int Ov002_ResolveDestroyBattlePartner(struct Ov002SelfBitKind *self) {
     int result;
     int byte0;
     unsigned int byte1;
@@ -38,7 +38,7 @@ int func_ov002_02225704(struct Ov002SelfBitKind *self) {
             match = 0;
         }
         row = match * 0x38;
-        rec = *(int *)((char *)data_ov002_022cd42c + row);
+        rec = *(int *)((char *)gOv002_BattleSides_CardCopy + row);
         result = Ov002_FindCard(rec);
     }
     byte0 = result;
@@ -56,4 +56,4 @@ fail:
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02225704)
+GX_TRIGGER(Ov002_ResolveDestroyBattlePartner)

@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02201d80.c"
+#include "../../../src/overlay002/Ov002_CanActivateOnTakingDamage.c"
 
 #include "checks.h"
 
-int check_func_ov002_02201d80(void *card, void *context)
+int check_Ov002_CanActivateOnTakingDamage(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02201d80(card);
+    return Ov002_CanActivateOnTakingDamage(card);
 }

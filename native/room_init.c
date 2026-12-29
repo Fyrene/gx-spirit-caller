@@ -24,8 +24,8 @@ static ScriptHead read_script_head(void) {
 #define SysWork_GetStoryEvent() (&(ScriptHead){read_script_head().script})
 #define Ov000_StartScript func_ov000_021b12a4
 extern void *native_random_state(void);
-typedef __typeof__(data_02102c64) NativeRandom;
-#define data_02102c64 (*(NativeRandom *)native_random_state())
+typedef __typeof__(gRandom) NativeRandom;
+#define gRandom (*(NativeRandom *)native_random_state())
 _Static_assert(sizeof(MenuLayout)==40,"EUR choice layouts");
 #include "build/room-abi/ov012_room.c"
 /* The shared menu uses a 20-byte DS button with a callback index.
@@ -33,9 +33,9 @@ _Static_assert(sizeof(MenuLayout)==40,"EUR choice layouts");
  * pointer over the label or the next control. */
 extern CellAnimation *choice_buttons[8];
 #define ButtonAnimation StoryButtonAnimation
-#define data_ov000_021c760c choice_buttons
+#define gOv000_WindowButtons choice_buttons
 #include "build/room-abi/back.inc"
-#undef data_ov000_021c760c
+#undef gOv000_WindowButtons
 #include "../src/overlay000/Ov000_DrawBackButton.c"
 #undef ButtonAnimation
 void update_menu_back(void *record) {
@@ -63,7 +63,7 @@ int check_room_init(void) {
     if (!Ov012_InitRoom()) return 0;
     Room *r=&gOv012_Room;
     if (r->shownObject!=255 || r->scrollX || r->scrollY || !r->allocator.functions ||
-        r->allocator.heap!=data_02104f1c.heap || r->allocator.alignment!=4) return 0;
+        r->allocator.heap!=gMemoryState.heap || r->allocator.alignment!=4) return 0;
     if (REG_VIEWPORT!=0xbfff0000 || REG_SWAP_BUFFERS!=2 || (REG_POWCNT1&LCD_SWAP)) return 0;
     if ((REG_DISP3DCNT&0x301e)!=0x18) return 0;
     /* ShowPlanes writes the scene cache. UpdateScreens commits it to the host. */

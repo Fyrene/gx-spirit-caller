@@ -1,4 +1,4 @@
-/* func_ov002_02216424: two backward loops over self->f_6's high byte (a
+/* Ov002_ResolveRemoveGraveTargets: two backward loops over self->f_6's high byte (a
  * count), scanning card slots via Ov002_GetTargetCopy/Ov002_FindCard
  * for kind==0xe entries. Loop 1 validates (Ov002_CanRemoveFromGrave, early
  * return 0 on failure). Loop 2 dispatches Ov002_QueueRemoveFromPlayByGraveCopy per match,
@@ -22,11 +22,11 @@ extern int Ov002_FindCard(unsigned int);
 extern void *Ov002_GetCardWord(int, int, int);
 extern int Ov002_CanRemoveFromGrave(int arg0, int arg1);
 extern void Ov002_QueueRemoveFromPlayByGraveCopy(int arg0, void *arg1, int arg2);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_GetTargetCopy(struct Node *self, int idx);
 
-int func_ov002_02216424(struct Node *self) {
+int Ov002_ResolveRemoveGraveTargets(struct Node *self) {
     int n, i;
 
     n = ((u32)self->f_6 << 16) >> 24;
@@ -41,7 +41,7 @@ int func_ov002_02216424(struct Node *self) {
             }
         }
 
-        func_ov002_021e2b3c();
+        Ov002_BeginEventGroup();
         n = ((u32)self->f_6 << 16) >> 24;
         for (i = n - 1; i >= 0; i--) {
             int v, b1, b0;
@@ -57,11 +57,11 @@ int func_ov002_02216424(struct Node *self) {
                 Ov002_QueueRemoveFromPlayByGraveCopy(bit13, key, self->bit0 != bit13);
             }
         }
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
     }
     return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02216424)
+GX_TRIGGER(Ov002_ResolveRemoveGraveTargets)

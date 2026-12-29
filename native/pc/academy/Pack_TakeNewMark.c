@@ -6,8 +6,8 @@ int Pack_TakeNewMark(int n) {
     if (n > 0) {
         e = &gSave.packs[n - 1];
         Pack_UpdateState(n);
-        if (e->unk19 == 1) {
-            e->unk19 = 0;
+        if (e->newMark == 1) {
+            e->newMark = 0;
             return 1;
         }
     }

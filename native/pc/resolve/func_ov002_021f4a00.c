@@ -1,4 +1,4 @@
-/* func_ov002_021f4a00: tag6-check + bit-0 + helper.
+/* Ov002_StartDiscardCost: tag6-check + bit-0 + helper.
  *
  * Orig shape (76 bytes):
  *
@@ -9,7 +9,7 @@
  *     lsr   r1, r1, #0x1a              ; tag6 (bits 6-11)
  *     cmp   r1, #0x23
  *     beq   .L_end
- *     bl    func_ov002_021f3ba0        ; pre-check
+ *     bl    Ov002_GetDiscardCostCount        ; pre-check
  *     mov   r1, r0
  *     cmp   r1, #0
  *     ble   .L_end
@@ -18,7 +18,7 @@
  *     mov   r3, r2
  *     lsl   r0, r0, #0x1f
  *     lsr   r0, r0, #0x1f              ; bit0
- *     bl    func_ov002_0226ae30
+ *     bl    Ov002_RequestDiscardAsCost
  *   .L_end:
  *     mov   r0, #1
  *     pop   {r4, pc}
@@ -39,23 +39,23 @@ struct Func021f4a00Self {
     struct Func021f4a00F2 f2;
 };
 
-extern int func_ov002_021f3ba0(struct Func021f4a00Self *self);
-extern void func_ov002_0226ae30(
+extern int Ov002_GetDiscardCostCount(struct Func021f4a00Self *self);
+extern void Ov002_RequestDiscardAsCost(
     unsigned int bit0,
     unsigned int z1,
     unsigned int z2,
     unsigned int z3);
 
-int func_ov002_021f4a00(struct Func021f4a00Self *self, int unused1) {
+int Ov002_StartDiscardCost(struct Func021f4a00Self *self, int unused1) {
     (void)unused1;
     if (self->f2.tag6 != 0x23) {
-        int n = func_ov002_021f3ba0(self);
+        int n = Ov002_GetDiscardCostCount(self);
         if (n > 0) {
-            func_ov002_0226ae30(self->f2.bit0, n, 0, 0);
+            Ov002_RequestDiscardAsCost(self->f2.bit0, n, 0, 0);
         }
     }
     return 1;
 }
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f4a00)
+GX_CONTEXT_FLAG(Ov002_StartDiscardCost)

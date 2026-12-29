@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_021efefc.c"
+#include "../../../src/overlay002/Ov002_FitsSlotAffectedToken.c"
 
 #include "fits.h"
 
 int fit_func_ov002_021efefc(void *card, int side, int slot)
 {
-    return func_ov002_021efefc(card, side, slot);
+    return Ov002_FitsSlotAffectedToken(card, side, slot);
 }

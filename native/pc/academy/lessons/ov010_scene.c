@@ -29,7 +29,7 @@ int Ov010_StartScene(int mode) {
     Screen_Reset();
     GX_SetBankForLCDC(VRAM_ALL_BANKS);
     MIi_CpuClearFast(0, ALL_VRAM, ALL_VRAM_SIZE);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
     REG_POWCNT1 |= LCD_SWAP;
     MIi_CpuClearFast(ATTR0_HIDDEN, MAIN_OAM, OAM_SIZE);
     MIi_CpuClearFast(0, BG_PALETTE(0), PALETTES_SIZE);
@@ -61,7 +61,7 @@ int Ov010_StartScene(int mode) {
     REG_DISPCNT &= ~BITMAP_MAPPING_MASK;
     SpriteList_Create(ENGINE_MAIN);
     NNS_G2dInitOamManagerModule();
-    func_0207f138(&gOv010_Scene.sprites, 0, 128, 0);
+    G2d_ReserveSpriteSlots(&gOv010_Scene.sprites, 0, 128, 0);
     Text_LoadHalfWidthFonts(15);
     pc_bind_card_tables(&gOv010_Scene.gameText);
     gOv010_Scene.gameText.language = gSave.language;

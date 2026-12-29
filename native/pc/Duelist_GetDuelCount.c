@@ -3,7 +3,7 @@
  * three unsigned bytes at +0x14,+0x15,+0x16. asm accumulates add r0,r1(f14),r0(f15)
  * then add r0,r2(f16),r0 -> write (f14+f15)+f16 left-folded to match. Stride 0x18
  * modeled via a 24-byte element struct so mwcc emits the `mla` directly. */
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int Duelist_GetPerson(int);
 
 typedef struct { unsigned char pad[0x14]; unsigned char a, b, c; unsigned char rest[0x18 - 0x17]; } Elem02019604;

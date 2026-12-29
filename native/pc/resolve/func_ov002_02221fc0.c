@@ -9,10 +9,10 @@ struct Self02221fc0 {
 
 extern int Ov002_IsTargetStillThere(void *self, int a, int *b);
 extern u16 Ov002_GetTargetSlot(void *self, int idx);
-extern int func_ov002_0225764c(void *self, int lo, int hi);
-extern void func_ov002_021d6c98(void *self, int lo, int hi);
+extern int Ov002_EffectStillFitsSlot(void *self, int lo, int hi);
+extern void Ov002_TrySetFaceDownDefence(void *self, int lo, int hi);
 
-int func_ov002_02221fc0(struct Self02221fc0 *self) {
+int Ov002_ResolveSetTargetFaceDownDefence(struct Self02221fc0 *self) {
     if (self->bit2 != 0)
         return 0;
     if (Ov002_IsTargetStillThere(self, 0, 0) == 0)
@@ -22,9 +22,9 @@ int func_ov002_02221fc0(struct Self02221fc0 *self) {
         int lo = raw & 0xff;
         int zx = (unsigned int)(raw << 16) >> 16;
         int hi = (zx >> 8) & 0xff;
-        if (func_ov002_0225764c(self, lo, hi) == 0)
+        if (Ov002_EffectStillFitsSlot(self, lo, hi) == 0)
             goto done;
-        func_ov002_021d6c98(self, lo, hi);
+        Ov002_TrySetFaceDownDefence(self, lo, hi);
     }
 done:
     return 0;
@@ -32,4 +32,4 @@ done:
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02221fc0)
+GX_TRIGGER(Ov002_ResolveSetTargetFaceDownDefence)

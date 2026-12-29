@@ -7,10 +7,10 @@ typedef struct {
 
 extern int  Ov002_IsTargetStillThere(void *self, int flag, int *outPtr);
 extern u16  Ov002_GetTargetSlot(void *self, int idx);
-extern int  func_ov002_0225764c(void *self, int a, int b);
+extern int  Ov002_EffectStillFitsSlot(void *self, int a, int b);
 extern int Ov002_ReturnSlotToDeck(void *self, int a, int b);
 
-int func_ov002_0223163c(Self0223163c *self, int unused1) {
+int Ov002_ResolveReturnTargetToDeck(Self0223163c *self, int unused1) {
     (void)unused1;
     int lo, hi;
     unsigned short v16;
@@ -25,7 +25,7 @@ int func_ov002_0223163c(Self0223163c *self, int unused1) {
     v16 = (unsigned short)r;
     hi = (v16 >> 8) & 0xff;
 
-    if (!func_ov002_0225764c(self, lo, hi)) {
+    if (!Ov002_EffectStillFitsSlot(self, lo, hi)) {
         goto ret0;
     }
 
@@ -36,4 +36,4 @@ ret0:
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_0223163c)
+GX_CONTEXT_FLAG(Ov002_ResolveReturnTargetToDeck)

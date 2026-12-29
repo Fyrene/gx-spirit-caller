@@ -6,19 +6,19 @@ typedef struct {
     unsigned short pad15 : 1;
 } S021ff500;
 
-extern int func_ov002_0223f6c4(S021ff500 *);
+extern int Ov002_GetCardListArgument(S021ff500 *);
 extern int Ov002_CountListableCards(int, unsigned short, int);
 
-int func_ov002_021ff500(S021ff500 *p, int unused1) {
+int Ov002_CanActivateWithListableCard(S021ff500 *p, int unused1) {
     (void)unused1;
     int xorbit = p->bit0 ^ p->bit14;
-    int callresult = func_ov002_0223f6c4(p);
+    int callresult = Ov002_GetCardListArgument(p);
     return Ov002_CountListableCards(xorbit, p->w0, callresult) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_021ff500(void *card, void *context)
+int check_Ov002_CanActivateWithListableCard(void *card, void *context)
 {
-    return func_ov002_021ff500(card, context != 0);
+    return Ov002_CanActivateWithListableCard(card, context != 0);
 }

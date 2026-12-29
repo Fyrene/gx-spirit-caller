@@ -31,6 +31,6 @@ int pc_cancel_request(Requests *, const Query *);
 const Request *pc_pending_request(const Requests *, unsigned);
 int LoadQueue_Run(int mode);
 int pc_load_queue(Requests *, int mode);
-int func_02022b74(Request *);
-int func_02022d54(Query *);
+int LoadQueue_AddOrReplace(Request *);
+int LoadQueue_CancelParts(Query *);
 const Request *duel_pending(unsigned);

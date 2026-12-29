@@ -2,4 +2,4 @@
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(Ov002_ResolveMagicalBlast)
+GX_RECORDS(Ov002_ResolveMagicalBlast, 0)

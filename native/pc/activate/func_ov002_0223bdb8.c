@@ -1,9 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0223bdb8.c"
+#include "../../../src/overlay002/Ov002_CanActivateFusionFromList.c"
 
 #include "checks.h"
 
-int check_func_ov002_0223bdb8(void *card, void *context)
+int check_Ov002_CanActivateFusionFromList(void *card, void *context)
 {
-    (void)context;
-    return func_ov002_0223bdb8(card);
+    return Ov002_CanActivateFusionFromList(card, context);
 }

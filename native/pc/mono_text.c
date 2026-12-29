@@ -5,7 +5,7 @@
 #include "resources.h"
 #include <stdlib.h>
 
-extern const u16 data_020b4680[16];
+extern const u16 gTextNibblePixels[16];
 static void mono(TextState *t, int code, char *tiles, int x, int y, int size, unsigned ink, int outline) {
     int group = size == 8 ? 0 : size == 10 ? 1 : size == 12 ? 2 : size == 16 ? 3 : -1;
     if (group < 0 || x < 0 || y < 0 || y + size > (int)t->height * 8)
@@ -25,7 +25,7 @@ static void mono(TextState *t, int code, char *tiles, int x, int y, int size, un
         uint64_t pixels = 0;
         for (int j = 0; j < step; ++j) {
             unsigned v = *src++;
-            u32 expanded = data_020b4680[v >> 4] | ((u32)data_020b4680[v & 15] << 16);
+            u32 expanded = gTextNibblePixels[v >> 4] | ((u32)gTextNibblePixels[v & 15] << 16);
             pixels |= (uint64_t)(expanded * ink) << (32 * j);
         }
         if (outline)

@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateMiracleRestoring(void *card, void *context)
 {
-    return Ov002_CanActivateMiracleRestoring(card, context != 0);
+    return Ov002_CanActivateMiracleRestoring(card, context);
 }

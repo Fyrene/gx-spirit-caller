@@ -2,10 +2,10 @@
 academy_scene := Ov013_FinishAcademy academy/Ov013_FreeAcademy Ov013_GetPageCount Ov013_GetPlacePicture
 academy_scene += Ov013_GoToPlace Ov013_LoadNewBackground Ov013_OnVBlank Ov013_RunAcademyScene
 academy_scene += Ov013_ScrollBackgrounds Ov013_StartAcademy Ov013_StartPlaceScript
-academy_scene += func_ov013_021c9ff8 gOv013_AcademySteps gOv013_LineBreak
+academy_scene += Ov013_FreeOptionalWorkBlock gOv013_AcademySteps gOv013_LineBreak
 academy_scene += academy/Ov013_InitAcademy academy/Ov013_LoadBackgrounds
 academy_scene += academy/Ov013_OpenPlaceMenu academy/Ov013_UpdateAcademy
-main_pc += $(academy_scene) academy/paths data_ov013_021cb750 data_ov013_021cb7b4
+main_pc += $(academy_scene) academy/paths gOv013_AcademyFiles gOv013_RoomMenus
 main_pc += Scene_LeaveAcademy Scene_FollowStoryFromAcademy Academy_GetOpenPlaces Academy_GetScriptPath
 main_pc += Ov000_CountBits Ov000_SetCursorSounds Ov000_SetScriptMenuBack
 main_pc += ReferenceRoom_ChooseScripts ReferenceRoom_GiveCard ReferenceRoom_IsOpen Store_TakeNewPackMarks
@@ -15,7 +15,7 @@ main_pc += academy/Pack_GetPercent academy/Pack_TakeNewMark academy/Store_GetCol
 main_pc += academy/Store_GetScriptPath academy/ReferenceRoom_GetScriptPath
 main_pc += academy/Puzzle_ListShown academy/Puzzle_UpdateShown academy/Puzzle_TakeCompleted
 main_pc += academy/Tutorial_ListShown academy/Tutorial_UpdateShown academy/Tutorial_TakeCompleted
-academy_data := data_020c3f58 data_020c3f70 data_020c5c7c data_020c5c90 data_020c5ca8 data_020c5cc8
+academy_data := gTutorialTreePathString gPuzzleTreePath gStoreCommonScriptPathFormat gStoreScriptPathFormat gKabayamaScriptPathFormat gReferenceRoomScriptFormat
 main_pc += $(academy_data)
 $(foreach unit,$(academy_data),$(eval vpath $(unit).c ../src/main/data))
 vpath Ov013_%.c ../src/overlay013

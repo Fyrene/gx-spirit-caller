@@ -22,18 +22,18 @@ struct Ov002Ent {
     struct Ov002W4 w4;
 };
 
-extern void func_ov002_021d8904(int a, int b, int c);
+extern void Ov002_DisableSlotCopyAndShowNegation(int a, int b, int c);
 extern void Ov002_FlipCardByEffect(void *a, int b, int c, int d);
 
 int Ov002_ResolveMalfunction(void *self, struct Ov002Ent *ent) {
-    Ov002Player *s = data_ov002_022cf16c.players;
+    Ov002Player *s = gOv002_Duel.players;
     Ov002Slot *r;
     ent->w4.b1 = 1;
     ent->w4.b2 = ent->w4.b1;
     ent->w4.b3 = ent->w4.b2;
     r = &s[ent->w2.a & 1].slots[ent->w2.idx];
     if ((r->card.index * 2 + r->card.player) == ent->w4.val) {
-        func_ov002_021d8904(ent->w2.a, ent->w2.idx, ent->w4.val);
+        Ov002_DisableSlotCopyAndShowNegation(ent->w2.a, ent->w2.idx, ent->w4.val);
         Ov002_FlipCardByEffect(self, ent->w2.a, ent->w2.idx, 0);    }
     return 0;
 }

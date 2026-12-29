@@ -10,20 +10,20 @@ CPPFLAGS += -DGX_DIRECT -I. -Ipc -I../include -I../libs/nitro/include
 OV := ../src/overlay002
 # The original selection request and status readers share the same
 # typed state as the port. They compile directly as separate units.
-DUEL := func_ov002_022592b8 func_ov002_0225929c func_ov002_022ae718
-DUEL += func_ov002_021b3c10 func_ov002_021b02f0 func_ov002_021b04c8 Card_HasSameName
+DUEL := Ov002_StartLocalSelection Ov002_GetActiveSelectionKind Ov002_IsKind1SelectionActive
+DUEL += Ov002_FindEffectNode Ov002_HasCompleteDestinyBoard Ov002_DecideDuelWinner Card_HasSameName
 include pc/reaction_units.mk
 include pc/standby_units.mk
 include pc/phase_units.mk
 include pc/main_units.mk
-UNITS := card_assets card_lookup card_readers reaction reaction_text reaction_step duel_queries outcome input selection turn draw_phase discard $(DUEL) $(reaction_units) standby_checks $(standby_units) attack_checks attack_limits standby_slots standby_phase command_queue command_activation command_life Ov002_CommandGainLifePoints Ov002_CommandLoseLifePoints Ov002_CommandSetSlotFlag Ov002_CommandClearSlotFlagOne Ov002_CommandMoveCardFromSlot Ov002_DispatchCommand func_ov002_021e73a4 Ov002_CommandPlaceSpellOrTrap Ov002_CommandSetPlayerFlag Ov002_QueueCommand Ov002_EnterPhase $(phase_units) phase_hud $(main_units) $(main_pc)
+UNITS := card_assets card_lookup card_readers reaction reaction_text reaction_step duel_queries outcome input selection turn draw_phase discard $(DUEL) $(reaction_units) standby_checks $(standby_units) attack_checks attack_limits standby_slots standby_phase command_queue command_activation command_life Ov002_CommandGainLifePoints Ov002_CommandLoseLifePoints Ov002_CommandSetSlotFlag Ov002_CommandClearSlotFlagOne Ov002_CommandMoveCardFromSlot Ov002_DispatchCommand Ov002_RunChainsAndEvents Ov002_CommandPlaceSpellOrTrap Ov002_CommandSetPlayerFlag Ov002_QueueCommand Ov002_EnterPhase $(phase_units) phase_hud $(main_units) $(main_pc)
 include pc/frame_units.mk
 include pc/request_units.mk
 include pc/trial_units.mk
 include pc/links_units.mk
 # VPATH rules affect which translation unit is selected. Keep them out
 # of the membership-only lists so changes to these still recompile C.
-vpath func_ov002_0229cd%.legacy.c ../libs/nitro
+vpath %.legacy.c ../libs/nitro
 frame_units += scene_storage scene_owner
 include pc/menu_units.mk
 frame_units += resources card duel_heap io_clock lz File_Read
@@ -35,7 +35,7 @@ include pc/frame_providers.mk
 include pc/command_units.mk
 UNITS += $(frame_units)
 UNITS += controls touch Touch_GetPoint Touch_GetReleasePoint Touch_GetStartPoint Touch_IsHeld
-UNITS += duel_storage records duel_records video_memory func_ov002_021ae7b8 Ov002_CopyCardWord
+UNITS += duel_storage records duel_records video_memory Ov002_ResetDuelState Ov002_CopyCardWord
 UNITS += Touch_IsPressed Touch_IsReleased Touch_IsPressedTwice Touch_IsDoubleTapped Bits_Count
 $(OUT)/host/lists/%.o $(OUT)/win64/lists/%.o: CPPFLAGS += -iquote $(OV)
 # Collect these before the automatic header dependencies are included.
@@ -148,3 +148,11 @@ $(OUT)/win64/window-keys.exe: tests/window_keys.c
 	$(WINCC) $(CFLAGS) $< -luser32 -o $@
 test-window-keys: $(OUT)/win64/window-keys.exe $(OUT)/win64/gx-duel.exe
 	cd "$(RESOURCE_DIR)" && $(WINE) "$(abspath $<)" "Z:$(abspath $(OUT)/win64/gx-duel.exe)" "Z:$(abspath $(ROM))" "Z:$(abspath build/duel-records.bin)" "Z:$(abspath build/pc-scripts.bin)" "Z:$(abspath $(SHUFFLE_SETUP))"
+
+$(foreach t,host win64,$(addprefix $(OUT)/$(t)/,Ov000_CmdGetFirstSpirit.o Ov000_CmdGetSelResult.o Ov000_CmdGetWriteError.o Ov000_CmdGotoNextDay.o Ov000_CmdInitTarget.o Ov000_CmdPlayLastBGM.o Ov000_CmdRetBg.o Ov000_CmdSetBgNow.o Ov000_CmdSetBgRoomBtm.o Ov000_CmdSetBrightWait.o Ov000_CmdStopBGM.o Ov000_CmdStopMapBGM.o Ov000_CmdWaitBg.o Ov000_CmdWaitMoveToStructure.o Ov000_CmdWaitSelect.o Ov000_CmdWaitText.o Ov000_CmdWaitWipe.o Ov000_CmdWinWait.o Ov002_AiAcceptAnyCostDownDiscard.o Ov002_CanTributeAllOrUseCopyEffect.o Ov002_IsFaceUpEffectMonster.o VEC_CrossProduct.legacy.o activate/Ov002_CanActivateAWingbeatOfGiantDragon.o activate/Ov002_CanActivateCard7.o activate/Ov002_CanActivateDDTrapHole.o activate/func_ov002_02203558.o activate/func_ov002_02206050.o activate/func_ov002_0220c4e8.o activate/func_ov002_0223bdb8.o fits/func_ov002_021f33c8.o resolve/func_ov002_02223d48.o)): CFLAGS += -Wno-unused-parameter
+
+$(foreach t,host win64,$(addprefix $(OUT)/$(t)/,GraphicsFile_GetBackgroundTiles.o GraphicsFile_GetPaletteSize.o GraphicsFile_GetSpriteTiles.o)): CFLAGS += -Wno-multichar
+
+$(foreach t,host win64,$(addprefix $(OUT)/$(t)/,Ov002_CommandHighlightCard.o Ov002_CountInGraveByType.o Ov002_CountInHandByType.o Ov002_CountTrapsInGraveByIcon.o Ov002_FindInHand.o Ov002_FindInRemoved.o activate/Ov002_CanActivateLastTurn.o activate/func_ov002_0220aad0.o)): CFLAGS += -Wno-sign-compare
+
+$(foreach t,host win64,$(addprefix $(OUT)/$(t)/,oam.o)): CFLAGS += -Wno-missing-braces

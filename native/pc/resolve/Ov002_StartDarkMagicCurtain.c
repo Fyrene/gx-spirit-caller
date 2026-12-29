@@ -8,12 +8,12 @@
  *   pop
  */
 
-extern int func_ov002_021f609c(void *self);
-extern int func_ov002_021f49d0(void *self);
+extern int Ov002_StartAddPlayerEffectForCopy(void *self);
+extern int Ov002_StartPayLifePoints(void *self);
 
 int Ov002_StartDarkMagicCurtain(void *self) {
-    func_ov002_021f609c(self);
-    return func_ov002_021f49d0(self);
+    Ov002_StartAddPlayerEffectForCopy(self);
+    return Ov002_StartPayLifePoints(self);
 }
 
 #include "adapter.h"

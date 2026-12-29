@@ -2,21 +2,21 @@
 #include <stdint.h>
 const char *func_0202b100(int);
 char *func_0202b7cc(int);
-void func_ov002_0229cd88(void *,const char *);
-void func_ov002_0229cdb8(void *,const char *);
-void func_ov002_0229cde8(void *,int);
+void Ov002_CopyDialogText(void *,const char *);
+void Ov002_AppendDialogText(void *,const char *);
+void Ov002_AppendDialogNumber(void *,int);
 void func_ov002_0229ce5c(char *,const char *,const char *);
-void func_ov002_0229cf10(char *,const char *,int);
-void func_ov002_0229cfa0(char *,const char *);
+void Ov002_FormatDialogNumber(char *,const char *,int);
+void Ov002_StripDialogColourCodes(char *,const char *);
 #ifdef GX_TEXT_CALLER
-void func_ov002_021ae400(int,intptr_t);
+void Ov002_ShowPrompt(int,intptr_t);
 int func_ov002_021ae484(intptr_t);
-int func_ov002_021ae4a0(intptr_t,int);
+int Ov002_AskForReply(intptr_t,int);
 // Values below 0x20000 are message IDs. Keep all higher pointer bits.
 #define GX_TEXT_ARG(x) ((const char *)(uintptr_t)(x))
 #define func_ov002_0229ce5c(d,f,s) func_ov002_0229ce5c(d,GX_TEXT_ARG(f),GX_TEXT_ARG(s))
-#define func_ov002_0229cd88(d,s) func_ov002_0229cd88(d,GX_TEXT_ARG(s))
-#define func_ov002_0229cdb8(d,s) func_ov002_0229cdb8(d,GX_TEXT_ARG(s))
-#define func_ov002_0229cf10(d,f,n) func_ov002_0229cf10(d,GX_TEXT_ARG(f),n)
-#define func_ov002_0229cfa0(d,s) func_ov002_0229cfa0(d,GX_TEXT_ARG(s))
+#define Ov002_CopyDialogText(d,s) Ov002_CopyDialogText(d,GX_TEXT_ARG(s))
+#define Ov002_AppendDialogText(d,s) Ov002_AppendDialogText(d,GX_TEXT_ARG(s))
+#define Ov002_FormatDialogNumber(d,f,n) Ov002_FormatDialogNumber(d,GX_TEXT_ARG(f),n)
+#define Ov002_StripDialogColourCodes(d,s) Ov002_StripDialogColourCodes(d,GX_TEXT_ARG(s))
 #endif

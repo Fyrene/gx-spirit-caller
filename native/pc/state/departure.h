@@ -9,9 +9,9 @@ typedef union {
     } b;
 } DepartureEvent;
 _Static_assert(sizeof(DepartureEvent) == sizeof(u32), "packed event");
-void func_ov002_021d9828(DepartureEvent event, Ov002Slot *self, int cause, u32 flags);
-Ov002Node *func_ov002_021b4354(Ov002Slot *self, PcEffectVisitor visit, void *context);
-int func_ov002_021d9778(Ov002Node *node, void *context);
+void Ov002_HandleSlotDepartureEffects(DepartureEvent event, Ov002Slot *self, int cause, u32 flags);
+Ov002Node *Ov002_FindNodeWhereFromSlot(Ov002Slot *self, PcEffectVisitor visit, void *context);
+int Ov002_TryTriggerLinkedNitroUnit(Ov002Node *node, void *context);
 void Ov002_QueueDependentDepartures(Ov002Slot *, int, int, int);
 int Ov002_QueueSlotDeparture(int, int, int, int, int);
 void Ov002_SendBattleDestroyedMonster(Ov002Slot *, u32);

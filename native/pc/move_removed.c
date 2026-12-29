@@ -5,14 +5,14 @@ extern void Ov002_CopyCardWord(Ov002CardWord *dst, const Ov002CardWord *src);
 void Ov002_MoveRemovedCopyToEnd(int player, u16 id)
 {
     int i;
-    for (i = data_ov002_022cf16c.players[player & 1].removedCount - 1; i >= 0; i--) {
-        Ov002CardWord *card = &data_ov002_022cf16c.players[player & 1].removed[i];
+    for (i = gOv002_Duel.players[player & 1].removedCount - 1; i >= 0; i--) {
+        Ov002CardWord *card = &gOv002_Duel.players[player & 1].removed[i];
         if (id == card->index * 2 + card->player) {
-            Ov002_CopyCardWord(&data_ov002_022cf16c.players[player & 1].removed[data_ov002_022cf16c.players[player & 1].removedCount], &data_ov002_022cf16c.players[player & 1].removed[i]);
-            data_ov002_022cf16c.players[player & 1].removedValues[data_ov002_022cf16c.players[player & 1].removedCount] = data_ov002_022cf16c.players[player & 1].removedValues[i];
-            while ((u32)i < data_ov002_022cf16c.players[player & 1].removedCount) {
-                Ov002_CopyCardWord(&data_ov002_022cf16c.players[player & 1].removed[i], &data_ov002_022cf16c.players[player & 1].removed[i + 1]);
-                data_ov002_022cf16c.players[player & 1].removedValues[i] = data_ov002_022cf16c.players[player & 1].removedValues[i + 1];
+            Ov002_CopyCardWord(&gOv002_Duel.players[player & 1].removed[gOv002_Duel.players[player & 1].removedCount], &gOv002_Duel.players[player & 1].removed[i]);
+            gOv002_Duel.players[player & 1].removedValues[gOv002_Duel.players[player & 1].removedCount] = gOv002_Duel.players[player & 1].removedValues[i];
+            while ((u32)i < gOv002_Duel.players[player & 1].removedCount) {
+                Ov002_CopyCardWord(&gOv002_Duel.players[player & 1].removed[i], &gOv002_Duel.players[player & 1].removed[i + 1]);
+                gOv002_Duel.players[player & 1].removedValues[i] = gOv002_Duel.players[player & 1].removedValues[i + 1];
                 i++;
             }
             return;

@@ -10,15 +10,15 @@ struct Obj1074c {
     u16 high:1;
 };
 
-extern int func_ov002_0221074c(struct Obj1074c *self);
-int func_ov002_02237e00(struct Obj1074c *self)
+extern int Ov002_ResolveDrawCards(struct Obj1074c *self);
+int Ov002_ResolveDrawIfActive(struct Obj1074c *self)
 {
-    Ov002CardWord *entry = &data_ov002_022cf16c.players[self->a & 1].slots[self->index].card;
+    Ov002CardWord *entry = &gOv002_Duel.players[self->a & 1].slots[self->index].card;
     if (self->value != entry->index * 2 + entry->player) return 0;
-    if (data_ov002_022cf16c.players[self->a & 1].slots[self->index].active == 0) return 0;
-    return func_ov002_0221074c(self);
+    if (gOv002_Duel.players[self->a & 1].slots[self->index].active == 0) return 0;
+    return Ov002_ResolveDrawCards(self);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02237e00)
+GX_TRIGGER(Ov002_ResolveDrawIfActive)

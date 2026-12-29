@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02239700.c"
+#include "../../../src/overlay002/Ov002_ResolveAddTwoCountersToFittingSlots.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02239700)
+GX_TRIGGER(Ov002_ResolveAddTwoCountersToFittingSlots)

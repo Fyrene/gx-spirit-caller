@@ -1,24 +1,24 @@
 #include "duel.h"
-extern int func_ov002_021b314c(int arg0, int arg1, int arg2);
+extern int Ov002_CountEffectiveSlotLinksById(int arg0, int arg1, int arg2);
 extern int Ov002_SlotHasEffect(int arg0, int arg1, int arg2);
 extern int Ov002_GetSlotCardId(int a, int b);
 extern int Ov002_HasFaceUpToonWorld(int arg);
 extern int Ov002_CountMonstersWithFilters(int side, int x, int y);
 extern int Ov002_CountSpellsAndTrapsWithFilters(int player, int a, int b, int extra);
 extern int Ov002_HasFaceUpToon(int player);
-extern int func_ov002_021bd200(int a);
+extern int Ov002_HasNoLightDarkOrWindMonsterFaceUp(int a);
 extern int Ov002_IsFieldSpell(int arg0);
 extern int Ov002_PassesDirectAttackRestrictions(int a, int b);
 extern int Ov002_GetTrapImmunityMask(int a, int b);
 extern int Ov002_GetSlotAttack(int a, int b);
-int func_ov002_021c034c(int a, int b, int c) {
-    const Ov002Slot *source = &data_ov002_022cf16c.players[a&1].slots[b];
-    const Ov002Slot *opposing = data_ov002_022cf16c.players[(1-a)&1].slots;
+int Ov002_GetDirectAttackEffectMode(int a, int b, int c) {
+    const Ov002Slot *source = &gOv002_Duel.players[a&1].slots[b];
+    const Ov002Slot *opposing = gOv002_Duel.players[(1-a)&1].slots;
     int state = Ov002_GetTrapImmunityMask(a,b);
     int id;
     if (Ov002_PassesDirectAttackRestrictions(a,b) == 0) return 0;
-    if (func_ov002_021b314c(a,b,0x1561) != 0) return 2;
-    if (func_ov002_021b314c(a,b,0x1852) != 0) return 2;
+    if (Ov002_CountEffectiveSlotLinksById(a,b,0x1561) != 0) return 2;
+    if (Ov002_CountEffectiveSlotLinksById(a,b,0x1852) != 0) return 2;
     if ((state & 2) <= 0) {
         if (Ov002_SlotHasEffect(a,11,0x17fd) != 0) return 2;
     }
@@ -55,7 +55,7 @@ int func_ov002_021c034c(int a, int b, int c) {
                 if (Ov002_SlotHasEffect(a,b,0x1295) != 0) return 1;
                 break;
             case 0x138b:
-                if (func_ov002_021bd200(1-a) != 0) return 1;
+                if (Ov002_HasNoLightDarkOrWindMonsterFaceUp(1-a) != 0) return 1;
                 break;
             case 0x15ba: {
                 int other = 1-a;
@@ -135,7 +135,7 @@ int func_ov002_021c034c(int a, int b, int c) {
     if (Ov002_SlotHasEffect(a,b,0x17aa) != 0) return 1;
     if (Ov002_SlotHasEffect(a,b,0x1893) != 0) return 1;
     if (Ov002_SlotHasEffect(a,b,0x1a13) != 0) return 1;
-    if (func_ov002_021b314c(a,b,0x1759) != 0) return 1;
-    if (func_ov002_021b314c(a,b,0x165d) != 0) return 1;
+    if (Ov002_CountEffectiveSlotLinksById(a,b,0x1759) != 0) return 1;
+    if (Ov002_CountEffectiveSlotLinksById(a,b,0x165d) != 0) return 1;
     return 0;
 }

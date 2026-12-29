@@ -1,10 +1,10 @@
 #include <stdlib.h>
 extern int Ov002_FindFreeMonsterZoneUncapped(unsigned int a0);
 extern int Ov002_CanSpecialSummon(int a);
-extern int func_ov002_021ca2c8(unsigned int a0, int a1);
+extern int Ov002_IsSummonTypeAllowed(unsigned int a0, int a1);
 extern int Ov002_IsSummonAttributeValueAllowed(unsigned int a0, int a1);
 
-int func_ov002_02206780(void *arg0, int unused1) {
+int Ov002_CanActivateSummonTrapMonster(void *arg0, int unused1) {
     (void)unused1;
     int r4;
     int r5;
@@ -38,7 +38,7 @@ int func_ov002_02206780(void *arg0, int unused1) {
         break;
     default: abort(); /* Not a registered card for this predicate. */
     }
-    if (func_ov002_021ca2c8((*(unsigned short *)((char *)arg0 + 2) & 1), r4) == 0) {
+    if (Ov002_IsSummonTypeAllowed((*(unsigned short *)((char *)arg0 + 2) & 1), r4) == 0) {
         return 0;
     }
     if (Ov002_IsSummonAttributeValueAllowed((*(unsigned short *)((char *)arg0 + 2) & 1), r5) != 0) {
@@ -49,7 +49,7 @@ int func_ov002_02206780(void *arg0, int unused1) {
 
 #include "checks.h"
 
-int check_func_ov002_02206780(void *card, void *context)
+int check_Ov002_CanActivateSummonTrapMonster(void *card, void *context)
 {
-    return func_ov002_02206780(card, context != 0);
+    return Ov002_CanActivateSummonTrapMonster(card, context != 0);
 }

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02221348.c"
+#include "../../../src/overlay002/Ov002_ResolveTakeMonsterFromOpposingHand.c"
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_02221348, 0)
+GX_RECORDS(Ov002_ResolveTakeMonsterFromOpposingHand, 0)

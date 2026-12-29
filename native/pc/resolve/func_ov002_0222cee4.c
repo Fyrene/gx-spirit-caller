@@ -25,21 +25,21 @@ struct Ov002Ce288 {
     int mode;
 };
 
-extern struct Ov002Ce288 data_ov002_022ce288;
-extern void func_ov002_021d8904(int a, int b, int c);
-extern int func_ov002_021de598(void *a, int b, int c);
+extern struct Ov002Ce288 gOv002_Chain;
+extern void Ov002_DisableSlotCopyAndShowNegation(int a, int b, int c);
+extern int Ov002_DestroyNegatedSlot(void *a, int b, int c);
 extern int Ov002_DrawCards(int a, int b);
 
-int func_ov002_0222cee4(struct Ov002Ent *self, struct Ov002Ent *ent) {
-    int mode = data_ov002_022ce288.mode;
+int Ov002_ResolveNegateDestroyAndDraw(struct Ov002Ent *self, struct Ov002Ent *ent) {
+    int mode = gOv002_Chain.mode;
     if (mode != 0x7f) {
         if (mode == 0x80) {
             ent->w4.b1 = 1;
             ent->w4.b2 = ent->w4.b1;
             ent->w4.b3 = ent->w4.b2;
-            func_ov002_021d8904(ent->w2.a, ent->w2.idx, ent->w4.val);
+            Ov002_DisableSlotCopyAndShowNegation(ent->w2.a, ent->w2.idx, ent->w4.val);
             if (ent->w2.idx <= 10) {
-                if (func_ov002_021de598(self, ent->w2.a, ent->w2.idx) != 0) {
+                if (Ov002_DestroyNegatedSlot(self, ent->w2.a, ent->w2.idx) != 0) {
                     return 0x7f;
                 }
             }
@@ -52,4 +52,4 @@ int func_ov002_0222cee4(struct Ov002Ent *self, struct Ov002Ent *ent) {
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_0222cee4, 1)
+GX_RECORDS(Ov002_ResolveNegateDestroyAndDraw, 1)

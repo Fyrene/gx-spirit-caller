@@ -21,11 +21,11 @@ static _Noreturn void unsupported(const char *service) {
 #define Link_IsConnected() (unsupported("Link_IsConnected"),0)
 #define Link_IsHost() (unsupported("Link_IsHost"),0)
 #define File_Load duel_file_load
-#define Task_Invoke duel_free
+#define Memory_Free duel_free
 extern void *duel_file_load(const char *,int,int);
 extern void duel_free(void *);
 extern void map_set_frame(void *,unsigned);
-void func_0207fce8(CellAnimation *anim) {
+void G2d_RestartCellAnimation(CellAnimation *anim) {
     if (!anim || anim->control.backwards || anim->control.speed<0) unsupported("animation restart");
     anim->control.active=1;
     map_set_frame(anim,0);
@@ -120,9 +120,9 @@ int janken_frame(void) {
 void trace_janken(int tick) {
     Janken *j=&gOv003_Janken;
     JankenData *d=&gOv003_SceneState;
-    extern char data_02102aa0[4];
+    extern char gRandSeed[4];
     unsigned rng;
-    memcpy(&rng,data_02102aa0,4);
+    memcpy(&rng,gRandSeed,4);
     unsigned words[]={gSharedState.frame,gSharedState.duelStep,gSharedState.firstPlayer,rng,gSave.looks,
         d->scene.step,j->state,j->step,j->phase,j->timer,j->hand,j->opponentHand,j->figureX,
         d->playerHand,d->opponentHand,d->order,d->result};

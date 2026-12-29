@@ -2,7 +2,7 @@
 
 GameOver gOv022_GameOver;
 /* EUR table 021ab9a0. The third entry is empty. */
-char *data_ov022_021ab9a0[FILES] = {
+char *gOv022_GameOverFilePaths[FILES] = {
     [FILE_UPPER_BG] = "/Gameover/game_over_ue.LZ5bg",
     [FILE_LOWER_BG] = "/Gameover/game_over_shita.LZ5bg",
     [FILE_NCGR] = "/Gameover/game_over01.LZncgr",

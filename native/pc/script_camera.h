@@ -9,7 +9,7 @@ typedef struct {
     unsigned short color;
     unsigned short active : 1, visible : 1;
 } PcCameraScript;
-int func_02023214(const int matrix[12]);
+int Script_SetBillboardMatrix(const int matrix[12]);
 const int *pc_script_camera_matrix(void);
 int pc_update_camera(PcCameraScript *, const PcScriptPools *);
 int pc_allocate_cameras(int);

@@ -169,8 +169,16 @@ typedef struct Ov002Effect {
 } Ov002Effect;                      /* 0x18 bytes, also sent over the link */
 
 /* Both write into the effect's targets: a chosen field slot, or a plain value. */
+#if defined(GX_DIRECT) && defined(GX_PC_TRIGGER_H)
+void Ov002_AddTarget(struct PcTrigger *effect, int player, int slot);
+#else
 void Ov002_AddTarget(Ov002Effect *effect, int player, int slot);
+#endif
+#if defined(GX_DIRECT) && defined(GX_PC_TRIGGER_H)
+void Ov002_AppendEffectChoice(struct PcTrigger *effect, u16 value);
+#else
 void Ov002_AppendEffectChoice(Ov002Effect *effect, u16 value);
+#endif
 
 /* Slot checks for immunity, targeting, destruction and equipping, respectively. */
 int Ov002_IsSlotUnaffectedByEffect(Ov002Effect *effect, int player, int slot);
@@ -180,23 +188,51 @@ int Ov002_MeetsEquipRules(Ov002Effect *self, int player, int slot);
 
 /* Build the list filter and record an off-field target. */
 int Ov002_GetCardListArgument(Ov002Effect *self);
+#if defined(GX_DIRECT) && defined(GX_PC_TRIGGER_H)
+void Ov002_AddListTarget(struct PcTrigger *self, int player, int area, int copy);
+#else
 void Ov002_AddListTarget(Ov002Effect *self, int player, int area, int copy);
+#endif
 
+#ifdef GX_DIRECT
+int Ov002_CanActivateEffect(void *effect, void *context);
+#else
 int Ov002_CanActivateEffect(Ov002Effect *effect, Ov002Effect *context);
+#endif
 int Ov002_CanEffectDestroyMonster(Ov002Effect *effect);
 int Ov002_CanOpposingCardDestroySlot(int player, int slot, int cardId, int sourceSlot, int check);
 int Ov002_CanRetargetEquip(int player, int slot, int targetPlayer, int targetSlot);
 void Ov002_ChangeEquipTarget(u16 equip, u16 target);
 int Ov002_CountFittingMonsterSlots(void *effect);
+#ifdef GX_DIRECT
+int Ov002_CountFittingSlots(void *effect);
+#else
 int Ov002_CountFittingSlots(Ov002Effect *effect);
+#endif
+#ifdef GX_DIRECT
+int Ov002_CountFittingSlotsOf(void *effect, int player);
+#else
 int Ov002_CountFittingSlotsOf(Ov002Effect *effect, int player);
+#endif
+#ifdef GX_DIRECT
+int Ov002_EffectFitsSlot(void *effect, int player, int slot);
+#else
 int Ov002_EffectFitsSlot(Ov002Effect *effect, int player, int slot);
+#endif
 int Ov002_EffectFitsUnmarkedSlot(Ov002Effect *effect, int player, int slot);
+#ifdef GX_DIRECT
+int Ov002_EffectStillFitsSlot(void *effect, int player, int slot);
+#else
 int Ov002_EffectStillFitsSlot(Ov002Effect *effect, int player, int slot);
+#endif
 int Ov002_FindExtremeMonsterStat(Ov002Effect *p, unsigned short *out);
 void Ov002_FlipCardByEffect(const Ov002Effect *effect, int player, int slot, int checkFlip);
 int Ov002_GetFittingSlots(void *effect);
+#ifdef GX_DIRECT
+int Ov002_GetFittingSlotsInCurrentMode(void *effect);
+#else
 int Ov002_GetFittingSlotsInCurrentMode(Ov002Effect *effect);
+#endif
 int Ov002_GetSpellImmunityMask(int player, int slot);
 int Ov002_GetTargetCopy(Ov002Effect *effect, int index);
 /* The effect holds five targets. Further targets wrap around a shared buffer. */
@@ -204,7 +240,11 @@ u16 Ov002_GetTargetSlot(Ov002Effect *effect, int index);
 int Ov002_GetTrapImmunityMask(int player, int slot);
 /* Return one if the completed selection was a target pick. */
 int Ov002_IsTargetPicked(void);
+#if defined(GX_DIRECT) && defined(GX_PC_TRIGGER_H)
+int Ov002_IsTargetStillThere(struct PcTrigger *effect, int index, int *location);
+#else
 int Ov002_IsTargetStillThere(Ov002Effect *effect, int index, int *location);
+#endif
 int Ov002_IsUnaffectedBySpell(int player, int slot, int opposingEffect);
 int Ov002_IsUnaffectedByTrap(int player, int slot, int opposingEffect);
 void Ov002_RefreshMovedTargetSlot(Ov002Effect *self, int index);

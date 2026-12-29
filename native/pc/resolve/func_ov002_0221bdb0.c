@@ -13,7 +13,7 @@ struct Obj {
     u16 g : 9;
 };
 
-int func_ov002_0221bdb0(struct Obj *self)
+int Ov002_ResolveReturnSelfToDeckAndShuffle(struct Obj *self)
 {
     if (self->d) {
         return 0;
@@ -25,4 +25,4 @@ int func_ov002_0221bdb0(struct Obj *self)
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0221bdb0)
+GX_TRIGGER(Ov002_ResolveReturnSelfToDeckAndShuffle)

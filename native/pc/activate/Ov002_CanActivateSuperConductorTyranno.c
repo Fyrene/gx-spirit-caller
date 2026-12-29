@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateSuperConductorTyranno(void *card, void *context)
 {
-    return Ov002_CanActivateSuperConductorTyranno(card, context != 0);
+    return Ov002_CanActivateSuperConductorTyranno(card, context);
 }

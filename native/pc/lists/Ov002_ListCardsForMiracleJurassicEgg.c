@@ -2,7 +2,7 @@
 
 extern unsigned int Card_GetType(int id);
 extern unsigned int Card_GetLevel(int id);
-extern int func_ov002_021ca440(int arg0, int arg1);
+extern int Ov002_CanSpecialSummonCard(int arg0, int arg1);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
 void Ov002_ListCardsForMiracleJurassicEgg(int player, int unused, int limitArg) {
@@ -10,15 +10,15 @@ void Ov002_ListCardsForMiracleJurassicEgg(int player, int unused, int limitArg) 
     unsigned int limit = limitArg;
     int side = player & 1;
     unsigned int idx = 0;
-    unsigned int count = data_ov002_022cf16c.players[side].deckCount;
+    unsigned int count = gOv002_Duel.players[side].deckCount;
     if (count > idx) {
-        Ov002CardWord *row = data_ov002_022cf16c.players[side].deck;
-        Ov002Player *base = &data_ov002_022cf16c.players[side];
+        Ov002CardWord *row = gOv002_Duel.players[side].deck;
+        Ov002Player *base = &gOv002_Duel.players[side];
         do {
             int id = row->id;
             if (Card_GetType(id) == 9) {
                 if (Card_GetLevel(id) <= limit) {
-                    if (func_ov002_021ca440(player, id) != 0) {
+                    if (Ov002_CanSpecialSummonCard(player, id) != 0) {
                         Ov002_AddToCardList(player, 13, idx);
                     }
                 }

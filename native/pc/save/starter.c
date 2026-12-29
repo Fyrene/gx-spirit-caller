@@ -5,7 +5,7 @@
 #include <string.h>
 
 extern DuelCardTables *gCardData;
-extern char data_020c59c4[];
+extern char gDefaultDeckPath[];
 extern void Card_Give(int card, int count);
 
 /* The DS symbols at 02105a4c, 02105a4d and 02105a68 are one record.
@@ -16,8 +16,8 @@ typedef struct {
     PcDuelDeck deck;
 } SavedDeck;
 _Static_assert(offsetof(SavedDeck, deck) == 28 && sizeof(SavedDeck) == 292 &&
-               offsetof(Save, deckNameLanguage) == 0xb00 &&
-               offsetof(Save, deckNameLanguage) + sizeof(SavedDeck) == 0xc24,
+               offsetof(Save, namedDeck.language) == 0xb00 &&
+               offsetof(Save, namedDeck.language) + sizeof(SavedDeck) == 0xc24,
                "EUR player deck");
 
 /* Save_SetStarterDeck, with a temporary native card table owner. */
@@ -27,7 +27,7 @@ int Save_SetStarterDeck(void) {
     pc_bind_card_tables(&work);
     CardData_Load(gSave.language);
     GameText_Load(gSave.language);
-    int ok = Deck_Load(&out.deck, data_020c59c4);
+    int ok = Deck_Load(&out.deck, gDefaultDeckPath);
     if (ok) {
         const char *name = GameText_Get(0x29);
         size_t length = strlen(name);
@@ -35,7 +35,7 @@ int Save_SetStarterDeck(void) {
         if (ok) {
             memcpy(out.name, name, length + 1);
             out.language = gSave.language;
-            memcpy((unsigned char *)&gSave + offsetof(Save, deckNameLanguage), &out, sizeof out);
+            memcpy((unsigned char *)&gSave + offsetof(Save, namedDeck.language), &out, sizeof out);
             for (unsigned i = 0; i < out.deck.deckCount; ++i)
                 Card_Give(out.deck.deck[i], 1);
         }

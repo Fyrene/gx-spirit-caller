@@ -2,7 +2,7 @@
 #include "standby.h"
 
 void Ov002_AiPickTarget(int player, int kind, TargetFilter filter);
-int func_ov002_0228c924(int, TargetFilter, int (*score)(int,int));
-int func_ov002_0228c9bc(int, TargetFilter, int, int);
-int func_ov002_0228de34(int, int);
-int func_ov002_0228dd84(int, int);
+int Ov002_AiPickHandCardByScore(int, TargetFilter, int (*score)(int,int));
+int Ov002_AiPickHandCardByStats(int, TargetFilter, int, int);
+int Ov002_AiCountInfernoRecklessSummonChoices(int, int);
+int Ov002_AiCountMachineDuplicationChoices(int, int);

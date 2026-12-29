@@ -1,40 +1,40 @@
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef struct { u16 id; u16 bit0:1; u16 rest:15; u16 pad[4]; u16 count; } Self;
-extern struct { char pad[0x5b4]; int state; } data_ov002_022ce288;
+extern struct { char pad[0x5b4]; int state; } gOv002_Chain;
 extern struct { char pad[0xd44]; u32 count; } data_ov002_022d016c;
-extern int func_ov002_021f4a84(Self *self, void *arg);
-extern void func_ov002_021ae400(int a, int b);
+extern int Ov002_StartOptionalActivation(Self *self, void *arg);
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_OpenCardList(int a, int b, int c, int d);
-extern u32 *func_ov002_021b004c(int id);
+extern u32 *Ov002_GetListCardByOrder(int id);
 extern void Ov002_QueueRemoveFromPlayByGraveCopy(int arg0, void *arg1, int arg2);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_CountFittingSlots(void *self);
-int func_ov002_021fa77c(Self *self, void *arg) {
+int Ov002_StartOptionalRemoveGraveSelection(Self *self, void *arg) {
     u32 i;
     int result, value;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0: case 1: case 2:
-        result = func_ov002_021f4a84(self, arg);
+        result = Ov002_StartOptionalActivation(self, arg);
         if (result != 1) return result;
-        data_ov002_022ce288.state = 5;
+        gOv002_Chain.state = 5;
         return 0;
     case 5:
-        func_ov002_021ae400(self->bit0, 0x56);
-        data_ov002_022ce288.state++;
+        Ov002_ShowPrompt(self->bit0, 0x56);
+        gOv002_Chain.state++;
         return 0;
     case 6:
         value = Ov002_CountFittingSlots(self);
         Ov002_OpenCardList(self->bit0, ((value < 5 ? value : 5) < 0x20 ? (value < 5 ? value : 5) : 0x20) + 0x27, self->id, 0);
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     case 7:
-        func_ov002_021e2b3c();
+        Ov002_BeginEventGroup();
         for (i = 0; i < data_ov002_022d016c.count; i++) {
-            Ov002_QueueRemoveFromPlayByGraveCopy(self->bit0, func_ov002_021b004c(i + 1), 0);
+            Ov002_QueueRemoveFromPlayByGraveCopy(self->bit0, Ov002_GetListCardByOrder(i + 1), 0);
         }
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
         self->count = data_ov002_022d016c.count;
         return 1;
     default: return 1;
@@ -44,4 +44,4 @@ int func_ov002_021fa77c(Self *self, void *arg) {
 
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021fa77c, 0)
+GX_RECORDS(Ov002_StartOptionalRemoveGraveSelection, 0)

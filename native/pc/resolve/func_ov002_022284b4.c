@@ -6,20 +6,20 @@ struct Node0223def4 { char _pad[8]; u16 arr8[5]; u16 f18; };
 extern int Ov002_GetTargetCopy(struct Node0223def4 *self, int idx);
 extern int Ov002_FindInGrave(int player, int id);
 extern int Ov002_FindFreeSpellZone(int self);
-extern int func_ov002_021e797c(Self *self, int player, int idx);
+extern int Ov002_MeetsEquipRules(Self *self, int player, int idx);
 extern void Ov002_QueueMoveCopyToSlot(int arg0,int arg1,int arg2,int arg3,int arg4,int arg5,int arg6);
 extern void Ov002_QueueLinkSlots(int a,u16 b,u16 c,int d);
-int func_ov002_022284b4(Self *self) {
+int Ov002_ResolveEquipGraveTargetToSelf(Self *self) {
     unsigned int side = self->f2.side;
     unsigned int idx = self->f2.idx;
     int val = self->f4.val;
-    Ov002Slot *p = &data_ov002_022cf16c.players[side & 1].slots[idx];
+    Ov002Slot *p = &gOv002_Duel.players[side & 1].slots[idx];
     int id, slot, dest;
     Self cmd;
     int *z;
     if (val != p->card.index * 2 + p->card.player) return 0;
-    if (data_ov002_022cf16c.players[side & 1].slots[idx].active == 0) return 0;
-    id = Ov002_GetTargetCopy((struct Node0223def4 *)self, 0);
+    if (gOv002_Duel.players[side & 1].slots[idx].active == 0) return 0;
+    id = Ov002_GetTargetCopy((void *)self, 0);
     slot = Ov002_FindInGrave(self->f2.side, id);
     dest = Ov002_FindFreeSpellZone(self->f2.side);
     z = (int *)&cmd;
@@ -29,9 +29,9 @@ int func_ov002_022284b4(Self *self) {
     cmd.f2.side = self->f2.side;
     cmd.f2.idx = 11;
     cmd.f2.mode = 0;
-    cmd.f0 = data_ov002_022cf16c.players[self->f2.side & 1].grave[slot].id;
+    cmd.f0 = gOv002_Duel.players[self->f2.side & 1].grave[slot].id;
     cmd.f4.val = (u16)id;
-    if (func_ov002_021e797c(&cmd, self->f2.side, self->f2.idx) == 1) {
+    if (Ov002_MeetsEquipRules(&cmd, self->f2.side, self->f2.idx) == 1) {
         Ov002_QueueMoveCopyToSlot(self->f2.side,14,id,self->f2.side,dest,1,0);
         Ov002_QueueLinkSlots(self->f2.side,(u16)((u8)self->f2.side | ((u8)dest << 8)),(u16)((u8)self->f2.side | ((u8)self->f2.idx << 8)),10);
     }
@@ -40,4 +40,4 @@ int func_ov002_022284b4(Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022284b4)
+GX_TRIGGER(Ov002_ResolveEquipGraveTargetToSelf)

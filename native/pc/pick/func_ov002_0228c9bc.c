@@ -3,8 +3,8 @@
 extern int Card_GetAttack(int unused0);
 /* This caller passes the card ID in r0; the existing definition ignores it. */
 extern int Card_GetDefence(int id);
-int func_ov002_0228c9bc(int a, TargetFilter callback, int x, int y) {
-    const Ov002Player *player = &data_ov002_022cf16c.players[a & 1];
+int Ov002_AiPickHandCardByStats(int a, TargetFilter callback, int x, int y) {
+    const Ov002Player *player = &gOv002_Duel.players[a & 1];
     unsigned int i;
     int id;
     const Ov002CardWord *entry;

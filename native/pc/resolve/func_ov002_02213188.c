@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02213188.c"
+#include "../../../src/overlay002/Ov002_ResolveSetNextTurnCounter.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02213188)
+GX_TRIGGER(Ov002_ResolveSetNextTurnCounter)

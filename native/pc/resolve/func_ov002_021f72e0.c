@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f72e0.c"
+#include "../../../src/overlay002/Ov002_StartRequireSpecialSummon.c"
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f72e0)
+GX_RECORDS(Ov002_StartRequireSpecialSummon, 0)

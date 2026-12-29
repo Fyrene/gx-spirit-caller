@@ -2,6 +2,8 @@
 
 #include <nitro/g2.h>
 
+#ifndef GX_DIRECT
+/* The native menu has its own pointer-sized renderer. */
 static inline int isPressed(Ov002DialogButton *button) {
     if (button->active != 0 && button->pressTicks != 0) {
         return 1;
@@ -43,6 +45,8 @@ void Ov002_DrawDialogButton(Ov002DialogButton *button) {
         }
     }
 }
+
+#endif
 
 extern char gOv002_DialogButtonNameOk[];    /* "_ok" */
 extern char gOv002_DialogButtonNameNo[];    /* "#_no" */

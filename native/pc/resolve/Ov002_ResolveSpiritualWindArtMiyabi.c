@@ -3,8 +3,8 @@ struct Node;
 struct node;
 extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
-extern int func_ov002_021dea04(void *a, int b, int c);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
+extern int Ov002_ReturnSlotToDeckBottom(void *a, int b, int c);
 
 int Ov002_ResolveSpiritualWindArtMiyabi(struct Node *self)
 {
@@ -14,8 +14,8 @@ int Ov002_ResolveSpiritualWindArtMiyabi(struct Node *self)
         v = Ov002_GetTargetSlot((struct node *)self, 0);
         lo = v & 0xff;
         hi = ((u16)v >> 8) & 0xff;
-        if (func_ov002_0225764c(self, lo, hi)) {
-            func_ov002_021dea04(self, lo, hi);
+        if (Ov002_EffectStillFitsSlot(self, lo, hi)) {
+            Ov002_ReturnSlotToDeckBottom(self, lo, hi);
         }
     }
     return 0;

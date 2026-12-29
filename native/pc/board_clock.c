@@ -4,11 +4,11 @@
 #include <nnsys/g2d.h>
 #include "field_draw.h"
 
-extern unsigned char data_ov002_022d0f98[];
-extern int data_ov002_022cd73c[];
-extern int func_ov002_021ca6f8(int);
+extern unsigned char gOv002_BoardOamManager[];
+extern int gOv002_DuelInfo[];
+extern int Ov002_IsWaitingForPlayer(int);
 extern int pc_turn_frames(void);
-extern const int data_ov002_022ca510[];
+extern const int gOv002_PhaseBarHeights[];
 typedef struct { u32 attributes; u16 tile, padding; } ClockSprite;
 
 
@@ -16,7 +16,7 @@ static void place(ClockSprite *sprite,int x,int y)
 {
     sprite->attributes = (sprite->attributes & 0xfe00ff00u)
                        | (((u32)x&511)<<16) | ((u32)y&255);
-    NNS_G2dEntryOamManagerOam(data_ov002_022d0f98,sprite,1);
+    NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager,sprite,1);
 }
 
 static void draw_time(int x,int y,int seconds,int blink,int show_tens)
@@ -46,14 +46,14 @@ void pc_draw_clock(void)
     }
     int frames = pc_turn_frames();
     int seconds = frames>0 ? frames/60 : 0;
-    int blink = func_ov002_021ca6f8(data_ov002_022cd73c[1]) &&
+    int blink = Ov002_IsWaitingForPlayer(gOv002_DuelInfo[1]) &&
                 (gSharedState.frame & (seconds<60 ? 8 : 32));
     draw_time(x+offset,y+22,seconds,blink,0);
     ClockSprite background = {.attributes=0x80000000u,.tile=0xc10f};
     place(&background,x,y);
 }
 
-void func_ov002_022b02d4(int *selection)
+void Ov002_DrawPhaseBar(int *selection)
 {
     unsigned mode = pc_field_layout();
     int x = mode&1 ? 231 : 0;
@@ -63,6 +63,6 @@ void func_ov002_022b02d4(int *selection)
         int tile = i==selection[2] ? 0x60 : i==selection[1] ? 0x58 : (0x1400+i*1024)/128;
         sprite.tile = 0x1400 | tile;
         place(&sprite,x,y);
-        y += data_ov002_022ca510[i];
+        y += gOv002_PhaseBarHeights[i];
     }
 }

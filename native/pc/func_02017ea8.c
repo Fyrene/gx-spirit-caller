@@ -1,5 +1,5 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern void Mail_SendSpecial(int a0);
 extern int SysWork_GetPartOfDay(void);
 extern int SysWork_GetTimeSlot(void);
@@ -7,19 +7,19 @@ extern int SysWork_IsWeekday(void);
 extern void SysWork_SetMusic(unsigned int value);
 extern void SysWork_ClearMusic(void);
 extern int SysWork_GetDuelist(void);
-extern int func_0201a3ec(void);
+extern int SysWork_CheckFirstShip(void);
 extern void SysWork_AddMapMark(int n);
 extern void SysWork_RemoveMapMark(int n);
 extern void SysWork_MarkStoryDay(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
 struct Bit0 { unsigned int b : 1; };
 struct Bits { unsigned int b0 : 1; unsigned int b1 : 1; };
-void func_02017ea8(void *o) {
-    char *w = GetSystemWork();
+void Story_HandleChapter41(void *o) {
+    char *w = (char *)GetSystemWork();
     if (((struct Bit0 *)(w + 0x8d8))->b == 0) return;
     switch (*(int *)(w + 0x920)) {
     case 1:
-        if (func_0201a3ec() == 0) return;
+        if (SysWork_CheckFirstShip() == 0) return;
         if (SysWork_GetDay() < *(unsigned int *)(w + 0x8dc) + 1) return;
         if (SysWork_GetTimeSlot() != 0) return;
         *(int *)((char *)o + 8) = 0x00290100;
@@ -67,7 +67,7 @@ void func_02017ea8(void *o) {
             if (SysWork_GetPartOfDay() == 2) {
                 char *s;
                 SysWork_AddMapMark(6);
-                s = GetSystemWork();
+                s = (char *)GetSystemWork();
                 *(int *)(s + 0x8f8) |= 0x1000;
             }
             if (SysWork_GetPartOfDay() != 2) return;
@@ -91,7 +91,7 @@ void func_02017ea8(void *o) {
                 *(int *)((char *)o + 8) = 0x00290703;
                 SysWork_MarkStoryDay();
                 SysWork_RemoveMapMark(6);
-                s = GetSystemWork();
+                s = (char *)GetSystemWork();
                 *(int *)(s + 0x8f8) &= ~0x1000;
                 *(int *)(w + 0x900) &= ~0x1000000;
             }

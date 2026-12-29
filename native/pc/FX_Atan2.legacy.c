@@ -1,5 +1,5 @@
-extern int func_0208bfa8(int unused0, int unused1);
-extern const short data_020c2f80[];
+extern int Fx_Divide(int unused0, int unused1);
+extern const short gAtanTable[];
 
 short FX_Atan2(int x, int y)
 {
@@ -32,6 +32,6 @@ short FX_Atan2(int x, int y)
         else return 0x3244;
     }
     if (denominator == 0) return 0;
-    if (add) return (short)(base + data_020c2f80[func_0208bfa8(numerator, denominator) >> 5]);
-    else return (short)(base - data_020c2f80[func_0208bfa8(numerator, denominator) >> 5]);
+    if (add) return (short)(base + gAtanTable[Fx_Divide(numerator, denominator) >> 5]);
+    else return (short)(base - gAtanTable[Fx_Divide(numerator, denominator) >> 5]);
 }

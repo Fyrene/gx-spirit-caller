@@ -10,20 +10,20 @@ enum {
     STEP_INIT, STEP_FINISH, STEP_OPEN_CARDS, STEP_CLOSE_CARDS, STEP_CARDS, STEP_END
 };
 
-static CardScene data_ov006_0224f2e8;
+static CardScene gOv006_LimitListScene;
 
 void pc_reset_limit_list(void) {
-    data_ov006_0224f2e8 = (CardScene){0};
+    gOv006_LimitListScene = (CardScene){0};
     texts = (DuelCardTables){0};
 }
 extern SceneStep gOv006_LimitListSteps[];
 
 int Ov006_RunLimitListScene(void) {
-    SceneStep step = gOv006_LimitListSteps[data_ov006_0224f2e8.step];
+    SceneStep step = gOv006_LimitListSteps[gOv006_LimitListScene.step];
 
     if (step != 0) {
         if (step() != 0) {
-            data_ov006_0224f2e8.unk4 = 0;
+            gOv006_LimitListScene.unk4 = 0;
         }
         return 0;
     }
@@ -42,7 +42,7 @@ int Ov006_InitLimitList(void) {
         abort();
     }
     Sound_PlayMusic(MUSIC, 1, 0, -1);
-    data_ov006_0224f2e8.step = STEP_OPEN_CARDS;
+    gOv006_LimitListScene.step = STEP_OPEN_CARDS;
     return 1;
 }
 
@@ -52,7 +52,7 @@ int Ov006_FinishLimitList(void) {
     GameText_Free();
     CardData_Free();
     Memory_FreeGroups();
-    data_ov006_0224f2e8.step = STEP_END;
+    gOv006_LimitListScene.step = STEP_END;
     return 1;
 }
 
@@ -62,36 +62,36 @@ int Ov006_InitLimitListScreens(int use3d) {
     ScriptPlayer_SetObjectLimit(OBJECT_3D, 8);
     ScriptPlayer_SetObjectLimit(OBJECT_SPRITE, 168);
     Init3dAndKeys(use3d);
-    data_ov006_0224f2e8.uses3d = use3d;
+    gOv006_LimitListScene.uses3d = use3d;
     return 1;
 }
 
 int Ov006_CloseLimitListScreens(void) {
-    CloseScreens(&data_ov006_0224f2e8);
+    CloseScreens(&gOv006_LimitListScene);
     return 1;
 }
 
 int Ov006_UpdateLimitListScripts(void) {
-    UpdateScripts(&data_ov006_0224f2e8);
+    UpdateScripts(&gOv006_LimitListScene);
     return 1;
 }
 
 int Ov006_DrawLimitListScripts(void) {
-    DrawScripts(&data_ov006_0224f2e8);
+    DrawScripts(&gOv006_LimitListScene);
     return 1;
 }
 
 int Ov006_OpenLimitListPage(void) {
     Ov006_InitLimitListScreens(1);
     OpenCards(PAGE_LIMIT_LIST, 0);
-    data_ov006_0224f2e8.step = STEP_CARDS;
+    gOv006_LimitListScene.step = STEP_CARDS;
     return 1;
 }
 
 int Ov006_CloseLimitListPage(void) {
     CloseCards();
     Ov006_CloseLimitListScreens();
-    data_ov006_0224f2e8.step = STEP_FINISH;
+    gOv006_LimitListScene.step = STEP_FINISH;
     return 1;
 }
 
@@ -110,7 +110,7 @@ int Ov006_UpdateLimitListPage(void) {
 
     done = pageDone != 0 && modelDone != 0;
     if (done) {
-        data_ov006_0224f2e8.step = STEP_CLOSE_CARDS;
+        gOv006_LimitListScene.step = STEP_CLOSE_CARDS;
     }
     return done;
 }
@@ -122,11 +122,11 @@ SceneStep gOv006_LimitListSteps[STEP_END + 1] = {
 };
 
 void pc_discard_limit_list(void) {
-    int step = data_ov006_0224f2e8.step;
+    int step = gOv006_LimitListScene.step;
     if (step == STEP_INIT || step == STEP_END) return;
     if (step == STEP_CARDS || step == STEP_CLOSE_CARDS) {
         CloseCards();
-        CloseScreens(&data_ov006_0224f2e8);
+        CloseScreens(&gOv006_LimitListScene);
     }
     Ov006_FinishLimitList();
 }

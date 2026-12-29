@@ -1,16 +1,16 @@
 #include "chapter_state.h"
 #include "story_code.h"
 
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 /* This caller passes kind in r0, forwarded to Duelist_GetPerson by Recipe_UnlockOfDuelist. */
 extern int Recipe_UnlockOfDuelist(int kind);
 extern void Mail_SendFromDuelist(int a0);
-extern void func_02018e00(int a0, int b);
+extern void Duelist_SetPlaceVisible(int a0, int b);
 extern int Story_GetChapter(void);
 extern int Story_GetPart(void);
 extern int Duelist_GetPerson(int x);
 extern int Duelist_IsSpirit(int id);
-extern void func_020198bc(int a, unsigned int b);
+extern void Duelist_SetRecipeReceived(int a, unsigned int b);
 extern void Duelist_GiveClosetItem(int id, int value);
 extern int Duelist_ListClosetItems(int id, unsigned char *out);
 extern unsigned int Duelist_GetMissingItems(int id);
@@ -55,11 +55,11 @@ void StoryEvent_HandleDuelEnd(ScriptWork *obj) {
         a = Story_GetChapter();
         b = Story_GetPart();
         pc_queue_story_code(Ov000_LoadScript(a, b, kind, 8));
-        func_02018e00(kind, 1);
+        Duelist_SetPlaceVisible(kind, 1);
         Mail_SendFromDuelist(kind);
     } else if (events & 8) {
         Recipe_UnlockOfDuelist(kind);
-        func_020198bc(kind, 1);
+        Duelist_SetRecipeReceived(kind, 1);
         a = Story_GetChapter();
         b = Story_GetPart();
         pc_queue_story_code(Ov000_LoadScript(a, b, kind, 9));

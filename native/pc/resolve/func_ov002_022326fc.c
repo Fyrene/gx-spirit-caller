@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_022326fc.c"
+#include "../../../src/overlay002/Ov002_ResolveClearCountersAfterDestruction.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022326fc)
+GX_TRIGGER(Ov002_ResolveClearCountersAfterDestruction)

@@ -46,7 +46,7 @@ void Ov011_SortPeople(void) {
 /* Loads the picture of the face of a duelist into the memory for sprites; or with onlyPalette the
  * palette, which all faces share. */
 void Ov011_LoadPersonIcon(MapPerson *person, int onlyPalette) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     char path[0x20];
 
     GraphicsLoad_Init(&load);
@@ -57,20 +57,20 @@ void Ov011_LoadPersonIcon(MapPerson *person, int onlyPalette) {
     switch (onlyPalette) {
     case 0:
         load.useExtendedPalette = 1;
-        OS_SPrintf(path, data_ov011_021d3fcc, person->duelist);
+        OS_SPrintf(path, gOv011_PathFaceIcon, person->duelist);
         load.file = File_Load(path, 4, 0);
         break;
     case 1:
         load.tileOffset = -1;
         load.map = -1;
-        OS_SPrintf(path, data_ov011_021d3fcc, 1);
+        OS_SPrintf(path, gOv011_PathFaceIcon, 1);
         load.file = File_Load(path, 4, 0);
         break;
     default:
         break;
     }
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 }
 
 /* The same as Sprite, by its bits. */
@@ -132,7 +132,7 @@ void Ov011_DrawPerson(MapPerson *person) {
     if (Duelist_IsSpirit(person->duelist)) {
         return;
     }
-    if (!SYSTEM_WORK()->allIcons && !Duelist_GetState(person->duelist)->known) {
+    if (!SYSTEM_WORK()->allIcons && !Duelist_GetState(person->duelist)->placeVisible) {
         return;
     }
     if (person->newIcon) {

@@ -7,46 +7,46 @@ struct Self {
 };
 struct Self02243508;
 struct State { char pad[0x5b8]; int phase; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
 extern int Ov002_CountFittingSlotsOf(void *a, int b);
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 #include "links/slot_selection.h"
 extern int Ov002_IsTargetPicked(void);
 extern void Ov002_AddTarget(struct Self *self, int side, int slot);
-extern PcFit func_ov002_02243508;
+extern PcFit Ov002_FitsTwoOpposingThenOwn;
 
-int func_ov002_022435a8(struct Self *self) {
-    switch (data_ov002_022ce288.phase) {
+int Ov002_ChooseTwoOpposingAndOneOwn(struct Self *self) {
+    switch (gOv002_Chain.phase) {
     case 0:
         if (Ov002_CountFittingSlotsOf(self, 1 - self->b0) < 2) return 0;
         if (Ov002_CountFittingSlotsOf(self, self->b0) < 1) return 0;
-        func_ov002_021ae400(self->b0, 0x64);
-        Ov002_StartSlotSelection(self->b0, self->f0, func_ov002_02243508);
-        data_ov002_022ce288.phase++;
+        Ov002_ShowPrompt(self->b0, 0x64);
+        Ov002_StartSlotSelection(self->b0, self->f0, Ov002_FitsTwoOpposingThenOwn);
+        gOv002_Chain.phase++;
         return 0;
     case 2:
-        Ov002_StartSlotSelection(self->b0, self->f0, func_ov002_02243508);
-        data_ov002_022ce288.phase++;
+        Ov002_StartSlotSelection(self->b0, self->f0, Ov002_FitsTwoOpposingThenOwn);
+        gOv002_Chain.phase++;
         return 0;
     case 4:
-        func_ov002_021ae400(self->b0, 0x7c);
-        Ov002_StartSlotSelection(self->b0, self->f0, func_ov002_02243508);
-        data_ov002_022ce288.phase++;
+        Ov002_ShowPrompt(self->b0, 0x7c);
+        Ov002_StartSlotSelection(self->b0, self->f0, Ov002_FitsTwoOpposingThenOwn);
+        gOv002_Chain.phase++;
         return 0;
     case 1:
     case 3:
     case 5:
         if (Ov002_IsTargetPicked() != 0) {
-            Ov002_AddTarget(self, data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex);
-            data_ov002_022ce288.phase++;
+            Ov002_AddTarget(self, gOv002_Duel.selectedPlayer, gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex);
+            gOv002_Chain.phase++;
             return 0;
         }
-        data_ov002_022ce288.phase--;
+        gOv002_Chain.phase--;
         return 0;
     }
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_022435a8)
+GX_TRIGGER(Ov002_ChooseTwoOpposingAndOneOwn)

@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0220bafc.c"
+#include "../../../src/overlay002/Ov002_CanActivatePlayOrSummonWithSlotMark.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220bafc(void *card, void *context)
+int check_Ov002_CanActivatePlayOrSummonWithSlotMark(void *card, void *context)
 {
-    return func_ov002_0220bafc(card, context != 0);
+    return Ov002_CanActivatePlayOrSummonWithSlotMark(card, context);
 }

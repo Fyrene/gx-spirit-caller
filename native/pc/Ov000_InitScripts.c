@@ -22,7 +22,7 @@ void Ov000_InitScripts(void) {
 void pc_release_story_script(void) {
     Ov000_FreeScript();
     if (gOv000_Script.state.text) {
-        Task_InvokeLocked(gOv000_Script.state.text);
+        Memory_FreeBlock(gOv000_Script.state.text);
         gOv000_Script.state.text = 0;
     }
     for (int i = 0; i < PORTRAITS; ++i)

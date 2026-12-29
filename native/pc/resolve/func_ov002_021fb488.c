@@ -10,41 +10,41 @@ struct Self {
 };
 struct State { char pad[0x5b4]; int step; };
 #include "request/request.h"
-extern struct State data_ov002_022ce288;
-extern int data_ov002_022cd744[];
-extern void func_ov002_021ae400(int a, int b);
+extern struct State gOv002_Chain;
+extern int gOv002_PlayerTypes[];
+extern void Ov002_ShowPrompt(int a, int b);
 extern s32 Ov002_FindInHand(u32 a, u32 b);
-extern int func_ov002_022107b4(int a, int b, int c);
-extern void func_ov002_022592ec(int arg0);
+extern int Ov002_GetOwnListableHandAction(int a, int b, int c);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
 
-int func_ov002_021fb488(struct Self *self) {
+int Ov002_StartSendSelfAndChosenHandCard(struct Self *self) {
     int index;
-    switch (data_ov002_022ce288.step) {
+    switch (gOv002_Chain.step) {
     case 0:
         index = Ov002_FindInHand(self->bit, self->id);
         if (index >= 0)
-            func_ov002_021d7c40(self->bit, index);
-        data_ov002_022ce288.step++;
+            Ov002_SendHandCardAsCost(self->bit, index);
+        gOv002_Chain.step++;
         return 0;
     case 1:
-        func_ov002_021ae400(self->bit, 0x3a);
-        if (data_ov002_022cd744[self->bit] == 1)
-            Ov002_AiPickTarget(self->bit, 2, func_ov002_022107b4);
+        Ov002_ShowPrompt(self->bit, 0x3a);
+        if (gOv002_PlayerTypes[self->bit] == 1)
+            Ov002_AiPickTarget(self->bit, 2, Ov002_GetOwnListableHandAction);
         else
-            func_ov002_022592ec(pc_request_reference(func_ov002_022107b4));
-        data_ov002_022ce288.step++;
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_GetOwnListableHandAction));
+        gOv002_Chain.step++;
         return 0;
     case 2:
         if (Ov002_IsTargetPicked() != 0) {
-            func_ov002_021d7c40(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedIndex);
+            Ov002_SendHandCardAsCost(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedIndex);
             return 1;
         }
-        data_ov002_022ce288.step--;
+        gOv002_Chain.step--;
         return 0;
     }
     return 0;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021fb488)
+GX_TRIGGER(Ov002_StartSendSelfAndChosenHandCard)

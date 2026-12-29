@@ -4,7 +4,7 @@
 #include "scanout.h"
 #include <string.h>
 extern unsigned char host_io[8192];
-extern unsigned char data_ov002_022d0f2c[];
+extern unsigned char gOv002_DuelScene[];
 
 /* A queued draw cannot change pixels already being scanned. Publish both
  * engines and their routing together at the next vertical blank. */
@@ -46,7 +46,7 @@ void VBlank_SetCallback(void (*callback)(void)) { handler = callback; }
 
 /* The SDK's short spin ends in OS_WaitIrq(1, 1). Dispatch the next
  * VBlank without advancing the foreground update or polling keys. */
-void func_02093820(void) { pc_vblank(); }
+void Os_WaitForVBlank(void) { pc_vblank(); }
 
 void VBlank_ClearCallback(void) { handler = NULL; }
 static void pc_tick_display_clock(void);
@@ -63,11 +63,11 @@ void pc_vblank(void) {
         handler();
 }
 
-void func_ov002_0229a0a4(void) {
+void Ov002_ApplyDuelTransformsOnVBlank(void) {
     /* BG2/BG3 affine transforms for both screens. The first word doubles
      * as the publication flag. The remaining words survive consumption. */
     for (int i = 0; i < 4; i++) {
-        unsigned char *command = data_ov002_022d0f2c + 0x88 + 16 * i;
+        unsigned char *command = gOv002_DuelScene + 0x88 + 16 * i;
         unsigned first;
         memcpy(&first, command, 4);
         if (first) {

@@ -1,8 +1,8 @@
 #include "stats.h"
 
-void func_ov002_0227b090(int player, int slot, Ov002CardStats *out) {
-    if (data_ov002_022cd524 == player)
-        func_ov002_0227aee0(player, slot, out);
+void Ov002_AiGetMonsterStats(int player, int slot, Ov002CardStats *out) {
+    if (gOv002_AiState.player == player)
+        Ov002_ComputeFaceUpCardStats(player, slot, out);
     else
-        func_ov002_0227af30(player, slot, out);
+        Ov002_AiEstimateCardStats(player, slot, out);
 }

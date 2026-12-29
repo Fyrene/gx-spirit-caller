@@ -14,24 +14,24 @@ struct Self02216e9cArg {
     u16 _pad15 : 1;
 };
 
-extern void func_ov002_021d8904(int player, int idx, int value);
-extern int func_ov002_021de598(void *, int, int);
-extern int func_ov002_02216f3c(void *);
+extern void Ov002_DisableSlotCopyAndShowNegation(int player, int idx, int value);
+extern int Ov002_DestroyNegatedSlot(void *, int, int);
+extern int Ov002_ResolveNegateAndDestroySummon(void *);
 
 int Ov002_ResolveSolemnJudgment(void *arg0, struct Self02216e9cArg *self) {
     if (self == 0) {
         goto null_case;
     }
-    func_ov002_021d8904(self->b0, self->idx5, self->val9);
+    Ov002_DisableSlotCopyAndShowNegation(self->b0, self->idx5, self->val9);
 
     self->bit1 = 1;
     self->bit2 = self->bit1;
     self->bit3 = self->bit2;
 
-    func_ov002_021de598(arg0, self->b0, self->idx5);
+    Ov002_DestroyNegatedSlot(arg0, self->b0, self->idx5);
     goto ret0;
 null_case:
-    return func_ov002_02216f3c((void *)arg0);
+    return Ov002_ResolveNegateAndDestroySummon((void *)arg0);
 ret0:
     return 0;
 }

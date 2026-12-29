@@ -1,11 +1,11 @@
 extern int Card_IsMonster(int x);
-extern int func_ov002_021c33e4(int a, int b, int c);
+extern int Ov002_CanSpecialSummonFromGrave(int a, int b, int c);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf180[];
+extern char gOv002_Duel[];
+extern char gOv002_Duel_GraveCount[];
 struct Slot { unsigned int id:13; unsigned int rest:19; };
 
-void func_ov002_0224c57c(int player, int unused1, int unused2)
+void Ov002_ListCardsForOpponentGraveRevival(int player, int unused1, int unused2)
 {
     (void)unused1;
     (void)unused2;
@@ -14,11 +14,11 @@ void func_ov002_0224c57c(int player, int unused1, int unused2)
     char *row;
     int other = 1 - player;
     i = 0;
-    if (*(unsigned int *)(data_ov002_022cf180 + (other & 1) * 0x868) <= i) return;
-    row = data_ov002_022cf16c + (other & 1) * 0x868;
+    if (*(unsigned int *)(gOv002_Duel_GraveCount + (other & 1) * 0x868) <= i) return;
+    row = gOv002_Duel + (other & 1) * 0x868;
     slot = (struct Slot *)(row + 0x418);
     do {
-        if (Card_IsMonster(slot->id) != 0 && func_ov002_021c33e4(player, other, i) != 0)
+        if (Card_IsMonster(slot->id) != 0 && Ov002_CanSpecialSummonFromGrave(player, other, i) != 0)
             Ov002_AddToCardList(other, 0xe, i);
         i++;
         slot++;

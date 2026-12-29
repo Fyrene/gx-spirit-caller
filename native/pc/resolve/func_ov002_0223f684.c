@@ -4,15 +4,15 @@
 #include "adapter.h"
 
 struct Self;
-extern int func_ov002_0228df3c(struct Self *, struct Self *, int);
-extern int data_ov002_022cd744[];
+extern int Ov002_AiChooseEffectTarget(struct Self *, struct Self *, int);
+extern int gOv002_PlayerTypes[];
 
-int func_ov002_0223f684(PcTrigger *self, PcTrigger *previous) {
-    if (data_ov002_022cd744[self->side ^ self->flag14] == 1) {
+int Ov002_ChooseFieldTarget(PcTrigger *self, PcTrigger *previous) {
+    if (gOv002_PlayerTypes[self->side ^ self->flag14] == 1) {
         void *card = self, *context = previous;
-        return func_ov002_0228df3c(card, context, self->id);
+        return Ov002_AiChooseEffectTarget(card, context, self->id);
     }
-    return func_ov002_0223f5b4(self, previous);
+    return Ov002_ChoosePlayerFieldTarget(self, previous);
 }
 
-GX_RECORDS(func_ov002_0223f684, 0)
+GX_RECORDS(Ov002_ChooseFieldTarget, 0)

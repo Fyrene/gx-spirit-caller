@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02242e0c.c"
+#include "../../../src/overlay002/Ov002_ChooseMonsterTypeExceptEvent13.c"
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_02242e0c)
+GX_RECORDS(Ov002_ChooseMonsterTypeExceptEvent13, 0)

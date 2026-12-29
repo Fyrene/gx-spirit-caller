@@ -6,27 +6,27 @@
 
 _Static_assert(offsetof(LegacyEvents, first_result) == 0x5b4 && offsetof(LegacyEvents, result) == 0x5a8,
                "EUR start and resolution cursors");
-extern int data_ov002_022cd744[];
-void func_ov002_021ae400(int, int);
-int func_ov002_021ae4bc(int, int);
-void func_ov002_0226b094(int, int);
+extern int gOv002_PlayerTypes[];
+void Ov002_ShowPrompt(int, int);
+int Ov002_AskYesNoAboutCard(int, int);
+void Ov002_RequestCardPrompt(int, int);
 void Ov002_QueueCardActivation(int, int, int);
 void Ov002_OpenCardList(int, int, int, int);
 int Ov002_CountFreeMonsterZones(int);
 int Ov002_LacksPlayerEffect1A1B(int);
 int Ov002_CanSpecialSummon(int);
 void Ov002_QueueDeckShuffle(int);
-int func_ov002_0223f6c4(PcTrigger *);
+#include "game/ov002_effect.h"
 int Ov002_ListCards(int, int, int);
-void func_ov002_0226acf8(int, int, u16, u16);
+void Ov002_StartPlayerRequest(int, int, u16, u16);
 struct Record;
-void func_ov002_0227ac64(int, struct Record *, int, int, u32);
-void func_ov002_0227adb8(int, void *, int, int);
+void Ov002_StartSpecialSummon(int, struct Record *, int, int, u32);
+void Ov002_StartSpecialSummonAskPosition(int, void *, int, int);
 
 /* The DS cursor advanced one byte through the reaction kind array.
  * Traverse the two parallel arrays without misaligned struct accesses. */
-int func_ov002_021fdc08(PcTrigger *self) {
-    PcReactions *r = &data_ov002_022ce288.reactions;
+int Ov002_IsTriggerEventMissing(PcTrigger *self) {
+    PcReactions *r = &gOv002_Chain.reactions;
     switch (self->kind) {
     case 6:
     case 7:
@@ -49,25 +49,25 @@ int func_ov002_021fdc08(PcTrigger *self) {
     }
 }
 
-int func_ov002_021f634c(PcTrigger *self, PcTrigger *previous) {
-    if (!check_func_ov002_021ff3bc(self, previous))
+int Ov002_StartOptionalSpecialSummon(PcTrigger *self, PcTrigger *previous) {
+    if (!check_Ov002_CanActivateSpecialSummonWithFreeZone(self, previous))
         return -1;
-    return func_ov002_021f4a84(self, previous);
+    return Ov002_StartOptionalActivation(self, previous);
 }
 
-int func_ov002_021f4a84(PcTrigger *self, PcTrigger *arg) {
+int Ov002_StartOptionalActivation(PcTrigger *self, PcTrigger *arg) {
     int player = self->side ^ self->flag14;
-    int *state = &data_ov002_022ce288.first_result;
+    int *state = &gOv002_Chain.first_result;
     switch (*state) {
     case 0:
-        if (func_ov002_021fdc08(self)) {
-            func_ov002_021ae400(player, 0x107);
+        if (Ov002_IsTriggerEventMissing(self)) {
+            Ov002_ShowPrompt(player, 0x107);
             return -1;
         }
         if (!Ov002_CanActivateEffect(self, arg))
             return -1;
-        if (data_ov002_022cd744[player] == 1) {
-            data_ov002_022cf16c.dialogResult = func_ov002_0227ddf8(self);
+        if (gOv002_PlayerTypes[player] == 1) {
+            gOv002_Duel.dialogResult = Ov002_AiAnswerEffectPrompt(self);
         } else {
             int message = 0xfa;
             switch (self->id) {
@@ -85,12 +85,12 @@ int func_ov002_021f4a84(PcTrigger *self, PcTrigger *arg) {
                 message = self->slot == 0xe ? 0x149 : 0x148;
                 break;
             }
-            func_ov002_021ae4bc(message, self->index);
+            Ov002_AskYesNoAboutCard(message, self->index);
         }
         ++*state;
         return 0;
     case 1:
-        if (data_ov002_022cf16c.dialogResult == 0) {
+        if (gOv002_Duel.dialogResult == 0) {
             switch (self->id) {
             case 0x1445:
             case 0x17c9:
@@ -101,7 +101,7 @@ int func_ov002_021f4a84(PcTrigger *self, PcTrigger *arg) {
             case 0x1a28:
                 break;
             default:
-                func_ov002_0226b094(1 - player, 0x10d6);
+                Ov002_RequestCardPrompt(1 - player, 0x10d6);
                 break;
             }
             ++*state;
@@ -115,26 +115,26 @@ int func_ov002_021f4a84(PcTrigger *self, PcTrigger *arg) {
     return 1;
 }
 
-void func_ov002_0226b054(int side) {
-    if (data_ov002_022cf16c.players[(1 - side) & 1].deckCount == 0)
+void Ov002_RequestShowOtherDeck(int side) {
+    if (gOv002_Duel.players[(1 - side) & 1].deckCount == 0)
         return;
-    func_ov002_0226acf8(side, 8, 0, 0);
+    Ov002_StartPlayerRequest(side, 8, 0, 0);
 }
 
-int func_ov002_02218068(PcTrigger *card) {
+int Ov002_ResolveSummonDeckChoiceByPosition(PcTrigger *card) {
     int side = card->side ^ card->flag14;
     /* The local 'blocked' in 02218068 occupies bit 2, not bit 0. */
     if (card->flag2)
         return 0;
-    switch (data_ov002_022ce288.result) {
+    switch (gOv002_Chain.result) {
     case 0x80:
         if (!Ov002_CountFreeMonsterZones(side) || !Ov002_CanSpecialSummon(side))
             return 0;
         if (card->id == 0x1612 && !Ov002_LacksPlayerEffect1A1B(side))
             return 0;
-        if (Ov002_ListCards(side, card->id, func_ov002_0223f6c4(card)))
+        if (Ov002_ListCards(side, card->id, Ov002_GetCardListArgument((void *)card)))
             return 0x7f;
-        func_ov002_021ae400(side, 0xd);
+        Ov002_ShowPrompt(side, 0xd);
         return 0x7b;
     case 0x7f:
         switch (card->id) {
@@ -144,20 +144,20 @@ int func_ov002_02218068(PcTrigger *card) {
         case 0x15b6:
         case 0x194f:
         case 0x1b25:
-            data_ov002_022cdc78.index = 0;
+            gOv002_CardList.index = 0;
             return 0x7c;
         }
-        func_ov002_021ae400(side, 0x30);
+        Ov002_ShowPrompt(side, 0x30);
         return 0x7e;
     case 0x7e:
-        Ov002_OpenCardList(side, 6, card->id, func_ov002_0223f6c4(card));
+        Ov002_OpenCardList(side, 6, card->id, Ov002_GetCardListArgument((void *)card));
         return 0x7c;
     case 0x7c: {
         int id = card->id;
-        int *chosen = Ov002_GetChosenListCard();
+        void *chosen = Ov002_GetChosenListCard();
         switch (id) {
         case 0x1232:
-            func_ov002_0227adb8(side, chosen, 1, (id << 16) | 1);
+            Ov002_StartSpecialSummonAskPosition(side, chosen, 1, (id << 16) | 1);
             break;
         case 0x14ba:
         case 0x14dd:
@@ -171,19 +171,19 @@ int func_ov002_02218068(PcTrigger *card) {
         case 0x1a13:
         case 0x1a8f:
         case 0x1b25:
-            func_ov002_0227adb8(side, chosen, 1, id << 16);
+            Ov002_StartSpecialSummonAskPosition(side, chosen, 1, id << 16);
             break;
         case 0x1612:
-            func_ov002_0227ac64(side, (struct Record *)chosen, 0, 1, 0);
+            Ov002_StartSpecialSummon(side, (struct Record *)chosen, 0, 1, 0);
             break;
         default:
-            func_ov002_0227ac64(side, (struct Record *)chosen, 1, 0, 0);
+            Ov002_StartSpecialSummon(side, (struct Record *)chosen, 1, 0, 0);
             break;
         }
         return 0x78;
     }
     case 0x7b:
-        func_ov002_0226b054(1 - side);
+        Ov002_RequestShowOtherDeck(1 - side);
         return 0x78;
     case 0x78:
         Ov002_QueueDeckShuffle(side);

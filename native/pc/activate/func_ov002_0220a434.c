@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0220a434.c"
+#include "../../../src/overlay002/Ov002_CanActivateHandSummonWithOneOrFewer.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220a434(void *card, void *context)
+int check_Ov002_CanActivateHandSummonWithOneOrFewer(void *card, void *context)
 {
-    return func_ov002_0220a434(card, context != 0);
+    return Ov002_CanActivateHandSummonWithOneOrFewer(card, context);
 }

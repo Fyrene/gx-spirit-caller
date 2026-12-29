@@ -27,7 +27,7 @@ typedef struct {
 int Ov017_InitPlayer(ClosetPlayer *player) {
     int margin;
     u16 labelTile;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     u16 *map;
     int i;
     int offset;
@@ -73,7 +73,7 @@ int Ov017_InitPlayer(ClosetPlayer *player) {
     GraphicsLoad_Run(&load);
     load.y = 13;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     /* "Name", "Deck", "Title". */
     for (i = 0; i < 3; i++) {
@@ -126,15 +126,15 @@ int Ov017_InitPlayer(ClosetPlayer *player) {
 
     margin = 0;
     line = G2_GetBG1ScrPtr() + MAP_AT(13, 10);
-    Text_SetLanguage(gSave.deckNameLanguage);
+    Text_SetLanguage(gSave.namedDeck.language);
     Text_InitArea(&gTextState, DECK_COLUMNS, 2);
-    k = 144 - Text_GetWidth(gSave.deckName, 12);
+    k = 144 - Text_GetWidth(gSave.namedDeck.name, 12);
     if (k >= 20) {
         margin += 20;
     } else {
         margin += k;
     }
-    Text_DrawWithOutline(&gTextState, gSave.deckName,
+    Text_DrawWithOutline(&gTextState, gSave.namedDeck.name,
         G2_GetBG1CharPtr() + DECK_TILE * TILE_SIZE, margin + 6, 1, 12);
     tile = DECK_TILE;
     for (i = 0; i < 2; i++) {
@@ -154,7 +154,7 @@ int Ov017_InitPlayer(ClosetPlayer *player) {
     load.paletteOffset = 2 * EXTENDED_PALETTE_SIZE;
     load.map = -1;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     value = gSave.looks;
     gOv017_PlayerPalettes[2] = 0;
@@ -182,8 +182,8 @@ int Ov017_InitPlayer(ClosetPlayer *player) {
     OS_SPrintf(gOv017_PathBuffers.nanr, gOv017_PathHairNanr, player->hair);
     OS_SPrintf(gOv017_PathBuffers.ncgr, gOv017_PathHairNcgr, player->hair);
     OS_SPrintf(gOv017_PathBuffers.nclr, gOv017_PathHairNclr, player->hair);
-    func_0201e7e0();
-    func_02093820();
+    Sprite_DoNothing();
+    Os_WaitForVBlank();
     SpriteSet_Load(&player->parts[PART_HAIR].animationBank, &player->parts[PART_HAIR].cellBank,
         player->parts[PART_HAIR].sprites, 0, 0, ENGINE_MAIN, &gOv017_PathBuffers, 1,
         EXTENDED_PALETTE_SIZE, player->parts[PART_HAIR].files);
@@ -191,8 +191,8 @@ int Ov017_InitPlayer(ClosetPlayer *player) {
     OS_SPrintf(gOv017_PathBuffers.nanr, gOv017_PathFaceNanr, player->face);
     OS_SPrintf(gOv017_PathBuffers.ncgr, gOv017_PathFaceNcgr, player->face);
     OS_SPrintf(gOv017_PathBuffers.nclr, gOv017_PathFaceNclr, player->face);
-    func_0201e7e0();
-    func_02093820();
+    Sprite_DoNothing();
+    Os_WaitForVBlank();
     SpriteSet_Load(&player->parts[PART_FACE].animationBank, &player->parts[PART_FACE].cellBank,
         player->parts[PART_FACE].sprites, FACE_PICTURE_OFFSET, PART_FACE * EXTENDED_PALETTE_SIZE,
         ENGINE_MAIN, &gOv017_PathBuffers, 1, EXTENDED_PALETTE_SIZE,
@@ -238,7 +238,7 @@ int Ov017_SavePlayer(ClosetPlayer *player) {
     VBlank_ClearCallback();
     for (i = 0; i < 3; i++) {
         if (gOv017_PlayerPalettes[i]) {
-            Task_InvokeLocked(gOv017_PlayerPalettes[i]);
+            Memory_FreeBlock(gOv017_PlayerPalettes[i]);
         }
     }
     return 1;

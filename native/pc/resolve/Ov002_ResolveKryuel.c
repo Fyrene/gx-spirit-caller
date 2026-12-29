@@ -10,37 +10,37 @@ struct node {
 };
 struct Node;
 struct State { char pad[0x5a8]; int state; };
-extern struct State data_ov002_022ce288;
-extern int data_ov002_022cd744[];
+extern struct State gOv002_Chain;
+extern int gOv002_PlayerTypes[];
 
 extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern unsigned int Ov002_Random(unsigned int x);
-extern int func_ov002_021ae664(int x);
-extern void func_ov002_0226b22c(int arg0, int arg1, int arg2, int arg3);
-extern int func_ov002_0220e74c(void *x, int arg);
+extern int Ov002_AskForCoinChoice(int x);
+extern void Ov002_RequestCoinToss(int arg0, int arg1, int arg2, int arg3);
+extern int Ov002_ResolveDestroyTarget(void *x, int arg);
 int Ov002_ResolveKryuel(struct node *self, int arg) {
     int pair;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0x80:
         if (Ov002_IsTargetStillThere((struct Node *)self, 0, 0)) {
             pair = Ov002_GetTargetSlot(self, 0);
-            if (func_ov002_0225764c(self, (unsigned char)pair, (unsigned char)((u16)pair >> 8))) {
-                if (data_ov002_022cd744[self->owner] == 1)
-                    data_ov002_022cf16c.dialogResult = Ov002_Random(2);
+            if (Ov002_EffectStillFitsSlot(self, (unsigned char)pair, (unsigned char)((u16)pair >> 8))) {
+                if (gOv002_PlayerTypes[self->owner] == 1)
+                    gOv002_Duel.dialogResult = Ov002_Random(2);
                 else
-                    func_ov002_021ae664(0x38);
+                    Ov002_AskForCoinChoice(0x38);
                 return 0x7f;
             }
         }
         return 0;
     case 0x7f:
-        func_ov002_0226b22c(self->owner, self->slot, 1, data_ov002_022cf16c.dialogResult);
+        Ov002_RequestCoinToss(self->owner, self->slot, 1, gOv002_Duel.dialogResult);
         return 0x7e;
     case 0x7e:
-        if (data_ov002_022cf16c.replyValues[1] == 0) return 0;
-        return func_ov002_0220e74c(self, arg);
+        if (gOv002_Duel.replyValues[1] == 0) return 0;
+        return Ov002_ResolveDestroyTarget(self, arg);
     }
     return 0;
 }

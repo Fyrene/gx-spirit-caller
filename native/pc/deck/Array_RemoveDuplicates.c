@@ -1,7 +1,7 @@
 #include "game/ov006_core.h"
 #include <string.h>
 
-int Array_RemoveDuplicates(void *list, u16 count, int size, int (*compare)(const void *, const void *)) {
+int Array_RemoveAdjacentDuplicates(void *list, u16 count, int size, int (*compare)(const void *, const void *)) {
     char *base = list;
     int j;
     int i;

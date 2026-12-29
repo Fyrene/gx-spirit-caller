@@ -10,16 +10,16 @@ typedef struct {
     u16 top4 : 1;
 } Obj;
 
-extern int func_ov002_02212c64(Obj *self);
-int func_ov002_02235d78(Obj *self) {
+extern int Ov002_ResolveMillOpponentDeck(Obj *self);
+int Ov002_ResolveMillOpponentIfActive(Obj *self) {
     int player=self->flag;
     int slot=self->slot;
-    Ov002CardWord *key = &data_ov002_022cf16c.players[player&1].slots[slot].card;
+    Ov002CardWord *key = &gOv002_Duel.players[player&1].slots[slot].card;
     if (self->value != key->index*2+key->player) return 0;
-    if (data_ov002_022cf16c.players[player&1].slots[slot].active==0) return 0;
-    return func_ov002_02212c64(self);
+    if (gOv002_Duel.players[player&1].slots[slot].active==0) return 0;
+    return Ov002_ResolveMillOpponentDeck(self);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02235d78)
+GX_TRIGGER(Ov002_ResolveMillOpponentIfActive)

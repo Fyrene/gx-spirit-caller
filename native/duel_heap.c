@@ -31,7 +31,7 @@ void *duel_try_allocate(int size,int alignment,int group) {
     live=b;
     return b->address;
 }
-void *Task_PostLocked(int size,int alignment,int group) {
+void *Memory_AllocForGroup(int size,int alignment,int group) {
     void *address=duel_try_allocate(size,alignment,group);
     if (!address) abort();
     return address;
@@ -47,7 +47,7 @@ void duel_retain(void *address) {
     }
     abort();
 }
-void Task_InvokeLocked(void *address) {
+void Memory_FreeBlock(void *address) {
     if (!address) return;
     Block **link=&live;
     while (*link && (*link)->address!=address) link=&(*link)->next;

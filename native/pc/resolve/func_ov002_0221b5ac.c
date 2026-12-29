@@ -11,14 +11,14 @@ typedef struct {
 } Obj;
 
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
-int func_ov002_0221b5ac(Obj *self) {
+int Ov002_ResolveApplySelfBattleEffect(Obj *self) {
     int side = self->side;
     int idx = self->idx;
-    Ov002CardWord *slot = &data_ov002_022cf16c.players[side & 1].slots[idx].card;
+    Ov002CardWord *slot = &gOv002_Duel.players[side & 1].slots[idx].card;
     if (self->want != slot->index * 2 + slot->player) {
         return 0;
     }
-    if (data_ov002_022cf16c.players[side & 1].slots[idx].active != 0) {
+    if (gOv002_Duel.players[side & 1].slots[idx].active != 0) {
         Ov002_QueueAddSlotEffect(side, idx, self->f0, 4, 1);
     }
     return 0;
@@ -26,4 +26,4 @@ int func_ov002_0221b5ac(Obj *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0221b5ac)
+GX_TRIGGER(Ov002_ResolveApplySelfBattleEffect)

@@ -13,25 +13,25 @@ struct node;
 extern unsigned int Card_GetType(int id);
 extern unsigned int Card_GetIcon(int id);
 extern int Card_IsMonster(int x);
-extern int func_02031358(int x);
+extern int Card_IsResponseTargetFor12DA(int x);
 extern int IsValue12D3Or147E(int a0);
-extern int func_ov002_021b59b0(Card *);
+extern int Ov002_GetSpellTrapThreatClass(Card *);
 extern int Ov002_TargetsOneMonsterSlot(S021b8ecc *p);
 extern int Ov002_CountFaceUpCardsOf(int player, int id);
 extern int Ov002_GetSlotType(int player, int slot);
 extern int Ov002_CanTribute(int self,int player,int slot);
 extern int Ov002_CountSpellCountersOf(int arg0);
-extern int func_ov002_021f4194(u16 *p);
-extern int func_ov002_021ff14c(int,int,int,int,int);
-extern int func_ov002_021ff170(int,int,int,int,int);
-extern int func_ov002_021ff2c8(S021ff2c8 *p,int arg1);
-extern int func_ov002_021ff354(struct F021ff354_Self *self,int unused1);
-extern int func_ov002_0220803c(Card *,Card *);
+extern int Ov002_GetSpellCounterCost(u16 *p);
+extern int Ov002_HasDiscardCostCards(int,int,int,int,int);
+extern int Ov002_HasSendableHandCost(int,int,int,int,int);
+extern int Ov002_CountHandExceptSource(S021ff2c8 *p,int arg1);
+extern int Ov002_CanActivateWithDiscardCost(struct F021ff354_Self *self,int unused1);
+extern int Ov002_CanActivateWithListableOtherHandCard(Card *,Card *);
 extern u16 Ov002_GetTargetSlot(struct node *arg0,int arg1);
 extern char data_ov002_022d016c[];
-extern char data_ov002_022cf1a4[];
-extern char data_ov002_022cf178[];
-int func_ov002_02200908(Card *self, Card *other) {
+extern char gOv002_Duel_SlotActive[];
+extern char gOv002_HandCounts[];
+int Ov002_CanActivateSpellTrapResponse(Card *self, Card *other) {
  if (other == 0) return 0;
  if (other->slot > 10) return 0;
  if (other->state != 0) return 0;
@@ -51,7 +51,7 @@ int func_ov002_02200908(Card *self, Card *other) {
   return (other->id == 0x1246) * 2;
  case 0x12fe: case 0x15fc: case 0x16a6:
   if (Card_GetType(other->id) != 0x16) return 0;
-  return func_ov002_021ff354((struct F021ff354_Self *)self,other != 0);
+  return Ov002_CanActivateWithDiscardCost((struct F021ff354_Self *)self,other != 0);
  case 0x12ff:
   return Card_GetType(other->id) == 0x17;
  case 0x1721:
@@ -64,8 +64,8 @@ int func_ov002_02200908(Card *self, Card *other) {
  case 0x1470:
   if (other->player == self->player) return 0;
   if (Card_GetType(other->id) != 0x16) return 0;
-  if (func_ov002_021ff354((struct F021ff354_Self *)self,other != 0) == 0) return 0;
-  switch (func_ov002_021b59b0(other)) { case 1: case 4: return 1; default: return 0; }
+  if (Ov002_CanActivateWithDiscardCost((struct F021ff354_Self *)self,other != 0) == 0) return 0;
+  switch (Ov002_GetSpellTrapThreatClass(other)) { case 1: case 4: return 1; default: return 0; }
  case 0x148f:
   if (Card_GetType(other->id) != 0x16) return 0;
   return Ov002_TargetsOneMonsterSlot((S021b8ecc *)other) != 0;
@@ -76,7 +76,7 @@ int func_ov002_02200908(Card *self, Card *other) {
     int slot = (u8)((u16)v >> 8);
     int player = (u8)v;
     if(slot <= 4) {
-     if (*(u16 *)(data_ov002_022cf1a4 + (player & 1)*0x868 + slot*20) != 0) {
+     if (*(u16 *)(gOv002_Duel_SlotActive + (player & 1)*0x868 + slot*20) != 0) {
       if(Ov002_GetSlotType(player,slot) == 2) return 1;
      }
     }
@@ -85,23 +85,23 @@ int func_ov002_02200908(Card *self, Card *other) {
   return 0;
  case 0x1541:
   if (Card_IsMonster(other->id) == 0) {
-   if(func_ov002_021b59b0(other) != 0) {
-    if(func_ov002_021b59b0(other) < 4) return 1;
+   if(Ov002_GetSpellTrapThreatClass(other) != 0) {
+    if(Ov002_GetSpellTrapThreatClass(other) < 4) return 1;
    }
   }
   return 0;
  case 0x15f1:
   if (Card_GetType(other->id) != 0x16) return 0;
   if(Ov002_TargetsOneMonsterSlot((S021b8ecc *)other) != 0) return 1;
-  return func_ov002_021ff170(self->player,1,self->index,0,1) != 0;
+  return Ov002_HasSendableHandCost(self->player,1,self->index,0,1) != 0;
  case 0x162a:
   return other->id == 0x12ec;
  case 0x1634:
   if (Card_GetType(other->id) != 0x16) return 0;
-  { int n = Ov002_CountSpellCountersOf(self->player); return n >= func_ov002_021f4194((u16 *)self); }
+  { int n = Ov002_CountSpellCountersOf(self->player); return n >= Ov002_GetSpellCounterCost((u16 *)self); }
  case 0x16dd:
   if (Card_GetType(other->id) != 0x16) return 0;
-  return func_ov002_021ff14c(self->player,1,self->index,0,1) != 0;
+  return Ov002_HasDiscardCostCards(self->player,1,self->index,0,1) != 0;
  case 0x176b:
   if (Card_GetType(other->id) != 0x16) return 0;
   return Card_GetIcon(other->id) == 3;
@@ -145,19 +145,19 @@ int func_ov002_02200908(Card *self, Card *other) {
  case 0x1a24:
   if(other->player == self->player) return 0;
   if(Card_GetType(other->id) != 0x17) return 0;
-  return func_ov002_0220803c(self,other);
+  return Ov002_CanActivateWithListableOtherHandCard(self,other);
  case 0x1a25:
   if(other->player == self->player) return 0;
   if(Card_GetType(other->id) != 0x16) return 0;
-  return func_ov002_0220803c(self,other);
+  return Ov002_CanActivateWithListableOtherHandCard(self,other);
  case 0x12da:
-  if(func_02031358(other->id) == 0) return 0;
+  if(Card_IsResponseTargetFor12DA(other->id) == 0) return 0;
   switch(other->id) {
    case 0x12fa:
-    if(*(int *)(data_ov002_022cf178 + ((1-self->player)&1)*0x868) == 0) return 0;
+    if(*(int *)(gOv002_HandCounts + ((1-self->player)&1)*0x868) == 0) return 0;
     break;
    case 0x12f0: case 0x1324: case 0x1325: case 0x132b:
-    if(func_ov002_021ff2c8((S021ff2c8 *)self,self->player) == 0) return 0;
+    if(Ov002_CountHandExceptSource((S021ff2c8 *)self,self->player) == 0) return 0;
     break;
   }
   return 1;
@@ -167,7 +167,7 @@ int func_ov002_02200908(Card *self, Card *other) {
 
 #include "checks.h"
 
-int check_func_ov002_02200908(void *card, void *context)
+int check_Ov002_CanActivateSpellTrapResponse(void *card, void *context)
 {
-    return func_ov002_02200908(card, context);
+    return Ov002_CanActivateSpellTrapResponse(card, context);
 }

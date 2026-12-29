@@ -1,5 +1,5 @@
 #include "states.h"
-int func_ov002_022bd940(BoardMessage *self) {
+int Ov002_UpdateDuelStartDelay(BoardMessage *self) {
     int state = self->step;
     switch (state) {
     case 0:

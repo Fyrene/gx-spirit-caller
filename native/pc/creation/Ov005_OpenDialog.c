@@ -13,7 +13,7 @@ extern char gOv005_DialogBaseFormat[], gOv005_DialogUniteFormat[];
 /* flags: DIALOG_OK or DIALOG_YES_NO, and DIALOG_SECOND_LOOK. The window is as high as the text. */
 int Ov005_OpenDialog(Dialog *dialog, int flags, char *text) {
     char *string;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     char basePath[32], unitePath[32];
     char *tiles;
     int look, rows, tile, planes;
@@ -41,7 +41,7 @@ int Ov005_OpenDialog(Dialog *dialog, int flags, char *text) {
     load.paletteOffset = PALETTE_SIZE;
     load.map = -1;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     GraphicsLoad_Init(&load);
     load.file = File_Load(unitePath, 4, 0);
     load.layer = LAYER_DB_OBJ;
@@ -49,7 +49,7 @@ int Ov005_OpenDialog(Dialog *dialog, int flags, char *text) {
     load.useExtendedPalette = 0;
     load.paletteOffset = 6 * PALETTE_SIZE;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     dialog->height = gTextState.y + 12;
     switch (dialog->flags & DIALOG_BUTTONS) {
     case DIALOG_OK: {

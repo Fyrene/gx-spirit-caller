@@ -8,25 +8,25 @@ struct Node {
 
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 extern int Ov002_CanChangeControl(int player,int slot,int id);
-extern void func_ov002_0226b11c(int unused0,int unused1);
-extern int func_ov002_02216424(struct Node *);
-int func_ov002_02235a78(struct Node *self) {
+extern void Ov002_RequestChangeControl(int unused0,int unused1);
+extern int Ov002_ResolveRemoveGraveTargets(struct Node *);
+int Ov002_ResolveGiveControlOrRemoveGraveCards(struct Node *self) {
  if (self->kind==6) {
   int player=self->player;
   int slot=self->slot;
   int value=self->value;
-  Ov002CardWord *key = &data_ov002_022cf16c.players[player&1].slots[slot].card;
+  Ov002CardWord *key = &gOv002_Duel.players[player&1].slots[slot].card;
   if (value != key->index*2+key->player) return 0;
   Ov002_QueueAddSlotEffect(player,slot,self->f0,5,(u16)(1-player));
   if (Ov002_CanChangeControl(self->player,self->slot,self->f0)) {
-   func_ov002_0226b11c(self->player,self->slot);
+   Ov002_RequestChangeControl(self->player,self->slot);
   }
  } else {
-  return func_ov002_02216424(self);
+  return Ov002_ResolveRemoveGraveTargets(self);
  }
  return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02235a78)
+GX_TRIGGER(Ov002_ResolveGiveControlOrRemoveGraveCards)

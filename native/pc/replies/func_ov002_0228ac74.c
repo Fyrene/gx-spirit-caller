@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0228ac74.c"
+#include "../../../src/overlay002/Ov002_AiShouldCounterOutsideAttackEvents.c"
 
 #include "tests.h"
 
-int test_func_ov002_0228ac74(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiShouldCounterOutsideAttackEvents(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228ac74((void *)card, (void *)other);
+    return Ov002_AiShouldCounterOutsideAttackEvents((void *)card, (void *)other);
 }

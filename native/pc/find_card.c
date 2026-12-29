@@ -16,41 +16,41 @@ u32 Ov002_FindCard(u32 key) {
     u32 a,b;
     for (p=0; p<2; p++) {
         for (j=0; j<=10; j++) {
-            card=&data_ov002_022cf16c.players[p&1].slots[j].card;
+            card=&gOv002_Duel.players[p&1].slots[j].card;
             if (card->id && key == card->index*2u+card->player) {
                 return location(p, j, 0);
             }
         }
     }
     for (p=0; p<2; p++) {
-        for (j=0; j<data_ov002_022cf16c.players[p&1].graveCount; j++) {
-            card=&data_ov002_022cf16c.players[p&1].grave[j];
+        for (j=0; j<gOv002_Duel.players[p&1].graveCount; j++) {
+            card=&gOv002_Duel.players[p&1].grave[j];
             if (key==card->index*2u+card->player) {
                 return location(p, 0xe, j);
             }
         }
-        for (j=0; j<data_ov002_022cf16c.players[p&1].removedCount; j++) {
-            card=&data_ov002_022cf16c.players[p&1].removed[j];
+        for (j=0; j<gOv002_Duel.players[p&1].removedCount; j++) {
+            card=&gOv002_Duel.players[p&1].removed[j];
             if (key==card->index*2u+card->player) {
                 return location(p, 0xf, j);
             }
         }
-        for (j=0; j<data_ov002_022cf16c.players[p&1].deckCount; j++) {
-            card=&data_ov002_022cf16c.players[p&1].deck[j];
+        for (j=0; j<gOv002_Duel.players[p&1].deckCount; j++) {
+            card=&gOv002_Duel.players[p&1].deck[j];
             if (key==card->index*2u+card->player) {
                 return location(p, 0xd, j);
             }
         }
-        for (j=0; j<data_ov002_022cf16c.players[p&1].extraCount; j++) {
-            card=&data_ov002_022cf16c.players[p&1].extra[j];
+        for (j=0; j<gOv002_Duel.players[p&1].extraCount; j++) {
+            card=&gOv002_Duel.players[p&1].extra[j];
             if (key==card->index*2u+card->player) {
                 return location(p, 0xc, j);
             }
         }
     }
     for (p=0; p<2; p++) {
-        for (j=0; j<data_ov002_022cf16c.players[p&1].handCount; j++) {
-            card=&data_ov002_022cf16c.players[p&1].hand[j];
+        for (j=0; j<gOv002_Duel.players[p&1].handCount; j++) {
+            card=&gOv002_Duel.players[p&1].hand[j];
             if (key==card->index*2u+card->player) {
                 return location(p, 0xb, j);
             }

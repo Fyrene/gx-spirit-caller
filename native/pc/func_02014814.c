@@ -1,13 +1,13 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int Ov000_GetMenuChoice(void);
 
 struct Bit02014814 {
     unsigned int b0 : 1;
 };
 
-void func_02014814(int *o) {
-    char *sw = GetSystemWork();
+void Story_HandleChapter9(int *o) {
+    char *sw = (char *)GetSystemWork();
     int x;
 
     if (((struct Bit02014814 *)(sw + 0x8d8))->b0 == 0) {

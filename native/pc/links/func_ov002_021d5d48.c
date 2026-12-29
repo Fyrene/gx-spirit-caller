@@ -1,4 +1,4 @@
-/* func_ov002_021d5d48: thunk — tail-call Ov002_QueueLinkSlots with r3=0xa.
+/* Ov002_QueueEquipLink: thunk — tail-call Ov002_QueueLinkSlots with r3=0xa.
  *
  *     ldr ip, =
  *     mov r3, #0xa
@@ -7,6 +7,6 @@
 
 extern void Ov002_QueueLinkSlots(int a, unsigned short b, unsigned short c, int d);
 
-void func_ov002_021d5d48(int a, int b, int c) {
+void Ov002_QueueEquipLink(int a, int b, int c) {
     Ov002_QueueLinkSlots(a, b, c, 0xa);
 }

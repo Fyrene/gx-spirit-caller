@@ -5,7 +5,11 @@
 #include "game/ov000_story.h"
 
 /* The paths are padded to whole words. File_Exists and OS_SPrintf share the packed path. */
+#ifdef GX_DIRECT
+
+#else
 #pragma dont_reuse_strings off
+#endif
 void Ov000_LoadScriptTexts(int language) {
     const char *name;
     char offsetsPath[32];
@@ -14,14 +18,26 @@ void Ov000_LoadScriptTexts(int language) {
 
     Ov000_FreeScriptTexts();
     name = gLanguageSuffixes[language]; /* "JPN", "ENG", ... for the paths */
+#ifdef GX_DIRECT
+    OS_SPrintf(offsetsPath, "BSC/SCR_Indx%s.bin", name);
+#else
     OS_SPrintf(offsetsPath, "BSC/SCR_Indx%s.bin\0", name);
+#endif
     gOv000_ScriptTexts.offsets = File_Load(offsetsPath, 4, 0);
     if (File_Exists("BSC/SCR_Text%s.LZ.bin\0\0")) {
+#ifdef GX_DIRECT
+        OS_SPrintf(packedPath, "BSC/SCR_Text%s.LZ.bin", name);
+#else
         OS_SPrintf(packedPath, "BSC/SCR_Text%s.LZ.bin\0\0", name);
+#endif
         gOv000_ScriptTexts.texts = File_Load(packedPath, 4, 0);
     } else {
         /* The last path also finishes the 32-byte alignment of the overlay. */
+#ifdef GX_DIRECT
+        OS_SPrintf(textsPath, "BSC/SCR_Text%s.bin", name);
+#else
         OS_SPrintf(textsPath, "BSC/SCR_Text%s.bin\0\0\0\0\0", name);
+#endif
         gOv000_ScriptTexts.texts = File_Load(textsPath, 4, 0);
     }
 }

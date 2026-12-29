@@ -2,7 +2,7 @@
 
 extern int Card_IsMonster(int id);
 extern int Ov002_GoesToGrave(int cat);
-extern int func_ov002_021c38c4(int player, int cat);
+extern int Ov002_GetHandCardLevel(int player, int cat);
 extern int Ov002_CountFittingSlotsOf(void *ptr, int player);
 extern void Ov002_AddToCardList(int player, int type, int idx);
 
@@ -16,7 +16,7 @@ struct Ov002RowSlotAt120 {
 
 void Ov002_ListCardsForDoubleAttack(int player, int unused1, int idx) {
     (void)unused1;
-    int *p = (int *)((char *)&data_ov002_022cf16c + (player & 1) * 0x868);
+    int *p = (int *)((char *)&gOv002_Duel + (player & 1) * 0x868);
     p = (int *)((char *)p + 0x120);
     struct Ov002RowSlotAt120 *entry = (struct Ov002RowSlotAt120 *)&p[idx];
     int catArg = entry->category * 2 + entry->flag;
@@ -27,7 +27,7 @@ void Ov002_ListCardsForDoubleAttack(int player, int unused1, int idx) {
     if (Ov002_GoesToGrave(catArg) == 0) {
         return;
     }
-    int result = func_ov002_021c38c4(player, catArg);
+    int result = Ov002_GetHandCardLevel(player, catArg);
     pc_list_owner()->target_slots[2] = (short)result;
     if (Ov002_CountFittingSlotsOf(pc_list_owner(), player) == 0) {
         return;

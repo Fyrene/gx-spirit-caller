@@ -1,5 +1,5 @@
 extern int ScriptObject_ReadOperand(void *base, int mode, int val);
-extern int func_02022260(void *p, int idx, unsigned int v);
+extern int ScriptObject_WriteLocalValue(void *p, int idx, unsigned int v);
 extern int Script_SetSharedValue(unsigned int idx, unsigned int v);
 extern int Rand_Next(void);
 #include "rotation.h"
@@ -60,7 +60,7 @@ int ScriptObject_Calculate(void *base, int op, int idx, int rhs) {
         return 0;
     }
     if (idx >= 0x20)
-        func_02022260(base, idx - 0x20, value);
+        ScriptObject_WriteLocalValue(base, idx - 0x20, value);
     else
         Script_SetSharedValue(idx, value);
     return 1;

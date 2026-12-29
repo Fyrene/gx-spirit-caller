@@ -7,9 +7,9 @@ void Ov002_ListCardsForDarkSage(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned idx = 0;
-    if (data_ov002_022cf16c.players[player & 1].deckCount > idx) {
-        Ov002CardWord *row = data_ov002_022cf16c.players[player & 1].deck;
-        Ov002Player *p = &data_ov002_022cf16c.players[player & 1];
+    if (gOv002_Duel.players[player & 1].deckCount > idx) {
+        Ov002CardWord *row = gOv002_Duel.players[player & 1].deck;
+        Ov002Player *p = &gOv002_Duel.players[player & 1];
         do {
             if (Card_GetType(row->id) == 0x16) {
                 Ov002_AddToCardList(player, 13, idx);

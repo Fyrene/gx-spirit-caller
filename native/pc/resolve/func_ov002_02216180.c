@@ -8,22 +8,22 @@ struct Self {
     u16 value;
 };
 struct State { char pad[0x5a8]; int mode; int mask; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern int func_ov002_02216004(unsigned short *p, unsigned short *out);
+extern int Ov002_FindExtremeMonsterStat(unsigned short *p, unsigned short *out);
 extern int Ov002_CountFittingSlots(void *self);
 extern int Ov002_GetFittingSlots(void *self);
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 #include "links/slot_selection.h"
 #include "effects/effects.h"
 extern int Ov002_IsTargetPicked(void);
 extern u32 Ov002_DestroySlots(void *, u32);
-int func_ov002_02216180(struct Self *self) {
+int Ov002_ResolveDestroyByExtremeStat(struct Self *self) {
     if (self->blocked) return 0;
-    switch (data_ov002_022ce288.mode) {
+    switch (gOv002_Chain.mode) {
     case 0x80:
         self->hi6 = 0;
-        self->value = func_ov002_02216004((u16 *)self, 0);
+        self->value = Ov002_FindExtremeMonsterStat((u16 *)self, 0);
         if (self->value == 0xffff) return 0;
         self->hi6 = 1;
         return 0x7f;
@@ -31,30 +31,30 @@ int func_ov002_02216180(struct Self *self) {
         if (Ov002_CountFittingSlots(self) > 1) {
             switch (self->id) {
             case 0x1540:
-                data_ov002_022ce288.mask = Ov002_GetFittingSlots(self);
+                gOv002_Chain.mask = Ov002_GetFittingSlots(self);
                 return 0x78;
             case 0x17f2:
             case 0x195e:
-                func_ov002_021ae400(self->side, 0x6d);
+                Ov002_ShowPrompt(self->side, 0x6d);
                 break;
             default:
-                func_ov002_021ae400(self->side, 0x62);
+                Ov002_ShowPrompt(self->side, 0x62);
                 break;
             }
-            Ov002_StartSlotSelection(self->side, self->id, func_ov002_0225764c);
+            Ov002_StartSlotSelection(self->side, self->id, Ov002_EffectStillFitsSlot);
             return 0x7e;
         }
-        data_ov002_022ce288.mask = Ov002_GetFittingSlots(self);
+        gOv002_Chain.mask = Ov002_GetFittingSlots(self);
         return 0x78;
     case 0x7e: {
         if (Ov002_IsTargetPicked() == 0) return 0x7f;
-        int sum = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-        int side = data_ov002_022cf16c.selectedPlayer;
-        data_ov002_022ce288.mask = 1 << (sum + (side << 4));
+        int sum = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+        int side = gOv002_Duel.selectedPlayer;
+        gOv002_Chain.mask = 1 << (sum + (side << 4));
         return 0x78;
     }
     case 0x78:
-        Ov002_DestroySlots(self, data_ov002_022ce288.mask);
+        Ov002_DestroySlots(self, gOv002_Chain.mask);
         return 0;
     default:
         return 0;
@@ -63,4 +63,4 @@ int func_ov002_02216180(struct Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02216180)
+GX_TRIGGER(Ov002_ResolveDestroyByExtremeStat)

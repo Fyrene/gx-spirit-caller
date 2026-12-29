@@ -1,6 +1,6 @@
-extern char data_ov002_022cf16c[];
-extern int func_ov002_021f3458(void *self);
-extern int func_ov002_021f4a84(void *self, void *arg);
+extern char gOv002_Duel[];
+extern int Ov002_GetLifePointCost(void *self);
+extern int Ov002_StartOptionalActivation(void *self, void *arg);
 extern void Ov002_QueueLoseLifePointsAsCost(int player, int n);
 
 struct Card {
@@ -11,15 +11,15 @@ struct Card {
     unsigned short pad2 : 1;
 };
 
-int func_ov002_021f4df4(struct Card *self, void *arg) {
+int Ov002_StartOptionalLifePointCost(struct Card *self, void *arg) {
     int player = self->a ^ self->b;
-    int n = func_ov002_021f3458(self);
+    int n = Ov002_GetLifePointCost(self);
     int r;
-    if (*(int *)(data_ov002_022cf16c + (player & 1) * 0x868) <= n) return -1;
-    r = func_ov002_021f4a84(self, arg);
+    if (*(int *)(gOv002_Duel + (player & 1) * 0x868) <= n) return -1;
+    r = Ov002_StartOptionalActivation(self, arg);
     if (r == 1) Ov002_QueueLoseLifePointsAsCost(player, n);
     return r;
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f4df4, 0)
+GX_RECORDS(Ov002_StartOptionalLifePointCost, 0)

@@ -1,5 +1,5 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int SysWork_GetTimeSlot(void);
 extern void SysWork_SetMusic(int v);
 extern void SysWork_ClearMusic(void);
@@ -13,8 +13,8 @@ struct Bit020157d4 {
     unsigned int b1 : 1;
 };
 
-void func_020157d4(int *o) {
-    char *sw = GetSystemWork();
+void Story_HandleChapter19(int *o) {
+    char *sw = (char *)GetSystemWork();
     int state;
     int x;
 

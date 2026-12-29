@@ -1,8 +1,8 @@
-/* func_ov002_02203b8c (ov002): player=self->b0; guard via Ov002_CanRemoveFromGrave(player,
+/* Ov002_CanActivateRemoveMonstersByLevel (ov002): player=self->b0; guard via Ov002_CanRemoveFromGrave(player,
  * player); pick found = Ov002_SlotHasEffect(player,0xb,0x14a0)!=0 ? Ov002_CountMonsters(player)
  * : Ov002_CountMonstersInGrave(player); if found==0, go to tail. Else scan p=0..1, s=0..4:
  * two independent walking pointers per player row (stride 0x14, +0x30
- * apart - same shape as func_ov002_022859e8): "row"(id, bitfield:13) and
+ * apart - same shape as Ov002_AiSimulateAttackPositions): "row"(id, bitfield:13) and
  * "other"(f_0e at +0x38 rel. to itself = slot+8). If id && f_0e &&
  * cmp_val (=Ov002_GetSlotLevel(p,s)) and cmp_val<=found, return 2.
  * Tail: mode (2-bit field at offset 12 of self->f2) ==3 ? 0 : 3. */
@@ -18,14 +18,14 @@ typedef struct {
 
 struct Slot02203b8c { unsigned int id : 13; };
 
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 extern int Ov002_CanRemoveFromGrave(int a, int b);
 extern int Ov002_SlotHasEffect(int a, int b, int c);
 extern int Ov002_CountMonsters(int a);
 extern int Ov002_CountMonstersInGrave(int a);
 extern int Ov002_GetSlotLevel(int player, int slot);
 
-int func_ov002_02203b8c(Self02203b8c *self, int unused1)
+int Ov002_CanActivateRemoveMonstersByLevel(Self02203b8c *self, int unused1)
 {
     (void)unused1;
     int found;
@@ -43,7 +43,7 @@ int func_ov002_02203b8c(Self02203b8c *self, int unused1)
         goto tail;
 
     for (p = 0; p < 2; p++) {
-        char *row = data_ov002_022cf16c + (p & 1) * 0x868;
+        char *row = gOv002_Duel + (p & 1) * 0x868;
         struct Slot02203b8c *slot = (struct Slot02203b8c *)(row + 0x30);
         char *other = row;
 
@@ -68,7 +68,7 @@ tail:
 
 #include "checks.h"
 
-int check_func_ov002_02203b8c(void *card, void *context)
+int check_Ov002_CanActivateRemoveMonstersByLevel(void *card, void *context)
 {
-    return func_ov002_02203b8c(card, context != 0);
+    return Ov002_CanActivateRemoveMonstersByLevel(card, context != 0);
 }

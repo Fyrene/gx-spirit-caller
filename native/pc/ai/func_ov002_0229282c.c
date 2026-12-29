@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_0229282c.c"
+#include "../../../src/overlay002/Ov002_AiShouldActivateFieldEffect.c"
 
 #include "tests.h"
 
-int test_func_ov002_0229282c(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiShouldActivateFieldEffect(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_0229282c((void *)card, 0);
+    return Ov002_AiShouldActivateFieldEffect((void *)card, 0);
 }

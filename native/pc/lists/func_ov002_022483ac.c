@@ -3,19 +3,19 @@
 extern u32 Card_GetType(int id);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_022483ac(int player, int unused1, int unused2)
+void Ov002_ListCardsForGraveTraps(int player, int unused1, int unused2)
 {
     (void)unused1;
     (void)unused2;
     u32 i = 0;
 
-    if (data_ov002_022cf16c.players[player & 1].graveCount <= i) {
+    if (gOv002_Duel.players[player & 1].graveCount <= i) {
         return;
     }
     do {
-        if (Card_GetType(data_ov002_022cf16c.players[player & 1].grave[i].id) == 0x17) {
+        if (Card_GetType(gOv002_Duel.players[player & 1].grave[i].id) == 0x17) {
             Ov002_AddToCardList(player, 14, i);
         }
         i++;
-    } while (i < data_ov002_022cf16c.players[player & 1].graveCount);
+    } while (i < gOv002_Duel.players[player & 1].graveCount);
 }

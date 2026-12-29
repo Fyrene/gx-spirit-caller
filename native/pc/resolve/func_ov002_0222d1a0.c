@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0222d1a0.c"
+#include "../../../src/overlay002/Ov002_ResolveReturnGraveChoiceToDeck.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222d1a0)
+GX_TRIGGER(Ov002_ResolveReturnGraveChoiceToDeck)

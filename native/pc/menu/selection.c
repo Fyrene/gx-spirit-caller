@@ -5,29 +5,29 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-extern char data_ov002_022cbdbc[], data_ov002_022cbdc4[], data_ov002_022cbdcc[], data_ov002_022cbdd4[];
+extern char gOv002_HandPromptIndexFormat[], gOv002_TypeChoiceFormat[], gOv002_AttributeChoiceTextFormat[], gOv002_DisabledChoiceFormat[];
 extern char *Card_GetTypeName(int), *Card_GetAttributeName(int);
-extern int func_ov002_021afaf0(void), func_ov002_021afbd4(int);
+extern int Ov002_GetListSelectionLimit(void), Ov002_GetVisibleListCardId(int);
 
 static void select_card(PcMenu *m, int i) {
-    m->choice = func_ov002_022abf88(m, i);
+    m->choice = Ov002_GetDisplayedListCardId(m, i);
     if (!m->choice)
         m->choice = 1;
     m->index = i;
     if (i < m->scroll || i >= m->scroll + 6) {
         m->scroll = i < m->scroll ? i : i - 5;
         pc_menu_slider(m)->position = m->scroll;
-        func_ov002_022ac67c(m);
+        Ov002_DrawListCardDetails(m);
     }
-    if (func_ov002_021afaf0() > 1 || m->mode == -0x48) {
-        int marked = func_ov002_022ac028(m, i) > 0;
+    if (Ov002_GetListSelectionLimit() > 1 || m->mode == -0x48) {
+        int marked = Ov002_GetDisplayedListSelectionOrder(m, i) > 0;
         m->buttons[1].f0 = !marked;
         m->buttons[2].f0 = marked;
         m->buttons[1].state = m->buttons[2].state = 0;
     }
 }
 
-void func_ov002_022a10fc(PcMenu *m, int i) {
+void Ov002_DrawDialogChoice(PcMenu *m, int i) {
     if (m->mode < 0) {
         select_card(m, i);
         return;
@@ -59,17 +59,17 @@ void func_ov002_022a10fc(PcMenu *m, int i) {
     int n;
     switch (m->mode) {
     case 12:
-        n = snprintf(text, sizeof text, data_ov002_022cbdbc, i);
+        n = snprintf(text, sizeof text, gOv002_HandPromptIndexFormat, i);
         height = 18;
         x = 104;
         y = 4;
         col += 32;
         break;
     case 5:
-        n = snprintf(text, sizeof text, data_ov002_022cbdc4, Card_GetTypeName(i + 1));
+        n = snprintf(text, sizeof text, gOv002_TypeChoiceFormat, Card_GetTypeName(i + 1));
         break;
     case 6:
-        n = snprintf(text, sizeof text, data_ov002_022cbdcc, 4 - 3 * func_ov002_022a0f8c(m, i),
+        n = snprintf(text, sizeof text, gOv002_AttributeChoiceTextFormat, 4 - 3 * Ov002_IsDialogChoiceEnabled(m, i),
                      Card_GetAttributeName(i + 1));
         break;
     case 10:
@@ -80,12 +80,12 @@ void func_ov002_022a10fc(PcMenu *m, int i) {
         col = 12;
         break;
     case 3: {
-        int id = func_ov002_021afbd4(i);
+        int id = Ov002_GetVisibleListCardId(i);
         if (!id)
             return;
-        if (!func_ov002_022a0f8c(m, i)) {
+        if (!Ov002_IsDialogChoiceEnabled(m, i)) {
             pc_menu_plain_text(temp, sizeof temp, DialogText_Get(id));
-            n = snprintf(text, sizeof text, data_ov002_022cbdd4, temp);
+            n = snprintf(text, sizeof text, gOv002_DisabledChoiceFormat, temp);
         } else
             n = snprintf(text, sizeof text, "%s", DialogText_Get(id));
         width = 24;
@@ -103,9 +103,9 @@ void func_ov002_022a10fc(PcMenu *m, int i) {
     if (m->mode == 5 || m->mode == 6)
         x = 104 - Text_GetWidth(text, 12) / 2;
     if (m->mode == 10 || m->mode == 12)
-        func_020051cc(&gTextState, text, pixels, x, y, 12);
+        Text_DrawMixed8bppWithPalette(&gTextState, text, pixels, x, y, 12);
     else
-        func_02005188(&gTextState, text, pixels, x, y, 12);
+        Text_Draw8bppWithPalette(&gTextState, text, pixels, x, y, 12);
     Text_WriteMap(&gTextState, map + col, tile, 0);
     if (m->mode == 12) {
         map[46] = 0x2281;

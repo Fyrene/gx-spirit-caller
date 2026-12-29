@@ -2,22 +2,22 @@
 
 struct Self { u16 kind; u16 side:1; u16 slot:5; u16 rest:10; };
 struct State { char pad[0x5a8]; int phase; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
 extern void Ov002_DiscardHandCard(int, int, int);
 extern int Ov002_DestroySlots(void *a, int b);
 extern int Ov002_GetFittingSlots(void *self);
 int Ov002_ResolveTheLawOfTheNormal(struct Self *self) {
- switch (data_ov002_022ce288.phase) {
+ switch (gOv002_Chain.phase) {
  case 0x80: {
   int side=self->side;
-  if (data_ov002_022cf16c.players[side & 1].handCount==0) return 0x7f;
+  if (gOv002_Duel.players[side & 1].handCount==0) return 0x7f;
   Ov002_DiscardHandCard(side,0,0);
   return 0x80;
  }
  case 0x7f: {
   int side=1-self->side;
-  if (data_ov002_022cf16c.players[side & 1].handCount==0) return 0x7e;
+  if (gOv002_Duel.players[side & 1].handCount==0) return 0x7e;
   Ov002_DiscardHandCard(side,0,1);
   return 0x7f;
  }

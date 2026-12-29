@@ -1,5 +1,5 @@
 #include "states.h"
-int func_ov002_022bd1fc(BoardMessage *self) {
+int Ov002_UpdateHandShuffleEffect(BoardMessage *self) {
     int state = self->step;
     switch (state) {
     case 0:

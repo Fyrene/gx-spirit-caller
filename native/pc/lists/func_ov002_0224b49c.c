@@ -1,10 +1,10 @@
 #include <stdlib.h>
 #include "game/ov002_duel.h"
 
-extern int func_ov002_021ca3f0(int arg0, int arg1);
+extern int Ov002_IsSummonTypeAndAttributeAllowed(int arg0, int arg1);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_0224b49c(int player, int id, int unused2) {
+void Ov002_ListCardsForPairedExtraDeckSummon(int player, int id, int unused2) {
     (void)unused2;
     int other;
     unsigned int idx;
@@ -16,12 +16,12 @@ void func_ov002_0224b49c(int player, int id, int unused2) {
     default: abort(); /* outside the EUR dispatch domain */
     }
     idx = 0;
-    if (data_ov002_022cf16c.players[player & 1].extraCount > idx) {
-        row = data_ov002_022cf16c.players[player & 1].extra;
-        base = &data_ov002_022cf16c.players[player & 1];
+    if (gOv002_Duel.players[player & 1].extraCount > idx) {
+        row = gOv002_Duel.players[player & 1].extra;
+        base = &gOv002_Duel.players[player & 1];
         do {
             if (row->id == other) {
-                if (func_ov002_021ca3f0(player, other) != 0) {
+                if (Ov002_IsSummonTypeAndAttributeAllowed(player, other) != 0) {
                     Ov002_AddToCardList(player, 12, idx);
                 }
             }

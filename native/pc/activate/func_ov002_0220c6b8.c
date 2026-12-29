@@ -8,20 +8,20 @@ struct Card {
  u16 other:1;
  u16 last:1;
 };
-extern int func_ov002_021b3618(int player, int idx);
+extern int Ov002_GetEquippedSlot(int player, int idx);
 extern int Ov002_SlotHasEffect(int arg0, int arg1, int arg2);
 extern int Ov002_CanTribute(int a, int b, int c);
 extern int Ov002_CountFreeMonsterZonesUncapped(int self);
 extern int Ov002_IsZoneUsable(int a, int b);
 extern int Ov002_CanSpecialSummon(int a);
-extern int func_ov002_0223f6c4(struct Card *self);
+extern int Ov002_GetCardListArgument(struct Card *self);
 extern int Ov002_CountListableCards(int player, int arg1, int arg2);
-extern char data_ov002_022cf17c[];
-int func_ov002_0220c6b8(struct Card *self) {
+extern char gOv002_Duel_DeckCount[];
+int Ov002_CanActivateTributeEquippedForSummon(struct Card *self) {
  int slot;
  int side = self->player ^ self->other;
  int row;
- slot = func_ov002_021b3618(self->player, self->row);
+ slot = Ov002_GetEquippedSlot(self->player, self->row);
  if (slot == 0xffff) return 0;
  if (!Ov002_SlotHasEffect(self->player, self->row, self->id)) return 0;
  row = (unsigned char)(slot >> 8);
@@ -31,8 +31,8 @@ int func_ov002_0220c6b8(struct Card *self) {
   if (slot != side || !Ov002_IsZoneUsable(slot, row)) return 0;
  }
  if (!Ov002_CanSpecialSummon(side)) return 0;
- if (*(int *)(data_ov002_022cf17c + (self->player & 1) * 0x868) == 0) {
-  int value = func_ov002_0223f6c4(self);
+ if (*(int *)(gOv002_Duel_DeckCount + (self->player & 1) * 0x868) == 0) {
+  int value = Ov002_GetCardListArgument(self);
   if (!Ov002_CountListableCards(self->player, self->id, value)) return 0;
  }
  return 1;
@@ -40,8 +40,8 @@ int func_ov002_0220c6b8(struct Card *self) {
 
 #include "checks.h"
 
-int check_func_ov002_0220c6b8(void *card, void *context)
+int check_Ov002_CanActivateTributeEquippedForSummon(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220c6b8(card);
+    return Ov002_CanActivateTributeEquippedForSummon(card);
 }

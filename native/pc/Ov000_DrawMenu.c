@@ -18,7 +18,7 @@ void Ov000_DrawMenu(char *heading, char *choices) {
     int tile;
 
     layout = &gOv000_MenuLayouts[gOv000_Story.window.size];
-    window = &data_ov000_021c75c4;
+    window = &gOv000_Story_Window;
     if (gOv000_Story.window.menuTiles) {
         tiles = window->menuTiles + 0x100;
     } else {

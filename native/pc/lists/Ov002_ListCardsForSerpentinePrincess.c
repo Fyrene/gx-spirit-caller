@@ -1,8 +1,9 @@
+#include "game/ov002_duel_bytes.h"
 #include "ov002_core.h"
 
 extern int Card_IsMonster(int id);
 extern int Card_GetLevel(int id);
-extern int func_ov002_021ca440(int player, int id);
+extern int Ov002_CanSpecialSummonCard(int player, int id);
 extern int Ov002_SlotHasEffectValue(int player, int a, int b, int c);
 
 struct Ov002Slot260 {
@@ -21,16 +22,16 @@ void Ov002_ListCardsForSerpentinePrincess(int player, int unused1, int unused2) 
     unsigned int cnt;
     b0 = player & 1;
     idx = 0;
-    cnt = *(unsigned int *)((char *)data_ov002_022cf17c + b0 * 0x868);
+    cnt = *(unsigned int *)((char *)gOv002_Duel_DeckCount + b0 * 0x868);
     if (cnt > idx) {
         int id;
-        struct Ov002Slot260 *row = (struct Ov002Slot260 *)((char *)data_ov002_022cf16c + b0 * 0x868 + 0x260);
-        char *base = (char *)data_ov002_022cf16c + b0 * 0x868;
+        struct Ov002Slot260 *row = (struct Ov002Slot260 *)((char *)gOv002_Duel + b0 * 0x868 + 0x260);
+        char *base = (char *)gOv002_Duel + b0 * 0x868;
         do {
             id = row->id;
             if (Card_IsMonster(id) != 0) {
                 if (Card_GetLevel(id) <= 3) {
-                    if (func_ov002_021ca440(player, id) != 0) {
+                    if (Ov002_CanSpecialSummonCard(player, id) != 0) {
                         if (Ov002_SlotHasEffectValue(player, 11, 0x12a1, row->val * 2 + row->flag) == 0) {
                             Ov002_AddToCardList(player, 13, idx);
                         }

@@ -1,31 +1,31 @@
 #include "game/ov002_duel.h"
 
-extern void func_ov002_021b21e8(int idx, int arg1, int arg2, int arg3);
-extern void func_ov002_021b212c(int idx, int val, int flag);
-extern void func_ov002_021b1d84(int index);
-void func_ov002_021b229c(const Ov002CardWord *input)
+extern void Ov002_RemoveEffectsByPairAndValue(int idx, int arg1, int arg2, int arg3);
+extern void Ov002_RemoveEffectsById(int idx, int val, int flag);
+extern void Ov002_DeleteEffectNode(int index);
+void Ov002_ClearEffectsReferringToCopy(const Ov002CardWord *input)
 {
  int who = input->index * 2 + input->player;
  int side, i, idx, next;
  Ov002Node *n;
  for (side=0; side<2; side++) {
   for (i=5;i<=10;i++) {
-   u32 active=data_ov002_022cf16c.players[side & 1].slots[i].active;
+   u32 active=gOv002_Duel.players[side & 1].slots[i].active;
    if (active!=0) {
-    int id=data_ov002_022cf16c.players[side & 1].slots[i].card.id;
+    int id=gOv002_Duel.players[side & 1].slots[i].card.id;
     switch (id) {
     case 0x1368:
-     { u32 flags=data_ov002_022cf16c.players[side & 1].slots[i].flags;
+     { u32 flags=gOv002_Duel.players[side & 1].slots[i].flags;
        active &= ~((flags>>6)&1);
        if (active & ~(((flags>>1)|(flags>>2))&1))
-        func_ov002_021b21e8(data_ov002_022cf16c.players[side & 1].slots[i].chain,(u16)id,who,1);
+        Ov002_RemoveEffectsByPairAndValue(gOv002_Duel.players[side & 1].slots[i].chain,(u16)id,who,1);
      } break;
     case 0x159c:
-     func_ov002_021b21e8(data_ov002_022cf16c.players[side & 1].slots[i].chain,(u16)id,who,1); break;
+     Ov002_RemoveEffectsByPairAndValue(gOv002_Duel.players[side & 1].slots[i].chain,(u16)id,who,1); break;
     case 0x1668:
-     idx=data_ov002_022cf16c.players[side & 1].slots[i].chain;
+     idx=gOv002_Duel.players[side & 1].slots[i].chain;
      while(idx!=0) {
-      n=&data_ov002_022cf16c.nodes[idx];
+      n=&gOv002_Duel.nodes[idx];
       next=n->next;
       if (n->pair==id && n->kind==3 && (u32)who==((u32)n->value>>3)) n->value=0;
       idx=next;
@@ -35,9 +35,9 @@ void func_ov002_021b229c(const Ov002CardWord *input)
   }
  }
  for(side=0;side<2;side++) {
-  idx=data_ov002_022cf16c.players[side & 1].slots[11].chain;
+  idx=gOv002_Duel.players[side & 1].slots[11].chain;
   while(idx!=0) {
-   n=&data_ov002_022cf16c.nodes[idx];
+   n=&gOv002_Duel.nodes[idx];
    next=n->next;
    if(n->kind<6) {
     int current=input->index*2+input->player;
@@ -47,17 +47,17 @@ void func_ov002_021b229c(const Ov002CardWord *input)
      case 0x156b: case 0x1571: case 0x17de: case 0x1811:
      case 0x185c: case 0x18bc: case 0x197f: case 0x19f7:
      case 0x19f8: case 0x1a61: case 0x1a62: case 0x1a64: case 0x1a9f:
-      func_ov002_021b1d84(idx); break;
+      Ov002_DeleteEffectNode(idx); break;
      }
     } else if((u32)current==((u32)n->value>>3)) {
      switch(n->pair) {
      case 0x140c: case 0x15b8: case 0x16b9: case 0x1a02: case 0x1a7a:
-      func_ov002_021b1d84(idx); break;
+      Ov002_DeleteEffectNode(idx); break;
      }
     }
    }
    idx=next;
   }
  }
- func_ov002_021b212c(data_ov002_022cf16c.records[who].unk2,0x18d9,1);
+ Ov002_RemoveEffectsById(gOv002_Duel.records[who].unk2,0x18d9,1);
 }

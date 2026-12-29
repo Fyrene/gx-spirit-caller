@@ -1,10 +1,11 @@
-/* func_ov002_02296fa4: side-selected table lookup (data_ov002_022cf16c
- * row + func_ov002_0220eb00's local[side]) gates two Ov002_CountActiveCardsOf
+#include "game/ov002_duel_bytes.h"
+/* Ov002_AiUsesMagicalBlast: side-selected table lookup (gOv002_Duel
+ * row + Ov002_ComputeEffectLifePointChanges's local[side]) gates two Ov002_CountActiveCardsOf
  * threshold checks (0x1964, 0x1982).
  */
 #include "../../../src/overlay002/ov002_core.h"
 
-extern void func_ov002_0220eb00(void *p, int *out);
+extern void Ov002_ComputeEffectLifePointChanges(void *p, int *out);
 extern int Ov002_CountActiveCardsOf(int a, int b, int c);
 
 typedef struct {
@@ -12,15 +13,15 @@ typedef struct {
     unsigned short side : 1;
 } Ov002_02296fa4_Arg;
 
-int func_ov002_02296fa4(Ov002_02296fa4_Arg *p, int unused1) {
+int Ov002_AiUsesMagicalBlast(Ov002_02296fa4_Arg *p, int unused1) {
     (void)unused1;
     int local[2];
     int inv;
     int val;
 
-    func_ov002_0220eb00(p, local);
+    Ov002_ComputeEffectLifePointChanges(p, local);
     inv = 1 - p->side;
-    val = *(int *)(data_ov002_022cf16c + (inv & 1) * 0x868) + local[inv];
+    val = *(int *)(gOv002_Duel + (inv & 1) * 0x868) + local[inv];
     if (val <= 0) {
         return 1;
     }
@@ -34,8 +35,8 @@ int func_ov002_02296fa4(Ov002_02296fa4_Arg *p, int unused1) {
 
 #include "tests.h"
 
-int test_func_ov002_02296fa4(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiUsesMagicalBlast(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02296fa4((void *)card, 0);
+    return Ov002_AiUsesMagicalBlast((void *)card, 0);
 }

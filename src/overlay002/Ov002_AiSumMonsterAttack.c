@@ -9,7 +9,11 @@ int Ov002_AiSumMonsterAttack(int viewer, int player) {
 
     for (slot = 0; slot < MONSTER_SLOTS; slot++) {
         if (viewer == player) {
+#ifdef GX_DIRECT
+            Ov002_ComputeFaceUpCardStats(player, slot, (void *)stats);
+#else
             Ov002_ComputeFaceUpCardStats(player, slot, stats);
+#endif
         } else {
             Ov002_AiEstimateCardStats(player, slot, stats);
         }

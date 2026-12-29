@@ -9,23 +9,23 @@ static unsigned bit_change(unsigned prior, int index, int value) {
     unsigned mask = index < 0 ? ~0u : index < 32 ? 1u << index : 0;
     return value ? prior | mask : prior & ~mask;
 }
-int func_0200c65c(Context *o, int index, int value) {
+int Object3d_SetNodeVisibilityMask(Context *o, int index, int value) {
     o->a = (int)bit_change(o->a, index, value);
     return 1;
 }
-int func_0200c6ac(Context *o, int index, int value) {
+int Object3d_SetMaterialEnableMask(Context *o, int index, int value) {
     o->enabled = bit_change(o->enabled, index, value);
     return 1;
 }
-int func_0200c6fc(Context *o, int index, int value) {
+int Object3d_SetAlphaScaleMask(Context *o, int index, int value) {
     o->scale = bit_change(o->scale, index, value);
     return 1;
 }
-int func_0200c74c(Context *o, int index, int value) {
+int Object3d_SetZeroAlphaMask(Context *o, int index, int value) {
     o->hidden = bit_change(o->hidden, index, value);
     return 1;
 }
-int func_0200c79c(Context *o, int index, unsigned flags) {
+int Object3d_SetMaterialLights(Context *o, int index, unsigned flags) {
     if (index < 0)
         o->poly.ownlights = 0;
     else {
@@ -40,12 +40,12 @@ int func_0200c79c(Context *o, int index, unsigned flags) {
     }
     return 1;
 }
-int func_0200c824(Context *o, int index, const unsigned *matrix) {
+int Object3d_SetTextureMatrixOverride(Context *o, int index, const unsigned *matrix) {
     if ((unsigned)index >= 32)
         return 0;
     if (!o->f280) {
         size_t bytes = 32 * sizeof *o->f280;
-        o->f280 = Task_PostLocked(bytes, _Alignof(const unsigned *), 0);
+        o->f280 = Memory_AllocForGroup(bytes, _Alignof(const unsigned *), 0);
         if (!o->f280)
             return 0;
         memset(o->f280, 0, bytes);
@@ -56,14 +56,14 @@ int func_0200c824(Context *o, int index, const unsigned *matrix) {
 
 /* EUR 0200c428. Read from the initial palette on every change so that
  * consecutive fade levels never compound each other's rounding. */
-int func_0200c428(Context *o, int index, int amount) {
+int Object3d_AdjustPaletteBrightness(Context *o, int index, int amount) {
     if (o->parent || index < 0 || index >= o->model.f28 || !o->model.f1c)
         return 0;
     DestEntry_0200b2f4 *entry = (DestEntry_0200b2f4 *)o->model.f1c + index;
     if (!entry->f0 || !entry->f4 || (entry->f4 & 1))
         return 0;
     if (!o->f274) {
-        o->f274 = Task_PostLocked(entry->f4, 4, 0);
+        o->f274 = Memory_AllocForGroup(entry->f4, 4, 0);
         if (!o->f274)
             return 0;
         memcpy(o->f274, entry->f0, entry->f4);
@@ -89,9 +89,9 @@ int func_0200c428(Context *o, int index, int amount) {
     o->armed = 1;
     return 1;
 }
-int func_0200c558(Context *o) {
+int Object3d_DiscardPaletteBackup(Context *o) {
     if (o->f274)
-        Task_InvokeLocked(o->f274);
+        Memory_FreeBlock(o->f274);
     o->f274 = NULL;
     o->reserved278 = 0;
     o->armed = 0;

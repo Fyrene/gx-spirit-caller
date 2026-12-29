@@ -7,63 +7,63 @@ typedef struct {
  unsigned short f6, result;
 } Self;
 typedef struct { char pad[0x5b4]; int state; } State;
-extern State data_ov002_022ce288;
-extern int data_ov002_022cd744[];
+extern State gOv002_Chain;
+extern int gOv002_PlayerTypes[];
 
-extern int func_ov002_021ff46c(Self *p, int unused1);
-extern int func_ov002_0227ddf8(Self *p);
-extern int func_ov002_021ae4bc(int self, int idx);
+extern int Ov002_CanActivateSummonFromHandList(Self *p, int unused1);
+extern int Ov002_AiAnswerEffectPrompt(Self *p);
+extern int Ov002_AskYesNoAboutCard(int self, int idx);
 extern void Ov002_QueueCardActivation(int arg0, int arg1, int idx);
 extern int Ov002_CountListableCards(int side, int arg1, int arg2);
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 #include "request/request.h"
-extern void func_ov002_022592ec(int arg0);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
 extern void Ov002_QueueShowHandCard(int arg0, int arg1);
 extern void Ov002_AddPlayerEffect(int player, int a, int b, int c);
-extern int func_ov002_022107b4(int a, int b, int c);
+extern int Ov002_GetOwnListableHandAction(int a, int b, int c);
 int Ov002_StartDestinyHeroDasher(Self *p, int arg1) {
  unsigned int i;
  int last, count;
- switch(data_ov002_022ce288.state) {
+ switch(gOv002_Chain.state) {
  case 0:
-  if(func_ov002_021ff46c(p,arg1)==0) return -1;
-  if(data_ov002_022cd744[p->side]==1) data_ov002_022cf16c.dialogResult=func_ov002_0227ddf8(p);
-  else func_ov002_021ae4bc(250,p->slot);
-  data_ov002_022ce288.state++;
+  if(Ov002_CanActivateSummonFromHandList(p,arg1)==0) return -1;
+  if(gOv002_PlayerTypes[p->side]==1) gOv002_Duel.dialogResult=Ov002_AiAnswerEffectPrompt(p);
+  else Ov002_AskYesNoAboutCard(250,p->slot);
+  gOv002_Chain.state++;
   return 0;
  case 1:
-  if(data_ov002_022cf16c.dialogResult==0) return -1;
+  if(gOv002_Duel.dialogResult==0) return -1;
   Ov002_QueueCardActivation(p->side,p->index,p->slot);
   count=0;
   i=0;
-  if(i<data_ov002_022cf16c.players[p->side & 1].handCount) {
+  if(i<gOv002_Duel.players[p->side & 1].handCount) {
    do {
     if(Ov002_CountListableCards(p->side,p->id,i)!=0) { last=i; count++; }
     i++;
-   } while(i<data_ov002_022cf16c.players[p->side & 1].handCount);
+   } while(i<gOv002_Duel.players[p->side & 1].handCount);
   }
   if(count==0) return -1;
   if(count==1) {
-   p->result=data_ov002_022cf16c.players[p->side & 1].hand[last].player + data_ov002_022cf16c.players[p->side & 1].hand[last].index*2;
-   data_ov002_022ce288.state=4;
+   p->result=gOv002_Duel.players[p->side & 1].hand[last].player + gOv002_Duel.players[p->side & 1].hand[last].index*2;
+   gOv002_Chain.state=4;
    return 0;
   }
-  data_ov002_022ce288.state++;
+  gOv002_Chain.state++;
   return 0;
  case 2:
-  func_ov002_021ae400(p->side,0x11e);
-  if(data_ov002_022cd744[p->side]==1) Ov002_AiPickTarget(p->side,p->id,func_ov002_022107b4);
-  else func_ov002_022592ec(pc_request_reference(func_ov002_022107b4));
-  data_ov002_022ce288.state++;
+  Ov002_ShowPrompt(p->side,0x11e);
+  if(gOv002_PlayerTypes[p->side]==1) Ov002_AiPickTarget(p->side,p->id,Ov002_GetOwnListableHandAction);
+  else Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_GetOwnListableHandAction));
+  gOv002_Chain.state++;
   return 0;
  case 3:
   if(Ov002_IsTargetPicked()!=0) {
-   p->result=data_ov002_022cf16c.players[data_ov002_022cf16c.selectedPlayer & 1].hand[data_ov002_022cf16c.selectedIndex].player + data_ov002_022cf16c.players[data_ov002_022cf16c.selectedPlayer & 1].hand[data_ov002_022cf16c.selectedIndex].index*2;
-   data_ov002_022ce288.state++;
+   p->result=gOv002_Duel.players[gOv002_Duel.selectedPlayer & 1].hand[gOv002_Duel.selectedIndex].player + gOv002_Duel.players[gOv002_Duel.selectedPlayer & 1].hand[gOv002_Duel.selectedIndex].index*2;
+   gOv002_Chain.state++;
    return 0;
   }
-  data_ov002_022ce288.state--;
+  gOv002_Chain.state--;
   return 0;
  case 4:
   Ov002_QueueShowHandCard(p->side,p->result);

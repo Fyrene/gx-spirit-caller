@@ -4,24 +4,24 @@
 struct node { u16 kind; u16 owner:1; u16 rest:15; u16 pad4; u16 pad6; u16 arr8[5]; u16 f18; int f20; };
 struct Self;
 struct Global { char pad[0x5b8]; int state; };
-extern struct Global data_ov002_022ce288;
+extern struct Global gOv002_Chain;
 
 extern int Ov002_EffectFitsSlot(void *a0, int a1, int a2);
 extern void Ov002_AddTarget(struct Self *self, int side, int slot);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern void func_ov002_0226b298(int arg0, int arg1, int arg2);
+extern void Ov002_RequestNumber(int arg0, int arg1, int arg2);
 extern void Ov002_QueueLoseLifePointsAsCost(int arg0, int arg1);
 int Ov002_ChooseBarkOfDarkRuler(struct node *self) {
  int side, slot;
  _Alignas(16) Ov002CardStats info;
  int pair, value, player, limit, amount;
- switch (data_ov002_022ce288.state) {
+ switch (gOv002_Chain.state) {
  case 0:
   for (side=0; side<2; side++) {
    for (slot=0; slot<=4; slot++) {
     if (Ov002_EffectFitsSlot(self,side,slot)) {
      Ov002_AddTarget((struct Self *)self,side,slot);
-     data_ov002_022ce288.state=10;
+     gOv002_Chain.state=10;
      return 0;
     }
    }
@@ -33,7 +33,7 @@ int Ov002_ChooseBarkOfDarkRuler(struct node *self) {
   Ov002_ComputeCardStats((unsigned char)pair,(unsigned char)(pair>>8),&info);
   value=info.attack>info.defense?info.attack:info.defense;
   player=self->owner;
-  limit=data_ov002_022cf16c.players[player & 1].lifePoints-1;
+  limit=gOv002_Duel.players[player & 1].lifePoints-1;
   if (value>=limit) value=limit;
   if (value>=0xffff) value=0xffff;
   amount=value/100;
@@ -42,11 +42,11 @@ int Ov002_ChooseBarkOfDarkRuler(struct node *self) {
    self->arr8[2]=0;
    return 1;
   }
-  func_ov002_0226b298(player,self->kind,amount);
-  data_ov002_022ce288.state++;
+  Ov002_RequestNumber(player,self->kind,amount);
+  gOv002_Chain.state++;
   return 0;
  case 11:
-  value=data_ov002_022cf16c.replyValues[0]*100;
+  value=gOv002_Duel.replyValues[0]*100;
   Ov002_QueueLoseLifePointsAsCost(self->owner,value);
   self->arr8[2]=value;
   return 1;

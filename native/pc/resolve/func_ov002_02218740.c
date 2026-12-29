@@ -1,4 +1,4 @@
-/* func_ov002_02218740: 2-bit field + helper-tail (sub-shape 1 sibling).
+/* Ov002_ResolveReviveBothOnKindTwo: 2-bit field + helper-tail (sub-shape 1 sibling).
  *
  *     push  {r3, lr}
  *     ldrh  r2, [r0, #2]
@@ -21,13 +21,13 @@ struct FuncOv00202218740Self {
     } f2;
 };
 
-extern int func_ov002_02219734(struct FuncOv00202218740Self *self);
+extern int Ov002_ResolveReviveForBothPlayers(struct FuncOv00202218740Self *self);
 
-int func_ov002_02218740(struct FuncOv00202218740Self *self) {
+int Ov002_ResolveReviveBothOnKindTwo(struct FuncOv00202218740Self *self) {
     if (self->f2.field2 != 2) return 0;
-    return func_ov002_02219734(self);
+    return Ov002_ResolveReviveForBothPlayers(self);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02218740)
+GX_TRIGGER(Ov002_ResolveReviveBothOnKindTwo)

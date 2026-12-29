@@ -3,11 +3,11 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-extern int data_020c9690, data_020c8e80, data_020c7ac0;
-extern int Card_IsMonster(int), func_0202bcb0(int);
+extern int gCardModelCount, gSummonViewCount, gFieldSpellCount;
+extern int Card_IsMonster(int), Card_GetMonsterVisualId(int);
 #include "sorted_array.h"
-BoardView data_020c9694[615];
-BoardPopup data_020c8e84[57];
+BoardView gCardModels[615];
+BoardPopup gSummonViews[57];
 _Static_assert(offsetof(Ov002Duel, players[0].slots[0].flags) == 0x40 &&
                    offsetof(Ov002Duel, players[1].slots[0].flags) == 0x8a8,
                "EUR slot flags");
@@ -24,48 +24,48 @@ static void *lookup(int id, void *rows, int count, int stride) {
     int index = Array_FindSorted(&key, rows, count, stride, compare_id);
     return (unsigned)index < (unsigned)count ? (char *)rows + index * stride : NULL;
 }
-const BoardTerrain *func_ov002_022bdf30(int id) {
-    return lookup(id, data_020c7ac4, data_020c7ac0, sizeof(BoardTerrain));
+const BoardTerrain *Ov002_FindFieldSpellEntry(int id) {
+    return lookup(id, gFieldSpellKinds, gFieldSpellCount, sizeof(BoardTerrain));
 }
-const BoardView *func_ov002_022bddf0(int id) {
-    return lookup(func_0202bcb0(id), data_020c9694, data_020c9690, sizeof(BoardView));
+const BoardView *Ov002_FindCardViewInfo(int id) {
+    return lookup(Card_GetMonsterVisualId(id), gCardModels, gCardModelCount, sizeof(BoardView));
 }
-const BoardPopup *func_ov002_022bde90(int id) {
-    return lookup(func_0202bcb0(id), data_020c8e84, data_020c8e80, sizeof(BoardPopup));
+const BoardPopup *Ov002_FindSummonView(int id) {
+    return lookup(Card_GetMonsterVisualId(id), gSummonViews, gSummonViewCount, sizeof(BoardPopup));
 }
 static int model_id(int id, int side, int slot) {
     if (!Card_IsMonster(id) && side >= 0 && slot >= 0) {
         if (slot >= 12)
             abort();
-        if (!(data_ov002_022cf16c.players[side & 1].slots[slot].flags & 0x400))
+        if (!(gOv002_Duel.players[side & 1].slots[slot].flags & 0x400))
             return 0x1362;
     }
     return id;
 }
-const BoardView *func_ov002_022b9420(BoardMessage *unused, int id, int fallback, int side, int slot) {
+const BoardView *Ov002_GetCardViewInfo(BoardMessage *unused, int id, int fallback, int side, int slot) {
     (void)unused;
     id = model_id(id, side, slot);
-    const BoardView *row = func_ov002_022bddf0(id);
+    const BoardView *row = Ov002_FindCardViewInfo(id);
     if (!fallback || row)
         return row;
-    return func_ov002_022bddf0(Card_IsMonster(id) ? 0xfe0 : 0x1362);
+    return Ov002_FindCardViewInfo(Card_IsMonster(id) ? 0xfe0 : 0x1362);
 }
-const BoardPopup *func_ov002_022b94b8(BoardMessage *unused, int id, int fallback, int side, int slot) {
+const BoardPopup *Ov002_GetSummonView(BoardMessage *unused, int id, int fallback, int side, int slot) {
     (void)unused;
-    const BoardPopup *row = func_ov002_022bde90(model_id(id, side, slot));
+    const BoardPopup *row = Ov002_FindSummonView(model_id(id, side, slot));
     if (!fallback || row)
         return row;
-    return func_ov002_022bde90(0xfa7);
+    return Ov002_FindSummonView(0xfa7);
 }
-BoardAnimation data_020c7b44[615];
-extern int data_020c7b40;
-const BoardAnimation *func_ov002_022bdd54(int id) {
-    return lookup(func_0202bcb0(id), data_020c7b44, data_020c7b40, sizeof(BoardAnimation));
+BoardAnimation gMiniMonsterInfos[615];
+extern int gMiniMonsterCount;
+const BoardAnimation *Ov002_FindMiniMonsterInfo(int id) {
+    return lookup(Card_GetMonsterVisualId(id), gMiniMonsterInfos, gMiniMonsterCount, sizeof(BoardAnimation));
 }
-const BoardAnimation *func_ov002_022b9388(int id, int fallback, int side, int slot) {
+const BoardAnimation *Ov002_GetMiniMonsterInfo(int id, int fallback, int side, int slot) {
     id = model_id(id, side, slot);
-    const BoardAnimation *row = func_ov002_022bdd54(id);
+    const BoardAnimation *row = Ov002_FindMiniMonsterInfo(id);
     if (!fallback || row)
         return row;
-    return func_ov002_022bdd54(Card_IsMonster(id) ? 0xfe0 : 0x1362);
+    return Ov002_FindMiniMonsterInfo(Card_IsMonster(id) ? 0xfe0 : 0x1362);
 }

@@ -2,7 +2,11 @@
 #define GAME_ANIMATION_DATA_H_
 
 typedef struct {
+#ifdef GX_DIRECT
+    unsigned int content;  /* offset relative to the NANR element data */
+#else
     void *content;         /* the data of the frame */
+#endif
     unsigned short frames; /* how long it shows */
     unsigned short unk06;
 } G2dAnimFrame;            /* 8 bytes */

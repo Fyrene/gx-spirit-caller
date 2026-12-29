@@ -1,20 +1,21 @@
-/* func_ov002_02204d78: bail if Ov002_CountActiveCards(0x135D) fires, else report
+#include "game/ov002_effect.h"
+/* Ov002_CanActivateTurnMonsterFaceDown: bail if Ov002_CountActiveCards(0x135D) fires, else report
  * Ov002_LacksPlayerEffect1A1B(bit0) nonzero. */
 #include "../../../src/overlay002/ov002_core.h"
 
 extern int Ov002_CountActiveCards(int code);
 extern int Ov002_LacksPlayerEffect1A1B(int bit);
 
-int func_ov002_02204d78(struct Ov002Self *self, int unused1) {
+int Ov002_CanActivateTurnMonsterFaceDown(Ov002Effect *self, int unused1) {
     (void)unused1;
     if (Ov002_CountActiveCards(0x135D) != 0)
         return 0;
-    return Ov002_LacksPlayerEffect1A1B(self->b0) != 0;
+    return Ov002_LacksPlayerEffect1A1B(self->player) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_02204d78(void *card, void *context)
+int check_Ov002_CanActivateTurnMonsterFaceDown(void *card, void *context)
 {
-    return func_ov002_02204d78(card, context != 0);
+    return Ov002_CanActivateTurnMonsterFaceDown(card, context != 0);
 }

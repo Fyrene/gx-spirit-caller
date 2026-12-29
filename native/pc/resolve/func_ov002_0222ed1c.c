@@ -1,6 +1,6 @@
 #include "game/ov002_duel.h"
 
-extern int func_ov002_022101c4(void *self, void *a1);
+extern int Ov002_ResolveNegateAndDestroyEffect(void *self, void *a1);
 
 struct S {
     unsigned short a;
@@ -12,18 +12,18 @@ struct S {
     unsigned short pad3 : 1;
 };
 
-int func_ov002_0222ed1c(struct S *self, void *a1) {
-    Ov002CardWord *w = &data_ov002_022cf16c.players[self->side & 1].slots[self->idx].card;
+int Ov002_ResolveNegateAndDestroyIfActive(struct S *self, void *a1) {
+    Ov002CardWord *w = &gOv002_Duel.players[self->side & 1].slots[self->idx].card;
 
     if (self->key != w->index * 2 + w->player) {
         return 0;
     }
-    if (data_ov002_022cf16c.players[self->side & 1].slots[self->idx].active == 0) {
+    if (gOv002_Duel.players[self->side & 1].slots[self->idx].active == 0) {
         return 0;
     }
-    return func_ov002_022101c4(self, a1);
+    return Ov002_ResolveNegateAndDestroyEffect(self, a1);
 }
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_0222ed1c, 0)
+GX_RECORDS(Ov002_ResolveNegateAndDestroyIfActive, 0)

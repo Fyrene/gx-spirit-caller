@@ -8,7 +8,7 @@
 enum { start = offsetof(PcTrigger, target_slots), limit = (sizeof(PcTrigger) - start) / sizeof(u16) };
 _Static_assert(start == 8 && limit == 8 && sizeof(PcTrigger) == 24, "EUR target range");
 
-void func_ov002_0223dad0(PcTrigger *self, u16 value) {
+void Ov002_AppendEffectChoice(PcTrigger *self, u16 value) {
     unsigned index = self->target_base;
     if (index >= limit) {
         pc_bad_target("result cursor", index);
@@ -17,8 +17,8 @@ void func_ov002_0223dad0(PcTrigger *self, u16 value) {
     memcpy((unsigned char *)self + start + index * sizeof value, &value, sizeof value);
 }
 
-void func_ov002_0223db04(PcTrigger *self, unsigned side, unsigned slot) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+void Ov002_StoreFieldTargetCopy(PcTrigger *self, unsigned side, unsigned slot) {
+    Ov002Duel *d = &gOv002_Duel;
     Ov002Player *player = &d->players[side & 1];
     if (slot >= sizeof player->slots / sizeof player->slots[0]) {
         pc_bad_target("target slot", slot);
@@ -29,12 +29,12 @@ void func_ov002_0223db04(PcTrigger *self, unsigned side, unsigned slot) {
         pc_bad_target("target copy", copy);
     }
     u16 entry = (side & 1) | (slot << 1) | (copy << 5) | (d->records[copy].count << 14);
-    func_ov002_0223dad0(self, entry);
+    Ov002_AppendEffectChoice(self, entry);
 }
 
 /* EUR 0223dc14 receives an explicit copy and always stores kind zero.
  * It must not read the field slot as 0223db04 does. */
-void func_ov002_0223dc14(PcTrigger *self, unsigned side, unsigned slot, unsigned copy) {
+void Ov002_StoreListTargetCopy(PcTrigger *self, unsigned side, unsigned slot, unsigned copy) {
     u16 entry = (side & 1) | ((slot & 15) << 1) | ((copy & 511) << 5);
-    func_ov002_0223dad0(self, entry);
+    Ov002_AppendEffectChoice(self, entry);
 }

@@ -4,7 +4,7 @@ struct node { u16 kind; u16 owner:1; u16 slot:5; u16 category:6; u16 mode:2; u16
 struct Arg;
 struct Node;
 
-extern int data_ov002_022ce288[];
+extern int gOv002_Chain[];
 
 extern int Card_IsMonster(int x);
 extern int Card_IsToken(int unused0);
@@ -16,40 +16,40 @@ extern void Ov002_QueueMoveCopyRemovedToGrave(unsigned arg0,unsigned arg1);
 extern void Ov002_QueueMoveCopyToSlotWithEffects(int a0,int a1,int a2,int a3,int a4,int a5,int a6);
 extern int Ov002_DestroySlotByCardId(int arg0,int arg1,int arg2,int arg3);
 extern int Ov002_RemoveSlotAndKeepEffects(struct Arg *arg,int side,int index,int flags);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern void Ov002_QueueSetSlotFlag(int arg0,int arg1,int arg2,int arg3);
 extern u16 Ov002_GetTargetSlot(struct node *arg0,int arg1);
 extern int Ov002_IsTargetStillThere(struct Node *self,int idx,int *out);
-extern int func_ov002_0225764c(void *arg0,int arg1,int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0,int arg1,int arg2);
 int Ov002_ResolveDifferentDimensionGate(struct node *self) {
  int i;
  if (self->mode == 0) {
   int totals[2]={0,0};
-  func_ov002_021e2b3c();
+  Ov002_BeginEventGroup();
   for(i=0;i<self->count;i++) {
    if(Ov002_IsTargetStillThere((struct Node *)self,i,0)) {
     int pair=Ov002_GetTargetSlot(self,i);
     int side=(u8)pair;
     int slot=(u8)((u16)pair >> 8);
-    if(func_ov002_0225764c(self,side,slot) && Ov002_RemoveSlotAndKeepEffects((struct Arg *)self,side,slot,0x2000)) {
-     if(!Card_IsToken(data_ov002_022cf16c.players[side & 1].slots[slot].card.id)) {
-      int a=data_ov002_022cf16c.players[side & 1].slots[slot].active;
-      int b=data_ov002_022cf16c.players[side & 1].slots[slot].value;
+    if(Ov002_EffectStillFitsSlot(self,side,slot) && Ov002_RemoveSlotAndKeepEffects((struct Arg *)self,side,slot,0x2000)) {
+     if(!Card_IsToken(gOv002_Duel.players[side & 1].slots[slot].card.id)) {
+      int a=gOv002_Duel.players[side & 1].slots[slot].active;
+      int b=gOv002_Duel.players[side & 1].slots[slot].value;
       int c=Ov002_GetSlotController(side,slot,1);
-      int number=data_ov002_022cf16c.players[side & 1].slots[slot].card.index*2+data_ov002_022cf16c.players[side & 1].slots[slot].card.player;
+      int number=gOv002_Duel.players[side & 1].slots[slot].card.index*2+gOv002_Duel.players[side & 1].slots[slot].card.player;
       totals[side]=(number << 3) + (c << 2) + (b << 1) + a;
      }
     }
    }
   }
-  if(data_ov002_022cf16c.players[self->owner & 1].slots[self->slot].card.index*2+data_ov002_022cf16c.players[self->owner & 1].slots[self->slot].card.player == self->number) {
+  if(gOv002_Duel.players[self->owner & 1].slots[self->slot].card.index*2+gOv002_Duel.players[self->owner & 1].slots[self->slot].card.player == self->number) {
    int j; for(j=0;j<2;j++) Ov002_QueueAddSlotEffect(self->owner,self->slot,self->kind,3,(u16)totals[j]);
   }
-  func_ov002_021e2c5c();
+  Ov002_EndEventGroup();
   return 0;
  }
- switch(data_ov002_022ce288[362]) {
+ switch(gOv002_Chain[362]) {
  case 0x80:
   self->arr8[1]=0xffff;
   self->arr8[0]=self->arr8[1];
@@ -76,8 +76,8 @@ int Ov002_ResolveDifferentDimensionGate(struct node *self) {
     int packed=(u16)(self->f20 >> ((1-side)*16));
     int number=packed>>3;
     int flag=(packed>>2)&1;
-    if(!Card_IsMonster(data_ov002_022cf16c.records[number].id)) Ov002_DestroySlotByCardId(side,self->arr8[side],0,self->kind);
-    else if(side!=flag) { int index=self->arr8[side]; Ov002_QueueSetSlotFlag(side,index,0,!(data_ov002_022cf16c.players[side&1].slots[index].flags&1)); }
+    if(!Card_IsMonster(gOv002_Duel.records[number].id)) Ov002_DestroySlotByCardId(side,self->arr8[side],0,self->kind);
+    else if(side!=flag) { int index=self->arr8[side]; Ov002_QueueSetSlotFlag(side,index,0,!(gOv002_Duel.players[side&1].slots[index].flags&1)); }
    }
   }
   return 0;

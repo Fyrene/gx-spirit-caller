@@ -1,3 +1,4 @@
+#include "game/ov002_duel_bytes.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 extern int Ov002_IsNormalMonsterInSlot(int player, int idx);
@@ -5,7 +6,7 @@ extern int Ov002_GetSlotLevel(int player, int slot);
 
 int Ov002_FitsSlotTheLawOfTheNormal(void *card, int player, int idx) {
     (void)card;
-    struct Ov002Slot *slot;
+    Ov002CardWord *slot;
     int row;
 
     if (idx >= 5) {
@@ -13,11 +14,11 @@ int Ov002_FitsSlotTheLawOfTheNormal(void *card, int player, int idx) {
     }
 
     row = (player & 1) * 0x868;
-    slot = (struct Ov002Slot *)(data_ov002_022cf16c + row + 0x30 + idx * 20);
+    slot = (Ov002CardWord *)(gOv002_Duel + row + 0x30 + idx * 20);
     if (slot->id == 0) {
         return 0;
     }
-    if (*(u16 *)(data_ov002_022cf1a4 + row + idx * 20) == 0) {
+    if (*(u16 *)(gOv002_Duel_SlotActive + row + idx * 20) == 0) {
         return 0;
     }
     if (Ov002_IsNormalMonsterInSlot(player, idx) == 0) {

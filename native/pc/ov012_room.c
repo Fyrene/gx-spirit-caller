@@ -69,7 +69,7 @@ int Ov012_InitRoom(void) {
     Screen_Reset();
     GX_SetBankForLCDC(VRAM_ALL_BANKS);
     MIi_CpuClearFast(0, ALL_VRAM, ALL_VRAM_SIZE);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
     MIi_CpuClearFast(OAM_HIDDEN, MAIN_OAM, OAM_SIZE);
     MIi_CpuClearFast(0, BG_PALETTE(0), PALETTES_SIZE);
     Ov000_InitScreens();
@@ -147,7 +147,7 @@ void Ov012_LoadHitMap(void) {
     const char *path;
 
     if (gOv012_Room.hitMap != 0) {
-        Task_InvokeLocked(room->hitMap);
+        Memory_FreeBlock(room->hitMap);
     }
     switch (room->view) {
     case VIEW_ROOM:
@@ -171,7 +171,7 @@ void Ov012_FreeHitMap(void) {
     if (gOv012_Room.hitMap == 0) {
         return;
     }
-    Task_InvokeLocked(room->hitMap);
+    Memory_FreeBlock(room->hitMap);
 }
 
 /* The object at a point: the colour of the hit map there. */
@@ -281,7 +281,7 @@ void Ov012_UpdateChosenObject(void) {
 /* In the vertical blank: puts the highlight, if there is a new one, into BG0. */
 void Ov012_LoadHighlight(void) {
     Room *room = &gOv012_Room;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
 
     if (gOv012_Room.highlight == 0) {
         return;
@@ -309,7 +309,7 @@ void Ov012_LoadHighlight(void) {
         load.paletteOffset = 0;
     }
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     room->highlight = 0;
     Ov000_ShowPlanes(0, PLANE_BG0);
     GX_SetGraphicsMode(1, 0, 0);
@@ -317,7 +317,7 @@ void Ov012_LoadHighlight(void) {
 
 /* Loads the background of the lower screen; the one of the room depends on the part of the day. */
 void Ov012_LoadBackground(int view) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     RoomPaths files;
     char path[0x20];
     Room *room = &gOv012_Room;
@@ -349,7 +349,7 @@ void Ov012_LoadBackground(int view) {
         load.file = File_Load(path, 4, 0);
     }
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 }
 
 static inline int setButtonAnimation(Ov000Button *button, const ButtonAnimation *from) {
@@ -380,20 +380,20 @@ int Ov012_StartRoom(void) {
     Ov012_LoadBackground(gOv012_Room.view);
 
     files = gOv012_RoomFiles.sprites;
-    func_0201e7e0();
+    Sprite_DoNothing();
     pc_load_cell_set(&gOv012_Room.animations[0], &gOv012_Room.cells[0], gOv012_Room.sprites,
         COUNT_OF(gOv012_Room.sprites), 0, 0,
         ENGINE_MAIN, &files.files[0], 0, 0x3e, gOv012_Room.loaded);
-    func_0201e7e0();
+    Sprite_DoNothing();
     pc_load_cell_set(&gOv012_Room.animations[1], &gOv012_Room.cells[1], gOv012_Room.personSprites,
         COUNT_OF(gOv012_Room.personSprites),
         0x3ac0, 0x3e, ENGINE_MAIN, &files.files[1], 0, 0x40, gOv012_Room.personLoaded);
-    func_0201e7e0();
+    Sprite_DoNothing();
     pc_load_cell_set(&gOv012_Room.animations[2], &gOv012_Room.cells[2], gOv012_Room.mapButtonSprites,
         COUNT_OF(gOv012_Room.mapButtonSprites),
         0x5ac0, 0x7e, ENGINE_MAIN, &files.files[2], 0, 0x20, gOv012_Room.mapButtonLoaded);
     weekdayFiles = gOv012_WeekdayFiles;
-    func_0201e7e0();
+    Sprite_DoNothing();
     pc_load_cell_set(&gOv012_Room.weekdayAnimations, &gOv012_Room.weekdayCells,
         gOv012_Room.weekdaySprites, COUNT_OF(gOv012_Room.weekdaySprites),
         0x1d680, 0x40, ENGINE_SUB, &weekdayFiles, 0, 0x20,
@@ -404,7 +404,7 @@ int Ov012_StartRoom(void) {
     Ov000_InitWindow();
     Ov000_HideTimeBar(1);
     Ov000_ShowFinger(1);
-    func_ov000_021af3d0(1);
+    Ov000_SetWindowFlag13(1);
     Ov000_OpenWindow();
     Ov000_SetNameColour(9);
     Ov000_RunWindowFree();
@@ -656,7 +656,7 @@ int Ov012_UpdateRoom(void) {
             break;
         }
         Ov000_ShowFinger(1);
-        func_0201b7fc();
+        StoryEvent_ClearNextSceneAndPlace();
         StoryEvent_SetTrigger(4);
         if (gSharedState.goalDuelist) {
             room->outline = 1;
@@ -669,7 +669,7 @@ int Ov012_UpdateRoom(void) {
             }
             break;
         }
-        if (func_0201be98() || func_0201bf4c()) {
+        if (Story_GetEventState() || StoryEvent_HasPendingEvent()) {
             Story_PrepareScript();
             Ov000_StartScript(pc_take_story_code());
             Ov000_ShowFinger(0);
@@ -824,7 +824,7 @@ int Ov012_UpdateRoom(void) {
                 case BED_SLEEP:
                     if (SysWork_CanSleep()) {
                         StoryEvent_SetTrigger(8);
-                        if (func_0201be98() || func_0201bf4c()) {
+                        if (Story_GetEventState() || StoryEvent_HasPendingEvent()) {
                             Story_PrepareScript();
                             Ov000_StartScript(pc_take_story_code());
                         } else {
@@ -833,10 +833,10 @@ int Ov012_UpdateRoom(void) {
                     } else {
                         if (SYSTEM_WORK()->staysUp) {
                             /* one of four, by chance */
-                            data_02102c64.state = data_02102c64.multiplier * data_02102c64.state
-                                + data_02102c64.increment;
+                            gRandom.state = gRandom.multiplier * gRandom.state
+                                + gRandom.increment;
                             OS_SPrintf(path, gOv012_PathNoSleepFormat,
-                                (u32)(((unsigned long long)(u32)(data_02102c64.state >> 32) * 4)
+                                (u32)(((unsigned long long)(u32)(gRandom.state >> 32) * 4)
                                     >> 32) + 1);
                         } else {
                             OS_SPrintf(path, "%s", gOv012_PathNoSleepYet);
@@ -873,7 +873,7 @@ int Ov012_UpdateRoom(void) {
             break;
         }
         StoryEvent_SetTrigger(4);
-        if (func_0201be98() || func_0201bf4c()) {
+        if (Story_GetEventState() || StoryEvent_HasPendingEvent()) {
             Story_PrepareScript();
             Ov000_StartScript(pc_take_story_code());
             Ov000_ShowFinger(0);
@@ -919,7 +919,7 @@ void Ov012_FreeRoom(void) {
     Ov012_FreeHitMap();
     Ov000_FreePath(gOv012_Room.unusedPath);
     Ov000_FreePath(gOv012_Room.cameraPath);
-    func_ov000_021aaec4(&gOv012_Room.unusedOwner);
+    Ov000_ResetOwnerAndFreePath(&gOv012_Room.unusedOwner);
     SpriteSet_Free(gOv012_Room.animations[0], gOv012_Room.sprites, gOv012_Room.loaded);
     SpriteSet_Free(gOv012_Room.animations[1], gOv012_Room.personSprites, gOv012_Room.personLoaded);
     SpriteSet_Free(gOv012_Room.animations[2], gOv012_Room.mapButtonSprites,

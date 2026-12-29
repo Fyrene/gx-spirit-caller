@@ -5,7 +5,7 @@ extern const char gOv006_PathPackBackground[];  /* /trunk/detail_base02 */
 /* The picture behind the pack, on BG1 of the main engine. */
 int Ov006_LoadPackBackground(PackPage *page) {
     (void)page;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file;
 
     REG_BG1CNT = (REG_BG1CNT & ~BGCNT_PRIORITY) | 3;
@@ -18,6 +18,6 @@ int Ov006_LoadPackBackground(PackPage *page) {
     load.tileOffset = 0x66e0;
     load.paletteOffset = 15 * PALETTE_SIZE;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
     return 1;
 }

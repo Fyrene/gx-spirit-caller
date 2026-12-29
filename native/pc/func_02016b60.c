@@ -1,5 +1,5 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern void SysWork_SetMusic(unsigned int value);
 extern void SysWork_ClearMusic(void);
 extern void Academy_ClosePlace(int value);
@@ -10,8 +10,8 @@ extern unsigned int StoryEvent_GetTrigger(void *obj);
 
 struct Bit0 { unsigned int b : 1; };
 
-void func_02016b60(void *o) {
-    char *w = GetSystemWork();
+void Story_HandleChapter30(void *o) {
+    char *w = (char *)GetSystemWork();
     if (((struct Bit0 *)(w + 0x8d8))->b == 0) return;
     switch (*(int *)(w + 0x920)) {
     case 1:

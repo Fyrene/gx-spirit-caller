@@ -1,14 +1,13 @@
-extern char data_020b5b80[];
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int Duelist_GetDuelCount(int o);
 extern int Spirit_GetEffect(int v);
 
-int func_020198ec(int arg0) {
+int Duelist_GetCardGiftChance(int arg0) {
     int value;
     int result;
-    char *entry;
+    const char *entry;
     GetSystemWork();
-    entry = data_020b5b80 + arg0 * 7;
+    entry = (const char *)&gDuelistParams[arg0];
     value = (signed char)entry[5];
     if (value + (Duelist_GetDuelCount(arg0) >> 1) > 30) {
         value = 30;

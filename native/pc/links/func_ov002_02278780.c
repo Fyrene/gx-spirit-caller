@@ -2,11 +2,11 @@
 #include "game/ov002_duel.h"
 #include "game/ov002_selection.h"
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
 #include "trial/fusion.h"
 extern int Card_IsToken(int unused0);
-extern void func_ov002_021ae638(int p, unsigned int b, unsigned int c);
+extern void Ov002_AskForCardPosition(int p, unsigned int b, unsigned int c);
 extern int Ov002_FindCard(int index);
 extern int Ov002_IsSlotFaceUpWithoutFlags1Or2(int player, int slot);
 extern int Ov002_GetSlotAttack(int a, int b);
@@ -17,15 +17,15 @@ extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, in
                                      unsigned short arg4);
 extern void Ov002_QueueSetSlotCounter(int flag, int arg1, int arg2);
 extern void Ov002_AddPlayerEffect(int player, int a, int b, int c);
-extern int func_ov002_021e30b4(int arg0, int arg1, int arg2);
-extern int func_ov002_021fe3d4(void);
-extern void func_ov002_0226b00c(int p, u16 q, int b, int c);
+extern int Ov002_TryTriggerEffect(int arg0, int arg1, int arg2);
+extern int Ov002_UpdateDisabledSlotEffects(void);
+extern void Ov002_RequestTyrantDragonTribute(int p, u16 q, int b, int c);
 static inline u32 encode(u32 player, u32 position, u32 active, u32 kind, u32 slot) {
     return (player & 1) | ((position & 31) << 1) | (active << 6) | ((kind & 1) << 14) |
            ((slot & 1) << 15);
 }
-int func_ov002_02278780(void) {
-    Ov002Selection *s = &data_ov002_022cd300;
+int Ov002_RunSpecialSummonPlacement(void) {
+    Ov002Selection *s = &gOv002_Selection;
     u16 extra;
     int send;
     SummonPacket packed = {0};
@@ -36,40 +36,40 @@ int func_ov002_02278780(void) {
             if (Ov002_LacksPlayerEffect1A1B(s->player) == 0)
                 s->mode = 0;
             else {
-                if (data_ov002_022cd744[s->player] == 1) {
-                    data_ov002_022cf16c.dialogResult =
-                        func_ov002_022862cc(s->player, s->card, s->active, s->count, s->list, 1);
+                if (gOv002_PlayerTypes[s->player] == 1) {
+                    gOv002_Duel.dialogResult =
+                        Ov002_AiChooseSummonPosition(s->player, s->card, s->active, s->count, s->list, 1);
                 } else {
                     if ((s->index >> 1) == 0) {
                         s->index =
-                            s->player + (data_ov002_022cf16c.players[s->player & 1].nextIndex << 1);
-                        data_ov002_022cf16c.records[s->index].id = (u16)s->card;
+                            s->player + (gOv002_Duel.players[s->player & 1].nextIndex << 1);
+                        gOv002_Duel.records[s->index].id = (u16)s->card;
                     }
-                    func_ov002_021ae638(0xf7, s->index, s->active);
+                    Ov002_AskForCardPosition(0xf7, s->index, s->active);
                 }
             }
         }
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.phase++;
         return 0;
     case 1:
         if (s->mode == 2) {
-            s->mode = data_ov002_022cf16c.dialogResult;
+            s->mode = gOv002_Duel.dialogResult;
             if (!s->mode)
                 s->active = 1;
         }
         if (s->active) {
-            u32 code = (((data_ov002_022cd300.flags & 0x10) > 0) ^ s->player) ? 0x8000 : 0;
+            u32 code = (((gOv002_Selection.flags & 0x10) > 0) ^ s->player) ? 0x8000 : 0;
             code |= 0x60;
             Ov002_QueueCommand((u16)code, (u16)s->card, (u16)s->mode,
                                (u16)((s->flags & 1 ? 1 : 0) + 5));
         }
         switch (s->card) {
         case 0x14d5:
-            if (data_ov002_022cd300.flags & 0x20)
-                func_ov002_0226b00c(s->player, 0xffff, 1, 1);
+            if (gOv002_Selection.flags & 0x20)
+                Ov002_RequestTyrantDragonTribute(s->player, 0xffff, 1, 1);
             break;
         }
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.phase++;
         return 0;
     case 2:
         if (Card_IsToken(s->card)) {
@@ -106,19 +106,19 @@ int func_ov002_02278780(void) {
                                    (u16)s->index, extra);
             }
         }
-        s = &data_ov002_022cd300;
+        s = &gOv002_Selection;
         s->phase = 8;
         return 0;
     case 8: {
-        if (!data_ov002_022cf16c.players[s->player & 1].slots[s->slot].card.id)
+        if (!gOv002_Duel.players[s->player & 1].slots[s->slot].card.id)
             return 1;
         Ov002_QueueCommand((u16)((s->player ? 0x8000 : 0) | 0x45), (u16)s->slot,
-                           data_ov002_022cd300.flags, s->count);
+                           gOv002_Selection.flags, s->count);
     }
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.phase++;
         return 0;
     case 9:
-        if (func_ov002_021fe3d4())
+        if (Ov002_UpdateDisabledSlotEffects())
             return 0;
         switch ((int)s->savedCard) {
         case 0x12ea:
@@ -142,7 +142,7 @@ int func_ov002_02278780(void) {
             break;
         case 0x19f7:
         case 0x19f8:
-            if (data_ov002_022cd300.flags & 0x20)
+            if (gOv002_Selection.flags & 0x20)
                 Ov002_QueueAddSlotEffect(s->player, s->slot, s->savedCard, 3, 0);
             break;
         case 0x151e:
@@ -192,7 +192,7 @@ int func_ov002_02278780(void) {
         case 0x1a65:
             Ov002_QueueAddSlotEffect(
                 s->player, s->slot, s->savedCard,
-                (u16)((u8)((data_ov002_022cf16c.turnPlayer != s->player) + 1) << 4 | 2), 0);
+                (u16)((u8)((gOv002_Duel.turnPlayer != s->player) + 1) << 4 | 2), 0);
             break;
         }
         if (Ov002_IsSlotFaceUpWithoutFlags1Or2(s->player, s->slot)) {
@@ -220,7 +220,7 @@ int func_ov002_02278780(void) {
                 send = 1;
                 break;
             case 0x16f7:
-                if (data_ov002_022cd300.flags & 0x20)
+                if (gOv002_Selection.flags & 0x20)
                     send = 1;
                 break;
             case 0x176c:
@@ -231,11 +231,11 @@ int func_ov002_02278780(void) {
                 send = (s->savedCard == s->card);
                 break;
             case 0x190a:
-                send = (s->savedCard == s->card && !(data_ov002_022cd300.flags & 0x20));
+                send = (s->savedCard == s->card && !(gOv002_Selection.flags & 0x20));
                 break;
             case 0x19ef:
             case 0x1a4e:
-                send = (data_ov002_022cd300.flags & 1) != 0;
+                send = (gOv002_Selection.flags & 1) != 0;
                 break;
             case 0x1a05:
                 if (s->savedCard == 0x1a0c)
@@ -247,17 +247,17 @@ int func_ov002_02278780(void) {
                 packed.slot = s->slot;
                 packed.flag15 = 1;
                 packed.flag14 = s->mode;
-                packed.id = data_ov002_022cf16c.players[s->player & 1].slots[s->slot].card.player +
-                            data_ov002_022cf16c.players[s->player & 1].slots[s->slot].card.index * 2;
+                packed.id = gOv002_Duel.players[s->player & 1].slots[s->slot].card.player +
+                            gOv002_Duel.players[s->player & 1].slots[s->slot].card.index * 2;
                 packed.flag16 = 0;
-                packed.flag17 = (data_ov002_022cd300.flags & 1) > 0;
+                packed.flag17 = (gOv002_Selection.flags & 1) > 0;
                 packed.type = s->distinct;
                 command = (((u32)s->player << 31) & 0x80000000) | 0x10200000 |
                           ((s->slot << 16) & 0x1f0000) | (u16)s->card;
-                func_ov002_021e30b4(command, (u16)packed.id, summon_payload(packed));
+                Ov002_TryTriggerEffect(command, (u16)packed.id, summon_payload(packed));
             }
         }
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.phase++;
         return 0;
     default:
         return 1;

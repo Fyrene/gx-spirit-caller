@@ -1,10 +1,10 @@
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int SysWork_IsWeekday(void);
 extern int SysWork_GetPartOfDay(void);
 extern unsigned int SysWork_GetTime(void);
 
 int Store_GetClerk(void) {
-    char *r4 = GetSystemWork();
+    char *r4 = (char *)GetSystemWork();
     if (SysWork_IsWeekday() != 0) {
         if (SysWork_GetPartOfDay() < 2)
             return 1;

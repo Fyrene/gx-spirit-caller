@@ -1,4 +1,4 @@
-/* func_ov002_02220b78: helper(bit0, f0, 4, 0); return 0.
+/* Ov002_ResolveApplyKindFourPlayerEffect: helper(bit0, f0, 4, 0); return 0.
  *
  *   ldrh r3 (f2 raw); ldrh r1 (f0); mov r2, #4; lsl/lsr → bit0; mov r3, #0
  *   bl helper(bit0, f0, 4, 0); mov r0, #0; pop
@@ -15,10 +15,10 @@ struct F02220b78_Self {
 
 extern void Ov002_AddPlayerEffect(int bit, int f0, int k, int z);
 
-int func_ov002_02220b78(struct F02220b78_Self *self) {
+int Ov002_ResolveApplyKindFourPlayerEffect(struct F02220b78_Self *self) {
     Ov002_AddPlayerEffect(self->f2.bit0, self->f0, 4, 0);
     return 0;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_02220b78)
+GX_TRIGGER(Ov002_ResolveApplyKindFourPlayerEffect)

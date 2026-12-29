@@ -1,6 +1,6 @@
 #include "summon.h"
 #include "effect_walk.h"
-int func_ov002_02256150(Ov002Node *e, void *context) {
+int Ov002_IsReaperTargetingNode(Ov002Node *e, void *context) {
     (void)context;
     switch (e->kind) {
     case 2:

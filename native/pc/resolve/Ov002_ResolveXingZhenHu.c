@@ -8,20 +8,20 @@ struct Ov002Self {
 };
 
 extern int Ov002_IsTargetStillThere(void *ptr, int flag, void *outPtr);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
-extern int func_ov002_021d5a08(struct Ov002Self *arg0, int arg1,
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
+extern int Ov002_TryAddSlotEffect(struct Ov002Self *arg0, int arg1,
                                int arg2, u16 arg3, u16 arg4, u16 arg5);
 int Ov002_ResolveXingZhenHu(struct Ov002Self *self) {
  unsigned int local;
  int i;
- Ov002Slot *row = data_ov002_022cf16c.players[self->side & 1].slots;
+ Ov002Slot *row = gOv002_Duel.players[self->side & 1].slots;
  if (self->key != row[self->slot].card.index * 2 + row[self->slot].card.player) return 0;
  for (i = 0; i < self->count; i++) {
   if (Ov002_IsTargetStillThere(self, i, &local) != 0) {
    int a = (int)local & 0xff;
    int b = ((unsigned short)local >> 8) & 0xff;
-   if (func_ov002_0225764c(self, a, b) != 0) {
-    func_ov002_021d5a08(self, a, b, (u16)((u8)self->side | ((u8)self->slot << 8)), 0x16, 0);
+   if (Ov002_EffectStillFitsSlot(self, a, b) != 0) {
+    Ov002_TryAddSlotEffect(self, a, b, (u16)((u8)self->side | ((u8)self->slot << 8)), 0x16, 0);
    }
   }
  }

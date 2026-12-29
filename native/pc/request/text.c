@@ -5,15 +5,15 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
 void pc_request_text(int player, const char *text) {
-    if (data_ov002_022cd744[player] == 0)
+    if (gOv002_PlayerTypes[player] == 0)
         pc_show_prompt_text(0, text, 0);
 }
 
 void pc_request_name(int player, const char *name) {
-    if (data_ov002_022cd744[player])
+    if (gOv002_PlayerTypes[player])
         return;
     char plain[256], message[256];
     size_t n = 0;

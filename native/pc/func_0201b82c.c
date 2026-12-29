@@ -2,10 +2,9 @@
 typedef unsigned long long u64;
 struct Low8 { unsigned int b:8; };
 struct Rng { u64 state, mult, add; };
-extern struct Rng data_02102c64;
-extern signed char data_020b5b80[];
-extern char *GetSystemWork(void);
-extern int func_02018a2c(void *p);
+extern struct Rng gRandom;
+#include "game/system_work.h"
+extern int SysWork_GetDuelistThunk(void *p);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
 extern int Duelist_GetPerson(int);
 extern unsigned int Duelist_GetArea(int);
@@ -14,19 +13,19 @@ extern int Story_GetChapter(void);
 extern int Story_GetPart(void);
 extern int Ov000_HasDuelScript(int, int, int, int);
 extern int Duelist_IsSpirit(int);
-extern int func_0201a0e0(int);
+extern int Spirit_GetObtainChance(int);
 extern unsigned int Duelist_GetMissingItems(int);
-extern int func_02019f94(int);
-extern int func_02018dcc(int);
-extern int func_02019820(int arg0);
-extern int func_020197ac(int);
-extern int func_02019898(int);
-extern int func_02018d98(int);
-extern int func_02019858(int);
-extern int func_020198ec(int arg0);
-#define RANDOM() (data_02102c64.state = data_02102c64.mult * data_02102c64.state + data_02102c64.add, (unsigned int)(((u64)(unsigned int)(data_02102c64.state >> 32) * 101) >> 32))
-int func_0201b82c(unsigned int *obj) {
-    int id = func_02018a2c(GetSystemWork());
+extern int Duelist_GetClosetItemChance(int);
+extern int Duelist_IsPlaceVisible(int);
+extern int Duelist_CanRollPlaceReveal(int arg0);
+extern int Duelist_GetPlaceRevealChance(int);
+extern int Duelist_GetBaseRecipeChance(int);
+extern int Duelist_HasReceivedRecipe(int);
+extern int Duelist_GetRecipeRewardChance(int);
+extern int Duelist_GetCardGiftChance(int arg0);
+#define RANDOM() (gRandom.state = gRandom.mult * gRandom.state + gRandom.add, (unsigned int)(((u64)(unsigned int)(gRandom.state >> 32) * 101) >> 32))
+int StoryEvent_CheckDuelist(unsigned int *obj) {
+    int id = SysWork_GetDuelistThunk(GetSystemWork());
     unsigned int mode = StoryEvent_GetTrigger(obj);
     unsigned int roll;
     int a;
@@ -40,7 +39,7 @@ int func_0201b82c(unsigned int *obj) {
         if (id == 0x2f) { obj[4] |= 0x10; break; }
         a = Story_GetChapter();
         if (Ov000_HasDuelScript(a, Story_GetPart(), id, 1)) {
-            if (data_020b5b80[id * 7] == 2) obj[4] |= 0x200;
+            if (gDuelistParams[id].kind == 2) obj[4] |= 0x200;
             else obj[4] |= 0x100;
         } else obj[4] |= 0x80;
         break;
@@ -49,20 +48,20 @@ int func_0201b82c(unsigned int *obj) {
         if (SysWork_GetDuelResult()) break;
         if (Duelist_IsSpirit(id)) {
             roll = RANDOM();
-            if (roll < (unsigned)func_0201a0e0(id)) obj[4] |= 0x20;
+            if (roll < (unsigned)Spirit_GetObtainChance(id)) obj[4] |= 0x20;
         } else if (Duelist_GetMissingItems(id)) {
             roll = RANDOM();
-            if (roll < (unsigned)func_02019f94(id)) obj[4] |= 2;
-        } else if (!func_02018dcc(id) && func_02019820(id)) {
+            if (roll < (unsigned)Duelist_GetClosetItemChance(id)) obj[4] |= 2;
+        } else if (!Duelist_IsPlaceVisible(id) && Duelist_CanRollPlaceReveal(id)) {
             roll = RANDOM();
-            if (roll < (unsigned)func_020197ac(id)) obj[4] |= 4;
-        } else if (func_02018dcc(id)) {
-            if (func_02019898(id) && !func_02018d98(id)) {
+            if (roll < (unsigned)Duelist_GetPlaceRevealChance(id)) obj[4] |= 4;
+        } else if (Duelist_IsPlaceVisible(id)) {
+            if (Duelist_GetBaseRecipeChance(id) && !Duelist_HasReceivedRecipe(id)) {
                 roll = RANDOM();
-                if (roll < (unsigned)func_02019858(id)) obj[4] |= 8;
+                if (roll < (unsigned)Duelist_GetRecipeRewardChance(id)) obj[4] |= 8;
             } else {
                 roll = RANDOM();
-                if (roll < (unsigned)func_020198ec(id)) obj[4] |= 0x10;
+                if (roll < (unsigned)Duelist_GetCardGiftChance(id)) obj[4] |= 0x10;
             }
         }
         break;

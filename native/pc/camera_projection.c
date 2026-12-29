@@ -9,7 +9,7 @@
 
 typedef long long s64;
 /* These wrappers leave the hardware division result in r0 and r0/r1. */
-extern int func_0208bfa8(int unused0, int unused1);
+extern int Fx_Divide(int unused0, int unused1);
 extern s64 FX_GetDivResultFx64c(void);
 extern s64 _ll_sdiv(s64 numerator, s64 denominator);
 void G3i_PerspectiveW_(int a, int b, int aspect, int nearz, int farz, int scale, int load, int *out) {
@@ -17,7 +17,7 @@ void G3i_PerspectiveW_(int a, int b, int aspect, int nearz, int farz, int scale,
     s64 q;
     int words[16], *port;
     int nf;
-    cot = func_0208bfa8(b, a);
+    cot = Fx_Divide(b, a);
     if (scale != 0x1000)
         cot = (cot * scale) / 0x1000;
     FX_DivAsync(cot, aspect);
@@ -77,15 +77,15 @@ void G3i_PerspectiveW_(int a, int b, int aspect, int nearz, int farz, int scale,
     if (load)
         camera_load(0, words, port - words);
 }
-extern struct M43 data_02186b00;
-extern void func_0208b300(int *, int *);
+extern struct M43 gScriptCameraMatrix;
+extern void Matrix_TransposeBasis(int *, int *);
 /* 02023a68. Keep the source vectors in script units. Signed shifts in
  * the original temporarily convert them to the geometry unit's Q12. */
 static struct Vec translated(PcMotionVector v, PcMotionVector shift) {
     return (struct Vec){(int)(((unsigned)v.x + shift.x) << 4), (int)(((unsigned)v.y + shift.y) << 4),
                         (int)(((unsigned)v.z + shift.z) << 4)};
 }
-int func_02023a68(void *entry) {
+int Script_ApplyCamera(void *entry) {
     PcCameraScript *p = entry;
     if (!p->active)
         return 1;
@@ -93,7 +93,7 @@ int func_02023a68(void *entry) {
     struct Vec up = {p->up.x, p->up.y, p->up.z};
     Mtx m;
     G3i_LookAt_(&eye, &up, &target, 1, m.m);
-    Camera *s = func_02011098(0);
+    Camera *s = Object3d_GetView(0);
     s->view = s->normal = m;
     s->f60 = eye.x;
     s->f64 = eye.y;
@@ -106,13 +106,13 @@ int func_02023a68(void *entry) {
     s->f80 = up.z;
     float angle = 30.0f;
     memcpy(&s->fa0, &angle, sizeof angle);
-    func_02011098(1);
+    Object3d_GetView(1);
     struct M43 t;
     memcpy(t.m, m.m, sizeof t.m);
     t.m[9] = t.m[10] = t.m[11] = 0;
-    func_0208b300(t.m, t.m);
-    func_02023214(t.m);
-    data_02186b00 = t;
+    Matrix_TransposeBasis(t.m, t.m);
+    Script_SetBillboardMatrix(t.m);
+    gScriptCameraMatrix = t;
     camera_identity(0);
     G3i_PerspectiveW_(0x800, 0xddb, 0x1555, 0x100, 0x800000, 0x1000, 1, 0);
     camera_identity(3);

@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_022084e0.c"
+#include "../../../src/overlay002/Ov002_CanActivateBattleGraveWithEnemyHand.c"
 
 #include "checks.h"
 
-int check_func_ov002_022084e0(void *card, void *context)
+int check_Ov002_CanActivateBattleGraveWithEnemyHand(void *card, void *context)
 {
-    return func_ov002_022084e0(card, context != 0);
+    return Ov002_CanActivateBattleGraveWithEnemyHand(card, context);
 }

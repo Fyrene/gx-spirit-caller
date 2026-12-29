@@ -1,11 +1,11 @@
 #include "card_list_storage.h"
 
-void func_ov002_021afffc(int id) {
-    for (int i = 0; i < data_ov002_022cdc78.count; ++i) {
-        if (id == data_ov002_022ce088[i] >> 8) {
-            data_ov002_022cdc78.index = i;
+void Ov002_SelectListCardByOrder(int id) {
+    for (int i = 0; i < gOv002_CardList.count; ++i) {
+        if (id == gOv002_CardListAreas[i] >> 8) {
+            gOv002_CardList.index = i;
             return;
         }
     }
-    data_ov002_022cdc78.index = -1;
+    gOv002_CardList.index = -1;
 }

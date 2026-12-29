@@ -3,7 +3,7 @@
 
 void Ov000_FreeWindow(void) {
     void *frameFile = gOv000_Story.window.frameFile;
-    StoryWindow *window = &data_ov000_021c75c4;
+    StoryWindow *window = &gOv000_Story_Window;
 
     if (window->iconAnimations)
         SpriteSet_Free(window->iconAnimations, window->icons, window->iconsLoaded);
@@ -15,16 +15,16 @@ void Ov000_FreeWindow(void) {
     window->iconCells = window->cursorCells = window->buttonCells = 0;
     window->spritesLoaded = 0;
     if (frameFile != 0) {
-        Task_InvokeLocked(window->frameFile);
+        Memory_FreeBlock(window->frameFile);
     }
     if (window->barFile != 0) {
-        Task_InvokeLocked(window->barFile);
+        Memory_FreeBlock(window->barFile);
     }
     if (window->heading != 0) {
-        Task_InvokeLocked(window->heading);
+        Memory_FreeBlock(window->heading);
     }
     if (window->choices != 0) {
-        Task_InvokeLocked(window->choices);
+        Memory_FreeBlock(window->choices);
     }
     window->frameFile = window->barFile = 0;
     window->heading = window->choices = 0;

@@ -1,18 +1,18 @@
 #include "ai.h"
 
-int func_ov002_0229110c(void);
+int Ov002_AiAlwaysAcceptCard(void);
 static int use_func_ov002_0229110c(PcAiCard *card, PcAiCard *other)
 {
     (void)card;
     (void)other;
-    return func_ov002_0229110c();
+    return Ov002_AiAlwaysAcceptCard();
 }
 
 int Ov002_AiUsesBeastSoulSwap(PcAiCard *, PcAiCard *);
 int Ov002_AiUsesSpiritualEarthArtKurogane(PcAiCard *, PcAiCard *);
 int Ov002_AiUsesDeFusion(PcAiCard *, PcAiCard *);
 
-const PcAiEntry data_ov002_022c9010[5] = {
+const PcAiEntry gOv002_AiNoAttackCardRules[5] = {
     { 0x15e4, use_func_ov002_0229110c },
     { 0x192f, use_func_ov002_0229110c },
     { 0x13fe, Ov002_AiUsesDeFusion },

@@ -1,3 +1,4 @@
+#include "game/ov002_duel_bytes.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 struct Ov002A9cSelf {
@@ -8,21 +9,21 @@ struct Ov002A9cSelf {
 };
 
 extern int Ov002_FindInGrave(unsigned bit, unsigned field9);
-extern int func_ov002_021d7d0c(void *self, int bit, void *ptr);
+extern int Ov002_ReturnGraveCardToHandOrExtra(void *self, int bit, void *ptr);
 
-int func_ov002_02228a9c(struct Ov002A9cSelf *self, int unused1) {
+int Ov002_ResolveRecoverSelfFromGrave(struct Ov002A9cSelf *self, int unused1) {
     (void)unused1;
     int idx;
     char *ptr;
 
     idx = Ov002_FindInGrave(self->f2_b0, ((unsigned)(self->f_4 << 17)) >> 23);
     if (idx >= 0) {
-        ptr = data_ov002_022cf16c + (self->f2_b0 & 1) * 0x868 + 0x418 + idx * 4;
-        func_ov002_021d7d0c(self, self->f2_b0, ptr);
+        ptr = gOv002_Duel + (self->f2_b0 & 1) * 0x868 + 0x418 + idx * 4;
+        Ov002_ReturnGraveCardToHandOrExtra(self, self->f2_b0, ptr);
     }
     return 0;
 }
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02228a9c)
+GX_CONTEXT_FLAG(Ov002_ResolveRecoverSelfFromGrave)

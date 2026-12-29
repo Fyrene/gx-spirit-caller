@@ -8,25 +8,25 @@ struct Self {
     unsigned short rest : 4;
 };
 struct State { char pad[0x5b4]; int state; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
 extern void Ov002_SendSlotsWithoutSourceId(unsigned short *p, int arg1);
-extern void func_ov002_021d7c40(int arg0, int arg1);
+extern void Ov002_SendHandCardAsCost(int arg0, int arg1);
 int Ov002_StartReversalQuiz(struct Self *self) {
     if (self->type != 0x23) {
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0: {
         int sh = self->side << 4;
         Ov002_SendSlotsWithoutSourceId(&self->f0, (1 << (sh + self->idx)) ^ (0xffff << sh));
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     }
     case 1:
-        if (data_ov002_022cf16c.players[self->side & 1].handCount != 0) {
-            func_ov002_021d7c40(self->side, 0);
+        if (gOv002_Duel.players[self->side & 1].handCount != 0) {
+            Ov002_SendHandCardAsCost(self->side, 0);
             return 0;
         }
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     }
     }

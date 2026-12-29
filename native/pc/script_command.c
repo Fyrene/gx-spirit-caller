@@ -78,7 +78,7 @@ int pc_run_command(PcScriptState *s, const PcScriptPools *pools) {
         case 0xf5: {
             mode5 = (word >> 16) & 0xff;
             if (mode5 >= 0x20)
-                func_02022260(s, mode5 - 0x20, (unsigned short)word);
+                ScriptObject_WriteLocalValue(s, mode5 - 0x20, (unsigned short)word);
             else if (mode5 < 0x1c)
                 Script_SetSharedValue(mode5, (unsigned short)word);
             s->pc++;
@@ -89,7 +89,7 @@ int pc_run_command(PcScriptState *s, const PcScriptPools *pools) {
             mode6 = (word >> 16) & 0xff;
             val = word & 0xff;
             if (mode6 >= 0x20)
-                func_02022260(s, mode6 - 0x20, ScriptObject_ReadOperand(s, 1, val));
+                ScriptObject_WriteLocalValue(s, mode6 - 0x20, ScriptObject_ReadOperand(s, 1, val));
             else if (mode6 < 0x1c)
                 Script_SetSharedValue(mode6, ScriptObject_ReadOperand(s, 1, val));
             s->pc++;
@@ -132,7 +132,7 @@ int pc_run_command(PcScriptState *s, const PcScriptPools *pools) {
                 case 2:
                     if (!pc_replace_script(NULL, target(s->pc + val + 1), pools))
                         abort();
-                    func_020215ec(8);
+                    Script_SetRequestFlags(8);
                     stop = 1;
                     break;
                 }
@@ -177,19 +177,19 @@ int pc_run_command(PcScriptState *s, const PcScriptPools *pools) {
             s->pc++;
             if (!pc_replace_script(NULL, target(s->pc), pools))
                 abort();
-            func_020215ec(8);
+            Script_SetRequestFlags(8);
             stop = 1;
             break;
         case 0xff:
             switch (ScriptObject_ReadOperand(s, (word >> 16) & 0xff, (unsigned short)word)) {
             case 0:
-                func_020215ec(1);
+                Script_SetRequestFlags(1);
                 break;
             case 1:
-                func_020215ec(2);
+                Script_SetRequestFlags(2);
                 break;
             case 2:
-                func_020215ec(4);
+                Script_SetRequestFlags(4);
                 break;
             }
             stop = 1;

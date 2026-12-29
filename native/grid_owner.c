@@ -15,7 +15,7 @@ void grid_release(void *p) {
     else release_path_memory(p);
 }
 #else
-#define release_path_memory Task_InvokeLocked
+#define release_path_memory Memory_FreeBlock
 #endif
 int prepare_grid_owner(MapWork *owner, Allocator *allocator, char *name) {
 #ifdef ISLAND_RUNTIME

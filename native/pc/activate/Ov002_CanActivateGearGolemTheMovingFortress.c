@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateGearGolemTheMovingFortress(void *card, void *context)
 {
-    return Ov002_CanActivateGearGolemTheMovingFortress(card, context != 0);
+    return Ov002_CanActivateGearGolemTheMovingFortress(card, context);
 }

@@ -1,21 +1,21 @@
-/* func_ov002_02214720: hard-tier forwarder — calls func_ov002_0220e650 with
+/* Ov002_ResolveReviveGraveTarget: hard-tier forwarder — calls Ov002_TrySummonSingleGraveTarget with
  * the caller's arg, then returns 0. Classic "delegate and report
  * failure/default" shape.
  *
  *     stmdb sp!, {r3, lr}
- *     bl    func_ov002_0220e650
+ *     bl    Ov002_TrySummonSingleGraveTarget
  *     mov   r0, #0x0
  *     ldmia sp!, {r3, pc}
  */
 
-extern int func_ov002_0220e650(void *x);
+extern int Ov002_TrySummonSingleGraveTarget(void *x);
 
-int func_ov002_02214720(void *x, int unused1) {
+int Ov002_ResolveReviveGraveTarget(void *x, int unused1) {
     (void)unused1;
-    func_ov002_0220e650(x);
+    Ov002_TrySummonSingleGraveTarget(x);
     return 0;
 }
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02214720)
+GX_CONTEXT_FLAG(Ov002_ResolveReviveGraveTarget)

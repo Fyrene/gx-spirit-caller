@@ -20,8 +20,7 @@
  *     pop   {r3, r4, r5, r6, pc}
  */
 
-extern void *Ov002_GetCardWord(int, int, int);
-extern void Ov002_QueueDestroyCardOutsideField(int, int, int, void *, int);
+#include "game/ov002_queue_moves.h"
 
 void Ov002_DestroyDeckCard(int a, int b, int c) {
     Ov002_QueueDestroyCardOutsideField(a, 0xd, b, Ov002_GetCardWord(a, 0xd, b), c);

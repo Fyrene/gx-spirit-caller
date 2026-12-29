@@ -1,17 +1,17 @@
 #include "trigger_actions.h"
 
-extern int func_ov002_0225764c(void *a, int b, int c);
-extern void func_ov002_021d91e0(int a, int b, int c);
+extern int Ov002_EffectStillFitsSlot(void *a, int b, int c);
+extern void Ov002_QueueChangeCappedCounters(int a, int b, int c);
 
-int func_ov002_02227ce8(void *a) {
+int Ov002_ResolveAddCountersToFittingSlots(void *a) {
     int k;
     int j;
     int i;
     for (i = 0; i < 2; i++) {
-        k = data_ov002_022cf16c.turnPlayer ^ i;
+        k = gOv002_Duel.turnPlayer ^ i;
         for (j = 0; j <= 10; j++) {
-            if (func_ov002_0225764c(a, k, j) != 0) {
-                func_ov002_021d91e0(k, j, 1);
+            if (Ov002_EffectStillFitsSlot(a, k, j) != 0) {
+                Ov002_QueueChangeCappedCounters(k, j, 1);
             }
         }
     }

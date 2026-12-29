@@ -5,7 +5,7 @@
 
 /* 02094688 advances from low to high addresses. Reproduce the observable
  * writes without touching bytes before or after either byte range. */
-void func_ov002_0229cd70(void *dst, const void *src, int bytes)
+void Ov002_CopyDuelBytes(void *dst, const void *src, int bytes)
 {
     if (bytes < 0)
         abort();

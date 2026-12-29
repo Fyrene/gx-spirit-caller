@@ -7,7 +7,7 @@ _Static_assert(offsetof(Ov002Battle,damage)==offsetof(Ov002Battle,sides)+
                sizeof(gOv002_Battle.sides), "EUR damage follows both participants");
 
 extern int Ov002_SlotHasEffect(int arg0, int arg1, int arg2);
-void func_ov002_021ab874(Ov002BattleCard *a, Ov002BattleCard *b, int c) {
+void Ov002_RecordBattleDamage(Ov002BattleCard *a, Ov002BattleCard *b, int c) {
  int which = gOv002_Battle.damage[0].amount != 0;
  int done = 0;
  int i;
@@ -26,7 +26,7 @@ void func_ov002_021ab874(Ov002BattleCard *a, Ov002BattleCard *b, int c) {
    switch (gOv002_Battle.sides[i].id) {
    case 0x14a4:
    case 0x1639:
-   if (!((data_ov002_022cf16c.players[gOv002_Battle.sides[i].player & 1].slots[gOv002_Battle.sides[i].slot].flags >> 6)&1)) {
+   if (!((gOv002_Duel.players[gOv002_Battle.sides[i].player & 1].slots[gOv002_Battle.sides[i].slot].flags >> 6)&1)) {
    done=1;
    if (a->player != gOv002_Battle.sides[i].player) gOv002_Battle.damage[which].targetSlot=a->slot;
    else gOv002_Battle.damage[which].targetSlot=5;

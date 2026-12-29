@@ -9,7 +9,7 @@ static const Tbl20_t table = {{
     "SHOP_NO","1ST","ARRIVE","NEW_PACK","SHIP","SM","U","PRE_LIST","PRE_CARD","GETOUT",
     "SHOP_NO","1ST","ARRIVE","NEW_PACK","SHIP","SM","OT","PRE_LIST","PRE_CARD","GETOUT"
 }};
-extern char data_020c5c7c[], data_020c5c90[];
+extern char gStoreCommonScriptPathFormat[], gStoreScriptPathFormat[];
 extern int Store_GetClerk(void);
 
 void Store_GetScriptPath(int a0, char *a1) {
@@ -24,9 +24,9 @@ void Store_GetScriptPath(int a0, char *a1) {
     local.table = table;
 
     if (a0 == 0) {
-        OS_SPrintf(a1, data_020c5c7c, local.table.w[a0]);
+        OS_SPrintf(a1, gStoreCommonScriptPathFormat, local.table.w[a0]);
     } else {
         int idx = (r7 == 3) ? 10 : 0;
-        OS_SPrintf(a1, data_020c5c90, local.header.w[r7 - 1], local.table.w[a0 + idx]);
+        OS_SPrintf(a1, gStoreScriptPathFormat, local.header.w[r7 - 1], local.table.w[a0 + idx]);
     }
 }

@@ -12,7 +12,7 @@
 #include <string.h>
 #include "effect_audio.h"
 #include "effect_output.h"
-extern Ov002Duel data_ov002_022cf16c;
+extern Ov002Duel gOv002_Duel;
 
 static PcScreen sub;
 static PcSurface main_screen;
@@ -329,7 +329,7 @@ int main(int argc, char **argv) {
             continue;
         }
         if (limit && (trace || keys || frame % 100 == 0 || frame == limit)) {
-            const Ov002Duel *d = &data_ov002_022cf16c;
+            const Ov002Duel *d = &gOv002_Duel;
             printf("tick %u keys %u turn %u side %d phase %d hand %u field %u/%u battle %u action %d\n",
                    frame, keys, d->turnCount, d->turnPlayer, d->phase, d->players[0].handCount,
                    d->players[0].slots[2].card.id, d->players[1].slots[2].card.id, d->battleStep,
@@ -347,7 +347,7 @@ int main(int argc, char **argv) {
             }
         }
         if (limit && finished && !reported) {
-            const Ov002Duel *d = &data_ov002_022cf16c;
+            const Ov002Duel *d = &gOv002_Duel;
             printf("finished %u winner %d result %d/%d LP %d/%d step %d\n", frame, d->winner,
                    d->players[0].result, d->players[1].result, d->players[0].lifePoints,
                    d->players[1].lifePoints, d->duelStep);

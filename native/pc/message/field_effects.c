@@ -5,9 +5,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-extern char data_ov002_022d1410[], data_ov002_022ccfd8[], data_ov002_022ccfec[];
-extern int data_ov002_022cd73c[];
-extern void *func_ov002_022a6324(char *, int, int, int);
+extern char gOv002_BoardView[], gOv002_CardPictureNameFormat[], gOv002_SharedCardEffectPath[];
+extern int gOv002_DuelInfo[];
+extern void *Ov002_FetchBoardCardEntry(char *, int, int, int);
 typedef struct {
     signed char active;
     unsigned char pad[9];
@@ -16,18 +16,18 @@ typedef struct {
 } Face;
 static Face selected(BoardCard b) {
     Face face;
-    void *entry = func_ov002_022a6324(data_ov002_022d1410, b.side, b.slot, b.index);
+    void *entry = Ov002_FetchBoardCardEntry(gOv002_BoardView, b.side, b.slot, b.index);
     if (!entry)
         abort();
     memcpy(&face, entry, sizeof face);
     return face;
 }
 static void card_path(BoardPath *path, int id) {
-    if ((unsigned)snprintf(path->name, sizeof path->name, data_ov002_022ccfd8, id) >= sizeof path->name)
+    if ((unsigned)snprintf(path->name, sizeof path->name, gOv002_CardPictureNameFormat, id) >= sizeof path->name)
         abort();
 }
 static void frame_path(BoardPath *path) {
-    if ((unsigned)snprintf(path->name, sizeof path->name, "%s", data_ov002_022ccfec) >=
+    if ((unsigned)snprintf(path->name, sizeof path->name, "%s", gOv002_SharedCardEffectPath) >=
         sizeof path->name)
         abort();
 }
@@ -47,11 +47,11 @@ static int wait_for(BoardMessage *s, int effect) {
     s->timer++;
     return 1;
 }
-int func_ov002_022bb6fc(BoardMessage *s) {
+int Ov002_UpdateNegationEffect(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         unsigned flags = (selected(s->selected).flags >> 15) | (s->overlap ? 2 : 0);
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x35, flags, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x35, flags, s->position, NULL);
         Sound_PlayEffect(0x93, -1, 0, 1);
         return advance(s);
     }
@@ -63,13 +63,13 @@ int func_ov002_022bb6fc(BoardMessage *s) {
     s->timer++;
     return 1;
 }
-int func_ov002_022bb84c(BoardMessage *s) {
+int Ov002_UpdateRemovalEffect(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         Face f = selected(s->selected);
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x34, 0, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x34, 0, s->position, NULL);
         card_path(s->paths + BOARD_ACTIVATION, f.active && !(f.flags & 0x4000) ? 0 : s->card_id);
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         return advance(s);
     }
     case 1:
@@ -77,41 +77,41 @@ int func_ov002_022bb84c(BoardMessage *s) {
             Sound_PlayEffect(0x4e, -1, 0, 1);
         return wait_for(s, 0x34);
     case 2:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         s->reserved3[1] = 3;
         return end_message(s);
     }
     s->timer++;
     return 1;
 }
-int func_ov002_022bb9d8(BoardMessage *s) {
+int Ov002_UpdateDestructionEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x33, 0, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x33, 0, s->position, NULL);
         card_path(s->paths + BOARD_ACTIVATION, s->card_id);
         frame_path(s->paths + BOARD_FRAME);
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         return advance(s);
     case 1:
         if (s->timer == 15)
             Sound_PlayEffect(0x34, -1, 0, 1);
         return wait_for(s, 0x33);
     case 2:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         s->reserved3[1] = 3;
         return end_message(s);
     }
     s->timer++;
     return 1;
 }
-int func_ov002_022bbb18(BoardMessage *s) {
+int Ov002_UpdateRevealEffect(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         Face f = selected(s->selected);
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x4b, 0, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x4b, 0, s->position, NULL);
         card_path(s->paths + 61, f.active ? f.id : 0xfe0);
         frame_path(s->paths + 62);
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         s->unused[1] = 0;
         return advance(s);
     }
@@ -122,22 +122,22 @@ int func_ov002_022bbb18(BoardMessage *s) {
             s->unused[1] = 1;
         return wait_for(s, 0x4b);
     case 2:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         s->unused[1] = 0;
         return end_message(s);
     }
     s->timer++;
     return 1;
 }
-int func_ov002_022bd080(BoardMessage *s) {
+int Ov002_UpdateDeckShuffleEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         return advance(s);
     case 1:
         if (s->timer < 15)
             break;
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x38, s->selected.side, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x38, s->selected.side, s->position, NULL);
         frame_path(s->paths + BOARD_ACTIVATION);
         return advance(s);
     case 2:
@@ -149,19 +149,19 @@ int func_ov002_022bd080(BoardMessage *s) {
             break;
         return advance(s);
     case 4:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         return end_message(s);
     }
     s->timer++;
     return 1;
 }
-int func_ov002_022bd2c4(BoardMessage *s) {
+int Ov002_UpdateMonsterShuffleEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
         s->effectSide = (uint16_t)s->value;
         s->effectKind = (unsigned)s->value >> 16;
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x4a,
-                            (s->effectKind & 255) | (s->effectSide == data_ov002_022cd73c[1] ? 0 : 256),
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x4a,
+                            (s->effectKind & 255) | (s->effectSide == gOv002_DuelInfo[1] ? 0 : 256),
                             s->position, NULL);
         frame_path(s->paths + BOARD_ACTIVATION);
         s->effectVisible = 1;
@@ -180,14 +180,14 @@ int func_ov002_022bd2c4(BoardMessage *s) {
     return 1;
 }
 
-extern int func_ov002_022b867c(char *, int, int, int, void *);
+extern int Ov002_GetDuelEffectPosition(char *, int, int, int, void *);
 extern void ScriptObject_SetValue(void *, int, int);
-int func_ov002_022baf44(BoardMessage *s) { return pc_place_message(s, Sound_PlayEffect); }
-int func_ov002_022bb074(BoardMessage *s) { return pc_activation_message(s, Sound_PlayEffect); }
+int Ov002_UpdatePlacementEffect(BoardMessage *s) { return pc_place_message(s, Sound_PlayEffect); }
+int Ov002_UpdateActivationEffect(BoardMessage *s) { return pc_activation_message(s, Sound_PlayEffect); }
 static void locate(BoardMessage *s, BoardCard card, int *out) {
-    func_ov002_022b867c((char *)s, card.side, card.slot, card.index, out);
+    Ov002_GetDuelEffectPosition((char *)s, card.side, card.slot, card.index, out);
 }
-int func_ov002_022bb294(BoardMessage *s) {
+int Ov002_UpdateSlotLinkEffect(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         if (s->timer < 15)
@@ -196,7 +196,7 @@ int func_ov002_022bb294(BoardMessage *s) {
         int start[3], end[3];
         locate(s, s->source, start);
         locate(s, s->destination, end);
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x39, f.flags >> 15, start, end);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x39, f.flags >> 15, start, end);
         void *obj = Script_FindObject(s->scripts[0], 1, 0);
         ScriptObject_SetValue(obj, 6, end[0]);
         ScriptObject_SetValue(obj, 7, end[1]);
@@ -219,7 +219,7 @@ int func_ov002_022bb294(BoardMessage *s) {
 _Static_assert(offsetof(BoardMessage, recentCards) == 0xcb0 + 8 &&
                    offsetof(BoardMessage, nextCard) == 0xcc4 + 8,
                "five card ring");
-int func_ov002_022bb4b8(BoardMessage *s) {
+int Ov002_UpdateMaterialEffect(BoardMessage *s) {
     int id = s->value ? 0x36 : 0x3a;
     switch (s->step) {
     case 0: {
@@ -230,7 +230,7 @@ int func_ov002_022bb4b8(BoardMessage *s) {
         int flags = s->selected.slot == 11;
         if (!s->value)
             flags |= !f.active ? 4 : (f.flags & 0x8000) ? 2 : 0;
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, id, flags, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, id, flags, s->position, NULL);
         s->recentCards[s->nextCard++] = f.active ? f.id : 0xfe0;
         if (s->nextCard >= 5)
             s->nextCard = 0;
@@ -251,7 +251,7 @@ int func_ov002_022bb4b8(BoardMessage *s) {
     s->timer++;
     return 1;
 }
-int func_ov002_022bbe88(BoardMessage *s) {
+int Ov002_UpdateCounterEffect(BoardMessage *s) {
     int id = s->variant ? 63 : 15;
     switch (s->step) {
     case 0: {
@@ -267,8 +267,8 @@ int func_ov002_022bbe88(BoardMessage *s) {
         Face f = selected(s->selected);
         unsigned flags = count | (s->value & 0xff00 ? 0x100 : 0) | (f.flags & 0x8000 ? 0x200 : 0) |
                          (s->variant == 2 ? 0x400 : 0);
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, id, (other << 16) | flags, s->position, NULL);
-        data_ov002_022d1af8.visible = 0;
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, id, (other << 16) | flags, s->position, NULL);
+        gOv002_DuelStatus.visible = 0;
         return advance(s);
     }
     case 1:
@@ -279,13 +279,13 @@ int func_ov002_022bbe88(BoardMessage *s) {
             Sound_PlayEffect(0x59, -1, 0, 1);
         return wait_for(s, id);
     case 2:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         return end_message(s);
     }
     s->timer++;
     return 1;
 }
-int func_ov002_022bc0b8(BoardMessage *s) {
+int Ov002_UpdateTurnCounterEffect(BoardMessage *s) {
     switch (s->step) {
     case 0: {
         int flags = s->value;
@@ -308,9 +308,9 @@ int func_ov002_022bc0b8(BoardMessage *s) {
             flags |= 0x200;
         if (s->card_id == 0x169c)
             flags |= 0x400;
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 14, flags, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 14, flags, s->position, NULL);
         card_path(s->paths + BOARD_ACTIVATION, s->card_id);
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         s->off_board = !good;
         return advance(s);
     }
@@ -322,7 +322,7 @@ int func_ov002_022bc0b8(BoardMessage *s) {
             Sound_PlayEffect(0x5d, -1, 0, 1);
         return wait_for(s, 14);
     case 2:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         s->off_board = 0;
         return end_message(s);
     }
@@ -331,11 +331,11 @@ int func_ov002_022bc0b8(BoardMessage *s) {
 }
 
 extern int Script_GetSharedValue(int), Script_SetSharedValue(unsigned, unsigned);
-extern void *func_ov002_021afb90(int);
+extern void *Ov002_GetListCard(int);
 _Static_assert(offsetof(BoardMessage, tracking) == 0xd44 + 8 &&
                    offsetof(BoardMessage, effect_index) == 0xd58 + 16,
                "native effect handles");
-int func_ov002_022bade4(BoardMessage *s) {
+int Ov002_UpdateBattleDestructionEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
         for (int i = 0; i < 2; i++) {
@@ -362,30 +362,30 @@ int func_ov002_022bade4(BoardMessage *s) {
     return 1;
 }
 static void list_path(BoardMessage *s, int index, int slot) {
-    const Ov002CardWord *card = func_ov002_021afb90(index);
+    const Ov002CardWord *card = Ov002_GetListCard(index);
     card_path(&s->paths[BOARD_FRAME + slot], card->id);
 }
 static int restore_hud(BoardMessage *s) {
     if (s->step == 3 && s->timer >= 15)
         return advance(s);
     if (s->step == 4) {
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         return end_message(s);
     }
     s->timer++;
     return 1;
 }
-int func_ov002_022bc798(BoardMessage *s) {
+int Ov002_UpdateFusionEffect(BoardMessage *s) {
     int count = s->value;
     switch (s->step) {
     case 0:
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         s->rotatingList = count > 5;
         return advance(s);
     case 1:
         if (s->timer >= 45) {
             int flags = s->rotatingList ? count | 0x100 : count > 5 ? 5 : count;
-            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x37, flags, NULL, NULL);
+            Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x37, flags, NULL, NULL);
             if (s->rotatingList && count >= 3)
                 count = 3;
             card_path(&s->paths[BOARD_ACTIVATION], s->card_id);
@@ -408,15 +408,15 @@ int func_ov002_022bc798(BoardMessage *s) {
     }
     return restore_hud(s);
 }
-int func_ov002_022bccec(BoardMessage *s) {
+int Ov002_UpdateDestinyBoardEffect(BoardMessage *s) {
     int id = gSharedState.version ? 0x18 : 0x3d;
     switch (s->step) {
     case 0:
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         return advance(s);
     case 1:
         if (s->timer >= 45) {
-            void *script = func_ov002_022bdb88(data_ov002_022d28fc.slots, id, s->value, NULL, NULL);
+            void *script = Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, id, s->value, NULL, NULL);
             ScriptObject_SetValue(Script_FindObject(script, 6, 0), 13, s->value);
             return advance(s);
         }
@@ -433,14 +433,14 @@ int func_ov002_022bccec(BoardMessage *s) {
     }
     return restore_hud(s);
 }
-int func_ov002_022bced8(BoardMessage *s) {
+int Ov002_UpdateFinalCountdownEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         return advance(s);
     case 1:
         if (s->timer >= 45) {
-            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x1a, s->value, NULL, NULL);
+            Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x1a, s->value, NULL, NULL);
             return advance(s);
         }
         break;
@@ -456,21 +456,21 @@ int func_ov002_022bced8(BoardMessage *s) {
     return restore_hud(s);
 }
 
-extern int data_ov002_022ccc48[5];
-int func_ov002_022bca80(BoardMessage *s) {
+extern int gOv002_ExodiaCardIds[5];
+int Ov002_UpdateExodiaEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         return advance(s);
     case 1:
         if (s->timer == 8)
-            func_02037dc0(pc_board_music(), 0, 30);
+            Sound_SetVolume(pc_board_music(), 0, 30);
         if (s->timer == 39)
             Sound_PlayEffect(0x2d, -1, 0, 1);
         if (s->timer >= 45) {
-            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x15, 0, NULL, NULL);
+            Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x15, 0, NULL, NULL);
             for (int i = 0; i < 5; i++)
-                card_path(&s->paths[BOARD_ACTIVATION + i], data_ov002_022ccc48[i]);
+                card_path(&s->paths[BOARD_ACTIVATION + i], gOv002_ExodiaCardIds[i]);
             return advance(s);
         }
         break;
@@ -480,7 +480,7 @@ int func_ov002_022bca80(BoardMessage *s) {
         if (s->timer == 190)
             Sound_PlayEffect(0x50, -1, 0, 1);
         if (!pc_effect_active(0x15)) {
-            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x16, 0, NULL, NULL);
+            Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x16, 0, NULL, NULL);
             return advance(s);
         }
         break;
@@ -495,13 +495,13 @@ int func_ov002_022bca80(BoardMessage *s) {
             return advance(s);
         break;
     case 5:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         return end_message(s);
     }
     s->timer++;
     return 1;
 }
-void func_ov002_022b3898(PcLifeHud *hud) {
+void Ov002_StartResultBanner(PcLifeHud *hud) {
     if (!hud->enabled)
         return;
     int state = gSharedState.duelType;
@@ -511,21 +511,21 @@ void func_ov002_022b3898(PcLifeHud *hud) {
     if (!((type && gSharedState.duelResult != 0) || state == 3))
         return;
     hud->countdown = 1;
-    func_ov002_022b35d8(hud, gSharedState.duelResult, 0);
+    Ov002_LoadResultBanner(hud, gSharedState.duelResult, 0);
     Sound_PlayEffect(0x5e, -1, 0, 1);
 }
-int func_ov002_022bd9c0(BoardMessage *s) {
+int Ov002_UpdateDuelResultEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
         s->enabled = 0;
         return advance(s);
     case 1:
         if (s->timer == 10) {
-            Sound_FadeOut(func_ov002_022bc2b4(data_ov002_022cf16c.fieldSpell), 0);
+            Sound_FadeOut(Ov002_GetFieldSpellSound(gOv002_Duel.fieldSpell), 0);
             Sound_PlayMusic(s->value == 1 ? 42 : s->value == 2 ? 43 : 44, 1, 0, -1);
         }
         if (s->timer == 40)
-            func_ov002_022bdb88(data_ov002_022d28fc.slots, 76,
+            Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 76,
                                 s->value == 1   ? 0
                                 : s->value == 2 ? 1
                                                 : 2,
@@ -534,7 +534,7 @@ int func_ov002_022bd9c0(BoardMessage *s) {
             return advance(s);
         break;
     case 2:
-        func_ov002_022b3898(&data_ov002_022d1af8);
+        Ov002_StartResultBanner(&gOv002_DuelStatus);
         return end_message(s);
     }
     s->timer++;
@@ -542,10 +542,10 @@ int func_ov002_022bd9c0(BoardMessage *s) {
 }
 
 #include "views.h"
-int func_ov002_022bc4fc(BoardMessage *s) {
+int Ov002_UpdateFieldSpellEffect(BoardMessage *s) {
     switch (s->step) {
     case 0:
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         s->enabled = 0;
         return advance(s);
     case 1: {
@@ -554,23 +554,23 @@ int func_ov002_022bc4fc(BoardMessage *s) {
         if (s->timer < 30)
             break;
         if (s->card_id) {
-            func_ov002_022bdb88(data_ov002_022d28fc.slots, 0x3c, 0, NULL, NULL);
+            Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 0x3c, 0, NULL, NULL);
             card_path(s->paths + 61, s->card_id);
             frame_path(s->paths + 62);
         }
-        const BoardTerrain *entry = func_ov002_022bdf30(s->card_id);
+        const BoardTerrain *entry = Ov002_FindFieldSpellEntry(s->card_id);
         if (!entry)
-            entry = func_ov002_022bdf30(0);
+            entry = Ov002_FindFieldSpellEntry(0);
         s->motion[0] = (int16_t)entry->idx;
         Script_SetSharedValue(8, s->motion[0]);
-        int sound = func_ov002_022bc2b4(s->flag);
+        int sound = Ov002_GetFieldSpellSound(s->flag);
         if (sound) {
             Sound_FadeOut(sound, 15);
-            if (!s->other && func_ov002_022bc2b4(s->card_id))
-                func_02037dc0(pc_board_music(), 0, 15);
+            if (!s->other && Ov002_GetFieldSpellSound(s->card_id))
+                Sound_SetVolume(pc_board_music(), 0, 15);
             s->other = 0;
         } else
-            func_02037dc0(pc_board_music(), 0, 15);
+            Sound_SetVolume(pc_board_music(), 0, 15);
         if (s->card_id)
             Sound_PlayEffect(0x8f, -1, 0, 1);
         return advance(s);
@@ -581,12 +581,12 @@ int func_ov002_022bc4fc(BoardMessage *s) {
         if (s->timer < (s->card_id ? 90 : 30))
             break;
         s->flag = s->card_id;
-        int sound = func_ov002_022bc2b4(s->flag);
+        int sound = Ov002_GetFieldSpellSound(s->flag);
         if (sound) {
             Sound_PlayEffect(sound, -1, 30, 1);
             s->other = 240;
         } else
-            func_02037dc0(pc_board_music(), 127, 15);
+            Sound_SetVolume(pc_board_music(), 127, 15);
         return advance(s);
     }
     case 3:
@@ -594,7 +594,7 @@ int func_ov002_022bc4fc(BoardMessage *s) {
             return advance(s);
         break;
     case 4:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         s->enabled = 1;
         return end_message(s);
     }
@@ -630,14 +630,14 @@ static int popup_effect(int id) {
     }
 }
 static const BoardPopup *summon_popup(BoardMessage *s) {
-    return func_ov002_022b94b8(s, s->modelId, 0, s->selected.side, s->selected.slot);
+    return Ov002_GetSummonView(s, s->modelId, 0, s->selected.side, s->selected.slot);
 }
-int func_ov002_022b95cc(BoardMessage *s) {
+int Ov002_UpdateSummonEffect(BoardMessage *s) {
     int id = s->modelId;
     switch (s->step) {
     case 0: {
         Face face = selected(s->selected);
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         s->modelId = face.active ? face.id : 0xfe0;
         s->showingPopup = s->startPopup = 0;
         s->hasPopup = summon_popup(s) != NULL;
@@ -649,13 +649,13 @@ int func_ov002_022b95cc(BoardMessage *s) {
         if (s->timer < 15)
             break;
         int enabled =
-            s->value == 2 ? s->selected.side != data_ov002_022cd73c[1] : Card_IsToon(id) && s->hasPopup;
+            s->value == 2 ? s->selected.side != gOv002_DuelInfo[1] : Card_IsToon(id) && s->hasPopup;
         int msg = s->value == 2       ? 65
                   : special_model(id) ? 29
                   : Card_IsToon(id)   ? 16
                   : s->value == 1     ? 59
                                       : 62;
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, msg, enabled, s->position, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, msg, enabled, s->position, NULL);
         if (s->value == 2) {
             card_path(s->paths + BOARD_ACTIVATION, id);
             frame_path(s->paths + BOARD_FRAME);
@@ -670,12 +670,12 @@ int func_ov002_022b95cc(BoardMessage *s) {
         if (s->timer == 30 && s->hasPopup && special_model(id))
             Sound_PlayEffect(0x4f, -1, 0, 1);
         if (s->timer == delay - 16 && s->hasPopup && !special_model(id))
-            func_02037dc0(pc_board_music(), 0, 15);
+            Sound_SetVolume(pc_board_music(), 0, 15);
         if (s->timer < delay)
             break;
         const BoardPopup *p = summon_popup(s);
         if (!p) {
-            func_ov002_022b9420(s, id, 1, s->selected.side, s->selected.slot);
+            Ov002_GetCardViewInfo(s, id, 1, s->selected.side, s->selected.slot);
             Sound_PlayEffect(s->value == 0 ? 0x4c : 0x4d, -1, 0, 1);
             s->showingModel = s->startModel = 1;
             s->step = 4;
@@ -689,24 +689,24 @@ int func_ov002_022b95cc(BoardMessage *s) {
             Sound_PlayEffect(0x28, -1, 0, 1);
         int effect = popup_effect(id);
         if (effect >= 0)
-            func_ov002_022bdb88(data_ov002_022d28fc.slots, effect, 0, s->position, NULL);
+            Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, effect, 0, s->position, NULL);
         s->startPopup = s->showingPopup = 1;
         return advance(s);
     }
     case 3:
         if ((unsigned)(id - 0x1386) <= 2) {
             if (s->timer == 14)
-                func_02037dc0(pc_board_music(), 0, 15);
+                Sound_SetVolume(pc_board_music(), 0, 15);
             else if (s->timer == 30)
                 Sound_PlayEffect(0x29, -1, 0, 1);
         }
         if ((unsigned)(id - 0x19a3) <= 2 && s->timer == 1) {
-            func_02037dc0(pc_board_music(), 0, 15);
+            Sound_SetVolume(pc_board_music(), 0, 15);
             Sound_PlayEffect(0x2f, -1, 0, 1);
         }
         if (Script_GetSharedValue(1) & 2)
             break;
-        func_02037dc0(pc_board_music(), 127, 15);
+        Sound_SetVolume(pc_board_music(), 127, 15);
         s->showingPopup = 0;
         s->step = 6;
         s->timer = 1;
@@ -729,7 +729,7 @@ int func_ov002_022b95cc(BoardMessage *s) {
         }
         return wait_for(s, 65);
     case 6:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         s->showingModel = s->startModel = s->followCard = s->special = 0;
         return end_message(s);
     }

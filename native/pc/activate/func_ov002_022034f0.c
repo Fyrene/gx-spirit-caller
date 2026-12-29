@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_022034f0.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithTwoDarkScorpions.c"
 
 #include "checks.h"
 
-int check_func_ov002_022034f0(void *card, void *context)
+int check_Ov002_CanActivateWithTwoDarkScorpions(void *card, void *context)
 {
     (void)context;
-    return func_ov002_022034f0(card);
+    return Ov002_CanActivateWithTwoDarkScorpions(card);
 }

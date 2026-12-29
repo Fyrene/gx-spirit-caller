@@ -10,19 +10,19 @@
 
 extern void MATHi_CRC32InitTableRev(unsigned *, unsigned);
 extern void MATHi_CRC32UpdateRev(unsigned *, unsigned *, unsigned char *, unsigned);
-extern unsigned func_02094b24(unsigned char *, unsigned, unsigned char *);
+extern unsigned Compression_PackLz(unsigned char *, unsigned, unsigned char *);
 extern int host_lz8(const uint8_t *, size_t, uint8_t *, size_t);
-extern char data_020c3f94[12];
+extern char gSaveHeaderMagic[12];
 
 typedef struct { uint32_t magic, sequence, size, crc; } Block;
 typedef struct { char name[8]; uint16_t version, pad; } Header;
 typedef struct {
-    Save scene;
+    u8 scene[offsetof(Save, mail)];
     PcMailbox mail;
     PcQuizHistory quiz;
 } Image;
 _Static_assert(sizeof(Block) == 16 && sizeof(Header) == 12, "EUR backup headers");
-_Static_assert(sizeof(Save) == 0x18c4 && sizeof(Image) == PC_SAVE_BYTES, "EUR save extent");
+_Static_assert(sizeof(Save) == PC_SAVE_BYTES && sizeof(Image) == PC_SAVE_BYTES, "EUR save extent");
 _Static_assert(sizeof(PcMailEntry) == 6 && offsetof(Image, mail) == 0x18c4 &&
                offsetof(Image, mail.count) == 0x1aa4 && offsetof(Image, mail.next) == 0x1aa6 &&
                offsetof(Image, mail.open) == 0x1aa8 && sizeof(PcMailbox) == 500,
@@ -33,7 +33,7 @@ _Static_assert(offsetof(Image, quiz.questionsSeen) == 0x1ab8 &&
                offsetof(Image, quiz.perfectQuizzes) == 0x1b08, "EUR quiz history");
 PcQuizHistory pc_quiz_history;
 static int slot = -1;
-static unsigned sequence = 1000000000u; /* data_020c3f4c.saveCount */
+static unsigned sequence = 1000000000u; /* gPuzzleTreeFile.saveCount */
 static int checked;
 void pc_save_detach(void) {
     slot = -1;
@@ -75,11 +75,11 @@ int Save_CheckBackup(void) {
     checked = 0;
     if (!pc_backup_read(0, &header, sizeof header))
         return 0;
-    if (memcmp(header.name, data_020c3f94, 8) || (header.version & 0xf0) != 0x20) {
+    if (memcmp(header.name, gSaveHeaderMagic, 8) || (header.version & 0xf0) != 0x20) {
         for (size_t i = 0; i < sizeof header; ++i)
             if (((unsigned char *)&header)[i] != 0xff)
                 return 0;
-        memcpy(header.name, data_020c3f94, 8);
+        memcpy(header.name, gSaveHeaderMagic, 8);
         header.version = 0x20;
         Block zero = {0};
         if (!pc_backup_write(0, &header, sizeof header))
@@ -142,7 +142,7 @@ int Save_Write(void) {
     _Alignas(4) unsigned char packed[PC_SAVE_BYTES];
     unsigned char *data = packed;
     Block h = {MAGIC, ++sequence, 0, 0};
-    h.size = func_02094b24(image, sizeof image, packed);
+    h.size = Compression_PackLz(image, sizeof image, packed);
     if (!h.size) {
         h.size = sizeof image;
         data = image;

@@ -1,6 +1,6 @@
 #include "game/ov002_duel.h"
 
-extern char data_ov002_022cf17c[];
+extern char gOv002_Duel_DeckCount[];
 
 extern int Card_HasSameName(int a, int b);
 extern void Ov002_QueueMoveCopyToSlot(int arg0,int arg1,int arg2,int arg3,int arg4,int arg5,int arg6);
@@ -10,8 +10,8 @@ int Ov002_PlaceDeckCardById(int arg0,int arg1,int arg2) {
     Ov002Player *s;
     int player = arg0 & 1;
     i = 0;
-    if (i < *(u32 *)(data_ov002_022cf17c + player * 0x868)) {
-        s = &data_ov002_022cf16c.players[player];
+    if (i < *(u32 *)(gOv002_Duel_DeckCount + player * 0x868)) {
+        s = &gOv002_Duel.players[player];
         p = s->deck;
         do {
             if (Card_HasSameName(p->id,arg1)) {

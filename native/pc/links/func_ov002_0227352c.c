@@ -8,58 +8,58 @@ struct Phase {
     u32 phase : 8;
     u32 rest : 24;
 };
-extern struct Phase data_ov002_022cd318;
-extern int data_ov002_022cd744[];
-extern int data_ov002_022c8604[];
-extern unsigned short data_ov002_022cd30a[];
+extern struct Phase gOv002_Summon_Phase;
+extern int gOv002_PlayerTypes[];
+extern int gOv002_ValkyrionTributeCards[];
+extern unsigned short gOv002_Selection_TributeCopies[];
 extern struct {
     char pad[0xd60];
     int result;
     char pad2[12];
     int a, b;
 } data_ov002_022d016c;
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern int Ov002_FindCard(int id);
 extern void Ov002_TributeHandCard(int a, int b, int c);
 extern int Ov002_TributeOwnSlots(int arg0, int arg1);
-extern void func_ov002_022592ec(int arg0);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_02270fcc(int player, int a, int b);
-extern int func_ov002_0229ade0(int command, int a, int b, int c);
-int func_ov002_0227352c(void) {
+extern int Ov002_FilterValkyrionTheMagnaWarriorTribute(int player, int a, int b);
+extern int Ov002_StartScreenCommand(int command, int a, int b, int c);
+int Ov002_TributeForValkyrionTheMagnaWarrior(void) {
     char text[256];
-    switch (data_ov002_022cd300.phase) {
+    switch (gOv002_Selection.phase) {
     case 0:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            Ov002_AiPickTarget(data_ov002_022cd300.player, data_ov002_022cd300.card,
-                               func_ov002_02270fcc);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            Ov002_AiPickTarget(gOv002_Selection.player, gOv002_Selection.card,
+                               Ov002_FilterValkyrionTheMagnaWarriorTribute);
         else {
             pc_expand_text(text, DialogText_Get(0xd3), "%s",
-                           Card_GetName(data_ov002_022c8604[data_ov002_022cd300.count]));
-            pc_request_text(data_ov002_022cd300.player, text);
-            func_ov002_022592ec(pc_request_reference(func_ov002_02270fcc));
+                           Card_GetName(gOv002_ValkyrionTributeCards[gOv002_Selection.count]));
+            pc_request_text(gOv002_Selection.player, text);
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterValkyrionTheMagnaWarriorTribute));
         }
-        data_ov002_022cd318.phase++;
+        gOv002_Summon_Phase.phase++;
         return 0;
     case 1:
         if (Ov002_IsTargetPicked() != 0) {
-            data_ov002_022cd30a[data_ov002_022cd300.count] = data_ov002_022d016c.result;
-            func_ov002_0229ade0(0x28, data_ov002_022d016c.a, data_ov002_022d016c.b,
+            gOv002_Selection_TributeCopies[gOv002_Selection.count] = data_ov002_022d016c.result;
+            Ov002_StartScreenCommand(0x28, data_ov002_022d016c.a, data_ov002_022d016c.b,
                                 data_ov002_022d016c.result);
-            if (++data_ov002_022cd300.count < 3) {
-                data_ov002_022cd318.phase--;
+            if (++gOv002_Selection.count < 3) {
+                gOv002_Summon_Phase.phase--;
                 return 0;
             }
-            data_ov002_022cd318.phase++;
+            gOv002_Summon_Phase.phase++;
             return 0;
         }
-        data_ov002_022cd318.phase--;
+        gOv002_Summon_Phase.phase--;
         return 0;
     case 2: {
         int i;
         int mask = 0;
-        for (i = 0; i < data_ov002_022cd300.count; i++) {
-            int pair = Ov002_FindCard(data_ov002_022cd300.refs[i]);
+        for (i = 0; i < gOv002_Selection.count; i++) {
+            int pair = Ov002_FindCard(gOv002_Selection.refs[i]);
             unsigned char slot = (unsigned short)pair >> 8;
             if (slot <= 10)
                 mask |= 1 << (slot + ((unsigned char)pair << 4));
@@ -67,12 +67,12 @@ int func_ov002_0227352c(void) {
                 Ov002_TributeHandCard((unsigned char)pair, (unsigned short)((unsigned int)pair >> 16),
                                       0);
         }
-        Ov002_TributeOwnSlots(data_ov002_022cd300.player, mask);
-        data_ov002_022cd318.phase++;
+        Ov002_TributeOwnSlots(gOv002_Selection.player, mask);
+        gOv002_Summon_Phase.phase++;
         return 0;
     }
     case 3:
-        data_ov002_022cd300.count = 0;
+        gOv002_Selection.count = 0;
         return 1;
     }
     return 0;

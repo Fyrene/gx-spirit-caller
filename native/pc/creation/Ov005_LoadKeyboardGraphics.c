@@ -10,7 +10,7 @@ extern char gOv005_TextBack[];
 #define LOAD(path) load.file = File_Load(path, 4, 0)
 #define DO_LOAD() \
     GraphicsLoad_Run(&load); \
-    Task_Invoke(load.file)
+    Memory_Free(load.file)
 
 /* A word on a button, 32 pixels wide, as a sprite. */
 #define DRAW_WORD(word, offset) \
@@ -25,7 +25,7 @@ extern char gOv005_TextBack[];
 
 /* Loads and draws everything, and shows it. */
 int Ov005_LoadKeyboardGraphics(Keyboard *keyboard) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     SpriteFiles files;
     char *text;
     u16 *questionMap;
@@ -155,7 +155,7 @@ int Ov005_LoadKeyboardGraphics(Keyboard *keyboard) {
     DO_LOAD();
     Ov005_DrawKeys(keyboard, PAGE_KANA);
     files = gOv005_ButtonFiles;
-    func_0201e7e0();
+    Sprite_DoNothing();
     SpriteSet_Load(&keyboard->animationBank, &keyboard->cellBank, &keyboard->sprite, 0xee80, 0,
         ENGINE_SUB, &files, 1, EXTENDED_PALETTE_SIZE, keyboard->files);
     REG_DISPCNT = (REG_DISPCNT & ~PLANES_MASK) | PLANES(PLANE_BG2 | PLANE_BG3 | PLANE_OBJ);

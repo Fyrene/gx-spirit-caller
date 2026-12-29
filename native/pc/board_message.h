@@ -40,7 +40,7 @@ typedef struct {
     void *cutIn, *supports;
 } BoardMessage;
 typedef void (*CloseBoardEffect)(void *);
-void func_ov002_022b5590(BoardMessage *);
+void Ov002_InitDuelEffects(BoardMessage *);
 void pc_set_message(BoardMessage *msg, int mode, int value, const BoardCard cursor[2],
                     CloseBoardEffect close_effect);
 typedef struct { void *script; int id; } BoardEffect;
@@ -48,11 +48,11 @@ void pc_collect_effects(BoardEffect slots[16]);
 typedef int (*BoardSound)(int id, int channel, int volume, int flags);
 int pc_place_message(BoardMessage *msg, BoardSound sound);
 int pc_activation_message(BoardMessage *msg, BoardSound sound);
-extern BoardMessage data_ov002_022d1b7c;
+extern BoardMessage gOv002_DuelEffects;
 void pc_reset_board_effects(void);
 int pc_board_request(BoardMessage *,int,int,CloseBoardEffect);
 void pc_close_board_effect(void *);
-int func_ov002_022b809c(BoardMessage *,int,int);
-int func_ov002_022b8424(BoardMessage *,int);
-int func_ov002_022b8430(BoardMessage *,BoardCard,BoardCard);
+int Ov002_StartDuelEffect(BoardMessage *,int,int);
+int Ov002_SetDuelEffectCard(BoardMessage *,int);
+int Ov002_SetDuelEffectLocations(BoardMessage *,BoardCard,BoardCard);
 #endif

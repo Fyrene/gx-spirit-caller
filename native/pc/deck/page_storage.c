@@ -24,7 +24,7 @@ int pc_check_deck_paths(void) {
 }
 
 /* Same pack mask written by Store_ChooseScripts. */
-_Static_assert(offsetof(Save, unk1864) == 0x1864, "EUR pack flags");
-int func_020092c8(u32 bit) {
-    return bit < 32 ? (int)((u32)gSave.unk1864 & (1u << bit)) : 0;
+_Static_assert(offsetof(Save, collectedPacks) == 0x1864, "EUR pack flags");
+int Save_TestPackFlag(u32 bit) {
+    return bit < 32 ? (int)((u32)gSave.collectedPacks & (1u << bit)) : 0;
 }

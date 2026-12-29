@@ -41,8 +41,8 @@ enum { TEXT_NO_MAIL = 0x6ff };
 #define SET_PLANES(reg, planes) (reg) = ((reg) & ~PLANES_MASK) | PLANES(planes)
 
 extern int gGxDmaChannel;           /* the DMA channel for video memory; -1: copy without DMA */
-void func_0208f368(void);           /* before and after GXS_LoadBGExtPltt */
-void func_0208f2a8(void);
+void Vram_BeginSubBgPaletteLoad(void);           /* before and after GXS_LoadBGExtPltt */
+void Vram_EndSubBgPaletteLoad(void);
 
 /* Where the tiles and the maps of the main engine start, in steps of 0x10000. */
 static inline void setCharOffset(int offset) {
@@ -289,7 +289,7 @@ int Ov015_StartMail(void) {
     Screen_Reset();
     GX_SetBankForLCDC(VRAM_ALL_BANKS);
     MIi_CpuClearFast(0, ALL_VRAM, ALL_VRAM_SIZE);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
     Text_LoadHalfWidthFonts(15);
     REG_POWCNT1 |= LCD_SWAP;
 
@@ -305,7 +305,7 @@ int Ov015_StartMail(void) {
     REG_DISPCNT = (REG_DISPCNT & ~SPRITE_MAPPING_MASK) | 0x10;
     SpriteList_Create(ENGINE_MAIN);
     NNS_G2dInitOamManagerModule();
-    func_0207f138(&pc_mail_list.spriteLists[0].manager, 0, 128, 0);
+    G2d_ReserveSpriteSlots(&pc_mail_list.spriteLists[0].manager, 0, 128, 0);
 
     MIi_CpuClearFast(ATTR0_HIDDEN, SUB_OAM, OAM_SIZE);
     MIi_CpuClearFast(0, DB_BG_PALETTE(0), PALETTES_SIZE);
@@ -319,7 +319,7 @@ int Ov015_StartMail(void) {
     SpriteList_Create(ENGINE_SUB);
     REG_DB_DISPCNT = (REG_DB_DISPCNT & ~SPRITE_MAPPING_MASK) | SPRITE_MAPPING_1D_128K;
     NNS_G2dInitOamManagerModule();
-    func_0207f138(&pc_mail_list.spriteLists[1].manager, 0, 128, 1);
+    G2d_ReserveSpriteSlots(&pc_mail_list.spriteLists[1].manager, 0, 128, 1);
 
     pc_start_mail_list();
     Ov015_ClearButton(&screen->button);
@@ -381,14 +381,14 @@ int Ov015_LoadMailGraphics(void) {
 
         oldChannel = gGxDmaChannel;
         gGxDmaChannel = -1;
-        func_0208f368();
+        Vram_BeginSubBgPaletteLoad();
         for (j = 0; j < 8; j++) {
             Palette_MakeGradient(palette, textColours[j], 0);
             DC_FlushRange(palette, PALETTE_SIZE);
             GXS_LoadBGExtPltt(palette, 0x100 + j * PALETTE_SIZE, PALETTE_SIZE);
         }
     }
-    func_0208f2a8();
+    Vram_EndSubBgPaletteLoad();
     gGxDmaChannel = oldChannel;
 
     pc_mail_list.fadeLength = SCREEN_FADE;

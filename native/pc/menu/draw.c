@@ -28,18 +28,18 @@ extern struct {
     unsigned short key : 13;
     unsigned short rest : 3;
     u16 pad;
-} data_ov002_022d0250[];
-extern Tbl data_ov002_022d1014;
-extern char data_ov002_022d0f98[];
+} gOv002_DuelCardRecords[];
+extern Tbl gOv002_SmallCardCache;
+extern char gOv002_BoardOamManager[];
 extern struct {
     int f0, f4;
-} data_ov002_022d100c;
-extern int func_ov002_022477d8(void);
+} gOv002_CardRotationAffines;
+extern int Ov002_GetRemainingRitualLevel(void);
 #include "reply_value.h"
-extern int func_ov002_0229d0b0(Tbl *, int);
-extern void func_ov002_022a10fc(PcMenu *, int);
-extern int func_ov002_022a16b0(ObjA16 *);
-extern void func_ov002_022b26fc(PcMenu *);
+extern int Ov002_AcquireSmallCardTiles(Tbl *, int);
+extern void Ov002_DrawDialogChoice(PcMenu *, int);
+extern int Ov002_GetDialogTop(ObjA16 *);
+extern void Ov002_DrawDuelResults(PcMenu *);
 static inline int active(PcMenuButton *p) {
     if (p->f0 && p->state)
         return 1;
@@ -66,7 +66,7 @@ static inline u32 pack(int x, int y) {
     u32 mask = 511;
     return (mask & x) | ((mask << 16) & ((u32)y << 16));
 }
-void func_ov002_022a2f58(PcMenu *s) {
+void Ov002_DrawDialog(PcMenu *s) {
     struct {
         PcMenuPoint p;
         Sprite o;
@@ -75,7 +75,7 @@ void func_ov002_022a2f58(PcMenu *s) {
     int j, i, y, x;
     if (!s->active)
         return;
-    func_ov002_022a2b2c(s);
+    Ov002_DrawDialogCursor(s);
     switch (s->mode) {
     case 7:
         if (s->fade < 8)
@@ -83,8 +83,8 @@ void func_ov002_022a2f58(PcMenu *s) {
         {
             u16 flag = s->bits >> 16;
             {
-                u32 t = (u32)func_ov002_0229d0b0(&data_ov002_022d1014,
-                                                 data_ov002_022d0250[(u16)s->bits].key) >>
+                u32 t = (u32)Ov002_AcquireSmallCardTiles(&gOv002_SmallCardCache,
+                                                 gOv002_DuelCardRecords[(u16)s->bits].key) >>
                         7;
                 coords.o.attr = 0x80002400;
                 coords.o.tile = t;
@@ -92,7 +92,7 @@ void func_ov002_022a2f58(PcMenu *s) {
             {
                 PcMenuPoint t;
                 int enabled;
-                func_ov002_0229f354(&t, &s->buttons[0]);
+                Ov002_GetDialogButtonCentre(&t, &s->buttons[0]);
                 x = t.x;
                 y = t.y;
                 enabled = active(&s->buttons[0]);
@@ -103,16 +103,16 @@ void func_ov002_022a2f58(PcMenu *s) {
                 else
                     j = s->buttons[0].f4;
             }
-            y = coords.p.y + func_ov002_022a16b0((ObjA16 *)s) - 16;
+            y = coords.p.y + Ov002_GetDialogTop((ObjA16 *)s) - 16;
             y += j;
             j = frame(&s->buttons[0]);
             x = coords.p.x - 16 + j;
             pos(&coords.o, x, y);
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &coords.o, 1);
+            NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &coords.o, 1);
             {
                 PcMenuPoint t;
                 int y, x, enabled;
-                func_ov002_0229f354(&t, &s->buttons[1]);
+                Ov002_GetDialogButtonCentre(&t, &s->buttons[1]);
                 x = t.x;
                 y = t.y;
                 enabled = active(&s->buttons[1]);
@@ -123,16 +123,16 @@ void func_ov002_022a2f58(PcMenu *s) {
                 else
                     j = s->buttons[1].f4;
             }
-            y = coords.p.y + func_ov002_022a16b0((ObjA16 *)s) - 17;
+            y = coords.p.y + Ov002_GetDialogTop((ObjA16 *)s) - 17;
             y += j;
             j = frame(&s->buttons[1]);
             x = coords.p.x - 16 + j;
             pos(&coords.o, x, y);
             coords.o.attr =
-                ((u32)data_ov002_022d100c.f4 << 25) | (0x100 | (coords.o.attr & 0xc1fffcff));
+                ((u32)gOv002_CardRotationAffines.f4 << 25) | (0x100 | (coords.o.attr & 0xc1fffcff));
             if (flag == 0)
-                tile(&coords.o, (u32)func_ov002_0229d0b0(&data_ov002_022d1014, 0) >> 7);
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &coords.o, 1);
+                tile(&coords.o, (u32)Ov002_AcquireSmallCardTiles(&gOv002_SmallCardCache, 0) >> 7);
+            NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &coords.o, 1);
         }
         break;
     case 3: {
@@ -143,54 +143,54 @@ void func_ov002_022a2f58(PcMenu *s) {
         o.tile = 0x1000;
         spacing = s->count < 4 ? 64 : 42;
         x = spacing * s->index + 32;
-        y = func_ov002_022a16b0((ObjA16 *)s) + (s->row << 3);
+        y = Ov002_GetDialogTop((ObjA16 *)s) + (s->row << 3);
         set(&o, x, y, 0x19b);
-        NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &o, 1);
-        y = func_ov002_022a16b0((ObjA16 *)s) + (s->row << 3);
+        NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &o, 1);
+        y = Ov002_GetDialogTop((ObjA16 *)s) + (s->row << 3);
         pos(&o, x + 32, y);
         tile(&o, 0x19f);
-        NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &o, 1);
+        NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &o, 1);
         for (i = s->index + 1; i < s->count; i++) {
             loopx = i * spacing + 32;
-            y = func_ov002_022a16b0((ObjA16 *)s) + (s->row << 3);
+            y = Ov002_GetDialogTop((ObjA16 *)s) + (s->row << 3);
             pos(&o, loopx, y);
             tile(&o, 0x193);
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &o, 1);
-            y = func_ov002_022a16b0((ObjA16 *)s) + (s->row << 3);
+            NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &o, 1);
+            y = Ov002_GetDialogTop((ObjA16 *)s) + (s->row << 3);
             pos(&o, loopx + 32, y);
             tile(&o, 0x197);
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &o, 1);
+            NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &o, 1);
         }
         {
             int k, loopx;
             for (k = s->index - 1; k >= 0; k--) {
                 loopx = k * spacing + 32;
-                y = func_ov002_022a16b0((ObjA16 *)s) + (s->row << 3);
+                y = Ov002_GetDialogTop((ObjA16 *)s) + (s->row << 3);
                 pos(&o, loopx, y);
                 tile(&o, 0x193);
-                NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &o, 1);
-                y = func_ov002_022a16b0((ObjA16 *)s) + (s->row << 3);
+                NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &o, 1);
+                y = Ov002_GetDialogTop((ObjA16 *)s) + (s->row << 3);
                 pos(&o, loopx + 32, y);
                 tile(&o, 0x197);
-                NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &o, 1);
+                NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &o, 1);
             }
         }
         break;
     }
     case 11:
-        func_ov002_022b26fc(s);
+        Ov002_DrawDuelResults(s);
         break;
     case 12:
         if (s->fade < 8)
             break;
-        if (s->index == func_ov002_0226b3f0())
+        if (s->index == Ov002_GetSecondReplyValue())
             break;
-        s->index = func_ov002_0226b3f0();
-        func_ov002_022a10fc(s, s->index);
+        s->index = Ov002_GetSecondReplyValue();
+        Ov002_DrawDialogChoice(s, s->index);
         break;
     case 32: {
         u32 i;
-        j = func_ov002_022477d8();
+        j = Ov002_GetRemainingRitualLevel();
         for (i = 0; (u32)i < s->bits - j; i++) {
             ((u16 *)G2S_GetBG3ScrPtr() + i)[13] = s->icons[66];
             ((u16 *)G2S_GetBG3ScrPtr() + i)[45] = s->icons[67];
@@ -203,9 +203,9 @@ void func_ov002_022a2f58(PcMenu *s) {
     }
     }
     if (s->mode < 0)
-        func_ov002_022ad7e4(s);
+        Ov002_DrawCardListStrip(s);
     for (i = 0; i < s->options; i++)
-        func_ov002_0229f41c(&s->buttons[i]);
+        Ov002_DrawDialogButton(&s->buttons[i]);
     y = (!(gSave.b2 & 2) << 4) + 0x58 - (s->f34 << 3) / 2;
     if (s->mode == 11) {
         if (s->scroll > 0)

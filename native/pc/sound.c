@@ -381,4 +381,4 @@ static int control(unsigned id, int gain, int frames, int fade) {
     return matched;
 }
 int Sound_FadeOut(unsigned id, int frames) { return control(id, 0, frames, 1); }
-int func_02037dc0(int id, int gain, int frames) { return control(id, gain, frames, 0); }
+int Sound_SetVolume(int id, int gain, int frames) { return control(id, gain, frames, 0); }

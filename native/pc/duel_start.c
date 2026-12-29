@@ -11,13 +11,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-extern unsigned char data_ov002_022d0f2c[], host_io[8192], data_ov002_022d1014[];
-extern int data_ov002_022d1ae4[], data_ov002_022d1a9c[];
-extern PcFieldMenu data_ov002_022d1410;
-extern void func_ov002_022aa7b8(void *);
-extern int func_ov002_021aea7c(char *);
-extern int func_ov002_02299d34(void);
-extern void func_0208e2f4(volatile u16 *, int, int);
+extern unsigned char gOv002_DuelScene[], host_io[8192], gOv002_SmallCardCache[];
+extern int gOv002_PhaseBar[], gOv002_ActionMenu[];
+extern PcFieldMenu gOv002_BoardView;
+extern void Ov002_LoadDuelField(void *);
+extern int Ov002_InitPuzzleDuel(char *);
+extern int Ov002_ChooseDuelMusic(void);
+extern void G2x_SetPlaneBrightness(volatile u16 *, int, int);
 
 _Static_assert(offsetof(SharedState, random) == 0xc38 &&
                    offsetof(SharedState, random) + sizeof(PcDuelSetup) == 0xe64,
@@ -48,44 +48,44 @@ static void start_puzzle(int id) {
         abort();
     memcpy(text, file, size);
     text[size] = 0;
-    func_ov002_021aea7c(text);
+    Ov002_InitPuzzleDuel(text);
     free(text);
-    Task_InvokeLocked(file);
+    Memory_FreeBlock(file);
 }
 
-int func_ov002_0229a7e8(void) {
-    memcpy(&data_ov002_022cd73c, (unsigned char *)&gSharedState + offsetof(SharedState, random),
+int Ov002_StartDuelScene(void) {
+    memcpy(&gOv002_DuelInfo, (unsigned char *)&gSharedState + offsetof(SharedState, random),
            sizeof(PcDuelSetup));
-    int *state = (int *)(void *)(data_ov002_022d0f2c + 0xd0);
+    int *state = (int *)(void *)(gOv002_DuelScene + 0xd0);
     state[0] = 0;
     if (state[1] < 4)
         state[1] = 4;
-    func_ov002_022b52c4(&data_ov002_022d1b64);
-    func_ov002_022b5590(&data_ov002_022d1b7c);
+    Ov002_InitCardTextView(&gOv002_CardTextView);
+    Ov002_InitDuelEffects(&gOv002_DuelEffects);
     pc_reset_board_effects();
-    PcLifeHud *life = &data_ov002_022d1af8;
-    func_ov002_022b2fbc((char *)life);
+    PcLifeHud *life = &gOv002_DuelStatus;
+    Ov002_InitDuelStatus((char *)life);
     life->character[0] = gSharedState.unkbbc[0];
     life->character[1] = gSharedState.unkbbc[1];
-    func_ov002_0229d09c(data_ov002_022d1014, life, life->character[1], life->character[0]);
-    func_ov002_022a37c4(&data_ov002_022d1400);
-    func_ov002_022a5d28(&data_ov002_022d1410);
-    func_ov002_022affe4(data_ov002_022d1ae4);
-    func_ov002_022aacc0(&data_ov002_022d1a48);
-    func_ov002_022ae7b4(data_ov002_022d1a9c);
-    func_ov002_0229f57c(pc_menu_state());
-    func_ov002_0229a414(0);
+    Ov002_LoadSmallCardBack(gOv002_SmallCardCache, life, life->character[1], life->character[0]);
+    Ov002_InitDuelBanners(&gOv002_DuelBanner);
+    Ov002_InitBoardView(&gOv002_BoardView);
+    Ov002_InitPhaseBar(gOv002_PhaseBar);
+    Ov002_InitCardInfoGraphics(&gOv002_CardInfo);
+    Ov002_InitActionMenu(gOv002_ActionMenu);
+    Ov002_InitDialogGraphics(pc_menu_state());
+    Ov002_SetCardTextView(0);
     if (gSharedState.duelType == 3)
         start_puzzle(gSharedState.puzzle);
     else if (gSharedState.duelType == 2)
-        func_ov002_021aea58();
+        Ov002_InitKind1Duel();
     else
-        func_ov002_021ae89c();
-    func_0208e2f4((volatile u16 *)(host_io + 0x50), 63, -16);
-    func_0208e2f4((volatile u16 *)(host_io + 0x1050), 63, -16);
-    func_ov002_022aa7b8(&data_ov002_022d1410);
-    func_ov002_022a57b8(&data_ov002_022d1400, 1, 0);
-    pc_set_board_music(func_ov002_02299d34());
+        Ov002_InitDuel();
+    G2x_SetPlaneBrightness((volatile u16 *)(host_io + 0x50), 63, -16);
+    G2x_SetPlaneBrightness((volatile u16 *)(host_io + 0x1050), 63, -16);
+    Ov002_LoadDuelField(&gOv002_BoardView);
+    Ov002_StartDuelBannerMode(&gOv002_DuelBanner, 1, 0);
+    pc_set_board_music(Ov002_ChooseDuelMusic());
     Sound_PlayMusic(pc_board_music(), 1, 0, -1);
     gSharedState.unk2c = 0;
     return 1;

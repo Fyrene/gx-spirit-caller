@@ -296,9 +296,9 @@ extern char *Card_GetName(int card);           /* its name */
 extern int Card_GetFrame(int card);             /* its kind: 0 to 3 monster, 7 spell, 8 trap */
 extern int Card_IsToken(int card);             /* it is a token */
 extern int Card_WasObtained(int card);             /* the player has it */
-extern int func_0202bb54(int card);             /* the player has used it; not certain */
+extern int Card_HasDuelUseMark(int card);             /* the player has used it; not certain */
 
-extern void func_020a9950(u32 seed);            /* starts the random numbers */
-extern int func_020a991c(void);                 /* a random number */
+extern void Runtime_SetRandomSeed(u32 seed);            /* starts the random numbers */
+extern int rand(void);                 /* a random number */
 
 #endif /* GAME_OV017_CORE_H_ */

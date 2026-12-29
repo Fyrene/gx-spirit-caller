@@ -10,15 +10,16 @@ extern int Ov002_CountSpellsAndTraps(int player);
  * A standalone card has no such neighbour. */
 static int previous_zone(const PcTrigger *card)
 {
-    const PcTrigger *entries = data_ov002_022ce288.entries;
-    for (size_t i = 1; i < sizeof data_ov002_022ce288.entries / sizeof *entries; ++i) {
+    const PcTrigger *entries = gOv002_Chain.entries;
+    for (size_t i = 1; i < sizeof gOv002_Chain.entries / sizeof *entries; ++i) {
         if (card == entries + i) return entries[i-1].slot;
     }
     fputs("Effect 162b needs a preceding trigger in the event chain\n", stderr);
     abort();
 }
 
-int func_ov002_021b59b0(PcTrigger *self) {
+int Ov002_GetSpellTrapThreatClass(void *record) {
+    PcTrigger *self = record;
  int i;
  int pair;
  int type;
@@ -141,7 +142,7 @@ int func_ov002_021b59b0(PcTrigger *self) {
  case 0x1923:
  case 0x19d5:
  case 0x1aa8:
- if (func_ov002_02257a44(self)) return 6;
+ if (Ov002_CountFittingSpellTrapSlots(self)) return 6;
  break;
  case 0x1a35:
  for (i = 0; i < self->target_count; i++) {
@@ -173,7 +174,7 @@ int func_ov002_021b59b0(PcTrigger *self) {
  if (self->mode == 1) return 1;
  break;
  case 0x1afe:
- if (data_ov002_022cf16c.players[(1 - self->side) & 1].slots[9 - self->slot % 5].card.id) return 1;
+ if (gOv002_Duel.players[(1 - self->side) & 1].slots[9 - self->slot % 5].card.id) return 1;
  break;
  case 0x1b3d: break;
  }

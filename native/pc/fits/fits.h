@@ -86,7 +86,7 @@ PcFit fit_func_ov002_021e76b4;
 PcFit fit_func_ov002_021e7748;
 PcFit fit_func_ov002_021e77fc;
 PcFit fit_func_ov002_021e7868;
-PcFit func_ov002_021e8a18;
+PcFit fit_Ov002_FitsSlotEquipTarget;
 PcFit fit_func_ov002_021e8a58;
 PcFit fit_func_ov002_021e8b34;
 PcFit fit_func_ov002_021e8bc4;

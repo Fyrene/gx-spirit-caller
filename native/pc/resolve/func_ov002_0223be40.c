@@ -3,21 +3,20 @@
 struct Arg { u16 value; u16 side:1; u16 pad:13; u16 flip:1; u16 last:1; };
 struct Ov002Self;
 struct State { char pad[0x494]; u32 head; u16 entries[128]; char gap[0x10]; int phase; char gap2[0xf0]; int key, param; u32 max; int total; u32 used; int flag; int slots[5]; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern int data_ov002_022cd744[];
-extern Ov002CardWord data_ov002_022cdc88[];
+extern int gOv002_PlayerTypes[];
+extern Ov002CardWord gOv002_CardListCards[];
 
 extern int Card_GetAttack(int);
-extern int func_02031684(int);
-extern void func_ov002_021ae400(int,int);
+extern int Card_AllowsFusionSubstitute(int);
+extern void Ov002_ShowPrompt(int,int);
 extern void Ov002_OpenCardList(int,int,int,int);
 extern int *Ov002_GetChosenListCard(void);
 extern u32 Ov002_FindCard(int);
 extern int Ov002_FindSlotByCopy(int);
 extern int Ov002_FindInExtraDeck(int,int);
 extern int Ov002_FindInHand(u32,u32);
-extern Ov002CardWord *Ov002_GetCardWordByCopy(int);
 extern int Ov002_GetSlotCardId(int,int);
 extern int Ov002_GetSlotBaseAttack(int,int);
 extern void *Ov002_GetCardWord(int,int,int);
@@ -30,20 +29,20 @@ extern void Ov002_SendHandCardToGrave(int,void *,int);
 extern void Ov002_QueueRemoveFromPlayByGraveCopyWithFlags(int,void *,int);
 extern u32 Ov002_MoveSlotsByEffect(struct Arg *,u32,int,int);
 extern int Ov002_RemoveSlotsFromPlay(void *, unsigned, int);
-extern int func_ov002_0223b468(int);
-extern void func_ov002_0223b584(void);
-extern int func_ov002_0223b5cc(int,int);
-extern int func_ov002_0223b6ec(int,int,int);
-extern int func_ov002_0223ba28(int,int,int);
-extern void *func_ov002_0223ba60(int);
-extern int func_ov002_0223bb28(int,int);
+extern int Ov002_GetFusionMaterialCount(int);
+extern void Ov002_LoadFusionRequirements(void);
+extern int Ov002_MatchFusionMaterialCard(int,int);
+extern int Ov002_MatchFusionMaterialSlot(int,int,int);
+extern int Ov002_GetOwnFusionMaterialAction(int,int,int);
+extern void *Ov002_FindHandOrFieldFusionMaterial(int);
+extern int Ov002_CanFuseFromHandOrField(int,int);
 /* The original keeps the second incoming argument live in r1 for this call; the callee ignores it. */
-extern int func_ov002_0223bdb8(struct Ov002Self *);
-extern void func_ov002_02254a2c(int);
-extern void func_ov002_022592ec(int);
+extern int Ov002_CanActivateFusionFromList(struct Ov002Self *);
+extern void Ov002_PayChainEnergyCost(int);
+extern void Ov002_StartKind7LocalSelection(int);
 extern int Ov002_IsTargetPicked(void);
-extern void func_ov002_0227adb8(int,void *,int,int);
-extern int func_ov002_0229ade0(int,int,int,int);
+extern void Ov002_StartSpecialSummonAskPosition(int,void *,int,int);
+extern int Ov002_StartScreenCommand(int,int,int,int);
 extern int pc_request_reference(int (*)(int, int, int));
 #include "dialog_text.h"
 extern void pc_request_text(int, const char *);
@@ -56,11 +55,11 @@ static inline u32 locate(int packed)
 {
     int i;
     u32 loc = Ov002_FindCard(packed);
-    for (i = 0; i < 5; i++) loc = data_ov002_022ce288.used == (u32)data_ov002_022ce288.slots[i] ? 0 : loc;
+    for (i = 0; i < 5; i++) loc = gOv002_Chain.used == (u32)gOv002_Chain.slots[i] ? 0 : loc;
     return loc;
 }
 
-int func_ov002_0223be40(struct Arg *arg)
+int Ov002_ResolveFusionSummon(struct Arg *arg)
 {
     char buf[256];
     int side = arg->side ^ arg->flip;
@@ -69,34 +68,34 @@ int func_ov002_0223be40(struct Arg *arg)
     unsigned char kind;
     Ov002CardWord *p;
 
-    switch (data_ov002_022ce288.phase) {
+    switch (gOv002_Chain.phase) {
     case 0x80:
-        if (!func_ov002_0223bdb8((struct Ov002Self *)arg)) return 0;
-        func_ov002_021ae400(arg->side, 0x5b);
+        if (!Ov002_CanActivateFusionFromList((struct Ov002Self *)arg)) return 0;
+        Ov002_ShowPrompt(arg->side, 0x5b);
         return 0x7f;
     case 0x7f:
         Ov002_OpenCardList(side, 6, arg->value, 0);
         return 0x7e;
     case 0x7e: {
         Ov002CardWord *p;
-        data_ov002_022ce288.key = ((Ov002CardWord *)Ov002_GetChosenListCard())->id;
+        gOv002_Chain.key = ((Ov002CardWord *)Ov002_GetChosenListCard())->id;
         p = (Ov002CardWord *)Ov002_GetChosenListCard();
-        data_ov002_022ce288.param = ((Ov002CardWord *)Ov002_GetChosenListCard())->index * 2 + p->player;
-        if (!func_ov002_0223bb28(side, data_ov002_022ce288.key)) return 0;
-        data_ov002_022ce288.max = func_ov002_0223b468(data_ov002_022ce288.key);
-        data_ov002_022ce288.flag = func_02031684(data_ov002_022ce288.key) == 0;
-        data_ov002_022ce288.used = 0;
-        if (data_ov002_022cd744[side] == 1) return 0x64;
-        func_ov002_0223b584();
-        if (data_ov002_022ce288.key == 0x1a4e) func_ov002_021ae400(side, 0x5c);
+        gOv002_Chain.param = ((Ov002CardWord *)Ov002_GetChosenListCard())->index * 2 + p->player;
+        if (!Ov002_CanFuseFromHandOrField(side, gOv002_Chain.key)) return 0;
+        gOv002_Chain.max = Ov002_GetFusionMaterialCount(gOv002_Chain.key);
+        gOv002_Chain.flag = Card_AllowsFusionSubstitute(gOv002_Chain.key) == 0;
+        gOv002_Chain.used = 0;
+        if (gOv002_PlayerTypes[side] == 1) return 0x64;
+        Ov002_LoadFusionRequirements();
+        if (gOv002_Chain.key == 0x1a4e) Ov002_ShowPrompt(side, 0x5c);
         else {
-            pc_request_number(buf, DialogText_Get(12), data_ov002_022ce288.max);
+            pc_request_number(buf, DialogText_Get(12), gOv002_Chain.max);
             pc_request_text(side, buf);
         }
         return 0x7d;
     }
     case 0x7d:
-        func_ov002_022592ec(pc_request_reference(func_ov002_0223ba28));
+        Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_GetOwnFusionMaterialAction));
         return 0x7c;
     case 0x7c:
         if (Ov002_IsTargetPicked()) {
@@ -104,50 +103,50 @@ int func_ov002_0223be40(struct Arg *arg)
             int packed;
             Ov002CardWord *p;
             u32 n;
-            if (data_ov002_022cf16c.selectedArea <= 4) card = Ov002_GetSlotCardId(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex);
-            else card = Ov002_GetRawCardIdAt(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedArea, data_ov002_022cf16c.selectedIndex);
-            p = Ov002_GetCardWord(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedArea, data_ov002_022cf16c.selectedIndex);
-            packed = ((Ov002CardWord *)Ov002_GetCardWord(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedArea, data_ov002_022cf16c.selectedIndex))->index * 2 + p->player;
-            if (Ov002_FindInHand(side, packed) >= 0) func_ov002_0223b5cc(card, 1);
-            else func_ov002_0223b6ec(side, data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex, 1);
+            if (gOv002_Duel.selectedArea <= 4) card = Ov002_GetSlotCardId(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex);
+            else card = Ov002_GetRawCardIdAt(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedArea, gOv002_Duel.selectedIndex);
+            p = Ov002_GetCardWord(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedArea, gOv002_Duel.selectedIndex);
+            packed = ((Ov002CardWord *)Ov002_GetCardWord(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedArea, gOv002_Duel.selectedIndex))->index * 2 + p->player;
+            if (Ov002_FindInHand(side, packed) >= 0) Ov002_MatchFusionMaterialCard(card, 1);
+            else Ov002_MatchFusionMaterialSlot(side, gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex, 1);
             /* The store is into the same struct, so the count is read again after it. */
-            data_ov002_022ce288.entries[(data_ov002_022ce288.head + data_ov002_022ce288.used) & 127] = packed;
-            n = data_ov002_022ce288.used;
-            data_ov002_022cdc88[n] = *Ov002_GetCardWordByCopy(packed);
-            func_ov002_0229ade0(0x2b, data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedArea, pack(n, packed));
-            data_ov002_022ce288.used++;
-            if (data_ov002_022ce288.used < data_ov002_022ce288.max) return 0x7d;
-            if (data_ov002_022ce288.key == 0x1a4e) {
-                data_ov002_022ce288.slots[1] = 7;
-                if (func_ov002_0223ba60(side)) return 0x7d;
-                data_ov002_022ce288.max = data_ov002_022ce288.used;
+            gOv002_Chain.entries[(gOv002_Chain.head + gOv002_Chain.used) & 127] = packed;
+            n = gOv002_Chain.used;
+            gOv002_CardListCards[n] = *(Ov002CardWord *)Ov002_GetCardWordByCopy(packed);
+            Ov002_StartScreenCommand(0x2b, gOv002_Duel.selectedPlayer, gOv002_Duel.selectedArea, pack(n, packed));
+            gOv002_Chain.used++;
+            if (gOv002_Chain.used < gOv002_Chain.max) return 0x7d;
+            if (gOv002_Chain.key == 0x1a4e) {
+                gOv002_Chain.slots[1] = 7;
+                if (Ov002_FindHandOrFieldFusionMaterial(side)) return 0x7d;
+                gOv002_Chain.max = gOv002_Chain.used;
             }
-            data_ov002_022ce288.used = 0;
+            gOv002_Chain.used = 0;
             return 0x64;
         }
-        if (data_ov002_022ce288.key == 0x1a4e && data_ov002_022ce288.used >= 2) {
-            data_ov002_022ce288.max = data_ov002_022ce288.used;
-            data_ov002_022ce288.used = 0;
+        if (gOv002_Chain.key == 0x1a4e && gOv002_Chain.used >= 2) {
+            gOv002_Chain.max = gOv002_Chain.used;
+            gOv002_Chain.used = 0;
             return 0x64;
         }
-        func_ov002_0229ade0(0x2c, 0, 0, 0);
+        Ov002_StartScreenCommand(0x2c, 0, 0, 0);
         return 0x80;
     case 0x64:
-        if (data_ov002_022ce288.used == 0) {
+        if (gOv002_Chain.used == 0) {
             u32 mask = 0;
-            for (i = 0; i < (int)data_ov002_022ce288.max; i++) {
-                int loc = Ov002_FindCard(data_ov002_022ce288.entries[(data_ov002_022ce288.head + i) & 127]);
-                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4b, (unsigned char)((u16)loc >> 8), i, data_ov002_022ce288.entries[(data_ov002_022ce288.head + i) & 127]);
+            for (i = 0; i < (int)gOv002_Chain.max; i++) {
+                int loc = Ov002_FindCard(gOv002_Chain.entries[(gOv002_Chain.head + i) & 127]);
+                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4b, (unsigned char)((u16)loc >> 8), i, gOv002_Chain.entries[(gOv002_Chain.head + i) & 127]);
             }
-            data_ov002_022ce288.total = 0;
-            for (i = 0; i < 5; i++) data_ov002_022ce288.slots[i] = 0xffff;
-            for (i = 0; i < (int)data_ov002_022ce288.max; i++) {
-                int loc = Ov002_FindSlotByCopy(data_ov002_022ce288.entries[(data_ov002_022ce288.head + i) & 127]);
+            gOv002_Chain.total = 0;
+            for (i = 0; i < 5; i++) gOv002_Chain.slots[i] = 0xffff;
+            for (i = 0; i < (int)gOv002_Chain.max; i++) {
+                int loc = Ov002_FindSlotByCopy(gOv002_Chain.entries[(gOv002_Chain.head + i) & 127]);
                 if (loc >= 0) {
                     int slot = (unsigned char)((u16)loc >> 8);
-                    data_ov002_022ce288.slots[slot] = i;
+                    gOv002_Chain.slots[slot] = i;
                     mask |= 1 << (slot + side * 16);
-                    if (data_ov002_022ce288.key == 0x18fb) data_ov002_022ce288.total += Ov002_GetSlotBaseAttack(side, slot);
+                    if (gOv002_Chain.key == 0x18fb) gOv002_Chain.total += Ov002_GetSlotBaseAttack(side, slot);
                 }
             }
             switch (arg->value) {
@@ -159,42 +158,42 @@ int func_ov002_0223be40(struct Arg *arg)
                 break;
             }
         }
-        while (data_ov002_022ce288.used < data_ov002_022ce288.max) {
-            packed = data_ov002_022ce288.entries[(data_ov002_022ce288.head + data_ov002_022ce288.used) & 127];
+        while (gOv002_Chain.used < gOv002_Chain.max) {
+            packed = gOv002_Chain.entries[(gOv002_Chain.head + gOv002_Chain.used) & 127];
             loc = locate(packed);
             kind = (u16)loc >> 8;
             if (kind == 11) {
                 index = (u16)(loc >> 16);
                 flags = Ov002_GoesToGrave(packed) ? 0x20 : 0x10;
-                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4c, 11, data_ov002_022ce288.used, packed);
-                func_ov002_02254a2c(side);
+                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4c, 11, gOv002_Chain.used, packed);
+                Ov002_PayChainEnergyCost(side);
                 if (arg->value == 0x149c) {
-                    p = &data_ov002_022cf16c.players[side & 1].hand[index];
+                    p = &gOv002_Duel.players[side & 1].hand[index];
                     Ov002_QueueRemoveFromPlayByHandCopy(side, p, flags);
                 } else {
-                    p = &data_ov002_022cf16c.players[side & 1].hand[index];
+                    p = &gOv002_Duel.players[side & 1].hand[index];
                     Ov002_SendHandCardToGrave(side, p, flags);
                 }
-                if (data_ov002_022ce288.key == 0x18fb) data_ov002_022ce288.total += Card_GetAttack(p->id);
-                data_ov002_022ce288.used++;
+                if (gOv002_Chain.key == 0x18fb) gOv002_Chain.total += Card_GetAttack(p->id);
+                gOv002_Chain.used++;
                 return 0x64;
             } else if (kind == 14) {
                 index = (u16)(loc >> 16);
-                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4c, 14, data_ov002_022ce288.used, packed);
-                p = &data_ov002_022cf16c.players[side & 1].grave[index];
+                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4c, 14, gOv002_Chain.used, packed);
+                p = &gOv002_Duel.players[side & 1].grave[index];
                 Ov002_QueueRemoveFromPlayByGraveCopyWithFlags(side, p, 0x10);
-                if (data_ov002_022ce288.key == 0x18fb) data_ov002_022ce288.total += Card_GetAttack(p->id);
-                data_ov002_022ce288.used++;
+                if (gOv002_Chain.key == 0x18fb) gOv002_Chain.total += Card_GetAttack(p->id);
+                gOv002_Chain.used++;
                 return 0x64;
             } else {
-                data_ov002_022ce288.used++;
+                gOv002_Chain.used++;
             }
         }
         return 0x63;
     case 0x63:
-        Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4d, data_ov002_022ce288.key, data_ov002_022ce288.param, data_ov002_022ce288.max);
-        index = Ov002_FindInExtraDeck(side, data_ov002_022ce288.param);
-        func_ov002_0227adb8(side, &data_ov002_022cf16c.players[side & 1].extra[index], 1, (arg->value << 16) | 1);
+        Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4d, gOv002_Chain.key, gOv002_Chain.param, gOv002_Chain.max);
+        index = Ov002_FindInExtraDeck(side, gOv002_Chain.param);
+        Ov002_StartSpecialSummonAskPosition(side, &gOv002_Duel.players[side & 1].extra[index], 1, (arg->value << 16) | 1);
         return 0;
     }
     return 0;
@@ -202,4 +201,4 @@ int func_ov002_0223be40(struct Arg *arg)
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0223be40)
+GX_TRIGGER(Ov002_ResolveFusionSummon)

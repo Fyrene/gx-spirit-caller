@@ -24,11 +24,11 @@ typedef struct {
     unsigned short key : 9;
 } Self021ebb34;
 
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf1a4[];
+extern char gOv002_Duel[];
+extern char gOv002_Duel_SlotActive[];
 extern int Ov002_IsTrapMonster(int player, int idx);
-extern int func_ov002_021c1ef0(Self021ebb34 *self, int player, int idx);
-extern int func_ov002_021c2084(Self021ebb34 *self, int player, int idx, int flag);
+extern int Ov002_CanTargetSlot(Self021ebb34 *self, int player, int idx);
+extern int Ov002_CanEffectDestroySlot(Self021ebb34 *self, int player, int idx, int flag);
 
 int Ov002_FitsSlotNoblemanOfExtermination(Self021ebb34 *self, int player, int idx) {
     if (idx < 5) {
@@ -37,18 +37,18 @@ int Ov002_FitsSlotNoblemanOfExtermination(Self021ebb34 *self, int player, int id
     }
     int off = idx * 0x14;
     int poff = (player & 1) * 0x868;
-    char *row = data_ov002_022cf16c + poff;
+    char *row = gOv002_Duel + poff;
     Row021ebb34 *slot = (Row021ebb34 *)(row + off + 0x30);
     if (slot->id == 0)
         return 0;
     Row021ebb34 *s2 = (Row021ebb34 *)(row + 0x30 + off);
     if (s2->lo + (s2->hi << 1) == self->key)
         return 0;
-    if (func_ov002_021c1ef0(self, player, idx) == 0)
+    if (Ov002_CanTargetSlot(self, player, idx) == 0)
         return 0;
-    if (func_ov002_021c2084(self, player, idx, 1) == 0)
+    if (Ov002_CanEffectDestroySlot(self, player, idx, 1) == 0)
         return 0;
-    return *(unsigned short *)(off + (data_ov002_022cf1a4 + poff)) == 0;
+    return *(unsigned short *)(off + (gOv002_Duel_SlotActive + poff)) == 0;
 }
 
 #include "fits.h"

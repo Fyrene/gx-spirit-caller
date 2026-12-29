@@ -23,7 +23,7 @@ extern int Ov002_CountListableCards(int player, int arg1, int arg2);
 extern int Ov002_CountFreeMonsterZones(int arg0);
 extern int Ov002_CanSpecialSummon(int a);
 int Ov002_CanActivateDestinyMirage(struct Card *self) {
-    if (self->kind == 0x1b && self->side9 == self->side && self->field10 <= 4 && self->side18 != self->side && !self->bit16 && self->bit15 && self->nib == 0xe && Card_IsDestinyHero(data_ov002_022cf16c.records[self->idx].id)) {
+    if (self->kind == 0x1b && self->side9 == self->side && self->field10 <= 4 && self->side18 != self->side && !self->bit16 && self->bit15 && self->nib == 0xe && Card_IsDestinyHero(gOv002_Duel.records[self->idx].id)) {
         if (Ov002_CountListableCards(self->side, self->id, 0) == 0) return 0;
         if (Ov002_CountFreeMonsterZones(self->side) == 0) return 0;
         return Ov002_CanSpecialSummon(self->side) != 0;

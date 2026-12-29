@@ -199,7 +199,7 @@ int Ov006_DrawListRows(ListPage *page) {
             }
             name = Card_GetName(card);
             if (gSave.language == LANGUAGE_JAPANESE) {
-                if (func_020aaddc(name) > maxChars) {
+                if (Runtime_GetStringLength(name) > maxChars) {
                     int length = maxChars - 2;
 
                     memcpy(buffer, name, length);
@@ -213,7 +213,7 @@ int Ov006_DrawListRows(ListPage *page) {
                 int len;
                 int width;
 
-                len = func_020aaddc(name);
+                len = Runtime_GetStringLength(name);
                 width = Text_GetWidthWithSpaces(name, 12, 5);
                 if (width > maxWidth || (len > 0 && width <= 0)) {
                     char *end;
@@ -385,7 +385,7 @@ int Ov006_DrawListRows(ListPage *page) {
         icon = Card_GetIcon(card);
         name = Card_GetName(card);
         if (gSave.language == LANGUAGE_JAPANESE) {
-            if (func_020aaddc(name) > 32) {
+            if (Runtime_GetStringLength(name) > 32) {
                 memcpy(relatedBuffer, name, 30);
                 relatedBuffer[30] = '.';
                 relatedBuffer[31] = '.';
@@ -397,7 +397,7 @@ int Ov006_DrawListRows(ListPage *page) {
             int len;
             int width;
 
-            len = func_020aaddc(name);
+            len = Runtime_GetStringLength(name);
             width = Text_GetWidthWithSpaces(name, 12, 5);
             if (width > 192 || (len > 0 && width <= 0)) {
                 len = len >= 34 ? 34 : len;

@@ -32,14 +32,14 @@ void Ov015_OpenMail(int id, char **tiles) {
     vram = Vram_GetBankBaseCD();
     subject = Ov015_GetMailRow(id, 0, 0);
     length = Ov015_ReadMessage(mail->kind, 0);
-    source = (char *)Task_PostLocked(length, 4, 0);
+    source = (char *)Memory_AllocForGroup(length, 4, 0);
     Fill32(0, source, length);
     Ov015_ReadMessage(mail->kind, source);
     pc_bind_card_tables(&screen->gameText);
     screen->gameText.language = gSave.language;
     screen->picture.width = TEXT_WIDTH;
     size = Ov015_InsertPlayerName(0, source);
-    text = (char *)Task_PostLocked(size + 1, 4, 0);
+    text = (char *)Memory_AllocForGroup(size + 1, 4, 0);
     MI_CpuFill8(text, 0, size + 1);
     Ov015_InsertPlayerName(text, source);
     Ov015_ClearTiles(SUB_BG0, 0, 0x800);
@@ -63,19 +63,19 @@ void Ov015_OpenMail(int id, char **tiles) {
     }
     screen->picture.height = (y + 21) >> 3;
     if (*tiles != 0) {
-        Task_InvokeLocked(*tiles);
+        Memory_FreeBlock(*tiles);
         *tiles = 0;
     }
     used = (screen->picture.width * screen->picture.height) * TILE_SIZE_256;
-    *tiles = (char *)Task_PostLocked(used, 4, 0);
+    *tiles = (char *)Memory_AllocForGroup(used, 4, 0);
     Fill32(0, *tiles, used);
 
     Text_InitArea(&gTextState, screen->picture.width, screen->picture.height);
     Text_SetColours(12, 1);
-    func_02005210(&gTextState, subject, *tiles, 4, 1, 14);
+    Text_Draw8bpp(&gTextState, subject, *tiles, 4, 1, 14);
     Text_GetEndPoint(&gTextState, &x, &y);
     Text_SetColours(15, 1);
-    func_02005210(&gTextState, text, *tiles, 4, y + 17, 14);
+    Text_Draw8bpp(&gTextState, text, *tiles, 4, y + 17, 14);
     Text_GetEndPoint(&gTextState, &x, &y);
     if (x <= 4) {
         used = y;
@@ -84,7 +84,7 @@ void Ov015_OpenMail(int id, char **tiles) {
     }
     if (senderId != 0) {
         sender = Duelist_GetShortName(senderId);
-        func_02005210(&gTextState, sender, *tiles, senderX, y + 17, 12);
+        Text_Draw8bpp(&gTextState, sender, *tiles, senderX, y + 17, 12);
         Text_GetEndPoint(&gTextState, &x, &y);
         if (x <= 4) {
             used = y;
@@ -92,7 +92,7 @@ void Ov015_OpenMail(int id, char **tiles) {
             used = y + 12;
         }
     }
-    Task_InvokeLocked(text);
+    Memory_FreeBlock(text);
 
     for (i = 0; i < MAP_COLUMNS; i++) {
         screen->picture.rows[i] = -1;
@@ -123,14 +123,14 @@ void Ov015_OpenMail(int id, char **tiles) {
     for (i = 0; i < area.height; i++) {
         screen->picture.rows[i] = i;
     }
-    Task_InvokeLocked(source);
+    Memory_FreeBlock(source);
 }
 /* Frees the picture of the message and gives the layer back to the list. */
 void Ov015_CloseMail(char **tiles) {
     PcMailList *screen = &pc_mail_list;
 
     if (*tiles != 0) {
-        Task_InvokeLocked(*tiles);
+        Memory_FreeBlock(*tiles);
         *tiles = 0;
     }
     REG_DB_BG0CNT &= ~(1u << 7);

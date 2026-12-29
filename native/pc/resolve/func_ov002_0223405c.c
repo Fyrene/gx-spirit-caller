@@ -1,14 +1,15 @@
-/* func_ov002_0223405c: only when d016c+208 has bit0 clear and bit1 set, run
- * func_ov002_02233f78 (arg1 passed through); else 0. */
+extern char data_ov002_022d016c[];
+/* Ov002_ResolveSwitchTargetOnFlagTwo: only when d016c+208 has bit0 clear and bit1 set, run
+ * Ov002_ResolveSwitchTargetByPosition (arg1 passed through); else 0. */
 #include "../../../src/overlay002/ov002_core.h"
-extern int func_ov002_02233f78(void *a);
-int func_ov002_0223405c(void *arg0) {
+extern int Ov002_ResolveSwitchTargetByPosition(void *a);
+int Ov002_ResolveSwitchTargetOnFlagTwo(void *arg0) {
     unsigned v = *(int *)(data_ov002_022d016c + 208);
     if (v & 1) return 0;
     if (!((v >> 1) & 1)) return 0;
-    return func_ov002_02233f78(arg0);
+    return Ov002_ResolveSwitchTargetByPosition(arg0);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0223405c)
+GX_TRIGGER(Ov002_ResolveSwitchTargetOnFlagTwo)

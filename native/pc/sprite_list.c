@@ -21,13 +21,13 @@ typedef struct {
 _Static_assert(sizeof(PcSpriteNode) == 12 && offsetof(SpritePool, head) == 0xa00 &&
                    offsetof(SpritePool, send) == 0xa48 && sizeof(SpritePool) == 0xa50,
                "sprite list x64");
-extern void *data_02103d6c[2];
+extern void *gSpriteQueues[2];
 void GX_LoadOAM(void *, int, unsigned);
 void GXS_LoadOAM(void *, int, unsigned);
 static SpritePool *pool(int which) {
-    if (which < 1 || which > 2 || !data_02103d6c[which - 1])
+    if (which < 1 || which > 2 || !gSpriteQueues[which - 1])
         abort();
-    return data_02103d6c[which - 1];
+    return gSpriteQueues[which - 1];
 }
 void SpriteList_HideAll(int which) {
     SpritePool *p = pool(which);
@@ -51,9 +51,9 @@ void SpriteList_Init(int which) {
 void SpriteList_Create(int flags) {
     for (int i = 0; i < 2; i++)
         if (flags & (1 << i)) {
-            if (data_02103d6c[i])
+            if (gSpriteQueues[i])
                 abort();
-            data_02103d6c[i] = Task_PostLocked(sizeof(SpritePool), _Alignof(SpritePool), 1);
+            gSpriteQueues[i] = Memory_AllocForGroup(sizeof(SpritePool), _Alignof(SpritePool), 1);
             SpriteList_Init(i + 1);
         }
 }
@@ -63,7 +63,7 @@ void SpriteList_Create(int flags) {
 void pc_take_sprite_list(int engine) {
     if (engine != 1 && engine != 2)
         abort();
-    SpritePool *p = data_02103d6c[engine - 1];
+    SpritePool *p = gSpriteQueues[engine - 1];
     if (!p) {
         SpriteList_Create(engine);
         return;
@@ -75,8 +75,8 @@ void pc_take_sprite_list(int engine) {
 void SpriteList_Free(int which) {
     if (which != 1 && which != 2)
         return;
-    Task_InvokeLocked(data_02103d6c[which - 1]);
-    data_02103d6c[which - 1] = NULL;
+    Memory_FreeBlock(gSpriteQueues[which - 1]);
+    gSpriteQueues[which - 1] = NULL;
 }
 
 /* The last script can close inside ScriptPlayer_Update. A scene that
@@ -84,7 +84,7 @@ void SpriteList_Free(int which) {
  * Script teardown still publishes the cleared OAM before that draw. */
 static int scene_owns_lists;
 void pc_keep_sprite_lists(void) {
-    if (scene_owns_lists || !data_02103d6c[0] || !data_02103d6c[1])
+    if (scene_owns_lists || !gSpriteQueues[0] || !gSpriteQueues[1])
         abort();
     scene_owns_lists = 1;
 }

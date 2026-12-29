@@ -2,9 +2,9 @@
 #include "game/ov002_duel.h"
 
 extern int Card_HasSameName(int a, int b);
-extern int func_ov002_021ca3f0(int arg0, int arg1);
+extern int Ov002_IsSummonTypeAndAttributeAllowed(int arg0, int arg1);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_02249090(int player, int arg1, int unused2) {
+void Ov002_ListCardsForNamedDeckSummon(int player, int arg1, int unused2) {
     (void)unused2;
     unsigned i;
     int target;
@@ -15,13 +15,13 @@ void func_ov002_02249090(int player, int arg1, int unused2) {
     default: abort(); /* outside the EUR dispatch domain */
     }
     i = 0;
-    if (data_ov002_022cf16c.players[player & 1].deckCount <= i) return;
-    p = data_ov002_022cf16c.players[player & 1].deck;
+    if (gOv002_Duel.players[player & 1].deckCount <= i) return;
+    p = gOv002_Duel.players[player & 1].deck;
     do {
         int id = p->id;
-        if (Card_HasSameName(id, target) != 0 && func_ov002_021ca3f0(player, id) != 0)
+        if (Card_HasSameName(id, target) != 0 && Ov002_IsSummonTypeAndAttributeAllowed(player, id) != 0)
             Ov002_AddToCardList(player, 13, i);
         i++;
         p++;
-    } while (i < data_ov002_022cf16c.players[player & 1].deckCount);
+    } while (i < gOv002_Duel.players[player & 1].deckCount);
 }

@@ -11,16 +11,16 @@ struct Obj1074c {
 };
 
 extern int Ov002_CanActivateEffect(void *p, void *q);
-extern int func_ov002_0221074c(struct Obj1074c *self);
-int func_ov002_0223876c(struct Obj1074c *self, void *q)
+extern int Ov002_ResolveDrawCards(struct Obj1074c *self);
+int Ov002_ResolveDrawAfterActivationRecheck(struct Obj1074c *self, void *q)
 {
-    Ov002CardWord *entry = &data_ov002_022cf16c.players[self->a & 1].slots[self->index].card;
+    Ov002CardWord *entry = &gOv002_Duel.players[self->a & 1].slots[self->index].card;
     if (self->value != entry->index * 2 + entry->player) return 0;
-    if (data_ov002_022cf16c.players[self->a & 1].slots[self->index].active == 0) return 0;
+    if (gOv002_Duel.players[self->a & 1].slots[self->index].active == 0) return 0;
     if (Ov002_CanActivateEffect(self, q) == 0) return 0;
-    return func_ov002_0221074c(self);
+    return Ov002_ResolveDrawCards(self);
 }
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_0223876c, 0)
+GX_RECORDS(Ov002_ResolveDrawAfterActivationRecheck, 0)

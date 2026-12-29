@@ -7,7 +7,7 @@
 
 extern int Ov002_IsScreenCommandBusy(int command);
 extern void Ov002_DispatchCommand(void);
-extern void func_ov002_021b085c(int arg);
+extern void Ov002_QueueStoredCommands(int arg);
 
 static _Noreturn void missing_link(void)
 {
@@ -51,7 +51,7 @@ int pc_run_queue(Ov002Duel *duel, PcCommandQueue *queue, u8 *flags, int mode,
         duel->commandState = 0;
         if (queue->count) return 1;
         if (mode == 3 && !queue->active) {
-            func_ov002_021b085c(0);
+            Ov002_QueueStoredCommands(0);
             return 1;
         }
         return 0;
@@ -60,9 +60,9 @@ int pc_run_queue(Ov002Duel *duel, PcCommandQueue *queue, u8 *flags, int mode,
 }
 
 #include <stddef.h>
-extern PcCommandQueue data_ov002_022ce950;
-extern u8 data_ov002_022cd968[];
-extern int data_ov002_022cd73c[];
+extern PcCommandQueue gOv002_CommandQueue;
+extern u8 gOv002_LinkBuffer[];
+extern int gOv002_DuelInfo[];
 _Static_assert(sizeof(PcCommand)==8 && offsetof(PcCommandQueue,count)==0x808 &&
                offsetof(PcCommandQueue,active)==0x80c, "command queue layout");
 
@@ -70,12 +70,12 @@ int Ov002_RunCommandQueue(void)
 {
 #ifdef GX_DIRECT
     extern int Ov002_RunReceivedCommand(void);
-    extern void func_ov002_021b1570(int,int,void *,int);
-    static const PcCommandLink transport={Ov002_RunReceivedCommand,func_ov002_021b1570};
+    extern void Ov002_SendLinkMessage(int,int,void *,int);
+    static const PcCommandLink transport={Ov002_RunReceivedCommand,Ov002_SendLinkMessage};
     const PcCommandLink *link=&transport;
 #else
     const PcCommandLink *link=NULL;
 #endif
-    return pc_run_queue(&data_ov002_022cf16c,&data_ov002_022ce950,
-                        data_ov002_022cd968+0x300,data_ov002_022cd73c[2],link);
+    return pc_run_queue(&gOv002_Duel,&gOv002_CommandQueue,
+                        gOv002_LinkBuffer+0x300,gOv002_DuelInfo[2],link);
 }

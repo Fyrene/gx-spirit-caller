@@ -1,38 +1,40 @@
+#include "game/ov002_duel_bytes.h"
+#include "game/ov002_effect.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 extern int Ov002_GetSlotAttack(int a, int b);
 extern int Card_GetAttackOrUnknown(int id);
 
-int func_ov002_021f1e94(void *context, int player, int idx)
+int Ov002_IsVirusDestructionCandidate(void *context, int player, int idx)
 {
-    struct Ov002Self *self = context;
+    Ov002Effect *self = context;
     int player_off;
     char *row;
 
-    if (player != (1 - self->b0))
+    if (player != (1 - self->player))
         return 0;
     if (idx > 4)
         return 0;
 
     player_off = (player & 1) * 0x868;
-    row = (char *)data_ov002_022cf16c + player_off + 0x30;
-    if (((struct Ov002Slot *)(row + idx * 20))->id == 0)
+    row = (char *)gOv002_Duel + player_off + 0x30;
+    if (((Ov002CardWord *)(row + idx * 20))->id == 0)
         return 0;
 
-    if (func_ov002_021c2084(self, player, idx, 0) == 0)
+    if (Ov002_CanEffectDestroySlot(self, player, idx, 0) == 0)
         return 0;
 
-    if (func_ov002_021c1e44(self, player, idx) != 0)
+    if (Ov002_IsSlotUnaffectedByEffect(self, player, idx) != 0)
         return 0;
 
-    switch (self->f0) {
+    switch (self->id) {
     case 0x123b:
         return Ov002_GetSlotAttack(player, idx) >= 1500;
     case 0x188c:
-        if (*(unsigned short *)((char *)data_ov002_022cf1a4 + player_off + idx * 20) != 0) {
+        if (*(unsigned short *)((char *)gOv002_Duel_SlotActive + player_off + idx * 20) != 0) {
             return Ov002_GetSlotAttack(player, idx) <= 1500;
         }
-        return Card_GetAttackOrUnknown(((struct Ov002Slot *)(row + idx * 20))->id) <= 1500;
+        return Card_GetAttackOrUnknown(((Ov002CardWord *)(row + idx * 20))->id) <= 1500;
     default:
         return 1;
     }

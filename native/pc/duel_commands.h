@@ -18,13 +18,13 @@ int Ov002_GetSlotCardId(int player, int slot);
 void Ov002_QueueHandCardDeparture(int player, Ov002CardWord *card, int flags,
                              int kind, int active, int mode);
 
-void func_ov002_021ae400(int player, int message);
-int func_ov002_021b40dc(int,int,int,int);
-int func_ov002_021b41a4(int,int,int);
-void func_ov002_021e2b3c(void);
-void func_ov002_021e2c5c(void);
-int func_ov002_021e30b4(int packed, int value, int extra);
-void func_ov002_02244fe4(int,u32);
-void func_ov002_022592b8(int kind);
-int func_ov002_022628e4(int player);
+void Ov002_ShowPrompt(int player, int message);
+int Ov002_SlotHasCurrentTurnEffectValue(int,int,int,int);
+int Ov002_GetCurrentTurnEffectValue(int,int,int);
+void Ov002_BeginEventGroup(void);
+void Ov002_EndEventGroup(void);
+int Ov002_TryTriggerEffect(int packed, int value, int extra);
+void Ov002_RecordEvent(int,u32);
+void Ov002_StartLocalSelection(int kind);
+int Ov002_IsLockedByYataGarasu(int player);
 #endif

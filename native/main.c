@@ -257,9 +257,9 @@ static int class_test(int decline) {
     if (result) return result;
     game_tick((Input){.touch=1,.x=239,.y=98});
     game_tick((Input){.touch=1,.x=80,.y=155});
-    extern char data_02102aa0[4];
+    extern char gRandSeed[4];
     u32 seed=decline;
-    memcpy(data_02102aa0,&seed,4);
+    memcpy(gRandSeed,&seed,4);
     int asked=0,after=0,last=0,played=0;
     for (int i=0;i<220 && stage!=ROOM;i++) {
         Input p={.pressed=1};
@@ -483,9 +483,9 @@ static int trace_frames(void) {
                 memcpy(&scene,base+0xb64,4);
                 static int previous_scene=-1;
                 if (getenv("GX_COUNTER")) {
-                    extern char data_02102aa0[4];
+                    extern char gRandSeed[4];
                     unsigned rng;
-                    memcpy(&rng,data_02102aa0,4);
+                    memcpy(&rng,gRandSeed,4);
                     fprintf(stderr,"clock %d %d %u %u\n",tick,scene,data_021040ac.frame,rng);
                 }
                 if (scene==52 && getenv("GX_JANKEN_TRACE")) {
@@ -498,12 +498,12 @@ static int trace_frames(void) {
                     FILE *f=fopen("duel-start.bin","wb");
                     if (!f || fwrite(base+0xc38,0x22c,1,f)!=1 ||
                         fwrite((unsigned char *)&data_02104f4c+4,4,1,f)!=1 || fclose(f)) return 9;
-                    extern unsigned char data_ov002_022cf16c[],data_ov002_022ce950[];
+                    extern unsigned char gOv002_Duel[],gOv002_CommandQueue[];
                     f=fopen("duel-field.bin","wb");
                     if (!f || fwrite(base+0xb84,4,1,f)!=1 || fclose(f)) return 9;
                     f=fopen("duel-shuffled.bin","wb");
-                    if (!f || fwrite(data_ov002_022cf16c,1,0x1dc0,f)!=0x1dc0 ||
-                        fwrite(data_ov002_022ce950,1,0x81c,f)!=0x81c || fclose(f)) return 9;
+                    if (!f || fwrite(gOv002_Duel,1,0x1dc0,f)!=0x1dc0 ||
+                        fwrite(gOv002_CommandQueue,1,0x81c,f)!=0x81c || fclose(f)) return 9;
                 }
                 if (scene==52 && getenv("GX_CHECK_OPPONENT")) {
                     FILE *f=fopen("encounter.bin",previous_scene==52?"ab":"wb");
@@ -543,7 +543,7 @@ static int trace_frames(void) {
             if (map_trace && dispatched_overlay()==11) {
                 /* Overlay base offsets used by the independent state observer.
                  * 0x26c and 0x270 are target coordinates, not the player. */
-                extern unsigned char data_ov011_021d4000[];
+                extern unsigned char gOv011_MapScene[];
                 static const unsigned offsets[]={0x238,0x23c,0x26c,0x270,0x2a0,0x2a4,
                     0x2ac,0x2b0,0x2bc,0x2c0,0x2c4};
                 extern void *native_random_state(void);
@@ -563,7 +563,7 @@ static int trace_frames(void) {
                 fprintf(stderr,"map-state %d %d",tick,pc);
                 for (unsigned j=0;j<sizeof offsets/sizeof offsets[0];j++) {
                     unsigned value;
-                    memcpy(&value,data_ov011_021d4000+offsets[j],4);
+                    memcpy(&value,gOv011_MapScene+offsets[j],4);
                     fprintf(stderr," %u",value);
                 }
                 fputc('\n',stderr);

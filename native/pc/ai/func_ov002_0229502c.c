@@ -2,24 +2,24 @@
 
 struct Self { u16 f0; u16 bit0 : 1; u16 rest : 15; };
 
-extern int func_ov002_022576d8(void *arg0);
-extern int func_ov002_0228c864(int arg0, unsigned int mask, int (*callback)(int, int));
+extern int Ov002_GetFittingSlotsInCurrentMode(void *arg0);
+extern int Ov002_AiPickSlotByScore(int arg0, unsigned int mask, int (*callback)(int, int));
 extern int Ov002_GetSlotBaseAttack(int a, int b);
-extern int func_ov002_0228db8c(int player, int idx);
-int func_ov002_0229502c(struct Self *self) {
-    int mask = func_ov002_022576d8(self);
-    int index = func_ov002_0228c864(self->bit0, mask, func_ov002_0228db8c);
+extern int Ov002_AiScoreByBaseAttack(int player, int idx);
+int Ov002_AiCanWinWithHalfBaseAttack(struct Self *self) {
+    int mask = Ov002_GetFittingSlotsInCurrentMode(self);
+    int index = Ov002_AiPickSlotByScore(self->bit0, mask, Ov002_AiScoreByBaseAttack);
     if (index >= 0) {
         int value = Ov002_GetSlotBaseAttack(self->bit0, index);
-        if (data_ov002_022cf16c.players[(1 - self->bit0) & 1].lifePoints <= value / 2) return 1;
+        if (gOv002_Duel.players[(1 - self->bit0) & 1].lifePoints <= value / 2) return 1;
     }
     return 0;
 }
 
 #include "tests.h"
 
-int test_func_ov002_0229502c(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiCanWinWithHalfBaseAttack(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_0229502c((void *)card);
+    return Ov002_AiCanWinWithHalfBaseAttack((void *)card);
 }

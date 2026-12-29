@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateDesFrog(void *card, void *context)
 {
-    return Ov002_CanActivateDesFrog(card, context != 0);
+    return Ov002_CanActivateDesFrog(card, context);
 }

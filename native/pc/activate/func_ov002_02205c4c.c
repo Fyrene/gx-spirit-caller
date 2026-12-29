@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_02205c4c.c"
+#include "../../../src/overlay002/Ov002_CanActivateOnOpposingSummonWithSpace.c"
 
 #include "checks.h"
 
-int check_func_ov002_02205c4c(void *card, void *context)
+int check_Ov002_CanActivateOnOpposingSummonWithSpace(void *card, void *context)
 {
-    return func_ov002_02205c4c(card, context != 0);
+    return Ov002_CanActivateOnOpposingSummonWithSpace(card, context);
 }

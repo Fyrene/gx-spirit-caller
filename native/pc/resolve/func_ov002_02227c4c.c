@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02227c4c.c"
+#include "../../../src/overlay002/Ov002_ResolveAddOneSelfCounter.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02227c4c)
+GX_TRIGGER(Ov002_ResolveAddOneSelfCounter)

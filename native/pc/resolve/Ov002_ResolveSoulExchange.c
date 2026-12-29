@@ -2,7 +2,7 @@
  * if a0's bit2 (at offset+4) is set. Bail if Ov002_IsTargetStillThere(a0,0,0)
  * is 0. Otherwise call Ov002_GetTargetSlot(a0,0), split its low/high
  * bytes (low from the raw value, high from the u16-truncated value >>8)
- * and post via func_ov002_021d5a08(a0, lo, hi, val0, 1, bit0).
+ * and post via Ov002_TryAddSlotEffect(a0, lo, hi, val0, 1, bit0).
  */
 typedef unsigned short u16;
 
@@ -17,7 +17,7 @@ struct Ov002Self {
 extern void Ov002_AddPlayerEffect(int, int, int, int);
 extern int Ov002_IsTargetStillThere(void *, int, int *);
 extern unsigned short Ov002_GetTargetSlot(void *node, int idx);
-extern int func_ov002_021d5a08(struct Ov002Self *arg0, int arg1,
+extern int Ov002_TryAddSlotEffect(struct Ov002Self *arg0, int arg1,
                                int arg2, u16 arg3, u16 arg4, u16 arg5);
 
 int Ov002_ResolveSoulExchange(struct Ov002Self *a0) {
@@ -34,7 +34,7 @@ int Ov002_ResolveSoulExchange(struct Ov002Self *a0) {
     }
 
     nodeResult = Ov002_GetTargetSlot(a0, 0);
-    func_ov002_021d5a08(a0, nodeResult & 0xff, ((u16)nodeResult >> 8) & 0xff,
+    Ov002_TryAddSlotEffect(a0, nodeResult & 0xff, ((u16)nodeResult >> 8) & 0xff,
         a0->val0, 1, a0->bit0);
 
 return_zero:

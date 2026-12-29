@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateThePuppetMagicOfDarkRuler(void *card, void *context)
 {
-    return Ov002_CanActivateThePuppetMagicOfDarkRuler(card, context != 0);
+    return Ov002_CanActivateThePuppetMagicOfDarkRuler(card, context);
 }

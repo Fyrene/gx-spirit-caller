@@ -2,62 +2,62 @@
 # See tests/direct_reach.py for linkage coverage. No implicit ABI validation.
 
 # func_ov002_021b
-frame_units += func_ov002_021b0f24 func_ov002_021b1cf0 func_ov002_021b2ebc
-frame_units += func_ov002_021b30ac func_ov002_021b314c func_ov002_021b3240
-frame_units += func_ov002_021b3314 func_ov002_021b34f4 func_ov002_021b3618
-frame_units += func_ov002_021b3774 func_ov002_021b3cb0 func_ov002_021b3d2c
-frame_units += func_ov002_021b3e28 func_ov002_021b3f0c func_ov002_021b3f5c
-frame_units += func_ov002_021b4098 func_ov002_021b40dc func_ov002_021b41e8
-frame_units += func_ov002_021b4254 func_ov002_021b78b8 func_ov002_021b9000
-frame_units += func_ov002_021b9e00 func_ov002_021badb0
+frame_units += Ov002_GetFirstSelectionSide func_ov002_021b1cf0 Ov002_CountMatchingLinks
+frame_units += Ov002_CountEnabledSlotLinksById Ov002_CountEffectiveSlotLinksById Ov002_CountEnabledLinksFromPlayer
+frame_units += Ov002_CountOccupiedAttachments Ov002_GetSlotLinkKind Ov002_GetEquippedSlot
+frame_units += Ov002_FindLinkSourceById Ov002_FindCurrentTurnEffect Ov002_CountEffectNodes
+frame_units += Ov002_CountSlotEffects Ov002_BattleSlotHasEffect Ov002_FindSlotEffectIndexByValue
+frame_units += Ov002_SlotHasCurrentTurnEffect Ov002_SlotHasCurrentTurnEffectValue Ov002_GetEffectValueFromSlot
+frame_units += Ov002_CountCopyEffects Ov002_GetEffectDrawSides Ov002_IsEffectMonsterInSlot
+frame_units += Ov002_GetSlotSpellCounterCount Ov002_IsBattleCardEffectEnabled
 
 # func_ov002_021c
-frame_units += func_ov002_021c988c
+frame_units += Ov002_IsCardVisible
 
 # func_ov002_021d
-frame_units += func_ov002_021d50fc func_ov002_021d600c func_ov002_021d6258
-frame_units += func_ov002_021d8904 func_ov002_021d9144 func_ov002_021d91e0
-frame_units += func_ov002_021d93e0 func_ov002_021de41c
+frame_units += Ov002_RecheckSlotControl Ov002_ConvertControlLinks Ov002_ProcessFaceDownSlotLinks
+frame_units += Ov002_DisableSlotCopyAndShowNegation Ov002_QueueIncrementOrResetSlotCounter Ov002_QueueChangeCappedCounters
+frame_units += Ov002_QueueChangeUncappedCounters Ov002_DestroySlotsByCardId
 
 # func_ov002_021e
-frame_units += func_ov002_021e2b3c func_ov002_021e2bd4 func_ov002_021e2c5c
-frame_units += func_ov002_021e30b4
+frame_units += Ov002_BeginEventGroup Ov002_BeginEventGroupKeepingEvents Ov002_EndEventGroup
+frame_units += Ov002_TryTriggerEffect
 
 # func_ov002_021f
-frame_units += func_ov002_021f3458 func_ov002_021f3ba0 func_ov002_021fca38
-frame_units += func_ov002_021fd270 func_ov002_021fd81c
+frame_units += Ov002_GetLifePointCost Ov002_GetDiscardCostCount Ov002_IsActivationProhibited
+frame_units += Ov002_CheckEffectActivation Ov002_CheckPackedEffectActivation
 
 # func_ov002_0224
-frame_units += func_ov002_02244fe4
+frame_units += Ov002_RecordEvent
 
 # func_ov002_0225
-frame_units += func_ov002_02253748 func_ov002_022538bc func_ov002_022539a0
-frame_units += func_ov002_02253ea4 func_ov002_02254154 func_ov002_022547c4
-frame_units += func_ov002_02254a84 func_ov002_02254d94 func_ov002_022550b8
-frame_units += func_ov002_02255148 func_ov002_022551d4 func_ov002_02255344
-frame_units += func_ov002_02255454 func_ov002_0225585c func_ov002_022558ec
-frame_units += func_ov002_02255998 func_ov002_02255c04 func_ov002_02255d70
-frame_units += func_ov002_02256084 func_ov002_022562f0 func_ov002_022563f0
-frame_units += func_ov002_022564dc func_ov002_022565c4 func_ov002_02256720
-frame_units += func_ov002_0225680c func_ov002_022568a8 func_ov002_02256a50
-frame_units += func_ov002_02256ac8 func_ov002_02256bd8 func_ov002_02256cf0
-frame_units += func_ov002_02256e1c func_ov002_0225702c pick/func_ov002_02259774
+frame_units += Ov002_IsEffectCopyQueued Ov002_AddCountersToActiveCardsOf Ov002_TriggerEffectFromCounter
+frame_units += Ov002_UpdatePumpking Ov002_RecheckBattlePositions Ov002_SendMarkedMonstersToGrave12FB
+frame_units += Ov002_ApplyDuplicateRule1343 Ov002_ApplySkullInvitation Ov002_HasFaceUpNonLightMonster
+frame_units += Ov002_RecheckThunderNyanNyan Ov002_TriggerCardOfSafeReturn Ov002_ApplySolemnWishes
+frame_units += Ov002_ApplyFirePrincess Ov002_RecheckMysticalBeastSerket Ov002_Destroy1914Without1784
+frame_units += Ov002_DestroyNewerDuplicateMonster Ov002_ApplyFatalAbacus Ov002_RecheckGradiusOption
+frame_units += Ov002_ApplyGuardPenalty Ov002_TriggerDarkRoomOfNightmare Ov002_RecheckPitchBlackPowerStone
+frame_units += Ov002_RecheckExodiaNecross Ov002_RecheckFallingDown Ov002_DestroyBackRowWithout173C
+frame_units += Ov002_RecheckBerserkGorilla Ov002_Trigger17C9ForPairedEvents Ov002_ClearCard1744Flag5
+frame_units += Ov002_UpdateSilentMagicianLV4 Ov002_UpdateCard1810TurnCounter Ov002_TriggerHarpiesHuntingGround
+frame_units += Ov002_UpdateMiracleJurassicEgg Ov002_RecheckFieldEffects pick/func_ov002_02259774
 
 # func_ov002_0229
-frame_units += func_ov002_0229cd5c func_ov002_0229d184 func_ov002_0229d2ec
-frame_units += func_ov002_0229d32c func_ov002_0229d890 func_ov002_0229da1c
-frame_units += func_ov002_0229da60 func_ov002_0229dbc8 func_ov002_0229dd0c
-frame_units += func_ov002_0229e194 func_ov002_0229e844 func_ov002_0229ea40
+frame_units += Ov002_ClearDuelBytes Ov002_InitBoardCard Ov002_FinishCardMove
+frame_units += Ov002_UpdateBoardCard Ov002_RefreshHandView Ov002_ScrollHandToCard
+frame_units += Ov002_ScrollToHandCardEntry Ov002_GetHandCardPosition Ov002_HitTestHand
+frame_units += Ov002_UpdateHandView Ov002_UpdatePileView Ov002_GetPileBasePosition
 
 # func_ov002_022a
-frame_units += func_ov002_022a16b0 func_ov002_022a16fc func_ov002_022a1784
-frame_units += func_ov002_022a1890 func_ov002_022a60f4 func_ov002_022a6324
-frame_units += func_ov002_022a6e04 func_ov002_022a7054 func_ov002_022a82d4
-frame_units += func_ov002_022a8454 board_navigation func_ov002_022ae284
-frame_units += func_ov002_022ae414 func_ov002_022ae430 func_ov002_022ae588
-frame_units += func_ov002_022ae744 func_ov002_022ae9c0 func_ov002_022aea30
-frame_units += func_ov002_022aead0 func_ov002_022aeb60 func_ov002_022aebec
-frame_units += func_ov002_022aec44 func_ov002_022aec74 func_ov002_022aed20
+frame_units += Ov002_GetDialogTop Ov002_DoesDialogCaptureInput Ov002_IsDialogVisible
+frame_units += Ov002_HitTestDialog Ov002_SetBoardCursor Ov002_FetchBoardCardEntry
+frame_units += Ov002_GetBoardPosition Ov002_SelectBoardByTouch Ov002_RefreshSelectableCards
+frame_units += Ov002_CanPickCursorCard board_navigation Ov002_CanCancelFieldSelection
+frame_units += Ov002_SetActionMenuEntry Ov002_HitTestActionMenu Ov002_HitTestBoardButtons
+frame_units += Ov002_BuildActionMenu Ov002_SetActionMenuActive Ov002_OpenActionMenu
+frame_units += Ov002_ConfirmFieldSelection Ov002_ToggleCardText Ov002_CancelFieldSelection
+frame_units += Ov002_PressActionButton Ov002_StartActionButtonDelay Ov002_UpdateActionMenu
 
 # main
 frame_units += Card_GetAttack Card_GetAttackOrUnknown Card_GetAttribute
@@ -67,7 +67,7 @@ frame_units += Card_GetType Card_IsAmazoness Card_IsArchfiend
 frame_units += Card_IsEffectMonster Card_IsHarpie Card_IsMonster
 frame_units += Card_IsToon GraphicsFile_FindBlock GraphicsFile_GetSpriteTiles
 frame_units += IsValue12D3Or147E Link_GetKind ScriptObject_SetValue
-frame_units += func_02030ea4 func_020312a0 func_02031764
+frame_units += Card_GetSlotCounterLimit Card_HasUncappedCounters Card_CannotChangeControl
 
 # overlay
 frame_units += Ov002_AddPlayerEffect Ov002_CanTribute Ov002_CountActiveCards
@@ -98,8 +98,8 @@ frame_units += Ov002_QueueShowCardEffect Ov002_QueueShowHandCard Ov002_QueueUpda
 frame_units += Ov002_QueueUpdateEffectNodeToClear Ov002_RecheckSlotLinks Ov002_SendSlotToGraveByCardId
 frame_units += Ov002_ShouldOpenHand Ov002_SlotHasAttribute Ov002_SlotHasEffectValue
 frame_units += Ov002_SlotMatchesCardId Ov002_TriggerControlChangeEffects Ov002_UnlinkViserDesOnControlChange
-frame_units += data_ov002_022be184 data_ov002_022ca390 data_ov002_022ca468
-frame_units += data_ov002_022ca470
+frame_units += gOv002_NoPositionRuleSerials gOv002_HandCardY gOv002_FieldRowStartX
+frame_units += gOv002_SlotBaseY
 
 # Whole providers for command dispatch, including copy identity across zones.
 frame_units += Ov002_FindInDeck Ov002_FindInExtraDeck Ov002_FindInGrave Ov002_FindInRemoved
@@ -107,6 +107,6 @@ frame_units += move_removed Ov002_MoveGraveCopyToEnd Ov002_SwapCardWords
 frame_units += Ov002_TakeNextCardIndex Ov002_WriteSlotFlag Ov002_SetPlayerFlag Ov002_SetDuelFlag
 frame_units += Ov002_RecordSlotAttack Ov002_AppendStoredCommand card_attribute effect_walk
 frame_units += command_hook queue_flag Ov002_GetRawCardIdAt
-frame_units += func_ov002_021b009c Ov002_Random Ov002_ShuffleDeck
-frame_units += receive_command func_ov002_021b1488
+frame_units += Ov002_NextDuelRandom15 Ov002_Random Ov002_ShuffleDeck
+frame_units += receive_command Ov002_AdjustLinkMessageBalance
 frame_units += Card_GetLevel Card_IsElementalHero Card_IsFusion Card_IsToken

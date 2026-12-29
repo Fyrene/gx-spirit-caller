@@ -4,7 +4,7 @@
  * closed and "NEW" at first. A row that is touched twice, or the A button, opens the message; the
  * button in the corner and B go back. The upper screen is only a picture.
  *
- * The files are in /Mail and /DataRoom. The table of scenes in main (data_020c4204) calls the scene
+ * The files are in /Mail and /DataRoom. The table of scenes in main (gSceneTable) calls the scene
  * "mail"; it has a second one, "send mail", that does nothing and never ends.
  *
  * The parts for scroll bar, button, cursor, layers and title are also in overlay 10, the tutorial

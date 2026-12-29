@@ -3,20 +3,20 @@
 
 #include "attack/stats.h"
 
-int func_ov002_02280d18(int a, int b, int c, int d, int e) {
+int Ov002_AiFindWeakestMonster(int a, int b, int c, int d, int e) {
     Ov002CardStats buf;
     int i;
     int bestv = 99999;
-    Ov002Slot *row = data_ov002_022cf16c.players[b & 1].slots;
+    Ov002Slot *row = gOv002_Duel.players[b & 1].slots;
     int v;
     int best = -1;
     for (i = 0; i < 5; i++, row++) {
         if (i != c && row->card.id != 0) {
             v = 0;
             if (a == b) {
-                func_ov002_0227aee0(b, i, &buf);
+                Ov002_ComputeFaceUpCardStats(b, i, &buf);
             } else {
-                func_ov002_0227af30(b, i, &buf);
+                Ov002_AiEstimateCardStats(b, i, &buf);
             }
             if (d) {
                 v = buf.attack;

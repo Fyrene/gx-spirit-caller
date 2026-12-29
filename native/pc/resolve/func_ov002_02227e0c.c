@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_02227e0c.c"
+#include "../../../src/overlay002/Ov002_ResolveExcavateDeckForSpellTrap.c"
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02227e0c)
+GX_TRIGGER(Ov002_ResolveExcavateDeckForSpellTrap)

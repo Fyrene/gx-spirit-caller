@@ -8,21 +8,21 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-extern unsigned short Card_GetIndex(int), func_ov002_0229a04c(int);
-extern int func_ov002_021b9b20(int), Link_GetKind(void), func_ov002_022b13ec(int);
-extern int func_ov002_022a3918(int *);
-extern unsigned func_02011780(int), Player_GetNextLevelExp(int);
+extern unsigned short Card_GetIndex(int), Ov002_GetSpiritCardId(int);
+extern int Ov002_IsCardIdKnown(int), Link_GetKind(void), Ov002_CalculateDuelBonus(int);
+extern int Ov002_IsDuelBannerActive(int *);
+extern unsigned Duel_GetBaseResultAmount(int), Player_GetNextLevelExp(int);
 extern void Card_Give(int, int);
-extern char data_ov002_022cc8e0[];
-extern const char data_ov002_022ca528[];
-extern u16 data_ov002_022cc822[67];
+extern char gOv002_ResultRateFormat[];
+extern const char gOv002_ResultZeroDigits[];
+extern u16 gOv002_SpiritLevelExpThresholds[67];
 extern struct {
     char pad[0xcc];
     int card, state, busy;
-} data_ov002_022d0f2c;
+} gOv002_DuelScene;
 
 /* 021b0c28 passes a numeric ID to the knowledge test. */
-int func_ov002_021b0c28(int id) { return func_ov002_021b9b20(id); }
+int Ov002_IsDuelBonusCardKnown(int id) { return Ov002_IsCardIdKnown(id); }
 int Card_GetOwnedCount(int id) {
     unsigned i = Card_GetIndex(id);
     return gSave.cardCounts[i / 2] >> ((i & 1) * 4) & 15;
@@ -43,7 +43,7 @@ static void unlock_title(unsigned n) {
  * The 112 flags are serialized little endian, at a byte boundary. */
 _Static_assert(offsetof(Save, packs) == 0x156c && offsetof(Save, newTitle) == 0xa78, "EUR save");
 static u8 *bonus_bits(void) { return (u8 *)&gSave + offsetof(Save, packs) - 16; }
-int func_ov002_022b03f4(int v) {
+int Ov002_IsNewDuelBonus(int v) {
     if (v <= 7 || v >= 112)
         return 0;
     return !(bonus_bits()[v / 8] & (1u << (v % 8)));
@@ -53,7 +53,7 @@ int func_ov002_022b03f4(int v) {
  * EUR sound worker stack. Keep these guest words separate from
  * both the serialized flags and the host thread's stack. */
 uint32_t pc_reward_stack_words[5];
-void func_ov002_022b0444(int v) {
+void Ov002_MarkDuelBonusSeen(int v) {
     if (v <= 7)
         return;
     if (v >= 0x8001 - 4 && v <= 0x8000 + 117 - 4) {
@@ -73,9 +73,9 @@ static int partner(void) {
 static int rate(int index) { return gSave.spiritStates[index - 1].level * 4 + 102; }
 static int wifi(void) { return Link_GetKind() == 2 && gSharedState.opponentFriend < 0; }
 /* EUR 022b18a0 */
-int func_ov002_022b18a0(PcMenu *p, int kind) {
-    int won = data_ov002_022cf16c.winner == 1;
-    int puzzle = data_ov002_022cf16c.duelKind == 3;
+int Ov002_GetResultAmount(PcMenu *p, int kind) {
+    int won = gOv002_Duel.winner == 1;
+    int puzzle = gOv002_Duel.duelKind == 3;
     int level = gSharedState.opponentLevel;
     switch (kind) {
     case 1:
@@ -83,20 +83,20 @@ int func_ov002_022b18a0(PcMenu *p, int kind) {
         if (kind == 1 && gSharedState.opponentFriend >= 0 && Link_GetKind())
             return 0;
         if (won && !puzzle) {
-            int v = func_02011780(level);
+            int v = Duel_GetBaseResultAmount(level);
             return kind == 1 && partner() == 4 ? v * rate(4) / 100 : v;
         }
         return 0;
     case 2:
-        if ((gSharedState.opponentFriend >= 0 && Link_GetKind()) || !data_ov002_022d0f2c.card)
+        if ((gSharedState.opponentFriend >= 0 && Link_GetKind()) || !gOv002_DuelScene.card)
             return 0;
-        return won && !puzzle ? (int)func_02011780(level) / 10 : 0;
+        return won && !puzzle ? (int)Duel_GetBaseResultAmount(level) / 10 : 0;
     case 3:
         return 0;
     case 4:
         return puzzle ? level * 150 : 0;
     case 6:
-        return data_ov002_022cf16c.winner == 3 ? (int)func_02011780(level) / 2 : 0;
+        return gOv002_Duel.winner == 3 ? (int)Duel_GetBaseResultAmount(level) / 2 : 0;
     case 10: {
         int total = 0;
         for (unsigned i = 0; i < p->bits; i++)
@@ -106,13 +106,13 @@ int func_ov002_022b18a0(PcMenu *p, int kind) {
     case 116: {
         int sum = 0;
         for (int i = 0; i < p->count; i++)
-            sum += func_ov002_022b03f4(p->icons[i] - 4);
+            sum += Ov002_IsNewDuelBonus(p->icons[i] - 4);
         return sum * 50;
     }
     case 117:
         return partner() == 1 ? p->f58 * rate(1) / 100 : p->f58;
     default:
-        return func_ov002_022b13ec(kind - 4);
+        return Ov002_CalculateDuelBonus(kind - 4);
     }
 }
 static char *clear_row(int i) {
@@ -141,8 +141,8 @@ static int draw_row(PcMenu *p, int index, int kind) {
     char label[256];
     char *text;
     if ((kind == 1 && partner() == 4) || (kind == 117 && partner() == 1)) {
-        int amount = kind == 1 ? (int)func_02011780(gSharedState.opponentLevel) : p->f58;
-        if ((unsigned)snprintf(label, sizeof label, data_ov002_022cc8e0, GameText_Get(kind + 0x838),
+        int amount = kind == 1 ? (int)Duel_GetBaseResultAmount(gSharedState.opponentLevel) : p->f58;
+        if ((unsigned)snprintf(label, sizeof label, gOv002_ResultRateFormat, GameText_Get(kind + 0x838),
                                amount, rate(partner())) >= sizeof label)
             abort();
         text = label;
@@ -151,7 +151,7 @@ static int draw_row(PcMenu *p, int index, int kind) {
     Text_DrawWithOutline(&gTextState, text, dst, 1, 2, 12);
     int colour = kind == 1 || kind == 2          ? 3
                  : kind == 3 || kind == 117      ? 4
-                 : func_ov002_022b03f4(kind - 4) ? 2
+                 : Ov002_IsNewDuelBonus(kind - 4) ? 2
                                                  : 0;
     int rows = 1;
     if (!Text_IsFinished(&gTextState) || gTextState.x >= 182 || kind == 1 || kind == 2) {
@@ -163,13 +163,13 @@ static int draw_row(PcMenu *p, int index, int kind) {
             Text_DrawWithOutline(&gTextState, gTextState.rest, dst, 1, 2, 12);
         rows++;
     }
-    int value = func_ov002_022b18a0(p, kind);
+    int value = Ov002_GetResultAmount(p, kind);
     if (kind == 1 || kind == 2 || kind == 117 || value > 0) {
         Text_SetLanguage(0);
         int x = 194;
         do {
             char digit[3];
-            memcpy(digit, data_ov002_022ca528, 3);
+            memcpy(digit, gOv002_ResultZeroDigits, 3);
             digit[1] += value % 10;
             Text_DrawWithOutline(&gTextState, digit, dst, x, 2, 12);
             value /= 10;
@@ -182,7 +182,7 @@ static int draw_row(PcMenu *p, int index, int kind) {
 }
 /* EUR 022b2048. total tracks the next reward stage, f50/f54 are
  * remaining units and delay, and f58 accumulates duel points. */
-void func_ov002_022b2048(PcMenu *p) {
+void Ov002_UpdateDuelResults(PcMenu *p) {
     if (p->total <= 117) {
         int online = wifi();
         u16 *level = online ? &gSave.wifiLevel : &gSave.level;
@@ -197,7 +197,7 @@ void func_ov002_022b2048(PcMenu *p) {
         if (p->f54) {
             p->f54--;
             busy = 1;
-        } else if (func_ov002_022a3918(&data_ov002_022d1400.state))
+        } else if (Ov002_IsDuelBannerActive(&gOv002_DuelBanner.state))
             busy = 1;
         else if (p->f50 && p->total == 1) {
             p->f50--;
@@ -208,7 +208,7 @@ void func_ov002_022b2048(PcMenu *p) {
                 (*level)++;
                 *exp = 0;
                 p->bits++;
-                func_ov002_022a57b8(&data_ov002_022d1400, 10, 0);
+                Ov002_StartDuelBannerMode(&gOv002_DuelBanner, 10, 0);
             }
             busy = 1;
         } else if (p->f50 && p->total == 2) {
@@ -218,11 +218,11 @@ void func_ov002_022b2048(PcMenu *p) {
             rank->points++;
             if (!(p->f50 % 8))
                 Sound_PlayEffect(64, -1, 0, 1);
-            if (data_ov002_022cc822[player * 4 + rank->level] <= rank->points && rank->level < 2) {
+            if (gOv002_SpiritLevelExpThresholds[player * 4 + rank->level] <= rank->points && rank->level < 2) {
                 rank->level++;
                 rank->points = 0;
-                func_ov002_022a57b8(&data_ov002_022d1400, 10, 0);
-                Card_Give(func_ov002_0229a04c(player - 1), 1);
+                Ov002_StartDuelBannerMode(&gOv002_DuelBanner, 10, 0);
+                Card_Give(Ov002_GetSpiritCardId(player - 1), 1);
             }
             busy = 1;
         } else if (p->f50 && p->total == 117) {
@@ -246,7 +246,7 @@ void func_ov002_022b2048(PcMenu *p) {
         else if (gSharedState.frame % 24 == 0) {
             for (; p->total < 117; p->total++) {
                 int kind = p->total + 1;
-                int value = func_ov002_022b18a0(p, kind);
+                int value = Ov002_GetResultAmount(p, kind);
                 if (p->total < 3 || kind == 117 || value) {
                     int rows = draw_row(p, p->count, kind);
                     if (kind == 1) {
@@ -275,8 +275,8 @@ void func_ov002_022b2048(PcMenu *p) {
                 }
             }
         }
-        if (data_ov002_022d0f2c.busy < 2)
-            data_ov002_022d0f2c.busy = 2;
+        if (gOv002_DuelScene.busy < 2)
+            gOv002_DuelScene.busy = 2;
         if (!busy)
             p->index = 2;
     } else {

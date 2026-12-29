@@ -4,22 +4,22 @@ typedef struct {
 } data_arg_t;
 
 extern int Card_GetType(int val);
-extern int func_ov002_0223f684(data_arg_t *a, void *b);
-extern int func_ov002_021ff400(data_arg_t *a, int b);
-extern int func_ov002_0223fa20(data_arg_t *a, int b);
+extern int Ov002_ChooseFieldTarget(data_arg_t *a, void *b);
+extern int Ov002_CanActivateSpecialSummonFromList(data_arg_t *a, int b);
+extern int Ov002_ChooseListTarget(data_arg_t *a, int b);
 
-int func_ov002_02244284(data_arg_t *a, void *b) {
+int Ov002_ChooseFieldOrSummonListTarget(data_arg_t *a, void *b) {
     if (Card_GetType(a->field_14) == 0x16) {
         return 1;
     }
     if (Card_GetType(a->field_14) == 0x17) {
-        return func_ov002_0223f684(a, b);
+        return Ov002_ChooseFieldTarget(a, b);
     }
-    if (func_ov002_021ff400(a, b != 0) == 0) {
+    if (Ov002_CanActivateSpecialSummonFromList(a, b != 0) == 0) {
         return 1;
     }
-    return func_ov002_0223fa20(a, b != 0);
+    return Ov002_ChooseListTarget(a, b != 0);
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_02244284, 0)
+GX_RECORDS(Ov002_ChooseFieldOrSummonListTarget, 0)

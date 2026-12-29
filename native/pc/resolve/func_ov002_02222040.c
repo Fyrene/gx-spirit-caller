@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02222040.c"
+#include "../../../src/overlay002/Ov002_ResolveApplyTurnPlayerEffect.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02222040)
+GX_TRIGGER(Ov002_ResolveApplyTurnPlayerEffect)

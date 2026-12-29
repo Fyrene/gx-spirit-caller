@@ -10,7 +10,7 @@ unsigned short resource_div(int n,int divisor) {
     if (divisor<=0 || n<0 || n/divisor>65535) abort();
     return (unsigned short)_u32_div_f(n,divisor);
 }
-int host_load_obj(BackgroundLoad *request) {
+int host_load_obj(GraphicsLoadRequest *request) {
     const u8 *file=request->file;
     size_t n=card_length(file);
     if (n<28 || memcmp(file+16,"PALT",4)) return 0;

@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateTribeInfectingVirus(void *card, void *context)
 {
-    return Ov002_CanActivateTribeInfectingVirus(card, context != 0);
+    return Ov002_CanActivateTribeInfectingVirus(card, context);
 }

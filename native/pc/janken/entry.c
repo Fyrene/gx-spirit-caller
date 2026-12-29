@@ -12,7 +12,7 @@ static SceneStep current_scene;
 void Scene_SetFunction(SceneStep step) {
     current_scene = step;
     gSharedState.step = gSharedState.part = 0;
-    memset(gSharedState.padb74, 0, sizeof gSharedState.padb74);
+    gSharedState.unkb74 = gSharedState.unkb78 = 0;
 }
 SceneStep pc_current_scene(void) { return current_scene; }
 void Memory_FreeGroups(void) {
@@ -26,7 +26,7 @@ typedef struct {
     u8 reserved;
     PcDuelDeck cards;
 } SavedDeck;
-_Static_assert(sizeof(SavedDeck) == 292 && offsetof(Save, deckNameLanguage) == 0xb00,
+_Static_assert(sizeof(SavedDeck) == 292 && offsetof(Save, namedDeck.language) == 0xb00,
                "EUR saved deck");
 _Static_assert(offsetof(SharedState, nameLanguages) - offsetof(SharedState, unkb84) == 72 &&
                offsetof(Save, looks) - offsetof(Save, name) == 39, "request data ranges");
@@ -41,9 +41,9 @@ int pc_read_duel_request(const unsigned char *bytes, size_t length) {
     memcpy((u8 *)&state + offsetof(SharedState, unkb84), p + 4, 72);
     memcpy((u8 *)&state + offsetof(SharedState, random), p + 76, 20);
     memcpy(&save, p + 96, 8);
-    memcpy(&save.chapter, p + 104, 8);
+    memcpy(&save.system.chapter, p + 104, 8);
     memcpy((u8 *)&save + offsetof(Save, name) - 1, p + 112, 44);
-    memcpy((u8 *)&save + offsetof(Save, deckNameLanguage), p + 156, sizeof(SavedDeck));
+    memcpy((u8 *)&save + offsetof(Save, namedDeck.language), p + 156, sizeof(SavedDeck));
     if (state.player || state.duelType || state.duelStep || state.controls[0] != CONTROL_PLAYER ||
         state.controls[1] != CONTROL_COMPUTER || state.firstPlayer != FIRST_PLAYER_WINNER ||
         state.unkbbc[0] || state.unkbbc[1] <= 0 || state.unkbbc[1] > 95 || state.unkbc4[0] ||
@@ -64,7 +64,7 @@ static int prepare_deck(PcDuelDeck *cards, int side) {
     char *name = gSharedState.deckNames[side];
     if (id == 0) {
         SavedDeck saved;
-        memcpy(&saved, (const u8 *)&gSave + offsetof(Save, deckNameLanguage), sizeof saved);
+        memcpy(&saved, (const u8 *)&gSave + offsetof(Save, namedDeck.language), sizeof saved);
         if (!memchr(saved.name, 0, sizeof saved.name))
             return 0;
         gSharedState.deckNameLanguages[side] = saved.language;
@@ -119,8 +119,8 @@ int Duel_RunScene(void) {
     if (!gSharedState.duelStep) {
         if (!puzzle && !prepare_local())
             return -1;
-        memset(gSharedState.padb90, 0, sizeof gSharedState.padb90);
-        memset(gSharedState.padbb8, 0, sizeof gSharedState.padbb8);
+        memset(&gSharedState.gameNumber, 0, sizeof gSharedState.gameNumber);
+        memset(&gSharedState.unkbb8, 0, sizeof gSharedState.unkbb8);
         gSharedState.duelResult = 0;
         ++gSharedState.duelStep;
     }

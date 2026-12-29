@@ -11,9 +11,9 @@ typedef struct {
 
 extern int Ov002_CountFreeMonsterZonesFor(obj_021ffb54_t *p, int idx);
 extern int Ov002_CanSpecialSummon(int a);
-extern int func_ov002_021ca3f0(int a, int b);
+extern int Ov002_IsSummonTypeAndAttributeAllowed(int a, int b);
 
-int func_ov002_021ffb54(obj_021ffb54_t *p) {
+int Ov002_CanActivateSummonSheepOrLambTokens(obj_021ffb54_t *p) {
     int need = 0;
     int id;
 
@@ -28,7 +28,7 @@ int func_ov002_021ffb54(obj_021ffb54_t *p) {
     }
 
     if (p->kind != 0x23) {
-        if ((data_ov002_022cf16c.players[p->player & 1].slots[11].flags >> 16) & 1) {
+        if ((gOv002_Duel.players[p->player & 1].slots[11].flags >> 16) & 1) {
             return 0;
         }
     }
@@ -39,13 +39,13 @@ int func_ov002_021ffb54(obj_021ffb54_t *p) {
     if (Ov002_CanSpecialSummon(p->player) == 0) {
         return 0;
     }
-    return func_ov002_021ca3f0(p->player, id) != 0;
+    return Ov002_IsSummonTypeAndAttributeAllowed(p->player, id) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_021ffb54(void *card, void *context)
+int check_Ov002_CanActivateSummonSheepOrLambTokens(void *card, void *context)
 {
     (void)context;
-    return func_ov002_021ffb54(card);
+    return Ov002_CanActivateSummonSheepOrLambTokens(card);
 }

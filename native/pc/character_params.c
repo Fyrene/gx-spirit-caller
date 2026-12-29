@@ -1,4 +1,4 @@
-/* data_020b5b80 (672 bytes, 4-aligned): CharParam table, 96 entries x 7
+/* gDuelistParams (672 bytes, 4-aligned): CharParam table, 96 entries x 7
  * signed bytes. Values transcribed from extract/eur/files/BSC/CharParam.inc
  * (mkEventChrPrm.pl, 12/2/2006) — the shipping arm9 blob is byte-identical
  * to this table. `{ -1 }` rows are the .inc's own sentinel; C's partial-
@@ -17,7 +17,7 @@ typedef struct {
     signed char field6;
 } CharParam;
 
-const CharParam data_020b5b80[96] = {
+const CharParam gDuelistParams[96] = {
     { -1, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 25, 10, 5, 0 },	// 1
     { 0, 0, 0, 30, 10, 3, 0 },	// 2
@@ -115,4 +115,4 @@ const CharParam data_020b5b80[96] = {
     { 3, 0, 0, 15, 15, 10, 5 },	// 94
     { 2, 0, 0, 0, 0, 0, 1 },	// 95
 };
-_Static_assert(sizeof(data_020b5b80)==672, "EUR character parameters");
+_Static_assert(sizeof(gDuelistParams)==672, "EUR character parameters");

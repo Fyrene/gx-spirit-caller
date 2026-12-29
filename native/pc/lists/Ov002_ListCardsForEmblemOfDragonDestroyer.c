@@ -4,9 +4,9 @@ extern int Card_HasSameName(int id, int other);
 extern int Ov002_CountActiveCardsOf(int player, int id, int except);
 extern int Ov002_CountActiveCards(int id);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf17c[];
-extern char data_ov002_022cf180[];
+extern char gOv002_Duel[];
+extern char gOv002_Duel_DeckCount[];
+extern char gOv002_Duel_GraveCount[];
 void Ov002_ListCardsForEmblemOfDragonDestroyer(int player, int id, int unused2) {
     (void)unused2;
     u32 i;
@@ -15,9 +15,9 @@ void Ov002_ListCardsForEmblemOfDragonDestroyer(int player, int id, int unused2) 
     if (id == 0x1629) match = 0x1377;
     off = (player & 1) * 0x868;
     i = 0;
-    if (*(u32 *)(data_ov002_022cf17c + off) > i) {
+    if (*(u32 *)(gOv002_Duel_DeckCount + off) > i) {
         struct Card *p;
-        char *base = data_ov002_022cf16c + off;
+        char *base = gOv002_Duel + off;
         p = (struct Card *)(base + 0x260);
         do {
             if (Card_HasSameName(p->id, match))
@@ -30,9 +30,9 @@ void Ov002_ListCardsForEmblemOfDragonDestroyer(int player, int id, int unused2) 
         if (!Ov002_CountActiveCardsOf(player, 0x158b, -1)) return;
     }
     i = 0;
-    if (*(u32 *)(data_ov002_022cf180 + off) > i) {
+    if (*(u32 *)(gOv002_Duel_GraveCount + off) > i) {
         struct Card *p;
-        char *base = data_ov002_022cf16c + off;
+        char *base = gOv002_Duel + off;
         p = (struct Card *)(base + 0x418);
         do {
             if (Card_HasSameName(p->id, match))

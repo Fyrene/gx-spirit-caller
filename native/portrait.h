@@ -42,7 +42,7 @@ void func_ov000_021adc50(char *name) {
     name_pending=1;
 }
 // Special IDs 76..93 use a separate ARM9 string table, not GAME text.
-struct { char *v[18]; } data_020b5ae8;
+struct { char *v[18]; } gSpiritDuelistNames;
 static int name_entry(int *a) {
     if (a[0]<-1 || a[0]>95 || (a[0]>=76 && a[0]<=93)) { fault=1; return 0; }
     return func_ov000_021b2104(a);

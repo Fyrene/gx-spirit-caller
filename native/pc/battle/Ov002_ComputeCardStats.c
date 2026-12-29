@@ -4,15 +4,15 @@ typedef struct { u32 id:13; u32 rest:19; } Entry;
 typedef int (*Ov002Callback)(int);
 typedef struct { unsigned id:13; unsigned rest:19; u16 target, position, face, effect; int value; unsigned flags; } Slot;
 typedef struct { int life; char pad[16]; u32 count; char pad2[24]; Slot cards[11]; char gap[780]; Entry grave[276]; } Player;
-#define PLAYER(x) (*(Player *)(data_ov002_022cf16c+((x)&1)*0x868))
+#define PLAYER(x) (*(Player *)(gOv002_Duel+((x)&1)*0x868))
 #define W(p) (*(int *)(p))
 #define U(p) (*(u32 *)(p))
 #define H(p) (*(u16 *)(p))
-extern char data_ov002_022cf16c[], data_ov002_022cf178[], data_ov002_022cf188[];
-extern char data_ov002_022cf1a4[], data_ov002_022cf1a6[], data_ov002_022cf1a8[], data_ov002_022cf1ac[];
+extern char gOv002_Duel[], gOv002_HandCounts[], gOv002_Duel_RemovedCounts[];
+extern char gOv002_Duel_SlotActive[], gOv002_SlotEffectChains[], gOv002_Duel_SlotCounter[], gOv002_Duel_SlotFlags[];
 extern char data_ov002_022d016c[];
 typedef struct { u16 code; u16 kind:4; u16 flag:4; u16 rest:8; u16 value, next; } Effect;
-extern Effect data_ov002_022d0650[];
+extern Effect gOv002_Duel_EffectNodes[];
 extern int Ov002_GetSlotCardId(int,int);
 extern int Ov002_GetSlotType(int player, int slot);
 extern int Ov002_GetSlotLevel(int player, int slot);
@@ -26,21 +26,21 @@ extern int Ov002_CountFaceUpMonstersOfType(int player, int attr);
 extern int Ov002_CountFaceUpMonstersOfAttribute(int player, int attr);
 extern int Ov002_CountMonstersInGrave(int);
 extern int Ov002_CountFaceUpCards(int);
-extern int func_ov002_021b3314(int,int);
+extern int Ov002_CountOccupiedAttachments(int,int);
 extern int Ov002_CountInGraveByType(int,int);
 extern int Ov002_CountMonstersIncludingBattle(int);
 extern int Ov002_CountFaceUpMonstersOfTypeExcept(int,int,int);
-extern int func_ov002_021bd274(int);
-extern int func_ov002_021b3618(int,int);
+extern int Ov002_CountFaceUpTraps(int);
+extern int Ov002_GetEquippedSlot(int,int);
 extern int Ov002_CountFaceUpMonstersWhere(int,int (*)(int));
-extern int func_ov002_021b9e00(int,int);
+extern int Ov002_GetSlotSpellCounterCount(int,int);
 extern int Ov002_CountSpellsAndTrapsWithFilters(int,int,int,int);
 extern int Ov002_CountFaceUpMonstersOfAttributeExcept(int,int,int);
 extern int Ov002_IsTrapMonster(int,int);
 extern int Ov002_CountInGraveWhere(int,Ov002Callback);
 extern int Ov002_CountMonsters(int);
-extern int func_ov002_021bd4ec(int,int);
-extern int func_ov002_021bc07c(u32);
+extern int Ov002_CountTrapsInGraveByIcon(int,int);
+extern int Ov002_CountTokensOnField(u32);
 extern int Ov002_CountInGrave(int,int);
 extern u32 Ov002_GetSlotAttributeMask(u32,u32);
 extern int Ov002_CountRemovedMonstersExceptValue80(u32);
@@ -49,11 +49,11 @@ extern int Ov002_GetSlotBaseAttack(int,int);
 extern int Ov002_CountSpellsAndTraps(int);
 extern int Ov002_IsCardActiveAt(int,int,int);
 extern u32 Ov002_GetStatChangesFromSlots0To9(Ov002CardStats *,int,int,int,int);
-extern int func_0202f4cc(int);
-extern int func_ov002_021c2f90(int,int);
-extern int func_0202f500(int);
+extern int Card_IsInCard6826Group(int);
+extern int Ov002_CountUnusedInGrave(int,int);
+extern int Card_IsPhantomBeast(int);
 extern u32 Ov002_GetFieldSpellStatChanges(Ov002CardStats *,int,int,int,int);
-extern int func_ov002_021b34f4(int,int,int,int);
+extern int Ov002_GetSlotLinkKind(int,int,int,int);
 extern int Ov002_GetSlotCounterBelowLimit(int,int);
 extern u32 Card_GetIcon(int);
 extern u32 Card_GetType(int);
@@ -63,7 +63,7 @@ extern int Ov002_CountOtherFaceUpMonstersWithSameId(int,int);
 extern int Card_GetAttack(int);
 extern int Card_GetDefence(int);
 extern int Ov002_CountActiveCards(int);
-extern int func_ov002_021b314c(int,int,int);
+extern int Ov002_CountEffectiveSlotLinksById(int,int,int);
 extern int Ov002_CountActiveCardsOf(int,int,int);
 extern int Card_IsAmazoness(int),Card_IsElementalHero(int),Card_IsGadget(int);
 void Ov002_ComputeCardStats(int self,int slot,Ov002CardStats *ctx) {
@@ -87,7 +87,7 @@ void Ov002_ComputeCardStats(int self,int slot,Ov002CardStats *ctx) {
  ctx->flags=1<<ctx->unk08;
  index=slot*20;
 #define off ((self&1)*0x868)
- flags=data_ov002_022cf1ac+off;presence=data_ov002_022cf1a4+off;
+ flags=gOv002_Duel_SlotFlags+off;presence=gOv002_Duel_SlotActive+off;
  active=H(presence+index)&~((U(flags+index)>>6)&1)&~(((U(flags+index)>>1)|(U(flags+index)>>2))&1);
  if(mode==0&&(ctx->id==0x18c7||ctx->id==0x19ef)&&active)ctx->flags|=0x78;
  Ov002_ComputeBaseCardStats(self,slot,ctx);
@@ -116,10 +116,10 @@ case 0x113d:
 attack+=Ov002_CountFaceUpMonstersOfType(0,7)*100;attack+=Ov002_CountFaceUpMonstersOfType(1,7)*100;
 break;
 case 0x1193:
-attack+=func_ov002_021b3314(self,slot)*500;
+attack+=Ov002_CountOccupiedAttachments(self,slot)*500;
 break;
 case 0x11aa:
-{int n=W(data_ov002_022cf178+off)*300;attack+=n;defense+=n;}
+{int n=W(gOv002_HandCounts+off)*300;attack+=n;defense+=n;}
 break;
 case 0x11d0:
 attack+=Ov002_CountFaceUpCardsOf(self,0xfb2)*500;
@@ -132,7 +132,7 @@ case 0x12a0:
 attack+=Ov002_CountFaceUpMonstersOfType(0,10)*200;attack+=Ov002_CountFaceUpMonstersOfType(1,10)*200;
 break;
 case 0x12bb:
-ctx->attack=(u16)U(data_ov002_022cf1a8+off+index);ctx->defense=(u16)(U(data_ov002_022cf1a8+off+index)>>16);
+ctx->attack=(u16)U(gOv002_Duel_SlotCounter+off+index);ctx->defense=(u16)(U(gOv002_Duel_SlotCounter+off+index)>>16);
 break;
 case 0x1377:
 {int other=1-self;attack+=Ov002_CountInGraveByType(other,1)*500;attack+=Ov002_CountFaceUpMonstersOfType(other,1)*500;}
@@ -141,16 +141,16 @@ case 0x15fc:
 for(j=0;j<2;j++){attack+=Ov002_CountInGraveByType(j,1)*500;attack+=Ov002_CountFaceUpMonstersOfType(j,1)*500;}
 break;
 case 0x1336:
-{int n=W(data_ov002_022cf178+off)*400;attack-=n;defense-=n;}
+{int n=W(gOv002_HandCounts+off)*400;attack-=n;defense-=n;}
 break;
 case 0x133d:
 if(Ov002_CountMonstersIncludingBattle(1-self)>0)attack-=1000;
 break;
 case 0x1387:
-{int n=W(data_ov002_022cf178+off)*1000;ctx->defense=n;ctx->attack=n;}
+{int n=W(gOv002_HandCounts+off)*1000;ctx->defense=n;ctx->attack=n;}
 break;
 case 0x1388:
-if((U(flags+index)>>4)&1){int n=W(data_ov002_022cf1a8+off+index);attack+=n;defense+=n;}else{ctx->attack=(u16)U(data_ov002_022cf1a8+off+index);ctx->defense=(u16)(U(data_ov002_022cf1a8+off+index)>>16);}
+if((U(flags+index)>>4)&1){int n=W(gOv002_Duel_SlotCounter+off+index);attack+=n;defense+=n;}else{ctx->attack=(u16)U(gOv002_Duel_SlotCounter+off+index);ctx->defense=(u16)(U(gOv002_Duel_SlotCounter+off+index)>>16);}
 break;
 case 0x13a9:
 if(Ov002_CountFaceUpMonstersOfTypeExcept(self,10,slot)==0){ctx->attack=1000;ctx->defense=1000;}
@@ -162,7 +162,7 @@ case 0x13e8:
 attack-=Ov002_CountMonstersIncludingBattle(1-self)*200;
 break;
 case 0x1437:
-if(func_ov002_021bd274(0)!=0||func_ov002_021bd274(1)!=0){ctx->attack=3000;ctx->defense=3000;}
+if(Ov002_CountFaceUpTraps(0)!=0||Ov002_CountFaceUpTraps(1)!=0){ctx->attack=3000;ctx->defense=3000;}
 break;
 case 0x1484:
 if(self==W(data_ov002_022d016c+0xcec)&&W(data_ov002_022d016c+0xcf8)==3)attack+=300;
@@ -174,10 +174,10 @@ case 0x14ec:
 attack+=Ov002_CountInGraveByType(self,17)*200;
 break;
 case 0x14fc:
-{int n=func_ov002_021b3618(self,slot);if(n!=0xffff){Ov002_ComputeCardStats((u8)n,(u8)((u16)n>>8),&copy);ctx->attack=copy.attack;locked=1;ctx->defense=copy.defense;}}
+{int n=Ov002_GetEquippedSlot(self,slot);if(n!=0xffff){Ov002_ComputeCardStats((u8)n,(u8)((u16)n>>8),&copy);ctx->attack=copy.attack;locked=1;ctx->defense=copy.defense;}}
 break;
 case 0x1570:
-if(U(data_ov002_022cf178+off)<=1)attack+=400;
+if(U(gOv002_HandCounts+off)<=1)attack+=400;
 break;
 case 0x157d:
 attack+=Ov002_CountFaceUpMonstersOfTypeExcept(self,1,slot)*500;
@@ -189,17 +189,17 @@ case 0x160f:
 attack+=Ov002_CountFaceUpMonstersWhere(self,Card_IsAmazoness)*400;
 break;
 case 0x1615:
-attack+=func_ov002_021b9e00(self,slot)*200;
+attack+=Ov002_GetSlotSpellCounterCount(self,slot)*200;
 break;
 case 0x1617:
-attack+=func_ov002_021b9e00(self,slot)*300;
+attack+=Ov002_GetSlotSpellCounterCount(self,slot)*300;
 break;
 case 0x1651:
 attack+=Ov002_CountMonstersIncludingBattle(1-self)*500;
 break;
 case 0x1654:
 case 0x1688:
-ctx->attack=W(data_ov002_022cf1a8+off+index);
+ctx->attack=W(gOv002_Duel_SlotCounter+off+index);
 break;
 case 0x16ac:
 attack+=Ov002_CountFaceUpMonstersOfTypeExcept(self,7,slot)*500;attack+=Ov002_CountFaceUpMonstersOfType(1-self,7)*500;
@@ -208,16 +208,16 @@ case 0x16c3:
 ctx->attack=Ov002_CountMonstersInGrave(self)*300;
 break;
 case 0x16ca:
-ctx->attack=W(data_ov002_022cf188+off)*400;ctx->defense=W(data_ov002_022cf188+off)*400;
+ctx->attack=W(gOv002_Duel_RemovedCounts+off)*400;ctx->defense=W(gOv002_Duel_RemovedCounts+off)*400;
 break;
 case 0x1742:
-{char *p=data_ov002_022cf16c+off;if(((Player *)p)->cards[10].id==0x175e){int n=W(p)-W(data_ov002_022cf16c+((1-self)&1)*0x868);if(n<0)n=0;attack+=n;defense+=n;}}
+{char *p=gOv002_Duel+off;if(((Player *)p)->cards[10].id==0x175e){int n=W(p)-W(gOv002_Duel+((1-self)&1)*0x868);if(n<0)n=0;attack+=n;defense+=n;}}
 break;
 case 0x1755:
 {ctx->attack=Ov002_CountFaceUpMonstersOfType(1-self,3)*1000+Ov002_CountFaceUpMonstersOfTypeExcept(self,3,slot)*1000;ctx->defense=ctx->attack;}
 break;
 case 0x1789:
-if(W(data_ov002_022cf178+off)==0&&Ov002_CountSpellsAndTrapsWithFilters(self,0,0,0)==0)attack+=1500;
+if(W(gOv002_HandCounts+off)==0&&Ov002_CountSpellsAndTrapsWithFilters(self,0,0,0)==0)attack+=1500;
 break;
 case 0x17e1:
 {attack+=Ov002_CountFaceUpMonstersOfAttribute(1-self,4)*1000+Ov002_CountFaceUpMonstersOfAttributeExcept(self,4,slot)*1000;}
@@ -228,23 +228,23 @@ case 0x1860:
 if(Ov002_CountFaceUpMonstersOfAttribute(self,4)!=0||Ov002_CountFaceUpMonstersOfAttribute(1-self,4)!=0)attack+=500;
 break;
 case 0x17eb:
-{int n=W(data_ov002_022cf178+off)*400;attack+=n;defense+=n;}
+{int n=W(gOv002_HandCounts+off)*400;attack+=n;defense+=n;}
 break;
 case 0x1809:
 if(Ov002_IsTrapMonster(self,slot)!=0&&Ov002_CountFaceUpCardsOf(self,0x1807)!=0&&Ov002_CountFaceUpCardsOf(self,0x180b)!=0&&Ov002_CountFaceUpCardsOf(self,0x180c)!=0)ctx->attack=3000;
 break;
 case 0x1817:
-attack+=func_ov002_021b9e00(self,slot)*500;
+attack+=Ov002_GetSlotSpellCounterCount(self,slot)*500;
 break;
 case 0x17c2:
 case 0x1894:
 attack+=Ov002_CountInGraveByType(self,1)*300;
 break;
 case 0x18c3:
-{int counts[2]={0,0};for(i=0;i<=4;i++){if(Ov002_GetSlotCardId(self,i)==0x18c3&&((Player *)(data_ov002_022cf16c+off))->cards[i].face!=0)counts[((Player *)(data_ov002_022cf16c+off))->cards[i].position]++;}if(counts[1]==0)attack+=counts[0]*1000;if(counts[0]==0)defense+=counts[1]*1000;}
+{int counts[2]={0,0};for(i=0;i<=4;i++){if(Ov002_GetSlotCardId(self,i)==0x18c3&&((Player *)(gOv002_Duel+off))->cards[i].face!=0)counts[((Player *)(gOv002_Duel+off))->cards[i].position]++;}if(counts[1]==0)attack+=counts[0]*1000;if(counts[0]==0)defense+=counts[1]*1000;}
 break;
 case 0x190f:
-if(W(data_ov002_022cf178+off)==0)attack+=1000;
+if(W(gOv002_HandCounts+off)==0)attack+=1000;
 break;
 case 0x1943:
 case 0x1a00:
@@ -254,16 +254,16 @@ case 0x194c:
 attack+=Ov002_CountMonsters(1-self)*200;attack-=(Ov002_CountMonsters(self)-1)*500;
 break;
 case 0x1983:
-attack+=func_ov002_021b9e00(self,slot)*500;
+attack+=Ov002_GetSlotSpellCounterCount(self,slot)*500;
 break;
 case 0x19a3:
-attack+=func_ov002_021bd4ec(self,4)*1000;
+attack+=Ov002_CountTrapsInGraveByIcon(self,4)*1000;
 break;
 case 0x19be:
 {int n=Ov002_CountFaceUpMonstersOfType(1-self,7);int m=Ov002_CountFaceUpMonstersOfTypeExcept(self,7,slot);attack=(m+n)*100;defense=attack;}
 break;
 case 0x19c4:
-{int n=func_ov002_021bc07c(1);int m=func_ov002_021bc07c(0);ctx->defense=(m+n)*500;ctx->attack=ctx->defense;}
+{int n=Ov002_CountTokensOnField(1);int m=Ov002_CountTokensOnField(0);ctx->defense=(m+n)*500;ctx->attack=ctx->defense;}
 break;
 case 0x19cc:
 attack+=Ov002_CountInGrave(self,0x1919)*300;
@@ -272,7 +272,7 @@ case 0x19d1:
 attack+=Ov002_CountInGrave(self,ctx->id)*500;
 break;
 case 0x19d3:
-if(W(data_ov002_022cf1a8+off+index)&1)attack+=1000;
+if(W(gOv002_Duel_SlotCounter+off+index)&1)attack+=1000;
 break;
 case 0x19d6:
 attack+=Ov002_CountInGrave(self,0x19cb)*500;
@@ -281,7 +281,7 @@ case 0x19ef:
 {otherPlayer=1-self;countMatches=0;for(i=0;i<=4;i++){if(PLAYER(otherPlayer).cards[i].id!=0&&PLAYER(otherPlayer).cards[i].face!=0){u32 mask=Ov002_GetSlotAttributeMask(otherPlayer,i);if(ctx->flags&mask)countMatches++;}}attack+=countMatches*300;}
 break;
 case 0x19f5:
-attack=W(data_ov002_022cf188+off)*300;defense=attack;
+attack=W(gOv002_Duel_RemovedCounts+off)*300;defense=attack;
 break;
 case 0x19f6:
 {int n=Ov002_CountRemovedMonstersExceptValue80(1);int m=Ov002_CountRemovedMonstersExceptValue80(0);ctx->defense=(m+n)*100;ctx->attack=ctx->defense;}
@@ -293,7 +293,7 @@ case 0x19f8:
 {int n=Ov002_CountRemovedMonstersExceptValue80(1);int m=Ov002_CountRemovedMonstersExceptValue80(0);ctx->defense=(m+n)*300;ctx->attack=ctx->defense;}
 break;
 case 0x1a05:
-{ctx->attack=0;for(i=0;i<=4;i++){if(i!=slot&&((Player *)(data_ov002_022cf16c+off))->cards[i].id!=0&&((Player *)(data_ov002_022cf16c+off))->cards[i].face!=0&&Card_IsDestinyHero(Ov002_GetSlotCardId(self,i))!=0)ctx->attack+=Ov002_GetSlotBaseAttack(self,i);}ctx->defense=ctx->attack;}
+{ctx->attack=0;for(i=0;i<=4;i++){if(i!=slot&&((Player *)(gOv002_Duel+off))->cards[i].id!=0&&((Player *)(gOv002_Duel+off))->cards[i].face!=0&&Card_IsDestinyHero(Ov002_GetSlotCardId(self,i))!=0)ctx->attack+=Ov002_GetSlotBaseAttack(self,i);}ctx->defense=ctx->attack;}
 break;
 case 0x1a6f:
 {int n=Ov002_CountSpellsAndTraps(0);int m=Ov002_CountSpellsAndTraps(1);attack=(n+m)*400;}
@@ -308,7 +308,7 @@ case 0x1b16:
 if(Ov002_CountFaceUpMonstersWhere(self,Card_IsGadget)!=0)attack=2000;
 break;
 case 0x1b4d:
-{int a=W(data_ov002_022cf16c+off);int b=W(data_ov002_022cf16c+((1-self)&1)*0x868);if(b>a)attack=b-a;}
+{int a=W(gOv002_Duel+off);int b=W(gOv002_Duel+((1-self)&1)*0x868);if(b>a)attack=b-a;}
 break;
 case 0x1b7e:
 attack=Ov002_CountFaceUpMonstersOfAttribute(self,6)*500;
@@ -317,12 +317,12 @@ break;
  switch(ctx->id){case 0x1782:if((ctx->mask24&1)<=0){for(i=5;i<=10;i++){if(Ov002_IsCardActiveAt(self,i,0x1843)!=0&&Ov002_SlotHasEffect(self,i,0x1843)!=0)ctx->attack=3000;}}break;case 0x19ed:locked=1;break;}
  for(i=0;i<2;i++) {
  for(j=0;j<10;j++){if(PLAYER(i).cards[j].id!=0){u32 f=PLAYER(i).cards[j].flags;int enabled=PLAYER(i).cards[j].face;enabled&=~((f>>6)&1);if(enabled&~(((f>>1)|(f>>2))&1)){u32 n=Ov002_GetStatChangesFromSlots0To9(ctx,i,j,self,slot);auraAttack+=(short)(u16)n;auraDefense+=(short)(u16)(n>>16);}}}}
- if(func_0202f4cc(ctx->id)!=0)auraAttack+=func_ov002_021c2f90(self,0x1aaa)*300;
- if(func_0202f500(ctx->id)!=0){auraAttack+=func_ov002_021c2f90(0,0x1b2a)*300;auraAttack+=func_ov002_021c2f90(1,0x1b2a)*300;}
+ if(Card_IsInCard6826Group(ctx->id)!=0)auraAttack+=Ov002_CountUnusedInGrave(self,0x1aaa)*300;
+ if(Card_IsPhantomBeast(ctx->id)!=0){auraAttack+=Ov002_CountUnusedInGrave(0,0x1b2a)*300;auraAttack+=Ov002_CountUnusedInGrave(1,0x1b2a)*300;}
  fieldDefense=0;fieldAttack=0;
- for(i=0;i<2;i++){if(PLAYER(i).cards[10].id!=0){u32 f=PLAYER(i).cards[10].flags;int enabled=PLAYER(i).cards[10].face;enabled&=~((f>>6)&1);if((enabled&~(((f>>1)|(f>>2))&1))&&(ctx->mask24&((self!=i)+1))<=0){u32 n=Ov002_GetFieldSpellStatChanges(ctx,i,10,self,slot);fieldAttack+=(short)(u16)n;fieldDefense+=(short)(u16)(n>>16);if(func_ov002_021b34f4(self,slot,i,10)==0){auraAttack+=fieldAttack;auraDefense+=fieldDefense;fieldDefense=0;fieldAttack=0;}}}}
- link=H(data_ov002_022cf1a6+off+index);
- while(link!=0){event=&data_ov002_022d0650[link];u16 code=event->code;kind=event->kind;value=event->value;int side=(unsigned char)code;pos=(unsigned char)(code>>8);link=event->next;
+ for(i=0;i<2;i++){if(PLAYER(i).cards[10].id!=0){u32 f=PLAYER(i).cards[10].flags;int enabled=PLAYER(i).cards[10].face;enabled&=~((f>>6)&1);if((enabled&~(((f>>1)|(f>>2))&1))&&(ctx->mask24&((self!=i)+1))<=0){u32 n=Ov002_GetFieldSpellStatChanges(ctx,i,10,self,slot);fieldAttack+=(short)(u16)n;fieldDefense+=(short)(u16)(n>>16);if(Ov002_GetSlotLinkKind(self,slot,i,10)==0){auraAttack+=fieldAttack;auraDefense+=fieldDefense;fieldDefense=0;fieldAttack=0;}}}}
+ link=H(gOv002_SlotEffectChains+off+index);
+ while(link!=0){event=&gOv002_Duel_EffectNodes[link];u16 code=event->code;kind=event->kind;value=event->value;int side=(unsigned char)code;pos=(unsigned char)(code>>8);link=event->next;
  switch(kind){case 1:case 2:case 3:case 4:
  switch(code){
 case 0x1482:
@@ -450,7 +450,7 @@ case 0x190e:
 ctx->attack=2000;attack=equipAttack=auraAttack=0;
 break;
 case 0x1aca:
-ctx->attack=value;attack=0;{Effect *next=&data_ov002_022d0650[event->next];ctx->defense=next->value;link=next->next;}
+ctx->attack=value;attack=0;{Effect *next=&gOv002_Duel_EffectNodes[event->next];ctx->defense=next->value;link=next->next;}
 break;
 case 0x10c6:
 if(!locked){ctx->defense=(ctx->defense+defense+equipDefense+auraDefense+1)>>1;defense=equipDefense=auraDefense=0;}
@@ -526,7 +526,7 @@ break;
  case 0x1243:if((ctx->mask28&2)<=0)auraAttack-=700;break;
  case 0x13f9:if((ctx->mask28&2)<=0){ctx->attack=0;attack=equipAttack=auraAttack=0;}break;
  case 0x175d:
- if(!locked&&(ctx->mask24&1)<=0){Effect *a=&data_ov002_022d0650[event->next];Effect *b=&data_ov002_022d0650[a->next];if(a->code==0x175d&&b->code==0x175d){ctx->attack=a->value;attack=equipAttack=auraAttack=0;ctx->defense=b->value;defense=equipDefense=auraDefense=0;}}break;
+ if(!locked&&(ctx->mask24&1)<=0){Effect *a=&gOv002_Duel_EffectNodes[event->next];Effect *b=&gOv002_Duel_EffectNodes[a->next];if(a->code==0x175d&&b->code==0x175d){ctx->attack=a->value;attack=equipAttack=auraAttack=0;ctx->defense=b->value;defense=equipDefense=auraDefense=0;}}break;
  case 0x180f:if((ctx->mask28&((self!=side)+1))<=0)auraAttack-=Ov002_GetSlotCounterBelowLimit(side,pos)*500;break;
  case 0x1843:if(self==side&&(ctx->mask24&((self!=side)+1))<=0){ctx->attack=3000;attack=0;}break;
  case 0x184b:if((ctx->mask28&((self!=side)+1))<=0)auraAttack+=500;break;
@@ -721,7 +721,7 @@ break;
  else{ctx->attack+=attack+equipAttack+auraAttack;ctx->defense+=defense+equipDefense+auraDefense;}
  if(Ov002_CountActiveCards(0x1951)!=0&&(ctx->kind==4||(ctx->flags&16)))ctx->attack=0;
  if(Ov002_IsCardActiveAt(self,slot,0x1955)!=0&&Ov002_CountMonstersIncludingBattle(1-self)==2)ctx->attack*=2;
- {int n=func_ov002_021b314c(self,slot,0x1381);for(i=0;i<n;i++)ctx->attack=(ctx->attack+1)>>1;}
+ {int n=Ov002_CountEffectiveSlotLinksById(self,slot,0x1381);for(i=0;i<n;i++)ctx->attack=(ctx->attack+1)>>1;}
  {int i,n=Ov002_CountActiveCardsOf(1-self,0x1905,-1);n+=Ov002_CountActiveCardsOf(self,0x1905,slot);for(i=0;i<n;i++){ctx->attack=(ctx->attack+1)>>1;ctx->defense=(ctx->defense+1)>>1;}}
  }
  if(ctx->attack<0)ctx->attack=0;

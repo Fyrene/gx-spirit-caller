@@ -11,12 +11,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern LegacyEvents data_ov002_022ce288;
-extern int data_ov002_022cd73c[];
-int func_ov002_02259420(int player, int area, unsigned index)
+extern LegacyEvents gOv002_Chain;
+extern int gOv002_DuelInfo[];
+int Ov002_GetSelectionActionMask(int player, int area, unsigned index)
 {
-    Ov002Duel *duel = &data_ov002_022cf16c;
-    ZoneContext context = {.local=data_ov002_022cd73c[1]};
+    Ov002Duel *duel = &gOv002_Duel;
+    ZoneContext context = {.local=gOv002_DuelInfo[1]};
     if (!duel->selectionActive)
         return 0;
     int kind = duel->selectionKind;
@@ -25,14 +25,14 @@ int func_ov002_02259420(int player, int area, unsigned index)
      * a missing hand entry or the other player's hand. */
     if (kind == 5 && !(area >= 12 && area <= 15) && !past_hand &&
         (area != 11 || duel->selectionPlayer == player)) {
-        int depth = data_ov002_022ce288.depth;
+        int depth = gOv002_Chain.depth;
         if (depth < 0 || depth > 16) {
             fputs("Invalid response chain depth\n", stderr);
             abort();
         }
         /* EUR 022ce588 + (depth - 1) * 24. Depth zero selects the
          * final primary record in the same contiguous array. */
-        context.previous = (ReactionCard *)&data_ov002_022ce288.entries[31 + depth];
+        context.previous = (ReactionCard *)&gOv002_Chain.entries[31 + depth];
     }
     if (duel->selectionFilter) {
         if ((kind == 7 || kind == 9) && !past_hand)

@@ -4,7 +4,7 @@
 typedef struct {
     int player, phase, index, count;
 } PcListState;
-extern PcListState data_ov002_022cdc78;
-void func_ov002_021afb64(int index);
-int *Ov002_GetChosenListCard(void);
-void func_ov002_021aff4c(int index,int value);
+extern PcListState gOv002_CardList;
+void Ov002_SetChosenListIndex(int index);
+Ov002CardWord *Ov002_GetChosenListCard(void);
+void Ov002_SetListSelectionOrder(int index,int value);

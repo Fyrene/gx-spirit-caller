@@ -13,19 +13,19 @@ typedef struct {
     int count;
 } Data;
 
-extern Data data_ov002_022ce288;
+extern Data gOv002_Chain;
 
-int func_ov002_0220dd34(void *a, int b)
+int Ov002_CanActivateWithDistinctChainIds(void *a, int b)
 {
     (void)a;
     int i, j;
     if (b == 0) {
         return 0;
     }
-    for (i = data_ov002_022ce288.count - 1; i >= 0; i--) {
-        u16 v = data_ov002_022ce288.e[i].id;
+    for (i = gOv002_Chain.count - 1; i >= 0; i--) {
+        u16 v = gOv002_Chain.e[i].id;
         for (j = i - 1; j >= 0; j--) {
-            if (v == data_ov002_022ce288.e[j].id) {
+            if (v == gOv002_Chain.e[j].id) {
                 return 0;
             }
         }
@@ -35,7 +35,7 @@ int func_ov002_0220dd34(void *a, int b)
 
 #include "checks.h"
 
-int check_func_ov002_0220dd34(void *card, void *context)
+int check_Ov002_CanActivateWithDistinctChainIds(void *card, void *context)
 {
-    return func_ov002_0220dd34(card, context != 0);
+    return Ov002_CanActivateWithDistinctChainIds(card, context != 0);
 }

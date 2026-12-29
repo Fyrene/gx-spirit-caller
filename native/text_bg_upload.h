@@ -35,7 +35,7 @@ static u8 *ext_slot(int s,unsigned slot) {
 
 /* GraphicsLoad_Run dispatches PALT independently of the following block.
  * A BGDT palette can be routed to OBJ and conversely. */
-static int upload_palette_block(const BackgroundLoad *b,const u8 *p,size_t block) {
+static int upload_palette_block(const GraphicsLoadRequest *b,const u8 *p,size_t block) {
     unsigned sub=b->layer/5,obj=b->layer%5==4;
     if (sub>1 || block<12) return 0;
     if (b->paletteOffset<0 || b->extendedSlot>=4) return 1;
@@ -59,7 +59,7 @@ static int upload_palette_block(const BackgroundLoad *b,const u8 *p,size_t block
     return 1;
 }
 
-static int upload_palette_only(const BackgroundLoad *b) {
+static int upload_palette_only(const GraphicsLoadRequest *b) {
     const u8 *p=b->file;
     size_t n=host_size(p);
     if (n<28 || half(p+12)!=16 || !half(p+14) || memcmp(p+16,"PALT",4)) return 0;
@@ -67,7 +67,7 @@ static int upload_palette_only(const BackgroundLoad *b) {
     return block<=n-16 && upload_palette_block(b,p+16,block);
 }
 
-static int upload_bg_block(const BackgroundLoad *b,const u8 *bg,size_t n,
+static int upload_bg_block(const GraphicsLoadRequest *b,const u8 *bg,size_t n,
                            u16 *output,size_t cells,int queued) {
     unsigned s=b->layer/5,l=b->layer%5;
     if (s>1 || l>3 || b->map < -1 || (b->map >= 0 && (b->map & 1)) || n<28) return 0;
@@ -104,7 +104,7 @@ static int upload_bg_block(const BackgroundLoad *b,const u8 *bg,size_t n,
     size_t tiles=((ctrl>>2)&15)*0x4000+(s?0:((word(io)>>24)&7)*65536);
     size_t map=((ctrl>>8)&31)*2048+(s?0:((word(io)>>27)&7)*65536);
     /* GraphicsLoad_LoadBackground replaces a VRAM destination with
-     * func_0201ddac(x,y) before CopyMap. Only the first piece of a split
+     * GraphicsLoad_GetMapBlockOffset(x,y) before CopyMap. Only the first piece of a split
      * rectangle keeps the supplied displacement. It tests the original
      * rectangle fields even for a full sheet (normally all four are 0). */
     size_t addressSpace=s?0x20000:0x80000;
@@ -161,7 +161,7 @@ static int upload_bg_block(const BackgroundLoad *b,const u8 *bg,size_t n,
     return 1;
 }
 
-int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
+int upload_text_map(const GraphicsLoadRequest *b,u16 *output,size_t cells) {
     const u8 *p=b->file;
     size_t n=host_size(p);
     if (!upload_palette_only(b)) return 0;
@@ -170,7 +170,7 @@ int upload_text_map(const BackgroundLoad *b,u16 *output,size_t cells) {
     return upload_bg_block(b,p+pos,word(p+pos+4),output,cells,0);
 }
 
-static inline int upload_text_bg(const BackgroundLoad *b) {
+static inline int upload_text_bg(const GraphicsLoadRequest *b) {
     return upload_text_map(b,NULL,0);
 }
 

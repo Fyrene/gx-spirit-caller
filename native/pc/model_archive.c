@@ -23,7 +23,7 @@ typedef struct {
     char *image;
     unsigned bytes;
 } Archive;
-static int func_0207dd20(Archive *self, const char *name, Header *file, size_t length) {
+static int Archive_MountImage(Archive *self, const char *name, Header *file, size_t length) {
     Block *fat = 0;
     Block *fnt = 0;
     Block *img = 0;
@@ -33,7 +33,7 @@ static int func_0207dd20(Archive *self, const char *name, Header *file, size_t l
     if (!file || ((uintptr_t)file & 3) || !self || !name || strcmp(name, "ARC") ||
         length < sizeof *file || length != file->size || file->offset != 16 || file->count != 3)
         return 0;
-    if (IsValidArchiveBinary((hdr_0207de6c_t *)file) == 0)
+    if (IsValidArchiveBinary((NarcHeader *)file) == 0)
         return 0;
     block = (Block *)((char *)file + file->offset);
     for (i = 0; i < file->count; i++) {
@@ -98,5 +98,5 @@ void *duel_arc_member(void *file, size_t size, const char *path, size_t *length)
     if (!length || !path || strncmp(path, "ARC:/", 5))
         return NULL;
     *length = 0;
-    return func_0207dd20(&a, "ARC", file, size) ? member(&a, path + 5, length) : NULL;
+    return Archive_MountImage(&a, "ARC", file, size) ? member(&a, path + 5, length) : NULL;
 }

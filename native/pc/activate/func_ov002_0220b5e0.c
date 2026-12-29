@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_0220b5e0.c"
+#include "../../../src/overlay002/Ov002_CanActivateEquipFromList.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220b5e0(void *card, void *context)
+int check_Ov002_CanActivateEquipFromList(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220b5e0(card);
+    return Ov002_CanActivateEquipFromList(card);
 }

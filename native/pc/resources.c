@@ -28,18 +28,18 @@ void *File_Load(const char *path, int alignment, int group) {
 void *duel_file_load(const char *path, int alignment, int group) {
     return File_Load(path, alignment, group);
 }
-void Task_Invoke(void *block) { Task_InvokeLocked(block); }
-void duel_free(void *block) { Task_InvokeLocked(block); }
+void Memory_Free(void *block) { Memory_FreeBlock(block); }
+void duel_free(void *block) { Memory_FreeBlock(block); }
 
-int GraphicsLoad_Init(BackgroundLoad *load) {
-    *load = (BackgroundLoad){.width = 32, .height = 32};
+int GraphicsLoad_Init(GraphicsLoadRequest *load) {
+    *load = (GraphicsLoadRequest){.width = 32, .height = 32};
     return 0;
 }
 
 /* The base of the EUR discovery flags is within the save's card data.
  * The next BSS labels are interior references, not independent arrays. */
-enum { PictureCount = 1460, MarkBase = 0xf6c - offsetof(Save, cardCounts) };
-_Static_assert(MarkBase + PictureCount <= sizeof(gSave.cardCounts), "picture marks");
+enum { PictureCount = 1460 };
+_Static_assert(PictureCount <= sizeof(gSave.cardMarks), "picture marks");
 extern int File_Read(void *, void *, int);
 void *Card_LoadSmallPicture(int id) {
     _Alignas(4) unsigned char file[0x48];
@@ -53,7 +53,7 @@ void *Card_LoadSmallPicture(int id) {
     FS_InitFile(file);
     if (!FS_OpenFile(file, "card/CARD_5bg26.bin") || !FS_SeekFile(file, offset, 0))
         abort();
-    void *picture = Task_PostLocked(size, 4, 0);
+    void *picture = Memory_AllocForGroup(size, 4, 0);
     if (File_Read(file, picture, size) != size || !FS_CloseFile(file))
         abort();
     Card_SetMark(id, 1, 1);
@@ -67,7 +67,7 @@ static u8 *card_mark(int id, int bit) {
     unsigned index = Card_GetIndex(id);
     if (index >= PictureCount)
         abort();
-    return &gSave.cardCounts[MarkBase + index];
+    return &gSave.cardMarks[index];
 }
 void Card_SetMark(int id, int bit, int enabled) {
     u8 *mark = card_mark(id, bit);
@@ -86,5 +86,5 @@ void Card_ClearNewMarks(void) {
     if (gCardTableLength != PictureCount)
         abort();
     for (int i=0;i<gCardTableLength;i++)
-        gSave.cardCounts[MarkBase+i] &= ~8u;
+        gSave.cardMarks[i] &= ~8u;
 }

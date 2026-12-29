@@ -2,4 +2,4 @@
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(Ov002_ResolveDarkScorpionGorgTheStrong)
+GX_RECORDS(Ov002_ResolveDarkScorpionGorgTheStrong, 0)

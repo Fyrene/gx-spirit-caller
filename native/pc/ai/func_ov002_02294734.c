@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02294734.c"
+#include "../../../src/overlay002/Ov002_AiShouldReplaceHand.c"
 
 #include "tests.h"
 
-int test_func_ov002_02294734(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiShouldReplaceHand(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02294734((void *)card);
+    return Ov002_AiShouldReplaceHand((void *)card);
 }

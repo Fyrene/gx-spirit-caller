@@ -1,13 +1,13 @@
 /* The EUR local turn table, including the terminal null entry. */
 #include "duel.h"
-extern int func_ov002_02265bd8(void);
-extern int func_ov002_02262994(void);
-extern int func_ov002_02267fd4(void);
-extern int func_ov002_02265d24(void);
-extern int func_ov002_022651c4(void);
-extern int func_ov002_02269534(void);
+extern int Ov002_StartTurn(void);
+extern int Ov002_RunDrawPhase(void);
+extern int Ov002_RunStandbyPhase(void);
+extern int Ov002_RunMainAndBattlePhases(void);
+extern int Ov002_RunEndPhase(void);
+extern int Ov002_FinishTurn(void);
 
-TurnAction data_ov002_022ca998[] = {
-    func_ov002_02265bd8, func_ov002_02262994, func_ov002_02267fd4,
-    func_ov002_02265d24, func_ov002_022651c4, func_ov002_02269534, 0
+TurnAction gOv002_TurnSteps[] = {
+    Ov002_StartTurn, Ov002_RunDrawPhase, Ov002_RunStandbyPhase,
+    Ov002_RunMainAndBattlePhases, Ov002_RunEndPhase, Ov002_FinishTurn, 0
 };

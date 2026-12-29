@@ -2,8 +2,8 @@
 #include "effect_walk.h"
 extern int Ov002_GetSlotCardId(int, int);
 extern int Ov002_DestroySlotByCardId(int, int, int, int);
-int func_ov002_022561e0(void) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+int Ov002_RecheckReaperDestruction(void) {
+    Ov002Duel *d = &gOv002_Duel;
     if ((d->flags & 1) && d->battleStep < 9)
         return 0;
     for (int i = 0; i < 2; ++i) {
@@ -14,7 +14,7 @@ int func_ov002_022561e0(void) {
             if (id == 0x1596 || id == 0x1598) {
                 u32 flags = slot->flags;
                 if (slot->active & ~((flags >> 6) & 1) & ~(((flags >> 1) | (flags >> 2)) & 1)) {
-                    if (func_ov002_021b42e4(player, j, func_ov002_02256150, 0)) {
+                    if (Ov002_FindSlotNodeWhere(player, j, Ov002_IsReaperTargetingNode, 0)) {
                         Ov002_DestroySlotByCardId(player, j, 0, 0);
                         return 1;
                     }

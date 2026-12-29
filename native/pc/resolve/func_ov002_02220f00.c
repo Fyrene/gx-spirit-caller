@@ -17,7 +17,7 @@ struct Self {
 
 extern void Ov002_AddPlayerEffect(int bit0, int f0, int c, int field9);
 
-int func_ov002_02220f00(struct Self *self) {
+int Ov002_ResolveApplyPlayerEffect(struct Self *self) {
     unsigned int v = 0;
     if (self->f0 == 0x14e2) {
         v = self->f4.field9;
@@ -28,4 +28,4 @@ int func_ov002_02220f00(struct Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02220f00)
+GX_TRIGGER(Ov002_ResolveApplyPlayerEffect)

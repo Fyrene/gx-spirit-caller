@@ -1,21 +1,22 @@
+#include "game/ov002_duel_bytes.h"
 #include "ov002_core.h"
 
-extern int data_ov002_022cf180[];
+extern int gOv002_Duel_GraveCount[];
 extern int Card_IsMonster(int x);
-extern int func_0202ef38(int a0);
+extern int Card_IsInSet1961(int a0);
 
-void func_ov002_022507c0(int player, int unused1, int unused2) {
+void Ov002_ListGraveSet1961Monsters(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     int b0 = player & 1;
     unsigned int idx = 0;
-    unsigned int cnt = *(unsigned int *)((char *)data_ov002_022cf180 + b0 * 0x868);
+    unsigned int cnt = *(unsigned int *)((char *)gOv002_Duel_GraveCount + b0 * 0x868);
     if (cnt > idx) {
-        struct Ov002Slot *row = (struct Ov002Slot *)((char *)data_ov002_022cf16c + b0 * 0x868 + 0x418);
-        char *base = (char *)data_ov002_022cf16c + b0 * 0x868;
+        Ov002CardWord *row = (Ov002CardWord *)((char *)gOv002_Duel + b0 * 0x868 + 0x418);
+        char *base = (char *)gOv002_Duel + b0 * 0x868;
         do {
             int id = row->id;
-            if (Card_IsMonster(id) != 0 && func_0202ef38(id) != 0) {
+            if (Card_IsMonster(id) != 0 && Card_IsInSet1961(id) != 0) {
                 Ov002_AddToCardList(player, 14, idx);
             }
             idx++;

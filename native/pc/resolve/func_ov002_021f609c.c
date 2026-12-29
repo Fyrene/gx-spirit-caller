@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f609c.c"
+#include "../../../src/overlay002/Ov002_StartAddPlayerEffectForCopy.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_021f609c)
+GX_TRIGGER(Ov002_StartAddPlayerEffectForCopy)

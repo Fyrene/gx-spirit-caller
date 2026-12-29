@@ -1,4 +1,4 @@
-/* func_ov002_02241bc4: switch-on-ldrh dispatch.
+/* Ov002_ChooseFieldTargetForOptionOne: switch-on-ldrh dispatch.
  *
  *     push  {r3, lr}
  *     ldrh  r2, [r0, #12]
@@ -16,15 +16,15 @@
  */
 struct FuncOv00202241bc4Self { char pad[12]; unsigned short f12; };
 
-extern int func_ov002_0223f684(struct FuncOv00202241bc4Self *self, void *arg);
+extern int Ov002_ChooseFieldTarget(struct FuncOv00202241bc4Self *self, void *arg);
 
-int func_ov002_02241bc4(struct FuncOv00202241bc4Self *self, void *arg) {
+int Ov002_ChooseFieldTargetForOptionOne(struct FuncOv00202241bc4Self *self, void *arg) {
     switch (self->f12) {
-    case 1: return func_ov002_0223f684(self, arg);
+    case 1: return Ov002_ChooseFieldTarget(self, arg);
     case 2: return 1;
     default: return 1;
     }
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_02241bc4, 0)
+GX_RECORDS(Ov002_ChooseFieldTargetForOptionOne, 0)

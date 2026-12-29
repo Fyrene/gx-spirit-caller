@@ -2,20 +2,20 @@
 #include "card.h"
 #include <stdlib.h>
 
-Schedule data_020b6ec4[8][96][2];
-_Static_assert(sizeof data_020b6ec4 == 0x7800, "EUR schedule");
+Schedule gDuelistSchedules[8][96][2];
+_Static_assert(sizeof gDuelistSchedules == 0x7800, "EUR schedule");
 _Static_assert(sizeof(StoryEvent) == 6 && sizeof(DuelistRecord) == 24, "EUR map records");
 
 int pc_load_schedule(void) {
-    return card_main_data(0x020b6ec4, data_020b6ec4, sizeof data_020b6ec4);
+    return card_main_data(0x020b6ec4, gDuelistSchedules, sizeof gDuelistSchedules);
 }
 
 extern int Duelist_GetPerson(int id);
 extern int Story_GetChapter(void);
 extern int Story_GetPart(void);
 
-int func_0201b690(int id) {
-    return Duelist_GetState(id)->location;
+int Duelist_GetMapPlace(int id) {
+    return Duelist_GetState(id)->area;
 }
 
 /* The only EUR special spot precedes sixteen unrelated pointers.

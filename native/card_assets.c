@@ -30,13 +30,13 @@ void CardData_Load(int language)
 void CardData_Free(void)
 {
     DuelCardTables *t = gCardData;
-    if (t->properties) { Task_InvokeLocked(t->properties); t->properties = 0; }
-    if (t->indices) { Task_InvokeLocked(t->indices); t->indices = 0; }
-    if (t->pictures) { Task_InvokeLocked(t->pictures); t->pictures = 0; }
-    if (t->extra) { Task_InvokeLocked(t->extra); t->extra = 0; }
-    if (t->name_offsets) { Task_InvokeLocked(t->name_offsets); t->name_offsets = 0; }
-    if (t->names) { Task_InvokeLocked(t->names); t->names = 0; }
-    if (t->sort) { Task_InvokeLocked(t->sort); t->sort = 0; }
-    if (t->dialog_offsets) { Task_InvokeLocked(t->dialog_offsets); t->dialog_offsets = 0; }
-    if (t->dialog) { Task_InvokeLocked(t->dialog); t->dialog = 0; }
+    if (t->properties) { Memory_FreeBlock(t->properties); t->properties = 0; }
+    if (t->indices) { Memory_FreeBlock(t->indices); t->indices = 0; }
+    if (t->pictures) { Memory_FreeBlock(t->pictures); t->pictures = 0; }
+    if (t->extra) { Memory_FreeBlock(t->extra); t->extra = 0; }
+    if (t->name_offsets) { Memory_FreeBlock(t->name_offsets); t->name_offsets = 0; }
+    if (t->names) { Memory_FreeBlock(t->names); t->names = 0; }
+    if (t->sort) { Memory_FreeBlock(t->sort); t->sort = 0; }
+    if (t->dialog_offsets) { Memory_FreeBlock(t->dialog_offsets); t->dialog_offsets = 0; }
+    if (t->dialog) { Memory_FreeBlock(t->dialog); t->dialog = 0; }
 }

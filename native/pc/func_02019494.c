@@ -5,7 +5,7 @@ typedef struct {
     char *v[18];
 } Table;
 
-static Table data_020b5ae8;
+static Table gSpiritDuelistNames;
 static void load_spirit_names(void) {
     enum { base = 0x020c5ab8 };
     static char names[0x020c5c80 - base];
@@ -17,16 +17,16 @@ static void load_spirit_names(void) {
         unsigned off = refs[i] - base;
         if (off >= sizeof names || !memchr(names + off, 0, sizeof names - off))
             abort();
-        data_020b5ae8.v[i] = names + off;
+        gSpiritDuelistNames.v[i] = names + off;
     }
 }
 extern int Duelist_IsSpirit(int id);
 extern char *GameText_Get(int id);
 
-char *func_02019494(int id, int alt) {
-    if (!data_020b5ae8.v[0])
+char *Duelist_GetNameVariant(int id, int alt) {
+    if (!gSpiritDuelistNames.v[0])
         load_spirit_names();
-    Table t = data_020b5ae8;
+    Table t = gSpiritDuelistNames;
     int base;
 
     if (Duelist_IsSpirit(id) != 0) {

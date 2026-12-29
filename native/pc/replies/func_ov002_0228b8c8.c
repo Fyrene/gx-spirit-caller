@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0228b8c8.c"
+#include "../../../src/overlay002/Ov002_AiHasOwnControlledMonsterTarget.c"
 
 #include "tests.h"
 
-int test_func_ov002_0228b8c8(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiHasOwnControlledMonsterTarget(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228b8c8((void *)card, (void *)other);
+    return Ov002_AiHasOwnControlledMonsterTarget((void *)card, (void *)other);
 }

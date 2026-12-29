@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_02234894.c"
+#include "../../../src/overlay002/Ov002_ResolveReviveUnlessPlayerFlagSet.c"
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02234894)
+GX_RECORDS(Ov002_ResolveReviveUnlessPlayerFlagSet, 0)

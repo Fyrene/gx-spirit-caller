@@ -1,4 +1,4 @@
-/* State writes of src/overlay002/func_ov002_02259774.c. */
+/* State writes of src/overlay002/Ov002_RecordSelectedAction.c. */
 #include "duel.h"
 
 void pc_select_card(Ov002Duel *duel, int player, int area, int index,

@@ -6,13 +6,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern void *data_ov002_022cc154[49];
-extern char data_ov002_022cc3d8[], data_ov002_022cc3f8[];
+extern void *gOv002_FieldFileNames[49];
+extern char gOv002_DefaultFieldPathFormat[], gOv002_FieldSpellPathFormat[];
 
-void func_ov002_022aab4c(char *self, int value) {
+void Ov002_LoadFieldSpellBackground(char *self, int value) {
     (void)self;
     u16 buf[24 * 32];
-    BackgroundLoad d;
+    GraphicsLoadRequest d;
     char name[32];
     u16 *pixels = G2S_GetBG0ScrPtr();
     GraphicsLoad_Init(&d);
@@ -20,9 +20,9 @@ void func_ov002_022aab4c(char *self, int value) {
     if (!value) {
         value = gSharedState.unkb84 % 49;
         len =
-            snprintf(name, sizeof name, data_ov002_022cc3d8, (const char *)data_ov002_022cc154[value]);
+            snprintf(name, sizeof name, gOv002_DefaultFieldPathFormat, (const char *)gOv002_FieldFileNames[value]);
     } else
-        len = snprintf(name, sizeof name, data_ov002_022cc3f8, value);
+        len = snprintf(name, sizeof name, gOv002_FieldSpellPathFormat, value);
     if ((unsigned)len >= sizeof name)
         abort();
     d.file = File_Load(name, 4, 0);
@@ -35,7 +35,7 @@ void func_ov002_022aab4c(char *self, int value) {
         fprintf(stderr, "Unsupported field map %s\n", name);
         abort();
     }
-    Task_Invoke(d.file);
+    Memory_Free(d.file);
     int page = -(int)pc_field_layout();
     int dx = page % 2 * 3, dy = page / 2 * 2;
     for (int row = 6; row < 20; ++row)
@@ -47,13 +47,13 @@ void func_ov002_022aab4c(char *self, int value) {
  * foreground shifts horizontally, reading three zero cells at the end. */
 #include <string.h>
 extern u8 host_io[8192];
-extern char data_ov002_022cc37c[], data_ov002_022cc39c[], data_ov002_022cc3bc[];
+extern char gOv002_FieldBg1PathFormat[], gOv002_FieldLayerBPathFormat[], gOv002_TimeBasePathFormat[];
 extern unsigned char data_ov002_022d016c[];
-void func_ov002_022aa7b8(void *board) {
+void Ov002_LoadDuelField(void *board) {
     unsigned page = pc_field_layout();
-    const char *field = data_ov002_022cc154[gSharedState.unkb84 % 49];
+    const char *field = gOv002_FieldFileNames[gSharedState.unkb84 % 49];
     char name[32];
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     u16 cells[32 * 24 + 3] = {0};
     for (int layer = 1; layer >= 0; --layer) {
         u16 ctrl;
@@ -61,7 +61,7 @@ void func_ov002_022aa7b8(void *board) {
         ctrl = (ctrl & 0x40) | 3 | (layer ? 0x1d80 : 0x1c80);
         memset(host_io + 0x1010 + layer * 4, 0, 4);
         memcpy(host_io + 0x1008 + layer * 2, &ctrl, 2);
-        if ((unsigned)snprintf(name, sizeof name, layer ? data_ov002_022cc37c : data_ov002_022cc39c,
+        if ((unsigned)snprintf(name, sizeof name, layer ? gOv002_FieldBg1PathFormat : gOv002_FieldLayerBPathFormat,
                                field) >= sizeof name)
             abort();
         GraphicsLoad_Init(&load);
@@ -75,7 +75,7 @@ void func_ov002_022aa7b8(void *board) {
             fprintf(stderr, "Invalid field layout %s\n", name);
             abort();
         }
-        Task_Invoke(load.file);
+        Memory_Free(load.file);
         u16 *target = layer ? G2S_GetBG1ScrPtr() : G2S_GetBG0ScrPtr();
         unsigned x = layer ? 0 : 3 * (page & 1);
         unsigned y = (page & 2) * 32;
@@ -85,9 +85,9 @@ void func_ov002_022aa7b8(void *board) {
     }
     int spell;
     memcpy(&spell, data_ov002_022d016c + 0xdc, sizeof spell);
-    func_ov002_022aab4c(board, spell);
+    Ov002_LoadFieldSpellBackground(board, spell);
     host_io[0x1001] |= 3;
-    if ((unsigned)snprintf(name, sizeof name, data_ov002_022cc3bc, (int)(page & 1)) >= sizeof name)
+    if ((unsigned)snprintf(name, sizeof name, gOv002_TimeBasePathFormat, (int)(page & 1)) >= sizeof name)
         abort();
     GraphicsLoad_Init(&load);
     load.file = File_Load(name, 4, 0);
@@ -95,5 +95,5 @@ void func_ov002_022aa7b8(void *board) {
     load.tileOffset = 0x8780;
     load.paletteOffset = 0x180;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 }

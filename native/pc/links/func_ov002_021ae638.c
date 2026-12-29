@@ -1,4 +1,4 @@
-/* func_ov002_021ae638: clone of 021ae60c with subkind constant #7.
+/* Ov002_AskForCardPosition: clone of 021ae60c with subkind constant #7.
  * C-20 unblock via .legacy.c routing.
  *
  *     mov   r2, r2, lsl #0x10
@@ -7,7 +7,7 @@
  *     mov   r1, r1, lsl #0x10
  *     mov   r2, r0
  *     orr   r3, r3, r1, lsr #0x10
- *     ldr   ip, .L_021ae660           ; func_ov002_0229ade0
+ *     ldr   ip, .L_021ae660           ; Ov002_StartScreenCommand
  *     mov   r0, #0x31
  *     mov   r1, #0x7
  *     bx    ip
@@ -15,7 +15,7 @@
 
 #include "commands/screen.h"
 
-void func_ov002_021ae638(int p, unsigned int b, unsigned int c) {
-    func_ov002_0229ade0(0x31, 7, p,
+void Ov002_AskForCardPosition(int p, unsigned int b, unsigned int c) {
+    Ov002_StartScreenCommand(0x31, 7, p,
                         ((unsigned int)(unsigned short)c << 16) | (unsigned int)(unsigned short)b);
 }

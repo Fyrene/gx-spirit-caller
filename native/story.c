@@ -155,8 +155,8 @@ static int next_message(void) {
                 if (script->chapter==1) return CREATION;
                 break;
             case 20: {
-                extern int func_020a991c(void);
-                if (!start_match(func_020a991c(),a)) return SCRIPT_ERROR;
+                extern int rand(void);
+                if (!start_match(rand(),a)) return SCRIPT_ERROR;
                 fought[scene.script]=1;
                 scene.dueling=1;
                 return DUEL;

@@ -7,7 +7,7 @@ int Ov011_UpdateMap(void) {
 
     gOv000_DefaultCamera.flags |= 0x40;
     Ov011_UpdateGoal();
-    if (data_ov011_021d4000.work.view == VIEW_AREA) {
+    if (gOv011_MapScene.work.view == VIEW_AREA) {
         Ov011_UpdateRadar();
         Ov011_DrawRadar();
     }
@@ -52,14 +52,14 @@ void Ov011_FreeMap(void) {
     RouteFinder *finder = map->pathFinder;
     Ov000_FreeSearch(&finder->search);
     if (finder->search.route)
-        Task_InvokeLocked(finder->search.route);
+        Memory_FreeBlock(finder->search.route);
     for (unsigned i = 0; i < finder->bucketCount; ++i)
-        Task_InvokeLocked(finder->buckets[i].nodes);
-    Task_InvokeLocked(finder->buckets);
-    Task_InvokeLocked(finder);
+        Memory_FreeBlock(finder->buckets[i].nodes);
+    Memory_FreeBlock(finder->buckets);
+    Memory_FreeBlock(finder);
     map->pathFinder = 0;
     if (map->highlightFile) {
-        Task_Invoke(map->highlightFile);
+        Memory_Free(map->highlightFile);
         map->highlightFile = 0;
     }
     if (map->placeLoaded[0])
@@ -69,12 +69,12 @@ void Ov011_FreeMap(void) {
     pc_release_story_script();
     Ov000_FreeBlockList();
     Ov011_FreeHitMap();
-    Ov000_FreePath(data_ov011_021d4000.work.path);
-    SpriteSet_Free(data_ov011_021d4000.work.personAnimations, gOv011_PersonSprites,
+    Ov000_FreePath(gOv011_MapScene.work.path);
+    SpriteSet_Free(gOv011_MapScene.work.personAnimations, gOv011_PersonSprites,
         gOv011_PersonLoaded);
-    SpriteSet_Free(data_ov011_021d4000.work.buttonAnimations, gOv011_ButtonSprites,
+    SpriteSet_Free(gOv011_MapScene.work.buttonAnimations, gOv011_ButtonSprites,
         gOv011_ButtonLoaded);
-    SpriteSet_Free(data_ov011_021d4000.work.weekdayAnimations, gOv011_WeekdaySprites,
+    SpriteSet_Free(gOv011_MapScene.work.weekdayAnimations, gOv011_WeekdaySprites,
         gOv011_WeekdayLoaded);
     Ov000_FreeWindow();
     Ov011_FreeWalkGrid();
@@ -94,7 +94,7 @@ void Ov011_GoToRoom(void) {
 int Ov011_FinishMap(void) {
     MapWork *map = &gOv011_Map;
 
-    switch (data_ov011_021d4000.work.view) {
+    switch (gOv011_MapScene.work.view) {
     case VIEW_ISLAND:
         Duelist_SetPosition(0, NO_POSITION, NO_POSITION);
         break;
@@ -153,7 +153,7 @@ int Ov011_RunMapScene(void) {
 int Ov011_RunScriptScene(void) {
     SceneStep step;
 
-    data_ov011_021d4000.work.scriptScene = 1;
+    gOv011_MapScene.work.scriptScene = 1;
     step = gOv011_MapSteps[gSharedState.step];
     if (step != 0) {
         if (step() != 0) {

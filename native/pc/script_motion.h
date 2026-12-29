@@ -13,5 +13,5 @@ typedef struct {
     unsigned char active : 1, rest : 7;
 } PcMotionState;
 void pc_end_motion(PcMotionState *);
-int func_02022644(PcScriptState *, PcMotionState *, PcMotionVector *);
-int func_0202290c(PcScriptState *, PcMotionState *, PcMotionVector *);
+int Script_RunMotionCommand(PcScriptState *, PcMotionState *, PcMotionVector *);
+int Script_UpdateMotion(PcScriptState *, PcMotionState *, PcMotionVector *);

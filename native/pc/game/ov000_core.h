@@ -32,9 +32,7 @@ extern void Ov000_StopEffect(int screen);       /* neither brightness nor blendi
 extern void Ov000_UpdateScreens(void);
 
 /* The camera of a 3D view. The functions work on the one that was chosen last. */
-typedef struct {
-    s32 x, y, z;
-} Vec3;                             /* 12 fraction bits */
+#include <nitro/vec.h>
 typedef struct {
     Vec3 position, target, up;
     char pad24[0x30];
@@ -112,7 +110,7 @@ extern void Ov000_FinishPath(CurvePath *path, int mode);    /* finds the tangent
 extern void Ov000_GetPathPoint(Vec3 *point, const CurvePath *path, int time);
 extern int Ov000_GetPathLength(CurvePath *path, short start, short end, short step);
 extern void Ov000_FreePath(CurvePath *path);
-extern void func_ov000_021aaec4(void *owner);   /* frees the path at 0x50 of it */
+extern void Ov000_ResetOwnerAndFreePath(void *owner);   /* frees the path at 0x50 of it */
 
 /* A button on the touch screen, a rectangle or, with height 0, a circle. */
 enum { BUTTON_IDLE, BUTTON_PRESSED };       /* state */
@@ -162,7 +160,7 @@ extern char *Ov000_CopyLine(char *text, int line, char *dest);      /* copies on
 extern void Ov000_ShowFinger(u32 shown);        /* an icon that asks to touch something */
 extern void Ov000_SetMenuPlanes(u32 planes);
 extern void Ov000_SetMenuTiles(int tiles);          /* where the letters go */
-extern void func_ov000_021af3d0(u32 value);
+extern void Ov000_SetWindowFlag13(u32 value);
 extern void Ov000_ClearBackground(void);
 
 /* Opens a menu with 2 + size choices, in one text with line breaks. */
@@ -247,8 +245,8 @@ extern void Ov000_SendGraphics(void);           /* in the vertical blank */
 extern void Ov000_SendPortraits(void);          /* the same */
 
 /* Of main: what the story does next */
-extern int func_0201be98(void);                 /* not 0: the story goes on here */
-extern int func_0201bf4c(void);                 /* the same; the difference is not known */
+extern int Story_GetEventState(void);                 /* not 0: the story goes on here */
+extern int StoryEvent_HasPendingEvent(void);                 /* the same; the difference is not known */
 extern char *Story_PrepareScript(void);               /* prepares its script */
 /* What a script talks about, at 0x810 of the work of the game system */
 typedef struct {
@@ -273,7 +271,7 @@ extern ScriptWork *SysWork_GetStoryEvent(void);
 extern u32 StoryEvent_GetTrigger(ScriptWork *work);     /* its trigger */
 extern void SysWork_SetNextScene(int scene);           /* sets nextScene */
 extern int SysWork_GetNextScene(void);                 /* not 0: another scene follows, like a duel */
-extern void func_0201b7fc(void);
+extern void StoryEvent_ClearNextSceneAndPlace(void);
 extern void StoryEvent_SetTrigger(int value);
 extern int SysWork_GetPartOfDay(void);                 /* the part of the day: 0 to 2 */
 extern void Text_LoadFonts(int fonts);           /* loads fonts, one bit for each */

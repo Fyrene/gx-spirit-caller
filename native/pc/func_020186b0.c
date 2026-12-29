@@ -1,4 +1,4 @@
-/* func_020186b0: the last of the 45 steps that func_020186c8 calls, and an empty one. The original
+/* Story_HandleChapter45: the last of the 45 steps that Story_DispatchChapter calls, and an empty one. The original
  * still makes the test that the other steps start with, without using the result. */
 typedef struct {
     char pad0[0x8d8];
@@ -8,7 +8,7 @@ typedef struct {
 
 extern SystemWork *GetSystemWork(void);
 
-void func_020186b0(int *unused) {
+void Story_HandleChapter45(int *unused) {
     (void)unused;
     if (GetSystemWork()->unk8d8 == 0) return;
 }

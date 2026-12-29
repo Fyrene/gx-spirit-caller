@@ -11,7 +11,7 @@ extern unsigned live_hits(void);
 extern int puts(const char *);
 #define GRID_CHECK(x) do { if (!(x)) {puts(#x); return __LINE__;} } while (0)
 int grid_probe(void) {
-    MapWork *m=&data_ov011_021d4000.work;
+    MapWork *m=&gOv011_MapScene.work;
     m->allocator.heap=13;
     GRID_CHECK(create_finder(m,&m->allocator));
     RouteFinder *f=m->pathFinder;

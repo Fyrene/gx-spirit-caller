@@ -25,7 +25,7 @@ static int texel(const u8 *tile, int x, int y, int bpp) {
 
 /* EUR GraphicsLoad_LoadSprites. All lengths belong to the serialized
  * record. The data pointer and the destination are native addresses. */
-static int load_sprites(BackgroundLoad *b, const u8 *p, size_t size, PcSpriteView *view) {
+static int load_sprites(GraphicsLoadRequest *b, const u8 *p, size_t size, PcSpriteView *view) {
     if (size < 32)
         return 0;
     size_t metadata = word(p + 12), bytes = word(p + 28);
@@ -35,7 +35,7 @@ static int load_sprites(BackgroundLoad *b, const u8 *p, size_t size, PcSpriteVie
     if (metadata) {
         if (!p[10] || metadata / p[10] > 65535)
             return 0;
-        b->unk12 = (u16)(metadata / p[10]);
+        b->spriteCount = (u16)(metadata / p[10]);
         if (view)
             *view = (PcSpriteView){p + 32, metadata / p[10], p[8] & 3, p[9] & 15, half(p + 24) & 127};
     }
@@ -53,7 +53,7 @@ static int load_sprites(BackgroundLoad *b, const u8 *p, size_t size, PcSpriteVie
 
 /* Iterate the actual block count. Compact card thumbnails omit PALT
  * and retain the full file length in the header. */
-static int load_blocks(BackgroundLoad *b, PcSpriteView *view, int queued) {
+static int load_blocks(GraphicsLoadRequest *b, PcSpriteView *view, int queued) {
     const u8 *file = b->file;
     size_t n = card_length(file);
     if (view)
@@ -91,10 +91,10 @@ static int load_blocks(BackgroundLoad *b, PcSpriteView *view, int queued) {
     }
     return 1;
 }
-int pc_graphics_load(BackgroundLoad *b, PcSpriteView *view) {
+int pc_graphics_load(GraphicsLoadRequest *b, PcSpriteView *view) {
     return load_blocks(b, view, 0);
 }
-static int run_load(BackgroundLoad *load, int queued) {
+static int run_load(GraphicsLoadRequest *load, int queued) {
     if (!load_blocks(load, NULL, queued)) {
         fprintf(stderr, "Unsupported graphics request layer=%u tile=%d palette=%d bytes=%zu\n",
                 load->layer, load->tileOffset, load->paletteOffset, card_length(load->file));
@@ -103,12 +103,12 @@ static int run_load(BackgroundLoad *load, int queued) {
     return 0;
 }
 
-int GraphicsLoad_Run(BackgroundLoad *load) {
+int GraphicsLoad_Run(GraphicsLoadRequest *load) {
     return run_load(load, 0);
 }
 
 void pc_upload_request(PcRequestTarget *target, void *file) {
-    BackgroundLoad b;
+    GraphicsLoadRequest b;
     GraphicsLoad_Init(&b);
     b.file = file;
     b.tileOffset = target->a;
@@ -119,5 +119,5 @@ void pc_upload_request(PcRequestTarget *target, void *file) {
     b.x = target->x;
     b.y = target->y;
     run_load(&b, 1);
-    target->pad12 = b.unk12;
+    target->pad12 = b.spriteCount;
 }

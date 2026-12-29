@@ -4,15 +4,15 @@ extern unsigned int Card_GetType(int id);
 extern int Card_GetAttackOrUnknown(int unused0);
 extern int Ov002_SlotHasEffectValue(int arg0, int arg1, int arg2, int arg3);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_022512a4(int a, int b, int unused2) {
+void Ov002_ListCardsForSameTypeSearchUpTo1500Atk(int a, int b, int unused2) {
     (void)unused2;
     int player = a & 1;
     u32 i = 0;
     int id;
     Ov002CardWord *p;
     Ov002Player *base;
-    if (i < data_ov002_022cf16c.players[player].deckCount) {
-        base = &data_ov002_022cf16c.players[(u32)player];
+    if (i < gOv002_Duel.players[player].deckCount) {
+        base = &gOv002_Duel.players[(u32)player];
         p = base->deck;
         do {
             id = p->id;

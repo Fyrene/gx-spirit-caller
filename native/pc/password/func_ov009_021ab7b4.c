@@ -3,7 +3,7 @@
 /* The EUR resource loader resolves the picture script. */
 
 /* Shows the card with its text on the upper screen, or goes back to the digits. */
-int func_ov009_021ab7b4(Display *display, int shown) {
+int Ov009_SetDisplayCardShown(Display *display, int shown) {
     Script *script;
 
     display->cardShown = shown;

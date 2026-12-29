@@ -1,12 +1,12 @@
 #pragma once
 #include "script_player.h"
 typedef struct { PcScriptSlot *script; int texture, palette; } PcCardFocus;
-extern PcCardFocus data_ov002_022d1b64;
-void func_ov002_022b52c4(PcCardFocus *);
-void func_ov002_022b52e4(PcCardFocus *,int);
-void func_ov002_022b53c4(PcCardFocus *);
+extern PcCardFocus gOv002_CardTextView;
+void Ov002_InitCardTextView(PcCardFocus *);
+void Ov002_ShowCardTextForId(PcCardFocus *,int);
+void Ov002_UpdateCardText(PcCardFocus *);
 void pc_prepare_focus_layers(void);
-void func_ov002_022b5180(PcCardFocus *, int);
-void func_ov002_0229a414(int);
+void Ov002_SetCardTextVisible(PcCardFocus *, int);
+void Ov002_SetCardTextView(int);
 int pc_focus_kind(void);
-void func_ov002_022b540c(void *focus);
+void Ov002_DrawCardText(void *focus);

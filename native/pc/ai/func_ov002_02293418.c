@@ -1,31 +1,32 @@
+#include "game/ov002_effect.h"
 #include "../card_list.h"
 #include "../../../src/overlay002/ov002_core.h"
 
-extern int func_ov002_022806a4(int a, int b, int c);
-extern int func_ov002_0227ee34(int a, int b);
+extern int Ov002_AiChooseOneListCard(int a, int b, int c);
+extern int Ov002_AiShouldAvoidListCard(int a, int b);
 extern int Card_GetAttack(int id);
 extern int Card_GetDefence(int id);
 extern int Card_GetFrame(int id);
 extern int Card_GetFlipKind(int id);
-extern void func_ov002_02280a1c(int side, int *out1, int *out0, int flag);
+extern void Ov002_AiGetHighestAttackAndDefense(int side, int *out1, int *out0, int flag);
 
-int func_ov002_02293418(struct Ov002Self *self)
+int Ov002_AiChooseWorthwhileRevival(Ov002Effect *self)
 {
     int id;
     int val;
     int out1, out0;
     int m;
 
-    if (func_ov002_022806a4(self->b0, self->f0, 0) < 0)
+    if (Ov002_AiChooseOneListCard(self->player, self->id, 0) < 0)
         goto fail;
 
-    if (func_ov002_0227ee34(self->f0, data_ov002_022cdc78.index) != 0)
+    if (Ov002_AiShouldAvoidListCard(self->id, gOv002_CardList.index) != 0)
         goto fail;
 
-    id = ((struct Ov002Slot *)Ov002_GetChosenListCard())->id;
+    id = ((Ov002CardWord *)Ov002_GetChosenListCard())->id;
 
     {
-        int f0 = self->f0;
+        int f0 = self->id;
 
         if (f0 > 0x1536)
             goto gt1536;
@@ -65,7 +66,7 @@ e4:
     val = Card_GetAttack(id);
 
 f0:
-    func_ov002_02280a1c(1 - self->b0, &out1, &out0, 0);
+    Ov002_AiGetHighestAttackAndDefense(1 - self->player, &out1, &out0, 0);
 
     if (val > 0x6a4) {
         {
@@ -93,8 +94,8 @@ fail:
 
 #include "tests.h"
 
-int test_func_ov002_02293418(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiChooseWorthwhileRevival(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02293418((void *)card);
+    return Ov002_AiChooseWorthwhileRevival((void *)card);
 }

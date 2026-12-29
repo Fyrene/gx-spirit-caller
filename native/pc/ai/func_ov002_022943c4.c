@@ -1,6 +1,6 @@
 #include "predicates.h"
 
-/* func_ov002_022943c4: helper(self, bit0, -1, 0); bool tail.
+/* Ov002_AiHasOwnEquipTarget: helper(self, bit0, -1, 0); bool tail.
  *
  * Variant V7, size 0x2c. Bool-from-helper
  * recipe + arg variant.
@@ -18,18 +18,18 @@ struct F022943c4_Self {
     struct F022943c4_F2 f2;
 };
 
-extern int func_ov002_02280df4(struct F022943c4_Self *self, unsigned int bit0, int mask, unsigned int zero);
+extern int Ov002_AiPickEquipTarget(struct F022943c4_Self *self, unsigned int bit0, int mask, unsigned int zero);
 
-int func_ov002_022943c4(void *source, int unused1) {
+int Ov002_AiHasOwnEquipTarget(void *source, int unused1) {
     struct F022943c4_Self *self = source;
     (void)unused1;
-    return func_ov002_02280df4(self, self->f2.bit0, ~0, 0) >= 0;
+    return Ov002_AiPickEquipTarget(self, self->f2.bit0, ~0, 0) >= 0;
 }
 
 #include "tests.h"
 
-int test_func_ov002_022943c4(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiHasOwnEquipTarget(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_022943c4((void *)card, 0);
+    return Ov002_AiHasOwnEquipTarget((void *)card, 0);
 }

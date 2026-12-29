@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_02238684.c"
+#include "../../../src/overlay002/Ov002_ResolveRecoverLocatedGraveCopy.c"
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02238684)
+GX_TRIGGER(Ov002_ResolveRecoverLocatedGraveCopy)

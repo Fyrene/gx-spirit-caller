@@ -1,6 +1,6 @@
 #include "menu.h"
-extern int func_ov002_021afc54(int v);
-int func_ov002_022abff4(PcMenu *self, int idx) {
+extern int Ov002_GetListCardArea(int v);
+int Ov002_GetDisplayedListCardArea(PcMenu *self, int idx) {
     int n = -self->mode;
     switch (n) {
     case 0x4b:
@@ -8,5 +8,5 @@ int func_ov002_022abff4(PcMenu *self, int idx) {
     case 0x4d:
         return 0;
     }
-    return func_ov002_021afc54(self->entries[idx]);
+    return Ov002_GetListCardArea(self->entries[idx]);
 }

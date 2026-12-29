@@ -4,10 +4,10 @@ struct Self { u16 id; u16 side:1, pad:11, mode:2, rest:2; char gap[16]; unsigned
 struct Node;
 struct node;
 
-extern struct { char pad[0x5a8]; int state; } data_ov002_022ce288;
+extern struct { char pad[0x5a8]; int state; } gOv002_Chain;
 extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern int Ov002_RemoveSlotAndKeepEffects(void *self, int side, int slot, int mask);
 extern int Card_IsToken(int unused0);
 extern int Ov002_GetSlotController(int side, int slot, int mode);
@@ -26,8 +26,8 @@ int Ov002_ResolveDimensionhole(struct Self *self) {
    raw=Ov002_GetTargetSlot((struct node *)self,0);
    lo=(u8)raw;
    hi=(u8)((u16)raw >> 8);
-   if (func_ov002_0225764c(self,lo,hi)) {
-    Ov002Slot *rows = data_ov002_022cf16c.players[lo&1].slots;
+   if (Ov002_EffectStillFitsSlot(self,lo,hi)) {
+    Ov002Slot *rows = gOv002_Duel.players[lo&1].slots;
     int level=rows[hi].card.index*2+rows[hi].card.player;
     if (!Ov002_RemoveSlotAndKeepEffects(self,lo,hi,0x40)) return 0;
     if (!Card_IsToken(rows[hi].card.id)) {
@@ -44,10 +44,10 @@ int Ov002_ResolveDimensionhole(struct Self *self) {
  hi=(u8)((u16)raw>>8);
  {
   u16 index=raw>>16;
-  switch(data_ov002_022ce288.state) {
+  switch(gOv002_Chain.state) {
   case 0x80:
    if (hi==15) {
-    u16 value=data_ov002_022cf16c.players[lo&1].removedValues[index];
+    u16 value=gOv002_Duel.players[lo&1].removedValues[index];
     if ((u8)value==0x40) {
      u8 flags=value>>8;
      u8 high=(flags&0xf0)>>4;
@@ -61,12 +61,12 @@ int Ov002_ResolveDimensionhole(struct Self *self) {
    }
    return 0;
   case 0x7f:
-   if (!Card_IsMonster(data_ov002_022cf16c.records[number].id)) {
+   if (!Card_IsMonster(gOv002_Duel.records[number].id)) {
     Ov002_DestroySlotByCardId(lo,hi,0,0);
     return 0;
    }
    if(lo!=side) {
-    Ov002_QueueSetSlotFlag(lo,hi,0, !(data_ov002_022cf16c.players[lo&1].slots[hi].flags&1));
+    Ov002_QueueSetSlotFlag(lo,hi,0, !(gOv002_Duel.players[lo&1].slots[hi].flags&1));
    }
    Ov002_QueueSetSlotFlag(lo,hi,0x15,0);
    return 0;

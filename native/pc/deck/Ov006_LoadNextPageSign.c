@@ -4,7 +4,7 @@ extern const char gOv006_PathPageSign[];        /* /Duel2D/page_LR */
 
 int Ov006_LoadNextPageSign(PackInfo *info) {
     (void)info;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file = File_Load(gOv006_PathPageSign, 4, 0);
 
     GraphicsLoad_Init(&load);
@@ -14,6 +14,6 @@ int Ov006_LoadNextPageSign(PackInfo *info) {
     load.tileOffset = 0x4140;
     load.paletteOffset = 3 * PALETTE_SIZE;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
     return 1;
 }

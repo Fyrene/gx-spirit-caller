@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_022391d8.c"
+#include "../../../src/overlay002/Ov002_ResolveRemoveSelfKeepingEffects.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022391d8)
+GX_TRIGGER(Ov002_ResolveRemoveSelfKeepingEffects)

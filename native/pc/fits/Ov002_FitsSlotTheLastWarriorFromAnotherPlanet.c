@@ -14,8 +14,8 @@ typedef struct {
     unsigned int value:8;
     unsigned int high:2;
 } Slot;
-extern char data_ov002_022cf16c[];
-extern int func_ov002_021c2084(Card *card, int side, int slot, int check);
+extern char gOv002_Duel[];
+extern int Ov002_CanEffectDestroySlot(Card *card, int side, int slot, int check);
 int Ov002_FitsSlotTheLastWarriorFromAnotherPlanet(Card *card, int side, int slot) {
     Slot *entry;
     int pos;
@@ -24,10 +24,10 @@ int Ov002_FitsSlotTheLastWarriorFromAnotherPlanet(Card *card, int side, int slot
     if (slot > 4) return 0;
     off = (side & 1) * 0x868;
     pos = slot * 0x14;
-    entry = (Slot *)(off + data_ov002_022cf16c + 0x30);
+    entry = (Slot *)(off + gOv002_Duel + 0x30);
     if (((Slot *)((char *)entry + pos))->id == 0) return 0;
     if (((Slot *)((char *)entry + pos))->value * 2 + ((Slot *)((char *)entry + pos))->bit13 == card->value) return 0;
-    return func_ov002_021c2084(card, side, slot, 0) != 0;
+    return Ov002_CanEffectDestroySlot(card, side, slot, 0) != 0;
 }
 
 #include "fits.h"

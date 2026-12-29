@@ -1,10 +1,10 @@
-/* func_ov002_0226d530: const-return — `return 1`.
+/* Ov002_CompleteRequest16: const-return — `return 1`.
  *
  *     mov r0, #0x1
  *     bx  lr
  */
 
-int func_ov002_0226d530(int unused0) {
+int Ov002_CompleteRequest16(int unused0) {
     (void)unused0;
     return 1;
 }

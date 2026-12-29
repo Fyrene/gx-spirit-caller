@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02225420.c"
+#include "../../../src/overlay002/Ov002_ResolveReturnOpponentGraveCopyToDeck.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02225420)
+GX_TRIGGER(Ov002_ResolveReturnOpponentGraveCopyToDeck)

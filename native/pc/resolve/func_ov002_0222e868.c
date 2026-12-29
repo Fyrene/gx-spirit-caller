@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_0222e868.c"
+#include "../../../src/overlay002/Ov002_ResolveSummonHandChoicesInGroup.c"
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_0222e868)
+GX_RECORDS(Ov002_ResolveSummonHandChoicesInGroup, 0)

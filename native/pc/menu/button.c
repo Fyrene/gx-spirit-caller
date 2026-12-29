@@ -5,16 +5,10 @@
 typedef unsigned short u16;
 typedef int s32;
 
-extern void func_ov002_0229f2f8(PcMenuButton *obj, s32 *a, s32 *b);
-typedef struct {
-    int palette;
-    const char *name;
-} ButtonKind;
-typedef struct {
-    ButtonKind kinds[17];
-    int last;
-} ButtonKinds;
-extern const ButtonKinds data_ov002_022ca3dc;
+extern void Ov002_GetDialogButtonSize(PcMenuButton *obj, s32 *a, s32 *b);
+/* The current EUR table pairs the name with its palette directly. */
+typedef struct { const char *name; int palette; } Ov002ButtonKind;
+extern const Ov002ButtonKind gOv002_DialogButtonStyles[];
 
 static inline int IsActive(PcMenuButton *obj) {
     if (obj->f0 != 0 && obj->state != 0)
@@ -22,7 +16,7 @@ static inline int IsActive(PcMenuButton *obj) {
     else
         return 0;
 }
-void func_ov002_0229f41c(PcMenuButton *obj) {
+void Ov002_DrawDialogButton(PcMenuButton *obj) {
     int width, height;
     int frame, tile;
     char *base;
@@ -31,13 +25,13 @@ void func_ov002_0229f41c(PcMenuButton *obj) {
         return;
     if ((unsigned)obj->kind > 17)
         abort();
-    func_ov002_0229f2f8(obj, &width, &height);
+    Ov002_GetDialogButtonSize(obj, &width, &height);
     if (IsActive(obj))
         frame = !(obj->state & 4);
     else
         frame = obj->f4;
     tile = (frame * ((width / 8 * height) / 8) + obj->offset / 64) |
-           ((obj->kind == 17 ? data_ov002_022ca3dc.last : data_ov002_022ca3dc.kinds[obj->kind].palette)
+           (gOv002_DialogButtonStyles[obj->kind].palette
             << 12);
     if (obj->kind >= 16)
         base = (char *)G2S_GetBG2ScrPtr();
@@ -55,21 +49,21 @@ void func_ov002_0229f41c(PcMenuButton *obj) {
 
 #include "game/scene2d.h"
 #include <stdio.h>
-extern char data_ov002_022cba58[], data_ov002_022cbb58[];
+extern char gOv002_DialogButtonPathFormat[];
 /* The filename column starts one word before the palette column on
  * EUR. Use the typed table rather than subtracting from a host address. */
-void func_ov002_0229f088(PcMenuButton *button, int x, int y, int kind, int tiles, int value) {
+void Ov002_InitDialogButton(PcMenuButton *button, int x, int y, int kind, int tiles, int value) {
     if ((unsigned)kind > 17)
         abort();
     *button = (PcMenuButton){.f0 = 1, .kind = kind, .x = x, .y = y, .offset = tiles, .value = value};
     if (kind == 15)
         return;
-    const char *suffix = kind ? data_ov002_022ca3dc.kinds[kind - 1].name : data_ov002_022cba58;
+    const char *suffix = gOv002_DialogButtonStyles[kind].name;
     char path[64];
-    int n = snprintf(path, sizeof path, data_ov002_022cbb58, suffix);
+    int n = snprintf(path, sizeof path, gOv002_DialogButtonPathFormat, suffix);
     if (n < 0 || (size_t)n >= sizeof path)
         abort();
-    BackgroundLoad b;
+    GraphicsLoadRequest b;
     GraphicsLoad_Init(&b);
     b.file = File_Load(path, 4, 0);
     b.layer = kind >= 16 ? 7 : 8;
@@ -77,5 +71,5 @@ void func_ov002_0229f088(PcMenuButton *button, int x, int y, int kind, int tiles
     b.tileOffset = tiles;
     b.paletteOffset = -1;
     GraphicsLoad_Run(&b);
-    Task_Invoke(b.file);
+    Memory_Free(b.file);
 }

@@ -5,10 +5,10 @@
 #include <stdint.h>
 #include <string.h>
 extern unsigned char host_io[8192];
-extern int func_0208cf58(void);
+extern int Vram_ResetBgBanks(void);
 
 void pc_prepare_focus_layers(void) {
-    func_0208cf58();
+    Vram_ResetBgBanks();
     GX_SetBankForBG(0x60);
     GX_SetGraphicsMode(1, 0, 1);
     G3X_InitMtxStack();

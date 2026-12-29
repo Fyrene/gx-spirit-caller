@@ -12,15 +12,15 @@ struct node {
     u16 f18;
 };
 
-extern int func_ov002_021b59b0(struct node *);
+extern int Ov002_GetSpellTrapThreatClass(struct node *);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern int Ov002_CountFittingSlotsOf(void *a, int b);
-int func_ov002_0228a9a4(struct node *a, struct node *b)
+int Ov002_AiShouldCounterOpposingThreat(struct node *a, struct node *b)
 {
     if (!b) return 0;
     if (b->side == a->side) return 0;
-    switch (func_ov002_021b59b0(b)) {
+    switch (Ov002_GetSpellTrapThreatClass(b)) {
     case 1:
     case 2:
         if (b->count == 1) {
@@ -28,7 +28,7 @@ int func_ov002_0228a9a4(struct node *a, struct node *b)
             u8 side = r;
             u16 v = r;
             int type = (v >> 8) & 0xff;
-            unsigned int id = data_ov002_022cf16c.players[side & 1].slots[type].card.id;
+            unsigned int id = gOv002_Duel.players[side & 1].slots[type].card.id;
             switch (id) {
             case 0x10dd: case 0x12fe: case 0x12ff: case 0x1435: case 0x14de: case 0x15f1:
                 return 0;
@@ -39,7 +39,7 @@ int func_ov002_0228a9a4(struct node *a, struct node *b)
     case 6:
         {
             int count = Ov002_CountFittingSlotsOf(b, a->side);
-            return count - func_ov002_0225764c(b, a->side, a->slot) > 0;
+            return count - Ov002_EffectStillFitsSlot(b, a->side, a->slot) > 0;
         }
     default:
         return 1;
@@ -49,7 +49,7 @@ int func_ov002_0228a9a4(struct node *a, struct node *b)
 
 #include "tests.h"
 
-int test_func_ov002_0228a9a4(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiShouldCounterOpposingThreat(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228a9a4((void *)card, (void *)other);
+    return Ov002_AiShouldCounterOpposingThreat((void *)card, (void *)other);
 }

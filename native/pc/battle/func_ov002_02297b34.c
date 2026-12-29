@@ -4,49 +4,49 @@ struct D524 {
     int field_8;
 };
 
-extern const PcAiEntry data_ov002_022c9038[67];
-extern struct D524 data_ov002_022cd524;
+extern const PcAiEntry gOv002_AiOpeningPlayRules[67];
+extern struct D524 gOv002_AiState;
 
-extern int func_ov002_022979bc(int self, int x);
-extern int func_ov002_02298768(int self);
-extern int func_ov002_02297d68(int self);
-extern int func_ov002_022974bc(int self, int x);
+extern int Ov002_AiShouldSetBackRow(int self, int x);
+extern int Ov002_AiTrySetSpellOrTrap(int self);
+extern int Ov002_AiTryEffectsAndFlips(int self);
+extern int Ov002_AiTrySpecialSummon(int self, int x);
 
-int func_ov002_02297b34(void) {
-    int self = data_ov002_022cf16c.turnPlayer;
+int Ov002_AiRunOpeningPlays(void) {
+    int self = gOv002_Duel.turnPlayer;
     unsigned int i;
     const PcAiEntry *rec;
 
-    switch (data_ov002_022cd524.field_8) {
+    switch (gOv002_AiState.field_8) {
     case 0:
-        rec = data_ov002_022c9038;
+        rec = gOv002_AiOpeningPlayRules;
         for (i = 0; i < 0x43; i++) {
-            if (func_ov002_02297158(self, rec) != 0) {
+            if (Ov002_AiTryActivateCard(self, rec) != 0) {
                 return 0;
             }
             rec++;
         }
-        (data_ov002_022cd524.field_8)++;
+        (gOv002_AiState.field_8)++;
         /* fallthrough */
     case 1:
-        if (func_ov002_022979bc(self, 0) != 0) {
-            if (func_ov002_02298768(self) != 0) {
+        if (Ov002_AiShouldSetBackRow(self, 0) != 0) {
+            if (Ov002_AiTrySetSpellOrTrap(self) != 0) {
                 return 0;
             }
         }
-        (data_ov002_022cd524.field_8)++;
+        (gOv002_AiState.field_8)++;
         /* fallthrough */
     case 2:
-        if (func_ov002_02297d68(self) != 0) {
+        if (Ov002_AiTryEffectsAndFlips(self) != 0) {
             return 0;
         }
-        (data_ov002_022cd524.field_8)++;
+        (gOv002_AiState.field_8)++;
         /* fallthrough */
     case 3:
-        if (func_ov002_022974bc(self, 0) != 0) {
+        if (Ov002_AiTrySpecialSummon(self, 0) != 0) {
             return 0;
         }
-        (data_ov002_022cd524.field_8)++;
+        (gOv002_AiState.field_8)++;
         /* fallthrough */
     default:
         return 1;

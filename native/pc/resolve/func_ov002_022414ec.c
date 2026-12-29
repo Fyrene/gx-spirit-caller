@@ -4,21 +4,21 @@ struct Self { u16 id; u16 player:1; u16 rest:15; char pad[16]; unsigned unused:1
 struct SelfDE04;
 struct State { char pad[0x5b8]; int state; unsigned count; };
 struct Slot { unsigned pad:13; unsigned side:1; unsigned mid:8; unsigned index:8; unsigned end:2; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 extern char data_ov002_022d016c[];
 #include "dialog_text.h"
 #include "resolve/adapter.h"
 extern void pc_request_number(char out[256], const char *format, int value);
 extern void Ov002_OpenCardList(int player, int phase, int card, int arg);
-extern int func_ov002_021afba0(void);
-extern void func_ov002_021afffc(int id);
-extern u32 *func_ov002_021b004c(int id);
+extern int Ov002_GetChosenListArea(void);
+extern void Ov002_SelectListCardByOrder(int id);
+extern u32 *Ov002_GetListCardByOrder(int id);
 extern int Ov002_CountFreeMonsterZones(int arg0);
-extern void func_ov002_0223de04(struct SelfDE04 *self, int arg1, int arg2, int arg3);
+extern void Ov002_AddListTarget(struct SelfDE04 *self, int arg1, int arg2, int arg3);
 extern int Ov002_CountListableCards(int self, int arg1, int arg2);
 extern int Ov002_CanActivateEffect(void *p, void *q);
 extern void pc_request_text(int player, const char *text);
-int func_ov002_022414ec(struct Self *self, void *arg) {
+int Ov002_ChooseMultipleListTargets(struct Self *self, void *arg) {
     char buf[256];
     int phase;
     int fmt = 0x37;
@@ -44,7 +44,7 @@ int func_ov002_022414ec(struct Self *self, void *arg) {
     case 0x1b62: fmt=0x4e; phase=8; break;
     default: pc_bad_effect_id(__func__, self->id);
     }
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0:
         if (phase>=6 && phase<=0x26) {
             if (Ov002_CountListableCards(self->player,self->id,0)<phase-6) return 1;
@@ -52,22 +52,22 @@ int func_ov002_022414ec(struct Self *self, void *arg) {
         if (!Ov002_CanActivateEffect(self,arg)) return 1;
         pc_request_number(buf,DialogText_Get(fmt),phase-6);
         pc_request_text(self->player,buf);
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     case 1:
         Ov002_OpenCardList(self->player,phase,self->id,0);
-        data_ov002_022ce288.state++;
-        data_ov002_022ce288.count=0;
+        gOv002_Chain.state++;
+        gOv002_Chain.count=0;
         return 0;
     case 2:
-        if (data_ov002_022ce288.count++ < *(unsigned *)(data_ov002_022d016c+0xd44)) {
-            slot=(struct Slot *)func_ov002_021b004c(data_ov002_022ce288.count);
-            func_ov002_021afffc(data_ov002_022ce288.count);
-            value=func_ov002_021afba0();
-            func_ov002_0223de04((struct SelfDE04 *)self,slot->side,value,slot->index*2+slot->side);
+        if (gOv002_Chain.count++ < *(unsigned *)(data_ov002_022d016c+0xd44)) {
+            slot=(struct Slot *)Ov002_GetListCardByOrder(gOv002_Chain.count);
+            Ov002_SelectListCardByOrder(gOv002_Chain.count);
+            value=Ov002_GetChosenListArea();
+            Ov002_AddListTarget((struct SelfDE04 *)self,slot->side,value,slot->index*2+slot->side);
             return 0;
         }
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     default: return 1;
     }
@@ -75,4 +75,4 @@ int func_ov002_022414ec(struct Self *self, void *arg) {
 
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_022414ec, 0)
+GX_RECORDS(Ov002_ChooseMultipleListTargets, 0)

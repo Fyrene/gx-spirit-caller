@@ -7,7 +7,7 @@ extern void Ov002_QueueCommand(u16 code, u16 kind, u16 id, u16 flags);
 
 void Ov002_QueueSetSlotFlag(int side, int slot, int bit, int value)
 {
-    const Ov002Player *row = &data_ov002_022cf16c.players[side&1];
+    const Ov002Player *row = &gOv002_Duel.players[side&1];
     if ((unsigned)slot > 16 || (unsigned)bit >= 32) return;
     /* 022555a4 can forward a FindCard tag. Read the word after
      * movement, at the same byte offset as Ov002_WriteSlotFlag. */

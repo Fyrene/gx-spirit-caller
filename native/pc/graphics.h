@@ -9,6 +9,6 @@ typedef struct {
     u16 count;
     u8 type, subtype, flags;
 } PcSpriteView;
-int pc_graphics_load(BackgroundLoad *load, PcSpriteView *view);
-int upload_text_map(const BackgroundLoad *load, u16 *output, size_t cells);
+int pc_graphics_load(GraphicsLoadRequest *load, PcSpriteView *view);
+int upload_text_map(const GraphicsLoadRequest *load, u16 *output, size_t cells);
 unsigned char *pc_main_bg_slot(unsigned slot);

@@ -1,4 +1,4 @@
-/* func_ov002_021ff354: tag6-check + multi-arg helper + return 1.
+/* Ov002_CanActivateWithDiscardCost: tag6-check + multi-arg helper + return 1.
  *
  * Orig (0x68):
  *   push {r3, r4, lr}; sub sp, sp, #4; mov r4, r0
@@ -32,22 +32,22 @@ struct F021ff354_Self {
     struct F021ff354_F4 f4;
 };
 
-extern int func_ov002_021f3ba0(struct F021ff354_Self *self);
-extern int func_ov002_021ff14c(unsigned int bit, int n, unsigned int field9,
+extern int Ov002_GetDiscardCostCount(struct F021ff354_Self *self);
+extern int Ov002_HasDiscardCostCards(unsigned int bit, int n, unsigned int field9,
                                 unsigned int z0, unsigned int z1);
 
-int func_ov002_021ff354(struct F021ff354_Self *self, int unused1) {
+int Ov002_CanActivateWithDiscardCost(struct F021ff354_Self *self, int unused1) {
     (void)unused1;
     if (self->f2.tag6 != 0x23) {
-        int n = func_ov002_021f3ba0(self);
-        if (func_ov002_021ff14c(self->f2.bit0, n, self->f4.field9, 0, 0) == 0) return 0;
+        int n = Ov002_GetDiscardCostCount(self);
+        if (Ov002_HasDiscardCostCards(self->f2.bit0, n, self->f4.field9, 0, 0) == 0) return 0;
     }
     return 1;
 }
 
 #include "checks.h"
 
-int check_func_ov002_021ff354(void *card, void *context)
+int check_Ov002_CanActivateWithDiscardCost(void *card, void *context)
 {
-    return func_ov002_021ff354(card, context != 0);
+    return Ov002_CanActivateWithDiscardCost(card, context != 0);
 }

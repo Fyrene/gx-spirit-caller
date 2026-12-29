@@ -7,7 +7,7 @@ extern unsigned int Card_GetIcon(int id);
 extern int Ov002_CanActivateEffect(void *p, void *q);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_0224ff28(int player, int unused1, int unused2) {
+void Ov002_ListCardsForActivatableGraveTraps(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned char indices[80];
@@ -18,14 +18,14 @@ void func_ov002_0224ff28(int player, int unused1, int unused2) {
     Ov002CardWord *row;
     Ov002Player *base;
     count = 0;
-    if (data_ov002_022ce288.depth != 0)
+    if (gOv002_Chain.depth != 0)
         previous = (char *)pc_list_owner() - 0x18;
     else
         previous = 0;
     i = 0;
-    if (data_ov002_022cf16c.players[player & 1].graveCount > (unsigned)i) {
-        row = data_ov002_022cf16c.players[player & 1].grave;
-        base = &data_ov002_022cf16c.players[player & 1];
+    if (gOv002_Duel.players[player & 1].graveCount > (unsigned)i) {
+        row = gOv002_Duel.players[player & 1].grave;
+        base = &gOv002_Duel.players[player & 1];
         do {
             id = row[i].id;
             if (Card_GetType(id) == 0x17 && Card_GetIcon(id) == 0) {

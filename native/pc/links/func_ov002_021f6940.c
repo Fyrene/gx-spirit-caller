@@ -2,12 +2,12 @@
 
 struct Ov002Self { u16 f0; u16 b0 : 1; };
 
-int func_ov002_021f6940(void *record, int player, int idx) {
+int Ov002_IsOwnOccupiedMonsterSlot(void *record, int player, int idx) {
     struct Ov002Self *self = record;
     if (self->b0 != player)
         return 0;
     if (idx > 4)
         return 0;
-    Ov002Slot *slot = &data_ov002_022cf16c.players[player & 1].slots[idx];
+    Ov002Slot *slot = &gOv002_Duel.players[player & 1].slots[idx];
     return slot->card.id != 0;
 }

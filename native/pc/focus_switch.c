@@ -6,9 +6,9 @@
 #include <string.h>
 extern int gManualSort, gDepthBufferW;
 extern int Script_GetSharedValue(int), Script_SetSharedValue(unsigned, unsigned);
-_Alignas(8) extern unsigned char data_ov002_022d0fe4[40];
+_Alignas(8) extern unsigned char gOv002_SubBg3Transform[40];
 
-void func_ov002_022b5180(PcCardFocus *focus, int active) {
+void Ov002_SetCardTextVisible(PcCardFocus *focus, int active) {
     if (active) {
         pc_prepare_focus_layers();
         if (!focus->script)
@@ -26,16 +26,16 @@ void func_ov002_022b5180(PcCardFocus *focus, int active) {
     CardText_SetVisible(active);
 }
 
-void func_ov002_0229a414(int flag) {
+void Ov002_SetCardTextView(int flag) {
     /* The 16-byte BG3 affine destination is followed by the view flag
      * in the shared storage (022d0ff4). */
-    memcpy(data_ov002_022d0fe4 + 16, &flag, sizeof flag);
+    memcpy(gOv002_SubBg3Transform + 16, &flag, sizeof flag);
     if (flag) {
-        func_ov002_022b303c(&data_ov002_022d1af8, 0);
-        func_ov002_022b5180(&data_ov002_022d1b64, 1);
+        Ov002_SetDuelStatusVisible(&gOv002_DuelStatus, 0);
+        Ov002_SetCardTextVisible(&gOv002_CardTextView, 1);
     } else {
-        func_ov002_022b5180(&data_ov002_022d1b64, 0);
-        func_ov002_022b303c(&data_ov002_022d1af8, 1);
+        Ov002_SetCardTextVisible(&gOv002_CardTextView, 0);
+        Ov002_SetDuelStatusVisible(&gOv002_DuelStatus, 1);
     }
     gManualSort = 1;
     gDepthBufferW = !flag;

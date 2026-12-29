@@ -1,17 +1,17 @@
 #include "summon.h"
-extern int func_ov002_021b40dc(int a, int b, int c, int d);
-extern int func_ov002_02259aec(int a, int b, int c);
+extern int Ov002_SlotHasCurrentTurnEffectValue(int a, int b, int c, int d);
+extern int Ov002_TriggerDestinyHeroDiamondDudeEffect(int a, int b, int c);
 
-void func_ov002_02259ee8(int arg0, int arg1, int arg2, int arg3) {
+void Ov002_RunAreaAction(int arg0, int arg1, int arg2, int arg3) {
     unsigned i;
 
-    if (arg1 == 0xe && func_ov002_021b40dc(arg0, 0xb, 0x1a04, arg3) != 0) {
-        func_ov002_02259aec(arg0, arg2, arg3);
+    if (arg1 == 0xe && Ov002_SlotHasCurrentTurnEffectValue(arg0, 0xb, 0x1a04, arg3) != 0) {
+        Ov002_TriggerDestinyHeroDiamondDudeEffect(arg0, arg2, arg3);
         return;
     }
     for (i = 0; i < 0x1b; i++) {
-        if (arg2 == data_ov002_022c819c[i].id) {
-            if (data_ov002_022c819c[i].action(arg0, arg2, arg3) != 0)
+        if (arg2 == gOv002_AreaActions[i].id) {
+            if (gOv002_AreaActions[i].action(arg0, arg2, arg3) != 0)
                 return;
         }
     }

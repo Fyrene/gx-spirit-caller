@@ -9,12 +9,12 @@ extern void Ov002_QueueCommand(u16 a0,u16 a1,u16 a2,u16 a3);
 extern void Ov002_QueueCardActivation(int arg0,int arg1,int idx);
 extern void Ov002_AddPlayerEffect(int player, int a, int b, int c);
 extern void Ov002_QueueSetSlotFlag(int a,int b,int c,int d);
-extern int func_ov002_021e30b4(int a,int b,int c);
-extern void func_ov002_02244fe4(int a,u32 b);
+extern int Ov002_TryTriggerEffect(int a,int b,int c);
+extern void Ov002_RecordEvent(int a,u32 b);
 void Ov002_QueueMoveCopyDeckToGrave(int arg0,int idx,int arg2) {
     int player;
     int id;
-    id = data_ov002_022cf16c.records[idx].id;
+    id = gOv002_Duel.records[idx].id;
     player = idx & 1;
     union Event event = {0};
 
@@ -37,7 +37,7 @@ void Ov002_QueueMoveCopyDeckToGrave(int arg0,int idx,int arg2) {
         if (!arg2) break;
         /* fall through */
     case 0x1185: case 0x12a2: case 0x1309: case 0x13e3: case 0x1687: case 0x16f5: case 0x17c5: case 0x19fe:
-        func_ov002_021e30b4(((u32)player << 31) | 0x4e0000 | 0x38000000 | (u16)id,(u16)idx,event.value);
+        Ov002_TryTriggerEffect(((u32)player << 31) | 0x4e0000 | 0x38000000 | (u16)id,(u16)idx,event.value);
         break;
     }
     if (Card_GetType(id) == 9) {
@@ -46,5 +46,5 @@ void Ov002_QueueMoveCopyDeckToGrave(int arg0,int idx,int arg2) {
             if (Ov002_IsCardActiveAt(player,i,0x1a8d)) Ov002_QueueSetSlotFlag(player,i,5,1);
         }
     }
-    func_ov002_02244fe4(0x1c,event.value);
+    Ov002_RecordEvent(0x1c,event.value);
 }

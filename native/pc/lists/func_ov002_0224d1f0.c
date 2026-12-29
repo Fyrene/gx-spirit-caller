@@ -1,4 +1,4 @@
-extern char data_ov002_022cf180[];
+extern char gOv002_Duel_GraveCount[];
 extern int Card_IsMonster(int x);
 extern void Ov002_AddToCardList(int a, int b, int c);
 
@@ -15,9 +15,9 @@ typedef struct {
     char pad2[0x868 - 0x41c];
 } Side;
 
-extern Side data_ov002_022cf16c[];
+extern Side gOv002_Duel[];
 
-void func_ov002_0224d1f0(int arg0, int unused1, int unused2) {
+void Ov002_ListCardsForMonstersInBothGraves(int arg0, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
@@ -28,8 +28,8 @@ void func_ov002_0224d1f0(int arg0, int unused1, int unused2) {
     unsigned int j;
     int other = 1 - arg0;
 
-    if (i < *(unsigned int *)(data_ov002_022cf180 + 0x868 * (other & 1))) {
-        s = (Side *)((char *)data_ov002_022cf16c + 0x868 * (other & 1));
+    if (i < *(unsigned int *)(gOv002_Duel_GraveCount + 0x868 * (other & 1))) {
+        s = (Side *)((char *)gOv002_Duel + 0x868 * (other & 1));
         p = s->ents;
         do {
             if (Card_IsMonster(p->id) != 0) {
@@ -40,8 +40,8 @@ void func_ov002_0224d1f0(int arg0, int unused1, int unused2) {
         } while (i < s->count);
     }
     j = 0;
-    if (j < *(unsigned int *)(data_ov002_022cf180 + (arg0 & 1) * 0x868)) {
-        t = data_ov002_022cf16c + (arg0 & 1);
+    if (j < *(unsigned int *)(gOv002_Duel_GraveCount + (arg0 & 1) * 0x868)) {
+        t = gOv002_Duel + (arg0 & 1);
         q = t->ents;
         do {
             if (Card_IsMonster(q->id) != 0) {

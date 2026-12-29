@@ -8,16 +8,16 @@
  *     mov   r5, r0                    ; self in r5
  *     moveq r0, #0
  *     popeq {r3, r4, r5, pc}          ; if arg1 == 0: return 0
- *     bl    func_ov002_02291214       ; helper1(self) — self already in r0
+ *     bl    Ov002_AiHasListableCards       ; helper1(self) — self already in r0
  *     cmp   r0, #0
  *     moveq r0, #0
  *     popeq {r3, r4, r5, pc}
  *     mov   r0, r5
  *     mov   r1, r4
- *     bl    func_ov002_0228b5f4       ; helper2(self, arg1)
+ *     bl    Ov002_AiIsFirstTargetOrBroadThreat       ; helper2(self, arg1)
  *     pop   {r3, r4, r5, pc}
  *
- * Brief 235 C-39e simplest case. See `func_ov002_0228b810.c` for
+ * Brief 235 C-39e simplest case. See `Ov002_AiCanRespondWithOwnTarget.c` for
  * the recipe rationale.
  */
 
@@ -26,13 +26,13 @@ struct Func0228b894Self {
     unsigned short f2;
 };
 
-extern int func_ov002_02291214(void *, int);
-extern int func_ov002_0228b5f4(struct Func0228b894Self *self, void *arg);
+extern int Ov002_AiHasListableCards(void *, int);
+extern int Ov002_AiIsFirstTargetOrBroadThreat(struct Func0228b894Self *self, void *arg);
 
 int Ov002_AiRepliesWithTheFluteOfSummoningKuriboh(struct Func0228b894Self *self, void *arg1) {
     if (arg1 == 0) return 0;
-    if (func_ov002_02291214(self, 0) == 0) return 0;
-    return func_ov002_0228b5f4(self, arg1);
+    if (Ov002_AiHasListableCards(self, 0) == 0) return 0;
+    return Ov002_AiIsFirstTargetOrBroadThreat(self, arg1);
 }
 
 #include "tests.h"

@@ -22,4 +22,4 @@ frame_units += commands/move_copy_to_slot commands/move_slot commands/remove_fro
 frame_units += commands/reorder_deck_card commands/return_grave_to_deck commands/set_up_card
 frame_units += commands/show_summon commands/show_target commands/shuffle_monster_slots
 frame_units += commands/swap_slots
-frame_units += commands/show_prompt data/data_ov002_022ca9b4 func_ov002_021ae400
+frame_units += commands/show_prompt data/gOv002_PromptLineBreak Ov002_ShowPrompt

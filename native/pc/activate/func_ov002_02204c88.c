@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02204c88.c"
+#include "../../../src/overlay002/Ov002_CanActivateAttackedFaceDownDefender.c"
 
 #include "checks.h"
 
-int check_func_ov002_02204c88(void *card, void *context)
+int check_Ov002_CanActivateAttackedFaceDownDefender(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02204c88(card);
+    return Ov002_CanActivateAttackedFaceDownDefender(card);
 }

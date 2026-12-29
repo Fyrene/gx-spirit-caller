@@ -7,12 +7,12 @@ typedef struct {
     unsigned short field8;
 } S021fbbc4;
 
-extern void func_ov002_021deb28(int, int);
-extern int func_ov002_021b9e48(int, int);
+extern void Ov002_TributeOwnSlot(int, int);
+extern int Ov002_GetUncappedSlotCounterCount(int, int);
 
 int Ov002_StartMiracleJurassicEgg(S021fbbc4 *p) {
-    func_ov002_021deb28(p->bit0, p->field1_5);
-    p->field8 = func_ov002_021b9e48(p->bit0, p->field1_5);
+    Ov002_TributeOwnSlot(p->bit0, p->field1_5);
+    p->field8 = Ov002_GetUncappedSlotCounterCount(p->bit0, p->field1_5);
     return 1;
 }
 

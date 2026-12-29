@@ -52,7 +52,11 @@ void Ov019_DrawInfo(DuelistInfo *info) {
     tiles = G2_GetBG1CharPtr();
     Text_DrawWithOutline(&gTextState, text, tiles + INFO_DECK_TILE * TILE_SIZE, x + 6, 1, 12);
     {
+#ifdef GX_DIRECT
+        char **strengths = gOv019_Strengths;
+#else
         Strengths strengths = gOv019_Strengths;
+#endif
         int stars = Deck_LevelToStars(Deck_GetLevel(deck));
 
         if (stars > MOST_STARS) {
@@ -62,7 +66,11 @@ void Ov019_DrawInfo(DuelistInfo *info) {
         Text_SetLanguage(LANGUAGE_JAPANESE);
         MIi_CpuClearFast(0, G2_GetBG1CharPtr() + INFO_STARS_TILE * TILE_SIZE,
             INFO_STARS_COLUMNS * 3 * TILE_SIZE);
+#ifdef GX_DIRECT
+        text = strengths[stars];
+#else
         text = strengths.texts[stars];
+#endif
         Text_InitArea(&gTextState, INFO_STARS_COLUMNS, 3);
         width = Text_GetWidth(text, 12);
         tiles = G2_GetBG1CharPtr();

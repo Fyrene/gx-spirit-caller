@@ -6,7 +6,13 @@
 
 extern int File_ReadInTimedChunks(int *pos, void *buf, int len, int wait);
 
+#ifdef GX_DIRECT
+/* The host SDK stores an opaque, possibly unaligned Nitro handle. */
+extern int card_file_position(const void *file);
+int File_Read(void *file, void *dst, int length) {
+#else
 int File_Read(FsFile *file, void *dst, int length) {
+#endif
     int pos;
     int wrap;
     int n;
@@ -16,7 +22,11 @@ int File_Read(FsFile *file, void *dst, int length) {
         flag = 0;
     }
 
+#ifdef GX_DIRECT
+    pos = card_file_position(file);
+#else
     pos = file->open.file.position;
+#endif
     wrap = pos & 0x1ff;
     if (wrap != 0) {
         wrap = 0x200 - wrap;

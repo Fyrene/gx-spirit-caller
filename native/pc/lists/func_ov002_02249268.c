@@ -1,10 +1,10 @@
 #include "game/ov002_duel.h"
 
 extern int Card_IsMonster(int x);
-extern int func_ov002_021c33e4(int a, int b, int c);
+extern int Ov002_CanSpecialSummonFromGrave(int a, int b, int c);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_02249268(int player, int unused1, int unused2) {
+void Ov002_ListCardsForRevivalFromEitherGrave(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     int j;
@@ -12,9 +12,9 @@ void func_ov002_02249268(int player, int unused1, int unused2) {
     int side;
     for (i = 0; i < 2; i++) {
         side = player ^ i;
-        for (j = 0; (unsigned)j < data_ov002_022cf16c.players[side & 1].graveCount; j++) {
-            if (Card_IsMonster(data_ov002_022cf16c.players[side & 1].grave[j].id)
-                && func_ov002_021c33e4(player, side, j)) {
+        for (j = 0; (unsigned)j < gOv002_Duel.players[side & 1].graveCount; j++) {
+            if (Card_IsMonster(gOv002_Duel.players[side & 1].grave[j].id)
+                && Ov002_CanSpecialSummonFromGrave(player, side, j)) {
                 Ov002_AddToCardList(side, 0xe, j);
             }
         }

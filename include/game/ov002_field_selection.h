@@ -16,7 +16,11 @@ int Ov002_IsKind1SelectionActive(unsigned short *active);
 void Ov002_RecordSelectedAction(int player, int area, int index, int action);
 int Ov002_RejectRevealSelection(int player, int area, int index);
 int Ov002_RunFieldSelectionScreen(void);
+#ifdef GX_DIRECT
+void Ov002_StartKind7LocalSelection(int filter);
+#else
 void Ov002_StartKind7LocalSelection(Ov002AiFilter filter);
+#endif
 void Ov002_StartKind9CardSelection(int filter);
 void Ov002_StartLocalSelection(int kind);
 

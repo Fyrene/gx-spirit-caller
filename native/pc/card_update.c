@@ -10,8 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 extern int ScriptObject_ReadOperand(void *, int, int);
-extern void *func_02022290(int);
-extern unsigned data_020c68cc[8];
+extern void *Script_GetSharedHandle(int);
+extern int gTextureSizeTexels[8];
 
 static int read_arg(PcScriptState *s, int mode, unsigned v) {
     return ScriptObject_ReadOperand(s, mode, (unsigned short)v);
@@ -46,13 +46,13 @@ static void transfer(Context *t, int palette, int index, unsigned value, int mod
         t->cached = 1;
     }
     unsigned dirty = 1;
-    memcpy(gSharedState.pad020, &dirty, sizeof dirty);
+    memcpy(&gSharedState.vramMovesPending, &dirty, sizeof dirty);
 }
 int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
     PcScriptState *s = &o->state;
     unsigned *start = s->pc;
     PcCardVector *v[] = {&o->position, &o->rotation, &o->scale, o->delta, o->delta + 1, o->delta + 2};
-    PcCardPool *g = &data_0219a8ec;
+    PcCardPool *g = &gScriptModelPool;
     int stop = 0;
     while (!stop && !pc_run_command(s, pools)) {
         unsigned *p = s->pc, word = *p, op = word >> 24, mode = (word >> 16) & 255;
@@ -72,14 +72,14 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             if (o->flags & 4) {
                 if (o->flags & 1024) {
                     Query q = {0, o, 3};
-                    func_02022d54(&q);
+                    LoadQueue_CancelParts(&q);
                 }
-                func_02025a10(o);
+                Script_FreeModelMotions(o);
                 s->pc++;
             } else if (t && t->active)
                 stop = 1;
             else {
-                func_020264f0(o);
+                Script_FreeModelResources(o);
                 s->pc++;
             }
             break;
@@ -113,15 +113,15 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             n = op - 0x47;
             if (n == 4)
                 o->axes[n].mode = 1;
-            stop = func_02022644(s, &o->axes[n], v[n]);
+            stop = Script_RunMotionCommand(s, &o->axes[n], v[n]);
             break;
         case 0x4d:
             n = (short)read_arg(s, mode >> 4, word);
             if (!(o->flags & 4)) {
                 if (n >= 0)
-                    func_0200c428(t, n, (short)read_arg(s, mode & 15, p[1]));
+                    Object3d_AdjustPaletteBrightness(t, n, (short)read_arg(s, mode & 15, p[1]));
                 else
-                    func_0200c558(t);
+                    Object3d_DiscardPaletteBackup(t);
             }
             s->pc += 2;
             break;
@@ -138,13 +138,13 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
                 s->pc += 2;
                 break;
             case 2:
-                o->shape.texture = func_02022290(read_arg(s, mode >> 4, word));
+                o->shape.texture = Script_GetSharedHandle(read_arg(s, mode >> 4, word));
                 s->pc++;
                 break;
             default:
                 invalid_command(word, "texture mode");
             }
-            func_02025f00(o);
+            Script_QueueModelLoad(o);
             break;
         case 0x4f:
         case 0x50:
@@ -157,8 +157,8 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
                 o->shape.uv = shape.uv;
             else {
                 g->work.mode = shape.format;
-                g->work.width = data_020c68cc[shape.us];
-                g->work.height = data_020c68cc[shape.vs];
+                g->work.width = gTextureSizeTexels[shape.us];
+                g->work.height = gTextureSizeTexels[shape.vs];
                 g->work.values[5] = !(shape.texflags & 1);
             }
             s->pc += 2;
@@ -178,19 +178,19 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
                 o->flags = (o->flags & 4095) | (change(o->flags >> 12, n, value) << 12);
                 break;
             case 0x59:
-                func_0200c65c(t, n, value);
+                Object3d_SetNodeVisibilityMask(t, n, value);
                 break;
             case 0x5a:
-                func_0200c6ac(t, n, value);
+                Object3d_SetMaterialEnableMask(t, n, value);
                 break;
             case 0x5b:
-                func_0200c6fc(t, n, value);
+                Object3d_SetAlphaScaleMask(t, n, value);
                 break;
             case 0x5c:
-                func_0200c74c(t, n, value);
+                Object3d_SetZeroAlphaMask(t, n, value);
                 break;
             case 0x5d:
-                if (!func_0200c79c(t, n, value))
+                if (!Object3d_SetMaterialLights(t, n, value))
                     invalid_command(word, "model parameter");
                 break;
             default:
@@ -203,14 +203,14 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             n = read_arg(s, mode, word);
             if (!(o->flags & 4)) {
                 const unsigned *matrix = duel_command_ref(p + 1);
-                if ((p[1] && !matrix) || !func_0200c824(t, n, matrix))
+                if ((p[1] && !matrix) || !Object3d_SetTextureMatrixOverride(t, n, matrix))
                     invalid_command(word, "matrix");
             }
             s->pc += 2;
             break;
         case 0x5f:
             n = read_arg(s, mode & 15, p[1]);
-            func_0202695c(o, (unsigned short)word, p[1] >> 16, n);
+            Script_SetAnimationModes(o, (unsigned short)word, p[1] >> 16, n);
             s->pc += 2;
             break;
         case 0x60: {
@@ -220,12 +220,12 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
                 invalid_command(word, "track");
             /* EUR consumes the request even if the replacement archive
              * cannot be mounted. The track provider owns its resources. */
-            (void)func_02026b38(o, (signed char)(p[1] >> 24), (p[1] >> 16) & 255, &info);
+            (void)Script_LoadModelAnimation(o, (signed char)(p[1] >> 24), (p[1] >> 16) & 255, &info);
             s->pc += 3;
             break;
         }
         case 0x61:
-            func_02026d50(o, (signed char)(word >> 8), word & 255);
+            Script_UnloadModelAnimation(o, (signed char)(word >> 8), word & 255);
             s->pc++;
             break;
         case 0x63:
@@ -255,7 +255,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             ranges[0] = read_arg(s, mode, p[1]);
             ranges[1] = read_arg(s, mode, p[1] >> 16);
             ranges[2] = read_arg(s, mode, p[2]);
-            func_02026f78(ranges);
+            Script_SetModelRanges(ranges);
             s->pc += 3;
             break;
         }
@@ -265,7 +265,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
             s->pc += 2;
             break;
         case 0x6e:
-            if (func_02025880(o))
+            if (Script_IsModelBusy(o))
                 stop = 1;
             else
                 s->pc++;
@@ -280,7 +280,7 @@ int pc_update_card(PcCardObject *o, const PcScriptPools *pools) {
     if (o->flags & 1)
         for (int i = 0; i < 6; i++)
             if (o->axes[i].active)
-                func_0202290c(s, &o->axes[i], v[i]);
+                Script_UpdateMotion(s, &o->axes[i], v[i]);
     s->timer++;
     return 1;
 }

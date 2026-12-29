@@ -10,18 +10,18 @@ struct Self {
     u16 pad5:1;
 };
 struct State { char pad[0x5a8]; int mode; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern void func_ov002_021afb64(int index);
+extern void Ov002_SetChosenListIndex(int index);
 extern int *Ov002_GetChosenListCard(void);
 extern int Ov002_ReturnSlotToDeck(void *a, int b, int c);
 extern int Ov002_ListCards(int ctx, int card_id, int arg2);
 extern int Ov002_CanActivateEffect(void *p, void *q);
-extern void func_ov002_0227adb8(int side, void *p, int c, int d);
-int func_ov002_02222df8(struct Self *self, void *q) {
-    switch (data_ov002_022ce288.mode) {
+extern void Ov002_StartSpecialSummonAskPosition(int side, void *p, int c, int d);
+int Ov002_ResolveReturnSelfAndSummonFirstChoice(struct Self *self, void *q) {
+    switch (gOv002_Chain.mode) {
     case 0x80: {
-        Ov002Slot *row = data_ov002_022cf16c.players[self->side & 1].slots;
+        Ov002Slot *row = gOv002_Duel.players[self->side & 1].slots;
         if (self->value != row[self->index].card.index * 2 + row[self->index].card.player)
             return 0;
         if (Ov002_CanActivateEffect(self, q) == 0)
@@ -32,9 +32,9 @@ int func_ov002_02222df8(struct Self *self, void *q) {
     case 0x7f: {
         int *p;
         Ov002_ListCards(self->side, self->id, 0);
-        func_ov002_021afb64(0);
+        Ov002_SetChosenListIndex(0);
         p = Ov002_GetChosenListCard();
-        func_ov002_0227adb8(self->side, p, 1, 0);
+        Ov002_StartSpecialSummonAskPosition(self->side, p, 1, 0);
         return 0;
     }
     }
@@ -43,4 +43,4 @@ int func_ov002_02222df8(struct Self *self, void *q) {
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_02222df8, 0)
+GX_RECORDS(Ov002_ResolveReturnSelfAndSummonFirstChoice, 0)

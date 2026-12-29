@@ -8,7 +8,7 @@
 
 typedef int (*Handler)(void);
 typedef struct { const char *name; int overlay,aux; Handler handler; } Registration;
-static struct { Handler callback; long long seed,multiplier,increment; } data_02102c60;
+static struct { Handler callback; long long seed,multiplier,increment; } gSceneCallback;
 static int dispatch_error;
 static const Registration *selected;
 // Native overlays are statically linked. Record both banks requested by the game.
@@ -28,14 +28,14 @@ static void func_020071a4(int id,int aux,int flags) {
     secondary=aux;
 }
 extern void func_02000e70(void);
-extern int func_02000c44(void);
+extern int Scene_ReturnOne(void);
 extern int func_02000d4c(void);
 
 _Static_assert(offsetof(Scene,result)==0x3c && offsetof(Scene,step)==0xb6c,"EUR scene ABI");
 static char *scene_bytes(void) { return (char *)&data_021040ac; }
 static char *return_stack(void) { return (char *)&data_02104f4c+0x9b8; }
 #define data_021040ac scene_bytes()
-#define data_02105904 return_stack()
+#define gSave_SceneStack return_stack()
 #ifdef GX_PROTOTYPE
 #define func_ov011_021d0afc NULL
 #else
@@ -56,12 +56,12 @@ static int duel_dispatch(void);
 #include "build/dispatch.inc"
 #endif
 #undef data_021040ac
-#undef data_02105904
+#undef gSave_SceneStack
 
 void func_02000e34(void) {
     memset(return_stack()+0x80,0,4);
     ((State *)scene_bytes())->state=0;
-    data_02102c60.callback=NULL;
+    gSceneCallback.callback=NULL;
 }
 
 int dispatched_overlay(void) {
@@ -77,7 +77,7 @@ static int play_janken(void) {
 int janken_bound(void) {
     extern int scene_request_matches(int,int,int,unsigned);
     return requested==3 && selected && selected->handler==duel_dispatch &&
-        data_02102c60.callback==play_janken && ((State *)scene_bytes())->state==52 &&
+        gSceneCallback.callback==play_janken && ((State *)scene_bytes())->state==52 &&
         scene_request_matches(3,1,3,0x021ca1fc);
 }
 static int step_one_started;
@@ -85,7 +85,7 @@ static int init_duel(void) {
     extern int duel_boot_index(void),duel_next(void),trigger_failed(void);
     if (duel_boot_index()==1) {
         if (duel_next()!=1 || trigger_failed()) dispatch_error=1;
-        else fprintf(stderr,"Unbound duel step 2 at func_ov002_0229a98c\n");
+        else fprintf(stderr,"Unbound duel step 2 at Ov002_RunDuelFrame\n");
         step_one_started=1;
         return 0;
     }
@@ -99,7 +99,7 @@ static int init_duel(void) {
 int duel_bound(void) {
     extern int scene_request_matches(int,int,int,unsigned);
     return requested==2 && selected && selected->handler==duel_dispatch &&
-        data_02102c60.callback==init_duel && ((State *)scene_bytes())->state==52 &&
+        gSceneCallback.callback==init_duel && ((State *)scene_bytes())->state==52 &&
         scene_request_matches(2,-1,2,0x0229ad88);
 }
 static int duel_dispatch(void) {
@@ -112,7 +112,7 @@ static int duel_dispatch(void) {
 }
 int room_loader_bound(void) {
     return dispatched_overlay()==12 && secondary==1 &&
-        selected->handler==Ov012_RunRoomScene && data_02102c60.callback==Ov012_RunRoomScene &&
+        selected->handler==Ov012_RunRoomScene && gSceneCallback.callback==Ov012_RunRoomScene &&
         ((State *)scene_bytes())->state==6 && data_021040ac.step==0 && room_step_available(0);
 }
 #endif
@@ -122,7 +122,7 @@ int title_dispatch(Input input) {
 #ifdef GX_CHARACTER
     if (state->state==42 && dispatched_overlay()==5 && secondary==14) {
         static int active;
-        if (!data_02102c60.callback || data_02102c60.callback!=Ov014_RunCharaMakeScene) return -1;
+        if (!gSceneCallback.callback || gSceneCallback.callback!=Ov014_RunCharaMakeScene) return -1;
         if (!active) {
             int ready=overlay_ready();
             if (ready<=0) return ready;
@@ -137,7 +137,7 @@ int title_dispatch(Input input) {
         func_02001540();
         card_finish_frame();
         data_021040ac.frame++;
-        if (dispatch_error || !data_02102c60.callback) return -1;
+        if (dispatch_error || !gSceneCallback.callback) return -1;
         if (state->state!=42) {
             active=0;
             host_set_tile_planes(0);
@@ -157,7 +157,7 @@ int title_dispatch(Input input) {
             if (playing?!janken_bound():!duel_bound()) return -1;
             int ready=overlay_ready();
             if (ready<=0) return ready;
-        } else if (data_02102c60.callback!=duel_dispatch || requested) return -1;
+        } else if (gSceneCallback.callback!=duel_dispatch || requested) return -1;
         if (!card_task_running()) host_controls(input);
         int status=card_resume(func_02001540);
         if (status<0 || dispatch_error) return -1;
@@ -167,14 +167,14 @@ int title_dispatch(Input input) {
             if (!playing) {
                 extern int janken_begin(void);
                 if (!janken_begin()) return -1;
-                data_02102c60.callback=play_janken;
+                gSceneCallback.callback=play_janken;
                 overlay_request(3,1,0);
             }
             return 0;
         }
         if (requested==2) {
             if (!starting) {
-                data_02102c60.callback=init_duel;
+                gSceneCallback.callback=init_duel;
                 if (!duel_bound()) return -1;
                 overlay_request(2,-1,0);
                 return 0;
@@ -182,11 +182,11 @@ int title_dispatch(Input input) {
             return step_one_started?-1:0;
         }
         fprintf(stderr,"Unbound encounter overlay %d (%s)\n",requested,
-            requested==3?"Ov003_RunJankenScene":requested==2?"func_ov002_0229ad88":"unknown request");
+            requested==3?"Ov003_RunJankenScene":requested==2?"Ov002_RunDuelScene":"unknown request");
         return -1;
     }
     if (state->state==6 && dispatched_overlay()==12 && secondary==1) {
-        if (data_02102c60.callback!=Ov012_RunRoomScene) return -1;
+        if (gSceneCallback.callback!=Ov012_RunRoomScene) return -1;
         int ready=overlay_ready();
         if (ready<=0) return ready;
         extern int trigger_failed(void),event_failed(void);
@@ -235,7 +235,7 @@ int title_dispatch(Input input) {
         }
         int ready=overlay_ready();
         if (ready<=0) return ready;
-        if (!data_02102c60.callback || data_021040ac.step!=0) return -1;
+        if (!gSceneCallback.callback || data_021040ac.step!=0) return -1;
         func_02001540();
         if (dispatch_error || data_021040ac.step!=1) return -1;
         host_end_frame();
@@ -246,9 +246,9 @@ int title_dispatch(Input input) {
     if (!data_021040ac.step) {
         dispatch_error=0;
         state->state=2;
-        data_02102c60.callback=func_02000c4c(state->state);
+        gSceneCallback.callback=func_02000c4c(state->state);
     }
-    if (!data_02102c60.callback || state->state!=2) return -1;
+    if (!gSceneCallback.callback || state->state!=2) return -1;
 #ifndef GX_PROTOTYPE
     if (overlay_ready()!=1) return -1;
 #endif
@@ -278,7 +278,7 @@ int title_dispatch(Input input) {
 
 /* The original EUR RNG label follows a 32-bit function pointer. On x64
  * use the actual seed member rather than adding four to the callback. */
-_Static_assert(offsetof(__typeof__(data_02102c60),increment)-
-               offsetof(__typeof__(data_02102c60),seed)==16,"random state layout");
-void *native_random_state(void) { return &data_02102c60.seed; }
+_Static_assert(offsetof(__typeof__(gSceneCallback),increment)-
+               offsetof(__typeof__(gSceneCallback),seed)==16,"random state layout");
+void *native_random_state(void) { return &gSceneCallback.seed; }
 unsigned char *native_save_base(void) { return (unsigned char *)&data_02104f4c; }

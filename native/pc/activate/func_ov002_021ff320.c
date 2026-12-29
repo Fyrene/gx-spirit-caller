@@ -1,4 +1,4 @@
-/* func_ov002_021ff320: report Ov002_SlotHasEffect(bit0, field5, 0xFB6) clear. */
+/* Ov002_CanActivateOncePerTurn: report Ov002_SlotHasEffect(bit0, field5, 0xFB6) clear. */
 struct Func021ff320F2 {
     unsigned short bit0 : 1;
     unsigned short field5 : 5;
@@ -10,7 +10,7 @@ struct Func021ff320Self {
 };
 extern int Ov002_SlotHasEffect(unsigned int bit, unsigned int field5, int code);
 
-int func_ov002_021ff320(struct Func021ff320Self *self, int unused1) {
+int Ov002_CanActivateOncePerTurn(struct Func021ff320Self *self, int unused1) {
     (void)unused1;
     if (Ov002_SlotHasEffect(self->f2.bit0, self->f2.field5, 0xFB6) == 0)
         return 1;
@@ -19,7 +19,7 @@ int func_ov002_021ff320(struct Func021ff320Self *self, int unused1) {
 
 #include "checks.h"
 
-int check_func_ov002_021ff320(void *card, void *context)
+int check_Ov002_CanActivateOncePerTurn(void *card, void *context)
 {
-    return func_ov002_021ff320(card, context != 0);
+    return Ov002_CanActivateOncePerTurn(card, context != 0);
 }

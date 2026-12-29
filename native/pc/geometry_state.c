@@ -14,14 +14,14 @@ void G3_LoadMtx43(const void *matrix) {
         abort();
     camera_load(mode, matrix, 12);
 }
-void func_0208e700(void) {
+void G3d_ResetMatrixStacks(void) {
     camera_reset_stacks(0);
 }
-void func_0208e890(void) {
+void G3d_ResetDrawingState(void) {
     if (*camera_status_port() & 0x08004000u)
         abort();
     host_io[0x61] &= ~0x30u;
-    func_0208e700();
+    G3d_ResetMatrixStacks();
     const uint32_t material[] = {0x1f0080, 0, 0};
     memcpy(host_io + 0x4a4, material, sizeof material);
 }

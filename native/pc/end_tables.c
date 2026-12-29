@@ -1,175 +1,175 @@
 #include "duel.h"
 
 typedef int (*EndEffect)(int player);
-extern int func_ov002_02263428(int);
-extern int func_ov002_0226343c(int);
-extern int func_ov002_02263450(int);
-extern int func_ov002_02263464(int);
-extern int func_ov002_02263478(int);
-extern int func_ov002_0226348c(int);
-extern int func_ov002_0226349c(int);
-extern int func_ov002_022634b0(int);
-extern int func_ov002_022634c4(int);
-extern int func_ov002_022634d8(int);
-extern int func_ov002_022634ec(int);
-extern int func_ov002_02263500(int);
-extern int func_ov002_02263510(void);
-extern int func_ov002_02263648(int);
-extern int func_ov002_022636cc(int);
-extern int func_ov002_02263754(int);
-extern int func_ov002_02263858(int);
-extern int func_ov002_02263900(int);
-extern int func_ov002_02263914(int);
-extern int func_ov002_02263928(int);
-extern int func_ov002_0226393c(int);
-extern int func_ov002_02263950(int);
-extern int func_ov002_02263a1c(int);
-extern int func_ov002_02263b54(int);
-extern int func_ov002_02263dcc(int);
-extern int func_ov002_02263ddc(int);
-extern int func_ov002_02263edc(int);
-extern int func_ov002_02263ef0(int);
-extern int func_ov002_02263ff4(int);
-extern int func_ov002_02264008(int);
-extern int func_ov002_0226401c(int);
-extern int func_ov002_02264030(int);
-extern int func_ov002_0226407c(int);
-extern int func_ov002_02264090(int);
-extern int func_ov002_022640a4(int);
-extern int func_ov002_022640b8(int);
-extern int func_ov002_022640cc(int);
-extern int func_ov002_022640e0(int);
-extern int func_ov002_022640f4(u32);
-extern int func_ov002_022641a8(u32);
-extern int func_ov002_022642ac(int);
-extern int func_ov002_022643e8(int);
-extern int func_ov002_022644e4(int);
-extern int func_ov002_022644fc(int);
-extern int func_ov002_02264510(int);
-extern int func_ov002_02264528(int);
-extern int func_ov002_02264540(int);
-extern int func_ov002_02264558(int);
-extern int func_ov002_022645b4(int);
-extern int func_ov002_02264750(int);
-extern int func_ov002_02264764(int);
-extern int func_ov002_02264778(int);
-extern int func_ov002_0226478c(int);
-extern int func_ov002_022647a0(int);
-extern int func_ov002_022647b4(int);
-extern int func_ov002_022647c8(int);
-extern int func_ov002_022648c8(int);
-extern int func_ov002_02264988(int);
-extern int func_ov002_0226499c(int);
-extern int func_ov002_022649b0(int);
-extern int func_ov002_022649c4(int);
-extern int func_ov002_022649d8(int);
-extern int func_ov002_022649ec(int);
-extern int func_ov002_02264a00(u32);
-extern int func_ov002_02264b24(int);
-extern int func_ov002_02264b84(u32);
-extern int func_ov002_02264d54(int);
-extern int func_ov002_02264da0(int);
-extern int func_ov002_02264e14(u32);
-extern int func_ov002_02264fcc(int);
-extern int func_ov002_02264fe4(int);
-extern int func_ov002_02264ffc(int);
-extern int func_ov002_02265014(int);
-extern int func_ov002_022650c0(int);
-extern int func_ov002_02265130(int);
-static int call_02263510(int player) { (void)player; return func_ov002_02263510(); }
-static int call_022640f4(int player) { return func_ov002_022640f4(player); }
-static int call_022641a8(int player) { return func_ov002_022641a8(player); }
-static int call_02264a00(int player) { return func_ov002_02264a00(player); }
-static int call_02264b84(int player) { return func_ov002_02264b84(player); }
-static int call_02264e14(int player) { return func_ov002_02264e14(player); }
+extern int Ov002_EndPhaseCard5974(int);
+extern int Ov002_EndPhaseCard5825(int);
+extern int Ov002_EndPhaseCard6829(int);
+extern int Ov002_EndPhaseInsectQueen(int);
+extern int Ov002_EndPhaseCard6197(int);
+extern int Ov002_EndPhaseCard6592(int);
+extern int Ov002_EndPhaseCard5699(int);
+extern int Ov002_EndPhaseCard6076(int);
+extern int Ov002_EndPhaseCard6687(int);
+extern int Ov002_EndPhaseCard6688(int);
+extern int Ov002_EndPhaseCard6689(int);
+extern int Ov002_EndPhaseCard6720(int);
+extern int Ov002_EndPhaseLevelMonsters(void);
+extern int Ov002_EndInterdimensionalMatterTransporter(int);
+extern int Ov002_EndPhaseStrikeNinja(int);
+extern int Ov002_EndPhaseCard5822(int);
+extern int Ov002_EndPhaseCard6332(int);
+extern int Ov002_EndPhaseCard4559(int);
+extern int Ov002_EndPhaseSatelliteCannon(int);
+extern int Ov002_EndPhaseCard5700(int);
+extern int Ov002_EndPhaseCard6417(int);
+extern int Ov002_EndPhaseTheWickedWormBeast(int);
+extern int Ov002_EndPhaseSpiritMonsters(int);
+extern int Ov002_EndPhaseGodCards(int);
+extern int Ov002_TriggerEndPhaseNeosFusionsWithZero(int);
+extern int Ov002_TriggerEndPhaseNeosFusionsWithOne(int);
+extern int Ov002_EndPhaseMagicalScientist(int);
+extern int Ov002_EndPhaseFakeHero(int);
+extern int Ov002_EndPhaseLimiterRemoval(int);
+extern int Ov002_EndPhaseCard4919(int);
+extern int Ov002_EndPhaseWildNaturesRelease(int);
+extern int Ov002_EndPhaseSummonerOfIllusions(int);
+extern int Ov002_EndPhaseArchfiendsRoar(int);
+extern int Ov002_EndPhaseCard6262(int);
+extern int Ov002_EndPhaseCelestialTransformation(int);
+extern int Ov002_EndPhaseRitualForegone(int);
+extern int Ov002_EndPhaseInstantFusion(int);
+extern int Ov002_EndPhaseOverDestiny(int);
+extern int Ov002_EndPhaseCard5640(u32);
+extern int Ov002_EndPhaseReturnFromTheDifferentDimension(u32);
+extern int Ov002_EndPhaseInfiniteDismissal(int);
+extern int Ov002_EndPhaseDestroyMatchingSlots(int);
+extern int Ov002_EndPhaseDestinyBoard(int);
+extern int Ov002_EndPhaseBottomlessShiftingSand(int);
+extern int Ov002_EndPhaseTheFirstSarcophagus(int);
+extern int Ov002_EndPhaseCard5255(int);
+extern int Ov002_EndPhaseCard6858(int);
+extern int Ov002_EndPhaseReturnOfTheDoomed(int);
+extern int Ov002_EndPhaseGraverobber(int);
+extern int Ov002_EndPhaseDarkNecrofear(int);
+extern int Ov002_EndPhaseManticoreOfDarkness(int);
+extern int Ov002_EndPhaseCard6198(int);
+extern int Ov002_EndPhaseHeliosDuoMegistus(int);
+extern int Ov002_EndPhaseHeliosTrisMegistus(int);
+extern int Ov002_EndPhaseCard6815(int);
+extern int Ov002_EndPhaseSuperRejuvenation(int);
+extern int Ov002_EndPhaseTwinHeadedBehemoth(int);
+extern int Ov002_EndPhaseHumanWaveTactics(int);
+extern int Ov002_EndPhaseLittleWinguard(int);
+extern int Ov002_EndPhaseEctoplasmer(int);
+extern int Ov002_EndPhaseLabyrinthOfNightmare(int);
+extern int Ov002_EndPhaseCard6514(int);
+extern int Ov002_EndPhaseGreed(int);
+extern int Ov002_EndPhaseTwoManCellBattle(u32);
+extern int Ov002_EndPhaseRoyalWritOfTaxation(int);
+extern int Ov002_EndPhaseCheckPlayerEffects(u32);
+extern int Ov002_EndPhaseLastTurn(int);
+extern int Ov002_EndPhasePowerBond(int);
+extern int Ov002_EndPhaseClearPairedEffects(u32);
+extern int Ov002_EndPhaseCrushCardVirus(int);
+extern int Ov002_EndPhaseDeckDevastationVirus(int);
+extern int Ov002_EndPhasePikerusSecondSight(int);
+extern int Ov002_EndPhaseFinalCountdown(int);
+extern int Ov002_EndPhaseCard5181(int);
+extern int Ov002_EnforceEndPhaseHandLimit(int);
+static int call_02263510(int player) { (void)player; return Ov002_EndPhaseLevelMonsters(); }
+static int call_022640f4(int player) { return Ov002_EndPhaseCard5640(player); }
+static int call_022641a8(int player) { return Ov002_EndPhaseReturnFromTheDifferentDimension(player); }
+static int call_02264a00(int player) { return Ov002_EndPhaseTwoManCellBattle(player); }
+static int call_02264b84(int player) { return Ov002_EndPhaseCheckPlayerEffects(player); }
+static int call_02264e14(int player) { return Ov002_EndPhaseClearPairedEffects(player); }
 
-EndEffect data_ov002_022c841c[] = {
-    func_ov002_02263a1c,
-    func_ov002_0226349c,
-    func_ov002_02263648,
-    func_ov002_022636cc,
-    func_ov002_02263754,
-    func_ov002_02263858,
+EndEffect gOv002_EndPhaseSteps[] = {
+    Ov002_EndPhaseSpiritMonsters,
+    Ov002_EndPhaseCard5699,
+    Ov002_EndInterdimensionalMatterTransporter,
+    Ov002_EndPhaseStrikeNinja,
+    Ov002_EndPhaseCard5822,
+    Ov002_EndPhaseCard6332,
     call_02263510,
-    func_ov002_02263dcc,
-    func_ov002_02263ef0,
-    func_ov002_022647c8,
+    Ov002_TriggerEndPhaseNeosFusionsWithZero,
+    Ov002_EndPhaseFakeHero,
+    Ov002_EndPhaseSuperRejuvenation,
     call_02264a00,
-    func_ov002_02263428,
-    func_ov002_02264b24,
-    func_ov002_02263914,
-    func_ov002_022649b0,
-    func_ov002_02263928,
-    func_ov002_02263900,
-    func_ov002_02264558,
+    Ov002_EndPhaseCard5974,
+    Ov002_EndPhaseRoyalWritOfTaxation,
+    Ov002_EndPhaseSatelliteCannon,
+    Ov002_EndPhaseEctoplasmer,
+    Ov002_EndPhaseCard5700,
+    Ov002_EndPhaseCard4559,
+    Ov002_EndPhaseReturnOfTheDoomed,
     call_02264b84,
-    func_ov002_02263464,
-    func_ov002_022642ac,
-    func_ov002_022643e8,
-    func_ov002_0226348c,
-    func_ov002_02264008,
-    func_ov002_0226401c,
-    func_ov002_02263ff4,
-    func_ov002_02263500,
-    func_ov002_0226343c,
-    func_ov002_02263450,
+    Ov002_EndPhaseInsectQueen,
+    Ov002_EndPhaseInfiniteDismissal,
+    Ov002_EndPhaseDestroyMatchingSlots,
+    Ov002_EndPhaseCard6592,
+    Ov002_EndPhaseCard4919,
+    Ov002_EndPhaseWildNaturesRelease,
+    Ov002_EndPhaseLimiterRemoval,
+    Ov002_EndPhaseCard6720,
+    Ov002_EndPhaseCard5825,
+    Ov002_EndPhaseCard6829,
     call_02264e14,
-    func_ov002_022644fc,
-    func_ov002_022644e4,
-    func_ov002_02264510,
-    func_ov002_02264528,
-    func_ov002_02264778,
-    func_ov002_02264988,
-    func_ov002_022649d8,
-    func_ov002_02264540,
-    func_ov002_0226478c,
-    func_ov002_022647a0,
-    func_ov002_0226499c,
-    func_ov002_022649c4,
+    Ov002_EndPhaseBottomlessShiftingSand,
+    Ov002_EndPhaseDestinyBoard,
+    Ov002_EndPhaseTheFirstSarcophagus,
+    Ov002_EndPhaseCard5255,
+    Ov002_EndPhaseCard6198,
+    Ov002_EndPhaseHumanWaveTactics,
+    Ov002_EndPhaseCard6514,
+    Ov002_EndPhaseCard6858,
+    Ov002_EndPhaseHeliosDuoMegistus,
+    Ov002_EndPhaseHeliosTrisMegistus,
+    Ov002_EndPhaseLittleWinguard,
+    Ov002_EndPhaseLabyrinthOfNightmare,
 };
 
-EndEffect data_ov002_022c8390[] = {
-    func_ov002_022649ec,
-    func_ov002_02264da0,
-    func_ov002_0226393c,
-    func_ov002_02263b54,
-    func_ov002_02263a1c,
-    func_ov002_02263ddc,
-    func_ov002_022634b0,
-    func_ov002_022634c4,
-    func_ov002_022634d8,
-    func_ov002_022634ec,
-    func_ov002_02263950,
-    func_ov002_02263edc,
-    func_ov002_02263478,
-    func_ov002_02263ff4,
-    func_ov002_02264030,
-    func_ov002_0226407c,
-    func_ov002_02264090,
-    func_ov002_022640a4,
-    func_ov002_022640b8,
-    func_ov002_022640cc,
-    func_ov002_022640e0,
+EndEffect gOv002_EndPhaseRepeatedHandlers[] = {
+    Ov002_EndPhaseGreed,
+    Ov002_EndPhasePowerBond,
+    Ov002_EndPhaseCard6417,
+    Ov002_EndPhaseGodCards,
+    Ov002_EndPhaseSpiritMonsters,
+    Ov002_TriggerEndPhaseNeosFusionsWithOne,
+    Ov002_EndPhaseCard6076,
+    Ov002_EndPhaseCard6687,
+    Ov002_EndPhaseCard6688,
+    Ov002_EndPhaseCard6689,
+    Ov002_EndPhaseTheWickedWormBeast,
+    Ov002_EndPhaseMagicalScientist,
+    Ov002_EndPhaseCard6197,
+    Ov002_EndPhaseLimiterRemoval,
+    Ov002_EndPhaseSummonerOfIllusions,
+    Ov002_EndPhaseArchfiendsRoar,
+    Ov002_EndPhaseCard6262,
+    Ov002_EndPhaseCelestialTransformation,
+    Ov002_EndPhaseRitualForegone,
+    Ov002_EndPhaseInstantFusion,
+    Ov002_EndPhaseOverDestiny,
     call_022640f4,
     call_022641a8,
-    func_ov002_022645b4,
-    func_ov002_022647c8,
-    func_ov002_022648c8,
-    func_ov002_02264750,
-    func_ov002_02263648,
-    func_ov002_022636cc,
-    func_ov002_02263754,
-    func_ov002_02263858,
-    func_ov002_02264764,
-    func_ov002_022647b4,
-    func_ov002_02265130,
-    func_ov002_02264d54,
+    Ov002_EndPhaseGraverobber,
+    Ov002_EndPhaseSuperRejuvenation,
+    Ov002_EndPhaseTwinHeadedBehemoth,
+    Ov002_EndPhaseDarkNecrofear,
+    Ov002_EndInterdimensionalMatterTransporter,
+    Ov002_EndPhaseStrikeNinja,
+    Ov002_EndPhaseCard5822,
+    Ov002_EndPhaseCard6332,
+    Ov002_EndPhaseManticoreOfDarkness,
+    Ov002_EndPhaseCard6815,
+    Ov002_EnforceEndPhaseHandLimit,
+    Ov002_EndPhaseLastTurn,
 };
 
-EndEffect data_ov002_022c8354[] = {
-    func_ov002_02264fcc,
-    func_ov002_02264fe4,
-    func_ov002_02264ffc,
-    func_ov002_02265014,
-    func_ov002_022650c0,
+EndEffect gOv002_EndPhaseStep20Handlers[] = {
+    Ov002_EndPhaseCrushCardVirus,
+    Ov002_EndPhaseDeckDevastationVirus,
+    Ov002_EndPhasePikerusSecondSight,
+    Ov002_EndPhaseFinalCountdown,
+    Ov002_EndPhaseCard5181,
 };

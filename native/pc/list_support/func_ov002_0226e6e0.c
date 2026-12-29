@@ -6,7 +6,7 @@ extern int Ov002_SlotHasEffect(int a, int b, int c);
 extern int Ov002_GetSlotAttribute(int a, int b);
 extern int Ov002_CountFreeMonsterZones(int a);
 extern int Ov002_CountListableCards(int self, int a, int b);
-int func_ov002_0226e6e0(int player, int card) {
+int Ov002_HasLightAndDarkSummonMaterials(int player, int card) {
     int i;
     int one;
     int two;
@@ -14,7 +14,7 @@ int func_ov002_0226e6e0(int player, int card) {
     if (Ov002_CanSpecialSummon(player) == 0) return 0;
     if (Ov002_CanRemoveFromGrave(player, player) == 0) return 0;
     if (Ov002_SlotHasEffect(player, 11, 0x14a0) != 0) {
-        slot = data_ov002_022cf16c.players[player & 1].slots;
+        slot = gOv002_Duel.players[player & 1].slots;
         one = 0; two = 0;
         for (i = 0; i < 5; i++, slot++) {
             if (slot->card.id != 0) {

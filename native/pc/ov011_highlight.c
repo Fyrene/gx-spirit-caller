@@ -18,7 +18,7 @@ void Ov011_ZoomIntoArea(int value) {
     int scale, index;
 
     scale = 0x1000 + 10 * (value + (int)(((long long)value * value + 0x800) >> 12));
-    index = data_ov011_021d4000.work.highlight - 1;
+    index = gOv011_MapScene.work.highlight - 1;
     /* At identity the pivot cancels. A nontrivial zoom needs a selected area. */
     if (scale == 0x1000)
         index = 0;
@@ -26,18 +26,18 @@ void Ov011_ZoomIntoArea(int value) {
         abort();
     SpriteList_MakeMatrix(scale, scale, 0, matrix.m);
     G2x_SetBGyAffine_(BG3_AFFINE, &matrix, centres.centres[index][0], centres.centres[index][1],
-        data_ov011_021d4000.work.scroll.x >> 12, data_ov011_021d4000.work.scroll.y >> 12);
+        gOv011_MapScene.work.scroll.x >> 12, gOv011_MapScene.work.scroll.y >> 12);
 }
 
 /* The chosen spot starts to blink. */
 void Ov011_StartHighlight(void) {
-    data_ov011_021d4000.work.highlightPhase = HIGHLIGHT_START;
-    data_ov011_021d4000.work.fade = 0;
+    gOv011_MapScene.work.highlightPhase = HIGHLIGHT_START;
+    gOv011_MapScene.work.fade = 0;
 }
 
 /* The chosen spot blinks to its end and then no more. */
 void Ov011_EndHighlight(void) {
-    MapWork *work = &data_ov011_021d4000.work;
+    MapWork *work = &gOv011_MapScene.work;
     MapWork *map = &gOv011_Map;
 
     if (work->spot) {
@@ -46,21 +46,21 @@ void Ov011_EndHighlight(void) {
 }
 
 u32 Ov011_GetHighlightPhase(void) {
-    return data_ov011_021d4000.work.highlightPhase;
+    return gOv011_MapScene.work.highlightPhase;
 }
 
 void Ov011_StopHighlight(void) {
-    data_ov011_021d4000.work.highlightPhase = HIGHLIGHT_OFF;
+    gOv011_MapScene.work.highlightPhase = HIGHLIGHT_OFF;
 }
 
 /* The chosen spot of the area, from 1; 0: none. */
 u32 Ov011_GetSpot(void) {
-    return data_ov011_021d4000.work.spot;
+    return gOv011_MapScene.work.spot;
 }
 
 /* The picture of another area or spot is loading or fading in. */
 u32 Ov011_HasNewHighlight(void) {
-    return data_ov011_021d4000.work.newHighlight;
+    return gOv011_MapScene.work.newHighlight;
 }
 
 /* One frame of the highlight: that of an area fades in and stays, that of a spot blinks. */
@@ -68,7 +68,7 @@ void Ov011_FadeHighlight(void) {
     MapWork *map = &gOv011_Map;
     int value;
 
-    if (data_ov011_021d4000.work.newHighlight) {
+    if (gOv011_MapScene.work.newHighlight) {
         if (map->view == VIEW_ISLAND && map->area) {
             map->fade += 42;
             if (map->fade > 0) {

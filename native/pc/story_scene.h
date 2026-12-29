@@ -69,7 +69,7 @@ void pc_release_creation(void);
 int pc_finish_creation(void);
 int pc_start_title(void);
 int pc_request_first_scene(void);
-int func_02000c44(void);
+int Scene_ReturnOne(void);
 int Ov001_RunLogoScene(void);
 int Ov001_FinishLogos(void);
 int pc_start_boot(void);

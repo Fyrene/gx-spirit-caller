@@ -9,7 +9,7 @@
 #undef SCROLL_Y
 #define SCROLL_Y(y) (((unsigned)(y) & 0x1ffu) << 16)
 
-extern void *Task_PostLocked(int size, int align, int flags);   /* allocates, in fact */
+extern void *Memory_AllocForGroup(int size, int align, int flags);   /* allocates, in fact */
 
 /* The list. */
 extern void Ov005_ClearTreeListPage(TreeList *list, int page);

@@ -2,7 +2,7 @@
 
 extern unsigned int Card_GetType(int id);
 extern unsigned int Card_GetLevel(int id);
-extern int func_ov002_021ca440(int arg0, int arg1);
+extern int Ov002_CanSpecialSummonCard(int arg0, int arg1);
 extern int Ov002_SlotHasEffectValue(int arg0, int arg1, int arg2, int arg3);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 void Ov002_ListCardsForInsectImitation(int player, int unused, int cardArg) {
@@ -17,17 +17,17 @@ void Ov002_ListCardsForInsectImitation(int player, int unused, int cardArg) {
 
     Ov002CardWord *row;
     idx = 0;
-    if (data_ov002_022cf16c.players[side].deckCount <= (unsigned)idx) return;
+    if (gOv002_Duel.players[side].deckCount <= (unsigned)idx) return;
     {
 
-        row = data_ov002_022cf16c.players[side].deck;
-        base = &data_ov002_022cf16c.players[side];
+        row = gOv002_Duel.players[side].deck;
+        base = &gOv002_Duel.players[side];
 
 
         do {
 
             id = row->id;
-            if (Card_GetType(id) == 10 && (target = card + 1) == Card_GetLevel(id) && func_ov002_021ca440(player, id) != 0) {
+            if (Card_GetType(id) == 10 && (target = card + 1) == Card_GetLevel(id) && Ov002_CanSpecialSummonCard(player, id) != 0) {
                 if (Ov002_SlotHasEffectValue(player, 11, 0x12a1, row->index * 2 + row->player) == 0) {
                     Ov002_AddToCardList(player, 13, idx);
                 }

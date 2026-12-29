@@ -5,7 +5,7 @@ struct Self { u16 f0; u16 bit0:1; u16 pad:5; u16 tag:6; u16 rest:4; };
 
 extern int Ov002_CountMonsters(int arg0);
 extern int Card_GetFlipKind(int id);
-int func_ov002_02287af8(struct Self *self, void *arg1) {
+int Ov002_AiRepliesWithUltimateOffering(struct Self *self, void *arg1) {
     u32 i;
     u32 count;
     if (arg1 != 0) return 0;
@@ -16,8 +16,8 @@ int func_ov002_02287af8(struct Self *self, void *arg1) {
         if (Ov002_CountMonsters(self->bit0) >= 3) {
 
 
-            for (i = 0; i < data_ov002_022cf16c.players[self->bit0 & 1].handCount; i++) {
-                switch (data_ov002_022cf16c.players[self->bit0 & 1].hand[i].id) {
+            for (i = 0; i < gOv002_Duel.players[self->bit0 & 1].handCount; i++) {
+                switch (gOv002_Duel.players[self->bit0 & 1].hand[i].id) {
                 case 0x1386: case 0x1387: case 0x1388: case 0x13b5: case 0x154b: case 0x1905:
                     return 1;
                 }
@@ -25,10 +25,10 @@ int func_ov002_02287af8(struct Self *self, void *arg1) {
         }
         break;
     case 0x17:
-        count = data_ov002_022cf16c.players[self->bit0 & 1].handCount;
+        count = gOv002_Duel.players[self->bit0 & 1].handCount;
         for (i = 0; i < count; i++) {
-            if (Card_GetFlipKind(data_ov002_022cf16c.players[self->bit0 & 1].hand[i].id) != 0) return 1;
-            count = data_ov002_022cf16c.players[self->bit0 & 1].handCount;
+            if (Card_GetFlipKind(gOv002_Duel.players[self->bit0 & 1].hand[i].id) != 0) return 1;
+            count = gOv002_Duel.players[self->bit0 & 1].handCount;
         }
         break;
     }
@@ -37,7 +37,7 @@ int func_ov002_02287af8(struct Self *self, void *arg1) {
 
 #include "tests.h"
 
-int test_func_ov002_02287af8(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiRepliesWithUltimateOffering(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_02287af8((void *)card, other);
+    return Ov002_AiRepliesWithUltimateOffering((void *)card, other);
 }

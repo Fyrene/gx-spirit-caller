@@ -3,7 +3,7 @@
 
 extern void *func_0201d4b4(int layer);
 
-void func_0202d1d8(int enabled)
+void CardText_DrawPageIndicator(int enabled)
 {
     pc_card_indicator(func_0201d4b4(gCardText.background), gCardText.ticks, enabled);
 }

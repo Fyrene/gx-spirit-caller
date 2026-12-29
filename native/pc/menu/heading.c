@@ -4,9 +4,9 @@
 #include <nitro/g2.h>
 #include <stdlib.h>
 #include <string.h>
-extern int func_ov002_021afbd4(int);
+extern int Ov002_GetVisibleListCardId(int);
 
-void func_ov002_022a0e60(PcMenu *m, uintptr_t text) {
+void Ov002_DrawDialogText(PcMenu *m, uintptr_t text) {
     char *base = G2S_GetBG2CharPtr();
     gTextState.y = 0;
     if (text) {
@@ -19,7 +19,7 @@ void func_ov002_022a0e60(PcMenu *m, uintptr_t text) {
         } else {
             Text_InitArea(&gTextState, 26, 18);
             memset(base + 64, 0, 0x7500);
-            func_02005188(&gTextState, s, base + 64, 0, 0, 12);
+            Text_Draw8bppWithPalette(&gTextState, s, base + 64, 0, 0, 12);
             Text_WriteMap(&gTextState, G2S_GetBG2ScrPtr() + 35, 1, 0);
         }
     }
@@ -43,12 +43,12 @@ void pc_menu_plain_text(char *out, size_t size, const char *text) {
     }
     *out = 0;
 }
-int func_ov002_022a0c1c(PcMenu *m) {
+int Ov002_MeasureLongestReply(PcMenu *m) {
     char plain[256];
     size_t length = 0;
     int best = 0;
     for (int i = 0; i < m->count; i++) {
-        int id = func_ov002_021afbd4(i);
+        int id = Ov002_GetVisibleListCardId(i);
         if (id) {
             pc_menu_plain_text(plain, sizeof plain, DialogText_Get(id));
             size_t n = strlen(plain);
@@ -62,6 +62,6 @@ int func_ov002_022a0c1c(PcMenu *m) {
         abort();
     char *base = G2S_GetBG2CharPtr();
     Text_InitArea(&gTextState, 24, 18);
-    func_02005188(&gTextState, DialogText_Get(best), base + 64 * (m->row * 32 + 1), 0, 4, 12);
+    Text_Draw8bppWithPalette(&gTextState, DialogText_Get(best), base + 64 * (m->row * 32 + 1), 0, 4, 12);
     return ((gTextState.y + 7 + 12 * (gTextState.x != 0)) >> 3) - 1;
 }

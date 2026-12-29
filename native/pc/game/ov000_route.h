@@ -95,7 +95,7 @@ extern int Ov011_GetFreeNeighbours(RouteFinder *finder, RouteTile *tile,
     RouteNeighbours *neighbours);
 extern int Ov011_IsSearchStopped(void);         /* always 0; not 0 would stop for this frame */
 
-extern void *Task_PostLocked(int size, int align, int flags);       /* allocates, in fact */
+extern void *Memory_AllocForGroup(int size, int align, int flags);       /* allocates, in fact */
 extern unsigned long long _u32_div_f(u32 value, u32 divisor);       /* the high half is the rest */
 
 /* The order of the open list, the highest total first. */

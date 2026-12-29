@@ -9,7 +9,7 @@ struct node {
 
 extern u16 Ov002_GetTargetSlot(struct node *n, int i);
 
-int func_ov002_0223e1b4(struct node *n, u32 a, u32 b) {
+int Ov002_HasChosenSlot(struct node *n, u32 a, u32 b) {
     int i;
     u16 key;
     u8 lo, hi;

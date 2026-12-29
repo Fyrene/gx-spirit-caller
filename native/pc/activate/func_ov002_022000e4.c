@@ -1,4 +1,4 @@
-/* func_ov002_022000e4: require Ov002_CanSpecialSummon(bit0),
+/* Ov002_CanActivateWithHandAndSummonPermission: require Ov002_CanSpecialSummon(bit0),
  * then report the cf178 per-player count slot nonzero. */
 
 struct Func022000e4F2 {
@@ -12,18 +12,18 @@ struct Func022000e4Self {
 };
 
 extern int Ov002_CanSpecialSummon(int a);
-extern char data_ov002_022cf178[];
+extern char gOv002_HandCounts[];
 
-int func_ov002_022000e4(struct Func022000e4Self *self, int unused1) {
+int Ov002_CanActivateWithHandAndSummonPermission(struct Func022000e4Self *self, int unused1) {
     (void)unused1;
     if (Ov002_CanSpecialSummon(self->f2.bit0) == 0)
         return 0;
-    return *(int *)(data_ov002_022cf178 + (self->f2.bit0 & 1) * 0x868) != 0;
+    return *(int *)(gOv002_HandCounts + (self->f2.bit0 & 1) * 0x868) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_022000e4(void *card, void *context)
+int check_Ov002_CanActivateWithHandAndSummonPermission(void *card, void *context)
 {
-    return func_ov002_022000e4(card, context != 0);
+    return Ov002_CanActivateWithHandAndSummonPermission(card, context != 0);
 }

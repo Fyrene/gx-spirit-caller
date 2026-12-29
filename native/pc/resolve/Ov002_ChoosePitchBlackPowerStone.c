@@ -8,11 +8,11 @@
  *     cmp   r2, #0x0
  *     moveq r0, #0x1
  *     ldmeqia sp!, {r3, pc}
- *     bl    func_ov002_0223f684
+ *     bl    Ov002_ChooseFieldTarget
  *     ldmia sp!, {r3, pc}
  */
 
-extern int func_ov002_0223f684(void *p, void *x);
+extern int Ov002_ChooseFieldTarget(void *p, void *x);
 
 typedef struct {
     char           _pad[0xc];
@@ -21,7 +21,7 @@ typedef struct {
 
 int Ov002_ChoosePitchBlackPowerStone(state_ov002_02243740_t *p, void *x) {
     if (p->h_c == 0) return 1;
-    return func_ov002_0223f684(p, x);
+    return Ov002_ChooseFieldTarget(p, x);
 }
 
 #include "adapter.h"

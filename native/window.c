@@ -11,7 +11,7 @@ void window_publish(void);
 #include "build/window.inc"
 _Static_assert(offsetof(State,sub)==0x1b0 && offsetof(State,flags)==0x26c &&
                offsetof(State,control)==0x270 && sizeof(Obj)==64,"native window layout");
-#define window data_ov000_021c75c4
+#define window gOv000_Story_Window
 extern void host_obj_cell(void *,int,int,int,int,int,int);
 extern void dialogue_render(void *);
 extern void dialogue_name(char *,const uint16_t *);

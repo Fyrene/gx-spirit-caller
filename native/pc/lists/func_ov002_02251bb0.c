@@ -5,15 +5,15 @@ struct Ov002Slot {
     unsigned int group : 8;
     unsigned int pad2 : 2;
 };
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 extern int Card_IsMonster(int x);
 extern unsigned int Card_GetType(int id);
 extern int Ov002_GoesToGrave(int arg0);
 extern void Ov002_AddToCardList(int a, int b, int c);
-void func_ov002_02251bb0(int player, int unused, int idx) {
+void Ov002_ListType17HandMonsterGoingToGrave(int player, int unused, int idx) {
     (void)unused;
     int offset = (player & 1) * 0x868;
-    struct Ov002Slot *row = (struct Ov002Slot *)(offset + data_ov002_022cf16c + 0x120);
+    struct Ov002Slot *row = (struct Ov002Slot *)(offset + gOv002_Duel + 0x120);
     int id = row[idx].id;
     if (Card_IsMonster(id) == 0) return;
     if (Card_GetType(id) != 17) return;

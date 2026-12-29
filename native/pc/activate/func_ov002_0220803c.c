@@ -14,18 +14,18 @@ typedef struct {
 typedef struct { unsigned short id; Flags flags; Value value; } Self;
 
 extern int Ov002_CountListableCards(unsigned int side, int arg1, int arg2);
-int func_ov002_0220803c(Self *self, int unused1) {
+int Ov002_CanActivateWithListableOtherHandCard(Self *self, int unused1) {
     (void)unused1;
     u32 i;
     if (self->flags.tag != 0x23) {
         i = 0;
-        if (i < data_ov002_022cf16c.players[self->flags.bit0 & 1U].handCount) do {
-            Ov002CardWord *entry = &data_ov002_022cf16c.players[self->flags.bit0 & 1].hand[i];
+        if (i < gOv002_Duel.players[self->flags.bit0 & 1U].handCount) do {
+            Ov002CardWord *entry = &gOv002_Duel.players[self->flags.bit0 & 1].hand[i];
             u32 value = entry->index * 2 + entry->player;
             if (value != self->value.value) {
                 if (Ov002_CountListableCards(self->flags.bit0, self->id, i) != 0) return 1;
             }
-        } while (++i < data_ov002_022cf16c.players[self->flags.bit0 & 1].handCount);
+        } while (++i < gOv002_Duel.players[self->flags.bit0 & 1].handCount);
         return 0;
     }
     return 1;
@@ -33,7 +33,7 @@ int func_ov002_0220803c(Self *self, int unused1) {
 
 #include "checks.h"
 
-int check_func_ov002_0220803c(void *card, void *context)
+int check_Ov002_CanActivateWithListableOtherHandCard(void *card, void *context)
 {
-    return func_ov002_0220803c(card, context != 0);
+    return Ov002_CanActivateWithListableOtherHandCard(card, context != 0);
 }

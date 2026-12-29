@@ -3,9 +3,9 @@
 extern int Ov002_CountActiveMonstersIncludingBattle(int id);
 extern void Ov002_QueueSetFieldSpell(int id);
 
-int func_ov002_022537f8(void)
+int Ov002_RecheckFieldSpell(void)
 {
-    const Ov002Duel *duel = &data_ov002_022cf16c;
+    const Ov002Duel *duel = &gOv002_Duel;
     int i, shift;
     int result = 0;
     u32 flags = duel->leavingSlots;

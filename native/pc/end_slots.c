@@ -2,11 +2,11 @@
 extern int Ov002_GetSlotCardId(int player, int slot);
 extern void Ov002_QueueCardActivation(int arg0, int arg1, int idx);
 extern int Ov002_SendSlotToGraveByCardId(int p, int slot, int q, unsigned short v);
-int func_ov002_02263b54(int self) {
+int Ov002_EndPhaseGodCards(int self) {
     int k;
     for (k = 0; k < 2; k++) {
         int player = self ^ k;
-        Ov002Player *base = &data_ov002_022cf16c.players[player & 1];
+        Ov002Player *base = &gOv002_Duel.players[player & 1];
         int i;
 
         for (i = 0; i <= 4; i++) {

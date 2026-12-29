@@ -6,9 +6,9 @@
 #include <string.h>
 #include <stdio.h>
 
-extern char data_020c689c[], data_020c68a8[], data_020c68b4[], data_020c68c0[];
-extern char data_020c6ab4[], data_020c6ac8[], data_020c6b74[];
-extern int data_020c7b40;
+extern char gCardTexture16PathMarker[], gLoadQueueCard128Folder[], gMonsterPictureFolder[], gLoadQueueCardPictureDir[];
+extern char gCardTexture16Path[], gCardTexture128Path[], gMiniMonsterImagePath[];
+extern int gMiniMonsterCount;
 extern void *duelPictureIndex;
 extern int File_Read(void *, void *, int);
 extern int Texture_Load(void *, int, int);
@@ -19,7 +19,7 @@ static void *read_part(const char *path, int offset, int bytes) {
     FS_InitFile(stream);
     if (offset < 0 || bytes <= 0 || !FS_OpenFile(stream, path) || !FS_SeekFile(stream, offset, 0))
         abort();
-    void *buf = Task_PostLocked(bytes, 4, 0);
+    void *buf = Memory_AllocForGroup(bytes, 4, 0);
     if (File_Read(stream, buf, bytes) != bytes || !FS_CloseFile(stream))
         abort();
     return buf;
@@ -39,7 +39,7 @@ static void *Card_LoadTexture16(int id) {
     if (id >= 7040)
         abort();
     int index = Card_GetIndex(id);
-    return read_part(data_020c6ab4, index * 0x124 + (index ? 0x20c : 0), index ? 0x124 : 0x330);
+    return read_part(gCardTexture16Path, index * 0x124 + (index ? 0x20c : 0), index ? 0x124 : 0x330);
 }
 
 void *Card_LoadTexture128(int id) {
@@ -49,7 +49,7 @@ void *Card_LoadTexture128(int id) {
     const int *p = gCardData->pictures;
     if ((index + 2) * sizeof(int) > duel_block_length(p) || p[index] < 0 || p[index + 1] <= p[index])
         abort();
-    return read_part(data_020c6ac8, p[index], p[index + 1] - p[index]);
+    return read_part(gCardTexture128Path, p[index], p[index + 1] - p[index]);
 }
 
 typedef struct {
@@ -62,7 +62,7 @@ static int compare(const void *key, const void *row) {
 }
 static int MonsterPicture_Find(const char *s) {
     Picture key = {.key = number(s + 9)};
-    unsigned n = (uint16_t)data_020c7b40;
+    unsigned n = (uint16_t)gMiniMonsterCount;
     if (n * sizeof(Picture) > duel_block_length(duelPictureIndex))
         abort();
     int index = Array_FindSorted(&key, duelPictureIndex, n, sizeof(Picture), compare);
@@ -90,13 +90,13 @@ static void *load(Request *e) {
     if (!memchr(name, 0, sizeof e->name))
         abort();
     if (e->type == 0) {
-        if (strstr(name, data_020c689c))
+        if (strstr(name, gCardTexture16PathMarker))
             return Card_LoadTexture16(number(name + 8));
-        if (strstr(name, data_020c68a8))
+        if (strstr(name, gLoadQueueCard128Folder))
             return Card_LoadTexture128(number(name + 9));
-        if (strstr(name, data_020c68b4))
-            return read_part(data_020c6b74, MonsterPicture_Find(name) * 0x1024, 0x1024);
-    } else if (e->type == 2 && strstr(name, data_020c68c0))
+        if (strstr(name, gMonsterPictureFolder))
+            return read_part(gMiniMonsterImagePath, MonsterPicture_Find(name) * 0x1024, 0x1024);
+    } else if (e->type == 2 && strstr(name, gLoadQueueCardPictureDir))
         return Card_LoadSmallPicture(number(name + 8));
     return File_Load(name, 4, 0);
 }
@@ -127,7 +127,7 @@ int pc_load_queue(Requests *queue, int mode) {
     default:
         abort();
     }
-    Task_InvokeLocked(e->data);
+    Memory_FreeBlock(e->data);
     e->data = NULL;
     if (e->callback)
         e->callback(e->arg);

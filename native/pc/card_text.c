@@ -17,14 +17,14 @@ PcCardText *CardText_GetState(void)
     return &gCardText;
 }
 
-void func_0202cc8c(int mode)
+void CardText_SetView(int mode)
 {
     gCardText.mode = mode;
     gCardText.dirty = 1;
 }
 
 /* EUR loads one word here. Reading a pointer would also read mode. */
-int func_0202c9a0(void)
+int CardText_IsEnabled(void)
 {
     return gCardText.enabled;
 }
@@ -52,7 +52,7 @@ void pc_start_page(PcCardText *state, unsigned char *tiles, int next)
 }
 
 
-/* func_0202d1d8, first table of data_020bea2c. The indicator spans
+/* CardText_DrawPageIndicator, first table of gCardTextPageFramesAndTypes. The indicator spans
  * five columns on each of three rows of a 32-column background. */
 void pc_card_indicator(uint16_t *map, int ticks, int enabled)
 {

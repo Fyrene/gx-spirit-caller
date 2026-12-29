@@ -5,5 +5,5 @@ typedef struct {
     int16_t kind, effect, sounds[3];
     const int16_t *lists[3];
 } PcAttackEffect;
-extern PcAttackEffect data_ov002_022cce28[18];
+extern PcAttackEffect gOv002_AttackAnimations[18];
 int pc_load_attacks(const unsigned char *, size_t);

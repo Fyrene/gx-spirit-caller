@@ -10,9 +10,9 @@ struct Msg {
 
 extern u32 Card_GetIcon(int id);
 extern int Ov002_GetSlotType(int player, int slot);
-extern int func_ov002_021e797c(void *self, int player, int idx);
+extern int Ov002_MeetsEquipRules(void *self, int player, int idx);
 extern void Ov002_AddToCardList(int a, int b, int c);
-void func_ov002_02250044(int player, int unused1, int unused2) {
+void Ov002_ListCardsForGraveEquipsForWarriors(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
  int flags[5];
@@ -24,7 +24,7 @@ void func_ov002_02250044(int player, int unused1, int unused2) {
  m.owner = player;
  m.slot = 11;
  m.mode = 0;
- pl = &data_ov002_022cf16c.players[player & 1];
+ pl = &gOv002_Duel.players[player & 1];
  for (i = 0; i <= 4; i++) {
   if (pl->slots[i].card.id && pl->slots[i].active && Ov002_GetSlotType(player, i) == 0xf) {
    any = 1;
@@ -35,7 +35,7 @@ void func_ov002_02250044(int player, int unused1, int unused2) {
  }
  if (!any) return;
  i = 0;
- if ((unsigned)i < data_ov002_022cf16c.players[player & 1].graveCount) {
+ if ((unsigned)i < gOv002_Duel.players[player & 1].graveCount) {
  do {
   Ov002CardWord *c = &pl->grave[i];
   int id = c->id;
@@ -43,13 +43,13 @@ void func_ov002_02250044(int player, int unused1, int unused2) {
    m.id = id;
    m.b = c->index * 2 + c->player;
    for (j = 0; j <= 4; j++) {
-    if (flags[j] && func_ov002_021e797c(&m, player, j) == 1) {
+    if (flags[j] && Ov002_MeetsEquipRules(&m, player, j) == 1) {
      Ov002_AddToCardList(player, 0xe, i);
      break;
     }
    }
   }
   i++;
- } while ((unsigned)i < data_ov002_022cf16c.players[player & 1].graveCount);
+ } while ((unsigned)i < gOv002_Duel.players[player & 1].graveCount);
  }
 }

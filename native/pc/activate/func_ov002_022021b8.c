@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_022021b8.c"
+#include "../../../src/overlay002/Ov002_CanActivateEquipLinkOrDefenceBattle.c"
 
 #include "checks.h"
 
-int check_func_ov002_022021b8(void *card, void *context)
+int check_Ov002_CanActivateEquipLinkOrDefenceBattle(void *card, void *context)
 {
-    return func_ov002_022021b8(card, context != 0);
+    return Ov002_CanActivateEquipLinkOrDefenceBattle(card, context);
 }

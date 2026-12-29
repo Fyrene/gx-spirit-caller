@@ -2,32 +2,32 @@
 
 typedef struct { int life, count, prev, state; char pad[0x20]; Ov002Slot cards[11]; char tail[0x75c]; } Player;
 
-extern u32 data_ov002_022cdc78[];
+extern u32 gOv002_CardList[];
 
-extern int data_ov002_022cd73c[];
-extern int func_ov002_021aeb00(char *dst, int max, char **srcp);
-extern int func_ov002_021aec04(char *line);
+extern int gOv002_DuelInfo[];
+extern int Ov002_ReadPuzzleLine(char *dst, int max, char **srcp);
+extern int Ov002_ParsePuzzleLine(char *line);
 extern void Ov002_QueueCommand(u16 a0,u16 a1,u16 a2,u16 a3);
 #include "commands/screen.h"
-void func_ov002_021af5a0(char *src) {
+void Ov002_LoadPuzzleDuel(char *src) {
     char buf[0x100];
     Ov002Node *e;
     int side, i;
     int j;
     unsigned n;
-    data_ov002_022cf16c.players[0].lifePoints=8000;
-    data_ov002_022cf16c.players[1].lifePoints=8000;
-    data_ov002_022cf16c.players[0].nextIndex=1;
-    data_ov002_022cf16c.players[1].nextIndex=1;
+    gOv002_Duel.players[0].lifePoints=8000;
+    gOv002_Duel.players[1].lifePoints=8000;
+    gOv002_Duel.players[0].nextIndex=1;
+    gOv002_Duel.players[1].nextIndex=1;
     Ov002_QueueCommand(1,0,0,0);
-    while (func_ov002_021aeb00(buf,0x100,&src)) {
-        if (func_ov002_021aec04(buf)) break;
+    while (Ov002_ReadPuzzleLine(buf,0x100,&src)) {
+        if (Ov002_ParsePuzzleLine(buf)) break;
     }
-    data_ov002_022cf16c.players[0].lastIndex=data_ov002_022cf16c.players[0].nextIndex-1;
-    data_ov002_022cf16c.players[1].lastIndex=data_ov002_022cf16c.players[1].nextIndex-1;
+    gOv002_Duel.players[0].lastIndex=gOv002_Duel.players[0].nextIndex-1;
+    gOv002_Duel.players[1].lastIndex=gOv002_Duel.players[1].nextIndex-1;
     for(side=0;side<2;side++) {
-        Ov002Slot *c = data_ov002_022cf16c.players[side&1].slots;
-        Player *p=(Player *)&data_ov002_022cf16c.players[side&1];
+        Ov002Slot *c = gOv002_Duel.players[side&1].slots;
+        Player *p=(Player *)&gOv002_Duel.players[side&1];
         for(i=0;i<=10;i++) {
 
             int id=c->card.id;
@@ -44,36 +44,36 @@ void func_ov002_021af5a0(char *src) {
             p=(Player *)((char *)p+0x14);
         }
     }
-    for(j=0,n=data_ov002_022cdc78[3];(unsigned)j<n;) {
-        e=&data_ov002_022cf16c.nodes[j+1];
+    for(j=0,n=gOv002_CardList[3];(unsigned)j<n;) {
+        e=&gOv002_Duel.nodes[j+1];
         int cmd=(e->value&0xff?0x8000:0)|0x36;
         int value=(u8)(e->value>>8)|((u8)e->kind<<8);
         Ov002_QueueCommand((u16)cmd,(u16)value,e->pair,0);
-        n=data_ov002_022cdc78[3];
+        n=gOv002_CardList[3];
         e->kind=0;
         j++;
     }
-    side=data_ov002_022cd73c[4];
-    data_ov002_022cdc78[3]=0;
-    data_ov002_022cf16c.turnPlayer=side;
-    Ov002_QueueCommand((data_ov002_022cd73c[4]?0x8000:0)|0x55,0,(u16)data_ov002_022cf16c.players[data_ov002_022cd73c[4]&1].handCount,0);
-    side=1-data_ov002_022cf16c.turnPlayer;
-    Ov002_QueueCommand((side?0x8000:0)|0x55,0,(u16)data_ov002_022cf16c.players[side&1].handCount,0);
-    data_ov002_022cf16c.players[0].handCount=0;
-    data_ov002_022cf16c.players[1].handCount=0;
-    if(data_ov002_022cf16c.duelKind==3) {
-        Ov002_QueueCommand((u16)((data_ov002_022cf16c.phase+11)|(data_ov002_022cd73c[1]?0x8000:0)),0,0,0);
-        data_ov002_022cf16c.phase=7;
+    side=gOv002_DuelInfo[4];
+    gOv002_CardList[3]=0;
+    gOv002_Duel.turnPlayer=side;
+    Ov002_QueueCommand((gOv002_DuelInfo[4]?0x8000:0)|0x55,0,(u16)gOv002_Duel.players[gOv002_DuelInfo[4]&1].handCount,0);
+    side=1-gOv002_Duel.turnPlayer;
+    Ov002_QueueCommand((side?0x8000:0)|0x55,0,(u16)gOv002_Duel.players[side&1].handCount,0);
+    gOv002_Duel.players[0].handCount=0;
+    gOv002_Duel.players[1].handCount=0;
+    if(gOv002_Duel.duelKind==3) {
+        Ov002_QueueCommand((u16)((gOv002_Duel.phase+11)|(gOv002_DuelInfo[1]?0x8000:0)),0,0,0);
+        gOv002_Duel.phase=7;
         Ov002_QueueCommand(0x66,0,5,0);
     }
-    func_ov002_0229ade0(13,0,data_ov002_022cf16c.players[0].lifePoints,0);
-    func_ov002_0229ade0(13,1,data_ov002_022cf16c.players[1].lifePoints,0);
-    func_ov002_0229ade0(20,0,13,0);
-    func_ov002_0229ade0(20,1,13,0);
-    func_ov002_0229ade0(20,0,12,0);
-    func_ov002_0229ade0(20,1,12,0);
-    func_ov002_0229ade0(20,0,14,0);
-    func_ov002_0229ade0(20,1,14,0);
-    func_ov002_0229ade0(20,0,15,0);
-    func_ov002_0229ade0(20,1,15,0);
+    Ov002_StartScreenCommand(13,0,gOv002_Duel.players[0].lifePoints,0);
+    Ov002_StartScreenCommand(13,1,gOv002_Duel.players[1].lifePoints,0);
+    Ov002_StartScreenCommand(20,0,13,0);
+    Ov002_StartScreenCommand(20,1,13,0);
+    Ov002_StartScreenCommand(20,0,12,0);
+    Ov002_StartScreenCommand(20,1,12,0);
+    Ov002_StartScreenCommand(20,0,14,0);
+    Ov002_StartScreenCommand(20,1,14,0);
+    Ov002_StartScreenCommand(20,0,15,0);
+    Ov002_StartScreenCommand(20,1,15,0);
 }

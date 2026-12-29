@@ -1,8 +1,11 @@
+#include "game/ov002_chain_state.h"
+#include "game/ov002_duel_bytes.h"
+#include "game/ov002_effect.h"
 #include "../../../src/overlay002/ov002_core.h"
 
-extern char data_ov002_022d0e6c[];
+extern char gOv002_DuelRequestAndReply[];
 
-extern void func_ov002_0226af78(int a, int b);
+extern void Ov002_RequestRandomHandChoice(int a, int b);
 extern void Ov002_QueueShowHandCard(int a, int b);
 extern void Ov002_AddPlayerEffect(int bit, int f0, int k, int fld);
 
@@ -14,16 +17,16 @@ struct Slot518 {
     unsigned int _pad2  : 2;
 };
 
-int Ov002_ResolveRoyalWritOfTaxation(struct Ov002Self *self) {
-    int state = CE288->f_5a8;
+int Ov002_ResolveRoyalWritOfTaxation(Ov002Effect *self) {
+    int state = gOv002_Chain.resolveResult;
 
     if (state == 0x7f)
         goto case_7f;
 
     if (state == 0x80) {
-        if (*(int *)((char *)data_ov002_022cf178 + ((1 - self->b0) & 1) * 0x868) == 0)
+        if (*(int *)((char *)gOv002_HandCounts + ((1 - self->player) & 1) * 0x868) == 0)
             return 0;
-        func_ov002_0226af78(1 - self->b0, 0);
+        Ov002_RequestRandomHandChoice(1 - self->player, 0);
         return 0x7f;
     }
 
@@ -31,13 +34,13 @@ int Ov002_ResolveRoyalWritOfTaxation(struct Ov002Self *self) {
 
 case_7f:
     {
-        u16 idx = *(u16 *)((char *)data_ov002_022d0e6c + 0xb0);
-        struct Slot518 *slot = (struct Slot518 *)((char *)data_ov002_022cf16c + ((1 - self->b0) & 1) * 0x868 + 0x120 + idx * 4);
+        u16 idx = *(u16 *)((char *)gOv002_DuelRequestAndReply + 0xb0);
+        struct Slot518 *slot = (struct Slot518 *)((char *)gOv002_Duel + ((1 - self->player) & 1) * 0x868 + 0x120 + idx * 4);
         int want2 = slot->sub * 2 + slot->flag13;
         int id = slot->id;
 
-        Ov002_QueueShowHandCard(1 - self->b0, want2);
-        Ov002_AddPlayerEffect(self->b0, self->f0, 0x11, (u16)id);
+        Ov002_QueueShowHandCard(1 - self->player, want2);
+        Ov002_AddPlayerEffect(self->player, self->id, 0x11, (u16)id);
         return 0;
     }
 

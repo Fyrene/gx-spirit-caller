@@ -1,4 +1,4 @@
-/* func_ov002_022420ec: guard via Ov002_EffectFitsSlot(self), then branch on
+/* Ov002_FitsOpponentThenOwnSlot: guard via Ov002_EffectFitsSlot(self), then branch on
  * a 2-value bitfield (hi8 at self+6) comparing arg1 against self->bit0. */
 struct S022420ec {
     short pad0;
@@ -10,7 +10,7 @@ struct S022420ec {
 };
 extern int Ov002_EffectFitsSlot(struct S022420ec *self, int, int);
 
-int func_ov002_022420ec(void *record, int arg1, int arg2) {
+int Ov002_FitsOpponentThenOwnSlot(void *record, int arg1, int arg2) {
     struct S022420ec *self = record;
     if (Ov002_EffectFitsSlot(self, arg1, arg2) == 0) return 0;
     switch (self->hi8) {

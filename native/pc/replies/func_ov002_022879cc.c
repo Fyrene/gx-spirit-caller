@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_022879cc.c"
+#include "../../../src/overlay002/Ov002_AiShouldClearOnSummon.c"
 
 #include "tests.h"
 
-int test_func_ov002_022879cc(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiShouldClearOnSummon(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_022879cc((void *)card);
+    return Ov002_AiShouldClearOnSummon((void *)card);
 }

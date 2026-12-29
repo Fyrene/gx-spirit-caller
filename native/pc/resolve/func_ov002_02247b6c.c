@@ -2,4 +2,4 @@
 #include "adapter.h"
 #include "links/ritual.h"
 
-GX_TRIGGER(func_ov002_02247b6c)
+GX_TRIGGER(Ov002_ResolveRitualSummon)

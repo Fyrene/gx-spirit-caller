@@ -13,14 +13,14 @@ _Static_assert(offsetof(struct OverlayWork,flags)==0x1f74 &&
     "EUR VM offsets");
 
 int (*data_ov000_021b68ec[54])(int *);
-struct ArgCount data_ov000_021b6ac4[54];
+struct ArgCount gOv000_CommandNames_ArgumentCount[54];
 struct Command data_ov000_021b69c4[54];
 static unsigned char args[54];
 
 int script_load(FILE *f) {
     if (fread(args,1,sizeof args,f)!=sizeof args) return 0;
     for (int i=0;i<54;i++)
-        data_ov000_021b6ac4[i].argc=data_ov000_021b69c4[i].argc=args[i];
+        gOv000_CommandNames_ArgumentCount[i].argc=data_ov000_021b69c4[i].argc=args[i];
     return 1;
 }
 int script_pc(void) { return data_ov000_021c7c8c.pc; }

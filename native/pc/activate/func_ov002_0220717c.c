@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_0220717c.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithListableHandEntry.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220717c(void *card, void *context)
+int check_Ov002_CanActivateWithListableHandEntry(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220717c(card);
+    return Ov002_CanActivateWithListableHandEntry(card);
 }

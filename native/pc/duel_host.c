@@ -112,10 +112,10 @@ static int pc_board_init_step(void) {
         if (!genre || !duel_mount_genre(genre, card_length(genre)))
             return 0;
         overlay_step = pc_current_scene();
-        if (overlay_step != func_ov002_0229ad88)
+        if (overlay_step != Ov002_RunDuelScene)
             return 0;
     }
-    if (overlay_step() || data_ov002_022d0f2c.step != board_phase + 1 || !pc_finish_tick())
+    if (overlay_step() || gOv002_DuelScene.step != board_phase + 1 || !pc_finish_tick())
         return 0;
     if (++board_phase == 2) {
         Touch_Init();
@@ -204,7 +204,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
         return 1;
     if (!overlay_step) {
         SceneStep current = pc_current_scene();
-        if (current == pc_request_first_scene || current == func_02000c44 ||
+        if (current == pc_request_first_scene || current == Scene_ReturnOne ||
             current == Ov001_RunLogoScene) {
             if (current() && !pc_advance_boot())
                 abort();
@@ -249,12 +249,12 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
             fputs("Unsupported pre-duel scene transition\n", stderr);
             abort();
         }
-        if (pc_current_scene() == func_ov002_0229ad88 && !pc_start_board())
+        if (pc_current_scene() == Ov002_RunDuelScene && !pc_start_board())
             abort();
         return 0;
     }
     overlay_step();
-    return data_ov002_022d0f2c.step == 3;
+    return gOv002_DuelScene.step == 3;
 }
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
     const PcGeometryFrame *frame = pc_geometry_front();
@@ -279,7 +279,7 @@ int pc_finish_tick(void) {
     pc_move_resident_textures();
     /* The host still drains all ready uploads without a scanline limit. */
     int n = 0;
-    while (func_02010b08() || func_0200c594() || LoadQueue_Run(2))
+    while (TextureVram_ProcessUpload() || Object3d_UploadAdjustedPalette() || LoadQueue_Run(2))
         if (++n >= 512)
             return 0;
     return 1;

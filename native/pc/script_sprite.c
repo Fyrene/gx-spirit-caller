@@ -7,22 +7,22 @@
 
 extern unsigned char host_io[8192];
 extern void Layer_SetSpriteMapping(int, int);
-extern void func_0201e7e0(void);
-extern void Task_Invoke(void *);
+extern void Sprite_DoNothing(void);
+extern void Memory_Free(void *);
 static PcScriptSprite *sprites;
 static int capacity;
-int func_020285bc(int count) {
+int Script_InitSpritePool(int count) {
     if (sprites || count < 0 || (size_t)count > INT_MAX / sizeof *sprites)
         return 0;
     if (count) {
         int bytes = count * sizeof *sprites;
-        sprites = Task_PostLocked(bytes, 4, 0);
+        sprites = Memory_AllocForGroup(bytes, 4, 0);
         if (!sprites)
             return 0;
         memset(sprites, 0, bytes);
     }
     capacity = count;
-    if (func_020211a4(0)) {
+    if (ScriptPlayer_GetOption(0)) {
         for (int i = 0; i < 2; i++) {
             unsigned char *display = host_io + 4096 * i;
             display[0] |= 16;
@@ -30,13 +30,13 @@ int func_020285bc(int count) {
         }
         Layer_SetSpriteMapping(4, 2);
         Layer_SetSpriteMapping(9, 2);
-        func_0201e7e0();
+        Sprite_DoNothing();
         pc_take_sprite_list(1);
         pc_take_sprite_list(2);
     }
     return 1;
 }
-void *func_02028790(const void *pc) {
+void *Script_CreateSprite(const void *pc) {
     for (int i = 0; i < capacity; i++) {
         if (!sprites[i].state.pc) {
             sprites[i] = (PcScriptSprite){.state.pc = (unsigned *)pc};
@@ -45,47 +45,47 @@ void *func_02028790(const void *pc) {
     }
     return NULL;
 }
-int func_02029458(PcScriptSprite *o) {
+int Script_UnloadSprite(PcScriptSprite *o) {
     pc_end_motion(&o->motion);
     if (o->palette) {
-        Task_InvokeLocked(o->palette);
+        Memory_FreeBlock(o->palette);
         o->palette = NULL;
     }
     o->active = 0;
     return 1;
 }
-int func_020298f8(PcScriptSprite *o) {
+int Script_UnloadAnimatedSprite(PcScriptSprite *o) {
     for (int i = 0; i < 24; i++) {
         if (o->animations[i])
-            Task_InvokeLocked(o->animations[i]);
+            Memory_FreeBlock(o->animations[i]);
         o->animations[i] = NULL;
     }
     for (int i = 0; i < 2; i++) {
         if (o->files[i])
-            Task_Invoke(o->files[i]);
+            Memory_Free(o->files[i]);
         o->files[i] = NULL;
     }
-    return func_02029458(o);
+    return Script_UnloadSprite(o);
 }
-int func_02028804(void *arg) {
+int Script_ReleaseSprite(void *arg) {
     PcScriptSprite *o = arg;
     if (!o->state.pc)
         return 0;
     if (o->single)
-        func_02029458(o);
+        Script_UnloadSprite(o);
     else
-        func_020298f8(o);
+        Script_UnloadAnimatedSprite(o);
     o->state.pc = NULL;
     return 1;
 }
-int func_020286a0(void) {
+int Script_FreeSpritePool(void) {
     for (int i = 0; i < capacity; i++)
-        func_02028804(sprites + i);
+        Script_ReleaseSprite(sprites + i);
     if (sprites)
-        Task_InvokeLocked(sprites);
+        Memory_FreeBlock(sprites);
     sprites = NULL;
     capacity = 0;
-    if (func_020211a4(0)) {
+    if (ScriptPlayer_GetOption(0)) {
         SpriteList_Clear(1);
         SpriteList_Clear(2);
         SpriteList_Send(1);

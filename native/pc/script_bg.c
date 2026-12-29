@@ -10,12 +10,12 @@ static struct {
     int count;
 } backgrounds;
 
-int func_02026fd8(int count) {
+int Script_InitBackgroundPool(int count) {
     if (backgrounds.entries || count < 0 || (size_t)count > INT_MAX / sizeof(PcScriptBg))
         return 0;
     if (count) {
         int bytes = count * sizeof(PcScriptBg);
-        backgrounds.entries = Task_PostLocked(bytes, 4, 0);
+        backgrounds.entries = Memory_AllocForGroup(bytes, 4, 0);
         if (!backgrounds.entries)
             return 0;
         memset(backgrounds.entries, 0, bytes);
@@ -23,7 +23,7 @@ int func_02026fd8(int count) {
     backgrounds.count = count;
     return 1;
 }
-void *func_020270d0(const void *pc) {
+void *Script_CreateBackground(const void *pc) {
     for (int i = 0; i < backgrounds.count; i++) {
         PcScriptBg *o = &backgrounds.entries[i];
         if (!o->state.pc) {
@@ -33,7 +33,7 @@ void *func_020270d0(const void *pc) {
     }
     return NULL;
 }
-int func_02027ee4(PcScriptBg *o) {
+int Script_UpdateBackgroundPlanes(PcScriptBg *o) {
     if ((unsigned)o->layer < 8) {
         unsigned char *planes = host_io + 1 + (o->layer / 4) * 4096;
         unsigned mask = 1u << (o->layer % 4);
@@ -44,7 +44,7 @@ int func_02027ee4(PcScriptBg *o) {
     }
     return 1;
 }
-int func_02028024(PcScriptBg *o) {
+int Script_SetBackgroundPriority(PcScriptBg *o) {
     if ((unsigned)o->layer < 8) {
         unsigned char *reg = host_io + 8 + (o->layer / 4) * 4096 + 2 * (o->layer % 4);
         unsigned short value;
@@ -54,32 +54,32 @@ int func_02028024(PcScriptBg *o) {
     }
     return 1;
 }
-void func_02027ed4(void *p) { ((PcScriptBg *)p)->busy = 0; }
-int func_02027ddc(PcScriptBg *o) {
+void Script_FinishBackgroundLoad(void *p) { ((PcScriptBg *)p)->busy = 0; }
+int Script_UnloadBackground(PcScriptBg *o) {
     o->visible = 0;
-    func_02027ee4(o);
+    Script_UpdateBackgroundPlanes(o);
     pc_end_motion(&o->motion);
     if (o->palette) {
-        Task_InvokeLocked(o->palette);
+        Memory_FreeBlock(o->palette);
         o->palette = NULL;
     }
     o->active = 0;
     return 1;
 }
-int func_02027144(void *p) {
+int Script_ReleaseBackground(void *p) {
     PcScriptBg *o = p;
     if (!o->state.pc)
         return 0;
     if (o->loaded)
-        func_02027ddc(o);
+        Script_UnloadBackground(o);
     o->state.pc = NULL;
     return 1;
 }
-int func_02027048(void) {
+int Script_FreeBackgroundPool(void) {
     for (int i = 0; i < backgrounds.count; i++)
-        func_02027144(&backgrounds.entries[i]);
+        Script_ReleaseBackground(&backgrounds.entries[i]);
     if (backgrounds.entries)
-        Task_InvokeLocked(backgrounds.entries);
+        Memory_FreeBlock(backgrounds.entries);
     backgrounds.entries = NULL;
     backgrounds.count = 0;
     memset(host_palette, 0, 2);

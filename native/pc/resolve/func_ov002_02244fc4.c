@@ -1,4 +1,4 @@
-/* func_ov002_02244fc4: sibling of 022447d4 (different helper). */
+/* Ov002_ChooseDefendingSlot: sibling of 022447d4 (different helper). */
 struct F02244fc4Pool {
     int f0;
     int f4;
@@ -9,10 +9,10 @@ struct F02244fc4Pool {
 extern struct F02244fc4Pool gOv002_Battle;
 extern void Ov002_AddTarget(void *r0, int a, int b);
 
-int func_ov002_02244fc4(void *arg) {
+int Ov002_ChooseDefendingSlot(void *arg) {
     Ov002_AddTarget(arg, gOv002_Battle.f4, gOv002_Battle.f20);
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_02244fc4)
+GX_TRIGGER(Ov002_ChooseDefendingSlot)

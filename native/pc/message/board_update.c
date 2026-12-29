@@ -22,27 +22,27 @@ typedef struct {
 } Zone;
 _Static_assert(sizeof(Card) == 20 && offsetof(Card, id) == 12 && sizeof(Zone) == 6,
                "packed board records");
-extern int data_ov002_022cccbc, data_ov002_022d0e70, data_ov002_022cd73c[];
-extern char data_ov002_022cccc0[98], data_ov002_022ccfd8[], data_ov002_022ccfec[],
-    data_ov002_022cd000[];
-extern PcFieldMenu data_ov002_022d1410;
-extern char data_ov002_022d11bc[];
-extern int func_020216bc(void *, int);
+extern int gOv002_AreaNeighbours, gOv002_Duel_DuelKind, gOv002_DuelInfo[];
+extern char gOv002_PictureIndexByArea[98], gOv002_CardPictureNameFormat[], gOv002_SharedCardEffectPath[],
+    gOv002_SmallCardPictureNameFormat[];
+extern PcFieldMenu gOv002_BoardView;
+extern char gOv002_Dialog[];
+extern int ScriptObject_GetValueThunk(void *, int);
 extern void ScriptObject_SetValue(void *, int, int);
 extern int Script_GetSharedValue(int), Script_SetSharedValue(unsigned, unsigned);
-extern int Card_IsToon(int), func_ov002_022a1784(void *);
-extern int func_ov002_022a6afc(void *), func_ov002_022a6bdc(char *);
-extern void *func_ov002_022a6324(char *, int, int, int);
-extern int func_ov002_022b867c(char *, int, int, int, void *);
-extern int func_ov002_022bbcb4(char *);
+extern int Card_IsToon(int), Ov002_IsDialogVisible(void *);
+extern int Ov002_IsCursorOnOpponentCard(void *), Ov002_GetBoardCursorAlpha(char *);
+extern void *Ov002_FetchBoardCardEntry(char *, int, int, int);
+extern int Ov002_GetDuelEffectPosition(char *, int, int, int, void *);
+extern int Ov002_UpdateCardMoveEffect(char *);
 #define SET ScriptObject_SetValue
-static int me(void) { return data_ov002_022cd73c[1]; }
+static int me(void) { return gOv002_DuelInfo[1]; }
 static Card *at(int side, int slot, int index) {
-    return func_ov002_022a6324((char *)&data_ov002_022d1410, side, slot, index);
+    return Ov002_FetchBoardCardEntry((char *)&gOv002_BoardView, side, slot, index);
 }
 static Vec locate(BoardMessage *s, int side, int slot, int index) {
     Vec p;
-    func_ov002_022b867c((char *)s, side, slot, index, &p);
+    Ov002_GetDuelEffectPosition((char *)s, side, slot, index, &p);
     return p;
 }
 static int same(BoardCard a, BoardCard b) { return a.side == b.side && a.slot == b.slot; }
@@ -54,7 +54,7 @@ static int moving(BoardMessage *s, int side, int slot) {
 static int special(int id) { return (unsigned)id - 4998 <= 2 || (unsigned)id - 6563 <= 2; }
 static int any_effect(void) {
     for (int i = 0; i < 16; i++)
-        if (data_ov002_022d28fc.slots[i].script)
+        if (gOv002_SpriteEffects.slots[i].script)
             return 1;
     return 0;
 }
@@ -68,7 +68,7 @@ static void clear(BoardPath *p) {
     p->value = 0;
 }
 static int shown(int side) {
-    int n = data_ov002_022d1410.hands[side].count;
+    int n = gOv002_BoardView.hands[side].count;
     return n >= 8 ? 8 : n;
 }
 static void *part(BoardMessage *s, int sub, int index) {
@@ -85,85 +85,85 @@ static void xyz(void *h, Vec p) {
 static void dispatch_message(BoardMessage *s) {
     switch (s->mode) {
     case 1:
-        func_ov002_022b95cc(s);
+        Ov002_UpdateSummonEffect(s);
         break;
     case 2:
-        func_ov002_022b9da4(s);
+        Ov002_UpdateBattleDamageEffect(s);
         break;
     case 3:
-        func_ov002_022bade4(s);
+        Ov002_UpdateBattleDestructionEffect(s);
         break;
     case 4:
-        func_ov002_022baf44(s);
+        Ov002_UpdatePlacementEffect(s);
         break;
     case 5:
-        func_ov002_022bb074(s);
+        Ov002_UpdateActivationEffect(s);
         break;
     case 6:
-        func_ov002_022bb294(s);
+        Ov002_UpdateSlotLinkEffect(s);
         break;
     case 7:
-        func_ov002_022bb4b8(s);
+        Ov002_UpdateMaterialEffect(s);
         break;
     case 8:
-        func_ov002_022bb6fc(s);
+        Ov002_UpdateNegationEffect(s);
         break;
     case 9:
-        func_ov002_022bb84c(s);
+        Ov002_UpdateRemovalEffect(s);
         break;
     case 10:
-        func_ov002_022bb9d8(s);
+        Ov002_UpdateDestructionEffect(s);
         break;
     case 11:
-        func_ov002_022bbb18(s);
+        Ov002_UpdateRevealEffect(s);
         break;
     case 12:
-        func_ov002_022bbcb4((char *)s);
+        Ov002_UpdateCardMoveEffect((char *)s);
         break;
     case 13:
-        func_ov002_022bbe88(s);
+        Ov002_UpdateCounterEffect(s);
         break;
     case 14:
-        func_ov002_022bc0b8(s);
+        Ov002_UpdateTurnCounterEffect(s);
         break;
     case 15:
-        func_ov002_022bc4fc(s);
+        Ov002_UpdateFieldSpellEffect(s);
         break;
     case 16:
-        func_ov002_022bc798(s);
+        Ov002_UpdateFusionEffect(s);
         break;
     case 17:
-        func_ov002_022bca80(s);
+        Ov002_UpdateExodiaEffect(s);
         break;
     case 18:
-        func_ov002_022bccec(s);
+        Ov002_UpdateDestinyBoardEffect(s);
         break;
     case 19:
-        func_ov002_022bced8(s);
+        Ov002_UpdateFinalCountdownEffect(s);
         break;
     case 20:
-        func_ov002_022bd080(s);
+        Ov002_UpdateDeckShuffleEffect(s);
         break;
     case 21:
-        func_ov002_022bd1fc(s);
+        Ov002_UpdateHandShuffleEffect(s);
         break;
     case 22:
-        func_ov002_022bd2c4(s);
+        Ov002_UpdateMonsterShuffleEffect(s);
         break;
     case 23:
-        func_ov002_022bd428(s);
+        Ov002_UpdateDieRollEffect(s);
         break;
     case 24:
-        func_ov002_022bd5a4(s);
+        Ov002_UpdateCoinTossEffect(s);
         break;
     case 25:
-        func_ov002_022bd804(s);
+        Ov002_UpdateHandshakeEffect(s);
         break;
     case 26:
-        func_ov002_022bd940(s);
+        Ov002_UpdateDuelStartDelay(s);
         break;
     case 27:
-        func_ov002_022bd9c0(s);
+        Ov002_UpdateDuelResultEffect(s);
         break;
     }
 }
@@ -201,10 +201,10 @@ static void track_cards(BoardMessage *s, int old) {
                         continue;
                     Vec pos = locate(s, a, b, 0);
                     s->effects[i] =
-                        func_ov002_022bdb88(data_ov002_022d28fc.slots, 50, i, pos.components, NULL);
+                        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 50, i, pos.components, NULL);
                     *cur = (BoardCard){.side = a, .slot = b};
-                    path(s->paths + 61 + i, data_ov002_022ccfd8, c->id);
-                    if ((unsigned)snprintf(s->paths[60].name, 32, "%s", data_ov002_022ccfec) >= 32)
+                    path(s->paths + 61 + i, gOv002_CardPictureNameFormat, c->id);
+                    if ((unsigned)snprintf(s->paths[60].name, 32, "%s", gOv002_SharedCardEffectPath) >= 32)
                         abort();
                     s->tracking = 1;
                     break;
@@ -233,8 +233,8 @@ static void camera_target(BoardMessage *s, PcCameraScript *scene, BoardCard sel,
         if (s->reserved3[i] > 0)
             s->reserved3[i]--;
     if (s->other > 0 && --s->other == 0) {
-        Sound_FadeOut(func_ov002_022bc2b4(s->flag), 480);
-        func_02037dc0(pc_board_music(), 127, 480);
+        Sound_FadeOut(Ov002_GetFieldSpellSound(s->flag), 480);
+        Sound_SetVolume(pc_board_music(), 127, 480);
     }
     if (s->duration > 0)
         s->duration--;
@@ -316,8 +316,8 @@ static void camera_target(BoardMessage *s, PcCameraScript *scene, BoardCard sel,
         s->pending = 0;
 }
 static void markers(BoardMessage *s, BoardCard sel, Vec p) {
-    int target = func_ov002_022a6afc(&data_ov002_022d1410);
-    int blend = func_ov002_022a6bdc((char *)&data_ov002_022d1410);
+    int target = Ov002_IsCursorOnOpponentCard(&gOv002_BoardView);
+    int blend = Ov002_GetBoardCursorAlpha((char *)&gOv002_BoardView);
     p.z++;
     if (sel.slot != 11)
         p.y += 2;
@@ -326,7 +326,7 @@ static void markers(BoardMessage *s, BoardCard sel, Vec p) {
         int flags = 3 | 512;
         if (sel.slot == 11) {
             flags |= 64;
-            if (!gCardText.active || !func_ov002_022a1784(data_ov002_022d11bc))
+            if (!gCardText.active || !Ov002_IsDialogVisible(gOv002_Dialog))
                 flags |= 8;
         } else if (sel.slot <= 9)
             flags |= 128;
@@ -342,7 +342,7 @@ static int texture(Card *c, BoardPath *p, int *prev) {
         p->id = id;
         *prev &= ~256;
     } else if (id != p->id) {
-        path(p, data_ov002_022cd000, id);
+        path(p, gOv002_SmallCardPictureNameFormat, id);
         return 256;
     }
     return 0;
@@ -366,7 +366,7 @@ static int hide_card(BoardMessage *s, int monster) {
            (m == 14 && !monster) || (m == 1 && s->special);
 }
 static void cards(BoardMessage *s, BoardCard sel, Vec camera, int owner) {
-    int start = data_ov002_022d1410.hands[owner].base;
+    int start = gOv002_BoardView.hands[owner].base;
     int m = s->mode;
     for (int i = 0; i < 8; i++) {
         int slot = owner * 8 + i;
@@ -379,7 +379,7 @@ static void cards(BoardMessage *s, BoardCard sel, Vec camera, int owner) {
             continue;
         }
         Card *c = at(owner, 11, i + start);
-        int prev = func_020216bc(h, 1);
+        int prev = ScriptObject_GetValueThunk(h, 1);
         int flags = 1 | 512 | texture(c, item, &prev);
         Vec p = locate(s, owner, 11, i + start);
         if (m == 21 && s->pulseTarget == owner) {
@@ -397,7 +397,7 @@ static void cards(BoardMessage *s, BoardCard sel, Vec camera, int owner) {
         int slot = owner * 15 + 16 + i - (i > 11);
         BoardPath *item = s->paths + slot;
         void *h = part(s, 0, slot);
-        int prev = func_020216bc(h, 1), flags = 0;
+        int prev = ScriptObject_GetValueThunk(h, 1), flags = 0;
         Card *c = at(owner, i, 0);
         if (c->active) {
             flags = 1 | (c->rotated ? 16 : 0) | texture(c, item, &prev);
@@ -425,15 +425,15 @@ static Zone neighbours(unsigned area) {
         abort();
     Zone z;
     if (!area) {
-        memcpy(&z, &data_ov002_022cccbc, 4);
-        memcpy(&z.order, data_ov002_022cccc0, 2);
+        memcpy(&z, &gOv002_AreaNeighbours, 4);
+        memcpy(&z.order, gOv002_PictureIndexByArea, 2);
     } else
-        memcpy(&z, data_ov002_022cccc0 + area * sizeof z - 4, sizeof z);
+        memcpy(&z, gOv002_PictureIndexByArea + area * sizeof z - 4, sizeof z);
     return z;
 }
 static void previews(BoardMessage *s, BoardCard sel, Card *card, Vec p) {
     int owner = sel.side, area = sel.slot;
-    int base = data_ov002_022d1410.hands[owner].base;
+    int base = gOv002_BoardView.hands[owner].base;
     int start = area == 11 ? sel.index - base : neighbours(area).order;
     for (int k = 0; k < 3; k++) {
         int slot = (k + start) % 3;
@@ -441,7 +441,7 @@ static void previews(BoardMessage *s, BoardCard sel, Card *card, Vec p) {
             abort();
         BoardPath *item = s->paths + 64 + slot;
         void *h = part(s, 0, slot + 46);
-        int flags = 0, prev = func_020216bc(h, 1);
+        int flags = 0, prev = ScriptObject_GetValueThunk(h, 1);
         int zone = area;
         Card *c = NULL;
         Vec other = p;
@@ -471,13 +471,13 @@ static void previews(BoardMessage *s, BoardCard sel, Card *card, Vec p) {
                 flags |= 16;
             xyz(h, other);
             int show = c->faceUp || (k == 0 && gCardText.active &&
-                                     ((owner == me() && zone != 13) || data_ov002_022d0e70 == 3));
+                                     ((owner == me() && zone != 13) || gOv002_Duel_DuelKind == 3));
             int id = show ? c->id : 0;
             if (prev & 256) {
                 item->id = s->ids[0][slot] = s->ids[1][slot];
                 prev &= ~256;
             } else if (id != s->ids[0][slot]) {
-                path(item, data_ov002_022ccfd8, id);
+                path(item, gOv002_CardPictureNameFormat, id);
                 s->ids[1][slot] = id;
                 flags |= 256;
             }
@@ -486,7 +486,7 @@ static void previews(BoardMessage *s, BoardCard sel, Card *card, Vec p) {
                         (unsigned)m - 16 <= 3 || (unsigned)m - 21 <= 1 ||
                         (!k && zone < 11 && moving(s, owner, zone)) ||
                         (m == 20 && s->step == 2 && zone == 13) ||
-                        (gCardText.active && func_ov002_022a1784(data_ov002_022d11bc)));
+                        (gCardText.active && Ov002_IsDialogVisible(gOv002_Dialog)));
         }
         s->offsets[slot] = visible;
         if (!visible) {
@@ -539,7 +539,7 @@ static void models(BoardMessage *s, Vec camera) {
                 flags = 1;
                 int result = s->mode == 2 || (Script_GetSharedValue(1) & 2)
                                  ? -1
-                                 : func_ov002_022b88c4(s, c->id, !c->rotated, owner == (me() ^ 1),
+                                 : Ov002_MakeMiniMonsterPath(s, c->id, !c->rotated, owner == (me() ^ 1),
                                                        item->name, owner, i);
                 if (result >= 0) {
                     if (strcmp(item->name, s->slots[slot])) {
@@ -567,7 +567,7 @@ static void models(BoardMessage *s, Vec camera) {
 }
 static void detail(BoardMessage *s, BoardCard sel, int face, Card *card, Vec p, int ready) {
     void *h = part(s, 1, 10);
-    int flags = 0, prev = func_020216bc(h, 1), m = s->mode;
+    int flags = 0, prev = ScriptObject_GetValueThunk(h, 1), m = s->mode;
     if ((m == 1 && !s->showingModel) || m == 3 || m == 9 || m == 10 || s->reserved3[1] > 0 ||
         (m == 11 && !s->unused[1]) || (unsigned)m - 17 <= 2 || same(s->detail, s->active[0]) ||
         same(s->detail, s->active[1]) || moving(s, s->detail.side, s->detail.slot) || s->reserved4) {
@@ -576,7 +576,7 @@ static void detail(BoardMessage *s, BoardCard sel, int face, Card *card, Vec p, 
         s->detail = sel;
         SET(h, 0, 0);
     } else if (face) {
-        const BoardView *v = func_ov002_022b9420(s, card->id, 1, sel.side, sel.slot);
+        const BoardView *v = Ov002_GetCardViewInfo(s, card->id, 1, sel.side, sel.slot);
         flags = 1 | (Card_IsToon(v->id) ? 8192 : 0) | (card->rotated ? 16 : 0);
         if (prev & 2048) {
             s->index = (s->index & ~16) | (flags & 16);
@@ -626,7 +626,7 @@ static void detail(BoardMessage *s, BoardCard sel, int face, Card *card, Vec p, 
     }
     h = part(s, 1, 11);
     if (s->startPopup) {
-        const BoardPopup *v = func_ov002_022b94b8(s, s->modelId, 0, -1, -1);
+        const BoardPopup *v = Ov002_GetSummonView(s, s->modelId, 0, -1, -1);
         SET(h, 14, v->kind);
         SET(h, 13, v->frame);
         SET(h, 3, p.x + v->x);
@@ -641,13 +641,13 @@ static void detail(BoardMessage *s, BoardCard sel, int face, Card *card, Vec p, 
     SET(h, 0, !!s->startPopup);
     s->startPopup = 0;
 }
-void func_ov002_022b595c(BoardMessage *s) {
+void Ov002_UpdateDuelEffects(BoardMessage *s) {
     int old = s->mode;
     BoardCard sel;
     if ((unsigned)old - 1 < 11 || old == 14 || old == 20)
         sel = s->selected;
     else
-        memcpy(&sel, &data_ov002_022d1410.cursor, sizeof sel);
+        memcpy(&sel, &gOv002_BoardView.cursor, sizeof sel);
     Vec p = locate(s, sel.side, sel.slot, sel.index);
     Card *card = at(sel.side, sel.slot, sel.index);
     int face = sel.slot <= 4 && card && card->active && card->faceUp;
@@ -655,7 +655,7 @@ void func_ov002_022b595c(BoardMessage *s) {
     PcCameraScript *scene = Script_FindObject(s->scripts[0], 1, 0);
     Vec camera = scene->eye;
     PcCardObject *model = part(s, 1, 10);
-    int ready = (model->flags & 3) == 3 && !func_02025880(model);
+    int ready = (model->flags & 3) == 3 && !Script_IsModelBusy(model);
     dispatch_message(s);
     track_cards(s, old);
     camera_target(s, scene, sel, p, face, id);

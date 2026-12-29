@@ -1,20 +1,20 @@
-/* func_ov002_021f84c8: C-42 — 2-arg + 2 helpers + return 1.
+/* Ov002_StartPayLifePointsAndMarkUse: C-42 — 2-arg + 2 helpers + return 1.
  *
  *   push {r3, r4, r5, lr}; mov r5, r0; mov r4, r1
- *   bl func_ov002_021f49d0(self, arg)
+ *   bl Ov002_StartPayLifePoints(self, arg)
  *   mov r0, r5; mov r1, r4
- *   bl func_ov002_021f4a4c(self, arg)
+ *   bl Ov002_StartMarkOncePerTurn(self, arg)
  *   mov r0, #1; pop
  */
 
-extern int func_ov002_021f49d0(void *self);
-extern int func_ov002_021f4a4c(void *self, int arg);
+extern int Ov002_StartPayLifePoints(void *self);
+extern int Ov002_StartMarkOncePerTurn(void *self, int arg);
 
-int func_ov002_021f84c8(void *self, int arg) {
-    func_ov002_021f49d0(self);
-    func_ov002_021f4a4c(self, arg);
+int Ov002_StartPayLifePointsAndMarkUse(void *self, int arg) {
+    Ov002_StartPayLifePoints(self);
+    Ov002_StartMarkOncePerTurn(self, arg);
     return 1;
 }
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f84c8)
+GX_CONTEXT_FLAG(Ov002_StartPayLifePointsAndMarkUse)

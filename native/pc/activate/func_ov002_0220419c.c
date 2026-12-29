@@ -17,12 +17,12 @@ typedef struct {
     int d;
 } Pair;
 
-extern char data_ov002_022cf1a8[];
+extern char gOv002_Duel_SlotCounter[];
 extern Pair gOv002_Battle;
 extern int Ov002_GetSlotType(int player, int slot);
 
-int func_ov002_0220419c(Obj *self) {
-    int val = *(int *)(data_ov002_022cf1a8 + (self->bit0 & 1) * 0x868 + self->idx * 0x14);
+int Ov002_CanActivateBattleAgainstStoredType(Obj *self) {
+    int val = *(int *)(gOv002_Duel_SlotCounter + (self->bit0 & 1) * 0x868 + self->idx * 0x14);
     int bit = self->bit0;
     int idx = self->idx;
     int r;
@@ -49,8 +49,8 @@ int func_ov002_0220419c(Obj *self) {
 
 #include "checks.h"
 
-int check_func_ov002_0220419c(void *card, void *context)
+int check_Ov002_CanActivateBattleAgainstStoredType(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220419c(card);
+    return Ov002_CanActivateBattleAgainstStoredType(card);
 }

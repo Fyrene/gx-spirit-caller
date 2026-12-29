@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_021eef88.c"
+#include "../../../src/overlay002/Ov002_FitsSlotOtherFaceUpMonster.c"
 
 #include "fits.h"
 
 int fit_func_ov002_021eef88(void *card, int side, int slot)
 {
-    return func_ov002_021eef88(card, side, slot);
+    return Ov002_FitsSlotOtherFaceUpMonster(card, side, slot);
 }

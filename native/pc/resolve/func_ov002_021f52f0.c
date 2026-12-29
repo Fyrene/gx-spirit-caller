@@ -8,7 +8,7 @@ struct Card {
  u16 value; u16 value2;
 };
 struct State { char pad[0x5b4]; int state; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
 #include "dialog_text.h"
 #include "prompt_text.h"
@@ -17,22 +17,22 @@ extern struct State data_ov002_022ce288;
 #include "effects/effects.h"
 extern void pc_request_text(int, const char *);
 extern int Card_GetAttack(int unused0);
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern int Ov002_GetSlotCardId(int a, int b);
 extern int Ov002_GetSlotAttack(int a, int b);
 extern int Ov002_GetSlotBaseAttack(int a, int b);
 extern int Ov002_GetSlotLevel(int player, int slot);
-extern void func_ov002_021deb28(int a, int b);
+extern void Ov002_TributeOwnSlot(int a, int b);
 extern void Ov002_AddPlayerEffect(int player, int a, int b, int c);
-extern int func_ov002_021f4a4c(struct Card *self, int unused1);
+extern int Ov002_StartMarkOncePerTurn(struct Card *self, int unused1);
 extern int Ov002_IsTargetPicked(void);
-int func_ov002_021f52f0(struct Card *self, int arg) {
+int Ov002_StartSelectAndTributeMonster(struct Card *self, int arg) {
  char buf[0x200];
  PcFit *callback;
  int message;
  int player, slot;
  if (self->tag == 0x23) return 1;
- switch (data_ov002_022ce288.state) {
+ switch (gOv002_Chain.state) {
  case 0:
   message = 0;
   callback = Ov002_EffectFitsSlot;
@@ -51,15 +51,15 @@ int func_ov002_021f52f0(struct Card *self, int arg) {
    pc_expand_text(buf,DialogText_Get(0x13),"%s",Card_GetName(message));
    pc_request_text(self->player, buf);
   } else {
-   func_ov002_021ae400(self->player,0x12);
+   Ov002_ShowPrompt(self->player,0x12);
   }
   Ov002_StartSlotSelection(self->player,self->id,callback);
-  ++data_ov002_022ce288.state;
+  ++gOv002_Chain.state;
   return 0;
  case 1:
   if (Ov002_IsTargetPicked()) {
-   slot=data_ov002_022cf16c.selectedArea+data_ov002_022cf16c.selectedIndex;
-   player=data_ov002_022cf16c.selectedPlayer;
+   slot=gOv002_Duel.selectedArea+gOv002_Duel.selectedIndex;
+   player=gOv002_Duel.selectedPlayer;
    switch(self->id) {
    case 0xfff: self->value=(Ov002_GetSlotAttack(player,slot)+1)>>1; break;
    case 0x14e4: self->value=Ov002_GetSlotAttack(player,slot); self->count++; break;
@@ -67,31 +67,31 @@ int func_ov002_021f52f0(struct Card *self, int arg) {
    case 0x1768: self->value=Ov002_GetSlotLevel(player,slot)+3; self->count++; break;
    case 0x1708: self->value2=Ov002_GetSlotCardId(player,slot); break;
    case 0x1927: {
-    Ov002Slot *entry = data_ov002_022cf16c.players[player&1].slots;
+    Ov002Slot *entry = gOv002_Duel.players[player&1].slots;
     self->value2=entry[slot].card.index*2+entry[slot].card.player;
     break;
    }
    case 0x1929: self->value=Ov002_GetSlotBaseAttack(player,slot); break;
    case 0x1855: case 0x19a5:
     self->value=Ov002_GetSlotBaseAttack(player,slot);
-    func_ov002_021f4a4c(self,arg); break;
+    Ov002_StartMarkOncePerTurn(self,arg); break;
    case 0x1a2b: case 0x1a2c: case 0x1a2d: case 0x1a2e: case 0x1a61: case 0x1aa0:
-    func_ov002_021f4a4c(self,arg); break;
+    Ov002_StartMarkOncePerTurn(self,arg); break;
    case 0x1af7: {
-    Ov002Slot *entry = &data_ov002_022cf16c.players[player&1].slots[slot];
+    Ov002Slot *entry = &gOv002_Duel.players[player&1].slots[slot];
     self->value=(Card_GetAttack(entry->card.id)+1)>>1;
     if (self->tag != 0x23) Ov002_AddPlayerEffect(self->player,self->id,1,self->index);
     break;
    }
    }
-   func_ov002_021deb28(player,slot);
+   Ov002_TributeOwnSlot(player,slot);
    return 1;
   }
-  --data_ov002_022ce288.state;
+  --gOv002_Chain.state;
   return 0;
  }
  return 0;
 }
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f52f0)
+GX_CONTEXT_FLAG(Ov002_StartSelectAndTributeMonster)

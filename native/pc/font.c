@@ -24,7 +24,7 @@ void Text_FreeFonts(void) {
     memset(gTextSettings.full, 0, sizeof gTextSettings.full);
     memset(gTextSettings.mono, 0, sizeof gTextSettings.mono);
 }
-/* EUR data_020b46e0. Each bit requests a pair of native pointers. */
+/* EUR gFontFileNames. Each bit requests a pair of native pointers. */
 static void load_fonts(int mask, int columns, unsigned char *memory, size_t capacity) {
     static const int sizes[] = {8,10,12,14,16,8,10,12,16};
     size_t used = 0;
@@ -68,7 +68,7 @@ void Text_LoadFontsTo(int mask, char *memory, int size) {
         abort();
     load_fonts(mask, 2, (unsigned char *)memory, (size_t)size);
 }
-void func_02001b18(int mask) {
+void Text_LoadSingleByteFonts(int mask) {
     Text_FreeFonts();
     load_fonts(mask, 1, NULL, 0);
 }
@@ -81,12 +81,12 @@ void Text_LoadHalfWidthFonts(int mask) {
             snprintf(path, sizeof path, "/font/fw_r%02d%02dl.bin", size, size);
             gTextSettings.widths[i] = File_Load(path, 4, 2);
         }
-    gTextSettings.lc = Task_PostLocked(4096, 4, 2);
+    gTextSettings.lc = Memory_AllocForGroup(4096, 4, 2);
     void *tmp = File_Load("/LCFont/LC08.LZbin", 4, 2);
     if (duel_block_length(tmp) < 4096)
         abort();
     memcpy(gTextSettings.lc, tmp, 4096);
-    Task_InvokeLocked(tmp);
+    Memory_FreeBlock(tmp);
 }
 void Text_InitArea(TextState *t, int width, int height) {
     *t = (TextState){.width = (u16)width, .height = (u16)height, .delay = 255, .colour = 15};
@@ -121,11 +121,11 @@ int Text_IsFinished(TextState *t) {
 }
 u32 Text_IsFull(TextState *t) { return t->full; }
 void Text_SetDelay(TextState *t, u32 delay) { t->delay = delay; }
-void Text_Layout(TextState *t, char *text, char *tiles, int x, int y, int size, PcDrawGlyph draw) {
+void Text_Layout(TextState *t, const char *text, char *tiles, int x, int y, int size, PcDrawGlyph draw) {
     if (gTextSettings.language)
-        func_02003f70(t, text, tiles, x, y, size, draw);
+        Text_LayoutSingleByte(t, (char *)text, tiles, x, y, size, draw);
     else
-        func_020048c0(t, (signed char *)text, tiles, x, y, size, draw);
+        Text_LayoutMixedWidth(t, (signed char *)text, tiles, x, y, size, draw);
 }
 void Text_WriteMap(TextState *p, unsigned short *dst, int val, int shift) {
     unsigned int outer;
@@ -181,7 +181,7 @@ int Text_GetWidthWithSpaces(char *text, int size, int step) {
     return state.x;
 }
 
-int Text_GetWidth(char *text, int size) {
+int Text_GetWidth(const char *text, int size) {
     TextState state;
     Text_InitArea(&state, 128, 2);
     Text_Layout(&state, text, NULL, 0, 0, size, Text_SkipGlyph);

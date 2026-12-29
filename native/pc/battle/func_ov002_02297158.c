@@ -2,15 +2,15 @@
 typedef PcAiCard Card;
 struct Card97050 { unsigned short id; unsigned short player:1, unused:11, state:2, rest:2; };
 _Static_assert(sizeof(Card) == 24, "AI card");
-extern int func_0203158c(int x);
+extern int Card_IsUsableByEitherPlayer(int x);
 extern int Ov002_GetSlotCardId(int player, int index);
 extern int Ov002_FindInHandById(int player, int arg1);
-extern int func_ov002_021fc1a0(Card *self, Card *other);
-extern int func_ov002_021fc3e8(Card *self, Card *other);
-extern void func_ov002_02259774(int bit0, int val5, int val8, int flag);
-extern int func_ov002_022819d4(int arg0);
-extern int func_ov002_02297050(struct Card97050 *card);
-int func_ov002_02297158(int player, const PcAiEntry *rec) {
+extern int Ov002_CanUseFaceUpEffect(Card *self, Card *other);
+extern int Ov002_CanPlayHandOrSetCard(Card *self, Card *other);
+extern void Ov002_RecordSelectedAction(int bit0, int val5, int val8, int flag);
+extern int Ov002_AiShouldUseHandCard(int arg0);
+extern int Ov002_AiShouldSkipActivation(struct Card97050 *card);
+int Ov002_AiTryActivateCard(int player, const PcAiEntry *rec) {
     int (*handler)(Card *, Card *) = rec->function;
     int id = rec->card;
     int j;
@@ -18,14 +18,14 @@ int func_ov002_02297158(int player, const PcAiEntry *rec) {
         int i = 0;
         int side = player ^ j;
         for (; i <= 10; i++) {
-            Ov002Slot *slot = &data_ov002_022cf16c.players[side & 1].slots[i];
+            Ov002Slot *slot = &gOv002_Duel.players[side & 1].slots[i];
             Ov002CardWord *s = &slot->card;
 
             if (id != Ov002_GetSlotCardId(side, i)) continue;
             if ((slot->flags >> 6) & 1) continue;
             if (((slot->flags >> 1) | (slot->flags >> 2)) & 1) continue;
             if (side != player) {
-                if (!func_0203158c(id) || !slot->active) continue;
+                if (!Card_IsUsableByEitherPlayer(id) || !slot->active) continue;
             }
             {
             Card card = {0};
@@ -36,36 +36,36 @@ int func_ov002_02297158(int player, const PcAiEntry *rec) {
             card.index = (u16)(s->player + (s->index << 1));
             card.flag14 = (u16)(side != player);
             if (slot->active != 0) {
-                ok = func_ov002_021fc1a0(&card, 0);
+                ok = Ov002_CanUseFaceUpEffect(&card, 0);
             } else {
-                ok = func_ov002_021fc3e8(&card, 0);
+                ok = Ov002_CanPlayHandOrSetCard(&card, 0);
             }
             if (!ok) continue;
-            if (func_ov002_02297050((struct Card97050 *)&card)) continue;
+            if (Ov002_AiShouldSkipActivation((struct Card97050 *)&card)) continue;
             if (!handler(&card, NULL)) continue;
-            data_ov002_022cf16c.selectionPlayer = player;
-            func_ov002_02259774(side, i, 0, 3);
-            data_ov002_022cf16c.actionRunning = 1;
+            gOv002_Duel.selectionPlayer = player;
+            Ov002_RecordSelectedAction(side, i, 0, 3);
+            gOv002_Duel.actionRunning = 1;
             return 1;
             }
         }
     }
     {
         int index = Ov002_FindInHandById(player, rec->card);
-        if (index >= 0 && func_ov002_022819d4(player)) {
+        if (index >= 0 && Ov002_AiShouldUseHandCard(player)) {
             Card card = {0};
             {
-                Ov002CardWord *s = data_ov002_022cf16c.players[player & 1].hand;
+                Ov002CardWord *s = gOv002_Duel.players[player & 1].hand;
                 card.id = s[index].id;
                 card.side = (u16)player;
                 card.slot = 11;
                 card.flag14 = 0;
                 card.index = (u16)(s[index].player + (s[index].index << 1));
             }
-            if (func_ov002_021fc3e8(&card, 0) && !func_ov002_02297050((struct Card97050 *)&card) && handler(&card, NULL)) {
-                data_ov002_022cf16c.selectionPlayer = player;
-                func_ov002_02259774(player, 11, index, 3);
-                data_ov002_022cf16c.actionRunning = 1;
+            if (Ov002_CanPlayHandOrSetCard(&card, 0) && !Ov002_AiShouldSkipActivation((struct Card97050 *)&card) && handler(&card, NULL)) {
+                gOv002_Duel.selectionPlayer = player;
+                Ov002_RecordSelectedAction(player, 11, index, 3);
+                gOv002_Duel.actionRunning = 1;
                 return 1;
             }
         }

@@ -16,6 +16,6 @@ int Ov002_EffectFitsSlot(void *card, int player, int slot);
 /* These arrays are compiled for the host, never overlaid on EUR bytes. */
 _Static_assert(sizeof(PcAiEntry) == 16 &&
                offsetof(PcAiEntry, function) == 8, "x64 card table");
-int func_ov002_02297158(int player, const PcAiEntry *record);
-int func_ov002_02285dd0(int player, int flag);
-int func_ov002_02297c80(int player, int flag);
+int Ov002_AiTryActivateCard(int player, const PcAiEntry *record);
+int Ov002_AiChooseAttacker(int player, int flag);
+int Ov002_AiTryBattleCards(int player, int flag);

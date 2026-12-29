@@ -10,9 +10,9 @@
 #include <string.h>
 
 extern int Card_IsMonster(int);
-extern int func_ov002_02245f18(PcTrigger *, int, int);
-extern void func_ov002_021b1458(int,int,int,int);
-extern void func_ov002_022583b4(int,int,void *);
+extern int Ov002_HasChainReply(PcTrigger *, int, int);
+extern void Ov002_SendShortLinkMessage(int,int,int,int);
+extern void Ov002_PlaceSelectedSpellOrTrap(int,int,void *);
 
 static _Noreturn void missing(const char *method)
 {
@@ -41,7 +41,7 @@ int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int
                       int preference, u32 *flags, int (*choose)(int, PcTrigger *),
                       void (*show)(const char *, int))
 {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     PcReactions *q = &events->reactions;
     int *state = &q->reserved;
     switch (*state) {
@@ -50,7 +50,7 @@ int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int
         /* fall through */
     case 1: case 5:
         if (controllers[side] == 1) {
-            if (func_ov002_02245f18(card,side,1)) {
+            if (Ov002_HasChainReply(card,side,1)) {
                 if (!choose) missing("0228c330");
                 if (choose(side,card)) {
                     *state = 11;
@@ -63,9 +63,9 @@ int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int
             *state = 20;
         } else {
             char text[REACTION_TEXT_SIZE];
-            int available = func_ov002_02245f18(card,side,0);
+            int available = Ov002_HasChainReply(card,side,0);
             pc_chain_prompt(text,card,available);
-            int mode = available ? func_ov002_02245f18(card,side,1)+1 : 0;
+            int mode = available ? Ov002_HasChainReply(card,side,1)+1 : 0;
             if (*state == 5) mode = 3;
             if (pc_offer_message(preference,mode)) {
                 if (!show) missing("021ae4a0");
@@ -80,7 +80,7 @@ int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int
         d->selectionDone = 0;
         return 0;
     case 10:
-        func_ov002_022592b8(5);
+        Ov002_StartLocalSelection(5);
         ++*state;
         return 0;
     case 11:
@@ -91,7 +91,7 @@ int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int
         } else *state = 30;
         return 0;
     case 20:
-        func_ov002_021b1458(15,(u16)events->secondary_count,0,0);
+        Ov002_SendShortLinkMessage(15,(u16)events->secondary_count,0,0);
         q->result = 0;
         *flags &= ~32u;
         ++*state;
@@ -109,7 +109,7 @@ int pc_chain_response(PcTrigger *card, int side, LegacyEvents *events, const int
         switch (d->selectedArea) {
         case 11:
             if (Card_IsMonster(d->selectedId)) pc_hand_effect(d,&q->blocked,card);
-            else func_ov002_022583b4(1,1,card);
+            else Ov002_PlaceSelectedSpellOrTrap(1,1,card);
             break;
         case 12: case 13: case 14: case 15: break;
         default: pc_field_effect(card); break;

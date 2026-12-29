@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_0220a6bc.c"
+#include "../../../src/overlay002/Ov002_CanActivateReturnUnmarkedRemovedSelf.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220a6bc(void *card, void *context)
+int check_Ov002_CanActivateReturnUnmarkedRemovedSelf(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220a6bc(card);
+    return Ov002_CanActivateReturnUnmarkedRemovedSelf(card);
 }

@@ -32,22 +32,22 @@ static void func_02003b14(Text *t,int c,uintptr_t out,int x,int y,int size) {
 void func_02003ac0(Text *t,int c,uintptr_t out,int x,int y,int size) {
     u8 *font=data_02102c7c.widths[size-8];
     if (font && x>=0 && y>=0)
-        func_02001f18((uintptr_t)(font+128+c*size*size/2),x,y,size,t->width,(Tile *)out,size/2);
+        Text_BlitGlyph4bpp((uintptr_t)(font+128+c*size*size/2),x,y,size,t->width,(Tile *)out,size/2);
 }
-static void func_02003c68(Text *t,int c,uintptr_t out,int x,int y,int size) {
+static void Text_DrawOutlineGlyph(Text *t,int c,uintptr_t out,int x,int y,int size) {
     u8 *font=data_02102c7c.widths[size-8];
     if (font && x>=0 && y>=0)
-        func_02002538((uintptr_t)(font+128+c*size*size/2),x,y,size,t->width,(Tile *)out,size/2);
+        Text_BlitOutlineMask((uintptr_t)(font+128+c*size*size/2),x,y,size,t->width,(Tile *)out,size/2);
 }
 #include "build/text.inc"
 
 #ifndef GX_PROTOTYPE
 // Original text cursor layout through +0x28. The three trailing pointers are native.
-extern const u16 data_020b4680[16];
+extern const u16 gTextNibblePixels[16];
 #include "build/mono.inc"
-static void func_02003400(Text *t,int code,uintptr_t out,int x,int y,int size) {
+static void Text_DrawOwnGlyph(Text *t,int code,uintptr_t out,int x,int y,int size) {
     if ((unsigned)code>=256 || size!=12 || x<0 || y<0 || (unsigned)y+12>8*t->height || (unsigned)x+8>8*t->width) return;
-    func_02002c3c((uintptr_t)art.font[code],x,y,size,t->width,(Tile *)out,1);
+    Text_BlitOwnGlyph((uintptr_t)art.font[code],x,y,size,t->width,(Tile *)out,1);
 }
 #include "build/printer.inc"
 static Tile glyphs[0x1880/32];
@@ -63,11 +63,11 @@ void dialogue_render(void *cursor) {
     func_02001a34(4);
     func_02005298(t,t->end,(uintptr_t)glyphs,5,t->y,12);
 }
-static void func_020035e8(Text *,int,uintptr_t,int,int,int);
+static void Text_DrawOwnOutlineGlyph(Text *,int,uintptr_t,int,int,int);
 #include "build/outline.inc"
-static void func_020035e8(Text *t,int code,uintptr_t out,int x,int y,int size) {
+static void Text_DrawOwnOutlineGlyph(Text *t,int code,uintptr_t out,int x,int y,int size) {
     if ((unsigned)code>=256 || size!=12 || x<0 || y<0 || (unsigned)y+12>8*t->height || (unsigned)x+8>8*t->width) return;
-    func_02002ffc((uintptr_t)art.font[code],x,y,size,t->width,(Tile *)out,1);
+    Text_BlitOwnOutline((uintptr_t)art.font[code],x,y,size,t->width,(Tile *)out,1);
 }
 void dialogue_name(char *name,const u16 *palette) {
     Tile tiles[12*3+2]={0};

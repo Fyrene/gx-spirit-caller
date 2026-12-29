@@ -13,69 +13,69 @@ typedef struct {
 } Self;
 typedef struct { char pad[0x5b4]; int state; } State;
 typedef struct { char pad[0xcec]; int side; int pad0[2]; unsigned int phase; char pad1[0x48]; int choice; } Command;
-extern State data_ov002_022ce288;
+extern State gOv002_Chain;
 extern Command data_ov002_022d016c;
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 #include "game/ov002_duel.h"
-extern int func_ov002_021fdc08(Self *);
-extern void func_ov002_021ae400(int,int);
+extern int Ov002_IsTriggerEventMissing(Self *);
+extern void Ov002_ShowPrompt(int,int);
 extern int Ov002_CountFittingSlots(void *);
 extern int Ov002_CountListableCards(int,int,int);
 extern int Ov002_CountFaceUpMonstersWhere(int,int (*)(int));
 extern int Card_IsElementalOrDestinyHero(int);
 extern int Ov002_CountMonsters(int);
 extern int Ov002_CountFittingSlotsOf(void *,int);
-extern int func_ov002_021f4260(int,int);
-extern int func_ov002_021ae514(int,int,int,int,int,int);
-extern void func_ov002_0226b0d0(int,int,int);
+extern int Ov002_GetEffectOptionMessage(int,int);
+extern int Ov002_AskFromFourOptions(int,int,int,int,int,int);
+extern void Ov002_RequestShowSelection(int,int,int);
 extern void Ov002_QueueCardActivation(int,int,int);
 extern void Ov002_QueueLoseLifePointsAsCost(int,int);
-int func_ov002_021f781c(Self *self, int unused1) {
+int Ov002_StartOfferEffectModesAndActivate(Self *self, int unused1) {
  (void)unused1;
  int flags;
  int text;
- switch (data_ov002_022ce288.state) {
+ switch (gOv002_Chain.state) {
  case 0:
-  if (func_ov002_021fdc08(self)) {
-   func_ov002_021ae400(self->side,0x107);
+  if (Ov002_IsTriggerEventMissing(self)) {
+   Ov002_ShowPrompt(self->side,0x107);
    return -1;
   }
   flags=4;
   switch (self->id) {
   case 0x1388:
    if (Ov002_CountFittingSlots(self)) {
-    if (data_ov002_022cf16c.players[self->side].lifePoints>1000) flags|=1;
+    if (gOv002_Duel.players[self->side].lifePoints>1000) flags|=1;
    }
-   if (data_ov002_022cf16c.players[self->side].lifePoints>1) flags|=2;
+   if (gOv002_Duel.players[self->side].lifePoints>1) flags|=2;
    break;
   case 0x1532:
-   if (data_ov002_022cf16c.players[1-self->side].handCount) flags|=1;
-   if (data_ov002_022cf16c.players[1-self->side].deckCount) flags|=2;
+   if (gOv002_Duel.players[1-self->side].handCount) flags|=1;
+   if (gOv002_Duel.players[1-self->side].deckCount) flags|=2;
    break;
   case 0x161e:
    if (Ov002_CountFittingSlots(self)) flags|=1;
-   if (data_ov002_022cf16c.players[1-self->side].deckCount) flags|=2;
+   if (gOv002_Duel.players[1-self->side].deckCount) flags|=2;
    break;
   case 0x1656:
    if (Ov002_CountFittingSlots(self)) flags|=1;
-   if (data_ov002_022cf16c.players[1-self->side].deckCount) flags|=2;
+   if (gOv002_Duel.players[1-self->side].deckCount) flags|=2;
    break;
   case 0x1685:
    if (Ov002_CountFittingSlots(self)) flags|=1;
-   if (data_ov002_022cf16c.players[1-self->side].deckCount) flags|=2;
+   if (gOv002_Duel.players[1-self->side].deckCount) flags|=2;
    break;
   case 0x1686:
-   if (data_ov002_022cf16c.players[self->side].deckCount) flags|=1;
+   if (gOv002_Duel.players[self->side].deckCount) flags|=1;
    if (Ov002_CountListableCards(self->side,self->id,0)) flags|=2;
    break;
   case 0x1a80:
    if (Ov002_CountFaceUpMonstersWhere(self->side,Card_IsElementalOrDestinyHero)>1) {
     if (Ov002_CountFittingSlots(self)) flags|=1;
    }
-   if (data_ov002_022cf16c.players[self->side].deckCount) flags|=2;
+   if (gOv002_Duel.players[self->side].deckCount) flags|=2;
    break;
   }
-  if (data_ov002_022cd744[self->side]==1) {
+  if (gOv002_PlayerTypes[self->side]==1) {
    data_ov002_022d016c.choice=2;
    switch (self->id) {
    case 0x1686:
@@ -103,15 +103,15 @@ int func_ov002_021f781c(Self *self, int unused1) {
     break;
    }
   } else {
-   text=func_ov002_021f4260(self->id,0);
-   func_ov002_021ae514(0x103,text,func_ov002_021f4260(self->id,1),0x1ac,0,flags);
+   text=Ov002_GetEffectOptionMessage(self->id,0);
+   Ov002_AskFromFourOptions(0x103,text,Ov002_GetEffectOptionMessage(self->id,1),0x1ac,0,flags);
   }
-  data_ov002_022ce288.state++;
+  gOv002_Chain.state++;
   return 0;
  case 1:
   self->choice=data_ov002_022d016c.choice+1;
-  func_ov002_0226b0d0(1-self->side,self->id,data_ov002_022d016c.choice);
-  data_ov002_022ce288.state++;
+  Ov002_RequestShowSelection(1-self->side,self->id,data_ov002_022d016c.choice);
+  gOv002_Chain.state++;
   return 0;
  case 2:
   if (self->choice==3) return -1;
@@ -119,8 +119,8 @@ int func_ov002_021f781c(Self *self, int unused1) {
   if (self->id==0x1388) {
    if (self->choice==1) Ov002_QueueLoseLifePointsAsCost(self->side,1000);
    if (self->choice==2) {
-    self->amount=data_ov002_022cf16c.players[self->side].lifePoints-1;
-    Ov002_QueueLoseLifePointsAsCost(self->side,data_ov002_022cf16c.players[self->side].lifePoints-1);
+    self->amount=gOv002_Duel.players[self->side].lifePoints-1;
+    Ov002_QueueLoseLifePointsAsCost(self->side,gOv002_Duel.players[self->side].lifePoints-1);
    }
   }
   return 1;
@@ -130,4 +130,4 @@ int func_ov002_021f781c(Self *self, int unused1) {
 
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f781c)
+GX_CONTEXT_FLAG(Ov002_StartOfferEffectModesAndActivate)

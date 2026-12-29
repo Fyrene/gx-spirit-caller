@@ -17,17 +17,17 @@ typedef DestEntry_0200b2f4 Palette;
 extern unsigned char host_io[8192];
 _Static_assert(sizeof(ModelMaterial) == 88, "YIMD material");
 typedef enum { OPAQUE, TRANSPARENT } ColourZero;
-extern int func_0200bef4(int x);
-extern int func_0200bf4c(int x);
-extern int func_0200bfa4(int a, int b);
-extern int func_0200bfcc(int a, int b);
+extern int Object3d_EncodeTextureWidth(int x);
+extern int Object3d_EncodeTextureHeight(int x);
+extern int Object3d_GetTextureRepeatMask(int a, int b);
+extern int Object3d_GetTextureFlipMask(int a, int b);
 static inline ColourZero colourZero(Texture *s) {
     if (s->w1c)
         return OPAQUE;
     return TRANSPARENT;
 }
 
-void func_0200ce5c(Context *obj, Texture *s, ModelMaterial *t, int mode, unsigned int addr) {
+void Object3d_SetTextureParameters(Context *obj, Texture *s, ModelMaterial *t, int mode, unsigned int addr) {
     int sizeS, sizeT, repeat, flip;
     ColourZero transparent;
     if (obj == 0)
@@ -39,10 +39,10 @@ void func_0200ce5c(Context *obj, Texture *s, ModelMaterial *t, int mode, unsigne
     transparent = colourZero(s);
     if (obj->material.b10)
         transparent = TRANSPARENT;
-    flip = func_0200bfcc(t->b49, t->b4a);
-    repeat = func_0200bfa4(t->b49, t->b4a);
-    sizeT = func_0200bf4c(s->h6);
-    sizeS = func_0200bef4(s->h4);
+    flip = Object3d_GetTextureFlipMask(t->b49, t->b4a);
+    repeat = Object3d_GetTextureRepeatMask(t->b49, t->b4a);
+    sizeT = Object3d_EncodeTextureHeight(s->h6);
+    sizeS = Object3d_EncodeTextureWidth(s->h4);
     *(volatile u32 *)(host_io + 0x4a8) = (addr >> 3) | (s->a << 26) | ((u32)mode << 30) |
                                          (sizeS << 20) | (sizeT << 23) | (repeat << 16) | (flip << 18) |
                                          (transparent << 29);
@@ -55,7 +55,7 @@ void func_0200ce5c(Context *obj, Texture *s, ModelMaterial *t, int mode, unsigne
             (unsigned short)(short)x | ((u32)(unsigned short)(short)y << 16);
     }
 }
-void func_0200cf64(unsigned int x, int mode) {
+void Object3d_SetPaletteBase(unsigned int x, int mode) {
     int shift = 4 - (mode == 2 ? 1 : 0);
     *(volatile u32 *)(host_io + 0x4ac) = x >> shift;
 }
@@ -71,7 +71,7 @@ static inline int fxMul(int a, int b, int shift) { return ((s64)a * b) >> shift;
 /* Sends material `idx` of a model to the 3D hardware: colours, polygon attributes,
  * texture matrix, texture and palette, each with its running animation. Returns 0
  * if there is nothing to draw. */
-int func_0200cf88(Context *o, int idx) {
+int Object3d_ApplyMaterial(Context *o, int idx) {
     if (!o || !o->model.f00)
         return 0;
     if ((unsigned)idx >= 32)
@@ -281,8 +281,8 @@ int func_0200cf88(Context *o, int idx) {
             texgen = 3;
         else
             texgen = 1;
-        func_0200ce5c(o, texture, e, texgen, texaddr);
-        func_0200cf64(paladdr, format);
+        Object3d_SetTextureParameters(o, texture, e, texgen, texaddr);
+        Object3d_SetPaletteBase(paladdr, format);
     }
     return 1;
 }

@@ -7,7 +7,7 @@
 
 extern unsigned char host_io[8192];
 extern int gGxDmaChannel;
-extern const signed char data_020b4908[256];
+extern const signed char gObject3dCommandParamCounts[256];
 static _Thread_local PcGeometrySink submit;
 void pc_bind_geometry(PcGeometrySink sink) { submit = sink; }
 void MI_SendGXCommand(unsigned dma, const void *data, unsigned bytes) {
@@ -22,7 +22,7 @@ void MI_SendGXCommand(unsigned dma, const void *data, unsigned bytes) {
     submit(dma, data, bytes);
 }
 
-void func_0208ea74(const unsigned *m) {
+void G3d_LoadTextureMatrix(const unsigned *m) {
     int v[16];
     for (int i = 0; i < 16; i++)
         v[i] = (int)(i < 12 ? m[i] << 4 : m[i]);
@@ -32,7 +32,7 @@ static unsigned next_word(const unsigned *words, unsigned at, unsigned count) {
     unsigned cmd = words[at];
     if (cmd >= 256)
         abort();
-    unsigned end = at + 1 + data_020b4908[cmd];
+    unsigned end = at + 1 + gObject3dCommandParamCounts[cmd];
     if (end > count)
         abort();
     return end;
@@ -40,7 +40,7 @@ static unsigned next_word(const unsigned *words, unsigned at, unsigned count) {
 /* 0200da18. Small models restore hardware matrix slots from within the
  * list. Larger models split the same stream at restore commands and load
  * the two matrices from their host-owned transform table. */
-void func_0200da18(Context *o, int idx) {
+void Object3d_DrawNode(Context *o, int idx) {
     if (!o)
         return;
     /* The EUR root can have no node. Avoid arithmetic on a null base. */
@@ -59,7 +59,7 @@ void func_0200da18(Context *o, int idx) {
     for (int i = 0; visible && i < node->count; i++) {
         int pos = node->start + i * 2;
         int material = indices[pos];
-        if (!func_0200cf88(o, material))
+        if (!Object3d_ApplyMaterial(o, material))
             continue;
         E8 *list = (E8 *)o->model.f04 + indices[pos + 1];
         unsigned *words = (unsigned *)list->v;
@@ -75,7 +75,7 @@ void func_0200da18(Context *o, int idx) {
         if (o->f280) {
             const unsigned *transform = o->f280[material];
             if (transform) {
-                func_0208ea74(transform);
+                G3d_LoadTextureMatrix(transform);
                 camera_select(2);
             }
         }

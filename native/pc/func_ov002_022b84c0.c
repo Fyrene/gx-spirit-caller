@@ -7,24 +7,24 @@ typedef union {
     unsigned short raw;
 } CardValue;
 extern char data_ov002_022d1910[];
-extern char data_ov002_022d1410[];
-extern short data_ov002_022cccc0[][3];
+extern char gOv002_BoardView[];
+extern short gOv002_PictureIndexByArea[][3];
 int pc_focus_kind(void) {
     CardValue c;
     int kind;
-    char *base = data_ov002_022d1410;
+    char *base = gOv002_BoardView;
     memcpy(&c.raw, data_ov002_022d1910 + 0x90, sizeof c.raw);
     if (c.b.slot == 11) {
         int first;
         memcpy(&first, base + c.b.side * 0xcc + 0x488, sizeof first);
         kind = (c.b.index - first) % 3;
     } else {
-        kind = data_ov002_022cccc0[c.b.slot][0];
+        kind = gOv002_PictureIndexByArea[c.b.slot][0];
     }
     return kind;
 }
 
-int func_ov002_022b84c0(void *p, int *x, int *y) {
+int Ov002_GetCardPictureOffsets(void *p, int *x, int *y) {
     (void)p;
     switch (pc_focus_kind()) {
     case 0:

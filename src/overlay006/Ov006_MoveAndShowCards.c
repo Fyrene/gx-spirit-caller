@@ -16,8 +16,16 @@ int Ov006_MoveAndShowCards(CardStore *store, int to, int from, int card, int amo
         return 0;
     }
     /* &store->shownCounts[from] and [to]; written like that the sum is made in another order. */
+#ifdef GX_DIRECT
+    fromCount = &store->shownCounts[from];
+#else
     fromCount = (u16 *)((char *)store + from * 2 + (u32)((CardStore *)0)->shownCounts);
+#endif
+#ifdef GX_DIRECT
+    toCount = &store->shownCounts[to];
+#else
     toCount = (u16 *)((char *)store + to * 2 + (u32)((CardStore *)0)->shownCounts);
+#endif
     for (i = 0; i < LISTS; i++) {
         if (i == to || i == from) {
             Ov006_FilterList(store, i);

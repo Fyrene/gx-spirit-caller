@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02211b64.c"
+#include "../../../src/overlay002/Ov002_ResolveSummonNamedListChoice.c"
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02211b64)
+GX_RECORDS(Ov002_ResolveSummonNamedListChoice, 0)

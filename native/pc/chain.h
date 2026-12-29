@@ -46,5 +46,5 @@ int pc_target_fits(PcTrigger *card, int side, int index);
 int pc_resolve_effect(PcTrigger *card, PcTrigger *previous);
 int pc_target_present(const Ov002Duel *, const PcTrigger *, unsigned, int *, const u16 *);
 int pc_life_effect(PcTrigger *card);
-int func_ov002_02210104(PcTrigger *, int);
+int Ov002_ResolveLifePointChanges(PcTrigger *, int);
 #endif

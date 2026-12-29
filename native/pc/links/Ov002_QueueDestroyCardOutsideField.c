@@ -26,9 +26,9 @@ extern void Ov002_QueueCardActivation(int arg0, int arg1, int idx);
 /* The thunk forwards a player index in r0, despite its existing pointer annotation. */
 extern void Ov002_AddPlayerEffect(int self, int a, int b, int c);
 extern void Ov002_QueueSetSlotFlag(int arg0, int arg1, int arg2, int arg3);
-extern int func_ov002_021e30b4(int arg0, int arg1, int arg2);
-extern void func_ov002_02244fe4(int a, u32 b);
-void Ov002_QueueDestroyCardOutsideField(int side, int tag, int unused, Ov002CardWord *card, int mode) {
+extern int Ov002_TryTriggerEffect(int arg0, int arg1, int arg2);
+extern void Ov002_RecordEvent(int a, u32 b);
+void Ov002_QueueDestroyCardOutsideField(int side, int tag, int unused, const Ov002CardWord *card, int mode) {
     (void)unused;
     int active;
     int id = card->id;
@@ -88,24 +88,24 @@ void Ov002_QueueDestroyCardOutsideField(int side, int tag, int unused, Ov002Card
         break;
     case 0x1a62:
         if (!disabled) {
-            u8 n = (owner == data_ov002_022cf16c.turnPlayer) + 1;
+            u8 n = (owner == gOv002_Duel.turnPlayer) + 1;
             Ov002_AddPlayerEffect(owner, (u16)id, (u16)(1 | (n << 4)),
                                   (u16)(card->player + (card->index << 1)));
         }
         break;
     }
     if (id == 0x18aa && Ov002_FindInDeckById(side, 0x1445) >= 0) {
-        func_ov002_021e30b4((((u32)side << 31) & 0x80000000) | 0x3c501445, 0, event.value);
+        Ov002_TryTriggerEffect((((u32)side << 31) & 0x80000000) | 0x3c501445, 0, event.value);
     }
     if (active && Card_IsMonster(id) && Card_IsArchfiend(id)) {
         int i;
         for (i = 0; i < 2; i++) {
             if (Ov002_IsCardActiveAt(i, 10, 0x169f)) {
-                func_ov002_021e30b4(
+                Ov002_TryTriggerEffect(
                     (((u32)i << 31) & 0x80000000) | 0x3c000000 | (((owner != i) << 24) & 0x1000000) |
                         0x2a169f,
-                    (u16)(data_ov002_022cf16c.players[i & 1].slots[10].card.player +
-                          (data_ov002_022cf16c.players[i & 1].slots[10].card.index << 1)),
+                    (u16)(gOv002_Duel.players[i & 1].slots[10].card.player +
+                          (gOv002_Duel.players[i & 1].slots[10].card.index << 1)),
                     event.value);
             }
         }
@@ -114,11 +114,11 @@ void Ov002_QueueDestroyCardOutsideField(int side, int tag, int unused, Ov002Card
         int i;
         for (i = 0; i < 2; i++) {
             if (Ov002_IsCardActiveAt(i, 10, 0x187f)) {
-                func_ov002_021e30b4(
+                Ov002_TryTriggerEffect(
                     (((u32)i << 31) & 0x80000000) | 0x3c000000 | (((owner != i) << 24) & 0x1000000) |
                         0x2a187f,
-                    (u16)(data_ov002_022cf16c.players[i & 1].slots[10].card.player +
-                          (data_ov002_022cf16c.players[i & 1].slots[10].card.index << 1)),
+                    (u16)(gOv002_Duel.players[i & 1].slots[10].card.player +
+                          (gOv002_Duel.players[i & 1].slots[10].card.index << 1)),
                     event.value);
             }
         }
@@ -150,8 +150,8 @@ void Ov002_QueueDestroyCardOutsideField(int side, int tag, int unused, Ov002Card
         case 0x1522:
             if (side == owner && active && mode) {
                 int n;
-                if (owner == data_ov002_022cf16c.turnPlayer)
-                    n = (data_ov002_022cf16c.phase != 0) << 1;
+                if (owner == gOv002_Duel.turnPlayer)
+                    n = (gOv002_Duel.phase != 0) << 1;
                 else
                     n = 1;
                 Ov002_AddPlayerEffect(owner, (u16)id, (u16)(1 | ((u8)(n & 15) << 4)),
@@ -161,8 +161,8 @@ void Ov002_QueueDestroyCardOutsideField(int side, int tag, int unused, Ov002Card
         case 0x185c:
             if (active) {
                 int n;
-                if (owner == data_ov002_022cf16c.turnPlayer)
-                    n = (data_ov002_022cf16c.phase != 0) << 1;
+                if (owner == gOv002_Duel.turnPlayer)
+                    n = (gOv002_Duel.phase != 0) << 1;
                 else
                     n = 1;
                 Ov002_AddPlayerEffect(owner, (u16)id, (u16)(1 | ((u8)(n & 15) << 4)),
@@ -172,11 +172,11 @@ void Ov002_QueueDestroyCardOutsideField(int side, int tag, int unused, Ov002Card
         }
     }
     if (pending)
-        func_ov002_021e30b4((((u32)owner << 31) & 0x80000000) | 0x3c4e0000 | (u16)id,
+        Ov002_TryTriggerEffect((((u32)owner << 31) & 0x80000000) | 0x3c4e0000 | (u16)id,
                             (u16)(card->player + (card->index << 1)), event.value);
-    func_ov002_02244fe4(30, event.value);
+    Ov002_RecordEvent(30, event.value);
 }
 
-void Ov002_DestroyHandCard(int player, int index, Ov002CardWord *card, int mode) {
+void Ov002_DestroyHandCard(int player, int index, const Ov002CardWord *card, int mode) {
     Ov002_QueueDestroyCardOutsideField(player, 11, index, card, mode);
 }

@@ -1,7 +1,7 @@
 #include "map_schedule.h"
 #include <stdlib.h>
 
-/* Mail_ResetOpen, initial event mask from EUR data_020b476c. */
+/* Mail_ResetOpen, initial event mask from EUR gMailInitialOpenMask. */
 void Mail_ResetOpen(void) {
     const uint32_t open[] = {0x0e7fff7e, 0xdf82100f, 0x03c39fff, 0x02ffe084};
     for (unsigned i = 0; i < 4; ++i)

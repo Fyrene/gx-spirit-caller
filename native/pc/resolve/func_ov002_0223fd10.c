@@ -1,4 +1,4 @@
-/* func_ov002_0223fd10: bit-0 extract from halfword field + helper + return 1.
+/* Ov002_ChooseOwnPlayer: bit-0 extract from halfword field + helper + return 1.
  *
  * Orig shape (28 bytes, 7 ARM insns, no internal pool):
  *
@@ -6,7 +6,7 @@
  *     ldrh  r1, [r0, #2]                ; r1 = halfword at struct offset 2
  *     lsl   r1, r1, #31                 ; bit 0 -> bit 31
  *     lsr   r1, r1, #31                 ; back to bit 0 (zero-extended)
- *     bl    func_ov002_0223dad0         ; helper(self, bit0)
+ *     bl    Ov002_AppendEffectChoice         ; helper(self, bit0)
  *     mov   r0, #1                       ; return 1
  *     pop   {r3, pc}
  *
@@ -34,12 +34,12 @@ struct Func0223fd10Self {
     unsigned short rest  : 15;
 };
 
-extern void func_ov002_0223dad0(struct Func0223fd10Self *self, unsigned short bit);
+extern void Ov002_AppendEffectChoice(struct Func0223fd10Self *self, unsigned short bit);
 
-int func_ov002_0223fd10(struct Func0223fd10Self *self) {
-    func_ov002_0223dad0(self, self->bit0);
+int Ov002_ChooseOwnPlayer(struct Func0223fd10Self *self) {
+    Ov002_AppendEffectChoice(self, self->bit0);
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_0223fd10)
+GX_TRIGGER(Ov002_ChooseOwnPlayer)

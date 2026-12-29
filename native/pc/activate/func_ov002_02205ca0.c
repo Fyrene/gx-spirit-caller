@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_02205ca0.c"
+#include "../../../src/overlay002/Ov002_CanActivateUnionOrMainPhaseOneOption.c"
 
 #include "checks.h"
 
-int check_func_ov002_02205ca0(void *card, void *context)
+int check_Ov002_CanActivateUnionOrMainPhaseOneOption(void *card, void *context)
 {
-    return func_ov002_02205ca0(card, context != 0);
+    return Ov002_CanActivateUnionOrMainPhaseOneOption(card, context);
 }

@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_021ff668.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithTributableMonster.c"
 
 #include "checks.h"
 
-int check_func_ov002_021ff668(void *card, void *context)
+int check_Ov002_CanActivateWithTributableMonster(void *card, void *context)
 {
     (void)context;
-    return func_ov002_021ff668(card);
+    return Ov002_CanActivateWithTributableMonster(card);
 }

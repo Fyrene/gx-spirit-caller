@@ -4,7 +4,7 @@ extern char *Card_GetName(int id);
 #include <stdlib.h>
 #include <string.h>
 extern void *func_0201d530(int), *func_0201d4b4(int);
-extern const u16 data_020b4680[16];
+extern const u16 gTextNibblePixels[16];
 static inline int glyphOffset(int code, int firstLead, int offset) {
     int lead = (u8)((u16)code >> 8);
     int trail = (u8)code;
@@ -35,7 +35,7 @@ static void ruby_glyph(TextState *t, int code, char *tiles, int x, int y, int si
     const u8 *src = gTextSettings.lc + index * 8;
     for (int row = 0; row < 8; row++) {
         unsigned v = src[row];
-        u32 ink = (data_020b4680[v >> 4] | ((u32)data_020b4680[v & 15] << 16)) * gTextSettings.colour;
+        u32 ink = (gTextNibblePixels[v >> 4] | ((u32)gTextNibblePixels[v & 15] << 16)) * gTextSettings.colour;
         for (int col = 0; col < 8; col++, ink >>= 4) {
             if (!(ink & 15))
                 continue;

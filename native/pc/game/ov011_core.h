@@ -10,7 +10,7 @@
  * on. Then the map goes on, or the next scene starts. The scene runs on top of overlay 0, which
  * has the window, the menus, the scripts and the fades.
  *
- * The files are in /map. The table of scenes in main (data_020c4204) has it twice: as "map" (in
+ * The files are in /map. The table of scenes in main (gSceneTable) has it twice: as "map" (in
  * Japanese) and as "script", which opens the map only for a script. */
 #ifndef GAME_OV011_CORE_H_
 #define GAME_OV011_CORE_H_
@@ -341,10 +341,10 @@ typedef struct {
     DuelCardTables gameText;
     MapWork work;                   /* 0x3c */
 } MapScene;
-extern MapScene data_ov011_021d4000;
+extern MapScene gOv011_MapScene;
 /* EUR 021d403c..021d426c are labels within the same scene. Native
  * member addresses follow the alignment of the actual pointer types. */
-#define gOv011_Map (data_ov011_021d4000.work)
+#define gOv011_Map (gOv011_MapScene.work)
 #define gOv011_Allocator (gOv011_Map.allocator)
 #define gOv011_WeekdayAnimations (gOv011_Map.weekdayAnimations)
 #define gOv011_PersonAnimations (gOv011_Map.personAnimations)
@@ -386,7 +386,11 @@ extern MapArea gOv011_Areas[AREAS];
 #define PLACE_X(area, index) (gOv011_Areas[area].centres[index].x)
 #define PLACE_Y(area, index) (gOv011_Areas[area].centres[index].y)
 #define PLACE_COLOUR(area, index) (gOv011_Areas[area].colours[index])
-#define gOv011_WestArea (gOv011_Areas[AREA_WEST - 1])
+typedef struct {
+    MapArea areas[AREAS - 1];
+    u8 spotTexts[8], placeTexts[8];
+} MapAreaTail;
+extern const MapAreaTail gOv011_MapAreaTail;
 
 /* More about the areas. Most tables start at AREA_CENTRE. */
 /* {width, height} for the island and the areas, in tiles of 8 pixels. The code uses the addresses
@@ -488,7 +492,7 @@ typedef struct {
 extern WalkMapPaths gOv011_WalkMapPaths;
 #define ISLAND_BACKGROUND_PATH gOv011_BackgroundPaths[0]
 #define ISLAND_HIT_MAP_PATH gOv011_HitMapPaths[0]
-extern char data_ov011_021d3fcc[];          /* "FaceIcon/Face%03d.LZ5bg", by duelist */
+extern char gOv011_PathFaceIcon[];          /* "FaceIcon/Face%03d.LZ5bg", by duelist */
 extern char gOv011_PathNoPerson[];          /* a script: nobody is here */
 
 /* The steps of the scene, in order. */
@@ -650,7 +654,7 @@ extern u32 Ov011_IsPersonFound(int slot);
 extern void Ov011_SortPeople(void);
 extern void Ov011_LoadPersonIcon(MapPerson *person, int onlyPalette);
 extern void Ov011_DrawPeople(void);
-extern void func_ov011_021d18b0(void);                      /* empty */
+extern void Ov011_RunVBlankStub(void);                      /* empty */
 
 /* The walk to a goal */
 extern void Ov011_GoToGoalArea(int area);
@@ -677,22 +681,13 @@ extern void Ov011_FreeWalkGrid(void);
 extern void Ov011_GetRandomFreeTile(int *x, int *y);
 
 /* Of main */
-typedef struct {
-    int x, y;
-    u32 location : 8;               /* AREA_, or DUELIST_INSIDE + PLACE_ */
-    u32 met : 1;                    /* the player has talked to the duelist here */
-    u32 id : 8, : 15;
-    int unk0c;
-    u32 known : 1, : 31;            /* a guess: the icon is shown */
-    int unk14;
-} DuelistRecord;                    /* 0x18 bytes */
+typedef DuelistState DuelistRecord;
+#include "game/map_marks.h"
+typedef MapMark StoryEvent;
 extern DuelistRecord *Duelist_GetState(int duelist);
-typedef struct {
-    u8 area;                        /* AREA_ */
-    short x, y;                       /* pixels */
-} StoryEvent;
+
 extern int SysWork_GetNextMapMark(int event);            /* the next event from this one on; 0: none */
-extern StoryEvent *func_0201ac60(int event);
+extern StoryEvent *MapMark_GetEntry(int event);
 typedef struct {
     u32 : 20;
     u32 spot : 4, : 8;              /* the duelist is only there; 0: anywhere */
@@ -705,13 +700,13 @@ extern int MapPlace_GetOpenNow(void);                 /* the open places: a bit 
 enum { NUMBER_SHIP_1 = 0x73, NUMBER_SHIP_2 };   /* the same for MapPlace_IsOpen */
 extern int MapPlace_GetBit(int place);            /* the bit of a place */
 extern u32 MapPlace_IsOpen(int number);           /* the place is open */
-extern int func_0201a3ec(void), func_0201a498(void);        /* two events of the story */
-extern int func_0201b690(int duelist);          /* DuelistRecord.location */
+extern int SysWork_CheckFirstShip(void), SysWork_CheckSecondShip(void);        /* two events of the story */
+extern int Duelist_GetMapPlace(int duelist);          /* DuelistRecord.location */
 extern void Area_ClearAllDuelists(void);                /* forgets where the duelists are and who was met */
 extern void Area_PlaceAllDuelists(void);                /* deals the duelists out over the areas */
 extern void SysWork_SetVisitEventSeen(u32 done);            /* the event of this visit was seen */
 extern u32 SysWork_IsVisitEventSeen(void);
-extern int func_0201bf04(ScriptWork *script);   /* prepares the script of the story; a copy */
+extern int StoryEvent_PreviewScript(ScriptWork *script);   /* prepares the script of the story; a copy */
 extern unsigned int SysWork_GetTime(void);                 /* time of day, up to 255 */
 extern int Time_GetPartOfDay(int time);             /* its part: 0 to 2 */
 extern int SysWork_GetWeekday(void);                 /* the day of the week */

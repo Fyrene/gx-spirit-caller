@@ -3,11 +3,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern LegacyEvents data_ov002_022ce288;
+extern LegacyEvents gOv002_Chain;
 _Static_assert(offsetof(LegacyEvents, chain_active)==0x598, "EUR effect dispatch");
-int func_ov002_021e71a4(void)
+int Ov002_StartPendingChain(void)
 {
-    LegacyEvents *events = &data_ov002_022ce288;
+    LegacyEvents *events = &gOv002_Chain;
     if (!pc_promote_triggers(events->entries, &events->primary_count,
                              &events->secondary_count, &events->chain_active,
                              &events->chain_step)) {

@@ -1,5 +1,5 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
 extern int SysWork_IsMondayToThursday(void);
@@ -11,8 +11,8 @@ extern unsigned int StoryEvent_GetTrigger(void *obj);
 extern unsigned Ov000_GetMenuChoice(void);
 struct Bit0 { unsigned int b:1; };
 struct Bit1 { unsigned int pad:1; unsigned int b:1; };
-void func_02014e6c(int *o) {
-    char *sw = GetSystemWork();
+void Story_HandleChapter14(int *o) {
+    char *sw = (char *)GetSystemWork();
     if (((struct Bit0 *)(sw + 0x8d8))->b == 0) return;
     switch (*(int *)(sw + 0x920)) {
     case 0: break;

@@ -42,7 +42,7 @@ void func_ov000_021b074c(int variant,int number,int partOfDay) {
         fault=1;
         return;
     }
-    BackgroundLoad bg;
+    GraphicsLoadRequest bg;
     func_0201d47c(&bg);
 #ifdef GX_MAP_QUEUE
     extern void Ov000_WriteBackgroundPath(int,int,int,int,char *);

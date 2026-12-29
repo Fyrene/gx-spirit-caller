@@ -5,27 +5,27 @@
 #include <stdlib.h>
 
 extern int Card_IsMonster(int id);
-extern void func_ov002_022583b4(int activate, int chained, void *context);
-extern void func_ov002_02254a2c(int player);
-extern void func_ov002_021e311c(u32 packed, int index);
-extern void func_ov002_021e3354(u32 packed, int index, void *context);
+extern void Ov002_PlaceSelectedSpellOrTrap(int activate, int chained, void *context);
+extern void Ov002_PayChainEnergyCost(int player);
+extern void Ov002_QueueEffectForEvent(u32 packed, int index);
+extern void Ov002_AppendChainReply(u32 packed, int index, void *context);
 extern int Ov002_QueueChangePosition(int, int, int, int, int, int);
 
 void pc_hand_effect(Ov002Duel *duel, int *blocked, void *context)
 {
     if (duel->selectedId == 0xfee) {
-        func_ov002_022583b4(1, 0, NULL);
+        Ov002_PlaceSelectedSpellOrTrap(1, 0, NULL);
         return;
     }
     *blocked = 1;
-    func_ov002_02254a2c(duel->selectedPlayer);
+    Ov002_PayChainEnergyCost(duel->selectedPlayer);
     u32 packed = ((u32)duel->selectedPlayer << 31) | 0x4e0000 |
                  (duel->selectedId & 0xffff);
     int index = duel->selectedCopy & 0xffff;
     if (context)
-        func_ov002_021e3354(packed, index, context);
+        Ov002_AppendChainReply(packed, index, context);
     else
-        func_ov002_021e311c(packed, index);
+        Ov002_QueueEffectForEvent(packed, index);
     duel->selectionDone = 0;
 }
 
@@ -52,7 +52,7 @@ void pc_card_action(Ov002Duel *duel, int *blocked, const PcCardActions *ops)
                     duel->selectedAction != 2);
         return;
     case 7:
-        func_ov002_022583b4(0, 0, NULL);
+        Ov002_PlaceSelectedSpellOrTrap(0, 0, NULL);
         return;
     case 3:
         switch (area) {
@@ -60,7 +60,7 @@ void pc_card_action(Ov002Duel *duel, int *blocked, const PcCardActions *ops)
             if (Card_IsMonster(duel->selectedId))
                 pc_hand_effect(duel, blocked, NULL);
             else
-                func_ov002_022583b4(1, 0, NULL);
+                Ov002_PlaceSelectedSpellOrTrap(1, 0, NULL);
             return;
         case 12: case 13: case 14: case 15:
             if (!ops->list_effect) missing("02258500");
@@ -84,10 +84,10 @@ void pc_card_action(Ov002Duel *duel, int *blocked, const PcCardActions *ops)
 }
 
 /* 02258168. A face-down card is visible during dispatch only. */
-extern void func_ov002_021d677c(int player, int index);
+extern void Ov002_QueueFlipCardForActivation(int player, int index);
 void pc_field_effect(void *context)
 {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     int side = d->selectedPlayer;
     int index = d->selectedArea + d->selectedIndex;
     if ((unsigned)index >= 12) missing("invalid field slot");
@@ -95,13 +95,13 @@ void pc_field_effect(void *context)
     unsigned saved = slot->active;
     unsigned mode = saved ? 3 : 0;
     if (!saved) {
-        func_ov002_021d677c(side,index);
+        Ov002_QueueFlipCardForActivation(side,index);
         slot->active = 1;
     }
     u32 packed = ((u32)side << 31) | ((u32)(side != d->selectionPlayer) << 24)
                | (mode << 21) | ((u32)index << 16) | (d->selectedId & 0xffff);
-    if (context) func_ov002_021e3354(packed,d->selectedCopy & 0xffff,context);
-    else func_ov002_021e311c(packed,d->selectedCopy & 0xffff);
+    if (context) Ov002_AppendChainReply(packed,d->selectedCopy & 0xffff,context);
+    else Ov002_QueueEffectForEvent(packed,d->selectedCopy & 0xffff);
     slot->active = saved;
     d->selectionDone = 0;
 }

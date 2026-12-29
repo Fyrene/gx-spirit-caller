@@ -39,23 +39,23 @@ int (*gOv002_BattleSteps[])(int) = {
     NULL
 };
 
-int func_ov002_02297b34(void);
-int func_ov002_02299388(void);
-int func_ov002_02299984(void);
-int func_ov002_02299b5c(void);
-int func_ov002_0229968c(void);
-int func_ov002_02299a98(void);
-int func_ov002_022989bc(void);
+int Ov002_AiRunOpeningPlays(void);
+int Ov002_AiRunPreBattleSummons(void);
+int Ov002_AiRunBattlePreparation(void);
+int Ov002_AiRunBattlePhase(void);
+int Ov002_AiRunSummonOrSetStep(void);
+int Ov002_AiRunLateSummonsAndPositions(void);
+int Ov002_AiRunClosingPlays(void);
 
-int (*data_ov002_022cb9dc[])(void) = {
-    func_ov002_02297b34,
-    func_ov002_02299388,
-    func_ov002_02299984,
-    func_ov002_02299b5c,
-    func_ov002_0229968c,
-    func_ov002_02299984,
-    func_ov002_02299b5c,
-    func_ov002_02299a98,
-    func_ov002_022989bc,
+int (*gOv002_AiTurnSteps[])(void) = {
+    Ov002_AiRunOpeningPlays,
+    Ov002_AiRunPreBattleSummons,
+    Ov002_AiRunBattlePreparation,
+    Ov002_AiRunBattlePhase,
+    Ov002_AiRunSummonOrSetStep,
+    Ov002_AiRunBattlePreparation,
+    Ov002_AiRunBattlePhase,
+    Ov002_AiRunLateSummonsAndPositions,
+    Ov002_AiRunClosingPlays,
     NULL
 };

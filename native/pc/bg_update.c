@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
-extern void *func_02022290(int);
+extern void *Script_GetSharedHandle(int);
 extern int ScriptObject_ReadOperand(void *, int, int);
 static int operand(PcScriptState *s, unsigned mode, unsigned value) {
     return ScriptObject_ReadOperand(s, mode, (unsigned short)value);
@@ -39,7 +39,7 @@ int pc_update_bg(PcScriptBg *o, const PcScriptPools *pools) {
                 in.offset = adjust(r[2], p[2]);
                 in.palette = (int)adjust(r[3], p[3]);
             }
-            func_020278dc(o, &in);
+            Script_ResetBackground(o, &in);
             o->record = r;
             s->pc += word >> 24 == 0x71 ? 4 : 2;
             break;
@@ -56,9 +56,9 @@ int pc_update_bg(PcScriptBg *o, const PcScriptPools *pools) {
         case 0x73:
             if (o->busy) {
                 Query q = {0, o, 0};
-                func_02022d54(&q);
+                LoadQueue_CancelParts(&q);
             }
-            func_02027ddc(o);
+            Script_UnloadBackground(o);
             s->pc++;
             break;
         case 0x74:
@@ -67,7 +67,7 @@ int pc_update_bg(PcScriptBg *o, const PcScriptPools *pools) {
             break;
         case 0x75:
             o->visible = operand(s, mode, word);
-            func_02027ee4(o);
+            Script_UpdateBackgroundPlanes(o);
             s->pc++;
             break;
         case 0x76:
@@ -77,11 +77,11 @@ int pc_update_bg(PcScriptBg *o, const PcScriptPools *pools) {
             s->pc += 3;
             break;
         case 0x77:
-            stop = func_02022644(s, &o->motion, &o->position);
+            stop = Script_RunMotionCommand(s, &o->motion, &o->position);
             break;
         case 0x78:
             o->priority = operand(s, mode, word);
-            func_02028024(o);
+            Script_SetBackgroundPriority(o);
             s->pc++;
             break;
         case 0x4e:
@@ -97,13 +97,13 @@ int pc_update_bg(PcScriptBg *o, const PcScriptPools *pools) {
                 s->pc += 2;
                 break;
             case 2:
-                o->input.name = func_02022290(operand(s, mode >> 4, word));
+                o->input.name = Script_GetSharedHandle(operand(s, mode >> 4, word));
                 s->pc++;
                 break;
             default:
                 abort();
             }
-            func_02027e44(o);
+            Script_QueueBackgroundLoad(o);
             break;
         case 0x6b:
             s->pc += 4;
@@ -118,17 +118,17 @@ int pc_update_bg(PcScriptBg *o, const PcScriptPools *pools) {
                 abort();
             unsigned a = operand(s, mode, p[3]), b = operand(s, mode, p[3] >> 16),
                      c = operand(s, mode, p[4]);
-            void *buf = Task_PostLocked(size, 4, 0);
+            void *buf = Memory_AllocForGroup(size, 4, 0);
             MIi_CpuClear16((unsigned short)(a | (b << 5) | (c << 10)), buf, size);
-            func_0202813c(o, buf, o->input.palette + p[1], size);
-            Task_InvokeLocked(buf);
+            Script_UploadBackgroundPalette(o, buf, o->input.palette + p[1], size);
+            Memory_FreeBlock(buf);
             s->pc += 5;
             break;
         }
         case 0x6d: {
             int value = operand(s, mode >> 4, p[1]);
             int duration = (short)operand(s, mode & 15, p[1] >> 16);
-            func_02028238(o, value, duration);
+            Script_SetBackgroundPaletteTransition(o, value, duration);
             s->pc += 2;
             break;
         }
@@ -146,7 +146,7 @@ int pc_update_bg(PcScriptBg *o, const PcScriptPools *pools) {
             s->timer = 0;
     }
     if (o->active && o->motion.active)
-        func_0202290c(s, &o->motion, &o->position);
+        Script_UpdateMotion(s, &o->motion, &o->position);
     s->timer++;
     return 1;
 }

@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateForcedBack(void *card, void *context)
 {
-    return Ov002_CanActivateForcedBack(card, context != 0);
+    return Ov002_CanActivateForcedBack(card, context);
 }

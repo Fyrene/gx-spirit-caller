@@ -13,13 +13,13 @@ extern int Ov002_FindInGrave(int player, int id);
 extern int Ov002_FindFreeSpellZone(int self);
 extern void Ov002_QueueMoveCopyToSlot(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6);
 extern void Ov002_QueueLinkSlots(int a, u16 b, u16 c, int d);
-int func_ov002_02239d94(struct Self *self) {
- Ov002CardWord *slot = &data_ov002_022cf16c.players[self->player & 1].slots[self->index].card;
+int Ov002_ResolveEquipGraveMonsterWithLink13(struct Self *self) {
+ Ov002CardWord *slot = &gOv002_Duel.players[self->player & 1].slots[self->index].card;
  int id, found, dest;
  if (self->serial != slot->index * 2 + slot->player) return 0;
- if (data_ov002_022cf16c.players[self->player & 1].slots[self->index].active == 0) return 0;
+ if (gOv002_Duel.players[self->player & 1].slots[self->index].active == 0) return 0;
  if (self->count != 0) {
-  id = Ov002_GetTargetCopy((struct Node0223def4 *)self, 0);
+  id = Ov002_GetTargetCopy((void *)self, 0);
   found = Ov002_FindInGrave(self->player, id);
   dest = Ov002_FindFreeSpellZone(self->player);
   if (dest < 0) return 0;
@@ -32,4 +32,4 @@ int func_ov002_02239d94(struct Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02239d94)
+GX_TRIGGER(Ov002_ResolveEquipGraveMonsterWithLink13)

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f9bd0.c"
+#include "../../../src/overlay002/Ov002_StartSerialSpell.c"
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f9bd0, 1)
+GX_RECORDS(Ov002_StartSerialSpell, 1)

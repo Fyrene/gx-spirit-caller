@@ -1,4 +1,4 @@
-/* func_ov002_02229574: C-39 bit-extract, 4-arg multi-field call.
+/* Ov002_ResolveApplyOpponentEffectWithValue: C-39 bit-extract, 4-arg multi-field call.
  * helper(1 - bit0@2, f0@0, 1, fc@0xc); return 0.
  *
  *     push  {r3, lr}
@@ -29,11 +29,11 @@ struct S02229574 {
 
 extern void Ov002_AddPlayerEffect(int a0, int a1, int a2, int a3);
 
-int func_ov002_02229574(struct S02229574 *self) {
+int Ov002_ResolveApplyOpponentEffectWithValue(struct S02229574 *self) {
     Ov002_AddPlayerEffect(1 - self->bit0, self->f0, 1, self->fc);
     return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02229574)
+GX_TRIGGER(Ov002_ResolveApplyOpponentEffectWithValue)

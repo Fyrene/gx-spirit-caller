@@ -2,8 +2,8 @@ typedef struct {
     unsigned int id : 13;
     unsigned int rest : 19;
 } Card;
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf180[];
+extern char gOv002_Duel[];
+extern char gOv002_Duel_GraveCount[];
 extern unsigned int Card_GetType(int id);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
@@ -15,8 +15,8 @@ void Ov002_ListCardsForGraverobber(int arg0, int unused1, int unused2) {
     char *base;
     int player = 1 - arg0;
     i = 0;
-    if (*(unsigned int *)(data_ov002_022cf180 + (player & 1) * 0x868) > i) {
-        base = data_ov002_022cf16c + (player & 1) * 0x868;
+    if (*(unsigned int *)(gOv002_Duel_GraveCount + (player & 1) * 0x868) > i) {
+        base = gOv002_Duel + (player & 1) * 0x868;
         p = (Card *)(base + 0x418);
         do {
             if (Card_GetType(p->id) == 0x16) {

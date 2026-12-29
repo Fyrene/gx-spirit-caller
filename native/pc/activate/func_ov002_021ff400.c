@@ -8,10 +8,10 @@ typedef struct {
 
 extern int Ov002_CountFreeMonsterZonesFor(S021ff400 *, int);
 extern int Ov002_CanSpecialSummon(int a);
-extern int func_ov002_0223f6c4(S021ff400 *);
+extern int Ov002_GetCardListArgument(S021ff400 *);
 extern int Ov002_CountListableCards(int, unsigned short, int);
 
-int func_ov002_021ff400(S021ff400 *p, int unused1) {
+int Ov002_CanActivateSpecialSummonFromList(S021ff400 *p, int unused1) {
     (void)unused1;
     int xorbit;
     int callresult;
@@ -22,13 +22,13 @@ int func_ov002_021ff400(S021ff400 *p, int unused1) {
     if (Ov002_CanSpecialSummon(xorbit) == 0) {
         return 0;
     }
-    callresult = func_ov002_0223f6c4(p);
+    callresult = Ov002_GetCardListArgument(p);
     return Ov002_CountListableCards(xorbit, p->w0, callresult) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_021ff400(void *card, void *context)
+int check_Ov002_CanActivateSpecialSummonFromList(void *card, void *context)
 {
-    return func_ov002_021ff400(card, context != 0);
+    return Ov002_CanActivateSpecialSummonFromList(card, context != 0);
 }

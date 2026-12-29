@@ -18,7 +18,7 @@ static void unavailable_menu(int size) {
 extern void func_ov000_021b284c(void);
 #define Ov000_PlayPlaceMusic func_ov000_021b284c
 extern void *func_02006c0c(const char *,int,int);
-extern int func_0201e5b8(BackgroundLoad *);
+extern int func_0201e5b8(GraphicsLoadRequest *);
 extern u8 *func_0201d710(void *);
 extern void *func_0201d6f8(void *);
 extern int func_0201d6b4(void *);
@@ -31,7 +31,7 @@ static MapPoint points[AREAS];
 static char *hits[1+AREAS]={"Map/Area_Atari.LZ5bg"};
 #define host_people persons
 #define gOv011_Buttons host_scene11.work.buttons
-#define data_ov000_021c75c4 host_view_story.window
+#define gOv000_Story_Window host_view_story.window
 #define gOv000_Story host_view_story
 #define island_points points
 #define gOv011_HitMapPaths hits
@@ -53,18 +53,18 @@ static char *hits[1+AREAS]={"Map/Area_Atari.LZ5bg"};
 #define GraphicsFile_GetMapEntrySize func_0201d6b4
 #define File_Load func_02006c0c
 
-int GraphicsLoad_Init(BackgroundLoad *b) {
-    *b=(BackgroundLoad){.width=32,.height=32};
+int GraphicsLoad_Init(GraphicsLoadRequest *b) {
+    *b=(GraphicsLoadRequest){.width=32,.height=32};
     return 0;
 }
-int GraphicsLoad_Run(BackgroundLoad *b) {
+int GraphicsLoad_Run(GraphicsLoadRequest *b) {
     if (!b->file || !func_0201e5b8(b)) return trigger_missing("island BGDT");
     return 1;
 }
 /* The DS map word also accepts a RAM destination. Carry that pointer
  * separately on x64 to preserve every shared descriptor field offset. */
-int GraphicsLoad_Map(BackgroundLoad *b,u16 *output,size_t cells) {
-    extern int upload_text_map(const BackgroundLoad *,u16 *,size_t);
+int GraphicsLoad_Map(GraphicsLoadRequest *b,u16 *output,size_t cells) {
+    extern int upload_text_map(const GraphicsLoadRequest *,u16 *,size_t);
     if (!b->file || !output || !upload_text_map(b,output,cells))
         return trigger_missing("BGDT to RAM");
     return 1;
@@ -153,24 +153,24 @@ extern void Ov000_DropRestOfText(void),Ov000_SetPortraitsTalking(int,int);
 /* Both releases in the choice unit follow GraphicsLoad_Run. The hit
  * map unit only releases its own previous File_Load result. */
 extern void card_release_file(void *);
-#define Task_Invoke card_release_file
+#define Memory_Free card_release_file
 #include "../src/overlay011/ov011_choice.c"
-#undef Task_Invoke
+#undef Memory_Free
 #undef Ov011_FindPathToSlot
 #undef Ov011_ShowPicture
 #define G2x_SetBGyAffine_ island_affine
 #include "../src/overlay011/ov011_highlight.c"
 #undef G2x_SetBGyAffine_
-#define Task_InvokeLocked card_release_file
+#define Memory_FreeBlock card_release_file
 #include "../src/overlay011/ov011_hit_map.c"
-#undef Task_InvokeLocked
+#undef Memory_FreeBlock
 extern void grid_release(void *);
-#define Task_InvokeLocked grid_release
+#define Memory_FreeBlock grid_release
 extern void *native_random_state(void);
-typedef __typeof__(data_02102c64) NativeRandom;
-#define data_02102c64 (*(NativeRandom *)native_random_state())
+typedef __typeof__(gRandom) NativeRandom;
+#define gRandom (*(NativeRandom *)native_random_state())
 #include "../src/overlay011/ov011_walk_grid.c"
-#undef Task_InvokeLocked
+#undef Memory_FreeBlock
 #include "../src/overlay011/ov011_path.c"
 #define gOv011_AreaPlaces ((const u8 (*)[sizeof(MapArea)])((const u8 *)area_storage+offsetof(MapArea,places)))
 #include "../src/overlay011/ov011_people.c"
@@ -179,21 +179,21 @@ extern void func_02019160(int);
 #include "../src/overlay011/ov011_place_people.c"
 /* ov011:021d33bc is the second 0x72-byte entry at 021d334a. */
 _Static_assert((AREA_WEST-1)*sizeof(MapArea)==0x021d33bc-0x021d334a,"west area");
-#define gOv011_WestArea native_areas[AREA_WEST-1]
+#define gOv011_MapAreaTail native_areas[AREA_WEST-1]
 #include "../src/overlay011/ov011_player.c"
 #include "../src/overlay011/ov011_scroll.c"
 /* The legacy Background keeps three 32-bit handles at its start. */
 static Background background_fields(void) {
     Background b={0};
-    extern unsigned char legacy_background[] __asm__("data_ov000_021c7594");
+    extern unsigned char legacy_background[] __asm__("gOv000_Story_Background");
     unsigned bits;
     __builtin_memcpy(&bits,legacy_background+0x24,4);
     b.nextPicture=(bits>>13)&255;
     return b;
 }
-#define data_ov000_021c7594 background_fields()
+#define gOv000_Story_Background background_fields()
 #include "../src/overlay011/ov011_sound.c"
-#undef data_ov000_021c7594
+#undef gOv000_Story_Background
 extern int func_ov000_021af3f0(void);
 #define Ov000_ShowWindow func_ov000_021af3f0
 #include "../src/overlay011/ov011_window.c"
@@ -289,7 +289,7 @@ static void open_area(MapWork *m) {
     }
     Ov011_OpenView(VIEW_AREA);
     if (trigger_failed()) return;
-    area_report(a,m->playerX>>12,m->playerY>>12,m->spot,m->openPlaces,data_02102c64.state);
+    area_report(a,m->playerX>>12,m->playerY>>12,m->spot,m->openPlaces,gRandom.state);
     if (m->view!=VIEW_AREA || !m->hitMapFile || !m->hitMapTiles ||
         !m->hitMap || m->hitMapEntrySize!=GraphicsFile_GetMapEntrySize(m->hitMapFile)) trigger_missing("area hit map state");
     if (!buildings_loaded(m)) trigger_missing("area buildings");
@@ -464,11 +464,11 @@ int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
         return trigger_missing("area path finder");
     extern int load_placement(void);
     extern void report_placement(unsigned,unsigned long long,unsigned long long,unsigned,unsigned,unsigned);
-    if (!load_placement() || !data_02102c64.multiplier || !data_02102c64.increment)
+    if (!load_placement() || !gRandom.multiplier || !gRandom.increment)
         return trigger_missing("placement tables or RNG");
     _Static_assert(sizeof(DuelistRecord)==24 && sizeof(StoryEvent)==6 && sizeof(DuelistSpot)==4,
                    "placement record ABI");
-    unsigned long long seed=data_02102c64.state;
+    unsigned long long seed=gRandom.state;
     Ov011_PlacePeople();
     unsigned shown=0,present=0;
     for (int i=1;i<PEOPLE;i++) {
@@ -479,7 +479,7 @@ int native_area_grid(char *mask,char *walk,int x,int y,int colour) {
                                 person->y<0 || person->y>=FX(512)))
             return trigger_missing("placement coordinates");
     }
-    report_placement(m->area,seed,data_02102c64.state,shown,present,
+    report_placement(m->area,seed,gRandom.state,shown,present,
                      ((unsigned char *)GetSystemWork())[0x8f8]);
     transfer(1);
     return 1;

@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_022033cc.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithEitherRequiredAlly.c"
 
 #include "checks.h"
 
-int check_func_ov002_022033cc(void *card, void *context)
+int check_Ov002_CanActivateWithEitherRequiredAlly(void *card, void *context)
 {
     (void)context;
-    return func_ov002_022033cc(card);
+    return Ov002_CanActivateWithEitherRequiredAlly(card);
 }

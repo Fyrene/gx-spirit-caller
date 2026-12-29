@@ -9,7 +9,7 @@ typedef struct {
     unsigned short pad2 : 4;
 } Field2T;
 
-int func_ov002_02208118(void *self) {
+int Ov002_CanActivateWithUnmarkedNamedDragon(void *self) {
     Field2T *field2 = (Field2T *)((char *)self + 0x2);
     int val;
 
@@ -45,8 +45,8 @@ ret_one:
 
 #include "checks.h"
 
-int check_func_ov002_02208118(void *card, void *context)
+int check_Ov002_CanActivateWithUnmarkedNamedDragon(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02208118(card);
+    return Ov002_CanActivateWithUnmarkedNamedDragon(card);
 }

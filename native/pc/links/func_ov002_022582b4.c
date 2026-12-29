@@ -3,28 +3,28 @@ struct S {
     char pad[0x5d8];
     int f;
 };
-extern struct S data_ov002_022ce288;
+extern struct S gOv002_Chain;
 
-extern void func_ov002_022583b4(int a, int b, void *c);
-extern void func_ov002_02254a2c(int a);
-extern void func_ov002_021e3354(unsigned int a, unsigned int b, int c);
-extern void func_ov002_021e311c(unsigned int a, unsigned int b);
+extern void Ov002_PlaceSelectedSpellOrTrap(int a, int b, void *c);
+extern void Ov002_PayChainEnergyCost(int a);
+extern void Ov002_AppendChainReply(unsigned int a, unsigned int b, int c);
+extern void Ov002_QueueEffectForEvent(unsigned int a, unsigned int b);
 
-void func_ov002_022582b4(int arg) {
-    if ((u32)data_ov002_022cf16c.selectedId == 0xfee) {
-        func_ov002_022583b4(1, 0, 0);
+void Ov002_ActivateSelectedHandMonster(int arg) {
+    if ((u32)gOv002_Duel.selectedId == 0xfee) {
+        Ov002_PlaceSelectedSpellOrTrap(1, 0, 0);
         return;
     }
-    data_ov002_022ce288.f = 1;
-    func_ov002_02254a2c(data_ov002_022cf16c.selectedPlayer);
+    gOv002_Chain.f = 1;
+    Ov002_PayChainEnergyCost(gOv002_Duel.selectedPlayer);
     if (arg != 0) {
-        func_ov002_021e3354((((u32)data_ov002_022cf16c.selectedPlayer << 31) & 0x80000000) | 0x4e0000 |
-                                ((u32)data_ov002_022cf16c.selectedId & 0xffff),
-                            (u32)data_ov002_022cf16c.selectedCopy & 0xffff, arg);
+        Ov002_AppendChainReply((((u32)gOv002_Duel.selectedPlayer << 31) & 0x80000000) | 0x4e0000 |
+                                ((u32)gOv002_Duel.selectedId & 0xffff),
+                            (u32)gOv002_Duel.selectedCopy & 0xffff, arg);
     } else {
-        func_ov002_021e311c((((u32)data_ov002_022cf16c.selectedPlayer << 31) & 0x80000000) | 0x4e0000 |
-                                ((u32)data_ov002_022cf16c.selectedId & 0xffff),
-                            (u32)data_ov002_022cf16c.selectedCopy & 0xffff);
+        Ov002_QueueEffectForEvent((((u32)gOv002_Duel.selectedPlayer << 31) & 0x80000000) | 0x4e0000 |
+                                ((u32)gOv002_Duel.selectedId & 0xffff),
+                            (u32)gOv002_Duel.selectedCopy & 0xffff);
     }
-    data_ov002_022cf16c.selectionDone = 0;
+    gOv002_Duel.selectionDone = 0;
 }

@@ -1,9 +1,9 @@
 #include "game/ov002_duel.h"
 
 extern int Ov002_FindLastInGraveById(int player, int arg1);
-extern int func_ov002_021fd81c(unsigned int a, unsigned int b, int c);
+extern int Ov002_CheckPackedEffectActivation(unsigned int a, unsigned int b, int c);
 
-int func_ov002_02259914(int player, int code) {
+int Ov002_CanActivateGraveEffectById(int player, int code) {
     unsigned int key = ((unsigned)player << 31) & 0x80000000;
     int idx;
     Ov002CardWord *e;
@@ -13,6 +13,6 @@ int func_ov002_02259914(int player, int code) {
     if (idx < 0) {
         return 0;
     }
-    e = &data_ov002_022cf16c.players[player & 1].grave[idx];
-    return func_ov002_021fd81c(key, (unsigned short)(e->index * 2 + e->player), 0);
+    e = &gOv002_Duel.players[player & 1].grave[idx];
+    return Ov002_CheckPackedEffectActivation(key, (unsigned short)(e->index * 2 + e->player), 0);
 }

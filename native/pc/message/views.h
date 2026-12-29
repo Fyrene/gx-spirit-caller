@@ -14,21 +14,21 @@ typedef struct {
 } BoardTerrain;
 _Static_assert(sizeof(BoardView) == 24 && sizeof(BoardPopup) == 36 && sizeof(BoardTerrain) == 4,
                "EUR view record widths");
-extern BoardView data_020c9694[615];
-extern BoardPopup data_020c8e84[57];
-extern BoardTerrain data_020c7ac4[31];
-const BoardTerrain *func_ov002_022bdf30(int);
-const BoardView *func_ov002_022bddf0(int);
-const BoardPopup *func_ov002_022bde90(int);
-const BoardView *func_ov002_022b9420(BoardMessage *, int, int, int, int);
-const BoardPopup *func_ov002_022b94b8(BoardMessage *, int, int, int, int);
+extern BoardView gCardModels[615];
+extern BoardPopup gSummonViews[57];
+extern BoardTerrain gFieldSpellKinds[31];
+const BoardTerrain *Ov002_FindFieldSpellEntry(int);
+const BoardView *Ov002_FindCardViewInfo(int);
+const BoardPopup *Ov002_FindSummonView(int);
+const BoardView *Ov002_GetCardViewInfo(BoardMessage *, int, int, int, int);
+const BoardPopup *Ov002_GetSummonView(BoardMessage *, int, int, int, int);
 typedef struct {
     int16_t id;
     uint8_t a, b, c, d;
     uint16_t flags;
 } BoardAnimation;
 _Static_assert(sizeof(BoardAnimation) == 8, "card animation descriptor");
-extern BoardAnimation data_020c7b44[615];
-const BoardAnimation *func_ov002_022bdd54(int);
-const BoardAnimation *func_ov002_022b9388(int, int, int, int);
-int func_ov002_022b88c4(BoardMessage *, int, int, int, char *, int, int);
+extern BoardAnimation gMiniMonsterInfos[615];
+const BoardAnimation *Ov002_FindMiniMonsterInfo(int);
+const BoardAnimation *Ov002_GetMiniMonsterInfo(int, int, int, int);
+int Ov002_MakeMiniMonsterPath(BoardMessage *, int, int, int, char *, int, int);

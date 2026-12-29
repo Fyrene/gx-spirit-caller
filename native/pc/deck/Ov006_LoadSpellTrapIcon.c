@@ -3,7 +3,7 @@
 /* For one of the rows, in place of the type of a monster; icon 0 clears it. */
 int Ov006_LoadSpellTrapIcon(ListPage *page, int icon, int row) {
     (void)page;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
 
     if (icon != 0) {
         char *file;
@@ -18,7 +18,7 @@ int Ov006_LoadSpellTrapIcon(ListPage *page, int icon, int row) {
         load.tileOffset = ((row << 2) + TILE_TYPES) * TILE_SIZE;
         load.paletteOffset = (row + PALETTE_TYPES) * PALETTE_SIZE;
         GraphicsLoad_Run(&load);
-        Task_Invoke(file);
+        Memory_Free(file);
     } else {
         MIi_CpuClearFast(0, (char *)G2S_GetBG3CharPtr() + (((row << 2) + TILE_TYPES) * TILE_SIZE),
             4 * TILE_SIZE);

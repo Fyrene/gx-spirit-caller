@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02214cb8.c"
+#include "../../../src/overlay002/Ov002_ResolveTurnSelfToDefence.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02214cb8)
+GX_TRIGGER(Ov002_ResolveTurnSelfToDefence)

@@ -4,7 +4,7 @@
 
 /* The EUR load at duel + 0x1d70 is an integer player index. */
 int Ov002_StartCocoonOfEvolution(void) {
-    Ov002_QueueSetPlayerFlag(data_ov002_022cf16c.selectedPlayer, 17, 1);
+    Ov002_QueueSetPlayerFlag(gOv002_Duel.selectedPlayer, 17, 1);
     return 1;
 }
 

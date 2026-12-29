@@ -1,7 +1,7 @@
-extern int func_ov002_022044a4(void *);
+extern int Ov002_CanActivateWithFaceUpDragon(void *);
 int Ov002_CanActivateDragonsGunfire(void *arg0, int unused1) {
     (void)unused1;
-    return func_ov002_022044a4(arg0) ? 2 : 0;
+    return Ov002_CanActivateWithFaceUpDragon(arg0) ? 2 : 0;
 }
 
 #include "checks.h"

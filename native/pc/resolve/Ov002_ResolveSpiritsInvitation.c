@@ -13,24 +13,24 @@ struct ce288 {
     int state;
 };
 
-extern struct ce288 data_ov002_022ce288;
+extern struct ce288 gOv002_Chain;
 
 extern int Ov002_CanActivateEffect(struct F_Self *self, void *a);
-extern void func_ov002_0226b034(int a, int b, int c);
+extern void Ov002_RequestChooseEffectTarget(int a, int b, int c);
 extern int Ov002_ReturnSlotToHand(struct F_Self *self, int a, int b);
 
 int Ov002_ResolveSpiritsInvitation(struct F_Self *self, void *unused) {
     unsigned short v;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0x80:
         if (Ov002_CanActivateEffect(self, unused) != 0)
             return 0x7f;
         return 0;
     case 0x7f:
-        func_ov002_0226b034(1 - self->f2.bit0, self->f0, 0);
+        Ov002_RequestChooseEffectTarget(1 - self->f2.bit0, self->f0, 0);
         return 0x7e;
     case 0x7e: {
-        v = data_ov002_022cf16c.replyValues[0];
+        v = gOv002_Duel.replyValues[0];
         Ov002_ReturnSlotToHand(self, v & 0xff, (v >> 8) & 0xff);
         return 0;
     }

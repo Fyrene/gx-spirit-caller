@@ -11,34 +11,34 @@ struct Obj {
     unsigned short counts[2];
 };
 struct State { char pad[0x5a8]; int state; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
 extern void Ov002_DiscardHandCard(int arg0, int arg1, int arg2);
 extern int Ov002_DrawCards(int a, int b);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 int Ov002_ResolveCardDestruction(struct Obj *p) {
     int i, j, side;
     int state;
     if (p->skip) return 0;
-    switch (state = data_ov002_022ce288.state) {
+    switch (state = gOv002_Chain.state) {
     case 0x80:
         for (i = 0; i < 2; i++) {
-            side = data_ov002_022cf16c.turnPlayer ^ i;
-            p->counts[side] = data_ov002_022cf16c.players[side & 1].handCount;
-            for (j = data_ov002_022cf16c.players[side & 1].handCount - 1; j >= 0; j--) {
+            side = gOv002_Duel.turnPlayer ^ i;
+            p->counts[side] = gOv002_Duel.players[side & 1].handCount;
+            for (j = gOv002_Duel.players[side & 1].handCount - 1; j >= 0; j--) {
                 Ov002_DiscardHandCard(side, j, p->side != side ? 1 : 0);
             }
         }
         return 0x7f;
     case 0x7f:
-        func_ov002_021e2b3c();
-        Ov002_DrawCards(data_ov002_022cf16c.turnPlayer, p->counts[data_ov002_022cf16c.turnPlayer]);
+        Ov002_BeginEventGroup();
+        Ov002_DrawCards(gOv002_Duel.turnPlayer, p->counts[gOv002_Duel.turnPlayer]);
         return 0x7e;
     case 0x7e:
-        side = 1 - data_ov002_022cf16c.turnPlayer;
+        side = 1 - gOv002_Duel.turnPlayer;
         Ov002_DrawCards(side, p->counts[side]);
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
         return 0x7d;
     }
     return 0;

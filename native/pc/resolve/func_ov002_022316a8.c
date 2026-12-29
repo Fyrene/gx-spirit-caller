@@ -2,27 +2,27 @@
 
 struct Obj1074c { u16 id; u16 a:1; u16 b:13; u16 c:1; u16 d:1; };
 struct State { char pad[0x5a8]; int state; u32 value; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern int func_ov002_0221074c(struct Obj1074c *self);
-extern void func_ov002_0226afb4(int arg0, int arg1);
+extern int Ov002_ResolveDrawCards(struct Obj1074c *self);
+extern void Ov002_RequestChooseHandCard(int arg0, int arg1);
 extern void Ov002_QueueMoveCopyHandToDeck(int player, int index, unsigned int flag);
-int func_ov002_022316a8(struct Obj1074c *self) {
-    switch (data_ov002_022ce288.state) {
+int Ov002_ResolveDrawThenReturnHandCard(struct Obj1074c *self) {
+    switch (gOv002_Chain.state) {
     case 0x80:
-        data_ov002_022ce288.value = data_ov002_022cf16c.players[self->a & 1].handCount;
-        func_ov002_0221074c(self);
+        gOv002_Chain.value = gOv002_Duel.players[self->a & 1].handCount;
+        Ov002_ResolveDrawCards(self);
         return 0x7f;
     case 0x7f: {
-        u32 value = data_ov002_022cf16c.players[self->a & 1].handCount;
+        u32 value = gOv002_Duel.players[self->a & 1].handCount;
         if (value == 0) return 0;
-        if (value <= data_ov002_022ce288.value) return 0;
-        func_ov002_0226afb4(self->a, self->id);
+        if (value <= gOv002_Chain.value) return 0;
+        Ov002_RequestChooseHandCard(self->a, self->id);
         return 0x7e;
     }
     case 0x7e:
-        if (data_ov002_022cf16c.replyValues[1] != 0)
-            Ov002_QueueMoveCopyHandToDeck(self->a, data_ov002_022cf16c.replyValues[0], 0);
+        if (gOv002_Duel.replyValues[1] != 0)
+            Ov002_QueueMoveCopyHandToDeck(self->a, gOv002_Duel.replyValues[0], 0);
         return 0;
     default: return 0;
     }
@@ -30,4 +30,4 @@ int func_ov002_022316a8(struct Obj1074c *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022316a8)
+GX_TRIGGER(Ov002_ResolveDrawThenReturnHandCard)

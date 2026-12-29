@@ -18,19 +18,19 @@ typedef struct {
     u16 tile;
     u16 pad;
 } CursorSprite;
-extern char data_ov002_022d0f98[];
+extern char gOv002_BoardOamManager[];
 extern u8 host_io[], host_palette[];
-extern void *func_ov002_021afb90(int i);
+extern void *Ov002_GetListCard(int i);
 extern u32 Ov002_FindCard(u32);
-extern int func_ov002_0229da1c(void *self, int index);
-extern int func_ov002_0229d9f8(void *self, int index);
-extern void func_ov002_022a6e04(Vec *out, char *self, int side, int index, int offset);
+extern int Ov002_ScrollHandToCard(void *self, int index);
+extern int Ov002_IsHandIndexInView(void *self, int index);
+extern void Ov002_GetBoardPosition(Vec *out, char *self, int side, int index, int offset);
 extern void MTX_ScaleApply22(int *in, int *out, int m01, int m23);
 static int copy_key(int index) {
-    Ov002CardWord *c = func_ov002_021afb90(index);
+    Ov002CardWord *c = Ov002_GetListCard(index);
     return c->index * 2 + c->player;
 }
-void func_ov002_022a96a8(void *board) {
+void Ov002_DrawMaterialMarks(void *board) {
     PcFieldMenu *self = board;
     PcFieldMarks *marks = &self->marks;
     struct Mtx22 temp, matrix, scaled;
@@ -54,8 +54,8 @@ void func_ov002_022a96a8(void *board) {
         high.index = (u8)((u16)packed >> 8);
         high.offset = (u16)((u32)packed >> 16);
         if (high.index == 11)
-            func_ov002_0229da1c(&self->hands[high.side], high.offset);
-        func_ov002_022a6e04(&hp, board, high.side, high.index, high.offset);
+            Ov002_ScrollHandToCard(&self->hands[high.side], high.offset);
+        Ov002_GetBoardPosition(&hp, board, high.side, high.index, high.offset);
         hpos = hp;
         n = marks->timer;
         scale = n < 16 ? n : 16;
@@ -67,21 +67,21 @@ void func_ov002_022a96a8(void *board) {
             (sprite.attr & 0xfe00ff00) | ((hpos.y - 32) & 255) | (((hpos.x - 32) & 511) << 16);
         sprite.tile = (sprite.tile & ~0xf000) | 0x1000;
         sprite.attr = (sprite.attr & ~0xc00) | 0x400;
-        n = NNS_G2dEntryOamManagerAffine(data_ov002_022d0f98, &scaled);
+        n = NNS_G2dEntryOamManagerAffine(gOv002_BoardOamManager, &scaled);
         sprite.attr = (sprite.attr & 0xc1fffcff) | 0x300 | ((u32)n << 25);
         G2x_SetBlendAlpha_(host_io + 0x1050, 0, 63, scale, 16 - scale);
-        NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &sprite, 1);
+        NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &sprite, 1);
     }
     angle = (u16)(-self->angle << 8) >> 4;
     MTX_Rot22_(&matrix, pc_sine(angle), pc_cosine(angle));
-    n = NNS_G2dEntryOamManagerAffine(data_ov002_022d0f98, &matrix);
+    n = NNS_G2dEntryOamManagerAffine(gOv002_BoardOamManager, &matrix);
     sprite.attr = (sprite.attr & 0xc1fffcff) | 0x100 | ((u32)n << 25);
     sprite.attr &= ~0xc00;
     sprite.tile = (sprite.tile & ~0xf000) | 0x1000;
     seen = 0;
     for (i = 0; i < marks->active; i++) {
         if (marks->selected >= 0) {
-            if (((Ov002CardWord *)func_ov002_021afb90(i))->marked)
+            if (((Ov002CardWord *)Ov002_GetListCard(i))->marked)
                 continue;
             {
                 id = copy_key(i);
@@ -97,28 +97,28 @@ void func_ov002_022a96a8(void *board) {
                 continue;
             seen = 1;
         }
-        if (b.index == 11 && func_ov002_0229d9f8(&self->hands[b.side], b.offset) == 0)
+        if (b.index == 11 && Ov002_IsHandIndexInView(&self->hands[b.side], b.offset) == 0)
             continue;
-        func_ov002_022a6e04(&p, board, b.side, b.index, b.offset);
+        Ov002_GetBoardPosition(&p, board, b.side, b.index, b.offset);
         pos = p;
         sprite.attr = (sprite.attr & 0xfe00ff00) | ((pos.y - 16) & 255) | (((pos.x - 16) & 511) << 16);
-        NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &sprite, 1);
+        NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &sprite, 1);
     }
 }
 
-extern unsigned short data_ov002_022d1a9c[];
-extern int data_ov002_022cd73c[];
+extern unsigned short gOv002_ActionMenu[];
+extern int gOv002_DuelInfo[];
 extern struct {
     char pad[0xd0];
     int mode;
-} data_ov002_022d0f2c;
-extern int func_ov002_022ae718(unsigned short *);
+} gOv002_DuelScene;
+extern int Ov002_IsKind1SelectionActive(unsigned short *);
 extern unsigned int Touch_IsHeld(void);
-extern int func_ov002_022a8694(char *);
+extern int Ov002_CanTouchBoard(char *);
 struct Obj;
-extern int func_ov002_022a6afc(struct Obj *);
-extern int func_ov002_022a6bdc(char *);
-void func_ov002_022a9d9c(void *board) {
+extern int Ov002_IsCursorOnOpponentCard(struct Obj *);
+extern int Ov002_GetBoardCursorAlpha(char *);
+void Ov002_DrawBoardCursor(void *board) {
     PcFieldMenu *m = board;
     char *self = board;
     Bits cursorBits, pressed;
@@ -131,11 +131,11 @@ void func_ov002_022a9d9c(void *board) {
     Vec cp;
     Vec s, r, q, p;
     int a, b, i, j, sel, tile, n, alpha;
-    if (data_ov002_022d1a9c[0] != 0) {
+    if (gOv002_ActionMenu[0] != 0) {
         sprite.attr = 0x80000000;
         sprite.tile = 0x3573;
-        if (func_ov002_022ae718(data_ov002_022d1a9c) != 0) {
-            func_ov002_022a6e04(&s, self, data_ov002_022cd73c[1], 13, 0);
+        if (Ov002_IsKind1SelectionActive(gOv002_ActionMenu) != 0) {
+            Ov002_GetBoardPosition(&s, self, gOv002_DuelInfo[1], 13, 0);
             pos3 = s;
             n = gSharedState.frame;
             sprite.tile &= ~0xc00;
@@ -148,29 +148,29 @@ void func_ov002_022a9d9c(void *board) {
             sprite.tile = (sprite.tile & ~0xf000) | 0x1000;
             n = ((n / 16) & 1) * 0x400 + 0xb980;
             sprite.tile = (sprite.tile & ~0x3ff) | (n / 128);
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &sprite, 1);
+            NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &sprite, 1);
         } else {
             a = (((m->angle) >> 1) & 3) * 0x200;
             b = ((m->angle) & 3) * 0x200;
             for (i = 0; i < 2; i++) {
-                if (i == pressed.side && Touch_IsHeld() != 0 && func_ov002_022a8694(self) != 0)
+                if (i == pressed.side && Touch_IsHeld() != 0 && Ov002_CanTouchBoard(self) != 0)
                     sel = pressed.index;
                 else
                     sel = -1;
                 for (j = 0; j < 15; j++) {
                     if ((m->mask[i] & (1 << j)) && j != 11) {
                         tile = sel == j ? b : a;
-                        func_ov002_022a6e04(&r, self, i, j, 0);
+                        Ov002_GetBoardPosition(&r, self, i, j, 0);
                         pos2 = r;
                         sprite.attr = (sprite.attr & 0xfe00ff00) | ((pos2.y - 16) & 255) |
                                       (((pos2.x - 16) & 511) << 16);
                         n = tile + 0xb980 + ((j < 10) << 11);
                         sprite.tile = (sprite.tile & ~0x3ff) | (n / 128);
-                        NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &sprite, 1);
+                        NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &sprite, 1);
                     }
                 }
                 if (i == pressed.side && pressed.index == 11 && Touch_IsHeld() != 0 &&
-                    func_ov002_022a8694(self) != 0)
+                    Ov002_CanTouchBoard(self) != 0)
                     sel = pressed.offset;
                 else
                     sel = -1;
@@ -181,13 +181,13 @@ void func_ov002_022a9d9c(void *board) {
                     int offset = j + m->hands[i].base;
                     if (m->mask[i] & (1 << (j + 16))) {
                         tile = sel == offset ? b : a;
-                        func_ov002_022a6e04(&q, self, i, 11, offset);
+                        Ov002_GetBoardPosition(&q, self, i, 11, offset);
                         pos = q;
                         sprite.attr = (sprite.attr & 0xfe00ff00) | ((pos.y - 16) & 255) |
                                       (((pos.x - 16) & 511) << 16);
                         n = tile + 0xb980;
                         sprite.tile = (sprite.tile & ~0x3ff) | (n / 128);
-                        NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &sprite, 1);
+                        NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &sprite, 1);
                     }
                 }
             }
@@ -197,14 +197,14 @@ void func_ov002_022a9d9c(void *board) {
         return;
     if ((m->timer & 4) || m->missed != 0)
         return;
-    func_ov002_022a6e04(&p, self, cursorBits.side, cursorBits.index, cursorBits.offset);
+    Ov002_GetBoardPosition(&p, self, cursorBits.side, cursorBits.index, cursorBits.offset);
     cp = p;
     cursor.attr = (((cp.x - 16) & 511) << 16) | (((cp.y - 16) & 255) | 0x80000000);
     cursor.tile = 0x400;
     if (cursorBits.index <= 9)
         cursor.tile = (cursor.tile & ~0x3ff) | 4;
-    NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &cursor, 1);
-    if (func_ov002_022a6afc((struct Obj *)self) != 0) {
+    NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &cursor, 1);
+    if (Ov002_IsCursorOnOpponentCard((struct Obj *)self) != 0) {
         colors[0] = 31;
         colors[1] = 24;
         colors[2] = 28;
@@ -220,8 +220,8 @@ void func_ov002_022a9d9c(void *board) {
         colors[5] = 31;
     }
     alpha = 0;
-    if (data_ov002_022d0f2c.mode == 0)
-        alpha = func_ov002_022a6bdc(self);
+    if (gOv002_DuelScene.mode == 0)
+        alpha = Ov002_GetBoardCursorAlpha(self);
     n = 256 - alpha;
     for (alpha = 0; alpha < 6; alpha++)
         colors[alpha] = 31 + (((colors[alpha] - 31) * n) >> 8);

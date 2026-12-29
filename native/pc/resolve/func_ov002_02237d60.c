@@ -1,3 +1,4 @@
+#include "game/ov002_duel_bytes.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 struct RowFields {
@@ -20,14 +21,14 @@ struct Self {
 
 extern int Ov002_SendSlotToGraveByCardId(int bit, int multi, int a, unsigned short b);
 
-int func_ov002_02237d60(struct Self *self) {
-    char *rowBase = (char *)data_ov002_022cf16c + (self->b0 & 1) * 0x868 + 0x30;
+int Ov002_ResolveSendActiveSelfToGrave(struct Self *self) {
+    char *rowBase = (char *)gOv002_Duel + (self->b0 & 1) * 0x868 + 0x30;
     struct RowFields *row = (struct RowFields *)(rowBase + self->p5 * 20);
 
     if (self->nine != row->fieldA * 2 + row->bit13)
         return 0;
 
-    if (*(unsigned short *)((char *)data_ov002_022cf1a4 + (self->b0 & 1) * 0x868 + self->p5 * 20) == 0)
+    if (*(unsigned short *)((char *)gOv002_Duel_SlotActive + (self->b0 & 1) * 0x868 + self->p5 * 20) == 0)
         return 0;
 
     Ov002_SendSlotToGraveByCardId(self->b0, self->p5, 0, 0);
@@ -36,4 +37,4 @@ int func_ov002_02237d60(struct Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02237d60)
+GX_TRIGGER(Ov002_ResolveSendActiveSelfToGrave)

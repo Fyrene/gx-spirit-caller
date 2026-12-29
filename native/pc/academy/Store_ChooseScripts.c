@@ -3,9 +3,9 @@
 extern int SysWork_GetWeekday(void);
 extern int Store_GetClerk(void);
 extern int Store_TakeNewPackMarks(void);
-extern int func_0201a3ec(void);
+extern int SysWork_CheckFirstShip(void);
 extern int Story_GetChapter(void);
-extern int func_0201a498(void);
+extern int SysWork_CheckSecondShip(void);
 extern int Store_GetCollectedPacks(void);
 extern int Store_GetPresentCount(void);
 extern int Duelist_PickCard(int);
@@ -27,18 +27,18 @@ int Store_ChooseScripts(int mode) {
             }
             if (SysWork_GetWeekday() == 3) result |= 4;
             if (Store_TakeNewPackMarks() != 0) result |= 8;
-            if (func_0201a3ec() != 0 && Story_GetChapter() >= 11) {
+            if (SysWork_CheckFirstShip() != 0 && Story_GetChapter() >= 11) {
                 result |= 16;
-            } else if (func_0201a498() != 0) result |= 32;
+            } else if (SysWork_CheckSecondShip() != 0) result |= 32;
             if (result == 0) result |= 64;
         } else result |= 1;
         break;
     case 1:
         bits = Store_GetCollectedPacks();
-        bits &= ~(u32)gSave.unk1864;
+        bits &= ~(u32)gSave.collectedPacks;
         if (bits != 0) {
             work->preLists = bits;
-            gSave.unk1864 |= bits;
+            gSave.collectedPacks |= bits;
             result |= 128;
         }
         if (Store_GetPresentCount() != 0) {

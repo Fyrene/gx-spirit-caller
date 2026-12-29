@@ -1,21 +1,21 @@
 typedef unsigned short u16;
 struct S { u16 f0; u16 bit0:1; u16 rest:15; };
 struct G { char pad[0x5a8]; int mode; };
-extern struct G data_ov002_022ce288;
+extern struct G gOv002_Chain;
 extern int Ov002_CountFittingSlots(void *self);
 extern int Ov002_DealEffectDamage(struct S *self, int a, int b);
-extern int func_ov002_0220e75c(struct S *self);
-int func_ov002_02231fa4(struct S *self) {
-    switch (data_ov002_022ce288.mode) {
+extern int Ov002_ResolveDestroyFittingSlots(struct S *self);
+int Ov002_ResolveDeal1000PerSlotThenDestroy(struct S *self) {
+    switch (gOv002_Chain.mode) {
     case 0x80:
         Ov002_DealEffectDamage(self, 1 - self->bit0, Ov002_CountFittingSlots(self) * 1000);
         return 0x7f;
     case 0x7f:
-        return func_ov002_0220e75c(self);
+        return Ov002_ResolveDestroyFittingSlots(self);
     }
     return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02231fa4)
+GX_TRIGGER(Ov002_ResolveDeal1000PerSlotThenDestroy)

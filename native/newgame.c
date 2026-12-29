@@ -23,7 +23,7 @@ Src *func_02006c0c(int id,int mode,int heap) {
     (void)id; (void)mode; (void)heap;
     return (Src *)art.deck;
 }
-void Task_Invoke(void *file) { (void)file; }
+void Memory_Free(void *file) { (void)file; }
 int func_02011b9c(Out *,int);
 // Host owner profile. Language 2 is French on European hardware.
 void OS_GetOwnerInfo(void *out) {
@@ -47,10 +47,10 @@ extern int func_02007e8c(void);
 extern u16 func_02019034(void);
 extern int func_0202adf8(int *);
 extern char *func_0202c0c0(int);
-extern const char data_020c3f8c[],data_020c3f90[];
-#define data_021059b8 data_02104f4c.titles
-#define data_02105bc0 (save_at(0xc74))
-#define data_02105eb8 (save_at(0xf6c))
+extern const char gDefaultOwnerNameJapanese[],gDefaultOwnerName[];
+#define gSave_PlayerTitleBits data_02104f4c.titles
+#define gSave_OwnedCardCounts (save_at(0xc74))
+#define gSave_CardMarks (save_at(0xf6c))
 // Localised text and card data are resident for the session.
 #define func_0202ae1c(language) ((void)0)
 #define func_0202c070(language) ((void)0)

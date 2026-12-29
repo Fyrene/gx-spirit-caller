@@ -11,12 +11,12 @@ void *scene_keys(void) {
 }
 #endif
 
-_Alignas(8) unsigned char data_ov011_021d4000[0x820];
-#define map_ram data_ov011_021d4000
+_Alignas(8) unsigned char gOv011_MapScene[0x820];
+#define map_ram gOv011_MapScene
 extern int trigger_init(void),trigger_tick(void);
 _Alignas(4) char data_ov000_021c7530[92];
 #define display_ram data_ov000_021c7530
-char data_ov000_021c752c[4],data_ov000_021c7594[48];
+char data_ov000_021c752c[4],gOv000_Story_Background[48];
 extern void func_ov000_021aae54(void),func_ov000_021af4bc(void);
 extern void func_ov000_021ab4bc(int,int);
 
@@ -29,7 +29,7 @@ extern void NNS_GfdInitFrmPlttVramManager(int,int);
  * Resolve that member in its x64 owner, as in the current Ov011_InitMap. */
 extern void init_map_allocator(int heap,int alignment);
 #undef NNS_FndInitAllocatorForExpHeap
-#define NNS_FndInitAllocatorForExpHeap(label,word,align) init_map_allocator(data_02104f1c.heap,align)
+#define NNS_FndInitAllocatorForExpHeap(label,word,align) init_map_allocator(gMemoryState.heap,align)
 #endif
 #include "build/map.inc"
 
@@ -127,11 +127,11 @@ static void release_sprite_resource(void *ptr) {
     // Immutable NitroFS files belong to the session cache.
     if (ptr && !card_length(ptr)) abort();
 }
-#define Task_InvokeLocked release_sprite_resource
+#define Memory_FreeBlock release_sprite_resource
 #define func_0201ef3c release_animation_list
 #include "../src/main/func_0201ef3c.c"
 #undef func_0201ef3c
-#undef Task_InvokeLocked
+#undef Memory_FreeBlock
 
 void func_0201ef3c(AnimationBank *bank,CellAnimation **sprites,void **loaded) {
     // Native banks retain the file header. Nitro uses the ABNK payload.

@@ -9,29 +9,29 @@ struct Phase {
     unsigned int phase : 8;
     unsigned int rest : 24;
 };
-extern struct Phase data_ov002_022cd318;
-extern int data_ov002_022cd744[];
+extern struct Phase gOv002_Summon_Phase;
+extern int gOv002_PlayerTypes[];
 
-extern void func_ov002_021ae400(int a, int b);
-extern void func_ov002_022592ec(int arg0);
+extern void Ov002_ShowPrompt(int a, int b);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_022705f8(int player, int a, int b);
-extern int func_ov002_0229ade0(int a, int b, int c, int d);
-int func_ov002_02272b98(void) {
+extern int Ov002_FilterPetitMothTribute(int player, int a, int b);
+extern int Ov002_StartScreenCommand(int a, int b, int c, int d);
+int Ov002_ChoosePetitMothTribute(void) {
     char message[256];
     char buffer[256];
-    switch (data_ov002_022cd300.phase) {
+    switch (gOv002_Selection.phase) {
     case 0:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            Ov002_AiPickTarget(data_ov002_022cd300.player, data_ov002_022cd300.card,
-                               func_ov002_022705f8);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            Ov002_AiPickTarget(gOv002_Selection.player, gOv002_Selection.card,
+                               Ov002_FilterPetitMothTribute);
         else {
-            pc_expand_text(buffer, DialogText_Get(0xd1), "%s", Card_GetName(data_ov002_022cd300.card));
+            pc_expand_text(buffer, DialogText_Get(0xd1), "%s", Card_GetName(gOv002_Selection.card));
             pc_expand_text(message, buffer, "%s", Card_GetName(0x10bc));
-            pc_request_text(data_ov002_022cd300.player, message);
-            func_ov002_022592ec(pc_request_reference(func_ov002_022705f8));
+            pc_request_text(gOv002_Selection.player, message);
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterPetitMothTribute));
         }
-        data_ov002_022cd318.phase++;
+        gOv002_Summon_Phase.phase++;
         return 0;
     case 1: {
         int player;
@@ -39,12 +39,12 @@ int func_ov002_02272b98(void) {
         Ov002Slot *slot;
         if (!Ov002_IsTargetPicked())
             return -1;
-        player = data_ov002_022cf16c.selectedPlayer;
-        sum = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-        slot = data_ov002_022cf16c.players[player & 1].slots;
-        func_ov002_0229ade0(0x28, player, sum, slot[sum].card.index * 2 + slot[sum].card.player);
-        data_ov002_022cd300.count = 1;
-        data_ov002_022cd300.list[0] = (unsigned char)player | ((unsigned char)sum << 8);
+        player = gOv002_Duel.selectedPlayer;
+        sum = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+        slot = gOv002_Duel.players[player & 1].slots;
+        Ov002_StartScreenCommand(0x28, player, sum, slot[sum].card.index * 2 + slot[sum].card.player);
+        gOv002_Selection.count = 1;
+        gOv002_Selection.list[0] = (unsigned char)player | ((unsigned char)sum << 8);
         return 1;
     }
     }

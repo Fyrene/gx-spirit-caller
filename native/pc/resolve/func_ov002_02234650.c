@@ -1,21 +1,21 @@
 #include "list_owner.h"
-extern int func_ov002_021ff3bc(void *, int);
+extern int Ov002_CanActivateSpecialSummonWithFreeZone(void *, int);
 
-extern int func_ov002_02212e8c(void *x);
-extern int func_ov002_022287c4(void *self);
+extern int Ov002_ResolveDestroySelectedSlots(void *x);
+extern int Ov002_ResolveReviveSelf(void *self);
 
-int func_ov002_02234650(void *self, int arg1) {
-    int f5a8 = data_ov002_022ce288.result;
+int Ov002_ResolveReviveSelfThenDestroyTargets(void *self, int arg1) {
+    int f5a8 = gOv002_Chain.result;
 
     if (f5a8 != 0x7f) {
         if (f5a8 != 0x80)
             goto ret0_only;
-        if (func_ov002_021ff3bc(self, arg1) == 0)
+        if (Ov002_CanActivateSpecialSummonWithFreeZone(self, arg1) == 0)
             return 0;
-        func_ov002_022287c4(self);
+        Ov002_ResolveReviveSelf(self);
         return 0x7f;
     }
-    func_ov002_02212e8c(self);
+    Ov002_ResolveDestroySelectedSlots(self);
     return 0;
 ret0_only:
     return 0;
@@ -23,4 +23,4 @@ ret0_only:
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02234650)
+GX_CONTEXT_FLAG(Ov002_ResolveReviveSelfThenDestroyTargets)

@@ -5,11 +5,11 @@
 #include "display_regs.h"
 
 void Ov011_StartScript(void) {
-    data_ov011_021d4000.work.scriptStep = SCRIPT_STEP_START;
+    gOv011_MapScene.work.scriptStep = SCRIPT_STEP_START;
 }
 
 int Ov011_IsScriptOver(void) {
-    return data_ov011_021d4000.work.scriptStep == SCRIPT_STEP_NONE;
+    return gOv011_MapScene.work.scriptStep == SCRIPT_STEP_NONE;
 }
 
 /* Who the next duel is against, and where. */
@@ -23,11 +23,11 @@ void Ov011_SetDuel(int opponent, int rule, int field) {
 int Ov011_RunStoryScript(void) {
     u32 time;
 
-    func_0201bf04(&gOv011_Script);
+    StoryEvent_PreviewScript(&gOv011_Script);
     Story_PrepareScript();
     Ov000_StartScript(pc_take_story_code());
     time = SysWork_GetTime();
-    return Ov011_GetSpotField(data_ov011_021d4000.work.area, data_ov011_021d4000.work.spot, time);
+    return Ov011_GetSpotField(gOv011_MapScene.work.area, gOv011_MapScene.work.spot, time);
 }
 
 /* The Duel Academy and the Red Dorm have scenes of their own. */
@@ -51,8 +51,8 @@ void Ov011_MeetPerson(void) {
 
     StoryEvent_SetTrigger(6);
     Ov011_UpdateAmbience(VIEW_ISLAND);
-    data_ov011_021d4000.work.enterPlace = 0;
-    if (Ov011_GetSlotKind(data_ov011_021d4000.work.targetSlot) == SLOT_PLACE) {
+    gOv011_MapScene.work.enterPlace = 0;
+    if (Ov011_GetSlotKind(gOv011_MapScene.work.targetSlot) == SLOT_PLACE) {
         place = Ov011_GetSlotPlace(map->targetSlot);
         number = place + PLACE_NUMBER;
         duelist = Ov011_GetDuelistInPlace(place);
@@ -66,7 +66,7 @@ void Ov011_MeetPerson(void) {
         } else {
             SysWork_SetDuelist(0);
             StoryEvent_SetTrigger(5);
-            if (func_0201be98() || func_0201bf4c()) {
+            if (Story_GetEventState() || StoryEvent_HasPendingEvent()) {
                 Ov011_RunStoryScript();
             } else if (Ov011_IsPlaceWithScene(map->targetSlot)) {
                 Ov011_LeaveMap();
@@ -114,7 +114,7 @@ void Ov011_MeetPerson(void) {
 static inline int isWindowWanted(void) {
     MapWork *map = &gOv011_Map;
 
-    if (data_ov011_021d4000.work.script.chapterScript) {
+    if (gOv011_MapScene.work.script.chapterScript) {
         return 0;
     }
     if (SYSTEM_WORK()->hideWindow) {
@@ -136,7 +136,7 @@ static inline int isWindowWanted(void) {
 void Ov011_UpdateScript(void) {
     MapWork *map = &gOv011_Map;
 
-    switch (data_ov011_021d4000.work.scriptStep) {
+    switch (gOv011_MapScene.work.scriptStep) {
     case SCRIPT_STEP_NONE:
         break;
     case SCRIPT_STEP_START:
@@ -150,7 +150,7 @@ void Ov011_UpdateScript(void) {
             map->script.chapterScript = 0;
             map->script.flags = 0;
             if (map->scriptKind == SCRIPT_STORY) {
-                func_0201bf04(&map->script);
+                StoryEvent_PreviewScript(&map->script);
                 Story_PrepareScript();
                 Ov000_StartScript(pc_take_story_code());
                 map->storyFollows = 0;
@@ -195,8 +195,8 @@ void Ov011_UpdateScript(void) {
             u32 second, first;
 
             StoryEvent_SetTrigger(5);
-            second = func_0201bf4c();
-            first = func_0201be98();
+            second = StoryEvent_HasPendingEvent();
+            first = Story_GetEventState();
             map->storyFollows = first | second;
             if (map->storyFollows == 0) {
                 Ov011_PlacePeople();

@@ -4,6 +4,5 @@
 
 int check_Ov002_CanActivateDDTrapHole(void *card, void *context)
 {
-    (void)context;
-    return Ov002_CanActivateDDTrapHole(card);
+    return Ov002_CanActivateDDTrapHole(card, context);
 }

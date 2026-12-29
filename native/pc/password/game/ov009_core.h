@@ -4,7 +4,7 @@
  * screen shows them. If the password belongs to a card that can be had, the upper screen shows the
  * card and a dialog offers it for DP, the money of the game. One password starts the credits.
  *
- * The files are in /Password; the table of scenes in main (data_020c4204) calls it "password". */
+ * The files are in /Password; the table of scenes in main (gSceneTable) calls it "password". */
 #ifndef GAME_OV009_CORE_H_
 #define GAME_OV009_CORE_H_
 
@@ -161,7 +161,7 @@ extern int Ov009_EndDisplay(Display *display);
 extern int Ov009_UpdateDisplay(Display *display);
 extern int Ov009_DrawDisplay(Display *display);
 extern int Ov009_SetDisplayCard(Display *display, int card, int always);
-extern int func_ov009_021ab7b4(Display *display, int shown);
+extern int Ov009_SetDisplayCardShown(Display *display, int shown);
 extern int Ov009_GetDisplayCard(Display *display);
 
 extern void Ov009_ConstructKeypad(Keypad *keypad);

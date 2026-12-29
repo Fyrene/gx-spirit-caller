@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_02208b68.c"
+#include "../../../src/overlay002/Ov002_CanActivateLevelUpWithTurnMark.c"
 
 #include "checks.h"
 
-int check_func_ov002_02208b68(void *card, void *context)
+int check_Ov002_CanActivateLevelUpWithTurnMark(void *card, void *context)
 {
-    return func_ov002_02208b68(card, context != 0);
+    return Ov002_CanActivateLevelUpWithTurnMark(card, context);
 }

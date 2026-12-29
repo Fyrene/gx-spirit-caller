@@ -4,6 +4,5 @@
 
 int check_Ov002_CanActivateCard7(void *card, void *context)
 {
-    (void)context;
-    return Ov002_CanActivateCard7(card);
+    return Ov002_CanActivateCard7(card, context);
 }

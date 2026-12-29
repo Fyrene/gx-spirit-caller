@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/ov002_02214730.c"
+#include "../../../src/overlay002/Ov002_ResolveContinuousNoOp.c"
 #include "adapter.h"
 
-GX_NO_ARGUMENT(func_ov002_02214730)
+GX_NO_ARGUMENT(Ov002_ResolveContinuousNoOp)

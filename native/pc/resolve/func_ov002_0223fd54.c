@@ -1,4 +1,4 @@
-/* func_ov002_0223fd54: pool-deref 2 fields (f0, f1c) + helper + return 1.
+/* Ov002_ChooseAttackingSlot: pool-deref 2 fields (f0, f1c) + helper + return 1.
  *
  *     push {r3, lr}
  *     ldr r2, [pool]
@@ -16,10 +16,10 @@ struct F0223fd54Pool {
 extern struct F0223fd54Pool gOv002_Battle;
 extern void Ov002_AddTarget(void *r0, int a, int b);
 
-int func_ov002_0223fd54(void *arg) {
+int Ov002_ChooseAttackingSlot(void *arg) {
     Ov002_AddTarget(arg, gOv002_Battle.f0, gOv002_Battle.f1c);
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_0223fd54)
+GX_TRIGGER(Ov002_ChooseAttackingSlot)

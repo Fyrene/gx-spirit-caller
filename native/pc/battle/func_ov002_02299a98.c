@@ -5,33 +5,33 @@ struct State524 {
 };
 
 
-extern struct State524 data_ov002_022cd524;
+extern struct State524 gOv002_AiState;
 
-extern int func_ov002_022974bc(int obj, int a);
-extern int func_ov002_02297d68(int obj);
-extern int func_ov002_0229979c(int obj, int a, int b);
+extern int Ov002_AiTrySpecialSummon(int obj, int a);
+extern int Ov002_AiTryEffectsAndFlips(int obj);
+extern int Ov002_AiTryChangePosition(int obj, int a, int b);
 
-int func_ov002_02299a98(void)
+int Ov002_AiRunLateSummonsAndPositions(void)
 {
-    int obj = data_ov002_022cf16c.turnPlayer;
+    int obj = gOv002_Duel.turnPlayer;
     int i;
 
-    switch (data_ov002_022cd524.step) {
+    switch (gOv002_AiState.step) {
     case 0:
-        if (func_ov002_022974bc(obj, 1)) {
+        if (Ov002_AiTrySpecialSummon(obj, 1)) {
             return 0;
         }
-        data_ov002_022cd524.step++;
+        gOv002_AiState.step++;
         /* fall through */
     case 1:
-        if (func_ov002_02297d68(obj)) {
+        if (Ov002_AiTryEffectsAndFlips(obj)) {
             return 0;
         }
-        data_ov002_022cd524.step++;
+        gOv002_AiState.step++;
         /* fall through */
     case 2:
         for (i = 0; i <= 4; i++) {
-            if (func_ov002_0229979c(obj, i, 1)) {
+            if (Ov002_AiTryChangePosition(obj, i, 1)) {
                 return 0;
             }
         }

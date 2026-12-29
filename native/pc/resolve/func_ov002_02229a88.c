@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02229a88.c"
+#include "../../../src/overlay002/Ov002_ResolveReviveSingleListedCopy.c"
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02229a88)
+GX_RECORDS(Ov002_ResolveReviveSingleListedCopy, 0)

@@ -20,13 +20,13 @@ static int loaded(const Context *o) {
 }
 int duel_check_transfers(Result *first,Result *reuse) {
     Context a={.model=*first},b={.model=*reuse};
-    State *g=&data_0218cbc8;
-    if(g->countQ || !func_0201083c(&a) || !a.active) return 0;
+    State *g=&gTextureVram;
+    if(g->countQ || !Object3d_PrepareTextures(&a) || !a.active) return 0;
     int pending=g->countQ;
     if(a.refs!=pending) return 0;
-    for(int i=0;i<pending;i++) if(!func_02010b08()) return 0;
-    if(g->countQ || !loaded(&a) || !func_0201083c(&b) || g->countQ || !loaded(&b)) return 0;
-    if(!func_020109a8(&a) || !loaded(&b) || !func_020109a8(&b)) return 0;
+    for(int i=0;i<pending;i++) if(!TextureVram_ProcessUpload()) return 0;
+    if(g->countQ || !loaded(&a) || !Object3d_PrepareTextures(&b) || g->countQ || !loaded(&b)) return 0;
+    if(!Object3d_ReleaseTextures(&a) || !loaded(&b) || !Object3d_ReleaseTextures(&b)) return 0;
     if(g->other || g->special || g->head!=g->tail) return 0;
     for(int i=0;i<3;i++) if(g->heads[i]) return 0;
     for(int i=0;i<5;i++) for(int j=0;j<64;j++) if(g->pools[i][j].used) return 0;

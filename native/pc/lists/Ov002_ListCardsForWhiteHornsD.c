@@ -1,5 +1,6 @@
+#include "game/ov002_duel_bytes.h"
 #include "ov002_core.h"
-extern int data_ov002_022cf180[];
+extern int gOv002_Duel_GraveCount[];
 extern unsigned int Card_GetType(int);
 
 struct Ov002Ent {
@@ -15,8 +16,8 @@ void Ov002_ListCardsForWhiteHornsD(int player, int unused1, int unused2) {
     char *base;
     int p = 1 - player;
     int off = (p & 1) * 0x868;
-    if (*(unsigned int *)((char *)data_ov002_022cf180 + off) > i) {
-        base = (char *)data_ov002_022cf16c + off;
+    if (*(unsigned int *)((char *)gOv002_Duel_GraveCount + off) > i) {
+        base = (char *)gOv002_Duel + off;
         e = (struct Ov002Ent *)(base + 0x418);
         do {
             if (Card_GetType(e->id) == 0x16) {

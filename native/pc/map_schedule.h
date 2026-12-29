@@ -6,7 +6,7 @@ typedef struct {
     u8 categories[16];
 } Schedule;
 
-extern Schedule data_020b6ec4[8][96][2];
+extern Schedule gDuelistSchedules[8][96][2];
 int pc_load_schedule(void);
 int Spirit_GetEffect(int id);
 int Spirit_IsObtained(int id);

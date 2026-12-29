@@ -1,4 +1,4 @@
-/* Ov002_CanActivateVanitysCall: gate on data_ov002_022ce288.f484+1 >= 4; ptr+2 packs
+/* Ov002_CanActivateVanitysCall: gate on gOv002_Chain.f484+1 >= 4; ptr+2 packs
  * a 5-bit "k" (bits 1..5) and a 2-bit field at bits 12..13. For k in
  * [5,10], return whether that 2-bit field is 0. For k<5, true. Otherwise
  * (k>10), defer to Card_IsMonster(ptr->id). First argument is unused. */
@@ -15,7 +15,7 @@ typedef struct {
     int f484;
 } S0220dfc8Ce288;
 
-extern S0220dfc8Ce288 data_ov002_022ce288;
+extern S0220dfc8Ce288 gOv002_Chain;
 extern int Card_IsMonster(unsigned short id);
 
 int Ov002_CanActivateVanitysCall(void *unused, void *ptr) {
@@ -23,7 +23,7 @@ int Ov002_CanActivateVanitysCall(void *unused, void *ptr) {
 
     (void)unused;
 
-    if (data_ov002_022ce288.f484 + 1 < 4)
+    if (gOv002_Chain.f484 + 1 < 4)
         return 0;
 
     s = (struct S0220dfc8 *)((char *)ptr + 2);

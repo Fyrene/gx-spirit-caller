@@ -16,7 +16,7 @@ int pc_allocate_cameras(int count) {
     if (entries || count <= 0 || (size_t)count > INT_MAX / sizeof *entries)
         return 0;
     int size = count * sizeof *entries;
-    entries = Task_PostLocked(size, _Alignof(PcCameraScript), 0);
+    entries = Memory_AllocForGroup(size, _Alignof(PcCameraScript), 0);
     capacity = count;
     memset(entries, 0, size);
     return 1;
@@ -35,16 +35,16 @@ static void priority(PcCameraScript *o) {
     memcpy(host_io + 8, &control, 2);
 }
 static void clear_color(PcCameraScript *o) { G3X_SetClearColor(o->color, o->alpha, 0x7fff, 0x3f, 0); }
-int func_02023478(void) {
+int Script_FreeCameraPool(void) {
     if (entries)
-        Task_InvokeLocked(entries);
+        Memory_FreeBlock(entries);
     entries = NULL;
     capacity = 0;
     host_io[1] &= ~1u;
     G3X_SetClearColor(0, 31, 0x7fff, 63, 0);
     return 1;
 }
-void *func_020234f8(const void *commands) {
+void *Script_CreateCamera(const void *commands) {
     if (!commands)
         return NULL;
     for (int i = 0; i < capacity; i++)
@@ -59,7 +59,7 @@ void *func_020234f8(const void *commands) {
         }
     return NULL;
 }
-int func_02023574(void *entry) {
+int Script_ReleaseCamera(void *entry) {
     PcCameraScript *o = entry;
     if (!o->state.pc)
         return 0;
@@ -102,18 +102,18 @@ int pc_update_camera(PcCameraScript *o, const PcScriptPools *pools) {
             s->pc += 3;
             break;
         case 0x23:
-            stop = func_02022644(s, &o->move_eye, &o->eye);
+            stop = Script_RunMotionCommand(s, &o->move_eye, &o->eye);
             break;
         case 0x24:
             o->move_target.vector = o->target = position(o);
             s->pc += 3;
             break;
         case 0x25:
-            stop = func_02022644(s, &o->move_target, &o->target);
+            stop = Script_RunMotionCommand(s, &o->move_target, &o->target);
             break;
         case 0x26:
             o->move_offset.mode = 1;
-            stop = func_02022644(s, &o->move_offset, &o->offset);
+            stop = Script_RunMotionCommand(s, &o->move_offset, &o->offset);
             break;
         case 0x27:
             o->visible = operand(o, *s->pc);
@@ -144,11 +144,11 @@ int pc_update_camera(PcCameraScript *o, const PcScriptPools *pools) {
     }
     if (o->active) {
         if (o->move_eye.active)
-            func_0202290c(s, &o->move_eye, &o->eye);
+            Script_UpdateMotion(s, &o->move_eye, &o->eye);
         if (o->move_target.active)
-            func_0202290c(s, &o->move_target, &o->target);
+            Script_UpdateMotion(s, &o->move_target, &o->target);
         if (o->move_offset.active)
-            func_0202290c(s, &o->move_offset, &o->offset);
+            Script_UpdateMotion(s, &o->move_offset, &o->offset);
     }
     s->timer++;
     return 1;

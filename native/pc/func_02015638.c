@@ -1,5 +1,5 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern void Mail_SendSpecial(int v);
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
@@ -15,8 +15,8 @@ struct Bit02015638 {
     unsigned int b1 : 1;
 };
 
-void func_02015638(int *o) {
-    char *sw = GetSystemWork();
+void Story_HandleChapter18(int *o) {
+    char *sw = (char *)GetSystemWork();
     int x;
 
     if (((struct Bit02015638 *)(sw + 0x8d8))->b0 == 0) {

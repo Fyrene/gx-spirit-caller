@@ -15,7 +15,7 @@ struct F222f348_State {
     int flag;
 };
 
-extern struct F222f348_State data_ov002_022ce288;
+extern struct F222f348_State gOv002_Chain;
 
 extern void Ov002_QueueMoveCopyHandToDeck(int a, int b, int c);
 extern void Ov002_QueueDeckShuffle(int a);
@@ -23,14 +23,14 @@ extern int Ov002_DrawCards(int a, int b);
 
 int Ov002_ResolveHeavySlump(struct F222f348_Self *self) {
     int p = 1 - self->f2.bit0;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0x80:
-        data_ov002_022ce288.flag = 0;
+        gOv002_Chain.flag = 0;
         /* fall through */
     case 0x7f: {
-        if (data_ov002_022cf16c.players[p & 1].handCount != 0) {
-            if (p != data_ov002_022cf16c.players[p & 1].hand[0].player) {
-                data_ov002_022ce288.flag = 1;
+        if (gOv002_Duel.players[p & 1].handCount != 0) {
+            if (p != gOv002_Duel.players[p & 1].hand[0].player) {
+                gOv002_Chain.flag = 1;
             }
             Ov002_QueueMoveCopyHandToDeck(p, 0, 1);
             return 0x7f;
@@ -39,7 +39,7 @@ int Ov002_ResolveHeavySlump(struct F222f348_Self *self) {
     }
     case 0x7e:
         Ov002_QueueDeckShuffle(p);
-        if (data_ov002_022ce288.flag != 0) {
+        if (gOv002_Chain.flag != 0) {
             Ov002_QueueDeckShuffle(1 - p);
         }
         return 0x7d;

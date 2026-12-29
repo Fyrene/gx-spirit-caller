@@ -10,8 +10,8 @@ int Ov006_FindRelatedCards(CardStore *store, int card, int onlyAsk, int fillList
         return 1;
     }
     store->relatedCount = Card_ListLinked(card, store->related);
-    func_020a97b8(store->related, store->relatedCount, sizeof(u16), Ov006_CompareCardIds);
-    store->relatedCount = Array_RemoveDuplicates(store->related, store->relatedCount, sizeof(u16),
+    Runtime_SortArray(store->related, store->relatedCount, sizeof(u16), Ov006_CompareCardIds);
+    store->relatedCount = Array_RemoveAdjacentDuplicates(store->related, store->relatedCount, sizeof(u16),
         Ov006_CompareCardIds);
     if (fillList) {
         Ov006_ClearList(store, LIST_RELATED, 0);

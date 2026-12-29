@@ -1,6 +1,6 @@
 #include "rotation.h"
 
-void func_02011620(int *m, int angle) {
+void Object3d_MakeRotationX(int *m, int angle) {
     int s = pc_sine((unsigned)angle >> 4);
     int c;
     m[0] = 0x1000;
@@ -18,7 +18,7 @@ void func_02011620(int *m, int angle) {
     m[11] = 0;
 }
 
-void func_02011688(int *m, int angle) {
+void Object3d_MakeRotationY(int *m, int angle) {
     int s = pc_sine((unsigned)angle >> 4);
     int c = pc_cosine((unsigned)angle >> 4);
     m[0] = c;
@@ -35,7 +35,7 @@ void func_02011688(int *m, int angle) {
     m[11] = 0;
 }
 
-void func_020116ec(int *m, int angle) {
+void Object3d_MakeRotationZ(int *m, int angle) {
     int s = pc_sine((unsigned)angle >> 4);
     int c = pc_cosine((unsigned)angle >> 4);
     m[0] = c;

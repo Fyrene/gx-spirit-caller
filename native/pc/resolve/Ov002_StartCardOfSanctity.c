@@ -13,26 +13,26 @@ struct G288 {
     int state;
 };
 
-extern struct G288 data_ov002_022ce288;
+extern struct G288 gOv002_Chain;
 
 extern int Ov002_RemoveSlotsFromPlay(struct S7f08 *self, unsigned int mask, int c);
-extern void func_ov002_021d7c88(int side, int b);
+extern void Ov002_QueueRemoveHandCardAndCheckPenalty(int side, int b);
 
 int Ov002_StartCardOfSanctity(struct S7f08 *self) {
     if (self->type == 0x23) return 1;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0: {
         int sh = self->side << 4;
         Ov002_RemoveSlotsFromPlay(self, ~(1u << (sh + self->idx)) & (0xffffu << sh), 0);
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     }
     case 1:
-        if (data_ov002_022cf16c.players[self->side & 1].handCount != 0) {
-            func_ov002_021d7c88(self->side, 0);
+        if (gOv002_Duel.players[self->side & 1].handCount != 0) {
+            Ov002_QueueRemoveHandCardAndCheckPenalty(self->side, 0);
             return 0;
         }
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     }
     return 1;

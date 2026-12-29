@@ -12,7 +12,7 @@ static struct {
     u8 data[128];
 } cache[32];
 static unsigned next;
-const u8 *func_020038c0(int code, int size) {
+const u8 *Text_GetFullWidthGlyph(int code, int size) {
     int len = size * size / 2, index;
     if (size < 8 || size > 16 || (size & 1))
         abort();
@@ -51,7 +51,7 @@ const u8 *func_020038c0(int code, int size) {
 }
 static const u8 *glyph(int code, int size) {
     if (!gTextSettings.language && code >= 128)
-        return func_020038c0(code, size);
+        return Text_GetFullWidthGlyph(code, size);
     if (size < 8 || size > 16 || (size & 1) || (unsigned)code > 255)
         abort();
     const u8 *base = gTextSettings.widths[size / 2 - 4];
@@ -110,10 +110,10 @@ static void draw_rows(TextState *t, const u8 *src, char *tiles, int x, int y, in
 void Text_DrawGlyph(TextState *t, int code, char *out, int x, int y, int size) {
     draw_rows(t, glyph(code, size), out, x, y, size, NORMAL);
 }
-void func_02003c68(TextState *t, int code, char *out, int x, int y, int size) {
+void Text_DrawOutlineGlyph(TextState *t, int code, char *out, int x, int y, int size) {
     draw_rows(t, glyph(code, size), out, x, y, size, OUTLINE);
 }
-void Text_Draw(TextState *t, char *str, char *tiles, int x, int y, int size) {
+void Text_Draw(TextState *t, const char *str, char *tiles, int x, int y, int size) {
     Text_Layout(t, str, tiles, x, y, size, Text_DrawGlyph);
 }
 /* 02003b18 uses 02002200: one-bit ink without outline expansion. */
@@ -128,11 +128,11 @@ void Text_DrawWithDropShadow(TextState *t, char *text, void *tiles, int x, int y
 }
 void Text_DrawWithOutline(TextState *a0, char *a1, char *a2, int a3, int a4, int a5) {
     Text_SetPadding(a0, 2, 2);
-    Text_Layout(a0, a1, a2, a3 - 1, a4 - 1, a5, func_02003c68);
+    Text_Layout(a0, a1, a2, a3 - 1, a4 - 1, a5, Text_DrawOutlineGlyph);
     Text_SetPadding(a0, 2, 1);
-    Text_Layout(a0, a1, a2, a3 - 1, a4, a5, func_02003c68);
+    Text_Layout(a0, a1, a2, a3 - 1, a4, a5, Text_DrawOutlineGlyph);
     Text_SetPadding(a0, 2, 0);
-    Text_Layout(a0, a1, a2, a3 - 1, a4 + 1, a5, func_02003c68);
+    Text_Layout(a0, a1, a2, a3 - 1, a4 + 1, a5, Text_DrawOutlineGlyph);
     Text_SetPadding(a0, 1, 1);
     Text_Layout(a0, a1, a2, a3, a4, a5, Text_DrawGlyph);
 }
@@ -161,16 +161,16 @@ static void indexed_auto(TextState *t, int code, char *out, int x, int y, int si
     draw_indexed(t, glyph(code, size), out, x, y, size);
 }
 static void indexed_jp(TextState *t, int code, char *out, int x, int y, int size) {
-    draw_indexed(t, code < 128 ? glyph(code, size) : func_020038c0(code, size), out, x, y, size);
+    draw_indexed(t, code < 128 ? glyph(code, size) : Text_GetFullWidthGlyph(code, size), out, x, y, size);
 }
-void func_02005210(TextState *t, char *text, char *out, int x, int y, int size) {
+void Text_Draw8bpp(TextState *t, char *text, char *out, int x, int y, int size) {
     Text_Layout(t, text, out, x, y, size, indexed_auto);
 }
-void func_02005188(TextState *t, char *text, char *out, int x, int y, int size) {
+void Text_Draw8bppWithPalette(TextState *t, char *text, char *out, int x, int y, int size) {
     gTextSettings.colour = t->colour;
     Text_Layout(t, text, out, x, y, size, indexed_auto);
 }
-void func_020051cc(TextState *t, char *text, char *out, int x, int y, int size) {
+void Text_DrawMixed8bppWithPalette(TextState *t, char *text, char *out, int x, int y, int size) {
     gTextSettings.colour = t->colour;
-    func_020048c0(t, (signed char *)text, out, x, y, size, indexed_jp);
+    Text_LayoutMixedWidth(t, (signed char *)text, out, x, y, size, indexed_jp);
 }

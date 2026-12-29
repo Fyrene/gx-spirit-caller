@@ -9,23 +9,23 @@ struct CE288 {
     int f_5b8;
 };
 
-extern struct CE288 data_ov002_022ce288;
+extern struct CE288 gOv002_Chain;
 extern char data_ov002_022d016c[];
 
-extern void func_ov002_021ae400(int a, int b);
-extern void func_ov002_021d8770(int a, int b);
-extern void func_ov002_0223dad0(void *self, unsigned short v);
-extern int func_ov002_02244cd8(void *obj, int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
+extern void Ov002_QueueShowTargetZone(int a, int b);
+extern void Ov002_AppendEffectChoice(void *self, unsigned short v);
+extern int Ov002_FitsAdjacentFreeMonsterZone(void *obj, int a, int b);
 extern void Ov002_StartSlotSelection(int arg0, int arg1,
 				     int (*arg2)(void *, int, int));
 extern int Ov002_IsTargetPicked(void);
 
-int func_ov002_02244d2c(Self *self) {
-    switch (data_ov002_022ce288.f_5b8) {
+int Ov002_ChooseAdjacentFreeMonsterZone(Self *self) {
+    switch (gOv002_Chain.f_5b8) {
     case 0:
-        func_ov002_021ae400(self->bit0, 0x145);
-        Ov002_StartSlotSelection(self->bit0, self->f_0, func_ov002_02244cd8);
-        data_ov002_022ce288.f_5b8 = data_ov002_022ce288.f_5b8 + 1;
+        Ov002_ShowPrompt(self->bit0, 0x145);
+        Ov002_StartSlotSelection(self->bit0, self->f_0, Ov002_FitsAdjacentFreeMonsterZone);
+        gOv002_Chain.f_5b8 = gOv002_Chain.f_5b8 + 1;
         return 0;
     case 1:
         if (Ov002_IsTargetPicked() != 0) {
@@ -33,17 +33,17 @@ int func_ov002_02244d2c(Self *self) {
             int d78 = *(int *)(data_ov002_022d016c + 0xd78);
             unsigned int d70 = *(unsigned int *)(data_ov002_022d016c + 0xd70);
             unsigned int s = d74 + d78;
-            func_ov002_021d8770(d70, s);
-            func_ov002_0223dad0(self, (unsigned short)((unsigned char)d70 | ((unsigned char)s << 8))
+            Ov002_QueueShowTargetZone(d70, s);
+            Ov002_AppendEffectChoice(self, (unsigned short)((unsigned char)d70 | ((unsigned char)s << 8))
             /* x */);
-            data_ov002_022ce288.f_5b8 = data_ov002_022ce288.f_5b8 + 1;
+            gOv002_Chain.f_5b8 = gOv002_Chain.f_5b8 + 1;
             return 0;
         }
-        data_ov002_022ce288.f_5b8 = data_ov002_022ce288.f_5b8 - 1;
+        gOv002_Chain.f_5b8 = gOv002_Chain.f_5b8 - 1;
         return 0;
     }
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_02244d2c)
+GX_TRIGGER(Ov002_ChooseAdjacentFreeMonsterZone)

@@ -1,17 +1,17 @@
 #include "summon.h"
-/* func_ov002_0227d82c: C-42 — sibling of 0227d660 (different helper2).
+/* Ov002_AiFindFallbackTribute: C-42 — sibling of 0227d660 (different helper2).
  *
  *   push {r3, r4, r5, lr}; mov r5, r0; mov r4, r1
- *   bl func_ov002_0227d5f8(self, arg)
+ *   bl Ov002_AiGetTributeMask(self, arg)
  *   mov r2, r0; mov r0, r5; mov r1, r4
- *   bl func_ov002_0227d850(self, arg, n)
+ *   bl Ov002_AiPickFallbackTributeFromMask(self, arg, n)
  *   pop
  */
 
-extern unsigned func_ov002_0227d5f8(int self, int arg);
-extern int func_ov002_0227d850(int self, int arg, int n);
+extern unsigned Ov002_AiGetTributeMask(int self, int arg);
+extern int Ov002_AiPickFallbackTributeFromMask(int self, int arg, int n);
 
-int func_ov002_0227d82c(unsigned self, int arg) {
-    int n = func_ov002_0227d5f8(self, arg);
-    return func_ov002_0227d850(self, arg, n);
+int Ov002_AiFindFallbackTribute(unsigned self, int arg) {
+    int n = Ov002_AiGetTributeMask(self, arg);
+    return Ov002_AiPickFallbackTributeFromMask(self, arg, n);
 }

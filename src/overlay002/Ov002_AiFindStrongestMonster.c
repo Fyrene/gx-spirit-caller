@@ -17,7 +17,11 @@ int Ov002_AiFindStrongestMonster(int viewer, int player, int exclude, int useAtt
         if (i != exclude && slot->card.id != 0) {
             int score = 0;
             if (viewer == player) {
+#ifdef GX_DIRECT
+                Ov002_ComputeFaceUpCardStats(player, i, (void *)stats);
+#else
                 Ov002_ComputeFaceUpCardStats(player, i, stats);
+#endif
             } else {
                 Ov002_AiEstimateCardStats(player, i, stats);
             }

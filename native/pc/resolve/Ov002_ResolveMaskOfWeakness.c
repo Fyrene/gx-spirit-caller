@@ -1,18 +1,18 @@
+#include "game/ov002_effect.h"
 #include "../../../src/overlay002/ov002_core.h"
 
-extern int Ov002_IsTargetStillThere(void *self, int a, int *b);
-extern int func_ov002_021d5a08(struct Ov002Self *arg0, int arg1, int arg2,
+extern int Ov002_TryAddSlotEffect(Ov002Effect *arg0, int arg1, int arg2,
                                u16 arg3, unsigned short arg4, unsigned short arg5);
 
-int Ov002_ResolveMaskOfWeakness(struct Ov002Self *self) {
+int Ov002_ResolveMaskOfWeakness(Ov002Effect *self) {
     if (Ov002_IsTargetStillThere(self, 0, 0) == 0) goto done;
     {
-        unsigned int packed = Ov002_GetTargetSlot((struct node *)self, 0);
+        unsigned int packed = Ov002_GetTargetSlot((void *)self, 0);
         int lo = packed & 0xff;
         int hi = ((unsigned short)packed >> 8) & 0xff;
-        u16 val = *(u16 *)((char *)data_ov002_022cf1a4 + (lo & 1) * 0x868 + hi * 20);
+        u16 val = *(u16 *)((char *)gOv002_Duel_SlotActive + (lo & 1) * 0x868 + hi * 20);
         if (val == 0) goto done;
-        func_ov002_021d5a08(self, lo, hi, self->f0, 2, 700);
+        Ov002_TryAddSlotEffect(self, lo, hi, self->id, 2, 700);
     }
 done:
     return 0;

@@ -170,11 +170,11 @@ void pc_finish_mail_list(void) {
     if (screen->animations)
         SpriteSet_Free(screen->animations, screen->sequences, screen->loaded);
     if (screen->file) {
-        Task_InvokeLocked(screen->file);
+        Memory_FreeBlock(screen->file);
         Ov005_FreeTreeList(screen->list);
     }
     Ov005_FreeTree(screen->tree);
-    if (screen->index) Task_Invoke(screen->index);
-    if (screen->subjects) Task_Invoke(screen->subjects);
+    if (screen->index) Memory_Free(screen->index);
+    if (screen->subjects) Memory_Free(screen->subjects);
     *screen = (PcMailList){0};
 }

@@ -1,22 +1,22 @@
 #include "slot_pair.h"
 #include "departure.h"
-extern int data_ov002_022ce93c[];
+extern int gOv002_FusionMaterials[];
 extern unsigned int Card_GetType(int id);
 extern unsigned int Card_GetIcon(int id);
 extern int Card_IsMonster(int x);
 extern int Card_IsToken(int unused0);
-extern int func_ov002_021b30ac(int, int, int);
+extern int Ov002_CountEnabledSlotLinksById(int, int, int);
 extern int Ov002_SlotHasEffect(int, int, int);
 extern int Ov002_IsCardActiveAt(int, int, int);
 extern int Ov002_CountActiveCards(int id);
 extern int Ov002_IsUnaffectedBySpell(int a, int b, int c);
 extern int Ov002_IsUnaffectedByTrap(int a, int b, int c);
 extern void Ov002_QueueCommand(u16 a0, u16 a1, u16 a2, u16 a3);
-extern void func_ov002_02244fe4(int a, u32 b);
+extern void Ov002_RecordEvent(int a, u32 b);
 int Ov002_QueueSlotDeparture(int side, int slot, int kind, int flags, int cause) {
     int id, pos, mask;
     int sidebit = side & 1;
-    Ov002Slot *entry = &data_ov002_022cf16c.players[sidebit].slots[slot];
+    Ov002Slot *entry = &gOv002_Duel.players[sidebit].slots[slot];
     id = entry->card.id;
     int flip, check, special, extra;
     if (!(flags & 0x10000)) {
@@ -29,8 +29,8 @@ int Ov002_QueueSlotDeparture(int side, int slot, int kind, int flags, int cause)
         }
     }
     if (slot <= 4 && (flags & 2)) {
-        if (func_ov002_021b30ac(side, slot, 0x1825)) {
-            int v = func_ov002_021b39c4(side, slot, 1);
+        if (Ov002_CountEnabledSlotLinksById(side, slot, 0x1825)) {
+            int v = Ov002_FindAttachedUnion(side, slot, 1);
             Ov002_QueueSlotDeparture((u8)v, (u8)((u16)v >> 8), 14, 2, 0);
             return 0;
         }
@@ -47,7 +47,7 @@ int Ov002_QueueSlotDeparture(int side, int slot, int kind, int flags, int cause)
     }
     if (id != 0) {
         mask = 1 << (slot + (side << 4));
-        if (!(data_ov002_022cf16c.leavingSlots & mask)) {
+        if (!(gOv002_Duel.leavingSlots & mask)) {
             flip = (flags & 1) != 0;
             pos = entry->card.player + entry->card.index * 2;
             check = !(flags & 8);
@@ -55,13 +55,13 @@ int Ov002_QueueSlotDeparture(int side, int slot, int kind, int flags, int cause)
             special = (flags & 2) != 0;
             DepartureEvent event = {0};
             if (kind == 14) {
-                if (data_ov002_022cf16c.removeInstead & 1)
+                if (gOv002_Duel.removeInstead & 1)
                     kind = 15;
-                if ((data_ov002_022cf16c.removeInstead & 2) && Card_IsMonster(id))
+                if ((gOv002_Duel.removeInstead & 2) && Card_IsMonster(id))
                     kind = 15;
-                if ((data_ov002_022cf16c.removeInstead & 4) && !(pos & 1))
+                if ((gOv002_Duel.removeInstead & 4) && !(pos & 1))
                     kind = 15;
-                if ((data_ov002_022cf16c.removeInstead & 8) && (pos & 1) == 1)
+                if ((gOv002_Duel.removeInstead & 8) && (pos & 1) == 1)
                     kind = 15;
                 if (kind == 15)
                     extra = 0;
@@ -85,9 +85,9 @@ int Ov002_QueueSlotDeparture(int side, int slot, int kind, int flags, int cause)
             event.b.f15 = special;
             event.b.f23 = check == 0;
             event.b.kind = kind;
-            data_ov002_022cf16c.leavingSlots |= mask;
+            gOv002_Duel.leavingSlots |= mask;
             if (flags & 0x30)
-                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4c, slot, data_ov002_022ce93c[slot],
+                Ov002_QueueCommand((side ? 0x8000 : 0) | 0x4c, slot, gOv002_FusionMaterials[slot],
                                    event.b.id);
             if (flags & 0x1000) {
                 Ov002_QueueCommand((side ? 0x8000 : 0) | 0x46, slot, kind, event.b.id);
@@ -111,7 +111,7 @@ int Ov002_QueueSlotDeparture(int side, int slot, int kind, int flags, int cause)
                 int value = 0;
                 switch (kind) {
                 case 11:
-                    value = data_ov002_022cf16c.players[owner & 1].handCount;
+                    value = gOv002_Duel.players[owner & 1].handCount;
                     break;
                 case 12:
                     value = 1;
@@ -128,9 +128,9 @@ int Ov002_QueueSlotDeparture(int side, int slot, int kind, int flags, int cause)
                                    (owner & 1) | ((kind & 31) << 1) | ((value & 1023) << 6), flags);
             }
             if (kind > 10) {
-                func_ov002_021d9828(event, entry, cause, flags | (cause ? 0x80000 : 0));
+                Ov002_HandleSlotDepartureEffects(event, entry, cause, flags | (cause ? 0x80000 : 0));
                 if (!Card_IsToken(id))
-                    func_ov002_02244fe4(0x1b, event.raw);
+                    Ov002_RecordEvent(0x1b, event.raw);
             }
             Ov002_QueueDependentDepartures(entry, side, slot, flags | (extra ? 0x1400000 : 0));
             return 1;

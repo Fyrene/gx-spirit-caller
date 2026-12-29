@@ -3,7 +3,13 @@
 
 int Ov002_CanActivateWithRequiredFaceUpAlly(Ov002Effect *effect, Ov002Effect *context) {
     /* The default path keeps the incoming argument until a card ID replaces it. */
+#ifdef GX_DIRECT
+    /* All four registered IDs set requiredId below. */
+    (void)context;
+    int requiredId = 0;
+#else
     int requiredId = (int)context;
+#endif
     unsigned int event = effect->event;
 
     if (event != EVENT_USE_SPELL_TRAP_TABLE) {

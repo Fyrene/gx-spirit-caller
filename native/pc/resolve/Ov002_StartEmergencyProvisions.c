@@ -10,67 +10,67 @@ typedef struct {
  unsigned short count;
 } Self;
 typedef struct { char pad[0x5b4]; int state; } State;
-extern State data_ov002_022ce288;
+extern State gOv002_Chain;
 
-extern int data_ov002_022cd744[];
-extern void func_ov002_021ae400(int a, int b);
+extern int gOv002_PlayerTypes[];
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_SendSlotsWithoutSourceId(unsigned short *p, int arg1);
-extern int func_ov002_021e7584(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectFitsUnmarkedSlot(void *arg0, int arg1, int arg2);
 extern int Ov002_EffectFitsSlot(void *a0, int a1, int a2);
 extern int Ov002_CountSlotsWhere(void *self, int (*fn)());
 extern void Ov002_StartSlotSelection(int arg0, int arg1,
 				     int (*arg2)(void *, int, int));
 extern int Ov002_IsTargetPicked(void);
-extern void func_ov002_02259774(int bit0, int val5, int val8, int flag);
+extern void Ov002_RecordSelectedAction(int bit0, int val5, int val8, int flag);
 int Ov002_StartEmergencyProvisions(Self *self, Self *other) {
  int row, index, extra;
- switch (data_ov002_022ce288.state) {
+ switch (gOv002_Chain.state) {
  case 0:
   self->masks[1]=0;
   self->masks[0]=0;
   self->count=0;
-  func_ov002_021ae400(self->side,0x3a);
-  data_ov002_022ce288.state++;
+  Ov002_ShowPrompt(self->side,0x3a);
+  gOv002_Chain.state++;
   /* fall through */
  case 1:
-  if (data_ov002_022cd744[self->side] == 1 && self->side == other->side && Ov002_EffectFitsSlot(self,other->side,other->index)) {
-   data_ov002_022cf16c.selectionPlayer=self->side;
-   func_ov002_02259774(other->side,other->index,0,0xb);
-   data_ov002_022ce288.state++;
+  if (gOv002_PlayerTypes[self->side] == 1 && self->side == other->side && Ov002_EffectFitsSlot(self,other->side,other->index)) {
+   gOv002_Duel.selectionPlayer=self->side;
+   Ov002_RecordSelectedAction(other->side,other->index,0,0xb);
+   gOv002_Chain.state++;
    return 0;
   }
-  Ov002_StartSlotSelection(self->side,self->id,func_ov002_021e7584);
-  data_ov002_022ce288.state++;
+  Ov002_StartSlotSelection(self->side,self->id,Ov002_EffectFitsUnmarkedSlot);
+  gOv002_Chain.state++;
   return 0;
  case 2:
   if (Ov002_IsTargetPicked()) {
-   row=data_ov002_022cf16c.selectedPlayer;
-   index=data_ov002_022cf16c.selectedArea;
-   extra=data_ov002_022cf16c.selectedIndex;
+   row=gOv002_Duel.selectedPlayer;
+   index=gOv002_Duel.selectedArea;
+   extra=gOv002_Duel.selectedIndex;
    self->count++;
    index += extra;
    self->masks[row] |= 1 << index;
-   if (data_ov002_022cd744[self->side] == 1) {
-    data_ov002_022ce288.state++;
+   if (gOv002_PlayerTypes[self->side] == 1) {
+    gOv002_Chain.state++;
     return 0;
    }
-   if (Ov002_CountSlotsWhere(self,func_ov002_021e7584) == 0) {
-    data_ov002_022ce288.state++;
+   if (Ov002_CountSlotsWhere(self,Ov002_EffectFitsUnmarkedSlot) == 0) {
+    gOv002_Chain.state++;
     return 0;
    }
-   data_ov002_022ce288.state--;
+   gOv002_Chain.state--;
    return 0;
   }
   if (self->count == 0) {
-   data_ov002_022ce288.state=0;
+   gOv002_Chain.state=0;
    return 0;
   }
-  data_ov002_022ce288.state++;
+  gOv002_Chain.state++;
   return 0;
  case 3:
   Ov002_SendSlotsWithoutSourceId((unsigned short *)self,self->masks[0]|(self->masks[1]<<16));
   self->masks[0]=self->count;
-  data_ov002_022ce288.state++;
+  gOv002_Chain.state++;
   return 0;
  }
  return 1;

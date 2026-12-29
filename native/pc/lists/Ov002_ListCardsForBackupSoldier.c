@@ -1,6 +1,6 @@
 typedef struct { unsigned int id : 13; unsigned int rest : 19; } Card;
-extern char data_ov002_022cf16c[];
-extern unsigned int data_ov002_022cf180[];
+extern char gOv002_Duel[];
+extern unsigned int gOv002_Duel_GraveCount[];
 extern int Card_IsMonster(int x);
 extern int Card_GetAttackOrUnknown(int unused0);
 extern int Card_IsEffectMonster(int unused0);
@@ -13,8 +13,8 @@ void Ov002_ListCardsForBackupSoldier(int player, int unused1, int unused2) {
     int id;
     Card *p;
     char *row;
-    if (*(unsigned int *)((char *)data_ov002_022cf180 + off) > i) {
-        row = data_ov002_022cf16c + off;
+    if (*(unsigned int *)((char *)gOv002_Duel_GraveCount + off) > i) {
+        row = gOv002_Duel + off;
         p = (Card *)(row + 0x418);
         do {
             id = p->id;

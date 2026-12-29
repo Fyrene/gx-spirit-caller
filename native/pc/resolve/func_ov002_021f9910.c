@@ -7,14 +7,14 @@ typedef struct {
     unsigned short field8;
 } S021f9910;
 
-extern void func_ov002_021deb28(int, int);
+extern void Ov002_TributeOwnSlot(int, int);
 extern int Ov002_GetSlotCounterBelowLimit(int, int);
 
-int func_ov002_021f9910(S021f9910 *p) {
-    func_ov002_021deb28(p->bit0, p->field1_5);
+int Ov002_StartTributeSelfAndReadCounter(S021f9910 *p) {
+    Ov002_TributeOwnSlot(p->bit0, p->field1_5);
     p->field8 = Ov002_GetSlotCounterBelowLimit(p->bit0, p->field1_5);
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021f9910)
+GX_TRIGGER(Ov002_StartTributeSelfAndReadCounter)

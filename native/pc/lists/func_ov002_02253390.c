@@ -1,28 +1,28 @@
 #include <stdlib.h>
-/* func_ov002_02253390: pick a per-player count table by kind (12-15),
+/* Ov002_ListCardsForEntireSelectedArea: pick a per-player count table by kind (12-15),
  * then post kind to Ov002_AddToCardList for idx 0..count-1. */
 #include "ov002_core.h"
 
-extern int data_ov002_022cf180[];
-extern int data_ov002_022cf188[];
+extern int gOv002_Duel_GraveCount[];
+extern int gOv002_Duel_RemovedCounts[];
 
-void func_ov002_02253390(int player, int unused, int kind) {
+void Ov002_ListCardsForEntireSelectedArea(int player, int unused, int kind) {
     (void)unused;
     int i;
     int count;
 
     switch (kind) {
     case 14:
-        count = *(int *)((char *)data_ov002_022cf180 + (player & 1) * 0x868);
+        count = *(int *)((char *)gOv002_Duel_GraveCount + (player & 1) * 0x868);
         break;
     case 12:
-        count = *(int *)((char *)data_ov002_022cf184 + (player & 1) * 0x868);
+        count = *(int *)((char *)gOv002_Duel_ExtraCount + (player & 1) * 0x868);
         break;
     case 15:
-        count = *(int *)((char *)data_ov002_022cf188 + (player & 1) * 0x868);
+        count = *(int *)((char *)gOv002_Duel_RemovedCounts + (player & 1) * 0x868);
         break;
     case 13:
-        count = *(int *)((char *)data_ov002_022cf17c + (player & 1) * 0x868);
+        count = *(int *)((char *)gOv002_Duel_DeckCount + (player & 1) * 0x868);
         break;
     default:
         /* EUR 022533a8 jumps to the loop with incoming r7 intact.

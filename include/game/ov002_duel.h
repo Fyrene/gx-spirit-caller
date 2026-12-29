@@ -150,11 +150,19 @@ void Ov002_EndDuelWithPlayerLoss(int loser);
 unsigned short Ov002_GetSpiritCardId(int spiritIndex);
 int Ov002_InitDuel(void);
 int Ov002_InitKind1Duel(void);
+#ifdef GX_DIRECT
+
+#else
 void Ov002_InitPlayerDecks(int player, DeckCards *lists);
+#endif
 int Ov002_InitPuzzleDuel(char *script);
 /* Keep the full card ID here to avoid an extra narrowing step in the screen command. */
 int Ov002_IsCurrentSpiritCard(int cardId);
+#ifdef GX_DIRECT
+void Ov002_LoadPuzzleDuel(char *script);
+#else
 void Ov002_LoadPuzzleDuel(char *script, ...);
+#endif
 void Ov002_MarkDuelTimeUp(void);
 int Ov002_NextDuelRandom15(void);
 int Ov002_ParsePuzzleLine(char *line);

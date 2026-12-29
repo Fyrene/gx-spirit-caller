@@ -22,20 +22,20 @@ struct Obj {
     struct Word w;
 };
 
-int func_ov002_02207a70(struct Obj *obj, int unused1) {
+int Ov002_CanActivateMonsterToGraveByBattle(struct Obj *obj, int unused1) {
     (void)unused1;
     if (obj->hdr.kind == 0x16) {
         if (obj->w.type != 0xe) {
             return 0;
         }
-        return Card_IsMonster(data_ov002_022cf16c.records[obj->w.idx].id) != 0;
+        return Card_IsMonster(gOv002_Duel.records[obj->w.idx].id) != 0;
     }
     return 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_02207a70(void *card, void *context)
+int check_Ov002_CanActivateMonsterToGraveByBattle(void *card, void *context)
 {
-    return func_ov002_02207a70(card, context != 0);
+    return Ov002_CanActivateMonsterToGraveByBattle(card, context != 0);
 }

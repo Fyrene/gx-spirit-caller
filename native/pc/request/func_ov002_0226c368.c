@@ -1,62 +1,62 @@
 #include "request.h"
-extern int data_ov002_022cd744[];
-extern int func_ov002_0226c2b8(int a, int b, int c);
-extern int func_ov002_021b1200(int (*fn)(int, int, int));
-extern void func_ov002_021ae400(int a, int b);
-extern void func_ov002_022592ec(int arg0);
+extern int gOv002_PlayerTypes[];
+extern int Ov002_FilterRequestedTribute(int a, int b, int c);
+extern int Ov002_CountSlotsPassingTest(int (*fn)(int, int, int));
+extern void Ov002_ShowPrompt(int a, int b);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
 extern int Ov002_TributeOwnSlots(int arg0, int arg1);
 extern void Ov002_AiPickTarget(int a, int b, int (*fn)(int, int, int));
-extern int func_ov002_0229ade0(int a, int b, int c, int d);
-int func_ov002_0226c368(int a, int b, int c) {
+extern int Ov002_StartScreenCommand(int a, int b, int c, int d);
+int Ov002_RunTributeChoiceRequest(int a, int b, int c) {
     (void)b;
     c = (u8)c;
-    switch (data_ov002_022cf16c.requestState) {
+    switch (gOv002_Duel.requestState) {
     case 0:
-        data_ov002_022cf16c.requestValues[3] = c;
-        data_ov002_022cf16c.replyValues[2] = 0;
-        data_ov002_022cf16c.replyValues[1] = 0;
-        if (func_ov002_021b1200(func_ov002_0226c2b8) == 0)
+        gOv002_Duel.requestValues[3] = c;
+        gOv002_Duel.replyValues[2] = 0;
+        gOv002_Duel.replyValues[1] = 0;
+        if (Ov002_CountSlotsPassingTest(Ov002_FilterRequestedTribute) == 0)
             return 1;
-        func_ov002_021ae400(a, 0x12);
-        data_ov002_022cf16c.requestState++;
+        Ov002_ShowPrompt(a, 0x12);
+        gOv002_Duel.requestState++;
         return 0;
     case 1:
-        if (data_ov002_022cd744[a] == 1)
-            Ov002_AiPickTarget(a, 1, func_ov002_0226c2b8);
+        if (gOv002_PlayerTypes[a] == 1)
+            Ov002_AiPickTarget(a, 1, Ov002_FilterRequestedTribute);
         else
-            func_ov002_022592ec(pc_request_reference(func_ov002_0226c2b8));
-        data_ov002_022cf16c.requestState++;
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterRequestedTribute));
+        gOv002_Duel.requestState++;
         return 0;
     case 2:
         if (Ov002_IsTargetPicked() != 0) {
-            int x = data_ov002_022cf16c.selectedPlayer;
-            int y = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-            data_ov002_022cf16c.replyValues[x + 1] |= 1 << y;
+            int x = gOv002_Duel.selectedPlayer;
+            int y = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+            gOv002_Duel.replyValues[x + 1] |= 1 << y;
             if (c) {
-                const Ov002CardWord *s = &data_ov002_022cf16c.players[x & 1].slots[y].card;
-                func_ov002_0229ade0(0x28, x, y, s->player + (s->index << 1));
+                const Ov002CardWord *s = &gOv002_Duel.players[x & 1].slots[y].card;
+                Ov002_StartScreenCommand(0x28, x, y, s->player + (s->index << 1));
             } else {
-                int sum = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-                data_ov002_022cf16c.replyValues[0] =
-                    (u8)data_ov002_022cf16c.selectedPlayer | ((u8)sum << 8);
+                int sum = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+                gOv002_Duel.replyValues[0] =
+                    (u8)gOv002_Duel.selectedPlayer | ((u8)sum << 8);
                 return 1;
             }
-            data_ov002_022cf16c.requestState++;
+            gOv002_Duel.requestState++;
             return 0;
         }
-        func_ov002_0229ade0(0x29, 0, 0, 0);
-        data_ov002_022cf16c.requestState = 0;
+        Ov002_StartScreenCommand(0x29, 0, 0, 0);
+        gOv002_Duel.requestState = 0;
         return 0;
     case 3:
-        if (data_ov002_022cf16c.requestValues[3] > 1) {
-            data_ov002_022cf16c.requestValues[3]--;
-            data_ov002_022cf16c.requestState = 1;
+        if (gOv002_Duel.requestValues[3] > 1) {
+            gOv002_Duel.requestValues[3]--;
+            gOv002_Duel.requestState = 1;
             return 0;
         }
-        Ov002_TributeOwnSlots(a, data_ov002_022cf16c.replyValues[1] |
-                                     (data_ov002_022cf16c.replyValues[2] << 16));
-        data_ov002_022cf16c.requestState++;
+        Ov002_TributeOwnSlots(a, gOv002_Duel.replyValues[1] |
+                                     (gOv002_Duel.replyValues[2] << 16));
+        gOv002_Duel.requestState++;
         return 0;
     }
     return 1;

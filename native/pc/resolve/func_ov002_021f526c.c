@@ -13,12 +13,12 @@ struct F021f526c_Self {
     unsigned short f8;
 };
 
-extern int func_ov002_021b3618(int a, int b);
+extern int Ov002_GetEquippedSlot(int a, int b);
 extern int Ov002_TributeOwnSlots(int a, int b);
 extern int Ov002_GetSlotCardId(int a, int b);
 
-int func_ov002_021f526c(struct F021f526c_Self *self) {
-    int r = func_ov002_021b3618(self->f2.a, self->f2.b);
+int Ov002_StartTributeEquipAndMonster(struct F021f526c_Self *self) {
+    int r = Ov002_GetEquippedSlot(self->f2.a, self->f2.b);
     int a = self->f2.a;
     unsigned int mask = 0;
     int hi, lo;
@@ -32,4 +32,4 @@ int func_ov002_021f526c(struct F021f526c_Self *self) {
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021f526c)
+GX_TRIGGER(Ov002_StartTributeEquipAndMonster)

@@ -6,9 +6,9 @@
 #include <stdlib.h>
 extern int Link_GetKind(void);
 extern unsigned Player_GetNextLevelExp(int);
-extern u16 data_ov002_022cc822[67];
-extern unsigned char data_ov002_022d0f98[];
-extern void func_ov002_022b2660(int, int, int, int);
+extern u16 gOv002_SpiritLevelExpThresholds[67];
+extern unsigned char gOv002_BoardOamManager[];
+extern void Ov002_DrawResultLabel(int, int, int, int);
 typedef struct {
     u32 attr;
     u16 tile, pad;
@@ -16,7 +16,7 @@ typedef struct {
 static void emit(u32 attr, int x, int y, int palette, int offset) {
     ResultSprite o = {attr | ((unsigned)(x & 511) << 16) | (y & 255), (palette << 12) | (offset / 128),
                       0};
-    NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &o, 1);
+    NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &o, 1);
 }
 static void number(int x, int y, int palette, unsigned value) {
     do {
@@ -29,7 +29,7 @@ static void progress(int y, unsigned level, unsigned threshold, unsigned experie
     number(102, y, 8, level);
     number(192, y, 8, threshold > experience ? threshold - experience : 0);
 }
-void func_ov002_022b26fc(PcMenu *m) {
+void Ov002_DrawDuelResults(PcMenu *m) {
     if (m->fade < 8)
         return;
     int wifi = Link_GetKind() == 2 && gSharedState.opponentFriend < 0;
@@ -43,7 +43,7 @@ void func_ov002_022b26fc(PcMenu *m) {
         SavedSpirit *spirit = &gSave.spiritStates[partner - 1];
         if (spirit->level > 2)
             abort();
-        progress(139, spirit->level + 1, data_ov002_022cc822[partner * 4 + spirit->level],
+        progress(139, spirit->level + 1, gOv002_SpiritLevelExpThresholds[partner * 4 + spirit->level],
                  spirit->points);
     }
     number(192, 155, 9, gSave.points);
@@ -64,9 +64,9 @@ void func_ov002_022b26fc(PcMenu *m) {
         emit(0x40004000, 122, y + 8 + shift, 10, 0xfa00);
         emit(0x40004000, 204, y + 8, 10, 0xfa80);
     }
-    func_ov002_022b2660(128 - m->f5c / 2, 0, 0x10500, 7);
-    func_ov002_022b2660(30, 124 + (gSave.language != 0), 0x10e00, 8);
-    func_ov002_022b2660(30, 155, 0x11200, 9);
+    Ov002_DrawResultLabel(128 - m->f5c / 2, 0, 0x10500, 7);
+    Ov002_DrawResultLabel(30, 124 + (gSave.language != 0), 0x10e00, 8);
+    Ov002_DrawResultLabel(30, 155, 0x11200, 9);
     if (partner)
-        func_ov002_022b2660(30, 140 + (gSave.language != 0), 0x11600, 8);
+        Ov002_DrawResultLabel(30, 140 + (gSave.language != 0), 0x11600, 8);
 }

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0222ffc0.c"
+#include "../../../src/overlay002/Ov002_ResolveDrawPlusFaceUpCopies.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222ffc0)
+GX_TRIGGER(Ov002_ResolveDrawPlusFaceUpCopies)

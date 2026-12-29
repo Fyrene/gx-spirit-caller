@@ -4,12 +4,12 @@ extern int Ov002_GetSlotCardId(int, int);
 extern int Ov002_CountActiveCards(int id);
 extern int Ov002_CountMonsters(int arg0);
 extern int Ov002_CountMonstersByPosition(unsigned int side, unsigned int id);
-extern int func_ov002_021be2d8(int, int, int);
+extern int Ov002_HasAttackOption(int, int, int);
 extern int Ov002_HasPiercingDamage(int self, int idx);
-extern int func_ov002_0227dce4(int val);
-extern int func_ov002_022814f0(int id);
-extern int func_ov002_02283908(int player, int source, int target);
-int func_ov002_02284b3c(int player, int flag) {
+extern int Ov002_AiIsMultipleAttackMonster(int val);
+extern int Ov002_AiIsRiskyBattleTarget(int id);
+extern int Ov002_AiPredictRemovalByEffect(int player, int source, int target);
+int Ov002_AiSelectAttack(int player, int flag) {
     int slots[5];
     int count;
     int special = 0;
@@ -19,32 +19,32 @@ int func_ov002_02284b3c(int player, int flag) {
     int score, value;
     Ov002Slot *p;
     int idx;
-    data_ov002_022cd71c.result = 0;
-    data_ov002_022cd71c.direct = 0;
-    data_ov002_022cd71c.own_damage = 0;
-    data_ov002_022cd71c.opponent_damage = 0;
-    data_ov002_022cd71c.lose_source = 0;
-    data_ov002_022cd71c.lose_target = 0;
+    gOv002_AiState_AttackPrediction.result = 0;
+    gOv002_AiState_AttackPrediction.direct = 0;
+    gOv002_AiState_AttackPrediction.own_damage = 0;
+    gOv002_AiState_AttackPrediction.opponent_damage = 0;
+    gOv002_AiState_AttackPrediction.lose_source = 0;
+    gOv002_AiState_AttackPrediction.lose_target = 0;
     count = 0;
     for (i = 0; i < 5; i++) {
-        if (!func_ov002_021be2d8(player, i, 1))
+        if (!Ov002_HasAttackOption(player, i, 1))
             continue;
-        if (flag < 0 && ((data_ov002_022cf16c.players[player & 1].slots[i].flags >> 22) & 1)) {
+        if (flag < 0 && ((gOv002_Duel.players[player & 1].slots[i].flags >> 22) & 1)) {
             unsigned int f, active;
             int id;
             if (Ov002_SlotHasEffect(player, 11, 0x15ff))
                 continue;
             if (Ov002_SlotHasEffect(player, 11, 0x195b))
                 continue;
-            f = data_ov002_022cf16c.players[player & 1].slots[i].flags;
-            active = data_ov002_022cf16c.players[player & 1].slots[i].active;
+            f = gOv002_Duel.players[player & 1].slots[i].flags;
+            active = gOv002_Duel.players[player & 1].slots[i].active;
             active &= ~((f >> 6) & 1);
             if (active & ~(((f >> 1) | (f >> 2)) & 1)) {
                 id = Ov002_GetSlotCardId(player, i);
-                if (func_ov002_0227dce4(id)) {
+                if (Ov002_AiIsMultipleAttackMonster(id)) {
                     switch (id) {
                     case 0x1a79:
-                        if (data_ov002_022cf16c.players[player & 1].slots[i].counter)
+                        if (gOv002_Duel.players[player & 1].slots[i].counter)
                             continue;
                         break;
                     default:
@@ -63,11 +63,11 @@ int func_ov002_02284b3c(int player, int flag) {
         best = 0xffffffff;
         for (j = i; j < count; j++) {
             idx = slots[j];
-            value = data_ov002_022cd538.cards[player][idx].attack;
+            value = gOv002_AiState_BattleStats.cards[player][idx].attack;
             score = 10;
             if (value >= 0xffff)
                 value = 0xffff;
-            if (!((data_ov002_022cf16c.players[player & 1].slots[idx].flags >> 6) & 1)) {
+            if (!((gOv002_Duel.players[player & 1].slots[idx].flags >> 6) & 1)) {
                 switch (Ov002_GetSlotCardId(player, idx)) {
                 case 0x1505:
                 case 0x1644:
@@ -132,9 +132,9 @@ int func_ov002_02284b3c(int player, int flag) {
                 case 0x18f3:
                 case 0x1963:
                 case 0x19c2: {
-                    for (k = 0, p = data_ov002_022cf16c.players[(1 - player) & 1].slots; k < 5;
+                    for (k = 0, p = gOv002_Duel.players[(1 - player) & 1].slots; k < 5;
                          p++, k++) {
-                        if (p->card.id && func_ov002_02283908(player, idx, k)) {
+                        if (p->card.id && Ov002_AiPredictRemovalByEffect(player, idx, k)) {
                             score--;
                             break;
                         }
@@ -177,11 +177,11 @@ int func_ov002_02284b3c(int player, int flag) {
         int a = 0, b = 0, c = 0;
         {
             for (i = 0; i < 5; i++) {
-                if (data_ov002_022cf16c.players[(1 - player) & 1].slots[i].card.id) {
-                    if (data_ov002_022cf16c.players[(1 - player) & 1].slots[i].value)
+                if (gOv002_Duel.players[(1 - player) & 1].slots[i].card.id) {
+                    if (gOv002_Duel.players[(1 - player) & 1].slots[i].value)
                         a++;
-                    else if (!func_ov002_022814f0(
-                                 data_ov002_022cf16c.players[(1 - player) & 1].slots[i].card.id))
+                    else if (!Ov002_AiIsRiskyBattleTarget(
+                                 gOv002_Duel.players[(1 - player) & 1].slots[i].card.id))
                         b++;
                     else
                         c++;
@@ -194,23 +194,23 @@ int func_ov002_02284b3c(int player, int flag) {
     {
         AttackChoice tmp;
         for (i = 0; i < count; i++) {
-            if (func_ov002_022848e0(player, slots[i], 1, &tmp, 0)) {
-                if (!data_ov002_022cd71c.result ||
-                    tmp.opponent_damage > data_ov002_022cd71c.opponent_damage) {
-                    data_ov002_022cd71c = tmp;
+            if (Ov002_AiEvaluateAttackTargets(player, slots[i], 1, &tmp, 0)) {
+                if (!gOv002_AiState_AttackPrediction.result ||
+                    tmp.opponent_damage > gOv002_AiState_AttackPrediction.opponent_damage) {
+                    gOv002_AiState_AttackPrediction = tmp;
                     if (!special)
                         return 1;
                 }
             }
         }
     }
-    if (special && data_ov002_022cd71c.result)
+    if (special && gOv002_AiState_AttackPrediction.result)
         return 1;
     if (flag > 0) {
         for (i = count - 1; i >= 0; i--) {
             AttackChoice fallback;
-            if (func_ov002_022848e0(player, slots[i], 1, &fallback, 1)) {
-                data_ov002_022cd71c = fallback;
+            if (Ov002_AiEvaluateAttackTargets(player, slots[i], 1, &fallback, 1)) {
+                gOv002_AiState_AttackPrediction = fallback;
                 return 1;
             }
         }

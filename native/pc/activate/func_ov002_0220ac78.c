@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0220ac78.c"
+#include "../../../src/overlay002/Ov002_CanActivateSummonWithDeckAndSpellCost.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220ac78(void *card, void *context)
+int check_Ov002_CanActivateSummonWithDeckAndSpellCost(void *card, void *context)
 {
-    return func_ov002_0220ac78(card, context != 0);
+    return Ov002_CanActivateSummonWithDeckAndSpellCost(card, context);
 }

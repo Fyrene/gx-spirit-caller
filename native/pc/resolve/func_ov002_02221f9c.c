@@ -1,4 +1,4 @@
-/* func_ov002_02221f9c: tag6 bitfield + helper-tail (return 0 variant). */
+/* Ov002_ResolveApplyBattleEffectOnEvent13: tag6 bitfield + helper-tail (return 0 variant). */
 struct FuncOv00202221f9cSelf {
     unsigned short f0;
     struct {
@@ -8,13 +8,13 @@ struct FuncOv00202221f9cSelf {
     } f2;
 };
 
-extern int func_ov002_0221b5ac(struct FuncOv00202221f9cSelf *self);
+extern int Ov002_ResolveApplySelfBattleEffect(struct FuncOv00202221f9cSelf *self);
 
-int func_ov002_02221f9c(struct FuncOv00202221f9cSelf *self) {
+int Ov002_ResolveApplyBattleEffectOnEvent13(struct FuncOv00202221f9cSelf *self) {
     if (self->f2.tag6 != 0xd) return 0;
-    return func_ov002_0221b5ac(self);
+    return Ov002_ResolveApplySelfBattleEffect(self);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02221f9c)
+GX_TRIGGER(Ov002_ResolveApplyBattleEffectOnEvent13)

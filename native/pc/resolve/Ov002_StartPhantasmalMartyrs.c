@@ -13,29 +13,29 @@ struct F021fae7c_State {
     int step;
 };
 
-extern struct F021fae7c_State data_ov002_022ce288;
+extern struct F021fae7c_State gOv002_Chain;
 #include "request/request.h"
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 
 int Ov002_StartPhantasmalMartyrs(struct F021fae7c_Self *self) {
     unsigned int idx;
     if (self->f2.kind == 0x23) {
         return 1;
     }
-    switch (data_ov002_022ce288.step) {
+    switch (gOv002_Chain.step) {
     case 0:
-        func_ov002_021e2b3c();
-        data_ov002_022ce288.step++;
+        Ov002_BeginEventGroup();
+        gOv002_Chain.step++;
         return 0;
     case 1:
         idx = self->f2.bit0;
-        if (data_ov002_022cf16c.players[idx & 1].handCount != 0) {
-            Ov002_SendHandCardToGrave(idx, data_ov002_022cf16c.players[idx & 1].hand, 0);
+        if (gOv002_Duel.players[idx & 1].handCount != 0) {
+            Ov002_SendHandCardToGrave(idx, gOv002_Duel.players[idx & 1].hand, 0);
             return 0;
         }
-        func_ov002_021e2c5c();
-        data_ov002_022ce288.step++;
+        Ov002_EndEventGroup();
+        gOv002_Chain.step++;
         return 0;
     }
     return 1;

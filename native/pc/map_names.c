@@ -23,7 +23,7 @@ BG(TyuouArukiAtari, "Tyuou_ArukiAtari");
 BG(NisiArukiAtari2, "Nisi_ArukiAtari_2");
 BG(MinamiArukiAtari, "Minami_ArukiAtari");
 BG(HigasiArukiAtari, "Higasi_ArukiAtari");
-char data_ov011_021d3f20[] = "map/Kita_ArukiAtari.LZ5bg";
+char gOv011_PathKitaArukiAtari[] = "map/Kita_ArukiAtari.LZ5bg";
 
 BG(TAcademy, "T_Academy");
 BG(TMichi, "T_Michi");

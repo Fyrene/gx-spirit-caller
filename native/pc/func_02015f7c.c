@@ -1,18 +1,18 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
 extern int SysWork_IsMondayToThursday(void);
-extern void func_0201a430(unsigned int value);
+extern void SysWork_SetSecondShipEnabled(unsigned int value);
 extern void SysWork_OpenPlace(int id);
 extern void Academy_ClosePlace(int unused0);
-extern void func_0201ab5c(unsigned int value);
+extern void SysWork_SetBackgroundVariant(unsigned int value);
 extern char *MapPlace_GetBits(void);
 extern void SysWork_MarkStoryDay(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
 struct Bits { unsigned int b0:1; unsigned int b1:1; };
-void func_02015f7c(int *o) {
-    char *sw = GetSystemWork();
+void Story_HandleChapter23(int *o) {
+    char *sw = (char *)GetSystemWork();
     int *flags;
     int x;
     if (((struct Bits *)(sw + 0x8d8))->b0 == 0) return;
@@ -80,8 +80,8 @@ void func_02015f7c(int *o) {
     case 6:
         o[2] = 0x00170600;
         SysWork_MarkStoryDay();
-        func_0201ab5c(1);
-        func_0201a430(1);
+        SysWork_SetBackgroundVariant(1);
+        SysWork_SetSecondShipEnabled(1);
         break;
     }
 }

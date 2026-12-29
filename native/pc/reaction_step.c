@@ -5,9 +5,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern int func_ov002_02245dd4(int player, int filter);
+extern int Ov002_HasEventReply(int player, int filter);
 extern int Card_IsMonster(int id);
-extern void func_ov002_021b1570(int code, int index, void *data, int size);
+extern void Ov002_SendLinkMessage(int code, int index, void *data, int size);
 
 static _Noreturn void missing(const char *operation)
 {
@@ -42,11 +42,11 @@ int pc_reaction_step(PcReactions *q, int local, int battle, int panel,
                      const int controllers[2], unsigned char *link_flags,
                      const PcReactionActions *actions)
 {
-    Ov002Duel *duel = &data_ov002_022cf16c;
+    Ov002Duel *duel = &gOv002_Duel;
     int player = q->player;
     switch (q->step) {
     case 0:
-        if (func_ov002_021b04c8()) {
+        if (Ov002_DecideDuelWinner()) {
             q->running = 0;
             return 1;
         }
@@ -54,13 +54,13 @@ int pc_reaction_step(PcReactions *q, int local, int battle, int panel,
         ++q->step;
         /* fall through */
     case 1: case 5:
-        if (q->kind[0] >= 31 && q->kind[0] <= 33 && !func_ov002_02245dd4(player, 0)) {
+        if (q->kind[0] >= 31 && q->kind[0] <= 33 && !Ov002_HasEventReply(player, 0)) {
             q->step = 50;
             return 1;
         }
         if (controllers[player] == 1) {
             int choice = 0;
-            if (func_ov002_02245dd4(player, 1)) {
+            if (Ov002_HasEventReply(player, 1)) {
                 if (!actions->ai_choice) missing("0228c1d0");
                 choice = actions->ai_choice(player, NULL);
             }
@@ -69,10 +69,10 @@ int pc_reaction_step(PcReactions *q, int local, int battle, int panel,
             q->step = 20;
         } else {
             char text[REACTION_TEXT_SIZE];
-            int available = func_ov002_02245dd4(player, 0);
+            int available = Ov002_HasEventReply(player, 0);
             if (!pc_reaction_prompt(text, q, local, duel->turnPlayer, battle, available))
                 missing("oversized prompt");
-            int mode = available ? func_ov002_02245dd4(player, 1) + 1 : 0;
+            int mode = available ? Ov002_HasEventReply(player, 1) + 1 : 0;
             if (q->step == 5) mode = 3;
             if (pc_offer_message(panel, mode)) {
                 if (!actions->open_message) missing("021ae4a0 / 0229f9a4");
@@ -92,7 +92,7 @@ int pc_reaction_step(PcReactions *q, int local, int battle, int panel,
         }
         return 1;
     case 10:
-        func_ov002_022592b8(4);
+        Ov002_StartLocalSelection(4);
         ++q->step;
         return 1;
     case 11:
@@ -113,7 +113,7 @@ int pc_reaction_step(PcReactions *q, int local, int battle, int panel,
         if (duel->linked) {
             u16 words[1 + 3 * REACTION_LIMIT];
             unsigned count = pc_reaction_payload(q, words);
-            func_ov002_021b1570(12, -1, words, (int)(count * sizeof *words));
+            Ov002_SendLinkMessage(12, -1, words, (int)(count * sizeof *words));
         }
         q->result = 0;
         *link_flags &= ~(1u << 5);

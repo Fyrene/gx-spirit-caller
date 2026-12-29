@@ -4,24 +4,24 @@
 
 typedef struct { u16 id; u16 a:1; u16 b:13; u16 c:1; u16 d:1; } S021ff3bc;
 struct State { char pad[0x5a8]; int state, count, selected; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 extern char *Card_GetTypeName(int);
 extern char *Card_GetAttributeName(int);
 extern unsigned int Card_GetAttribute(int);
-extern void func_ov002_021ae400(int,int);
+extern void Ov002_ShowPrompt(int,int);
 extern int Ov002_AskYesNo(int);
 extern int Ov002_FindFreeMonsterZone(int);
 
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
-extern int func_ov002_021ff46c(S021ff3bc *, int);
-extern int func_ov002_022107b4(int,int,int);
-extern void func_ov002_022592ec(int);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
+extern int Ov002_CanActivateSummonFromHandList(S021ff3bc *, int);
+extern int Ov002_GetOwnListableHandAction(int,int,int);
+extern void Ov002_StartKind7LocalSelection(int);
 extern int Ov002_IsTargetPicked(void);
-extern void func_ov002_0227adb8(int,void *,int,int);
-int func_ov002_02210810(S021ff3bc *self, int arg1) {
+extern void Ov002_StartSpecialSummonAskPosition(int,void *,int,int);
+int Ov002_ResolveSpecialSummonFromHand(S021ff3bc *self, int arg1) {
  int player=self->a ^ self->c;
  int count=1;
  char buf[0x100];
@@ -29,20 +29,20 @@ int func_ov002_02210810(S021ff3bc *self, int arg1) {
  case 0x12ca: count=2; break;
  case 0x16fd: count=5; break;
  }
- switch(data_ov002_022ce288.state) {
+ switch(gOv002_Chain.state) {
  case 128: {
   int result;
-  data_ov002_022ce288.count=0;
-  result=func_ov002_021ff46c(self,arg1);
+  gOv002_Chain.count=0;
+  result=Ov002_CanActivateSummonFromHandList(self,arg1);
   if (!result) return 0;
-  func_ov002_021e2b3c();
+  Ov002_BeginEventGroup();
   return 127;
  }
  case 127:
-  if (!func_ov002_021ff46c(self,arg1)) return 100;
-  if (data_ov002_022cd744[self->a]==1) {
-   data_ov002_022cf16c.dialogResult=1;
-  } else if (data_ov002_022ce288.count==0) {
+  if (!Ov002_CanActivateSummonFromHandList(self,arg1)) return 100;
+  if (gOv002_PlayerTypes[self->a]==1) {
+   gOv002_Duel.dialogResult=1;
+  } else if (gOv002_Chain.count==0) {
    int type=0;
    int attr=0;
    switch(self->id) {
@@ -62,29 +62,29 @@ int func_ov002_02210810(S021ff3bc *self, int arg1) {
     if (type) pc_expand_text(buf, DialogText_Get(0x24), "%s", Card_GetTypeName(type));
     if (attr) pc_expand_text(buf, DialogText_Get(0x24), "%s", Card_GetAttributeName(attr));
     pc_request_text(self->a, buf);
-   } else func_ov002_021ae400(player,0x11e);
-   data_ov002_022cf16c.dialogResult=1;
+   } else Ov002_ShowPrompt(player,0x11e);
+   gOv002_Duel.dialogResult=1;
   } else Ov002_AskYesNo(0x23);
   return 126;
  case 126:
-  if (!data_ov002_022cf16c.dialogResult) return 100;
-  if (data_ov002_022cd744[player]==1) Ov002_AiPickTarget(player,self->id,func_ov002_022107b4);
-  else func_ov002_022592ec(pc_request_reference(func_ov002_022107b4));
+  if (!gOv002_Duel.dialogResult) return 100;
+  if (gOv002_PlayerTypes[player]==1) Ov002_AiPickTarget(player,self->id,Ov002_GetOwnListableHandAction);
+  else Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_GetOwnListableHandAction));
   return 125;
  case 125:
   if (Ov002_IsTargetPicked()) {
-   int slot=data_ov002_022cf16c.selectedIndex;
+   int slot=gOv002_Duel.selectedIndex;
    int special=0;
    Ov002CardWord *cards;
    if (self->id==0x165b) special=1;
-   data_ov002_022ce288.selected=Ov002_FindFreeMonsterZone(player);
-   cards=data_ov002_022cf16c.players[player & 1].hand;
-   func_ov002_0227adb8(player,&cards[slot],1,(u16)special|((unsigned)self->id<<16));
-   if (++data_ov002_022ce288.count>=count) return 100;
+   gOv002_Chain.selected=Ov002_FindFreeMonsterZone(player);
+   cards=gOv002_Duel.players[player & 1].hand;
+   Ov002_StartSpecialSummonAskPosition(player,&cards[slot],1,(u16)special|((unsigned)self->id<<16));
+   if (++gOv002_Chain.count>=count) return 100;
   }
   return 127;
  case 100:
-  func_ov002_021e2c5c();
+  Ov002_EndEventGroup();
   return 0;
  }
  return 0;
@@ -92,4 +92,4 @@ int func_ov002_02210810(S021ff3bc *self, int arg1) {
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02210810)
+GX_CONTEXT_FLAG(Ov002_ResolveSpecialSummonFromHand)

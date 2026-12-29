@@ -1,6 +1,6 @@
 #include "game/ov011_core.h"
-MapScene data_ov011_021d4000;
-MapRandom data_02102c64;
+MapScene gOv011_MapScene;
+MapRandom gRandom;
 ListedBlock *gOv000_BlockList;
 
 int pc_create_map_finder(MapWork *map) {

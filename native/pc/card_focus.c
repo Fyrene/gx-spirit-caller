@@ -6,33 +6,33 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-PcCardFocus data_ov002_022d1b64;
-extern BoardMessage data_ov002_022d1b7c;
-extern unsigned char data_ov002_022d11bc[];
-extern char data_ov002_022ccbc8[];
-extern int func_ov002_022b84c0(void *,int *,int *);
-extern int func_ov002_022a1784(void *);
+PcCardFocus gOv002_CardTextView;
+extern BoardMessage gOv002_DuelEffects;
+extern unsigned char gOv002_Dialog[];
+extern char gOv002_CardTextPicturePathFormat[];
+extern int Ov002_GetCardPictureOffsets(void *,int *,int *);
+extern int Ov002_IsDialogVisible(void *);
 
-void func_ov002_022b52c4(PcCardFocus *focus)
+void Ov002_InitCardTextView(PcCardFocus *focus)
 {
     CardText_Init(2,3);
     focus->script=NULL;
 }
 
-void func_ov002_022b52e4(PcCardFocus *focus,int card)
+void Ov002_ShowCardTextForId(PcCardFocus *focus,int card)
 {
     PcCardText *state=CardText_GetState();
     if (!state->active) return;
     if (card>=0) {
-        func_ov002_022b84c0(&data_ov002_022d1b7c,&focus->texture,&focus->palette);
+        Ov002_GetCardPictureOffsets(&gOv002_DuelEffects,&focus->texture,&focus->palette);
         if (card!=state->id) {
             Request request={0};
-            int length=snprintf((char *)request.name,sizeof request.name,data_ov002_022ccbc8,card);
+            int length=snprintf((char *)request.name,sizeof request.name,gOv002_CardTextPicturePathFormat,card);
             if (length<0 || (size_t)length>=sizeof request.name) abort();
-            if (func_ov002_022a1784(data_ov002_022d11bc)) {
+            if (Ov002_IsDialogVisible(gOv002_Dialog)) {
                 request.a=focus->texture;
                 request.b=focus->palette;
-                func_02022b74(&request);
+                LoadQueue_AddOrReplace(&request);
             }
         }
     }

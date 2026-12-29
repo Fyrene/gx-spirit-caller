@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02212bc4.c"
+#include "../../../src/overlay002/Ov002_ResolveChangeSidesOrLifePoints.c"
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_02212bc4)
+GX_RECORDS(Ov002_ResolveChangeSidesOrLifePoints, 0)

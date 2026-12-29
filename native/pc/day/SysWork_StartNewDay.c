@@ -3,16 +3,16 @@ extern void Mail_ClearDayMarks(void);
 extern void SysWork_AddDays(unsigned);
 extern int SysWork_GetWeekdayAfter(int);
 extern int SysWork_GetWeekday(void);
-extern void func_0201a388(void);
-extern int func_0201a3b8(int);
-extern int func_0201a3ec(void);
-extern int func_0201a454(int);
-extern int func_0201a498(void);
+extern void SysWork_ResetShipPoints(void);
+extern int SysWork_IsFirstShipDue(int);
+extern int SysWork_CheckFirstShip(void);
+extern int SysWork_IsSecondShipDue(int);
+extern int SysWork_CheckSecondShip(void);
 extern char *MapPlace_GetBits(void);
 
 void SysWork_StartNewDay(void) {
     int i;
-    char *sw = GetSystemWork();
+    char *sw = (char *)GetSystemWork();
     for (i = 0; i < 2 - (gSave.shopFlags & 3); i++) {
         PackShop_SellSome();
     }
@@ -24,21 +24,21 @@ void SysWork_StartNewDay(void) {
     case 1: PackShop_PlanDelivery(); break;
     case 2: PackShop_TakeDelivery(); break;
     case 5:
-        if (func_0201a454(SysWork_GetWeekdayAfter(1))) {
+        if (SysWork_IsSecondShipDue(SysWork_GetWeekdayAfter(1))) {
             *(unsigned int *)MapPlace_GetBits() |= 0x4000;
         }
         break;
     case 6:
-        if (func_0201a498()) {
+        if (SysWork_CheckSecondShip()) {
             *(unsigned int *)MapPlace_GetBits() &= ~0x4000;
         }
-        if (func_0201a3b8(SysWork_GetWeekdayAfter(1))) {
+        if (SysWork_IsFirstShipDue(SysWork_GetWeekdayAfter(1))) {
             *(unsigned int *)MapPlace_GetBits() |= 0x2000;
         }
         break;
     case 0:
-        if (func_0201a3ec()) {
-            func_0201a388();
+        if (SysWork_CheckFirstShip()) {
+            SysWork_ResetShipPoints();
             *(unsigned int *)MapPlace_GetBits() &= ~0x2000;
         }
         break;

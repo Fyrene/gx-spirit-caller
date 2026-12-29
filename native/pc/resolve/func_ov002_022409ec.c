@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_022409ec.c"
+#include "../../../src/overlay002/Ov002_ChooseSummonEventSlot.c"
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_022409ec)
+GX_TRIGGER(Ov002_ChooseSummonEventSlot)

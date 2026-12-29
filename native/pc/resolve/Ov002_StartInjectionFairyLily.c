@@ -6,11 +6,11 @@ typedef struct {
 } S021f639c;
 
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
-extern int func_ov002_021f49d0(S021f639c *);
+extern int Ov002_StartPayLifePoints(S021f639c *);
 
 int Ov002_StartInjectionFairyLily(S021f639c *p) {
     Ov002_QueueAddSlotEffect(p->bit0, p->field1_5, p->w0, 4, 0);
-    return func_ov002_021f49d0(p);
+    return Ov002_StartPayLifePoints(p);
 }
 
 #include "adapter.h"

@@ -5,5 +5,5 @@ static int compare_keyword(const unsigned char *a, const unsigned char *b, size_
     return strncmp((const char *)a, (const char *)b, length);
 }
 #define strncmp compare_keyword
-#include "../../src/overlay002/func_ov002_021aec04.c"
+#include "../../src/overlay002/Ov002_ParsePuzzleLine.c"
 #undef strncmp

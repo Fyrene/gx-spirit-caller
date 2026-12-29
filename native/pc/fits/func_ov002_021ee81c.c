@@ -15,28 +15,28 @@ struct List { char pad[0x5d4]; unsigned int count; char pad2[4]; unsigned char t
 struct Item { unsigned int :9; unsigned int player:1; unsigned int index:4; unsigned int :2; unsigned int flag:1; unsigned int :15; };
 
 
-extern struct List data_ov002_022ce288;
-extern struct Item data_ov002_022ce884[];
-extern int func_ov002_021c1e44(Card021c1e44 *a0, int a1, int a2);
+extern struct List gOv002_Chain;
+extern struct Item gOv002_Chain_EventDetails[];
+extern int Ov002_IsSlotUnaffectedByEffect(Card021c1e44 *a0, int a1, int a2);
 extern int Ov002_GetSlotAttack(int a, int b);
 extern int Ov002_SlotHasEffectValue(int arg0, int arg1, int arg2, int arg3);
-int func_ov002_021ee81c(Card021c1e44 *self, int player, int idx) {
+int Ov002_FitsSlotOpposingSummonEvent(Card021c1e44 *self, int player, int idx) {
     unsigned int i;
-    if (data_ov002_022cf16c.players[player & 1].slots[idx].card.id == 0) return 0;
-    if (data_ov002_022cf16c.players[player & 1].slots[idx].active == 0) return 0;
-    if (func_ov002_021c1e44(self, player, idx) != 0) return 0;
+    if (gOv002_Duel.players[player & 1].slots[idx].card.id == 0) return 0;
+    if (gOv002_Duel.players[player & 1].slots[idx].active == 0) return 0;
+    if (Ov002_IsSlotUnaffectedByEffect(self, player, idx) != 0) return 0;
     if (self->f0 == 0x1518) {
         if (Ov002_GetSlotAttack(player, idx) < 0x5dc) return 0;
     }
     if (self->f8 == 0) {
 
 
-        unsigned int count = data_ov002_022ce288.count;
+        unsigned int count = gOv002_Chain.count;
         for (i = 0; i < count; i++) {
-            unsigned int type = data_ov002_022ce288.types[i];
+            unsigned int type = gOv002_Chain.types[i];
             switch (type) {
             case 6: case 7: case 8: {
-                struct Item *item = &data_ov002_022ce884[i];
+                struct Item *item = &gOv002_Chain_EventDetails[i];
                 if (player == item->player && idx == item->index) {
                     return self->flag0 != (item->flag ^ item->player);
                 }
@@ -53,5 +53,5 @@ int func_ov002_021ee81c(Card021c1e44 *self, int player, int idx) {
 
 int fit_func_ov002_021ee81c(void *card, int side, int slot)
 {
-    return func_ov002_021ee81c(card, side, slot);
+    return Ov002_FitsSlotOpposingSummonEvent(card, side, slot);
 }

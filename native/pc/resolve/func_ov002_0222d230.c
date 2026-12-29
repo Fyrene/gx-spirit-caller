@@ -6,14 +6,14 @@ struct Self0222d230 {
     unsigned short _pad : 15;
 };
 
-extern char data_ov002_022ce288[];
+extern char gOv002_Chain[];
 
-extern void func_ov002_0226af78(int a, int b);
+extern void Ov002_RequestRandomHandChoice(int a, int b);
 extern void Ov002_QueueMoveCopyHandToDeck(int a, int b, int c);
 extern void Ov002_QueueDeckShuffle(int a);
 
-int func_ov002_0222d230(struct Self0222d230 *self) {
-    int v = *(int *)(data_ov002_022ce288 + 0x5a8);
+int Ov002_ResolveShuffleRandomHandCardIntoDeck(struct Self0222d230 *self) {
+    int v = *(int *)(gOv002_Chain + 0x5a8);
 
     if (v == 0x7f) {
         goto handle_7f;
@@ -21,10 +21,10 @@ int func_ov002_0222d230(struct Self0222d230 *self) {
     if (v == 0x80) {
         int q = 1 - self->b0;
         int p = q & 1;
-        if (data_ov002_022cf16c.players[p].handCount == 0) {
+        if (gOv002_Duel.players[p].handCount == 0) {
             return 0;
         }
-        func_ov002_0226af78(q, 0);
+        Ov002_RequestRandomHandChoice(q, 0);
         return 0x7f;
     }
     goto out;
@@ -32,8 +32,8 @@ handle_7f:
     {
         int q = 1 - self->b0;
         int p = q & 1;
-        unsigned short idx = data_ov002_022cf16c.replyValues[0];
-        int bit = data_ov002_022cf16c.players[p].hand[idx].player;
+        unsigned short idx = gOv002_Duel.replyValues[0];
+        int bit = gOv002_Duel.players[p].hand[idx].player;
         Ov002_QueueMoveCopyHandToDeck(q, idx, 1);
         Ov002_QueueDeckShuffle(bit);
         return 0;
@@ -44,4 +44,4 @@ out:
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222d230)
+GX_TRIGGER(Ov002_ResolveShuffleRandomHandCardIntoDeck)

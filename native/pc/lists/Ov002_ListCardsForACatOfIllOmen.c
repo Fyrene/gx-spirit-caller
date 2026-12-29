@@ -8,10 +8,10 @@ void Ov002_ListCardsForACatOfIllOmen(int player, int unused1, int unused2)
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
-    if (data_ov002_022cf16c.players[player & 1].deckCount <= i) return;
+    if (gOv002_Duel.players[player & 1].deckCount <= i) return;
     do {
-        if (Card_GetType(data_ov002_022cf16c.players[player & 1].deck[i].id) == 0x17)
+        if (Card_GetType(gOv002_Duel.players[player & 1].deck[i].id) == 0x17)
             Ov002_AddToCardList(player, 13, i);
         i++;
-    } while (i < data_ov002_022cf16c.players[player & 1].deckCount);
+    } while (i < gOv002_Duel.players[player & 1].deckCount);
 }

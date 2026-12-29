@@ -6,8 +6,8 @@ static ScrollBG scrolling[2][4];
 void host_release_scrolling(void) { memset(scrolling,0,sizeof scrolling); }
 static u16 half(const u8 *p) { u16 v; memcpy(&v,p,2); return v; }
 static u32 word(const u8 *p) { u32 v; memcpy(&v,p,4); return v; }
-int func_0201d47c(BackgroundLoad *load) {
-    *load=(BackgroundLoad){.width=32,.height=32}; return 0;
+int func_0201d47c(GraphicsLoadRequest *load) {
+    *load=(GraphicsLoadRequest){.width=32,.height=32}; return 0;
 }
 
 static int texel(const u8 *tile,int x,int y,int bpp) {
@@ -15,7 +15,7 @@ static int texel(const u8 *tile,int x,int y,int bpp) {
     return bpp==8?tile[pos]:(tile[pos/2]>>((x&1)*4))&15;
 }
 
-static int scroll_upload(BackgroundLoad *load) {
+static int scroll_upload(GraphicsLoadRequest *load) {
     if (load->layer>=9 || load->layer==4) return 0;
     const u8 *p=load->file;
     size_t size=host_size(p);

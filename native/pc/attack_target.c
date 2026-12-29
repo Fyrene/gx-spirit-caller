@@ -1,16 +1,16 @@
 #include "duel.h"
 extern unsigned int Card_GetType(int), Card_GetAttribute(int);
-extern int Card_IsToon(int), Card_IsArchfiend(int), Card_IsAmazoness(int), func_0202f1d8(int), Card_IsHarpie(int), func_0202f59c(int);
+extern int Card_IsToon(int), Card_IsArchfiend(int), Card_IsAmazoness(int), Card_IsThreePartMonsterGroup(int), Card_IsHarpie(int), Card_IsInSet1AD6_1AD7_1AD8(int);
 extern int Ov002_GetSlotCardId(int,int), Ov002_GetSpellImmunityMask(int,int), Ov002_GetTrapImmunityMask(int,int);
-extern int Ov002_SlotHasEffect(int,int,int), Ov002_GetSlotEffectValue(int,int,int), Ov002_SlotHasEffectValue(int,int,int,int), func_ov002_021b34f4(int,int,int,int);
-extern int func_ov002_021b314c(int,int,int), func_ov002_021b30ac(int,int,int);
-extern int func_ov002_021b359c(int,int), func_ov002_021b31b8(int,int,int,int), Ov002_IsNormalMonsterInSlot(int,int);
+extern int Ov002_SlotHasEffect(int,int,int), Ov002_GetSlotEffectValue(int,int,int), Ov002_SlotHasEffectValue(int,int,int,int), Ov002_GetSlotLinkKind(int,int,int,int);
+extern int Ov002_CountEffectiveSlotLinksById(int,int,int), Ov002_CountEnabledSlotLinksById(int,int,int);
+extern int Ov002_CountFaceUpMonstersLinkedToId(int,int), Ov002_CountEffectiveLinksFromPlayer(int,int,int,int), Ov002_IsNormalMonsterInSlot(int,int);
 extern int Ov002_GetSlotType(int player, int slot);
 extern int Ov002_CountFaceUpMonstersOfType(int player, int attr);
 extern int Ov002_GetSlotLevel(int player, int slot);
 extern int Ov002_CountFaceUpCardsOf(int player, int id);
 extern int Ov002_CountFaceUpMonstersOfTypeExcept(int,int,int), Ov002_CountFaceUpMonstersOfAttributeExcept(int,int,int), Ov002_CountActiveCardsOf(int,int,int);
-extern int func_ov002_021b3240(int,int,int,int), Ov002_GetSlotAttack(int,int), Ov002_HasFaceUpToon(int), Ov002_CountMonsters(int), Ov002_IsFieldSpell(int);
+extern int Ov002_CountEnabledLinksFromPlayer(int,int,int,int), Ov002_GetSlotAttack(int,int), Ov002_HasFaceUpToon(int), Ov002_CountMonsters(int), Ov002_IsFieldSpell(int);
 extern int Ov002_CountMonstersByFaceAndPosition(int,u16,u16);
 #define ACTIVE(f,h) ((h) & ~(((f)>>6)&1) & ~((((f)>>1)|((f)>>2))&1))
 int Ov002_CanAttackMonster(int a,int b,int c,int d,int mode) {
@@ -27,15 +27,15 @@ int Ov002_CanAttackMonster(int a,int b,int c,int d,int mode) {
   if(!Ov002_GetSlotEffectValue(1-a,11,0x15ff)) return 0;
   if(Ov002_SlotHasEffectValue(c,d,0x15ff,0)) return 0;
  }
- const Ov002Slot *attacker = &data_ov002_022cf16c.players[a&1].slots[b];
- const Ov002Slot *opposing = data_ov002_022cf16c.players[c&1].slots;
+ const Ov002Slot *attacker = &gOv002_Duel.players[a&1].slots[b];
+ const Ov002Slot *opposing = gOv002_Duel.players[c&1].slots;
  const Ov002Slot *target = &opposing[d];
  if(ACTIVE(attacker->flags,attacker->active)) {
   switch(id1) {
   case 0x14fe: return 0;
   case 0x1505: case 0x1644: case 0x1958:
    if(!Ov002_GetSlotEffectValue(a,b,0x1505)) return 0;
-   if(func_ov002_021b34f4(c,d,a,b)) return 0;
+   if(Ov002_GetSlotLinkKind(c,d,a,b)) return 0;
    break;
   case 0x1a4e:
    if(!Ov002_GetSlotEffectValue(a,b,0x1505)) return 0;
@@ -43,16 +43,16 @@ int Ov002_CanAttackMonster(int a,int b,int c,int d,int mode) {
   case 0x1a79:
    if(attacker->counter) {
     if(!Ov002_GetSlotEffectValue(a,b,0x1505)) return 0;
-    if(func_ov002_021b34f4(c,d,a,b)) return 0;
+    if(Ov002_GetSlotLinkKind(c,d,a,b)) return 0;
    }
    break;
   }
  }
- if(func_ov002_021b314c(a,b,0x1561)) return 0;
- if(func_ov002_021b314c(a,b,0x1852)) return 0;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x1561)) return 0;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x1852)) return 0;
  if(Ov002_SlotHasEffect(a,11,0x1669)) return Ov002_SlotHasEffect(c,d,0x1669);
  bit1=m1&2;
- if(bit1<=0 && func_ov002_021b359c(c,0x1318)>0) return func_ov002_021b30ac(c,d,0x1318);
+ if(bit1<=0 && Ov002_CountFaceUpMonstersLinkedToId(c,0x1318)>0) return Ov002_CountEnabledSlotLinksById(c,d,0x1318);
  bit2=m2&2;
  if(bit2<=0) {
   count=0;
@@ -67,7 +67,7 @@ int Ov002_CanAttackMonster(int a,int b,int c,int d,int mode) {
  }
  {
   for(j=0;j<=4;j++) {
-   if(j!=d && opposing[j].card.id && func_ov002_021b31b8(c,j,0x15ea,c)) return 0;
+   if(j!=d && opposing[j].card.id && Ov002_CountEffectiveLinksFromPlayer(c,j,0x15ea,c)) return 0;
   }
  }
  if(ACTIVE(target->flags,target->active)) {
@@ -93,9 +93,9 @@ int Ov002_CanAttackMonster(int a,int b,int c,int d,int mode) {
   if(Ov002_GetSlotType(c,d)==10 && Ov002_CountActiveCardsOf(c,0x1703,-1)) return 0;
   if(Card_IsAmazoness(id2) && id2!=0x160f && Ov002_CountActiveCardsOf(c,0x160f,-1)) return 0;
   if(Card_IsArchfiend(id2) && id2!=0x168c && Ov002_CountActiveCardsOf(c,0x168c,-1)) return 0;
-  if(func_0202f1d8(id2) && id2!=0x18a0 && Ov002_CountActiveCardsOf(c,0x18a0,-1)) return 0;
-  if(func_ov002_021b3240(c,d,0x1980,1-a) && bit2<=0 && Ov002_GetSlotAttack(a,b)>=0x76c) return 0;
-  if(func_0202f59c(id2) && Ov002_CountActiveCardsOf(c,0x1aeb,-1)) return 0;
+  if(Card_IsThreePartMonsterGroup(id2) && id2!=0x18a0 && Ov002_CountActiveCardsOf(c,0x18a0,-1)) return 0;
+  if(Ov002_CountEnabledLinksFromPlayer(c,d,0x1980,1-a) && bit2<=0 && Ov002_GetSlotAttack(a,b)>=0x76c) return 0;
+  if(Card_IsInSet1AD6_1AD7_1AD8(id2) && Ov002_CountActiveCardsOf(c,0x1aeb,-1)) return 0;
  }
  if(mode) {
   if(ACTIVE(attacker->flags,attacker->active)) {

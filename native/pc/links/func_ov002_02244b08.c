@@ -1,4 +1,4 @@
-/* func_ov002_02244b08: gate on arg1 != self->b0, then 5<=arg2<10, then
+/* Ov002_FitsUnusedOpponentSpellZone: gate on arg1 != self->b0, then 5<=arg2<10, then
  * Ov002_IsZoneEmptyAndUsable(arg1,arg2) nonzero. If self's high byte at +6 has a
  * count>0, scan self's u16 array at +8 for a byte-packed (arg1,arg2) match;
  * a hit returns 0, otherwise (or count<=0) returns 1. */
@@ -12,7 +12,7 @@ typedef struct {
 
 extern int Ov002_IsZoneEmptyAndUsable(int a, int b);
 
-int func_ov002_02244b08(void *card, int arg1, int arg2) {
+int Ov002_FitsUnusedOpponentSpellZone(void *card, int arg1, int arg2) {
     SelfB08 *self = card;
     int i, count;
     unsigned short packed;

@@ -12,13 +12,13 @@ typedef struct {
 } S;
 
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
-int func_ov002_02220038(S *p) {
+int Ov002_ResolveApplySelfSlotEffect(S *p) {
     u16 side = p->side;
     u16 idx = p->idx;
     u16 val = p->val;
 
-    if (data_ov002_022cf16c.players[side & 1].slots[idx].card.index * 2 + data_ov002_022cf16c.players[side & 1].slots[idx].card.player != val) return 0;
-    if (data_ov002_022cf16c.players[side & 1].slots[idx].active != 0) {
+    if (gOv002_Duel.players[side & 1].slots[idx].card.index * 2 + gOv002_Duel.players[side & 1].slots[idx].card.player != val) return 0;
+    if (gOv002_Duel.players[side & 1].slots[idx].active != 0) {
         int amount = 0;
         if (p->f0 == 0x1835) amount = p->fc * 1000;
         Ov002_QueueAddSlotEffect(side, idx, p->f0, 3, (u16)amount);
@@ -28,4 +28,4 @@ int func_ov002_02220038(S *p) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02220038)
+GX_TRIGGER(Ov002_ResolveApplySelfSlotEffect)

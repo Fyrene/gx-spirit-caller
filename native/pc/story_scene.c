@@ -9,19 +9,19 @@
 #include "save/game_save.h"
 extern void SysWork_ClearField0x810(void);
 
-extern int data_02102aa0;
-extern void func_0201a32c(int score);
+extern int gRandSeed;
+extern void SysWork_AddShipAndRarePoints(int score);
 extern int pc_credits_resources(void);
 extern void PlayerTitle_Unlock(int), SysWork_SetGameCleared(unsigned), Mail_SendSpecial(int);
 extern void Duelist_SetPosition(int, int, int), SysWork_SetArea(int);
 extern int Scene_LeaveMapOrRoom(void);
 extern int Scene_LeaveAcademy(void);
 extern int Duelist_ChooseDeck(int, int);
-_Static_assert(offsetof(Save, deckNameLanguage) + 292 == PC_MAP_ENTRY_SIZE - 56,
+_Static_assert(offsetof(Save, namedDeck.language) + 292 == PC_MAP_ENTRY_SIZE - 56,
                "EUR save through the active deck");
 _Static_assert(offsetof(MapRandom, increment) == 16, "two 64-bit RNG words");
 
-extern const int data_020b4a0c[8];
+extern const int gDeckChapterTierThresholds[8];
 /* EUR mode is an integer index. Only the callback resolved from it is
  * a host pointer. Stack records live in Save and contain no addresses. */
 typedef struct {
@@ -30,9 +30,9 @@ typedef struct {
 typedef struct {
     SceneRecord entries[8];
     unsigned count;
-} SceneStack;
+} PcSceneStack;
 enum { MODE = 0xb64, STACK = 0x9b8, EVENT = 0x81c };
-_Static_assert(sizeof(SceneStack) == 132 && STACK + sizeof(SceneStack) == 0xa3c,
+_Static_assert(sizeof(PcSceneStack) == 132 && STACK + sizeof(PcSceneStack) == 0xa3c,
                "EUR return stack");
 _Static_assert(offsetof(SharedState, step) == MODE + 8 &&
                offsetof(SharedState, result) == 0x3c, "EUR scene result and mode");
@@ -55,7 +55,7 @@ int pc_read_map_entry(const unsigned char *p, size_t length) {
     const unsigned char *save = p + 56;
     if (!(save[4] & 7) || (save[4] & 7) > 5 || !(save[0x8dc] & 15) || (save[0x8dc] & 15) > AREAS ||
         (unsigned)read_int(save + STACK + 128) >= 8 ||
-        (unsigned)read_int(save + 0x928) >= (unsigned)data_020b4a0c[7] ||
+        (unsigned)read_int(save + 0x928) >= (unsigned)gDeckChapterTierThresholds[7] ||
         !memchr(save + 0xa3d, 0, sizeof gSave.name) || (unsigned)read_int(p + 28) > 95)
         return 0;
     gSharedState = (SharedState){0};
@@ -64,30 +64,30 @@ int pc_read_map_entry(const unsigned char *p, size_t length) {
     pc_restore_snapshot(image);
     SCRIPT_WORK()->scriptRef = 0;
     memcpy((char *)&gSharedState + offsetof(SharedState, extraFrames), p + 4, 28);
-    data_02102aa0 = read_int(p + 32);
-    data_02102c64 = (MapRandom){0};
-    memcpy(&data_02102c64, p + 36, 20);
+    gRandSeed = read_int(p + 32);
+    gRandom = (MapRandom){0};
+    memcpy(&gRandom, p + 36, 20);
     set_mode(4);
     Scene_SetFunction(Ov011_RunMapScene);
     return 1;
 }
 
 static void record_scene(int push) {
-    SceneStack stack;
+    PcSceneStack stack;
     memcpy(&stack, stack_bytes(), sizeof stack);
     if (stack.count >= 8) {
         fputs("Scene stack full\n", stderr);
         abort();
     }
     stack.entries[stack.count] = (SceneRecord){pc_scene_mode(), gSharedState.result,
-        gSharedState.choice, read_int(gSharedState.pad044)};
+        gSharedState.choice, read_int(&gSharedState.unk044)};
     stack.count += push;
     memcpy(stack_bytes(), &stack, sizeof stack);
 }
 void Scene_RecordCurrent(void) { record_scene(0); }
 void Scene_Push(void) { record_scene(1); }
 int Scene_Pop(void) {
-    SceneStack stack;
+    PcSceneStack stack;
     memcpy(&stack, stack_bytes(), sizeof stack);
     if (!stack.count)
         return -1;
@@ -96,7 +96,7 @@ int Scene_Pop(void) {
     SceneRecord prior = stack.entries[--stack.count];
     gSharedState.result = prior.result;
     gSharedState.choice = prior.choice;
-    memcpy(gSharedState.pad044, &prior.extra, sizeof prior.extra);
+    memcpy(&gSharedState.unk044, &prior.extra, sizeof prior.extra);
     memcpy(stack_bytes(), &stack, sizeof stack);
     return prior.mode;
 }
@@ -104,14 +104,14 @@ int Scene_Pop(void) {
 /* Scene_ResumeSaved reads the previous record's arguments and the next
  * record's mode. The normal main dispatcher increments the mode later. */
 int Scene_ResumeSaved(void) {
-    SceneStack stack;
+    PcSceneStack stack;
     memcpy(&stack, stack_bytes(), sizeof stack);
     if (!stack.count || stack.count >= 8)
         return 0;
     SceneRecord prior = stack.entries[stack.count - 1];
     gSharedState.result = prior.result;
     gSharedState.choice = prior.choice;
-    memcpy(gSharedState.pad044, &prior.extra, sizeof prior.extra);
+    memcpy(&gSharedState.unk044, &prior.extra, sizeof prior.extra);
     int mode = stack.entries[stack.count].mode;
     while (mode == 22 || mode == 54 || mode == 46 || mode == 56 || mode == 38) {
         mode = Scene_Pop();
@@ -152,7 +152,7 @@ int pc_is_campaign_scene(void) {
 /* The main dispatcher owns mode lookup. Refuse unmigrated callbacks. */
 static int dispatch_mode(void) {
     int mode = pc_scene_mode();
-    /* EUR data_020c3bc0[4] selects entry 14 of data_020c4204.
+    /* EUR gSceneModeTargets[4] selects entry 14 of gSceneTable.
      * Scene_Run's case 4 exits through pc_finish_map_exit. */
     SceneStep scene = campaign_scene(mode);
     if (scene) {
@@ -263,7 +263,7 @@ static int valid_campaign(void) {
     const unsigned char *save = (const unsigned char *)&gSave;
     return gSave.language && gSave.language <= 5 && (save[0x8dc] & 15) &&
            (save[0x8dc] & 15) <= AREAS && (unsigned)read_int(save + STACK + 128) < 8 &&
-           (unsigned)gSave.chapter < (unsigned)data_020b4a0c[7] &&
+           (unsigned)gSave.system.chapter < (unsigned)gDeckChapterTierThresholds[7] &&
            memchr(gSave.name, 0, sizeof gSave.name);
 }
 
@@ -304,9 +304,9 @@ int pc_continue_test(const char *file) {
     int prior = pc_scene_mode();
     if (prior != 3 && prior != 5)
         return 0;
-    data_02102c64 = (MapRandom){gSharedState.frame, 0x5d588b656c078965ULL, 0x269ec3};
+    gRandom = (MapRandom){gSharedState.frame, 0x5d588b656c078965ULL, 0x269ec3};
     gSharedState.result = gSharedState.choice = 0;
-    memset(gSharedState.pad044, 0, sizeof gSharedState.pad044);
+    memset(&gSharedState.unk044, 0, sizeof gSharedState.unk044);
     gSharedState.goalDuelist = 0;
     set_mode(prior + 1);
     return dispatch_mode() == 0;
@@ -327,13 +327,13 @@ int Scene_ReturnToPrevious(void) {
     }
 }
 void Scene_Reset(void) {
-    memset(stack_bytes() + offsetof(SceneStack, count), 0, sizeof(unsigned));
+    memset(stack_bytes() + offsetof(PcSceneStack, count), 0, sizeof(unsigned));
     set_mode(0);
     Scene_SetFunction(pc_request_first_scene);
 }
 
 /* Alternate story setup (EUR 020125ac), both players under CPU control. */
-void func_020125ac(int unused) {
+void Duel_SetUpFixedOpponent(int unused) {
     (void)unused;
     gSharedState.duelStep = 0;
     gSharedState.unkbbc[0] = 1;
@@ -356,20 +356,20 @@ int pc_read_map_exit(const unsigned char *bytes, size_t length) {
     if (length != 544 || memcmp(bytes, "GXS1", 4) || read_int(bytes + 20) != 4 ||
         read_int(bytes + 40) != 1 || read_int(bytes + 204) < 0 || read_int(bytes + 204) >= 8 ||
         !bytes[56] || bytes[56] > 95 || (bytes[66] & 31) ||
-        (unsigned)read_int(bytes + 68) >= (unsigned)data_020b4a0c[7] ||
+        (unsigned)read_int(bytes + 68) >= (unsigned)gDeckChapterTierThresholds[7] ||
         !memchr(bytes + 209, 0, sizeof gSave.name))
         return 0;
     gSharedState = (SharedState){0};
     gSave = (Save){0};
     memcpy((char *)&gSharedState + offsetof(SharedState, frame), bytes + 4, 16);
     set_mode(read_int(bytes + 20));
-    data_02102aa0 = read_int(bytes + 24);
+    gRandSeed = read_int(bytes + 24);
     memcpy(&gSave, bytes + 28, 8);
     memcpy(SysWork_GetStoryEvent(), bytes + 36, 32);
-    memcpy((char *)&gSave + offsetof(Save, chapter), bytes + 68, 8);
-    memcpy(stack_bytes(), bytes + 76, sizeof(SceneStack));
+    memcpy((char *)&gSave + offsetof(Save, system.chapter), bytes + 68, 8);
+    memcpy(stack_bytes(), bytes + 76, sizeof(PcSceneStack));
     memcpy((char *)&gSave + offsetof(Save, name) - 1, bytes + 208, 44);
-    memcpy((char *)&gSave + offsetof(Save, deckNameLanguage), bytes + 252, 292);
+    memcpy((char *)&gSave + offsetof(Save, namedDeck.language), bytes + 252, 292);
     return 1;
 }
 
@@ -406,7 +406,7 @@ int pc_finish_map_exit(void) {
         return pc_advance_boot();
     } else if (mode == 44) {
         /* Scene_Run case 44 updates both counters before restoring the caller. */
-        func_0201a32c(gSharedState.result);
+        SysWork_AddShipAndRarePoints(gSharedState.result);
         set_mode(Scene_Pop() - 1);
     } else if (mode == 26 || mode == 30 || mode == 48 || mode == 50) {
         set_mode(Scene_Pop() - 1);
@@ -421,9 +421,9 @@ int pc_finish_map_exit(void) {
 
 extern void Scene_LeaveTitle(void);
 /* Scene_Reset starts Scene_Run with no active handler. Its first call
- * resolves data_020c3bc0[0], a direct function rather than an overlay. */
+ * resolves gSceneModeTargets[0], a direct function rather than an overlay. */
 int pc_request_first_scene(void) {
-    Scene_SetFunction(func_02000c44);
+    Scene_SetFunction(Scene_ReturnOne);
     return 0;
 }
 
@@ -459,9 +459,9 @@ int pc_finish_title(void) {
     int prior = pc_scene_mode();
     if (prior != 3 && prior != 5)
         return 0;
-    data_02102c64 = (MapRandom){gSharedState.frame, 0x5d588b656c078965ULL, 0x269ec3};
+    gRandom = (MapRandom){gSharedState.frame, 0x5d588b656c078965ULL, 0x269ec3};
     gSharedState.result = gSharedState.choice = 0;
-    memset(gSharedState.pad044, 0, sizeof gSharedState.pad044);
+    memset(&gSharedState.unk044, 0, sizeof gSharedState.unk044);
     gSharedState.goalDuelist = 0;
     set_mode(prior + 1);
     return dispatch_mode() == 0;

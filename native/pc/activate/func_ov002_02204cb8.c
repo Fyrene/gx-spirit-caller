@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02204cb8.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithCardsInOpposingDeck.c"
 
 #include "checks.h"
 
-int check_func_ov002_02204cb8(void *card, void *context)
+int check_Ov002_CanActivateWithCardsInOpposingDeck(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02204cb8(card);
+    return Ov002_CanActivateWithCardsInOpposingDeck(card);
 }

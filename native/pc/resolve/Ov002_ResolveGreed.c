@@ -18,11 +18,11 @@ struct F0222f648_Self {
     struct F0222f648_F2 f2;
 };
 
-extern int func_ov002_02210104(struct F0222f648_Self *self, int);
+extern int Ov002_ResolveLifePointChanges(struct F0222f648_Self *self, int);
 extern void Ov002_QueueRemoveSlotEffect(int bit, int fld, int f0, int one);
 
 int Ov002_ResolveGreed(struct F0222f648_Self *self, int arg1) {
-    func_ov002_02210104(self, arg1);
+    Ov002_ResolveLifePointChanges(self, arg1);
     Ov002_QueueRemoveSlotEffect(self->f2.bit0, self->f2.fld5, self->f0, 1);
     return 0;
 }

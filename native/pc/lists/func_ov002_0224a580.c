@@ -2,12 +2,12 @@
 
 extern unsigned int Card_GetType(int id);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_0224a580(int player, int card, int unused2) {
+void Ov002_ListCardsForSameTypeGraveCards(int player, int card, int unused2) {
     (void)unused2;
     unsigned idx = 0;
-    if (data_ov002_022cf16c.players[player & 1].graveCount > idx) {
-        Ov002CardWord *row = data_ov002_022cf16c.players[player & 1].grave;
-        Ov002Player *base = &data_ov002_022cf16c.players[player & 1];
+    if (gOv002_Duel.players[player & 1].graveCount > idx) {
+        Ov002CardWord *row = gOv002_Duel.players[player & 1].grave;
+        Ov002Player *base = &gOv002_Duel.players[player & 1];
         do {
             if (Card_GetType(row->id) == Card_GetType(card)) Ov002_AddToCardList(player, 14, idx);
             idx++;

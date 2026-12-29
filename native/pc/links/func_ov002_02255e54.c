@@ -1,11 +1,10 @@
 #include "game/ov002_duel.h"
 
-extern int func_ov002_021b4054(int arg0, int arg1, int arg2, int arg3);
+extern int Ov002_SlotHasEffectKind(int arg0, int arg1, int arg2, int arg3);
 extern int Ov002_FindInHand(int a, int b);
 extern void Ov002_QueueUpdateEffectNodeToClear(int arg0, int arg1, int unused2, int unused3);
 extern void Ov002_QueueShowCardEffect(int arg0, int arg1);
-extern void Ov002_DestroyHandCard(int self, int a, Ov002CardWord *b, int c);
-int func_ov002_02255e54(void) {
+int Ov002_ApplyCrushCardVirus(void) {
     int result = 0;
     int player;
     u32 node;
@@ -13,11 +12,11 @@ int func_ov002_02255e54(void) {
     int index;
     int i;
     for (i = 0; i < 2; i++) {
-        player = data_ov002_022cf16c.turnPlayer ^ i;
-        if (func_ov002_021b4054(player, 11, 0x123b, 2)) {
-            node = data_ov002_022cf16c.players[player & 1].slots[11].chain;
+        player = gOv002_Duel.turnPlayer ^ i;
+        if (Ov002_SlotHasEffectKind(player, 11, 0x123b, 2)) {
+            node = gOv002_Duel.players[player & 1].slots[11].chain;
             while (node != 0) {
-                p = &data_ov002_022cf16c.nodes[node];
+                p = &gOv002_Duel.nodes[node];
                 node = p->next;
                 if (p->kind == 2 && p->pair == 0x123b) {
                     index = Ov002_FindInHand(player, p->value);
@@ -26,7 +25,7 @@ int func_ov002_02255e54(void) {
                             Ov002_QueueShowCardEffect(1 - player, 0x123b);
                         }
                         Ov002_DestroyHandCard(player, index,
-                                              &data_ov002_022cf16c.players[player & 1].hand[index], 1);
+                                              &gOv002_Duel.players[player & 1].hand[index], 1);
                         result = 1;
                     }
                     Ov002_QueueUpdateEffectNodeToClear(player, 11, 0x123b, p->value);

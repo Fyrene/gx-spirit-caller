@@ -6,7 +6,7 @@ typedef struct {
 
 extern int Ov002_IsZoneFreeIncludingBattle(int a, int b);
 
-int func_ov002_022423dc(void *record, int a, int b) {
+int Ov002_FitsFreeZoneExceptLast(void *record, int a, int b) {
     arg_022423dc_t *p = record;
     unsigned int n;
     unsigned short key;

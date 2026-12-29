@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02206da0.c"
+#include "../../../src/overlay002/Ov002_CanActivateOnNamedMonsterSentToGrave.c"
 
 #include "checks.h"
 
-int check_func_ov002_02206da0(void *card, void *context)
+int check_Ov002_CanActivateOnNamedMonsterSentToGrave(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02206da0(card);
+    return Ov002_CanActivateOnNamedMonsterSentToGrave(card);
 }

@@ -48,7 +48,7 @@ static unsigned char *variable(void *object,int index)
     return (unsigned char *)object+offsetof(PcScriptState,values)+index*sizeof(short);
 }
 
-int func_02022260(void *object,int index,unsigned value)
+int ScriptObject_WriteLocalValue(void *object,int index,unsigned value)
 {
     unsigned short word=(unsigned short)value;
     memcpy(variable(object,index),&word,sizeof word);

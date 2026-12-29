@@ -1,4 +1,4 @@
-/* func_ov002_0228b810: C-39b null-check + helper-check + tail-call.
+/* Ov002_AiCanRespondWithOwnTarget: C-39b null-check + helper-check + tail-call.
  *
  * Orig (56 B):
  *   stmdb sp!, {r3, r4, r5, lr}
@@ -15,7 +15,7 @@
  *   ldmeqia sp!, {r3, r4, r5, pc}   ; early-return 0 if helper1 == 0
  *   mov   r0, r5
  *   mov   r1, r4
- *   bl    func_ov002_0228b5f4        ; tail-call helper2(self, arg1)
+ *   bl    Ov002_AiIsFirstTargetOrBroadThreat        ; tail-call helper2(self, arg1)
  *   pop   {r3, r4, r5, pc}
  *
  * The leading `movs r4, r1` (S=1) sets flags so `moveq` after `mov r5, r0`
@@ -33,17 +33,17 @@ struct F0228b810_Self {
 };
 
 extern int Ov002_CountFittingSlotsOf(struct F0228b810_Self *self, unsigned int bit);
-extern int func_ov002_0228b5f4(struct F0228b810_Self *self, void *arg1);
+extern int Ov002_AiIsFirstTargetOrBroadThreat(struct F0228b810_Self *self, void *arg1);
 
-int func_ov002_0228b810(struct F0228b810_Self *self, void *arg1) {
+int Ov002_AiCanRespondWithOwnTarget(struct F0228b810_Self *self, void *arg1) {
     if (arg1 == 0) return 0;
     if (Ov002_CountFittingSlotsOf(self, self->f2.bit0) == 0) return 0;
-    return func_ov002_0228b5f4(self, arg1);
+    return Ov002_AiIsFirstTargetOrBroadThreat(self, arg1);
 }
 
 #include "tests.h"
 
-int test_func_ov002_0228b810(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiCanRespondWithOwnTarget(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228b810((void *)card, other);
+    return Ov002_AiCanRespondWithOwnTarget((void *)card, other);
 }

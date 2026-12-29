@@ -4,7 +4,7 @@ typedef struct {
     unsigned *resource;
     int count;
 } PcEffectDefinition;
-extern PcEffectDefinition data_ov002_022cd090[78];
+extern PcEffectDefinition gOv002_SpriteEffectDefinitions[78];
 int duel_script_data_load(const char *path);
 const void *duel_command_ref(const void *operand);
 const void *duel_config_at(const unsigned *operand, int n);

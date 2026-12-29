@@ -11,13 +11,13 @@ _Static_assert(offsetof(Save, spiritStates[2].level) == 0x9f0 + 0xa0, "delivery 
 _Static_assert(offsetof(Save, spiritStates[13].level) == 0x9f0 + 0xf8, "rarity bonus");
 _Static_assert(offsetof(Save, shopFlags) == 0x1800 + 0x5c, "sales counter");
 _Static_assert(offsetof(Save, packs) == 0x156c && sizeof(SavedPack) == 28, "pack inventory");
-_Static_assert(offsetof(Save, chapter) == 0x938 - 16 && offsetof(Save, looks) == 0xa74 - 16,
+_Static_assert(offsetof(Save, system.chapter) == 0x938 - 16 && offsetof(Save, looks) == 0xa74 - 16,
                "gSaveState precedes the player image by 16 bytes");
 _Static_assert(offsetof(SharedState, frame) == 0x38 && sizeof(gSharedState.frame) == 4,
                "frame is a scalar seed");
 
-void func_020a9950(u32 seed);
-int func_020a991c(void);
+void Runtime_SetRandomSeed(u32 seed);
+int rand(void);
 u16 SysWork_GetDay(void);
 unsigned SysWork_GetTime(void);
 void SysWork_SetTime(unsigned);

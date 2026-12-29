@@ -1,17 +1,17 @@
+#include "game/ov002_effect.h"
 #include "summon.h"
 #include "../../../src/overlay002/ov002_core.h"
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
 extern int Ov002_GetSlotAttack(int a, int b);
 extern int Ov002_GetSlotDefense(int a, int b);
 
-int func_ov002_02216004(struct Ov002Self *p, unsigned short *out) {
+int Ov002_FindExtremeMonsterStat(Ov002Effect *p, unsigned short *out) {
     int j, i;
     int best = -1;
     int value;
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 5; i++) {
-            if (func_ov002_0225764c(p, j, i)) {
-                switch (p->f0) {
+            if (Ov002_EffectStillFitsSlot(p, j, i)) {
+                switch (p->id) {
                 case 0x1254:
                 case 0x1540:
                 case 0x17f2:

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02223d48.c"
+#include "../../../src/overlay002/Ov002_ResolveDestroyBattleDefender.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02223d48)
+GX_RECORDS(Ov002_ResolveDestroyBattleDefender, 0)

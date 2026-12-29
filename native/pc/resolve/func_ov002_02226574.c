@@ -5,7 +5,7 @@ struct State { char pad[0x5a8]; int state; int count; };
 struct node;
 struct Node;
 
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 extern int Card_IsMonster(int);
 extern int Card_IsToken(int);
 extern unsigned Ov002_FindCard(unsigned);
@@ -19,20 +19,20 @@ extern void Ov002_AddPlayerEffect(int,int,int,int);
 extern void Ov002_QueueSetSlotFlag(int,int,int,int);
 extern u16 Ov002_GetTargetSlot(struct node *,int);
 extern int Ov002_IsTargetStillThere(struct Node *,int,int *);
-extern int func_ov002_0225764c(void *, int, int);
-int func_ov002_02226574(struct Input *self) {
+extern int Ov002_EffectStillFitsSlot(void *, int, int);
+int Ov002_ResolveTemporarilyRemoveMonster(struct Input *self) {
 
     if (self->mode == 0) {
         if (Ov002_IsTargetStillThere((struct Node *)self,0,0)) {
             int pair = Ov002_GetTargetSlot((struct node *)self,0);
             int side = (u8)pair;
             int slot = (u8)((u16)pair >> 8);
-            if (func_ov002_0225764c(self,side,slot)) {
-                Ov002Slot *row = data_ov002_022cf16c.players[side & 1].slots;
+            if (Ov002_EffectStillFitsSlot(self,side,slot)) {
+                Ov002Slot *row = gOv002_Duel.players[side & 1].slots;
                 int number = row[slot].card.index * 2 + row[slot].card.player;
                 if (!Ov002_RemoveSlotAndKeepEffects(self,side,slot,0x2000)) return 0;
                 if (!Card_IsToken(row[slot].card.id)) {
-                    u16 value = data_ov002_022cf16c.players[side & 1].slots[slot].value;
+                    u16 value = gOv002_Duel.players[side & 1].slots[slot].value;
                     Ov002_AddPlayerEffect(self->side,self->code,1,(u16)(Ov002_GetSlotController(side,slot,1) * 4 + number * 8 + value * 2 + 1));
                 }
             }
@@ -45,13 +45,13 @@ int func_ov002_02226574(struct Input *self) {
         unsigned b = ((self->flags >> 1) & 1);
         unsigned a = (self->flags & 1);
         unsigned pair = Ov002_FindCard(slot);
-        int id = data_ov002_022cf16c.records[slot].id;
-        switch (data_ov002_022ce288.state) {
+        int id = gOv002_Duel.records[slot].id;
+        switch (gOv002_Chain.state) {
         case 0x80: {
             int low = (u8)pair;
             int count = Ov002_FindFreeMonsterZone(side);
             int hi = (u8)((u16)pair >> 8);
-            data_ov002_022ce288.count = count;
+            gOv002_Chain.count = count;
             if (hi != 15) return 0;
             if (count < 0) {
                 Ov002_QueueMoveCopyRemovedToGrave(low,slot);
@@ -62,9 +62,9 @@ int func_ov002_02226574(struct Input *self) {
         }
         case 0x7f:
             if (!Card_IsMonster(id)) {
-                Ov002_DestroySlotByCardId(side,data_ov002_022ce288.count,0,self->code);
+                Ov002_DestroySlotByCardId(side,gOv002_Chain.count,0,self->code);
             } else if (side != c) {
-                Ov002_QueueSetSlotFlag(side,data_ov002_022ce288.count,0,!(data_ov002_022cf16c.players[side & 1].slots[data_ov002_022ce288.count].flags & 1));
+                Ov002_QueueSetSlotFlag(side,gOv002_Chain.count,0,!(gOv002_Duel.players[side & 1].slots[gOv002_Chain.count].flags & 1));
             }
             return 0;
         }
@@ -74,4 +74,4 @@ int func_ov002_02226574(struct Input *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02226574)
+GX_TRIGGER(Ov002_ResolveTemporarilyRemoveMonster)

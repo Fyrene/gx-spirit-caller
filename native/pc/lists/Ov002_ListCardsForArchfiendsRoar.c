@@ -2,7 +2,7 @@
 
 extern int Card_IsMonster(int x);
 extern int Card_IsArchfiend(int x);
-extern int func_ov002_021c33e4(int player, int side, int index);
+extern int Ov002_CanSpecialSummonFromGrave(int player, int side, int index);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
 void Ov002_ListCardsForArchfiendsRoar(int player, int unused1, int unused2)
@@ -11,13 +11,13 @@ void Ov002_ListCardsForArchfiendsRoar(int player, int unused1, int unused2)
     (void)unused2;
     unsigned int i = 0;
     Ov002CardWord *slot;
-    if (data_ov002_022cf16c.players[player & 1].graveCount <= i) return;
-    slot = data_ov002_022cf16c.players[player & 1].grave;
+    if (gOv002_Duel.players[player & 1].graveCount <= i) return;
+    slot = gOv002_Duel.players[player & 1].grave;
     do {
         int id = slot->id;
-        if (Card_IsMonster(id) != 0 && Card_IsArchfiend(id) != 0 && func_ov002_021c33e4(player, player, i) != 0)
+        if (Card_IsMonster(id) != 0 && Card_IsArchfiend(id) != 0 && Ov002_CanSpecialSummonFromGrave(player, player, i) != 0)
             Ov002_AddToCardList(player, 14, i);
         i++;
         slot++;
-    } while (i < data_ov002_022cf16c.players[player & 1].graveCount);
+    } while (i < gOv002_Duel.players[player & 1].graveCount);
 }

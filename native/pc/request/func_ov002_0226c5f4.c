@@ -4,17 +4,17 @@
 extern int Ov002_CanChangeControl(u32 a, u32 b, u32 c);
 extern int Ov002_IsUnaffectedBySpell(u32 a, u32 b, u32 c);
 
-int func_ov002_0226c5f4(int a, int b, int c) {
+int Ov002_FilterControlExchangeMonster(int a, int b, int c) {
     int i = b + c;
-    if (a != data_ov002_022cf16c.requestPlayer)
+    if (a != gOv002_Duel.requestPlayer)
         return 0;
     if (i > 4)
         return 0;
-    if (data_ov002_022cf16c.players[a & 1].slots[i].card.id == 0)
+    if (gOv002_Duel.players[a & 1].slots[i].card.id == 0)
         return 0;
     if (Ov002_CanChangeControl(a, i, 0x142a) == 0)
         return 0;
-    if (Ov002_IsUnaffectedBySpell(a, i, a != data_ov002_022cf16c.requestValues[1]) != 0)
+    if (Ov002_IsUnaffectedBySpell(a, i, a != gOv002_Duel.requestValues[1]) != 0)
         return 0;
     return 0x800;
 }

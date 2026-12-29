@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 // These are shared views in the DS linker map. The loader owns the storage.
-extern unsigned char data_ov011_021d4000[];
+extern unsigned char gOv011_MapScene[];
 static int failed;
 int trigger_missing(const char *fn) {
     if (!failed) fprintf(stderr,"Unported trigger branch %s\n",fn);
@@ -53,13 +53,13 @@ int trigger_init(void) {
     if (x==-1) return trigger_missing("unplaced player");
     // 021cb574 saves the return position before setting the live cursor.
     // 021d0938 reads this pair at +21c in the view, not the cursor at +230.
-    int *saved=(int *)(data_ov011_021d4000+0x3c+0x21c);
+    int *saved=(int *)(gOv011_MapScene+0x3c+0x21c);
     saved[0]=x;
     saved[1]=y;
     func_ov011_021cbc08(x,y);
     extern int map_background(int,int);
     // Saved position path of 021cb574 / 021ce190, before the map can be rendered.
-    *(int *)(data_ov011_021d4000+0x2a0)=1;
+    *(int *)(gOv011_MapScene+0x2a0)=1;
     extern void func_ov011_021cb3b4(int),func_ov011_021ccf8c(void);
     func_ov011_021cb3b4(1);
     if (failed) return 0;

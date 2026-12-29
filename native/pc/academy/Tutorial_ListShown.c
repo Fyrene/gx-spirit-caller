@@ -17,9 +17,9 @@ typedef struct Resource {
 } Resource;
 #include "game/scene2d.h"
 #include <stdlib.h>
-extern char data_020c3f58[];
+extern char gTutorialTreePathString[];
 #include "resources.h"
-extern void Task_Invoke(void *p);
+extern void Memory_Free(void *p);
 extern int Card_HasMark(int a0, int a1);
 extern unsigned int Save_IsGameCleared(void);
 void Tutorial_ListShown(int *out1, int *out2) {
@@ -31,7 +31,7 @@ void Tutorial_ListShown(int *out1, int *out2) {
     int ready;
     int req;
     int next;
-    resource = File_Load(data_020c3f58, 4, 0);
+    resource = File_Load(gTutorialTreePathString, 4, 0);
     if (duel_block_length(resource) < sizeof *resource || resource->count >= 256 ||
         duel_block_length(resource) < sizeof *resource + (resource->count + 1) * sizeof(Entry))
         abort();
@@ -59,10 +59,10 @@ void Tutorial_ListShown(int *out1, int *out2) {
             } else {
                 switch (req) {
                 case 0: ready = 1; break;
-                case 1: if (gSave.chapter >= 7) ready = 1; break;
-                case 2: if (gSave.chapter >= 24) ready = 1; break;
+                case 1: if (gSave.system.chapter >= 7) ready = 1; break;
+                case 2: if (gSave.system.chapter >= 24) ready = 1; break;
                 case 3: if (Save_IsGameCleared() == 1) ready = 1; break;
-                case 4: if (gSave.chapter >= 40) ready = 1; break;
+                case 4: if (gSave.system.chapter >= 40) ready = 1; break;
                 default: ready = 1; break;
                 }
             }
@@ -82,5 +82,5 @@ void Tutorial_ListShown(int *out1, int *out2) {
         }
         entry++;
     }
-    Task_Invoke(resource);
+    Memory_Free(resource);
 }

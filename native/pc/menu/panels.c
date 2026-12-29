@@ -4,12 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-extern char data_ov002_022cbc38[], data_ov002_022cbc54[], data_ov002_022cbc70[], data_ov002_022cbc88[];
-extern char data_ov002_022cbca4[], data_ov002_022cbcc0[], data_ov002_022cbcdc[], data_ov002_022cbcf8[];
-extern char data_ov002_022cbd14[], data_ov002_022cbd30[], data_ov002_022cbd4c[], data_ov002_022cbd68[];
+extern char gOv002_RemainingLevelFramePath[], gOv002_ResultDialogBasePath[], gOv002_NegativeModeDialogFramePath[], gOv002_DialogFramePath[];
+extern char gOv002_PhaseChoicesBasePath[], gOv002_PhaseDialogPath2[], gOv002_TypeChoiceIconsPath[], gOv002_TypeChoicesPath[];
+extern char gOv002_AttributeIconsPath1[], gOv002_AttributeChoicesPath[], gOv002_DiceIconsPath[], gOv002_DiceIconsPath2[];
 static void upload(const char *path, int layer, int tile, int palette, int x, int y, u16 *output,
                    size_t cells) {
-    BackgroundLoad b;
+    GraphicsLoadRequest b;
     GraphicsLoad_Init(&b);
     b.file = File_Load(path, 4, 0);
     b.layer = layer;
@@ -29,18 +29,18 @@ static void upload(const char *path, int layer, int tile, int palette, int x, in
         }
     } else
         GraphicsLoad_Run(&b);
-    Task_Invoke(b.file);
+    Memory_Free(b.file);
 }
-void func_ov002_022a04b0(PcMenu *m, int height) {
+void Ov002_DrawDialogFrame(PcMenu *m, int height) {
     if (m->mode == 11) {
         m->f34 = 22;
-        upload(data_ov002_022cbc54, 8, 0xdc40, 7 * 512, 0, 0, NULL, 0);
+        upload(gOv002_ResultDialogBasePath, 8, 0xdc40, 7 * 512, 0, 0, NULL, 0);
     } else if (m->mode < 0) {
         m->f34 = 21;
-        upload(data_ov002_022cbc70, 8, 0x1040, 6 * 512, 0, 0, NULL, 0);
+        upload(gOv002_NegativeModeDialogFramePath, 8, 0x1040, 6 * 512, 0, 0, NULL, 0);
     } else {
         int ritual = m->mode == 32;
-        upload(ritual ? data_ov002_022cbc38 : data_ov002_022cbc88, 8, 0xdc40, (ritual ? 2 : 3) * 512, 0,
+        upload(ritual ? gOv002_RemainingLevelFramePath : gOv002_DialogFramePath, 8, 0xdc40, (ritual ? 2 : 3) * 512, 0,
                0, m->icons, 96);
         u16 *map = G2S_GetBG3ScrPtr();
         if (ritual) {
@@ -77,14 +77,14 @@ static void icons(PcMenu *m, const char *normal, const char *dim, int alternate,
         tile += 4;
     }
 }
-void func_ov002_022a07f4(PcMenu *m) { icons(m, data_ov002_022cbcdc, data_ov002_022cbcf8, 92, 1); }
-void func_ov002_022a096c(PcMenu *m) { icons(m, data_ov002_022cbd14, data_ov002_022cbd30, 36, 0); }
-void func_ov002_022a0ac4(PcMenu *m) { icons(m, data_ov002_022cbd4c, data_ov002_022cbd68, 24, 0); }
-void func_ov002_022a0654(PcMenu *m) {
+void Ov002_DrawTypeChoices(PcMenu *m) { icons(m, gOv002_TypeChoiceIconsPath, gOv002_TypeChoicesPath, 92, 1); }
+void Ov002_DrawAttributeChoices(PcMenu *m) { icons(m, gOv002_AttributeIconsPath1, gOv002_AttributeChoicesPath, 36, 0); }
+void Ov002_DrawDieFaceChoices(PcMenu *m) { icons(m, gOv002_DiceIconsPath, gOv002_DiceIconsPath2, 24, 0); }
+void Ov002_DrawPhaseChoices(PcMenu *m) {
     if ((unsigned)m->row > 28)
         abort();
-    upload(data_ov002_022cbca4, 8, 0xa040, 0x800, 4, m->row, NULL, 0);
-    upload(data_ov002_022cbcc0, 8, 0xb840, 0x800, 0, 0, m->icons, 128);
+    upload(gOv002_PhaseChoicesBasePath, 8, 0xa040, 0x800, 4, m->row, NULL, 0);
+    upload(gOv002_PhaseDialogPath2, 8, 0xb840, 0x800, 0, 0, m->icons, 128);
     u16 *map = G2S_GetBG3ScrPtr();
     for (int i = 0; i < 7; i++)
         if (m->bits & (1u << i))
@@ -93,17 +93,17 @@ void func_ov002_022a0654(PcMenu *m) {
                     map[32 * (m->row + y) + 4 + 4 * i + x] = 0x42e1 + 4 * i + x + y * 24;
 }
 
-extern char data_ov002_022cbd84[], data_ov002_022cbda0[];
-void func_ov002_022a0d10(PcMenu *m, int count) {
-    upload(data_ov002_022cbd84, 8, 0xc440, 0x600, 0, 0, m->icons, 96);
-    BackgroundLoad b;
+extern char gOv002_ReplyFramePath[], gOv002_ReplyFrameSpritesPath[];
+void Ov002_DrawReplyFrame(PcMenu *m, int count) {
+    upload(gOv002_ReplyFramePath, 8, 0xc440, 0x600, 0, 0, m->icons, 96);
+    GraphicsLoadRequest b;
     GraphicsLoad_Init(&b);
-    b.file = File_Load(data_ov002_022cbda0, 4, 0);
+    b.file = File_Load(gOv002_ReplyFrameSpritesPath, 4, 0);
     b.layer = 9;
     b.tileOffset = 0xc980;
     b.paletteOffset = -1;
     GraphicsLoad_Run(&b);
-    Task_Invoke(b.file);
+    Memory_Free(b.file);
     if ((unsigned)m->row > 28 || count > 28 - m->row)
         abort();
     u16 *map = G2S_GetBG3ScrPtr() + 32 * (m->row + 2);

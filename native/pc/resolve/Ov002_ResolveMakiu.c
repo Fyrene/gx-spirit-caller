@@ -2,13 +2,13 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 struct Card { u16 id; u16 side:1; u16 pad:5; u16 kind:6; u16 rest:4; };
 struct Row { u32 id:13; u32 rest:19; char pad[4]; u16 value; char tail[10]; };
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 extern int Ov002_GetSlotAttack(int a, int b);
 extern int Ov002_GetSlotDefense(int a, int b);
 extern unsigned int Ov002_DestroySlots(void *a, unsigned int b);
 extern void Ov002_AddPlayerEffect(int player, int a, int b, int c);
 extern int Ov002_IsTargetStillThere(struct Card *self, int i, int *out);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 int Ov002_ResolveMakiu(struct Card *self) {
  int packed;
  int side, slot, value, i, mask;
@@ -19,10 +19,10 @@ int Ov002_ResolveMakiu(struct Card *self) {
  if (Ov002_IsTargetStillThere(self, 0, &packed)) {
   side = (unsigned char)packed;
   slot = (unsigned char)((u16)packed >> 8);
-  if (func_ov002_0225764c(self, side, slot)) {
+  if (Ov002_EffectStillFitsSlot(self, side, slot)) {
    value = Ov002_GetSlotAttack(side, slot);
    other = 1 - side;
-   base = data_ov002_022cf16c + (other & 1) * 0x868;
+   base = gOv002_Duel + (other & 1) * 0x868;
    mask = 0;
    for (i = 0, row = (struct Row *)(base + 0x30), bit = other * 16; i < 5; i++, row++, base += 20, bit++) {
     if (row->id && *(u16 *)(base + 0x38)) {

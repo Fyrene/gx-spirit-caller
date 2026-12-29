@@ -1,4 +1,4 @@
-/* func_ov002_02201a40: helper(bit0, self->f0, 0); bool tail.
+/* Ov002_CanActivateWithFiveListableCards: helper(bit0, self->f0, 0); bool tail.
  *
  * Variant V5, size 0x2c. Bool-from-helper
  * recipe + arg variant.
@@ -18,14 +18,14 @@ struct F02201a40_Self {
 
 extern int Ov002_CountListableCards(unsigned int bit0, unsigned int f0, unsigned int zero);
 
-int func_ov002_02201a40(struct F02201a40_Self *self, int unused1) {
+int Ov002_CanActivateWithFiveListableCards(struct F02201a40_Self *self, int unused1) {
     (void)unused1;
     return Ov002_CountListableCards(self->f2.bit0, self->f0, 0) >= 5;
 }
 
 #include "checks.h"
 
-int check_func_ov002_02201a40(void *card, void *context)
+int check_Ov002_CanActivateWithFiveListableCards(void *card, void *context)
 {
-    return func_ov002_02201a40(card, context != 0);
+    return Ov002_CanActivateWithFiveListableCards(card, context != 0);
 }

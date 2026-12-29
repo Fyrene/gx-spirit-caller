@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0228af60.c"
+#include "../../../src/overlay002/Ov002_AiRepliesWithEmergencyProvisions.c"
 
 #include "tests.h"
 
-int test_func_ov002_0228af60(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiRepliesWithEmergencyProvisions(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228af60((void *)card, (void *)other);
+    return Ov002_AiRepliesWithEmergencyProvisions((void *)card, (void *)other);
 }

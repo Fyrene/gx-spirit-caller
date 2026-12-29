@@ -4,12 +4,12 @@
 #include <stdlib.h>
 
 extern void *GraphicsFile_GetSpriteTiles(void *);
-extern int data_ov002_022cd73c[];
-extern const int data_ov002_022ca510[6];
+extern int gOv002_DuelInfo[];
+extern const int gOv002_PhaseBarHeights[6];
 
 /* 022b005c. The lower screen keeps the selected 1 KiB frame beside
  * the six static buttons. Seven clears the choice without an upload. */
-void func_ov002_022b005c(void *buttons, int player, int phase) {
+void Ov002_SetPhaseBar(void *buttons, int player, int phase) {
     int *state = buttons;
     if (state[0] != player) {
         state[4] = state[0] < 0 ? 128 : 256;
@@ -22,7 +22,7 @@ void func_ov002_022b005c(void *buttons, int player, int phase) {
     if (phase == 7)
         return;
     const char *path =
-        player == data_ov002_022cd73c[1] ? "/Duel2D/Phase_player.LZ5bg" : "/Duel2D/Phase_enemy.LZ5bg";
+        player == gOv002_DuelInfo[1] ? "/Duel2D/Phase_player.LZ5bg" : "/Duel2D/Phase_enemy.LZ5bg";
     unsigned char *file = duel_file_load(path, 4, 0);
     unsigned char *tiles = GraphicsFile_GetSpriteTiles(file);
     size_t bytes = duel_block_length(file), start = (size_t)(tiles - file);
@@ -31,7 +31,7 @@ void func_ov002_022b005c(void *buttons, int player, int phase) {
     GXS_LoadOBJ(tiles + 1024 * phase, 0x2c00, 1024);
     duel_free(file);
 }
-int func_ov002_022b00fc(int *buttons, int x, int y, int mask) {
+int Ov002_HitTestPhaseBar(int *buttons, int x, int y, int mask) {
     (void)buttons;
     unsigned field = pc_field_layout();
     unsigned half = field / 2;
@@ -47,7 +47,7 @@ int func_ov002_022b00fc(int *buttons, int x, int y, int mask) {
             if (mask & (1 << i)) {
                 if (y >= base && y < base + 0x14) return i;
             }
-            base += data_ov002_022ca510[i];
+            base += gOv002_PhaseBarHeights[i];
         }
     }
     return -1;

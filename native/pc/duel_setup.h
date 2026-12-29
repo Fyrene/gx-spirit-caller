@@ -17,7 +17,7 @@ typedef struct {
 _Static_assert(sizeof(PcDuelDeck) == 264 && offsetof(PcDuelDeck,extra) == 202 &&
                sizeof(PcDuelSetup) == 556 && offsetof(PcDuelSetup,decks[1]) == 284,
                "EUR setup copy and deck boundaries");
-extern PcDuelSetup data_ov002_022cd73c;
-void func_ov002_021ba834(int player, const PcDuelDeck *in);
-int func_ov002_021ae89c(void);
-int func_ov002_021aea58(void);
+extern PcDuelSetup gOv002_DuelInfo;
+void Ov002_InitPlayerDecks(int player, const PcDuelDeck *in);
+int Ov002_InitDuel(void);
+int Ov002_InitKind1Duel(void);

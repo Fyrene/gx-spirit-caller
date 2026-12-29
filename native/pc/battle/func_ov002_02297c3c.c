@@ -1,13 +1,13 @@
 #include "ai.h"
 
 
-extern const PcAiEntry data_ov002_022c9508[];
+extern const PcAiEntry gOv002_AiMainPhaseOneCards[];
 
-int func_ov002_02297c3c(int thing) {
+int Ov002_AiTryMainPhaseOneCards(int thing) {
     const PcAiEntry *rec;
     unsigned int i;
-    for (i = 0, rec = data_ov002_022c9508; i < 0xb9; i++, rec++) {
-        if (func_ov002_02297158(thing, rec))
+    for (i = 0, rec = gOv002_AiMainPhaseOneCards; i < 0xb9; i++, rec++) {
+        if (Ov002_AiTryActivateCard(thing, rec))
             return 1;
     }
     return 0;

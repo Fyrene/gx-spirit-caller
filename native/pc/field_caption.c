@@ -5,23 +5,23 @@
 #include <string.h>
 
 extern char *Card_GetName(int);
-extern char data_ov002_022cc498[];
+extern char gOv002_CardTypeIconPath[];
 extern void *GraphicsFile_GetBackgroundTiles(void *);
-extern void func_0208f920(void *, int, unsigned);
-extern int data_ov002_022cd73c[];
-extern int func_ov002_021b00e8(int, int);
+extern void Vram_LoadSubBg0Tiles(void *, int, unsigned);
+extern int gOv002_DuelInfo[];
+extern int Ov002_GetPileCount(int, int);
 
 /* EUR 022aaf38. File_Load returns the same native handle as the
  * attribute and icon loaders, including when allocated above 4 GB. */
-void func_ov002_022aaf38(void *arg, int type) {
+void Ov002_LoadCardTypeIcon(void *arg, int type) {
     int *cache = arg;
     if (!type || cache[2] == type)
         return;
     cache[2] = type;
-    void *file = File_Load(data_ov002_022cc498, 4, 0);
+    void *file = File_Load(gOv002_CardTypeIconPath, 4, 0);
     char *tiles = GraphicsFile_GetBackgroundTiles(file);
-    func_0208f920(tiles + (type - 1) * 256, 0x1f40, 256);
-    Task_Invoke(file);
+    Vram_LoadSubBg0Tiles(tiles + (type - 1) * 256, 0x1f40, 256);
+    Memory_Free(file);
 }
 static u16 *caption_map(void) { return G2S_GetBG0ScrPtr() + ((pc_field_layout() & 2) ? 22 * 32 : 0); }
 static void caption_tiles(int offset) {
@@ -36,13 +36,13 @@ static void draw_caption(int *self, char *text, int colour) {
     memset(base + 64, 0, 0x1f00);
     if (colour >= 0)
         Text_SetOwnColours(&gTextState, colour, 0);
-    func_02005188(&gTextState, text, base + 64, 1, 3, 12);
+    Text_Draw8bppWithPalette(&gTextState, text, base + 64, 1, 3, 12);
     caption_tiles(0);
     self[4] = colour < 0 ? 0 : (gTextState.x + 7) / 8;
     self[5] = self[6] = 0;
 }
 /* EUR 022ab0a4. The low half is a card number, never a string address. */
-void func_ov002_022ab0a4(int *self, unsigned value) {
+void Ov002_DrawCardInfoName(int *self, unsigned value) {
     if (value && value != (unsigned)self[0]) {
         self[0] = value;
         draw_caption(self, Card_GetName(value & 65535), 15 - (int)(value >> 16));
@@ -66,10 +66,10 @@ void func_ov002_022ab0a4(int *self, unsigned value) {
 typedef struct {
     unsigned short player : 1, type : 5, sub : 8, rest : 2;
 } Input;
-void func_ov002_022ab294(int *self, Input *input) {
-    int other = input->player == (data_ov002_022cd73c[1] ^ 1);
+void Ov002_DrawPileInfo(int *self, Input *input) {
+    int other = input->player == (gOv002_DuelInfo[1] ^ 1);
     int index = (input->type - 12) * 2 + other;
-    int key = index + 10 + ((func_ov002_021b00e8(input->player, input->type) & 255) << 8);
+    int key = index + 10 + ((Ov002_GetPileCount(input->player, input->type) & 255) << 8);
     if (*self == -key)
         return;
     *self = -key;

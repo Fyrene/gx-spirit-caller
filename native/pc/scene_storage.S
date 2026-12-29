@@ -8,29 +8,29 @@ gSharedState:
 .globl gKeys
 gKeys:
 .zero 0x94
-.globl data_02104c40
-data_02104c40:
+.globl gSharedState_DuelWinsInMatch
+gSharedState_DuelWinsInMatch:
 .zero 0x28
-.globl data_02104c68
-data_02104c68:
+.globl gSharedState_DuelistIds
+gSharedState_DuelistIds:
 .zero 0xbcc-0xbbc
-.globl data_02104c78
-data_02104c78:
+.globl gSharedState_NameLanguages
+gSharedState_NameLanguages:
 .zero 2
-.globl data_02104c7a
-data_02104c7a:
+.globl gSharedState_PlayerNames
+gSharedState_PlayerNames:
 .zero 52
-.globl data_02104cae
-data_02104cae:
+.globl gSharedState_DeckLanguages
+gSharedState_DeckLanguages:
 .zero 2
-.globl data_02104cb0
-data_02104cb0:
+.globl gSharedState_DeckNames
+gSharedState_DeckNames:
 .zero 0xc40-0xc04
-.globl data_02104cec
-data_02104cec:
+.globl gDuelPlayerControls
+gDuelPlayerControls:
 .zero 12
-.globl data_02104cf8
-data_02104cf8:
+.globl gDuelDecks
+gDuelDecks:
 .zero 0xe70-0xc4c
 #ifndef _WIN32
 .section .note.GNU-stack,"",@progbits

@@ -41,17 +41,17 @@ typedef struct {
 
 void *Script_FindObject(void *slot, int kind, int index);
 int Script_SetCloseCallback(void *slot, void (*callback)(void *), void *arg);
-int func_02022260(void *object, int index, unsigned value);
+int ScriptObject_WriteLocalValue(void *object, int index, unsigned value);
 int ScriptObject_GetValue(void *object, int index);
 
-extern PcScriptPlayer data_02194340;
+extern PcScriptPlayer gScriptPlayer;
 int ScriptPlayer_Init(void);
 int ScriptPlayer_Update(void);
 int ScriptPlayer_Draw(void);
 int ScriptPlayer_SetOption(int option,int value);
 int ScriptPlayer_SetObjectLimit(int kind,int count);
-int func_020211a4(int option);
-int func_0202142c(PcScriptSlot *slot);
-int func_020215ec(int request);
+int ScriptPlayer_GetOption(int option);
+int ScriptPlayer_PauseUpdates(PcScriptSlot *slot);
+int Script_SetRequestFlags(int request);
 int Script_Start(PcScriptSlot *slot);
 PcScriptSlot *Script_GetCurrent(void);

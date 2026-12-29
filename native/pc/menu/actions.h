@@ -6,6 +6,6 @@ typedef struct {
     unsigned age[3];
     int entries[3], shrink, selected, delay, width, preference, count, pressed, blink;
 } PcActions;
-int func_ov002_022ae374(PcActions *, int);
-void func_ov002_022af1f0(PcActions *);
-void func_ov002_022af304(void *);
+int Ov002_AcquireActionButtonTiles(PcActions *, int);
+void Ov002_DrawActionLabel(PcActions *);
+void Ov002_DrawActionMenu(void *);

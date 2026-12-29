@@ -121,7 +121,11 @@ enum {
 };
 
 void Ov002_ChooseAreaAction(int unused, int player, int area);
+#ifdef GX_DIRECT
+int Ov002_ConfirmPhaseChoice(void *menu, int phase);
+#else
 struct SoundEntry *Ov002_ConfirmPhaseChoice(void *menu, int phase);
+#endif
 void Ov002_ConfirmSurrender(void);
 void Ov002_DiscardHandCardForHandLimit(int player, int handIndex);
 int Ov002_EnforceEndPhaseHandLimit(int turnPlayer);

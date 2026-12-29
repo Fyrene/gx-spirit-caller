@@ -5,30 +5,30 @@ struct Node { char pad[6]; struct { u16 lo:8; u16 hi:8; } count; struct Slot slo
 typedef struct { u16 id; u16 side:1; u16 kind:5; u16 rest:10; } Card;
 typedef struct { u16 id; u16 side:1; u16 rest:15; u16 pad:2; u16 flag:1; u16 rest4:13; u16 f6; u16 f8; u16 value; } Obj;
 struct State { char pad[0x5a8]; int state; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 extern unsigned int Card_GetType(int id);
 extern int Card_IsMonster(int x);
 extern int Card_GetFlipKind(int id);
 extern int Ov002_GetSlotCardId(int player, int idx);
-extern int func_ov002_021c2084(Card *card, int side, int slot, int check);
+extern int Ov002_CanEffectDestroySlot(Card *card, int side, int slot, int check);
 extern int Ov002_RemoveSlotFromPlay(void *a, int b, int c, int unused3);
 extern void Ov002_QueueRemoveFromPlayByDeckId(int arg0, int arg1, int arg2, int arg3);
 extern void Ov002_QueueDeckShuffle(int arg0);
 extern void Ov002_QueueWait(int arg0);
 extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
-extern void func_ov002_0226b054(int arg0);
-int func_ov002_022194c8(Obj *self) {
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
+extern void Ov002_RequestShowOtherDeck(int arg0);
+int Ov002_ResolveRemoveTargetAndDeckCopies(Obj *self) {
  int packed;
  int side, slot, id;
  if (self->flag) return 0;
- switch (data_ov002_022ce288.state) {
+ switch (gOv002_Chain.state) {
  case 0x80:
   if (Ov002_IsTargetStillThere((struct Node *)self, 0, &packed) == 0) return 0;
   side = (u8)packed;
   slot = (u8)((u16)packed >> 8);
-  if (func_ov002_0225764c(self, side, slot) == 0) return 0;
-  if (func_ov002_021c2084((Card *)self, side, slot, 1) == 0) return 0;
+  if (Ov002_EffectStillFitsSlot(self, side, slot) == 0) return 0;
+  if (Ov002_CanEffectDestroySlot((Card *)self, side, slot, 1) == 0) return 0;
   self->value = Ov002_GetSlotCardId(side, slot);
   id = self->value;
   if (Ov002_RemoveSlotFromPlay(self, side, slot, 2) == 0) return 0;
@@ -51,10 +51,10 @@ int func_ov002_022194c8(Obj *self) {
   Ov002_QueueRemoveFromPlayByDeckId(1-self->side, self->value, 1, 1);
   return 0x7d;
  case 0x7d:
-  func_ov002_0226b054(self->side);
+  Ov002_RequestShowOtherDeck(self->side);
   return 0x7c;
  case 0x7c:
-  func_ov002_0226b054(1-self->side);
+  Ov002_RequestShowOtherDeck(1-self->side);
   return 0x7b;
  case 0x7b:
   Ov002_QueueDeckShuffle(self->side);
@@ -68,4 +68,4 @@ int func_ov002_022194c8(Obj *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022194c8)
+GX_TRIGGER(Ov002_ResolveRemoveTargetAndDeckCopies)

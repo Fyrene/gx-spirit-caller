@@ -38,21 +38,21 @@ typedef struct {
     int track_count;
     PoseTrack *tracks;
 } PoseData;
-void func_02011178(Mtx *, Mtx *);
-void func_020111e4(Mtx *, Mtx *, Mtx *);
-void func_020115a8(struct s_020115a8 *, int, int, int);
-void func_020115e0(mtx33_t *, int, int, int);
-void func_02011620(int *, int);
-void func_02011688(int *, int);
-void func_020116ec(int *, int);
+void Object3d_CopyMatrix(Mtx *, Mtx *);
+void Object3d_MultiplyMatrices(Mtx *, Mtx *, Mtx *);
+void Object3d_MakeScaleMatrix(struct s_020115a8 *, int, int, int);
+void Object3d_MakeTranslationMatrix(mtx33_t *, int, int, int);
+void Object3d_MakeRotationX(int *, int);
+void Object3d_MakeRotationY(int *, int);
+void Object3d_MakeRotationZ(int *, int);
 void MTX_Concat43(struct M43 *, struct M43 *, struct M43 *);
-void func_0200c874(Context *, int, Mtx *, Mtx *);
-void func_0200cb50(Context *, int, Mtx *, Mtx *);
+void Object3d_TransformNodes(Context *, int, Mtx *, Mtx *);
+void Object3d_TransformAnimatedNodes(Context *, int, Mtx *, Mtx *);
 void Object3d_UpdateFade(void);
 void Object3d_Draw(void);
 struct El02010f84 {
-    Mtx view;   /* 0x00-0x2f: identity-Q12-matrix-shaped init via func_020110c4(&e[i]) */
-    Mtx normal; /* 0x30-0x5f: same, via func_020110c4((char*)&e[i]+0x30) */
+    Mtx view;   /* 0x00-0x2f: identity-Q12-matrix-shaped init via Object3d_SetIdentityMatrix(&e[i]) */
+    Mtx normal; /* 0x30-0x5f: same, via Object3d_SetIdentityMatrix((char*)&e[i]+0x30) */
     int f60;
     int f64;
     int f68;
@@ -75,18 +75,18 @@ struct El02010f84 {
     char pad_a4[4]; /* 0xa4-0xa7: unconfirmed, true gap */
     int fa8;
     void (*fac)(struct El02010f84 *);
-    int (*fb0)(struct El02010f84 *); /* holds &func_02010eb8 in mode 1, 0 otherwise */
+    int (*fb0)(struct El02010f84 *); /* holds &Object3d_SetOrthographicView in mode 1, 0 otherwise */
     int fb4;
 };
 
 typedef struct El02010f84 Camera;
-Camera *func_02010f84(int, int);
-Camera *func_02011098(int);
+Camera *Object3d_InitView(int, int);
+Camera *Object3d_GetView(int);
 typedef struct {
     int active, value;
     short start, end, duration, elapsed;
 } FadeState;
-extern FadeState data_02186a58;
+extern FadeState gObject3dFade;
 
 typedef struct {
     char pad[0x40];
@@ -94,5 +94,5 @@ typedef struct {
     signed char rgb[12];
     char end;
 } ModelMaterial;
-int func_0200cf88(Context *,int);
-void func_0200da18(Context *,int);
+int Object3d_ApplyMaterial(Context *,int);
+void Object3d_DrawNode(Context *,int);

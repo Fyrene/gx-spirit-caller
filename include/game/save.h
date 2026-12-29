@@ -129,7 +129,12 @@ typedef union {
 } Save;                             /* 0x1b0c bytes */
 typedef char SaveSizeCheck[sizeof(Save) == 0x1b0c ? 1 : -1];
 /* Check the structured view through its final halfword as well as the raw payload. */
+#ifdef GX_DIRECT
+#include <stddef.h>
+#define SAVE_OFFSET(member) offsetof(Save, member)
+#else
 #define SAVE_OFFSET(member) ((u32)&((Save *)0)->member)
+#endif
 #define CHECK_SAVE_OFFSET(member, offset) \
     typedef char SaveOffset_##member[SAVE_OFFSET(member) == (offset) ? 1 : -1]
 CHECK_SAVE_OFFSET(system, 0xc);
@@ -162,8 +167,12 @@ extern Save gSave;
 /* Compiler exception. Direct access shifts the original load base by 16 bytes.
  * A signed base and unsigned displacement preserve the load base for level, spiritStates,
  * shopDay, collectedPacks, tutorial, puzzles, mailCount and nextMail. */
+#ifdef GX_DIRECT
+#define SAVE_SPLIT_ADDRESS(offset, member) (&gSave.member)
+#else
 #define SAVE_SPLIT_ADDRESS(offset, member) \
     ((int)&gSave.bytes[offset] + (SAVE_OFFSET(member) - (offset)))
+#endif
 #define SAVE_SPLIT_U16(offset, member) (*(u16 *)SAVE_SPLIT_ADDRESS(offset, member))
 #define SAVE_SPLIT_INT(offset, member) (*(int *)SAVE_SPLIT_ADDRESS(offset, member))
 #define SAVE_COMPLETION(member) ((SavedCompletion *)SAVE_SPLIT_ADDRESS(0x17f0, member))

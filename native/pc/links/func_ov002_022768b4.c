@@ -4,50 +4,50 @@ _Static_assert(offsetof(LegacyEvents, reactions.count) == 0x5d4, "reaction count
 #include "game/ov002_duel.h"
 #include "game/ov002_selection.h"
 
-extern int data_ov002_022cd744[];
-extern void func_ov002_021b1570(int a, int b, void *c, int n);
-extern void func_ov002_02244fe4(int a, u32 b);
-extern int func_ov002_021e7418(void);
-int func_ov002_022768b4(int a) {
+extern int gOv002_PlayerTypes[];
+extern void Ov002_SendLinkMessage(int a, int b, void *c, int n);
+extern void Ov002_RecordEvent(int a, u32 b);
+extern int Ov002_RunSummonResponses(void);
+int Ov002_RunSummonResponseEvent(int a) {
     SummonPacket m = {0};
-    switch (data_ov002_022cd300.phase) {
+    switch (gOv002_Selection.phase) {
     case 3:
-        if (data_ov002_022ce288.secondary_count > 1) {
-            data_ov002_022cd300.phase = 8;
+        if (gOv002_Chain.secondary_count > 1) {
+            gOv002_Selection.phase = 8;
             return 0;
         }
-        if (data_ov002_022cf16c.players[data_ov002_022cd300.player & 1]
-                .slots[data_ov002_022cd300.slot]
+        if (gOv002_Duel.players[gOv002_Selection.player & 1]
+                .slots[gOv002_Selection.slot]
                 .card.id == 0)
             return 1;
-        data_ov002_022cd300.part1 = 0;
-        data_ov002_022cd300.part2 = 0;
-        data_ov002_022cd300.phase++;
-        if (data_ov002_022cf16c.linked != 0 &&
-            data_ov002_022cd744[data_ov002_022cf16c.turnPlayer] == 2) {
-            func_ov002_021b1570(0x16, -1, &data_ov002_022cd300, sizeof data_ov002_022cd300);
-            data_ov002_022cd300.flag0 = 0;
-            data_ov002_022cd300.flag6 = 0;
+        gOv002_Selection.part1 = 0;
+        gOv002_Selection.part2 = 0;
+        gOv002_Selection.phase++;
+        if (gOv002_Duel.linked != 0 &&
+            gOv002_PlayerTypes[gOv002_Duel.turnPlayer] == 2) {
+            Ov002_SendLinkMessage(0x16, -1, &gOv002_Selection, sizeof gOv002_Selection);
+            gOv002_Selection.flag0 = 0;
+            gOv002_Selection.flag6 = 0;
             return 0;
         }
         /* fall through */
     case 4:
-        data_ov002_022ce288.reactions.count = 0;
-        m.player = data_ov002_022cd300.player;
-        m.slot = data_ov002_022cd300.slot;
-        m.id = (data_ov002_022cf16c.players[m.player & 1].slots[m.slot].card.index * 2) +
-               data_ov002_022cf16c.players[m.player & 1].slots[m.slot].card.player;
-        m.flag15 = data_ov002_022cf16c.players[m.player & 1].slots[m.slot].active & 1;
-        m.flag14 = data_ov002_022cf16c.players[m.player & 1].slots[m.slot].value & 1;
-        m.flag16 = (data_ov002_022cd300.flags & 0x10) > 0;
-        m.flag17 = (data_ov002_022cd300.flags & 1) > 0;
-        m.type = data_ov002_022cd300.distinct;
-        func_ov002_02244fe4((u16)a, summon_payload(m));
-        data_ov002_022cd300.phase = 7;
+        gOv002_Chain.reactions.count = 0;
+        m.player = gOv002_Selection.player;
+        m.slot = gOv002_Selection.slot;
+        m.id = (gOv002_Duel.players[m.player & 1].slots[m.slot].card.index * 2) +
+               gOv002_Duel.players[m.player & 1].slots[m.slot].card.player;
+        m.flag15 = gOv002_Duel.players[m.player & 1].slots[m.slot].active & 1;
+        m.flag14 = gOv002_Duel.players[m.player & 1].slots[m.slot].value & 1;
+        m.flag16 = (gOv002_Selection.flags & 0x10) > 0;
+        m.flag17 = (gOv002_Selection.flags & 1) > 0;
+        m.type = gOv002_Selection.distinct;
+        Ov002_RecordEvent((u16)a, summon_payload(m));
+        gOv002_Selection.phase = 7;
         /* fall through */
     case 7:
-        if (func_ov002_021e7418() == 0)
-            data_ov002_022cd300.phase = 8;
+        if (Ov002_RunSummonResponses() == 0)
+            gOv002_Selection.phase = 8;
         return 0;
     }
     return 1;

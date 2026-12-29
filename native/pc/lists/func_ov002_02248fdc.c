@@ -3,15 +3,15 @@
 extern int Ov002_SlotHasEffectValue(int a, int b, int c, int d);
 extern void Ov002_AddToCardList(int a, int b, int c);
 
-void func_ov002_02248fdc(int arg0, int unused1, int unused2) {
+void Ov002_ListCardsForUnmarkedDeckParasite(int arg0, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
     Ov002CardWord *p;
 
-    if (data_ov002_022cf16c.players[arg0 & 1].deckCount <= i)
+    if (gOv002_Duel.players[arg0 & 1].deckCount <= i)
         return;
-    p = data_ov002_022cf16c.players[arg0 & 1].deck;
+    p = gOv002_Duel.players[arg0 & 1].deck;
     do {
         if (p->id == 0x12a1) {
             if (Ov002_SlotHasEffectValue(arg0, 11, 0x12a1, p->index * 2 + p->player) == 0) {
@@ -20,5 +20,5 @@ void func_ov002_02248fdc(int arg0, int unused1, int unused2) {
         }
         i++;
         p++;
-    } while (i < data_ov002_022cf16c.players[arg0 & 1].deckCount);
+    } while (i < gOv002_Duel.players[arg0 & 1].deckCount);
 }

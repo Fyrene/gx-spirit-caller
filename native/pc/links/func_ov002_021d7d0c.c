@@ -6,17 +6,17 @@ struct Event { u32 index:9; u32 side:1; u32 active:1; u32 rest:21; };
 struct Entry { Card card; char pad[16]; };
 struct Player { char pad[48]; struct Entry cards[5]; char tail[2004]; };
 struct PlayerValue { u32 value; char rest[0x864]; };
-extern struct Player data_ov002_022cf16c[];
-extern struct PlayerValue data_ov002_022cf178[];
+extern struct Player gOv002_Duel[];
+extern struct PlayerValue gOv002_HandCounts[];
 extern int Ov002_GetGravePositionByWord(int player, const void *id);
 extern int Card_IsFusion(int unused0);
 extern int Card_IsRoid(int x);
 extern void Ov002_QueueCommand(u16 a0,u16 a1,u16 a2,u16 a3);
 extern void Ov002_QueueShowHandCard(int arg0,int arg1);
 extern int Ov002_IsCardActiveAt(int a0,int a1,int a2);
-extern int func_ov002_021e30b4(int arg0,int arg1,int arg2);
-extern void func_ov002_02244fe4(int a,u32 b);
-int func_ov002_021d7d0c(struct State *self, u32 player, Card *card) {
+extern int Ov002_TryTriggerEffect(int arg0,int arg1,int arg2);
+extern void Ov002_RecordEvent(int a,u32 b);
+int Ov002_ReturnGraveCardToHandOrExtra(struct State *self, u32 player, Card *card) {
     int id;
     u32 composite;
     u32 value;
@@ -32,7 +32,7 @@ int func_ov002_021d7d0c(struct State *self, u32 player, Card *card) {
         different = self->player == player ? 0 : 1;
         side = player & 1;
         offset = side * 0x868;
-        value = *(u32 *)((char *)data_ov002_022cf178 + offset);
+        value = *(u32 *)((char *)gOv002_HandCounts + offset);
         kind = Card_IsFusion(id) ? 0xc : 0xb;
         Ov002_QueueCommand(0x3f, (u16)(((composite << 22) >> 16) | (side | 0x1c)), (u16)((side | ((kind << 27) >> 26)) | ((value << 22) >> 16)), different);
         if (Card_IsFusion(id) == 0) {
@@ -43,12 +43,12 @@ int func_ov002_021d7d0c(struct State *self, u32 player, Card *card) {
             if (Card_IsRoid(id) != 0) {
                 for (i = 0; i <= 4; i++) {
                     if (Ov002_IsCardActiveAt(player,i,0x1a50) != 0) {
-                        Card *c = &((struct Player *)((char *)data_ov002_022cf16c + offset))->cards[i].card;
-                        func_ov002_021e30b4(((u32)player << 31 & 0x80000000) | 0x34200000 | ((u32)i << 16 & 0x1f0000) | 0x1a50, (u16)(c->side + (c->index << 1)), *(u32 *)&event);
+                        Card *c = &((struct Player *)((char *)gOv002_Duel + offset))->cards[i].card;
+                        Ov002_TryTriggerEffect(((u32)player << 31 & 0x80000000) | 0x34200000 | ((u32)i << 16 & 0x1f0000) | 0x1a50, (u16)(c->side + (c->index << 1)), *(u32 *)&event);
                     }
                 }
             }
-            func_ov002_02244fe4(0x1a, *(u32 *)&event);
+            Ov002_RecordEvent(0x1a, *(u32 *)&event);
         }
         return 1;
     }

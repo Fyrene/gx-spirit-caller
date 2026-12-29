@@ -2,11 +2,11 @@
 #include "cell_set.h"
 
 /* A spirit floats up and down, beside its duelist or as the opponent itself; Chazz's is lower than
- * the others. The duelist comes from data_02104c68[side], not from SIDE_INDEX(side). */
+ * the others. The duelist comes from gSharedState_DuelistIds[side], not from SIDE_INDEX(side). */
 void Ov003_AddFigurePart(Janken *janken, int side, int part, int animation, int cell, int order,
     int priority) {
     int lower = 0;
-    int duelist = data_02104c68[side];
+    int duelist = gSharedState_DuelistIds[side];
     int picture;                    /* as in Ov003_LoadFigurePart */
     int engine;
     int palette;
@@ -14,7 +14,7 @@ void Ov003_AddFigurePart(Janken *janken, int side, int part, int animation, int 
     int *offsets;
 
     if (duelist == DUELIST_CHAZZ_2) {
-        if (gSave.chapter >= 23) {
+        if (gSave.system.chapter >= 23) {
             lower = 32;
         }
     }

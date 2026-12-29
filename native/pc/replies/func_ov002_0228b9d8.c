@@ -7,7 +7,7 @@ extern int Ov002_EffectFitsSlot(void *a0, int a1, int a2);
 extern int Ov002_GetSlotLevel(int player, int slot);
 extern int Ov002_CountListableCards(int self, int arg1, int arg2);
 extern int Ov002_CountSpellsAndTraps(int a);
-int func_ov002_0228b9d8(Obj *self, Obj *other)
+int Ov002_AiCanUseTargetedMonsterForReply(Obj *self, Obj *other)
 {
     int i;
     int side, slot;
@@ -40,7 +40,7 @@ int func_ov002_0228b9d8(Obj *self, Obj *other)
 
 #include "tests.h"
 
-int test_func_ov002_0228b9d8(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiCanUseTargetedMonsterForReply(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228b9d8((void *)card, (void *)other);
+    return Ov002_AiCanUseTargetedMonsterForReply((void *)card, (void *)other);
 }

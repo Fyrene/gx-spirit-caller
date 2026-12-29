@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_02206954.c"
+#include "../../../src/overlay002/Ov002_CanActivateSummonWithPlayerMark.c"
 
 #include "checks.h"
 
-int check_func_ov002_02206954(void *card, void *context)
+int check_Ov002_CanActivateSummonWithPlayerMark(void *card, void *context)
 {
-    return func_ov002_02206954(card, context != 0);
+    return Ov002_CanActivateSummonWithPlayerMark(card, context);
 }

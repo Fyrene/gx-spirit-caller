@@ -11,14 +11,14 @@ void Ov011_FindOpenPlaces(int area) {
     first = gOv011_FirstPlaces[area] - 1;
     open >>= first;
     open &= 0xffffffffU >> unused;
-    data_ov011_021d4000.work.openPlaces = open;
+    gOv011_MapScene.work.openPlaces = open;
 }
 
 /* MapWork.area is one-based, MapArea records are zero-based. */
 
 /* The index in the area of the place that has this colour in the hit map, or -1. */
 int Ov011_FindPlaceByColour(int colour) {
-    int area = data_ov011_021d4000.work.area;
+    int area = gOv011_MapScene.work.area;
     if (area < 1 || area > AREAS)
         return -1;
     const MapArea *record = &gOv011_Areas[area - 1];
@@ -31,7 +31,7 @@ int Ov011_FindPlaceByColour(int colour) {
 /* The same for the number that a place has in main. */
 int Ov011_FindPlaceByNumber(int number) {
     int place = number - PLACE_NUMBER;
-    int area = data_ov011_021d4000.work.area;
+    int area = gOv011_MapScene.work.area;
     if (area < 1 || area > AREAS)
         return -1;
     const MapArea *record = &gOv011_Areas[area - 1];
@@ -43,7 +43,7 @@ int Ov011_FindPlaceByNumber(int number) {
 
 /* Gives the middle of a place, and returns its colour in the hit map; 0: it is not in the area. */
 int Ov011_GetPlaceTarget(int number, int *x, int *y) {
-    int area = data_ov011_021d4000.work.area - 1;
+    int area = gOv011_MapScene.work.area - 1;
     int index = Ov011_FindPlaceByNumber(number);
 
     if (index != -1) {
@@ -58,14 +58,14 @@ int Ov011_GetPlaceTarget(int number, int *x, int *y) {
  * while a direction key is held. It is the touched place then. */
 void Ov011_DrawPlaces(void) {
     MapWork *map = &gOv011_Map;
-    int area = data_ov011_021d4000.work.area - 1;
+    int area = gOv011_MapScene.work.area - 1;
     int bit = 1;
     int x, y;
     int position[2];
     int touched;
     int i;
 
-    if (data_ov011_021d4000.work.step == STEP_READY && Ov011_IsPenDown() != 0
+    if (gOv011_MapScene.work.step == STEP_READY && Ov011_IsPenDown() != 0
             && Ov011_GetTouchedButton() == 0) {
         Touch_GetPoint(&x, &y);
         x += map->scroll.x >> 12;
@@ -101,7 +101,7 @@ void Ov011_DrawShips(void) {
     int open;
     int position[2];
 
-    if (data_ov011_021d4000.work.area != AREA_WEST) {
+    if (gOv011_MapScene.work.area != AREA_WEST) {
         return;
     }
     open = MapPlace_GetOpenNow();
@@ -116,7 +116,7 @@ void Ov011_DrawShips(void) {
 }
 
 void Ov011_UpdatePlaces(void) {
-    if (data_ov011_021d4000.work.view != VIEW_AREA) {
+    if (gOv011_MapScene.work.view != VIEW_AREA) {
         return;
     }
     Ov011_DrawPlaces();

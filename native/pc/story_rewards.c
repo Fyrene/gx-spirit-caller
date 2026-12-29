@@ -9,7 +9,7 @@
 extern int Duelist_GetPerson(int), Duelist_GetForPerson(int), Duelist_GetRecord(int, int);
 extern int Story_GetChapter(void), Story_GetPart(void), Duelist_PickCard(int);
 extern int Duelist_IsFirstMeeting(int);
-extern void func_02008c10(void);
+extern void Recipe_DoNothing(void);
 
 /* The tables are indexed by the persistent person, not the current
  * duelist alias used in the script. */
@@ -49,7 +49,7 @@ static unsigned char *recipe_word(int rec, int n) {
 
 int Recipe_IsAvailable(int rec, int n) {
     u32 word;
-    func_02008c10();
+    Recipe_DoNothing();
     memcpy(&word, recipe_word(rec, n), 4);
     return (word >> (n % 32)) & 1;
 }
@@ -57,7 +57,7 @@ int Recipe_IsAvailable(int rec, int n) {
 void Recipe_SetAvailable(int rec, int n, int val) {
     u32 word;
     unsigned char *p = recipe_word(rec, n);
-    func_02008c10();
+    Recipe_DoNothing();
     memcpy(&word, p, 4);
     word = (word & ~(1u << (n % 32))) | ((u32)val << (n % 32));
     memcpy(p, &word, 4);

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f95f8.c"
+#include "../../../src/overlay002/Ov002_StartLevelUpOnEventsTwoOrFive.c"
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f95f8)
+GX_RECORDS(Ov002_StartLevelUpOnEventsTwoOrFive, 0)

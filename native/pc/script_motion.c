@@ -3,15 +3,15 @@
 #include <string.h>
 extern unsigned Script_GetFrame(void);
 extern int ScriptObject_ReadOperand(void *, int, int);
-extern int func_02022540(int), func_02022580(int);
-extern int *func_02022608(int, int *);
+extern int Script_AllocMotionSlot(int), Script_FreeMotionSlot(int);
+extern int *Script_GetMotionData(int, int *);
 extern int pc_store_motion_cursor(int, const void *);
 extern int Vector_Interpolate(int, int, int *, int *, int *);
-extern int func_02022af4(int, int, int, int *, int *);
+extern int Script_ComputeDampedShake(int, int, int, int *, int *);
 
 void pc_end_motion(PcMotionState *s) {
     if (s->id >= 0) {
-        func_02022580(s->id);
+        Script_FreeMotionSlot(s->id);
         s->id = -1;
         s->active = 0;
     }
@@ -24,7 +24,7 @@ static PcMotionVector destination(PcScriptState *base, const unsigned *cmd) {
     v.z = (short)ScriptObject_ReadOperand(base, mode, (unsigned short)cmd[2]) * 16;
     return v;
 }
-/* Two distinct calling conventions in data_020c6894. Use actual vector
+/* Two distinct calling conventions in gScriptMotionFunctions. Use actual vector
  * storage for the first and the unused integer parameter for the second. */
 static int advance(PcMotionState *s, PcMotionVector *out, PcMotionVector to, int elapsed,
                    int duration) {
@@ -38,12 +38,12 @@ static int advance(PcMotionState *s, PcMotionVector *out, PcMotionVector to, int
     if (s->mode == 0)
         Vector_Interpolate(elapsed, duration, s->vector.components, to.components, out->components);
     else if (s->mode == 1)
-        func_02022af4(elapsed, duration, 0, to.components, out->components);
+        Script_ComputeDampedShake(elapsed, duration, 0, to.components, out->components);
     else
         abort();
     return 1;
 }
-int func_02022644(PcScriptState *base, PcMotionState *s, PcMotionVector *out) {
+int Script_RunMotionCommand(PcScriptState *base, PcMotionState *s, PcMotionVector *out) {
     int now = Script_GetFrame(), start;
     PcMotionVector to = destination(base, base->pc);
     int duration = (short)*base->pc;
@@ -65,8 +65,8 @@ int func_02022644(PcScriptState *base, PcMotionState *s, PcMotionVector *out) {
         if (s->active)
             return 1;
         if (s->id < 0)
-            s->id = func_02022540(now);
-        if (s->id < 0 || !func_02022608(s->id, &start))
+            s->id = Script_AllocMotionSlot(now);
+        if (s->id < 0 || !Script_GetMotionData(s->id, &start))
             abort();
         if (advance(s, out, to, now - start, duration))
             return 1;
@@ -74,7 +74,7 @@ int func_02022644(PcScriptState *base, PcMotionState *s, PcMotionVector *out) {
     case 1:
         if (s->active)
             return 1;
-        s->id = func_02022540(now);
+        s->id = Script_AllocMotionSlot(now);
         if (s->id < 0 || !pc_store_motion_cursor(s->id, &base->pc))
             abort();
         s->active = 1;
@@ -85,10 +85,10 @@ int func_02022644(PcScriptState *base, PcMotionState *s, PcMotionVector *out) {
     base->pc += 3;
     return 0;
 }
-int func_0202290c(PcScriptState *base, PcMotionState *s, PcMotionVector *out) {
+int Script_UpdateMotion(PcScriptState *base, PcMotionState *s, PcMotionVector *out) {
     int start;
     const unsigned *cmd;
-    int *slot = func_02022608(s->id, &start);
+    int *slot = Script_GetMotionData(s->id, &start);
     if (!slot)
         return 0;
     memcpy(&cmd, slot, sizeof cmd);

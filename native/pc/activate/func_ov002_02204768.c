@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02204768.c"
+#include "../../../src/overlay002/Ov002_CanActivateSummonFromListIfFlagClear.c"
 
 #include "checks.h"
 
-int check_func_ov002_02204768(void *card, void *context)
+int check_Ov002_CanActivateSummonFromListIfFlagClear(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02204768(card);
+    return Ov002_CanActivateSummonFromListIfFlagClear(card);
 }

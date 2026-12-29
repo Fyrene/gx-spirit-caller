@@ -5,9 +5,9 @@ struct S {
     char pad1[0x10];
     unsigned int bits[4];
 };
-extern void func_ov002_0229d890(struct S *self, int idx, int arg);
+extern void Ov002_RefreshHandView(struct S *self, int idx, int arg);
 
-void func_ov002_0229db44(struct S *self, int n) {
+void Ov002_RemoveCardFromHandView(struct S *self, int n) {
     int i;
     for (i = 0; i < 4; i++) {
         if (i == n / 32) {
@@ -19,5 +19,5 @@ void func_ov002_0229db44(struct S *self, int n) {
         }
     }
     self->cnt -= 1;
-    func_ov002_0229d890(self, self->base, 0);
+    Ov002_RefreshHandView(self, self->base, 0);
 }

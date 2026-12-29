@@ -8,10 +8,10 @@
 #include "display_regs.h"
 
 int Ov000_LoadWindowGraphics(void) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     SpriteFiles iconFiles;
     SpriteFiles cursorFiles;
-    StoryWindow *window = &data_ov000_021c75c4;
+    StoryWindow *window = &gOv000_Story_Window;
 
     Ov000_HidePlanes(1, PLANE_BG2 | PLANE_BG3);
     Ov000_UpdateScreens();
@@ -43,8 +43,8 @@ int Ov000_LoadWindowGraphics(void) {
         window->barFile = load.file;
         window->barColoursWaiting = 1;
     }
-    GX_LoadBGPltt(data_020b4748, 0x1a0, 0x20);
-    GXS_LoadBGPltt(data_020b4748, 0, 0x20);
+    GX_LoadBGPltt(gStoryMenuWindowPalette, 0x1a0, 0x20);
+    GXS_LoadBGPltt(gStoryMenuWindowPalette, 0, 0x20);
 
     if (!window->spritesLoaded) {
         window->spritesLoaded = 1;
@@ -52,14 +52,14 @@ int Ov000_LoadWindowGraphics(void) {
             SpriteSet_Free(window->iconAnimations, window->icons, window->iconsLoaded);
         }
         iconFiles = gOv000_TextIconFiles;
-        func_0201e7e0();
+        Sprite_DoNothing();
         pc_load_cell_set(&window->iconAnimations, &window->iconCells, window->icons, ICONS, 0x1c000, 0x600,
             ENGINE_SUB, &iconFiles, 1, 0x200, window->iconsLoaded);
         if (window->cursorAnimations != 0) {
             SpriteSet_Free(window->cursorAnimations, window->cursors, window->cursorsLoaded);
         }
         cursorFiles = gOv000_CursorFiles;
-        func_0201e7e0();
+        Sprite_DoNothing();
         pc_load_cell_set(&window->cursorAnimations, &window->cursorCells, window->cursors, 2,
             0x1c400, 0x1a0,
             ENGINE_MAIN, &cursorFiles, 0, 0x20, window->cursorsLoaded);

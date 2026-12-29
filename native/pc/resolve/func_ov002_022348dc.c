@@ -1,4 +1,4 @@
-/* func_ov002_022348dc: set bit 5 (mask 0x20) in u16 at obj[0x4],
+/* Ov002_ResolveChangeAnsweredEffect: set bit 5 (mask 0x20) in u16 at obj[0x4],
  * return 0.
  *
  *     ldrh r2, [r1, #0x4]
@@ -11,7 +11,7 @@
  * pass the object pointer in r1.
  */
 
-int func_ov002_022348dc(void *unused, void *obj) {
+int Ov002_ResolveChangeAnsweredEffect(void *unused, void *obj) {
     unsigned short *slot = (unsigned short *)((char *)obj + 0x4);
     (void)unused;
     *slot |= 0x20;
@@ -20,4 +20,4 @@ int func_ov002_022348dc(void *unused, void *obj) {
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_022348dc, 1)
+GX_RECORDS(Ov002_ResolveChangeAnsweredEffect, 1)

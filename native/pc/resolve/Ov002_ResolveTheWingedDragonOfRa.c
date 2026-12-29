@@ -10,8 +10,8 @@ struct Self {
 
 extern int Ov002_IsTargetStillThere(struct node *, int, int *);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
-extern int func_ov002_021c2084(struct Self *, int, int, int);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
+extern int Ov002_CanEffectDestroySlot(struct Self *, int, int, int);
 extern int Ov002_RemoveSlotFromPlay(void *a, int b, int c, int unused3);
 extern void Ov002_QueueSetSlotCounter(int flag, int arg1, int arg2);
 int Ov002_ResolveTheWingedDragonOfRa(struct Self *self) {
@@ -21,8 +21,8 @@ int Ov002_ResolveTheWingedDragonOfRa(struct Self *self) {
    int packed = (u16)Ov002_GetTargetSlot((struct node *)self, 0);
    int side = packed & 0xff;
    int index = ((u16)packed >> 8) & 0xff;
-   if (func_ov002_0225764c(self, side, index)) {
-    if (func_ov002_021c2084(self, side, index, 1)) {
+   if (Ov002_EffectStillFitsSlot(self, side, index)) {
+    if (Ov002_CanEffectDestroySlot(self, side, index, 1)) {
      Ov002_RemoveSlotFromPlay(self, side, index, 2);
     }
    }
@@ -30,9 +30,9 @@ int Ov002_ResolveTheWingedDragonOfRa(struct Self *self) {
   return 0;
  case 2:
   {
-   Ov002CardWord *slot = &data_ov002_022cf16c.players[self->side & 1].slots[self->index].card;
+   Ov002CardWord *slot = &gOv002_Duel.players[self->side & 1].slots[self->index].card;
    if (self->value != slot->player + (slot->index << 1)) return 0;
-   if (data_ov002_022cf16c.players[self->side & 1].slots[self->index].active == 0) return 0;
+   if (gOv002_Duel.players[self->side & 1].slots[self->index].active == 0) return 0;
    Ov002_QueueSetSlotCounter(self->side, self->index, self->f8);
   }
   return 0;

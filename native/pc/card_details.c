@@ -8,31 +8,31 @@
 #include <stdlib.h>
 #include <string.h>
 extern void *func_0201d4b4(int), *func_0201d530(int);
-extern const char *const data_020be9ac[6], *const data_020be9c4[9];
-extern const int data_020bead0[34];
-extern const short data_020be9e8[34];
+extern const char *const gCardIconFileNames[6], *const gAttributeFileNames[9];
+extern const int gCardGenreDisplayOrder[34];
+extern const short gCardGenrePictureNumbers[34];
 extern char *Card_GetAttributeName(int), *Card_GetIconName(int);
 extern unsigned Card_GetAttribute(int), Card_GetIcon(int);
 extern int Card_GetAttackOrUnknown(int), Card_GetDefenceOrUnknown(int), Card_IsMonster(int);
-char data_020c6c04[] = "quick";
-char data_020c6c14[] = "field";
-char data_020c6c1c[] = "equip";
-char data_020c6c44[] = "ritual";
-char data_020c6c8c[] = "counter";
-char data_020c6c9c[] = "permanent";
-char data_020c6b90[] = "god";
-char data_020c6b94[] = "trap";
-char data_020c6bb4[] = "wind";
-char data_020c6bcc[] = "dark";
-char data_020c6bd4[] = "fire";
-char data_020c6be4[] = "magic";
-char data_020c6bf4[] = "light";
-char data_020c6bfc[] = "water";
-char data_020c6c24[] = "earth";
+char gCardIconFileNameQuick[] = "quick";
+char gCardIconNameField[] = "field";
+char gCardIconFileNameEquip[] = "equip";
+char gCardIconFileNameRitual[] = "ritual";
+char gCardIconFileNameCounter[] = "counter";
+char gCardIconFileNamePermanent[] = "permanent";
+char gCardFileNameGod[] = "god";
+char gAttributeNameTrap[] = "trap";
+char gAttributeFileNameWind[] = "wind";
+char gAttributeFileNameDark[] = "dark";
+char gAttributeNameFire[] = "fire";
+char gAttributeFileNameMagic[] = "magic";
+char gAttributeFileNameLight[] = "light";
+char gAttributeFileNameWater[] = "water";
+char gAttributeFileNameEarth[] = "earth";
 static char *tiles(void) { return func_0201d530(gCardText.foreground); }
 static char *map_base(void) { return func_0201d4b4(gCardText.foreground); }
 static void upload(const char *path, int tile, int palette) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     GraphicsLoad_Init(&load);
     load.file = File_Load(path, 4, 0);
     load.layer = gCardText.foreground;
@@ -40,7 +40,7 @@ static void upload(const char *path, int tile, int palette) {
     load.tileOffset = tile;
     load.paletteOffset = palette;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 }
 void CardText_LoadAttributePicture(int kind) {
     if (gCardText.x == kind)
@@ -53,7 +53,7 @@ void CardText_LoadAttributePicture(int kind) {
     char path[48];
     if ((unsigned)(kind - 1) >= 9)
         abort();
-    snprintf(path, sizeof path, "/Duel2D/attr16_%s.LZ5bg", data_020be9c4[kind - 1]);
+    snprintf(path, sizeof path, "/Duel2D/attr16_%s.LZ5bg", gAttributeFileNames[kind - 1]);
     upload(path, 0x20e0, 0x40);
 }
 void CardText_LoadIconPicture(int kind) {
@@ -67,12 +67,12 @@ void CardText_LoadIconPicture(int kind) {
     char path[48];
     if ((unsigned)(kind - 1) >= 6)
         abort();
-    snprintf(path, sizeof path, "/Duel2D/icon16_%s.LZ5bg", data_020be9ac[kind - 1]);
+    snprintf(path, sizeof path, "/Duel2D/icon16_%s.LZ5bg", gCardIconFileNames[kind - 1]);
     upload(path, 0x2160, 0x60);
 }
 void CardText_LoadEffectPicture(int index, int kind) {
     char path[48];
-    snprintf(path, sizeof path, "/Duel2D/eff16_%02d.LZ5bg", data_020be9e8[kind]);
+    snprintf(path, sizeof path, "/Duel2D/eff16_%02d.LZ5bg", gCardGenrePictureNumbers[kind]);
     upload(path, (index * 4 + 0x10f) * 32, (index + 6) * 32);
 }
 void CardText_DrawData(void) {
@@ -149,7 +149,7 @@ void CardText_DrawData(void) {
         count = 0;
         t = 0x10f;
         for (i = 0; i < 34; i++) {
-            int idx = data_020bead0[i];
+            int idx = gCardGenreDisplayOrder[i];
             if (((unsigned int)bits[idx / 32] >> (idx & 31)) & 1) {
                 val = t | ((count + 6) << 12);
                 CardText_LoadEffectPicture(count, idx);

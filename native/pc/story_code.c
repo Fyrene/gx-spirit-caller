@@ -2,16 +2,13 @@
 #include "card.h"
 #include <stdlib.h>
 
-const char *gOv000_ScriptNames[] = {
+const ScriptNames gOv000_ScriptNames = {{
     "NOBTL", "BEBTL", "WIN", "LOSE", "DRAW", "FASTINP", "GETCLOTH", "GETSPDUEL",
     "TOROKU", "PLZRECIP", "PLZCARD", "PLZCARD2", "GETBCLOTH", "GETNCLOTH", "REGIST"
-};
-const char gOv000_ScriptFormat[] = "/BSC/%s.bysc";
+}};
 const char gOv000_ChapterScriptFormat[] = "/BSC/CH%02d_%d_%d.bysc";
 const char gOv000_ScriptFolderFormat[] = "/BSC/%s";
 const char gOv000_NoEventScript[] = "SYSMSG_ACDM_NO_EVENT.bysc";
-const char gOv000_DuelistScriptFormat[] = "/BSC/U%02d_S%04d_%s.bysc";
-const char gOv000_PlainScriptFormat[] = "/BSC/U%02d_S0000_%s.bysc";
 u16 gOv000_DuelistChapters[94][16];
 
 void pc_load_script_index(void) {
@@ -40,38 +37,38 @@ Instruction *pc_take_story_code(void) {
     return code;
 }
 
-extern char data_020c5ce4[], data_020c5cf4[], data_020c5d08[], data_020c5d20[];
-extern char data_020c5d38[], data_020c5d4c[], data_020c5d60[], data_020c5d78[];
+extern char gStoryGoHomeScriptName[], gStoryGoToSchoolScriptName[], gGoToSchoolR1ScriptName[], gStoryGoSchoolR0ScriptName[];
+extern char gGoToTestPart2ScriptName[], gGoToTest0ScriptName[], gGoToTestRPart2ScriptName[], gStoryGoToTestRFirstScriptName[];
 extern void Story_Advance(unsigned int n);
 
 int Story_LoadGoHomeScript(void) {
-    pc_queue_story_code(Ov000_LoadScriptByName(data_020c5ce4));
+    pc_queue_story_code(Ov000_LoadScriptByName(gStoryGoHomeScriptName));
     return 1;
 }
 
 int Story_LoadGoToScript(int flags, int sub) {
     if (flags & 0x4000) {
-        pc_queue_story_code(Ov000_LoadScriptByName(data_020c5cf4));
+        pc_queue_story_code(Ov000_LoadScriptByName(gStoryGoToSchoolScriptName));
     } else if (flags & 0x8000) {
         if (sub) {
-            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d08));
+            pc_queue_story_code(Ov000_LoadScriptByName(gGoToSchoolR1ScriptName));
         } else {
-            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d20));
+            pc_queue_story_code(Ov000_LoadScriptByName(gStoryGoSchoolR0ScriptName));
         }
         SYSTEM_WORK()->storyStep = 4;
     } else if (flags & 0x10000) {
         if (sub) {
-            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d38));
+            pc_queue_story_code(Ov000_LoadScriptByName(gGoToTestPart2ScriptName));
         } else {
-            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d4c));
+            pc_queue_story_code(Ov000_LoadScriptByName(gGoToTest0ScriptName));
         }
         SYSTEM_WORK()->storyStep = 3;
     } else if (flags & 0x20000) {
         if (sub) {
-            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d60));
+            pc_queue_story_code(Ov000_LoadScriptByName(gGoToTestRPart2ScriptName));
             SYSTEM_WORK()->storyStep = 3;
         } else {
-            pc_queue_story_code(Ov000_LoadScriptByName(data_020c5d78));
+            pc_queue_story_code(Ov000_LoadScriptByName(gStoryGoToTestRFirstScriptName));
             SYSTEM_WORK()->storyStep = 4;
         }
     }

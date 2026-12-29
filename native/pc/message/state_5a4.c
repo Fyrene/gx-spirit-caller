@@ -1,9 +1,9 @@
 #include "states.h"
 static inline int high(unsigned v) { return v >> 16; }
-int func_ov002_022bd5a4(BoardMessage *self) {
+int Ov002_UpdateCoinTossEffect(BoardMessage *self) {
     switch (self->step) {
     case 0:
-        data_ov002_022d1af8.visible = 0;
+        gOv002_DuelStatus.visible = 0;
         self->enabled = 0;
         self->step = 1;
         self->timer = 0;
@@ -17,7 +17,7 @@ int func_ov002_022bd5a4(BoardMessage *self) {
         n = (unsigned short)v;
         a = (unsigned char)(unsigned short)high(v);
         b = (unsigned char)((unsigned short)high(v) >> 8);
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 8,
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 8,
                             (unsigned char)n | ((a & 15) << 8) | ((b & 15) << 12), 0, 0);
         self->step = 2;
         self->timer = 0;
@@ -61,7 +61,7 @@ int func_ov002_022bd5a4(BoardMessage *self) {
         self->timer = 0;
         break;
     case 4:
-        data_ov002_022d1af8.visible = 1;
+        gOv002_DuelStatus.visible = 1;
         self->enabled = 1;
         self->cooldown = 12;
         self->mode = 0;

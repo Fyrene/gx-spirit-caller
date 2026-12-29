@@ -1,7 +1,7 @@
 #include "stats.h"
 extern unsigned Ov002_Random(unsigned n);
 
-int func_ov002_0228cb48(int a, unsigned int mask) {
+int Ov002_AiPickRandomSlot(int a, unsigned int mask) {
     int list[11];
     int i;
     int n;

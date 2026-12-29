@@ -1,30 +1,30 @@
 #include "command_queue.h"
-extern PcCommandQueue data_ov002_022ce950;
-extern void func_ov002_0229cd50(void);
-extern int func_ov002_0229cd54(void);
-extern void func_ov002_0229cd4c(void);
+extern PcCommandQueue gOv002_CommandQueue;
+extern void Ov002_SeekMarkerStub(void);
+extern int Ov002_IsAtEndOfStoredCommandsStub(void);
+extern void Ov002_AdvanceStoredCommandStub(void);
 #include "record.h"
 
-void func_ov002_021d1b70(void) {
-    u16 f2 = data_ov002_022ce950.current.kind;
-    func_ov002_0229cd50();
-    if (func_ov002_0229cd54() != 0)
+void Ov002_CommandSeekMarker(void) {
+    u16 f2 = gOv002_CommandQueue.current.kind;
+    Ov002_SeekMarkerStub();
+    if (Ov002_IsAtEndOfStoredCommandsStub() != 0)
         goto shared;
     for (;;) {
         struct Rec4x16 *p;
-        func_ov002_0229cd4c();
-        p = func_ov002_0229cd44();
+        Ov002_AdvanceStoredCommandStub();
+        p = Ov002_GetStoredCommandStub();
         if (p->f0 == 0x63) {
-            p = func_ov002_0229cd44();
+            p = Ov002_GetStoredCommandStub();
             if (f2 == p->f1) {
-                data_ov002_022ce950.active = 0;
+                gOv002_CommandQueue.active = 0;
                 return;
             }
         }
-        if (func_ov002_0229cd54() != 0)
+        if (Ov002_IsAtEndOfStoredCommandsStub() != 0)
             break;
     }
 shared:
-    func_ov002_0229cd50();
-    data_ov002_022ce950.active = 0;
+    Ov002_SeekMarkerStub();
+    gOv002_CommandQueue.active = 0;
 }

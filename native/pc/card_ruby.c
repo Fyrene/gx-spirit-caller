@@ -3,7 +3,7 @@
 #include <nitro/fs.h>
 #include <stdlib.h>
 #include <string.h>
-extern char data_020c6a24[], data_020c6a38[];
+extern char gCardRubyIndexPath[], gCardRubyNamesPath[];
 extern int File_Read(void *, void *, int);
 
 /* The original reader uses the first 512 bytes of the shared scratch area. */
@@ -15,15 +15,15 @@ static void read_range(char *path, int offset, void *out, int len) {
         abort();
 }
 char *Card_GetRubyName(int id) {
-    char *name = (char *)data_0219a948;
+    char *name = (char *)gTextReadBuffer;
     if (gCardData->language)
         return Card_GetName(id);
-    int *offsets = data_0219a948;
-    read_range(data_020c6a24, Card_GetIndex(id) * 8, offsets, 3 * sizeof *offsets);
+    int *offsets = gTextReadBuffer;
+    read_range(gCardRubyIndexPath, Card_GetIndex(id) * 8, offsets, 3 * sizeof *offsets);
     uint32_t len = (uint32_t)offsets[2] - (uint32_t)offsets[0];
     if (offsets[0] < 0 || !len || len > 512)
         abort();
-    read_range(data_020c6a38, offsets[0], name, len);
+    read_range(gCardRubyNamesPath, offsets[0], name, len);
     if (!memchr(name, 0, len))
         abort();
     return name;

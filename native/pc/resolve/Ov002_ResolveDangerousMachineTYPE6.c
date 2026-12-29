@@ -3,25 +3,25 @@
 struct Ov002Self;
 struct Arg { unsigned short id; unsigned short side:1; unsigned short idx:5; unsigned short rest:10; };
 struct State { char pad[0x5a8]; int mode; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern void func_ov002_021ae400(int a,int b);
+extern void Ov002_ShowPrompt(int a,int b);
 extern int Ov002_DestroySlot(void *, int, int);
 extern int Ov002_DrawCards(int a, int b);
 #include "links/slot_selection.h"
 #include "effects/effects.h"
 extern int Ov002_IsTargetPicked(void);
-extern void func_ov002_0226ad5c(int a,int b,int c,int d);
-extern void func_ov002_0226b258(int player, int slot);
+extern void Ov002_RequestDiscard(int a,int b,int c,int d);
+extern void Ov002_RequestDieRoll(int player, int slot);
 int Ov002_ResolveDangerousMachineTYPE6(struct Arg *self) {
- switch(data_ov002_022ce288.mode) {
+ switch(gOv002_Chain.mode) {
  case 0x80:
-  func_ov002_0226b258(self->side,self->idx);
+  Ov002_RequestDieRoll(self->side,self->idx);
   return 0x7f;
  case 0x7f:
-  switch(data_ov002_022cf16c.replyValues[0]) {
-  case 1: func_ov002_0226ad5c(self->side,1,0,0); return 0;
-  case 2: func_ov002_0226ad5c(1-self->side,1,0,1); return 0;
+  switch(gOv002_Duel.replyValues[0]) {
+  case 1: Ov002_RequestDiscard(self->side,1,0,0); return 0;
+  case 2: Ov002_RequestDiscard(1-self->side,1,0,1); return 0;
   case 3: Ov002_DrawCards(self->side,1); return 0;
   case 4: Ov002_DrawCards(1-self->side,1); return 0;
   case 5: return Ov002_CountSlotsWhere(self, fit_func_ov002_021e96a0) ? 0x7e : 0;
@@ -29,13 +29,13 @@ int Ov002_ResolveDangerousMachineTYPE6(struct Arg *self) {
   default: return 0;
   }
  case 0x7e:
-  func_ov002_021ae400(self->side,0x62);
+  Ov002_ShowPrompt(self->side,0x62);
   Ov002_StartSlotSelection(self->side, self->id, fit_func_ov002_021e96a0);
   return 0x7d;
  case 0x7d:
   if (!Ov002_IsTargetPicked()) return 0x7e;
-  Ov002_DestroySlot(self, data_ov002_022cf16c.selectedPlayer,
-                              data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex);
+  Ov002_DestroySlot(self, gOv002_Duel.selectedPlayer,
+                              gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex);
   return 0;
  default: return 0;
  }

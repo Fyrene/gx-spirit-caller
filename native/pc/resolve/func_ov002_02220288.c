@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02220288.c"
+#include "../../../src/overlay002/Ov002_ResolveApplySelfEffectPer300.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02220288)
+GX_TRIGGER(Ov002_ResolveApplySelfEffectPer300)

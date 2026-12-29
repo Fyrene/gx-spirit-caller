@@ -6,23 +6,23 @@ extern int Card_IsMonster(int a);
 extern int Ov002_GoesToGrave(int a);
 extern int Ov002_DealEffectDamage(struct arg *p, int b, int c);
 extern void Ov002_SendDeckTopToGrave(int a, int b, int c);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 
 int Ov002_ResolveDestructionOfDestiny(struct arg *p) {
     unsigned i;
     int n;
-    func_ov002_021e2b3c();
+    Ov002_BeginEventGroup();
     Ov002_SendDeckTopToGrave(p->b0, 3, 0);
     n = 0;
-    for (i = 0; i < (data_ov002_022cf16c.players[p->b0 & 1].deckCount >= 3 ? 3 : data_ov002_022cf16c.players[p->b0 & 1].deckCount); i++) {
-        if (Card_IsMonster(data_ov002_022cf16c.players[p->b0 & 1].deck[i].id) == 0) {
-            Ov002CardWord *e = &data_ov002_022cf16c.players[p->b0 & 1].deck[i];
+    for (i = 0; i < (gOv002_Duel.players[p->b0 & 1].deckCount >= 3 ? 3 : gOv002_Duel.players[p->b0 & 1].deckCount); i++) {
+        if (Card_IsMonster(gOv002_Duel.players[p->b0 & 1].deck[i].id) == 0) {
+            Ov002CardWord *e = &gOv002_Duel.players[p->b0 & 1].deck[i];
             if (Ov002_GoesToGrave(e->index * 2 + e->player) != 0) n++;
         }
     }
     Ov002_DealEffectDamage(p, p->b0, n * 1000);
-    func_ov002_021e2c5c();
+    Ov002_EndEventGroup();
     return 0;
 }
 

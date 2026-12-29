@@ -4,7 +4,7 @@ extern int Ov002_CanSpecialSummon(int a);
 extern int Ov002_CountFreeMonsterZonesFor(struct Ov002SelfLocal *self, int i);
 extern int Ov002_CountListableCards(int i, int f0, int zero);
 
-int func_ov002_022020e0(struct Ov002SelfLocal *self, int unused1) {
+int Ov002_CanActivateSummonFromBothGraves(struct Ov002SelfLocal *self, int unused1) {
     (void)unused1;
     int i;
     if (Ov002_CanSpecialSummon(self->b0) == 0) {
@@ -23,7 +23,7 @@ int func_ov002_022020e0(struct Ov002SelfLocal *self, int unused1) {
 
 #include "checks.h"
 
-int check_func_ov002_022020e0(void *card, void *context)
+int check_Ov002_CanActivateSummonFromBothGraves(void *card, void *context)
 {
-    return func_ov002_022020e0(card, context != 0);
+    return Ov002_CanActivateSummonFromBothGraves(card, context != 0);
 }

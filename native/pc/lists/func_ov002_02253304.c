@@ -1,18 +1,18 @@
 #include <nitro/types.h>
 
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 
 extern int Card_IsMonster(int id);
 extern int Card_GetLevel(int id);
 extern int Card_IsNormalMonster(int id);
-extern int func_ov002_021ca440(int player, int id);
+extern int Ov002_CanSpecialSummonCard(int player, int id);
 extern void Ov002_AddToCardList(int a, int b, int c);
 
 #define LOW13(x) (((unsigned)((x) << 19)) >> 19)
 
-void func_ov002_02253304(int player, int unused1, int idx) {
+void Ov002_ListCardsForNormalHandSummonLevelFiveUp(int player, int unused1, int idx) {
     (void)unused1;
-    char *row = data_ov002_022cf16c + (player & 1) * 0x868;
+    char *row = gOv002_Duel + (player & 1) * 0x868;
     int entry = *(int *)(row + idx * 4 + 0x120);
     int id = LOW13(entry);
 
@@ -25,7 +25,7 @@ void func_ov002_02253304(int player, int unused1, int idx) {
     if (!Card_IsNormalMonster(id)) {
         return;
     }
-    if (!func_ov002_021ca440(player, id)) {
+    if (!Ov002_CanSpecialSummonCard(player, id)) {
         return;
     }
     Ov002_AddToCardList(player, 0xb, idx);

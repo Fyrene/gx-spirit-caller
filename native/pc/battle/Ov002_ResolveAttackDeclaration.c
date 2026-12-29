@@ -2,11 +2,11 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 typedef struct { char pad[0xd30]; int state; } Control;
 extern Control data_ov002_022d016c;
-extern char gOv002_Battle[], gOv002_AttackSnapshot[], data_ov002_022cf1ac[], data_ov002_022cf1a4[], data_ov002_022cd73c[], data_ov002_022ce288[];
+extern char gOv002_Battle[], gOv002_AttackSnapshot[], gOv002_Duel_SlotFlags[], gOv002_Duel_SlotActive[], gOv002_DuelInfo[], gOv002_Chain[];
 extern void Ov002_SaveAttackChoices(void *);
 extern int Ov002_RecheckAttackChoices(void);
 extern int Ov002_CountActiveCards(int);
-extern int func_ov002_021b34f4(int,int,int,int);
+extern int Ov002_GetSlotLinkKind(int,int,int,int);
 extern int Ov002_SlotHasEffect(int,int,int);
 extern int Card_IsElementalHero(int);
 extern int Ov002_CountFaceUpMonstersWhere(int,int (*)(int));
@@ -20,16 +20,16 @@ extern void Ov002_QueueCommand(u16,u16,u16,u16);
 extern void Ov002_QueueSetDuelFlag(int,int);
 extern int Ov002_GetSlotCardId(int,int);
 extern void Ov002_AddPlayerEffect(int,int,int,int);
-extern void func_ov002_021b0c04(int,int);
-extern int func_ov002_021e30b4(int,int,int);
-extern void func_ov002_02244fe4(int,u32);
+extern void Ov002_AddToDuelRecord(int,int);
+extern int Ov002_TryTriggerEffect(int,int,int);
+extern void Ov002_RecordEvent(int,u32);
 #define D(o) (*(int *)(gOv002_Battle+(o)))
 #define S (data_ov002_022d016c.state)
 #define IDX(v) ((((u32)(v)<<2)>>24)*2+(((u32)(v)<<18)>>31))
 typedef struct { u32 id:13; u32 rest:19; } CardWord;
 typedef struct { u32 id:13; u32 bit:1; u32 pad:8; u32 value:8; u32 top:2; char tail[16]; } Slot;
 typedef struct { char header[0x30]; Slot slots[10]; char tail[0x770]; } Player;
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 #define ACTIVE(h,f) (((h)&~(((f)>>6)&1))&~((((f)>>1)|((f)>>2))&1))
 int Ov002_ResolveAttackDeclaration(int player) {
  int other = D(4);
@@ -43,7 +43,7 @@ int Ov002_ResolveAttackDeclaration(int player) {
      /* fall through */
  case 1:
   if (Ov002_CountActiveCards(0x1469)) {
-   char *r=data_ov002_022cf16c+(player&1)*0x868+0x30;
+   char *r=gOv002_Duel+(player&1)*0x868+0x30;
    u32 v;
    r=r+D(0x1c)*20;
    v=*(u32 *)r;
@@ -54,8 +54,8 @@ int Ov002_ResolveAttackDeclaration(int player) {
  case 2:
   {
    opponent=1-player;
-   ids=(char *)data_ov002_022cf16c+((unsigned)opponent&1)*0x868+0x94;
-   flags=(char *)data_ov002_022cf16c+((unsigned)opponent&1)*0x868+0x64;
+   ids=(char *)gOv002_Duel+((unsigned)opponent&1)*0x868+0x94;
+   flags=(char *)gOv002_Duel+((unsigned)opponent&1)*0x868+0x64;
    int zero=0;
 
    for(i=5;i<10;i++,ids+=20,flags+=20) {
@@ -64,7 +64,7 @@ int Ov002_ResolveAttackDeclaration(int player) {
      u32 f=*(u32 *)(flags+0x40);
      u16 h=*(u16 *)(flags+0x38);
      if(ACTIVE(h,f)) {
-      if(func_ov002_021b34f4(player,D(0x1c),opponent,i)==0) {
+      if(Ov002_GetSlotLinkKind(player,D(0x1c),opponent,i)==0) {
        v=*(u32 *)ids;
        Ov002_QueueCardActivation(opponent,i,IDX(v));
        Ov002_QueueAddSlotEffect(player,D(0x1c),(u16)((unsigned char)opponent|((unsigned char)i<<8)),7,zero);
@@ -83,7 +83,7 @@ int Ov002_ResolveAttackDeclaration(int player) {
     }
    }
    if(D(0x18)==0) {
-    char *r=(char *)((Player *)data_ov002_022cf16c+((1-player)&1));
+    char *r=(char *)((Player *)gOv002_Duel+((1-player)&1));
     char *p=r+0x30;
     for(i=0;i<=4;i++,r+=20,p+=20) {
      if(Ov002_IsCardActiveAt(opponent,i,0x19a8)) {
@@ -113,14 +113,14 @@ int Ov002_ResolveAttackDeclaration(int player) {
    u16 h;
    Ov002_QueueSetDuelFlag(1,1);
    off=(player&1)*0x868;
-   f=*(u32 *)(data_ov002_022cf1ac+off+D(0x1c)*20);
-   h=*(u16 *)(data_ov002_022cf1a4+off+D(0x1c)*20);
+   f=*(u32 *)(gOv002_Duel_SlotFlags+off+D(0x1c)*20);
+   h=*(u16 *)(gOv002_Duel_SlotActive+off+D(0x1c)*20);
    if(ACTIVE(h,f)) {
     int id=Ov002_GetSlotCardId(player,D(0x1c));
     switch(id) {
     case 0x18ab: case 0x18ac: case 0x18ad: case 0x1ab9:
      {
-      char *r=(char *)data_ov002_022cf16c+off;
+      char *r=(char *)gOv002_Duel+off;
       char *p=r+0x30;
       u32 v;
       p=p+D(0x1c)*20;
@@ -134,7 +134,7 @@ int Ov002_ResolveAttackDeclaration(int player) {
      break;
     }
    }
-   if(player==*(int *)(data_ov002_022cd73c+4)) func_ov002_021b0c04(12,1);
+   if(player==*(int *)(gOv002_DuelInfo+4)) Ov002_AddToDuelRecord(12,1);
   }
   {
    int enabled=0;
@@ -145,18 +145,18 @@ int Ov002_ResolveAttackDeclaration(int player) {
    case 0x1aa0: if(D(0x18)==0) Ov002_QueueAddSlotEffect(player,D(0x1c),0x1aa0,2,0); break;
    }
    if(enabled) {
-    Slot *card=&((Player *)data_ov002_022cf16c)[player&1].slots[D(0x1c)];
+    Slot *card=&((Player *)gOv002_Duel)[player&1].slots[D(0x1c)];
     int id=Ov002_GetSlotCardId(player,D(0x1c));
     int mode=D(0x18)==0?1:0;
     u32 cmd=((u32)player<<31)&0x80000000;
     u32 index=D(0x1c);
     u32 header=cmd|0x24200000|((index<<16)&0x1f0000);
-    func_ov002_021e30b4(header|(u16)id,(u16)(card->value*2+card->bit),mode);
+    Ov002_TryTriggerEffect(header|(u16)id,(u16)(card->value*2+card->bit),mode);
    }
   }
   if(D(8)==0) {
    int off=(other&1)*0x868;
-   if(*(u16 *)(data_ov002_022cf1a4+off+D(0x20)*20)) {
+   if(*(u16 *)(gOv002_Duel_SlotActive+off+D(0x20)*20)) {
     int enabled=0;
     int id=Ov002_GetSlotCardId(other,D(0x20));
     switch(id) {
@@ -164,18 +164,18 @@ int Ov002_ResolveAttackDeclaration(int player) {
     case 0x1aca: if(D(0x18)==0) enabled=1; break;
     }
     if(enabled) {
-     Slot *card=(Slot *)(data_ov002_022cf16c+off+0x30+D(0x20)*20);
+     Slot *card=(Slot *)(gOv002_Duel+off+0x30+D(0x20)*20);
      int id=Ov002_GetSlotCardId(other,D(0x20));
      int mode=D(0x18)==0?1:0;
      u32 cmd=((u32)other<<31)&0x80000000;
      u32 index=D(0x20);
      u32 header=cmd|0x24200000|((index<<16)&0x1f0000);
-     func_ov002_021e30b4(header|(u16)id,(u16)(card->value*2+card->bit),mode);
+     Ov002_TryTriggerEffect(header|(u16)id,(u16)(card->value*2+card->bit),mode);
     }
    }
   }
   {
-   char *r=(char *)data_ov002_022cf16c+(other&1)*0x868;
+   char *r=(char *)gOv002_Duel+(other&1)*0x868;
    char *ids=r+0x94;
    char *flags=r+0x64;
    u32 cmd=(((u32)other<<31)&0x80000000)|0x24200000;
@@ -190,22 +190,22 @@ int Ov002_ResolveAttackDeclaration(int player) {
       int mode=D(0x18)==0?1:0;
       Slot *card=(Slot *)ids;
       u32 header=cmd|(((u32)i<<16)&0x1f0000);
-      func_ov002_021e30b4(header|(u16)id,(u16)(card->value*2+card->bit),mode);
+      Ov002_TryTriggerEffect(header|(u16)id,(u16)(card->value*2+card->bit),mode);
      }
      break;
     }
     }
    }
   }
-  func_ov002_02244fe4(18,D(0x18)==0?1:0);
-  *(int *)(data_ov002_022ce288+0x488)=0;
+  Ov002_RecordEvent(18,D(0x18)==0?1:0);
+  *(int *)(gOv002_Chain+0x488)=0;
   S++;
   return 0;
  case 4:
   if(Ov002_RecheckAttackChoices()) return 0;
-  if(*(int *)(data_ov002_022ce288+0x488)==0) return 1;
-  func_ov002_02244fe4(19,0);
-  *(int *)(data_ov002_022ce288+0x488)=0;
+  if(*(int *)(gOv002_Chain+0x488)==0) return 1;
+  Ov002_RecordEvent(19,0);
+  *(int *)(gOv002_Chain+0x488)=0;
   return 0;
  }
  return 1;

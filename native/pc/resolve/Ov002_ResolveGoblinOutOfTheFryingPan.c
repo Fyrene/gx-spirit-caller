@@ -15,7 +15,7 @@ struct Self02236814Arg {
     u16 _pad15 : 1;
 };
 
-extern void func_ov002_021d8904(int player, int idx, int value);
+extern void Ov002_DisableSlotCopyAndShowNegation(int player, int idx, int value);
 extern int Ov002_ReturnSlotToHand(void *a, int b, int c);
 
 int Ov002_ResolveGoblinOutOfTheFryingPan(void *arg0,
@@ -26,9 +26,9 @@ int Ov002_ResolveGoblinOutOfTheFryingPan(void *arg0,
     self->bit2 = self->bit1;
     self->bit3 = self->bit2;
 
-    row = &data_ov002_022cf16c.players[self->b0 & 1].slots[self->idx5].card;
+    row = &gOv002_Duel.players[self->b0 & 1].slots[self->idx5].card;
     if (row->index * 2 + row->player == self->val9) {
-        func_ov002_021d8904(self->b0, self->idx5, self->val9);
+        Ov002_DisableSlotCopyAndShowNegation(self->b0, self->idx5, self->val9);
         Ov002_ReturnSlotToHand(arg0, self->b0, self->idx5);
     }
     return 0;

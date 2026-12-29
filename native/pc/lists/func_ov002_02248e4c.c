@@ -1,12 +1,12 @@
 typedef unsigned int u32;
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 typedef struct { u32 count; char pad[0x864]; } Counts;
-extern Counts data_ov002_022cf180[];
+extern Counts gOv002_Duel_GraveCount[];
 extern int Card_HasSameName(int a, int b);
-extern int func_ov002_021ca3f0(int arg0, int arg1);
+extern int Ov002_IsSummonTypeAndAttributeAllowed(int arg0, int arg1);
 extern void Ov002_AddToCardList(u32 a, u32 b, u32 c);
 typedef struct { u32 id:13; u32 rest:19; } Ent;
-void func_ov002_02248e4c(int sideArg, int kindArg, int unused2)
+void Ov002_ListCardsForEitherNamedGraveSummon(int sideArg, int kindArg, int unused2)
 {
     (void)unused2;
     u32 side = sideArg;
@@ -26,13 +26,13 @@ void func_ov002_02248e4c(int sideArg, int kindArg, int unused2)
 
     i = 0;
     kind = side & 1;
-    if (i >= data_ov002_022cf180[kind].count) return;
-    base = data_ov002_022cf16c + kind * 0x868;
+    if (i >= gOv002_Duel_GraveCount[kind].count) return;
+    base = gOv002_Duel + kind * 0x868;
     e = (Ent *)(base + 0x418);
     do {
         for (j = 0; j < 2; j++) {
             id = ids[j];
-            if (Card_HasSameName(e->id, id) != 0 && func_ov002_021ca3f0(side, id) != 0) {
+            if (Card_HasSameName(e->id, id) != 0 && Ov002_IsSummonTypeAndAttributeAllowed(side, id) != 0) {
                 Ov002_AddToCardList(side, 0xe, i);
                 break;
             }

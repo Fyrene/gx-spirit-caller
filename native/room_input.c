@@ -14,7 +14,7 @@ static const NameTable data_ov012_021cc0f0={{
 static const ChoiceTable data_ov012_021cc1e8={0}; // Mode 1 is not bound yet.
 Ov012State data_ov012_021cc6dc={.tiles=room.tiles};
 _Alignas(4) unsigned char data_ov000_021c7530[2*44];
-_Alignas(4) unsigned char data_ov000_021c758c[48],data_ov000_021c7594[48];
+_Alignas(4) unsigned char data_ov000_021c758c[48],gOv000_Story_Background[48];
 extern void func_ov000_021ab4ec(int,int),func_ov000_021ab4bc(int,int);
 extern int func_020139b4(void),func_ov000_021ac7a8(Ov012Button *);
 extern void func_ov000_021af4d8(int,int,int);

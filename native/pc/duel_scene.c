@@ -24,7 +24,7 @@ SceneStep pc_request_duel_overlay(void) {
         (unsigned)gSharedState.player > 1 || (unsigned)gSharedState.firstPlayer > 1)
         return NULL;
     ++gSharedState.duelStep;
-    return func_ov002_0229ad88;
+    return Ov002_RunDuelScene;
 }
 
 /* Duel_RunScene case 3. The enclosing scene owns Scene_ReturnToPrevious.
@@ -54,9 +54,9 @@ int pc_commit_duel_result(void) {
     if (!gSharedState.duelResult) {
         /* EUR b90 is the round index, followed by two independent scores. */
         u32 round;
-        memcpy(&round, gSharedState.padb90, sizeof round);
+        memcpy(&round, &gSharedState.gameNumber, sizeof round);
         ++round;
-        memcpy(gSharedState.padb90, &round, sizeof round);
+        memcpy(&gSharedState.gameNumber, &round, sizeof round);
         if (round >= 3 || gSharedState.timeLimit == 0)
             gSharedState.duelType = 2;
         gSharedState.duelStep = 4;

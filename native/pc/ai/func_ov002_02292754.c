@@ -5,14 +5,14 @@ struct Arg {
     unsigned short b : 1;
 };
 
-int func_ov002_02292754(struct Arg *arg, int unused1)
+int Ov002_AiCanReplaceDifferentFieldSpell(struct Arg *arg, int unused1)
 {
     (void)unused1;
     int found;
 
-    if (data_ov002_022cf16c.fieldSpell != arg->a) {
+    if (gOv002_Duel.fieldSpell != arg->a) {
         found = 0;
-        if (data_ov002_022cf16c.players[arg->b & 1].slots[10].card.id != 0 && data_ov002_022cf16c.players[arg->b & 1].slots[10].active != 0) {
+        if (gOv002_Duel.players[arg->b & 1].slots[10].card.id != 0 && gOv002_Duel.players[arg->b & 1].slots[10].active != 0) {
             found = 1;
         }
         return found == 0;
@@ -22,8 +22,8 @@ int func_ov002_02292754(struct Arg *arg, int unused1)
 
 #include "tests.h"
 
-int test_func_ov002_02292754(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiCanReplaceDifferentFieldSpell(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02292754((void *)card, 0);
+    return Ov002_AiCanReplaceDifferentFieldSpell((void *)card, 0);
 }

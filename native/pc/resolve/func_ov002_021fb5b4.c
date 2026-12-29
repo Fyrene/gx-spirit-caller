@@ -9,18 +9,17 @@ struct SelfB5B4 {
     u16 f8;
 };
 
-extern int func_ov002_0220cdd4(struct SelfB5B4 *self);
-extern int func_ov002_021f4a84(struct SelfB5B4 *self, void *arg1);
+extern int Ov002_StartOptionalActivation(struct SelfB5B4 *self, void *arg1);
 extern int Ov002_GetSlotType(int b0, int i);
 extern int Ov002_TributeOwnSlots(int b0, int mask);
 
-int func_ov002_021fb5b4(struct SelfB5B4 *self, void *arg1) {
+int Ov002_StartOptionalTributeAllOwnMonsters(struct SelfB5B4 *self, void *arg1) {
     int kind;
     int count;
     int i;
 
-    if (func_ov002_0220cdd4(self) == 0) return -1;
-    kind = func_ov002_021f4a84(self, arg1);
+    if (Ov002_CanTributeAllOrUseCopyEffect((void *)self, 0) == 0) return -1;
+    kind = Ov002_StartOptionalActivation(self, arg1);
     if (kind == 1) {
         count = 0;
         for (i = 0; i < 5; i++) {
@@ -33,4 +32,4 @@ int func_ov002_021fb5b4(struct SelfB5B4 *self, void *arg1) {
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021fb5b4, 0)
+GX_RECORDS(Ov002_StartOptionalTributeAllOwnMonsters, 0)

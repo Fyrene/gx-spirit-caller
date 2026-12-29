@@ -2,7 +2,7 @@
 #include "effects/effects.h"
 #include <stdlib.h>
 
-extern void func_ov002_021e2e80(int, u32, int, u32);
+extern void Ov002_QueuePackedEffect(int, u32, int, u32);
 _Static_assert(offsetof(LegacyEvents, reactions.count) == 0x5d4, "reaction count");
 
 /* EUR 021e311c and 021e3354 differ in insertion mode and previous
@@ -19,20 +19,20 @@ static void activate(int secondary, u32 packed, int index, void *previous) {
     card.slot = packed >> 16;
     card.copy = index;
     card.id = packed;
-    PcReactions *r = &data_ov002_022ce288.reactions;
+    PcReactions *r = &gOv002_Chain.reactions;
     if (r->count > REACTION_LIMIT)
         abort();
     for (unsigned i = 0; i < r->count; i++) {
         card.kind = r->kind[i];
         card.value = r->value[i];
         if (Ov002_CanActivateEffect(&card, previous)) {
-            func_ov002_021e2e80(secondary, encode(&card, card.kind), index, card.value);
+            Ov002_QueuePackedEffect(secondary, encode(&card, card.kind), index, card.value);
             return;
         }
     }
-    func_ov002_021e2e80(secondary, encode(&card, 0), index, 0);
+    Ov002_QueuePackedEffect(secondary, encode(&card, 0), index, 0);
 }
-void func_ov002_021e311c(u32 packed, int index) { activate(0, packed, index, NULL); }
-void func_ov002_021e3354(u32 packed, int index, void *previous) {
+void Ov002_QueueEffectForEvent(u32 packed, int index) { activate(0, packed, index, NULL); }
+void Ov002_AppendChainReply(u32 packed, int index, void *previous) {
     activate(1, packed, index, previous);
 }

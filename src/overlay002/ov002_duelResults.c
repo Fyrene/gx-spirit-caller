@@ -15,6 +15,8 @@ extern void Card_Give(int id, int count);
 
 typedef struct { u32 attr; u16 tile; } ResultSprite;
 
+#ifndef GX_DIRECT
+/* The PC owns the reward state and its DR01 level records. */
 /* The first real thresholds are indexed by spirit number 1. */
 Ov002PhaseAndLevels gOv002_PhaseBarTouchedPath = {
     "/Duel2D/Phase_tuch.LZ5bg",
@@ -208,6 +210,8 @@ void Ov002_UpdateDuelResults(Ov002Rewards *p) {
     p->previousScroll = p->scroll;
 }
 
+#endif
+
 void Ov002_DrawResultLabel(int x, int y, int tileOffset, int palette) {
     ResultSprite sprite;
     int i;
@@ -223,6 +227,7 @@ void Ov002_DrawResultLabel(int x, int y, int tileOffset, int palette) {
     }
 }
 
+#ifndef GX_DIRECT
 #define LINK_WIFI 2
 #define USES_WIFI_LEVEL (Link_GetKind() == LINK_WIFI && gSharedState.opponentFriend < 0)
 #define SPIRIT ((gSave.looks & 0x1f00000) >> 20)
@@ -384,3 +389,4 @@ void Ov002_DrawDuelResults(Ov002Rewards *self) {
         Ov002_DrawResultLabel(0x1e, (gSave.language != 0) + 0x8c, 0x11600, 8);
     }
 }
+#endif

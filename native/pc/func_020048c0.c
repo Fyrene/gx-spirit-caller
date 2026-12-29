@@ -1,6 +1,6 @@
 #include "font.h"
 #include <stdlib.h>
-extern int func_02004684(unsigned char *p);
+extern int Text_IsForbiddenLineStart(unsigned char *p);
 /* A terminal NUL has no second byte. The punctuation reader requires a full pair. */
 
 /* Wrap to the next line, then draw there or stop. A plain `if (stopLine) break;`
@@ -16,7 +16,7 @@ extern int func_02004684(unsigned char *p);
         p += 2;                                                                                        \
     } while (*p == '@' && p[1])
 
-void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int y, int size,
+void Text_LayoutMixedWidth(TextState *ctx, signed char *text, char *arg, int baseX, int y, int size,
                    PcDrawGlyph draw) {
     int x;
     int line;
@@ -121,7 +121,7 @@ void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int 
             } else if (x + size + size + baseX + padX > ctx->width * 8) {
                 scan = text;
                 SKIP_CHAR(scan);
-                if (*scan < 0 && func_02004684((unsigned char *)scan)) {
+                if (*scan < 0 && Text_IsForbiddenLineStart((unsigned char *)scan)) {
                     NEW_LINE();
                 } else if (code == 0x8169 || code == 0x8175) {
                     NEW_LINE();
@@ -132,15 +132,15 @@ void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int 
                     SKIP_CHAR(scan);
                     if (*scan != 0) {
                         SKIP_CHAR(scan);
-                        if (*scan < 0 && func_02004684((unsigned char *)scan)) {
+                        if (*scan < 0 && Text_IsForbiddenLineStart((unsigned char *)scan)) {
                             NEW_LINE();
                         }
                     }
                 } else {
                     SKIP_CHAR(scan);
-                    if (*scan < 0 && func_02004684((unsigned char *)scan)) {
+                    if (*scan < 0 && Text_IsForbiddenLineStart((unsigned char *)scan)) {
                         SKIP_CHAR(scan);
-                        if (*scan < 0 && func_02004684((unsigned char *)scan)) {
+                        if (*scan < 0 && Text_IsForbiddenLineStart((unsigned char *)scan)) {
                             NEW_LINE();
                         }
                     }
@@ -151,9 +151,9 @@ void func_020048c0(TextState *ctx, signed char *text, char *arg, int baseX, int 
                     SKIP_CHAR(scan);
                     if (*scan != 0) {
                         SKIP_CHAR(scan);
-                        if (*scan < 0 && func_02004684((unsigned char *)scan)) {
+                        if (*scan < 0 && Text_IsForbiddenLineStart((unsigned char *)scan)) {
                             SKIP_CHAR(scan);
-                            if (*scan < 0 && func_02004684((unsigned char *)scan)) {
+                            if (*scan < 0 && Text_IsForbiddenLineStart((unsigned char *)scan)) {
                                 NEW_LINE();
                             }
                         }

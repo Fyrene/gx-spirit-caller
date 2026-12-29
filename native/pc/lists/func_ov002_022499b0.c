@@ -1,9 +1,9 @@
 #include "game/ov002_duel.h"
 
-extern int func_ov002_021ca3f0(int arg0, int arg1);
+extern int Ov002_IsSummonTypeAndAttributeAllowed(int arg0, int arg1);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_022499b0(int player, int id, int unused2)
+void Ov002_ListCardsForDeckSummonByExactId(int player, int id, int unused2)
 {
     (void)unused2;
     u32 i;
@@ -11,11 +11,11 @@ void func_ov002_022499b0(int player, int id, int unused2)
     if (id == 0x15b6)
         id = 0x15b7;
     i = 0;
-    if (data_ov002_022cf16c.players[player & 1].deckCount > i) {
+    if (gOv002_Duel.players[player & 1].deckCount > i) {
         do {
-            if (id == data_ov002_022cf16c.players[player & 1].deck[i].id && func_ov002_021ca3f0(player, id))
+            if (id == gOv002_Duel.players[player & 1].deck[i].id && Ov002_IsSummonTypeAndAttributeAllowed(player, id))
                 Ov002_AddToCardList(player, 13, i);
             i++;
-        } while (i < data_ov002_022cf16c.players[player & 1].deckCount);
+        } while (i < gOv002_Duel.players[player & 1].deckCount);
     }
 }

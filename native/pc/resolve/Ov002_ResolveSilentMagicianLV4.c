@@ -2,4 +2,4 @@
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(Ov002_ResolveSilentMagicianLV4)
+GX_RECORDS(Ov002_ResolveSilentMagicianLV4, 0)

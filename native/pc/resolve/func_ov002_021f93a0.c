@@ -1,7 +1,8 @@
-/* func_ov002_021f93a0: guard func_ov002_0220898c(self,arg1)==0 -> -1; kind =
- * func_ov002_021f4a84(self,arg1); if kind==1, resolve an index via
+#include "game/ov002_duel_bytes.h"
+/* Ov002_StartOptionalRemoveSelfFromGrave: guard Ov002_CanRemoveSelfForSummon((void *)self,arg1)==0 -> -1; kind =
+ * Ov002_StartOptionalActivation(self,arg1); if kind==1, resolve an index via
  * Ov002_FindInGrave and forward it to Ov002_QueueRemoveFromPlayByGraveCopy (same template as
- * the already-shipped func_ov002_021fbec8). Return kind. */
+ * the already-shipped Ov002_StartRemoveSelfFromGrave). Return kind. */
 #include "../../../src/overlay002/ov002_core.h"
 
 struct Ov002F93a0Self {
@@ -11,23 +12,22 @@ struct Ov002F93a0Self {
     unsigned short f_4;
 };
 
-extern int func_ov002_0220898c(struct Ov002F93a0Self *self);
-extern int func_ov002_021f4a84(struct Ov002F93a0Self *self, void *arg1);
+extern int Ov002_StartOptionalActivation(struct Ov002F93a0Self *self, void *arg1);
 extern int Ov002_FindInGrave(unsigned bit, unsigned field9);
 extern void Ov002_QueueRemoveFromPlayByGraveCopy(int bit, void *ptr, int zero);
 
-int func_ov002_021f93a0(struct Ov002F93a0Self *self, void *arg1) {
+int Ov002_StartOptionalRemoveSelfFromGrave(struct Ov002F93a0Self *self, void *arg1) {
     int kind;
-    if (func_ov002_0220898c(self) == 0)
+    if (Ov002_CanRemoveSelfForSummon((void *)self) == 0)
         return -1;
-    kind = func_ov002_021f4a84(self, arg1);
+    kind = Ov002_StartOptionalActivation(self, arg1);
     if (kind == 1) {
         int idx = Ov002_FindInGrave(self->f2_b0, ((unsigned)self->f_4 << 17) >> 23);
-        char *ptr = data_ov002_022cf16c + (self->f2_b0 & 1) * 0x868 + 0x18 + 0x400 + idx * 4;
+        char *ptr = gOv002_Duel + (self->f2_b0 & 1) * 0x868 + 0x18 + 0x400 + idx * 4;
         Ov002_QueueRemoveFromPlayByGraveCopy(self->f2_b0, ptr, 0);
     }
     return kind;
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f93a0, 0)
+GX_RECORDS(Ov002_StartOptionalRemoveSelfFromGrave, 0)

@@ -6,10 +6,10 @@
 #include <stdio.h>
 
 #ifndef GX_MAP_QUEUE
-_Alignas(4) char data_02102aa0[4];
+_Alignas(4) char gRandSeed[4];
 #endif
 #ifdef GX_PROTOTYPE
-struct HostHeap data_02104f1c;
+struct HostHeap gMemoryState;
 #endif
 #ifdef GX_PROTOTYPE
 static Input pad;
@@ -26,10 +26,10 @@ char *gOv018_BgFiles[VERSIONS][BG_FILES]={
         BG_PATH("SC_2_E"),BG_PATH("Title_E"),BG_PATH("MaruC_E"),BG_PATH("UeGamen"),BG_PATH("SitaGamen")}
 };
 #define SPRITE_PATHS(ext) { [3][0][0]="Title/StartObj_F.LZ" ext, [2][1][0]="Title/Uzu_E.LZ" ext }
-char *gOv018_SpriteNcgrFiles[6][2][4]=SPRITE_PATHS("ncgr");
+char *gOv018_SpriteFiles[6][2][4]=SPRITE_PATHS("ncgr");
 char *gOv018_SpriteNclrFiles[6][2][4]=SPRITE_PATHS("nclr");
 char *gOv018_SpriteNanrFiles[6][2][4]=SPRITE_PATHS("nanr");
-char *data_ov018_021ad7a4[6][2][4]=SPRITE_PATHS("ncer");
+char *gOv018_SpriteNcerFiles[6][2][4]=SPRITE_PATHS("ncer");
 
 static struct File { char name[48]; u32 length; u8 data[65536]; } files[61];
 int host_open(void) {
@@ -90,10 +90,10 @@ int data_02104f3c[4];
 void func_02008ac8(void) {}
 void func_0200962c(void) {}
 int func_0200924c(int sector) { (void)sector; return 0; }
-void func_02034a68(void) {} // wireless profile setup is unavailable
+void Wifi_EnsureUserData(void) {} // wireless profile setup is unavailable
 // Persistence is committed only by an explicit PC save, never by starting a new game.
 int func_020085e4(void) { if (has_save) restore_slot_data(); return has_save; }
-int func_020379f8(int id) { return id; }
+int Sound_SetCaptureEffect(int id) { return id; }
 int func_02037b34(void) { return playing; }
 int func_020373cc(int id,int b,int c,int d) {
     (void)b;(void)c;(void)d;

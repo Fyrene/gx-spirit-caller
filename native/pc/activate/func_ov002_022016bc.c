@@ -1,4 +1,5 @@
-/* func_ov002_022016bc: guard chain -- a 6-bit field of *(u16*)(arg0+2) must
+#include "game/ov002_effect.h"
+/* Ov002_CanActivateOnOpposingAttack: guard chain -- a 6-bit field of *(u16*)(arg0+2) must
  * equal 0x12, then *(int*)(arg0+0x14) must be nonzero, then compare
  * gOv002_Battle[0] against bit0 of the same u16.
  * Retry 2: the diagnostic showed my `h & 1` compiles to a plain AND,
@@ -7,9 +8,9 @@
  */
 #include "../../../src/overlay002/ov002_core.h"
 
-int func_ov002_022016bc(void *arg0, int unused1) {
+int Ov002_CanActivateOnOpposingAttack(void *arg0, int unused1) {
     (void)unused1;
-    struct Ov002Self *self = (struct Ov002Self *)arg0;
+    Ov002Effect *self = (Ov002Effect *)arg0;
     u16 h;
     int field6;
 
@@ -17,12 +18,12 @@ int func_ov002_022016bc(void *arg0, int unused1) {
     field6 = (unsigned int)(h << 0x14) >> 0x1a;
     if (field6 != 0x12) return 0;
     if (*(int *)((char *)arg0 + 0x14) == 0) return 0;
-    return *(int *)gOv002_Battle != self->b0;
+    return *(int *)gOv002_Battle != self->player;
 }
 
 #include "checks.h"
 
-int check_func_ov002_022016bc(void *card, void *context)
+int check_Ov002_CanActivateOnOpposingAttack(void *card, void *context)
 {
-    return func_ov002_022016bc(card, context != 0);
+    return Ov002_CanActivateOnOpposingAttack(card, context != 0);
 }

@@ -50,9 +50,9 @@ static unsigned require_script(const char *path,int alignment,int flags) {
 #include "build/story_handle.inc"
 
 // The same save field used by Story_PrepareScript, 32 words before
-// data_02105904. The handlers stay private to these checked entry points.
+// gSave_SceneStack. The handlers stay private to these checked entry points.
 extern unsigned char *native_save_base(void);
-#define data_02105884 ((int *)(native_save_base()+(0x02105884-0x02104f4c)))
+#define gSave_ScriptFlags ((int *)(native_save_base()+(0x02105884-0x02104f4c)))
 #include "../src/overlay000/Ov000_CmdSetFlag.c"
 #include "../src/overlay000/Ov000_CmdGetFlag.c"
 int story_get_flag(int *args) {

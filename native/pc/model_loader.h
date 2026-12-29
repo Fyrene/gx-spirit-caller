@@ -6,4 +6,4 @@
 void *duel_arc_member(void *file, size_t size, const char *path, size_t *length);
 Result *duel_model_open(void *data, size_t bytes);
 void duel_model_close(Result *);
-int func_0200ae70(Result *);
+int Object3d_FreeModelArrays(Result *);

@@ -14,17 +14,17 @@ typedef struct {
     } f4;
 } Self;
 
-extern int func_ov002_02206780(Self *s, int x);
-extern void func_ov002_0227ac64(int a, void *b, int c, int d, int e);
+extern int Ov002_CanActivateSummonTrapMonster(Self *s, int x);
+extern void Ov002_StartSpecialSummon(int a, void *b, int c, int d, int e);
 
-int func_ov002_0222831c(Self *self, int x) {
+int Ov002_ResolvePlaceTrapAsMonster(Self *self, int x) {
     int mode = 1;
     int val = self->f4.val;
-    Ov002Slot *p = &data_ov002_022cf16c.players[self->f2.side & 1].slots[self->f2.idx];
+    Ov002Slot *p = &gOv002_Duel.players[self->f2.side & 1].slots[self->f2.idx];
     if (val != p->card.index * 2 + p->card.player) {
         return 0;
     }
-    if (func_ov002_02206780(self, x) == 0) {
+    if (Ov002_CanActivateSummonTrapMonster(self, x) == 0) {
         return 0;
     }
     if (self->f0 != 0x1472) {
@@ -34,10 +34,10 @@ int func_ov002_0222831c(Self *self, int x) {
     } else {
         mode = 2;
     }
-    func_ov002_0227ac64(self->f2.side, &data_ov002_022cf16c.players[self->f2.side & 1].slots[self->f2.idx], 1, mode, 1);
+    Ov002_StartSpecialSummon(self->f2.side, &gOv002_Duel.players[self->f2.side & 1].slots[self->f2.idx], 1, mode, 1);
     return 0;
 }
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_0222831c)
+GX_CONTEXT_FLAG(Ov002_ResolvePlaceTrapAsMonster)

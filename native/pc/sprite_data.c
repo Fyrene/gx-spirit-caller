@@ -67,7 +67,7 @@ void pc_load_obj_image(const char *name, int vram, unsigned offset) {
     } else {
         abort();
     }
-    Task_InvokeLocked(image.file);
+    Memory_FreeBlock(image.file);
 }
 PcSpriteData pc_sprite_cells(const char *name) {
     return open_block(name, "RECN", "KBEC");

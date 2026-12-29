@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/ov002_02212e8c.c"
+#include "../../../src/overlay002/Ov002_ResolveDestroySelectedSlots.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02212e8c)
+GX_TRIGGER(Ov002_ResolveDestroySelectedSlots)

@@ -8,9 +8,9 @@ int Ov002_AiUsesSpiritualEarthArtKurogane(PcAiCard *player, PcAiCard *other) {
         int bit0 = player->side;
         if (Ov002_EffectFitsSlot(player, bit0, i)) {
             unsigned int bit = (player->side) & 1;
-            unsigned int flags = data_ov002_022cf16c.players[bit].slots[i].flags;
+            unsigned int flags = gOv002_Duel.players[bit].slots[i].flags;
             if (((flags >> 0x16) & 1) + ((flags >> 0x17) & 1)) {
-                if (Card_GetLevel(data_ov002_022cf16c.players[bit].slots[i].card.id) <= 4) {
+                if (Card_GetLevel(gOv002_Duel.players[bit].slots[i].card.id) <= 4) {
                     return 1;
                 }
             }

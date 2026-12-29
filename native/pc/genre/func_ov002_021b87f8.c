@@ -10,7 +10,7 @@ typedef struct {
     u16 value;
 } Card;
 #include "../card_genre.h"
-int func_ov002_021b87f8(Card *p) {
+int Ov002_IsSpecialSummonEffect(Card *p) {
     if (Card_HasGenre(p->id, 3)) {
         switch (p->id) {
         case 0x1299:

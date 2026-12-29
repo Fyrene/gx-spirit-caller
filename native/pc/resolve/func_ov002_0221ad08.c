@@ -8,17 +8,17 @@ struct Self {
  u32 rest14:9; u32 flag:1; u32 field:4; u32 tail:18;
 };
 
-extern int func_ov002_02257594(void *card, void *previous);
+extern int Ov002_RunCanActivateTest(void *card, void *previous);
 extern int Ov002_DestroySlot(void *arg0, int arg1, int arg2);
-int func_ov002_0221ad08(struct Self *self, void *arg1) {
- Ov002CardWord *slot = &data_ov002_022cf16c.players[self->side & 1].slots[self->index].card;
+int Ov002_ResolveDestroyOnActivationRecheck(struct Self *self, void *arg1) {
+ Ov002CardWord *slot = &gOv002_Duel.players[self->side & 1].slots[self->index].card;
  if (self->value != slot->player + (slot->index << 1)) return 0;
- if (data_ov002_022cf16c.players[self->side & 1].slots[self->index].active == 0) return 0;
- if (func_ov002_02257594(self, arg1) == 0) return 0;
+ if (gOv002_Duel.players[self->side & 1].slots[self->index].active == 0) return 0;
+ if (Ov002_RunCanActivateTest(self, arg1) == 0) return 0;
  Ov002_DestroySlot(self, self->flag, self->field);
  return 0;
 }
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_0221ad08, 0)
+GX_RECORDS(Ov002_ResolveDestroyOnActivationRecheck, 0)

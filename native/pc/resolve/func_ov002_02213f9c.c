@@ -11,18 +11,18 @@ struct Input {
 };
 
 extern int Ov002_IsTargetStillThere(void *self, int flag, int *out);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
-int func_ov002_02213f9c(struct Input *p) {
+int Ov002_ResolveLinkTargetToActiveMonster(struct Input *p) {
  int out;
- Ov002CardWord *slot = &data_ov002_022cf16c.players[p->player & 1].slots[p->row].card;
+ Ov002CardWord *slot = &gOv002_Duel.players[p->player & 1].slots[p->row].card;
  if (p->id != slot->index * 2 + slot->player) return 0;
- if (data_ov002_022cf16c.players[p->player & 1].slots[p->row].active == 0) return 0;
+ if (gOv002_Duel.players[p->player & 1].slots[p->row].active == 0) return 0;
  if (Ov002_IsTargetStillThere(p, 0, &out)) {
   int hi = (int)(unsigned short)out >> 8;
   int player = out & 0xff;
   int row = hi & 0xff;
-  if (func_ov002_0225764c(p, player, row)) {
+  if (Ov002_EffectStillFitsSlot(p, player, row)) {
    Ov002_QueueAddSlotEffect(player, row, (unsigned short)((unsigned char)p->player | ((unsigned char)p->row << 8)), 0x106, 0);
   }
  }
@@ -31,4 +31,4 @@ int func_ov002_02213f9c(struct Input *p) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02213f9c)
+GX_TRIGGER(Ov002_ResolveLinkTargetToActiveMonster)

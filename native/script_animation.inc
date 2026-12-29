@@ -1,14 +1,14 @@
 /* Validate the offsets used by each EUR loader then check its returned
  * pointer graph. The range checks also guard the runtime readers. */
 #include <stddef.h>
-extern void Task_InvokeLocked(void *);
+extern void Memory_FreeBlock(void *);
 #if ANIM_pose
 void *open_pose(char *p,size_t n) {
     if(n<sizeof(Src13)) return 0;
     Src13 *s=(Src13 *)p;
     if((unsigned)s->f20>=n || (unsigned)s->f28>=n || (unsigned)s->f30>=n ||
        (unsigned)s->f38>=n) return 0;
-    return func_0200b59c(s);
+    return Object3d_CreateNodeAnimation(s);
 }
 int check_pose(char *p,size_t n) {
     Src13 *s=(Src13 *)p;
@@ -16,7 +16,7 @@ int check_pose(char *p,size_t n) {
     if(!d) return 0;
     int ok=d->f4==p+s->f20 && d->f8==p+s->f28 && d->fc==p+s->f30 &&
         d->f14==p+s->f38 && d->f0==s->f18 && d->f10==s->f34;
-    Task_InvokeLocked(d);
+    Memory_FreeBlock(d);
     return ok;
 }
 #else
@@ -27,20 +27,20 @@ _Static_assert(sizeof(DiskEntry)==12 && sizeof(DiskItem)==16,"disk strides");
 #define ITEMS 5
 #define OPEN_ANIM open_texture
 #define CHECK_ANIM check_texture
-#define OPEN func_0200b614
+#define OPEN Object3d_CreateMatrixTracks
 #define OWNER Result
 #elif ANIM_material
 _Static_assert(sizeof(Record)==16 && sizeof(ItemRecord)==8,"disk strides");
 #define ITEMS 13
 #define OPEN_ANIM open_material
 #define CHECK_ANIM check_material
-#define OPEN func_0200b7fc
+#define OPEN Object3d_CreateColourTracks
 #define OWNER List
 #else
 _Static_assert(sizeof(Record)==24,"disk stride");
 #define OPEN_ANIM open_color
 #define CHECK_ANIM check_color
-#define OPEN func_0200ba00
+#define OPEN Object3d_CreateTextureTracks
 #define OWNER List
 #endif
 
@@ -97,18 +97,18 @@ int CHECK_ANIM(char *p,size_t n) {
             ItemRecord *v=(ItemRecord *)(p+r[i].offset)+j;
             ok &= d->a==p+v->a && d->b==p+v->b && d->value==v->value;
 #endif
-            Task_InvokeLocked(d);
+            Memory_FreeBlock(d);
         }
-        Task_InvokeLocked(e->items);
+        Memory_FreeBlock(e->items);
 #endif
-        Task_InvokeLocked(e);
+        Memory_FreeBlock(e);
     }
 #if ANIM_color
-    Task_InvokeLocked(o->items);
+    Memory_FreeBlock(o->items);
 #else
-    Task_InvokeLocked(o->entries);
+    Memory_FreeBlock(o->entries);
 #endif
-    Task_InvokeLocked(o);
+    Memory_FreeBlock(o);
     return ok;
 }
 #endif

@@ -6,27 +6,27 @@
 #include <stdlib.h>
 #include <string.h>
 extern unsigned char host_io[8192], host_palette[2048];
-extern char data_ov002_022cba18[], data_ov002_022cba2c[], data_ov002_022cba40[];
-extern char data_ov002_022cbe40[], data_ov002_022cbe58[];
-extern char data_ov002_022cc218[], data_ov002_022cc230[], data_ov002_022cc248[], data_ov002_022cc264[],
-    data_ov002_022cc280[], data_ov002_022cc29c[], data_ov002_022cc2b0[], data_ov002_022cc2c8[];
-extern char data_ov002_022cc418[], data_ov002_022cc434[], data_ov002_022cc44c[], data_ov002_022cc464[],
-    data_ov002_022cc47c[];
-extern char data_ov002_022cc724[], data_ov002_022cc6e4[], data_ov002_022cc714[], data_ov002_022cc72c[],
-    data_ov002_022cc71c[];
-extern char data_ov002_022cc734[], data_ov002_022cc74c[], data_ov002_022cc764[], data_ov002_022cc77c[],
-    data_ov002_022cc794[], data_ov002_022cc7b0[];
-extern void func_ov002_0229e128(int *, int);
-extern void func_ov002_0229e5a0(void *, int, int);
-extern int func_ov002_0229d01c(void *, int, int);
-int func_ov002_0229d09c(void *table, void *hud, int right, int left) {
+extern char gOv002_HandArrowsPath[], gOv002_DeckPilePath[], gOv002_PileDigitsPath[];
+extern char gOv002_DuelBannerBgPath[], gOv002_DuelBannerSpritesPath[];
+extern char gOv002_CursorPath[], gOv002_AttackIconPath[], gOv002_ChainCirclePath[], gOv002_ChainNumberPath[],
+    gOv002_AffectIconPath[], gOv002_BoardSpritePath3400[], gOv002_TimeNumberPath0[], gOv002_TimeNumber1Path[];
+extern char gOv002_TextColourPath[], gOv002_CardInfoNumberFont0Path[], gOv002_CardInfoNumberFont1Path[], gOv002_NumFont2Path[],
+    gOv002_InfoIconsPath[];
+extern char gOv002_MenuButtonNameDetail[], gOv002_MenuButtonNamePage[], gOv002_MenuButtonNameChain[], gOv002_MenuButtonNameIgnore[],
+    gOv002_MenuButtonNameCancel[];
+extern char gOv002_ActButtonPath[], gOv002_OperatingPath[], gOv002_ActionButtonPathFormat[], gOv002_ActionMenuCursorPath[],
+    gOv002_CommandIconSmallPath[], gOv002_PhaseBaseGraphicsPath[];
+extern void Ov002_InitHandView(int *, int);
+extern void Ov002_InitPileView(void *, int, int);
+extern int Ov002_LoadSmallCardTiles(void *, int, int);
+int Ov002_LoadSmallCardBack(void *table, void *hud, int right, int left) {
     (void)hud;
     (void)right;
     (void)left;
-    return func_ov002_0229d01c(table, 0, 0);
+    return Ov002_LoadSmallCardTiles(table, 0, 0);
 }
 static void background(void *file, int layer, int tile, int palette, int slot) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     GraphicsLoad_Init(&load);
     load.file = file;
     load.map = -1;
@@ -37,76 +37,76 @@ static void background(void *file, int layer, int tile, int palette, int slot) {
     load.paletteOffset = palette;
     GraphicsLoad_Run(&load);
 }
-void func_ov002_022a37c4(PcFieldSequence *s) {
+void Ov002_InitDuelBanners(PcFieldSequence *s) {
     s->state = s->index = s->step = 0;
-    void *task = File_Load(data_ov002_022cbe40, 4, 0);
+    void *task = File_Load(gOv002_DuelBannerBgPath, 4, 0);
     background(task, 7, -1, 512, 2);
     background(task, 8, -1, 512, 3);
-    Task_Invoke(task);
-    task = File_Load(data_ov002_022cbe58, 4, 0);
+    Memory_Free(task);
+    task = File_Load(gOv002_DuelBannerSpritesPath, 4, 0);
     background(task, 9, -1, 0xe00, 0);
-    Task_Invoke(task);
+    Memory_Free(task);
 }
-void func_ov002_0229e4e8(void) {
-    pc_upload_field_sprite(data_ov002_022cba2c, 0x800, 0x40, 0);
-    pc_upload_field_sprite(data_ov002_022cba40, 0x3600, 0xa0, 0);
+void Ov002_LoadPileSprites(void) {
+    pc_upload_field_sprite(gOv002_DeckPilePath, 0x800, 0x40, 0);
+    pc_upload_field_sprite(gOv002_PileDigitsPath, 0x3600, 0xa0, 0);
 }
-void func_ov002_0229d820(void) { pc_upload_field_sprite(data_ov002_022cba18, 0x400, 0x200, 1); }
-void func_ov002_022a5d28(PcFieldMenu *s) {
+void Ov002_LoadHandArrows(void) { pc_upload_field_sprite(gOv002_HandArrowsPath, 0x400, 0x200, 1); }
+void Ov002_InitBoardView(PcFieldMenu *s) {
     s->timer = 0;
     s->angle = 0;
     s->marks.count = s->marks.active = s->marks.timer = 0;
     s->chainCount = s->chainTimer = 0;
-    s->cursor = (s->cursor & 0x8000) | 22 | (data_ov002_022cd73c.local & 1);
-    pc_upload_field_sprite(data_ov002_022cc218, 0, 0, 0);
-    pc_upload_field_sprite(data_ov002_022cc230, 0x9480, 0x200, 1);
-    pc_upload_field_sprite(data_ov002_022cc248, 0xa080, -1, 1);
-    pc_upload_field_sprite(data_ov002_022cc264, 0xa480, -1, 1);
-    pc_upload_field_sprite(data_ov002_022cc280, 0xb280, -1, 1);
-    pc_upload_field_sprite(data_ov002_022cc29c, 0x3400, 0x80, 0);
-    pc_upload_field_sprite(data_ov002_022cc2b0, 0x8980, 0x1a0, 0);
-    pc_upload_field_sprite(data_ov002_022cc2c8, -1, 0x1c0, 0);
-    func_ov002_0229e4e8();
-    func_ov002_0229d820();
+    s->cursor = (s->cursor & 0x8000) | 22 | (gOv002_DuelInfo.local & 1);
+    pc_upload_field_sprite(gOv002_CursorPath, 0, 0, 0);
+    pc_upload_field_sprite(gOv002_AttackIconPath, 0x9480, 0x200, 1);
+    pc_upload_field_sprite(gOv002_ChainCirclePath, 0xa080, -1, 1);
+    pc_upload_field_sprite(gOv002_ChainNumberPath, 0xa480, -1, 1);
+    pc_upload_field_sprite(gOv002_AffectIconPath, 0xb280, -1, 1);
+    pc_upload_field_sprite(gOv002_BoardSpritePath3400, 0x3400, 0x80, 0);
+    pc_upload_field_sprite(gOv002_TimeNumberPath0, 0x8980, 0x1a0, 0);
+    pc_upload_field_sprite(gOv002_TimeNumber1Path, -1, 0x1c0, 0);
+    Ov002_LoadPileSprites();
+    Ov002_LoadHandArrows();
     for (int side = 0; side < 2; side++) {
         for (int j = 0; j < 4; j++)
-            func_ov002_0229e5a0(&s->piles[side][j], side, j + 12);
-        func_ov002_0229e128((int *)(void *)&s->hands[side], side);
+            Ov002_InitPileView(&s->piles[side][j], side, j + 12);
+        Ov002_InitHandView((int *)(void *)&s->hands[side], side);
     }
 }
-void func_ov002_022affe4(int *s) {
+void Ov002_InitPhaseBar(int *s) {
     s[1] = 7;
-    pc_upload_field_sprite(data_ov002_022cc7b0, 0x1400, 0x200, 1);
+    pc_upload_field_sprite(gOv002_PhaseBaseGraphicsPath, 0x1400, 0x200, 1);
 }
-void func_ov002_022aacc0(void *unused) {
+void Ov002_InitCardInfoGraphics(void *unused) {
     (void)unused;
     unsigned short control;
     memset(host_io + 0x1010, 0, 4);
     memcpy(&control, host_io + 0x1008, 2);
     control = (control & 0x40) | 0x1c83;
     memcpy(host_io + 0x1008, &control, 2);
-    const char *files[] = {data_ov002_022cc418, data_ov002_022cc434, data_ov002_022cc44c,
-                           data_ov002_022cc464, data_ov002_022cc47c};
+    const char *files[] = {gOv002_TextColourPath, gOv002_CardInfoNumberFont0Path, gOv002_CardInfoNumberFont1Path,
+                           gOv002_NumFont2Path, gOv002_InfoIconsPath};
     const int dest[] = {-1, 0x2440, -1, -1, 0x2240};
     for (int i = 0; i < 5; i++) {
         void *task = File_Load(files[i], 4, 0);
         background(task, 5, dest[i], i << 9, 0);
-        Task_Invoke(task);
+        Memory_Free(task);
     }
 }
-void func_ov002_022ae7b4(int *s) {
+void Ov002_InitActionMenu(int *s) {
     /* EUR pointer tables at 022ca4d0 and 022ca4c8 in relocation order. */
-    static const char *const labels[] = {data_ov002_022cc724, data_ov002_022cc6e4, data_ov002_022cc714,
-                                         data_ov002_022cc72c, data_ov002_022cc71c};
-    static const char *const palettes[] = {data_ov002_022cc734, data_ov002_022cc74c};
+    static const char *const labels[] = {gOv002_MenuButtonNameDetail, gOv002_MenuButtonNamePage, gOv002_MenuButtonNameChain,
+                                         gOv002_MenuButtonNameIgnore, gOv002_MenuButtonNameCancel};
+    static const char *const palettes[] = {gOv002_ActButtonPath, gOv002_OperatingPath};
     s[11] = -1;
     for (int i = 0; i < 3; i++)
         s[1 + i] = s[7 + i] = -1;
-    pc_upload_field_sprite(data_ov002_022cc77c, 0x5880, 0x20, 0);
-    pc_upload_field_sprite(data_ov002_022cc794, 0x3b00, 0xc0, 0);
+    pc_upload_field_sprite(gOv002_ActionMenuCursorPath, 0x5880, 0x20, 0);
+    pc_upload_field_sprite(gOv002_CommandIconSmallPath, 0x3b00, 0xc0, 0);
     for (int j = 0; j < 5; j++) {
         char path[96];
-        int n = snprintf(path, sizeof path, data_ov002_022cc764, labels[j]);
+        int n = snprintf(path, sizeof path, gOv002_ActionButtonPathFormat, labels[j]);
         if (n < 0 || (size_t)n >= sizeof path)
             abort();
         pc_upload_field_sprite(path, 0x5f80 + j * 0x800, -1, 0);
@@ -117,12 +117,12 @@ void func_ov002_022ae7b4(int *s) {
 }
 
 #include <nitro/gx_load.h>
-extern char data_ov002_022cbae4[], data_ov002_022cbb00[], data_ov002_022cbb38[], data_ov002_022cbacc[],
-    data_ov002_022cbb1c[], data_ov002_022cbb70[], data_ov002_022cbb8c[];
-void func_ov002_0229f57c(PcMenu *menu) {
+extern char gOv002_DialogBasePath0[], gOv002_DialogBackgroundPath[], gOv002_ResultButtonPath[], gOv002_DialogBasePath4[],
+    gOv002_DialogBasePath5[], gOv002_DialogSpritesPath[], gOv002_DialogTextColoursPath[];
+void Ov002_InitDialogGraphics(PcMenu *menu) {
     /* 022cbab4 uses the same file for slots three and four. */
-    static const char *const files[] = {data_ov002_022cbae4, data_ov002_022cbb00, data_ov002_022cbb00,
-                                        data_ov002_022cbb38, data_ov002_022cbacc, data_ov002_022cbb1c};
+    static const char *const files[] = {gOv002_DialogBasePath0, gOv002_DialogBackgroundPath, gOv002_DialogBackgroundPath,
+                                        gOv002_ResultButtonPath, gOv002_DialogBasePath4, gOv002_DialogBasePath5};
     menu->active = 0;
     menu->entries = NULL;
     menu->ids = NULL;
@@ -135,12 +135,12 @@ void func_ov002_0229f57c(PcMenu *menu) {
         void *file = File_Load(files[i], 4, 0);
         background(file, 8, -1, (i + 2) << 9, 3);
         background(file, 7, -1, (i + 2) << 9, 2);
-        Task_Invoke(file);
+        Memory_Free(file);
     }
-    pc_upload_field_sprite(data_ov002_022cbb70, -1, 0xa00, 1);
-    void *file = File_Load(data_ov002_022cbb8c, 4, 0);
+    pc_upload_field_sprite(gOv002_DialogSpritesPath, -1, 0xa00, 1);
+    void *file = File_Load(gOv002_DialogTextColoursPath, 4, 0);
     background(file, 7, -1, 0, 2);
     background(file, 9, -1, 0xc00, 0);
-    Task_Invoke(file);
+    Memory_Free(file);
     GXS_LoadBGPltt(pc_text_palette(), 0, 32);
 }

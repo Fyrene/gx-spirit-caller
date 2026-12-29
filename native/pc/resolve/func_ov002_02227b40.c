@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02227b40.c"
+#include "../../../src/overlay002/Ov002_ResolveMarkFittingMonsterSlots.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02227b40)
+GX_TRIGGER(Ov002_ResolveMarkFittingMonsterSlots)

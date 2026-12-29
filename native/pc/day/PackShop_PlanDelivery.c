@@ -4,7 +4,7 @@ void PackShop_PlanDelivery(void) {
     int i;
     int threshold;
 
-    func_020a9950(gSharedState.frame);
+    Runtime_SetRandomSeed(gSharedState.frame);
     for (i = 0; i < 26; i++) {
         int kind = gSave.packs[i].state;
         if (kind == 0) {
@@ -23,7 +23,7 @@ void PackShop_PlanDelivery(void) {
             break;
         }
         if (gSave.packs[i].stock < threshold) {
-            gSave.packs[i].delivery = func_020a991c() % 21 + 20;
+            gSave.packs[i].delivery = rand() % 21 + 20;
         }
     }
 }

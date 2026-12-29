@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0228a974.c"
+#include "../../../src/overlay002/Ov002_AiRepliesToOpposingCard.c"
 
 #include "tests.h"
 
-int test_func_ov002_0228a974(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiRepliesToOpposingCard(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228a974((void *)card, (void *)other);
+    return Ov002_AiRepliesToOpposingCard((void *)card, (void *)other);
 }

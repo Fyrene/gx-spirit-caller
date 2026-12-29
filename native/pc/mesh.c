@@ -1,6 +1,6 @@
 #include "mesh.h"
 #include <string.h>
-extern const signed char data_020b4908[256];
+extern const signed char gObject3dCommandParamCounts[256];
 
 static int signed10(unsigned bits) { return (int)((bits & 1023) ^ 512) - 512; }
 static int dot(const int *a, const int *b, unsigned n, unsigned stride) {
@@ -100,7 +100,7 @@ int pc_mesh(const PcGeometryFrame *frame, PcFaceSink sink, void *arg, size_t *er
             unsigned op = frame->words[j++];
             if (op > 255)
                 return 0;
-            int len = data_020b4908[op];
+            int len = gObject3dCommandParamCounts[op];
             if (len < 0 || (size_t)len > end - j)
                 return 0;
             const unsigned *p = frame->words + j;

@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_02208bb0.c"
+#include "../../../src/overlay002/Ov002_CanActivateLevelUpOrDraw.c"
 
 #include "checks.h"
 
-int check_func_ov002_02208bb0(void *card, void *context)
+int check_Ov002_CanActivateLevelUpOrDraw(void *card, void *context)
 {
-    return func_ov002_02208bb0(card, context != 0);
+    return Ov002_CanActivateLevelUpOrDraw(card, context);
 }

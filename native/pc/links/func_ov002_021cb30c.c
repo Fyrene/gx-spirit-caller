@@ -3,10 +3,10 @@
 #include "game/ov002_battle.h"
 #include <stddef.h>
 #include <string.h>
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 void *Ov002_GetCardWordByCopy(int copy);
 #include "state/departure.h"
-_Static_assert(offsetof(Ov002Battle, sides[0].unk34) == 0x60, "EUR 022cd454");
+_Static_assert(offsetof(Ov002Battle, sides[0].effectSuppression) == 0x60, "EUR 022cd454");
 typedef struct {
     u16 player : 1;
     u16 kind : 5;
@@ -20,42 +20,42 @@ static u16 pack(Loc loc) {
     memcpy(&word, &loc, sizeof word);
     return word;
 }
-extern void func_ov002_021b1e80(int a0, int a1);
-extern int func_ov002_0229ade0(int a, int b, int c, int d);
-extern void func_ov002_0229cd5c(void *dst, int size);
-void func_ov002_021cb30c(void) {
-    int player = (data_ov002_022ce950.current.number & 0x8000) ? 1 : 0;
-    int index = data_ov002_022ce950.current.kind;
-    int dest = data_ov002_022ce950.current.id;
+extern void Ov002_RemoveLinksFromSlot(int a0, int a1);
+extern int Ov002_StartScreenCommand(int a, int b, int c, int d);
+extern void Ov002_ClearDuelBytes(void *dst, int size);
+void Ov002_CommandSaveBattleSlot(void) {
+    int player = (gOv002_CommandQueue.current.number & 0x8000) ? 1 : 0;
+    int index = gOv002_CommandQueue.current.kind;
+    int dest = gOv002_CommandQueue.current.id;
     Loc from, to;
-    switch (data_ov002_022ce950.next) {
+    switch (gOv002_CommandQueue.next) {
     case 0:
         from.player = (u16)player;
         from.kind = 0;
         from.index = (u16)index;
-        from.b15 = data_ov002_022cf16c.players[player & 1].slots[index].value;
-        from.b14 = data_ov002_022cf16c.players[player & 1].slots[index].active;
+        from.b15 = gOv002_Duel.players[player & 1].slots[index].value;
+        from.b14 = gOv002_Duel.players[player & 1].slots[index].active;
         to.player = (u16)player;
         to.kind = (u16)index;
         to.index = 0xff;
         to.b15 = from.b15;
         to.b14 = from.b14;
-        func_ov002_0229ade0(0x18,
-                            (u16)(data_ov002_022cf16c.players[player & 1].slots[index].card.index * 2 +
-                                  data_ov002_022cf16c.players[player & 1].slots[index].card.player) |
+        Ov002_StartScreenCommand(0x18,
+                            (u16)(gOv002_Duel.players[player & 1].slots[index].card.index * 2 +
+                                  gOv002_Duel.players[player & 1].slots[index].card.player) |
                                 0x60000,
                             pack(from), pack(to));
-        data_ov002_022ce950.next++;
+        gOv002_CommandQueue.next++;
         break;
     case 1:
-        func_ov002_021b1e80(player, index);
-        func_ov002_0229cd70(&gOv002_SavedBattleSlots[dest],
-                            &data_ov002_022cf16c.players[player & 1].slots[index], sizeof(Ov002Slot));
+        Ov002_RemoveLinksFromSlot(player, index);
+        Ov002_CopyDuelBytes(&gOv002_SavedBattleSlots[dest],
+                            &gOv002_Duel.players[player & 1].slots[index], sizeof(Ov002Slot));
         gOv002_SavedBattleSlots[dest].card.used =
-            gOv002_Battle.sides[gOv002_Battle.player ^ dest].unk34 > 0 ? 1 : 0;
-        func_ov002_0229cd5c(&data_ov002_022cf16c.players[player & 1].slots[index], sizeof(Ov002Slot));
-        data_ov002_022cf16c.leavingSlots &= ~(1 << (index + (player << 4)));
-        data_ov002_022ce950.active = 0;
+            gOv002_Battle.sides[gOv002_Battle.player ^ dest].effectSuppression > 0 ? 1 : 0;
+        Ov002_ClearDuelBytes(&gOv002_Duel.players[player & 1].slots[index], sizeof(Ov002Slot));
+        gOv002_Duel.leavingSlots &= ~(1 << (index + (player << 4)));
+        gOv002_CommandQueue.active = 0;
         break;
     }
 }

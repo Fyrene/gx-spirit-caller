@@ -28,7 +28,7 @@ int Ov009_CheckPassword(Keypad *keypad) {
         digits >>= 4;
     }
     Sound_PlayEffect(SOUND_DECIDE, -1, 0, 1);
-    if (password == PASSWORD_CREDITS && gSave.chapter >= 45) {
+    if (password == PASSWORD_CREDITS && gSave.system.chapter >= 45) {
         Script_SetSharedValue(SHARED_FLAGS, Script_GetSharedValue(SHARED_FLAGS) | SHARED_FLAG_END);
         gSharedState.creditsByPassword = 1;
         return 1;

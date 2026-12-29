@@ -37,7 +37,7 @@ void route_report(unsigned area,unsigned from,unsigned spot,unsigned goal,int le
     fprintf(stderr,"navigation area=%u from=%u spot=%u goal=%u length=%d time=%d\n",
             area,from,spot,goal,length,time);
 }
-void *Task_PostLocked(int size,int align,int flags) {
+void *Memory_AllocForGroup(int size,int align,int flags) {
     if (size<=0 || align!=4 || flags) abort();
     void *ptr=malloc(size);
     if (!ptr) abort();
@@ -132,9 +132,9 @@ void effect_step(void) {
     for (int i=0;i<28;i++) {
         Effect *e=gSoundEntries+i;
         if (e->state<0) continue;
-        // func_02035954 defers pitch until after the start request.
+        // Sound_UpdatePlayback defers pitch until after the start request.
         if (e->flags&0x4000) { e->flags&=~0x4000; continue; }
-        if (func_020385f8(&e->anim))
+        if (Sound_StepLinearRamp(&e->anim))
             NNS_SndPlayerSetTrackPitch(&e->handle,65535,e->base=e->anim.current>>8);
         clocks[i].ticks+=263*2130/2;
         unsigned count=clocks[i].ticks/clocks[i].timer;

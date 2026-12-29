@@ -6,8 +6,8 @@ extern void func_ov000_021b12a4(int),func_ov000_021b13f4(int);
 extern void func_ov000_021ace84(unsigned);
 extern unsigned func_ov000_021ace6c(void),func_ov000_021ad484(void);
 extern void func_ov000_021adc30(unsigned),func_ov000_021aed18(unsigned);
-extern int copy_story_record(void *) __asm__("func_0201bf04");
-#define func_0201bf04 copy_story_record
+extern int copy_story_record(void *) __asm__("StoryEvent_PreviewScript");
+#define StoryEvent_PreviewScript copy_story_record
 #define Story_PrepareScript func_0201c6a0
 #define StoryEvent_SetTrigger func_0201c198
 #define SysWork_SetDuelist func_0201967c

@@ -1,6 +1,6 @@
 #include "game/ov013_core.h"
 
-static inline void setLoad(BackgroundLoad *load, int layer, int tileOffset) {
+static inline void setLoad(GraphicsLoadRequest *load, int layer, int tileOffset) {
     load->layer = layer;
     load->x = 0;
     load->y = 0;
@@ -17,21 +17,21 @@ static inline void setLoad(BackgroundLoad *load, int layer, int tileOffset) {
  * for the upper one. */
 void Ov013_LoadBackgrounds(int unk0) {
     (void)unk0;
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     const char *const *paths;
 
     SysWork_GetPartOfDay();
-    paths = data_ov013_021cb750.backgrounds;
+    paths = gOv013_AcademyFiles.backgrounds;
 
     GraphicsLoad_Init(&load);
     setLoad(&load, LAYER_BG1, 0);
     load.file = File_Load(paths[0], 4, 0);
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     GraphicsLoad_Init(&load);
     setLoad(&load, LAYER_DB_BG1, 0x2000);
     load.file = File_Load(paths[1], 4, 0);
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 }

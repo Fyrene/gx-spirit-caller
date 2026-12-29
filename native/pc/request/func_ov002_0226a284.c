@@ -3,14 +3,14 @@
 #include <stdlib.h>
 #include "game/ov002_duel.h"
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
-extern int func_ov002_021f4260(int a, int b);
+extern int Ov002_GetEffectOptionMessage(int a, int b);
 
-int func_ov002_0226a284(int a, int b, int c) {
-    if (data_ov002_022cd744[a] == 1)
+int Ov002_RunShowSelectionRequest(int a, int b, int c) {
+    if (gOv002_PlayerTypes[a] == 1)
         return 1;
-    if (data_ov002_022cf16c.requestState == 0) {
+    if (gOv002_Duel.requestState == 0) {
         switch (b) {
         case 0x1368:
         case 0x1568:
@@ -24,13 +24,13 @@ int func_ov002_0226a284(int a, int b, int c) {
             pc_request_name(a, Card_GetName(c));
             break;
         default:
-            pc_request_name(a, DialogText_Get(func_ov002_021f4260(b, c)));
+            pc_request_name(a, DialogText_Get(Ov002_GetEffectOptionMessage(b, c)));
             break;
         }
-        data_ov002_022cf16c.requestState++;
+        gOv002_Duel.requestState++;
         return 0;
     } else {
-        data_ov002_022cf16c.replyValues[0] = data_ov002_022cf16c.dialogResult;
+        gOv002_Duel.replyValues[0] = gOv002_Duel.dialogResult;
         return 1;
     }
 }

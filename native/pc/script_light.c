@@ -15,18 +15,18 @@ PcLightWords pc_lights[4];
 static PcLightScript *entries;
 static int capacity;
 
-int func_02023f7c(int count) {
+int Script_InitLightPool(int count) {
     if (entries || count <= 0 || (size_t)count > INT_MAX / sizeof *entries)
         return 0;
     int bytes = count * sizeof *entries;
-    entries = Task_PostLocked(bytes, _Alignof(PcLightScript), 0);
+    entries = Memory_AllocForGroup(bytes, _Alignof(PcLightScript), 0);
     memset(entries, 0, bytes);
     capacity = count;
     return 1;
 }
-int func_02023fec(void) {
+int Script_FreeLightPool(void) {
     if (entries)
-        Task_InvokeLocked(entries);
+        Memory_FreeBlock(entries);
     entries = NULL;
     capacity = 0;
     return 1;
@@ -42,7 +42,7 @@ static void reset_lights(PcLightScript *o) {
         o->slots[i].color = defaults->colors[i];
     }
 }
-void *func_02024024(const void *commands) {
+void *Script_CreateLightSet(const void *commands) {
     if (!commands)
         return NULL;
     for (int i = 0; i < capacity; i++)
@@ -54,7 +54,7 @@ void *func_02024024(const void *commands) {
         }
     return NULL;
 }
-int func_020240a0(void *ptr) {
+int Script_ReleaseLightSet(void *ptr) {
     PcLightScript *o = ptr;
     if (!o->state.pc)
         return 0;
@@ -99,7 +99,7 @@ int pc_update_light(PcLightScript *o, const PcScriptPools *pools) {
     return 1;
 }
 
-int func_020242d4(void *ptr) {
+int Script_ApplyLights(void *ptr) {
     PcLightScript *o = ptr;
     const PcLightDefaults *defaults = pc_light_defaults();
     if (!defaults)

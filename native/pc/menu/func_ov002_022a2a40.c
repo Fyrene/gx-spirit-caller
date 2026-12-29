@@ -1,6 +1,6 @@
 #include "menu.h"
-extern int func_ov002_021afbc4(void);
-void func_ov002_022a2a40(PcMenuPoint *out, PcMenu *s, int i) {
+extern int Ov002_GetCardListCount(void);
+void Ov002_GetDialogChoicePosition(PcMenuPoint *out, PcMenu *s, int i) {
     PcMenuPoint p;
     switch (s->mode) {
     case 5:
@@ -11,7 +11,7 @@ void func_ov002_022a2a40(PcMenuPoint *out, PcMenu *s, int i) {
     case 9:
     default:
         if (s->mode < 0) {
-            p.x = 0x90 - ((func_ov002_021afbc4() > 6 ? 6 : func_ov002_021afbc4()) * 32) / 2 + i * 32;
+            p.x = 0x90 - ((Ov002_GetCardListCount() > 6 ? 6 : Ov002_GetCardListCount()) * 32) / 2 + i * 32;
             p.y = 0x4a;
         } else {
             p.x = i * 24 + 0x40;

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0223976c.c"
+#include "../../../src/overlay002/Ov002_ResolveReviveRecordedMonsterWithEffect.c"
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_0223976c)
+GX_RECORDS(Ov002_ResolveReviveRecordedMonsterWithEffect, 0)

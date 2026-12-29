@@ -9,7 +9,7 @@ typedef struct {
 extern int Ov002_CountFreeMonsterZonesFor(S021ff3bc *, int);
 extern int Ov002_CanSpecialSummon(int a);
 
-int func_ov002_021ff3bc(S021ff3bc *p, int unused1) {
+int Ov002_CanActivateSpecialSummonWithFreeZone(S021ff3bc *p, int unused1) {
     (void)unused1;
     int xorbit = p->bit0 ^ p->bit14;
     if (Ov002_CountFreeMonsterZonesFor(p, xorbit) == 0) {
@@ -20,7 +20,7 @@ int func_ov002_021ff3bc(S021ff3bc *p, int unused1) {
 
 #include "checks.h"
 
-int check_func_ov002_021ff3bc(void *card, void *context)
+int check_Ov002_CanActivateSpecialSummonWithFreeZone(void *card, void *context)
 {
-    return func_ov002_021ff3bc(card, context != 0);
+    return Ov002_CanActivateSpecialSummonWithFreeZone(card, context != 0);
 }

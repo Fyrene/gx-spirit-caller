@@ -10,7 +10,7 @@ enum {
 /* Searches the 4 KB before `pos` for the longest run of bytes that repeats the data at `pos`.
  * Returns its length (3 to 18) and stores how far back it starts, or returns 0 without storing.
  * Of equally long runs the farthest one wins. */
-u32 func_02094a20(const u8 *begin, const u8 *pos, u32 left, u16 *outDistance) {
+u32 Compression_FindLongestMatch(const u8 *begin, const u8 *pos, u32 left, u16 *outDistance) {
     const u8 *candidate;
     const u8 *ahead;
     const u8 *behind;

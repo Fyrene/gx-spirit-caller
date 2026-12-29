@@ -7,18 +7,18 @@ struct Node0223def4 {
  u16 arr8[5]; u16 f18;
 };
 struct State { char pad[0x5a8]; int state; int index; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 extern int Ov002_FindInGrave(int player, int id);
 extern void *Ov002_GetCardWordByCopy(int);
 extern int Ov002_CountFreeMonsterZones(int arg0);
-extern int func_ov002_021c33e4(int a, int b, int c);
+extern int Ov002_CanSpecialSummonFromGrave(int a, int b, int c);
 extern int Ov002_CanSpecialSummon(int a);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_GetTargetCopy(struct Node0223def4 *self, int idx);
-extern void func_ov002_0227adb8(int side, void *p, int c, int d);
+extern void Ov002_StartSpecialSummonAskPosition(int side, void *p, int c, int d);
 #include "adapter.h"
-int func_ov002_0221af90(struct Node0223def4 *self) {
+int Ov002_ResolveReviveCompleteMaterialGroup(struct Node0223def4 *self) {
  int n;
 
  switch (self->kind) {
@@ -27,7 +27,7 @@ int func_ov002_0221af90(struct Node0223def4 *self) {
  case 0x18a4: n=3; break;
     default: pc_bad_effect_id(__func__, self->kind);
  }
- switch (data_ov002_022ce288.state) {
+ switch (gOv002_Chain.state) {
  case 0x80:
   if (Ov002_CountFreeMonsterZones(self->owner)<n) return 0;
   if (Ov002_CanSpecialSummon(self->owner)==0) return 0;
@@ -35,21 +35,21 @@ int func_ov002_0221af90(struct Node0223def4 *self) {
    int slot=Ov002_GetTargetCopy(self,n);
    int index=Ov002_FindInGrave(self->owner,slot);
    if(index<0) return 0;
-   if(func_ov002_021c33e4(self->owner,self->owner,index)==0) return 0;
+   if(Ov002_CanSpecialSummonFromGrave(self->owner,self->owner,index)==0) return 0;
   }
-  data_ov002_022ce288.index=0;
-  func_ov002_021e2b3c();
+  gOv002_Chain.index=0;
+  Ov002_BeginEventGroup();
   return 0x7f;
  case 0x7f:
   {
-   int slot = Ov002_GetTargetCopy(self, data_ov002_022ce288.index);
+   int slot = Ov002_GetTargetCopy(self, gOv002_Chain.index);
    void *card = Ov002_GetCardWordByCopy(slot);
-   func_ov002_0227adb8(self->owner, card, 1, self->kind << 16);
+   Ov002_StartSpecialSummonAskPosition(self->owner, card, 1, self->kind << 16);
   }
-  data_ov002_022ce288.index++;
-  return data_ov002_022ce288.index<n ? 0x7f:0x7e;
+  gOv002_Chain.index++;
+  return gOv002_Chain.index<n ? 0x7f:0x7e;
  case 0x7e:
-  func_ov002_021e2c5c();
+  Ov002_EndEventGroup();
   return 0;
  }
  return 0;
@@ -59,4 +59,4 @@ int func_ov002_0221af90(struct Node0223def4 *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0221af90)
+GX_TRIGGER(Ov002_ResolveReviveCompleteMaterialGroup)

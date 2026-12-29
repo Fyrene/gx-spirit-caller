@@ -25,9 +25,9 @@ void func_0200592c(void) {
     memset(host_io,0,sizeof host_io);
     memset(background,255,sizeof background);
 }
-int func_0201e5b8(BackgroundLoad *load) {
+int func_0201e5b8(GraphicsLoadRequest *load) {
 #ifndef GX_PROTOTYPE
-    extern int host_load_obj(BackgroundLoad *);
+    extern int host_load_obj(GraphicsLoadRequest *);
 #ifdef GX_MAP_QUEUE
     extern size_t duel_block_length(const void *);
     int owned=duel_block_length(load->file)!=0;
@@ -48,16 +48,16 @@ int func_0201e5b8(BackgroundLoad *load) {
         return host_bg_region(7,load->file,load->top,load->bottom-load->top,load->y);
     if (load->map==-1 && load->tileOffset==-1 && load->useExtendedPalette &&
         load->layer>=5 && load->layer<=8 && load->extendedSlot<4) {
-        extern void func_0208f368(void),func_0208f2a8(void);
+        extern void Vram_BeginSubBgPaletteLoad(void),Vram_EndSubBgPaletteLoad(void);
         extern void GXS_LoadBGExtPltt(const void *,unsigned,unsigned);
         const u8 *file=load->file;
         if (!file || host_size(file)<28 || memcmp(file+16,"PALT",4)) return 0;
         unsigned count=word(file+24);
         if (!count || count>256 || host_size(file)<28+2*count ||
             (unsigned)load->paletteOffset>0x2000-2*count) return 0;
-        func_0208f368();
+        Vram_BeginSubBgPaletteLoad();
         GXS_LoadBGExtPltt(file+28,load->extendedSlot*0x2000+load->paletteOffset,2*count);
-        func_0208f2a8();
+        Vram_EndSubBgPaletteLoad();
         return 1;
     }
     if (load->map==-1) {
@@ -426,7 +426,7 @@ typedef struct DrawPool {
 } DrawPool;
 _Static_assert(offsetof(DrawPool,slots)==0xa02 && offsetof(DrawPool,submit)==0xa48,"OAM pool");
 static DrawPool queues[2];
-DrawPool *data_02103d6c[2]={queues,queues+1};
+DrawPool *gSpriteQueues[2]={queues,queues+1};
 #ifdef GX_MAP_QUEUE
 char *SpriteList_GetAffine(int engine,int index) {
     if ((unsigned)(engine-1)>1 || (unsigned)index>=32) abort();

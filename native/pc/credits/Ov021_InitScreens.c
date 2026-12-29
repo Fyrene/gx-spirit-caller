@@ -19,7 +19,7 @@ int Ov021_InitScreens(int use3d) {
     Screen_Reset();
     GX_SetBankForLCDC(VRAM_ALL_BANKS);
     MIi_CpuClearFast(0, ALL_VRAM, ALL_VRAM_SIZE);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
     if (use3d != 0) {
         GX_SetBankForBG(VRAM_F | VRAM_G);
         GX_SetBankForOBJ(VRAM_B);

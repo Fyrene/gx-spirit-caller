@@ -18,7 +18,11 @@ int Ov002_GetSlotTypeExceptSerial(int player, int slot, int exclude) {
     int blocked;
     char *row;
     /* Direct slot indexing changes the base register for the serial loads. */
+#ifdef GX_DIRECT
+    const int slotsOffset = __builtin_offsetof(Ov002Player, slots);
+#else
     const int slotsOffset = (int)&((Ov002Player *)0)->slots;
+#endif
 
     if (id == 0) {
         return 0;

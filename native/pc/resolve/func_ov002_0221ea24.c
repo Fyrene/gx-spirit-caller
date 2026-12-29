@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_0221ea24.c"
+#include "../../../src/overlay002/Ov002_ResolveReviveAndCountGraveTypes.c"
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0221ea24)
+GX_TRIGGER(Ov002_ResolveReviveAndCountGraveTypes)

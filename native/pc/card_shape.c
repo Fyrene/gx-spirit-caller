@@ -8,7 +8,7 @@
 #include "model_instance.h"
 #include <string.h>
 #include <stdlib.h>
-extern unsigned data_020c68cc[8];
+extern unsigned gTextureSizeTexels[8];
 extern int gGxDmaChannel;
 extern unsigned char host_io[8192];
 extern int ScriptObject_ReadOperand(void *, int, int);
@@ -36,14 +36,14 @@ int pc_decode_card_shape(const unsigned *operand, int n, PcCardShape *out) {
     *out = v;
     return 1;
 }
-static void func_02025fd0(void *ptr) {
+static void Script_FinishModelLoad(void *ptr) {
     PcCardObject *o = ptr;
     o->flags &= ~1024u;
 }
-int func_02025f00(PcCardObject *o) {
+int Script_QueueModelLoad(PcCardObject *o) {
     PcCardShape *s = &o->shape;
     if (s->texture) {
-        Request request = {.callback = func_02025fd0, .arg = o};
+        Request request = {.callback = Script_FinishModelLoad, .arg = o};
         size_t len = strlen(s->texture);
         if (len >= sizeof request.name)
             abort();
@@ -53,13 +53,13 @@ int func_02025f00(PcCardObject *o) {
         if (request.a >= 0 || request.b >= 0) {
             /* EUR sets busy even when the name is empty or the ring is full.
              * Only a queued request can later clear it via its callback. */
-            func_02022b74(&request);
+            LoadQueue_AddOrReplace(&request);
             o->flags |= 1024;
         }
     }
     return 1;
 }
-int func_020258c4(PcCardObject *o, const PcCardShape *s) {
+int Script_ResetModel(PcCardObject *o, const PcCardShape *s) {
     *o = (PcCardObject){.state = o->state,
                         .shape = *s,
                         .position = s->position,
@@ -69,7 +69,7 @@ int func_020258c4(PcCardObject *o, const PcCardShape *s) {
     o->attributes[1] = 2;
     for (int i = 0; i < 6; i++)
         o->axes[i].id = -1;
-    return func_02025f00(o);
+    return Script_QueueModelLoad(o);
 }
 int pc_load_shape_command(PcCardObject *o) {
     unsigned *p = o->state.pc, op = *p >> 24;
@@ -85,12 +85,12 @@ int pc_load_shape_command(PcCardObject *o) {
         if (p[3] != 0x80000000u)
             s.palette = (int)((unsigned)s.palette + p[3]);
     }
-    func_020258c4(o, &s);
+    Script_ResetModel(o, &s);
     o->state.pc += op == 0x40 ? 2 : 4;
     return 1;
 }
 
-static void func_02025a80(PcCardObject *o) {
+static void Script_DrawModelVertices(PcCardObject *o) {
     const PcCardShape *s = &o->shape;
     /* Largest EUR shape contains three quads. Reserve room for three
      * rotations, scale and a camera transform as well as every UV. */
@@ -101,7 +101,7 @@ static void func_02025a80(PcCardObject *o) {
     words[n++] = 0x1c;
     for (int i = 0; i < 3; i++)
         words[n++] = (unsigned)o->position.components[i] + o->delta[1].components[i];
-    void (*const rotate[3])(int *, int) = {func_02011620, func_02011688, func_020116ec};
+    void (*const rotate[3])(int *, int) = {Object3d_MakeRotationX, Object3d_MakeRotationY, Object3d_MakeRotationZ};
     for (int i = 2; i >= 0; i--) {
         unsigned a = ((unsigned)o->rotation.components[i] & 4095) << 4;
         if (a) {
@@ -145,8 +145,8 @@ static void func_02025a80(PcCardObject *o) {
     int count = s->mode == 0 ? 3 * s->count : s->mode == 1 ? 4 * s->count : 0;
     for (int j = 0; j < count; j++) {
         if (s->mode == 1 && textured) {
-            int u = ((int)data_020c68cc[s->us] * s->uv[j].u) >> 8;
-            int v = ((int)data_020c68cc[s->vs] * s->uv[j].v) >> 8;
+            int u = ((int)gTextureSizeTexels[s->us] * s->uv[j].u) >> 8;
+            int v = ((int)gTextureSizeTexels[s->vs] * s->uv[j].v) >> 8;
             words[n++] = 0x22;
             words[n++] = (unsigned short)u | ((unsigned)v << 16);
         }
@@ -160,7 +160,7 @@ static void func_02025a80(PcCardObject *o) {
     words[n++] = 1;
     MI_SendGXCommand(gGxDmaChannel, words, n * sizeof *words);
 }
-int func_02025678(void *ptr) {
+int Script_DrawModel(void *ptr) {
     PcCardObject *o = ptr;
     if (!(o->flags & 1))
         return 1;
@@ -173,9 +173,9 @@ int func_02025678(void *ptr) {
                 vectors[i]->components[j] = (int)((unsigned)vectors[i]->components[j] << 4);
     if (o->flags & 4) {
         if ((o->flags & 2) && o->delta[0].x && !pc_card_occluded(o))
-            func_02025a80(o);
+            Script_DrawModelVertices(o);
     } else
-        func_020265e4(o);
+        Script_ApplyModelTransform(o);
     if (!(o->flags & 16))
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 3; j++)

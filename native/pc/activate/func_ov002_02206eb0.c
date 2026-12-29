@@ -1,7 +1,7 @@
 extern int Ov002_CountFaceUpCardsOf(int player, int id);
 extern char data_ov002_022d016c[];
 
-int func_ov002_02206eb0(void *arg0) {
+int Ov002_CanActivateWithAllFiveDarkScorpions(void *arg0) {
     if (*(unsigned short *)((char *)arg0 + 0) == 0x16A3) {
         if (*(int *)(data_ov002_022d016c + 0xCEC) != (*(unsigned short *)((char *)arg0 + 2) & 1)) {
             return 0;
@@ -30,8 +30,8 @@ int func_ov002_02206eb0(void *arg0) {
 
 #include "checks.h"
 
-int check_func_ov002_02206eb0(void *card, void *context)
+int check_Ov002_CanActivateWithAllFiveDarkScorpions(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02206eb0(card);
+    return Ov002_CanActivateWithAllFiveDarkScorpions(card);
 }

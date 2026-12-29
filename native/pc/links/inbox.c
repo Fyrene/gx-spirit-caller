@@ -4,8 +4,8 @@
 #include "game/ov002_selection.h"
 #include <stdlib.h>
 int Card_IsMonster(int id);
-extern int data_ov002_022cd73c[];
-void func_ov002_0226ac94(void);
+extern int gOv002_DuelInfo[];
+void Ov002_ActivatePlayerRequest(void);
 _Static_assert(sizeof(Ov002Selection) == 28 && sizeof(PcTrigger) == 24 &&
                    offsetof(Ov002Duel, replyValues) == 0x1db0 &&
                    offsetof(Ov002Duel, linkEnded) == 0x1d10,
@@ -13,36 +13,36 @@ _Static_assert(sizeof(Ov002Selection) == 28 && sizeof(PcTrigger) == 24 &&
 
 /* 0226ad24 receives a count of halfwords. */
 static void latch_request(int player, int kind, const u16 *payload, unsigned count) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     d->requestPlayer = player;
     d->requestKind = kind;
     if (count > 8)
         count = 8;
-    func_ov002_0229cd70(d->requestValues, payload, count * sizeof *payload);
-    func_ov002_0226ac94();
+    Ov002_CopyDuelBytes(d->requestValues, payload, count * sizeof *payload);
+    Ov002_ActivatePlayerRequest();
 }
 static PcTrigger *secondary(int index) {
     if ((unsigned)index >= 16)
         abort();
-    return &data_ov002_022ce288.entries[32 + index];
+    return &gOv002_Chain.entries[32 + index];
 }
-extern void func_ov002_021b1458(int, int, int, int);
-extern void func_ov002_021b1488(int, int);
-extern void func_ov002_021b0c54(PcTrigger *, int);
+extern void Ov002_SendShortLinkMessage(int, int, int, int);
+extern void Ov002_AdjustLinkMessageBalance(int, int);
+extern void Ov002_RecordSpellTrapActivation(PcTrigger *, int);
 extern void Ov002_ReceiveCommand(u16, u16, u16, u16);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2bd4(void);
-extern void func_ov002_021e2c5c(void);
-extern void func_ov002_021e2e80(int, u32, int, u32);
-extern int func_ov002_021fd928(PcTrigger *);
-extern void func_ov002_02244fe4(int, u32);
-extern void func_ov002_02259774(int, int, int, int);
-extern void func_ov002_0227aa50(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_BeginEventGroupKeepingEvents(void);
+extern void Ov002_EndEventGroup(void);
+extern void Ov002_QueuePackedEffect(int, u32, int, u32);
+extern int Ov002_CanResolveLink(PcTrigger *);
+extern void Ov002_RecordEvent(int, u32);
+extern void Ov002_RecordSelectedAction(int, int, int, int);
+extern void Ov002_BeginLinkedSummonPlacement(void);
 
 int pc_receive_duel_packet(unsigned size, int (*begin)(void)) {
-    PcDuelInbox *inbox = &data_ov002_022cd968;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    PcDuelInbox *inbox = &gOv002_LinkBuffer;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     u16 *payload = inbox->payload, *src;
     int i, n;
     PcTrigger *rec;
@@ -64,41 +64,41 @@ int pc_receive_duel_packet(unsigned size, int (*begin)(void)) {
         abort();
     if (cmd == 2 && !begin)
         abort();
-    func_ov002_021b1488(inbox->command, 0);
+    Ov002_AdjustLinkMessageBalance(inbox->command, 0);
     switch (inbox->command) {
     case 0:
         return 1;
     case 2:
         inbox->flags |= 1;
-        func_ov002_021b1458(3, 0, 0, 0);
+        Ov002_SendShortLinkMessage(3, 0, 0, 0);
         begin();
         return 1;
     case 3:
         inbox->flags |= 1;
         return 1;
     case 21:
-        func_ov002_0229cd70(&data_ov002_022cd300, payload, 28);
-        func_ov002_0227aa50();
+        Ov002_CopyDuelBytes(&gOv002_Selection, payload, 28);
+        Ov002_BeginLinkedSummonPlacement();
         return 1;
     case 22:
-        func_ov002_0229cd70(&data_ov002_022cd300, payload, 28);
+        Ov002_CopyDuelBytes(&gOv002_Selection, payload, 28);
         return 1;
     case 23:
         inbox->flags |= 2;
         return 1;
     case 9:
-        func_ov002_02244fe4(payload[0], payload[1] | ((u32)payload[2] << 16));
+        Ov002_RecordEvent(payload[0], payload[1] | ((u32)payload[2] << 16));
         return 1;
     case 10:
         switch (payload[0]) {
         case 1:
-            func_ov002_021e2b3c();
+            Ov002_BeginEventGroup();
             break;
         case 2:
-            func_ov002_021e2bd4();
+            Ov002_BeginEventGroupKeepingEvents();
             break;
         case 0:
-            func_ov002_021e2c5c();
+            Ov002_EndEventGroup();
             break;
         }
         return 1;
@@ -123,19 +123,19 @@ int pc_receive_duel_packet(unsigned size, int (*begin)(void)) {
         inbox->flags |= 0x20;
         return 1;
     case 14:
-        d->selectionPlayer = data_ov002_022cd73c[1] ^ 1;
-        func_ov002_02259774(payload[0], payload[1], payload[2], 3);
+        d->selectionPlayer = gOv002_DuelInfo[1] ^ 1;
+        Ov002_RecordSelectedAction(payload[0], payload[1], payload[2], 3);
         events->reactions.result = 1;
         inbox->flags |= 0x20;
         return 1;
     case 18:
-        func_ov002_0229cd70(secondary(payload[0]), payload + 1, 24);
+        Ov002_CopyDuelBytes(secondary(payload[0]), payload + 1, 24);
         return 1;
     case 19:
         events->depth = payload[0];
         return 1;
     case 20:
-        func_ov002_021e2e80(payload[0], payload[1] | ((u32)payload[2] << 16), payload[5],
+        Ov002_QueuePackedEffect(payload[0], payload[1] | ((u32)payload[2] << 16), payload[5],
                             payload[3] | ((u32)payload[4] << 16));
         return 1;
     case 15:
@@ -148,59 +148,59 @@ int pc_receive_duel_packet(unsigned size, int (*begin)(void)) {
         inbox->flags |= 0x20;
         return 1;
     case 17:
-        d->selectionPlayer = data_ov002_022cd73c[1] ^ 1;
-        func_ov002_02259774(payload[0], payload[1], payload[2], 3);
+        d->selectionPlayer = gOv002_DuelInfo[1] ^ 1;
+        Ov002_RecordSelectedAction(payload[0], payload[1], payload[2], 3);
         events->reactions.result = 1;
         inbox->flags |= 0x20;
         return 1;
     case 30:
-        latch_request(data_ov002_022cd73c[1], payload[0], payload + 1, 8);
+        latch_request(gOv002_DuelInfo[1], payload[0], payload + 1, 8);
         d->requestRemote = 1;
         return 1;
     case 31:
-        func_ov002_0229cd70(d->replyValues, payload, 16);
+        Ov002_CopyDuelBytes(d->replyValues, payload, 16);
         inbox->flags |= 0x200;
         return 1;
     case 28:
         i = payload[0];
         events->depth = i;
-        func_ov002_0229cd70(secondary(i), payload + 1, 24);
-        data_ov002_022cdc74[1] = 0;
+        Ov002_CopyDuelBytes(secondary(i), payload + 1, 24);
+        gOv002_LinkHandlerStep[1] = 0;
         inbox->flags |= 0x1000;
         return 1;
     case 29:
         inbox->flags |= 0x2000;
-        func_ov002_0229cd70(secondary(events->depth), payload, 24);
+        Ov002_CopyDuelBytes(secondary(events->depth), payload, 24);
         return 1;
     case 26:
         i = payload[0];
         events->depth = i;
-        func_ov002_0229cd70(secondary(i), payload + 1, 24);
-        data_ov002_022cdc76[0] = 0;
+        Ov002_CopyDuelBytes(secondary(i), payload + 1, 24);
+        gOv002_LinkAnswerSteps[0] = 0;
         inbox->flags |= 0x400;
         return 1;
     case 27:
         inbox->flags |= 0x800;
-        func_ov002_0229cd70(secondary(events->depth), payload, 24);
+        Ov002_CopyDuelBytes(secondary(events->depth), payload, 24);
         return 1;
     case 24:
         i = payload[0];
         rec = secondary(i);
         events->depth = i;
-        func_ov002_0229cd70(rec, payload + 1, 24);
+        Ov002_CopyDuelBytes(rec, payload + 1, 24);
         if (!rec->flag1) {
-            if (!Card_IsMonster(rec->id) && data_ov002_022cd73c[1] == (rec->side ^ rec->flag14)) {
+            if (!Card_IsMonster(rec->id) && gOv002_DuelInfo[1] == (rec->side ^ rec->flag14)) {
                 if (rec->index >= 256)
                     abort();
                 d->records[rec->index].known = 1;
             }
-            func_ov002_021b0c54(rec, events->depth);
+            Ov002_RecordSpellTrapActivation(rec, events->depth);
         }
-        if (!func_ov002_021fd928(rec)) {
-            func_ov002_021b1458(25, 0, 0, 0);
+        if (!Ov002_CanResolveLink(rec)) {
+            Ov002_SendShortLinkMessage(25, 0, 0, 0);
             return 1;
         }
-        data_ov002_022cdc76[1] = 0;
+        gOv002_LinkAnswerSteps[1] = 0;
         inbox->flags |= 0x4000;
         return 1;
     case 25:
@@ -210,9 +210,9 @@ int pc_receive_duel_packet(unsigned size, int (*begin)(void)) {
         if (!events->secondary_count || events->secondary_count > 16)
             abort();
         if (events->secondary_count > 1)
-            func_ov002_0229cd70(secondary(events->secondary_count - 2), payload, 48);
+            Ov002_CopyDuelBytes(secondary(events->secondary_count - 2), payload, 48);
         else
-            func_ov002_0229cd70(secondary(events->secondary_count - 1), payload, 24);
+            Ov002_CopyDuelBytes(secondary(events->secondary_count - 1), payload, 24);
         return 1;
     case 6:
         return 1;
@@ -226,7 +226,7 @@ int pc_receive_duel_packet(unsigned size, int (*begin)(void)) {
         d->linkEnded = 1;
         return 0;
     default:
-        func_ov002_021b1458(1, 0, 0, 0);
+        Ov002_SendShortLinkMessage(1, 0, 0, 0);
         d->linkEnded = 1;
         return 0;
     }

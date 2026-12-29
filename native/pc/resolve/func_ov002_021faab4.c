@@ -15,14 +15,14 @@ typedef struct {
     char pad_000[0x5b4];
     int field_5b4;
 } data_ov002_022ce288_t;
-extern data_ov002_022ce288_t data_ov002_022ce288;
+extern data_ov002_022ce288_t gOv002_Chain;
 
 extern int Card_GetFrame(int x);
 extern int Card_IsMonster(int x);
-extern void func_ov002_0226ae50(int bit, int one, int val);
-extern int func_ov002_021f4a4c(struct A0_t *self, int unused1);
+extern void Ov002_RequestDiscardCostByCategory(int bit, int one, int val);
+extern int Ov002_StartMarkOncePerTurn(struct A0_t *self, int unused1);
 
-int func_ov002_021faab4(struct A0_t *a0, struct A1_t *a1) {
+int Ov002_StartDiscardByCategoryAndMarkUse(struct A0_t *a0, struct A1_t *a1) {
     int r4 = Card_GetFrame(a1->field_0);
 
     if (Card_IsMonster(a1->field_0) != 0) {
@@ -31,14 +31,14 @@ int func_ov002_021faab4(struct A0_t *a0, struct A1_t *a1) {
             r4 = 7;
         }
     }
-    switch (data_ov002_022ce288.field_5b4) {
+    switch (gOv002_Chain.field_5b4) {
     case 0:
-        func_ov002_0226ae50(a0->bit0, 1, r4);
-        data_ov002_022ce288.field_5b4++;
+        Ov002_RequestDiscardCostByCategory(a0->bit0, 1, r4);
+        gOv002_Chain.field_5b4++;
         return 0;
     case 1:
-        func_ov002_021f4a4c(a0, a1 != 0);
-        data_ov002_022ce288.field_5b4++;
+        Ov002_StartMarkOncePerTurn(a0, a1 != 0);
+        gOv002_Chain.field_5b4++;
         return 0;
     default:
         return 1;
@@ -46,4 +46,4 @@ int func_ov002_021faab4(struct A0_t *a0, struct A1_t *a1) {
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021faab4, 1)
+GX_RECORDS(Ov002_StartDiscardByCategoryAndMarkUse, 1)

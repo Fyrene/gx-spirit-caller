@@ -17,5 +17,5 @@ typedef union {
 _Static_assert(sizeof(PcFieldStatus)==84 && offsetof(PcFieldStatus,flag)==32 &&
                offsetof(PcFieldStatus,stats)==36 && offsetof(PcFieldStatus,level)==80,
                "EUR field panel");
-extern PcFieldStatus data_ov002_022d1a48;
-void func_ov002_022ab3e4(PcFieldStatus *);
+extern PcFieldStatus gOv002_CardInfo;
+void Ov002_DrawCardInfo(PcFieldStatus *);

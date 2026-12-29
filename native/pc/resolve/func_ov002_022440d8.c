@@ -1,3 +1,4 @@
+#include "game/ov002_duel_bytes.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 struct Self440 {
@@ -17,18 +18,18 @@ struct Slot440 {
     unsigned int hi : 8;
 };
 
-extern int func_ov002_0223fb48(struct Self440 *self, void *a);
+extern int Ov002_ChooseEquipTarget(struct Self440 *self, void *a);
 
-int func_ov002_022440d8(struct Self440 *self, void *a) {
+int Ov002_ChooseEquipTargetIfSourcePresent(struct Self440 *self, void *a) {
     struct Slot440 *s;
 
     if (self->kind == 2)
         return 1;
-    s = (struct Slot440 *)((char *)data_ov002_022cf16c + (self->b0 & 1) * 0x868 + 0x30 + self->slot * 20);
+    s = (struct Slot440 *)((char *)gOv002_Duel + (self->b0 & 1) * 0x868 + 0x30 + self->slot * 20);
     if (self->want != s->hi * 2 + s->lo)
         return 1;
-    return func_ov002_0223fb48(self, a);
+    return Ov002_ChooseEquipTarget(self, a);
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_022440d8, 0)
+GX_RECORDS(Ov002_ChooseEquipTargetIfSourcePresent, 0)

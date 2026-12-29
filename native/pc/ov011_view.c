@@ -74,16 +74,16 @@ void Ov011_OpenViewWithPlayer(int view, int keepPlayer) {
 
 /* Opens an area with the player at a point of it, in pixels. */
 void Ov011_EnterAreaAt(int area, int x, int y) {
-    data_ov011_021d4000.work.playerArea = area;
-    data_ov011_021d4000.work.area = data_ov011_021d4000.work.playerArea;
+    gOv011_MapScene.work.playerArea = area;
+    gOv011_MapScene.work.area = gOv011_MapScene.work.playerArea;
     Ov011_OpenView(VIEW_AREA);
     x = FX(x);
     y = FX(y);
-    data_ov011_021d4000.work.playerX = x;
-    data_ov011_021d4000.work.playerY = y;
-    data_ov011_021d4000.work.pathTime = PATH_END;
-    data_ov011_021d4000.work.hasPath = 0;
-    data_ov011_021d4000.work.targetX = x;
-    data_ov011_021d4000.work.targetY = y;
+    gOv011_MapScene.work.playerX = x;
+    gOv011_MapScene.work.playerY = y;
+    gOv011_MapScene.work.pathTime = PATH_END;
+    gOv011_MapScene.work.hasPath = 0;
+    gOv011_MapScene.work.targetX = x;
+    gOv011_MapScene.work.targetY = y;
     Ov011_CentreOnTarget();
 }

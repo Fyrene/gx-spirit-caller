@@ -195,15 +195,15 @@ UNITS += ai/data_ov002_022c9250
 UNITS += ai/data_ov002_022c9508
 UNITS += ai/data_ov002_022c9ad0
 UNITS += ai/Ov002_CountInDeck
-UNITS += ai/func_ov002_02281760 func_ov002_022815a4 func_ov002_022814f0 func_ov002_022813f8
+UNITS += ai/func_ov002_02281760 Ov002_AiIsPriorityCard Ov002_AiIsRiskyBattleTarget Ov002_AiIsBattleResistantMonster
 
 # Hand, field and list scoring, reached through the own-turn tables.
 UNITS += Ov002_CountInHandAtOrAboveLevel Ov002_CountMonstersInHand
-UNITS += Ov002_CountSetSpellTraps Ov002_GetTargetCopy func_ov002_0223f6c4
-UNITS += func_ov002_0227d27c func_ov002_0227d400 func_ov002_0227da98
-UNITS += func_ov002_0227db10 func_ov002_0227ee34 ai/func_ov002_02280b74
-UNITS += func_ov002_02280df4 func_ov002_022817f4 func_ov002_022818a4
-UNITS += func_ov002_0228c864 func_ov002_0228d95c func_ov002_0228db8c
-UNITS += func_ov002_0228de04 ov002_02292da4 ai/func_ov002_0228d544
-UNITS += ai/Card_GetDeckLimit func_ov002_0227c678 ai/func_ov002_0228c3d4
+UNITS += Ov002_CountSetSpellTraps Ov002_GetTargetCopy Ov002_GetCardListArgument
+UNITS += Ov002_AiIsGraveBenefitCard Ov002_AiIsCreatureSwapCandidate Ov002_AiRateLifeGain
+UNITS += Ov002_AiPrefersDiscard Ov002_AiShouldAvoidListCard ai/func_ov002_02280b74
+UNITS += Ov002_AiPickEquipTarget Ov002_AiCountPrioritySpellsAndTraps Ov002_AiFindExchangeCard
+UNITS += Ov002_AiPickSlotByScore Ov002_AiScoreCreatureSwapTarget Ov002_AiScoreByBaseAttack
+UNITS += Ov002_AiScoreAttackAgainst2000 Ov002_AiAcceptAnyCostDownDiscard ai/func_ov002_0228d544
+UNITS += ai/Card_GetDeckLimit Ov002_AiShouldKeepCard ai/func_ov002_0228c3d4
 UNITS += ai/func_ov002_02281920

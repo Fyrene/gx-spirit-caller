@@ -7,13 +7,13 @@ struct Command {
     u16 pad2:6; u16 value:9; u16 pad3:1;
 };
 
-extern int func_ov002_0223f684(struct S0223f684 *self, void *arg1);
-int func_ov002_02240650(struct S0223f684 *self, void *arg1) {
+extern int Ov002_ChooseFieldTarget(struct S0223f684 *self, void *arg1);
+int Ov002_ChooseFieldTargetIfSourcePresent(struct S0223f684 *self, void *arg1) {
     struct Command *cmd = (struct Command *)self;
-    Ov002Slot *slot = &data_ov002_022cf16c.players[cmd->side & 1].slots[cmd->slot];
+    Ov002Slot *slot = &gOv002_Duel.players[cmd->side & 1].slots[cmd->slot];
     if (cmd->value != (slot->card.index * 2 + slot->card.player)) return 1;
-    return func_ov002_0223f684(self, arg1);
+    return Ov002_ChooseFieldTarget(self, arg1);
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_02240650, 0)
+GX_RECORDS(Ov002_ChooseFieldTargetIfSourcePresent, 0)

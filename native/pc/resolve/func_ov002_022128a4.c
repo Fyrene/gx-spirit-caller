@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_022128a4.c"
+#include "../../../src/overlay002/Ov002_ResolveGain3000OrLose5000.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022128a4)
+GX_TRIGGER(Ov002_ResolveGain3000OrLose5000)

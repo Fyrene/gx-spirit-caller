@@ -1,13 +1,13 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int SysWork_GetDuelist(void);
 extern void SysWork_AddMapMark(int n);
 extern void SysWork_RemoveMapMark(int n);
 extern void SysWork_MarkStoryDay(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
 struct Bits { unsigned int b0:1; unsigned int b1:1; };
-void func_02015190(int *o) {
-    char *sw = GetSystemWork();
+void Story_HandleChapter15(int *o) {
+    char *sw = (char *)GetSystemWork();
     int x;
     if (((struct Bits *)(sw + 0x8d8))->b0 == 0) return;
     switch (*(int *)(sw + 0x920)) {

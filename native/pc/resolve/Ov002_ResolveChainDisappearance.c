@@ -3,8 +3,8 @@
 struct Self { unsigned short a; unsigned short player:1; unsigned short flags:15; };
 
 extern int Ov002_GetFittingSlots(void *self);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_RemoveSlotsFromPlay(void *a, int b, int c);
 extern int Card_HasSameName(int a, int b);
 extern void *Ov002_GetCardWord(int player, int kind, int extra);
@@ -21,13 +21,13 @@ int Ov002_ResolveChainDisappearance(struct Self *self) {
     int player = 1 - self->player;
     int mask = Ov002_GetFittingSlots(self);
     Ov002Player *p;
-    func_ov002_021e2b3c();
+    Ov002_BeginEventGroup();
     Ov002_RemoveSlotsFromPlay(self, mask, 0);
-    p = &data_ov002_022cf16c.players[player & 1];
+    p = &gOv002_Duel.players[player & 1];
     for (side = 0; side < 2; side++) {
-        int s = data_ov002_022cf16c.turnPlayer ^ side;
+        int s = gOv002_Duel.turnPlayer ^ side;
         int bit = s * 16;
-        Ov002Slot *slot = data_ov002_022cf16c.players[s & 1].slots;
+        Ov002Slot *slot = gOv002_Duel.players[s & 1].slots;
         for (i = 0; i <= 10; bit++, slot++, i++) {
             if (mask & (1 << bit)) {
                 int id = slot->card.id;
@@ -44,7 +44,7 @@ int Ov002_ResolveChainDisappearance(struct Self *self) {
             }
         }
     }
-    func_ov002_021e2c5c();
+    Ov002_EndEventGroup();
     if (flag) {
         Ov002_QueueWait(15);
         Ov002_QueueDeckShuffle(player);

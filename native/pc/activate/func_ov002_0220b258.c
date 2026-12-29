@@ -1,10 +1,10 @@
 struct Obj { unsigned short _0; unsigned short side:1; unsigned short _p:5; unsigned short type:6; unsigned short _q:4; char _4[16]; int f14; };
 struct G { int f0; int f4; int f8; char _c[20]; int f20; };
 extern struct G gOv002_Battle;
-extern unsigned short data_ov002_022cf1a2[];
-extern unsigned short data_ov002_022cf1a4[];
+extern unsigned short gOv002_Duel_BattlePosition[];
+extern unsigned short gOv002_Duel_SlotActive[];
 
-int func_ov002_0220b258(struct Obj *obj, int unused1) {
+int Ov002_CanActivateOnAttackOfFaceUpDefender(struct Obj *obj, int unused1) {
     (void)unused1;
     int side;
     unsigned int idx;
@@ -25,15 +25,15 @@ int func_ov002_0220b258(struct Obj *obj, int unused1) {
         return 0;
     }
     idx = (gOv002_Battle.f4 & 1) * 0x868;
-    if (*(unsigned short *)((char *)data_ov002_022cf1a4 + idx + gOv002_Battle.f20 * 20) == 0) {
+    if (*(unsigned short *)((char *)gOv002_Duel_SlotActive + idx + gOv002_Battle.f20 * 20) == 0) {
         return 0;
     }
-    return *(unsigned short *)((char *)data_ov002_022cf1a2 + idx + gOv002_Battle.f20 * 20) != 0;
+    return *(unsigned short *)((char *)gOv002_Duel_BattlePosition + idx + gOv002_Battle.f20 * 20) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_0220b258(void *card, void *context)
+int check_Ov002_CanActivateOnAttackOfFaceUpDefender(void *card, void *context)
 {
-    return func_ov002_0220b258(card, context != 0);
+    return Ov002_CanActivateOnAttackOfFaceUpDefender(card, context != 0);
 }

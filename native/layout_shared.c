@@ -5,5 +5,5 @@
 const unsigned sizes[] = {
     sizeof(CardEffect),sizeof(CardFunctionEntry),sizeof(CardListEntry),
     sizeof(Ov002Duel),sizeof(Ov002Battle),sizeof(MapScene),sizeof(RouteFinder),
-    sizeof(BackgroundLoad),sizeof(People),sizeof(Story),sizeof(WalkGrid)
+    sizeof(GraphicsLoadRequest),sizeof(People),sizeof(Story),sizeof(WalkGrid)
 };

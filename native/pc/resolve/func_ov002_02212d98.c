@@ -1,15 +1,15 @@
 typedef unsigned short u16;
 typedef struct { u16 id; u16 side : 1; } Obj;
 typedef struct { unsigned int id : 13; char pad[16]; } Card;
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 extern char data_ov002_022d016c[];
 extern unsigned int Ov002_DestroySlots(void *a, unsigned int b);
 extern void Ov002_AddPlayerEffect(int side, int a, int b, int c);
-int func_ov002_02212d98(Obj *self) {
+int Ov002_ResolveDestroySwordsAndGrantEffect(Obj *self) {
     unsigned int side = 1 - self->side;
     unsigned int mask = 0;
     int i;
-    char *base = data_ov002_022cf16c + (side & 1) * 0x868;
+    char *base = gOv002_Duel + (side & 1) * 0x868;
     Card *cards = (Card *)(base + 0x94);
     char *p = base + 0x64;
     for (i = 5; i < 10; i++, cards++, p += 20) {
@@ -40,4 +40,4 @@ int func_ov002_02212d98(Obj *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02212d98)
+GX_TRIGGER(Ov002_ResolveDestroySwordsAndGrantEffect)

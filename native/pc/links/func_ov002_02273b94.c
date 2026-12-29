@@ -8,23 +8,23 @@
 struct Cd318Local {
     unsigned int low_byte : 8;
 };
-extern struct Cd318Local data_ov002_022cd318;
+extern struct Cd318Local gOv002_Summon_Phase;
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
-extern int func_ov002_02271ab4(void);
-extern void func_ov002_021ae400(int a, int b);
+extern int Ov002_ChooseSummonTributes(void);
+extern void Ov002_ShowPrompt(int a, int b);
 extern int Ov002_IsTargetPicked(void);
-extern void func_ov002_021d7a1c(int a, int b);
-extern int func_ov002_022716a8(int player, int kind, int idx);
-extern void func_ov002_022592ec(int reference);
+extern void Ov002_DiscardHandCardAsCost(int a, int b);
+extern int Ov002_FilterTheTrickyDiscard(int player, int kind, int idx);
+extern void Ov002_StartKind7LocalSelection(int reference);
 
-int func_ov002_02273b94(void) {
-    unsigned int bit1 = data_ov002_022cd300.flag1;
+int Ov002_PayTheTrickyCost(void) {
+    unsigned int bit1 = gOv002_Selection.flag1;
     if (bit1 == 0)
         goto L_f4;
     {
-        unsigned int low_byte = data_ov002_022cd300.phase;
+        unsigned int low_byte = gOv002_Selection.phase;
         if (low_byte == 0)
             goto L_34;
         if (low_byte != 1)
@@ -33,35 +33,35 @@ int func_ov002_02273b94(void) {
     }
 
 L_34: {
-    u32 player = data_ov002_022cd300.player;
-    int tableval = data_ov002_022cd744[player];
+    u32 player = gOv002_Selection.player;
+    int tableval = gOv002_PlayerTypes[player];
     if (tableval != 1)
         goto L_64;
     {
-        Ov002_AiPickTarget((int)player, data_ov002_022cd300.card, func_ov002_022716a8);
+        Ov002_AiPickTarget((int)player, gOv002_Selection.card, Ov002_FilterTheTrickyDiscard);
     }
     goto L_74;
 L_64:
-    func_ov002_021ae400((int)player, 0xeb);
-    func_ov002_022592ec(pc_request_reference(func_ov002_022716a8));
+    Ov002_ShowPrompt((int)player, 0xeb);
+    Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterTheTrickyDiscard));
     /* fallthrough */
 }
 L_74:
-    data_ov002_022cd318.low_byte = data_ov002_022cd318.low_byte + 1;
+    gOv002_Summon_Phase.low_byte = gOv002_Summon_Phase.low_byte + 1;
     return 0;
 
 L_a0:
     if (Ov002_IsTargetPicked() == 0)
         goto L_c0;
-    func_ov002_021d7a1c(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedIndex);
+    Ov002_DiscardHandCardAsCost(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedIndex);
     goto L_ec;
 L_c0:
-    data_ov002_022cd318.low_byte = data_ov002_022cd318.low_byte - 1;
+    gOv002_Summon_Phase.low_byte = gOv002_Summon_Phase.low_byte - 1;
     return 0;
 
 L_ec:
     return 1;
 
 L_f4:
-    return func_ov002_02271ab4();
+    return Ov002_ChooseSummonTributes();
 }

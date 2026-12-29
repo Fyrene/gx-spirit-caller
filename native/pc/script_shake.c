@@ -1,4 +1,4 @@
-int func_02022af4(int a, int b, int unused, int *q, int *out) {
+int Script_ComputeDampedShake(int a, int b, int unused, int *q, int *out) {
     (void)unused;
     int d = b - a;
     out[0] = q[0] * d / b;

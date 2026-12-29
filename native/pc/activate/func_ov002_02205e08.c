@@ -11,16 +11,16 @@ extern int Ov002_SlotHasEffect(int arg0, int arg1, int arg2);
 extern int Ov002_CanTribute(int a, int b, int c);
 extern int Ov002_CountFreeMonsterZonesFor(void *unused_a, int b);
 extern int Ov002_IsZoneUsable(int a, int b);
-extern int func_ov002_0223f6c4(struct Self *self);
+extern int Ov002_GetCardListArgument(struct Self *self);
 extern int Ov002_CountListableCards(int player, int arg1, int arg2);
-extern int data_ov002_022cf17c[];
+extern int gOv002_Duel_DeckCount[];
 
-int func_ov002_02205e08(struct Self *self, int unused1) {
+int Ov002_CanActivateTributeSelfToSpecialSummon(struct Self *self, int unused1) {
     (void)unused1;
     int other = self->player ^ self->flip;
     if (Ov002_CanSpecialSummon(other) == 0) return 0;
-    if (*(int *)((char *)data_ov002_022cf17c + (self->player & 1) * 0x868) == 0) {
-        int value = func_ov002_0223f6c4(self);
+    if (*(int *)((char *)gOv002_Duel_DeckCount + (self->player & 1) * 0x868) == 0) {
+        int value = Ov002_GetCardListArgument(self);
         if (Ov002_CountListableCards(self->player, self->id, value) == 0) return 0;
     }
     if (Ov002_SlotHasEffect(self->player, 11, 0xfa7) != 0) return 0;
@@ -32,7 +32,7 @@ int func_ov002_02205e08(struct Self *self, int unused1) {
 
 #include "checks.h"
 
-int check_func_ov002_02205e08(void *card, void *context)
+int check_Ov002_CanActivateTributeSelfToSpecialSummon(void *card, void *context)
 {
-    return func_ov002_02205e08(card, context != 0);
+    return Ov002_CanActivateTributeSelfToSpecialSummon(card, context != 0);
 }

@@ -4,14 +4,14 @@
 #include "game/newgame.h"
 #include <stdio.h>
 #include <string.h>
-#define duel data_ov002_022cf16c
+#define duel gOv002_Duel
 #define me duel.players[0]
 #define foe duel.players[1]
 extern u16 func_0202b0b4(int id);
 extern int func_0202b8f0(int id),func_0202b920(int id);
 extern int command(int op,int side,int n);
-extern int func_ov002_021b04c8(void);
-extern int func_ov002_021c37f4(int side,int *card);
+extern int Ov002_DecideDuelWinner(void);
+extern int Ov002_RemoveFromHand(int side,int *card);
 extern void deal(u32 seed,int actor);
 extern int card_level(int id),card_kind(int id);
 static int selected, attacker, summoned, target;
@@ -55,7 +55,7 @@ static int strongest(int side) {
     return pos;
 }
 static void check_end(void) {
-    if (func_ov002_021b04c8())
+    if (Ov002_DecideDuelWinner())
         notice=duel.winner==1?"Victoire":duel.winner==2?"Defaite":"Egalite";
 }
 static void damage(int side,int points) {
@@ -88,7 +88,7 @@ static int summon(int side,int hand) {
     Ov002CardWord card=p->hand[hand];
     int cost=tribute_count(card.id);
     if (card_kind(card.id)>1 || cost>monsters(side) || (!cost && monsters(side)==5)) return 0;
-    if (!func_ov002_021c37f4(side,(int *)&card)) return 0;
+    if (!Ov002_RemoveFromHand(side,(int *)&card)) return 0;
     while (cost--) {
         int weak=-1;
         for (int i=0;i<5;i++) if (p->slots[i].active &&
@@ -164,7 +164,7 @@ static void play_card(void) {
         }
         int unit=strongest(0);
         if ((id==4890 || id==4815) && unit<0) { notice="Pas de monstre"; return; }
-        if (!func_ov002_021c37f4(0,(int *)&card)) return;
+        if (!Ov002_RemoveFromHand(0,(int *)&card)) return;
         me.grave[me.graveCount++]=card;
         notice="Magie";
         if (id==4346) me.lifePoints+=600;

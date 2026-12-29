@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_022449e4.c"
+#include "../../../src/overlay002/Ov002_RevealFaceDownDefender.c"
 #include "adapter.h"
 
-GX_NO_ARGUMENT(func_ov002_022449e4)
+GX_NO_ARGUMENT(Ov002_RevealFaceDownDefender)

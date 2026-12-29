@@ -3,7 +3,7 @@
 
 int Ov000_FreePortrait(Portrait *portrait) {
     if (portrait->coloursFile) {
-        Task_InvokeLocked(portrait->coloursFile);
+        Memory_FreeBlock(portrait->coloursFile);
         portrait->coloursFile = 0;
         portrait->coloursWaiting = 0;
     }

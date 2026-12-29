@@ -2,14 +2,14 @@
  * pointers, the field still stores 16-bit card and position codes. */
 #include "field_menu.h"
 #include "graphics.h"
-extern char data_ov002_022cc2e0[], data_ov002_022cc2f8[], data_ov002_022cc310[], data_ov002_022cc32c[],
-    data_ov002_022cc348[], data_ov002_022cc364[];
-extern unsigned short data_ov002_022d1a9c[];
-extern int func_ov002_022ae718(unsigned short *);
-extern void *func_ov002_021afb90(int);
+extern char gOv002_FusionMaterialMarkPath[], gOv002_TributeMarkPath[], gOv002_ChainLinkGraphicsPath[], gOv002_DrawIconPath[],
+    gOv002_SelectionCursorPath[], gOv002_OpponentWaitIconPath[];
+extern unsigned short gOv002_ActionMenu[];
+extern int Ov002_IsKind1SelectionActive(unsigned short *);
+extern void *Ov002_GetListCard(int);
 extern int Ov002_GetCardCopyAt(int, int, int);
 void pc_upload_field_sprite(const char *path, int tile, int palette, int extended) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file = File_Load(path, 4, 0);
     GraphicsLoad_Init(&load);
     load.layer = 9;
@@ -18,17 +18,17 @@ void pc_upload_field_sprite(const char *path, int tile, int palette, int extende
     load.useExtendedPalette = extended;
     load.paletteOffset = palette;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
 }
-void func_ov002_022a7e00(PcFieldMarks *s, int a, int b, int c, int flag) {
+void Ov002_MarkTributeOrFusionMaterial(PcFieldMarks *s, int a, int b, int c, int flag) {
     int value, i;
     if (!s->count)
-        pc_upload_field_sprite(flag ? data_ov002_022cc2e0 : data_ov002_022cc2f8, 0xae80, -1, 1);
+        pc_upload_field_sprite(flag ? gOv002_FusionMaterialMarkPath : gOv002_TributeMarkPath, 0xae80, -1, 1);
     if (flag) {
         s->selected = 0;
         s->count = s->count > c + 1 ? s->count : c + 1;
         s->active = s->count;
-        *(unsigned int *)func_ov002_021afb90(c) &= ~0x4000;
+        *(unsigned int *)Ov002_GetListCard(c) &= ~0x4000;
         return;
     }
     value = Ov002_GetCardCopyAt(a, b, c);
@@ -41,7 +41,7 @@ void func_ov002_022a7e00(PcFieldMarks *s, int a, int b, int c, int flag) {
     s->active = s->count;
 }
 
-void func_ov002_022a7f54(PcFieldMarks *s, int a, int b, int c, int flag) {
+void Ov002_ConsumeMaterialMark(PcFieldMarks *s, int a, int b, int c, int flag) {
     int value;
     int i;
     unsigned short temp;
@@ -51,12 +51,12 @@ void func_ov002_022a7f54(PcFieldMarks *s, int a, int b, int c, int flag) {
         s->timer = 32;
         if (s->count == 0)
             s->active = 0;
-        *(unsigned int *)func_ov002_021afb90(c) |= 0x4000;
+        *(unsigned int *)Ov002_GetListCard(c) |= 0x4000;
         return;
     }
     value = Ov002_GetCardCopyAt(a, b, c);
     s->selected = -1;
-    func_ov002_022a7e00(s, a, b, c, flag);
+    Ov002_MarkTributeOrFusionMaterial(s, a, b, c, flag);
     for (i = 0; i < s->count; i++) {
         if (value == s->entries[i]) {
             s->count--;
@@ -70,7 +70,7 @@ void func_ov002_022a7f54(PcFieldMarks *s, int a, int b, int c, int flag) {
     }
 }
 static void upload_chain(PcMarkSound sound) {
-    pc_upload_field_sprite(data_ov002_022cc310, 0xb980, -1, 0);
+    pc_upload_field_sprite(gOv002_ChainLinkGraphicsPath, 0xb980, -1, 0);
     sound(0x36, -1, 0, 1);
 }
 void pc_chain_mark_add(PcFieldMenu *self, int side, int kind, int count, PcMarkSound sound) {
@@ -87,14 +87,14 @@ void pc_chain_mark_remove(PcFieldMenu *self, int count, PcMarkSound sound) {
     self->chainTimer = -16;
     upload_chain(sound);
 }
-void func_ov002_022a822c(char *self) {
+void Ov002_LoadSelectionCursor(char *self) {
     (void)self;
-    if (func_ov002_022ae718(data_ov002_022d1a9c))
-        pc_upload_field_sprite(data_ov002_022cc32c, 0xb980, -1, 0);
+    if (Ov002_IsKind1SelectionActive(gOv002_ActionMenu))
+        pc_upload_field_sprite(gOv002_DrawIconPath, 0xb980, -1, 0);
     else
-        pc_upload_field_sprite(data_ov002_022cc348, 0xb980, 0x60, 0);
+        pc_upload_field_sprite(gOv002_SelectionCursorPath, 0xb980, 0x60, 0);
 }
-void func_ov002_022a8530(char *self) {
+void Ov002_LoadOpponentWaitIcon(char *self) {
     (void)self;
-    pc_upload_field_sprite(data_ov002_022cc364, 0xc980, -1, 0);
+    pc_upload_field_sprite(gOv002_OpponentWaitIconPath, 0xc980, -1, 0);
 }

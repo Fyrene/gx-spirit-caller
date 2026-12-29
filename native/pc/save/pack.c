@@ -1,7 +1,7 @@
-extern unsigned int func_02094a20(const unsigned char *start, const unsigned char *src,
+extern unsigned int Compression_FindLongestMatch(const unsigned char *start, const unsigned char *src,
                                  unsigned int size, unsigned short *offset);
 
-unsigned int func_02094b24(unsigned char *src, unsigned int size, unsigned char *dst) {
+unsigned int Compression_PackLz(unsigned char *src, unsigned int size, unsigned char *dst) {
     unsigned char *start = src;
     unsigned int count = 4;
     unsigned short offset;
@@ -19,7 +19,7 @@ unsigned int func_02094b24(unsigned char *src, unsigned int size, unsigned char 
         for (i = 0; i < 8; i++) {
             flags <<= 1;
             if (size != 0) {
-                length = func_02094a20(start, src, size, &offset);
+                length = Compression_FindLongestMatch(start, src, size, &offset);
                 if (length != 0) {
                     flags |= 1;
                     count += 2;

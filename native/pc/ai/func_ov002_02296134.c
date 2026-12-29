@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02296134.c"
+#include "../../../src/overlay002/Ov002_AiUsesCard5951.c"
 
 #include "tests.h"
 
-int test_func_ov002_02296134(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiUsesCard5951(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02296134((void *)card);
+    return Ov002_AiUsesCard5951((void *)card);
 }

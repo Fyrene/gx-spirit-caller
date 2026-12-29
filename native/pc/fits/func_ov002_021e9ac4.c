@@ -9,32 +9,32 @@ typedef struct {
 typedef Card021c1e44 Card;
 struct node { char pad[8]; unsigned short arr8[5]; unsigned short f18; };
 
-extern int func_ov002_021c1e44(Card021c1e44 *, int, int);
-extern int func_ov002_021c2084(Card *, int, int, int);
+extern int Ov002_IsSlotUnaffectedByEffect(Card021c1e44 *, int, int);
+extern int Ov002_CanEffectDestroySlot(Card *, int, int, int);
 extern int Ov002_GetSlotType(int player, int slot);
 extern int Ov002_GetSlotLevel(int player, int slot);
 extern int Ov002_GetSlotAttribute(int a, int b);
-extern int func_ov002_021b3314(int, int);
+extern int Ov002_CountOccupiedAttachments(int, int);
 extern int Ov002_GetSlotDefense(int, int);
 extern int Ov002_GetSlotCardId(int, int);
 extern int Card_IsOjama(int);
 extern unsigned short Ov002_GetTargetSlot(struct node *, int);
 extern int Ov002_SlotHasAttribute(int, int, int);
 extern unsigned int Card_GetAttribute(int);
-int func_ov002_021e9ac4(Card *self, int player, int idx) {
+int Ov002_FitsSlotFaceUpMonsterForMassDestruction(Card *self, int player, int idx) {
     int kind;
     unsigned short id;
     if (idx >= 5) return 0;
-    if (data_ov002_022cf16c.players[player & 1].slots[idx].card.id == 0) return 0;
-    if (data_ov002_022cf16c.players[player & 1].slots[idx].active == 0) return 0;
-    if (func_ov002_021c1e44(self, player, idx) != 0) return 0;
-    if (func_ov002_021c2084(self, player, idx, 0) == 0) return 0;
+    if (gOv002_Duel.players[player & 1].slots[idx].card.id == 0) return 0;
+    if (gOv002_Duel.players[player & 1].slots[idx].active == 0) return 0;
+    if (Ov002_IsSlotUnaffectedByEffect(self, player, idx) != 0) return 0;
+    if (Ov002_CanEffectDestroySlot(self, player, idx, 0) == 0) return 0;
     kind = Ov002_GetSlotType(player, idx);
     id = self->f0;
     switch (id) {
     case 0x1542: return 1;
     case 0x1236:
-    case 0x166d: return func_ov002_021b3314(player, idx) > 0;
+    case 0x166d: return Ov002_CountOccupiedAttachments(player, idx) > 0;
     case 0x14e4: return Ov002_GetSlotDefense(player, idx) <= *(unsigned short *)((char *)self + 8);
     case 0x1233: return kind == 15;
     case 0x123a: return kind == 7;
@@ -50,7 +50,7 @@ int func_ov002_021e9ac4(Card *self, int player, int idx) {
         }
         return 0;
     case 0x1977:
-        if (data_ov002_022cf16c.players[player & 1].slots[idx].value != 0) return 0;
+        if (gOv002_Duel.players[player & 1].slots[idx].value != 0) return 0;
         return Ov002_GetSlotLevel(player, idx) == 3;
     case 0x197d: return Ov002_SlotHasAttribute(player, idx, *(unsigned short *)((char *)self + 8));
     case 0x1b45:
@@ -69,5 +69,5 @@ int func_ov002_021e9ac4(Card *self, int player, int idx) {
 
 int fit_func_ov002_021e9ac4(void *card, int side, int slot)
 {
-    return func_ov002_021e9ac4(card, side, slot);
+    return Ov002_FitsSlotFaceUpMonsterForMassDestruction(card, side, slot);
 }

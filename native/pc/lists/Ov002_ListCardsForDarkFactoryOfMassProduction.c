@@ -9,11 +9,11 @@ void Ov002_ListCardsForDarkFactoryOfMassProduction(int side, int unused1, int un
     (void)unused2;
     unsigned int i = 0;
 
-    if (i < data_ov002_022cf16c.players[side & 1].graveCount) {
+    if (i < gOv002_Duel.players[side & 1].graveCount) {
         do {
-            if (Card_GetFrame(data_ov002_022cf16c.players[side & 1].grave[i].id) == 0)
+            if (Card_GetFrame(gOv002_Duel.players[side & 1].grave[i].id) == 0)
                 Ov002_AddToCardList(side, 14, i);
             i++;
-        } while (i < data_ov002_022cf16c.players[side & 1].graveCount);
+        } while (i < gOv002_Duel.players[side & 1].graveCount);
     }
 }

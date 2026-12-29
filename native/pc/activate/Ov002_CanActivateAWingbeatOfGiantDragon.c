@@ -4,6 +4,5 @@
 
 int check_Ov002_CanActivateAWingbeatOfGiantDragon(void *card, void *context)
 {
-    (void)context;
-    return Ov002_CanActivateAWingbeatOfGiantDragon(card);
+    return Ov002_CanActivateAWingbeatOfGiantDragon(card, context);
 }

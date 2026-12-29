@@ -1,8 +1,8 @@
 extern unsigned int Ov002_Random(unsigned int x);
 #include "attack/stats.h"
-extern char data_ov002_022cf16c[];
 
-int func_ov002_0228c700(int player, unsigned int mask, int filter)
+
+int Ov002_AiPickStrongestByPosition(int player, unsigned int mask, int filter)
 {
     int list[11];
     Ov002CardStats info;
@@ -27,11 +27,11 @@ int func_ov002_0228c700(int player, unsigned int mask, int filter)
     }
     i = 0;
     if (count > 0) {
-    row = data_ov002_022cf16c + (player & 1) * 0x868;
+    row = (char *)&gOv002_Duel + (player & 1) * 0x868;
     do {
         slot = list[i];
         if (filter < 0 || filter == *(unsigned short *)(row + slot * 0x14 + 0x36)) {
-            func_ov002_0227b090(player, slot, &info);
+            Ov002_AiGetMonsterStats(player, slot, &info);
             value = *(unsigned short *)(row + slot * 0x14 + 0x36) != 0 ? info.defense : info.attack;
             if (best < 0 || value > best) {
                 result = slot;

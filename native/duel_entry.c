@@ -10,14 +10,14 @@ extern int Duel_RunScene(void),scene_request_matches(int,int,int,unsigned);
 extern void *duel_alloc(int,int,int);
 extern int duel_live_bytes(unsigned);
 DuelCardTables *gCardData;
-extern int data_0219b2b8;
+extern int gLinkKind;
 
 void duel_flush(const void *p,unsigned n) {
     if (!p || !n) abort();
     atomic_thread_fence(memory_order_seq_cst);
 }
 extern void MIi_CpuCopyFast(const void *,void *,size_t);
-void func_02094688(const void *src,void *dst,unsigned size) {
+void MI_CpuCopyBytes(const void *src,void *dst,unsigned size) {
     if (size) MIi_CpuCopyFast(src,dst,size);
 }
 void *duel_file_load(const char *path,int align,int flags) {
@@ -37,7 +37,7 @@ int duel_entry(void *scene,void *save,void *keys) {
     if (gSharedState!=scene || gSave!=save || gKeys!=keys || gKeys!=gSharedState+0xb00)
         return -1;
     memcpy(&stage,gSharedState+0xba0,4);
-    if (stage || data_0219b2b8 || gCardData) return -1;
+    if (stage || gLinkKind || gCardData) return -1;
     int result=Duel_RunScene();
     gCardData=NULL;
     if (result || duel_live_bytes(0)) return -1;
@@ -56,12 +56,12 @@ static unsigned inspect_word(const unsigned char *p,unsigned offset) {
     return r;
 }
 void trace_duel_boot(int tick) {
-    extern unsigned char data_ov002_022d0f2c[],gObject3dState[],data_02194340[],gScriptShared[];
+    extern unsigned char gOv002_DuelScene[],gObject3dState[],gScriptPlayer[],gScriptShared[];
     extern unsigned duel_texture_word(unsigned);
-    extern char data_02102aa0[4];
+    extern char gRandSeed[4];
     fprintf(stderr,"boot %d %u %u %u %u %u %u %u",tick,inspect_word(gSharedState,0x38),
-        inspect_word((const unsigned char *)data_02102aa0,0),inspect_word(data_ov002_022d0f2c,0),
-        inspect_word(gObject3dState,12),inspect_word(data_02194340,20),inspect_word(data_02194340,36),
+        inspect_word((const unsigned char *)gRandSeed,0),inspect_word(gOv002_DuelScene,0),
+        inspect_word(gObject3dState,12),inspect_word(gScriptPlayer,20),inspect_word(gScriptPlayer,36),
         inspect_word(gScriptShared,0x10b0));
     for(unsigned i=0;i<9;i++)
         fprintf(stderr," %u",duel_texture_word(i));

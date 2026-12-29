@@ -9,12 +9,12 @@ extern char gOv005_PathBwTextJ[], gOv005_PathBwIndxJ[], gOv005_PathBwTextE[],
 #define BAD_WORDS 0x5a6
 
 #define FREE_WORDS() \
-    Task_Invoke(words); \
-    Task_Invoke(index)
+    Memory_Free(words); \
+    Memory_Free(index)
 
 /* Compares only as many letters as the bad word has. */
 static inline int compareWithWord(u8 *text, u8 *words, int offset) {
-    return strncmp((const char *)text, (const char *)words + offset, func_020aaddc((char *)words + offset));
+    return strncmp((const char *)text, (const char *)words + offset, Runtime_GetStringLength((char *)words + offset));
 }
 
 /* Looks for bad words. In Japanese they may be anywhere; a word of Latin letters, which have two
@@ -30,7 +30,7 @@ int Ov005_IsTextAllowed(Keyboard *keyboard, const char *text) {
     int order;
     char word[32];
 
-    length = func_020aaddc(text);
+    length = Runtime_GetStringLength(text);
     isLatin = 0;
     if (gSave.language == LANGUAGE_JAPANESE) {
         count = length / 2;
@@ -62,7 +62,7 @@ int Ov005_IsTextAllowed(Keyboard *keyboard, const char *text) {
 
                 middle = (low + high) / 2;
                 badWord = &words[index[middle]];
-                order = strncmp(text + i * 2, (const char *)badWord, func_020aaddc((char *)badWord));
+                order = strncmp(text + i * 2, (const char *)badWord, Runtime_GetStringLength((char *)badWord));
                 if (order == 0) {
                     FREE_WORDS();
                     return 0;
@@ -111,7 +111,7 @@ int Ov005_IsTextAllowed(Keyboard *keyboard, const char *text) {
 
                     middle = (low + high) / 2;
                     badWord = &words[index[middle]];
-                    order = strncmp((const char *)word, (const char *)badWord, func_020aaddc((char *)badWord));
+                    order = strncmp((const char *)word, (const char *)badWord, Runtime_GetStringLength((char *)badWord));
                     if (order == 0) {
                         FREE_WORDS();
                         return 0;

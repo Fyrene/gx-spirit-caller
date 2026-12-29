@@ -1,7 +1,7 @@
 #include "target.h"
 #include "game/ov002_duel.h"
 
-int func_ov002_0228c924(int side, TargetFilter filter, int (*score)(int, int)) {
+int Ov002_AiPickHandCardByScore(int side, TargetFilter filter, int (*score)(int, int)) {
     unsigned int i;
     int result;
     int max;
@@ -10,7 +10,7 @@ int func_ov002_0228c924(int side, TargetFilter filter, int (*score)(int, int)) {
     max = 0;
     i = 0;
 
-    if (i < data_ov002_022cf16c.players[side & 1].handCount) {
+    if (i < gOv002_Duel.players[side & 1].handCount) {
         do {
             if (filter(side, 0xb, i)) {
                 int value = score(side, i);
@@ -20,7 +20,7 @@ int func_ov002_0228c924(int side, TargetFilter filter, int (*score)(int, int)) {
                 }
             }
             i++;
-        } while (i < data_ov002_022cf16c.players[side & 1].handCount);
+        } while (i < gOv002_Duel.players[side & 1].handCount);
     }
     return result;
 }

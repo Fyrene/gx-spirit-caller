@@ -1,10 +1,10 @@
 struct Slot { unsigned id:13; unsigned side:1; unsigned pad:8; unsigned index:8; unsigned rest:2; };
 struct Entry { unsigned index:9; unsigned player:1; unsigned rest:22; };
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022ce288[];
-extern struct Entry data_ov002_022ce884[];
+extern char gOv002_Duel[];
+extern char gOv002_Chain[];
+extern struct Entry gOv002_Chain_EventDetails[];
 extern int Card_IsMonster(int x);
-extern int func_ov002_021ca440(int arg0, int arg1);
+extern int Ov002_CanSpecialSummonCard(int arg0, int arg1);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 void Ov002_ListCardsForDestinyHeroDasher(int playerArg, int unused, int idxArg) {
     (void)unused;
@@ -17,16 +17,16 @@ void Ov002_ListCardsForDestinyHeroDasher(int playerArg, int unused, int idxArg) 
     struct Entry *entry;
     unsigned count;
     int key;
-    slots = (struct Slot *)(data_ov002_022cf16c + (player & 1) * 0x868 + 0x120);
+    slots = (struct Slot *)(gOv002_Duel + (player & 1) * 0x868 + 0x120);
     id = slots[idx].id;
     if (Card_IsMonster(id) == 0) return;
-    if (func_ov002_021ca440(player, id) == 0) return;
+    if (Ov002_CanSpecialSummonCard(player, id) == 0) return;
     key = slots[idx].index * 2 + slots[idx].side;
-    p = data_ov002_022ce288;
+    p = gOv002_Chain;
     count = *(unsigned *)(p + 0x5d4);
     i = 0;
     if (i < count) {
-        entry = data_ov002_022ce884;
+        entry = gOv002_Chain_EventDetails;
         do {
             if (*(unsigned char *)(p + 0x5dc) == 0x19 && player == entry->player && key == entry->index) {
                 Ov002_AddToCardList(player, 11, idx);

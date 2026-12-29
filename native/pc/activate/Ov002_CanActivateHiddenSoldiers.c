@@ -14,21 +14,21 @@ struct Self {
     unsigned int bit9:1;
     unsigned int rest20:22;
 };
-extern int func_ov002_021ff3bc(S021ff3bc *p, int unused1);
+extern int Ov002_CanActivateSpecialSummonWithFreeZone(S021ff3bc *p, int unused1);
 extern int Ov002_CountListableCards(int player, int arg1, int arg2);
-extern char data_ov002_022cf178[];
-extern char data_ov002_022cf16c[];
+extern char gOv002_HandCounts[];
+extern char gOv002_Duel[];
 int Ov002_CanActivateHiddenSoldiers(struct Self *self, int arg1) {
     unsigned int i;
     if ((unsigned short)(self->head.kind + 0xfffa) <= 1) {
         if (self->bit9 == self->head.bit0) return 0;
-        if (func_ov002_021ff3bc(&self->head, arg1) == 0) return 0;
+        if (Ov002_CanActivateSpecialSummonWithFreeZone(&self->head, arg1) == 0) return 0;
         i = 0;
-        if (i < *(unsigned int *)(data_ov002_022cf178 + (self->head.bit0 & 1) * 0x868)) {
+        if (i < *(unsigned int *)(gOv002_HandCounts + (self->head.bit0 & 1) * 0x868)) {
             do {
                 if (Ov002_CountListableCards(self->head.bit0, self->head.w0, i) != 0) return 1;
                 i++;
-            } while (i < *(unsigned int *)(data_ov002_022cf16c + (self->head.bit0 & 1) * 0x868 + 0xc));
+            } while (i < *(unsigned int *)(gOv002_Duel + (self->head.bit0 & 1) * 0x868 + 0xc));
         }
     }
     return 0;

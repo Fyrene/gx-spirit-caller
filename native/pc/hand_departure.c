@@ -7,9 +7,9 @@ extern int Ov002_GoesToGrave(int);
 extern void Ov002_QueueCardActivation(int,int,int);
 extern int Ov002_QueueLoseLifePointsByEffect(int,int,int,int);
 extern void Ov002_QueueSetSlotFlag(int,int,int,int);
-extern void func_ov002_022538bc(int,int,int);
-extern void func_ov002_02253af8(int,int);
-extern void func_ov002_02254c64(int);
+extern void Ov002_AddCountersToActiveCardsOf(int,int,int);
+extern void Ov002_QueueMarkPlayerActiveCardsById(int,int);
+extern void Ov002_TriggerForcedRequisition(int);
 void Ov002_QueueHandCardDeparture(int player, Ov002CardWord *card, int flags, int kind, int active, int mode) {
     int enabled = (flags & 1) > 0 ? 1 : 0;
     int event = active != 0 ? 0x1d : 0x1e;
@@ -57,9 +57,9 @@ void Ov002_QueueHandCardDeparture(int player, Ov002CardWord *card, int flags, in
             break;
         }
         if (flags != 0) {
-            func_ov002_021e30b4(((u32)card->player << 31 & 0x80000000) | ((u32)event << 25 & 0x7e000000) | 0x4e0000 | (u16)card->id, (u16)(card->player + card->index * 2), bits);
+            Ov002_TryTriggerEffect(((u32)card->player << 31 & 0x80000000) | ((u32)event << 25 & 0x7e000000) | 0x4e0000 | (u16)card->id, (u16)(card->player + card->index * 2), bits);
         }
-        if (enabled != 0 && mode == 0 && active != 0 && player == card->player) func_ov002_02253af8(player,0x17a4);
+        if (enabled != 0 && mode == 0 && active != 0 && player == card->player) Ov002_QueueMarkPlayerActiveCardsById(player,0x17a4);
         if (Card_GetType(card->id) == 9) {
             int i;
             for (i = 0; i <= 4; i++) {
@@ -67,10 +67,10 @@ void Ov002_QueueHandCardDeparture(int player, Ov002CardWord *card, int flags, in
             }
         }
     }
-    func_ov002_02244fe4((u16)event,bits);
+    Ov002_RecordEvent((u16)event,bits);
     if (active != 0) {
-        if (player == card->player && kind == 14) func_ov002_022538bc(1-player,0x1306,1);
-        func_ov002_02254c64(player);
+        if (player == card->player && kind == 14) Ov002_AddCountersToActiveCardsOf(1-player,0x1306,1);
+        Ov002_TriggerForcedRequisition(player);
         if (mode != 2) {
             if (Card_GetType(card->id) == 1) Ov002_AddPlayerEffect(player,0x14e2,2,0);
         }

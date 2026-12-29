@@ -1,5 +1,5 @@
 /* Keep the scale and offset before dividing by 40 to match the original. */
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int Duelist_ChooseDeck(int a, int b);
 extern unsigned Deck_GetLevel(int);
 

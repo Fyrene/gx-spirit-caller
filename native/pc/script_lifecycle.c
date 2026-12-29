@@ -16,8 +16,8 @@ static _Noreturn void missing(const char *op,unsigned kind)
 
 static int uses_pool(int kind)
 {
-    if (kind>=1 && kind<=3) return !func_020211a4(1);
-    if (kind==4 || kind==5) return !func_020211a4(2);
+    if (kind>=1 && kind<=3) return !ScriptPlayer_GetOption(1);
+    if (kind==4 || kind==5) return !ScriptPlayer_GetOption(2);
     return 1;
 }
 
@@ -29,7 +29,7 @@ static void finish_pool(unsigned kind)
 
 void *Script_Open(unsigned *script)
 {
-    PcScriptPlayer *p=&data_02194340;
+    PcScriptPlayer *p=&gScriptPlayer;
     unsigned slot=0,index=0,count=0;
     while (slot<8 && p->slots[slot].script) ++slot;
     if (!script || slot==8) return NULL;
@@ -58,7 +58,7 @@ void *Script_Open(unsigned *script)
 
 int Script_Close(PcScriptSlot *s)
 {
-    PcScriptPlayer *p=&data_02194340;
+    PcScriptPlayer *p=&gScriptPlayer;
     if (!p->state) return 1;
     if (!s->script) return 0;
     pc_release_parts(s,&pc_script_pools);
@@ -73,7 +73,7 @@ int Script_Close(PcScriptSlot *s)
 
 int ScriptPlayer_Finish(void)
 {
-    PcScriptPlayer *p=&data_02194340;
+    PcScriptPlayer *p=&gScriptPlayer;
     for (int i=0;i<8;i++) if (p->slots[i].script) Script_Close(&p->slots[i]);
     if (!pc_script_pools.shutdown) missing("shutdown",0);
     pc_script_pools.shutdown();

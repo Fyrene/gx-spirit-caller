@@ -28,7 +28,7 @@
         }                                                                                              \
     } while (0)
 
-int func_0200f044(Context *o, int mode, unsigned value, int loop) {
+int Object3d_SetNodeAnimationMode(Context *o, int mode, unsigned value, int loop) {
     if (!o || !o->simple)
         return 0;
     struct SimpleFlags *s = &o->simpleflags;
@@ -39,7 +39,7 @@ int func_0200f044(Context *o, int mode, unsigned value, int loop) {
     SET_DIRECTION(s, mode);
     return 1;
 }
-int func_0200f13c(Context *o, unsigned mode, unsigned value, int loop) {
+int Object3d_SetMatrixAnimationMode(Context *o, unsigned mode, unsigned value, int loop) {
     if (!o || !o->animdata)
         return 0;
     for (unsigned i = 0; i < o->animdata->count; i++) {
@@ -60,7 +60,7 @@ int func_0200f13c(Context *o, unsigned mode, unsigned value, int loop) {
     }
     return 1;
 }
-int func_0200f2ac(Context *o, unsigned mode, int value, int loop) {
+int Object3d_SetColourAnimationMode(Context *o, unsigned mode, int value, int loop) {
     if (!o || !o->tiledata)
         return 0;
     for (unsigned i = 0; i < o->tiledata->count; i++) {
@@ -109,7 +109,7 @@ static void set_track(TrackEntry *e, unsigned mode, int value, int loop, int cou
         e->done = 0;
     SET_DIRECTION(e, mode);
 }
-int func_0200f4b4(Context *o, unsigned mode, int value, int loop) {
+int Object3d_SetTextureFrameMode(Context *o, unsigned mode, int value, int loop) {
     if (!o || !o->trackdataA)
         return 0;
     for (unsigned i = 0; i < o->trackdataA->count; i++) {
@@ -118,7 +118,7 @@ int func_0200f4b4(Context *o, unsigned mode, int value, int loop) {
     }
     return 1;
 }
-int func_0200f684(Context *o, unsigned mode, int value, int loop) {
+int Object3d_SetVisibilityFrameMode(Context *o, unsigned mode, int value, int loop) {
     if (!o || !o->trackdataB)
         return 0;
     for (unsigned i = 0; i < o->trackdataB->count; i++) {

@@ -4,16 +4,16 @@
 #include "card_list.h"
 #include "game/scene2d.h"
 #include "game/ov002_duel.h"
-extern int func_ov002_021afaf0(void), func_ov002_021afbc4(void);
-extern int func_ov002_0229f160(PcMenuButton *, int, int);
-extern int func_ov002_022a16b0(void *);
-extern void func_ov002_022aeb60(void *);
-extern unsigned char data_ov002_022d1a9c[];
+extern int Ov002_GetListSelectionLimit(void), Ov002_GetCardListCount(void);
+extern int Ov002_HitTestDialogButton(PcMenuButton *, int, int);
+extern int Ov002_GetDialogTop(void *);
+extern void Ov002_ToggleCardText(void *);
+extern unsigned char gOv002_ActionMenu[];
 extern struct {
     char pad[0xd0];
     int state, busy;
-} data_ov002_022d0f2c;
-extern int data_ov002_022ca3d0[2];
+} gOv002_DuelScene;
+extern int gOv002_ResultTouchRowY[2];
 
 /* EUR 0229f1e0 */
 static void press(PcMenuButton *b) {
@@ -25,21 +25,21 @@ static void press(PcMenuButton *b) {
     } else {
         b->state = 1;
         delay = 16;
-        sound = b->kind == 1 || (b->kind == 15 && (unsigned)b->value == data_ov002_022cf16c.phase)
+        sound = b->kind == 1 || (b->kind == 15 && (unsigned)b->value == gOv002_Duel.phase)
                     ? 0x42
                     : 0x3a;
     }
-    if (data_ov002_022d0f2c.busy < delay)
-        data_ov002_022d0f2c.busy = delay;
+    if (gOv002_DuelScene.busy < delay)
+        gOv002_DuelScene.busy = delay;
     Sound_PlayEffect(sound, -1, 0, delay == 2 ? 3 : 1);
 }
 static void dismiss(void) {
-    func_ov002_022aeb60(data_ov002_022d1a9c);
-    data_ov002_022d0f2c.state = 2;
+    Ov002_ToggleCardText(gOv002_ActionMenu);
+    gOv002_DuelScene.state = 2;
 }
 static void tick(void) { Sound_PlayEffect(0x38, -1, 0, 3); }
 static void moved(PcMenu *s) { Sound_PlayEffect(s->mode == 3 ? 0x48 : 0x38, -1, 0, 3); }
-static int multi(PcMenu *s) { return func_ov002_021afaf0() > 1 || s->mode == -72; }
+static int multi(PcMenu *s) { return Ov002_GetListSelectionLimit() > 1 || s->mode == -72; }
 /* EUR 022ad134 */
 static void list_keys(PcMenu *p) {
     if (gKeys.pressed & 1) {
@@ -47,17 +47,17 @@ static void list_keys(PcMenu *p) {
         case 0:
             if (multi(p)) {
                 p->selection = 1;
-                if (func_ov002_022a0f8c(p, p->index))
+                if (Ov002_IsDialogChoiceEnabled(p, p->index))
                     press(p->buttons + p->selection);
             } else if (-p->mode > 5)
                 press(p->buttons + p->selection);
             break;
         case 1:
-            if (p->selection >= 0 && func_ov002_022a0f8c(p, p->index))
+            if (p->selection >= 0 && Ov002_IsDialogChoiceEnabled(p, p->index))
                 press(p->buttons + p->selection);
             break;
         default:
-            func_ov002_022ac9ec(p, p->cursor - 2);
+            Ov002_SortCardList(p, p->cursor - 2);
             p->cursor = 0;
             Sound_PlayEffect(0x3a, -1, 0, 1);
             break;
@@ -69,13 +69,13 @@ static void list_keys(PcMenu *p) {
         }
         if (multi(p)) {
             p->selection = 2;
-            if (func_ov002_022a0f8c(p, p->index))
+            if (Ov002_IsDialogChoiceEnabled(p, p->index))
                 press(p->buttons + p->selection);
         }
     } else if (gKeys.pressed & 0x400)
         dismiss();
     else if (gKeys.pressed & 4) {
-        func_ov002_022ac9ec(p, (p->sort + 1) % 8);
+        Ov002_SortCardList(p, (p->sort + 1) % 8);
         Sound_PlayEffect(0x3a, -1, 0, 1);
     } else if (gKeys.repeated & 0x30) {
         int delta = (gKeys.repeated & 0x20) ? -1 : 1;
@@ -83,16 +83,16 @@ static void list_keys(PcMenu *p) {
         case 0:
             p->index += delta;
             if (p->index < 0)
-                p->index = func_ov002_021afbc4() - 1;
-            else if (delta > 0 && p->index >= func_ov002_021afbc4())
+                p->index = Ov002_GetCardListCount() - 1;
+            else if (delta > 0 && p->index >= Ov002_GetCardListCount())
                 p->index = 0;
-            func_ov002_022a10fc(p, p->index);
+            Ov002_DrawDialogChoice(p, p->index);
             tick();
             break;
         case 1:
             if (multi(p)) {
                 p->selection = !p->selection;
-                if (p->selection == 1 && func_ov002_022ac028(p, p->index) > 0)
+                if (p->selection == 1 && Ov002_GetDisplayedListSelectionOrder(p, p->index) > 0)
                     p->selection = 2;
                 tick();
             }
@@ -118,7 +118,7 @@ static void list_keys(PcMenu *p) {
         if (!p->cursor) {
             p->cursor = 1;
             if (multi(p))
-                p->selection = (func_ov002_022ac028(p, p->index) > 0) + 1;
+                p->selection = (Ov002_GetDisplayedListSelectionOrder(p, p->index) > 0) + 1;
             tick();
         } else if (p->cursor != 1) {
             p->cursor = 0;
@@ -127,20 +127,20 @@ static void list_keys(PcMenu *p) {
     }
 }
 /* EUR 022a1e60 */
-void func_ov002_022a1e60(PcMenu *s) {
+void Ov002_HandleDialogKeys(PcMenu *s) {
     if (s->mode < 0) {
         list_keys(s);
         return;
     }
     int index = s->index, choice = s->selection;
-    if ((gKeys.pressed & 1) || (gSharedState.padd58[0xe64 - 0xd58] & 2)) {
-        if (choice < 0 || (s->f40 && !func_ov002_022a0f8c(s, index)))
+    if ((gKeys.pressed & 1) || (gSharedState.pade60[4] & 2)) {
+        if (choice < 0 || (s->f40 && !Ov002_IsDialogChoiceEnabled(s, index)))
             return;
         press(s->buttons + choice);
         return;
     }
     if (gKeys.pressed & 2) {
-        if (s->cancel < 0 || (s->f40 && !func_ov002_022a0f8c(s, index)))
+        if (s->cancel < 0 || (s->f40 && !Ov002_IsDialogChoiceEnabled(s, index)))
             return;
         s->selection = s->cancel;
         press(s->buttons + s->selection);
@@ -163,7 +163,7 @@ void func_ov002_022a1e60(PcMenu *s) {
     } else if (s->mode == 5) {
         if (gKeys.repeated & 0xc0) {
             s->index = (index + s->count / 2) % s->count;
-            func_ov002_022a10fc(s, s->index);
+            Ov002_DrawDialogChoice(s, s->index);
         }
     } else if (s->mode == 11) {
         if (gKeys.held & 0x40)
@@ -177,47 +177,47 @@ void func_ov002_022a1e60(PcMenu *s) {
 /* EUR 022acd4c */
 static void list_touch(PcMenu *s, int x, int y) {
     PcSliderState *slider = pc_menu_slider(s);
-    if (func_ov002_022afcf0(slider)) {
+    if (Ov002_HandleSliderTouch(slider)) {
         int index = slider->active ? slider->position : 0;
         if (s->scroll != index) {
             s->scroll = index;
-            func_ov002_022ac67c(s);
+            Ov002_DrawListCardDetails(s);
         }
         return;
     }
-    int n = func_ov002_021afbc4();
+    int n = Ov002_GetCardListCount();
     if (n > 6)
         n = 6;
     if (y >= 24 && y < 40 && x >= 36 && x < 228 && Touch_IsPressed()) {
-        func_ov002_022ac9ec(s, (x - 36) / 24);
+        Ov002_SortCardList(s, (x - 36) / 24);
         s->cursor = 0;
         Sound_PlayEffect(0x3a, -1, 0, 1);
         return;
     }
     PcMenuPoint pos, last;
-    func_ov002_022a2a40(&pos, s, 0);
+    Ov002_GetDialogChoicePosition(&pos, s, 0);
     if (y >= pos.y - 16 && y < pos.y + 16) {
         if (x < pos.x - 16) {
             if (s->scroll > 0 && --s->f50 <= -16) {
                 s->f50 = -8;
-                func_ov002_022a10fc(s, s->scroll - 1);
+                Ov002_DrawDialogChoice(s, s->scroll - 1);
                 tick();
                 s->cursor = 0;
             }
             return;
         }
-        func_ov002_022a2a40(&last, s, n - 1);
+        Ov002_GetDialogChoicePosition(&last, s, n - 1);
         if (x < last.x + 16) {
             if ((x - (pos.x - 20)) % 32 < 8)
                 s->invalid = 1;
             else {
                 int index = s->scroll + (x - (pos.x - 16)) / 32;
                 if (s->index != index) {
-                    func_ov002_022a10fc(s, index);
+                    Ov002_DrawDialogChoice(s, index);
                     tick();
                     s->cursor = 0;
                 } else if (Touch_IsPressedTwice()) {
-                    n = func_ov002_021afaf0();
+                    n = Ov002_GetListSelectionLimit();
                     if (n > 1 || s->mode == -72) {
                         if (s->buttons[1].f0)
                             press(s->buttons + 1);
@@ -231,9 +231,9 @@ static void list_touch(PcMenu *s, int x, int y) {
             s->f50 = 0;
             return;
         }
-        if (s->scroll + 6 < func_ov002_021afbc4() && ++s->f50 >= 16) {
+        if (s->scroll + 6 < Ov002_GetCardListCount() && ++s->f50 >= 16) {
             s->f50 = 8;
-            func_ov002_022a10fc(s, s->scroll + 6);
+            Ov002_DrawDialogChoice(s, s->scroll + 6);
             tick();
             s->cursor = 0;
         }
@@ -242,10 +242,10 @@ static void list_touch(PcMenu *s, int x, int y) {
     s->f50 = 0;
     for (int i = 0; i < s->options; i++) {
         PcMenuButton *b = s->buttons + i;
-        if (func_ov002_0229f160(b, x, y)) {
+        if (Ov002_HitTestDialogButton(b, x, y)) {
             s->selection = i;
             s->cursor = 1;
-            if (func_ov002_022a0f8c(s, s->index)) {
+            if (Ov002_IsDialogChoiceEnabled(s, s->index)) {
                 if (Touch_IsHeld()) {
                     b->f4 = 1;
                     return;
@@ -259,14 +259,14 @@ static void list_touch(PcMenu *s, int x, int y) {
 }
 static void select_cell(PcMenu *s, int i) {
     if (s->index != i)
-        func_ov002_022a10fc(s, i);
+        Ov002_DrawDialogChoice(s, i);
     s->index = i;
 }
 /* EUR 022a19a8 */
-void func_ov002_022a19a8(PcMenu *s) {
+void Ov002_HandleDialogTouch(PcMenu *s) {
     int x, y;
     Touch_GetPoint(&x, &y);
-    y -= func_ov002_022a16b0(s);
+    y -= Ov002_GetDialogTop(s);
     if (s->mode < 0) {
         list_touch(s, x, y);
         return;
@@ -314,7 +314,7 @@ void func_ov002_022a19a8(PcMenu *s) {
         break;
     case 11:
         for (int i = 0; i < 2; i++)
-            if (y >= data_ov002_022ca3d0[i] && y < data_ov002_022ca3d0[i] + 16)
+            if (y >= gOv002_ResultTouchRowY[i] && y < gOv002_ResultTouchRowY[i] + 16)
                 s->index = index = i + 1;
         if (s->f3c && x >= 224 && x < 240 && y >= 32 && y < 105) {
             s->index = index = 3;
@@ -327,10 +327,10 @@ void func_ov002_022a19a8(PcMenu *s) {
     }
     for (int j = 0; j < s->options; j++) {
         PcMenuButton *b = s->buttons + j;
-        if (func_ov002_0229f160(b, x, y)) {
+        if (Ov002_HitTestDialogButton(b, x, y)) {
             if (!s->f40)
                 s->selection = j;
-            else if (j == s->selection && !func_ov002_022a0f8c(s, s->index))
+            else if (j == s->selection && !Ov002_IsDialogChoiceEnabled(s, s->index))
                 continue;
             if (Touch_IsHeld()) {
                 b->f4 = 1;

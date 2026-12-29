@@ -33,7 +33,7 @@ void card_release_file(void *file) {
     abort();
 }
 #endif
-extern const char *const data_020be77c[8];
+extern const char *const gLanguageSuffixes[8];
 #ifdef GX_DIRECT
 #include "game/scene2d.h"
 #else
@@ -58,9 +58,9 @@ static int find(const char *path) {
 #else
         unsigned lang=data_02104f4c[4]&7;
 #endif
-        if (!data_020be77c[lang] || strlen(path)>=sizeof local) return -1;
+        if (!gLanguageSuffixes[lang] || strlen(path)>=sizeof local) return -1;
         strcpy(local,path);
-        *strchr(local,'#')=*data_020be77c[lang];
+        *strchr(local,'#')=*gLanguageSuffixes[lang];
         path=local;
     }
     for (unsigned i=0;i<count;i++) if (same_name(entries[i].name,path)) return (int)i;
@@ -151,6 +151,13 @@ typedef struct {
 } FilePrefix;
 _Static_assert(offsetof(FilePrefix,start)==0x24 && sizeof(FilePrefix)==0x30,
                "File_Read requires position at 0x2c");
+#ifdef GX_DIRECT
+int card_file_position(const void *file) {
+    int pos;
+    memcpy(&pos,(const char *)file+offsetof(FilePrefix,position),sizeof pos);
+    return pos;
+}
+#endif
 static void file_flags(void *file, unsigned set) {
     unsigned flags;
     unsigned char *p=(unsigned char *)file+offsetof(FilePrefix,flags);
@@ -347,7 +354,7 @@ int card_has_span(int position,int offset,int len) {
     return packed_span(at,len,NULL);
 }
 
-int func_01ff8000(int *pos,int offset,void *buf,int len) {
+int File_ReadRomLocked(int *pos,int offset,void *buf,int len) {
     if (!pos || (!buf && len) || !card_has_span(*pos,offset,len)) return 0;
     int64_t at=(int64_t)*pos+offset;
     int id=take_card_id();
@@ -439,11 +446,11 @@ unsigned script_file(const char *path,int align,int flags) {
 }
 void *card_handle(unsigned id) { return id && id<=count?entries[id-1].cache:NULL; }
 #ifndef GX_DIRECT
-void Task_InvokeLocked(void *p) { (void)p; } // cache lifetime is the process
+void Memory_FreeBlock(void *p) { (void)p; } // cache lifetime is the process
 // 021b31f4 clears the pair as a 16-byte pointer array on x64.
 _Alignas(16) struct MessageTable data_ov000_021c9d58;
 #endif
-const char *const data_020be77c[8]={"JPN","ENG","GER","FRA","ITA","SPA"};
+const char *const gLanguageSuffixes[8]={"JPN","ENG","GER","FRA","ITA","SPA"};
 #ifndef GX_DIRECT
 const char data_ov000_021c739c[]="BSC/SCR_Indx%s.bin";
 char data_ov000_021c73b0[]="BSC/SCR_Text%s.LZ.bin";
@@ -452,7 +459,7 @@ const char data_ov000_021c73c8[]="BSC/SCR_Text%s.bin";
 // The game text has two access paths. The title seeks to individual strings.
 // Map initialization requests the full table using the same file names.
 #include "card_context.h"
-int data_0219a948[256];
+int gTextReadBuffer[256];
 extern void func_0202c070(int);
 int card_load_game_text(void) {
     func_0202c070(3);

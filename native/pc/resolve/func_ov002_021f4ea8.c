@@ -1,21 +1,21 @@
-/* func_ov002_021f4ea8: C-42 — 2-arg, helper1(self,arg) ≠ 1 → return n, else helper2.
+/* Ov002_StartOptionalSelfTribute: C-42 — 2-arg, helper1(self,arg) ≠ 1 → return n, else helper2.
  *
  *   push {r3, r4, r5, lr}; mov r5, r0; mov r4, r1
- *   bl func_ov002_021f4a84(self, arg)
+ *   bl Ov002_StartOptionalActivation(self, arg)
  *   cmp r0, #1; popne
  *   mov r0, r5; mov r1, r4
- *   bl func_ov002_021f6378(self, arg)
+ *   bl Ov002_StartTributeSelf(self, arg)
  *   pop
  */
 
-extern int func_ov002_021f4a84(void *self, void *arg);
-extern int func_ov002_021f6378(void *self, int arg);
+extern int Ov002_StartOptionalActivation(void *self, void *arg);
+extern int Ov002_StartTributeSelf(void *self, int arg);
 
-int func_ov002_021f4ea8(void *self, void *arg) {
-    int n = func_ov002_021f4a84(self, arg);
+int Ov002_StartOptionalSelfTribute(void *self, void *arg) {
+    int n = Ov002_StartOptionalActivation(self, arg);
     if (n != 1) return n;
-    return func_ov002_021f6378(self, arg != 0);
+    return Ov002_StartTributeSelf(self, arg != 0);
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f4ea8, 0)
+GX_RECORDS(Ov002_StartOptionalSelfTribute, 0)

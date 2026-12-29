@@ -1,82 +1,82 @@
 #include "request.h"
 #include <stdio.h>
 #include <stdlib.h>
-int func_ov002_0221beac(int, int, int);
-int func_ov002_022476e8(int, int, int);
-int func_ov002_022477a0(int, int, int);
-int func_ov002_022107b4(int, int, int);
-int func_ov002_021f9624(int, int, int);
-int func_ov002_021f8a14(int, int, int);
-int func_ov002_0221292c(int, int, int);
-int func_ov002_02213654(int, int, int);
-int func_ov002_02229dcc(int, int, int);
-int func_ov002_0222ca78(int, int, int);
-int func_ov002_0223ba28(int, int, int);
-int func_ov002_02216530(int, int, int);
-int func_ov002_0226b2b8(int, int, int);
-int func_ov002_0226bad0(int, int, int);
-int func_ov002_0226baf8(int, int, int);
-int func_ov002_0226bb58(int, int, int);
-int func_ov002_0226be44(int, int, int);
-int func_ov002_0226c2b8(int, int, int);
-int func_ov002_0226c584(int, int, int);
-int func_ov002_0226c930(int, int, int);
-int func_ov002_0226c5f4(int, int, int);
-int func_ov002_0226c7cc(int, int, int);
-int func_ov002_0226c6a8(int, int, int);
-int func_ov002_0226c884(int, int, int);
-int func_ov002_0226c708(int, int, int);
+int Ov002_GetHandActionByCardKind(int, int, int);
+int Ov002_GetRitualMonsterAction(int, int, int);
+int Ov002_GetRitualTributeAction(int, int, int);
+int Ov002_GetOwnListableHandAction(int, int, int);
+int Ov002_FilterHandMonsterByTargetAttack(int, int, int);
+int Ov002_FilterManticoreOfDarknessCost(int, int, int);
+int Ov002_GetOwnHandAction(int, int, int);
+int Ov002_RejectRevealSelection(int, int, int);
+int Ov002_GetUnusedDarkScorpionAction(int, int, int);
+int Ov002_GetOpponentHandOrSlotAction(int, int, int);
+int Ov002_GetOwnFusionMaterialAction(int, int, int);
+int Ov002_GetOpponentHandAction(int, int, int);
+int Ov002_FilterHandDiscardOrSend(int, int, int);
+int Ov002_FilterOtherHandCard(int, int, int);
+int Ov002_FilterFengshengMirrorSpirit(int, int, int);
+int Ov002_FilterOtherHandMonster(int, int, int);
+int Ov002_FilterRequestedHandCard(int, int, int);
+int Ov002_FilterRequestedTribute(int, int, int);
+int Ov002_FilterEctoplasmerTribute(int, int, int);
+int Ov002_FilterPatricianOfDarknessTarget(int, int, int);
+int Ov002_FilterControlExchangeMonster(int, int, int);
+int Ov002_FilterBubbleCrashCard(int, int, int);
+int Ov002_FilterRequestPlayerMonster(int, int, int);
+int Ov002_FilterSpatialCollapseCard(int, int, int);
+int Ov002_FilterInfernoRecklessSummonMonster(int, int, int);
 
-int func_ov002_02270184(int, int, int);
-int func_ov002_022705f8(int, int, int);
-int func_ov002_02270ba0(int, int, int);
-int func_ov002_02270ca8(int, int, int);
-int func_ov002_02270de8(int, int, int);
-int func_ov002_02270fcc(int, int, int);
-int func_ov002_02271278(int, int, int);
-int func_ov002_022713a8(int, int, int);
-int func_ov002_02271524(int, int, int);
-int func_ov002_02271608(int, int, int);
-int func_ov002_022716a8(int, int, int);
-int func_ov002_02271710(int, int, int);
-int func_ov002_022717f8(int, int, int);
-int func_ov002_02274ae0(int, int, int);
-int func_ov002_0227548c(int, int, int);
-int func_ov002_02275ab4(int, int, int);
+int Ov002_FilterSummonTribute(int, int, int);
+int Ov002_FilterPetitMothTribute(int, int, int);
+int Ov002_FilterSpecialSummonTribute(int, int, int);
+int Ov002_FilterRequiredSummonMonster(int, int, int);
+int Ov002_FilterGateGuardianTribute(int, int, int);
+int Ov002_FilterValkyrionTheMagnaWarriorTribute(int, int, int);
+int Ov002_FilterSummonRemovalMonster(int, int, int);
+int Ov002_FilterTributeForCard5097(int, int, int);
+int Ov002_FilterLavaGolemTribute(int, int, int);
+int Ov002_FilterLowLevelOpposingTribute(int, int, int);
+int Ov002_FilterTheTrickyDiscard(int, int, int);
+int Ov002_FilterAncientGearCastle(int, int, int);
+int Ov002_FilterTributeForCard6757(int, int, int);
+int Ov002_FilterExtraDeckSummonMaterial(int, int, int);
+int Ov002_FilterPairedSummonMaterial(int, int, int);
+int Ov002_FilterSpellTrapSummonMaterial(int, int, int);
 
 static const struct {
     int reference, kind;
     TargetFilter filter;
 } filters[] = {
-    {0x022107b4, 7, func_ov002_022107b4},
-    {0x021f9624, 7, func_ov002_021f9624},
-    {0x021f8a14, 7, func_ov002_021f8a14},
-    {0x0221292c, 7, func_ov002_0221292c},
-    {0x02213654, 7, func_ov002_02213654},
-    {0x0221beac, 7, func_ov002_0221beac},
-    {0x0221beac, 9, func_ov002_0221beac},
-    {0x022476e8, 9, func_ov002_022476e8},
-    {0x022477a0, 9, func_ov002_022477a0},
-    {0x02229dcc, 7, func_ov002_02229dcc},
-    {0x0222ca78, 7, func_ov002_0222ca78},
-    {0x0223ba28, 7, func_ov002_0223ba28},
-    {0x02216530, 7, func_ov002_02216530},
-    {0x02270184, 7, func_ov002_02270184}, {0x022705f8, 7, func_ov002_022705f8},
-    {0x02270ba0, 7, func_ov002_02270ba0}, {0x02270ca8, 7, func_ov002_02270ca8},
-    {0x02270de8, 7, func_ov002_02270de8}, {0x02270fcc, 7, func_ov002_02270fcc},
-    {0x02271278, 9, func_ov002_02271278}, {0x022713a8, 7, func_ov002_022713a8},
-    {0x02271524, 7, func_ov002_02271524}, {0x02271608, 7, func_ov002_02271608},
-    {0x022716a8, 7, func_ov002_022716a8}, {0x02271710, 7, func_ov002_02271710},
-    {0x022717f8, 7, func_ov002_022717f8}, {0x02274ae0, 7, func_ov002_02274ae0},
-    {0x0227548c, 7, func_ov002_0227548c}, {0x02275ab4, 7, func_ov002_02275ab4},
+    {0x022107b4, 7, Ov002_GetOwnListableHandAction},
+    {0x021f9624, 7, Ov002_FilterHandMonsterByTargetAttack},
+    {0x021f8a14, 7, Ov002_FilterManticoreOfDarknessCost},
+    {0x0221292c, 7, Ov002_GetOwnHandAction},
+    {0x02213654, 7, Ov002_RejectRevealSelection},
+    {0x0221beac, 7, Ov002_GetHandActionByCardKind},
+    {0x0221beac, 9, Ov002_GetHandActionByCardKind},
+    {0x022476e8, 9, Ov002_GetRitualMonsterAction},
+    {0x022477a0, 9, Ov002_GetRitualTributeAction},
+    {0x02229dcc, 7, Ov002_GetUnusedDarkScorpionAction},
+    {0x0222ca78, 7, Ov002_GetOpponentHandOrSlotAction},
+    {0x0223ba28, 7, Ov002_GetOwnFusionMaterialAction},
+    {0x02216530, 7, Ov002_GetOpponentHandAction},
+    {0x02270184, 7, Ov002_FilterSummonTribute}, {0x022705f8, 7, Ov002_FilterPetitMothTribute},
+    {0x02270ba0, 7, Ov002_FilterSpecialSummonTribute}, {0x02270ca8, 7, Ov002_FilterRequiredSummonMonster},
+    {0x02270de8, 7, Ov002_FilterGateGuardianTribute}, {0x02270fcc, 7, Ov002_FilterValkyrionTheMagnaWarriorTribute},
+    {0x02271278, 9, Ov002_FilterSummonRemovalMonster}, {0x022713a8, 7, Ov002_FilterTributeForCard5097},
+    {0x02271524, 7, Ov002_FilterLavaGolemTribute}, {0x02271608, 7, Ov002_FilterLowLevelOpposingTribute},
+    {0x022716a8, 7, Ov002_FilterTheTrickyDiscard}, {0x02271710, 7, Ov002_FilterAncientGearCastle},
+    {0x022717f8, 7, Ov002_FilterTributeForCard6757}, {0x02274ae0, 7, Ov002_FilterExtraDeckSummonMaterial},
+    {0x0227548c, 7, Ov002_FilterPairedSummonMaterial}, {0x02275ab4, 7, Ov002_FilterSpellTrapSummonMaterial},
 
-    {0x0226b2b8, 9, func_ov002_0226b2b8}, {0x0226bad0, 7, func_ov002_0226bad0},
-    {0x0226baf8, 7, func_ov002_0226baf8}, {0x0226bb58, 7, func_ov002_0226bb58},
-    {0x0226be44, 7, func_ov002_0226be44}, {0x0226c2b8, 7, func_ov002_0226c2b8},
-    {0x0226c584, 7, func_ov002_0226c584}, {0x0226c930, 7, func_ov002_0226c930},
-    {0x0226c5f4, 7, func_ov002_0226c5f4}, {0x0226c7cc, 7, func_ov002_0226c7cc},
-    {0x0226c6a8, 7, func_ov002_0226c6a8}, {0x0226c884, 7, func_ov002_0226c884},
-    {0x0226c708, 7, func_ov002_0226c708},
+    {0x0226b2b8, 9, Ov002_FilterHandDiscardOrSend}, {0x0226bad0, 7, Ov002_FilterOtherHandCard},
+    {0x0226baf8, 7, Ov002_FilterFengshengMirrorSpirit}, {0x0226bb58, 7, Ov002_FilterOtherHandMonster},
+    {0x0226be44, 7, Ov002_FilterRequestedHandCard}, {0x0226c2b8, 7, Ov002_FilterRequestedTribute},
+    {0x0226c584, 7, Ov002_FilterEctoplasmerTribute}, {0x0226c930, 7, Ov002_FilterPatricianOfDarknessTarget},
+    {0x0226c5f4, 7, Ov002_FilterControlExchangeMonster}, {0x0226c7cc, 7, Ov002_FilterBubbleCrashCard},
+    {0x0226c6a8, 7, Ov002_FilterRequestPlayerMonster}, {0x0226c884, 7, Ov002_FilterSpatialCollapseCard},
+    {0x0226c708, 7, Ov002_FilterInfernoRecklessSummonMonster},
 };
 int pc_request_reference(TargetFilter filter) {
     for (size_t i = 0; i < sizeof filters / sizeof *filters; i++)

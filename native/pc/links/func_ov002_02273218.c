@@ -8,34 +8,34 @@ struct Phase {
     u32 phase : 8;
     u32 rest : 24;
 };
-extern struct Phase data_ov002_022cd318;
-extern int data_ov002_022cd744[];
+extern struct Phase gOv002_Summon_Phase;
+extern int gOv002_PlayerTypes[];
 extern struct {
     char pad[0xd70];
     int a, b, c;
 } data_ov002_022d016c;
-extern void func_ov002_021ae400(int a, int b);
-extern int func_ov002_021de5d4(int a, int b, int c);
-extern void func_ov002_022592ec(int arg0);
+extern void Ov002_ShowPrompt(int a, int b);
+extern int Ov002_RemoveOwnSlotFromPlay(int a, int b, int c);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_02270ca8(int a, int b, int c);
-int func_ov002_02273218(void) {
-    switch (data_ov002_022cd300.phase) {
+extern int Ov002_FilterRequiredSummonMonster(int a, int b, int c);
+int Ov002_PayVampireGenesisCost(void) {
+    switch (gOv002_Selection.phase) {
     case 0:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1) {
-            Ov002_AiPickTarget(data_ov002_022cd300.player, data_ov002_022cd300.card,
-                               func_ov002_02270ca8);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1) {
+            Ov002_AiPickTarget(gOv002_Selection.player, gOv002_Selection.card,
+                               Ov002_FilterRequiredSummonMonster);
         } else {
-            func_ov002_021ae400(data_ov002_022cd300.player, 0x7e);
-            func_ov002_022592ec(pc_request_reference(func_ov002_02270ca8));
+            Ov002_ShowPrompt(gOv002_Selection.player, 0x7e);
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterRequiredSummonMonster));
         }
-        data_ov002_022cd318.phase++;
+        gOv002_Summon_Phase.phase++;
         return 0;
     case 1:
         if (Ov002_IsTargetPicked() == 0)
             return -1;
-        func_ov002_021de5d4(data_ov002_022d016c.a, data_ov002_022d016c.b + data_ov002_022d016c.c, 0);
-        data_ov002_022cd318.phase++;
+        Ov002_RemoveOwnSlotFromPlay(data_ov002_022d016c.a, data_ov002_022d016c.b + data_ov002_022d016c.c, 0);
+        gOv002_Summon_Phase.phase++;
         return 0;
     case 2:
         return 1;

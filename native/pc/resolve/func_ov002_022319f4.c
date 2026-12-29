@@ -10,15 +10,15 @@ struct Ov002287Self {
     u16 end : 1;
 };
 extern void Ov002_AddPlayerEffect(int self, int a, int b, int c);
-extern int func_ov002_022287c4(struct Ov002287Self *self);
-int func_ov002_022319f4(struct Ov002287Self *self) {
+extern int Ov002_ResolveReviveSelf(struct Ov002287Self *self);
+int Ov002_ResolveMarkPlayerOrReviveSelf(struct Ov002287Self *self) {
     if (self->mode != 2) {
         Ov002_AddPlayerEffect(self->side, self->id, 0x11, self->value);
         return 0;
     }
-    return func_ov002_022287c4(self);
+    return Ov002_ResolveReviveSelf(self);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022319f4)
+GX_TRIGGER(Ov002_ResolveMarkPlayerOrReviveSelf)

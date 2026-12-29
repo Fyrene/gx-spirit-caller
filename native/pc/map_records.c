@@ -9,7 +9,7 @@
 _Static_assert(offsetof(SystemWork, day) == 0x8d4 && offsetof(SystemWork, openPlaces) == 0x8f4 &&
                offsetof(SystemWork, mapMarks) == 0x8fc && offsetof(SystemWork, playerX) == 0x908,
                "SystemWork save layout");
-_Static_assert(offsetof(SystemWork, chapter) + 12 == offsetof(Save, chapter) &&
+_Static_assert(offsetof(SystemWork, chapter) + 12 == offsetof(Save, system.chapter) &&
                offsetof(SystemWork, spiritDuel) + 12 == 0x938, "EUR story continuation");
 People gOv011_People;
 MapArea gOv011_Areas[AREAS];
@@ -74,7 +74,7 @@ DuelistRecord *Duelist_GetState(int id) {
     int person = Duelist_GetPerson(id);
     if (person < 1 || person > 86)
         abort();
-    return (DuelistRecord *)(GetSystemWork() + (person - 1) * sizeof(DuelistRecord));
+    return (DuelistRecord *)((char *)GetSystemWork() + (person - 1) * sizeof(DuelistRecord));
 }
 
 /* One shared record for scene coordinates, clock, marks and place flags.
@@ -102,7 +102,7 @@ void Duelist_GetPosition(int duelist, int *x, int *y) {
 }
 
 u32 Duelist_GetArea(int duelist) {
-    return duelist ? Duelist_GetState(duelist)->location : SYSTEM_WORK()->area;
+    return duelist ? Duelist_GetState(duelist)->area : SYSTEM_WORK()->area;
 }
 int SysWork_GetPartOfDay(void) { return Time_GetPartOfDay(SysWork_GetTime()); }
 int SysWork_GetWeekdayAfter(int days) {
@@ -114,7 +114,7 @@ int SysWork_HasMapMark(int event) {
         abort();
     return SYSTEM_WORK()->mapMarks & (1u << (event - 1));
 }
-extern int func_0201b6c4(int number);
+extern int MapPlace_GetBitMask(int number);
 u32 MapPlace_IsOpen(int number) {
-    return SYSTEM_WORK()->openPlaces & func_0201b6c4(number);
+    return SYSTEM_WORK()->openPlaces & MapPlace_GetBitMask(number);
 }

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0222b0dc.c"
+#include "../../../src/overlay002/Ov002_ResolveSummonRemovedTarget.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222b0dc)
+GX_TRIGGER(Ov002_ResolveSummonRemovedTarget)

@@ -17,7 +17,7 @@ static int16_t (*planes)[CAPTURE_FRAMES];
 int pc_capture_active(void) {
     return planes != NULL || reverb >= 0;
 }
-int func_020379f8(int id) {
+int Sound_SetCaptureEffect(int id) {
     if (!archive.p || reverb >= 0)
         return 0;
     if (capture_mode != id) {
@@ -281,7 +281,7 @@ static void stream_fill(Stream *s, unsigned rows) {
  * Only four of the eight SDK stream slots have native owners.
  * An exhausted source (flag 2) no longer competes for reads.
  * Service the wake after sampling pressure, before the next poll. */
-int func_02037a70(void *wake) {
+int Sound_WakeAndCheckLoadOrLowBuffer(void *wake) {
     int busy = 0;
     for (unsigned i = 0; i < 4; ++i) {
         Stream *s = &streams[i];

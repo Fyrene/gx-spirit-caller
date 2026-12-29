@@ -2,8 +2,8 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 struct Card { u32 id:13; u32 pad:8; u32 flag:1; u32 rest:10; };
 struct State { int first[2], second[2], third[2]; int flag, field7, field8, field9, field10, field11; };
-extern unsigned char data_ov002_022cf16c[];
-extern void func_ov002_021fdd9c(struct State *state);
+extern unsigned char gOv002_Duel[];
+extern void Ov002_CollectEffectNegationFlags(struct State *state);
 extern unsigned int Card_GetType(int id);
 extern unsigned int Card_GetIcon(int id);
 extern int Card_IsEffectMonster(int unused0);
@@ -12,15 +12,15 @@ extern int IsValue12D3Or147E(int a0);
 extern int Ov002_SlotHasEffect(int arg0,int arg1,int arg2);
 extern int Ov002_GetSlotCardId(int self,int playerRow);
 extern int Ov002_IsSlotProhibited(int,int);
-extern int func_ov002_021b3014(int arg0,int arg1,int arg2);
-extern int func_ov002_021b30ac(int arg0,int arg1,int arg2);
+extern int Ov002_CountSlotLinksById(int arg0,int arg1,int arg2);
+extern int Ov002_CountEnabledSlotLinksById(int arg0,int arg1,int arg2);
 extern int Ov002_IsTrapMonster(int a0,int a1);
 extern int Ov002_IsEquipCardAt(int,int,int);
 extern int Ov002_CountActiveAttackMonstersWithBattle(int self,int id);
-extern int func_ov002_021b3434(int,int,int,int);
+extern int Ov002_HasDisablingLinkFromSlot(int,int,int,int);
 extern int Ov002_GetSlotType(int player, int slot);
 extern void Ov002_SetSlotEffectsDisabled(int,int,int);
-int func_ov002_021fe3d4(void) {
+int Ov002_UpdateDisabledSlotEffects(void) {
     struct State state;
     int player, slot, index, other;
     int changed = 0, has;
@@ -28,9 +28,9 @@ int func_ov002_021fe3d4(void) {
     unsigned char *row, *otherrow;
     struct Card *othercard;
     int disabled, id;
-    func_ov002_021fdd9c(&state);
+    Ov002_CollectEffectNegationFlags(&state);
     for (player=0; player<2; player++) {
-        row = data_ov002_022cf16c + (player & 1)*0x868;
+        row = gOv002_Duel + (player & 1)*0x868;
         card = (struct Card *)(row+0x30);
         for (slot=0; slot<=10; slot++, card=(struct Card *)((char *)card+20), row+=20) {
             disabled=0;
@@ -51,9 +51,9 @@ int func_ov002_021fe3d4(void) {
                         if (Ov002_SlotHasEffect(player,slot,0x1433)) disabled=1;
                     }
                     if (Ov002_SlotHasEffect(player,slot,0x1944)) disabled=1;
-                    if (func_ov002_021b3014(player,slot,0x1a6d)) disabled=1;
+                    if (Ov002_CountSlotLinksById(player,slot,0x1a6d)) disabled=1;
                     if (Card_GetType(id)==9) {
-                        if (func_ov002_021b30ac(player,slot,0x1a9b)) disabled=1;
+                        if (Ov002_CountEnabledSlotLinksById(player,slot,0x1a9b)) disabled=1;
                     }
                 }
                 if (slot>=5 || Ov002_IsTrapMonster(player,slot)) {
@@ -71,7 +71,7 @@ int func_ov002_021fe3d4(void) {
                     if (!disabled) {
                         for (other=0; other<2; other++) {
                             has=Ov002_CountActiveAttackMonstersWithBattle(other,0x1a07);
-                            otherrow=data_ov002_022cf16c+(other&1)*0x868;
+                            otherrow=gOv002_Duel+(other&1)*0x868;
                             index=0;
                             othercard=(struct Card *)(otherrow+0x30);
                             for (; index<=4; otherrow+=20, othercard=(struct Card *)((char *)othercard+20), index++) {
@@ -81,7 +81,7 @@ int func_ov002_021fe3d4(void) {
                                     if (other!=player && Card_GetType(id)!=0x17) {
                                         u32 flags=*(u32 *)(otherrow+0x40);
                                         if (*(u16 *)(otherrow+0x38) & ~((flags>>6)&1) & ~(((flags>>1)|(flags>>2))&1)) {
-                                            if (func_ov002_021b3434(player,slot,other,index)) disabled=1;
+                                            if (Ov002_HasDisablingLinkFromSlot(player,slot,other,index)) disabled=1;
                                         }
                                     }
                                     break;
@@ -89,7 +89,7 @@ int func_ov002_021fe3d4(void) {
                                     if (other!=player) {
                                         u32 flags=*(u32 *)(otherrow+0x40);
                                         if (*(u16 *)(otherrow+0x38) & ~((flags>>6)&1) & ~(((flags>>1)|(flags>>2))&1)) {
-                                            if (func_ov002_021b3434(player,slot,other,index)) disabled=1;
+                                            if (Ov002_HasDisablingLinkFromSlot(player,slot,other,index)) disabled=1;
                                         }
                                     }
                                     break;
@@ -97,13 +97,13 @@ int func_ov002_021fe3d4(void) {
                                     if (*(u32 *)(otherrow+0x3c)==0x1a2f) {
                                         u32 flags=*(u32 *)(otherrow+0x40);
                                         if (*(u16 *)(otherrow+0x38) & ~((flags>>6)&1) & ~(((flags>>1)|(flags>>2))&1)) {
-                                            if (func_ov002_021b3434(player,slot,other,index)) disabled=1;
+                                            if (Ov002_HasDisablingLinkFromSlot(player,slot,other,index)) disabled=1;
                                         }
                                     }
                                     break;
                                 }
                                 if (has && othercard->id && Ov002_GetSlotType(other,index)==7) {
-                                    if (func_ov002_021b3434(player,slot,other,index)) disabled=1;
+                                    if (Ov002_HasDisablingLinkFromSlot(player,slot,other,index)) disabled=1;
                                 }
                             }
                         }

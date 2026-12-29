@@ -2,76 +2,76 @@
 
 struct St { u16 f0; u16 bit:1; u16 field:5; u16 rest:10; u16 pad[2]; u16 id; u16 mask; u16 count; };
 struct State { char pad[0x5b4]; int step; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern void func_ov002_021ae400(int a,int b);
+extern void Ov002_ShowPrompt(int a,int b);
 extern void Ov002_OpenCardList(int a,int b,int c,int d);
 extern int *Ov002_GetChosenListCard(void);
-extern void func_ov002_021deb28(int a,int b);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
-extern int func_ov002_0223b430(int a,int b,int c);
-extern int func_ov002_0223b468(int key);
-extern int func_ov002_0223b4c4(int key,int idx);
+extern void Ov002_TributeOwnSlot(int a,int b);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
+extern int Ov002_SlotMatchesFusionRequirement(int a,int b,int c);
+extern int Ov002_GetFusionMaterialCount(int key);
+extern int Ov002_GetFusionMaterialRequirement(int key,int idx);
 extern int Ov002_EffectFitsSlot(void *a0,int a1,int a2);
-extern void func_ov002_022593a8(int a,int b,int (*c)(void *, int, int));
+extern void Ov002_StartKind10SlotSelection(int a,int b,int (*c)(void *, int, int));
 extern int Ov002_IsTargetPicked(void);
-int func_ov002_021f9eb4(struct St *p) {
-    switch (data_ov002_022ce288.step) {
+int Ov002_StartChooseFusionAndTributeMaterials(struct St *p) {
+    switch (gOv002_Chain.step) {
     case 0:
-        func_ov002_021ae400(p->bit,0x1a);
-        data_ov002_022ce288.step++;
+        Ov002_ShowPrompt(p->bit,0x1a);
+        gOv002_Chain.step++;
         return 0;
     case 1:
         Ov002_OpenCardList(p->bit,6,p->f0,0);
-        func_ov002_021e2b3c();
-        data_ov002_022ce288.step++;
+        Ov002_BeginEventGroup();
+        gOv002_Chain.step++;
         return 0;
     case 2:
         p->id = (unsigned)(*Ov002_GetChosenListCard() << 19) >> 19;
         p->mask=0;
         p->count=0;
-        func_ov002_021ae400(p->bit,0x12);
-        data_ov002_022ce288.step++;
+        Ov002_ShowPrompt(p->bit,0x12);
+        gOv002_Chain.step++;
         return 0;
     case 3:
-        func_ov002_022593a8(p->bit,1,Ov002_EffectFitsSlot);
-        data_ov002_022ce288.step++;
+        Ov002_StartKind10SlotSelection(p->bit,1,Ov002_EffectFitsSlot);
+        gOv002_Chain.step++;
         return 0;
     case 4:
         if (Ov002_IsTargetPicked()!=0) {
             int idx, base, i, player, id, n;
             id=p->id;
-            player=data_ov002_022cf16c.selectedPlayer;
-            base=data_ov002_022cf16c.selectedArea;
-            idx=data_ov002_022cf16c.selectedIndex;
-            n=func_ov002_0223b468(id);
+            player=gOv002_Duel.selectedPlayer;
+            base=gOv002_Duel.selectedArea;
+            idx=gOv002_Duel.selectedIndex;
+            n=Ov002_GetFusionMaterialCount(id);
 
             for (i=0;i<n;i++) {
                 if (!(p->mask & (1<<i))) {
-                    if (func_ov002_0223b430(func_ov002_0223b4c4(id,i),player,base+idx)!=0) {
+                    if (Ov002_SlotMatchesFusionRequirement(Ov002_GetFusionMaterialRequirement(id,i),player,base+idx)!=0) {
                         p->mask |= 1<<i;
                         break;
                     }
                 }
             }
-            func_ov002_021deb28(player,base+idx);
+            Ov002_TributeOwnSlot(player,base+idx);
             p->count++;
             if (p->count >= n-1) {
-                data_ov002_022ce288.step++;
+                gOv002_Chain.step++;
                 return 0;
             }
         }
-        data_ov002_022ce288.step--;
+        gOv002_Chain.step--;
         return 0;
     case 5:
-        func_ov002_021deb28(p->bit,p->field);
-        func_ov002_021e2c5c();
-        data_ov002_022ce288.step++;
+        Ov002_TributeOwnSlot(p->bit,p->field);
+        Ov002_EndEventGroup();
+        gOv002_Chain.step++;
         return 0;
     default: return 1;
     }
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021f9eb4)
+GX_TRIGGER(Ov002_StartChooseFusionAndTributeMaterials)

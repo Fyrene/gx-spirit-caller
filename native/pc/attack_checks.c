@@ -1,14 +1,14 @@
 #include "card_stats.h"
 /* Ov002_PassesAttackRestrictions, retained with typed slot access. */
 #include "duel.h"
-extern int data_ov002_022cd73c[];
+extern int gOv002_DuelInfo[];
 extern int Ov002_GetSlotCardId(int,int);
 extern int Ov002_IsSlotProhibited(int,int);
 extern int Ov002_CountActiveCardsOf(int,int,int);
 extern int Ov002_GetSpellImmunityMask(int,int);
 extern int Ov002_GetTrapImmunityMask(int,int);
-extern int func_ov002_021b314c(int,int,int);
-extern int func_ov002_021b30ac(int,int,int);
+extern int Ov002_CountEffectiveSlotLinksById(int,int,int);
+extern int Ov002_CountEnabledSlotLinksById(int,int,int);
 extern int Ov002_CountEnabledSpellTrapsCounterAtLeast(int,int,int);
 extern int Ov002_CountSpellTrapsBelowCounterLimit(int,int);
 extern int Ov002_CountActiveCardsExceptSides(int,int,int);
@@ -16,12 +16,12 @@ extern int Ov002_CountActiveCards(int);
 extern int Ov002_GetSlotEffectValue(int,int,int);
 extern int Ov002_SlotHasEffect(int,int,int);
 extern int Ov002_SlotHasEffectValue(int,int,int,int);
-extern int func_ov002_021b4054(int,int,int,int);
+extern int Ov002_SlotHasEffectKind(int,int,int,int);
 extern int Ov002_CountFieldCardsIncludingBattle(int);
 extern int Ov002_HasDirectAttackBlocker(int);
 extern int Ov002_PassesDirectAttackRestrictions(int,int);
 extern int Ov002_CountEnabledCardsWithCounter(int,int,int);
-extern int func_ov002_021b4098(int,int,int);
+extern int Ov002_SlotHasCurrentTurnEffect(int,int,int);
 extern int Ov002_CountFaceUpMonstersOfTypeExcept(int,int,int);
 extern int Ov002_CountTributableMonstersExcept(int,int);
 #define FLAGS (slot->flags)
@@ -31,12 +31,12 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
  int id,face,kind,level,attack,m1,m2,other,b1,b2,c2;
  _Alignas(16) Ov002CardStats card;
  id=Ov002_GetSlotCardId(a,b);
- const Ov002Player *self = &data_ov002_022cf16c.players[a & 1];
+ const Ov002Player *self = &gOv002_Duel.players[a & 1];
  const Ov002Slot *slot = &self->slots[b];
  face=!((FLAGS>>6)&1);
  if ((FLAGS>>24)&1) FAIL;
  if (Ov002_IsSlotProhibited(a,b)) {
-  if (a==data_ov002_022cd73c[1]) data_ov002_022cf16c.unk1d80=0x10;
+  if (a==gOv002_DuelInfo[1]) gOv002_Duel.unk1d80=0x10;
   return 0;
  }
  if (Ov002_CountActiveCardsOf(a,0x1a79,-1)) {
@@ -50,12 +50,12 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
  Ov002_ComputeCardStats(a,b,&card);
  kind=card.kind; level=card.unk10; attack=card.attack;
  m1=Ov002_GetSpellImmunityMask(a,b); m2=Ov002_GetTrapImmunityMask(a,b);
- if(func_ov002_021b314c(a,b,0x149d)) FAIL;
- if(func_ov002_021b314c(a,b,0x13f3)) FAIL;
- if(func_ov002_021b314c(a,b,0x1842)) FAIL;
- if(func_ov002_021b314c(a,b,0x1103)) FAIL;
- if(func_ov002_021b314c(a,b,0x1243)) FAIL;
- if(func_ov002_021b314c(a,b,0x14b2)) FAIL;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x149d)) FAIL;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x13f3)) FAIL;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x1842)) FAIL;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x1103)) FAIL;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x1243)) FAIL;
+ if(Ov002_CountEffectiveSlotLinksById(a,b,0x14b2)) FAIL;
  c2=m2&2;
  if(c2<=0 && Ov002_CountEnabledSpellTrapsCounterAtLeast(1-a,0x1766,attack)) FAIL;
  b1=m1&1;
@@ -68,9 +68,9 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
   int v=Ov002_GetSlotEffectValue(a,11,0x1469);
   if(v>=0 && v!=slot->card.index*2+slot->card.player) FAIL;
  }
- if(func_ov002_021b30ac(a,b,0x1280)) FAIL;
- if(func_ov002_021b30ac(a,b,0x128a)) FAIL;
- if(func_ov002_021b30ac(a,b,0x1743)) FAIL;
+ if(Ov002_CountEnabledSlotLinksById(a,b,0x1280)) FAIL;
+ if(Ov002_CountEnabledSlotLinksById(a,b,0x128a)) FAIL;
+ if(Ov002_CountEnabledSlotLinksById(a,b,0x1743)) FAIL;
  if(Ov002_CountActiveCards(0x1284)-(id==0x1284)>0) FAIL;
  other=1-a;
  if(Ov002_CountActiveCardsOf(other,0x1865,-1) && BLOCKED) FAIL;
@@ -89,7 +89,7 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
  if(Ov002_SlotHasEffect(a,11,0x195b)) {
   if(slot->card.index*2+slot->card.player!=Ov002_GetSlotEffectValue(a,11,0x195b)) FAIL;
  }
- if(func_ov002_021b4054(a,11,0x1a02,2)) FAIL;
+ if(Ov002_SlotHasEffectKind(a,11,0x1a02,2)) FAIL;
  if(b1<=0 && Ov002_SlotHasEffect(a,11,0x1a0d)) FAIL;
  switch(id) {
  case 0xfa6: case 0xfa7:
@@ -125,13 +125,13 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
  if(!Ov002_HasDirectAttackBlocker(other) && !Ov002_PassesDirectAttackRestrictions(a,b)) FAIL;
  if(mode) {
   if(b2<=0 && Ov002_CountSpellTrapsBelowCounterLimit(other,0x1102)) FAIL;
-  if(kind!=7 && func_ov002_021b314c(a,b,0x130e)) FAIL;
+  if(kind!=7 && Ov002_CountEffectiveSlotLinksById(a,b,0x130e)) FAIL;
   if(attack>=0x5dc && Ov002_CountActiveCardsExceptSides(0x134a,a,m1)) FAIL;
   if(kind==10 && b2<=0 && Ov002_CountActiveCardsOf(other,0x12e0,-1)) FAIL;
   if(Ov002_SlotHasEffect(a,b,0x12d1)) FAIL;
   if(Ov002_CountActiveCardsExceptSides(0x14d1,a,m1) && BLOCKED) {
    if(kind==(int)self->slots[10].counter) FAIL;
-   if(kind==(int)data_ov002_022cf16c.players[other&1].slots[10].counter) FAIL;
+   if(kind==(int)gOv002_Duel.players[other&1].slots[10].counter) FAIL;
   }
   if((m2&1)<=0 && Ov002_CountEnabledCardsWithCounter(a,0x1358,kind)) FAIL;
   if(c2<=0 && Ov002_CountEnabledCardsWithCounter(other,0x1358,kind)) FAIL;
@@ -144,7 +144,7 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
   if(attack>=0x76c && Ov002_CountActiveCards(0x1523)) FAIL;
   if(Ov002_SlotHasEffect(a,b,0x182c)) FAIL;
   if(Ov002_SlotHasEffect(a,11,0x1886)) FAIL;
-  if(func_ov002_021b4098(a,11,0x172d)) FAIL;
+  if(Ov002_SlotHasCurrentTurnEffect(a,11,0x172d)) FAIL;
   switch(id) {
   case 0x1441: if(face == 0) break; FAIL;
   case 0x14db: if(!face) break; if(Ov002_CountFaceUpMonstersOfTypeExcept(a,1,b) != 0) break; FAIL;
@@ -175,6 +175,6 @@ int Ov002_PassesAttackRestrictions(int a,int b,int mode) {
  }
  return 1;
 cannot_use:
- if (a == data_ov002_022cd73c[1]) data_ov002_022cf16c.unk1d80=0x13;
+ if (a == gOv002_DuelInfo[1]) gOv002_Duel.unk1d80=0x13;
  return 0;
 }

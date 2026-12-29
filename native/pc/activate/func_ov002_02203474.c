@@ -15,12 +15,12 @@ typedef struct {
     unsigned char pad[0x30];
     Entry entries[5];
 } Bank;
-extern unsigned char data_ov002_022cf16c[];
-int func_ov002_02203474(Card *card)
+extern unsigned char gOv002_Duel[];
+int Ov002_CanActivateWithEnemyOwnedMonster(Card *card)
 {
     int side = card->flag;
     int i = 0;
-    Bank *bank = (Bank *)(data_ov002_022cf16c + (side & 1) * 0x868);
+    Bank *bank = (Bank *)(gOv002_Duel + (side & 1) * 0x868);
     Entry *entry = bank->entries;
     for (; i <= 4; entry++, i++) {
         if (entry->id) {
@@ -34,8 +34,8 @@ int func_ov002_02203474(Card *card)
 
 #include "checks.h"
 
-int check_func_ov002_02203474(void *card, void *context)
+int check_Ov002_CanActivateWithEnemyOwnedMonster(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02203474(card);
+    return Ov002_CanActivateWithEnemyOwnedMonster(card);
 }

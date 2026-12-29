@@ -11,16 +11,16 @@ struct Arg {
 };
 
 extern int Ov002_ReturnSlotToDeck(void *a, int b, int c);
-int func_ov002_02238cb4(struct Arg *p) {
+int Ov002_ResolveReturnActiveSelfToDeck(struct Arg *p) {
     int side = p->side;
     int slot = p->slot;
-    Ov002CardWord *entry = &data_ov002_022cf16c.players[side & 1].slots[slot].card;
+    Ov002CardWord *entry = &gOv002_Duel.players[side & 1].slots[slot].card;
     if (p->value != (entry->index * 2 + entry->player)) return 0;
-    if (data_ov002_022cf16c.players[side & 1].slots[slot].active == 0) return 0;
+    if (gOv002_Duel.players[side & 1].slots[slot].active == 0) return 0;
     Ov002_ReturnSlotToDeck(p, side, slot);
     return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02238cb4)
+GX_TRIGGER(Ov002_ResolveReturnActiveSelfToDeck)

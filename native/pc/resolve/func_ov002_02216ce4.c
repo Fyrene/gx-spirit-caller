@@ -1,16 +1,16 @@
 #include "duel_commands.h"
 #include "links/trigger_actions.h"
 
-int func_ov002_02216ce4(PcTrigger *self) {
+int Ov002_ResolveSendMarkedMonstersToGrave(PcTrigger *self) {
     Ov002Slot *slot;
     int i, side, j;
     if (self->flag2) return 0;
 
-    slot = &data_ov002_022cf16c.players[self->side & 1].slots[self->slot];
+    slot = &gOv002_Duel.players[self->side & 1].slots[self->slot];
     if (self->copy != slot->card.index * 2 + slot->card.player) return 0;
     i = 0;
     do {
-        side = data_ov002_022cf16c.turnPlayer ^ i;
+        side = gOv002_Duel.turnPlayer ^ i;
         j = 0;
         do {
             if (Ov002_SlotHasEffect(side, j, 0x12ea))
@@ -24,4 +24,4 @@ int func_ov002_02216ce4(PcTrigger *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02216ce4)
+GX_TRIGGER(Ov002_ResolveSendMarkedMonstersToGrave)

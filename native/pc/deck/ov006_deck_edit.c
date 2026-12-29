@@ -247,7 +247,7 @@ int Ov006_CloseDeckNameEntry(void) {
     if (Ov005_IsTextEntered() != 0) {
         Deck *deck;
 
-        func_020aaddc(gOv006_TypedName);
+        Runtime_GetStringLength(gOv006_TypedName);
         deck = Ov006_GetRecipe(&gOv006_CardStore, RECIPE_DECK, 0);
         MI_CpuFill8(deck->name, 0, sizeof(deck->name));
         copy_name(deck->name, sizeof deck->name, gOv006_TypedName, sizeof gOv006_TypedName);
@@ -289,7 +289,7 @@ int Ov006_CloseRecipeNameEntry(void) {
     if (Ov005_IsTextEntered() != 0) {
         Deck *recipe;
 
-        func_020aaddc(gOv006_TypedName);
+        Runtime_GetStringLength(gOv006_TypedName);
         recipe = Ov006_GetRecipe(&gOv006_CardStore, RECIPE_OWN, gOv006_DeckEdit.recipeNumber);
         MI_CpuFill8(recipe->name, 0, sizeof(recipe->name));
         copy_name(recipe->name, sizeof recipe->name, gOv006_TypedName, sizeof gOv006_TypedName);

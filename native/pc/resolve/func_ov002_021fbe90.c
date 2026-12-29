@@ -1,4 +1,4 @@
-/* func_ov002_021fbe90: helper1(bit0, f0, 1, 0); return helper2(self, arg1).
+/* Ov002_StartMarkUseAndPayLifePoints: helper1(bit0, f0, 1, 0); return helper2(self, arg1).
  *
  *   push {r3, r4, r5, lr}; mov r5, r0
  *   ldrh r0 (f2); mov r4, r1; ldrh r1 (f0); lsl/lsr → bit0; mov r2, #1; mov r3, #0
@@ -18,12 +18,12 @@ struct F021fbe90_Self {
 
 extern void Ov002_AddPlayerEffect(unsigned int bit, unsigned int f0,
 				  unsigned int one, unsigned int z);
-extern int func_ov002_021f49d0(struct F021fbe90_Self *self);
+extern int Ov002_StartPayLifePoints(struct F021fbe90_Self *self);
 
-int func_ov002_021fbe90(struct F021fbe90_Self *self) {
+int Ov002_StartMarkUseAndPayLifePoints(struct F021fbe90_Self *self) {
     Ov002_AddPlayerEffect(self->f2.bit0, self->f0, 1, 0);
-    return func_ov002_021f49d0(self);
+    return Ov002_StartPayLifePoints(self);
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021fbe90)
+GX_TRIGGER(Ov002_StartMarkUseAndPayLifePoints)

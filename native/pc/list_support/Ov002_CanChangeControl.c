@@ -7,8 +7,8 @@ extern int Ov002_IsControlChangeBlocked(int self, int arg1);
 /* Callers pass a card id as the third argument; it is not used here. */
 int Ov002_CanChangeControl(int self, int idx, int id) {
     (void)id;
-    if (data_ov002_022cf16c.players[self & 1].slots[idx].card.id == 0) return 0;
-    if (data_ov002_022cf16c.players[self & 1].slots[idx].active == 0) return 1;
+    if (gOv002_Duel.players[self & 1].slots[idx].card.id == 0) return 0;
+    if (gOv002_Duel.players[self & 1].slots[idx].active == 0) return 1;
     if (Ov002_IsControlChangeBlocked(self, idx) != 0) return 0;
     if (Ov002_IsTrapMonster(self, idx) != 0) {
         if (Ov002_FindFreeSpellZone(1 - self) < 0) return 0;

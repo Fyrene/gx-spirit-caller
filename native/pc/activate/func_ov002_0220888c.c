@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_0220888c.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithSlotFlag16Or17.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220888c(void *card, void *context)
+int check_Ov002_CanActivateWithSlotFlag16Or17(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220888c(card);
+    return Ov002_CanActivateWithSlotFlag16Or17(card);
 }

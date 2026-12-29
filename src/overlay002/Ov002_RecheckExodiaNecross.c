@@ -2,6 +2,11 @@
 #include "game/ov002_effects.h"
 #include "game/card_ids.h"
 #include "game/ov002_recheck.h"
+#ifdef GX_DIRECT
+#include "game/ov002_card_search.h"
+#include "game/ov002_leave_field.h"
+#include "game/ov002_slot_stats.h"
+#endif
 
 s32 Ov002_RecheckExodiaNecross(void) {
     s32 player, slot, pass;

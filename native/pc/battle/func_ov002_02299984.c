@@ -1,34 +1,34 @@
-extern int data_ov002_022cd524[];
+extern int gOv002_AiState[];
 extern char data_ov002_022d016c[];
-extern int func_ov002_022974bc(int a, int b);
-extern int func_ov002_02297d68(int a);
-extern int func_ov002_02285d68(int a);
-extern int func_ov002_0229979c(int a, int b, int c);
+extern int Ov002_AiTrySpecialSummon(int a, int b);
+extern int Ov002_AiTryEffectsAndFlips(int a);
+extern int Ov002_AiGetPredictedBattleDamage(int a);
+extern int Ov002_AiTryChangePosition(int a, int b, int c);
 
-int func_ov002_02299984(void)
+int Ov002_AiRunBattlePreparation(void)
 {
     int a = *(int *)(data_ov002_022d016c + 0xcec);
     int i;
-    switch (data_ov002_022cd524[2]) {
+    switch (gOv002_AiState[2]) {
     case 0:
         if (*(unsigned int *)(data_ov002_022d016c + 0xcf8) >= 3) return 1;
-        if (func_ov002_022974bc(a, 0)) return 0;
-        data_ov002_022cd524[2]++;
+        if (Ov002_AiTrySpecialSummon(a, 0)) return 0;
+        gOv002_AiState[2]++;
         /* fall through */
     case 1:
-        if (func_ov002_02297d68(a)) return 0;
-        data_ov002_022cd524[2]++;
+        if (Ov002_AiTryEffectsAndFlips(a)) return 0;
+        gOv002_AiState[2]++;
         /* fall through */
     case 2:
-        func_ov002_02285d68(a);
+        Ov002_AiGetPredictedBattleDamage(a);
         for (i = 0; i <= 4; i++) {
-            if (func_ov002_0229979c(a, i, 0)) return 0;
+            if (Ov002_AiTryChangePosition(a, i, 0)) return 0;
         }
-        data_ov002_022cd524[2]++;
+        gOv002_AiState[2]++;
         /* fall through */
     case 3:
-        if (func_ov002_02297d68(a)) return 0;
-        data_ov002_022cd524[2]++;
+        if (Ov002_AiTryEffectsAndFlips(a)) return 0;
+        gOv002_AiState[2]++;
         /* fall through */
     case 4:
         return 1;

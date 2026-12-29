@@ -13,35 +13,35 @@ struct G {
     unsigned char pad[0x5a8];
     int mode;
 };
-extern struct G data_ov002_022ce288;
+extern struct G gOv002_Chain;
 
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_GetTargetCopy(struct Card *c, int n);
 extern int Ov002_FindInGrave(int side, int v);
-extern int func_ov002_021d7d0c(struct Card *c, int side, int *p);
+extern int Ov002_ReturnGraveCardToHandOrExtra(struct Card *c, int side, int *p);
 
-int func_ov002_02211708(struct Card *c)
+int Ov002_ResolveRecoverGraveTargets(struct Card *c)
 {
     int r;
-    switch (data_ov002_022ce288.mode) {
+    switch (gOv002_Chain.mode) {
     case 0x80:
-        func_ov002_021e2b3c();
+        Ov002_BeginEventGroup();
         /* fall through */
     case 0x7f:
         if (c->cnt != 0) {
             r = Ov002_GetTargetCopy(c, c->cnt - 1);
             r = Ov002_FindInGrave(c->side, r);
             if (r >= 0)
-                func_ov002_021d7d0c(c, c->side, (int *)&data_ov002_022cf16c.players[c->side & 1].grave[r]);
+                Ov002_ReturnGraveCardToHandOrExtra(c, c->side, (int *)&gOv002_Duel.players[c->side & 1].grave[r]);
             c->cnt = (unsigned short)(c->cnt + 0xffff);
             return 0x7f;
         }
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
     }
     return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02211708)
+GX_TRIGGER(Ov002_ResolveRecoverGraveTargets)

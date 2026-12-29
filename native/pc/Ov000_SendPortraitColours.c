@@ -14,8 +14,8 @@ void Ov000_SendPortraitColours(Portrait *portrait) {
         abort();
     PcScriptSprite target = {.screen = engine == ENGINE_SUB};
     target.set.flags = palette->extended != 0;
-    func_02029c80(&target, palette->colours, portrait->paletteOffset, portrait->paletteSize);
-    Task_InvokeLocked(portrait->coloursFile);
+    Script_UploadSpritePalette(&target, palette->colours, portrait->paletteOffset, portrait->paletteSize);
+    Memory_FreeBlock(portrait->coloursFile);
     portrait->coloursFile = NULL;
     portrait->coloursWaiting = 0;
 }

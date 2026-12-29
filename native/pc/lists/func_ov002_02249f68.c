@@ -7,13 +7,13 @@ typedef struct Node {
     u16 f6;
 } Node;
 
-extern Node data_ov002_022d0650[];
+extern Node gOv002_Duel_EffectNodes[];
 
 extern int Ov002_FindInGrave(int a, int b);
-extern int func_ov002_021c33e4(int a, int b, int c);
+extern int Ov002_CanSpecialSummonFromGrave(int a, int b, int c);
 extern void Ov002_AddToCardList(int a, int b, int c);
 
-void func_ov002_02249f68(int self, int unused, int idx)
+void Ov002_ListCardsForRevivableFusionMaterials(int self, int unused, int idx)
 {
     (void)unused;
     int r;
@@ -21,19 +21,19 @@ void func_ov002_02249f68(int self, int unused, int idx)
     u32 n;
     Ov002Player *base;
 
-    n = data_ov002_022cf16c.records[idx].unk2;
+    n = gOv002_Duel.records[idx].unk2;
     if (n == 0) {
         return;
     }
-    base = &data_ov002_022cf16c.players[self & 1];
-    tbl = data_ov002_022d0650;
+    base = &gOv002_Duel.players[self & 1];
+    tbl = gOv002_Duel_EffectNodes;
     do {
         Node *p = &tbl[n];
         n = p->f6;
         if ((((u32)(p->f2 << 28)) >> 28) < 6 && p->f0 == 0x12e5) {
             r = Ov002_FindInGrave(self, p->f4);
             if (r >= 0) {
-                if (func_ov002_021c33e4(self, self, r) != 0) {
+                if (Ov002_CanSpecialSummonFromGrave(self, self, r) != 0) {
                     if ((base->grave[r].unk15) != 0) {
                         Ov002_AddToCardList(self, 14, r);
                     }

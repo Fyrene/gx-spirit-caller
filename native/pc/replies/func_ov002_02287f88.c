@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02287f88.c"
+#include "../../../src/overlay002/Ov002_AiShouldResetFlipMonster.c"
 
 #include "tests.h"
 
-int test_func_ov002_02287f88(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiShouldResetFlipMonster(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02287f88((void *)card);
+    return Ov002_AiShouldResetFlipMonster((void *)card);
 }

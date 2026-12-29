@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateKuriboh(void *card, void *context)
 {
-    return Ov002_CanActivateKuriboh(card, context != 0);
+    return Ov002_CanActivateKuriboh(card, context);
 }

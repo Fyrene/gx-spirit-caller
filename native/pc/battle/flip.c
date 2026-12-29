@@ -4,11 +4,11 @@ extern int Ov002_GetSlotCardId(int, int);
 extern int Ov002_CountSpellsAndTrapsWithFilters(int, int, int, int);
 extern int Card_GetFlipKind(int);
 
-int func_ov002_02298a98(int player, int index) {
+int Ov002_AiShouldFlipBeforeTribute(int player, int index) {
     if (!Ov002_CanFlipSummon(player, index))
         return 0;
     int id = Ov002_GetSlotCardId(player, index);
-    Ov002Player *owner = &data_ov002_022cf16c.players[player & 1];
+    Ov002Player *owner = &gOv002_Duel.players[player & 1];
     switch (id) {
     case 0x1533:
     case 0x16fa:

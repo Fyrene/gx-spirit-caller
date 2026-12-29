@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 extern int ScriptObject_ReadOperand(void *, int, int);
-extern void func_0208e29c(unsigned short *, int, int, int, int, int);
+extern void Blend_SetWeightsAndBrightness(unsigned short *, int, int, int, int, int);
 extern unsigned char host_io[8192];
 static PcScreenScript *entries;
 static int capacity;
@@ -51,25 +51,25 @@ static void window_mode(PcScreenScript *o, int visible) {
     o->inside = o->outside = 0;
     window_masks(o);
 }
-int func_0202a1cc(int count) {
+int Script_InitEffectPool(int count) {
     if (entries || count <= 0 || (size_t)count > INT_MAX / sizeof *entries)
         return 0;
     int bytes = count * sizeof *entries;
-    entries = Task_PostLocked(bytes, _Alignof(PcScreenScript), 0);
+    entries = Memory_AllocForGroup(bytes, _Alignof(PcScreenScript), 0);
     capacity = count;
     memset(entries, 0, bytes);
     reset_windows();
     return 1;
 }
-int func_0202a240(void) {
+int Script_FreeEffectPool(void) {
     if (entries)
-        Task_InvokeLocked(entries);
+        Memory_FreeBlock(entries);
     entries = NULL;
     capacity = 0;
     reset_windows(); /* EUR 0202a268, including an already empty pool. */
     return 1;
 }
-void *func_0202a27c(const void *commands) {
+void *Script_CreateEffect(const void *commands) {
     if (!commands)
         return NULL;
     for (int i = 0; i < capacity; i++)
@@ -81,7 +81,7 @@ void *func_0202a27c(const void *commands) {
         }
     return NULL;
 }
-int func_0202a2f8(void *ptr) {
+int Script_ReleaseEffect(void *ptr) {
     PcScreenScript *o = ptr;
     if (!o->state.pc)
         return 0;
@@ -100,7 +100,7 @@ int pc_update_screen(PcScreenScript *o, const PcScriptPools *pools) {
         switch (*o->state.pc >> 24) {
         case 0xa0:
             o->mode = 1;
-            if (func_02022644(&o->state, &o->s0, &o->v0))
+            if (Script_RunMotionCommand(&o->state, &o->s0, &o->v0))
                 done = 1;
             break;
         case 0xa1:
@@ -134,11 +134,11 @@ int pc_update_screen(PcScreenScript *o, const PcScriptPools *pools) {
             break;
         }
         case 0xa4:
-            if (func_02022644(&o->state, &o->s1, &o->v1))
+            if (Script_RunMotionCommand(&o->state, &o->s1, &o->v1))
                 done = 1;
             break;
         case 0xa5:
-            if (func_02022644(&o->state, &o->s2, &o->v2))
+            if (Script_RunMotionCommand(&o->state, &o->s2, &o->v2))
                 done = 1;
             break;
         case 0xa6:
@@ -155,7 +155,7 @@ int pc_update_screen(PcScreenScript *o, const PcScriptPools *pools) {
             break;
         case 0xa8:
             o->mode = 3;
-            if (func_02022644(&o->state, &o->s3, &o->v3))
+            if (Script_RunMotionCommand(&o->state, &o->s3, &o->v3))
                 done = 1;
             break;
         case 0xa9: {
@@ -183,18 +183,18 @@ int pc_update_screen(PcScreenScript *o, const PcScriptPools *pools) {
     }
     if (o->active) {
         if (o->s0.active)
-            func_0202290c(&o->state, &o->s0, &o->v0);
+            Script_UpdateMotion(&o->state, &o->s0, &o->v0);
         if (o->s1.active)
-            func_0202290c(&o->state, &o->s1, &o->v1);
+            Script_UpdateMotion(&o->state, &o->s1, &o->v1);
         if (o->s2.active)
-            func_0202290c(&o->state, &o->s2, &o->v2);
+            Script_UpdateMotion(&o->state, &o->s2, &o->v2);
         if (o->s3.active)
-            func_0202290c(&o->state, &o->s3, &o->v3);
+            Script_UpdateMotion(&o->state, &o->s3, &o->v3);
     }
     o->state.timer++;
     return 1;
 }
-int func_0202a718(void *ptr) {
+int Script_ApplyEffect(void *ptr) {
     PcScreenScript *o = ptr;
     if (!o->active)
         return 1;
@@ -216,7 +216,7 @@ int func_0202a718(void *ptr) {
         if (!o->blend)
             G2x_SetBlendAlpha_(p, o->top, o->bottom, c, d);
         else if (o->blend == 1)
-            func_0208e29c(p, o->top, o->bottom, c, d, o->v3.z >> 4);
+            Blend_SetWeightsAndBrightness(p, o->top, o->bottom, c, d, o->v3.z >> 4);
     }
     return 1;
 }

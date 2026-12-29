@@ -1,34 +1,34 @@
 #include "game/ov002_duel.h"
 
 extern int Ov002_QueuePlaceSpellOrTrap(int a, int b, int c);
-extern void func_ov002_021e3354(u32 packed, int index, void *q);
-extern void func_ov002_021e311c(u32 packed, int index);
+extern void Ov002_AppendChainReply(u32 packed, int index, void *q);
+extern void Ov002_QueueEffectForEvent(u32 packed, int index);
 extern unsigned int Card_GetType(int id);
 extern void Ov002_QueueSetPlayerFlag(int arg0, int arg1, int arg2);
 
-void func_ov002_022583b4(int a, int b, void *q) {
-    if (data_ov002_022cf16c.actionState == 0) {
-        data_ov002_022cf16c.actionSlot = Ov002_QueuePlaceSpellOrTrap(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedIndex, a);
-        (data_ov002_022cf16c.actionState)++;
+void Ov002_PlaceSelectedSpellOrTrap(int a, int b, void *q) {
+    if (gOv002_Duel.actionState == 0) {
+        gOv002_Duel.actionSlot = Ov002_QueuePlaceSpellOrTrap(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedIndex, a);
+        (gOv002_Duel.actionState)++;
         return;
     }
     if (a != 0) {
         if (b != 0) {
-            func_ov002_021e3354(
-                (((u32)data_ov002_022cf16c.selectedPlayer << 31) & 0x80000000u) |
-                (((u32)data_ov002_022cf16c.actionSlot << 16) & 0x1f0000u) |
-                (data_ov002_022cf16c.selectedId & 0xffff),
-                data_ov002_022cf16c.selectedCopy & 0xffff, q);
+            Ov002_AppendChainReply(
+                (((u32)gOv002_Duel.selectedPlayer << 31) & 0x80000000u) |
+                (((u32)gOv002_Duel.actionSlot << 16) & 0x1f0000u) |
+                (gOv002_Duel.selectedId & 0xffff),
+                gOv002_Duel.selectedCopy & 0xffff, q);
         } else {
-            func_ov002_021e311c(
-                (((u32)data_ov002_022cf16c.selectedPlayer << 31) & 0x80000000u) |
-                (((u32)data_ov002_022cf16c.actionSlot << 16) & 0x1f0000u) |
-                (data_ov002_022cf16c.selectedId & 0xffff),
-                data_ov002_022cf16c.selectedCopy & 0xffff);
+            Ov002_QueueEffectForEvent(
+                (((u32)gOv002_Duel.selectedPlayer << 31) & 0x80000000u) |
+                (((u32)gOv002_Duel.actionSlot << 16) & 0x1f0000u) |
+                (gOv002_Duel.selectedId & 0xffff),
+                gOv002_Duel.selectedCopy & 0xffff);
         }
-        if (Card_GetType(data_ov002_022cf16c.selectedId) == 0x16) {
-            Ov002_QueueSetPlayerFlag(data_ov002_022cf16c.selectedPlayer, 0x1a, 1);
+        if (Card_GetType(gOv002_Duel.selectedId) == 0x16) {
+            Ov002_QueueSetPlayerFlag(gOv002_Duel.selectedPlayer, 0x1a, 1);
         }
     }
-    data_ov002_022cf16c.selectionDone = 0;
+    gOv002_Duel.selectionDone = 0;
 }

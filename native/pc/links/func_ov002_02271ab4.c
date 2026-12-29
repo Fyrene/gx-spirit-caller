@@ -5,185 +5,185 @@
 #include "game/ov002_duel.h"
 #include "game/ov002_selection.h"
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
 extern int Ov002_AskYesNo(int x);
 extern int Ov002_CountsAsTwoTributes(int self, int id, int player, int slot);
-extern int func_ov002_021c38c4(int side, int index);
-extern void func_ov002_022592ec(int arg0);
+extern int Ov002_GetHandCardLevel(int side, int index);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_02270184(int player, int index, int offset);
-extern int func_ov002_0229ade0(int a, int b, int c, int d);
+extern int Ov002_FilterSummonTribute(int player, int index, int offset);
+extern int Ov002_StartScreenCommand(int a, int b, int c, int d);
 
-int func_ov002_02271ab4(void) {
-    switch (data_ov002_022cd300.phase) {
+int Ov002_ChooseSummonTributes(void) {
+    switch (gOv002_Selection.phase) {
     case 0:
-        switch (func_ov002_021c38c4(data_ov002_022cd300.player, data_ov002_022cd300.index)) {
+        switch (Ov002_GetHandCardLevel(gOv002_Selection.player, gOv002_Selection.index)) {
         case 0:
         case 1:
         case 2:
         case 3:
         case 4:
-            data_ov002_022cd300.count = 0;
+            gOv002_Selection.count = 0;
             return 1;
         case 5:
         case 6:
-            if (data_ov002_022cd300.option == 1) {
-                data_ov002_022cd300.count = 0;
+            if (gOv002_Selection.option == 1) {
+                gOv002_Selection.count = 0;
                 return 1;
             }
-            data_ov002_022cd300.phase = 10;
+            gOv002_Selection.phase = 10;
             return 0;
         default:
-            if (data_ov002_022cd300.option == 2) {
-                data_ov002_022cd300.count = 0;
+            if (gOv002_Selection.option == 2) {
+                gOv002_Selection.count = 0;
                 return 1;
             }
-            data_ov002_022cd300.phase = 20;
+            gOv002_Selection.phase = 20;
             return 0;
         }
     case 30:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            data_ov002_022cf16c.dialogResult = 1;
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            gOv002_Duel.dialogResult = 1;
         else {
             char buf3[256];
             pc_request_number(buf3, DialogText_Get(2), 3);
             pc_show_prompt_text(1, buf3, 0);
         }
-        data_ov002_022cd300.count = 0;
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.count = 0;
+        gOv002_Selection.phase++;
         return 0;
     case 31:
-        if (data_ov002_022cf16c.dialogResult == 0)
+        if (gOv002_Duel.dialogResult == 0)
             return -1;
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            Ov002_AiPickTarget(data_ov002_022cd300.player, 1, func_ov002_02270184);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            Ov002_AiPickTarget(gOv002_Selection.player, 1, Ov002_FilterSummonTribute);
         else
-            func_ov002_022592ec(pc_request_reference(func_ov002_02270184));
-        data_ov002_022cd300.phase++;
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterSummonTribute));
+        gOv002_Selection.phase++;
         return 0;
     case 32:
         if (Ov002_IsTargetPicked() != 0) {
-            int player = data_ov002_022cf16c.selectedPlayer;
-            int slot = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-            func_ov002_0229ade0(0x28, player, slot,
-                                data_ov002_022cf16c.players[player & 1].slots[slot].card.index * 2 +
-                                    data_ov002_022cf16c.players[player & 1].slots[slot].card.player);
-            data_ov002_022cd300.list[data_ov002_022cd300.count] =
+            int player = gOv002_Duel.selectedPlayer;
+            int slot = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+            Ov002_StartScreenCommand(0x28, player, slot,
+                                gOv002_Duel.players[player & 1].slots[slot].card.index * 2 +
+                                    gOv002_Duel.players[player & 1].slots[slot].card.player);
+            gOv002_Selection.list[gOv002_Selection.count] =
                 (unsigned char)player | ((unsigned char)slot << 8);
-            if (++data_ov002_022cd300.count < 3) {
-                if (Ov002_CountsAsTwoTributes(data_ov002_022cd300.player, data_ov002_022cd300.card,
+            if (++gOv002_Selection.count < 3) {
+                if (Ov002_CountsAsTwoTributes(gOv002_Selection.player, gOv002_Selection.card,
                                               player, slot) != 0) {
-                    if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-                        data_ov002_022cf16c.dialogResult = 1;
+                    if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+                        gOv002_Duel.dialogResult = 1;
                     else
                         Ov002_AskYesNo(0x124);
-                    data_ov002_022cd300.phase++;
+                    gOv002_Selection.phase++;
                 } else
-                    data_ov002_022cd300.phase--;
+                    gOv002_Selection.phase--;
                 return 0;
             }
             return 1;
         }
-        func_ov002_0229ade0(0x29, 0, 0, 0);
-        data_ov002_022cd300.phase = 30;
+        Ov002_StartScreenCommand(0x29, 0, 0, 0);
+        gOv002_Selection.phase = 30;
         return 0;
     case 33:
-        if (data_ov002_022cf16c.dialogResult != 0) {
-            int count = data_ov002_022cd300.count;
-            data_ov002_022cd300.list[count] = data_ov002_022cd300.list[count - 1];
-            if (++data_ov002_022cd300.count >= 3)
+        if (gOv002_Duel.dialogResult != 0) {
+            int count = gOv002_Selection.count;
+            gOv002_Selection.list[count] = gOv002_Selection.list[count - 1];
+            if (++gOv002_Selection.count >= 3)
                 return 1;
         }
-        data_ov002_022cf16c.dialogResult = 1;
-        data_ov002_022cd300.phase -= 2;
+        gOv002_Duel.dialogResult = 1;
+        gOv002_Selection.phase -= 2;
         return 0;
     case 20:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            data_ov002_022cf16c.dialogResult = 1;
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            gOv002_Duel.dialogResult = 1;
         else {
             char buf2[256];
             pc_request_number(buf2, DialogText_Get(2), 2);
             pc_show_prompt_text(1, buf2, 0);
         }
-        data_ov002_022cd300.count = 0;
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.count = 0;
+        gOv002_Selection.phase++;
         return 0;
     case 21:
-        if (data_ov002_022cf16c.dialogResult == 0)
+        if (gOv002_Duel.dialogResult == 0)
             return -1;
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            Ov002_AiPickTarget(data_ov002_022cd300.player, 1, func_ov002_02270184);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            Ov002_AiPickTarget(gOv002_Selection.player, 1, Ov002_FilterSummonTribute);
         else
-            func_ov002_022592ec(pc_request_reference(func_ov002_02270184));
-        data_ov002_022cd300.phase++;
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterSummonTribute));
+        gOv002_Selection.phase++;
         return 0;
     case 22:
         if (Ov002_IsTargetPicked() != 0) {
-            int player = data_ov002_022cf16c.selectedPlayer;
-            int slot = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-            func_ov002_0229ade0(0x28, player, slot,
-                                data_ov002_022cf16c.players[player & 1].slots[slot].card.index * 2 +
-                                    data_ov002_022cf16c.players[player & 1].slots[slot].card.player);
-            data_ov002_022cd300.list[data_ov002_022cd300.count] =
+            int player = gOv002_Duel.selectedPlayer;
+            int slot = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+            Ov002_StartScreenCommand(0x28, player, slot,
+                                gOv002_Duel.players[player & 1].slots[slot].card.index * 2 +
+                                    gOv002_Duel.players[player & 1].slots[slot].card.player);
+            gOv002_Selection.list[gOv002_Selection.count] =
                 (unsigned char)player | ((unsigned char)slot << 8);
-            if (++data_ov002_022cd300.count < 2) {
-                if (Ov002_CountsAsTwoTributes(data_ov002_022cd300.player, data_ov002_022cd300.card,
+            if (++gOv002_Selection.count < 2) {
+                if (Ov002_CountsAsTwoTributes(gOv002_Selection.player, gOv002_Selection.card,
                                               player, slot) != 0) {
-                    if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-                        data_ov002_022cf16c.dialogResult = 1;
+                    if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+                        gOv002_Duel.dialogResult = 1;
                     else
                         Ov002_AskYesNo(0x124);
-                    data_ov002_022cd300.phase++;
+                    gOv002_Selection.phase++;
                 } else
-                    data_ov002_022cd300.phase--;
+                    gOv002_Selection.phase--;
                 return 0;
             }
             return 1;
         }
-        func_ov002_0229ade0(0x29, 0, 0, 0);
-        data_ov002_022cd300.phase = 20;
+        Ov002_StartScreenCommand(0x29, 0, 0, 0);
+        gOv002_Selection.phase = 20;
         return 0;
     case 23:
-        if (data_ov002_022cf16c.dialogResult != 0) {
-            int count = data_ov002_022cd300.count;
-            data_ov002_022cd300.list[count] = data_ov002_022cd300.list[count - 1];
-            if (++data_ov002_022cd300.count >= 2)
+        if (gOv002_Duel.dialogResult != 0) {
+            int count = gOv002_Selection.count;
+            gOv002_Selection.list[count] = gOv002_Selection.list[count - 1];
+            if (++gOv002_Selection.count >= 2)
                 return 1;
         }
-        data_ov002_022cf16c.dialogResult = 1;
-        data_ov002_022cd300.phase -= 2;
+        gOv002_Duel.dialogResult = 1;
+        gOv002_Selection.phase -= 2;
         return 0;
     case 10:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            data_ov002_022cf16c.dialogResult = 1;
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            gOv002_Duel.dialogResult = 1;
         else {
             Ov002_AskYesNo(1);
         }
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.phase++;
         return 0;
     case 11:
-        if (data_ov002_022cf16c.dialogResult == 0)
+        if (gOv002_Duel.dialogResult == 0)
             return -1;
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            Ov002_AiPickTarget(data_ov002_022cd300.player, 1, func_ov002_02270184);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            Ov002_AiPickTarget(gOv002_Selection.player, 1, Ov002_FilterSummonTribute);
         else
-            func_ov002_022592ec(pc_request_reference(func_ov002_02270184));
-        data_ov002_022cd300.phase++;
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterSummonTribute));
+        gOv002_Selection.phase++;
         return 0;
     case 12:
         if (Ov002_IsTargetPicked() != 0) {
-            int player = data_ov002_022cf16c.selectedPlayer;
-            int slot = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-            func_ov002_0229ade0(0x28, player, slot,
-                                data_ov002_022cf16c.players[player & 1].slots[slot].card.index * 2 +
-                                    data_ov002_022cf16c.players[player & 1].slots[slot].card.player);
-            data_ov002_022cd300.count = 1;
-            data_ov002_022cd300.list[0] = (unsigned char)player | ((unsigned char)slot << 8);
+            int player = gOv002_Duel.selectedPlayer;
+            int slot = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+            Ov002_StartScreenCommand(0x28, player, slot,
+                                gOv002_Duel.players[player & 1].slots[slot].card.index * 2 +
+                                    gOv002_Duel.players[player & 1].slots[slot].card.player);
+            gOv002_Selection.count = 1;
+            gOv002_Selection.list[0] = (unsigned char)player | ((unsigned char)slot << 8);
             return 1;
         }
-        func_ov002_0229ade0(0x29, 0, 0, 0);
-        data_ov002_022cd300.phase = 10;
+        Ov002_StartScreenCommand(0x29, 0, 0, 0);
+        gOv002_Selection.phase = 10;
         return 0;
     }
     return -1;

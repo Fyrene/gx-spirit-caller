@@ -17,7 +17,7 @@ void Pack_UpdateState(int player)
         pack->stock = 0x32;
         pack->firstDay = now;
         Pack_DrawRarities(i + 1);
-        if (i >= 4) pack->unk19 = 1;
+        if (i >= 4) pack->newMark = 1;
         break;
     case 4:
         pack->state = 3;

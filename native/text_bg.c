@@ -11,7 +11,7 @@ static void func_0201d910(const u8 *src,int layer,int offset,int n) {
 #include "build/bg_map.inc"
 
 static u32 read32(const u8 *p) { u32 n; memcpy(&n,p,4); return n; }
-int host_text_bg(BackgroundLoad *load) {
+int host_text_bg(GraphicsLoadRequest *load) {
     const u8 *file=load->file;
     size_t n=card_length(file);
     if (n<28 || memcmp(file+16,"PALT",4) || load->useExtendedPalette ||

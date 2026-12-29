@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f4e70.c"
+#include "../../../src/overlay002/Ov002_StartMarkOnceWhileFaceUp.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_021f4e70)
+GX_TRIGGER(Ov002_StartMarkOnceWhileFaceUp)

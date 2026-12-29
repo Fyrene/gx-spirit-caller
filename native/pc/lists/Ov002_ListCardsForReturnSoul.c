@@ -1,3 +1,4 @@
+#include "game/ov002_duel_bytes.h"
 /* Ov002_ListCardsForReturnSoul: for both players, post kind 14 for each slot whose
  * id maps nonzero, flag bit20 clear and bit19 set. */
 #include "ov002_core.h"
@@ -14,7 +15,7 @@ void Ov002_ListCardsForReturnSoul(int player, int unused1, int unused2) {
     struct Ov002Row *row;
     for (i = 0; i < 2; i++) {
         p = player ^ i;
-        row = (struct Ov002Row *)((char *)data_ov002_022cf16c + (p & 1) * 0x868);
+        row = (struct Ov002Row *)((char *)gOv002_Duel + (p & 1) * 0x868);
         j = 0;
         if (j < row->count) {
             s = (struct Ov002Slot2 *)((char *)row + 0x418);

@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_02202840.c"
+#include "../../../src/overlay002/Ov002_CanActivateBattleLossOrStandbyRevival.c"
 
 #include "checks.h"
 
-int check_func_ov002_02202840(void *card, void *context)
+int check_Ov002_CanActivateBattleLossOrStandbyRevival(void *card, void *context)
 {
-    return func_ov002_02202840(card, context != 0);
+    return Ov002_CanActivateBattleLossOrStandbyRevival(card, context);
 }

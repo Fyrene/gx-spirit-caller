@@ -1,12 +1,12 @@
 #include "chapter_state.h"
-/* func_020181d0: system-work state-machine step handler, mode dispatch
+/* Story_HandleChapter43: system-work state-machine step handler, mode dispatch
  * on state[0x920] (values 1/2/3), with mode 3 running its own inner
  * sub-state dispatch on state[0x924] (values 0/1/4/3/2 + default).
- * Gated at entry by bit 0 of state[0x8d8]. Sibling of func_02014814 /
- * func_02014b28 (same offsets, same coding idioms).
+ * Gated at entry by bit 0 of state[0x8d8]. Sibling of Story_HandleChapter9 /
+ * Story_HandleChapter11 (same offsets, same coding idioms).
  */
 
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int StoryEvent_GetTrigger(int *o);
 extern int SysWork_GetPartOfDay(void);
 extern int SysWork_GetDuelist(void);
@@ -20,8 +20,8 @@ struct Bit020181d0 {
     unsigned int b0 : 1;
 };
 
-void func_020181d0(int *o) {
-    char *state = GetSystemWork();
+void Story_HandleChapter43(int *o) {
+    char *state = (char *)GetSystemWork();
     int mode;
     int x;
 
@@ -58,7 +58,7 @@ mode2:
     }
     o[2] = 0x002b0200;
     SysWork_AddMapMark(6);
-    *(int *)(GetSystemWork() + 0x8f8) |= 0x1000;
+    *(int *)((char *)GetSystemWork() + 0x8f8) |= 0x1000;
     SysWork_SetMusic(0x14);
     return;
 
@@ -96,7 +96,7 @@ mode3:
         SysWork_RemoveMapMark(6);
         SysWork_MarkStoryDay();
         *(int *)(state + 0x900) &= ~0x1000000;
-        *(int *)(GetSystemWork() + 0x8f8) &= ~0x1000;
+        *(int *)((char *)GetSystemWork() + 0x8f8) &= ~0x1000;
         break;
     default:
         break;

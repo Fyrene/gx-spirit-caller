@@ -14,20 +14,20 @@ void NNS_G2dInitAnimCtrl(AnimationControl *control) {
 }
 
 /* Use the actual controller types, not the ARM offset-based CellAnimation
- * getters. Seg and Obj carry native pointers. Frame records stay eight bytes
+ * getters. Sequence and controller carry native pointers. Frame records stay eight bytes
  * and their element offsets are resolved against the enclosing NANR. */
 #include "../../src/main/NNS_G2dTickAnimCtrl.legacy_sp3.c"
-extern int NNS_G2dResetAnimCtrlState(void *);
+_Static_assert(sizeof(G2dAnimFrame) == 8, "NANR frame");
 extern int Layer_GetSpriteLayer(int), Layer_GetSpriteMapping(int);
 extern unsigned char host_io[8192];
 
 typedef struct PcCell {
-    Obj ctrl;
-    Seg seq;
+    AnimationControl ctrl;
+    G2dAnimSequence seq;
     PcSpriteData cells, sequences;
     const u8 *element;
     unsigned type;
-    int frames[];
+    G2dAnimFrame frames[];
 } PcCell;
 static unsigned half(const u8 *p) { return p[0] | p[1] << 8; }
 static unsigned word(const u8 *p) {
@@ -40,17 +40,17 @@ static const u8 *span(PcSpriteData b, size_t offset, size_t length) {
         abort();
     return b.data + offset;
 }
-unsigned pc_sprite_frame(const PcCell *a) { return (unsigned)(a->ctrl.cur - a->frames) / 2; }
+unsigned pc_sprite_frame(const PcCell *a) { return (unsigned)(a->ctrl.frame - a->frames); }
 static const u8 *element(PcCell *a, unsigned i) {
     unsigned size = a->type == 0 ? 2 : a->type == 2 ? 8 : 16;
-    return span(a->sequences, (size_t)word(a->sequences.data + 12) + (unsigned)a->frames[2 * i], size);
+    return span(a->sequences, (size_t)word(a->sequences.data + 12) + (unsigned)a->frames[i].content, size);
 }
 static void apply(PcCell *a) { a->element = element(a, pc_sprite_frame(a)); }
 static void set_frame(PcCell *a, unsigned frame) {
-    if (frame >= a->seq.first)
+    if (frame >= a->seq.frameCount)
         return;
-    a->ctrl.cur = a->frames + 2 * frame;
-    a->ctrl.fc = 0;
+    a->ctrl.frame = a->frames + frame;
+    a->ctrl.time = 0;
     apply(a);
 }
 
@@ -64,12 +64,12 @@ static PcCell *create_cell(PcSpriteData cells, PcSpriteData bank, unsigned i) {
     if (!n || loop >= n || type < 65536 || type > 65538 || mode < 1 || mode > 4)
         abort();
     const u8 *first = span(bank, (size_t)word(header + 8) + word(seq + 12), 8 * n);
-    PcCell *a = Task_PostLocked(sizeof *a + 8 * n, _Alignof(PcCell), 0);
+    PcCell *a = Memory_AllocForGroup(sizeof *a + 8 * n, _Alignof(PcCell), 0);
     memset(a, 0, sizeof *a);
     a->cells = cells;
     a->sequences = bank;
     a->type = type & 255;
-    a->seq = (Seg){n, loop, (int)type, (int)mode, a->frames};
+    a->seq = (G2dAnimSequence){n, loop, (int)type, (int)mode, a->frames};
     memcpy(a->frames, first, 8 * n);
     int duration = 0;
     for (unsigned j = 0; j < n; j++) {
@@ -80,7 +80,7 @@ static PcCell *create_cell(PcSpriteData cells, PcSpriteData bank, unsigned i) {
     }
     if (!duration)
         abort();
-    a->ctrl = (Obj){.active = 1, .len = 4096, .seg = &a->seq};
+    a->ctrl = (AnimationControl){.active = 1, .speed = 4096, .sequence = &a->seq};
     NNS_G2dResetAnimCtrlState(&a->ctrl);
     apply(a);
     return a;
@@ -112,18 +112,18 @@ static void load_set(PcScriptSprite *o) {
             GXS_LoadOBJ(image.data, s->tile, image.bytes);
         else
             GX_LoadOBJ(image.data, s->tile, image.bytes);
-        Task_InvokeLocked(image.file);
+        Memory_FreeBlock(image.file);
     }
     if (s->colors) {
         PcSpriteData palette = pc_sprite_colors(s->colors);
         unsigned size = s->mode == 1 ? 512 : 32;
         if (size > palette.bytes)
             abort();
-        func_02029c80(o, palette.data, s->palette, size);
-        Task_InvokeLocked(palette.file);
+        Script_UploadSpritePalette(o, palette.data, s->palette, size);
+        Memory_FreeBlock(palette.file);
     }
 }
-int func_020296cc(PcScriptSprite *o, const PcObjSet *input, int index) {
+int Script_LoadAnimatedSprite(PcScriptSprite *o, const PcObjSet *input, int index) {
     if (input->count > 24)
         abort();
     *o = (PcScriptSprite){.state = o->state,
@@ -146,9 +146,9 @@ int func_020296cc(PcScriptSprite *o, const PcObjSet *input, int index) {
         create_all(o, source->cells, source->sequences);
     } else
         load_set(o);
-    return func_02029c30(o, -1, 1);
+    return Script_SetAnimationMask(o, -1, 1);
 }
-int func_02029c30(PcScriptSprite *o, int index, int on) {
+int Script_SetAnimationMask(PcScriptSprite *o, int index, int on) {
     if (index < 0)
         o->mask = on ? ~0u : 0;
     else if (index >= 32)
@@ -159,7 +159,7 @@ int func_02029c30(PcScriptSprite *o, int index, int on) {
         o->mask &= ~(1u << index);
     return 1;
 }
-int func_02029b6c(PcScriptSprite *o, int pause, int repeat, int index, int frame) {
+int Script_SetCellPlayback(PcScriptSprite *o, int pause, int repeat, int index, int frame) {
     int first = index < 0 ? 0 : index, end = index < 0 ? o->set.count : index + 1;
     if (end > 24)
         abort();
@@ -174,7 +174,7 @@ int func_02029b6c(PcScriptSprite *o, int pause, int repeat, int index, int frame
     }
     return 1;
 }
-int func_020299c4(PcScriptSprite *o) {
+int Script_TickCellAnimations(PcScriptSprite *o) {
     for (unsigned i = 0; i < o->set.count; i++) {
         PcCell *a = o->animations[i];
         if (!(o->mask & (1u << i)) || !a || o->paused[i])
@@ -186,7 +186,7 @@ int func_020299c4(PcScriptSprite *o) {
                 set_frame(a, 0);
                 a->ctrl.active = 1;
             } else
-                set_frame(a, a->seq.first - 1);
+                set_frame(a, a->seq.frameCount - 1);
         }
     }
     return 1;
@@ -276,7 +276,7 @@ static Sprite *add_cell(PcScriptSprite *o, const PcCell *a, unsigned index, int 
     }
     return last;
 }
-int func_02029a88(PcScriptSprite *o) {
+int Script_AddAnimatedSprites(PcScriptSprite *o) {
     for (unsigned i = 0; i < o->set.count; i++)
         if ((o->mask & (1u << i)) && o->animations[i])
             add_cell(o, o->animations[i], half(o->animations[i]->element), 1,
@@ -304,9 +304,9 @@ static void publish_cell(SceneCell *cell) {
     cell->view.x = cell_offset(a, 0);
     cell->view.y = cell_offset(a, 1);
     cell->view.cellBank = (void *)a->cells.data;
-    cell->view.control = (AnimationControl){.frame = a->ctrl.cur, .backwards = a->ctrl.dir,
-        .active = a->ctrl.active, .time = a->ctrl.fc, .speed = a->ctrl.len,
-        .mode = a->ctrl.mode, .sequence = a->ctrl.seg};
+    cell->view.control = (AnimationControl){.frame = a->ctrl.frame, .backwards = a->ctrl.backwards,
+        .active = a->ctrl.active, .time = a->ctrl.time, .speed = a->ctrl.speed,
+        .mode = a->ctrl.mode, .sequence = a->ctrl.sequence};
 }
 
 void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimation **sprites,
@@ -321,7 +321,7 @@ void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimatio
     unsigned count = half(span(sequences, 0, 24));
     if (!count || count > capacity)
         abort();
-    AnimationBank *bank = Task_PostLocked(sizeof *bank + count * sizeof(SceneCell), _Alignof(AnimationBank), 0);
+    AnimationBank *bank = Memory_AllocForGroup(sizeof *bank + count * sizeof(SceneCell), _Alignof(AnimationBank), 0);
     bank->count = count;
     for (unsigned i = 0; i < count; ++i) {
         SceneCell *cell = &bank->sprites[i];
@@ -342,15 +342,15 @@ void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimatio
         PcSpriteData colors = pc_sprite_colors(files->nclr);
         if ((unsigned)palette_size > colors.bytes)
             abort();
-        func_02029c80(&o, colors.data, palette, palette_size);
-        Task_InvokeLocked(colors.file);
+        Script_UploadSpritePalette(&o, colors.data, palette, palette_size);
+        Memory_FreeBlock(colors.file);
     }
 }
 
 /* Overlays 5 and 14 pass one animation destination. An NCER may
  * have many cells, but these NANRs must have only one sequence. */
 void SpriteSet_Load(AnimationBank **animations, CellBank **cells, CellAnimation **sprites,
-                    int picture, int palette, int engine, SpriteFiles *files, int extended,
+                    int picture, int palette, int engine, const SpriteFiles *files, int extended,
                     int size, void **loaded) {
     pc_load_cell_set(animations, cells, sprites, 1, picture, palette, engine, files,
                      extended, size > 0 ? size : 0, loaded);
@@ -369,12 +369,12 @@ void SpriteSet_Free(AnimationBank *bank, CellAnimation **sprites, void **loaded)
     for (unsigned i = 0; i < bank->count; ++i) {
         if (sprites[i] != &bank->sprites[i].view)
             abort();
-        Task_InvokeLocked(bank->sprites[i].player);
+        Memory_FreeBlock(bank->sprites[i].player);
         sprites[i] = NULL;
     }
-    Task_InvokeLocked(bank);
+    Memory_FreeBlock(bank);
     for (int i = 0; i < 2; ++i) {
-        Task_InvokeLocked(loaded[i]);
+        Memory_FreeBlock(loaded[i]);
         loaded[i] = NULL;
     }
 }
@@ -392,10 +392,10 @@ int CellAnimation_IsPlaying(CellAnimation *sprite) { return sprite->control.acti
 int CellAnimation_GetFrame(CellAnimation *sprite) {
     return pc_sprite_frame(((SceneCell *)sprite)->player);
 }
-int CellAnimation_GetFrameCount(CellAnimation *sprite) {
-    return ((SceneCell *)sprite)->player->seq.first;
+u16 CellAnimation_GetFrameCount(CellAnimation *sprite) {
+    return ((SceneCell *)sprite)->player->seq.frameCount;
 }
-void func_0207fce8(CellAnimation *sprite) {
+void G2d_RestartCellAnimation(CellAnimation *sprite) {
     SceneCell *cell = (SceneCell *)sprite;
     NNS_G2dResetAnimCtrlState(&cell->player->ctrl);
     cell->player->ctrl.active = 1;
@@ -427,7 +427,7 @@ void pc_submit_cell_mode(int engine, CellAnimation *sprite, unsigned offset, con
 
 /* Untransformed scene animations share the same cell reader and reverse
  * submission as script sprites. Reject unsupported affine/OBJ modes. */
-void *SpriteList_AddAnimation(int engine, CellAnimation *sprite, int *position, int affine,
+Sprite *SpriteList_AddAnimation(int engine, CellAnimation *sprite, int *position, u16 affine,
         int doubleSize, void *matrix, int order, int priority, int picture, int palette,
         int mode, int mosaic) {
     (void)affine;

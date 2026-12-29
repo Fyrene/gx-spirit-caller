@@ -47,7 +47,7 @@ static void *allocate(unsigned count, size_t stride) {
     if (count > INT_MAX / stride)
         abort();
     size_t size = count * stride;
-    void *p = Task_PostLocked((int)size, 8, 0);
+    void *p = Memory_AllocForGroup((int)size, 8, 0);
     memset(p, 0, size);
     return p;
 }
@@ -171,54 +171,54 @@ TrackDataA *open_color(void *data, size_t n) {
     }
     return out;
 }
-TileEntry *func_0200bca8(unsigned n) { return allocate(n, sizeof(TileEntry)); }
-AnimEntry *func_0200bce4(unsigned n) { return allocate(n, sizeof(AnimEntry)); }
-TrackEntry *func_0200bd20(unsigned n) { return allocate(n, sizeof(TrackEntry)); }
-TrackEntry *func_0200bd58(unsigned n) { return allocate(n, sizeof(TrackEntry)); }
-int func_0200af24(TileData *c) {
+TileEntry *Object3d_AllocColourStates(unsigned n) { return allocate(n, sizeof(TileEntry)); }
+AnimEntry *Object3d_AllocMatrixStates(unsigned n) { return allocate(n, sizeof(AnimEntry)); }
+TrackEntry *Object3d_AllocTextureStates(unsigned n) { return allocate(n, sizeof(TrackEntry)); }
+TrackEntry *Object3d_AllocVisibilityStates(unsigned n) { return allocate(n, sizeof(TrackEntry)); }
+int Object3d_FreeColourTracks(TileData *c) {
     if (!c)
         return 0;
     for (unsigned i = 0; i < c->count; i++) {
         TileGroup *g = c->groups[i];
         for (int j = 0; j < 13; j++)
-            Task_InvokeLocked(g->cells[j]);
-        Task_InvokeLocked(g->cells);
-        Task_InvokeLocked(g);
+            Memory_FreeBlock(g->cells[j]);
+        Memory_FreeBlock(g->cells);
+        Memory_FreeBlock(g);
     }
-    Task_InvokeLocked(c->groups);
-    Task_InvokeLocked(c);
+    Memory_FreeBlock(c->groups);
+    Memory_FreeBlock(c);
     return 1;
 }
-int func_0200afc8(AnimData *c) {
+int Object3d_FreeMatrixTracks(AnimData *c) {
     if (!c)
         return 0;
     for (unsigned i = 0; i < c->count; i++) {
         AnimGroup *g = c->groups[i];
         for (int j = 0; j < 5; j++)
-            Task_InvokeLocked(g->anims[j]);
-        Task_InvokeLocked(g->anims);
-        Task_InvokeLocked(g);
+            Memory_FreeBlock(g->anims[j]);
+        Memory_FreeBlock(g->anims);
+        Memory_FreeBlock(g);
     }
-    Task_InvokeLocked(c->groups);
-    Task_InvokeLocked(c);
+    Memory_FreeBlock(c->groups);
+    Memory_FreeBlock(c);
     return 1;
 }
-int func_0200b06c(TrackDataA *c) {
+int Object3d_FreeTextureTracks(TrackDataA *c) {
     if (!c)
         return 0;
     for (unsigned i = 0; i < c->count; i++)
-        Task_InvokeLocked(c->tracks[i]);
-    Task_InvokeLocked(c->tracks);
-    Task_InvokeLocked(c);
+        Memory_FreeBlock(c->tracks[i]);
+    Memory_FreeBlock(c->tracks);
+    Memory_FreeBlock(c);
     return 1;
 }
-int func_0200b0c8(TrackDataB *c) {
+int Object3d_FreeVisibilityTracks(TrackDataB *c) {
     if (!c)
         return 0;
     for (unsigned i = 0; i < c->count; i++)
-        Task_InvokeLocked(c->tracks[i]);
-    Task_InvokeLocked(c->tracks);
-    Task_InvokeLocked(c);
+        Memory_FreeBlock(c->tracks[i]);
+    Memory_FreeBlock(c->tracks);
+    Memory_FreeBlock(c);
     return 1;
 }
 

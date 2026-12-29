@@ -2,13 +2,13 @@
 
 extern int Card_IsMonster(int x);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_022496b4(int player, int unused1, int unused2) {
+void Ov002_ListCardsForSettableDeckSpellsAndTraps(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
     Ov002CardWord *p;
-    if (data_ov002_022cf16c.players[player & 1].deckCount > i) {
-        p = data_ov002_022cf16c.players[player & 1].deck;
+    if (gOv002_Duel.players[player & 1].deckCount > i) {
+        p = gOv002_Duel.players[player & 1].deck;
         do {
             if (Card_IsMonster(p->id) == 0) {
                 switch (p->id) {
@@ -26,6 +26,6 @@ void func_ov002_022496b4(int player, int unused1, int unused2) {
             }
             i++;
             p++;
-        } while (i < data_ov002_022cf16c.players[player & 1].deckCount);
+        } while (i < gOv002_Duel.players[player & 1].deckCount);
     }
 }

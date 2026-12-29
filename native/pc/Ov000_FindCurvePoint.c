@@ -2,9 +2,7 @@
  * FX(1). */
 #include "game/ov000_story.h"
 
-typedef struct M44 {
-    int m[16];
-} Matrix44;
+
 /* EUR fixed-point Hermite basis. Rows multiply P0, P1, T0 and T1. */
 static Matrix44 gOv000_HermiteMatrix = {{
      8192,  -8192,  4096,  4096,

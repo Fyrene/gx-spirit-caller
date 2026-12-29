@@ -2,15 +2,15 @@
 
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_0224aac0(int player, int unused1, int unused2) {
+void Ov002_ListCardsForGraveStatusTwo(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
-    if (data_ov002_022cf16c.players[player & 1].graveCount > i) {
+    if (gOv002_Duel.players[player & 1].graveCount > i) {
         do {
-            if (data_ov002_022cf16c.players[player & 1].grave[i].unk15 == 2)
+            if (gOv002_Duel.players[player & 1].grave[i].unk15 == 2)
                 Ov002_AddToCardList(player, 14, i);
             i++;
-        } while (i < data_ov002_022cf16c.players[player & 1].graveCount);
+        } while (i < gOv002_Duel.players[player & 1].graveCount);
     }
 }

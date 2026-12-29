@@ -31,7 +31,7 @@ int Card_FindByPassword(int key) {
             break;
         }
     }
-    Task_InvokeLocked(table);
+    Memory_FreeBlock(table);
     return result;
 }
 
@@ -41,6 +41,6 @@ int Card_GetPasswordPrice(int card) {
     if (index >= gCardTableLength)
         abort();
     int price = prices[index];
-    Task_InvokeLocked(prices);
+    Memory_FreeBlock(prices);
     return price;
 }

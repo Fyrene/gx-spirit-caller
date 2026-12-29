@@ -5,56 +5,56 @@
 #include "game/ov002_duel.h"
 #include "game/ov002_selection.h"
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
 extern int Ov002_AskYesNo(int x);
-extern void func_ov002_022592ec(int arg0);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_02271608(int arg0, int arg1, int arg2);
-extern int func_ov002_02271ab4(void);
-extern int func_ov002_0229ade0(int a, int b, int c, int d);
+extern int Ov002_FilterLowLevelOpposingTribute(int arg0, int arg1, int arg2);
+extern int Ov002_ChooseSummonTributes(void);
+extern int Ov002_StartScreenCommand(int a, int b, int c, int d);
 
-int func_ov002_02274880(void) {
-    if (data_ov002_022cd300.flag1) {
-        switch (data_ov002_022cd300.phase) {
+int Ov002_ChooseLowLevelOpposingTribute(void) {
+    if (gOv002_Selection.flag1) {
+        switch (gOv002_Selection.phase) {
         case 0:
-            data_ov002_022cd300.phase++;
+            gOv002_Selection.phase++;
             /* fall through */
         case 1:
-            if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-                data_ov002_022cf16c.dialogResult = 1;
+            if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+                gOv002_Duel.dialogResult = 1;
             else
                 Ov002_AskYesNo(1);
-            data_ov002_022cd300.count = 0;
-            data_ov002_022cd300.phase++;
+            gOv002_Selection.count = 0;
+            gOv002_Selection.phase++;
             return 0;
         case 2:
-            if (data_ov002_022cf16c.dialogResult == 0)
+            if (gOv002_Duel.dialogResult == 0)
                 return -1;
-            if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-                Ov002_AiPickTarget(data_ov002_022cd300.player, data_ov002_022cd300.card,
-                                   func_ov002_02271608);
+            if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+                Ov002_AiPickTarget(gOv002_Selection.player, gOv002_Selection.card,
+                                   Ov002_FilterLowLevelOpposingTribute);
             else
-                func_ov002_022592ec(pc_request_reference(func_ov002_02271608));
-            data_ov002_022cd300.phase++;
+                Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterLowLevelOpposingTribute));
+            gOv002_Selection.phase++;
             return 0;
         case 3:
             if (Ov002_IsTargetPicked()) {
-                int player = data_ov002_022cf16c.selectedPlayer;
-                int sum = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-                func_ov002_0229ade0(0x28, player, sum,
-                                    data_ov002_022cf16c.players[player & 1].slots[sum].card.index * 2 +
-                                        data_ov002_022cf16c.players[player & 1].slots[sum].card.player);
-                data_ov002_022cd300.list[data_ov002_022cd300.count++] = (u8)player | ((u8)sum << 8);
-                data_ov002_022cd300.phase++;
-                data_ov002_022cd300.savedCard = data_ov002_022cd300.card;
+                int player = gOv002_Duel.selectedPlayer;
+                int sum = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+                Ov002_StartScreenCommand(0x28, player, sum,
+                                    gOv002_Duel.players[player & 1].slots[sum].card.index * 2 +
+                                        gOv002_Duel.players[player & 1].slots[sum].card.player);
+                gOv002_Selection.list[gOv002_Selection.count++] = (u8)player | ((u8)sum << 8);
+                gOv002_Selection.phase++;
+                gOv002_Selection.savedCard = gOv002_Selection.card;
                 return 1;
             }
-            func_ov002_0229ade0(0x29, 0, 0, 0);
-            data_ov002_022cd300.phase = 1;
+            Ov002_StartScreenCommand(0x29, 0, 0, 0);
+            gOv002_Selection.phase = 1;
             return 0;
         }
         return 0;
     }
-    return func_ov002_02271ab4();
+    return Ov002_ChooseSummonTributes();
 }

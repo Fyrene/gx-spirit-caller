@@ -1,5 +1,5 @@
 typedef unsigned int u32;
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 
 struct Ov002287Self {
     unsigned short f_0;
@@ -11,10 +11,10 @@ struct Ov002287Self {
 extern int Ov002_CountFreeMonsterZones(unsigned bit);
 extern int Ov002_CanSpecialSummon(int a);
 extern int Ov002_FindInGrave(unsigned bit, unsigned field9);
-extern int func_ov002_021c33e4(int bit, int bit2, int idx);
-extern void func_ov002_0227adb8(int side, void *p, int c, int d);
+extern int Ov002_CanSpecialSummonFromGrave(int bit, int bit2, int idx);
+extern void Ov002_StartSpecialSummonAskPosition(int side, void *p, int c, int d);
 
-int func_ov002_022287c4(struct Ov002287Self *self) {
+int Ov002_ResolveReviveSelf(struct Ov002287Self *self) {
     int idx;
     char *ptr;
 
@@ -26,9 +26,9 @@ int func_ov002_022287c4(struct Ov002287Self *self) {
     }
     idx = Ov002_FindInGrave(self->f2_b0, ((unsigned)(self->f_4 << 17)) >> 23);
     if (idx >= 0) {
-        if (func_ov002_021c33e4(self->f2_b0, self->f2_b0, idx)) {
-            ptr = data_ov002_022cf16c + (self->f2_b0 & 1) * 0x868 + 0x418 + idx * 4;
-            func_ov002_0227adb8(self->f2_b0, ptr, 1, self->f_0 << 16);
+        if (Ov002_CanSpecialSummonFromGrave(self->f2_b0, self->f2_b0, idx)) {
+            ptr = gOv002_Duel + (self->f2_b0 & 1) * 0x868 + 0x418 + idx * 4;
+            Ov002_StartSpecialSummonAskPosition(self->f2_b0, ptr, 1, self->f_0 << 16);
         }
     }
     return 0;
@@ -36,4 +36,4 @@ int func_ov002_022287c4(struct Ov002287Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022287c4)
+GX_TRIGGER(Ov002_ResolveReviveSelf)

@@ -1,15 +1,15 @@
-/* func_ov002_02203df4: family 3 sibling. */
-extern int func_ov002_021ff400(void *self, int arg);
-extern int func_ov002_021ff354(void *self, int arg);
+/* Ov002_CanActivateSummonFromListWithDiscard: family 3 sibling. */
+extern int Ov002_CanActivateSpecialSummonFromList(void *self, int arg);
+extern int Ov002_CanActivateWithDiscardCost(void *self, int arg);
 
-int func_ov002_02203df4(void *self, int arg) {
-    if (func_ov002_021ff400(self, arg) == 0) return 0;
-    return func_ov002_021ff354(self, arg) != 0;
+int Ov002_CanActivateSummonFromListWithDiscard(void *self, int arg) {
+    if (Ov002_CanActivateSpecialSummonFromList(self, arg) == 0) return 0;
+    return Ov002_CanActivateWithDiscardCost(self, arg) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_02203df4(void *card, void *context)
+int check_Ov002_CanActivateSummonFromListWithDiscard(void *card, void *context)
 {
-    return func_ov002_02203df4(card, context != 0);
+    return Ov002_CanActivateSummonFromListWithDiscard(card, context != 0);
 }

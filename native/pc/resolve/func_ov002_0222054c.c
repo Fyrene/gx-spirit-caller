@@ -1,4 +1,4 @@
-/* func_ov002_0222054c: bail if a0's bit2 (offset+4) is set, or if
+/* Ov002_ResolveReturnRemainingPairToHand: bail if a0's bit2 (offset+4) is set, or if
  * a0->count (byte at offset+7) != 2. Otherwise build a bitmask over
  * i=0..count-1: for each i, split Ov002_GetTargetSlot(a0,i)'s result
  * into low/high bytes (low from the raw value, high from the
@@ -22,7 +22,7 @@ extern unsigned short Ov002_GetTargetSlot(void *node, int idx);
 extern int Ov002_IsTargetStillThere(void *self, int a, int *b);
 extern int Ov002_ReturnSlotsToHand(void *self, int mask);
 
-int func_ov002_0222054c(struct SA0 *a0) {
+int Ov002_ResolveReturnRemainingPairToHand(struct SA0 *a0) {
     int mask;
     int i;
 
@@ -52,4 +52,4 @@ return_zero:
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222054c)
+GX_TRIGGER(Ov002_ResolveReturnRemainingPairToHand)

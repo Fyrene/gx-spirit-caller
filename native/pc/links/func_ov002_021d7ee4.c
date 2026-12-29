@@ -8,7 +8,7 @@ extern void Ov002_QueueCommand(u16 a0, u16 a1, u16 a2, u16 a3);
 extern void Ov002_QueueShowHandCard(int arg0, int arg1);
 struct PlayerData { u32 value; char rest[0x864]; };
 
-int func_ov002_021d7ee4(struct State *self, u32 player, struct SlotId *slot) {
+int Ov002_QueueMoveCopyRemovedToHandOrExtra(struct State *self, u32 player, struct SlotId *slot) {
     u32 value;
     u16 flag;
     u32 different;
@@ -19,7 +19,7 @@ int func_ov002_021d7ee4(struct State *self, u32 player, struct SlotId *slot) {
     if (Ov002_FindInRemoved(player, slot->flag13 + (slot->val8 << 1)) >= 0) {
         different = self->player == player ? 0 : 1;
         flag = player & 1;
-        value = data_ov002_022cf16c.players[flag].handCount;
+        value = gOv002_Duel.players[flag].handCount;
         kind = Card_IsFusion(slot->id) ? 0xc : 0xb;
         composite = slot->flag13 + (slot->val8 << 1);
         p1 = (u16)(((composite << 22) >> 16) | (flag | 0x1e));

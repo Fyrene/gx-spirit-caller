@@ -8,34 +8,34 @@ typedef struct {
     unsigned short pad15 : 1;
 } S021ff3bc;
 typedef struct { char pad[0x5b4]; int state; } State;
-extern int func_ov002_021ff3bc(S021ff3bc *, int);
-extern int func_ov002_021f4a84(S021ff3bc *, void *);
+extern int Ov002_CanActivateSpecialSummonWithFreeZone(S021ff3bc *, int);
+extern int Ov002_StartOptionalActivation(S021ff3bc *, void *);
 extern int Ov002_CountListableCards(int side, int arg1, int arg2);
-extern void func_ov002_021ae400(int a, int b);
-extern void func_ov002_0226b094(int arg0, int arg1);
-extern State data_ov002_022ce288;
+extern void Ov002_ShowPrompt(int a, int b);
+extern void Ov002_RequestCardPrompt(int arg0, int arg1);
+extern State gOv002_Chain;
 
-int func_ov002_021f980c(S021ff3bc *p, void *arg) {
+int Ov002_StartOptionalSummonFromHand(S021ff3bc *p, void *arg) {
     int side = p->bit0 ^ p->bit14;
     unsigned int i;
-    if (func_ov002_021ff3bc(p, arg != 0) == 0) return -1;
+    if (Ov002_CanActivateSpecialSummonWithFreeZone(p, arg != 0) == 0) return -1;
     i = 0;
-    if (i < data_ov002_022cf16c.players[side & 1].handCount) do {
+    if (i < gOv002_Duel.players[side & 1].handCount) do {
         if (Ov002_CountListableCards(side, p->w0, i) != 0)
-            return func_ov002_021f4a84(p, arg);
+            return Ov002_StartOptionalActivation(p, arg);
         i++;
-    } while (i < data_ov002_022cf16c.players[side & 1].handCount);
-    switch (data_ov002_022ce288.state) {
+    } while (i < gOv002_Duel.players[side & 1].handCount);
+    switch (gOv002_Chain.state) {
     case 0:
-        func_ov002_021ae400(side, 0x122);
-        data_ov002_022ce288.state++;
+        Ov002_ShowPrompt(side, 0x122);
+        gOv002_Chain.state++;
         return 0;
     case 1:
-        func_ov002_0226b094(1 - side, 0x10d6);
+        Ov002_RequestCardPrompt(1 - side, 0x10d6);
         return -1;
     }
     return -1;
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f980c, 0)
+GX_RECORDS(Ov002_StartOptionalSummonFromHand, 0)

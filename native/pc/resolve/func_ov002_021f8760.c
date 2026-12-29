@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f8760.c"
+#include "../../../src/overlay002/Ov002_StartOptionalExtraAttack.c"
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f8760, 0)
+GX_RECORDS(Ov002_StartOptionalExtraAttack, 0)

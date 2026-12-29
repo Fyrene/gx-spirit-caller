@@ -15,7 +15,7 @@ typedef struct {
 
 extern int Ov002_GetTargetSlot(Ov002Self_0228b204 *self, int idx);
 extern int Card_IsUnion(int id);
-extern int func_ov002_021ff3bc(Ov002Self_0228b204 *self, Ov002Self_0228b204 *arg1);
+extern int Ov002_CanActivateSpecialSummonWithFreeZone(Ov002Self_0228b204 *self, Ov002Self_0228b204 *arg1);
 extern int Ov002_EffectFitsSlot(Ov002Self_0228b204 *self, int player, int idx);
 extern int Ov002_FindFreeSpellZone(int player);
 
@@ -48,7 +48,7 @@ int Ov002_AiRepliesWithFormationUnion(Ov002Self_0228b204 *self, Ov002Self_0228b2
             return 0;
         }
 
-        r = func_ov002_021b39c4(self->b0, idx, 0);
+        r = Ov002_FindAttachedUnion(self->b0, idx, 0);
         if (r != 0xffff) {
             if ((r & 0xff) == self->b0) {
                 idx = (unsigned char)(((unsigned short)r) >> 8);
@@ -56,7 +56,7 @@ int Ov002_AiRepliesWithFormationUnion(Ov002Self_0228b204 *self, Ov002Self_0228b2
         }
     }
 
-    id = data_ov002_022cf16c.players[self->b0 & 1].slots[idx].card.id;
+    id = gOv002_Duel.players[self->b0 & 1].slots[idx].card.id;
 
     if (!Card_IsUnion(id)) {
         goto end0;
@@ -64,7 +64,7 @@ int Ov002_AiRepliesWithFormationUnion(Ov002Self_0228b204 *self, Ov002Self_0228b2
 
     if (idx >= 5) {
         self->f_c = 2;
-        if (!func_ov002_021ff3bc(self, arg1)) {
+        if (!Ov002_CanActivateSpecialSummonWithFreeZone(self, arg1)) {
             goto end0;
         }
         if (!Ov002_EffectFitsSlot(self, self->b0, idx)) {

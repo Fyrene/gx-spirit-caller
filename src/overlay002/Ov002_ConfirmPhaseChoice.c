@@ -4,7 +4,11 @@
 
 struct SoundEntry;
 
+#ifdef GX_DIRECT
+int Ov002_ConfirmPhaseChoice(void *menu, int phase) {
+#else
 struct SoundEntry *Ov002_ConfirmPhaseChoice(void *menu, int phase) {
+#endif
     Ov002_SelectPhase(phase);
     if (gOv002_DuelScene.cardText != 0) {
         Ov002_SetCardTextView(0);

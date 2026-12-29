@@ -127,17 +127,17 @@ void GX_LoadOBJExtPltt(const void *src,unsigned offset,unsigned n) {
     if (!loading_obj) abort();
     MIi_CpuCopyFast(src,range(extended_obj[0],sizeof extended_obj[0],offset,n),n);
 }
-void func_0208f38c(void) {
+void Vram_EndSpritePaletteLoad(void) {
     if (!loading_obj) abort();
     GX_SetBankForOBJExtPltt(loading_obj);
     loading_obj=0;
 }
 
 // Resolve the two MMIO destinations before invoking Nitro's original routine.
-#define func_0208e2f4 nitro_brightness
-#include "../libs/nitro/func_0208e2f4.legacy.c"
-#undef func_0208e2f4
-void func_0208e2f4(volatile u16 *reg,int planes,int level) {
+#define G2x_SetPlaneBrightness nitro_brightness
+#include "../libs/nitro/G2x_SetPlaneBrightness.legacy.c"
+#undef G2x_SetPlaneBrightness
+void G2x_SetPlaneBrightness(volatile u16 *reg,int planes,int level) {
     unsigned char *p=resolve((const void *)reg,6);
     if (p!=host_io+0x50 && p!=host_io+0x1050) abort();
     nitro_brightness((u16 *)p,planes,level);
@@ -149,7 +149,7 @@ void *G2_GetBG1CharPtr(void) { return background(0,1,1); }
 void *G2_GetBG3CharPtr(void) { return background(0,3,1); }
 
 // Sub BG0 character transfer (0201de34 and the overlay 2 icon strips).
-void func_0208f920(void *source,int offset,unsigned bytes) {
+void Vram_LoadSubBg0Tiles(void *source,int offset,unsigned bytes) {
     unsigned char *base=Vram_GetBankBaseCD();
     size_t available=0x20000-(size_t)(base-(host_vram+0x80000));
     MIi_CpuCopyFast(source,range(base,available,(size_t)offset,bytes),bytes);
@@ -163,7 +163,7 @@ void GX_LoadBGPltt(const void *src,unsigned offset,unsigned n) {
  * transition as the OBJ upload above. Writes are synchronous. */
 _Alignas(16) unsigned char host_sub_bg_ext[0x8000];
 static int loading_sub_bg;
-void func_0208f368(void) {
+void Vram_BeginSubBgPaletteLoad(void) {
     if (loading_sub_bg || (*control(7)&0x87)!=0x82) abort();
     loading_sub_bg=128;
     host_io[0x1003]&=~64u;
@@ -173,14 +173,14 @@ void GXS_LoadBGExtPltt(const void *src,unsigned offset,unsigned bytes) {
     if (!loading_sub_bg) abort();
     MIi_CpuCopyFast(src,range(host_sub_bg_ext,sizeof host_sub_bg_ext,offset,bytes),bytes);
 }
-void func_0208f2a8(void) {
+void Vram_EndSubBgPaletteLoad(void) {
     if (!loading_sub_bg) abort();
     GX_SetBankForSubBGExtPltt(loading_sub_bg);
     loading_sub_bg=0;
 }
 
 /* GX_DisableBankForLCDC returns the previous LCDC mask. */
-int func_0208cc90(void) {
+int GX_DisableBankForLCDC(void) {
     unsigned result=0;
     for(unsigned i=0;i<9;i++) if (*control(i)==0x80) {
         result|=1u<<i;
@@ -201,8 +201,8 @@ static int release_main_banks(unsigned allowed,unsigned mode) {
     GX_SetBankForLCDC(mask);
     return mask;
 }
-int func_0208cf58(void) { return release_main_banks(127,1); }
-int func_0208cf44(void) { return release_main_banks(115,2); }
+int Vram_ResetBgBanks(void) { return release_main_banks(127,1); }
+int Vram_ResetObjBanks(void) { return release_main_banks(115,2); }
 #endif
 
 #ifdef GX_DIRECT
@@ -227,7 +227,7 @@ void pc_reset_camera_banks(void) {
     Screen_Reset();
     GX_SetBankForLCDC(0x1ff);
     MIi_CpuClearFast(0,host_vram,sizeof host_vram);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
     GX_SetBankForBG(0x60);
     GX_SetBankForTex(3);
     GX_SetBankForTexPltt(0x10);
@@ -245,7 +245,7 @@ void pc_reset_camera_banks(void) {
  * bank C, whose logical view already occupies host_vram[0x80000..]. */
 _Alignas(16) unsigned char host_main_bg_ext[2][0x8000];
 static unsigned loading_bg;
-unsigned func_0208cc08(void) {
+unsigned Vram_GetBgExtPaletteBanks(void) {
     unsigned mask=0;
     for(unsigned i=4;i<=6;i++)
         if ((*control(i)&0x87)==0x84) mask|=1u<<i;
@@ -253,7 +253,7 @@ unsigned func_0208cc08(void) {
 }
 void GX_BeginLoadBGExtPltt(void) {
     if (loading_bg) abort();
-    loading_bg=func_0208cc08();
+    loading_bg=Vram_GetBgExtPaletteBanks();
     if (!loading_bg) abort();
     host_io[3]&=~64u;
     GX_SetBankForLCDC(loading_bg);
@@ -274,7 +274,7 @@ void GX_EndLoadBGExtPltt(void) {
 
 #ifdef GX_DIRECT
 unsigned char *pc_main_bg_slot(unsigned slot) {
-    unsigned mask=func_0208cc08();
+    unsigned mask=Vram_GetBgExtPaletteBanks();
     if(slot>=4 || (mask!=16 && !(mask&(slot<2?32u:64u)))) abort();
     return host_main_bg_ext[mask!=16]+slot*8192;
 }
@@ -288,7 +288,7 @@ void GXS_LoadOBJPltt(const void *src,unsigned offset,unsigned bytes) {
     MIi_CpuCopyFast(src,range(host_palette+0x600,512,offset,bytes),bytes);
 }
 static int loading_sub_obj;
-void func_0208f284(void) {
+void Vram_BeginSubSpritePaletteLoad(void) {
     if (loading_sub_obj || (*control(8)&0x87)!=0x83) abort();
     loading_sub_obj=256;
     host_io[0x1003]&=~128u;
@@ -298,7 +298,7 @@ void GXS_LoadOBJExtPltt(const void *src,unsigned offset,unsigned bytes) {
     if (!loading_sub_obj) abort();
     MIi_CpuCopyFast(src,range(extended_obj[1],sizeof extended_obj[1],offset,bytes),bytes);
 }
-void func_0208f1c4(void) {
+void Vram_EndSubSpritePaletteLoad(void) {
     if (!loading_sub_obj) abort();
     GX_SetBankForSubOBJExtPltt(loading_sub_obj);
     loading_sub_obj=0;

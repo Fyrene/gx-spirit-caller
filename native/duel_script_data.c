@@ -3,8 +3,8 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include "../src/main/data/data_020e0e70.c"
-#include "../src/main/data/data_020e5c60.c"
+#include "../src/main/data/gDuelEffectsMainScript.c"
+#include "../src/main/data/gDuelEffectSubScript.c"
 
 struct Edge { unsigned offset, word; const void *target; };
 #include "build/duel-command-index.inc"
@@ -33,9 +33,9 @@ int duel_script_data_load(const char *path) {
     unsigned char tmp[sizeof duel_commands];
     int ok=fread(tmp,sizeof tmp,1,f)==1 && fgetc(f)==EOF && !ferror(f);
     fclose(f);
-    if (!ok || data_020e0e70.begin!=SCRIPT_BEGIN ||
-        data_020e0e70.end!=SCRIPT_END || data_020e5c60.begin!=SCRIPT_BEGIN ||
-        data_020e5c60.end!=SCRIPT_END) return 0;
+    if (!ok || gDuelEffectsMainScript.begin!=SCRIPT_BEGIN ||
+        gDuelEffectsMainScript.end!=SCRIPT_END || gDuelEffectSubScript.begin!=SCRIPT_BEGIN ||
+        gDuelEffectSubScript.end!=SCRIPT_END) return 0;
     uint32_t crc=UINT32_MAX;
     for (size_t i=0;i<sizeof tmp;i++) {
         crc^=tmp[i];
@@ -57,15 +57,15 @@ const ScriptPart *duel_script_parts(unsigned index,unsigned *count) {
         *count=effect_parts[index-2].n;
         return effect_parts[index-2].parts;
     }
-    *count=index?sizeof data_020e5c60.parts/sizeof(ScriptPart):
-                 sizeof data_020e0e70.parts/sizeof(ScriptPart);
-    return index?data_020e5c60.parts:data_020e0e70.parts;
+    *count=index?sizeof gDuelEffectSubScript.parts/sizeof(ScriptPart):
+                 sizeof gDuelEffectsMainScript.parts/sizeof(ScriptPart);
+    return index?gDuelEffectSubScript.parts:gDuelEffectsMainScript.parts;
 }
 
 unsigned *duel_script_header(unsigned index) {
-    if (index==0) return &data_020e0e70.begin;
-    if (index==1) return &data_020e5c60.begin;
-    if (index<80) return data_ov002_022cd090[index-2].header;
+    if (index==0) return &gDuelEffectsMainScript.begin;
+    if (index==1) return &gDuelEffectSubScript.begin;
+    if (index<80) return gOv002_SpriteEffectDefinitions[index-2].header;
     return NULL;
 }
 

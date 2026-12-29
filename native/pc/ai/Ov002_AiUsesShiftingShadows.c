@@ -4,8 +4,8 @@
 
 int Ov002_AiUsesShiftingShadows(PcAiCard *self, int arg)
 {
-    if (self->mode == 0) return func_ov002_02291160(self, arg);
-    const Ov002Slot *cards = data_ov002_022cf16c.players[self->side].slots;
+    if (self->mode == 0) return Ov002_AiAcceptsFieldDuplicate(self, arg);
+    const Ov002Slot *cards = gOv002_Duel.players[self->side].slots;
     for (int i = 0; i < 5; ++i) {
         if (cards[i].card.id && !cards[i].active && ((cards[i].flags >> 8) & 1))
             return 1;

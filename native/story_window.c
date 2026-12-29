@@ -10,7 +10,7 @@ ListedBlock *gOv000_BlockList;
 _Static_assert(sizeof(PathOwner)<=0xc8 && _Alignof(PathOwner)<=_Alignof(void *),"room owner");
 extern Story host_view_story;
 #define gOv000_Story host_view_story
-#define data_ov000_021c75c4 host_view_story.window
+#define gOv000_Story_Window host_view_story.window
 #include "build/window_paths.inc"
 #include "../src/overlay000/gOv000_CursorFiles.c"
 #include "../src/overlay000/gOv000_TextIconFiles.c"
@@ -24,11 +24,11 @@ extern Story host_view_story;
 #include "../src/overlay000/Ov000_SetMenuTiles.c"
 #include "../src/overlay000/Ov000_HideTimeBar.c"
 #include "../src/overlay000/Ov000_RunWindowFree.c"
-#include "../src/overlay000/func_ov000_021af3d0.c"
+#include "../src/overlay000/Ov000_SetWindowFlag13.c"
 #include "../src/overlay000/Ov000_FreeWindow.c"
 
 /* Both aliases in the original update must access the native Story. */
-#define data_ov000_021c7594 host_view_story.background
+#define gOv000_Story_Background host_view_story.background
 #define Ov000_DrawChosenLabel func_ov000_021ae2cc
 extern void func_ov000_021ae2cc(int);
 u16 gOv000_ShiftedColours[256];

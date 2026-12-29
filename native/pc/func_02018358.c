@@ -1,5 +1,5 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 /* These forwarders preserve the return value consumed by this caller. */
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_IsWeekday(void);
@@ -11,8 +11,8 @@ extern void SysWork_MarkStoryDay(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
 extern unsigned Ov000_GetMenuChoice(void);
 struct Bits { unsigned int b0:1; unsigned int b1:1; };
-void func_02018358(int *o) {
-    char *w = GetSystemWork();
+void Story_HandleChapter44(int *o) {
+    char *w = (char *)GetSystemWork();
     int x;
     if (((struct Bits *)(w + 0x8d8))->b0 == 0) return;
     switch (*(int *)(w + 0x920)) {

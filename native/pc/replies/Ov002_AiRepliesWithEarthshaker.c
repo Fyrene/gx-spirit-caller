@@ -13,8 +13,8 @@ int Ov002_AiRepliesWithEarthshaker(struct Card *p)
     unsigned previous = 0;
     int id;
     for (i = 0; i <= 4; i++) {
-        id = data_ov002_022cf16c.players[(1 - p->player) & 1].slots[i].card.id;
-        if (id && data_ov002_022cf16c.players[(1 - p->player) & 1].slots[i].active && previous != Card_GetAttribute(id) && (int)Card_GetAttribute(id) <= 6) {
+        id = gOv002_Duel.players[(1 - p->player) & 1].slots[i].card.id;
+        if (id && gOv002_Duel.players[(1 - p->player) & 1].slots[i].active && previous != Card_GetAttribute(id) && (int)Card_GetAttribute(id) <= 6) {
             if (previous != 0) return 1;
             previous = Card_GetAttribute(id);
         }

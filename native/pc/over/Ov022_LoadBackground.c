@@ -5,8 +5,8 @@ extern u16 *GraphicsFile_GetPalette(void *file);         /* its colours */
 
 /* Loads a background to a layer, and copies its colours if the caller wants them. */
 void Ov022_LoadBackground(int file, int layer, int useSlot2, u16 *colours) {
-    BackgroundLoad load;
-    void *data = File_Load(data_ov022_021ab9a0[file], 4, 0);
+    GraphicsLoadRequest load;
+    void *data = File_Load(gOv022_GameOverFilePaths[file], 4, 0);
 
     GraphicsLoad_Init(&load);
     load.layer = (u16)layer;
@@ -36,5 +36,5 @@ void Ov022_LoadBackground(int file, int layer, int useSlot2, u16 *colours) {
         int size = GraphicsFile_GetPaletteSize(data);
         MIi_CpuCopy16(GraphicsFile_GetPalette(data), colours, size);
     }
-    Task_Invoke(data);
+    Memory_Free(data);
 }

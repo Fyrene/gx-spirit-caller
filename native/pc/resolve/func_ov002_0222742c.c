@@ -11,27 +11,27 @@ struct State {
     int state;
 };
 
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern void func_ov002_021e2b3c(void);
+extern void Ov002_BeginEventGroup(void);
 extern int Ov002_GetFittingSlots(void *self);
 extern int Ov002_DestroySlots(void *a, int b);
 extern void Ov002_SendHandCardToGrave(int a, void *b, int c);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_EndEventGroup(void);
 
-int func_ov002_0222742c(struct S *self) {
-    switch (data_ov002_022ce288.state) {
+int Ov002_ResolveDestroyAndSendHandToGrave(struct S *self) {
+    switch (gOv002_Chain.state) {
     case 0x80:
-        func_ov002_021e2b3c();
+        Ov002_BeginEventGroup();
         Ov002_DestroySlots(self, Ov002_GetFittingSlots(self));
         return 0x7f;
     case 0x7f: {
         int player = 1 - self->bit0;
-        if (data_ov002_022cf16c.players[player & 1].handCount != 0) {
-            Ov002_SendHandCardToGrave(player, data_ov002_022cf16c.players[player & 1].hand, 0);
+        if (gOv002_Duel.players[player & 1].handCount != 0) {
+            Ov002_SendHandCardToGrave(player, gOv002_Duel.players[player & 1].hand, 0);
             return 0x7f;
         }
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
         return 0;
     }
     }
@@ -40,4 +40,4 @@ int func_ov002_0222742c(struct S *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222742c)
+GX_TRIGGER(Ov002_ResolveDestroyAndSendHandToGrave)

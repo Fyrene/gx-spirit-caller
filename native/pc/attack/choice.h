@@ -8,11 +8,11 @@ typedef struct {
     int lose_source, lose_target, own_damage, opponent_damage;
 } AttackChoice;
 _Static_assert(sizeof(AttackChoice) == 32, "EUR battle evaluation");
-extern AttackChoice data_ov002_022cd71c;
+extern AttackChoice gOv002_AiState_AttackPrediction;
 int Ov002_AiChooseAttackTarget(int, int, int, int);
-int func_ov002_022848e0(int, int, int, AttackChoice *, int);
-void func_ov002_02283c70(int, int, int, int, AttackChoice *);
-int func_ov002_02283bc8(int, int, int);
-int func_ov002_02283908(int, int, int);
-int func_ov002_02284324(int, int, int, int);
-int func_ov002_02284b3c(int, int);
+int Ov002_AiEvaluateAttackTargets(int, int, int, AttackChoice *, int);
+void Ov002_AiPredictAttack(int, int, int, int, AttackChoice *);
+int Ov002_AiGetHighestCachedAttackExcept(int, int, int);
+int Ov002_AiPredictRemovalByEffect(int, int, int);
+int Ov002_AiShouldAttemptAttack(int, int, int, int);
+int Ov002_AiSelectAttack(int, int);

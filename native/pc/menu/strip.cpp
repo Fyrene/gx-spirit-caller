@@ -4,12 +4,12 @@ extern "C" u32 Card_GetType(int card);
 extern "C" u32 Card_GetAttribute(int card);
 extern "C" u32 Card_GetIcon(int card);
 extern "C" int Card_IsMonster(int card);
-extern "C" int func_ov002_021afaf0(void);
-extern "C" int func_ov002_021afbc4(void);
-extern "C" int func_ov002_0229d0b0(CardTiles *table, int card);
-extern "C" int func_ov002_022a16b0(PcMenu *menu);
+extern "C" int Ov002_GetListSelectionLimit(void);
+extern "C" int Ov002_GetCardListCount(void);
+extern "C" int Ov002_AcquireSmallCardTiles(CardTiles *table, int card);
+extern "C" int Ov002_GetDialogTop(PcMenu *menu);
 extern "C" int gSharedState[];
-extern "C" CardTiles data_ov002_022d1014;
+extern "C" CardTiles gOv002_SmallCardCache;
 extern "C" u8 host_palette[2048];
 
 static void write_colour(unsigned offset, u16 value) {
@@ -17,17 +17,17 @@ static void write_colour(unsigned offset, u16 value) {
 }
 
 /* Draw the sort buttons, the visible cards with their marks, and the slider. */
-extern "C" void func_ov002_022ad7e4(PcMenu *p) {
+extern "C" void Ov002_DrawCardListStrip(PcMenu *p) {
     int c[6], icons[7];
     Sprite s{};
     int i, row;
     int selected, count, a;
     if (p->fade < 8) return;
-    if (p->redraw) func_ov002_022ac03c(p);
+    if (p->redraw) Ov002_LoadCardListSprites(p);
     s.attr = 0x40002400;
     s.tile = 0x1000;
     for (i = 0, row = 0; i < 7; i++) {
-        setPosition(&s, row + 60, func_ov002_022a16b0(p) + 24);
+        setPosition(&s, row + 60, Ov002_GetDialogTop(p) + 24);
         setTile(&s, 0xc380 + i * 256);
         drawSprite(&s);
         row += 24;
@@ -38,32 +38,32 @@ extern "C" void func_ov002_022ad7e4(PcMenu *p) {
     if (p->cursor >= 2) {
         selected = p->cursor - 2;
         if (gSharedState[14] & 4) {
-            setPosition(&s, selected * 24 + 32, func_ov002_022a16b0(p) + 24);
+            setPosition(&s, selected * 24 + 32, Ov002_GetDialogTop(p) + 24);
             drawSprite(&s);
         }
     }
     if (selected != p->sort) {
-        setPosition(&s, p->sort * 24 + 32, func_ov002_022a16b0(p) + 24);
+        setPosition(&s, p->sort * 24 + 32, Ov002_GetDialogTop(p) + 24);
         drawSprite(&s);
     }
     s.attr = 0x80002400;
     s.tile = 0;
-    count = func_ov002_021afbc4() > 6 ? 6 : func_ov002_021afbc4();
+    count = Ov002_GetCardListCount() > 6 ? 6 : Ov002_GetCardListCount();
     for (a = 0; a < count; a++) {
         PcMenuPoint pos;
-        func_ov002_022a2a40(&pos, p, a);
+        Ov002_GetDialogChoicePosition(&pos, p, a);
         int index, y, id, flags, special, kind;
         index = p->scroll + a;
-        y = pos.y + func_ov002_022a16b0(p);
-        id = func_ov002_022abf88(p, index);
-        flags = func_ov002_022abfc0(p, index);
+        y = pos.y + Ov002_GetDialogTop(p);
+        id = Ov002_GetDisplayedListCardId(p, index);
+        flags = Ov002_GetDisplayedListCardFlags(p, index);
         special = (flags & 0x8000) != 0;
-        kind = func_ov002_022abff4(p, index);
+        kind = Ov002_GetDisplayedListCardArea(p, index);
         /* how many copies, digit by digit from the right */
-        if ((func_ov002_021afaf0() > 1 || p->mode == -72) && func_ov002_022ac028(p, index)) {
+        if ((Ov002_GetListSelectionLimit() > 1 || p->mode == -72) && Ov002_GetDisplayedListSelectionOrder(p, index)) {
             Sprite n{};
             int x = pos.x + 2;
-            int value = func_ov002_022ac028(p, index) % 100;
+            int value = Ov002_GetDisplayedListSelectionOrder(p, index) % 100;
             int ny = y + 5;
             setSprite(&n, pos.x + 2, ny, 0x400, 0x5000, 0x3600 + ((value % 10) << 7));
             drawSprite(&n);
@@ -102,7 +102,7 @@ extern "C" void func_ov002_022ad7e4(PcMenu *p) {
             write_colour(0x77c, c[3] | (c[4] << 5) | (c[5] << 10));
         }
         setPosition(&s, pos.x - 16, y - 16);
-        s.tile = (s.tile & ~0x3ff) | ((u32)func_ov002_0229d0b0(&data_ov002_022d1014, id) >> 7);
+        s.tile = (s.tile & ~0x3ff) | ((u32)Ov002_AcquireSmallCardTiles(&gOv002_SmallCardCache, id) >> 7);
         drawSprite(&s);
         /* the property the list is sorted by */
         {

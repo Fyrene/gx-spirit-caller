@@ -4,8 +4,8 @@
 
 typedef struct { unsigned short id; unsigned short side:1; unsigned short field:5; unsigned short rest:10; unsigned short pad:1; unsigned short pad2:5; unsigned short tag:9; unsigned short rest2:1; unsigned short extra[3]; unsigned short count; } Card;
 
-extern int func_ov002_021c1ef0(Card *, int, int);
-extern int func_ov002_021c1e44(Card *, int, int);
+extern int Ov002_CanTargetSlot(Card *, int, int);
+extern int Ov002_IsSlotUnaffectedByEffect(Card *, int, int);
 extern int Ov002_GetSlotType(int player, int slot);
 extern int Ov002_GetSlotDefense(int, int);
 extern int Ov002_GetSlotCardId(int, int);
@@ -18,27 +18,27 @@ extern int Card_IsEffectMonster(int);
 extern int Ov002_CountFreeMonsterZones(int);
 extern int Card_IsLvMonster(int);
 extern int Ov002_CountListableCards(int, int, int);
-int func_ov002_021e8fcc(Card *self, int player, int idx) {
+int Ov002_FitsSlotFaceUpTargetByCardRule(Card *self, int player, int idx) {
     int id;
     int kind;
-    id = data_ov002_022cf16c.players[player & 1].slots[idx].card.id;
+    id = gOv002_Duel.players[player & 1].slots[idx].card.id;
     if (idx >= 5) return 0;
     if (id == 0) return 0;
-    if (data_ov002_022cf16c.players[player & 1].slots[idx].active == 0) return 0;
-    if (func_ov002_021c1ef0(self, player, idx) == 0) return 0;
-    if (func_ov002_021c1e44(self, player, idx) != 0) return 0;
+    if (gOv002_Duel.players[player & 1].slots[idx].active == 0) return 0;
+    if (Ov002_CanTargetSlot(self, player, idx) == 0) return 0;
+    if (Ov002_IsSlotUnaffectedByEffect(self, player, idx) != 0) return 0;
     kind = Ov002_GetSlotType(player, idx);
     switch (self->id) {
     case 0x14b9:
-        if (data_ov002_022cf16c.players[player & 1].slots[idx].card.index * 2 + data_ov002_022cf16c.players[player & 1].slots[idx].card.player == self->tag) return 0;
+        if (gOv002_Duel.players[player & 1].slots[idx].card.index * 2 + gOv002_Duel.players[player & 1].slots[idx].card.player == self->tag) return 0;
         return kind == 3;
     case 0x14d3: return kind == 15 || kind == 18;
     case 0x14e0: return Ov002_GetSlotDefense(player, idx) <= 800;
     case 0x15e4: {
         int result = 0;
-        unsigned int flags = data_ov002_022cf16c.players[player & 1].slots[idx].flags;
+        unsigned int flags = gOv002_Duel.players[player & 1].slots[idx].flags;
         if (((flags >> 22) & 1) + ((flags >> 23) & 1)) {
-            if (func_ov002_021b39c4(player, idx, 0) != 0xffff) result = 1;
+            if (Ov002_FindAttachedUnion(player, idx, 0) != 0xffff) result = 1;
         }
         return result;
     }
@@ -47,10 +47,10 @@ int func_ov002_021e8fcc(Card *self, int player, int idx) {
         int slot = self->field;
         int side = self->side;
         int tag = self->tag;
-        Ov002Slot *s = &data_ov002_022cf16c.players[side & 1].slots[slot];
+        Ov002Slot *s = &gOv002_Duel.players[side & 1].slots[slot];
         int value;
         if (s->card.index * 2 + s->card.player != tag) break;
-        if (data_ov002_022cf16c.players[side & 1].slots[slot].active == 0) break;
+        if (gOv002_Duel.players[side & 1].slots[slot].active == 0) break;
         value = Ov002_GetSlotAttack(player, idx);
         return value > Ov002_GetSlotAttack(side, slot);
     }
@@ -60,10 +60,10 @@ int func_ov002_021e8fcc(Card *self, int player, int idx) {
         int slot = self->field;
         int side = self->side;
         int tag = self->tag;
-        Ov002Slot *s = &data_ov002_022cf16c.players[side & 1].slots[slot];
+        Ov002Slot *s = &gOv002_Duel.players[side & 1].slots[slot];
         int value;
         if (s->card.index * 2 + s->card.player != tag) break;
-        if (data_ov002_022cf16c.players[side & 1].slots[slot].active == 0) break;
+        if (gOv002_Duel.players[side & 1].slots[slot].active == 0) break;
         value = Ov002_GetSlotBaseAttack(player, idx);
         return value < Ov002_GetSlotAttack(side, slot);
     }
@@ -73,24 +73,24 @@ int func_ov002_021e8fcc(Card *self, int player, int idx) {
         int slot = self->field;
         int side = self->side;
         int tag = self->tag;
-        Ov002Slot *s = &data_ov002_022cf16c.players[side & 1].slots[slot];
+        Ov002Slot *s = &gOv002_Duel.players[side & 1].slots[slot];
         int value;
         _Alignas(16) Ov002CardStats buf;
         if (s->card.index * 2 + s->card.player != tag) break;
-        if (data_ov002_022cf16c.players[side & 1].slots[slot].active == 0) break;
+        if (gOv002_Duel.players[side & 1].slots[slot].active == 0) break;
         value = Ov002_GetSlotAttack(side, slot);
         Ov002_ComputeCardStats(player, idx, &buf);
         return buf.attack >= value || buf.defense >= value;
     }
     case 0x19f1: return Ov002_SlotHasAttribute(player, idx, 5);
     case 0x1a6d:
-        if (data_ov002_022cf16c.players[player & 1].slots[idx].card.index * 2 + data_ov002_022cf16c.players[player & 1].slots[idx].card.player == self->tag) return 0;
+        if (gOv002_Duel.players[player & 1].slots[idx].card.index * 2 + gOv002_Duel.players[player & 1].slots[idx].card.player == self->tag) return 0;
         return Card_IsEffectMonster(id);
     case 0x1a7c: return Ov002_CountFreeMonsterZones(player) != 0;
     case 0x1afb:
         if (Card_IsLvMonster(id) == 0) return 0;
         if (self->pad == 0) {
-            if (Ov002_CountListableCards(self->side, self->id, (unsigned short)id | ((unsigned short)data_ov002_022cf16c.players[player & 1].slots[idx].card.player << 16)) == 0) return 0;
+            if (Ov002_CountListableCards(self->side, self->id, (unsigned short)id | ((unsigned short)gOv002_Duel.players[player & 1].slots[idx].card.player << 16)) == 0) return 0;
         }
         return 1;
     }
@@ -101,5 +101,5 @@ int func_ov002_021e8fcc(Card *self, int player, int idx) {
 
 int fit_func_ov002_021e8fcc(void *card, int side, int slot)
 {
-    return func_ov002_021e8fcc(card, side, slot);
+    return Ov002_FitsSlotFaceUpTargetByCardRule(card, side, slot);
 }

@@ -1,4 +1,4 @@
-extern char data_ov002_022cf16c[];
+extern char gOv002_Duel[];
 extern void Ov002_AddToCardList(int a, int b, int c);
 
 void Ov002_ListCardsForBigEye(int player, int unused1, int unused2)
@@ -6,7 +6,7 @@ void Ov002_ListCardsForBigEye(int player, int unused1, int unused2)
     (void)unused1;
     (void)unused2;
     int i = 0;
-    char *row = data_ov002_022cf16c + (player & 1) * 0x868;
+    char *row = gOv002_Duel + (player & 1) * 0x868;
 
     for (; (unsigned)i < *(unsigned int *)(row + 0x10) && i < 5; i++)
         Ov002_AddToCardList(player, 13, i);

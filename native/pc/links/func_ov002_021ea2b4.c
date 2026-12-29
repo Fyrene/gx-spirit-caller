@@ -11,14 +11,14 @@ typedef struct {
 } Card;
 
 extern int Ov002_IsTrapMonster(int a0, int a1);
-extern int func_ov002_021c2084(Card *card, int side, int slot, int check);
-int func_ov002_021ea2b4(void *context, int side, int slot) {
+extern int Ov002_CanEffectDestroySlot(Card *card, int side, int slot, int check);
+int Ov002_CanDestroyOtherFaceUpSpellTrap(void *context, int side, int slot) {
     Card *card = context;
     if (slot < 5) {
         if (Ov002_IsTrapMonster(side, slot) == 0) return 0;
     }
-    if (data_ov002_022cf16c.players[side & 1].slots[slot].card.id == 0) return 0;
-    if (data_ov002_022cf16c.players[side & 1].slots[slot].active == 0) return 0;
-    if ((data_ov002_022cf16c.players[side & 1].slots[slot].card.index * 2 + data_ov002_022cf16c.players[side & 1].slots[slot].card.player) == card->value) return 0;
-    return func_ov002_021c2084(card, side, slot, 0) != 0;
+    if (gOv002_Duel.players[side & 1].slots[slot].card.id == 0) return 0;
+    if (gOv002_Duel.players[side & 1].slots[slot].active == 0) return 0;
+    if ((gOv002_Duel.players[side & 1].slots[slot].card.index * 2 + gOv002_Duel.players[side & 1].slots[slot].card.player) == card->value) return 0;
+    return Ov002_CanEffectDestroySlot(card, side, slot, 0) != 0;
 }

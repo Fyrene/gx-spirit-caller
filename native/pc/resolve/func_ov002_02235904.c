@@ -1,4 +1,4 @@
-/* func_ov002_02235904: if-then form with 2-helper chain.
+/* Ov002_ResolveMarkOn500Damage: if-then form with 2-helper chain.
  *
  * Orig (0x44):
  *   push {r4, lr}; mov r4, r0
@@ -23,7 +23,7 @@ struct F02235904_Self {
 extern int Ov002_DealEffectDamage(struct F02235904_Self *self, unsigned int v, unsigned int k);
 extern void Ov002_AddPlayerEffect(int z, int f0, int one, int z2);
 
-int func_ov002_02235904(struct F02235904_Self *self) {
+int Ov002_ResolveMarkOn500Damage(struct F02235904_Self *self) {
     if (Ov002_DealEffectDamage(self, 1 - self->f2.bit0, 500)) {
         Ov002_AddPlayerEffect(0, self->f0, 1, 0);
     }
@@ -32,4 +32,4 @@ int func_ov002_02235904(struct F02235904_Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02235904)
+GX_TRIGGER(Ov002_ResolveMarkOn500Damage)

@@ -7,11 +7,11 @@ void Ov002_ListCardsForSoulReversal(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     int i = 0;
-    if ((unsigned)i < data_ov002_022cf16c.players[player & 1].graveCount) {
+    if ((unsigned)i < gOv002_Duel.players[player & 1].graveCount) {
         do {
-            if (Card_GetFlipKind(data_ov002_022cf16c.players[player & 1].grave[i].id) == 1)
+            if (Card_GetFlipKind(gOv002_Duel.players[player & 1].grave[i].id) == 1)
                 Ov002_AddToCardList(player, 14, i);
             i++;
-        } while ((unsigned)i < data_ov002_022cf16c.players[player & 1].graveCount);
+        } while ((unsigned)i < gOv002_Duel.players[player & 1].graveCount);
     }
 }

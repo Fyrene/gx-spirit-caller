@@ -1,5 +1,5 @@
 #include "map_host.h"
-MapScene data_ov011_021d4000;
+MapScene gOv011_MapScene;
 volatile u32 host_scroll[2];
 SystemWork host_system;
 extern int puts(const char *);
@@ -10,7 +10,7 @@ extern unsigned hit_hash(int);
 extern int route_probe(void);
 extern int grid_probe(void);
 int main(void) {
-    MapWork *map = &data_ov011_021d4000.work;
+    MapWork *map = &gOv011_MapScene.work;
     map->view = VIEW_AREA;
     map->area = AREA_WEST;
     map->targetX = 80 << 12;

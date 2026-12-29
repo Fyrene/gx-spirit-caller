@@ -14,27 +14,27 @@ extern Obj gOv002_SavedBattleSlots, gOv002_SavedTargetSlot;
 extern unsigned int Card_GetType(int id);
 extern unsigned int Card_GetIcon(int id);
 extern int Card_IsMonster(int x);
-extern int func_02031208(int x);
-extern int func_ov002_021b04c8(void);
-extern void func_ov002_021b1570(int a,int b,void *c,int n);
+extern int Card_TracksSpellActivation(int x);
+extern int Ov002_DecideDuelWinner(void);
+extern void Ov002_SendLinkMessage(int a,int b,void *c,int n);
 extern int Ov002_SlotHasEffect(int a,int b,int c);
 extern int Ov002_GetSlotCardId(int a,int b);
 extern int Ov002_GetBattleCardIdBeforeAliases(Obj *p);
 extern void Ov002_QueueCommand(u16 a,u16 b,u16 c,u16 d);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 extern void Ov002_QueueCardActivation(int a,int b,int c);
-extern void func_ov002_021e2e80(int mode,u32 packed,int index,u32 value);
-extern int func_ov002_021e35ac(PcTrigger *p);
-extern int func_ov002_021e36b8(PcTrigger *p);
-extern int func_ov002_021fd81c(u32 packed,u16 value,int extra);
-extern void func_ov002_02245100(int flag);
-extern int func_ov002_02254154(void);
-extern int func_ov002_0225702c(void);
-extern int func_ov002_02257c88(PcTrigger *p);
-extern int func_ov002_02257cdc(PcTrigger *p);
+extern void Ov002_QueuePackedEffect(int mode,u32 packed,int index,u32 value);
+extern int Ov002_ShouldShowChainActivation(PcTrigger *p);
+extern int Ov002_CanReplyToChainLink(PcTrigger *p);
+extern int Ov002_CheckPackedEffectActivation(u32 packed,u16 value,int extra);
+extern void Ov002_SendLinkEvents(int flag);
+extern int Ov002_RecheckBattlePositions(void);
+extern int Ov002_RecheckFieldEffects(void);
+extern int Ov002_HasStartEffectHandler(PcTrigger *p);
+extern int Ov002_HasChooseEffectHandler(PcTrigger *p);
 static int remote(const PcChain *chain, const PcTrigger *p)
 {
-    return data_ov002_022cf16c.linked && chain->local_player != (p->side ^ p->flag14);
+    return gOv002_Duel.linked && chain->local_player != (p->side ^ p->flag14);
 }
 
 static int offer(PcChain *chain, PcTrigger *p, int side)
@@ -61,12 +61,12 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
  int side,slot,id,yes,result,i;
  switch(events->chain_step) {
  case 0:
-  if(func_ov002_021b04c8()) return 1;
-  if(func_ov002_02254154()) return 1;
+  if(Ov002_DecideDuelWinner()) return 1;
+  if(Ov002_RecheckBattlePositions()) return 1;
   events->reactions.blocked=1; events->depth=0; events->pending=0;
-  func_ov002_02245100(0); events->chain_step++; return 1;
+  Ov002_SendLinkEvents(0); events->chain_step++; return 1;
  case 1:
-  if(func_ov002_021e35ac(p)) {
+  if(Ov002_ShouldShowChainActivation(p)) {
    if(chain->highlight(p)) {
     if(p->slot!=16) Ov002_QueueCommand((u16)((p->side?0x8000:0)|0x28),p->slot,p->index,0);
    } else Ov002_QueueCardActivation(p->side,p->slot,p->index);
@@ -74,12 +74,12 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   if(p->mode==0) {
    for(side=0;side<2;side++) {
     for(slot=0;slot<=10;slot++) {
-     if(!data_ov002_022cf16c.players[side&1].slots[slot].active) continue;
+     if(!gOv002_Duel.players[side&1].slots[slot].active) continue;
      id=Ov002_GetSlotCardId(side,slot); yes=0;
      if(Card_IsMonster(id)) { if(slot<5) { /* monster slot */ } else continue; }
      else if(slot<=4) continue;
      if(Card_GetType(p->id)==0x16) {
-      if(func_02031208(id)) yes=1;
+      if(Card_TracksSpellActivation(id)) yes=1;
       switch(id) {
       case 0x1520: result=Card_GetIcon(p->id); if(result==0 || result==5) yes=1; break;
       case 0x15fe: case 0x171d: yes=1; break;
@@ -99,8 +99,8 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   *chain->flags &= ~0x800; *chain->flags &= ~0x2000; events->first_result=0; events->second_result=0; events->chain_step++; return 1;
  case 2:
   chain->owner=p; pc_swap_list_owner(p);
-  if(p->disabled || !func_ov002_02257c88(p)) { p->disabled=1; events->chain_step+=2; return 1; }
-  if(remote(chain,p)) func_ov002_021b1570(0x1c,events->depth,p,24);
+  if(p->disabled || !Ov002_HasStartEffectHandler(p)) { p->disabled=1; events->chain_step+=2; return 1; }
+  if(remote(chain,p)) Ov002_SendLinkMessage(0x1c,events->depth,p,24);
   events->chain_step++; events->callback_step=0;
  /* fall through */
  case 3:
@@ -112,8 +112,8 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   return 1;
  case 4:
   chain->owner=p; pc_swap_list_owner(p);
-  if(p->blocked || !func_ov002_02257cdc(p)) { p->blocked=1; events->chain_step+=2; return 1; }
-  if(remote(chain,p)) func_ov002_021b1570(0x1a,events->depth,p,24);
+  if(p->blocked || !Ov002_HasChooseEffectHandler(p)) { p->blocked=1; events->chain_step+=2; return 1; }
+  if(remote(chain,p)) Ov002_SendLinkMessage(0x1a,events->depth,p,24);
   events->chain_step++; events->callback_step=0;
  /* fall through */
  case 5:
@@ -125,20 +125,20 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   return 1;
  case 6:
   if(p->disabled && p->blocked) {
-   if(data_ov002_022cf16c.linked) func_ov002_021b1570(0x12,events->depth,p,24);
+   if(gOv002_Duel.linked) Ov002_SendLinkMessage(0x12,events->depth,p,24);
    events->depth++;
    if(events->depth>=2) {
     int side,slot,id;
     for(side=0;side<2;side++) {
      for(slot=0;slot<5;slot++) {
-      if(!data_ov002_022cf16c.players[side&1].slots[slot].card.id || !data_ov002_022cf16c.players[side&1].slots[slot].active) continue;
-      if(((data_ov002_022cf16c.players[side&1].slots[slot].flags>>1)|(data_ov002_022cf16c.players[side&1].slots[slot].flags>>2))&1) continue;
+      if(!gOv002_Duel.players[side&1].slots[slot].card.id || !gOv002_Duel.players[side&1].slots[slot].active) continue;
+      if(((gOv002_Duel.players[side&1].slots[slot].flags>>1)|(gOv002_Duel.players[side&1].slots[slot].flags>>2))&1) continue;
       id=Ov002_GetSlotCardId(side,slot);
       switch(id) { case 0x1ae0: {
        if(Card_IsMonster(p->id) || p->mode || Ov002_SlotHasEffect(side,slot,0x1ae0)) continue;
        Ov002_QueueAddSlotEffect(side,slot,0x1ae0,3,0);
       break; } case 0x1aec: case 0x1aed: {
-       if(side==data_ov002_022cf16c.turnPlayer && data_ov002_022cf16c.phase==2 && !Ov002_SlotHasEffect(side,slot,id)) Ov002_QueueAddSlotEffect(side,slot,(u16)id,2,0);
+       if(side==gOv002_Duel.turnPlayer && gOv002_Duel.phase==2 && !Ov002_SlotHasEffect(side,slot,id)) Ov002_QueueAddSlotEffect(side,slot,(u16)id,2,0);
       } }
      }
     }
@@ -146,7 +146,7 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   } else {
    if(p->slot<=10) {
     side=p->side;
-    if((data_ov002_022cf16c.players[side&1].slots[p->slot].flags>>1)&1) Ov002_QueueCommand((u16)((side?0x8000:0)|0x39),p->slot,0,0);
+    if((gOv002_Duel.players[side&1].slots[p->slot].flags>>1)&1) Ov002_QueueCommand((u16)((side?0x8000:0)|0x39),p->slot,0,0);
    }
    if(--events->secondary_count==0) {
     if(events->reactions.count) { events->reactions.running=1; events->reactions.result=0; }
@@ -158,8 +158,8 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   events->chain_step++;
  /* fall through */
  case 7:
-  if(func_ov002_0225702c()) return 1;
-  if(func_ov002_021b04c8()) return 1;
+  if(Ov002_RecheckFieldEffects()) return 1;
+  if(Ov002_DecideDuelWinner()) return 1;
   if(events->secondary_count<2) { events->chain_step=11; return 1; }
   events->chain_step++; return 1;
  case 8:
@@ -172,29 +172,29 @@ int pc_build_chain(LegacyEvents *events, PcChain *chain) {
   }
   events->chain_step+=3; return 1;
  case 11:
-  if(count>=16 || !func_ov002_021e36b8(last)) break;
+  if(count>=16 || !Ov002_CanReplyToChainLink(last)) break;
   if(Card_IsMonster(last->id)) {
    int side,slot,n;
    u32 packed;
    int value;
    n=0;
    for(i=0;i<2;i++) {
-    side=data_ov002_022cf16c.turnPlayer^i;
+    side=gOv002_Duel.turnPlayer^i;
     for(slot=0;slot<5;slot++) {
-     if(Ov002_GetSlotCardId(side,slot)!=0x1771 || !data_ov002_022cf16c.players[side&1].slots[slot].active || (((data_ov002_022cf16c.players[side&1].slots[slot].flags>>1)|(data_ov002_022cf16c.players[side&1].slots[slot].flags>>2))&1)) continue;
+     if(Ov002_GetSlotCardId(side,slot)!=0x1771 || !gOv002_Duel.players[side&1].slots[slot].active || (((gOv002_Duel.players[side&1].slots[slot].flags>>1)|(gOv002_Duel.players[side&1].slots[slot].flags>>2))&1)) continue;
      packed=(((u32)side<<31)&0x80000000)|0x200000|(((u32)slot<<16)&0x1f0000)|0x1771;
-     value=data_ov002_022cf16c.players[side&1].slots[slot].card.index*2+data_ov002_022cf16c.players[side&1].slots[slot].card.player;
-     if(func_ov002_021fd81c(packed,(u16)value,n)) { func_ov002_021e2e80(1,packed,(u16)value,n); n++; }
+     value=gOv002_Duel.players[side&1].slots[slot].card.index*2+gOv002_Duel.players[side&1].slots[slot].card.player;
+     if(Ov002_CheckPackedEffectActivation(packed,(u16)value,n)) { Ov002_QueuePackedEffect(1,packed,(u16)value,n); n++; }
     }
     if(side==gOv002_Battle.side[0] && Ov002_GetBattleCardIdBeforeAliases(&gOv002_SavedBattleSlots)==0x1771) {
      packed=(((u32)side<<31)&0x80000000)|0x200000|(((u32)gOv002_Battle.slot[0]<<16)&0x1f0000)|0x1771;
      value=gOv002_Battle.cards[0].info.value*2+gOv002_Battle.cards[0].info.flag;
-     if(func_ov002_021fd81c(packed,(u16)value,n)) { func_ov002_021e2e80(1,packed,(u16)value,n); n++; }
+     if(Ov002_CheckPackedEffectActivation(packed,(u16)value,n)) { Ov002_QueuePackedEffect(1,packed,(u16)value,n); n++; }
     }
     if(side==gOv002_Battle.side[1] && Ov002_GetBattleCardIdBeforeAliases(&gOv002_SavedTargetSlot)==0x1771) {
      packed=(((u32)side<<31)&0x80000000)|0x200000|(((u32)gOv002_Battle.slot[1]<<16)&0x1f0000)|0x1771;
      value=gOv002_Battle.cards[1].info.value*2+gOv002_Battle.cards[1].info.flag;
-     if(func_ov002_021fd81c(packed,(u16)value,n)) { func_ov002_021e2e80(1,packed,(u16)value,n); n++; }
+     if(Ov002_CheckPackedEffectActivation(packed,(u16)value,n)) { Ov002_QueuePackedEffect(1,packed,(u16)value,n); n++; }
     }
    }
    if(n) { events->chain_step=1; return 1; }

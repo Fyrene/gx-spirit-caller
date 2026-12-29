@@ -2,7 +2,7 @@
 
 extern int Card_GetAttackOrUnknown(int unused0);
 extern int Card_IsMonster(int x);
-extern int func_ov002_021ca440(int arg0, int arg1);
+extern int Ov002_CanSpecialSummonCard(int arg0, int arg1);
 extern int Ov002_SlotHasEffectValue(int arg0, int arg1, int arg2, int arg3);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 void Ov002_ListCardsForDamageCondenser(int a, int b, int limitArg) {
@@ -13,12 +13,12 @@ void Ov002_ListCardsForDamageCondenser(int a, int b, int limitArg) {
     int id;
     Ov002CardWord *p;
     Ov002Player *base;
-    if (i < data_ov002_022cf16c.players[player].deckCount) {
-        base = &data_ov002_022cf16c.players[(u32)player];
+    if (i < gOv002_Duel.players[player].deckCount) {
+        base = &gOv002_Duel.players[(u32)player];
         p = base->deck;
         do {
             id = p->id;
-            if (Card_IsMonster(id) != 0 && (u32)Card_GetAttackOrUnknown(id) <= limit && func_ov002_021ca440(a, id) != 0) {
+            if (Card_IsMonster(id) != 0 && (u32)Card_GetAttackOrUnknown(id) <= limit && Ov002_CanSpecialSummonCard(a, id) != 0) {
                 if (Ov002_SlotHasEffectValue(a, 11, 0x12a1, p->index * 2 + p->player) == 0)
                     Ov002_AddToCardList(a, 13, i);
             }

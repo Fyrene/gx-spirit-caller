@@ -4,7 +4,7 @@ static inline int charWidth(unsigned char *widths, int ch) {
     return (widths[ch >> 1] >> ((ch & 1) << 2)) & 15;
 }
 
-void func_02003f70(TextState *ctx, char *text, char *a2, int x, int y, int size, PcDrawGlyph draw) {
+void Text_LayoutSingleByte(TextState *ctx, char *text, char *a2, int x, int y, int size, PcDrawGlyph draw) {
     unsigned char *widths;
     char *p;
     char *end;

@@ -10,7 +10,7 @@ extern int Ov002_GetSpellImmunityMask(int self, int idx);
 extern int Ov002_IsUnaffectedByTrap(int a, int b, int c);
 extern int Ov002_SlotHasAttribute(int a, int b, int bit);
 int Ov002_GetSlotController(int self, int idx, int mode) {
-    const Ov002Slot *current = &data_ov002_022cf16c.players[self & 1].slots[idx];
+    const Ov002Slot *current = &gOv002_Duel.players[self & 1].slots[idx];
     int result = current->card.player;
     int original = result;
     int mask = Ov002_GetSpellImmunityMask(self, idx);
@@ -22,7 +22,7 @@ int Ov002_GetSlotController(int self, int idx, int mode) {
     result ^= current->flags & 1;
     link = current->chain;
     while (link) {
-        e = &data_ov002_022cf16c.nodes[link];
+        e = &gOv002_Duel.nodes[link];
         id = e->pair;
         link = e->next;
         switch (e->kind) {
@@ -53,7 +53,7 @@ int Ov002_GetSlotController(int self, int idx, int mode) {
             if (mode) break;
             index = (unsigned char)((unsigned short)id >> 8);
             player = id & 255;
-            const Ov002Slot *source = &data_ov002_022cf16c.players[player & 1].slots[index];
+            const Ov002Slot *source = &gOv002_Duel.players[player & 1].slots[index];
             if (source->card.id && source->active && !(source->flags & 0x40)) {
                 if ((mask & ((self != player) + 1)) > 0) {
                     if (Card_GetType(source->card.id) != 0x17) break;
@@ -72,7 +72,7 @@ int Ov002_GetSlotController(int self, int idx, int mode) {
             if (mode) break;
             player = id & 255;
             index = (unsigned char)((unsigned short)id >> 8);
-            const Ov002Slot *source = &data_ov002_022cf16c.players[player & 1].slots[index];
+            const Ov002Slot *source = &gOv002_Duel.players[player & 1].slots[index];
             if (source->card.id && source->active && !(source->flags & 0x40)) {
                 switch (Ov002_GetSlotCardId(player, index)) {
                 case 0x18bf: case 0x18c0: case 0x18c1: case 0x18c2:

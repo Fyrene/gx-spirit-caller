@@ -9,14 +9,14 @@ struct Node {
 };
 struct State { char pad[0x5a8]; int state; };
 
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_QueueShowTargetCopy(int arg0, int arg1, int arg2);
 extern void Ov002_QueueSendCardId(int arg0, int arg1);
 extern void Ov002_QueueShowHandCard(int arg0, int arg1);
-extern int func_ov002_02216530(int player, int area, int index);
-extern void func_ov002_022592ec(int arg0);
+extern int Ov002_GetOpponentHandAction(int player, int area, int index);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
 int Ov002_ResolveTheInexperiencedSpy(struct Node *self) {
     int side;
@@ -25,18 +25,18 @@ int Ov002_ResolveTheInexperiencedSpy(struct Node *self) {
     if (blocked) return 0;
     side = self->side;
     if (previous == side) return 0;
-    if (data_ov002_022cf16c.players[(1-side)&1].handCount == 0) return 0;
-    switch (data_ov002_022ce288.state) {
+    if (gOv002_Duel.players[(1-side)&1].handCount == 0) return 0;
+    switch (gOv002_Chain.state) {
     case 0x80:
-        func_ov002_021ae400(side, 0xf4);
-        func_ov002_022592ec(pc_request_reference(func_ov002_02216530));
+        Ov002_ShowPrompt(side, 0xf4);
+        Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_GetOpponentHandAction));
         return 0x7f;
     case 0x7f:
         if (Ov002_IsTargetPicked() == 0) return 0x80;
         {
-            int side2 = data_ov002_022cf16c.selectedPlayer;
-            Ov002CardWord *keys = data_ov002_022cf16c.players[side2&1].hand;
-            int index = data_ov002_022cf16c.selectedIndex;
+            int side2 = gOv002_Duel.selectedPlayer;
+            Ov002CardWord *keys = gOv002_Duel.players[side2&1].hand;
+            int index = gOv002_Duel.selectedIndex;
             Ov002_QueueShowTargetCopy(side2, 0xb, keys[index].index*2+keys[index].player);
             Ov002_QueueSendCardId(side2, keys[index].id);
             Ov002_QueueShowHandCard(side2, keys[index].index*2+keys[index].player);

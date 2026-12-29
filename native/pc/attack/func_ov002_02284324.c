@@ -1,20 +1,20 @@
 #include "choice.h"
 extern int Ov002_GetSlotCardId(int, int);
 extern int Ov002_CanChangeBattlePosition(int, int);
-extern int func_ov002_021c031c(int arg0, int unused1);
-extern int func_ov002_0227b37c(int, int);
-extern int func_ov002_02283bc8(int player, int arg1, int arg2);
-int func_ov002_02284324(int player, int idx, int target, int flag) {
+extern int Ov002_CanAttackDirectlyWithoutBlockers(int arg0, int unused1);
+extern int Ov002_AiChooseSlotPosition(int, int);
+extern int Ov002_AiGetHighestCachedAttackExcept(int player, int arg1, int arg2);
+int Ov002_AiShouldAttemptAttack(int player, int idx, int target, int flag) {
     int direct = target > 4;
     int opponent = 1 - player;
     int life;
-    if (!((data_ov002_022cf16c.players[player & 1].slots[idx].flags >> 6) & 1)) {
+    if (!((gOv002_Duel.players[player & 1].slots[idx].flags >> 6) & 1)) {
         switch (Ov002_GetSlotCardId(player, idx)) {
         case 0x1115:
-            if (!func_ov002_021c031c(player, idx) ||
-                data_ov002_022cd538.cards[player][idx].attack <
-                    data_ov002_022cf16c.players[opponent & 1].lifePoints) {
-                if (flag && data_ov002_022cf16c.players[player & 1].lifePoints > 4000)
+            if (!Ov002_CanAttackDirectlyWithoutBlockers(player, idx) ||
+                gOv002_AiState_BattleStats.cards[player][idx].attack <
+                    gOv002_Duel.players[opponent & 1].lifePoints) {
+                if (flag && gOv002_Duel.players[player & 1].lifePoints > 4000)
                     return 0;
             }
             break;
@@ -22,10 +22,10 @@ int func_ov002_02284324(int player, int idx, int target, int flag) {
         case 0x12a0:
             if (flag) {
                 int i;
-                int value = data_ov002_022cd538.cards[player][idx].attack;
+                int value = gOv002_AiState_BattleStats.cards[player][idx].attack;
                 int found = 0;
-                Ov002Slot *slot = data_ov002_022cf16c.players[player & 1].slots;
-                Ov002CardStats *entry = data_ov002_022cd538.cards[player];
+                Ov002Slot *slot = gOv002_Duel.players[player & 1].slots;
+                Ov002CardStats *entry = gOv002_AiState_BattleStats.cards[player];
                 for (i = 0; i < 5; i++, slot++, entry++) {
                     if (slot->card.id && entry->attack < value)
                         found = 1;
@@ -40,24 +40,24 @@ int func_ov002_02284324(int player, int idx, int target, int flag) {
         case 0x1912:
         case 0x1915:
             if (!direct) {
-                if (data_ov002_022cf16c.players[opponent & 1].slots[target].value) {
-                    if (data_ov002_022cd538.cards[opponent][target].defense < 1900)
+                if (gOv002_Duel.players[opponent & 1].slots[target].value) {
+                    if (gOv002_AiState_BattleStats.cards[opponent][target].defense < 1900)
                         return 0;
                 } else {
-                    int v = data_ov002_022cd538.cards[opponent][target].attack;
+                    int v = gOv002_AiState_BattleStats.cards[opponent][target].attack;
                     if (v > 1000 && v < 1900)
                         return 0;
                 }
             }
             break;
         case 0x13a7:
-            if (data_ov002_022cf16c.players[opponent & 1].slots[target].value)
+            if (gOv002_Duel.players[opponent & 1].slots[target].value)
                 return 0;
-            if (data_ov002_022cf16c.players[player & 1].lifePoints <= 2000)
+            if (gOv002_Duel.players[player & 1].lifePoints <= 2000)
                 return 0;
             break;
         case 0x14d7:
-            if (data_ov002_022cf16c.players[opponent & 1].slots[target].value)
+            if (gOv002_Duel.players[opponent & 1].slots[target].value)
                 return 0;
             break;
         case 0x182d:
@@ -68,29 +68,29 @@ int func_ov002_02284324(int player, int idx, int target, int flag) {
             return 1;
         }
     }
-    life = data_ov002_022cf16c.players[player & 1].lifePoints;
+    life = gOv002_Duel.players[player & 1].lifePoints;
     if (life >= 300)
         life = 300;
     if (!direct) {
         if (Ov002_GetSlotCardId(opponent, target) == 0x148a &&
-            data_ov002_022cf16c.players[opponent & 1].slots[target].active) {
+            gOv002_Duel.players[opponent & 1].slots[target].active) {
             int i;
             for (i = 0; i <= 4; i++) {
                 int id = Ov002_GetSlotCardId(opponent, i);
                 if (id) {
-                    if (!data_ov002_022cf16c.players[opponent & 1].slots[i].active || id != 0x148a)
+                    if (!gOv002_Duel.players[opponent & 1].slots[i].active || id != 0x148a)
                         return 0;
                 }
             }
         }
-        if (Ov002_CanChangeBattlePosition(player, idx) && func_ov002_0227b37c(player, idx) == 1) {
-            int v = func_ov002_02283bc8(opponent, target, 1);
-            if (data_ov002_022cd538.cards[player][idx].attack + 1000 <= v)
+        if (Ov002_CanChangeBattlePosition(player, idx) && Ov002_AiChooseSlotPosition(player, idx) == 1) {
+            int v = Ov002_AiGetHighestCachedAttackExcept(opponent, target, 1);
+            if (gOv002_AiState_BattleStats.cards[player][idx].attack + 1000 <= v)
                 return 0;
         }
     } else {
-        const Ov002CardStats *row = data_ov002_022cd538.cards[player];
-        if (row[idx].attack >= data_ov002_022cf16c.players[opponent & 1].lifePoints)
+        const Ov002CardStats *row = gOv002_AiState_BattleStats.cards[player];
+        if (row[idx].attack >= gOv002_Duel.players[opponent & 1].lifePoints)
             return 1;
         switch (Ov002_GetSlotCardId(player, idx)) {
         case 0x1419:
@@ -106,7 +106,7 @@ int func_ov002_02284324(int player, int idx, int target, int flag) {
             break;
         default:
             if (Ov002_CanChangeBattlePosition(player, idx)) {
-                if (row[idx].attack < life || row[idx].attack + 1000 <= func_ov002_02283bc8(opponent, -1, 1))
+                if (row[idx].attack < life || row[idx].attack + 1000 <= Ov002_AiGetHighestCachedAttackExcept(opponent, -1, 1))
                     return 0;
             }
             break;

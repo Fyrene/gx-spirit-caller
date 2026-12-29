@@ -4,9 +4,9 @@ extern unsigned int Card_GetType(int id);
 extern int Card_IsMonster(int x);
 extern int Ov002_SlotHasEffectValue(int a, int b, int c, int d);
 extern void Ov002_AddToCardList(int a, int b, int c);
-extern char data_ov002_022cf17c[];
+extern char gOv002_Duel_DeckCount[];
 
-void func_ov002_0224b68c(int player, int unused, int mode) {
+void Ov002_ListCardsForDeclaredDeckKind(int player, int unused, int mode) {
     (void)unused;
     switch (mode) {
     case 0: {
@@ -15,8 +15,8 @@ void func_ov002_0224b68c(int player, int unused, int mode) {
         int offset = side * 0x868;
         Ov002CardWord *p;
         Ov002Player *base;
-        if (*(unsigned int *)(data_ov002_022cf17c + offset) > i) {
-            base = &data_ov002_022cf16c.players[side];
+        if (*(unsigned int *)(gOv002_Duel_DeckCount + offset) > i) {
+            base = &gOv002_Duel.players[side];
             p = base->deck;
             do {
                 if (Card_IsMonster(p->id) != 0) {
@@ -36,8 +36,8 @@ void func_ov002_0224b68c(int player, int unused, int mode) {
         Ov002CardWord *p;
         Ov002Player *base;
         unsigned int i = 0;
-        if (*(unsigned int *)(data_ov002_022cf17c + offset) > i) {
-            base = &data_ov002_022cf16c.players[side];
+        if (*(unsigned int *)(gOv002_Duel_DeckCount + offset) > i) {
+            base = &gOv002_Duel.players[side];
             p = base->deck;
             do {
                 if (Card_GetType(p->id) == 0x16) {
@@ -55,8 +55,8 @@ void func_ov002_0224b68c(int player, int unused, int mode) {
         Ov002CardWord *p;
         Ov002Player *base;
         unsigned int i = 0;
-        if (*(unsigned int *)(data_ov002_022cf17c + offset) > i) {
-            base = &data_ov002_022cf16c.players[side];
+        if (*(unsigned int *)(gOv002_Duel_DeckCount + offset) > i) {
+            base = &gOv002_Duel.players[side];
             p = base->deck;
             do {
                 if (Card_GetType(p->id) == 0x17) {

@@ -19,7 +19,11 @@ typedef struct DuelistState {
 } DuelistState;                     /* 0x18 bytes */
 
 typedef struct StoryRequest {
+#ifdef GX_DIRECT
+    u32 script;                     /* saved script identifier, never a host address */
+#else
     void *script;
+#endif
     int nextScene;
     int chapterScript;              /* CHAPTER_SCRIPT, 0 for none */
     u32 trigger : 4, : 28;          /* STORY_TRIGGER_ */

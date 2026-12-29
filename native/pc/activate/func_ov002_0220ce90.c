@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_0220ce90.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithSlotCounter.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220ce90(void *card, void *context)
+int check_Ov002_CanActivateWithSlotCounter(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220ce90(card);
+    return Ov002_CanActivateWithSlotCounter(card);
 }

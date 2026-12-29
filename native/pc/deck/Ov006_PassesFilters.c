@@ -7,7 +7,7 @@ int Ov006_PassesFilters(int list, int card) {
     int frame;
 
     if (gOv006_Order.filterMask & (1 << FILTER_MARK)) {
-        value = func_0202bbdc(card);
+        value = Card_HasListMark(card);
         if (value != gOv006_Filters[list][FILTER_MARK]) {
             return 0;
         }

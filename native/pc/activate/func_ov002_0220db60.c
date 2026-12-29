@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0220db60.c"
+#include "../../../src/overlay002/Ov002_CanActivateCaptureWithSlotMark.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220db60(void *card, void *context)
+int check_Ov002_CanActivateCaptureWithSlotMark(void *card, void *context)
 {
-    return func_ov002_0220db60(card, context != 0);
+    return Ov002_CanActivateCaptureWithSlotMark(card, context);
 }

@@ -1,5 +1,5 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern void Mail_SendSpecial(int a0);
 extern int SysWork_GetTimeSlot(void);
 extern int SysWork_GetDuelist(void);
@@ -7,8 +7,8 @@ extern void SysWork_AddMapMark(int n);
 extern void SysWork_RemoveMapMark(int n);
 extern void SysWork_MarkStoryDay(void);
 struct Bits { unsigned int b0:1; unsigned int b1:1; };
-void func_02015e00(int *o) {
-    char *sw = GetSystemWork();
+void Story_HandleChapter22(int *o) {
+    char *sw = (char *)GetSystemWork();
     int state;
     int x;
     if (((struct Bits *)(sw + 0x8d8))->b0 == 0) return;

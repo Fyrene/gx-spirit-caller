@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02294d24.c"
+#include "../../../src/overlay002/Ov002_AiHasAtMostSixHandCards.c"
 
 #include "tests.h"
 
-int test_func_ov002_02294d24(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiHasAtMostSixHandCards(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02294d24((void *)card);
+    return Ov002_AiHasAtMostSixHandCards((void *)card);
 }

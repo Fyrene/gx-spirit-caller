@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f85c4.c"
+#include "../../../src/overlay002/Ov002_StartMarkCopy16BE.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_021f85c4)
+GX_TRIGGER(Ov002_StartMarkCopy16BE)

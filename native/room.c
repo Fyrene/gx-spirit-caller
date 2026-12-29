@@ -127,9 +127,9 @@ int room_tick(Input p) {
         button(12,120,232,38,"Retour",0);
         if (p.touch || key) dialog=5;
     } else if (dialog==7) {
-        extern int func_020a991c(void);
+        extern int rand(void);
         dialog=0;
-        start_duel(func_020a991c());
+        start_duel(rand());
     } else if (dialog==8) {
         char summary[32];
         snprintf(summary,sizeof summary,"Cheveux %02d   Visage %02d",gOv014_Player.hair,gOv014_Player.face);

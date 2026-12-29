@@ -1,14 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern int func_02032634(void);
+extern int Link_ReadKind(void);
 
 /* Link_Send returns zero when there is no transport. Never acknowledge a
  * packet or let a wireless session advance with an unimplemented backend. */
 int Link_Send(int channel, void *data, int bytes)
 {
     (void)data;
-    int mode = func_02032634();
+    int mode = Link_ReadKind();
     switch (mode) {
     case 1:
     case 2:
@@ -25,7 +25,7 @@ int Link_Send(int channel, void *data, int bytes)
 int Link_Receive(int channel, void *destination)
 {
     (void)destination;
-    int mode = func_02032634();
+    int mode = Link_ReadKind();
     if (mode == 1 || mode == 2) {
         fprintf(stderr, "Unsupported wireless receive mode %d, channel %d\n", mode, channel);
         abort();
@@ -35,7 +35,7 @@ int Link_Receive(int channel, void *destination)
 
 int Link_IsConnected(void)
 {
-    int mode = func_02032634();
+    int mode = Link_ReadKind();
     if (mode == 1 || mode == 2) {
         fprintf(stderr, "Unsupported wireless connection mode %d\n", mode);
         abort();
@@ -47,7 +47,7 @@ int Link_IsConnected(void)
  * provider, as in Link_GetSignalStrength's original two-way dispatch. */
 int Link_GetSignalStrength(void)
 {
-    int mode = func_02032634();
+    int mode = Link_ReadKind();
     if (mode == 1 || mode == 2) {
         fprintf(stderr, "Wireless signal backend unavailable for mode %d\n", mode);
         abort();
@@ -59,7 +59,7 @@ int Link_GetSignalStrength(void)
  * only when a link exists. The local branch in main returns zero. */
 int Link_IsHost(void)
 {
-    int mode = func_02032634();
+    int mode = Link_ReadKind();
     if (mode == 1 || mode == 2) {
         fprintf(stderr, "Wireless host role unavailable for mode %d\n", mode);
         abort();

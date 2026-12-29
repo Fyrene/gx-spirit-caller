@@ -1,7 +1,7 @@
 typedef unsigned int u32;
 
-extern char data_ov002_022cf16c[];
-extern u32 data_ov002_022cf17c[];
+extern char gOv002_Duel[];
+extern u32 gOv002_Duel_DeckCount[];
 
 extern int Card_IsMonster(u32 id);
 extern int Card_GetAttackOrUnknown(u32 id);
@@ -26,10 +26,10 @@ void Ov002_ListCardsForSangan(int sideArg, int unused1, int unused2)
     Ent *e;
     char *base;
 
-    if (i >= *(u32 *)((char *)data_ov002_022cf17c + off)) {
+    if (i >= *(u32 *)((char *)gOv002_Duel_DeckCount + off)) {
         return;
     }
-    base = data_ov002_022cf16c + off;
+    base = gOv002_Duel + off;
     e = (Ent *)(base + 0x260);
     do {
         if (Card_IsMonster(e->id) != 0 && Card_GetAttackOrUnknown(e->id) <= 0x5dc) {

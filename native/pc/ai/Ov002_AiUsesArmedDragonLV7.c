@@ -4,13 +4,13 @@ typedef struct Entity {
 } Entity;
 
 extern int Ov002_CountInHand(int player, int code);
-extern int func_ov002_02281760(void *e, int side, int one);
+extern int Ov002_AiCountPriorityMonsterTargets(void *e, int side, int one);
 extern int Ov002_CountFittingSlotsOf(void *a, int b);
 
 int Ov002_AiUsesArmedDragonLV7(Entity *e) {
     if (Ov002_CountInHand(e->turn, 0x198c) != 0)
         return 0;
-    if (func_ov002_02281760(e, 1 - e->turn, 1) != 0)
+    if (Ov002_AiCountPriorityMonsterTargets(e, 1 - e->turn, 1) != 0)
         return 1;
     return Ov002_CountFittingSlotsOf(e, 1 - e->turn) > 1;
 }

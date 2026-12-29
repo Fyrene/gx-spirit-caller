@@ -2,27 +2,26 @@
 #include <stdlib.h>
 typedef struct { u32 id:16; u32 rest:16; } Slot;
 typedef MapRandom Random;
-typedef struct { signed char kind, fields[6]; } CharParam;
-extern const CharParam data_020b5b80[];
-extern char *GetSystemWork(void);
+
+#include "game/system_work.h"
 /* The forwarding thunk returns the integer produced by Time_GetSlot. */
 extern int SysWork_GetTimeSlot(void);
-extern void func_020139d4(void);
+extern void Time_ComputeCurrentSlotBit(void);
 extern int Story_GetPhase(int x);
 extern int Story_GetChapter(void);
 extern int Story_GetPart(void);
 extern int SysWork_GetWeekday(void);
 extern int Weekday_IsMondayToFriday(int x);
 extern int Duelist_IsSpirit(int id);
-extern unsigned int func_0201a044(void);
-extern unsigned int func_0201a0b8(void);
+extern unsigned int Area_GetSpecialDuelistChance(void);
+extern unsigned int Area_GetRareDuelistChance(void);
 /* This forwarding helper receives an id in r0 in the original. */
 extern int Spirit_IsObtained(int id);
-extern int func_0201a3ec(void);
-extern int func_0201a498(void);
-extern int func_0201ada0(int x);
+extern int SysWork_CheckFirstShip(void);
+extern int SysWork_CheckSecondShip(void);
+extern int Area_GetDuelistCountLimit(int x);
 static inline const Schedule *schedule(int level, int id, int mode) {
-    return &data_020b6ec4[Story_GetPhase(level) - 1][id][!Weekday_IsMondayToFriday(mode)];
+    return &gDuelistSchedules[Story_GetPhase(level) - 1][id][!Weekday_IsMondayToFriday(mode)];
 }
 static inline u32 MATH_Rand32(Random *context, u32 max) {
     context->state = context->multiplier * context->state + context->increment;
@@ -43,31 +42,31 @@ void Area_PickDuelists(int category, int unused, Slot *out, int *count) {
     int amount, j, chosen;
     int min_amount;
     GetSystemWork();
-    func_020139d4();
+    Time_ComputeCurrentSlotBit();
     Story_GetPhase(Story_GetChapter());
     level = Story_GetChapter();
     offset = SysWork_GetTimeSlot();
-    r = MATH_Rand32(&data_02102c64, 4);
-    threshold = MATH_Rand32(&data_02102c64, 101);
-    special = r * (func_0201a044() > threshold);
+    r = MATH_Rand32(&gRandom, 4);
+    threshold = MATH_Rand32(&gRandom, 101);
+    special = r * (Area_GetSpecialDuelistChance() > threshold);
     rare = special != 0;
     if (rare) {
-        threshold = MATH_Rand32(&data_02102c64, 101);
-        rare = func_0201a0b8() > threshold;
+        threshold = MATH_Rand32(&gRandom, 101);
+        rare = Area_GetRareDuelistChance() > threshold;
     }
     if (!rare) rare = 0;
     else rare = special - 1;
     n = 0;
     mode = SysWork_GetWeekday();
-    allow3 = func_0201a3ec();
-    allow4 = func_0201a498();
+    allow3 = SysWork_CheckFirstShip();
+    allow4 = SysWork_CheckSecondShip();
     next = candidates;
     *count = 0;
     for (i = 0; i < 95; i++) {
         id = i + 1;
         score = Story_GetPart();
         score += Story_GetChapter() * 100;
-        if (data_020b5b80[id].kind == -1) continue;
+        if (gDuelistParams[id].kind == -1) continue;
         if (score < schedule(level, i + 1, mode)->start) continue;
         if (score > schedule(level, i + 1, mode)->end) continue;
         if (category != schedule(level, i + 1, mode)->categories[offset]) continue;
@@ -77,7 +76,7 @@ void Area_PickDuelists(int category, int unused, Slot *out, int *count) {
             if (special == 0) continue;
             if (!Spirit_IsObtained(id)) { } else continue;
         } else {
-            switch (data_020b5b80[id].kind) {
+            switch (gDuelistParams[id].kind) {
             case 3: if (allow3) break; continue;
             case 4: if (allow4 == 0) continue; break;
             }
@@ -88,9 +87,9 @@ void Area_PickDuelists(int category, int unused, Slot *out, int *count) {
         next->id = id;
         next++;
     }
-    func_0201ada0(category);
+    Area_GetDuelistCountLimit(category);
     min_amount = 1;
-    amount = min_amount + MATH_Rand32(&data_02102c64, func_0201ada0(category) - min_amount + 1);
+    amount = min_amount + MATH_Rand32(&gRandom, Area_GetDuelistCountLimit(category) - min_amount + 1);
     if (n == 0) *count = 0;
     if (category > 16) amount = 1;
     if (n <= amount) {
@@ -100,7 +99,7 @@ void Area_PickDuelists(int category, int unused, Slot *out, int *count) {
         }
     } else {
         for (j = 0; j < amount; j++) {
-            chosen = MATH_Rand32(&data_02102c64, n);
+            chosen = MATH_Rand32(&gRandom, n);
             out[*count].id = candidates[chosen].id;
             (*count)++;
             for (; chosen < n - 1; chosen++) candidates[chosen] = candidates[chosen+1];

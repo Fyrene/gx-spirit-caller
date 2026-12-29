@@ -11,23 +11,23 @@ typedef struct {
     Ov002CardWord card;
 } CommandBuffer;
 _Static_assert(sizeof(CommandBuffer)==0x81c,"EUR command buffer");
-#define queue (*(CommandBuffer *)(void *)data_ov002_022ce950)
+#define queue (*(CommandBuffer *)(void *)gOv002_CommandQueue)
 static struct { int busy,special; } flags;
 static int controllers[]={0,1};
 struct Packed { u16 player:1,kind:5,index:8,flag14:1,flag15:1; };
 extern void func_ov002_021d479c(u16,u16,u16,u16);
 extern void func_ov002_021d0f48(void);
-extern void func_ov002_021d1250(void);
+extern void Ov002_CommandWaitForTurnDisplay(void);
 void func_ov002_021d109c(void);
 void func_ov002_021d05a4(void);
-void func_ov002_0229cd40(void *entry) { (void)entry; }
+void Ov002_StoreCommandStub(void *entry) { (void)entry; }
 static int last_event;
-void func_ov002_0229ade0(int cmd,int player,int value,int detail) {
+void Ov002_StartScreenCommand(int cmd,int player,int value,int detail) {
     (void)player; (void)value; (void)detail;
     last_event=cmd;
 }
 int func_ov002_0229c7f8(int command) { (void)command; return 0; }
-static int func_ov002_021c988c(int player,int zone,int index) {
+static int Ov002_IsCardVisible(int player,int zone,int index) {
     (void)index;
     return zone==11 && (player==0 || (duel.players[player].slots[11].flags&2));
 }
@@ -39,7 +39,7 @@ static void func_ov002_021d48f4(void) {
     duel.recheckField=1;
     switch (queue.f0&0xfff) {
     case 1: func_ov002_021d0f48(); break;
-    case 2: func_ov002_021d1250(); break;
+    case 2: Ov002_CommandWaitForTurnDisplay(); break;
     case 4: func_ov002_021d109c(); break;
     case 85: func_ov002_021d05a4(); break;
     default: queue.active=0; break;
@@ -47,7 +47,7 @@ static void func_ov002_021d48f4(void) {
 }
 
 extern int func_0202df78(int,int);
-extern int func_ov002_021b02f0(int);
+extern int Ov002_HasCompleteDestinyBoard(int);
 extern int func_ov002_021bbf50(int);
 
 static int func_ov002_021c3ae4(int side,int id) {
@@ -67,7 +67,7 @@ int func_ov002_021bae7c(int side,int id,int except) {
     int pos=func_ov002_021bac38(side,id);
     return pos>=0 && pos!=except;
 }
-static int func_ov002_021b4054(int side,int pos,int id,int field) {
+static int Ov002_SlotHasEffectKind(int side,int pos,int id,int field) {
     int index=duel.players[side].slots[pos].chain;
     while (index) {
         Ov002Node *n=&duel.nodes[index];

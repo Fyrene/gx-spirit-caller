@@ -21,7 +21,7 @@ int Ov014_InitPlayer(CharaMakePlayer *player) {
     OS_SPrintf(paths[1], gOv014_PathHairNanr, player->hair);
     OS_SPrintf(paths[2], gOv014_PathHairNcgr, player->hair);
     OS_SPrintf(paths[3], gOv014_PathHairNclr, player->hair);
-    func_0201e7e0();
+    Sprite_DoNothing();
     SpriteSet_Load(&player->parts[PART_HAIR].animationBank, &player->parts[PART_HAIR].cellBank,
         &player->parts[PART_HAIR].sprite, 0, 0, ENGINE_MAIN, &files, 1,
         EXTENDED_PALETTE_SIZE, player->parts[PART_HAIR].files);
@@ -30,7 +30,7 @@ int Ov014_InitPlayer(CharaMakePlayer *player) {
     OS_SPrintf(paths[1], gOv014_PathFaceNanr, player->face);
     OS_SPrintf(paths[2], gOv014_PathFaceNcgr, player->face);
     OS_SPrintf(paths[3], (char *)gOv014_PathFaceNclr, player->face);
-    func_0201e7e0();
+    Sprite_DoNothing();
     SpriteSet_Load(&player->parts[PART_FACE].animationBank, &player->parts[PART_FACE].cellBank,
         &player->parts[PART_FACE].sprite, FACE_PICTURE_OFFSET, PART_FACE * EXTENDED_PALETTE_SIZE,
         ENGINE_MAIN, &files, 1, EXTENDED_PALETTE_SIZE,
@@ -39,7 +39,7 @@ int Ov014_InitPlayer(CharaMakePlayer *player) {
     files = (SpriteFiles){gOv014_PathWearNcer, gOv014_PathWearNanr,
                           gOv014_PathWearNcgr, gOv014_PathWearNclr};
     player->clothes = 1;
-    func_0201e7e0();
+    Sprite_DoNothing();
     SpriteSet_Load(&player->parts[PART_CLOTHES].animationBank, &player->parts[PART_CLOTHES].cellBank,
         &player->parts[PART_CLOTHES].sprite, CLOTHES_PICTURE_OFFSET,
         PART_CLOTHES * EXTENDED_PALETTE_SIZE, ENGINE_MAIN, &files, 1,
@@ -48,7 +48,7 @@ int Ov014_InitPlayer(CharaMakePlayer *player) {
     files = (SpriteFiles){gOv014_PathDiskNcer, gOv014_PathDiskNanr,
                           gOv014_PathDiskNcgr, gOv014_PathDiskNclr};
     player->disk = 1;
-    func_0201e7e0();
+    Sprite_DoNothing();
     SpriteSet_Load(&player->parts[PART_DISK].animationBank, &player->parts[PART_DISK].cellBank,
         &player->parts[PART_DISK].sprite, DISK_PICTURE_OFFSET, PART_DISK * EXTENDED_PALETTE_SIZE,
         ENGINE_MAIN, &files, 1, EXTENDED_PALETTE_SIZE,

@@ -26,7 +26,7 @@ typedef struct {
 PcScriptShared gScriptShared;
 #ifdef GX_DIRECT
 #include "script_camera.h"
-int func_02023214(const int matrix[12]) {
+int Script_SetBillboardMatrix(const int matrix[12]) {
     memcpy(gScriptShared.camera,matrix,sizeof gScriptShared.camera);
     return 1;
 }
@@ -67,7 +67,7 @@ int Script_SetPath(int i,void *path)
     gScriptShared.paths[i]=path;
     return 1;
 }
-void *func_02022290(int i)
+void *Script_GetSharedHandle(int i)
 {
     if ((unsigned)i>=PC_SCRIPT_PATHS) abort();
     return gScriptShared.paths[i];
@@ -76,11 +76,11 @@ void *duel_path_at(unsigned i)
 {
     return i<PC_SCRIPT_PATHS ? gScriptShared.paths[i] : NULL;
 }
-int func_02022b74(Request *request)
+int LoadQueue_AddOrReplace(Request *request)
 {
-    return pc_submit_request(&gScriptShared.queue,request,Task_Invoke);
+    return pc_submit_request(&gScriptShared.queue,request,Memory_Free);
 }
-int func_02022d54(Query *q)
+int LoadQueue_CancelParts(Query *q)
 {
     return pc_cancel_request(&gScriptShared.queue,q);
 }
@@ -88,7 +88,7 @@ const Request *duel_pending(unsigned i)
 {
     return pc_pending_request(&gScriptShared.queue,i);
 }
-int *func_02022608(int i,int *id)
+int *Script_GetMotionData(int i,int *id)
 {
     if ((unsigned)i>=256) abort();
     ScriptItem *item=&gScriptShared.items[i];
@@ -96,9 +96,9 @@ int *func_02022608(int i,int *id)
     if (id) *id=item->id;
     return item->values;
 }
-int func_020225b4(int i, int *src, int n)
+int Script_WriteMotionData(int i, int *src, int n)
 {
-    int *values=func_02022608(i,NULL);
+    int *values=Script_GetMotionData(i,NULL);
     if (!values) return 0;
     if (n>3) abort();
     for (int j=0;j<n;j++) values[j]=src[j];
@@ -107,13 +107,13 @@ int func_020225b4(int i, int *src, int n)
 /* Motion stores one native cursor, not one 32-bit integer. */
 int pc_store_motion_cursor(int i,const void *address)
 {
-    int *values=func_02022608(i,NULL);
+    int *values=Script_GetMotionData(i,NULL);
     if (!values) return 0;
     _Static_assert(sizeof(void *)<=sizeof gScriptShared.items[0].values,"motion cursor");
     memcpy(values,address,sizeof(void *));
     return 1;
 }
-int func_02022540(int id)
+int Script_AllocMotionSlot(int id)
 {
     for (int i=1;i<256;i++) {
         if (gScriptShared.items[i].id>=0) continue;
@@ -122,7 +122,7 @@ int func_02022540(int id)
     }
     return -1;
 }
-int func_02022580(int i)
+int Script_FreeMotionSlot(int i)
 {
     if ((unsigned)i>=256) abort();
     if (gScriptShared.items[i].id<0) return 0;
@@ -146,33 +146,33 @@ int Rand_Next(void)
 #ifdef GX_DIRECT
 /* 02021c30, 02021cbc and 02021bac share the one command object that
  * follows the 256 item records. Its stack contains native pointers. */
-void *func_02021c30(const void *commands)
+void *Script_CreateSharedObject(const void *commands)
 {
     if (!gScriptShared.count || gScriptShared.command.pc || !commands) return NULL;
     gScriptShared.command=(PcScriptState){.pc=(unsigned *)commands};
     return &gScriptShared.command;
 }
-int func_02021cbc(void *ptr)
+int Script_ReleaseSharedObject(void *ptr)
 {
     PcScriptState *state=ptr;
     if (!state->pc) return 0;
     state->pc=NULL;
     return 1;
 }
-int func_02021bac(void)
+int Script_ClearSharedObjects(void)
 {
     if (gScriptShared.count && gScriptShared.command.pc)
-        func_02021cbc(&gScriptShared.command);
+        Script_ReleaseSharedObject(&gScriptShared.command);
     return 1;
 }
 /* 02023188 advances the end index, leaving the start index fixed. */
-int func_02023188(void)
+int LoadQueue_Reset(void)
 {
     Requests *queue=&gScriptShared.queue;
     while (queue->start!=queue->end) {
         Request *entry=&queue->entries[queue->start];
         if (entry->data) {
-            Task_Invoke(entry->data);
+            Memory_Free(entry->data);
             entry->data=NULL;
         }
         queue->end=(queue->end+1)%PC_REQUEST_COUNT;

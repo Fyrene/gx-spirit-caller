@@ -9,11 +9,11 @@ typedef union { u32 packed; struct { u32 amount:16; u32 side:1; u32 slot:4; u32 
 typedef struct { char pad[48]; Obj cards[12]; char tail[1864]; } Player;
 extern int gOv002_Battle[];
 extern State gOv002_BattleSides[];
-extern char data_ov002_022cd428[];
-extern Player data_ov002_022cf16c[];
-extern char data_ov002_022cf1ac[];
+extern char gOv002_BattleSides_Defending[];
+extern Player gOv002_Duel[];
+extern char gOv002_Duel_SlotFlags[];
 extern char data_ov002_022d016c[];
-extern int func_ov002_021b33b0(int,int,int,int);
+extern int Ov002_HasAttachmentFromSlot(int,int,int,int);
 extern int Ov002_SlotHasEffectValue(int,int,int,int);
 extern int Ov002_GetSlotCardId(int,int);
 extern int Ov002_IsCardActiveAt(int,int,int);
@@ -21,9 +21,9 @@ extern void Ov002_QueueCommand(u16,u16,u16,u16);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 extern void Ov002_QueueCardActivation(int,int,int);
 extern int Ov002_QueueLoseLifePointsByEffect(int,int,int,int);
-extern int func_ov002_021e30b4(int,int,int);
-extern void func_ov002_02244fe4(int,u32);
-#define CARD(p,s) (data_ov002_022cf16c[(p) & 1].cards[s])
+extern int Ov002_TryTriggerEffect(int,int,int);
+extern void Ov002_RecordEvent(int,u32);
+#define CARD(p,s) (gOv002_Duel[(p) & 1].cards[s])
 #define INDEX(c) ((c).index * 2 + (c).side)
 #define PACK(p,s,id) (((u32)(p) << 31 & 0x80000000) | 0x1e200000 | ((u32)(s) << 16 & 0x1f0000) | (u16)(id))
 _Static_assert(sizeof(Args)==20 && sizeof(Event)==4 && sizeof(Player)==0x868,"damage records");
@@ -67,43 +67,43 @@ void Ov002_ApplyBattleDamage(Args *a) {
         case 0x183c: case 0x1891: case 0x1967: case 0x19ca: case 0x1b4f:
             {
                 int s = a->side;
-                Obj *p = data_ov002_022cf16c[s & 1].cards;
-                func_ov002_021e30b4(PACK(s, a->slot, id), (u16)INDEX(p[a->slot]), *(u32 *)&e);
+                Obj *p = gOv002_Duel[s & 1].cards;
+                Ov002_TryTriggerEffect(PACK(s, a->slot, id), (u16)INDEX(p[a->slot]), *(u32 *)&e);
             }
             break;
         case 0xfcb:
-            if (e.b.mode == 0 && *(int *)(data_ov002_022cd428 + (1 - a->side) * 0x38) != 0) {
+            if (e.b.mode == 0 && *(int *)(gOv002_BattleSides_Defending + (1 - a->side) * 0x38) != 0) {
                 for (i = 5; i < 10; i++) {
                     if (Ov002_IsCardActiveAt(1 - target, i, 0x187d) != 0)
-                        func_ov002_021e30b4(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
+                        Ov002_TryTriggerEffect(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
                 }
             }
             break;
         }
         for (i = 5; i < 10; i++) {
             if (Ov002_IsCardActiveAt(1 - target, i, 0x130c) != 0)
-                func_ov002_021e30b4(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
+                Ov002_TryTriggerEffect(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
         }
         for (i = 5; i < 10; i++) {
             if (Ov002_IsCardActiveAt(1 - target, i, 0x1720) != 0)
-                func_ov002_021e30b4(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
+                Ov002_TryTriggerEffect(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
         }
     }
     if (Ov002_SlotHasEffectValue(a->side, a->slot, 0x1511, e.b.target) != 0)
-        func_ov002_021e30b4(((u32)(1 - e.b.target) << 31 & 0x80000000) | 0x1e501511, 0, *(u32 *)&e);
+        Ov002_TryTriggerEffect(((u32)(1 - e.b.target) << 31 & 0x80000000) | 0x1e501511, 0, *(u32 *)&e);
     for (i = 5; i < 10; i++) {
-        if (Ov002_IsCardActiveAt(1 - target, i, 0x14ed) != 0 && func_ov002_021b33b0(1 - target, i, a->side, a->slot) != 0)
-            func_ov002_021e30b4(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
+        if (Ov002_IsCardActiveAt(1 - target, i, 0x14ed) != 0 && Ov002_HasAttachmentFromSlot(1 - target, i, a->side, a->slot) != 0)
+            Ov002_TryTriggerEffect(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
     }
     if (state->kind == 11) {
         for (i = 5; i < 10; i++) {
             if (Ov002_IsCardActiveAt(1 - target, i, 0x187b) != 0)
-                func_ov002_021e30b4(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
+                Ov002_TryTriggerEffect(PACK(1 - target, i, CARD(1 - target, i).id), (u16)INDEX(CARD(1 - target, i)), *(u32 *)&e);
         }
     }
     {
         int slot;
-        int value = func_ov002_021b39c4(a->side, a->slot, 1);
+        int value = Ov002_FindAttachedUnion(a->side, a->slot, 1);
         if (value != 0xffff) {
             s = (u8)value;
             slot = (u8)(value >> 8);
@@ -111,14 +111,14 @@ void Ov002_ApplyBattleDamage(Args *a) {
             case 0x15d6:
             case 0x15d7:
                 if (s != e.b.target)
-                    func_ov002_021e30b4(PACK(s, slot, CARD(s, slot).id), (u16)INDEX(CARD(s, slot)), *(u32 *)&e);
+                    Ov002_TryTriggerEffect(PACK(s, slot, CARD(s, slot).id), (u16)INDEX(CARD(s, slot)), *(u32 *)&e);
                 break;
             }
         }
     }
-    if ((*(u32 *)(data_ov002_022cf1ac + (a->target & 1) * 0x868 + a->pos * 20) >> 6 & 1) == 0 &&
-        Ov002_GetSlotCardId(a->target, a->pos) == 0x1281 && func_ov002_021b3958(a->target, a->pos) != 0xffff) {
-        Obj *p = data_ov002_022cf16c[a->target & 1].cards;
+    if ((*(u32 *)(gOv002_Duel_SlotFlags + (a->target & 1) * 0x868 + a->pos * 20) >> 6 & 1) == 0 &&
+        Ov002_GetSlotCardId(a->target, a->pos) == 0x1281 && Ov002_GetCaptureSource(a->target, a->pos) != 0xffff) {
+        Obj *p = gOv002_Duel[a->target & 1].cards;
         Ov002_QueueCardActivation(a->target, a->pos, INDEX(p[a->pos]));
         Ov002_QueueLoseLifePointsByEffect(1 - a->target, e.b.amount, 1, 0x1281);
     }
@@ -128,7 +128,7 @@ void Ov002_ApplyBattleDamage(Args *a) {
             s = *(int *)(data_ov002_022d016c + 0xcec) ^ j;
             for (i = 5; i < 10; i++) {
                 if (Ov002_IsCardActiveAt(s, i, 0x17b5) != 0)
-                    func_ov002_021e30b4(PACK(s, i, 0x17b5), (u16)INDEX(CARD(s, i)), *(u32 *)&e);
+                    Ov002_TryTriggerEffect(PACK(s, i, 0x17b5), (u16)INDEX(CARD(s, i)), *(u32 *)&e);
             }
         }
     }
@@ -137,8 +137,8 @@ void Ov002_ApplyBattleDamage(Args *a) {
         s = *(int *)(data_ov002_022d016c + 0xcec) ^ j;
         for (i = 5; i < 10; i++) {
             if (Ov002_IsCardActiveAt(s, i, 0x171e) != 0)
-                func_ov002_021e30b4(PACK(s, i, 0x171e), (u16)INDEX(CARD(s, i)), *(u32 *)&e);
+                Ov002_TryTriggerEffect(PACK(s, i, 0x171e), (u16)INDEX(CARD(s, i)), *(u32 *)&e);
         }
     }
-    func_ov002_02244fe4(15, *(u32 *)&e);
+    Ov002_RecordEvent(15, *(u32 *)&e);
 }

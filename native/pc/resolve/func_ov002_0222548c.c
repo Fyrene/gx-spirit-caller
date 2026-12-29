@@ -1,10 +1,10 @@
 typedef unsigned short u16;
 struct Self { u16 id; u16 player:1; u16 :15; };
 struct Card { unsigned int id:13; unsigned int flag:1; unsigned int :8; unsigned int kind:8; unsigned int :2; };
-extern char data_ov002_022ce288[];
+extern char gOv002_Chain[];
 extern char data_ov002_022d016c[];
-extern int data_ov002_022cd744[];
-extern void func_ov002_021ae400(int a, int b);
+extern int gOv002_PlayerTypes[];
+extern void Ov002_ShowPrompt(int a, int b);
 extern int Ov002_AskYesNo(int x);
 extern void Ov002_OpenCardList(int player, int phase, int card, int arg);
 extern int *Ov002_GetChosenListCard(void);
@@ -15,27 +15,27 @@ extern void Ov002_QueueFlipDeckTopDisplay(int player);
 extern void Ov002_QueueDeckShuffle(int arg0);
 extern void Ov002_QueueWait(int arg0);
 extern int Ov002_ListCards(int ctx, int card_id, int arg2);
-extern void func_ov002_0226b054(int arg0);
-extern void func_ov002_0226b0d0(int arg0, int arg1, int arg2);
-int func_ov002_0222548c(struct Self *self) {
-    switch (*(int *)(data_ov002_022ce288 + 0x5a8)) {
+extern void Ov002_RequestShowOtherDeck(int arg0);
+extern void Ov002_RequestShowSelection(int arg0, int arg1, int arg2);
+int Ov002_ResolveChooseDeckTopOrHand(struct Self *self) {
+    switch (*(int *)(gOv002_Chain + 0x5a8)) {
     case 128:
         if (Ov002_ListCards(self->player, self->id, 0) == 0) {
-            func_ov002_021ae400(self->player, 13);
+            Ov002_ShowPrompt(self->player, 13);
             return 120;
         } else {
-            func_ov002_021ae400(self->player, 94);
+            Ov002_ShowPrompt(self->player, 94);
             return 127;
         }
     case 127:
         Ov002_OpenCardList(self->player, 6, self->id, 0);
         return 126;
     case 126:
-        func_ov002_0226b0d0(1 - self->player, self->id, ((struct Card *)Ov002_GetChosenListCard())->id);
+        Ov002_RequestShowSelection(1 - self->player, self->id, ((struct Card *)Ov002_GetChosenListCard())->id);
         return 125;
     case 125:
         if (Ov002_CountFaceUpCards(0x159d)) {
-            if (data_ov002_022cd744[self->player] == 1)
+            if (gOv002_PlayerTypes[self->player] == 1)
                 *(int *)(data_ov002_022d016c + 0xd44) = 1;
             else
                 Ov002_AskYesNo(0x131);
@@ -60,7 +60,7 @@ int func_ov002_0222548c(struct Self *self) {
         }
         return 100;
     case 120:
-        func_ov002_0226b054(1 - self->player);
+        Ov002_RequestShowOtherDeck(1 - self->player);
         return 100;
     case 100:
         Ov002_QueueDeckShuffle(self->player);
@@ -72,4 +72,4 @@ int func_ov002_0222548c(struct Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222548c)
+GX_TRIGGER(Ov002_ResolveChooseDeckTopOrHand)

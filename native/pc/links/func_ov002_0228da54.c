@@ -5,17 +5,17 @@ typedef struct {
     unsigned int id : 13;
 } Row0228da54;
 
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf1a4[];
+extern char gOv002_Duel[];
+extern char gOv002_Duel_SlotActive[];
 
-int func_ov002_0228da54(int player, int idx) {
+int Ov002_AiScoreFaceUpFlipMonster(int player, int idx) {
     int result = 0;
     int off = idx * 0x14;
     int poff = (player & 1) * 0x868;
-    char *row = data_ov002_022cf16c + poff;
+    char *row = gOv002_Duel + poff;
     Row0228da54 *slot = (Row0228da54 *)(row + off);
     if (Card_GetFlipKind(slot->id) != 0) {
-        char *row2 = data_ov002_022cf1a4 + poff;
+        char *row2 = gOv002_Duel_SlotActive + poff;
         if (*(unsigned short *)(off + row2) != 0)
             result = 1;
     }

@@ -11,10 +11,10 @@ extern int Ov002_DealEffectDamage(Card *card, int side, int amount);
 extern void Ov002_QueueGainLifePoints(int side, int amount);
 /* The second argument is still in r1 at the call: the original keeps r1 free
  * for it, although the callee's own body never reads it. */
-extern int func_ov002_0220e988(Card *self, void *arg1);
-int func_ov002_0221e650(Card *card, void *arg1) {
+extern int Ov002_ResolveReplaceFieldSpell(Card *self, void *arg1);
+int Ov002_ResolveFieldSpellAndLifeChanges(Card *card, void *arg1) {
     if (card->mode == 0) {
-        func_ov002_0220e988(card, arg1);
+        Ov002_ResolveReplaceFieldSpell(card, arg1);
         Ov002_QueueGainLifePoints(card->side, 600);
         Ov002_QueueGainLifePoints(1 - card->side, 600);
     } else {
@@ -25,4 +25,4 @@ int func_ov002_0221e650(Card *card, void *arg1) {
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_0221e650, 0)
+GX_RECORDS(Ov002_ResolveFieldSpellAndLifeChanges, 0)

@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0222ec50.c"
+#include "../../../src/overlay002/Ov002_ResolveSummonSelfFromHand.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222ec50)
+GX_TRIGGER(Ov002_ResolveSummonSelfFromHand)

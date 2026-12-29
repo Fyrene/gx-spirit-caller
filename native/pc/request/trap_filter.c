@@ -2,8 +2,8 @@
 extern int Ov002_IsUnaffectedByTrap(int, int, int);
 
 /* EUR 0226c884. requestValues[1] contains a packed side/zone pair. */
-int func_ov002_0226c884(int player, int slot, int index) {
-    Ov002Duel *duel = &data_ov002_022cf16c;
+int Ov002_FilterSpatialCollapseCard(int player, int slot, int index) {
+    Ov002Duel *duel = &gOv002_Duel;
     if (player != duel->requestPlayer)
         return 0;
     slot += index;

@@ -1,6 +1,6 @@
 #include "predicates.h"
 
-/* func_ov002_022912a4: two-arg helper, eq-0 bool.
+/* Ov002_AiHasNoFittingOwnSlot: two-arg helper, eq-0 bool.
  *
  * Orig (0x24, 9 ARM insns):
  *
@@ -31,7 +31,7 @@ struct F022912a4_Self {
 
 extern int Ov002_CountFittingSlotsOf(struct F022912a4_Self *self, unsigned int bit0);
 
-int func_ov002_022912a4(void *source, int unused1) {
+int Ov002_AiHasNoFittingOwnSlot(void *source, int unused1) {
     struct F022912a4_Self *self = source;
     (void)unused1;
     return Ov002_CountFittingSlotsOf(self, self->f2.bit0) == 0;
@@ -39,8 +39,8 @@ int func_ov002_022912a4(void *source, int unused1) {
 
 #include "tests.h"
 
-int test_func_ov002_022912a4(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiHasNoFittingOwnSlot(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_022912a4((void *)card, 0);
+    return Ov002_AiHasNoFittingOwnSlot((void *)card, 0);
 }

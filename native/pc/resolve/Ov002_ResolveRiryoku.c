@@ -8,7 +8,7 @@ struct node {
 
 extern int Ov002_IsTargetStillThere(void *self, int flag, int *outPtr);
 extern int Ov002_GetSlotAttack(int a, int b);
-extern int func_ov002_021d5a08(void *self, int a1, int a2, u16 a3, u16 a4, u16 a5);
+extern int Ov002_TryAddSlotEffect(void *self, int a1, int a2, u16 a3, u16 a4, u16 a5);
 
 int Ov002_ResolveRiryoku(struct node *self) {
     int v1, v0;
@@ -21,12 +21,12 @@ int Ov002_ResolveRiryoku(struct node *self) {
             c = v1 & 0xff;
             d = ((u16)v1 >> 8) & 0xff;
             n = (Ov002_GetSlotAttack(a, b) + 1) >> 1;
-            if (data_ov002_022cf16c.players[a & 1].slots[b].active == 0) return 0;
-            if (data_ov002_022cf16c.players[c & 1].slots[d].active == 0) return 0;
+            if (gOv002_Duel.players[a & 1].slots[b].active == 0) return 0;
+            if (gOv002_Duel.players[c & 1].slots[d].active == 0) return 0;
             i = n / 10;
             i = i * 2;
-            func_ov002_021d5a08(self, a, b, self->kind, 2, (u16)i);
-            func_ov002_021d5a08(self, c, d, self->kind, 2, (u16)(i + 1));
+            Ov002_TryAddSlotEffect(self, a, b, self->kind, 2, (u16)i);
+            Ov002_TryAddSlotEffect(self, c, d, self->kind, 2, (u16)(i + 1));
         }
     }
     return 0;

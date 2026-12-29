@@ -13,19 +13,19 @@ typedef struct {
 struct Obj1074c;
 
 extern int Ov002_DestroySlotByCardId(int arg0, int arg1, int arg2, int arg3);
-extern int func_ov002_0221074c(struct Obj1074c *self);
-int func_ov002_02232c84(Self *self) {
+extern int Ov002_ResolveDrawCards(struct Obj1074c *self);
+int Ov002_ResolveDestroySelfOrDraw(Self *self) {
     Ov002Slot *entry;
     if (self->kind == 5) {
-        entry = data_ov002_022cf16c.players[self->side & 1].slots;
+        entry = gOv002_Duel.players[self->side & 1].slots;
         if (self->value != entry[self->slot].card.index * 2 + entry[self->slot].card.player)
             return 0;
         Ov002_DestroySlotByCardId(self->side, self->slot, 0, 0);
         return 0;
     }
-    return func_ov002_0221074c((struct Obj1074c *)self);
+    return Ov002_ResolveDrawCards((struct Obj1074c *)self);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02232c84)
+GX_TRIGGER(Ov002_ResolveDestroySelfOrDraw)

@@ -1,9 +1,9 @@
-/* func_ov002_0222d2f8: dispatch on CE288->f_5a8 (data_ov002_022ce288+0x5a8).
- * v==0x80: submit a kind-21 request via func_ov002_0226b22c(b0,row,3,1) and
- * return 0x7f. v==0x7f: check data_ov002_022d0e6c+0xb2 (u16); if ==3 call
+/* Ov002_ResolveDestroyOnThreeMatchingCoins: dispatch on CE288->f_5a8 (gOv002_Chain+0x5a8).
+ * v==0x80: submit a kind-21 request via Ov002_RequestCoinToss(b0,row,3,1) and
+ * return 0x7f. v==0x7f: check gOv002_DuelRequestAndReply+0xb2 (u16); if ==3 call
  * Ov002_GetFittingSlots(self) and forward the result to
  * Ov002_DestroySlots(self, result); else if ==0, do the same via
- * func_ov002_02257750(self, &func_ov002_021efac8). Otherwise (neither v
+ * Ov002_GetSlotMaskWhere(self, &Ov002_FitsSlotOwnAffectedMonster). Otherwise (neither v
  * value) return 0. */
 struct Self0222d2f8 {
     unsigned short f_0;
@@ -12,16 +12,16 @@ struct Self0222d2f8 {
     unsigned short _pad : 10;
 };
 
-extern char data_ov002_022ce288[];
-extern char data_ov002_022d0e6c[];
-extern void func_ov002_0226b22c(int b0, int row, int a2, int a3);
+extern char gOv002_Chain[];
+extern char gOv002_DuelRequestAndReply[];
+extern void Ov002_RequestCoinToss(int b0, int row, int a2, int a3);
 extern int Ov002_GetFittingSlots(void *self);
 #include "fits/fits.h"
-extern unsigned func_ov002_02257750(void *, PcFit *);
+extern unsigned Ov002_GetSlotMaskWhere(void *, PcFit *);
 extern int Ov002_DestroySlots(void *a, int b);
 
-int func_ov002_0222d2f8(struct Self0222d2f8 *self) {
-    int v = *(int *)(data_ov002_022ce288 + 0x5a8);
+int Ov002_ResolveDestroyOnThreeMatchingCoins(struct Self0222d2f8 *self) {
+    int v = *(int *)(gOv002_Chain + 0x5a8);
     int cbret;
 
     switch (v) {
@@ -35,18 +35,18 @@ int func_ov002_0222d2f8(struct Self0222d2f8 *self) {
     {
         int b0 = self->b0;
         int row = self->row;
-        func_ov002_0226b22c(b0, row, 3, 1);
+        Ov002_RequestCoinToss(b0, row, 3, 1);
     }
     return 0x7f;
 
 handle_7f:
-    if (*(unsigned short *)(data_ov002_022d0e6c + 0xb2) == 3) {
+    if (*(unsigned short *)(gOv002_DuelRequestAndReply + 0xb2) == 3) {
         cbret = Ov002_GetFittingSlots(self);
         Ov002_DestroySlots(self, cbret);
         goto ret0_shared;
     }
-    if (*(unsigned short *)(data_ov002_022d0e6c + 0xb2) == 0) {
-        cbret = func_ov002_02257750(self, fit_func_ov002_021efac8);
+    if (*(unsigned short *)(gOv002_DuelRequestAndReply + 0xb2) == 0) {
+        cbret = Ov002_GetSlotMaskWhere(self, fit_func_ov002_021efac8);
         Ov002_DestroySlots(self, cbret);
     }
 ret0_shared:
@@ -57,4 +57,4 @@ ret0_alt:
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222d2f8)
+GX_TRIGGER(Ov002_ResolveDestroyOnThreeMatchingCoins)

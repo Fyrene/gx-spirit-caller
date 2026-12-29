@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateSilentMagicianLV4(void *card, void *context)
 {
-    return Ov002_CanActivateSilentMagicianLV4(card, context != 0);
+    return Ov002_CanActivateSilentMagicianLV4(card, context);
 }

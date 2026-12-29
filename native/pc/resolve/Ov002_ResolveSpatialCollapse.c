@@ -1,4 +1,4 @@
-/* Ov002_ResolveSpatialCollapse: switch on data_ov002_022ce288.result (state 0x78-0x80).
+/* Ov002_ResolveSpatialCollapse: switch on gOv002_Chain.result (state 0x78-0x80).
  * Body order follows ADDRESS order per C-44, not ascending case value:
  * case 0x80 first (.L_48), then 0x7f (.L_5c), 0x7e (.L_9c), 0x7d (.L_104),
  * 0x78 (.L_124), then 0x79-0x7c share the default body (.L_148).
@@ -11,12 +11,12 @@
 extern int Ov002_CountFieldCardsIncludingBattle(int player);
 
 int Ov002_ResolveSpatialCollapse(PcTrigger *self) {
-    int state = data_ov002_022ce288.result;
-    int f5ac = data_ov002_022ce288.target;
+    int state = gOv002_Chain.result;
+    int f5ac = gOv002_Chain.target;
 
     switch (state) {
     case 0x80: {
-        data_ov002_022ce288.target = data_ov002_022cf16c.turnPlayer;
+        gOv002_Chain.target = gOv002_Duel.turnPlayer;
         return 0x7f;
     }
     case 0x7f: {
@@ -24,7 +24,7 @@ int Ov002_ResolveSpatialCollapse(PcTrigger *self) {
         if (r <= 5) return 0x78;
         r = Ov002_CountSlotsWhere(self, fit_func_ov002_021f2ca8);
         if (r == 0) return 0x78;
-        func_ov002_0226b094(f5ac, self->id);
+        Ov002_RequestCardPrompt(f5ac, self->id);
         return 0x7e;
     }
     case 0x7e: {
@@ -35,20 +35,20 @@ int Ov002_ResolveSpatialCollapse(PcTrigger *self) {
         r = Ov002_CountSlotsWhere(self, fit_func_ov002_021f2ca8);
         if (r == 0) return 0x78;
         packed = self->side | (self->slot << 8);
-        func_ov002_0226b034(f5ac, self->id, packed);
+        Ov002_RequestChooseEffectTarget(f5ac, self->id, packed);
         return 0x7d;
     }
     case 0x7d: {
-        unsigned short v = data_ov002_022cf16c.replyValues[0];
+        unsigned short v = gOv002_Duel.replyValues[0];
         int b = (v >> 8) & 0xff;
         Ov002_SendSlotToGrave(self, f5ac, b);
         return 0x7e;
     }
     case 0x78:
-        if (f5ac != data_ov002_022cf16c.turnPlayer) {
+        if (f5ac != gOv002_Duel.turnPlayer) {
             return 0;
         }
-        data_ov002_022ce288.target = f5ac ^ 1;
+        gOv002_Chain.target = f5ac ^ 1;
         return 0x7f;
     case 0x79:
     case 0x7a:

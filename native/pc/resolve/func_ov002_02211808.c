@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02211808.c"
+#include "../../../src/overlay002/Ov002_ResolveShuffleOwnDeck.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02211808)
+GX_TRIGGER(Ov002_ResolveShuffleOwnDeck)

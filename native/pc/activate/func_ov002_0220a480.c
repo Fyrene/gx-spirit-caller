@@ -8,15 +8,15 @@ struct Card {
     u16 low:8;
     u16 high:8;
 };
-extern int func_ov002_021c23ac(unsigned int bit, unsigned int row);
+extern int Ov002_CanSlotGoToGrave(unsigned int bit, unsigned int row);
 extern int Ov002_CountFittingSlots(void *self);
 extern int Ov002_CanSpecialSummon(int a);
-extern int func_ov002_0223f6c4(void *self);
+extern int Ov002_GetCardListArgument(void *self);
 extern int Ov002_CountListableCards(int player, int arg1, int arg2);
-extern char data_ov002_022cf17c[];
-int func_ov002_0220a480(struct Card *self) {
+extern char gOv002_Duel_DeckCount[];
+int Ov002_CanActivateSendThreeKindsForSummon(struct Card *self) {
     int old;
-    if (func_ov002_021c23ac(self->player, self->row) == 0) return 0;
+    if (Ov002_CanSlotGoToGrave(self->player, self->row) == 0) return 0;
     old = self->high;
     self->high = 0;
     if (Ov002_CountFittingSlots(self) == 0) return 0;
@@ -26,16 +26,16 @@ int func_ov002_0220a480(struct Card *self) {
     if (Ov002_CountFittingSlots(self) == 0) return 0;
     self->high = old;
     if (Ov002_CanSpecialSummon(self->player) == 0) return 0;
-    if (*(int *)(data_ov002_022cf17c + (self->player & 1) * 0x868) == 0) {
-        if (Ov002_CountListableCards(self->player, self->id, func_ov002_0223f6c4(self)) == 0) return 0;
+    if (*(int *)(gOv002_Duel_DeckCount + (self->player & 1) * 0x868) == 0) {
+        if (Ov002_CountListableCards(self->player, self->id, Ov002_GetCardListArgument(self)) == 0) return 0;
     }
     return 2;
 }
 
 #include "checks.h"
 
-int check_func_ov002_0220a480(void *card, void *context)
+int check_Ov002_CanActivateSendThreeKindsForSummon(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220a480(card);
+    return Ov002_CanActivateSendThreeKindsForSummon(card);
 }

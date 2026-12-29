@@ -5,10 +5,10 @@
 #ifdef GX_MAP_QUEUE
 // The island archive supplies the original typed reader. Its setter
 // must share the same owner regardless of archive extraction order.
-extern int data_0219b2b8;
-void func_02032624(unsigned value) { data_0219b2b8=(int)value; }
+extern int gLinkKind;
+void Link_SetKind(unsigned value) { gLinkKind=(int)value; }
 #else
 static unsigned mode;
-void func_02032624(unsigned value) { mode=value; }
-int func_02032634(void) { return (int)mode; }
+void Link_SetKind(unsigned value) { mode=value; }
+int Link_ReadKind(void) { return (int)mode; }
 #endif

@@ -1,7 +1,7 @@
-/* func_ov002_021f64e8: tag6 bitfield + helper-tail.
+/* Ov002_StartOptionalBattleLossPayment: tag6 bitfield + helper-tail.
  *
  *     ldrh tag6; cmp r2, #0x16; movne r0, #1; popne
- *     bl func_ov002_021f4df4; pop
+ *     bl Ov002_StartOptionalLifePointCost; pop
  */
 struct FuncOv002021f64e8Self {
     unsigned short f0;
@@ -12,12 +12,12 @@ struct FuncOv002021f64e8Self {
     } f2;
 };
 
-extern int func_ov002_021f4df4(struct FuncOv002021f64e8Self *self, void *arg);
+extern int Ov002_StartOptionalLifePointCost(struct FuncOv002021f64e8Self *self, void *arg);
 
-int func_ov002_021f64e8(struct FuncOv002021f64e8Self *self, void *arg) {
+int Ov002_StartOptionalBattleLossPayment(struct FuncOv002021f64e8Self *self, void *arg) {
     if (self->f2.tag6 != 0x16) return 1;
-    return func_ov002_021f4df4(self, arg);
+    return Ov002_StartOptionalLifePointCost(self, arg);
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021f64e8, 0)
+GX_RECORDS(Ov002_StartOptionalBattleLossPayment, 0)

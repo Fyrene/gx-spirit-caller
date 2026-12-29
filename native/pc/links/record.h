@@ -4,4 +4,4 @@
 struct Rec4x16 {
     unsigned short f0, f1, f2, f3;
 };
-struct Rec4x16 *func_ov002_0229cd44(void);
+struct Rec4x16 *Ov002_GetStoredCommandStub(void);

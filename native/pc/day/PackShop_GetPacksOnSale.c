@@ -1,6 +1,6 @@
 #include "day.h"
-extern int func_0201a3ec(void);
-extern int func_0201a498(void);
+extern int SysWork_CheckFirstShip(void);
+extern int SysWork_CheckSecondShip(void);
 
 unsigned int PackShop_GetPacksOnSale(void)
 {
@@ -29,17 +29,17 @@ unsigned int PackShop_GetPacksOnSale(void)
     case 4: flags |= 0x40;       /* fall through */
     case 2: flags |= 0x10;
     }
-    if (gSave.chapter >= 7) flags |= 0x80;
-    if (gSave.chapter >= 24) flags |= 0x800;
-    if (gSave.chapter >= 40) flags |= 0x40000;
-    if (gSave.chapter >= 45) flags |= 0x100000;
-    if (func_0201a3ec()) {
-        if (gSave.chapter >= 11) flags |= 0x20;
-        if (gSave.chapter >= 18) flags |= 0x8000;
+    if (gSave.system.chapter >= 7) flags |= 0x80;
+    if (gSave.system.chapter >= 24) flags |= 0x800;
+    if (gSave.system.chapter >= 40) flags |= 0x40000;
+    if (gSave.system.chapter >= 45) flags |= 0x100000;
+    if (SysWork_CheckFirstShip()) {
+        if (gSave.system.chapter >= 11) flags |= 0x20;
+        if (gSave.system.chapter >= 18) flags |= 0x8000;
     }
-    if (func_0201a498()) {
-        if (gSave.chapter >= 24) flags |= 0x2000;
-        if (gSave.chapter >= 32) flags |= 0x10000;
+    if (SysWork_CheckSecondShip()) {
+        if (gSave.system.chapter >= 24) flags |= 0x2000;
+        if (gSave.system.chapter >= 32) flags |= 0x10000;
     }
     return flags;
 }

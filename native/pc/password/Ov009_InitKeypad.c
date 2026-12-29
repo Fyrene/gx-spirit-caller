@@ -15,6 +15,6 @@ int Ov009_InitKeypad(Keypad *keypad) {
     keypad->script = Script_Open(duel_script_header(PC_PASSWORD_KEYPAD));
     Script_Start(keypad->script);
     Ov009_LoadKeypadGraphics(keypad);
-    func_ov009_021ab7b4(&gOv009_Display, 0);
+    Ov009_SetDisplayCardShown(&gOv009_Display, 0);
     return 1;
 }

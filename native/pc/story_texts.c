@@ -12,7 +12,7 @@ const char gOv000_TextsFormat[] = "BSC/SCR_Text%s.bin";
 /* EUR gCardData + 4 is the second pointer in the context. Switching
  * CardData_SetWork must leave this independent binding intact. */
 static PcPackTables *packs;
-extern char data_020c6b1c[], data_020c6b30[], data_020c6b44[];
+extern char gPackIndexPathFormat[], gPackNamesPathFormat[], gPackTextPathFormat[];
 
 void PackText_SetWork(PcPackTables *work) {
     packs = work;
@@ -21,11 +21,11 @@ void PackText_SetWork(PcPackTables *work) {
 
 void PackText_Free(void) {
     if (packs->offsets)
-        Task_InvokeLocked(packs->offsets);
+        Memory_FreeBlock(packs->offsets);
     if (packs->names)
-        Task_InvokeLocked(packs->names);
+        Memory_FreeBlock(packs->names);
     if (packs->descriptions)
-        Task_InvokeLocked(packs->descriptions);
+        Memory_FreeBlock(packs->descriptions);
     *packs = (PcPackTables){0};
 }
 
@@ -36,10 +36,10 @@ void PackText_LoadNames(int language) {
         return;
     if (language >= 6)
         abort();
-    const char *name = data_020be77c[language];
-    OS_SPrintf(path, data_020c6b1c, name);
+    const char *name = gLanguageSuffixes[language];
+    OS_SPrintf(path, gPackIndexPathFormat, name);
     packs->offsets = File_Load(path, 4, 0);
-    OS_SPrintf(path, data_020c6b30, name);
+    OS_SPrintf(path, gPackNamesPathFormat, name);
     packs->names = File_Load(path, 4, 0);
 }
 
@@ -48,7 +48,7 @@ void PackText_Load(int language) {
     PackText_LoadNames(language);
     if (language < 0)
         return;
-    OS_SPrintf(path, data_020c6b44, data_020be77c[language]);
+    OS_SPrintf(path, gPackTextPathFormat, gLanguageSuffixes[language]);
     packs->descriptions = File_Load(path, 4, 0);
 }
 

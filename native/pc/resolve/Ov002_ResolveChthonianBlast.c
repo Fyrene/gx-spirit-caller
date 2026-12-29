@@ -15,18 +15,18 @@ typedef struct Card {
 } Card;
 extern unsigned Ov002_DestroySlots(void *, unsigned);
 extern int Ov002_DealEffectDamage(Card *card, int side, int amount);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
-extern int func_ov002_02216180(void *);
-extern struct { char pad[0x5a8]; int state; int value; } data_ov002_022ce288;
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
+extern int Ov002_ResolveDestroyByExtremeStat(void *);
+extern struct { char pad[0x5a8]; int state; int value; } gOv002_Chain;
 int Ov002_ResolveChthonianBlast(Card *card) {
-    if (data_ov002_022ce288.state != 0x78)
-        return func_ov002_02216180(card);
-    func_ov002_021e2b3c();
-    Ov002_DestroySlots(card, data_ov002_022ce288.value);
+    if (gOv002_Chain.state != 0x78)
+        return Ov002_ResolveDestroyByExtremeStat(card);
+    Ov002_BeginEventGroup();
+    Ov002_DestroySlots(card, gOv002_Chain.value);
     Ov002_DealEffectDamage(card, 1 - card->side, (unsigned)card->pad[1] >> 1);
     Ov002_DealEffectDamage(card, card->side, (unsigned)card->pad[1] >> 1);
-    func_ov002_021e2c5c();
+    Ov002_EndEventGroup();
     return 0;
 }
 

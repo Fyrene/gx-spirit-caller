@@ -13,10 +13,10 @@ struct S {
 
 extern int Ov002_GetSlotCardId(int a, int b);
 extern int Card_HasSameName(int a, int b);
-extern int func_ov002_021c1e44(void *self, int a, int b);
+extern int Ov002_IsSlotUnaffectedByEffect(void *self, int a, int b);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 extern void Ov002_AddPlayerEffect(int a, int b, int c, int d);
-extern int func_ov002_0220e75c(void *self);
+extern int Ov002_ResolveDestroyFittingSlots(void *self);
 
 int Ov002_ResolveBurstStreamOfDestruction(struct S *self) {
     int i;
@@ -27,13 +27,13 @@ int Ov002_ResolveBurstStreamOfDestruction(struct S *self) {
     if (self->type != 0x23) {
         for (i = 0; i <= 4; i++) {
             if (Card_HasSameName(Ov002_GetSlotCardId(self->side, i), 0xfa7) != 0
-                && func_ov002_021c1e44(self, self->side, i) != 0) {
+                && Ov002_IsSlotUnaffectedByEffect(self, self->side, i) != 0) {
                 Ov002_QueueAddSlotEffect(self->side, i, self->id, 1, 0);
             }
         }
         Ov002_AddPlayerEffect(self->side, self->id, 1, 0);
     }
-    return func_ov002_0220e75c(self);
+    return Ov002_ResolveDestroyFittingSlots(self);
 }
 
 #include "adapter.h"

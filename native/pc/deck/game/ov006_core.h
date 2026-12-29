@@ -11,7 +11,7 @@
  *  - the upper screen: CardInfo with ModelView, and PackInfo;
  *  - what comes on top of a page: Popup (a menu), Dialog (a question) and Drag (a card on the pen).
  *
- * The names of the scenes are from the table of scenes in main (gSceneTable, data_020c4204). Most
+ * The names of the scenes are from the table of scenes in main (gSceneTable, gSceneTable). Most
  * functions return 1, and nothing looks at that.
  *
  * "Related" cards belong together with the chosen one; main has the lists. */
@@ -461,7 +461,7 @@ extern ListPage gOv006_ListPage;
 /* In the save, offset 8: which lists show pictures, one bit for each. The second one is for the
  * limit list, the third one for the card list. */
 static inline u8 *pc_list_picture_flags(void) {
-    return (u8 *)&gSave + offsetof(Save, pad008);
+    return (u8 *)&gSave + offsetof(Save, listPictureBits);
 }
 
 /* A button on the screen: where it is and its pictures. */
@@ -877,7 +877,7 @@ typedef struct {
     short starts[MAX_SECTIONS];     /* 0x0ac: where to jump: the first card, or -1 */
     Touched touched;                /* 0x114: where the pen came down */
 } Popup;                            /* 0x120 bytes */
-extern Popup data_ov006_0225df3c;
+extern Popup gOv006_Popup;
 
 /* Dialog.number */
 enum {
@@ -1186,7 +1186,7 @@ enum {
 /* The view of a card, with its text, on two layers of the main engine. */
 extern void CardText_Init(int layer, int secondLayer);      /* sets it up */
 extern void CardText_SetVisible(int shown);
-extern void func_0202cc8c(int part);            /* 0 for all; 1 and 2 leave some of it out */
+extern void CardText_SetView(int part);            /* 0 for all; 1 and 2 leave some of it out */
 extern void CardText_SetCard(int card);
 extern int CardText_HasMore(void);                 /* is there more text? */
 extern void CardText_TurnPage(void);                /* turns the page */
@@ -1213,18 +1213,18 @@ extern int Card_GetPack(int card);             /* the pack it comes from */
 extern int Card_WasObtained(int card);             /* not 0: the player has seen it */
 extern int Card_GetOwnedCount(int card);
 extern int Card_IsNew(int card);             /* not 0: it is new */
-extern int func_0202bbdc(int card);             /* the player's own mark, "Change to ON/OFF" */
-extern void func_0202bbc8(int card, int mark);  /* sets it */
-extern int func_0202bb54(int card);             /* the player has used it; not certain */
-extern int func_0202bc00(int card);             /* flag 5 of a card; not clear */
-extern int func_020092c8(u32 pack);             /* a flag of a pack, from 0; not clear */
+extern int Card_HasListMark(int card);             /* the player's own mark, "Change to ON/OFF" */
+extern void Card_SetListMark(int card, int mark);  /* sets it */
+extern int Card_HasDuelUseMark(int card);             /* the player has used it; not certain */
+extern int Card_HasPackMark(int card);             /* flag 5 of a card; not clear */
+extern int Save_TestPackFlag(u32 pack);             /* a flag of a pack, from 0; not clear */
 extern int Card_IsMonster(int card);             /* it is a monster */
 extern int Card_GetAttack(int card), Card_GetDefence(int card);    /* attack, defence; 0 for "?" */
 extern char *PackText_GetName(int pack);           /* the name of a pack */
 extern int Link_GetKind(void);                 /* the kind of link: 1 or 2, 0 for none */
 extern int Link_IsConnected(void);                 /* the link still works */
 extern int Link_GetSignalStrength(void);                 /* how strong the signal is */
-extern int func_02023188(void);                 /* frees files that the scripts have loaded */
+extern int LoadQueue_Reset(void);                 /* frees files that the scripts have loaded */
 extern int Card_HasSameName(int card, int other);  /* do they count as the same in a deck? */
 extern void Card_LoadLinks(void);                /* prepares the lists of related cards */
 /* Writes the cards that belong together with one, and returns how many; list can be 0. */
@@ -1240,10 +1240,10 @@ extern void Duel_SetDeck(int number, const Deck *deck);    /* puts it back */
 #include "deck_catalog.h"
 /* A search in a sorted list: the index, or count when nothing is equal. */
 #include "sorted_array.h"
-extern void func_020a97b8(void *list, u32 count, u32 size,
+extern void Runtime_SortArray(void *list, u32 count, u32 size,
     int (*compare)(const void *, const void *));            /* sorts */
 /* Takes equal neighbours out of a sorted list and returns how many are left. */
-extern int Array_RemoveDuplicates(void *list, u16 count, int size,
+extern int Array_RemoveAdjacentDuplicates(void *list, u16 count, int size,
     int (*compare)(const void *, const void *));
 /* Draws text in the colour set by Text_SetOwnColours. */
 extern void Text_DrawOwn(TextState *text, char *string, char *tiles, int x, int y, int size);
@@ -1254,14 +1254,14 @@ extern char *GraphicsFile_GetBackgroundTiles(void *file);         /* its tiles *
 extern char *GraphicsFile_GetSpriteTiles(void *file);         /* the tiles of a sprite file */
 extern u16 *GraphicsFile_GetPalette(void *file);          /* the colours of either */
 extern void *Card_LoadSmallPicture(int card);           /* loads its small picture; 0: the colours */
-extern int func_020aaddc(const char *string);   /* the length */
-extern void func_02094688(const void *from, void *to, u32 size);        /* copies bytes */
+extern int Runtime_GetStringLength(const char *string);   /* the length */
+extern void MI_CpuCopyBytes(const void *from, void *to, u32 size);        /* copies bytes */
 /* For Japanese text the overlay sets the advance with Text_SetSpacing. For other languages
  * it uses 5 here, 4 for wide text and -1 to reset. */
 extern void Text_SetSpaceWidth(TextState *text, int step);
 extern int Text_GetWidthWithAdvance(char *string, int size, int step);     /* width using Text_SetSpacing */
 extern int Text_GetWidthWithSpaces(char *string, int size, int step);     /* width using Text_SetSpaceWidth */
-extern void *Task_PostLocked(int size, int align, int flags);           /* allocates */
+extern void *Memory_AllocForGroup(int size, int align, int flags);           /* allocates */
 
 extern int gDepthBufferW, gManualSort;        /* the buffer mode and the order of the 3D engine */
 #define REG_SWAP_BUFFERS (*(volatile u32 *)0x04000540)
@@ -1272,7 +1272,7 @@ extern void Object3d_Init(int count);           /* makes room for them */
 extern void Object3d_Finish(void);                /* frees it */
 extern int TextureVram_Init(u16 textureBanks, u16 paletteBanks, u32 unk2, u32 unk3, u32 unk4);
 extern void Text_LoadFonts(int fonts);           /* loads fonts, one bit for each */
-extern void func_02001b18(int fonts);           /* only the first of the two files of each */
+extern void Text_LoadSingleByteFonts(int fonts);           /* only the first of the two files of each */
 extern void Text_LoadFontsTo(int fonts, char *memory, int size);   /* loads fonts to a given place */
 /* The next scene, with the overlays that it needs, and the next one with these overlays. */
 extern void Overlay_Request(int overlay, int secondOverlay, SceneStep scene);

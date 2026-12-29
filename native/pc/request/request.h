@@ -2,18 +2,18 @@
 #include "pick/target.h"
 #include "game/ov002_duel.h"
 
-void func_ov002_0226b094(int player, int card);
-void func_ov002_0226b034(int player, int card, int source);
-int func_ov002_0226a928(void);
-int func_ov002_0226b400(int, int, int);
-int func_ov002_0226b73c(int, int, int, int);
-int func_ov002_0226bbb8(int, int, int);
-int func_ov002_0226bfa8(int, int);
-int func_ov002_0226c368(int, int, int);
-int func_ov002_0226c988(int, int, int);
+void Ov002_RequestCardPrompt(int player, int card);
+void Ov002_RequestChooseEffectTarget(int player, int card, int source);
+int Ov002_RunPlayerRequest(void);
+int Ov002_RunHandDiscardOrSendRequest(int, int, int);
+int Ov002_RunRandomHandSendRequest(int, int, int, int);
+int Ov002_RunChooseOtherHandCardRequest(int, int, int);
+int Ov002_RunChooseHandCardRequest(int, int);
+int Ov002_RunTributeChoiceRequest(int, int, int);
+int Ov002_RunEffectTargetRequest(int, int, int);
 void Ov002_DiscardHandCardForHandLimit(int, int);
-void func_ov002_021d7a1c(int, int);
-void func_ov002_021d7c40(int, int);
+void Ov002_DiscardHandCardAsCost(int, int);
+void Ov002_SendHandCardAsCost(int, int);
 void Ov002_SendHandCardToGrave(int, Ov002CardWord *, int);
 int pc_request_reference(TargetFilter filter);
 TargetFilter pc_request_filter(int kind, int reference);

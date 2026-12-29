@@ -41,7 +41,7 @@ static struct {
     unsigned begin, count;
     const PcScriptPart *parts;
 } scripts[PC_SCRIPT_COUNT];
-PcEffectDefinition data_ov002_022cd090[78];
+PcEffectDefinition gOv002_SpriteEffectDefinitions[78];
 static size_t loaded;
 static PcLightDefaults lights;
 _Static_assert(sizeof lights == 48, "EUR light records");
@@ -94,7 +94,7 @@ static int unpack(const unsigned char *buf, const ScriptLayout *layout) {
         scripts[i].count = n;
         scripts[i].parts = n ? parts + used : NULL;
         if (i >= 2 && i < PC_FOCUS_SCRIPT)
-            data_ov002_022cd090[i - 2] = (PcEffectDefinition){n ? &scripts[i].begin : NULL, (int)count};
+            gOv002_SpriteEffectDefinitions[i - 2] = (PcEffectDefinition){n ? &scripts[i].begin : NULL, (int)count};
         for (unsigned j = 0; j < n; j++) {
             unsigned offset = next(&p), kind = next(&p);
             if (offset > stream_size - 4 || offset % 4 || kind >= 7)
@@ -103,8 +103,8 @@ static int unpack(const unsigned char *buf, const ScriptLayout *layout) {
         }
     }
     if (used != part_count ||
-        end - p != 28 + sizeof lights + sizeof data_020c8e84 + sizeof data_020c9694 +
-                       sizeof data_020c7b44 + 18*24)
+        end - p != 28 + sizeof lights + sizeof gSummonViews + sizeof gCardModels +
+                       sizeof gMiniMonsterInfos + 18*24)
         return 0;
     unsigned offset = next(&p);
     if (offset > stream_size - 17 * 44 || offset % 4)
@@ -122,18 +122,18 @@ static int unpack(const unsigned char *buf, const ScriptLayout *layout) {
         if (lights.indices[i] != i)
             return 0;
     p += sizeof lights;
-    memcpy(data_020c8e84,p,sizeof data_020c8e84);
-    p += sizeof data_020c8e84;
-    memcpy(data_020c9694,p,sizeof data_020c9694);
-    p += sizeof data_020c9694;
-    memcpy(data_020c7b44,p,sizeof data_020c7b44);
-    p += sizeof data_020c7b44;
+    memcpy(gSummonViews,p,sizeof gSummonViews);
+    p += sizeof gSummonViews;
+    memcpy(gCardModels,p,sizeof gCardModels);
+    p += sizeof gCardModels;
+    memcpy(gMiniMonsterInfos,p,sizeof gMiniMonsterInfos);
+    p += sizeof gMiniMonsterInfos;
     for(int i=0;i<615;i++)
-        if(data_020c9694[i].id!=data_020c7b44[i].id)
+        if(gCardModels[i].id!=gMiniMonsterInfos[i].id)
             return 0;
     if (!pc_load_attacks(p, end-p))
         return 0;
-    if(data_020c8e84[56].id!=-1 || data_020c9694[614].id!=-1)
+    if(gSummonViews[56].id!=-1 || gCardModels[614].id!=-1)
         return 0;
 
     return duel_check_input_contracts();

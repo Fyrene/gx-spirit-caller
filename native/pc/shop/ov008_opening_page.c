@@ -9,7 +9,7 @@ OpeningPage gOv008_OpeningPage = {0};
 /* Deals the cards of a copy and loads their pictures: for the script, unless no script runs any
  * more, and for the page if its row is near the screen. */
 void Ov008_OpenPack(int number) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     u16 *cards = gOv008_OpeningPage.cards + number * CARDS_IN_PACK;
     int i;
 
@@ -33,7 +33,7 @@ void Ov008_OpenPack(int number) {
             load.useExtendedPalette = 1;
             load.extendedSlot = 7;
             GraphicsLoad_Run(&load);
-            Task_Invoke(load.file);
+            Memory_Free(load.file);
         }
     }
     gOv008_OpeningPage.opened++;
@@ -206,7 +206,7 @@ void Ov008_DrawBoughtPacks(void) {
 
 /* Pays for everything that is ordered and sets the page up. */
 int Ov008_InitOpeningPage(void) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     int i, slot;
     u32 total, planes;
 
@@ -232,7 +232,7 @@ int Ov008_InitOpeningPage(void) {
     load.useExtendedPalette = 1;
     load.paletteOffset = EXTENDED_PALETTE_SIZE * 3;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     total = gOv008_CopiesPage.total;
     gSave.points -= total;
@@ -250,9 +250,9 @@ int Ov008_InitOpeningPage(void) {
         }
     }
 
-    gOv008_OpeningPage.cards = Task_PostLocked(
+    gOv008_OpeningPage.cards = Memory_AllocForGroup(
         gOv008_OpeningPage.count * (CARDS_IN_PACK * sizeof(u16)), 4, 0);
-    func_0208e2f4(&REG_DB_BLDCNT, PLANE_BG0 | PLANE_BG1 | PLANE_BG2 | PLANE_BG3 | PLANE_OBJ, 0);
+    G2x_SetPlaneBrightness(&REG_DB_BLDCNT, PLANE_BG0 | PLANE_BG1 | PLANE_BG2 | PLANE_BG3 | PLANE_OBJ, 0);
     REG_DB_DISPCNT &= ~WINDOWS_MASK;
     return 1;
 }

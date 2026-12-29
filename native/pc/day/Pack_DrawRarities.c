@@ -37,7 +37,7 @@ void Pack_DrawRarities(int n) {
     int index, pos;
 
     if (n == 0) return;
-    func_020a9950(gSharedState.frame);
+    Runtime_SetRandomSeed(gSharedState.frame);
     e = &gSave.packs[n - 1];
     if (e->stock > 64) {
         fputs("Saved pack stock exceeds rarity storage\n", stderr);
@@ -54,7 +54,7 @@ void Pack_DrawRarities(int n) {
         for (j = 0; j < 10; j++) {
             done = 0;
             while (!done) {
-                index = func_020a991c() % 3;
+                index = rand() % 3;
                 if (weights[index] > 0) {
                     e->rarities[pos / 16] |= (u32)(index + 1) << ((pos % 16) * 2);
                     weights[index]--;
@@ -69,7 +69,7 @@ void Pack_DrawRarities(int n) {
     for (j = 0; j < remain; j++) {
         done = 0;
         while (!done) {
-            index = func_020a991c() % 3;
+            index = rand() % 3;
             if (weights[index] > 0) {
                 e->rarities[pos / 16] |= (u32)(index + 1) << ((pos % 16) * 2);
                 weights[index]--;

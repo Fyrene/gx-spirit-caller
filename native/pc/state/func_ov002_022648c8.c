@@ -2,15 +2,15 @@
 
 extern int Ov002_GetSlotEffectValue(int arg0, int arg1, int arg2);
 extern int Ov002_FindCard(unsigned int);
-extern int func_ov002_021e30b4(int arg0, int arg1, int arg2);
+extern int Ov002_TryTriggerEffect(int arg0, int arg1, int arg2);
 extern void Ov002_QueueRemoveSlotEffect(int arg0, int arg1, int arg2, int arg3);
 
-int func_ov002_022648c8(int self) {
-    if ((unsigned int)data_ov002_022cf16c.scanIndex >= 2) {
+int Ov002_EndPhaseTwinHeadedBehemoth(int self) {
+    if ((unsigned int)gOv002_Duel.scanIndex >= 2) {
         goto done;
     }
     do {
-        int xorVal = self ^ data_ov002_022cf16c.scanIndex;
+        int xorVal = self ^ gOv002_Duel.scanIndex;
         int r4 = Ov002_GetSlotEffectValue(xorVal, 0xb, 0x13a6);
 
         if (r4 > 0) {
@@ -19,13 +19,13 @@ int func_ov002_022648c8(int self) {
 
             if (byte1 == 0xe) {
                 unsigned int packed = (((unsigned int)xorVal << 31) & 0x80000000) | 0x0a4e13a6;
-                func_ov002_021e30b4(packed, (unsigned short)r4, 0);
+                Ov002_TryTriggerEffect(packed, (unsigned short)r4, 0);
             }
             Ov002_QueueRemoveSlotEffect(xorVal, 0xb, 0x13a6, 0);
             return 0;
         }
-        data_ov002_022cf16c.scanIndex = data_ov002_022cf16c.scanIndex + 1;
-    } while ((unsigned int)data_ov002_022cf16c.scanIndex < 2);
+        gOv002_Duel.scanIndex = gOv002_Duel.scanIndex + 1;
+    } while ((unsigned int)gOv002_Duel.scanIndex < 2);
 
 done:
     return 1;

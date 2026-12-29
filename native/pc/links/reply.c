@@ -4,17 +4,17 @@
 #include "list_owner.h"
 #include "commands/screen.h"
 #include <stdlib.h>
-extern int data_ov002_022cd73c[], data_ov002_022cd744[], gOv002_Battle;
-int func_ov002_02245dd4(int, int);
-int func_ov002_02245f18(PcTrigger *, int, int);
-void func_ov002_021b1458(int, int, int, int);
+extern int gOv002_DuelInfo[], gOv002_PlayerTypes[], gOv002_Battle;
+int Ov002_HasEventReply(int, int);
+int Ov002_HasChainReply(PcTrigger *, int, int);
+void Ov002_SendShortLinkMessage(int, int, int, int);
 _Static_assert(offsetof(LegacyEvents, reply_step) == 0x694 &&
                    offsetof(LegacyEvents, reply_chain) == 0x698,
                "EUR link prompt");
-int func_ov002_02246a50(void) {
-    LegacyEvents *e = &data_ov002_022ce288;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    int player = data_ov002_022cd73c[1];
+int Ov002_AnswerLinkReplyRequest(void) {
+    LegacyEvents *e = &gOv002_Chain;
+    Ov002Duel *d = &gOv002_Duel;
+    int player = gOv002_DuelInfo[1];
     PcTrigger *card = NULL;
     if (e->reply_chain) {
         if (e->depth < 1 || e->depth > 16)
@@ -23,13 +23,13 @@ int func_ov002_02246a50(void) {
     }
     switch (e->reply_step) {
     case 0:
-        if (data_ov002_022cd744[player] == 1) {
-            if (card ? func_ov002_02245f18(card, player, 1) && func_ov002_0228c330(player, card)
-                     : func_ov002_02245dd4(player, 1) && func_ov002_0228c1d0(player, NULL)) {
+        if (gOv002_PlayerTypes[player] == 1) {
+            if (card ? Ov002_HasChainReply(card, player, 1) && Ov002_AiChooseChainReply(player, card)
+                     : Ov002_HasEventReply(player, 1) && Ov002_AiChooseEventReply(player, NULL)) {
                 e->reply_step = 4;
                 return 0;
             }
-            func_ov002_021b1458(0x10, 0, 0, 0);
+            Ov002_SendShortLinkMessage(0x10, 0, 0, 0);
             return 1;
         }
         e->reply_step++;
@@ -37,14 +37,14 @@ int func_ov002_02246a50(void) {
     case 1:
     case 5: {
         char text[REACTION_TEXT_SIZE];
-        int available = card ? func_ov002_02245f18(card, player, 0) : func_ov002_02245dd4(player, 0);
+        int available = card ? Ov002_HasChainReply(card, player, 0) : Ov002_HasEventReply(player, 0);
         if (card)
             pc_chain_prompt(text, card, available);
         else if (!pc_reaction_prompt(text, &e->reactions, player, d->turnPlayer, gOv002_Battle,
                                      available))
             abort();
-        int mode = available ? 1 + (card ? func_ov002_02245f18(card, player, 1)
-                                         : func_ov002_02245dd4(player, 1))
+        int mode = available ? 1 + (card ? Ov002_HasChainReply(card, player, 1)
+                                         : Ov002_HasEventReply(player, 1))
                              : 0;
         pc_show_prompt_text(2, text, e->reply_step == 5 ? 3 : mode);
         e->reply_step = 2;

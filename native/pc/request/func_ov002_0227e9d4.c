@@ -1,13 +1,13 @@
 #include "../card_list.h"
-extern Ov002CardWord data_ov002_022cdc88[];
+extern Ov002CardWord gOv002_CardListCards[];
 #include "game/ov002_duel.h"
 
 extern int Ov002_GetSlotCardId(int player, int index);
 extern int Card_IsFusionSubstitute(int arg0);
-extern int func_ov002_0227e914(int a);
-extern int func_ov002_0227e76c(int unused0);
-extern int func_ov002_0227e784(int target);
-int func_ov002_0227e9d4(int player) {
+extern int Ov002_AiGetElementalHeroIndex(int a);
+extern int Ov002_AiIsListCardSelected(int unused0);
+extern int Ov002_AiFindUnselectedCardById(int target);
+int Ov002_AiPickElementalHeroPartner(int player) {
     int owned[9], available[9];
     int special = 0;
     int i, id;
@@ -20,42 +20,42 @@ int func_ov002_0227e9d4(int player) {
     for (i = 0; i <= 4; i++) {
         id = Ov002_GetSlotCardId(player, i);
         special |= Card_IsFusionSubstitute(id);
-        owned[func_ov002_0227e914(id)] = 1;
+        owned[Ov002_AiGetElementalHeroIndex(id)] = 1;
     }
     j = 0;
-    if (j < data_ov002_022cf16c.players[player & 1].handCount) {
-        entry = data_ov002_022cf16c.players[player & 1].hand;
+    if (j < gOv002_Duel.players[player & 1].handCount) {
+        entry = gOv002_Duel.players[player & 1].hand;
         do {
             id = entry->id;
             special += Card_IsFusionSubstitute(id);
-            owned[func_ov002_0227e914(id)] = 1;
+            owned[Ov002_AiGetElementalHeroIndex(id)] = 1;
             j++;
             entry++;
-        } while (j < data_ov002_022cf16c.players[player & 1].handCount);
+        } while (j < gOv002_Duel.players[player & 1].handCount);
     }
-    for (j = 0; j < (unsigned)data_ov002_022cdc78.count; j++) {
-        if (func_ov002_0227e76c(j) == 0)
-            available[func_ov002_0227e914(data_ov002_022cdc88[j].id)] = 1;
+    for (j = 0; j < (unsigned)gOv002_CardList.count; j++) {
+        if (Ov002_AiIsListCardSelected(j) == 0)
+            available[Ov002_AiGetElementalHeroIndex(gOv002_CardListCards[j].id)] = 1;
     }
     if (special && available[4])
-        return func_ov002_0227e784(0x18a9);
+        return Ov002_AiFindUnselectedCardById(0x18a9);
     if (special + owned[7] && available[6])
-        return func_ov002_0227e784(0x194d);
+        return Ov002_AiFindUnselectedCardById(0x194d);
     if (special + owned[6] && available[7])
-        return func_ov002_0227e784(0x194e);
+        return Ov002_AiFindUnselectedCardById(0x194e);
     if (special + owned[1] + owned[5] >= 2 && available[4])
-        return func_ov002_0227e784(0x18a9);
+        return Ov002_AiFindUnselectedCardById(0x18a9);
     if (special + owned[4] + owned[5] >= 2 && available[1])
-        return func_ov002_0227e784(0x18a6);
+        return Ov002_AiFindUnselectedCardById(0x18a6);
     if (special + owned[1] + owned[4] >= 2 && available[5])
-        return func_ov002_0227e784(0x18f9);
+        return Ov002_AiFindUnselectedCardById(0x18f9);
     if (special + owned[2] && available[1])
-        return func_ov002_0227e784(0x18a6);
+        return Ov002_AiFindUnselectedCardById(0x18a6);
     if (special + owned[1] && available[2])
-        return func_ov002_0227e784(0x18a7);
+        return Ov002_AiFindUnselectedCardById(0x18a7);
     if (special + owned[3] && available[4])
-        return func_ov002_0227e784(0x18a9);
+        return Ov002_AiFindUnselectedCardById(0x18a9);
     if (special + owned[4] && available[3])
-        return func_ov002_0227e784(0x18a8);
+        return Ov002_AiFindUnselectedCardById(0x18a8);
     return -1;
 }

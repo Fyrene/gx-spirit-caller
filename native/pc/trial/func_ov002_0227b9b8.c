@@ -3,7 +3,7 @@ extern unsigned int Card_GetType(int);
 extern int Card_GetMaxCounters(int);
 #include "game/ov002_duel.h"
 extern int Ov002_SlotHasEffect(int, int, int);
-extern int func_ov002_021b9e00(int, int);
+extern int Ov002_GetSlotSpellCounterCount(int, int);
 extern int Ov002_GetSlotCardId(int, int);
 extern int Ov002_CountActiveCardsOf(int, int, int);
 extern int Ov002_CountActiveCards(int);
@@ -13,23 +13,23 @@ extern int Ov002_CountMonsters(int);
 extern int Ov002_CountMonstersByFaceAndPosition(int, unsigned short, unsigned short);
 extern int Ov002_CountMonstersByFace(int, int);
 extern int Ov002_CountFreeMonsterZones(int);
-extern int func_ov002_021bd45c(int, int);
+extern int Ov002_CountSpellsInGraveByIcon(int, int);
 extern int Ov002_IsFieldSpell(int);
 extern int Ov002_CountInHandByType(int, int);
 extern int Ov002_CountInHand(int, int);
 extern int Ov002_CountListableCards(int, int, int);
 extern int Ov002_CanStillEnterBattlePhase(int);
-extern int func_ov002_0227b8bc(int);
-extern int func_ov002_0227d400(int);
-extern int func_ov002_02280d18(int, int, int, int, int);
-extern int func_ov002_02281994(int player, int id);
-extern int func_ov002_02281a74(int);
+extern int Ov002_AiPrefersDefenceWhenFaceDown(int);
+extern int Ov002_AiIsCreatureSwapCandidate(int);
+extern int Ov002_AiFindWeakestMonster(int, int, int, int, int);
+extern int Ov002_AiHasCardInHandOrField(int player, int id);
+extern int Ov002_AiHasDiscardCandidate(int);
 extern int Ov002_CountFaceUpCardsOf(int player, int id);
 extern int Ov002_CountFaceUpMonstersOfType(int player, int attr);
-int func_ov002_0227b9b8(int player, int id, int flag, int other) {
+int Ov002_AiGetCardPositionPreference(int player, int id, int flag, int other) {
     int temp;
     int i;
-    if (data_ov002_022cf16c.phase == 3) {
+    if (gOv002_Duel.phase == 3) {
         if (Ov002_SlotHasEffect(player, 11, 0x1669) != 0)
             return 1;
     }
@@ -85,7 +85,7 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
     case 0x1ae5:
     case 0x1ae6:
     case 0x1ae7:
-        if (flag == 0 && data_ov002_022cf16c.players[player & 1].lifePoints >= 3000)
+        if (flag == 0 && gOv002_Duel.players[player & 1].lifePoints >= 3000)
             return 0;
         break;
     case 0x1aae:
@@ -121,7 +121,7 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
             return 0;
         break;
     case 0x13a7:
-        if (data_ov002_022cf16c.players[player & 1].lifePoints > 2000)
+        if (gOv002_Duel.players[player & 1].lifePoints > 2000)
             return 0;
         break;
     case 0x14d7:
@@ -133,7 +133,7 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
             return 1;
         break;
     case 0x118a:
-        if (func_ov002_02281994(player, 0x142a) != 0)
+        if (Ov002_AiHasCardInHandOrField(player, 0x142a) != 0)
             return 0;
         break;
     case 0x14ac:
@@ -143,12 +143,12 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
     case 0x1612:
         for (i = 0; i < 10; i++) {
             temp = Card_GetMaxCounters(Ov002_GetSlotCardId(player, i));
-            if (temp != 0 && func_ov002_021b9e00(player, i) < temp)
+            if (temp != 0 && Ov002_GetSlotSpellCounterCount(player, i) < temp)
                 return 0;
         }
         break;
     case 0x161c:
-        if (flag == 0 && func_ov002_02281a74(player) != 0)
+        if (flag == 0 && Ov002_AiHasDiscardCandidate(player) != 0)
             return 0;
         break;
     case 0x1399:
@@ -173,12 +173,12 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
             return 0;
         break;
     case 0x1836:
-        if (flag == 0 && data_ov002_022cf16c.players[player & 1].lifePoints >= 4000)
+        if (flag == 0 && gOv002_Duel.players[player & 1].lifePoints >= 4000)
             return 0;
         break;
     case 0x1523:
         if (flag == 0) {
-            temp = func_ov002_02280d18(player, 1 - player, -1, 1, 0);
+            temp = Ov002_AiFindWeakestMonster(player, 1 - player, -1, 1, 0);
             if (temp <= 1100 || temp >= 1900)
                 return 0;
         }
@@ -200,11 +200,11 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
             return 0;
         break;
     case 0x16bc:
-        if (flag == 0 && func_ov002_021bd45c(player, 3) != 0)
+        if (flag == 0 && Ov002_CountSpellsInGraveByIcon(player, 3) != 0)
             return 1;
         break;
     case 0x17de:
-        if (flag == 0 && func_ov002_02281994(player, 0x12dc) != 0)
+        if (flag == 0 && Ov002_AiHasCardInHandOrField(player, 0x12dc) != 0)
             return 0;
         break;
     case 0x1813:
@@ -226,7 +226,7 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
         if (Ov002_CountFaceUpMonstersOfType(player, 7) != 0)
             return 0;
         if (Ov002_CountActiveCardsOf(player, 0x1357, -1) != 0 &&
-            func_ov002_02281994(player, 0x198e) != 0)
+            Ov002_AiHasCardInHandOrField(player, 0x198e) != 0)
             return 0;
         break;
     case 0x182d:
@@ -246,10 +246,10 @@ int func_ov002_0227b9b8(int player, int id, int flag, int other) {
             return 0;
         break;
     }
-    if (Ov002_CanStillEnterBattlePhase(player) != 0 && func_ov002_02281994(player, 0x142a) != 0 &&
-        func_ov002_0227d400(id) != 0)
+    if (Ov002_CanStillEnterBattlePhase(player) != 0 && Ov002_AiHasCardInHandOrField(player, 0x142a) != 0 &&
+        Ov002_AiIsCreatureSwapCandidate(id) != 0)
         return 0;
-    if (flag == 0 && func_ov002_0227b8bc(id) != 0)
+    if (flag == 0 && Ov002_AiPrefersDefenceWhenFaceDown(id) != 0)
         return 1;
     return -1;
 }

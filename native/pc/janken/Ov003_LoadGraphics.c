@@ -1,7 +1,7 @@
 #include "game/ov003_core.h"
 #include "display_regs.h"
 #include "cell_set.h"
-extern int func_020aaddc(const char *);
+extern int Runtime_GetStringLength(const char *);
 
 #define TEXT_BUFFER 32
 
@@ -57,7 +57,7 @@ extern int func_020aaddc(const char *);
         if (width > 142) { \
             int length = 0; \
             u32 n; \
-            for (n = 0; n < (u32)func_020aaddc(text); ++n) { \
+            for (n = 0; n < (u32)Runtime_GetStringLength(text); ++n) { \
                 letter = ((u8 *)text)[n]; \
                 if (letter == ' ') { \
                     length += 6; \
@@ -145,13 +145,13 @@ extern int func_020aaddc(const char *);
     load.extendedSlot = 7; \
     load.y = DECK_Y; \
     GraphicsLoad_Run(&load); \
-    if (data_02104c68[index] == 0) { \
+    if (gSharedState_DuelistIds[index] == 0) { \
         load.keepTiles = 1; \
         load.extendedSlot = 7; \
         load.y = TITLE_Y; \
         GraphicsLoad_Run(&load); \
     } else { \
-        Task_Invoke(load.file); \
+        Memory_Free(load.file); \
         GraphicsLoad_Init(&load); \
         load.file = File_Load(gOv003_PathTuyosaBar, 4, 0); \
         load.layer = bgLayer; \
@@ -163,7 +163,7 @@ extern int func_020aaddc(const char *);
         load.y = TITLE_Y; \
         GraphicsLoad_Run(&load); \
     } \
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
 #define LOAD_BACKGROUND(path, bgLayer) \
     GraphicsLoad_Init(&load); \
@@ -172,7 +172,7 @@ extern int func_020aaddc(const char *);
     load.tileOffset = 0x180; \
     load.paletteOffset = 0x60; \
     GraphicsLoad_Run(&load); \
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
 /* The blinds: the screen is black at first. */
 #define LOAD_BLINDS(bgLayer, screen) \
@@ -183,7 +183,7 @@ extern int func_020aaddc(const char *);
     load.paletteOffset = 0x40; \
     load.map = -1; \
     GraphicsLoad_Run(&load); \
-    Task_Invoke(load.file); \
+    Memory_Free(load.file); \
     { \
         u16 *map = (u16 *)(screen); \
         int i; \
@@ -224,7 +224,7 @@ extern int func_020aaddc(const char *);
 int Ov003_LoadGraphics(Janken *janken) {
     char buffers[4][64];
     int image[ORDER_TEXT_COLUMNS * 2 * TILE_SIZE / 4];
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     u16 palette[16];
     StrengthTexts strengthTexts;
     char shortOpponentName[TEXT_BUFFER], shortPlayerName[TEXT_BUFFER];
@@ -246,7 +246,7 @@ int Ov003_LoadGraphics(Janken *janken) {
         x = 2;
         DRAW_LABEL(G2_GetBG1ScrPtr(), G2_GetBG1CharPtr(), NAME_Y, TEXT_NAME, 0xd4)
         DRAW_LABEL(G2_GetBG1ScrPtr(), G2_GetBG1CharPtr(), DECK_Y, TEXT_DECK, 0xe0)
-        if (data_02104c68[index] == 0) {
+        if (gSharedState_DuelistIds[index] == 0) {
             DRAW_LABEL(G2_GetBG1ScrPtr(), G2_GetBG1CharPtr(), TITLE_Y, TEXT_TITLE, 0xec)
         } else {
             DRAW_STRENGTH_LABEL(G2_GetBG1ScrPtr(), G2_GetBG1CharPtr())
@@ -255,7 +255,7 @@ int Ov003_LoadGraphics(Janken *janken) {
         DRAW_NAME(G2_GetBG1ScrPtr(), G2_GetBG1CharPtr(), SIDE_OPPONENT, shortOpponentName,
             opponentLetter)
         DRAW_DECK(G2_GetBG1ScrPtr(), G2_GetBG1CharPtr(), SIDE_OPPONENT)
-        if (data_02104c68[index] == 0) {
+        if (gSharedState_DuelistIds[index] == 0) {
             DRAW_TITLE(G2_GetBG1ScrPtr(), G2_GetBG1CharPtr(), SIDE_OPPONENT)
         } else {
             /* The strength of the deck, not of the duelist. */
@@ -278,7 +278,7 @@ int Ov003_LoadGraphics(Janken *janken) {
         x = 2;
         DRAW_LABEL(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), NAME_Y, TEXT_NAME, 0xd4)
         DRAW_LABEL(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), DECK_Y, TEXT_DECK, 0xe0)
-        if (data_02104c68[index] == 0) {
+        if (gSharedState_DuelistIds[index] == 0) {
             DRAW_LABEL(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), TITLE_Y, TEXT_TITLE, 0xec)
         } else {
             DRAW_STRENGTH_LABEL(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE())
@@ -287,10 +287,10 @@ int Ov003_LoadGraphics(Janken *janken) {
         DRAW_NAME(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), SIDE_PLAYER, shortPlayerName,
             playerLetter)
         DRAW_DECK(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), SIDE_PLAYER)
-        if (data_02104c68[index] == 0) {
+        if (gSharedState_DuelistIds[index] == 0) {
             DRAW_TITLE(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), SIDE_PLAYER)
         } else {
-            DRAW_STARS(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), Duelist_GetStars(data_02104c68[index]))
+            DRAW_STARS(G2S_GetBG1ScrPtr(), Vram_GetBankBaseE(), Duelist_GetStars(gSharedState_DuelistIds[index]))
         }
     }
     LOAD_BLINDS(LAYER_DB_BG0, G2S_GetBG0ScrPtr())
@@ -340,7 +340,7 @@ int Ov003_LoadGraphics(Janken *janken) {
     GraphicsLoad_Run(&load);
     load.layer = LAYER_DB_OBJ;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     /* The figures and the texts start off the screen. Window 0 hides the sprites that would come
      * back on the other side. */

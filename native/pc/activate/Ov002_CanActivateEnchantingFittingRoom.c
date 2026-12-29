@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateEnchantingFittingRoom(void *card, void *context)
 {
-    return Ov002_CanActivateEnchantingFittingRoom(card, context != 0);
+    return Ov002_CanActivateEnchantingFittingRoom(card, context);
 }

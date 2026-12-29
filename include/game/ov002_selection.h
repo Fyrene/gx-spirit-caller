@@ -82,7 +82,11 @@ int Ov002_FilterControlExchangeMonster(int player, int area, int index);
 int Ov002_FilterFengshengMirrorSpirit(int player, int area, int index);
 int Ov002_FilterHandDiscardOrSend(int player, int area, int index);
 int Ov002_FilterHandMonsterByTargetAttack(int player, int kind, int idx);
+#ifdef GX_DIRECT
+
+#else
 unsigned int Ov002_FilterMovableSlots(Ov002Effect *a, unsigned int mask, int b, int c);
+#endif
 int Ov002_FilterOtherHandCard(int player, int area, int unusedIndex);
 int Ov002_FilterOtherHandMonster(int player, int area, int index);
 int Ov002_FilterPatricianOfDarknessTarget(int player, int area, int index);

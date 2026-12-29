@@ -23,7 +23,11 @@ typedef struct Ov002CardStats {
 
 void Ov002_ComputeBaseCardStats(int side, int slot, Ov002CardStats *out);
 void Ov002_ComputeCardStats(int player, int slot, Ov002CardStats *stats);
+#ifdef GX_DIRECT
+void Ov002_ComputeFaceUpCardStats(int player, int slot, Ov002CardStats *stats);
+#else
 void Ov002_ComputeFaceUpCardStats(int player, int slot, int *stats);
+#endif
 int Ov002_ComputeSlotLevel(int player, int slot, int baseOnly);
 u32 Ov002_GetFieldSpellStatChanges(Ov002CardStats *card, int side, int index, int other, int slot);
 int Ov002_GetSlotRelationKind(Ov002CardStats *ctx, int side, int slot, int other, int index);

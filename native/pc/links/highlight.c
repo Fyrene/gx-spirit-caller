@@ -4,17 +4,17 @@
 int pc_chain_highlight(PcTrigger *self) {
     if (self->mode == 0 || self->mode == 3)
         return 0;
-    const PcEffect *record = func_ov002_02257464(self);
+    const PcEffect *record = Ov002_FindEffectRecord(self);
     if (record) {
         switch (record->start) {
-        case Start_func_ov002_021f4a84:
-        case Start_func_ov002_021f4df4:
-        case Start_func_ov002_021f634c:
-        case Start_func_ov002_021f781c:
-        case Start_func_ov002_021f8760:
-        case Start_func_ov002_021f980c:
-        case Start_func_ov002_021facbc:
-        case Start_func_ov002_021f9434:
+        case Start_Ov002_StartOptionalActivation:
+        case Start_Ov002_StartOptionalLifePointCost:
+        case Start_Ov002_StartOptionalSpecialSummon:
+        case Start_Ov002_StartOfferEffectModesAndActivate:
+        case Start_Ov002_StartOptionalExtraAttack:
+        case Start_Ov002_StartOptionalSummonFromHand:
+        case Start_Ov002_StartOptionalAfterCardChecks:
+        case Start_Ov002_StartOptionalLevelUp:
             return 1;
         default:
             break;

@@ -1,3 +1,4 @@
+#include "game/ov002_chain_state.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 struct Slot0223aa68 {
@@ -20,31 +21,31 @@ struct Self0223aa68 {
     u16 b0 : 1;
 };
 
-extern struct Slot0223aa68 data_ov002_022ce588[];
+extern struct Slot0223aa68 gOv002_ChainLinks[];
 extern int IsValue12D3Or147E(int a0);
-extern void func_ov002_021d8904(int player, int idx, int value);
-extern int func_ov002_021de598(void *arg0, int arg1, int arg2);
-extern void func_ov002_0226b13c(int arg0, int arg1);
+extern void Ov002_DisableSlotCopyAndShowNegation(int player, int idx, int value);
+extern int Ov002_DestroyNegatedSlot(void *arg0, int arg1, int arg2);
+extern void Ov002_RequestVanitysCallNegation(int arg0, int arg1);
 
 int Ov002_ResolveVanitysCall(struct Self0223aa68 *self) {
-    int i = CE288->f_484 - 1;
+    int i = gOv002_Chain.current - 1;
     struct Slot0223aa68 *s;
     if (i >= 0) {
-        s = &data_ov002_022ce588[i];
+        s = &gOv002_ChainLinks[i];
         do {
             if (IsValue12D3Or147E(s->id) == 0) {
                 s->bit1 = 1;
                 s->bit2 = s->bit1;
                 s->bit3 = s->bit2;
-                func_ov002_021d8904(s->b0, s->idx5, s->val9);
+                Ov002_DisableSlotCopyAndShowNegation(s->b0, s->idx5, s->val9);
                 if (s->idx5 <= 0xa) {
-                    func_ov002_021de598(self, s->b0, s->idx5);
+                    Ov002_DestroyNegatedSlot(self, s->b0, s->idx5);
                 }
             }
             if (i > 0) s--;
         } while (--i >= 0);
     }
-    func_ov002_0226b13c(1 - self->b0, CE288->f_484);
+    Ov002_RequestVanitysCallNegation(1 - self->b0, gOv002_Chain.current);
     return 0;
 }
 

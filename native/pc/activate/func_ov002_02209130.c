@@ -1,4 +1,4 @@
-/* func_ov002_02209130: helper(bit0, fld5, f0) != 0 (2-bitfield interleaved).
+/* Ov002_CanActivateWithSourceSlotEffect: helper(bit0, fld5, f0) != 0 (2-bitfield interleaved).
  *
  *     push {r3, lr}; ldrh r1 (raw); ldrh r2 (f0)
  *     lsl r0, r1, #31; lsl r1, r1, #26; lsr r0, r0, #31; lsr r1, r1, #27
@@ -16,14 +16,14 @@ struct F02209130_Self {
 };
 extern int Ov002_SlotHasEffect(unsigned int bit, unsigned int fld, unsigned int f0);
 
-int func_ov002_02209130(struct F02209130_Self *self, int unused1) {
+int Ov002_CanActivateWithSourceSlotEffect(struct F02209130_Self *self, int unused1) {
     (void)unused1;
     return Ov002_SlotHasEffect(self->f2.bit0, self->f2.fld5, self->f0) != 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_02209130(void *card, void *context)
+int check_Ov002_CanActivateWithSourceSlotEffect(void *card, void *context)
 {
-    return func_ov002_02209130(card, context != 0);
+    return Ov002_CanActivateWithSourceSlotEffect(card, context != 0);
 }

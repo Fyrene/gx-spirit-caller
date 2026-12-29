@@ -6,7 +6,7 @@
 extern struct {
     char pad[16];
     int value;
-} data_ov002_022cd524;
+} gOv002_AiState;
 extern unsigned int Card_GetIcon(int id);
 extern int Card_GetAttack(int id);
 extern int Card_GetDefence(int id);
@@ -20,25 +20,25 @@ extern int Ov002_CountFieldCardsIncludingBattle(int);
 extern int Ov002_CountMonsters(int);
 extern int Ov002_CountMonstersByPosition(u32, u32);
 extern int Ov002_CountInGraveByType(int, int);
-extern int func_ov002_021be2d8(int, int, int);
+extern int Ov002_HasAttackOption(int, int, int);
 extern int Ov002_CountUnusedInGraveWithoutPlayerEffect(int, int);
 extern int Ov002_CountInHand(int, int);
 extern int Ov002_CountInHandAtOrAboveLevel(int, int);
-extern int func_ov002_0227e76c(int);
-extern int func_ov002_0227e784(int);
-extern int func_ov002_0227e7e8(int player);
-extern int func_ov002_0227e88c(int);
-extern int func_ov002_0227e9d4(int);
-extern int func_ov002_0227ecb4(u32);
-extern int func_ov002_0227edc4(u32, u32);
-extern int func_ov002_0227ee34(int, int);
-extern int func_ov002_022815a4(int, int);
-extern int func_ov002_02281920(int, int);
-extern int func_ov002_02281994(int player, int id);
+extern int Ov002_AiIsListCardSelected(int);
+extern int Ov002_AiFindUnselectedCardById(int);
+extern int Ov002_AiFindMissingPriorityOrLimitedCard(int player);
+extern int Ov002_AiFindMissingCardWithLimitBelowTwo(int);
+extern int Ov002_AiPickElementalHeroPartner(int);
+extern int Ov002_AiPickRandomListCardExceptId(u32);
+extern int Ov002_AiFindUnselectedCardByOwnerAndId(u32, u32);
+extern int Ov002_AiShouldAvoidListCard(int, int);
+extern int Ov002_AiIsPriorityCard(int, int);
+extern int Ov002_AiHasCardInDeckHandGraveOrField(int, int);
+extern int Ov002_AiHasCardInHandOrField(int player, int id);
 /* The callers pass a third argument, which this function does not read. */
-int func_ov002_0227f03c(int player, int card, int unused) {
+int Ov002_AiPickListIndex(int player, int card, int unused) {
     (void)unused;
-    int count = data_ov002_022cdc78.count;
+    int count = gOv002_CardList.count;
     Ov002CardWord *q;
     int k;
     int result, i, value, best, index, stat, defense, found;
@@ -47,17 +47,17 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     _Alignas(16) Ov002CardStats out;
     if (count == 0)
         return -1;
-    if (func_ov002_02281920(player, 0xfbb)) {
-        if (func_ov002_02281920(player, 0x1645) && (card == 0x1315 || card == 0x1342)) {
-            if ((result = func_ov002_0227e784(0xfb7)) >= 0)
+    if (Ov002_AiHasCardInDeckHandGraveOrField(player, 0xfbb)) {
+        if (Ov002_AiHasCardInDeckHandGraveOrField(player, 0x1645) && (card == 0x1315 || card == 0x1342)) {
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb7)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfb8)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb8)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfb9)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb9)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfba)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfba)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfbb)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfbb)) >= 0)
                 return result;
         }
         switch (card) {
@@ -65,76 +65,76 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         case 0x11e4:
         case 0x1359:
         case 0x1796:
-            if ((result = func_ov002_0227e784(0xfb7)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb7)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfb8)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb8)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfb9)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb9)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfba)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfba)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfbb)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfbb)) >= 0)
                 return result;
             break;
         case 0x132f:
-            if ((result = func_ov002_0227e784(0xfb8)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb8)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfb9)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfb9)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0xfba)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0xfba)) >= 0)
                 return result;
-            return func_ov002_0227ecb4(0xfbb);
+            return Ov002_AiPickRandomListCardExceptId(0xfbb);
         case 0x12ea:
         case 0x133b:
         case 0x1366:
         case 0x137d:
-            if ((result = func_ov002_0227edc4(player, 0xfd6)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0xfd6)) >= 0)
                 return result;
-            if ((result = func_ov002_0227edc4(player, 0x11e4)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x11e4)) >= 0)
                 return result;
             break;
         case 0x1315:
         case 0x1342:
-            if ((result = func_ov002_0227edc4(player, 0xfd6)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0xfd6)) >= 0)
                 return result;
-            if ((result = func_ov002_0227edc4(player, 0x11e4)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x11e4)) >= 0)
                 return result;
-            return func_ov002_0227ecb4(0xfbb);
+            return Ov002_AiPickRandomListCardExceptId(0xfbb);
         }
     }
     switch (card) {
     case 0xfd6: {
-        if ((result = func_ov002_0227edc4(player, 0x19a3)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x19a3)) >= 0)
             return result;
         break;
     }
     case 0x12ea:
     case 0x1366:
     case 0x137d: {
-        if (data_ov002_022cf16c.turnPlayer == player && data_ov002_022cf16c.phase <= 3 &&
+        if (gOv002_Duel.turnPlayer == player && gOv002_Duel.phase <= 3 &&
             Ov002_CountMonsters(1 - player) == 0) {
-            if ((result = func_ov002_0227edc4(player, 0x1388)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x1388)) >= 0)
                 return result;
         }
         break;
     }
     case 0x1365: {
-        if ((result = func_ov002_0227edc4(player, 0x11d8)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x11d8)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0xfd6)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0xfd6)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x11e4)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x11e4)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x1331)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x1331)) >= 0)
             return result;
         break;
     }
     case 0x1379:
     case 0x1515: {
         for (k = count - 1; k >= 0; k--) {
-            if (func_ov002_0227e76c(k) == 0 &&
-                data_ov002_022cd524.value ==
-                    data_ov002_022cdc88[k].index * 2 + data_ov002_022cdc88[k].player)
+            if (Ov002_AiIsListCardSelected(k) == 0 &&
+                gOv002_AiState.value ==
+                    gOv002_CardListCards[k].index * 2 + gOv002_CardListCards[k].player)
                 return k;
         }
     }
@@ -143,10 +143,10 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     case 0x1152:
     case 0x1638: {
         for (k = 0; k < count; k++) {
-            if (func_ov002_0227e76c(k) == 0) {
-                if (func_ov002_022815a4(data_ov002_022cdc88[k].id, 0))
+            if (Ov002_AiIsListCardSelected(k) == 0) {
+                if (Ov002_AiIsPriorityCard(gOv002_CardListCards[k].id, 0))
                     return k;
-                stat = data_ov002_022cdc88[k].id;
+                stat = gOv002_CardListCards[k].id;
                 if (Card_GetDeckLimit(stat) < 3)
                     return k;
             }
@@ -167,8 +167,8 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         best = -1;
         index = -1;
         for (i = 0; i < count; i++) {
-            if (func_ov002_0227e76c(i) == 0) {
-                id = data_ov002_022cdc88[i].id;
+            if (Ov002_AiIsListCardSelected(i) == 0) {
+                id = gOv002_CardListCards[i].id;
                 stat = Card_GetAttack(id);
                 if (stat > Card_GetDefence(id))
                     value = Card_GetAttack(id);
@@ -183,15 +183,15 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         return index;
     }
     case 0x12f9: {
-        if (func_ov002_02281920(player, 0x16ca) || func_ov002_02281920(player, 0x19f5) ||
-            func_ov002_02281920(player, 0x1712) || func_ov002_02281920(player, 0x17be)) {
+        if (Ov002_AiHasCardInDeckHandGraveOrField(player, 0x16ca) || Ov002_AiHasCardInDeckHandGraveOrField(player, 0x19f5) ||
+            Ov002_AiHasCardInDeckHandGraveOrField(player, 0x1712) || Ov002_AiHasCardInDeckHandGraveOrField(player, 0x17be)) {
             for (k = 0; k < count; k++)
-                if (func_ov002_0227e76c(k) == 0 && player == data_ov002_022cdc88[k].player &&
-                    Card_IsMonster(data_ov002_022cdc88[k].id))
+                if (Ov002_AiIsListCardSelected(k) == 0 && player == gOv002_CardListCards[k].player &&
+                    Card_IsMonster(gOv002_CardListCards[k].id))
                     return k;
         }
         for (k = 0; k < count; k++)
-            if (func_ov002_0227e76c(k) == 0 && 1 - player != data_ov002_022cdc88[k].player)
+            if (Ov002_AiIsListCardSelected(k) == 0 && 1 - player != gOv002_CardListCards[k].player)
                 break;
         count = k;
         if (k == 0)
@@ -201,15 +201,15 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     case 0x133b: {
         if (Ov002_CountActiveCards(0x135d) == 0) {
             for (k = 0; k < count; k++)
-                if (func_ov002_0227e76c(k) == 0 && card == data_ov002_022cdc88[k].id)
+                if (Ov002_AiIsListCardSelected(k) == 0 && card == gOv002_CardListCards[k].id)
                     return k;
         }
         break;
     }
     case 0x10e4: {
-        if ((result = func_ov002_0227e784(0xfe5)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0xfe5)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x1477)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x1477)) >= 0)
             return result;
         break;
     }
@@ -218,7 +218,7 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         int i;
         do {
             i = Ov002_Random(count);
-        } while (func_ov002_0227e76c(i));
+        } while (Ov002_AiIsListCardSelected(i));
         return i;
     }
     case 0x170c: {
@@ -226,125 +226,125 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         u32 handIndex;
         found = 0;
         handIndex = 0;
-        if (handIndex < data_ov002_022cf16c.players[player & 1].handCount)
+        if (handIndex < gOv002_Duel.players[player & 1].handCount)
             do {
-                if (Card_GetIcon(data_ov002_022cf16c.players[player & 1].hand[handIndex].id) == 6) {
+                if (Card_GetIcon(gOv002_Duel.players[player & 1].hand[handIndex].id) == 6) {
                     found = 1;
                     break;
                 }
-            } while (++handIndex < data_ov002_022cf16c.players[player & 1].handCount);
+            } while (++handIndex < gOv002_Duel.players[player & 1].handCount);
         if (!found)
             for (k = 0; k < count; k++)
-                if (Card_GetIcon(data_ov002_022cdc88[k].id) == 6)
+                if (Card_GetIcon(gOv002_CardListCards[k].id) == 6)
                     return k;
         break;
     }
     case 0x114a: {
-        if (func_ov002_02281994(player, 0x1409)) {
-            if ((result = func_ov002_0227edc4(player, 0x18fc)) >= 0)
+        if (Ov002_AiHasCardInHandOrField(player, 0x1409)) {
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x18fc)) >= 0)
                 return result;
-            if ((result = func_ov002_0227edc4(player, 0x18fd)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x18fd)) >= 0)
                 return result;
         } else if (Ov002_CountMonsters(1 - player)) {
-            if ((result = func_ov002_0227edc4(player, 0x18fc)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x18fc)) >= 0)
                 return result;
         } else if (Ov002_CountMonstersByPosition(1 - player, 1)) {
-            if ((result = func_ov002_0227edc4(player, 0x18fd)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x18fd)) >= 0)
                 return result;
         }
         break;
     }
     case 0x1590: {
-        if ((result = func_ov002_0227edc4(player, 0x1468)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x1468)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x14f0)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x14f0)) >= 0)
             return result;
         break;
     }
     case 0x1445:
     case 0x159c: {
-        if ((result = func_ov002_0227edc4(player, 0x1386)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x1386)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x1387)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x1387)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x1388)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x1388)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x16cb)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x16cb)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x16e4)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x16e4)) >= 0)
             return result;
-        if ((result = func_ov002_0227edc4(player, 0x169c)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x169c)) >= 0)
             return result;
-        if ((result = func_ov002_0227e7e8(player)) >= 0)
+        if ((result = Ov002_AiFindMissingPriorityOrLimitedCard(player)) >= 0)
             return result;
         break;
     }
     case 0x1562: {
-        if (func_ov002_02281920(player, 0x12be)) {
-            if (func_ov002_02281994(player, 0x12be) == 0) {
-                if ((result = func_ov002_0227edc4(player, 0x12be)) >= 0)
+        if (Ov002_AiHasCardInDeckHandGraveOrField(player, 0x12be)) {
+            if (Ov002_AiHasCardInHandOrField(player, 0x12be) == 0) {
+                if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x12be)) >= 0)
                     return result;
             }
         } else {
-            if ((result = func_ov002_0227edc4(player, 0x1562)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x1562)) >= 0)
                 return result;
         }
         break;
     }
     case 0x1474: {
-        if ((result = func_ov002_0227e784(0xfb7)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0xfb7)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0xfb8)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0xfb8)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0xfb9)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0xfb9)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0xfba)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0xfba)) >= 0)
             return result;
-        if (func_ov002_02281920(player, 0x1645)) {
-            if ((result = func_ov002_0227e784(0xfbb)) >= 0)
+        if (Ov002_AiHasCardInDeckHandGraveOrField(player, 0x1645)) {
+            if ((result = Ov002_AiFindUnselectedCardById(0xfbb)) >= 0)
                 return result;
         }
-        if ((result = func_ov002_0227e784(0x19cb)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x19cb)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x16f9)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x16f9)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x197f)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x197f)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x19fd)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x19fd)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x1a61)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x1a61)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x19fe)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x19fe)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0xfbe)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0xfbe)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x18c5)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x18c5)) >= 0)
             return result;
         break;
     }
     case 0x18cc: {
         if (Ov002_CountActiveCardsOf(player, 0x1357, -1) == 0) {
-            if ((result = func_ov002_0227e784(0x18c3)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x18c3)) >= 0)
                 return result;
         }
         break;
     }
     case 0x1612: {
         if (Ov002_CountInGraveByType(player, 0x16)) {
-            if ((result = func_ov002_0227e784(0x1152)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x1152)) >= 0)
                 return result;
         }
         break;
     }
     case 0x191f: {
-        if (func_ov002_02281994(player, 0x179c) == 0) {
-            if ((result = func_ov002_0227e784(0x179c)) >= 0)
+        if (Ov002_AiHasCardInHandOrField(player, 0x179c) == 0) {
+            if ((result = Ov002_AiFindUnselectedCardById(0x179c)) >= 0)
                 return result;
         }
         break;
     }
     case 0x18da: {
-        if ((result = func_ov002_0227e784(0x152e)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x152e)) >= 0)
             return result;
         break;
     }
@@ -359,34 +359,34 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     case 0x17e6:
     case 0x18f4:
     case 0x1939: {
-        if (data_ov002_022cf16c.turnPlayer != player) {
+        if (gOv002_Duel.turnPlayer != player) {
             found = 0;
             for (k = 0; k < 5; k++)
-                if (func_ov002_021be2d8(1 - player, k, 1))
+                if (Ov002_HasAttackOption(1 - player, k, 1))
                     found++;
             if (found == 0) {
                 if (Ov002_CountInHand(player, 0xff8)) {
-                    if ((result = func_ov002_0227e784(0x17dd)) >= 0)
+                    if ((result = Ov002_AiFindUnselectedCardById(0x17dd)) >= 0)
                         return result;
                 }
-                if ((result = func_ov002_0227e784(0x17d9)) >= 0)
+                if ((result = Ov002_AiFindUnselectedCardById(0x17d9)) >= 0)
                     return result;
-                if ((result = func_ov002_0227e784(0x12ac)) >= 0)
+                if ((result = Ov002_AiFindUnselectedCardById(0x12ac)) >= 0)
                     return result;
-                if ((result = func_ov002_0227e784(0x1439)) >= 0)
+                if ((result = Ov002_AiFindUnselectedCardById(0x1439)) >= 0)
                     return result;
-                if (func_ov002_02281994(player, 0x19bc) && func_ov002_02281994(player, 0x1870) == 0) {
-                    if ((result = func_ov002_0227e784(0x1870)) >= 0)
+                if (Ov002_AiHasCardInHandOrField(player, 0x19bc) && Ov002_AiHasCardInHandOrField(player, 0x1870) == 0) {
+                    if ((result = Ov002_AiFindUnselectedCardById(0x1870)) >= 0)
                         return result;
                 }
-                if ((result = func_ov002_0227e784(0x19bc)) >= 0)
+                if ((result = Ov002_AiFindUnselectedCardById(0x19bc)) >= 0)
                     return result;
                 if (Ov002_CountInHandAtOrAboveLevel(player, 7)) {
-                    if ((result = func_ov002_0227e784(0x17e8)) >= 0)
+                    if ((result = Ov002_AiFindUnselectedCardById(0x17e8)) >= 0)
                         return result;
-                    if ((result = func_ov002_0227e784(0x1873)) >= 0)
+                    if ((result = Ov002_AiFindUnselectedCardById(0x1873)) >= 0)
                         return result;
-                    if ((result = func_ov002_0227e784(0x1874)) >= 0)
+                    if ((result = Ov002_AiFindUnselectedCardById(0x1874)) >= 0)
                         return result;
                 }
             }
@@ -401,11 +401,11 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     case 0x1746: {
         k = 0;
         if (k < count) {
-            p = data_ov002_022cdc88;
+            p = gOv002_CardListCards;
             do {
-                if (func_ov002_0227e76c(k) == 0) {
+                if (Ov002_AiIsListCardSelected(k) == 0) {
                     id = p->id;
-                    if (Card_GetDeckLimit(id) >= 3 && func_ov002_022815a4(id, 0) == 0)
+                    if (Card_GetDeckLimit(id) >= 3 && Ov002_AiIsPriorityCard(id, 0) == 0)
                         return k;
                 }
                 p++;
@@ -415,20 +415,20 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     }
     case 0x1811: {
         if (Ov002_SlotHasEffect(player, 11, 0x1811) == 0) {
-            if ((result = func_ov002_0227e784(0x1a7e)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x1a7e)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0x1a7f)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x1a7f)) >= 0)
                 return result;
-            if ((result = func_ov002_0227edc4(player, 0x19a5)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x19a5)) >= 0)
                 return result;
-            if ((result = func_ov002_0227edc4(player, 0x19a4)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x19a4)) >= 0)
                 return result;
-            if ((result = func_ov002_0227edc4(player, 0x19a3)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x19a3)) >= 0)
                 return result;
         }
-        if ((result = func_ov002_0227e88c(player)) >= 0)
+        if ((result = Ov002_AiFindMissingCardWithLimitBelowTwo(player)) >= 0)
             return result;
-        if ((result = func_ov002_0227e7e8(player)) >= 0)
+        if ((result = Ov002_AiFindMissingPriorityOrLimitedCard(player)) >= 0)
             return result;
         break;
     }
@@ -438,37 +438,37 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     case 0x18f7:
     case 0x1a10:
     case 0x1a80: {
-        if ((result = func_ov002_0227edc4(player, 0x18f6)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardByOwnerAndId(player, 0x18f6)) >= 0)
             return result;
-        if (data_ov002_022cf16c.players[player & 1].handCount +
+        if (gOv002_Duel.players[player & 1].handCount +
                 Ov002_CountFieldCardsIncludingBattle(player) <=
             1u) {
-            if ((result = func_ov002_0227e784(0x18f9)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x18f9)) >= 0)
                 return result;
         }
         if (Ov002_CountUnusedInGraveWithoutPlayerEffect(player, 0x197f)) {
-            if ((result = func_ov002_0227e784(0x194d)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x194d)) >= 0)
                 return result;
-            if ((result = func_ov002_0227e784(0x19fd)) >= 0)
-                return result;
-        }
-        if (func_ov002_02281994(player, 0x12e5) == 0) {
-            if ((result = func_ov002_0227e784(0x1a80)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x19fd)) >= 0)
                 return result;
         }
-        if ((result = func_ov002_0227e9d4(player)) >= 0)
+        if (Ov002_AiHasCardInHandOrField(player, 0x12e5) == 0) {
+            if ((result = Ov002_AiFindUnselectedCardById(0x1a80)) >= 0)
+                return result;
+        }
+        if ((result = Ov002_AiPickElementalHeroPartner(player)) >= 0)
             return result;
-        if ((result = func_ov002_0227e784(0x1a80)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x1a80)) >= 0)
             return result;
         break;
     }
     case 0x1a7e:
     case 0x1a7f: {
         if (Ov002_CountInGraveByType(player, 1)) {
-            if ((result = func_ov002_0227e784(0x1ab1)) >= 0)
+            if ((result = Ov002_AiFindUnselectedCardById(0x1ab1)) >= 0)
                 return result;
         }
-        if ((result = func_ov002_0227e784(0x1a4e)) >= 0)
+        if ((result = Ov002_AiFindUnselectedCardById(0x1a4e)) >= 0)
             return result;
         break;
     }
@@ -476,9 +476,9 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     found = 0;
     i = 0;
     if (i < count) {
-        q = data_ov002_022cdc88;
+        q = gOv002_CardListCards;
         do {
-            if (func_ov002_0227e76c(i) == 0 && Card_IsMonster(q->id)) {
+            if (Ov002_AiIsListCardSelected(i) == 0 && Card_IsMonster(q->id)) {
                 found = 1;
                 break;
             }
@@ -486,7 +486,7 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         } while (++i < count);
     }
     if (!found) {
-        if ((result = func_ov002_0227e7e8(player)) >= 0)
+        if ((result = Ov002_AiFindMissingPriorityOrLimitedCard(player)) >= 0)
             return result;
     } else {
         /* First compare each candidate with the opposing field. */
@@ -499,7 +499,7 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         if (!found) {
             stat = 0;
             for (i = 0; i < 5; i++) {
-                func_ov002_0227af30(1 - player, i, &out);
+                Ov002_AiEstimateCardStats(1 - player, i, &out);
                 if (stat < out.attack)
                     stat = out.attack;
                 if (defense < out.defense)
@@ -507,9 +507,9 @@ int func_ov002_0227f03c(int player, int card, int unused) {
             }
             i = 0;
             if (i < count) {
-                p = data_ov002_022cdc88;
+                p = gOv002_CardListCards;
                 do {
-                    if (func_ov002_0227e76c(i) == 0 && func_ov002_0227ee34(card, i) == 0) {
+                    if (Ov002_AiIsListCardSelected(i) == 0 && Ov002_AiShouldAvoidListCard(card, i) == 0) {
                         id = p->id;
                         value = Card_GetAttack(id);
                         if (value > Card_GetDefence(id))
@@ -534,9 +534,9 @@ int func_ov002_0227f03c(int player, int card, int unused) {
         best = -1;
         index = 0;
         for (i = 0; i < count; i++) {
-            if (func_ov002_0227e76c(i) == 0 && func_ov002_0227ee34(card, i) == 0) {
-                value = Card_GetAttack(data_ov002_022cdc88[i].id) * 4;
-                switch (data_ov002_022ce088[i]) {
+            if (Ov002_AiIsListCardSelected(i) == 0 && Ov002_AiShouldAvoidListCard(card, i) == 0) {
+                value = Card_GetAttack(gOv002_CardListCards[i].id) * 4;
+                switch (gOv002_CardListAreas[i]) {
                 case 13:
                     value += 2;
                     break;
@@ -556,13 +556,13 @@ int func_ov002_0227f03c(int player, int card, int unused) {
     /* Pick uniformly from the remaining eligible slots. */
     k = 0;
     for (i = 0; i < count; i++)
-        if (func_ov002_0227e76c(i) == 0)
+        if (Ov002_AiIsListCardSelected(i) == 0)
             k++;
     if (k == 0)
         return -1;
     value = Ov002_Random(k);
     for (i = 0; i < count; i++)
-        if (func_ov002_0227e76c(i) == 0) {
+        if (Ov002_AiIsListCardSelected(i) == 0) {
             if (value-- == 0)
                 break;
         }

@@ -14,10 +14,10 @@ struct Self022101c4Arg {
     u16 _pad15 : 1;
 };
 
-extern void func_ov002_021d8904(int player, int idx, int value);
-extern int func_ov002_021de598(void *arg0, int arg1, int arg2);
+extern void Ov002_DisableSlotCopyAndShowNegation(int player, int idx, int value);
+extern int Ov002_DestroyNegatedSlot(void *arg0, int arg1, int arg2);
 
-int func_ov002_022101c4(void *arg0, struct Self022101c4Arg *self) {
+int Ov002_ResolveNegateAndDestroyEffect(void *arg0, struct Self022101c4Arg *self) {
     if (self == 0) {
         return 0;
     }
@@ -26,14 +26,14 @@ int func_ov002_022101c4(void *arg0, struct Self022101c4Arg *self) {
     self->bit2 = self->bit1;
     self->bit3 = self->bit2;
 
-    func_ov002_021d8904(self->b0, self->idx5, self->val9);
+    Ov002_DisableSlotCopyAndShowNegation(self->b0, self->idx5, self->val9);
 
     if (self->idx5 <= 0xa) {
-        func_ov002_021de598(arg0, self->b0, self->idx5);
+        Ov002_DestroyNegatedSlot(arg0, self->b0, self->idx5);
     }
     return 0;
 }
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_022101c4, 0)
+GX_RECORDS(Ov002_ResolveNegateAndDestroyEffect, 0)

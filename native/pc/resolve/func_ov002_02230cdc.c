@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02230cdc.c"
+#include "../../../src/overlay002/Ov002_ResolveSummonMoreCopiesFromDeck.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02230cdc)
+GX_TRIGGER(Ov002_ResolveSummonMoreCopiesFromDeck)

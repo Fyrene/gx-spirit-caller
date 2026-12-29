@@ -1,3 +1,4 @@
+#include "game/ov002_chain_state.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 typedef struct {
@@ -29,41 +30,41 @@ typedef struct {
     } f4;
 } Ov002_1d6ec_Info;
 
-extern char data_ov002_022d0e6c[];
+extern char gOv002_DuelRequestAndReply[];
 
 extern unsigned int Card_GetType(int id);
-extern void func_ov002_021d8904(int player, int idx, int value);
-extern int func_ov002_021de598(void *arg0, int arg1, int arg2);
-extern int func_ov002_021ff14c(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void func_ov002_0226ada4(int arg0, int arg1, int arg2, int arg3);
-extern void func_ov002_0226b094(int arg0, int arg1);
+extern void Ov002_DisableSlotCopyAndShowNegation(int player, int idx, int value);
+extern int Ov002_DestroyNegatedSlot(void *arg0, int arg1, int arg2);
+extern int Ov002_HasDiscardCostCards(int arg0, int arg1, int arg2, int arg3, int arg4);
+extern void Ov002_RequestMagicDrainDiscard(int arg0, int arg1, int arg2, int arg3);
+extern void Ov002_RequestCardPrompt(int arg0, int arg1);
 
 int Ov002_ResolveMagicDrain(Ov002_1d6ec_Self *self, Ov002_1d6ec_Info *info) {
     if (self->b2) {
         return 0;
     }
 
-    if (CE288->f_5a8 == 0x7e) {
+    if (gOv002_Chain.resolveResult == 0x7e) {
         goto state_7e;
     }
-    if (CE288->f_5a8 == 0x7f) {
+    if (gOv002_Chain.resolveResult == 0x7f) {
         goto state_7f;
     }
-    if (CE288->f_5a8 != 0x80) {
+    if (gOv002_Chain.resolveResult != 0x80) {
         goto ret_zero;
     }
 
-    if (func_ov002_021ff14c(1 - self->b0, 1, 0, 0, 1) == 0) {
+    if (Ov002_HasDiscardCostCards(1 - self->b0, 1, 0, 0, 1) == 0) {
         return 0x7e;
     }
-    func_ov002_0226b094(1 - self->b0, self->f0);
+    Ov002_RequestCardPrompt(1 - self->b0, self->f0);
     return 0x7f;
 
 state_7f:
-    if (*(u16 *)(data_ov002_022d0e6c + 0xb0) == 0) {
+    if (*(u16 *)(gOv002_DuelRequestAndReply + 0xb0) == 0) {
         return 0x7e;
     }
-    func_ov002_0226ada4(1 - self->b0, 1, 7, 1);
+    Ov002_RequestMagicDrainDiscard(1 - self->b0, 1, 7, 1);
     return 0;
 
 state_7e:
@@ -76,8 +77,8 @@ state_7e:
     info->f4.bit1 = 1;
     info->f4.bit2 = info->f4.bit1;
     info->f4.bit3 = info->f4.bit2;
-    func_ov002_021d8904(info->b0, info->f1_5, info->f4.f6_14);
-    func_ov002_021de598(self, info->b0, info->f1_5);
+    Ov002_DisableSlotCopyAndShowNegation(info->b0, info->f1_5, info->f4.f6_14);
+    Ov002_DestroyNegatedSlot(self, info->b0, info->f1_5);
 state_7e_ret0:
     return 0;
 

@@ -49,7 +49,7 @@ static PcCardObject *related(int index) {
 }
 /* 0200add8 tests the heap, then 0200adbc loads from its high end. On
  * the host the checked allocation itself reserves the actual bytes. */
-int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
+int Script_LoadModel(PcCardObject *o, const PcCardInput *in, int id, int parent) {
     PcScriptState state = o->state;
     int a = o->parameters[0], b = o->parameters[1];
     *o = (PcCardObject){.state = state,
@@ -103,18 +103,18 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
         if (!anim)
             abort();
         o->animation |= 8;
-        o->target = shared ? func_0200efe0(model, shared, anim, 1) : func_0200eef0(model, anim, 1);
+        o->target = shared ? Object3d_CreateAnimatedChild(model, shared, anim, 1) : Object3d_CreateWithAnimation(model, anim, 1);
         if (!o->target)
             abort();
-        o->target->trackentriesA = func_0200bd20(anim->count);
-        func_0200f4b4(o->target, 0, 0, 1);
-        func_0200f4b4(o->target, 1, 0, 1);
+        o->target->trackentriesA = Object3d_AllocTextureStates(anim->count);
+        Object3d_SetTextureFrameMode(o->target, 0, 0, 1);
+        Object3d_SetTextureFrameMode(o->target, 1, 0, 1);
     } else {
-        o->target = shared ? func_0200ef60(model, shared) : func_0200eea8(model);
+        o->target = shared ? Object3d_CreateChild(model, shared) : Object3d_Create(model);
         if (!o->target)
             abort();
     }
-    Task_InvokeLocked(model);
+    Memory_FreeBlock(model);
     Context *t = o->target;
     duel_retain(o->resources[0]);
     t->archive = o->resources[0];
@@ -124,38 +124,38 @@ int func_02025fe4(PcCardObject *o, const PcCardInput *in, int id, int parent) {
         if (!t->f80)
             abort();
         o->animation |= 1;
-        func_0200f044(t, 0, 0, 1);
-        func_0200f044(t, 1, 0, 1);
+        Object3d_SetNodeAnimationMode(t, 0, 0, 1);
+        Object3d_SetNodeAnimationMode(t, 1, 0, 1);
     }
     if (names[1]) {
         data = archive_member(o->resources[0], names[1], &n);
         t->tiledata = open_material(data, n);
         if (!t->tiledata)
             abort();
-        t->tileentries = func_0200bca8(t->tiledata->count);
+        t->tileentries = Object3d_AllocColourStates(t->tiledata->count);
         o->animation |= 2;
-        func_0200f2ac(t, 0, 0, 1);
-        func_0200f2ac(t, 1, 0, 1);
+        Object3d_SetColourAnimationMode(t, 0, 0, 1);
+        Object3d_SetColourAnimationMode(t, 1, 0, 1);
     }
     if (names[2]) {
         data = archive_member(o->resources[0], names[2], &n);
         t->animdata = open_texture(data, n);
         if (!t->animdata)
             abort();
-        t->animentries = func_0200bce4(t->animdata->count);
+        t->animentries = Object3d_AllocMatrixStates(t->animdata->count);
         o->animation |= 4;
-        func_0200f13c(t, 0, 0, 1);
-        func_0200f13c(t, 1, 0, 1);
+        Object3d_SetMatrixAnimationMode(t, 0, 0, 1);
+        Object3d_SetMatrixAnimationMode(t, 1, 0, 1);
     }
     if (names[4]) {
         data = archive_member(o->resources[0], names[4], &n);
         t->trackdataB = open_visibility(data, n);
         if (!t->trackdataB)
             abort();
-        t->trackentriesB = func_0200bd58(t->trackdataB->count);
+        t->trackentriesB = Object3d_AllocVisibilityStates(t->trackdataB->count);
         o->animation |= 16;
-        func_0200f684(t, 0, 0, 1);
-        func_0200f684(t, 1, 0, 1);
+        Object3d_SetVisibilityFrameMode(t, 0, 0, 1);
+        Object3d_SetVisibilityFrameMode(t, 1, 0, 1);
     }
     return 1;
 }
@@ -172,8 +172,8 @@ int pc_load_card_command(PcCardObject *o) {
         fprintf(stderr, "Invalid model command %08x table %08x index %d\n", *p, p[1], n);
         abort();
     }
-    int ok = op == 0x42 ? func_02025fe4(o, &in, -1, -1)
-                        : func_02025fe4(o, &in, (short)p[2], (short)(p[2] >> 16));
+    int ok = op == 0x42 ? Script_LoadModel(o, &in, -1, -1)
+                        : Script_LoadModel(o, &in, (short)p[2], (short)(p[2] >> 16));
     if (!ok && (o->flags & 1)) {
         fprintf(stderr, "Model allocation failed for table %08x index %d\n", p[1], n);
         abort();
@@ -183,7 +183,7 @@ int pc_load_card_command(PcCardObject *o) {
 }
 
 extern unsigned Script_GetFrame(void);
-int func_02025880(const PcCardObject *o) {
+int Script_IsModelBusy(const PcCardObject *o) {
     if (o->flags & 4)
         return !!(o->flags & 1024);
     return o->target && o->target->active;
@@ -192,10 +192,10 @@ int pc_card_occluded(const PcCardObject *o) {
     if (!(o->flags & 256))
         return 0;
     short index = (short)o->attributes[3];
-    return func_02025880(index < 0 ? o : related(index));
+    return Script_IsModelBusy(index < 0 ? o : related(index));
 }
 int pc_card_polygon(const PcCardObject *o) {
-    PcCardPool *g = &data_0219a8ec;
+    PcCardPool *g = &gScriptModelPool;
     if (o->attributes[1] == 1) {
         int id = g->ranges[1].first + (short)g->counter;
         if ((short)++g->counter >= g->ranges[1].count)
@@ -204,7 +204,7 @@ int pc_card_polygon(const PcCardObject *o) {
     }
     return o->attributes[1] == 2 ? g->ranges[2].first + (short)o->attributes[2] : 0;
 }
-int func_020265e4(PcCardObject *o) {
+int Script_ApplyModelTransform(PcCardObject *o) {
     Context *p = o->target;
     p->x = o->position.x + o->delta[1].x;
     p->y = o->position.y + o->delta[1].y;
@@ -227,7 +227,7 @@ int func_020265e4(PcCardObject *o) {
     unsigned stamp = Script_GetFrame();
     int amount = o->delta[2].x >> 4;
     if (amount != (short)o->attributes[0]) {
-        func_0200c428(p, 0, amount);
+        Object3d_AdjustPaletteBrightness(p, 0, amount);
         o->attributes[0] = amount;
     }
     o->parameters[2] = (int)stamp;
@@ -244,7 +244,7 @@ int func_020265e4(PcCardObject *o) {
 }
 
 /* 0202695c dispatches five different animation contracts. */
-void func_0202695c(PcCardObject *o, int mode, unsigned flags, int value) {
+void Script_SetAnimationModes(PcCardObject *o, int mode, unsigned flags, int value) {
     int flag = flags & 1;
     if ((unsigned)mode > 2)
         return;
@@ -255,19 +255,19 @@ void func_0202695c(PcCardObject *o, int mode, unsigned flags, int value) {
             int op = mode ? 5 : step ? 1 : 6;
             switch (i) {
             case 0:
-                func_0200f044(o->target, op, value, flag);
+                Object3d_SetNodeAnimationMode(o->target, op, value, flag);
                 break;
             case 1:
-                func_0200f2ac(o->target, op, value, flag);
+                Object3d_SetColourAnimationMode(o->target, op, value, flag);
                 break;
             case 2:
-                func_0200f13c(o->target, op, value, flag);
+                Object3d_SetMatrixAnimationMode(o->target, op, value, flag);
                 break;
             case 3:
-                func_0200f4b4(o->target, op, value, flag);
+                Object3d_SetTextureFrameMode(o->target, op, value, flag);
                 break;
             case 4:
-                func_0200f684(o->target, op, value, flag);
+                Object3d_SetVisibilityFrameMode(o->target, op, value, flag);
                 break;
             }
         }
@@ -276,19 +276,19 @@ void func_0202695c(PcCardObject *o, int mode, unsigned flags, int value) {
 static void detach_track(Context *t, int texture) {
     void **owner = texture ? &t->texture_archive : &t->pose_archive;
     if (texture) {
-        func_0200afc8(t->animdata);
+        Object3d_FreeMatrixTracks(t->animdata);
         t->animdata = NULL;
     } else {
-        func_0200af08(t->f80);
+        Object3d_FreeNodeAnimation(t->f80);
         t->f80 = NULL;
     }
     if (*owner)
-        Task_InvokeLocked(*owner);
+        Memory_FreeBlock(*owner);
     *owner = NULL;
 }
 /* Main 02026b38/02026d50. Two replaceable archive slots follow the
  * primary one. resources[3] is the model member, never an allocation. */
-int func_02026b38(PcCardObject *o, int idx, unsigned flags, const PcCardInput *info) {
+int Script_LoadModelAnimation(PcCardObject *o, int idx, unsigned flags, const PcCardInput *info) {
     if (idx < -1 || idx > 1)
         abort();
     void **slot = &o->resources[1 + idx];
@@ -296,7 +296,7 @@ int func_02026b38(PcCardObject *o, int idx, unsigned flags, const PcCardInput *i
         *slot = related(o->index)->resources[1 + idx];
     else if (idx >= 0) {
         if (*slot)
-            Task_InvokeLocked(*slot);
+            Memory_FreeBlock(*slot);
         *slot = duel_try_load(info->file, 4, 0);
     }
     if (!*slot)
@@ -311,7 +311,7 @@ int func_02026b38(PcCardObject *o, int idx, unsigned flags, const PcCardInput *i
                 return 0;
             if ((size_t)replacement->track_count <
                 duel_block_length(t->model.f08) / sizeof(ModelNode)) {
-                func_0200af08(replacement);
+                Object3d_FreeNodeAnimation(replacement);
                 return 0;
             }
         }
@@ -324,8 +324,8 @@ int func_02026b38(PcCardObject *o, int idx, unsigned flags, const PcCardInput *i
             t->pose_archive = *slot;
             duel_retain(*slot);
             o->animation |= 1;
-            func_0200f044(t, 0, 0, 1);
-            func_0200f044(t, 1, 0, 1);
+            Object3d_SetNodeAnimationMode(t, 0, 0, 1);
+            Object3d_SetNodeAnimationMode(t, 1, 0, 1);
         }
     }
     if ((flags & 4) && (!t->animdata || !(flags & 128))) {
@@ -338,18 +338,18 @@ int func_02026b38(PcCardObject *o, int idx, unsigned flags, const PcCardInput *i
             if (!data || !(t->animdata = open_texture(data, bytes)))
                 return 0;
             if (t->animentries)
-                func_0200b140(t->animentries);
-            t->animentries = func_0200bce4(t->animdata->count);
+                Object3d_FreeMatrixStates(t->animentries);
+            t->animentries = Object3d_AllocMatrixStates(t->animdata->count);
             t->texture_archive = *slot;
             duel_retain(*slot);
             o->animation |= 4;
-            func_0200f13c(t, 0, 0, 1);
-            func_0200f13c(t, 1, 0, 1);
+            Object3d_SetMatrixAnimationMode(t, 0, 0, 1);
+            Object3d_SetMatrixAnimationMode(t, 1, 0, 1);
         }
     }
     return 1;
 }
-int func_02026d50(PcCardObject *o, int idx, unsigned flags) {
+int Script_UnloadModelAnimation(PcCardObject *o, int idx, unsigned flags) {
     if (idx < -1 || idx > 1)
         abort();
     void **slot = &(o->borrowed ? related(o->index) : o)->resources[1 + idx];
@@ -361,7 +361,7 @@ int func_02026d50(PcCardObject *o, int idx, unsigned flags) {
     if ((flags & 4) && t->animdata)
         detach_track(t, 1);
     if (!o->borrowed && idx >= 0) {
-        Task_InvokeLocked(*slot);
+        Memory_FreeBlock(*slot);
         *slot = NULL;
     }
     return 1;

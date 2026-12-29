@@ -2,7 +2,7 @@
 
 /* Sets the upper screen up for the first pack and starts the script of its background. */
 void Ov008_InitInfo(void) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     void *file;
 
     MIi_CpuClearFast(0, gOv008_InfoPointer, sizeof(PackInfo));
@@ -28,7 +28,7 @@ void Ov008_InitInfo(void) {
     load.tileOffset = SIGN_TILE_OFFSET;
     load.paletteOffset = PALETTE_SIZE * 4;
     GraphicsLoad_Run(&load);
-    Task_Invoke(file);
+    Memory_Free(file);
 
     gOv008_InfoPointer->background = Script_Open(duel_script_header(PC_SHOP_BACKGROUND));
     if (!Script_Start(gOv008_InfoPointer->background))

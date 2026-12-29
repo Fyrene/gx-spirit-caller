@@ -8,12 +8,12 @@ struct Arg {
 };
 struct State { char pad[0x5a8]; int state; };
 
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern int data_ov002_022cd744[];
-extern void func_ov002_021ae400(int a, int b);
+extern int gOv002_PlayerTypes[];
+extern void Ov002_ShowPrompt(int a, int b);
 extern int Ov002_DestroySlot(void *arg0, int arg1, int arg2);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern int Ov002_CountFittingSlots(void *self);
 #include "links/slot_selection.h"
 extern int Ov002_IsTargetPicked(void);
@@ -22,20 +22,20 @@ int Ov002_ResolveSkullLair(struct Arg *p) {
     Ov002CardWord *row;
     if (p->c) return 0;
     key = p->key;
-    row = &data_ov002_022cf16c.players[p->player & 1].slots[p->kind].card;
+    row = &gOv002_Duel.players[p->player & 1].slots[p->kind].card;
     if (key != row->index * 2 + row->player) return 0;
     if (p->f8 == 0) return 0;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0x80:
         if (Ov002_CountFittingSlots(p) == 0) return 0;
-        if (data_ov002_022cd744[p->player] == 1) {
+        if (gOv002_PlayerTypes[p->player] == 1) {
             int j;
             int i;
             for (i=0; i<2; i++) {
                 int player = p->player ^ (i == 0 ? 1 : 0);
 
                 for (j=0; j<=4; j++) {
-                    if (func_ov002_0225764c(p,player,j)) {
+                    if (Ov002_EffectStillFitsSlot(p,player,j)) {
                         Ov002_DestroySlot(p,player,j);
                         return 0;
                     }
@@ -43,13 +43,13 @@ int Ov002_ResolveSkullLair(struct Arg *p) {
             }
             return 0;
         }
-        func_ov002_021ae400(p->player,0x6d);
-        Ov002_StartSlotSelection(p->player, p->f0, func_ov002_0225764c);
+        Ov002_ShowPrompt(p->player,0x6d);
+        Ov002_StartSlotSelection(p->player, p->f0, Ov002_EffectStillFitsSlot);
         return 0x7f;
     case 0x7f:
         if (Ov002_IsTargetPicked() == 0) return 0x80;
-        Ov002_DestroySlot(p,data_ov002_022cf16c.selectedPlayer,
-                          data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex);
+        Ov002_DestroySlot(p,gOv002_Duel.selectedPlayer,
+                          gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex);
         return 0;
     default: return 0;
     }

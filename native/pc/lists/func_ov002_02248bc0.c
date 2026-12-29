@@ -2,7 +2,7 @@
 
 extern int Card_HasSameName(int id, int other);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_02248bc0(int player, int id, int unused2)
+void Ov002_ListCardsForNamedDeckSearch(int player, int id, int unused2)
 {
     (void)unused2;
     u32 i;
@@ -19,13 +19,13 @@ void func_ov002_02248bc0(int player, int id, int unused2)
     }
     i = 0;
     side = player & 1;
-    if (i >= data_ov002_022cf16c.players[side].deckCount) return;
-    e = data_ov002_022cf16c.players[side].deck;
+    if (i >= gOv002_Duel.players[side].deckCount) return;
+    e = gOv002_Duel.players[side].deck;
     do {
         if (Card_HasSameName(e->id, id) != 0) {
             Ov002_AddToCardList(player, 13, i);
         }
         i++;
         e++;
-    } while (i < data_ov002_022cf16c.players[side].deckCount);
+    } while (i < gOv002_Duel.players[side].deckCount);
 }

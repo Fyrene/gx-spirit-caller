@@ -1,7 +1,7 @@
 #include "dispatch.h"
 #include <stdio.h>
 #include <stdlib.h>
-void func_ov002_021b1570(int, int, void *, int);
+void Ov002_SendLinkMessage(int, int, void *, int);
 
 _Static_assert(offsetof(LegacyEvents, entries[32]) == 0x300 && offsetof(LegacyEvents, depth) == 0x484 &&
                    offsetof(LegacyEvents, first_result) == 0x5b4 &&
@@ -20,7 +20,7 @@ static PcTrigger *active(LegacyEvents *events) {
 /* 02269758 and 02269874 report completion in different bits and
    independent bytes. The transport always sends the original 24 bytes. */
 static int prepare(int second, u8 *step) {
-    LegacyEvents *events = &data_ov002_022ce288;
+    LegacyEvents *events = &gOv002_Chain;
     PcTrigger *current = active(events);
     PcTrigger *previous = events->depth ? current - 1 : NULL;
     switch (*step) {
@@ -45,18 +45,18 @@ static int prepare(int second, u8 *step) {
         return 0;
     }
     case 2:
-        func_ov002_021b1570(second ? 0x1b : 0x1d, -1, current, sizeof *current);
+        Ov002_SendLinkMessage(second ? 0x1b : 0x1d, -1, current, sizeof *current);
         return 1;
     default:
         return 1;
     }
 }
-int func_ov002_02269758(void) { return prepare(0, &data_ov002_022cdc74[1]); }
-int func_ov002_02269874(void) { return prepare(1, &data_ov002_022cdc76[0]); }
-int func_ov002_022699a4(void) {
-    LegacyEvents *events = &data_ov002_022ce288;
+int Ov002_AnswerLinkStartEffectRequest(void) { return prepare(0, &gOv002_LinkHandlerStep[1]); }
+int Ov002_AnswerLinkChooseTargetsRequest(void) { return prepare(1, &gOv002_LinkAnswerSteps[0]); }
+int Ov002_AnswerLinkResolveEffectRequest(void) {
+    LegacyEvents *events = &gOv002_Chain;
     PcTrigger *current = active(events), *previous = events->depth ? current - 1 : NULL;
-    u8 *step = &data_ov002_022cdc76[1];
+    u8 *step = &gOv002_LinkAnswerSteps[1];
     switch (*step) {
     case 0:
         events->result = 0x80;
@@ -71,7 +71,7 @@ int func_ov002_022699a4(void) {
             ++*step;
         return 0;
     case 2:
-        func_ov002_021b1570(0x19, -1, previous ? previous : current,
+        Ov002_SendLinkMessage(0x19, -1, previous ? previous : current,
                             (previous ? 2 : 1) * sizeof *current);
         return 1;
     default:

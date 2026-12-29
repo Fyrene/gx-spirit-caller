@@ -15,7 +15,7 @@ int Ov011_InitMap(void) {
     Screen_Reset();
     GX_SetBankForLCDC(VRAM_ALL_BANKS);
     MIi_CpuClearFast(0, ALL_VRAM, ALL_VRAM_SIZE);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
     MIi_CpuClearFast(OAM_HIDDEN, MAIN_OAM, OAM_SIZE);
     MIi_CpuClearFast(0, BG_PALETTE(0), PALETTES_SIZE);
     Ov000_InitScreens();
@@ -56,10 +56,10 @@ int Ov011_InitMap(void) {
     SpriteList_Create(ENGINE_MAIN);
     SpriteList_Create(ENGINE_SUB);
     NNS_G3dGlbInit();
-    data_ov011_021d4000.work.highlight = 255;
-    data_ov011_021d4000.work.scroll.x = 0;
-    data_ov011_021d4000.work.scroll.y = FX(25);
-    data_ov011_021d4000.work.playerArea = AREA_CENTRE;
+    gOv011_MapScene.work.highlight = 255;
+    gOv011_MapScene.work.scroll.x = 0;
+    gOv011_MapScene.work.scroll.y = FX(25);
+    gOv011_MapScene.work.playerArea = AREA_CENTRE;
     Ov011_PlacePlayer();
     Ov000_FadeIn(0, 0);
     return 1;

@@ -22,16 +22,16 @@ extern int sprintf(char *,const char *,...);
 #define CellAnimation_GetFrame(a) map_frame(a,0)
 #define CellAnimation_GetFrameCount(a) map_frame(a,1)
 #define OS_SPrintf sprintf
-char data_ov011_021d3fcc[]="FaceIcon/Face%03d.LZ5bg";
+char gOv011_PathFaceIcon[]="FaceIcon/Face%03d.LZ5bg";
 #include "../src/overlay011/ov011_person_animation.c"
 #include "../src/overlay011/Ov011_AddPersonSprites.sp1p2.c"
 #include "../src/overlay011/Ov011_AddEventSprites.sp1p2.c"
 #include "../src/overlay011/Ov011_AnimateEvents.c"
 /* The legacy definition types its unused parameter as int. Preserve
  * the typed caller declaration, including the entire pointer on x64. */
-#define func_ov011_021d12bc(arg) func_ov011_021d12bc(MapPerson *person)
-#include "../libs/nitro/func_ov011_021d12bc.legacy.c"
-#undef func_ov011_021d12bc
+#define Ov011_DoNothing(arg) Ov011_DoNothing(MapPerson *person)
+#include "../libs/nitro/Ov011_DoNothing.legacy.c"
+#undef Ov011_DoNothing
 #include "../src/overlay011/ov011_draw_people.c"
 #undef OS_SPrintf
 

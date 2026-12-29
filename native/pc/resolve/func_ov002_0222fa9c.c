@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_0222fa9c.c"
+#include "../../../src/overlay002/Ov002_ResolveSendHandCardThenRevive.c"
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_0222fa9c)
+GX_RECORDS(Ov002_ResolveSendHandCardThenRevive, 0)

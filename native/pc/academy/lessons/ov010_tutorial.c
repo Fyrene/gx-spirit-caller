@@ -117,9 +117,9 @@ extern void Tutorial_ListShown(u32 *shown, u32 *read);
 /* The first only finds out where a text ends, for Text_GetEndPoint; the second draws it into tiles
  * with 256 colours. */
 extern void Text_Measure(TextState *text, char *string, int x, int y, int size);
-extern void func_02005210(TextState *text, char *string, char *tiles, int x, int y, int size);
-extern void func_0208f368(void);    /* before and after GXS_LoadBGExtPltt */
-extern void func_0208f2a8(void);
+extern void Text_Draw8bpp(TextState *text, char *string, char *tiles, int x, int y, int size);
+extern void Vram_BeginSubBgPaletteLoad(void);    /* before and after GXS_LoadBGExtPltt */
+extern void Vram_EndSubBgPaletteLoad(void);
 
 static const TileArea titleArea = { 0, 1, 28, 2 };
 static const BarCells barCells = { {
@@ -264,7 +264,7 @@ static inline void freePicture(TextPicture *picture) {
     if (!picture->tiles) {
         return;
     }
-    Task_InvokeLocked(picture->tiles);
+    Memory_FreeBlock(picture->tiles);
     picture->tiles = 0;
 }
 
@@ -281,7 +281,7 @@ void Ov010_OpenTutorialPage(int id, char **tiles) {
     row = (u16)(Ov005_GetItemGroup(gOv010_Tutorial.tree, id) >> 16);
     vram = Vram_GetBankBaseCD();
     name = Ov010_GetTutorialRow(id, 0, 0);
-    text = Task_PostLocked(Ov010_GetTutorialTextSize(KIND_TEXT, row), 4, 0);
+    text = Memory_AllocForGroup(Ov010_GetTutorialTextSize(KIND_TEXT, row), 4, 0);
     picture->width = TEXT_WIDTH;
     Ov010_ReadTutorialText(KIND_TEXT, text, row);
 
@@ -295,15 +295,15 @@ void Ov010_OpenTutorialPage(int id, char **tiles) {
     picture->height = (y + 19) >> 3;
     freePicture(picture);
     size = picture->width * picture->height * TILE_SIZE_256;
-    *tiles = Task_PostLocked(size, 4, 0);
+    *tiles = Memory_AllocForGroup(size, 4, 0);
     Fill32(0, *tiles, size);
 
     Text_InitArea(&gTextState, picture->width, picture->height);
     Text_SetColours(11, 1);
-    func_02005210(&gTextState, name, *tiles, 4, 1, 14);
+    Text_Draw8bpp(&gTextState, name, *tiles, 4, 1, 14);
     Text_GetEndPoint(&gTextState, &x, &y);
     Text_SetColours(15, 1);
-    func_02005210(&gTextState, text, *tiles, 4, y + 17, 12);
+    Text_Draw8bpp(&gTextState, text, *tiles, 4, y + 17, 12);
     Text_GetEndPoint(&gTextState, &x, &y);
     if (x <= 4) {
         bottom = y;
@@ -330,7 +330,7 @@ void Ov010_OpenTutorialPage(int id, char **tiles) {
         }
         map += MAP_COLUMNS - picture->width;
     }
-    Task_InvokeLocked(text);
+    Memory_FreeBlock(text);
     picture->y = 0;
     picture->oldY = 0;
     y = bottom - LIST_HEIGHT;
@@ -788,18 +788,18 @@ int Ov010_InitTutorial(void) {
     colours = textColours;
     oldChannel = gGxDmaChannel;
     gGxDmaChannel = -1;
-    func_0208f368();
+    Vram_BeginSubBgPaletteLoad();
     for (i = 0; i < 8; i++) {
         Palette_MakeGradient(palette, colours.pairs[i * 2], colours.pairs[i * 2 + 1]);
         DC_FlushRange(palette, PALETTE_SIZE);
         GXS_LoadBGExtPltt(palette, 0x100 + i * PALETTE_SIZE, PALETTE_SIZE);
     }
-    func_0208f2a8();
+    Vram_EndSubBgPaletteLoad();
     gGxDmaChannel = oldChannel;
     SpriteList_Create(ENGINE_SUB);
     REG_DB_DISPCNT = (REG_DB_DISPCNT & ~SPRITE_MAPPING_MASK) | SPRITE_MAPPING_1D_128K;
     NNS_G2dInitOamManagerModule();
-    func_0207f138(&tutorial->sprites, 0, 128, 1);
+    G2d_ReserveSpriteSlots(&tutorial->sprites, 0, 128, 1);
     REG_DB_BG0CNT &= ~BGCNT_MOSAIC;
     REG_DB_MOSAIC_BG = 0;
     REG_DB_MOSAIC_OBJ = 0;
@@ -837,16 +837,16 @@ int Ov010_InitTutorial(void) {
         gOv010_HeadingOffsets[i] = headingsSize;
         headingsSize = (headingsSize + (int)strlen(GameText_Get(i + FIRST_HEADING)) + 4) & ~3;
     }
-    tutorial->nameOffsets = Task_PostLocked((last + 1) * 4, 4, 0);
+    tutorial->nameOffsets = Memory_AllocForGroup((last + 1) * 4, 4, 0);
     Fill32(0, tutorial->nameOffsets, last * 4);
     namesSize = 0;
     for (i = 0; i <= last; i++) {
         tutorial->nameOffsets[i] = namesSize;
         namesSize = (namesSize + Ov010_GetTutorialTextSize(KIND_NAME, i) + 4) & ~3;
     }
-    tutorial->headings = Task_PostLocked(headingsSize, 4, 0);
+    tutorial->headings = Memory_AllocForGroup(headingsSize, 4, 0);
     Fill32(0, tutorial->headings, headingsSize);
-    tutorial->names = Task_PostLocked(namesSize, 4, 0);
+    tutorial->names = Memory_AllocForGroup(namesSize, 4, 0);
     Fill32(0, tutorial->names, namesSize);
     for (i = 0; i < HEADINGS; i++) {
         STD_CopyString(tutorial->headings + gOv010_HeadingOffsets[i],
@@ -1114,7 +1114,7 @@ int Ov010_UpdateTutorial(void) {
         } else {
             BgControl control = getSubBg0Control();
 
-            Task_InvokeLocked(tutorial->text.tiles);
+            Memory_FreeBlock(tutorial->text.tiles);
             tutorial->text.tiles = 0;
             Ov015_SetScrollRange(tutorial->bar, 0, Ov010_GetTutorialScrollMax());
             Ov015_SetScrollValue(tutorial->bar, tutorial->listScroll);
@@ -1246,9 +1246,9 @@ static inline void markCompleteParts(void) {
                 id = Ov005_GetNextChild(tutorial->tree, &walks[level]);
                 if (level == 0) {
                     if (complete == 1 && hasBit(save->tutorialRead, part) == 1) {
-                        save->tutorialComplete |= 1 << index;
+                        save->tutorial.complete |= 1 << index;
                     } else {
-                        save->tutorialComplete &= ~(1 << index);
+                        save->tutorial.complete &= ~(1 << index);
                     }
                     part = id;
                     index++;
@@ -1266,8 +1266,8 @@ int Ov010_FinishTutorial(void) {
     markCompleteParts();
     Ov005_FreeTreeList(tutorial->list);
     Ov005_FreeTree(tutorial->tree);
-    Task_InvokeLocked(tutorial->headings);
-    Task_InvokeLocked(tutorial->names);
-    Task_InvokeLocked(tutorial->nameOffsets);
+    Memory_FreeBlock(tutorial->headings);
+    Memory_FreeBlock(tutorial->names);
+    Memory_FreeBlock(tutorial->nameOffsets);
     return 1;
 }

@@ -1,4 +1,4 @@
-/* func_ov002_02226cd0: helper(bit0, f0, 4, field9); return 0.
+/* Ov002_ResolveApplyPlayerEffectWithCopy: helper(bit0, f0, 4, field9); return 0.
  *
  *   ldrh r2 (f4); ldrh r3 (f2); ldrh r1 (f0); lsl r2, #17; lsl r0, r3, #31
  *   lsr r3, r2, #23 (= field9); lsr r0 (= bit0); mov r2, #4
@@ -22,11 +22,11 @@ struct F02226cd0_Self {
 
 extern void Ov002_AddPlayerEffect(int bit, int f0, int k, int fld);
 
-int func_ov002_02226cd0(struct F02226cd0_Self *self) {
+int Ov002_ResolveApplyPlayerEffectWithCopy(struct F02226cd0_Self *self) {
     Ov002_AddPlayerEffect(self->f2.bit0, self->f0, 4, self->f4.field9);
     return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02226cd0)
+GX_TRIGGER(Ov002_ResolveApplyPlayerEffectWithCopy)

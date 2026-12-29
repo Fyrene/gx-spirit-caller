@@ -8,8 +8,8 @@ typedef PcScriptState ScriptState;
 
 extern int Script_CountFrame(void), ScriptObject_RunCommand(void *);
 extern int ScriptObject_ReadOperand(void *,int,int), ScriptObject_Compare(void *,unsigned,int,int);
-extern void func_0208e890(void);
-extern int func_0202455c(void),func_02028754(void),func_02021c28(void);
+extern void G3d_ResetDrawingState(void);
+extern int Script_ResetModelDrawCounter(void),Script_SendSpriteLists(void),Script_ReturnOneStub(void);
 
 
 static void dispatch(const PcScriptEntry *entry, const PcScriptOperation operations[7])
@@ -70,8 +70,8 @@ int pc_update_scripts(PcScriptPlayer *p,const PcScriptOps *ops)
 
 int pc_draw_scripts(PcScriptPlayer *p,const PcScriptOps *ops)
 {
-    func_0208e890();
-    func_0202455c();
+    G3d_ResetDrawingState();
+    Script_ResetModelDrawCounter();
     for (p->current=0; p->current<8; ++p->current) {
         PcScriptSlot *slot = &p->slots[p->current];
         if (!Script_IsOpen(slot) || slot->flag0) continue;
@@ -80,7 +80,7 @@ int pc_draw_scripts(PcScriptPlayer *p,const PcScriptOps *ops)
             if (entry->type) dispatch(entry,ops->draw);
         }
     }
-    func_02028754();
-    func_02021c28();
+    Script_SendSpriteLists();
+    Script_ReturnOneStub();
     return 1;
 }

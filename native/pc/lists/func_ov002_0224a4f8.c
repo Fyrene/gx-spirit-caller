@@ -2,13 +2,13 @@
 
 extern int Card_IsMonster(int id);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_0224a4f8(int player, int unused1, int unused2) {
+void Ov002_ListCardsForOwnGraveMonsters(int player, int unused1, int unused2) {
     (void)unused1;
     (void)unused2;
     unsigned idx = 0;
-    if (data_ov002_022cf16c.players[player & 1].graveCount > idx) {
-        Ov002CardWord *row = data_ov002_022cf16c.players[player & 1].grave;
-        Ov002Player *base = &data_ov002_022cf16c.players[player & 1];
+    if (gOv002_Duel.players[player & 1].graveCount > idx) {
+        Ov002CardWord *row = gOv002_Duel.players[player & 1].grave;
+        Ov002Player *base = &gOv002_Duel.players[player & 1];
         do {
             if (Card_IsMonster(row->id)) Ov002_AddToCardList(player, 14, idx);
             idx++;

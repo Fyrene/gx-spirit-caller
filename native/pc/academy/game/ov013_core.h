@@ -6,7 +6,7 @@
  * overlay 0, which has the windows, the menus, the scripts and the fades.
  *
  * Here the main engine has the lower screen. The scripts use BSC files, the pictures
- * /BustupBG/b_bg*. The table of scenes in main (data_020c4204) calls the scene "Academia".
+ * /BustupBG/b_bg*. The table of scenes in main (gSceneTable) calls the scene "Academia".
  *
  * The code was probably made from that of the player's room, overlay 12: some paths, some variables
  * and four steps of Ov013_UpdateAcademy are about the room and have no use here. */
@@ -129,7 +129,7 @@ typedef struct {
     unsigned int unk28[3];
     const char *roomFiles[12];
 } AcademyFiles;
-extern const AcademyFiles data_ov013_021cb750;
+extern const AcademyFiles gOv013_AcademyFiles;
 
 /* The menus of the objects in the player's room. */
 typedef struct {
@@ -143,7 +143,7 @@ typedef struct {
     int unka0[10];
     const char *mapFiles[5][8];
 } RoomMenus;
-extern const RoomMenus data_ov013_021cb7b4;
+extern const RoomMenus gOv013_RoomMenus;
 
 /* The steps, in order. */
 extern int Ov013_InitAcademy(void);
@@ -153,7 +153,7 @@ extern int Ov013_FinishAcademy(void);
 extern void Ov013_FreeAcademy(void);
 
 extern void Ov013_OnVBlank(void);
-extern void func_ov013_021c9ff8(void);          /* frees AcademyWork.unk208 */
+extern void Ov013_FreeOptionalWorkBlock(void);          /* frees AcademyWork.unk208 */
 extern void Ov013_LoadNewBackground(void);
 extern void Ov013_LoadBackgrounds(int unk0);
 extern void Ov013_ScrollBackgrounds(void);

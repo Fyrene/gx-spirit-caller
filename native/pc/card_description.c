@@ -9,9 +9,9 @@ extern void *func_0201d4b4(int), *func_0201d530(int);
 extern char *Card_GetTypeName(int), *Card_GetKindName(int), *DialogText_Get(int);
 extern unsigned Card_GetType(int), Card_GetKind(int);
 extern int Card_IsMonster(int);
-extern char data_020c6d6c[], data_020c6d70[];
+extern char gCardUnknownTypeName[], gCardTextTypeLineFormat[];
 extern void *Card_ReadText(int);
-int data_0219a948[256];
+int gTextReadBuffer[256];
 
 /* EUR CardText_Draw. The original text object starts at gCardText+0x30.
  * Its Y endpoint, flags and remaining string are the page state itself. */
@@ -61,8 +61,8 @@ int CardText_Draw(void) {
             if (Card_IsMonster(card->id)) {
                 unsigned type = Card_GetType(card->id), kind = Card_GetKind(card->id);
                 char line[64];
-                int n = snprintf(line, sizeof line, data_020c6d70, DialogText_Get(0x20d),
-                                 type ? Card_GetTypeName(type) : data_020c6d6c, Card_GetKindName(kind),
+                int n = snprintf(line, sizeof line, gCardTextTypeLineFormat, DialogText_Get(0x20d),
+                                 type ? Card_GetTypeName(type) : gCardUnknownTypeName, Card_GetKindName(kind),
                                  DialogText_Get(0x20e));
                 if ((unsigned)n >= sizeof line)
                     abort();
@@ -86,6 +86,6 @@ int CardText_Draw(void) {
         }
         break;
     }
-    func_0202d1d8(card->more);
+    CardText_DrawPageIndicator(card->more);
     return 1;
 }

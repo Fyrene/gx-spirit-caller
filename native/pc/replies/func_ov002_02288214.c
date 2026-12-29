@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02288214.c"
+#include "../../../src/overlay002/Ov002_AiHasEventCardAttackAtLeast1200.c"
 
 #include "tests.h"
 
-int test_func_ov002_02288214(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiHasEventCardAttackAtLeast1200(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02288214((void *)card);
+    return Ov002_AiHasEventCardAttackAtLeast1200((void *)card);
 }

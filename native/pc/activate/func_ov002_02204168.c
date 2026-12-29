@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02204168.c"
+#include "../../../src/overlay002/Ov002_CanActivateTributeSelf.c"
 
 #include "checks.h"
 
-int check_func_ov002_02204168(void *card, void *context)
+int check_Ov002_CanActivateTributeSelf(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02204168(card);
+    return Ov002_CanActivateTributeSelf(card);
 }

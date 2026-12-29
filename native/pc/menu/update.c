@@ -11,97 +11,97 @@ extern unsigned char host_io[8192];
 extern struct {
     char pad[0xd0];
     int state, busy;
-} data_ov002_022d0f2c;
-extern int func_ov002_022a16fc(void *), func_ov002_022a1784(void *), func_ov002_022a1870(void *);
-extern int func_ov002_021afaf0(void), func_ov002_021afbc4(void), func_ov002_021aff78(int);
-extern int func_ov002_022477d8(void);
-extern void func_ov002_0229f3b4(PcMenuButton *);
+} gOv002_DuelScene;
+extern int Ov002_DoesDialogCaptureInput(void *), Ov002_IsDialogVisible(void *), Ov002_IsDialogBlocking(void *);
+extern int Ov002_GetListSelectionLimit(void), Ov002_GetCardListCount(void), Ov002_GetListSelectionOrder(int);
+extern int Ov002_GetRemainingRitualLevel(void);
+extern void Ov002_UpdateDialogButton(PcMenuButton *);
 static void remove_rank(int rank) {
-    for (int i = 0; i < data_ov002_022cdc78.count; i++) {
-        int value = func_ov002_021aff78(i);
+    for (int i = 0; i < gOv002_CardList.count; i++) {
+        int value = Ov002_GetListSelectionOrder(i);
         if (value == rank)
-            func_ov002_021aff4c(i, 0);
+            Ov002_SetListSelectionOrder(i, 0);
         else if (value > rank)
-            func_ov002_021aff4c(i, value - 1);
+            Ov002_SetListSelectionOrder(i, value - 1);
     }
 }
 static void confirm(PcMenu *s) {
-    int *answer = &data_ov002_022cf16c.dialogResult;
+    int *answer = &gOv002_Duel.dialogResult;
     switch (s->mode) {
     case 5:
         *answer = s->index + 1;
-        func_ov002_0229f788(s);
+        Ov002_RequestDialogClose(s);
         break;
     case 6:
     case 9:
         s->mask |= 1 << (s->index + 1);
         if (++s->total >= (int)(s->bits & 65535)) {
             *answer = s->mask;
-            func_ov002_0229f788(s);
+            Ov002_RequestDialogClose(s);
         }
         break;
     default:
         *answer = s->index;
-        func_ov002_0229f788(s);
+        Ov002_RequestDialogClose(s);
         break;
     }
     if (s->mode >= 0)
         return;
     int v = -s->mode;
     if (v >= 75)
-        *answer = func_ov002_022abf88(s, s->index);
+        *answer = Ov002_GetDisplayedListCardId(s, s->index);
     else if (v >= 72)
         *answer = s->total;
     else if (v > 6) {
-        if (func_ov002_021afaf0() == 1)
-            func_ov002_021aff4c(s->entries[s->index], ++s->total);
+        if (Ov002_GetListSelectionLimit() == 1)
+            Ov002_SetListSelectionOrder(s->entries[s->index], ++s->total);
         *answer = s->total;
     } else if (v == 6) {
         int entry = s->entries[s->index];
         *answer = 1;
-        func_ov002_021afb64(entry);
-        func_ov002_021aff4c(entry, ++s->total);
+        Ov002_SetChosenListIndex(entry);
+        Ov002_SetListSelectionOrder(entry, ++s->total);
     }
-    func_ov002_0229f788(s);
+    Ov002_RequestDialogClose(s);
 }
 static void finish(PcMenu *s) {
     host_io[0x1001] &= ~0x4c;
     host_io[0x104a] |= 0x3f;
-    data_ov002_022d0f2c.state = 0;
+    gOv002_DuelScene.state = 0;
     s->active = 0;
     if (s->ids) {
-        Task_InvokeLocked(s->ids);
+        Memory_FreeBlock(s->ids);
         s->ids = NULL;
     }
     if (s->entries) {
-        Task_InvokeLocked(s->entries);
+        Memory_FreeBlock(s->entries);
         s->entries = NULL;
     }
     if (s->mode == 13) {
-        func_ov002_0229f9a4(s, 32, 0, s->bits);
+        Ov002_OpenDialog(s, 32, 0, s->bits);
         return;
     }
     if (s->mode == 11)
         for (int i = 0; i < s->count; i++)
-            func_ov002_022b0444(s->icons[i] - 4);
+            Ov002_MarkDuelBonusSeen(s->icons[i] - 4);
 }
 static void toggle(PcMenu *s) {
-    int rank = func_ov002_022ac028(s, s->index);
+    int rank = Ov002_GetDisplayedListSelectionOrder(s, s->index);
     s->cursor = 0;
     if (rank) {
         remove_rank(rank);
         s->total--;
-    } else if (s->total < func_ov002_021afaf0()) {
-        func_ov002_021aff4c(s->entries[s->index], ++s->total);
-        if (s->total == func_ov002_021afaf0()) {
+    } else if (s->total < Ov002_GetListSelectionLimit()) {
+        Ov002_SetListSelectionOrder(s->entries[s->index], ++s->total);
+        if (s->total == Ov002_GetListSelectionLimit()) {
             s->selection = 0;
             s->cursor = 1;
-        } else if (s->index + 1 < func_ov002_021afbc4() && !func_ov002_022ac028(s, s->index + 1))
+        } else if (s->index + 1 < Ov002_GetCardListCount() && !Ov002_GetDisplayedListSelectionOrder(s, s->index + 1))
             s->index++;
     }
-    func_ov002_022a10fc(s, s->index);
+    Ov002_DrawDialogChoice(s, s->index);
 }
-void func_ov002_022a215c(PcMenu *s) {
+void Ov002_UpdateDialog(PcMenu *s) {
     if (!s->active)
         return;
     s->invalid = 0;
@@ -110,36 +110,36 @@ void func_ov002_022a215c(PcMenu *s) {
         return;
     }
     for (int i = 0; i < s->options; i++)
-        func_ov002_0229f3b4(s->buttons + i);
+        Ov002_UpdateDialogButton(s->buttons + i);
     if (s->closing)
         s->fade -= s->fade > 0;
-    else if (func_ov002_022a1784(s)) {
+    else if (Ov002_IsDialogVisible(s)) {
         s->fade += s->fade < (s->mode == 11 ? 12 : 16);
-        if (func_ov002_022a1870(s))
-            data_ov002_022d0f2c.state = 2;
+        if (Ov002_IsDialogBlocking(s))
+            gOv002_DuelScene.state = 2;
     } else {
         s->fade -= s->fade > 4;
-        data_ov002_022d0f2c.state = 0;
+        gOv002_DuelScene.state = 0;
     }
     if (s->mode == 12) {
-        if (!func_ov002_0226b3f0())
-            func_ov002_0229f788(s);
+        if (!Ov002_GetSecondReplyValue())
+            Ov002_RequestDialogClose(s);
         return;
     }
     if (s->mode == 32) {
-        if (!func_ov002_022477d8())
-            func_ov002_0229f788(s);
+        if (!Ov002_GetRemainingRitualLevel())
+            Ov002_RequestDialogClose(s);
         return;
     }
-    if (data_ov002_022d0f2c.busy <= 0) {
-        if (func_ov002_022a16fc(s) && (Touch_IsHeld() || Touch_IsReleased())) {
-            data_ov002_022d0f2c.state = 2;
-            func_ov002_022a19a8(s);
-        } else if (data_ov002_022d0f2c.state == 2)
-            func_ov002_022a1e60(s);
+    if (gOv002_DuelScene.busy <= 0) {
+        if (Ov002_DoesDialogCaptureInput(s) && (Touch_IsHeld() || Touch_IsReleased())) {
+            gOv002_DuelScene.state = 2;
+            Ov002_HandleDialogTouch(s);
+        } else if (gOv002_DuelScene.state == 2)
+            Ov002_HandleDialogKeys(s);
     }
     if (s->mode == 11)
-        func_ov002_022b2048(s);
+        Ov002_UpdateDuelResults(s);
     for (int i = 0; i < s->options; i++) {
         PcMenuButton *b = s->buttons + i;
         if (!b->f0 || !b->state)
@@ -155,8 +155,8 @@ void func_ov002_022a215c(PcMenu *s) {
         case 7:
         case 8:
         case 13:
-            data_ov002_022cf16c.dialogResult = b->value;
-            func_ov002_0229f788(s);
+            gOv002_Duel.dialogResult = b->value;
+            Ov002_RequestDialogClose(s);
             return;
         case 3:
         case 5:
@@ -166,7 +166,7 @@ void func_ov002_022a215c(PcMenu *s) {
                 confirm(s);
             else {
                 s->index = (s->index + (i == 0 ? s->count - 1 : 1)) % s->count;
-                func_ov002_022a10fc(s, s->index);
+                Ov002_DrawDialogChoice(s, s->index);
             }
             return;
         case 10: {
@@ -184,7 +184,7 @@ void func_ov002_022a215c(PcMenu *s) {
                 if (s->index > max)
                     s->index = max;
             }
-            func_ov002_022a10fc(s, s->index);
+            Ov002_DrawDialogChoice(s, s->index);
             return;
         }
         default:

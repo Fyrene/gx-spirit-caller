@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f8530.c"
+#include "../../../src/overlay002/Ov002_StartMarkUseAndDiscardSpell.c"
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f8530)
+GX_RECORDS(Ov002_StartMarkUseAndDiscardSpell, 0)

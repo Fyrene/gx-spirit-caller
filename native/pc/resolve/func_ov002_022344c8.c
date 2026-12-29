@@ -12,41 +12,41 @@ typedef struct {
     unsigned rest : 20;
 } S021ff3bc;
 struct Ov002287Self;
-extern int func_ov002_021ff3bc(S021ff3bc *p, int unused1);
-extern int func_ov002_022287c4(struct Ov002287Self *self);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
-extern void func_ov002_0226afb4(int arg0, int arg1);
-extern void func_ov002_0226b094(int arg0, int arg1);
+extern int Ov002_CanActivateSpecialSummonWithFreeZone(S021ff3bc *p, int unused1);
+extern int Ov002_ResolveReviveSelf(struct Ov002287Self *self);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
+extern void Ov002_RequestChooseHandCard(int arg0, int arg1);
+extern void Ov002_RequestCardPrompt(int arg0, int arg1);
 extern void Ov002_QueueMoveCopyHandToDeck(int player, int index, int mode);
-extern struct { char pad[0x5a8]; int state; } data_ov002_022ce288;
-extern struct { unsigned count; char pad[0x864]; } data_ov002_022cf178[];
-extern struct { char pad[0xb0]; unsigned short id; } data_ov002_022d0e6c;
-int func_ov002_022344c8(S021ff3bc *self, int arg) {
-    switch (data_ov002_022ce288.state) {
+extern struct { char pad[0x5a8]; int state; } gOv002_Chain;
+extern struct { unsigned count; char pad[0x864]; } gOv002_HandCounts[];
+extern struct { char pad[0xb0]; unsigned short id; } gOv002_DuelRequestAndReply;
+int Ov002_ResolveReviveSelfAndReturnHandCards(S021ff3bc *self, int arg) {
+    switch (gOv002_Chain.state) {
     case 0x80:
-        if (func_ov002_021ff3bc(self, arg) == 0) return 0;
-        func_ov002_022287c4((struct Ov002287Self *)self);
+        if (Ov002_CanActivateSpecialSummonWithFreeZone(self, arg) == 0) return 0;
+        Ov002_ResolveReviveSelf((struct Ov002287Self *)self);
         if (self->bit0 != self->bit11 && self->bit0 == self->bit9) {
-            if (data_ov002_022cf178[(1 - self->bit0) & 1].count >= 2) return 0x7f;
+            if (gOv002_HandCounts[(1 - self->bit0) & 1].count >= 2) return 0x7f;
         }
         return 0;
     case 0x7f:
-        func_ov002_021e2b3c();
-        func_ov002_0226b094(1 - self->bit0, self->w0);
+        Ov002_BeginEventGroup();
+        Ov002_RequestCardPrompt(1 - self->bit0, self->w0);
         return 0x7e;
     case 0x7c:
     case 0x7e:
-        if (data_ov002_022cf178[(1 - self->bit0) & 1].count != 0)
-            func_ov002_0226afb4(1 - self->bit0, self->w0);
-        return data_ov002_022ce288.state - 1;
+        if (gOv002_HandCounts[(1 - self->bit0) & 1].count != 0)
+            Ov002_RequestChooseHandCard(1 - self->bit0, self->w0);
+        return gOv002_Chain.state - 1;
     case 0x7b:
     case 0x7d:
-        if (data_ov002_022cf178[(1 - self->bit0) & 1].count != 0)
-            Ov002_QueueMoveCopyHandToDeck(1 - self->bit0, data_ov002_022d0e6c.id, 0);
-        return data_ov002_022ce288.state - 1;
+        if (gOv002_HandCounts[(1 - self->bit0) & 1].count != 0)
+            Ov002_QueueMoveCopyHandToDeck(1 - self->bit0, gOv002_DuelRequestAndReply.id, 0);
+        return gOv002_Chain.state - 1;
     case 0x7a:
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
         return 0;
     default:
         return 0;
@@ -55,4 +55,4 @@ int func_ov002_022344c8(S021ff3bc *self, int arg) {
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_022344c8)
+GX_CONTEXT_FLAG(Ov002_ResolveReviveSelfAndReturnHandCards)

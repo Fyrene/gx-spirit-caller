@@ -16,7 +16,7 @@ void GX_DispOn(void);
 void GXx_SetMasterBrightness_(volatile unsigned short *,int);
 void GX_BeginLoadOBJExtPltt(void);
 void GX_LoadOBJExtPltt(const void *,unsigned,unsigned);
-void func_0208f38c(void);
+void Vram_EndSpritePaletteLoad(void);
 extern unsigned char extended_obj[2][8192];
 static inline int host_master_level(unsigned short master) {
     return (master>>14)==2?-(master&31):(master>>14)==1?(master&31):0;

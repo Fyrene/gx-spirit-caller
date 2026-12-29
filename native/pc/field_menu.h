@@ -37,22 +37,22 @@ typedef struct {
 _Static_assert(offsetof(PcFieldMenu, phase) == 0x620 && offsetof(PcFieldMenu, unk634) == 0x634 &&
                    sizeof(PcFieldMenu) == 0x638,
                "field menu layout");
-void func_ov002_022a8668(PcFieldMenu *menu, int a, int b);
-void func_ov002_022aacbc(PcFieldMenu *, int);
+void Ov002_StartAttackArrow(PcFieldMenu *menu, int a, int b);
+void Ov002_PhaseDisplayStub(PcFieldMenu *, int);
 _Static_assert(offsetof(PcFieldMenu, cursor) == 0x590 && offsetof(PcFieldMenu, marks) == 0x5a0 &&
                    offsetof(PcFieldMenu, chain) == 0x5c4 && offsetof(PcFieldMenu, chainTimer) == 0x5e8,
                "field marks layout");
-void func_ov002_022a7e00(PcFieldMarks *, int, int, int, int);
-void func_ov002_022a7f54(PcFieldMarks *, int, int, int, int);
+void Ov002_MarkTributeOrFusionMaterial(PcFieldMarks *, int, int, int, int);
+void Ov002_ConsumeMaterialMark(PcFieldMarks *, int, int, int, int);
 void pc_chain_mark_add(PcFieldMenu *, int, int, int, PcMarkSound);
 void pc_chain_mark_remove(PcFieldMenu *, int, PcMarkSound);
-void func_ov002_022a8084(PcFieldMenu *, int, int, int);
-void func_ov002_022a8190(PcFieldMenu *, int);
-void func_ov002_022a822c(char *);
-void func_ov002_022a8530(char *);
-void func_ov002_022a9144(void *board);
+void Ov002_AddChainLinkDisplay(PcFieldMenu *, int, int, int);
+void Ov002_StartResolvingLinkDisplay(PcFieldMenu *, int);
+void Ov002_LoadSelectionCursor(char *);
+void Ov002_LoadOpponentWaitIcon(char *);
+void Ov002_DrawAttackArrows(void *board);
 _Static_assert(offsetof(PcFieldMenu, hands[1]) == 0x4ac && offsetof(PcFieldMenu, angle) == 0x580 &&
                    offsetof(PcFieldMenu, pressed) == 0x594,
                "field cursor layout");
-void func_ov002_022a96a8(void *);
-void func_ov002_022a9d9c(void *);
+void Ov002_DrawMaterialMarks(void *);
+void Ov002_DrawBoardCursor(void *);

@@ -6,23 +6,23 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern PcCommandQueue data_ov002_022ce950;
-extern int data_ov002_022cd73c[];
-extern int data_ov002_022ca9b4;
-extern void func_ov002_021ae400(int player,int id);
-extern int func_ov002_021ae7a8(void);
+extern PcCommandQueue gOv002_CommandQueue;
+extern int gOv002_DuelInfo[];
+extern int gOv002_PromptLineBreak;
+extern void Ov002_ShowPrompt(int player,int id);
+extern int Ov002_IsPromptBusy(void);
 #include "../menu/menu.h"
 
 /* The string overloads of command 49 (021ae4a0 and Ov002_AskYesNo)
  * forward their arguments unchanged. Never narrow the text to int. */
 void pc_show_prompt_text(int mode,const char *text,int option)
 {
-    func_ov002_0229f9a4(pc_menu_state(),mode,(uintptr_t)text,option);
+    Ov002_OpenDialog(pc_menu_state(),mode,(uintptr_t)text,option);
 }
 
 void Ov002_CommandShowPrompt(void)
 {
-    PcCommandQueue *queue=&data_ov002_022ce950;
+    PcCommandQueue *queue=&gOv002_CommandQueue;
     int id=queue->current.id;
     int arg=queue->current.flags;
     if (!queue->next) {
@@ -30,33 +30,33 @@ void Ov002_CommandShowPrompt(void)
         char text[256];
         if (id>=0xa9 && id<=0xcb) {
             int n=snprintf(text,sizeof text,"%s%s%s",DialogText_Get(id),
-                           (const char *)&data_ov002_022ca9b4,DialogText_Get(0xcc));
+                           (const char *)&gOv002_PromptLineBreak,DialogText_Get(0xcc));
             if (n<0 || (size_t)n>=sizeof text) abort();
             pc_show_prompt_text(2,text,3);
         } else if (id==0x8c) {
             pc_expand_text(text,DialogText_Get(id),"%s",Card_GetName(arg));
             pc_show_prompt_text(1,text,0);
         } else {
-            func_ov002_021ae400(data_ov002_022cd73c[1],id);
+            Ov002_ShowPrompt(gOv002_DuelInfo[1],id);
         }
     }
-    if (!func_ov002_021ae7a8()) queue->active=0;
+    if (!Ov002_IsPromptBusy()) queue->active=0;
 }
 
 /* 021ae4bc passes the card record index as the fourth argument of
  * screen command 49, which returns 1 after the menu has opened. */
-int func_ov002_021ae4bc(int message,int index)
+int Ov002_AskYesNoAboutCard(int message,int index)
 {
     char text[256];
     if ((unsigned)index >= 512) abort();
     int id;
     if (index < 256) {
-        id = data_ov002_022cf16c.records[index].id;
+        id = gOv002_Duel.records[index].id;
     } else {
         /* The EUR halfword load uses 022d0250 + 4*index. The high
          * half of a nine-bit key addresses the first 128 effect nodes.
          * Use their own fields, never an out-of-range record pointer. */
-        const Ov002Node *node = &data_ov002_022cf16c.nodes[(index - 256) / 2];
+        const Ov002Node *node = &gOv002_Duel.nodes[(index - 256) / 2];
         id = ((index & 1) ? node->value : node->pair) & 0x1fff;
         if (id >= 7040) abort(); /* Outside CARD_IntID.bin. */
     }

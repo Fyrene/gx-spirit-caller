@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0221da74.c"
+#include "../../../src/overlay002/Ov002_ResolveReviveStoredCopy.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0221da74)
+GX_TRIGGER(Ov002_ResolveReviveStoredCopy)

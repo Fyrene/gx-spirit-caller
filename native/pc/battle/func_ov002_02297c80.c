@@ -1,12 +1,12 @@
 #include "ai.h"
-extern const PcAiEntry data_ov002_022c8ff0[];
-extern const PcAiEntry data_ov002_022c9010[];
+extern const PcAiEntry gOv002_AiBattleCards[];
+extern const PcAiEntry gOv002_AiNoAttackCardRules[];
 
-int func_ov002_02297c80(int thing, int flag) {
+int Ov002_AiTryBattleCards(int thing, int flag) {
     unsigned int i;
     const PcAiEntry *rec;
-    for (i = 0, rec = data_ov002_022c8ff0; i < 4; i++, rec++) {
-        if (func_ov002_02297158(thing, rec))
+    for (i = 0, rec = gOv002_AiBattleCards; i < 4; i++, rec++) {
+        if (Ov002_AiTryActivateCard(thing, rec))
             return 1;
     }
     if (flag != 0)
@@ -14,8 +14,8 @@ int func_ov002_02297c80(int thing, int flag) {
     {
         const PcAiEntry *rec2;
         unsigned int j;
-        for (j = 0, rec2 = data_ov002_022c9010; j < 5; j++, rec2++) {
-            if (func_ov002_02297158(thing, rec2))
+        for (j = 0, rec2 = gOv002_AiNoAttackCardRules; j < 5; j++, rec2++) {
+            if (Ov002_AiTryActivateCard(thing, rec2))
                 return 1;
         }
     }

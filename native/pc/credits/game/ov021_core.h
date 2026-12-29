@@ -3,9 +3,9 @@
  * On the upper screen the names scroll over pictures. On the touch screen the player can meanwhile
  * play a game of pairs: ten cards face down, two of each of five cards. Both use the
  * script player of main, which runs lists of commands for pictures and 3D cards; the scripts are
- * in main (data_020c78f0 for the roll, data_020c72f0 for the cards).
+ * in main (gStaffRollScript for the roll, gStaffRollPairGameScript for the cards).
  *
- * The pictures are in /credit; the table of scenes in main (data_020c4204) calls it "credits". */
+ * The pictures are in /credit; the table of scenes in main (gSceneTable) calls it "credits". */
 #ifndef GAME_OV021_CORE_H_
 #define GAME_OV021_CORE_H_
 
@@ -15,7 +15,7 @@
 #include "script_player.h"
 #include <nitro/gx_load.h>
 #include <stdio.h>
-extern int func_020216bc(void *object, int index);
+extern int ScriptObject_GetValueThunk(void *object, int index);
 extern int pc_credits_resources(void);
 extern int Ov021_RunCreditsScene(void);
 

@@ -7,29 +7,29 @@ struct Hdr {
     u16 rest : 15;
 };
 
-extern int data_ov002_022ce288[];
-extern char data_ov002_022cf16c[];
+extern int gOv002_Chain[];
+extern char gOv002_Duel[];
 extern int Ov002_FindInDeckById(int a, int b);
 extern int Ov002_AddDeckCardToHand(int a, void *b);
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_QueueDeckShuffle(int a);
-extern void func_ov002_0226b054(int a);
+extern void Ov002_RequestShowOtherDeck(int a);
 
-int func_ov002_02216fb8(struct Hdr *arg)
+int Ov002_ResolveSearchPolymerization(struct Hdr *arg)
 {
-    switch (data_ov002_022ce288[0x5a8 / 4]) {
+    switch (gOv002_Chain[0x5a8 / 4]) {
     case 0x80: {
         int idx = Ov002_FindInDeckById(arg->b0, 0x12e5);
         if (idx >= 0) {
-            if (Ov002_AddDeckCardToHand(arg->b0, data_ov002_022cf16c + (arg->b0 & 1) * 0x868 + 0x260 + idx * 4)) {
+            if (Ov002_AddDeckCardToHand(arg->b0, gOv002_Duel + (arg->b0 & 1) * 0x868 + 0x260 + idx * 4)) {
                 return 0x64;
             }
         }
-        func_ov002_021ae400(arg->b0, 0x15);
+        Ov002_ShowPrompt(arg->b0, 0x15);
         return 0x6f;
     }
     case 0x6f:
-        func_ov002_0226b054(1 - arg->b0);
+        Ov002_RequestShowOtherDeck(1 - arg->b0);
         return 0x64;
     case 0x64:
         Ov002_QueueDeckShuffle(arg->b0);
@@ -40,4 +40,4 @@ int func_ov002_02216fb8(struct Hdr *arg)
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02216fb8)
+GX_TRIGGER(Ov002_ResolveSearchPolymerization)

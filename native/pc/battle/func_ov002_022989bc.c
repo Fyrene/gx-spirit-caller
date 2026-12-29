@@ -1,31 +1,31 @@
 #include "ai.h"
-extern int data_ov002_022cd524[];
-extern const PcAiEntry data_ov002_022c9250[];
+extern int gOv002_AiState[];
+extern const PcAiEntry gOv002_AiClosingPlayCards[];
 
 extern int Ov002_CountFreeSpellZones(int);
-extern int func_ov002_021c9c48(int);
-extern int func_ov002_022819d4(int);
-extern int func_ov002_022979bc(int, int);
-extern int func_ov002_02298768(int);
+extern int Ov002_CanSetSpellOrTrap(int);
+extern int Ov002_AiShouldUseHandCard(int);
+extern int Ov002_AiShouldSetBackRow(int, int);
+extern int Ov002_AiTrySetSpellOrTrap(int);
 
-int func_ov002_022989bc(void)
+int Ov002_AiRunClosingPlays(void)
 {
-    int p = data_ov002_022cf16c.turnPlayer;
+    int p = gOv002_Duel.turnPlayer;
     unsigned int i;
 
-    switch (data_ov002_022cd524[2]) {
+    switch (gOv002_AiState[2]) {
     case 0:
         for (i = 0; i < 0x57; i++) {
-            if (func_ov002_02297158(p, &data_ov002_022c9250[i]) != 0) {
+            if (Ov002_AiTryActivateCard(p, &gOv002_AiClosingPlayCards[i]) != 0) {
                 return 0;
             }
         }
-        data_ov002_022cd524[2]++;
+        gOv002_AiState[2]++;
         /* fall through */
     case 1:
-        if (Ov002_CountFreeSpellZones(p) >= 2 && func_ov002_021c9c48(p) != 0
-            && func_ov002_022819d4(p) != 0 && func_ov002_022979bc(p, 1) != 0) {
-            if (func_ov002_02298768(p) != 0) {
+        if (Ov002_CountFreeSpellZones(p) >= 2 && Ov002_CanSetSpellOrTrap(p) != 0
+            && Ov002_AiShouldUseHandCard(p) != 0 && Ov002_AiShouldSetBackRow(p, 1) != 0) {
+            if (Ov002_AiTrySetSpellOrTrap(p) != 0) {
                 return 0;
             }
         }

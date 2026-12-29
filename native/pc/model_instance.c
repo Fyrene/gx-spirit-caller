@@ -22,36 +22,36 @@ Context *Object3d_FindFree(void) {
     return 0;
 }
 
-int func_0200ade8(Context *p) {
+int Object3d_FreeResources(Context *p) {
     if (!p)
         return 0;
     if (p->f274)
-        Task_InvokeLocked(p->f274);
+        Memory_FreeBlock(p->f274);
     if (p->f280)
-        Task_InvokeLocked(p->f280);
-    func_0200ae70(&p->model);
-    func_0200af08(p->f80);
-    func_0200af24(p->tiledata);
-    func_0200afc8(p->animdata);
-    func_0200b06c(p->trackdataA);
-    func_0200b0c8(p->trackdataB);
-    func_0200b124(p->f94);
-    func_0200b140(p->f8c);
-    func_0200b15c(p->fa0);
-    func_0200b178(p->fa8);
+        Memory_FreeBlock(p->f280);
+    Object3d_FreeModelArrays(&p->model);
+    Object3d_FreeNodeAnimation(p->f80);
+    Object3d_FreeColourTracks(p->tiledata);
+    Object3d_FreeMatrixTracks(p->animdata);
+    Object3d_FreeTextureTracks(p->trackdataA);
+    Object3d_FreeVisibilityTracks(p->trackdataB);
+    Object3d_FreeColourStates(p->f94);
+    Object3d_FreeMatrixStates(p->f8c);
+    Object3d_FreeTextureStates(p->fa0);
+    Object3d_FreeVisibilityStates(p->fa8);
     if (p->pose_archive)
-        Task_InvokeLocked(p->pose_archive);
+        Memory_FreeBlock(p->pose_archive);
     if (p->texture_archive)
-        Task_InvokeLocked(p->texture_archive);
+        Memory_FreeBlock(p->texture_archive);
     if (p->archive)
-        Task_InvokeLocked(p->archive);
+        Memory_FreeBlock(p->archive);
     return 1;
 }
-Context *func_0200edb8(Context *o) {
+Context *Object3d_Activate(Context *o) {
     int i;
     o->global8 = gObject3dState.flags;
     o->global10 = gObject3dState.reserved;
-    if (o->model.f18 != 0 && func_0201083c(o) == 0) {
+    if (o->model.f18 != 0 && Object3d_PrepareTextures(o) == 0) {
         Fill32(0, o, sizeof *o);
         return 0;
     }
@@ -59,8 +59,8 @@ Context *func_0200edb8(Context *o) {
     o->sx = 0x1000;
     o->sy = 0x1000;
     o->sz = 0x1000;
-    o->draw = func_0200da18;
-    o->release = func_0200ade8;
+    o->draw = Object3d_DrawNode;
+    o->release = Object3d_FreeResources;
     o->self = o;
     for (i = 0; i < 8; i++)
         o->entries[i].value = -1;
@@ -74,7 +74,7 @@ Context *func_0200edb8(Context *o) {
     return o;
 }
 
-Context *func_0200eea8(Result *o) {
+Context *Object3d_Create(Result *o) {
     Context *p = Object3d_FindFree();
     if (p == 0)
         return 0;
@@ -82,9 +82,9 @@ Context *func_0200eea8(Result *o) {
         return 0;
     Fill32(0, p, sizeof(Context));
     p->model = *o;
-    return func_0200edb8(p);
+    return Object3d_Activate(p);
 }
-Context *func_0200eef0(Result *o, TrackDataA *src, int flag) {
+Context *Object3d_CreateWithAnimation(Result *o, TrackDataA *src, int flag) {
     Context *p = Object3d_FindFree();
     if (p == 0)
         return 0;
@@ -93,7 +93,7 @@ Context *func_0200eef0(Result *o, TrackDataA *src, int flag) {
     Fill32(0, p, sizeof(Context));
     p->model = *o;
     if (flag == 1) {
-        Context *r = func_0200edb8(p);
+        Context *r = Object3d_Activate(p);
         if (r != 0 && src != 0) {
             r->f98 = src;
             r->textureMode = flag;
@@ -102,7 +102,7 @@ Context *func_0200eef0(Result *o, TrackDataA *src, int flag) {
     }
     return 0;
 }
-Context *func_0200ef60(Result *o, Context *a2) {
+Context *Object3d_CreateChild(Result *o, Context *a2) {
     Context *p = Object3d_FindFree();
     if (p == 0)
         return 0;
@@ -111,18 +111,18 @@ Context *func_0200ef60(Result *o, Context *a2) {
     Fill32(0, p, sizeof *p);
     p->model = *o;
     if (p->model.f18 != 0) {
-        Task_InvokeLocked((void *)p->model.f18);
+        Memory_FreeBlock((void *)p->model.f18);
         p->model.f18 = 0;
     }
     if (p->model.f1c != 0) {
-        Task_InvokeLocked((void *)p->model.f1c);
+        Memory_FreeBlock((void *)p->model.f1c);
         p->model.f1c = 0;
     }
     p->f27c = a2;
-    return func_0200edb8(p);
+    return Object3d_Activate(p);
 }
-Context *func_0200efe0(Result *arg0, Context *arg1, TrackDataA *arg2, int arg3) {
-    Context *r = func_0200ef60(arg0, arg1);
+Context *Object3d_CreateAnimatedChild(Result *arg0, Context *arg1, TrackDataA *arg2, int arg3) {
+    Context *r = Object3d_CreateChild(arg0, arg1);
     Context *p;
     if (r == 0) {
         return 0;
@@ -130,7 +130,7 @@ Context *func_0200efe0(Result *arg0, Context *arg1, TrackDataA *arg2, int arg3) 
     if (arg3 != 1) {
         return r;
     }
-    p = func_0200edb8(r);
+    p = Object3d_Activate(r);
     if (p != 0 && arg2 != 0) {
         p->f98 = arg2;
         p->textureMode = arg3;

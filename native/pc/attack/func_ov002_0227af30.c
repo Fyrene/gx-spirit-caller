@@ -4,18 +4,18 @@
 extern unsigned int Card_GetLevel(int id);
 extern int Ov002_CountActiveCardsOf(int player, int code, int arg);
 
-void func_ov002_0227af30(int a, int b, Ov002CardStats *out) {
+void Ov002_AiEstimateCardStats(int a, int b, Ov002CardStats *out) {
     u32 id;
-    if (data_ov002_022cf16c.players[a & 1].slots[b].active == 0) {
-        id = data_ov002_022cf16c.players[a & 1].slots[b].card.id;
-        if ((data_ov002_022cf16c.players[a & 1].slots[b].flags >> 8) & 1) {
-            data_ov002_022cf16c.players[a & 1].slots[b].active = 1;
+    if (gOv002_Duel.players[a & 1].slots[b].active == 0) {
+        id = gOv002_Duel.players[a & 1].slots[b].card.id;
+        if ((gOv002_Duel.players[a & 1].slots[b].flags >> 8) & 1) {
+            gOv002_Duel.players[a & 1].slots[b].active = 1;
             Ov002_ComputeCardStats(a, b, out);
-            data_ov002_022cf16c.players[a & 1].slots[b].active = 0;
+            gOv002_Duel.players[a & 1].slots[b].active = 0;
             return;
         }
         out->unk10 = Card_GetLevel(id);
-        if (data_ov002_022cf16c.players[(1 - a) & 1].lifePoints < 1000 ||
+        if (gOv002_Duel.players[(1 - a) & 1].lifePoints < 1000 ||
             Ov002_CountActiveCardsOf(a, 0x130c, -1)) {
             if (out->unk10 <= 4) {
                 out->attack = 1300;

@@ -5,7 +5,7 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
-extern struct M43 data_02186b00;
+extern struct M43 gScriptCameraMatrix;
 extern DuelCardTables duelCardWork;
 extern void *duelPictureIndex;
 
@@ -27,10 +27,10 @@ void Object3d_Init(int count) {
         abort();
     s->count = count;
     int bytes = count * sizeof(Context);
-    s->objects = Task_PostLocked(bytes, _Alignof(Context), 0);
+    s->objects = Memory_AllocForGroup(bytes, _Alignof(Context), 0);
     memset(s->objects, 0, bytes);
-    data_02186b00 = (struct M43){0};
-    data_02186a58 = (FadeState){0};
+    gScriptCameraMatrix = (struct M43){0};
+    gObject3dFade = (FadeState){0};
     s->first = 0;
     s->limit = 64;
     s->field = 0;
@@ -38,7 +38,7 @@ void Object3d_Init(int count) {
 }
 void Object3d_Finish(void) {
     if (gObject3dState.objects) {
-        Task_InvokeLocked(gObject3dState.objects);
+        Memory_FreeBlock(gObject3dState.objects);
         gObject3dState.objects = NULL;
     }
 }

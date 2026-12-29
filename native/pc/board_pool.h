@@ -7,7 +7,7 @@ typedef struct {
     BoardEffect slots[16];
     int last;
 } PcBoardEffects;
-extern PcBoardEffects data_ov002_022d28fc;
-void func_ov002_022bdb18(PcBoardEffects *owner);
-void func_ov002_022bdd44(void *slot);
-void *func_ov002_022bdb88(BoardEffect *slots, int id, unsigned flags, int *from, int *to);
+extern PcBoardEffects gOv002_SpriteEffects;
+void Ov002_InitSpriteEffects(PcBoardEffects *owner);
+void Ov002_ClearSpriteEffectSlot(void *slot);
+void *Ov002_StartSpriteEffect(BoardEffect *slots, int id, unsigned flags, int *from, int *to);

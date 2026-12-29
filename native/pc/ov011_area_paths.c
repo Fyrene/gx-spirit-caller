@@ -11,7 +11,7 @@ char *gOv011_HitMapPaths[1 + AREAS] = {
 };
 
 extern char gOv011_PathTyuouArukiAtari[], gOv011_PathNisiArukiAtari2[];
-extern char gOv011_PathMinamiArukiAtari[], gOv011_PathHigasiArukiAtari[], data_ov011_021d3f20[];
+extern char gOv011_PathMinamiArukiAtari[], gOv011_PathHigasiArukiAtari[], gOv011_PathKitaArukiAtari[];
 extern char gOv011_PathTAcademy[], gOv011_PathTMichi[], gOv011_PathTMori1[], gOv011_PathTMori2[];
 extern char gOv011_PathNMichi[], gOv011_PathNMori2[], gOv011_PathNKaigan1[];
 extern char gOv011_PathNKaigan2[], gOv011_PathNMori1[], gOv011_PathNMinato[], gOv011_PathNGake[];
@@ -26,7 +26,7 @@ WalkMapPaths gOv011_WalkMapPaths = {
     {
         0,
         gOv011_PathTyuouArukiAtari, gOv011_PathNisiArukiAtari2, gOv011_PathMinamiArukiAtari,
-        gOv011_PathHigasiArukiAtari, data_ov011_021d3f20,
+        gOv011_PathHigasiArukiAtari, gOv011_PathKitaArukiAtari,
     },
     {
         {

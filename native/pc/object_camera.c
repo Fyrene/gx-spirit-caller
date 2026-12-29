@@ -2,15 +2,15 @@
 #include "object_draw.h"
 #include "camera_ports.h"
 #include <string.h>
-extern void func_020110c4(int *);
-struct El02010f84 data_0218fd10[2];
+extern void Object3d_SetIdentityMatrix(int *);
+struct El02010f84 gObject3dViews[2];
 
 _Static_assert(offsetof(Camera, normal) == 48 && offsetof(Camera, fa8) == 0xa8 &&
                    offsetof(Camera, fac) == 0xb0 && offsetof(Camera, fb0) == 0xb8 &&
                    offsetof(Camera, fb4) == 0xc0 && sizeof(Camera) == 0xc8,
                "camera callback layout");
 
-int func_02010eb8(Camera *self) {
+int Object3d_SetOrthographicView(Camera *self) {
     int buf[16];
 
     if (self->fac != 0) {
@@ -29,20 +29,20 @@ int func_02010eb8(Camera *self) {
     self->view.m[9] = buf[12];
     self->view.m[10] = buf[13];
     self->view.m[11] = buf[14];
-    func_02011178(&self->view, &self->normal);
+    Object3d_CopyMatrix(&self->view, &self->normal);
     return 1;
 }
-Camera *func_02010f84(int mode, int idx) {
+Camera *Object3d_InitView(int mode, int idx) {
     Camera *rec;
 
     if (idx < 0 || idx >= 2) {
         return 0;
     }
 
-    rec = &data_0218fd10[idx];
+    rec = &gObject3dViews[idx];
     rec->fa8 = 1;
-    func_020110c4(rec->view.m);
-    func_020110c4(rec->normal.m);
+    Object3d_SetIdentityMatrix(rec->view.m);
+    Object3d_SetIdentityMatrix(rec->normal.m);
 
     rec->f60 = 0;
     rec->f64 = 0;
@@ -79,7 +79,7 @@ Camera *func_02010f84(int mode, int idx) {
     case 1:
         rec->fb4 = 1;
         rec->fac = 0;
-        rec->fb0 = func_02010eb8;
+        rec->fb0 = Object3d_SetOrthographicView;
         break;
     default:
         break;
@@ -87,8 +87,8 @@ Camera *func_02010f84(int mode, int idx) {
 
     return rec;
 }
-Camera *func_02011098(int i) {
+Camera *Object3d_GetView(int i) {
     if (i < 0 || i >= 2)
         return 0;
-    return &data_0218fd10[i];
+    return &gObject3dViews[i];
 }

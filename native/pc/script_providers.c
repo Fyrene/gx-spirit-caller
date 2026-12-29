@@ -5,42 +5,42 @@
  * and ScriptPlayer_Finish. All providers are mandatory at link time.
  * Script_InitShared runs before the per-kind initialization loop. */
 const PcScriptPools pc_script_pools = {
-    .init = {NULL, func_02023274, func_02023f7c, func_02024430, func_02026fd8, func_020285bc,
-             func_0202a1cc},
-    .create = {func_02021c30, func_020234f8, func_02024024, func_02024574, func_020270d0, func_02028790,
-               func_0202a27c},
-    .release = {func_02021cbc, func_02023574, func_020240a0, func_020245e8, func_02027144,
-                func_02028804, func_0202a2f8},
-    .finish = {func_02021bac, func_02023478, func_02023fec, func_020244e8, func_02027048, func_020286a0,
-               func_0202a240},
-    .shutdown = func_02023188};
+    .init = {NULL, Script_InitCameraPool, Script_InitLightPool, Script_InitModelPool, Script_InitBackgroundPool, Script_InitSpritePool,
+             Script_InitEffectPool},
+    .create = {Script_CreateSharedObject, Script_CreateCamera, Script_CreateLightSet, Script_CreateModel, Script_CreateBackground, Script_CreateSprite,
+               Script_CreateEffect},
+    .release = {Script_ReleaseSharedObject, Script_ReleaseCamera, Script_ReleaseLightSet, Script_ReleaseModel, Script_ReleaseBackground,
+                Script_ReleaseSprite, Script_ReleaseEffect},
+    .finish = {Script_ClearSharedObjects, Script_FreeCameraPool, Script_FreeLightPool, Script_FreeModelPool, Script_FreeBackgroundPool, Script_FreeSpritePool,
+               Script_FreeEffectPool},
+    .shutdown = LoadQueue_Reset};
 extern int ScriptObject_RunCommand(void *);
-const PcScriptOps pc_script_ops = {.update = {ScriptObject_RunCommand, func_0202359c, func_020240bc, func_02024630,
-                                              func_02027180, func_0202884c, func_0202a320},
-                                   .draw = {NULL, func_02023a68, func_020242d4, func_02025678,
-                                            func_02027738, func_02029204, func_0202a718},
+const PcScriptOps pc_script_ops = {.update = {ScriptObject_RunCommand, Script_UpdateCamera, Script_UpdateLights, Script_UpdateModel,
+                                              Script_UpdateBackground, Script_UpdateSprite, Script_UpdateEffect},
+                                   .draw = {NULL, Script_ApplyCamera, Script_ApplyLights, Script_DrawModel,
+                                            Script_DrawBackground, Script_DrawSprite, Script_ApplyEffect},
                                    .close = Script_Close,
                                    .start = Script_Start,
-                                   .pause = func_0202142c,
+                                   .pause = ScriptPlayer_PauseUpdates,
                                    .reference = duel_command_ref};
 
 #include "script_light.h"
-int func_020240bc(void *light) {
+int Script_UpdateLights(void *light) {
     return pc_update_light(light,&pc_script_pools);
 }
 #include "script_screen.h"
-int func_0202a320(void *screen) {
+int Script_UpdateEffect(void *screen) {
     return pc_update_screen(screen,&pc_script_pools);
 }
 #include "script_camera.h"
-int func_0202359c(void *camera) {
+int Script_UpdateCamera(void *camera) {
     return pc_update_camera(camera, &pc_script_pools);
 }
 #include "card_model.h"
-int func_02024630(void *card) {
+int Script_UpdateModel(void *card) {
     return pc_update_card(card, &pc_script_pools);
 }
 #include "script_bg.h"
-int func_02027180(void *bg) {
+int Script_UpdateBackground(void *bg) {
     return pc_update_bg(bg, &pc_script_pools);
 }

@@ -5,9 +5,9 @@ extern int Ov002_CountFreeMonsterZonesFor(void *unused_a, int b);
 extern int Ov002_IsZoneUsable(int, int);
 extern int Ov002_CanSpecialSummon(int a);
 extern int Ov002_CountListableCards(int player, int arg1, int arg2);
-extern char data_ov002_022cf178[];
-extern char data_ov002_022cf16c[];
-int func_ov002_0220a328(struct Self *self) {
+extern char gOv002_HandCounts[];
+extern char gOv002_Duel[];
+int Ov002_CanActivateTributeSelfForHandSummon(struct Self *self) {
     unsigned int i;
     if (!Ov002_CanTribute(self->player, self->player, self->slot)) return 0;
     if (!Ov002_CountFreeMonsterZonesFor(self, self->player)) {
@@ -15,17 +15,17 @@ int func_ov002_0220a328(struct Self *self) {
     }
     if (!Ov002_CanSpecialSummon(self->player)) return 0;
     i = 0;
-    if (*(unsigned int *)(data_ov002_022cf178 + (self->player & 1) * 0x868) > i) do {
+    if (*(unsigned int *)(gOv002_HandCounts + (self->player & 1) * 0x868) > i) do {
         if (Ov002_CountListableCards(self->player, self->id, i)) return 1;
         i++;
-    } while (i < *(unsigned int *)(data_ov002_022cf16c + (self->player & 1) * 0x868 + 0xc));
+    } while (i < *(unsigned int *)(gOv002_Duel + (self->player & 1) * 0x868 + 0xc));
     return 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_0220a328(void *card, void *context)
+int check_Ov002_CanActivateTributeSelfForHandSummon(void *card, void *context)
 {
     (void)context;
-    return func_ov002_0220a328(card);
+    return Ov002_CanActivateTributeSelfForHandSummon(card);
 }

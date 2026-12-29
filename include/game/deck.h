@@ -12,7 +12,11 @@ typedef struct {
 extern const DeckInfo gDeckRecords[DECK_COUNT];
 
 extern char *Deck_GetName(int index);
+#ifdef GX_DIRECT
+
+#else
 extern int Deck_Load(DeckCards *deck, const char *path);
+#endif
 extern int Deck_ChooseForPerson(int person, int phase, int chapter, int part, int firstOnly);
 extern int Deck_RemoveMissingCards(DeckCards *deck);
 extern int Duelist_GetForPerson(int person);

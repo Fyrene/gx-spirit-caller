@@ -1,12 +1,12 @@
 #include "chapter_state.h"
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int SysWork_GetPartOfDay(void);
 extern int SysWork_GetDuelist(void);
 extern void SysWork_MarkStoryDay(void);
 extern unsigned int StoryEvent_GetTrigger(void *obj);
 struct Bit0 { unsigned int b : 1; };
-void func_020162d0(void *o) {
-    char *w = GetSystemWork();
+void Story_HandleChapter25(void *o) {
+    char *w = (char *)GetSystemWork();
     if (((struct Bit0 *)(w + 0x8d8))->b == 0) return;
     switch (*(int *)(w + 0x920)) {
     case 1:
@@ -18,7 +18,7 @@ void func_020162d0(void *o) {
             if (SysWork_GetPartOfDay() != 2) break;
             *(int *)((char *)o + 8) = 0x00190100;
             *(int *)(w + 0x8e0) = (*(int *)(w + 0x8e0) & ~1) | 1;
-            *(int *)(GetSystemWork() + 0x8f8) |= 0x1000;
+            *(int *)((char *)GetSystemWork() + 0x8f8) |= 0x1000;
             break;
         case 3:
             if (((struct Bit0 *)(w + 0x8e0))->b != 0) break;
@@ -31,7 +31,7 @@ void func_020162d0(void *o) {
             }
         case 2:
             *(int *)((char *)o + 8) = 0x00190103;
-            *(int *)(GetSystemWork() + 0x8f8) &= ~0x1000;
+            *(int *)((char *)GetSystemWork() + 0x8f8) &= ~0x1000;
             break;
         }
         break;

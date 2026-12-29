@@ -6,11 +6,11 @@ struct Self {
     unsigned short rest : 15;
 };
 struct State { char pad[0x5b8]; int state; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_AddTarget(struct Self *self, int side, int slot);
-extern int func_ov002_0223fd74(void *arg0, int arg1, int arg2);
+extern int Ov002_FitsUnchosenSlot(void *arg0, int arg1, int arg2);
 extern int Ov002_EffectFitsSlot(void *a0, int a1, int a2);
 extern void Ov002_StartSlotSelection(int arg0, int arg1,
 				     int (*arg2)(void *, int, int));
@@ -18,33 +18,33 @@ extern int Ov002_IsTargetPicked(void);
 
 int Ov002_ChooseDDTrapHole(struct Self *self) {
     int side, slot;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0:
         for (side = 0; side < 2; side++) {
             for (slot = 0; slot <= 4; slot++) {
                 if (Ov002_EffectFitsSlot(self, side, slot)) {
                     Ov002_AddTarget(self, side, slot);
-                    data_ov002_022ce288.state++;
+                    gOv002_Chain.state++;
                     return 0;
                 }
             }
         }
         return 1;
     case 1:
-        func_ov002_021ae400(self->bit, 0x7b);
-        data_ov002_022ce288.state++;
+        Ov002_ShowPrompt(self->bit, 0x7b);
+        gOv002_Chain.state++;
         return 0;
     case 2:
-        Ov002_StartSlotSelection(self->bit, self->id, func_ov002_0223fd74);
-        data_ov002_022ce288.state++;
+        Ov002_StartSlotSelection(self->bit, self->id, Ov002_FitsUnchosenSlot);
+        gOv002_Chain.state++;
         return 0;
     case 3:
         if (Ov002_IsTargetPicked()) {
-            Ov002_AddTarget(self, data_ov002_022cf16c.selectedPlayer,
-                data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex);
+            Ov002_AddTarget(self, gOv002_Duel.selectedPlayer,
+                gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex);
             return 1;
         }
-        data_ov002_022ce288.state -= 2;
+        gOv002_Chain.state -= 2;
         return 0;
     default:
         return 1;

@@ -1,10 +1,10 @@
-#include "../../../src/overlay002/ov002_02257454.c"
+#include "../../../src/overlay002/Ov002_CanActivateNever.c"
 
 #include "checks.h"
 
-int check_func_ov002_02257454(void *card, void *context)
+int check_Ov002_CanActivateNever(void *card, void *context)
 {
     (void)card;
     (void)context;
-    return func_ov002_02257454();
+    return Ov002_CanActivateNever();
 }

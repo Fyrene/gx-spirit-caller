@@ -6,11 +6,11 @@
  *     push  {r3, lr}
  *     mov   r3, r0
  *     ldrh  r0, [r3, #0x2]
- *     ldr   r2, .L_02221b20      ; .word func_ov002_02221ab8
+ *     ldr   r2, .L_02221b20      ; .word Ov002_QueueHalfLifeGainFrom14C0Node
  *     mov   r1, #0xb
  *     lsl   r0, r0, #0x1f
  *     lsr   r0, r0, #0x1f        ; bit0
- *     bl    func_ov002_021b42e4
+ *     bl    Ov002_FindSlotNodeWhere
  *     mov   r0, #0x0
  *     pop   {r3, pc}
  */
@@ -24,10 +24,10 @@ struct S02221af8 {
 };
 
 #include "effect_walk.h"
-extern int func_ov002_02221ab8(Ov002Node *, void *);
+extern int Ov002_QueueHalfLifeGainFrom14C0Node(Ov002Node *, void *);
 
 int Ov002_ResolveLifeAbsorbingMachine(struct S02221af8 *self) {
-    func_ov002_021b42e4(self->bit0, 0xb, func_ov002_02221ab8, self);
+    Ov002_FindSlotNodeWhere(self->bit0, 0xb, Ov002_QueueHalfLifeGainFrom14C0Node, self);
     return 0;
 }
 

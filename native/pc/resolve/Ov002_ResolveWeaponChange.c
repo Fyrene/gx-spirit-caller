@@ -10,7 +10,7 @@ struct Self0222c8dc {
 
 extern char data_ov002_022d016c[];
 extern int Ov002_IsTargetStillThere(void *self, int flag, int *out1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 
 int Ov002_ResolveWeaponChange(struct Self0222c8dc *self) {
@@ -26,7 +26,7 @@ int Ov002_ResolveWeaponChange(struct Self0222c8dc *self) {
         int byte0 = local1 & 0xff;
         unsigned char byte1 = (unsigned char)(v16 >> 8);
 
-        if (func_ov002_0225764c(self, byte0, byte1) == 0) {
+        if (Ov002_EffectStillFitsSlot(self, byte0, byte1) == 0) {
             goto end;
         }
 

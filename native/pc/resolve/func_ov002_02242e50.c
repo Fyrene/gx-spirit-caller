@@ -6,18 +6,18 @@ struct S0223f684 {
     u16 kind : 2;
     u16 high : 2;
 };
-extern int func_ov002_0223f684(struct S0223f684 *self, void *arg1);
-int func_ov002_02242e50(struct S0223f684 *self, void *arg1) {
+extern int Ov002_ChooseFieldTarget(struct S0223f684 *self, void *arg1);
+int Ov002_ChooseSpiritFieldTarget(struct S0223f684 *self, void *arg1) {
     if (self->kind == 1 && self->tag == 5)
         return 1;
     switch (self->f0) {
     case 0x1503:
     case 0x1694:
-        return func_ov002_0223f684(self, arg1);
+        return Ov002_ChooseFieldTarget(self, arg1);
     default:
         return 1;
     }
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_02242e50, 0)
+GX_RECORDS(Ov002_ChooseSpiritFieldTarget, 0)

@@ -7,9 +7,9 @@ typedef struct {
     u16 f6;
 } ScanEntry;
 
-extern void *func_ov002_0223b3cc(unsigned short key);
+extern void *Ov002_FindFusionRecipe(unsigned short key);
 
-int func_ov002_0223b4c4(int key, int idx)
+int Ov002_GetFusionMaterialRequirement(int key, int idx)
 {
     ScanEntry *e;
     switch (key) {
@@ -24,7 +24,7 @@ int func_ov002_0223b4c4(int key, int idx)
         }
         break;
     }
-    e = func_ov002_0223b3cc(key);
+    e = Ov002_FindFusionRecipe(key);
     if (e == 0)
         return 0;
     switch (idx) {

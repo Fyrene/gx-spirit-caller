@@ -12,7 +12,7 @@ static struct {
 } world;
 extern void func_02018ecc(int,int *,int *);
 extern void func_02019160(int);
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 
 int island_load(void) {
     FILE *f=fopen("island.bin","rb");
@@ -48,7 +48,7 @@ static void land(int area,int *x,int *y) {
 
 void island_tick(Input p) {
     static const char *names[]={"Centre","Ouest","Sud","Est","Nord"};
-    int area=GetSystemWork()[0x8d0]&15,x,y;
+    int area=((char *)GetSystemWork())[0x8d0]&15,x,y;
     func_02018ecc(0,&x,&y);
     x/=4096; y/=4096;
     if (area<1 || area>5) area=2;
@@ -95,7 +95,7 @@ int island_test(void) {
         if (i==192*192) return 46;
         game_tick((Input){.touch=1,.x=i%192,.y=i/192});
         func_02018ecc(0,&x,&y);
-        if ((GetSystemWork()[0x8d0]&15)!=id || !passable(id,x/4096,y/4096)) return 47;
+        if ((((char *)GetSystemWork())[0x8d0]&15)!=id || !passable(id,x/4096,y/4096)) return 47;
     }
     game_tick((Input){.pressed=2});
     if (stage!=ROOM || !save_slot(story_save_path)) return 48;
@@ -104,7 +104,7 @@ int island_test(void) {
     resume_slot();
     int a,b;
     func_02018ecc(0,&a,&b);
-    if (x!=a || y!=b || (GetSystemWork()[0x8d0]&15)!=5) return 50;
+    if (x!=a || y!=b || (((char *)GetSystemWork())[0x8d0]&15)!=5) return 50;
     puts("Island: five regions, west boundary and position reload OK");
     return 0;
 }

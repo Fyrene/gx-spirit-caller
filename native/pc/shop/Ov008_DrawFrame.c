@@ -29,7 +29,7 @@ void Ov008_DrawFrame(void) {
             if (cart->control.active != 0) {
                 gOv008_Shop.cartTimer++;
             } else {
-                func_0207fce8(cart);
+                G2d_RestartCellAnimation(cart);
                 CellAnimation_SetFrame(cart, 0);
                 CellAnimation_SetActive(cart, 1);
                 gOv008_Shop.cartTimer = 0;

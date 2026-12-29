@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_022056ac.c"
+#include "../../../src/overlay002/Ov002_CanActivateFaceUpAttackEnemyToGrave.c"
 
 #include "checks.h"
 
-int check_func_ov002_022056ac(void *card, void *context)
+int check_Ov002_CanActivateFaceUpAttackEnemyToGrave(void *card, void *context)
 {
     (void)context;
-    return func_ov002_022056ac(card);
+    return Ov002_CanActivateFaceUpAttackEnemyToGrave(card);
 }

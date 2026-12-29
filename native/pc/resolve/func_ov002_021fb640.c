@@ -16,30 +16,30 @@ struct S640 {
     unsigned int rest : 23;
 };
 
-extern int func_ov002_021ff3bc(void *p, int unused1);
+extern int Ov002_CanActivateSpecialSummonWithFreeZone(void *p, int unused1);
 extern unsigned int Ov002_FindCard(unsigned int id);
 extern int Card_IsMonster(int x);
-extern int func_ov002_021c33e4(int a, int b, int c);
-extern int func_ov002_021f4a84(struct S640 *self, void *arg1);
-extern int func_ov002_021f4a4c(struct S640 *self, int arg1);
+extern int Ov002_CanSpecialSummonFromGrave(int a, int b, int c);
+extern int Ov002_StartOptionalActivation(struct S640 *self, void *arg1);
+extern int Ov002_StartMarkOncePerTurn(struct S640 *self, int arg1);
 
-int func_ov002_021fb640(struct S640 *self, void *arg1) {
+int Ov002_StartOptionalGraveSummonAndMarkUse(struct S640 *self, void *arg1) {
     unsigned int v;
     unsigned char lo;
     unsigned short hi;
     unsigned short a;
     int r;
 
-    if (func_ov002_021ff3bc(self, arg1 != 0) == 0) return -1;
+    if (Ov002_CanActivateSpecialSummonWithFreeZone(self, arg1 != 0) == 0) return -1;
     v = Ov002_FindCard(self->id);
     a = v;
     lo = v;
     hi = v >> 16;
     if (((a >> 8) & 0xff) == 0xe) {
-        if (Card_IsMonster(data_ov002_022cf16c.records[self->id].id) != 0) {
-            if (func_ov002_021c33e4(self->b0, lo, hi) != 0) {
-                r = func_ov002_021f4a84(self, arg1);
-                if (r == 1) func_ov002_021f4a4c(self, arg1 != 0);
+        if (Card_IsMonster(gOv002_Duel.records[self->id].id) != 0) {
+            if (Ov002_CanSpecialSummonFromGrave(self->b0, lo, hi) != 0) {
+                r = Ov002_StartOptionalActivation(self, arg1);
+                if (r == 1) Ov002_StartMarkOncePerTurn(self, arg1 != 0);
                 return r;
             }
         }
@@ -48,4 +48,4 @@ int func_ov002_021fb640(struct S640 *self, void *arg1) {
 }
 
 #include "adapter.h"
-GX_RECORDS(func_ov002_021fb640, 0)
+GX_RECORDS(Ov002_StartOptionalGraveSummonAndMarkUse, 0)

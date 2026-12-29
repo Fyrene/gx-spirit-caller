@@ -65,11 +65,11 @@ void G3X_SetFog(int enabled, int mode, int shift, short offset) {
     } else
         store16(0x60, read16(0x60) & 0xcf7f);
 }
-int func_02023274(int count) {
+int Script_InitCameraPool(int count) {
     if (!pc_allocate_cameras(count))
         return 0;
-    func_02010f84(0, 0);
-    func_02010f84(1, 1);
+    Object3d_InitView(0, 0);
+    Object3d_InitView(1, 1);
     unsigned ctrl;
     memcpy(&ctrl, host_io + 0x1000, sizeof ctrl);
     store32(0x1000, (ctrl & 0xffcfffefu) | 0x200010);

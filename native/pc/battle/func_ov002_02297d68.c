@@ -1,8 +1,8 @@
 #include "ai.h"
 #include "flip.h"
-extern const PcAiEntry data_ov002_022c9ad0[];
-extern int func_ov002_021afbc4(void);
-extern int func_ov002_021afbd4(int idx);
+extern const PcAiEntry gOv002_AiCardRules[];
+extern int Ov002_GetCardListCount(void);
+extern int Ov002_GetVisibleListCardId(int idx);
 extern int Ov002_FindInDeckById(int player,int arg1);
 extern int Ov002_FindLastInGraveById(int player,int arg1);
 extern int Ov002_CountActiveCards(int id);
@@ -10,31 +10,31 @@ extern int Ov002_CountSpellsAndTraps(int a);
 extern int Ov002_CanChangeBattlePosition(int,int);
 extern int Ov002_CanFlipSummon(int a,int b);
 extern int Ov002_ListCards(int ctx,int card_id,int arg2);
-extern void func_ov002_02259774(int bit0,int val5,int val8,int flag);
-extern void func_ov002_02259ee8(int arg0,int arg1,int arg2,int arg3);
-extern int func_ov002_02280980(int arg0);
+extern void Ov002_RecordSelectedAction(int bit0,int val5,int val8,int flag);
+extern void Ov002_RunAreaAction(int arg0,int arg1,int arg2,int arg3);
+extern int Ov002_AiCompareBoards(int arg0);
 
-int func_ov002_02297d68(int player) {
-    Ov002Player *owner = &data_ov002_022cf16c.players[player & 1];
+int Ov002_AiTryEffectsAndFlips(int player) {
+    Ov002Player *owner = &gOv002_Duel.players[player & 1];
     unsigned i;
-    const PcAiEntry *rec = data_ov002_022c9ad0;
+    const PcAiEntry *rec = gOv002_AiCardRules;
     for (i = 0; i < 0x114; i++, rec++)
-        if (func_ov002_02297158(player, rec)) return 1;
+        if (Ov002_AiTryActivateCard(player, rec)) return 1;
     if (Ov002_ListCards(player, 0xfffe, 13)) {
-        while (func_ov002_021afbc4() > 0) {
-            int id = func_ov002_021afbd4(0);
+        while (Ov002_GetCardListCount() > 0) {
+            int id = Ov002_GetVisibleListCardId(0);
             int idx = Ov002_FindInDeckById(player, id);
-            func_ov002_02259ee8(player, 13, id, idx < 0 ? 0 :
+            Ov002_RunAreaAction(player, 13, id, idx < 0 ? 0 :
                 owner->deck[idx].player +
                 (owner->deck[idx].index << 1));
             return 1;
         }
     }
     if (Ov002_ListCards(player, 0xfffe, 14)) {
-        while (func_ov002_021afbc4() > 0) {
-            int id = func_ov002_021afbd4(0);
+        while (Ov002_GetCardListCount() > 0) {
+            int id = Ov002_GetVisibleListCardId(0);
             int idx = Ov002_FindLastInGraveById(player, id);
-            func_ov002_02259ee8(player, 14, id, idx < 0 ? 0 :
+            Ov002_RunAreaAction(player, 14, id, idx < 0 ? 0 :
                 owner->grave[idx].player +
                 (owner->grave[idx].index << 1));
             return 1;
@@ -63,7 +63,7 @@ int func_ov002_02297d68(int player) {
                     ok = CountTargets(player, j, id, entry, opponent) > 0;
                     break;
                 case 0x1331: case 0x1369:
-                    ok = func_ov002_02280980(player) < 0;
+                    ok = Ov002_AiCompareBoards(player) < 0;
                     break;
                 case 0x11f5:
                     ok = owner->handCount < 5;
@@ -73,9 +73,9 @@ int func_ov002_02297d68(int player) {
                     break;
                 }
                 if (ok) {
-                    data_ov002_022cf16c.selectionPlayer = player;
-                    data_ov002_022cf16c.actionRunning = 1;
-                    func_ov002_02259774(player, j, 0, 5);
+                    gOv002_Duel.selectionPlayer = player;
+                    gOv002_Duel.actionRunning = 1;
+                    Ov002_RecordSelectedAction(player, j, 0, 5);
                     return 1;
                 }
             } else if (owner->slots[j].value) {
@@ -86,9 +86,9 @@ int func_ov002_02297d68(int player) {
                     break;
                 }
                 if (ok) {
-                    data_ov002_022cf16c.selectionPlayer = player;
-                    data_ov002_022cf16c.actionRunning = 1;
-                    func_ov002_02259774(player, j, 0, 8);
+                    gOv002_Duel.selectionPlayer = player;
+                    gOv002_Duel.actionRunning = 1;
+                    Ov002_RecordSelectedAction(player, j, 0, 8);
                     return 1;
                 }
             } else {
@@ -99,9 +99,9 @@ int func_ov002_02297d68(int player) {
                     break;
                 }
                 if (ok) {
-                    data_ov002_022cf16c.selectionPlayer = player;
-                    data_ov002_022cf16c.actionRunning = 1;
-                    func_ov002_02259774(player, j, 0, 9);
+                    gOv002_Duel.selectionPlayer = player;
+                    gOv002_Duel.actionRunning = 1;
+                    Ov002_RecordSelectedAction(player, j, 0, 9);
                     return 1;
                 }
             }

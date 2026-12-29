@@ -7,7 +7,7 @@
  * says so and the scene ends.
  *
  * The files are in /MyRoom/PDA ("senseki" is a record of results); the table of scenes in main
- * (data_020c4204) calls the scene "duelist list". A duelist is a number from 1 to 95; game text
+ * (gSceneTable) calls the scene "duelist list". A duelist is a number from 1 to 95; game text
  * 0x578 + the number is the name. */
 #ifndef GAME_OV019_CORE_H_
 #define GAME_OV019_CORE_H_
@@ -201,8 +201,8 @@ extern int Ov019_AddDialogSprites(Dialog *dialog);
 
 extern int Duelist_GetRecord(int duelist, int kind);
 extern int Duelist_GetPerson(int duelist);      /* the same number for all numbers of one person */
-extern int func_02018dcc(int duelist);      /* ListEntry.showPlace */
-extern int func_0201b690(int duelist);      /* ListEntry.place */
+extern int Duelist_IsPlaceVisible(int duelist);      /* ListEntry.showPlace */
+extern int Duelist_GetMapPlace(int duelist);      /* ListEntry.place */
 extern int Story_GetPhase(int chapter);      /* one of eight parts, from 1 */
 extern int Deck_ChooseForPerson(int duelist, int unk1, int chapter, int part, int unk4);    /* the deck */
 extern char *Deck_GetName(int deck);       /* its name */
@@ -213,6 +213,6 @@ extern u32 SysWork_GetTime(void);             /* the time of the day */
 #define DAY_OVER 0xff
 
 /* What it stands for is not known; with it the player can still go out when the day is over. */
-#define SYSTEM_FLAG_24() ((u32)(*(int *)(GetSystemWork() + 0x900) << 7) >> 31)
+#define SYSTEM_FLAG_24() ((u32)(*(int *)((char *)GetSystemWork() + 0x900) << 7) >> 31)
 
 #endif /* GAME_OV019_CORE_H_ */

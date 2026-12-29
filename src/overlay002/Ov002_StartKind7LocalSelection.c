@@ -2,7 +2,11 @@
 #include "game/ov002_ai.h"
 #include "game/ov002_field_selection.h"
 
+#ifdef GX_DIRECT
+void Ov002_StartKind7LocalSelection(int filter) {
+#else
 void Ov002_StartKind7LocalSelection(Ov002AiFilter filter) {
+#endif
     DUEL.selectionKind = 7;
     DUEL.selectionFilter = (int)filter;
     DUEL.actionRunning = 0;

@@ -3,31 +3,31 @@
 struct Self { u16 id; u16 player:1; u16 slot:5; u16 rest:10; };
 struct State { char pad[0x5b8]; int state; };
 struct S0223dad0;
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
 extern void Ov002_QueueSetSlotCounter(int flag, int arg1, int arg2);
-extern void func_ov002_0223dad0(struct S0223dad0 *self, unsigned short val);
-extern void func_ov002_0226b0b0(int arg0, int arg1, int arg2);
-extern void func_ov002_0226b158(int arg0, int arg1);
-int func_ov002_02241400(struct Self *self, int unused1) {
+extern void Ov002_AppendEffectChoice(struct S0223dad0 *self, unsigned short val);
+extern void Ov002_RequestCardPromptWithValue(int arg0, int arg1, int arg2);
+extern void Ov002_RequestMonsterType(int arg0, int arg1);
+int Ov002_ChooseMonsterType(struct Self *self, int unused1) {
     (void)unused1;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0:
-        func_ov002_0226b158(self->player, self->id);
-        data_ov002_022ce288.state++;
+        Ov002_RequestMonsterType(self->player, self->id);
+        gOv002_Chain.state++;
         return 0;
     case 1:
-        Ov002_QueueSetSlotCounter(self->player, self->slot, data_ov002_022cf16c.replyValues[0]);
-        func_ov002_0223dad0((struct S0223dad0 *)self, data_ov002_022cf16c.replyValues[0]);
-        data_ov002_022ce288.state++;
+        Ov002_QueueSetSlotCounter(self->player, self->slot, gOv002_Duel.replyValues[0]);
+        Ov002_AppendEffectChoice((struct S0223dad0 *)self, gOv002_Duel.replyValues[0]);
+        gOv002_Chain.state++;
         return 0;
     case 2:
-        func_ov002_0226b0b0(1-self->player, 0x1357, data_ov002_022cf16c.replyValues[0]);
-        data_ov002_022ce288.state++;
+        Ov002_RequestCardPromptWithValue(1-self->player, 0x1357, gOv002_Duel.replyValues[0]);
+        gOv002_Chain.state++;
         return 0;
     default: return 1;
     }
 }
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_02241400)
+GX_CONTEXT_FLAG(Ov002_ChooseMonsterType)

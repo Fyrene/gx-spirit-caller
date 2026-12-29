@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateMiracleJurassicEgg(void *card, void *context)
 {
-    return Ov002_CanActivateMiracleJurassicEgg(card, context != 0);
+    return Ov002_CanActivateMiracleJurassicEgg(card, context);
 }

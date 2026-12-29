@@ -19,11 +19,11 @@ extern void Ov002_QueueCommand(u16 a, u16 b, u16 c, u16 d);
 extern void Ov002_QueueCardActivation(int a, int b, int c);
 extern void Ov002_AddPlayerEffect(int self, int a, int b, int c);
 /* The assembly leaves the unused argument unset. */
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern void Ov002_QueueSetSlotFlag(int a, int b, int c, int d);
-extern int func_ov002_021e30b4(int a, int b, int c);
-extern void func_ov002_02244fe4(int a, u32 b);
+extern int Ov002_TryTriggerEffect(int a, int b, int c);
+extern void Ov002_RecordEvent(int a, u32 b);
 void Ov002_QueueSendDeckTop(int player, int count, int arg2, int flags) {
 
     int i;
@@ -32,14 +32,14 @@ void Ov002_QueueSendDeckTop(int player, int count, int arg2, int flags) {
     struct Cmd cmd = {0};
     u32 packed;
     _Static_assert(sizeof cmd == sizeof packed, "EUR deck departure");
-    if ((u32)count >= data_ov002_022cf16c.players[player & 1].deckCount)
-        count = data_ov002_022cf16c.players[player & 1].deckCount;
+    if ((u32)count >= gOv002_Duel.players[player & 1].deckCount)
+        count = gOv002_Duel.players[player & 1].deckCount;
     Ov002_QueueCommand((u16)((player ? 0x8000 : 0) | 0x56), (u16)count,
                        (u16)(flags | Ov002_GetRemoveInsteadMask()), (u16)arg2);
-    func_ov002_021e2b3c();
+    Ov002_BeginEventGroup();
     i = 0;
     if (count > 0) {
-        p = data_ov002_022cf16c.players[player & 1].deck;
+        p = gOv002_Duel.players[player & 1].deck;
         do {
             int id = p->id;
             int type = flags ? 15 : 14;
@@ -75,7 +75,7 @@ void Ov002_QueueSendDeckTop(int player, int count, int arg2, int flags) {
                 case 0x16f5:
                 case 0x17c5:
                 case 0x19fe:
-                    func_ov002_021e30b4((((u32)player << 31) & 0x80000000) | 0x4e0000 | 0x38000000 |
+                    Ov002_TryTriggerEffect((((u32)player << 31) & 0x80000000) | 0x4e0000 | 0x38000000 |
                                             (u16)p->id,
                                         (u16)(p->player + (p->index << 1)), packed);
                     break;
@@ -88,10 +88,10 @@ void Ov002_QueueSendDeckTop(int player, int count, int arg2, int flags) {
                     }
                 }
             }
-            func_ov002_02244fe4(0x1c, packed);
+            Ov002_RecordEvent(0x1c, packed);
             i++;
             p++;
         } while (i < count);
     }
-    func_ov002_021e2c5c();
+    Ov002_EndEventGroup();
 }

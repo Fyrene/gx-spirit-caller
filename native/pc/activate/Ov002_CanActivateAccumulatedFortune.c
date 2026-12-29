@@ -2,16 +2,16 @@ struct Self {
     unsigned short id;
     unsigned short b0 : 1;
 };
-extern char data_ov002_022ce288[];
-extern char data_ov002_022cf17c[];
-extern int func_ov002_0220dd34(void *a, int b);
+extern char gOv002_Chain[];
+extern char gOv002_Duel_DeckCount[];
+extern int Ov002_CanActivateWithDistinctChainIds(void *a, int b);
 
 int Ov002_CanActivateAccumulatedFortune(struct Self *self, int b)
 {
-    if (*(int *)(data_ov002_022ce288 + 0x484) + 1 < 4)
+    if (*(int *)(gOv002_Chain + 0x484) + 1 < 4)
         return 0;
-    if (func_ov002_0220dd34(self, b)) {
-        return *(unsigned int *)(data_ov002_022cf17c + (self->b0 & 1) * 0x868) >= 2;
+    if (Ov002_CanActivateWithDistinctChainIds(self, b)) {
+        return *(unsigned int *)(gOv002_Duel_DeckCount + (self->b0 & 1) * 0x868) >= 2;
     }
     return 0;
 }

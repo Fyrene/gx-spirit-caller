@@ -5,19 +5,19 @@ extern int Card_GetDefenceOrUnknown(int unused0);
 extern int Card_IsMonster(int x);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_0224c440(int player, int unused1, int unused2)
+void Ov002_ListCardsForDeckZombiesUpTo1200Def(int player, int unused1, int unused2)
 {
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
     Ov002CardWord *slot;
-    if (data_ov002_022cf16c.players[player & 1].deckCount <= i) return;
-    slot = data_ov002_022cf16c.players[player & 1].deck;
+    if (gOv002_Duel.players[player & 1].deckCount <= i) return;
+    slot = gOv002_Duel.players[player & 1].deck;
     do {
         int id = slot->id;
         if (Card_IsMonster(id) != 0 && Card_GetDefenceOrUnknown(id) <= 0x4b0 && Card_GetType(id) == 2)
             Ov002_AddToCardList(player, 13, i);
         i++;
         slot++;
-    } while (i < data_ov002_022cf16c.players[player & 1].deckCount);
+    } while (i < gOv002_Duel.players[player & 1].deckCount);
 }

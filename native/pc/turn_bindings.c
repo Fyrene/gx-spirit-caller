@@ -4,8 +4,8 @@
 #include "commands/screen.h"
 #include "main_phase.h"
 
-extern int data_ov002_022cd744[];
-extern LegacyEvents data_ov002_022ce288;
+extern int gOv002_PlayerTypes[];
+extern LegacyEvents gOv002_Chain;
 
 static void ask_choice(const char *text)
 {
@@ -14,14 +14,14 @@ static void ask_choice(const char *text)
 
 static const StandbyActions actions={ask_choice,pc_request_target_filter};
 
-int func_ov002_02267fd4(void)
+int Ov002_RunStandbyPhase(void)
 {
-    return pc_standby_phase(data_ov002_022cd744,&data_ov002_022ce288.pending,&actions);
+    return pc_standby_phase(gOv002_PlayerTypes,&gOv002_Chain.pending,&actions);
 }
 
-int func_ov002_02262994(void)
+int Ov002_RunDrawPhase(void)
 {
-    return pc_draw_phase(&data_ov002_022cf16c,data_ov002_022cd744,&data_ov002_022ce288.pending);
+    return pc_draw_phase(&gOv002_Duel,gOv002_PlayerTypes,&gOv002_Chain.pending);
 }
 
 void pc_end_phase_question(int id)
@@ -29,14 +29,14 @@ void pc_end_phase_question(int id)
     pc_ask_card(&actions,0xee,id,0);
 }
 
-extern int func_ov002_02299c9c(void);
-extern int func_ov002_021ae5d4(int mask);
+extern int Ov002_AiRunMainAndBattleStep(void);
+extern int Ov002_AskForPhase(int mask);
 extern int Ov002_RunBattleStep(int player);
 
-int func_ov002_02265d24(void)
+int Ov002_RunMainAndBattlePhases(void)
 {
     static const MainPhaseActions main_actions={
-        func_ov002_02299c9c,func_ov002_021ae5d4,Ov002_RunBattleStep
+        Ov002_AiRunMainAndBattleStep,Ov002_AskForPhase,Ov002_RunBattleStep
     };
-    return pc_main_phase(data_ov002_022cd744,&main_actions);
+    return pc_main_phase(gOv002_PlayerTypes,&main_actions);
 }

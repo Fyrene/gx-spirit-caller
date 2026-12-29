@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include "rotation.h"
-extern unsigned char data_ov002_022d0f7c[], data_ov002_022d0f98[];
+extern unsigned char gOv002_DuelSpriteOamManager[], gOv002_BoardOamManager[];
 extern int NNS_G2dEntryOamManagerOam(void *,const void *,int);
 extern u16 NNS_G2dEntryOamManagerAffine(void *,const void *);
 #include <nitro/fx_mtx.h>
@@ -22,7 +22,7 @@ void pc_draw_field(PcFieldSequence *sequence)
     int tick = sequence->step;
     FieldSprite sprite = {0};
     switch (sequence->state) {
-    case 1: func_ov002_022a3b84(sequence,Sound_PlayEffect,pc_close_board_effect); break;
+    case 1: Ov002_AnimateRoundBanner(sequence,Sound_PlayEffect,pc_close_board_effect); break;
     case 2: pc_animate_start(sequence,Sound_PlayEffect); break;
     case 5: {
         int angle = (tick >= 32 ? 32 : tick) * 64;
@@ -33,12 +33,12 @@ void pc_draw_field(PcFieldSequence *sequence)
             u32 options;
             memcpy(&options,(const unsigned char *)&gSave+sizeof gSave.playTime,sizeof options);
             position(&sprite,96 + ((options & 8) ? -12 : 12),y-40);
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f98,&sprite,1);
+            NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager,&sprite,1);
         } else {
             position(&sprite,96,y+224);
             sprite.attr &= ~0xc00u;
             sprite.tile = (sprite.tile & 0xc00) | 0x23c;
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f7c,&sprite,1);
+            NNS_G2dEntryOamManagerOam(gOv002_DuelSpriteOamManager,&sprite,1);
         }
         if (tick >= 48) sequence->state = 0;
         break;
@@ -50,15 +50,15 @@ void pc_draw_field(PcFieldSequence *sequence)
         sprite.attr = (wide ? 0xc0000000u : 0xc0004000u) | 0x2000;
         if (tick < 16 || tick > 80) {
             struct Mtx22 matrix;
-            func_0208b0f0(&matrix,0x1000,0x10000/(tick<16 ? tick+1 : 97-tick));
-            u32 slot = NNS_G2dEntryOamManagerAffine(data_ov002_022d0f98,&matrix);
+            MTX_SetScale22_(&matrix,0x1000,0x10000/(tick<16 ? tick+1 : 97-tick));
+            u32 slot = NNS_G2dEntryOamManagerAffine(gOv002_BoardOamManager,&matrix);
             sprite.attr = (sprite.attr & 0xc1fffcff) | 0x100 | (slot << 25);
         }
         for (int k=0; k<2; ++k) {
             int address = 0xb980 + (width << 6)*(frame*2+k);
             position(&sprite,64+k*64,78-width/2);
             sprite.tile = 0x1000 | (address/128);
-            NNS_G2dEntryOamManagerOam(data_ov002_022d0f98,&sprite,1);
+            NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager,&sprite,1);
         }
         if (tick >= 96) sequence->state = 0;
         break;

@@ -29,14 +29,14 @@ int Ov017_InitCloset(void) {
     Screen_Reset();
     GX_SetBankForLCDC(VRAM_ALL_BANKS);
     MIi_CpuClearFast(0, ALL_VRAM, ALL_VRAM_SIZE);
-    func_0208cc90();
+    GX_DisableBankForLCDC();
 
     REG_BLDCNT = 0;
     REG_DB_BLDCNT = 0;
     G2x_SetBlendAlpha_(&REG_BLDCNT, 0, 0, 0, 0);
     G2x_SetBlendAlpha_(&REG_DB_BLDCNT, 0, 0, 0, 0);
-    func_0208e2f4(&REG_BLDCNT, 0, 0);
-    func_0208e2f4(&REG_DB_BLDCNT, 0, 0);
+    G2x_SetPlaneBrightness(&REG_BLDCNT, 0, 0);
+    G2x_SetPlaneBrightness(&REG_DB_BLDCNT, 0, 0);
     {
         u16 power = REG_POWCNT1;
 
@@ -109,7 +109,7 @@ int Ov017_InitCloset(void) {
                     if (Card_WasObtained(card)) {
                         ownMonsters++;
                     }
-                    if (func_0202bb54(card)) {
+                    if (Card_HasDuelUseMark(card)) {
                         usedMonsters++;
                     }
                 }
@@ -119,7 +119,7 @@ int Ov017_InitCloset(void) {
                 if (Card_WasObtained(card)) {
                     ownSpells++;
                 }
-                if (func_0202bb54(card)) {
+                if (Card_HasDuelUseMark(card)) {
                     usedSpells++;
                 }
                 break;
@@ -128,7 +128,7 @@ int Ov017_InitCloset(void) {
                 if (Card_WasObtained(card)) {
                     ownTraps++;
                 }
-                if (func_0202bb54(card)) {
+                if (Card_HasDuelUseMark(card)) {
                     usedTraps++;
                 }
                 break;
@@ -237,7 +237,7 @@ int Ov017_InitCloset(void) {
         int results[3] = { 0, 0, 0 };   /* won, lost, drawn */
 
         /* The three bytes of each duelist, as in Duelist_GetRecord. */
-        record = GetSystemWork() + 0x18;
+        record = (char *)GetSystemWork() + 0x18;
         for (duelist = 1; duelist < 87; duelist++, record += 0x18) {
             for (kind = 0; kind < 3; kind++) {
                 results[kind] += (u8)record[kind - 4];

@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateBlackHornOfHeaven(void *card, void *context)
 {
-    return Ov002_CanActivateBlackHornOfHeaven(card, context != 0);
+    return Ov002_CanActivateBlackHornOfHeaven(card, context);
 }

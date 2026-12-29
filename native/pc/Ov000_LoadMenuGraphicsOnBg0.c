@@ -6,7 +6,7 @@
 #include "display_regs.h"
 
 void Ov000_LoadMenuGraphicsOnBg0(int size) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     MenuPictures pictures = gOv000_MenuPicturesOnBg0;
     SpriteFiles files;
     int i;
@@ -28,22 +28,22 @@ void Ov000_LoadMenuGraphicsOnBg0(int size) {
     load.unk20 = 0x20;
     load.paletteOffset = 0x180;
     GraphicsLoad_Run(&load);
-    Task_InvokeLocked(load.file);
+    Memory_FreeBlock(load.file);
 
     gOv000_Story.window.size = size;
-    label = &data_ov000_021c763c;
+    label = &gOv000_Story_WindowLabel;
     Ov000_InitLabel(label, 32, 2, 0x1d400, ENGINE_MAIN, 0, 16, 14, 10, 5);
     Ov000_SetLabelPosition(label, gOv000_LabelPositionOnBg0);
-    GX_LoadOBJPltt(data_020b4748, 0x1c0, 0x20);
+    GX_LoadOBJPltt(gStoryMenuWindowPalette, 0x1c0, 0x20);
 
     files = gOv000_ButtonFilesOnBg0;
-    func_0201e7e0();
+    Sprite_DoNothing();
     StoryWindow *window = &gOv000_Story.window;
     if (window->buttonAnimations)
         SpriteSet_Free(window->buttonAnimations, window->buttons, window->buttonsLoaded);
     pc_load_cell_set(&window->buttonAnimations, &window->buttonCells, window->buttons,
         WINDOW_BUTTONS, 0x1dc00, 0x1e0, ENGINE_MAIN, &files, 0, 0x20, window->buttonsLoaded);
-    button = data_ov000_021c7718;
+    button = gOv000_BackButtons;
     /* The original compares unsigned. */
     for (i = 0; (u32)i < BACK_BUTTONS; i++, button++) {
         Ov000_InitButton(button, gOv000_BackButtonPlacesOnBg0.buttons[i].x,

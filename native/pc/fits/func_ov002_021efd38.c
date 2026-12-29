@@ -1,4 +1,4 @@
-/* func_ov002_021efd38: dispatch on header field [+0xa].
+/* Ov002_FitsSlotTributeOrDestroyByTributeId: dispatch on header field [+0xa].
  *   == 0x1706 -> tail 021e99a4
  *   == 0x1709 -> tail 021eb964
  *   else      -> tail 021ea390
@@ -7,18 +7,18 @@
 
 struct self_t021efd38 { char _pad[10]; unsigned short fA; };
 
-extern int func_ov002_021e99a4(struct self_t021efd38 *self, int player, int idx);
-extern int func_ov002_021eb964(struct self_t021efd38 *self, int player, int idx);
-extern int func_ov002_021ea390(struct self_t021efd38 *self, int player, int idx);
+extern int Ov002_FitsSlotDestroyMonsterTarget(struct self_t021efd38 *self, int player, int idx);
+extern int Ov002_FitsSlotDestroyOtherSpellTrap(struct self_t021efd38 *self, int player, int idx);
+extern int Ov002_FitsSlotTributeByStats(struct self_t021efd38 *self, int player, int idx);
 
-int func_ov002_021efd38(struct self_t021efd38 *self, int player, int idx) {
+int Ov002_FitsSlotTributeOrDestroyByTributeId(struct self_t021efd38 *self, int player, int idx) {
     switch (self->fA) {
     case 0x1706:
-        return func_ov002_021e99a4(self, player, idx);
+        return Ov002_FitsSlotDestroyMonsterTarget(self, player, idx);
     case 0x1709:
-        return func_ov002_021eb964(self, player, idx);
+        return Ov002_FitsSlotDestroyOtherSpellTrap(self, player, idx);
     default:
-        return func_ov002_021ea390(self, player, idx);
+        return Ov002_FitsSlotTributeByStats(self, player, idx);
     }
 }
 
@@ -26,5 +26,5 @@ int func_ov002_021efd38(struct self_t021efd38 *self, int player, int idx) {
 
 int fit_func_ov002_021efd38(void *card, int side, int slot)
 {
-    return func_ov002_021efd38(card, side, slot);
+    return Ov002_FitsSlotTributeOrDestroyByTributeId(card, side, slot);
 }

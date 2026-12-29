@@ -13,11 +13,11 @@ int Ov002_CanActivateBubbleShuffle(struct S *self) {
  if (Ov002_CountActiveCards(0x13f2)!=0) return 0;
  if (Ov002_CanSpecialSummon(self->side)==0) return 0;
  i=0;
- if (i<data_ov002_022cf16c.players[self->side&1].handCount) {
+ if (i<gOv002_Duel.players[self->side&1].handCount) {
  do {
   if(Ov002_CountListableCards(self->side,self->id,i)!=0) return 2;
   i++;
- } while(i<data_ov002_022cf16c.players[self->side&1].handCount);
+ } while(i<gOv002_Duel.players[self->side&1].handCount);
  }
  return 0;
 }

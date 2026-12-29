@@ -3,8 +3,8 @@
  * used as a row-table stride index; bail if that u16 entry is zero; else
  * read a 9-bit field (bits 6-14) out of self->+4 and forward (arg1, that
  * field) to the sink. */
-extern char data_ov002_022cf1a0[];
-extern int func_ov002_021b86f4(void *a, int b);
+extern char gOv002_Duel_SlotSerial[];
+extern int Ov002_MatchesTreasureMapResponse(void *a, int b);
 
 struct F2Bits { unsigned short b0 : 1; unsigned short f1_5 : 5; };
 struct F4Bits { unsigned short _pad : 6; unsigned short f2_9 : 9; };
@@ -18,11 +18,11 @@ int Ov002_CanActivateTreasureMap(void *self, void *arg1) {
         return 0;
     f2 = (struct F2Bits *)((char *)self + 2);
     idx = (f2->b0 & 1) * 0x868;
-    val = *(unsigned short *)(data_ov002_022cf1a0 + idx + f2->f1_5 * 20);
+    val = *(unsigned short *)(gOv002_Duel_SlotSerial + idx + f2->f1_5 * 20);
     if (val == 0)
         return 0;
     f4 = (struct F4Bits *)((char *)self + 4);
-    return func_ov002_021b86f4(arg1, f4->f2_9);
+    return Ov002_MatchesTreasureMapResponse(arg1, f4->f2_9);
 }
 
 #include "checks.h"

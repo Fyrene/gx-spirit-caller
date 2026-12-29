@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f8cf0.c"
+#include "../../../src/overlay002/Ov002_StartSendFieldSpell.c"
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021f8cf0)
+GX_TRIGGER(Ov002_StartSendFieldSpell)

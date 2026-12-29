@@ -6,35 +6,35 @@ typedef struct {
     u16 bit : 1;
 } Arg;
 
-extern struct { char pad[0x5b4]; int state; } data_ov002_022ce288;
-extern int data_ov002_022cd744[];
+extern struct { char pad[0x5b4]; int state; } gOv002_Chain;
+extern int gOv002_PlayerTypes[];
 #include "request/request.h"
 
-extern void func_ov002_021ae400(int a, int b);
-extern void func_ov002_021d7c40(int a, int b);
-extern int func_ov002_022107b4(int a, int b, int c);
-extern void func_ov002_022592ec(int reference);
+extern void Ov002_ShowPrompt(int a, int b);
+extern void Ov002_SendHandCardAsCost(int a, int b);
+extern int Ov002_GetOwnListableHandAction(int a, int b, int c);
+extern void Ov002_StartKind7LocalSelection(int reference);
 extern int Ov002_IsTargetPicked(void);
 
-int func_ov002_021f8d10(Arg *arg)
+int Ov002_StartChooseAndSendHandCard(Arg *arg)
 {
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0: {
-        func_ov002_021ae400(arg->bit, 0x3a);
-        if (data_ov002_022cd744[arg->bit] == 1) {
-            Ov002_AiPickTarget(arg->bit, 2, func_ov002_022107b4);
+        Ov002_ShowPrompt(arg->bit, 0x3a);
+        if (gOv002_PlayerTypes[arg->bit] == 1) {
+            Ov002_AiPickTarget(arg->bit, 2, Ov002_GetOwnListableHandAction);
         } else {
-            func_ov002_022592ec(pc_request_reference(func_ov002_022107b4));
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_GetOwnListableHandAction));
         }
-        data_ov002_022ce288.state++;
+        gOv002_Chain.state++;
         return 0;
     }
     case 1:
         if (Ov002_IsTargetPicked() != 0) {
-            func_ov002_021d7c40(data_ov002_022cf16c.selectedPlayer, data_ov002_022cf16c.selectedIndex);
+            Ov002_SendHandCardAsCost(gOv002_Duel.selectedPlayer, gOv002_Duel.selectedIndex);
             return 1;
         }
-        data_ov002_022ce288.state--;
+        gOv002_Chain.state--;
         return 0;
     default:
         return 0;
@@ -42,4 +42,4 @@ int func_ov002_021f8d10(Arg *arg)
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_021f8d10)
+GX_TRIGGER(Ov002_StartChooseAndSendHandCard)

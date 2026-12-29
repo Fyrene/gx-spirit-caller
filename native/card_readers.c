@@ -5,7 +5,7 @@
 #include <nitro/os_cache.h>
 #include <stdlib.h>
 
-extern char data_020c6a4c[], data_020c6b58[];
+extern char gCardDescPath[], gMonsterPictureIndexPath[];
 extern int LocalizedFile_Open(void *, const char *);
 extern int File_Read(void *, void *, int);
 #include "pc/text_scratch.h"
@@ -23,14 +23,14 @@ void MonsterPicture_LoadIndex(void)
 {
     void *index;
     MonsterPicture_FreeIndex();
-    index = File_Load(data_020c6b58, 4, 0);
+    index = File_Load(gMonsterPictureIndexPath, 4, 0);
     *picture_slot = index;
 }
 
 void MonsterPicture_FreeIndex(void)
 {
     if (*picture_slot) {
-        Task_InvokeLocked(*picture_slot);
+        Memory_FreeBlock(*picture_slot);
         *picture_slot = NULL;
     }
 }
@@ -42,13 +42,13 @@ void *Card_ReadText(int id)
     _Alignas(void *) unsigned char file[0x48];
     const int *record = &gCardData->name_offsets[2 * Card_GetIndex(id)];
     int start = record[1], end = record[3];
-    if (start < 0 || end < start || (unsigned)(end - start) > sizeof data_0219a948)
+    if (start < 0 || end < start || (unsigned)(end - start) > sizeof gTextReadBuffer)
         abort();
     FS_InitFile(file);
-    LocalizedFile_Open(file, data_020c6a4c);
+    LocalizedFile_Open(file, gCardDescPath);
     FS_SeekFile(file, start, 0);
-    DC_FlushRange(data_0219a948, sizeof data_0219a948);
-    File_Read(file, data_0219a948, end - start);
+    DC_FlushRange(gTextReadBuffer, sizeof gTextReadBuffer);
+    File_Read(file, gTextReadBuffer, end - start);
     FS_CloseFile(file);
-    return data_0219a948;
+    return gTextReadBuffer;
 }

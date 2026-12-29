@@ -5,13 +5,13 @@
 #include <string.h>
 
 extern unsigned char host_io[8192];
-extern char data_020c6ca8[], data_020c6cc0[], data_020c6cdc[];
+extern char gCardTextPageIconsPath[], gCardTextWifiIconsPath[], gCardTextWirelessIconsPath[];
 extern int Layer_GetPlaneBit(int), Layer_IsOnSubEngine(int), Link_GetKind(void);
 extern void *func_0201d530(int), *func_0201d4b4(int);
 extern void Layer_SetScroll(unsigned, unsigned, unsigned);
 
 static void page_tiles(const char *path, int offset, int palette) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     GraphicsLoad_Init(&load);
     load.file = duel_file_load(path, 4, 0);
     load.layer = gCardText.background;
@@ -41,10 +41,10 @@ void CardText_SetVisible(int active) {
         else
             GX_LoadBGPltt(pc_text_palette(), pos, 32);
     }
-    page_tiles(data_020c6ca8, 0x5200, 0x80);
+    page_tiles(gCardTextPageIconsPath, 0x5200, 0x80);
     int mode = Link_GetKind();
     if (mode)
-        page_tiles(mode == 2 ? data_020c6cc0 : data_020c6cdc, 0x20, 0xa0);
+        page_tiles(mode == 2 ? gCardTextWifiIconsPath : gCardTextWirelessIconsPath, 0x20, 0xa0);
     gCardText.id = -1;
     gCardText.enabled = gCardText.id > 0;
 }

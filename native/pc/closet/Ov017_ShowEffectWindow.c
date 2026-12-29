@@ -4,7 +4,7 @@
  * 512 pixels wide and scrolled by 160 now, so the window is in two parts: 12 columns in the first
  * half of the map, 20 in the second one. */
 void Ov017_ShowEffectWindow(ChoiceList *list) {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     u16 *map;
     u16 tile;
     int row;
@@ -35,7 +35,7 @@ void Ov017_ShowEffectWindow(ChoiceList *list) {
     load.right = 20;
     load.bottom = 9;
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     map = G2_GetBG1ScrPtr() + MAP_AT(0, 18);
     tile = EFFECT_TILE + 18;

@@ -11,33 +11,33 @@
 #include "life_hud.h"
 #include <nnsys/g2d.h>
 
-extern int data_ov002_022d1014[], data_ov002_022d1ae4[];
-extern PcFieldSequence data_ov002_022d1400;
-extern unsigned char data_ov002_022d1410[];
-extern unsigned char data_ov002_022d1a9c[];
-extern BoardMessage data_ov002_022d1b7c;
-extern unsigned char data_ov002_022d0f7c[], data_ov002_022d0f98[];
+extern int gOv002_SmallCardCache[], gOv002_PhaseBar[];
+extern PcFieldSequence gOv002_DuelBanner;
+extern unsigned char gOv002_BoardView[];
+extern unsigned char gOv002_ActionMenu[];
+extern BoardMessage gOv002_DuelEffects;
+extern unsigned char gOv002_DuelSpriteOamManager[], gOv002_BoardOamManager[];
 #include "card_focus.h"
 extern int gDepthBufferW, gManualSort;
-extern void func_ov002_0229a49c(void);
+extern void Ov002_UpdateDuelTimers(void);
 #include "controls.h"
 extern void duel_tick_timer(void);
-extern void func_ov002_0229d154(int *);
-extern void func_ov002_022a215c(void *);
-extern void func_ov002_022b0198(int *);
-extern void func_ov002_022a86ec(void *);
-extern void func_ov002_022aed20(void *);
-extern void func_ov002_022b595c(BoardMessage *);
+extern void Ov002_AgeSmallCardPictures(int *);
+extern void Ov002_UpdateDialog(void *);
+extern void Ov002_UpdatePhaseBar(int *);
+extern void Ov002_UpdateBoard(void *);
+extern void Ov002_UpdateActionMenu(void *);
+extern void Ov002_UpdateDuelEffects(BoardMessage *);
 extern int ScriptPlayer_Update(void), ScriptPlayer_Draw(void);
 extern void Object3d_Update(void), Object3d_Draw(void);
-extern int func_ov002_021b0a30(void);
-extern void func_ov002_022a85a4(char *);
+extern int Ov002_RunDuelStep(void);
+extern void Ov002_DrawOpponentWaitIcon(char *);
 extern void pc_draw_clock(void);
-extern void func_ov002_022af304(void *);
-extern void func_ov002_022a8ca8(void *);
-extern void func_ov002_022b02d4(int *);
-extern void func_ov002_022b50a4(PcLifeHud *);
-extern void func_ov002_022b540c(void *);
+extern void Ov002_DrawActionMenu(void *);
+extern void Ov002_DrawBoard(void *);
+extern void Ov002_DrawPhaseBar(int *);
+extern void Ov002_DrawDuelStatus(PcLifeHud *);
+extern void Ov002_DrawCardText(void *);
 extern int Sound_GetCurrentMusic(void);
 #include "geometry_buffer.h"
 
@@ -45,18 +45,18 @@ extern int Sound_GetCurrentMusic(void);
  * The second routine reads the save and the shared clock. */
 static void draw_board_clock(void *board)
 {
-    func_ov002_022a85a4(board);
+    Ov002_DrawOpponentWaitIcon(board);
     pc_draw_clock();
 }
 
-int func_ov002_0229a98c(void)
+int Ov002_RunDuelFrame(void)
 {
     int result = 0;
     if (!duel_records_ready()) {
         fputs("Duel frame requires validated DR01 resources\n",stderr);
         abort();
     }
-    func_ov002_0229a49c();
+    Ov002_UpdateDuelTimers();
     for (int i=0; i<=gSharedState.extraFrames && i<=4; ++i) {
         if (i) {
             Keys_Update();
@@ -64,38 +64,38 @@ int func_ov002_0229a98c(void)
             ++gSharedState.frame;
         }
         duel_tick_timer();
-        func_ov002_0229d154(data_ov002_022d1014);
-        pc_update_field(&data_ov002_022d1400,Sound_PlayEffect);
-        func_ov002_022a215c(pc_menu_state());
-        func_ov002_022b0198(data_ov002_022d1ae4);
-        func_ov002_022a86ec(data_ov002_022d1410);
-        func_ov002_022aed20(data_ov002_022d1a9c);
+        Ov002_AgeSmallCardPictures(gOv002_SmallCardCache);
+        pc_update_field(&gOv002_DuelBanner,Sound_PlayEffect);
+        Ov002_UpdateDialog(pc_menu_state());
+        Ov002_UpdatePhaseBar(gOv002_PhaseBar);
+        Ov002_UpdateBoard(gOv002_BoardView);
+        Ov002_UpdateActionMenu(gOv002_ActionMenu);
         /* EUR 022ab3e0 is a verified BX LR, as are 022b8098 and
          * 022bdb84 after the two final HUD draws below. */
-        func_ov002_022b394c(&data_ov002_022d1af8);
-        func_ov002_022b53c4(&data_ov002_022d1b64);
-        func_ov002_022b595c(&data_ov002_022d1b7c);
-        pc_collect_effects(data_ov002_022d28fc.slots);
+        Ov002_UpdateDuelStatus(&gOv002_DuelStatus);
+        Ov002_UpdateCardText(&gOv002_CardTextView);
+        Ov002_UpdateDuelEffects(&gOv002_DuelEffects);
+        pc_collect_effects(gOv002_SpriteEffects.slots);
         ScriptPlayer_Update();
         Object3d_Update();
-        result = func_ov002_021b0a30();
+        result = Ov002_RunDuelStep();
         if (result) break;
     }
-    draw_board_clock(data_ov002_022d1410);
-    pc_draw_field(&data_ov002_022d1400);
-    func_ov002_022a2f58(pc_menu_state());
-    func_ov002_022af304(data_ov002_022d1a9c);
-    func_ov002_022a8ca8(data_ov002_022d1410);
-    func_ov002_022b02d4(data_ov002_022d1ae4);
-    func_ov002_022ab3e4(&data_ov002_022d1a48);
-    func_ov002_022b50a4(&data_ov002_022d1af8);
-    func_ov002_022b540c(&data_ov002_022d1b64);
+    draw_board_clock(gOv002_BoardView);
+    pc_draw_field(&gOv002_DuelBanner);
+    Ov002_DrawDialog(pc_menu_state());
+    Ov002_DrawActionMenu(gOv002_ActionMenu);
+    Ov002_DrawBoard(gOv002_BoardView);
+    Ov002_DrawPhaseBar(gOv002_PhaseBar);
+    Ov002_DrawCardInfo(&gOv002_CardInfo);
+    Ov002_DrawDuelStatus(&gOv002_DuelStatus);
+    Ov002_DrawCardText(&gOv002_CardTextView);
     ScriptPlayer_Draw();
     Object3d_Draw();
-    NNS_G2dApplyOamManagerToHW(data_ov002_022d0f7c);
-    NNS_G2dApplyOamManagerToHW(data_ov002_022d0f98);
-    NNS_G2dResetOamManagerBuffer(data_ov002_022d0f7c);
-    NNS_G2dResetOamManagerBuffer(data_ov002_022d0f98);
+    NNS_G2dApplyOamManagerToHW(gOv002_DuelSpriteOamManager);
+    NNS_G2dApplyOamManagerToHW(gOv002_BoardOamManager);
+    NNS_G2dResetOamManagerBuffer(gOv002_DuelSpriteOamManager);
+    NNS_G2dResetOamManagerBuffer(gOv002_BoardOamManager);
     G3_SwapBuffers(gManualSort,gDepthBufferW);
     return result && Sound_GetCurrentMusic() < 42;
 }

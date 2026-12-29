@@ -6,7 +6,7 @@ extern int Card_HasSameName(int id, int other);
  * as the card words. Keep the game's name aliases, including alternate art. */
 int Ov002_CountInDeck(int side, int id)
 {
-    const Ov002Player *player = &data_ov002_022cf16c.players[side & 1];
+    const Ov002Player *player = &gOv002_Duel.players[side & 1];
     int count = 0;
     for (unsigned i = 0; i < player->deckCount; ++i) {
         if (Card_HasSameName(player->deck[i].id, id)) ++count;

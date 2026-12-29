@@ -2,22 +2,22 @@
 #include "adapter.h"
 #include "activate/checks.h"
 
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_CountFreeMonsterZones(int side);
 extern int Ov002_FindInGrave(int side, int key);
-extern int func_ov002_021c33e4(int player, int owner, int slot);
-extern void func_ov002_0227adb8(int side, void *card, int mode, int effect);
+extern int Ov002_CanSpecialSummonFromGrave(int player, int owner, int slot);
+extern void Ov002_StartSpecialSummonAskPosition(int side, void *card, int mode, int effect);
 
 int Ov002_ResolveRopeOfLife(PcTrigger *self, PcTrigger *previous)
 {
-    LegacyEvents *events = &data_ov002_022ce288;
+    LegacyEvents *events = &gOv002_Chain;
     int side = self->side;
     switch (events->result) {
     case 0x80:
-        if (!check_func_ov002_021ff3bc(self, previous))
+        if (!check_Ov002_CanActivateSpecialSummonWithFreeZone(self, previous))
             return 0;
-        func_ov002_021e2b3c();
+        Ov002_BeginEventGroup();
         events->target = 0;
         return 0x7f;
     case 0x7f: {
@@ -27,14 +27,14 @@ int Ov002_ResolveRopeOfLife(PcTrigger *self, PcTrigger *previous)
         RopeKeys keys;
         memcpy(keys.key, (const unsigned char *)self + ROPE_OFFSET, count * sizeof(u16));
         int slot = Ov002_FindInGrave(side, keys.key[events->target]);
-        if (slot >= 0 && func_ov002_021c33e4(side, side, slot))
-            func_ov002_0227adb8(side, &data_ov002_022cf16c.players[side].grave[slot],
+        if (slot >= 0 && Ov002_CanSpecialSummonFromGrave(side, side, slot))
+            Ov002_StartSpecialSummonAskPosition(side, &gOv002_Duel.players[side].grave[slot],
                                 1, (int)((u32)self->id << 16));
         ++events->target;
         return 0x7f;
     }
     case 0x7e:
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
         return 0;
     default:
         return 0;

@@ -11,7 +11,7 @@ typedef struct {
     u16 hi : 10;
 } Obj;
 
-s32 func_ov002_02244cd8(void *card, s32 a, s32 b) {
+s32 Ov002_FitsAdjacentFreeMonsterZone(void *card, s32 a, s32 b) {
     Obj *obj = card;
     s32 v;
     if (b > 4) {

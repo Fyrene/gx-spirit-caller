@@ -5,7 +5,7 @@ extern void Ov002_SetDuelFlag(int bit, int set);
 
 void Ov002_QueueSetDuelFlag(int bit, int val)
 {
-    if ((u32)val == ((data_ov002_022cf16c.flags >> bit) & 1))
+    if ((u32)val == ((gOv002_Duel.flags >> bit) & 1))
         return;
     Ov002_SetDuelFlag(bit, val);
     Ov002_QueueCommand(9, (unsigned short)bit, (unsigned short)val, 0);

@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_022920dc.c"
+#include "../../../src/overlay002/Ov002_AiNeedsAttackProtection.c"
 
 #include "tests.h"
 
-int test_func_ov002_022920dc(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiNeedsAttackProtection(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_022920dc((void *)card);
+    return Ov002_AiNeedsAttackProtection((void *)card);
 }

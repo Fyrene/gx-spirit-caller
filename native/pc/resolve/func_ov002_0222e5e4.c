@@ -21,36 +21,36 @@ struct Row {
 };
 
 struct State { char pad[0x5a8]; int state; int count; };
-extern struct State data_ov002_022ce288;
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf1a4[];
+extern struct State gOv002_Chain;
+extern char gOv002_Duel[];
+extern char gOv002_Duel_SlotActive[];
 
-/* Like func_ov002_02237d38, this caller forwards r1. The callee ignores it. */
-extern int func_ov002_02237d60(struct Self *self);
+/* Like Ov002_ResolveSendSelfToGraveOrDraw, this caller forwards r1. The callee ignores it. */
+extern int Ov002_ResolveSendActiveSelfToGrave(struct Self *self);
 extern int Ov002_GetFittingSlots(void *self);
 extern int Ov002_RemoveSlotsFromPlay(void *a, int b, int c);
-extern unsigned int func_ov002_021b4618(unsigned int x);
+extern unsigned int Ov002_CountSetBits(unsigned int x);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 
-int func_ov002_0222e5e4(struct Self *self) {
+int Ov002_ResolveRemoveFittingSlotsOrBurySelf(struct Self *self) {
     if (self->mode == 1)
-        return func_ov002_02237d60(self);
+        return Ov002_ResolveSendActiveSelfToGrave(self);
 
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0x80:
-        data_ov002_022ce288.count = func_ov002_021b4618(
+        gOv002_Chain.count = Ov002_CountSetBits(
             Ov002_RemoveSlotsFromPlay(self, Ov002_GetFittingSlots(self), 2));
         return 0x7f;
     case 0x7f: {
-        char *base = data_ov002_022cf16c + (self->side & 1) * 0x868 + 0x30;
+        char *base = gOv002_Duel + (self->side & 1) * 0x868 + 0x30;
         struct Row *row = (struct Row *)(base + self->slot * 20);
 
         if (self->key != row->fieldA * 2 + row->bit13)
             return 0;
-        if (*(u16 *)(data_ov002_022cf1a4 + (self->side & 1) * 0x868 + self->slot * 20) == 0)
+        if (*(u16 *)(gOv002_Duel_SlotActive + (self->side & 1) * 0x868 + self->slot * 20) == 0)
             return 0;
         Ov002_QueueAddSlotEffect(self->side, self->slot, self->f0, 3,
-                            (u16)(data_ov002_022ce288.count * 300));
+                            (u16)(gOv002_Chain.count * 300));
         return 0;
     }
     }
@@ -59,4 +59,4 @@ int func_ov002_0222e5e4(struct Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222e5e4)
+GX_TRIGGER(Ov002_ResolveRemoveFittingSlotsOrBurySelf)

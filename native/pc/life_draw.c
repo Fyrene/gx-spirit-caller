@@ -8,10 +8,10 @@
 #include <nitro/fx_mtx.h>
 #include <nnsys/g2d.h>
 #include <string.h>
-extern int data_ov002_022cd73c[];
-extern u8 data_ov002_022d0f7c[], host_io[], host_palette[];
-extern int func_020a991c(void);
-extern void func_0208e2f4(volatile u16 *, int, int);
+extern int gOv002_DuelInfo[];
+extern u8 gOv002_DuelSpriteOamManager[], host_io[], host_palette[];
+extern int rand(void);
+extern void G2x_SetPlaneBrightness(volatile u16 *, int, int);
 typedef struct {
     u32 attr;
     u16 tile, pad;
@@ -19,14 +19,14 @@ typedef struct {
 
 static void emit(u32 attrs, int x, int y, int tile) {
     HudObject obj = {(attrs & 0xfe00ff00u) | ((x & 511) << 16) | (y & 255), tile, 0};
-    NNS_G2dEntryOamManagerOam(data_ov002_022d0f7c, &obj, 1);
+    NNS_G2dEntryOamManagerOam(gOv002_DuelSpriteOamManager, &obj, 1);
 }
 
-void func_ov002_022b3fbc(PcLifeHud *hud, int side) {
+void Ov002_DrawLifePointChange(PcLifeHud *hud, int side) {
     int phase = hud->scale, mode = hud->mode, value = hud->change[side];
     if (!phase || mode == 5 || !value)
         return;
-    int x = side == (data_ov002_022cd73c[1] ^ 1) ? 192 : 64;
+    int x = side == (gOv002_DuelInfo[1] ^ 1) ? 192 : 64;
     int y = mode == 4 ? 80 : 48;
     int scale = 0, wave = 0, offset = 0;
     if (phase > 128) {
@@ -40,7 +40,7 @@ void func_ov002_022b3fbc(PcLifeHud *hud, int side) {
             break;
         case 2:
         case 4:
-            x += func_020a991c() % 3 - 1;
+            x += rand() % 3 - 1;
             offset = 0;
             wave = 1;
             break;
@@ -75,8 +75,8 @@ void func_ov002_022b3fbc(PcLifeHud *hud, int side) {
         if (scale) {
             struct Mtx22 matrix;
             int s = 4096 - t * 4096 / 128;
-            func_0208b0f0(&matrix, s, s);
-            u32 index = NNS_G2dEntryOamManagerAffine(data_ov002_022d0f7c, &matrix);
+            MTX_SetScale22_(&matrix, s, s);
+            u32 index = NNS_G2dEntryOamManagerAffine(gOv002_DuelSpriteOamManager, &matrix);
             emit(0x8000a700u | (index << 25), x - 8, y - 16, tile);
         } else {
             int dy = wave ? ((pc_sine(t * 32) * 16) >> 12) : 0;
@@ -85,8 +85,8 @@ void func_ov002_022b3fbc(PcLifeHud *hud, int side) {
     }
 }
 
-void func_ov002_022b4588(PcLifeHud *hud) {
-    int player = data_ov002_022cd73c[1];
+void Ov002_DrawPortraitsAndTurn(PcLifeHud *hud) {
+    int player = gOv002_DuelInfo[1];
     int slide = (4 - hud->progress) * 16;
     for (int i = 0; i < 2; i++) {
         int other = i == (player ^ 1);
@@ -94,7 +94,7 @@ void func_ov002_022b4588(PcLifeHud *hud) {
         if (!other && (gSharedState.duelType == 1 || gSharedState.duelType == 2))
             emit(0x40002000, x, 1, 0x19c);
         if (hud->scale > 128 && hud->change[i] && (hud->mode == 1 || hud->mode == 2))
-            x += func_020a991c() % 5 - 2;
+            x += rand() % 5 - 2;
         emit(0xc0002000, x, 1, 0x400 | (other ? 0xa0 : 0x20));
     }
     if (hud->first < 0)
@@ -108,7 +108,7 @@ void func_ov002_022b4588(PcLifeHud *hud) {
         pos += 206;
     else
         pos = -pos;
-    unsigned turn = data_ov002_022cf16c.turnCount + 1;
+    unsigned turn = gOv002_Duel.turnCount + 1;
     if (turn >= 99)
         turn = 99;
     for (int cursor = pos + 25; turn; turn /= 10, cursor -= 7)
@@ -122,7 +122,7 @@ void func_ov002_022b4588(PcLifeHud *hud) {
 }
 
 #define H(offset) (*(volatile u16 *)(host_io + (offset)))
-void func_ov002_022b4df0(PcLifeHud *hud) {
+void Ov002_DrawResultBanner(PcLifeHud *hud) {
     int tick = hud->countdown;
     if (!hud->enabled || !tick)
         return;
@@ -139,12 +139,12 @@ void func_ov002_022b4df0(PcLifeHud *hud) {
             *display = (*display & ~0xe000u) | 0x2000;
             H(0x40) = 511;
             H(0x44) = 0x447c;
-            func_0208e2f4(&H(0x50), 16, ((48 - tick) * 2) % 16);
+            G2x_SetPlaneBrightness(&H(0x50), 16, ((48 - tick) * 2) % 16);
         } else {
             int a = tick < 64 ? (tick - 48) * 2 : 32;
             H(0x40) = 511;
             H(0x44) = ((96 - a) << 8) | (96 + a);
-            func_0208e2f4(&H(0x50), 1, -12);
+            G2x_SetPlaneBrightness(&H(0x50), 1, -12);
             *display = (*display & ~0xe000u) | 0x2000;
         }
     }

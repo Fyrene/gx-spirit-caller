@@ -9,34 +9,34 @@ typedef struct {
     u16 pad5 : 13;
 } S;
 typedef struct { char pad[0x5a8]; int state; } State;
-extern State data_ov002_022ce288;
+extern State gOv002_Chain;
 
 extern int Ov002_ListCards(int ctx, int card_id, int arg2);
 extern int Ov002_CountFreeMonsterZones(int arg0);
 extern int Ov002_CanSpecialSummon(int a);
-extern void func_ov002_0226b094(int arg0, int arg1);
-extern void func_ov002_0226b174(int arg0, int arg1, int arg2);
+extern void Ov002_RequestCardPrompt(int arg0, int arg1);
+extern void Ov002_RequestGraveCardChoice(int arg0, int arg1, int arg2);
 extern int Ov002_FindInGrave(int player, int id);
-extern void func_ov002_0227adb8(int side, void *p, int c, int d);
+extern void Ov002_StartSpecialSummonAskPosition(int side, void *p, int c, int d);
 int Ov002_ResolveGilasaurus(S *p) {
     if (p->blocked) return 0;
-    switch (data_ov002_022ce288.state) {
+    switch (gOv002_Chain.state) {
     case 0x80:
         if (Ov002_ListCards(1 - p->side, p->id, 0) == 0) return 0;
         if (Ov002_CountFreeMonsterZones(1 - p->side) == 0) return 0;
         if (Ov002_CanSpecialSummon(1 - p->side) == 0) return 0;
-        func_ov002_0226b094(1 - p->side, p->id);
+        Ov002_RequestCardPrompt(1 - p->side, p->id);
         return 0x7f;
     case 0x7f:
-        if (data_ov002_022cf16c.replyValues[0] == 0) return 0;
-        func_ov002_0226b174(1 - p->side, p->id, 0);
+        if (gOv002_Duel.replyValues[0] == 0) return 0;
+        Ov002_RequestGraveCardChoice(1 - p->side, p->id, 0);
         return 0x7e;
     case 0x7e:
         {
             int idx;
             int side = 1 - p->side;
-            idx = Ov002_FindInGrave(side, data_ov002_022cf16c.replyValues[0]);
-            func_ov002_0227adb8(side, &data_ov002_022cf16c.players[side & 1].grave[idx], 1, 0);
+            idx = Ov002_FindInGrave(side, gOv002_Duel.replyValues[0]);
+            Ov002_StartSpecialSummonAskPosition(side, &gOv002_Duel.players[side & 1].grave[idx], 1, 0);
             return 0x7d;
         }
     }

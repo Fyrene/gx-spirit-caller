@@ -1,7 +1,8 @@
+#include "game/ov002_duel_bytes.h"
 #include "ov002_core.h"
 
 extern int Card_IsMonster(int id);
-extern int func_020317c0(int id);
+extern int Card_IsBackRowSettableMonster(int id);
 extern int Ov002_IsSpellTrapSetBlocked(int id);
 extern int Ov002_FindFreeSpellZone(int player);
 extern int Card_GetIcon(int id);
@@ -9,10 +10,10 @@ extern void Ov002_AddToCardList(int a, int b, int c);
 
 void Ov002_ListCardsForDustTornado(int player, int unused1, int idx) {
     (void)unused1;
-    char *rowptr = data_ov002_022cf16c + (player & 1) * 0x868;
+    char *rowptr = gOv002_Duel + (player & 1) * 0x868;
     int id = (unsigned)(*(int *)(rowptr + idx * 4 + 0x120) << 19) >> 19;
     if (Card_IsMonster(id) != 0) {
-        int r = func_020317c0(id);
+        int r = Card_IsBackRowSettableMonster(id);
         if (r == 0) {
             return;
         }

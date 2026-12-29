@@ -7,7 +7,7 @@
  * The upper screen (PackInfo) shows the chosen pack with its name, its text and how many of its
  * cards the player has, or the text of a card, or the script of a pack that opens.
  *
- * The files are in /Getpack and /Pack; the table of scenes in main (data_020c4204) calls the scene
+ * The files are in /Getpack and /Pack; the table of scenes in main (gSceneTable) calls the scene
  * "buy packs". */
 #ifndef GAME_OV008_CORE_H_
 #define GAME_OV008_CORE_H_
@@ -19,7 +19,7 @@
 enum { OBJECT_3D = 3, VALUE_FLAGS = 0, VALUE_PICTURE = 2 };
 extern int Script_SetPath(int index, void *path);
 extern void ScriptObject_SetValue(void *object, int index, int value);
-extern void func_0207fce8(CellAnimation *sprite);
+extern void G2d_RestartCellAnimation(CellAnimation *sprite);
 #include "display_regs.h"
 #include "shop/catalog.h"
 extern int Script_SetSharedValue(unsigned index, unsigned value);
@@ -405,10 +405,10 @@ extern char gOv008_PathObjNumUe[], gOv008_PathObjStockCursor[], gOv008_PathObjSp
 extern char gOv008_PathObjScardCursor[], gOv008_PathObjNumDp[], gOv008_PathTanka[];
 extern char gOv008_PathObjAnime[], gOv008_PathPageLr[], gOv008_PathNoCard[];
 /* With a number, and once more for the Japanese version of the game. */
-extern char data_ov008_021b2680[], gOv008_PathPackJapanese[];               /* a pack */
+extern char gOv008_PathPack[], gOv008_PathPackJapanese[];               /* a pack */
 extern char gOv008_PathSmallPack[], gOv008_PathSmallPackJapanese[];
 extern char gOv008_PathPackTexture[], gOv008_PathPackTextureJapanese[];
-extern char gOv008_PathCardTexture[], data_ov008_021b275c[];                /* a card, twice */
+extern char gOv008_PathCardTexture[], gOv008_CardPicturePathFormat[];                /* a card, twice */
 extern char gOv008_CompleteSign[], gOv008_CompleteSignJapanese[];       /* "!" and a star */
 
 /* Main: the saved packs and the cards. PACK is a Pack.id. */
@@ -424,9 +424,9 @@ extern u32 SysWork_GetTime(void);                 /* the time of the day, up to 
 extern int Time_GetSlot(int time);             /* in 16 parts */
 extern int Card_WasObtained(int card);             /* the player has it */
 extern void Card_Give(int card, int count); /* both give it to the player */
-extern void func_0202bbec(int card, int count);
+extern void Card_SetPackMark(int card, int count);
 extern void *Card_LoadSmallPicture(int card);           /* loads its small picture; 0: the colours */
-extern void *Task_PostLocked(int size, int align, int flags);       /* allocates, in fact */
+extern void *Memory_AllocForGroup(int size, int align, int flags);       /* allocates, in fact */
 
 /* SHOP_FLAG_: the stock went down already at that time of the day. */
 #define SHOP_FLAG_TIME_8 0x8000

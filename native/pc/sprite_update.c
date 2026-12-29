@@ -6,7 +6,7 @@
 #include <nitro/mi.h>
 #include <stdlib.h>
 #include <stdio.h>
-extern void *func_02022290(int);
+extern void *Script_GetSharedHandle(int);
 extern int ScriptObject_ReadOperand(void *, int, int);
 static int read_arg(PcScriptState *s, unsigned mode, unsigned value) {
     return ScriptObject_ReadOperand(s, mode, (unsigned short)value);
@@ -41,7 +41,7 @@ static void load(PcScriptSprite *o, unsigned op, unsigned mode) {
                         .palette = palette,
                         .position = pos,
                         .flags = v[6]};
-        func_020296cc(o, &set, op == 0x84 ? (short)p[2] : -1);
+        Script_LoadAnimatedSprite(o, &set, op == 0x84 ? (short)p[2] : -1);
     } else {
         PcObjInput image = {.name = duel_sprite_path(r),
                             .mode = v[0],
@@ -50,13 +50,13 @@ static void load(PcScriptSprite *o, unsigned op, unsigned mode) {
                             .palette = palette,
                             .position = pos,
                             .flags = v[6]};
-        func_0202928c(o, &image);
+        Script_ResetSprite(o, &image);
     }
     o->record = r;
     s->pc += op == 0x84 ? 3 : (op & 1) ? 4 : 2;
 }
 
-int func_0202884c(void *arg) {
+int Script_UpdateSprite(void *arg) {
     PcScriptSprite *o = arg;
     PcScriptState *s = &o->state;
     unsigned *start = s->pc;
@@ -90,12 +90,12 @@ int func_0202884c(void *arg) {
         case 0x86:
             if (o->busy) {
                 Query q = {0, o, 0};
-                func_02022d54(&q);
+                LoadQueue_CancelParts(&q);
             }
             if (o->single)
-                func_02029458(o);
+                Script_UnloadSprite(o);
             else
-                func_020298f8(o);
+                Script_UnloadAnimatedSprite(o);
             s->pc++;
             break;
         case 0x87:
@@ -113,7 +113,7 @@ int func_0202884c(void *arg) {
             s->pc += 3;
             break;
         case 0x8a:
-            stop = func_02022644(s, &o->motion, &o->position);
+            stop = Script_RunMotionCommand(s, &o->motion, &o->position);
             break;
         case 0x8b:
             o->priority = read_arg(s, mode, p[1]);
@@ -131,13 +131,13 @@ int func_0202884c(void *arg) {
         case 0x8e: {
             int index = (short)read_arg(s, mode >> 4, p[2]);
             int frame = read_arg(s, mode & 15, p[2] >> 16);
-            func_02029b6c(o, (unsigned short)p[1], p[1] >> 16, index, frame);
+            Script_SetCellPlayback(o, (unsigned short)p[1], p[1] >> 16, index, frame);
             s->pc += 3;
             break;
         }
         case 0x8f: {
             int index = (short)read_arg(s, mode >> 4, w);
-            func_02029c30(o, index, read_arg(s, mode & 15, p[1]));
+            Script_SetAnimationMask(o, index, read_arg(s, mode & 15, p[1]));
             s->pc += 2;
             break;
         }
@@ -159,7 +159,7 @@ int func_0202884c(void *arg) {
                 s->pc += 2;
                 break;
             case 2:
-                path = func_02022290(read_arg(s, mode >> 4, w));
+                path = Script_GetSharedHandle(read_arg(s, mode >> 4, w));
                 s->pc++;
                 break;
             default:
@@ -169,7 +169,7 @@ int func_0202884c(void *arg) {
                 o->image.name = path;
             else
                 o->set.picture = path;
-            func_02029624(o);
+            Script_QueueSpriteLoad(o);
             break;
         }
         case 0x6b:
@@ -185,16 +185,16 @@ int func_0202884c(void *arg) {
             unsigned bytes = p[2] * 2;
             unsigned a = read_arg(s, mode, p[3]), b = read_arg(s, mode, p[3] >> 16),
                      c = read_arg(s, mode, p[4]);
-            void *data = Task_PostLocked(bytes, 4, 0);
+            void *data = Memory_AllocForGroup(bytes, 4, 0);
             MIi_CpuClear16((unsigned short)(a | (b << 5) | (c << 10)), data, bytes);
-            func_02029c80(o, data, (o->single ? o->image.palette : o->set.palette) + p[1], bytes);
-            Task_InvokeLocked(data);
+            Script_UploadSpritePalette(o, data, (o->single ? o->image.palette : o->set.palette) + p[1], bytes);
+            Memory_FreeBlock(data);
             s->pc += 5;
             break;
         }
         case 0x6d: {
             int a = read_arg(s, mode >> 4, p[1]), b = (short)read_arg(s, mode & 15, p[1] >> 16);
-            func_02029d40(o, a, b);
+            Script_SetSpritePaletteTransition(o, a, b);
             s->pc += 2;
             break;
         }
@@ -212,9 +212,9 @@ int func_0202884c(void *arg) {
             s->timer = 0;
     }
     if (o->active && !o->single)
-        func_020299c4(o);
+        Script_TickCellAnimations(o);
     if (o->active && o->motion.active)
-        func_0202290c(s, &o->motion, &o->position);
+        Script_UpdateMotion(s, &o->motion, &o->position);
     s->timer++;
     return 1;
 }

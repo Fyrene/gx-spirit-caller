@@ -1,26 +1,26 @@
 #include "game/ov002_duel.h"
 
 #include <string.h>
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_OpenCardList(int player, int phase, int card, int arg);
 extern int *Ov002_GetChosenListCard(void);
-extern Ov002CardWord *func_ov002_021b004c(int id);
+extern Ov002CardWord *Ov002_GetListCardByOrder(int id);
 extern int Ov002_CountFreeMonsterZones(int arg0);
 extern int Ov002_CountListableCards(int self, int arg1, int arg2);
-int func_ov002_0226d00c(int self, int id) {
-    int amount = data_ov002_022cf16c.requestValues[1];
+int Ov002_RunCardListChoiceRequest(int self, int id) {
+    int amount = gOv002_Duel.requestValues[1];
     int value;
     int i;
     Ov002CardWord *p;
     Ov002CardWord chosen;
-    switch (data_ov002_022cf16c.requestState) {
+    switch (gOv002_Duel.requestState) {
     case 0:
         switch (id) {
         case 0x132f:
         case 0x13ed:
         case 0x1717:
         case 0x17f4:
-            func_ov002_021ae400(self, 0xf6);
+            Ov002_ShowPrompt(self, 0xf6);
             break;
         case 0x14ee:
         case 0x1522:
@@ -28,30 +28,30 @@ int func_ov002_0226d00c(int self, int id) {
         case 0x166b:
         case 0x1746:
             if (Ov002_CountListableCards(self, id, amount) == 0) {
-                func_ov002_021ae400(self, 0xd);
-                data_ov002_022cf16c.replyValues[0] = 0;
-                data_ov002_022cf16c.replyValues[1] = 0;
+                Ov002_ShowPrompt(self, 0xd);
+                gOv002_Duel.replyValues[0] = 0;
+                gOv002_Duel.replyValues[1] = 0;
                 return 1;
             }
-            func_ov002_021ae400(self, 0x121);
+            Ov002_ShowPrompt(self, 0x121);
             break;
         case 0x1616:
-            func_ov002_021ae400(self, 0x5e);
+            Ov002_ShowPrompt(self, 0x5e);
             break;
         case 0x1712:
         case 0x1818:
         case 0x198e:
-            func_ov002_021ae400(self, 0x11d);
+            Ov002_ShowPrompt(self, 0x11d);
             break;
         case 0x1796:
-            func_ov002_021ae400(self, 0x16);
+            Ov002_ShowPrompt(self, 0x16);
             break;
         case 0x14c2:
         case 0x19c0:
-            func_ov002_021ae400(self, 0x56);
+            Ov002_ShowPrompt(self, 0x56);
             break;
         }
-        data_ov002_022cf16c.requestState++;
+        gOv002_Duel.requestState++;
         return 0;
     case 1:
         switch (id) {
@@ -94,7 +94,7 @@ int func_ov002_0226d00c(int self, int id) {
             Ov002_OpenCardList(self, value + 6, id, amount);
             break;
         }
-        data_ov002_022cf16c.requestState++;
+        gOv002_Duel.requestState++;
         return 0;
     case 2:
         switch (id) {
@@ -102,19 +102,19 @@ int func_ov002_0226d00c(int self, int id) {
         case 0x15dd:
         case 0x1712:
         case 0x198e:
-            value = data_ov002_022cf16c.dialogResult;
+            value = gOv002_Duel.dialogResult;
             if ((u32)value > 7)
                 value = 7;
-            data_ov002_022cf16c.replyValues[0] = value;
-            for (i = 0; i < data_ov002_022cf16c.replyValues[0]; i++) {
-                p = func_ov002_021b004c(i + 1);
-                data_ov002_022cf16c.replyValues[i + 1] = (p->index << 1) + p->player;
+            gOv002_Duel.replyValues[0] = value;
+            for (i = 0; i < gOv002_Duel.replyValues[0]; i++) {
+                p = Ov002_GetListCardByOrder(i + 1);
+                gOv002_Duel.replyValues[i + 1] = (p->index << 1) + p->player;
             }
             return 1;
         default:
             memcpy(&chosen, Ov002_GetChosenListCard(), sizeof chosen);
-            data_ov002_022cf16c.replyValues[0] = chosen.id;
-            data_ov002_022cf16c.replyValues[1] = (chosen.index << 1) + chosen.player;
+            gOv002_Duel.replyValues[0] = chosen.id;
+            gOv002_Duel.replyValues[1] = (chosen.index << 1) + chosen.player;
             return 1;
         }
     }

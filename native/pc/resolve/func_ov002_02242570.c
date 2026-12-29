@@ -1,13 +1,13 @@
 #include "duel_trigger.h"
 #include "adapter.h"
 
-extern int func_ov002_021b4254(int copy, int id);
-extern int func_ov002_0223f684(PcTrigger *self, PcTrigger *previous);
+extern int Ov002_CountCopyEffects(int copy, int id);
+extern int Ov002_ChooseFieldTarget(PcTrigger *self, PcTrigger *previous);
 
-int func_ov002_02242570(PcTrigger *self, PcTrigger *previous) {
-    int r = func_ov002_021b4254(self->copy, self->id);
+int Ov002_ChooseFieldTargetAfterThreeEffects(PcTrigger *self, PcTrigger *previous) {
+    int r = Ov002_CountCopyEffects(self->copy, self->id);
     if (r < 3) return 1;
-    return func_ov002_0223f684(self, previous);
+    return Ov002_ChooseFieldTarget(self, previous);
 }
 
-GX_RECORDS(func_ov002_02242570, 0)
+GX_RECORDS(Ov002_ChooseFieldTargetAfterThreeEffects, 0)

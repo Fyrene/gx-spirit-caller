@@ -4,18 +4,18 @@ extern unsigned int Card_GetType(int id);
 extern unsigned int Card_GetIcon(int id);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
 
-void func_ov002_0224df78(int side, int unused1, int unused2)
+void Ov002_ListCardsForGraveContinuousSpells(int side, int unused1, int unused2)
 {
     (void)unused1;
     (void)unused2;
     unsigned int i = 0;
 
-    if (i < data_ov002_022cf16c.players[side & 1].graveCount) {
+    if (i < gOv002_Duel.players[side & 1].graveCount) {
         do {
-            if (Card_GetType(data_ov002_022cf16c.players[side & 1].grave[i].id) == 0x16 &&
-                Card_GetIcon(data_ov002_022cf16c.players[side & 1].grave[i].id) == 4)
+            if (Card_GetType(gOv002_Duel.players[side & 1].grave[i].id) == 0x16 &&
+                Card_GetIcon(gOv002_Duel.players[side & 1].grave[i].id) == 4)
                 Ov002_AddToCardList(side, 14, i);
             i++;
-        } while (i < data_ov002_022cf16c.players[side & 1].graveCount);
+        } while (i < gOv002_Duel.players[side & 1].graveCount);
     }
 }

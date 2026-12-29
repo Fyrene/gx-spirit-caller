@@ -2,34 +2,34 @@
 #include "game/ov002_duel.h"
 #include "game/ov002_selection.h"
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
-extern int func_02030608(int a);
-extern void func_ov002_021ae638(int p, unsigned int b, unsigned int c);
+extern int Card_AllowsSpecialSummonResponse(int a);
+extern void Ov002_AskForCardPosition(int p, unsigned int b, unsigned int c);
 extern void Ov002_QueueCommand(u16 a, u16 b, u16 c, u16 d);
 extern int Ov002_TributeOwnSlots(int a, int b);
 extern void Ov002_AddPlayerEffect(int player, int a, int b, int c);
 extern void Ov002_QueueDeckShuffle(int a);
-extern int func_ov002_022768b4(int a);
-extern int func_ov002_02278780(void);
-int func_ov002_022796ec(void) {
-    Ov002Selection *s = &data_ov002_022cd300;
+extern int Ov002_RunSummonResponseEvent(int a);
+extern int Ov002_RunSpecialSummonPlacement(void);
+int Ov002_RunSelectedSpecialSummon(void) {
+    Ov002Selection *s = &gOv002_Selection;
     switch (s->phase) {
     case 0:
         if (s->mode == 2) {
-            if (data_ov002_022cd744[s->player] == 1)
-                data_ov002_022cf16c.dialogResult =
-                    func_ov002_022862cc(s->player, s->card, s->active, s->count, s->list, 1);
+            if (gOv002_PlayerTypes[s->player] == 1)
+                gOv002_Duel.dialogResult =
+                    Ov002_AiChooseSummonPosition(s->player, s->card, s->active, s->count, s->list, 1);
             else
-                func_ov002_021ae638(0xf7, s->index, s->active);
+                Ov002_AskForCardPosition(0xf7, s->index, s->active);
         }
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.phase++;
         return 0;
     case 1: {
         int mask;
         int i;
         if (s->mode == 2) {
-            s->mode = data_ov002_022cf16c.dialogResult;
+            s->mode = gOv002_Duel.dialogResult;
             if (s->mode == 0)
                 s->active = 1;
         }
@@ -48,7 +48,7 @@ int func_ov002_022796ec(void) {
             mask |= 1 << (((v >> 8) & 0xff) + ((int)(unsigned char)v << 4));
         }
         Ov002_TributeOwnSlots(s->player, mask);
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.phase++;
         return 0;
     }
     case 2: {
@@ -61,7 +61,7 @@ int func_ov002_022796ec(void) {
         amount = 0;
         switch (s->card) {
         case 0x18b4: {
-            int v = data_ov002_022cd300.list[0] * 700;
+            int v = gOv002_Selection.list[0] * 700;
             if (v > 0xffff)
                 v = 0xffff;
             amount = (u16)v;
@@ -78,10 +78,10 @@ int func_ov002_022796ec(void) {
                 (u16)((side & 1) | ((slot & 31) << 1) | 0x40 | ((flag & 1) << 14) | ((kind & 1) << 15)),
                 (u16)s->index, amount);
         }
-        if (func_02030608(s->card))
-            data_ov002_022cd300.phase = 3;
+        if (Card_AllowsSpecialSummonResponse(s->card))
+            gOv002_Selection.phase = 3;
         else
-            data_ov002_022cd300.phase = 8;
+            gOv002_Selection.phase = 8;
         return 0;
     }
     case 3:
@@ -89,9 +89,9 @@ int func_ov002_022796ec(void) {
     case 5:
     case 6:
     case 7:
-        return func_ov002_022768b4(0x21);
+        return Ov002_RunSummonResponseEvent(0x21);
     default:
-        if (func_ov002_02278780()) {
+        if (Ov002_RunSpecialSummonPlacement()) {
             switch (s->card) {
             case 0x112e:
             case 0x128c:

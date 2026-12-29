@@ -3,27 +3,27 @@ typedef unsigned char u8;
 struct Node; struct node; struct Ov002Self;
 struct Self { u16 id; u16 player:1; u16 rest:15; u16 pad[3]; u16 card; u16 value; };
 struct Row { unsigned id:13; unsigned rest:19; u16 pad; u16 state; u16 active; char tail[10]; };
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf178[];
+extern char gOv002_Duel[];
+extern char gOv002_HandCounts[];
 extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern int Ov002_CountMonstersInGrave(int self);
 extern int Ov002_GetSlotDefense(int a, int b);
 extern int Ov002_GetSlotAttack(int a, int b);
-extern int func_ov002_021d5a08(struct Ov002Self *arg0, int arg1,
+extern int Ov002_TryAddSlotEffect(struct Ov002Self *arg0, int arg1,
                                int arg2, u16 arg3, u16 arg4, u16 arg5);
 extern int Card_IsToken(int unused0);
 extern int Card_GetAttack(int unused0);
 extern int Ov002_CountInGrave(int side, int id);
-int func_ov002_0222aa84(struct Self *self) {
+int Ov002_ResolveCalculateTargetStatEffect(struct Self *self) {
     int side, index, i, off, value;
     int packed;
     if (Ov002_IsTargetStillThere((struct Node *)self, 0, 0) != 0) {
     packed = Ov002_GetTargetSlot((struct node *)self, 0);
     side = (u8)packed;
     index = (u8)((u16)packed >> 8);
-    if (func_ov002_0225764c(self, side, index) != 0) {
+    if (Ov002_EffectStillFitsSlot(self, side, index) != 0) {
     value = 0;
     switch (self->id) {
     case 0x1492: value = Ov002_CountMonstersInGrave(self->player) * 100; break;
@@ -34,15 +34,15 @@ int func_ov002_0222aa84(struct Self *self) {
         if (value >= 65535) value = 65535;
         break;
     case 0x16e3:
-        value = *(int *)(data_ov002_022cf178 + ((1 - self->player) & 1) * 0x868) * 200;
+        value = *(int *)(gOv002_HandCounts + ((1 - self->player) & 1) * 0x868) * 200;
         break;
     case 0x1890:
         for (i = 0, off = 0; i <= 4; i++, off += 20) {
             if (i != index) {
-                char *p = data_ov002_022cf16c + (self->player & 1) * 0x868;
+                char *p = gOv002_Duel + (self->player & 1) * 0x868;
                 if (((struct Row *)(p + 0x30 + off))->id && *(u16 *)(p + 0x38 + off) && !*(u16 *)(p + 0x36 + off)) {
                     value += Ov002_GetSlotAttack(self->player, i);
-                    func_ov002_021d5a08((struct Ov002Self *)self, self->player, i, self->id, 2, 1);
+                    Ov002_TryAddSlotEffect((struct Ov002Self *)self, self->player, i, self->id, 2, 1);
                 }
             }
         }
@@ -54,11 +54,11 @@ int func_ov002_0222aa84(struct Self *self) {
     case 0x19ab: value = (Ov002_GetSlotAttack(side, index) + 1) >> 1; break;
     case 0x19b4: value = Ov002_CountInGrave(self->player, 0x19a7) * 400; break;
     }
-    func_ov002_021d5a08((struct Ov002Self *)self, side, index, self->id, 2, (u16)value);
+    Ov002_TryAddSlotEffect((struct Ov002Self *)self, side, index, self->id, 2, (u16)value);
     } }
     return 0;
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222aa84)
+GX_TRIGGER(Ov002_ResolveCalculateTargetStatEffect)

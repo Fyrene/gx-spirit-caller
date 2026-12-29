@@ -5,7 +5,7 @@
 #include "choice_widget.h"
 #include <stdio.h>
 
-extern unsigned char data_ov000_021c758c[],vm_ram[],data_ov011_021d4000[];
+extern unsigned char data_ov000_021c758c[],vm_ram[],gOv011_MapScene[];
 extern int (*data_ov000_021b68ec[54])(int *);
 extern void event_fault(void),choice_tick(void),choice_release(void),choice_buttons_release(void);
 extern int func_ov000_021b2208(void);
@@ -66,7 +66,7 @@ void Ov000_OpenMenu(unsigned size,char *heading,char *choices,unsigned back) {
 #endif
 static int start_choice(int *args) {
     unsigned mode;
-    memcpy(&mode,data_ov011_021d4000+0x2a0,4);
+    memcpy(&mode,gOv011_MapScene+0x2a0,4);
     if (mode!=1 || active || (vm_ram[0x1fd0]&0x30) || (unsigned)args[0]>=3 ||
         args[1]<1 || args[1]>3611 || args[2]<1 || args[2]>3611) {
         fprintf(stderr,"Unsupported choice map=%u mode=%u index=%d\n",mode,(vm_ram[0x1fd0]>>4)&3,args[0]);

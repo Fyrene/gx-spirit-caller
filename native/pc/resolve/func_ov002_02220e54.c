@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02220e54.c"
+#include "../../../src/overlay002/Ov002_ResolveReturnRemovedTargetsToGrave.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02220e54)
+GX_TRIGGER(Ov002_ResolveReturnRemovedTargetsToGrave)

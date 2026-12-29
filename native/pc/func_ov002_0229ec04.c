@@ -9,18 +9,18 @@ typedef struct {
     unsigned short rest : 10;
     short amount;
 } Obj;
-extern void func_ov002_0229ea40(Vec *, int side, int kind);
-extern int data_ov002_022cd73c[];
-void func_ov002_0229ec04(Vec *out, void *ptr) {
+extern void Ov002_GetPileBasePosition(Vec *, int side, int kind);
+extern int gOv002_DuelInfo[];
+void Ov002_GetPileTopPosition(Vec *out, void *ptr) {
     Obj *obj = ptr;
     Vec pos;
-    func_ov002_0229ea40(&pos, obj->side, obj->kind);
+    Ov002_GetPileBasePosition(&pos, obj->side, obj->kind);
     int n = obj->amount / 10;
     int flip;
     if (n > 3)
         n = 3;
     int a = obj->kind == 12;
-    int b = obj->side == (data_ov002_022cd73c[1] ^ 1);
+    int b = obj->side == (gOv002_DuelInfo[1] ^ 1);
     flip = a ^ b;
 
     switch (n) {

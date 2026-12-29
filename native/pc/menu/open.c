@@ -6,22 +6,22 @@
 #include <string.h>
 #include <stdlib.h>
 
-extern int Link_GetKind(void), func_0201174c(void), func_ov002_021afbc4(void),
-    func_ov002_022a1870(void *);
-extern char data_ov002_022cbc20[];
-extern int data_ov002_022cd73c[], data_ov002_022cd744[];
+extern int Link_GetKind(void), Duel_IsShadowDuel(void), Ov002_GetCardListCount(void),
+    Ov002_IsDialogBlocking(void *);
+extern char gOv002_HandPromptPicturePath[];
+extern int gOv002_DuelInfo[], gOv002_PlayerTypes[];
 extern unsigned char host_io[8192];
 extern struct {
     unsigned char reserved[0xc8];
     int focus, card;
     int state, busy, unused, delay;
-} data_ov002_022d0f2c;
+} gOv002_DuelScene;
 extern struct {
     unsigned char reserved[0x38];
     int preference;
     int rest[3];
-} data_ov002_022d1a9c;
-extern void func_ov002_022ae9c0(void *, u16);
+} gOv002_ActionMenu;
+extern void Ov002_SetActionMenuActive(void *, u16);
 
 static void reset_layers(int mode) {
     GXS_SetGraphicsMode(0);
@@ -37,23 +37,23 @@ static void reset_layers(int mode) {
     memset(G2S_GetBG3ScrPtr(), 0, 2048);
 }
 static void arrows(PcMenu *m, int y, int base) {
-    func_ov002_0229f088(m->buttons, 7, y, 16, base, 0);
-    func_ov002_0229f088(m->buttons + 1, 14, y, 0, base + 0xc00, 0);
-    func_ov002_0229f088(m->buttons + 2, 21, y, 17, base + 0x1800, 0);
+    Ov002_InitDialogButton(m->buttons, 7, y, 16, base, 0);
+    Ov002_InitDialogButton(m->buttons + 1, 14, y, 0, base + 0xc00, 0);
+    Ov002_InitDialogButton(m->buttons + 2, 21, y, 17, base + 0x1800, 0);
     m->options = 3;
     m->selection = 1;
     m->f40 = 1;
 }
 static void result(PcMenu *m) {
-    Ov002Duel *duel = &data_ov002_022cf16c;
-    if ((func_0201174c() || duel->duelKind == 3) && duel->winner != 1) {
+    Ov002Duel *duel = &gOv002_Duel;
+    if ((Duel_IsShadowDuel() || duel->duelKind == 3) && duel->winner != 1) {
         m->active = 0;
         return;
     }
     /* The flag is the last word before the shared reward fields. */
     u32 flags;
-    memcpy(&flags, gSharedState.padd58 + sizeof gSharedState.padd58 - 4, 4);
-    if (data_ov002_022cd744[data_ov002_022cd73c[1]] == 1 && !(flags & 2)) {
+    memcpy(&flags, gSharedState.pade60 + 4, 4);
+    if (gOv002_PlayerTypes[gOv002_DuelInfo[1]] == 1 && !(flags & 2)) {
         m->active = 0;
         return;
     }
@@ -65,10 +65,10 @@ static void result(PcMenu *m) {
     sub[0x46] = 0x77;
     sub[0x47] = 0x11;
     sub[1] |= 0x40;
-    func_ov002_022a04b0(m, 0);
-    func_ov002_022b1570(m);
+    Ov002_DrawDialogFrame(m, 0);
+    Ov002_InitDuelResults(m);
     memset(m->work, 0, sizeof m->work);
-    func_ov002_0229f088(m->buttons, 13, 20, 9, 0xd040, 1);
+    Ov002_InitDialogButton(m->buttons, 13, 20, 9, 0xd040, 1);
     m->options = 1;
     m->selection = 0;
     m->bits = 0;
@@ -78,12 +78,12 @@ static void result(PcMenu *m) {
         gSave.points += gSharedState.points;
         gSharedState.wifiExperience = gSharedState.experience = gSharedState.points = 0;
     }
-    data_ov002_022d0f2c.delay = 0x708;
+    gOv002_DuelScene.delay = 0x708;
 }
 
-void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
-    Ov002Duel *duel = &data_ov002_022cf16c;
-    if (mode == 2 && !pc_offer_message(data_ov002_022d1a9c.preference, bits)) {
+void Ov002_OpenDialog(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
+    Ov002Duel *duel = &gOv002_Duel;
+    if (mode == 2 && !pc_offer_message(gOv002_ActionMenu.preference, bits)) {
         duel->dialogResult = 0;
         return;
     }
@@ -98,10 +98,10 @@ void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
     bar->mode = -1;
     bar->active = 0;
     bar->position = 0;
-    if (data_ov002_022d0f2c.busy < 16)
-        data_ov002_022d0f2c.busy = 16;
+    if (gOv002_DuelScene.busy < 16)
+        gOv002_DuelScene.busy = 16;
     reset_layers(mode);
-    func_ov002_022a0e60(m, text);
+    Ov002_DrawDialogText(m, text);
     m->redraw = 1;
     m->options = 0;
     m->cancel = -1;
@@ -109,8 +109,8 @@ void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
     switch (mode) {
     case 0:
     case 13:
-        func_ov002_022a04b0(m, row + 4);
-        func_ov002_0229f088(m->buttons, 14, row, 0, 0xa040, 1);
+        Ov002_DrawDialogFrame(m, row + 4);
+        Ov002_InitDialogButton(m->buttons, 14, row, 0, 0xa040, 1);
         m->options = 1;
         m->selection = 0;
         break;
@@ -119,9 +119,9 @@ void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
     case 8:
     case 7: {
         int label = mode == 7 ? 6 : mode == 8 ? 7 : mode + 1;
-        func_ov002_022a04b0(m, row + 4 + (mode == 7));
-        func_ov002_0229f088(m->buttons, 10, row, label, 0xa040, mode != 7);
-        func_ov002_0229f088(m->buttons + 1, 18, row,
+        Ov002_DrawDialogFrame(m, row + 4 + (mode == 7));
+        Ov002_InitDialogButton(m->buttons, 10, row, label, 0xa040, mode != 7);
+        Ov002_InitDialogButton(m->buttons + 1, 18, row,
                             mode == 7   ? 6
                             : mode == 8 ? 8
                                         : label + 2,
@@ -138,22 +138,22 @@ void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
         break;
     }
     case 4:
-        func_ov002_022a04b0(m, row + 5);
-        func_ov002_022a0654(m);
+        Ov002_DrawDialogFrame(m, row + 5);
+        Ov002_DrawPhaseChoices(m);
         for (int i = 0; i < 7; i++)
             if (bits & (1u << i)) {
                 if (m->options >= 3)
                     abort();
-                func_ov002_0229f088(m->buttons + m->options, 4 + i * 4, row, 15, 0, i);
+                Ov002_InitDialogButton(m->buttons + m->options, 4 + i * 4, row, 15, 0, i);
                 if ((unsigned)i == duel->phase)
                     m->selection = m->cancel = m->options;
                 m->options++;
             }
         break;
     case 12: {
-        BackgroundLoad b;
+        GraphicsLoadRequest b;
         GraphicsLoad_Init(&b);
-        b.file = File_Load(data_ov002_022cbc20, 4, 0);
+        b.file = File_Load(gOv002_HandPromptPicturePath, 4, 0);
         b.map = -1;
         b.tileOffset = 0xa040;
         b.layer = 7;
@@ -161,23 +161,23 @@ void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
         b.useExtendedPalette = 1;
         b.extendedSlot = 7;
         GraphicsLoad_Run(&b);
-        Task_Invoke(b.file);
-        func_ov002_022a04b0(m, row + 4);
+        Memory_Free(b.file);
+        Ov002_DrawDialogFrame(m, row + 4);
         break;
     }
     case 32:
-        func_ov002_022a04b0(m, row + 1);
+        Ov002_DrawDialogFrame(m, row + 1);
         break;
     case 5:
     case 6: {
         int dy = mode == 5 ? 6 : 4;
         m->count = mode == 5 ? 20 : 6;
-        func_ov002_022a04b0(m, row + dy + 4);
+        Ov002_DrawDialogFrame(m, row + dy + 4);
         if (mode == 5)
-            func_ov002_022a07f4(m);
+            Ov002_DrawTypeChoices(m);
         else
-            func_ov002_022a096c(m);
-        func_ov002_022a10fc(m, 0);
+            Ov002_DrawAttributeChoices(m);
+        Ov002_DrawDialogChoice(m, 0);
         arrows(m, row + dy, mode == 5 ? 0xac40 : 0xa040);
         break;
     }
@@ -187,19 +187,19 @@ void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
             m->count = 6;
         else
             m->index = (bits >> 16) & 15;
-        func_ov002_022a04b0(m, row + 7);
+        Ov002_DrawDialogFrame(m, row + 7);
         if (mode == 9)
-            func_ov002_022a0ac4(m);
+            Ov002_DrawDieFaceChoices(m);
         else
-            func_ov002_022a10fc(m, m->index);
+            Ov002_DrawDialogChoice(m, m->index);
         arrows(m, row + 3, 0xa040);
         break;
     case 3: {
-        m->count = func_ov002_021afbc4();
-        int lines = func_ov002_022a0c1c(m);
-        func_ov002_022a04b0(m, row + 8 + lines);
-        func_ov002_022a0d10(m, lines);
-        func_ov002_022a10fc(m, 0);
+        m->count = Ov002_GetCardListCount();
+        int lines = Ov002_MeasureLongestReply(m);
+        Ov002_DrawDialogFrame(m, row + 8 + lines);
+        Ov002_DrawReplyFrame(m, lines);
+        Ov002_DrawDialogChoice(m, 0);
         arrows(m, row + 4 + lines, 0xa040);
         break;
     }
@@ -209,19 +209,19 @@ void func_ov002_0229f9a4(PcMenu *m, int mode, uintptr_t text, unsigned bits) {
             return;
         break;
     }
-    if (!func_ov002_022a1870(m))
+    if (!Ov002_IsDialogBlocking(m))
         return;
-    func_ov002_022ae9c0(&data_ov002_022d1a9c, 1);
-    data_ov002_022d0f2c.state = 2;
+    Ov002_SetActionMenuActive(&gOv002_ActionMenu, 1);
+    gOv002_DuelScene.state = 2;
 }
 
 /* 0229f788. Switching the 3D card view is conditional on the board,
  * independently of whether this menu owns the input timer. */
 void pc_close_menu(PcMenu *m, void (*switch_focus)(int)) {
     m->closing = 1;
-    if (func_ov002_022a1870(m) && data_ov002_022d0f2c.busy < 16)
-        data_ov002_022d0f2c.busy = 16;
-    if (data_ov002_022d0f2c.focus)
+    if (Ov002_IsDialogBlocking(m) && gOv002_DuelScene.busy < 16)
+        gOv002_DuelScene.busy = 16;
+    if (gOv002_DuelScene.focus)
         switch_focus(0);
-    func_ov002_022ae9c0(&data_ov002_022d1a9c, 0);
+    Ov002_SetActionMenuActive(&gOv002_ActionMenu, 0);
 }

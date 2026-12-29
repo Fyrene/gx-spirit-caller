@@ -1,6 +1,6 @@
 /* The duel menu's card strip and its slider.
  * The static constructor __sinit_func_ov002_022ad5d8.cpp stores the slider's vtable (022cc4ec, its
- * functions from 022cc4f4) in data_ov002_022d11bc, the vtable holds 022ad5d8, and 022ad7e4 draws
+ * functions from 022cc4f4) in gOv002_Dialog, the vtable holds 022ad5d8, and 022ad7e4 draws
  * the slider through it. Slider, Control and Menu are our names. */
 #include "sprite.h"
 #include <stddef.h>
@@ -16,20 +16,20 @@ struct Menu {
     PcMenu state;
     Slider slider;
 };
-Menu data_ov002_022d11bc;
+Menu gOv002_Dialog;
 
 static_assert(offsetof(PcMenu,entries)==0x68 && offsetof(PcMenu,ids)==0x78 &&
               offsetof(PcMenu,work)==0xa0 && offsetof(PcMenu,buttons)==0x1a4 &&
               sizeof(PcMenu)==0x208, "x64 menu prefix");
 
-PcMenu *pc_menu_state() { return &data_ov002_022d11bc.state; }
+PcMenu *pc_menu_state() { return &gOv002_Dialog.state; }
 PcSliderState *pc_menu_slider(PcMenu *menu) {
     if(menu!=pc_menu_state()) abort();
-    return &data_ov002_022d11bc.slider;
+    return &gOv002_Dialog.slider;
 }
 void pc_draw_menu_slider(PcMenu *menu) {
     if(menu!=pc_menu_state()) abort();
-    data_ov002_022d11bc.slider.draw();
+    gOv002_Dialog.slider.draw();
 }
 
 /* Draw the knob and the two arrows. */

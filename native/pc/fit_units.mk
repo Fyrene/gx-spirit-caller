@@ -191,8 +191,8 @@ UNITS += fits/func_ov002_021f33c8
 # still uses the EUR record readers from main_units and reaction_units.
 UNITS := $(filter-out func_ov002_02257c88 func_ov002_02257cdc func_ov002_0225753c,$(UNITS))
 UNITS += effects/catalog effects/filters effects/slots effects/search
-UNITS += Ov002_CountSlotsWhere func_ov002_02257888 Ov002_FindSlotByCopy
-UNITS += func_ov002_021b3ac0 func_ov002_021b4618 func_ov002_021b7bb8
-UNITS += func_ov002_021ee44c func_ov002_021f1fe8 Card_IsOjama func_0202f410
-UNITS += effects/Ov002_GetSlotController Ov002_GetSlotDefense.legacy_sp3 func_ov002_021c2084
+UNITS += Ov002_CountSlotsWhere Ov002_CountSlotsWhereExcept Ov002_FindSlotByCopy
+UNITS += Ov002_CanRetargetEquip Ov002_CountSetBits Ov002_IsDoubleSnareTargetId
+UNITS += Ov002_CanCompleteLevelSumFromSlots Ov002_IsOtherCardOutsideOwnFieldZone Card_IsOjama Card_IsChrysalis
+UNITS += effects/Ov002_GetSlotController Ov002_GetSlotDefense.legacy_sp3 Ov002_CanEffectDestroySlot
 UNITS += effects/query offline_link card_work

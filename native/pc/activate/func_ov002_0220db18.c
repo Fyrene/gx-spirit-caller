@@ -1,7 +1,7 @@
 #include "slot_pair.h"
 
-/* func_ov002_0220db18: forward self->b0 + a 5-bit sub-field (bits1-5 of
- * self->f_2) to func_ov002_021b3958; 0xffff result short-circuits to 0. */
+/* Ov002_CanActivateSendSelfWithCapture: forward self->b0 + a 5-bit sub-field (bits1-5 of
+ * self->f_2) to Ov002_GetCaptureSource; 0xffff result short-circuits to 0. */
 struct Ov002Self3 {
     unsigned short f0;
     unsigned short b0 : 1;
@@ -9,18 +9,18 @@ struct Ov002Self3 {
     unsigned short pad : 10;
 };
 
-extern int func_ov002_02208bfc(struct Ov002Self3 *self, int arg1);
+extern int Ov002_CanActivateSendSelfToLevelUp(struct Ov002Self3 *self, int arg1);
 
-int func_ov002_0220db18(struct Ov002Self3 *self, int arg1) {
-    int r = func_ov002_021b3958(self->b0, self->field5);
+int Ov002_CanActivateSendSelfWithCapture(struct Ov002Self3 *self, int arg1) {
+    int r = Ov002_GetCaptureSource(self->b0, self->field5);
     if (r == 0xffff)
         return 0;
-    return func_ov002_02208bfc(self, arg1);
+    return Ov002_CanActivateSendSelfToLevelUp(self, arg1);
 }
 
 #include "checks.h"
 
-int check_func_ov002_0220db18(void *card, void *context)
+int check_Ov002_CanActivateSendSelfWithCapture(void *card, void *context)
 {
-    return func_ov002_0220db18(card, context != 0);
+    return Ov002_CanActivateSendSelfWithCapture(card, context != 0);
 }

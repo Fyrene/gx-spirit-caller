@@ -1,15 +1,15 @@
 #include "phase_names.h"
 /* The phase names live in the DR01 data. Only their references are
  * widened here. The two main phases share the same overlay label. */
-extern char data_ov002_022cc8f4[], data_ov002_022cc900[], data_ov002_022cc904[];
-extern char data_ov002_022cc8fc[], data_ov002_022cc8f8[], data_ov002_022cc8f0[];
-extern char data_ov002_022cc914[], data_ov002_022cc91c[], data_ov002_022cc90c[];
-extern char data_ov002_022cc924[], data_ov002_022cc908[];
-PhaseNames data_ov002_022ca760 = {{
-    data_ov002_022cc8f4, data_ov002_022cc900, data_ov002_022cc904,
-    data_ov002_022cc8fc, data_ov002_022cc8f8, data_ov002_022cc8f0
+extern char gOv002_PhaseLabelDp[], gOv002_PhaseLabelSp[], gOv002_PhaseLabelM1[];
+extern char gOv002_PhaseLabelBp[], gOv002_PhaseLabelM2[], gOv002_PhaseLabelEp[];
+extern char gOv002_StatusPhaseNameDraw[], gOv002_StatusPhaseNameStand[], gOv002_StatusPhaseNameMain[];
+extern char gOv002_StatusPhaseNameBattle[], gOv002_StatusPhaseNameEnd[];
+PhaseNames gOv002_PhaseLabelNames = {{
+    gOv002_PhaseLabelDp, gOv002_PhaseLabelSp, gOv002_PhaseLabelM1,
+    gOv002_PhaseLabelBp, gOv002_PhaseLabelM2, gOv002_PhaseLabelEp
 }};
-PhaseNames data_ov002_022ca778 = {{
-    data_ov002_022cc914, data_ov002_022cc91c, data_ov002_022cc90c,
-    data_ov002_022cc924, data_ov002_022cc90c, data_ov002_022cc908
+PhaseNames gOv002_StatusPhaseNames = {{
+    gOv002_StatusPhaseNameDraw, gOv002_StatusPhaseNameStand, gOv002_StatusPhaseNameMain,
+    gOv002_StatusPhaseNameBattle, gOv002_StatusPhaseNameMain, gOv002_StatusPhaseNameEnd
 }};

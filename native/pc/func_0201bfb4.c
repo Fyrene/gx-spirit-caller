@@ -2,27 +2,27 @@
 #include "story_code.h"
 #include "map_schedule.h"
 
-extern int func_02018a2c(void *);
-extern void func_0201a3a0(void);
+extern int SysWork_GetDuelistThunk(void *);
+extern void SysWork_Clear8E4HighByte(void);
 extern int Duelist_IsFirstMeeting(int);
 extern void Duelist_SetMet(int, int);
 extern int Story_GetChapter(void), Story_GetPart(void);
 extern void Duelist_GiveCard(ScriptWork *, int);
 
 static unsigned roll(void) {
-    data_02102c64.state = data_02102c64.multiplier * data_02102c64.state + data_02102c64.increment;
-    return (unsigned)(((data_02102c64.state >> 32) * 101) >> 32);
+    gRandom.state = gRandom.multiplier * gRandom.state + gRandom.increment;
+    return (unsigned)(((gRandom.state >> 32) * 101) >> 32);
 }
 
-void func_0201bfb4(void) {
+void StoryEvent_HandleMeeting(void) {
     SystemWork *sys = SYSTEM_WORK();
     ScriptWork *event = SCRIPT_WORK();
-    int id = func_02018a2c(sys);
+    int id = SysWork_GetDuelistThunk(sys);
     int active = 0;
     if (event->flags & 0x10) {
         Duelist_GiveCard(event, id);
         Duelist_SetMet(id, 1);
-        func_0201a3a0();
+        SysWork_Clear8E4HighByte();
     } else {
         int kind = SCRIPT_NOBTL;
         if (!(event->flags & 0x80)) {

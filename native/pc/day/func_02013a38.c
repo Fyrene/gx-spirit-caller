@@ -1,4 +1,4 @@
-/* func_02013a38: 3-call helper — initialises subsystems, returns
+/* SysWork_StartDayAtTimeZero: 3-call helper — initialises subsystems, returns
  * SysWork_SetTime(0). Style B with r3-spill push.
  *
  *     stmdb sp!, {r3, lr}
@@ -11,7 +11,7 @@
 
 #include "day.h"
 
-void func_02013a38(void) {
+void SysWork_StartDayAtTimeZero(void) {
     SysWork_GetTime();
     SysWork_StartNewDay();
     SysWork_SetTime(0);

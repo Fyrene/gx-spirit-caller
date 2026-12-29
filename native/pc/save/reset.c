@@ -5,7 +5,7 @@
 extern void SysWork_Init(void);
 extern void Mail_SendSpecial(int entry);
 
-/* Save_ResetData and func_02007f38. All the DS global labels involved
+/* Save_ResetData and Save_ResetFlags. All the DS global labels involved
  * point into the same player image. Reset the ring and suffix too. */
 int Save_ResetData(void) {
     static const unsigned char blank[PC_SAVE_BYTES];

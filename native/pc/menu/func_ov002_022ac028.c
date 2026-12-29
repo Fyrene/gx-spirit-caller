@@ -1,3 +1,3 @@
 #include "menu.h"
-extern int func_ov002_021aff78(int x);
-int func_ov002_022ac028(PcMenu *p, int idx) { return func_ov002_021aff78(p->entries[idx]); }
+extern int Ov002_GetListSelectionOrder(int x);
+int Ov002_GetDisplayedListSelectionOrder(PcMenu *p, int idx) { return Ov002_GetListSelectionOrder(p->entries[idx]); }

@@ -507,7 +507,7 @@ int Ov010_InitPuzzles(void) {
     SpriteList_Create(ENGINE_SUB);
     REG_DB_DISPCNT = (REG_DB_DISPCNT & ~SPRITE_MAPPING_MASK) | SPRITE_MAPPING_1D_128K;
     NNS_G2dInitOamManagerModule();
-    func_0207f138(&gOv010_Puzzles.sprites, 0, 128, 1);
+    G2d_ReserveSpriteSlots(&gOv010_Puzzles.sprites, 0, 128, 1);
     REG_DB_BG0CNT &= ~BGCNT_MOSAIC;
     REG_DB_MOSAIC_BG = 0;
     REG_DB_MOSAIC_OBJ = 0;
@@ -588,7 +588,7 @@ int Ov010_InitPuzzles(void) {
             puzzles->textOffsets[i] = size;
             size = (size + (int)strlen(GameText_Get(i + FIRST_TEXT)) + 4) & ~3;
         }
-        puzzles->texts = Task_PostLocked(size, 4, 0);
+        puzzles->texts = Memory_AllocForGroup(size, 4, 0);
         Fill32(0, puzzles->texts, size);
         ids = difficultyIds;
         size = 0;
@@ -596,7 +596,7 @@ int Ov010_InitPuzzles(void) {
             puzzles->difficultyOffsets[i] = size;
             size = (size + (int)strlen(GameText_Get(ids.ids[i])) + 4) & ~3;
         }
-        puzzles->difficulties = Task_PostLocked(size, 4, 0);
+        puzzles->difficulties = Memory_AllocForGroup(size, 4, 0);
         Fill32(0, puzzles->difficulties, size);
         for (i = 0; i < TEXTS; i++) {
             STD_CopyString(puzzles->texts + puzzles->textOffsets[i],
@@ -984,7 +984,7 @@ int Ov010_FinishPuzzles(void) {
             break;
         }
     } while (count < 4);
-    save->puzzlesComplete |= -1;
+    save->puzzles.complete |= -1;
     for (i = 1; i <= Ov005_GetTreeItemCount(puzzles->tree); i++) {
         Ov005_GetItemGroup(puzzles->tree, i);
         puzzle = Ov005_GetItemGroup(gOv010_Puzzles.tree, i);
@@ -1007,14 +1007,14 @@ int Ov010_FinishPuzzles(void) {
         }
         for (j = 0; j < count; j++) {
             if (id == difficulties[j]) {
-                save->puzzlesComplete &= ~(1 << j);
+                save->puzzles.complete &= ~(1 << j);
                 break;
             }
         }
     }
     Ov005_FreeTreeList(puzzles->list);
     Ov005_FreeTree(puzzles->tree);
-    Task_InvokeLocked(puzzles->texts);
-    Task_InvokeLocked(puzzles->difficulties);
+    Memory_FreeBlock(puzzles->texts);
+    Memory_FreeBlock(puzzles->difficulties);
     return 1;
 }

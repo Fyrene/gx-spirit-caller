@@ -5,50 +5,50 @@
 #include "game/ov002_duel.h"
 #include "game/ov002_selection.h"
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 
-extern void func_ov002_021ae400(int, int);
+extern void Ov002_ShowPrompt(int, int);
 extern int Ov002_SendSlotToGraveByCardId(int, int, int, unsigned short);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
-extern void func_ov002_022592ec(int);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
+extern void Ov002_StartKind7LocalSelection(int);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_02271ab4(void);
-extern int func_ov002_0227548c(int, int, int);
-int func_ov002_02275670(void) {
-    if (!data_ov002_022cd300.flag1)
-        return func_ov002_02271ab4();
-    switch (data_ov002_022cd300.phase) {
+extern int Ov002_ChooseSummonTributes(void);
+extern int Ov002_FilterPairedSummonMaterial(int, int, int);
+int Ov002_SendPairedSummonMaterials(void) {
+    if (!gOv002_Selection.flag1)
+        return Ov002_ChooseSummonTributes();
+    switch (gOv002_Selection.phase) {
     case 0:
-        data_ov002_022cd300.count = 0;
-        func_ov002_021ae400(data_ov002_022cd300.player, 0x3a);
+        gOv002_Selection.count = 0;
+        Ov002_ShowPrompt(gOv002_Selection.player, 0x3a);
         /* fall through */
     case 2:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            Ov002_AiPickTarget(data_ov002_022cd300.player, data_ov002_022cd300.card,
-                               func_ov002_0227548c);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            Ov002_AiPickTarget(gOv002_Selection.player, gOv002_Selection.card,
+                               Ov002_FilterPairedSummonMaterial);
         else
-            func_ov002_022592ec(pc_request_reference(func_ov002_0227548c));
-        data_ov002_022cd300.phase++;
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterPairedSummonMaterial));
+        gOv002_Selection.phase++;
         return 0;
     case 1:
     case 3:
         if (!Ov002_IsTargetPicked())
             return -1;
-        data_ov002_022cd300.list[data_ov002_022cd300.count++] =
-            (u8)data_ov002_022cf16c.selectedPlayer |
-            ((u8)(data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex) << 8);
-        data_ov002_022cd300.phase++;
+        gOv002_Selection.list[gOv002_Selection.count++] =
+            (u8)gOv002_Duel.selectedPlayer |
+            ((u8)(gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex) << 8);
+        gOv002_Selection.phase++;
         return 0;
     case 4:
-        func_ov002_021e2b3c();
-        Ov002_SendSlotToGraveByCardId((u8)data_ov002_022cd300.list[0],
-                                      (u8)(data_ov002_022cd300.list[0] >> 8), 0, 0);
-        Ov002_SendSlotToGraveByCardId((u8)data_ov002_022cd300.list[1],
-                                      (u8)(data_ov002_022cd300.list[1] >> 8), 0, 0);
-        func_ov002_021e2c5c();
-        data_ov002_022cd300.count = 0;
-        data_ov002_022cd300.phase++;
+        Ov002_BeginEventGroup();
+        Ov002_SendSlotToGraveByCardId((u8)gOv002_Selection.list[0],
+                                      (u8)(gOv002_Selection.list[0] >> 8), 0, 0);
+        Ov002_SendSlotToGraveByCardId((u8)gOv002_Selection.list[1],
+                                      (u8)(gOv002_Selection.list[1] >> 8), 0, 0);
+        Ov002_EndEventGroup();
+        gOv002_Selection.count = 0;
+        gOv002_Selection.phase++;
         return 0;
     case 5:
         return 1;

@@ -4,26 +4,26 @@ struct node;
 struct Ov002Self;
 typedef struct { u16 f0; u16 flag0:1; u16 field:5; u16 rest:10; } Card021c1e44;
 struct State { char pad[0x5a8]; int mode; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int func_ov002_0225764c(void *arg0, int arg1, int arg2);
+extern int Ov002_EffectStillFitsSlot(void *arg0, int arg1, int arg2);
 extern int Ov002_TryChangePosition(struct Ov002Self *self, int player, int idx, int arg3, int arg4);
-extern int func_ov002_021c1e44(Card021c1e44 *a0, int a1, int a2);
+extern int Ov002_IsSlotUnaffectedByEffect(Card021c1e44 *a0, int a1, int a2);
 extern int Ov002_CanTribute(int, int, int);
 extern int Ov002_TributeSlot(void *a, int b, int c);
-extern int func_ov002_02210810(struct Node *, int);
+extern int Ov002_ResolveSpecialSummonFromHand(struct Node *, int);
 int Ov002_ResolveBubbleShuffle(struct Node *self, int arg) {
     int i;
     int pair;
     int lo, hi;
     int ret;
-    switch (data_ov002_022ce288.mode) {
+    switch (gOv002_Chain.mode) {
     case 0x80:
         for (i = 0; i < self->hi; i++) {
             if (Ov002_IsTargetStillThere(self, i, 0)) {
                 pair = Ov002_GetTargetSlot((struct node *)self, i);
-                if (func_ov002_0225764c(self, pair & 0xff, ((u16)pair >> 8) & 0xff) == 0) return 0;
+                if (Ov002_EffectStillFitsSlot(self, pair & 0xff, ((u16)pair >> 8) & 0xff) == 0) return 0;
             } else return 0;
         }
         for (i = 0; i < self->hi; i++) {
@@ -35,13 +35,13 @@ int Ov002_ResolveBubbleShuffle(struct Node *self, int arg) {
         pair = Ov002_GetTargetSlot((struct node *)self, 0);
         lo = pair & 0xff;
         hi = ((u16)pair >> 8) & 0xff;
-        if (func_ov002_021c1e44((Card021c1e44 *)self, lo, hi) != 0) return 0;
+        if (Ov002_IsSlotUnaffectedByEffect((Card021c1e44 *)self, lo, hi) != 0) return 0;
         if (Ov002_CanTribute(self->side, lo, hi) == 0) return 0;
         Ov002_TributeSlot(self, lo, hi);
         return 0x7e;
     default:
-        data_ov002_022ce288.mode += 2;
-        ret = func_ov002_02210810(self, arg);
+        gOv002_Chain.mode += 2;
+        ret = Ov002_ResolveSpecialSummonFromHand(self, arg);
         return ret != 0 ? ret - 2 : 0;
     }
 }

@@ -49,16 +49,16 @@ void card_init_read_services(void) {
 }
 int OS_IsThreadAvailable(void) { return thread_ready; }
 unsigned OS_IsAlarmAvailable(void) { return alarm_ready; }
-unsigned func_020931e8(void) { return tick_ready; }
+unsigned Os_IsTickInitialised(void) { return tick_ready; }
 #ifdef GX_DIRECT
 #include "pc/effect_audio.h"
 /* The first word at 021a524c is the capture active flag, not a pointer
  * to the transfer clock. Capture mode zero still owns the channel. */
-int func_02088d7c(void) { return pc_capture_active(); }
-#include "../src/main/func_02037ab8.c"
+int Snd_IsCaptureActive(void) { return pc_capture_active(); }
+#include "../src/main/Sound_WakeAndCheckLoadOrLowBufferThunk.c"
 #else
-void *func_02088d7c(void) { return &active; }
-int func_02037ab8(void *lock) { (void)lock; return 0; }
+void *Snd_IsCaptureActive(void) { return &active; }
+int Sound_WakeAndCheckLoadOrLowBufferThunk(void *lock) { (void)lock; return 0; }
 #endif
 void func_02091768(int millis) {
     if (!active) return; /* No batch to charge for this wait. */

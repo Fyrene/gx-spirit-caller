@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02208560.c"
+#include "../../../src/overlay002/Ov002_CanActivateWithThreeCopiesAndTwoFits.c"
 
 #include "checks.h"
 
-int check_func_ov002_02208560(void *card, void *context)
+int check_Ov002_CanActivateWithThreeCopiesAndTwoFits(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02208560(card);
+    return Ov002_CanActivateWithThreeCopiesAndTwoFits(card);
 }

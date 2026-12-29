@@ -25,5 +25,5 @@ const void *duel_arc_member(void *file,size_t size,const char *path,size_t *leng
     Archive a;
     if(!length || !path || strncmp(path,"ARC:/",5)) return NULL;
     *length=0;
-    return func_0207dd20(&a,"ARC",file,size)?member(&a,path+5,length):NULL;
+    return Archive_MountImage(&a,"ARC",file,size)?member(&a,path+5,length):NULL;
 }

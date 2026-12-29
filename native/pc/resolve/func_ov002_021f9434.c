@@ -7,35 +7,35 @@ struct Node {
 };
 
 struct State { char pad[0x5b4]; int step; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern int data_ov002_022cd744[];
+extern int gOv002_PlayerTypes[];
 extern int Ov002_CountListableCards(int self, int arg1, int arg2);
-extern int func_ov002_021ae4bc(int self, int idx);
+extern int Ov002_AskYesNoAboutCard(int self, int idx);
 extern void Ov002_QueueCardActivation(int arg0, int arg1, int idx);
 extern int Ov002_SendSlotWithoutSourceId(void *arg0, int arg1, int arg2);
-extern void func_ov002_0226b094(int arg0, int arg1);
-int func_ov002_021f9434(struct Node *self, int unused1) {
+extern void Ov002_RequestCardPrompt(int arg0, int arg1);
+int Ov002_StartOptionalLevelUp(struct Node *self, int unused1) {
     (void)unused1;
- switch (data_ov002_022ce288.step) {
+ switch (gOv002_Chain.step) {
  case 0:
-  if (self->index != data_ov002_022cf16c.players[self->owner & 1].slots[self->slot].card.index * 2 + data_ov002_022cf16c.players[self->owner & 1].slots[self->slot].card.player) return -1;
-  if (data_ov002_022cd744[self->owner] == 1) {
-   data_ov002_022cf16c.dialogResult = Ov002_CountListableCards(self->owner, self->kind, 0) > 0;
+  if (self->index != gOv002_Duel.players[self->owner & 1].slots[self->slot].card.index * 2 + gOv002_Duel.players[self->owner & 1].slots[self->slot].card.player) return -1;
+  if (gOv002_PlayerTypes[self->owner] == 1) {
+   gOv002_Duel.dialogResult = Ov002_CountListableCards(self->owner, self->kind, 0) > 0;
   } else {
    if (Ov002_CountListableCards(self->owner, self->kind, 0) == 0)
-    func_ov002_021ae4bc(0x142, self->index);
-   else func_ov002_021ae4bc(0xec, self->index);
+    Ov002_AskYesNoAboutCard(0x142, self->index);
+   else Ov002_AskYesNoAboutCard(0xec, self->index);
   }
-  ++data_ov002_022ce288.step;
+  ++gOv002_Chain.step;
   return 0;
  case 1:
-  if (data_ov002_022cf16c.dialogResult) {
+  if (gOv002_Duel.dialogResult) {
    Ov002_QueueCardActivation(self->owner, self->slot, self->index);
    Ov002_SendSlotWithoutSourceId(self, self->owner, self->slot);
   } else {
-   func_ov002_0226b094(1-self->owner, 0x10d6);
-   ++data_ov002_022ce288.step;
+   Ov002_RequestCardPrompt(1-self->owner, 0x10d6);
+   ++gOv002_Chain.step;
    return 0;
   }
   return 1;
@@ -45,4 +45,4 @@ int func_ov002_021f9434(struct Node *self, int unused1) {
 }
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f9434)
+GX_CONTEXT_FLAG(Ov002_StartOptionalLevelUp)

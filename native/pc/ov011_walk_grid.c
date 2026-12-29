@@ -6,7 +6,7 @@
 
 static inline void freeTiles(WalkGrid *grid) {
     if (grid->tiles) {
-        Task_InvokeLocked(grid->tiles);
+        Memory_FreeBlock(grid->tiles);
         grid->tiles = 0;
     }
 }
@@ -25,7 +25,7 @@ void Ov011_InitGrid(WalkGrid *grid, u32 width, u32 height) {
     freeTiles(grid);
     freeTiles(grid);
     capacity = width * height;
-    grid->tiles = Task_PostLocked(capacity * sizeof(GridTile), 4, 0);
+    grid->tiles = Memory_AllocForGroup(capacity * sizeof(GridTile), 4, 0);
     grid->capacity = capacity;
     grid->count = 0;
     clearTiles(grid);
@@ -67,17 +67,17 @@ void Ov011_AddGridTiles(WalkGrid *grid, char *path) {
             int size = capacity * sizeof(GridTile);
 
             old = grid->tiles;
-            grid->tiles = Task_PostLocked(size, 4, 0);
+            grid->tiles = Memory_AllocForGroup(size, 4, 0);
             Fill32(0, grid->tiles, size);
             Copy32(old, grid->tiles, grid->capacity * sizeof(GridTile));
-            Task_InvokeLocked(old);
+            Memory_FreeBlock(old);
             grid->capacity = capacity;
         }
         grid->tiles[grid->count] = tile;
         grid->count++;
         next++;
     }
-    Task_InvokeLocked(file);
+    Memory_FreeBlock(file);
 }
 
 /* The state of a search that has not found a path yet; 0: it has. The goal is not used. */
@@ -148,10 +148,10 @@ static inline void addNeighbour(RouteNeighbours *list, const RouteNeighbour *nei
 
         size = capacity * sizeof(RouteNeighbour);
         old = list->neighbours;
-        list->neighbours = Task_PostLocked(size, 4, 0);
+        list->neighbours = Memory_AllocForGroup(size, 4, 0);
         Fill32(0, list->neighbours, size);
         Copy32(old, list->neighbours, list->capacity * sizeof(RouteNeighbour));
-        Task_InvokeLocked(old);
+        Memory_FreeBlock(old);
         list->capacity = capacity;
     }
     next = &list->neighbours[list->count];
@@ -181,10 +181,10 @@ int Ov011_GetFreeNeighbours(RouteFinder *finder, RouteTile *tile, RouteNeighbour
 
     Ov011_GetGridSize(grid, &width, &height);
     if (list->neighbours) {
-        Task_InvokeLocked(list->neighbours);
+        Memory_FreeBlock(list->neighbours);
         list->neighbours = 0;
     }
-    list->neighbours = Task_PostLocked(8 * sizeof(RouteNeighbour), 4, 0);
+    list->neighbours = Memory_AllocForGroup(8 * sizeof(RouteNeighbour), 4, 0);
     list->capacity = 8;
     list->count = 0;
     if (list->neighbours) {
@@ -228,7 +228,7 @@ int Ov011_IsSearchStopped(void) {
 }
 
 void Ov011_CreatePathFinder(RouteFinder **finder) {
-    RouteFinder *created = Task_PostLocked(sizeof(RouteFinder), _Alignof(RouteFinder), 0);
+    RouteFinder *created = Memory_AllocForGroup(sizeof(RouteFinder), _Alignof(RouteFinder), 0);
 
     Ov000_InitRouteFinder(created);
     *finder = created;
@@ -251,7 +251,7 @@ static inline void setGoal(RouteSearch *search, RoutePosition goal) {
     search->goal.y = goal.y;
     search->isStarted = 0;
     if (search->route != 0) {
-        Task_InvokeLocked(search->route);
+        Memory_FreeBlock(search->route);
         search->route = 0;
     }
 }
@@ -306,15 +306,15 @@ void Ov011_FreeWalkGrid(void) {
     if (tiles == 0) {
         return;
     }
-    Task_InvokeLocked(tiles);
+    Memory_FreeBlock(tiles);
     gOv011_WalkGrid.tiles = 0;
 }
 
 /* The random number generator of the OS library. max: 0 for all numbers. */
 static inline u32 getRandomNumber(u32 max) {
-    data_02102c64.state = data_02102c64.multiplier * data_02102c64.state + data_02102c64.increment;
-    return max == 0 ? (u32)(data_02102c64.state >> 32)
-        : (u32)(((data_02102c64.state >> 32) * max) >> 32);
+    gRandom.state = gRandom.multiplier * gRandom.state + gRandom.increment;
+    return max == 0 ? (u32)(gRandom.state >> 32)
+        : (u32)(((gRandom.state >> 32) * max) >> 32);
 }
 
 /* A tile that is free, as are the four next to it, and that is not at the edge. */

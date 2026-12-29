@@ -18,8 +18,8 @@ void Ov017_LoadSpirit(ClosetPlayer *player, SpriteFiles *paths) {
         player->parts[PART_SPIRIT].files[1] = 0;
         player->parts[PART_SPIRIT].files[0] = 0;
     }
-    func_0201e7e0();
-    func_02093820();
+    Sprite_DoNothing();
+    Os_WaitForVBlank();
     FigureSprites *part = &player->parts[PART_SPIRIT];
     pc_load_cell_set(&part->animationBank, &part->cellBank, part->sprites,
         sizeof part->sprites / sizeof part->sprites[0], SPIRIT_PICTURE_OFFSET,

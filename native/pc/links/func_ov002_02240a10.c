@@ -8,9 +8,8 @@ struct Self02240a10 {
     u16 f6;
 };
 
-extern int Ov002_EffectFitsSlot(void *self, int, int);
 
-int func_ov002_02240a10(void *record, int arg1, int arg2) {
+int Ov002_FitsTwoOwnThenOpponent(void *record, int arg1, int arg2) {
     struct Self02240a10 *self = record;
     int hb;
 
@@ -26,7 +25,7 @@ int func_ov002_02240a10(void *record, int arg1, int arg2) {
     case 1:
         {
             u16 packed = (u8)arg1 | ((u16)(u8)arg2 << 8);
-            if (Ov002_GetTargetSlot((struct node *)self, 0) == packed) {
+            if (Ov002_GetTargetSlot((void *)self, 0) == packed) {
                 return 0;
             }
         }

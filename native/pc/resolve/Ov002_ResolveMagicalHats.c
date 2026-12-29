@@ -10,27 +10,27 @@ struct Self; struct node; struct Record;
 #include <string.h>
 struct Ent { u32 number:9; u32 side:1; u32 slot:4; u32 face:1; u32 active:1; u32 flag:1; u32 flag2:1; u32 rest:14; };
 struct Global { char pad[0x5a8]; int state; int count; int value; };
-extern struct Global data_ov002_022ce288;
+extern struct Global gOv002_Chain;
 
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_OpenCardList(int player, int phase, int card, int arg);
 extern int *Ov002_GetChosenListCard(void);
-extern void func_ov002_021afffc(s32 id);
+extern void Ov002_SelectListCardByOrder(s32 id);
 extern int Ov002_CountActiveCards(int id);
 extern int Ov002_FindFreeMonsterZone(int arg0);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
-extern void func_ov002_021d6c98(struct Ov002Self *self, int player, int idx);
-extern void func_ov002_021d8840(unsigned player, unsigned mask);
+extern void Ov002_TrySetFaceDownDefence(struct Ov002Self *self, int player, int idx);
+extern void Ov002_QueueShuffleMonsterSlots(unsigned player, unsigned mask);
 extern void Ov002_QueueDeckShuffle(int arg0);
 extern void Ov002_QueueWait(int arg0);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
-extern int func_ov002_02202030(struct Self *self, int arg1);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
+extern int Ov002_CanActivateSetTwoCardsDuringEnemyBattle(struct Self *self, int arg1);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern void func_ov002_02244fe4(int a, u32 b);
+extern void Ov002_RecordEvent(int a, u32 b);
 extern int Ov002_ListCards(int ctx, int card_id, int arg2);
-extern void func_ov002_0226b054(int arg0);
-extern void func_ov002_0227ac64(int a, struct Record *b, int c, int d, u32 e);
+extern void Ov002_RequestShowOtherDeck(int arg0);
+extern void Ov002_StartSpecialSummon(int a, struct Record *b, int c, int d, u32 e);
 int Ov002_ResolveMagicalHats(struct Ov002Self *self, int arg1) {
  struct Ent entry = {0};
  u32 word;
@@ -38,70 +38,70 @@ int Ov002_ResolveMagicalHats(struct Ov002Self *self, int arg1) {
  int packed, count, idx;
  int i, j, event;
  if (self->blocked) return 0;
- switch (data_ov002_022ce288.state) {
+ switch (gOv002_Chain.state) {
  case 128:
-  if (!func_ov002_02202030((struct Self *)self, arg1)) return 0;
+  if (!Ov002_CanActivateSetTwoCardsDuringEnemyBattle((struct Self *)self, arg1)) return 0;
   if (!Ov002_IsTargetStillThere((PcTrigger *)self, 0, 0)) return 0;
   if (Ov002_ListCards(self->b0, self->f0, 0)<2) {
-   func_ov002_021ae400(self->b0, 13); return 110;
+   Ov002_ShowPrompt(self->b0, 13); return 110;
   }
   self->saved = (self->arr8[0] >> 5) & 0x1ff;
   packed = Ov002_GetTargetSlot((struct node *)self, 0);
   self->arr8[0] = (unsigned char)((u16)packed>>8);
   return 126;
  case 126:
-  func_ov002_021ae400(self->b0, 32); return 125;
+  Ov002_ShowPrompt(self->b0, 32); return 125;
  case 125:
   Ov002_OpenCardList(self->b0, 8, self->f0, 0); return 124;
  case 124:
   idx = self->arr8[0];
-  data_ov002_022ce288.value = data_ov002_022cf16c.players[self->b0 & 1].slots[idx].active+(data_ov002_022cf16c.players[self->b0 & 1].slots[idx].value<<1);
+  gOv002_Chain.value = gOv002_Duel.players[self->b0 & 1].slots[idx].active+(gOv002_Duel.players[self->b0 & 1].slots[idx].value<<1);
   if (Ov002_CountActiveCards(0x135d)) {
-   if (data_ov002_022cf16c.players[self->b0 & 1].slots[self->arr8[0]].value == 0)
+   if (gOv002_Duel.players[self->b0 & 1].slots[self->arr8[0]].value == 0)
     Ov002_TryChangePosition((PcTrigger *)self, self->b0, self->arr8[0], 0, 0);
-  } else func_ov002_021d6c98(self, self->b0, self->arr8[0]);
-  data_ov002_022ce288.count = 0; return 123;
+  } else Ov002_TrySetFaceDownDefence(self, self->b0, self->arr8[0]);
+  gOv002_Chain.count = 0; return 123;
  case 123:
-  count = data_ov002_022ce288.count;
+  count = gOv002_Chain.count;
   if (count<2) {
    idx = Ov002_FindFreeMonsterZone(self->b0);
-   func_ov002_021afffc(count+1);
+   Ov002_SelectListCardByOrder(count+1);
    Ov002_QueueWait(15);
-   func_ov002_0227ac64(self->b0, (struct Record *)Ov002_GetChosenListCard(), 0, 1, 0);
+   Ov002_StartSpecialSummon(self->b0, (struct Record *)Ov002_GetChosenListCard(), 0, 1, 0);
    self->arr8[count+1] = idx;
-   data_ov002_022ce288.count++; return 123;
+   gOv002_Chain.count++; return 123;
   }
-  data_ov002_022ce288.count = 0; return 122;
+  gOv002_Chain.count = 0; return 122;
  case 122:
   for (i = 0; i < 3; i++) Ov002_QueueAddSlotEffect(self->b0, self->arr8[i], self->f0, 1, 0);
   return 121;
  case 121:
-  func_ov002_021d8840(self->b0, (1<<self->arr8[0])|(1<<self->arr8[1])|(1<<self->arr8[2]));
+  Ov002_QueueShuffleMonsterSlots(self->b0, (1<<self->arr8[0])|(1<<self->arr8[1])|(1<<self->arr8[2]));
   return 120;
  case 120:
-  func_ov002_021e2b3c();
+  Ov002_BeginEventGroup();
   for (j = 0; j < 3; j++) {
    idx = self->arr8[j];
    entry.side = self->b0;
    entry.slot = idx;
-   entry.active = data_ov002_022cf16c.players[self->b0 & 1].slots[idx].active;
-   entry.face = data_ov002_022cf16c.players[self->b0 & 1].slots[idx].value;
-   entry.number = data_ov002_022cf16c.players[self->b0 & 1].slots[idx].card.index*2+data_ov002_022cf16c.players[self->b0 & 1].slots[idx].card.player;
+   entry.active = gOv002_Duel.players[self->b0 & 1].slots[idx].active;
+   entry.face = gOv002_Duel.players[self->b0 & 1].slots[idx].value;
+   entry.number = gOv002_Duel.players[self->b0 & 1].slots[idx].card.index*2+gOv002_Duel.players[self->b0 & 1].slots[idx].card.player;
    entry.flag = 0; entry.flag2 = 0;
    memcpy(&word, &entry, sizeof word);
    if (entry.number == self->saved) {
-    if (data_ov002_022ce288.value != entry.active+(entry.face<<1)) {
+    if (gOv002_Chain.value != entry.active+(entry.face<<1)) {
      event = 0;
-     if (entry.active != (data_ov002_022ce288.value&1)) {
+     if (entry.active != (gOv002_Chain.value&1)) {
       if (!entry.active) event = 9;
      } else event = 11;
-     if (event) func_ov002_02244fe4((u16)event, word);
+     if (event) Ov002_RecordEvent((u16)event, word);
     }
-   } else func_ov002_02244fe4(8, word);
+   } else Ov002_RecordEvent(8, word);
   }
-  func_ov002_021e2c5c();
+  Ov002_EndEventGroup();
   Ov002_QueueDeckShuffle(self->b0); return 0;
- case 110: func_ov002_0226b054(1-self->b0); return 100;
+ case 110: Ov002_RequestShowOtherDeck(1-self->b0); return 100;
  case 100: Ov002_QueueDeckShuffle(self->b0); return 0;
  default: return 0;
  }

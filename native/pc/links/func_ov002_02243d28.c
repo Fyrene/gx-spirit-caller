@@ -1,3 +1,4 @@
+#include "game/ov002_effect.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 struct F6View {
@@ -7,13 +8,13 @@ struct F6View {
 
 extern int Ov002_IsZoneFreeIncludingBattle(int player, int idx);
 
-int func_ov002_02243d28(void *record, int player, int idx) {
-    struct Ov002Self *self = record;
+int Ov002_FitsUnusedOpponentMonsterZone(void *record, int player, int idx) {
+    Ov002Effect *self = record;
     int i;
     int count;
     unsigned short packed;
 
-    if (player == self->b0)
+    if (player == self->player)
         return 0;
     if (idx > 4)
         return 0;

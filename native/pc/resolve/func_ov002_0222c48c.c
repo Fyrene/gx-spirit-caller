@@ -1,4 +1,4 @@
-/* func_ov002_0222c48c: guard cd3f4.f_14==0. Read cd3f4.f_24 as a gate,
+/* Ov002_ResolveDestroyDefenderWithFlagOverride: guard cd3f4.f_14==0. Read cd3f4.f_24 as a gate,
  * plus cd3f4.f_4/f_20 unconditionally (matches the original's load-
  * before-branch order). If the gate is set: save+zero the cf1a4 u16
  * slot at (f_4&1)*0x868+f_20*20, call Ov002_DestroySlot(arg0,f_4,
@@ -9,13 +9,13 @@
 
 extern int Ov002_DestroySlot(void *arg0, int arg1, int arg2);
 
-int func_ov002_0222c48c(void *arg0) {
+int Ov002_ResolveDestroyDefenderWithFlagOverride(void *arg0) {
     if (*(int *)(gOv002_Battle + 0x14) != 0)
         return 0;
     if (*(int *)(gOv002_Battle + 0x24) != 0) {
         int f_4 = *(int *)(gOv002_Battle + 4);
         int f_20 = *(int *)(gOv002_Battle + 0x20);
-        char *base = data_ov002_022cf1a4 + (f_4 & 1) * 0x868;
+        char *base = gOv002_Duel_SlotActive + (f_4 & 1) * 0x868;
         u16 *addr = (u16 *)(base + f_20 * 20);
         u16 saved = *addr;
         *addr = 0;
@@ -23,7 +23,7 @@ int func_ov002_0222c48c(void *arg0) {
         {
             int f_4b = *(int *)(gOv002_Battle + 4);
             int f_20b = *(int *)(gOv002_Battle + 0x20);
-            *(u16 *)(data_ov002_022cf1a4 + (f_4b & 1) * 0x868 + f_20b * 20) = saved;
+            *(u16 *)(gOv002_Duel_SlotActive + (f_4b & 1) * 0x868 + f_20b * 20) = saved;
         }
     } else {
         int f_4 = *(int *)(gOv002_Battle + 4);
@@ -35,4 +35,4 @@ int func_ov002_0222c48c(void *arg0) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222c48c)
+GX_TRIGGER(Ov002_ResolveDestroyDefenderWithFlagOverride)

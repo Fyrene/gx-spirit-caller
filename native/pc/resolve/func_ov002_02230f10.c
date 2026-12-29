@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_02230f10.c"
+#include "../../../src/overlay002/Ov002_ResolveCoinCallDamage.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_02230f10)
+GX_TRIGGER(Ov002_ResolveCoinCallDamage)

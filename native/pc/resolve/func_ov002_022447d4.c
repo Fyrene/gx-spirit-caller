@@ -1,10 +1,10 @@
-/* func_ov002_022447d4: pool-deref 2 fields + helper(r0,a,b) + return 1.
+/* Ov002_ChooseStoreDefenderCopy: pool-deref 2 fields + helper(r0,a,b) + return 1.
  *
  *     push {r3, lr}
  *     ldr r2, [pool]
  *     ldr r1, [r2, #0x4]
  *     ldr r2, [r2, #0x20]
- *     bl func_ov002_0223db04(arg, data.f4, data.f20)
+ *     bl Ov002_StoreFieldTargetCopy(arg, data.f4, data.f20)
  *     mov r0, #1; pop
  */
 struct F022447d4Pool {
@@ -15,12 +15,12 @@ struct F022447d4Pool {
 };
 
 extern struct F022447d4Pool gOv002_Battle;
-extern void func_ov002_0223db04(void *r0, int a, int b);
+extern void Ov002_StoreFieldTargetCopy(void *r0, int a, int b);
 
-int func_ov002_022447d4(void *arg) {
-    func_ov002_0223db04(arg, gOv002_Battle.f4, gOv002_Battle.f20);
+int Ov002_ChooseStoreDefenderCopy(void *arg) {
+    Ov002_StoreFieldTargetCopy(arg, gOv002_Battle.f4, gOv002_Battle.f20);
     return 1;
 }
 
 #include "adapter.h"
-GX_TRIGGER(func_ov002_022447d4)
+GX_TRIGGER(Ov002_ChooseStoreDefenderCopy)

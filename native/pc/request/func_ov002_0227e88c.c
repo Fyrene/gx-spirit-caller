@@ -1,28 +1,28 @@
 #include "../card_list.h"
-extern Ov002CardWord data_ov002_022cdc88[];
+extern Ov002CardWord gOv002_CardListCards[];
 
-extern int func_ov002_0227e76c(int a);
-extern int func_ov002_02281994(int player, int id);
+extern int Ov002_AiIsListCardSelected(int a);
+extern int Ov002_AiHasCardInHandOrField(int player, int id);
 extern int Card_GetDeckLimit(int id);
 
-int func_ov002_0227e88c(int arg) {
+int Ov002_AiFindMissingCardWithLimitBelowTwo(int arg) {
     Ov002CardWord *p;
     int i;
     unsigned int id;
     i = 0;
-    if (i < data_ov002_022cdc78.count) {
-        p = data_ov002_022cdc88;
+    if (i < gOv002_CardList.count) {
+        p = gOv002_CardListCards;
         do {
-            if (func_ov002_0227e76c(i) == 0) {
+            if (Ov002_AiIsListCardSelected(i) == 0) {
                 id = p->id;
-                if (func_ov002_02281994(arg, id) == 0) {
+                if (Ov002_AiHasCardInHandOrField(arg, id) == 0) {
                     if (Card_GetDeckLimit(id) <= 1)
                         return i;
                 }
             }
             i++;
             p++;
-        } while (i < data_ov002_022cdc78.count);
+        } while (i < gOv002_CardList.count);
     }
     return -1;
 }

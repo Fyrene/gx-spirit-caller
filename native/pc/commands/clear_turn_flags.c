@@ -7,29 +7,29 @@ typedef struct Misc {
     int f80c;
 } Misc;
 
-extern Misc data_ov002_022ce950;
+extern Misc gOv002_CommandQueue;
 
-extern void func_ov002_021b27f8(void);
+extern void Ov002_ExpireTurnEffects(void);
 
 void Ov002_CommandClearTurnFlags(void) {
     int p;
     unsigned i;
 
-    func_ov002_0229ade0(0x48, (data_ov002_022ce950.flags & 0x8000) ? 1 : 0, 0, 0);
+    Ov002_StartScreenCommand(0x48, (gOv002_CommandQueue.flags & 0x8000) ? 1 : 0, 0, 0);
     for (p = 0; p < 2; p++) {
         for (i = 0; i <= 11; i++) {
-            data_ov002_022cf16c.players[p & 1].slots[i].flags = (unsigned short)data_ov002_022cf16c.players[p & 1].slots[i].flags;
+            gOv002_Duel.players[p & 1].slots[i].flags = (unsigned short)gOv002_Duel.players[p & 1].slots[i].flags;
         }
     }
-    data_ov002_022cf16c.flags = (unsigned short)data_ov002_022cf16c.flags;
+    gOv002_Duel.flags = (unsigned short)gOv002_Duel.flags;
     for (p = 0; p < 2; p++) {
-        for (i = 0; i < data_ov002_022cf16c.players[p & 1].graveCount; i++) {
-            data_ov002_022cf16c.players[p & 1].grave[i].unk20 = 1;
+        for (i = 0; i < gOv002_Duel.players[p & 1].graveCount; i++) {
+            gOv002_Duel.players[p & 1].grave[i].fromEarlierTurn = 1;
         }
-        for (i = 0; i < data_ov002_022cf16c.players[p & 1].removedCount; i++) {
-            data_ov002_022cf16c.players[p & 1].removed[i].unk20 = 1;
+        for (i = 0; i < gOv002_Duel.players[p & 1].removedCount; i++) {
+            gOv002_Duel.players[p & 1].removed[i].fromEarlierTurn = 1;
         }
     }
-    func_ov002_021b27f8();
-    data_ov002_022ce950.f80c = 0;
+    Ov002_ExpireTurnEffects();
+    gOv002_CommandQueue.f80c = 0;
 }

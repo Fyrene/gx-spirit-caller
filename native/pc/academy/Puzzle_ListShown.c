@@ -17,9 +17,9 @@ typedef struct Resource {
 } Resource;
 #include "game/scene2d.h"
 #include <stdlib.h>
-extern char data_020c3f70[];
+extern char gPuzzleTreePath[];
 #include "resources.h"
-extern void Task_Invoke(void *p);
+extern void Memory_Free(void *p);
 
 void Puzzle_ListShown(int *out)
 {
@@ -32,7 +32,7 @@ void Puzzle_ListShown(int *out)
     int word;
     unsigned bit;
 
-    resource = File_Load(data_020c3f70, 4, 0);
+    resource = File_Load(gPuzzleTreePath, 4, 0);
     if (duel_block_length(resource) < sizeof *resource || resource->count > 64 ||
         duel_block_length(resource) < sizeof *resource + (resource->count + 1) * sizeof(Entry))
         abort();
@@ -63,5 +63,5 @@ void Puzzle_ListShown(int *out)
         }
         entry++;
     }
-    Task_Invoke(resource);
+    Memory_Free(resource);
 }

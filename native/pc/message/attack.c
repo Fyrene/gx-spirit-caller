@@ -7,31 +7,31 @@ typedef struct {
     uint32_t lists[3];
 } RawAttack;
 _Static_assert(sizeof(RawAttack) == 24 && offsetof(RawAttack, lists) == 12, "EUR attack record");
-extern int data_ov002_022ccbdc;
-extern int16_t data_ov002_022ccbe0[], data_ov002_022ccbe6[], data_ov002_022ccbec[],
-    data_ov002_022ccbf2[], data_ov002_022ccbf8[], data_ov002_022ccc00[], data_ov002_022ccc08[],
-    data_ov002_022ccc12[];
-PcAttackEffect data_ov002_022cce28[18];
+extern int gOv002_AttackSoundTicksAtStart;
+extern int16_t gOv002_AttackSoundTicksAt0And9[], gOv002_AttackSoundTicksAt0And6[], gOv002_AttackSoundTicksAt0And16[],
+    gOv002_AttackSoundTicksAt0And10[], gOv002_AttackSoundTicksAt0And16And32[], gOv002_AttackSoundTicksAt0And9And17[], gOv002_AttackSoundTicksAt0And7And16And24[],
+    gOv002_AttackSoundTicksAt0And13And26And39[];
+PcAttackEffect gOv002_AttackAnimations[18];
 static const int16_t *timing(uint32_t ref) {
     switch (ref) {
     case 0x022ccbdc:
-        return (const int16_t *)&data_ov002_022ccbdc;
+        return (const int16_t *)&gOv002_AttackSoundTicksAtStart;
     case 0x022ccbe0:
-        return data_ov002_022ccbe0;
+        return gOv002_AttackSoundTicksAt0And9;
     case 0x022ccbe6:
-        return data_ov002_022ccbe6;
+        return gOv002_AttackSoundTicksAt0And6;
     case 0x022ccbec:
-        return data_ov002_022ccbec;
+        return gOv002_AttackSoundTicksAt0And16;
     case 0x022ccbf2:
-        return data_ov002_022ccbf2;
+        return gOv002_AttackSoundTicksAt0And10;
     case 0x022ccbf8:
-        return data_ov002_022ccbf8;
+        return gOv002_AttackSoundTicksAt0And16And32;
     case 0x022ccc00:
-        return data_ov002_022ccc00;
+        return gOv002_AttackSoundTicksAt0And9And17;
     case 0x022ccc08:
-        return data_ov002_022ccc08;
+        return gOv002_AttackSoundTicksAt0And7And16And24;
     case 0x022ccc12:
-        return data_ov002_022ccc12;
+        return gOv002_AttackSoundTicksAt0And13And26And39;
     default:
         return NULL;
     }
@@ -52,7 +52,7 @@ int pc_load_attacks(const unsigned char *bytes, size_t size) {
                 return 0;
         }
     }
-    memcpy(data_ov002_022cce28, rows, sizeof rows);
+    memcpy(gOv002_AttackAnimations, rows, sizeof rows);
     return 1;
 }
 
@@ -64,10 +64,10 @@ int pc_load_attacks(const unsigned char *bytes, size_t size) {
 #include "game/ov002_duel.h"
 #include <stdlib.h>
 #include <stdio.h>
-extern int data_ov002_022cd73c[];
-extern char data_ov002_022d1410[], data_ov002_022ccfd8[];
-extern void *func_ov002_022a6324(char *, int, int, int);
-extern int func_ov002_021c7f48(Ov002CardStats *, int, int, int, int);
+extern int gOv002_DuelInfo[];
+extern char gOv002_BoardView[], gOv002_CardPictureNameFormat[];
+extern void *Ov002_FetchBoardCardEntry(char *, int, int, int);
+extern int Ov002_GetSlotRelationKind(Ov002CardStats *, int, int, int, int);
 extern void ScriptObject_SetValue(void *, int, int);
 extern int Script_SetSharedValue(unsigned, unsigned);
 _Static_assert(offsetof(BoardMessage, paths[56]) == 0x8d4 + 8 &&
@@ -78,9 +78,9 @@ _Static_assert(offsetof(Ov002Battle, sides[0].mode) == 0x34 &&
                    offsetof(Ov002Battle, sides[0].destroy) == 0x58 &&
                    offsetof(Ov002Battle, sides[1].atk) == 0x80,
                "combat side aliases");
-int func_ov002_022b9544(BoardMessage *s, int side, int frame) {
+int Ov002_IsBattleSoundTick(BoardMessage *s, int side, int frame) {
     for (int i = 0; i < 18; i++) {
-        PcAttackEffect *row = data_ov002_022cce28 + i;
+        PcAttackEffect *row = gOv002_AttackAnimations + i;
         if (row->effect != s->attackEffect[side])
             continue;
         int level = s->strength[side];
@@ -105,7 +105,7 @@ static void choose_effect(BoardMessage *s, int side, int power, int kind) {
     int level = power >= 2500 ? 2 : power >= 1300 ? 1 : 0;
     s->strength[side] = level;
     for (int i = 0; i < 18; i++) {
-        PcAttackEffect *row = data_ov002_022cce28 + i;
+        PcAttackEffect *row = gOv002_AttackAnimations + i;
         if (row->kind == kind) {
             s->attackEffect[side] = row->effect;
             s->attackSound[side] = row->sounds[level];
@@ -121,7 +121,7 @@ typedef struct {
 } AttackFace;
 static AttackFace face(int player, int slot) {
     AttackFace f;
-    memcpy(&f, func_ov002_022a6324(data_ov002_022d1410, player, slot, 0), sizeof f);
+    memcpy(&f, Ov002_FetchBoardCardEntry(gOv002_BoardView, player, slot, 0), sizeof f);
     return f;
 }
 static void *start_script(unsigned index) {
@@ -138,12 +138,12 @@ static void position(void *part, int x, int y, int z) {
 }
 static int show_cards(BoardMessage *s) {
     Ov002Battle *b = &gOv002_Battle;
-    int first = b->player, second = 1 - first, me = data_ov002_022cd73c[1];
+    int first = b->player, second = 1 - first, me = gOv002_DuelInfo[1];
     int local = first == s->selected.side;
     int side = local ? first : b->other, slot = local ? b->slot : b->otherSlot;
     AttackFace card = face(side, slot);
     int id = card.id, other = 0;
-    const BoardView *view = func_ov002_022b9420(s, id, 1, side, slot);
+    const BoardView *view = Ov002_GetCardViewInfo(s, id, 1, side, slot);
     if (s->first != view->id)
         return 0;
     for (int i = 0; i < 2; i++) {
@@ -159,7 +159,7 @@ static int show_cards(BoardMessage *s) {
         slot = local ? b->otherSlot : b->slot;
         card = face(side, slot);
         other = card.active ? card.id : 0xfe0;
-        view = func_ov002_022b9420(s, other, 1, side, slot);
+        view = Ov002_GetCardViewInfo(s, other, 1, side, slot);
         Ov002BattleCard *reply = &b->sides[second];
         choose_effect(s, second, local && reply->mode ? reply->def : reply->atk, view->kind);
     }
@@ -202,7 +202,7 @@ static int show_cards(BoardMessage *s) {
     for (int i = 0; i < 2; i++) {
         char *name = s->paths[56 + i].name;
         int shown = i == (s->selected.side != me) ? id : other;
-        if ((unsigned)snprintf(name, sizeof s->paths[0].name, data_ov002_022ccfd8, shown) >=
+        if ((unsigned)snprintf(name, sizeof s->paths[0].name, gOv002_CardPictureNameFormat, shown) >=
             sizeof s->paths[0].name)
             abort();
     }
@@ -211,10 +211,10 @@ static int show_cards(BoardMessage *s) {
     s->effects[0] = s->effects[1] = NULL;
     return 1;
 }
-static unsigned serial(BoardCard c) { return data_ov002_022cf16c.players[c.side].slots[c.slot].serial; }
+static unsigned serial(BoardCard c) { return gOv002_Duel.players[c.side].slots[c.slot].serial; }
 static void show_supports(BoardMessage *s) {
     Ov002Battle *b = &gOv002_Battle;
-    data_ov002_022d1af8.showLoss = 1;
+    gOv002_DuelStatus.showLoss = 1;
     s->supports = start_script(PC_SUPPORT_SCRIPT);
     for (int side = 0; side < 2; side++) {
         int player = side ? b->other : b->player, type = side ? b->otherSlot : b->slot;
@@ -226,7 +226,7 @@ static void show_supports(BoardMessage *s) {
             for (int j = 0; j < 11 && count < 10; j++) {
                 int zone = (j + 5) % 11;
                 if (!face(owner, zone).active ||
-                    func_ov002_021c7f48(&stats, player, type, owner, zone) != 1)
+                    Ov002_GetSlotRelationKind(&stats, player, type, owner, zone) != 1)
                     continue;
                 list[count++] =
                     (BoardCard){.side = owner, .slot = zone, .index = owner * 15 + zone + 16};
@@ -247,7 +247,7 @@ static void show_supports(BoardMessage *s) {
         }
         for (int i = 0; i < count; i++) {
             void *part = Script_FindObject(s->supports, 3, i + side * 10);
-            int x = s->position[0] + ((b->player == data_ov002_022cd73c[1]) == (side == 0) ? -54 : 54);
+            int x = s->position[0] + ((b->player == gOv002_DuelInfo[1]) == (side == 0) ? -54 : 54);
             int y = s->position[1] + (count <= 5 ? i * 16 : i * 80 / count);
             position(part, x, y, s->position[2] - 14);
             ScriptObject_SetValue(part, 0, 1);
@@ -258,33 +258,33 @@ static void show_supports(BoardMessage *s) {
 static int impacts(BoardMessage *s) {
     Ov002Battle *b = &gOv002_Battle;
     int first = b->player, second = 1 - first;
-    int sign = first == data_ov002_022cd73c[1] ? -1 : 1;
+    int sign = first == gOv002_DuelInfo[1] ? -1 : 1;
     int from[] = {s->position[0] + sign * 32, 0, s->position[2] - 26};
     int to[] = {s->position[0] - sign * 32, 0, s->position[2] - 26};
     if (s->timer == 12)
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, s->attackEffect[first],
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, s->attackEffect[first],
                             s->strength[first] | ((1 - sign) << 8), to, NULL);
     if (s->timer == 27 && s->answered)
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, s->attackEffect[second],
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, s->attackEffect[second],
                             s->strength[second] | ((1 + sign) << 8), from, NULL);
-    if (func_ov002_022b9544(s, first, s->timer - 12))
+    if (Ov002_IsBattleSoundTick(s, first, s->timer - 12))
         Sound_PlayEffect(s->attackSound[first], -1, 0, 1);
-    if (s->answered && func_ov002_022b9544(s, second, s->timer - 27))
+    if (s->answered && Ov002_IsBattleSoundTick(s, second, s->timer - 27))
         Sound_PlayEffect(s->attackSound[second], -1, 0, 1);
     if (s->timer == 15 && !s->hit[second])
-        func_ov002_022bdb88(data_ov002_022d28fc.slots, 19, !!b->direct, to, NULL);
+        Ov002_StartSpriteEffect(gOv002_SpriteEffects.slots, 19, !!b->direct, to, NULL);
     if (s->timer == 27)
-        func_ov002_022b3784(&data_ov002_022d1af8, second, -damage(s, second), 4);
+        Ov002_StartLifePointChange(&gOv002_DuelStatus, second, -damage(s, second), 4);
     if (s->timer == 42)
-        func_ov002_022b3784(&data_ov002_022d1af8, first, -damage(s, first), 4);
+        Ov002_StartLifePointChange(&gOv002_DuelStatus, first, -damage(s, first), 4);
     if (s->timer < (b->direct ? 84 : 114))
         return 0;
-    data_ov002_022d1af8.showLoss = 0;
+    gOv002_DuelStatus.showLoss = 0;
     Script_Close(s->supports);
     s->supports = NULL;
     return 1;
 }
-int func_ov002_022b9da4(BoardMessage *s) {
+int Ov002_UpdateBattleDamageEffect(BoardMessage *s) {
     Ov002Battle *b = &gOv002_Battle;
     int advance = 0;
     switch (s->step) {
@@ -294,7 +294,7 @@ int func_ov002_022b9da4(BoardMessage *s) {
         break;
     case 1:
         if (s->timer >= 15) {
-            data_ov002_022d1af8.visible = 0;
+            gOv002_DuelStatus.visible = 0;
             advance = 1;
         }
         break;
@@ -309,7 +309,7 @@ int func_ov002_022b9da4(BoardMessage *s) {
         break;
     case 4:
         if (s->timer >= 21) {
-            data_ov002_022d1af8.visible = 1;
+            gOv002_DuelStatus.visible = 1;
             advance = 1;
         }
         break;

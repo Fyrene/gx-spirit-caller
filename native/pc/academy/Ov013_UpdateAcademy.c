@@ -95,7 +95,7 @@ int Ov013_UpdateAcademy(void) {
         StoryEvent_SetTrigger(3);
         SysWork_SetPlace(work->place + ACADEMY_FIRST_PLACE);
         Ov000_ShowFinger(1);
-        if (func_0201be98() != 0 || func_0201bf4c() != 0) {
+        if (Story_GetEventState() != 0 || StoryEvent_HasPendingEvent() != 0) {
             Ov000_SetScriptMenuBack(0);
             Story_PrepareScript();
             Ov000_StartScript(pc_take_story_code());
@@ -304,7 +304,7 @@ int Ov013_UpdateAcademy(void) {
         break;
     case STEP_ROOM_MENU:
         if (work->timer >= 30) {
-            roomMenus = data_ov013_021cb7b4;
+            roomMenus = gOv013_RoomMenus;
             a = work->roomObject - 1;
             c = roomMenus.menus[a].size;
             if (c == -1) {

@@ -3,9 +3,9 @@
 extern void *Ov002_GetCardWord(int, int, int);
 extern int Ov002_GetSlotCardId(int, int);
 
-void func_ov002_02259774(int player, int area, int index, int action)
+void Ov002_RecordSelectedAction(int player, int area, int index, int action)
 {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     d->selectedPlayer = player;
     d->selectedArea = area;
     d->selectedIndex = index;

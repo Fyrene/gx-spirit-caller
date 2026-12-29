@@ -36,7 +36,11 @@ const MapAreaTail gOv011_MapAreaTail = {
 };
 
 /* Area numbers begin at 1. The two base addresses are one byte before the text offsets. */
+#ifdef GX_DIRECT
+#define AREA_TEXT(field, area) (gOv011_MapAreaTail.field[(area) - 1])
+#else
 #define AREA_TEXT(field, area) (*(&gOv011_MapAreaTail.field[area] - 1))
+#endif
 
 /* Writes into the window what is chosen: the name of the place or the spot, or the description of
  * the area. */

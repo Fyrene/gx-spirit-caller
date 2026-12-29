@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateRitualForegone(void *card, void *context)
 {
-    return Ov002_CanActivateRitualForegone(card, context != 0);
+    return Ov002_CanActivateRitualForegone(card, context);
 }

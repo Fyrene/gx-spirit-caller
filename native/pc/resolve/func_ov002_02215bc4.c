@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_02215bc4.c"
+#include "../../../src/overlay002/Ov002_ResolveToggleFirstChoice.c"
 
 #include "adapter.h"
 
-GX_RECORDS(func_ov002_02215bc4, 1)
+GX_RECORDS(Ov002_ResolveToggleFirstChoice, 1)

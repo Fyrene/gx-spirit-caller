@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_0223ad60.c"
+#include "../../../src/overlay002/Ov002_ResolveCancelAttackThenSearchDeck.c"
 
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_0223ad60)
+GX_RECORDS(Ov002_ResolveCancelAttackThenSearchDeck, 0)

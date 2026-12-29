@@ -8,6 +8,6 @@ void pc_effect_detach(void);
 int pc_capture_active(void);
 PcSoundDriver pc_effect_driver(void);
 size_t pc_effect_mix(int16_t *mono, size_t count);
-int func_020379f8(int id);
+int Sound_SetCaptureEffect(int id);
 size_t pc_audio_stereo(int16_t *output, size_t frames);
 void pc_audio_silent_tick(void);

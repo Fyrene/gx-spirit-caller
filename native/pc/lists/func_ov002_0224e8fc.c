@@ -2,9 +2,9 @@
 #include "game/ov002_duel.h"
 
 extern int Card_HasSameName(int a, int b);
-extern int func_ov002_021c33e4(int a, int b, int c);
+extern int Ov002_CanSpecialSummonFromGrave(int a, int b, int c);
 extern void Ov002_AddToCardList(int player, int kind, int idx);
-void func_ov002_0224e8fc(int player, int key, int unused2) {
+void Ov002_ListCardsForNamedGraveGroupSummon(int player, int key, int unused2) {
     (void)unused2;
     unsigned int i;
     int match;
@@ -16,17 +16,17 @@ void func_ov002_0224e8fc(int player, int key, int unused2) {
     default: abort(); /* outside the EUR dispatch domain */
     }
     i = 0;
-    if (i < data_ov002_022cf16c.players[player & 1].graveCount) {
+    if (i < gOv002_Duel.players[player & 1].graveCount) {
         kind = 14;
-        p = data_ov002_022cf16c.players[player & 1].grave;
+        p = gOv002_Duel.players[player & 1].grave;
         do {
             if (Card_HasSameName(p->id, match) != 0) {
-                if (func_ov002_021c33e4(player, player, i) != 0) {
+                if (Ov002_CanSpecialSummonFromGrave(player, player, i) != 0) {
                     Ov002_AddToCardList(player, kind, i);
                 }
             }
             i++;
             p++;
-        } while (i < data_ov002_022cf16c.players[player & 1].graveCount);
+        } while (i < gOv002_Duel.players[player & 1].graveCount);
     }
 }

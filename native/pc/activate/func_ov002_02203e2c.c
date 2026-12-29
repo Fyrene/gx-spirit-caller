@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02203e2c.c"
+#include "../../../src/overlay002/Ov002_CanActivateWhileSameEquipAttached.c"
 
 #include "checks.h"
 
-int check_func_ov002_02203e2c(void *card, void *context)
+int check_Ov002_CanActivateWhileSameEquipAttached(void *card, void *context)
 {
     (void)context;
-    return func_ov002_02203e2c(card);
+    return Ov002_CanActivateWhileSameEquipAttached(card);
 }

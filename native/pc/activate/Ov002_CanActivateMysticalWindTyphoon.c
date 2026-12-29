@@ -1,14 +1,14 @@
 typedef int s32;
 
-extern char data_ov002_022ce288[];
-extern s32 func_ov002_0220dd34(void *a, s32 b);
+extern char gOv002_Chain[];
+extern s32 Ov002_CanActivateWithDistinctChainIds(void *a, s32 b);
 
 s32 Ov002_CanActivateMysticalWindTyphoon(void *a, s32 b)
 {
-    if (*(s32 *)(data_ov002_022ce288 + 0x484) + 1 < 3) {
+    if (*(s32 *)(gOv002_Chain + 0x484) + 1 < 3) {
         return 0;
     }
-    return func_ov002_0220dd34(a, b) != 0;
+    return Ov002_CanActivateWithDistinctChainIds(a, b) != 0;
 }
 
 #include "checks.h"

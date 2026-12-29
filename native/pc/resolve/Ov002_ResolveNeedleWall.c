@@ -8,19 +8,19 @@ typedef struct {
     u16 rest : 10;
 } Arg;
 
-extern u32 data_ov002_022ce288[];
-extern u16 data_ov002_022d0e6c[];
-extern void func_ov002_0226b258(int player, int slot);
+extern u32 gOv002_Chain[];
+extern u16 gOv002_DuelRequestAndReply[];
+extern void Ov002_RequestDieRoll(int player, int slot);
 extern int Ov002_DestroySlot(void *self, int player, int slot);
 
 int Ov002_ResolveNeedleWall(Arg *p)
 {
-    switch (*(u32 *)((char *)data_ov002_022ce288 + 0x5a8)) {
+    switch (*(u32 *)((char *)gOv002_Chain + 0x5a8)) {
     case 0x80:
-        func_ov002_0226b258(p->a, p->b);
+        Ov002_RequestDieRoll(p->a, p->b);
         return 0x7f;
     case 0x7f: {
-        u32 n = *(u16 *)((char *)data_ov002_022d0e6c + 0xb0);
+        u32 n = *(u16 *)((char *)gOv002_DuelRequestAndReply + 0xb0);
         if (n == 6) {
             return 0x80;
         }

@@ -7,12 +7,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 extern int gGxDmaChannel;
-extern char data_ov002_022d11bc[];
-extern int func_ov002_022a1784(void *);
-extern int func_020216bc(void *, int);
-extern void func_0208e890(void);
+extern char gOv002_Dialog[];
+extern int Ov002_IsDialogVisible(void *);
+extern int ScriptObject_GetValueThunk(void *, int);
+extern void G3d_ResetDrawingState(void);
 
-int func_ov002_022b859c(BoardMessage *message) {
+int Ov002_DoesPictureBlockCardText(BoardMessage *message) {
     int index = pc_focus_kind() + 46;
     PcScriptSlot *slot = message->scripts[0];
     PcCardObject *card = slot ? Script_FindObject(slot, 3, index) : NULL;
@@ -20,18 +20,18 @@ int func_ov002_022b859c(BoardMessage *message) {
         fprintf(stderr, "Missing focus animation object %d\n", index);
         abort();
     }
-    return func_02025880(card) || (func_020216bc(card, 0) & 0x100);
+    return Script_IsModelBusy(card) || (ScriptObject_GetValueThunk(card, 0) & 0x100);
 }
 
 /* 022b540c submits one textured quad. Preserve the complete ordered
  * stream, including the matrix stack, rather than the last port value. */
-void func_ov002_022b540c(void *object) {
+void Ov002_DrawCardText(void *object) {
     PcCardFocus *focus = object;
     if (!CardText_Draw())
         return;
-    if (!func_ov002_022a1784(data_ov002_022d11bc) && func_ov002_022b859c(&data_ov002_022d1b7c))
+    if (!Ov002_IsDialogVisible(gOv002_Dialog) && Ov002_DoesPictureBlockCardText(&gOv002_DuelEffects))
         return;
-    func_0208e890();
+    G3d_ResetDrawingState();
     G3i_OrthoW_(0, 0xc0000, 0, 0x100000, -0x400000, 0x400000, 0x400000, 1, NULL);
     const unsigned words[] = {0x11,       0x1c,
                               0x32000,    0x5c000,

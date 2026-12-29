@@ -6,11 +6,11 @@ typedef struct {
     unsigned int top : 2;
 } Card;
 
-extern char data_ov002_022cf16c[];
-extern unsigned int data_ov002_022cf17c[];
+extern char gOv002_Duel[];
+extern unsigned int gOv002_Duel_DeckCount[];
 extern int Card_IsMonster(int id);
 extern int Card_GetAttackOrUnknown(int id);
-extern int func_ov002_021ca440(int player, int id);
+extern int Ov002_CanSpecialSummonCard(int player, int id);
 extern int Ov002_SlotHasEffectValue(int a, int b, int c, int d);
 extern void Ov002_AddToCardList(int a, int b, int c);
 
@@ -22,13 +22,13 @@ void Ov002_ListCardsForLastWill(int player, int unused1, int unused2) {
     int id;
     Card *p;
     char *row;
-    if (*(unsigned int *)((char *)data_ov002_022cf17c + off) > i) {
-        row = data_ov002_022cf16c + off;
+    if (*(unsigned int *)((char *)gOv002_Duel_DeckCount + off) > i) {
+        row = gOv002_Duel + off;
         p = (Card *)(row + 0x260);
         do {
             id = p->id;
             if (Card_IsMonster(id) != 0 && Card_GetAttackOrUnknown(id) <= 0x5dc &&
-                func_ov002_021ca440(player, id) != 0) {
+                Ov002_CanSpecialSummonCard(player, id) != 0) {
                 if (Ov002_SlotHasEffectValue(player, 0xb, 0x12a1, p->kind * 2 + p->flag) == 0) {
                     Ov002_AddToCardList(player, 0xd, i);
                 }

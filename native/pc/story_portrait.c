@@ -24,7 +24,7 @@ void Ov000_LoadPortraitFiles(Portrait *p, char **paths, int size) {
         Ov000_FreePortrait(p);
     SpriteFiles files = {paths[0], paths[1], paths[2], p->separateColours ? NULL : paths[3]};
     p->paletteSize = size;
-    func_0201e7e0();
+    Sprite_DoNothing();
     pc_load_cell_set(&p->animations, &p->cells, p->sprites, EXPRESSIONS * PARTS,
                      p->pictureOffset, p->paletteOffset, Layer_GetSpriteEngine(p->layer),
                      &files, p->extendedPalette, size, p->loaded);

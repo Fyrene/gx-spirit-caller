@@ -14,7 +14,11 @@ typedef struct {
         int scan;                   /* 0x488: next link to show while building */
         int chainLength;            /* saved before resolution consumes the links */
     };
+#ifdef GX_DIRECT
+    u32 ownerHandle; /* pc_list_owner holds the native pointer */
+#else
     Ov002Effect *effect;
+#endif
     u32 pendingCount;
     union {
         u32 start;                  /* first copy for fusion selection */

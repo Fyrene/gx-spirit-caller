@@ -10,13 +10,13 @@ extern int Ov002_GetSlotCardId(int player, int idx);
 extern int Ov002_GetBattleCardIdBeforeAliases(Ov002Slot *p);
 extern int Ov002_CanOpposingCardDestroySlot(int a, int b, u16 c, int d, int e);
 extern int Ov002_SlotHasEffect(int arg0, int arg1, int arg2);
-extern int func_ov002_021b34f4(int row_sel, int col_idx, int lo_want, int hi_want);
-extern int func_ov002_021b3618(int player, int idx);
+extern int Ov002_GetSlotLinkKind(int row_sel, int col_idx, int lo_want, int hi_want);
+extern int Ov002_GetEquippedSlot(int player, int idx);
 extern int Ov002_SlotHasEffectValue(int arg0, int arg1, int arg2, int arg3);
-extern int func_ov002_021b43a4(struct Input *p, int arg1, int arg2);
+extern int Ov002_ClassifyDependentDeparture(struct Input *p, int arg1, int arg2);
 extern int Ov002_HasActiveBackRowCard(int player, int val);
 extern int Ov002_QueueSlotDeparture(int a, int b, int c, int d, int e);
-#define CARD(a, b) (&data_ov002_022cf16c.players[(a) & 1].slots[b])
+#define CARD(a, b) (&gOv002_Duel.players[(a) & 1].slots[b])
 #define FLAGS(a, b) (CARD(a, b)->flags)
 #define MASK(a, b) (CARD(a, b)->active)
 #define ACTIVE(a, b)                                                                                   \
@@ -35,7 +35,7 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
     case 0x12be:
         if (allow && enabled) {
             for (turn = 0; turn < 2; turn++) {
-                int side = data_ov002_022cf16c.turnPlayer ^ turn;
+                int side = gOv002_Duel.turnPlayer ^ turn;
                 int j;
                 Ov002Slot *p = CARD(side, 0);
                 for (j = 0; j < 5; p++, j++) {
@@ -63,7 +63,7 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
             int i, j;
             for (i = 0; i < 2; i++) {
                 for (j = 0, p = CARD(i, 0); j <= 10; p++, j++) {
-                    if (func_ov002_021b34f4(i, j, a, b) != 0 && p->card.id != 0 &&
+                    if (Ov002_GetSlotLinkKind(i, j, a, b) != 0 && p->card.id != 0 &&
                         Ov002_CanOpposingCardDestroySlot(i, j, id, b, 1) != 0)
                         Ov002_QueueSlotDeparture(i, j, 14, (i != a ? 1 : 0) + 2, id);
                 }
@@ -92,7 +92,7 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
     case 0x15e6:
     case 0x1625:
         if (CARD(a, b)->card.id != 0 && ACTIVE(a, b)) {
-            int pair = func_ov002_021b3618(a, b);
+            int pair = Ov002_GetEquippedSlot(a, b);
             if (pair != 0xffff) {
                 int x = (u8)pair, y = (u8)(pair >> 8);
                 if (CARD(x, y)->card.id != 0 && MASK(x, y) != 0) {
@@ -146,7 +146,7 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
             Ov002Slot *p;
             int side, j;
             for (turn4 = 0; turn4 < 2; turn4++) {
-                side = data_ov002_022cf16c.turnPlayer ^ turn4;
+                side = gOv002_Duel.turnPlayer ^ turn4;
                 p = CARD(side, 0);
                 for (j = 0; j < 5; p++, j++) {
                     if (p->active != 0 && Card_IsSpirit(p->card.id) != 0)
@@ -162,7 +162,7 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
         if (self->active != 0) {
             int side, j, i;
             for (i = 0; i < 2; i++) {
-                side = data_ov002_022cf16c.turnPlayer ^ i;
+                side = gOv002_Duel.turnPlayer ^ i;
                 for (j = 0; j < 5; j++) {
                     if (Ov002_SlotHasEffect(side, j, id) != 0)
                         Ov002_QueueSlotDeparture(side, j, 14, (side != a ? 1 : 0) + 2, id);
@@ -175,7 +175,7 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
             Ov002Slot *p = CARD(a, 0);
             int side, j;
             for (turn3 = 0; turn3 < 2; turn3++) {
-                side = data_ov002_022cf16c.turnPlayer ^ turn3;
+                side = gOv002_Duel.turnPlayer ^ turn3;
                 for (j = 0; j < 5; j++) {
                     if (Ov002_SlotHasEffectValue(side, j, id, p[b].card.index * 2 + p[b].card.player) !=
                         0)
@@ -188,10 +188,10 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
         Ov002Slot *p;
         int side, j;
         for (turn2 = 0; turn2 < 2; turn2++) {
-            side = data_ov002_022cf16c.turnPlayer ^ turn2;
+            side = gOv002_Duel.turnPlayer ^ turn2;
             p = CARD(side, 0);
             for (j = 0; j <= 10; p++, j++) {
-                if ((func_ov002_021b34f4(side, j, a, b) != 0 ||
+                if ((Ov002_GetSlotLinkKind(side, j, a, b) != 0 ||
                      Ov002_SlotHasEffectValue(side, j, id, self->card.index * 2 + self->card.player) !=
                          0) &&
                     p->card.id != 0 && Ov002_CanOpposingCardDestroySlot(side, j, id, b, 0) != 0)
@@ -206,9 +206,9 @@ void Ov002_QueueDependentDepartures(Ov002Slot *self, int a, int b, int mode) {
         return;
     inherited = mode & 0x400000;
     do {
-        p = &data_ov002_022cf16c.nodes[next];
+        p = &gOv002_Duel.nodes[next];
         struct Input input = {p->pair, p->kind, 0};
-        int result = func_ov002_021b43a4(&input, enabled, special);
+        int result = Ov002_ClassifyDependentDeparture(&input, enabled, special);
         next = p->next;
         if (result != 0) {
             int pair = p->pair;

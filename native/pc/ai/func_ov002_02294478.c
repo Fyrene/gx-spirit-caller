@@ -7,26 +7,26 @@ typedef struct {
     u16 flip : 1;
     u16 rest : 1;
 } Obj;
-extern int func_ov002_0223f6c4(Obj *self);
+extern int Ov002_GetCardListArgument(Obj *self);
 extern int Ov002_CountListableCards(int player, int arg1, int arg2);
-extern int func_ov002_02280df4(Obj *self, int side, int excluded, int mode);
-extern int func_ov002_02291160(Obj *self, int arg);
-int func_ov002_02294478(Obj *self, int arg) {
+extern int Ov002_AiPickEquipTarget(Obj *self, int side, int excluded, int mode);
+extern int Ov002_AiAcceptsFieldDuplicate(Obj *self, int arg);
+int Ov002_AiCanEquipOrListCards(Obj *self, int arg) {
     if (self->kind == 0) {
-        if (func_ov002_02280df4(self, self->side, -1, 0) >= 0) {
-            if (func_ov002_02291160(self, arg)) return 1;
+        if (Ov002_AiPickEquipTarget(self, self->side, -1, 0) >= 0) {
+            if (Ov002_AiAcceptsFieldDuplicate(self, arg)) return 1;
         }
         return 0;
     } else {
-        int value = func_ov002_0223f6c4(self);
+        int value = Ov002_GetCardListArgument(self);
         return Ov002_CountListableCards(self->side ^ self->flip, self->f0, value) > 0;
     }
 }
 
 #include "tests.h"
 
-int test_func_ov002_02294478(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiCanEquipOrListCards(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02294478((void *)card, 0);
+    return Ov002_AiCanEquipOrListCards((void *)card, 0);
 }

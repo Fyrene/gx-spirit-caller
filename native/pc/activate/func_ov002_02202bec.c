@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_02202bec.c"
+#include "../../../src/overlay002/Ov002_CanActivateRedirectAttackOnOwnMonster.c"
 
 #include "checks.h"
 
-int check_func_ov002_02202bec(void *card, void *context)
+int check_Ov002_CanActivateRedirectAttackOnOwnMonster(void *card, void *context)
 {
-    return func_ov002_02202bec(card, context);
+    return Ov002_CanActivateRedirectAttackOnOwnMonster(card, context);
 }

@@ -37,20 +37,20 @@ static void visit(Context *o, int idx, Mtx *a, Mtx *b, const PoseData *anim, uns
     NodePose n = anim ? sample_pose(anim, idx, o->simpleflags.value) : node->pose;
     Mtx pos = *a, dir = *b, tmp;
     if (n.tx || n.ty || n.tz) {
-        func_020115e0((mtx33_t *)&tmp, n.tx, n.ty, n.tz);
-        func_020111e4(&pos, &tmp, &pos);
+        Object3d_MakeTranslationMatrix((mtx33_t *)&tmp, n.tx, n.ty, n.tz);
+        Object3d_MultiplyMatrices(&pos, &tmp, &pos);
     }
     int angles[] = {n.rz, n.ry, n.rx};
-    void (*rotate[])(int *, int) = {func_020116ec, func_02011688, func_02011620};
+    void (*rotate[])(int *, int) = {Object3d_MakeRotationZ, Object3d_MakeRotationY, Object3d_MakeRotationX};
     for (int k = 0; k < 3; k++)
         if (angles[k]) {
             rotate[k](tmp.m, angles[k]);
-            func_020111e4(&pos, &tmp, &pos);
-            func_020111e4(&dir, &tmp, &dir);
+            Object3d_MultiplyMatrices(&pos, &tmp, &pos);
+            Object3d_MultiplyMatrices(&dir, &tmp, &dir);
         }
     if (n.sx != 4096 || n.sy != 4096 || n.sz != 4096) {
-        func_020115a8((struct s_020115a8 *)&tmp, n.sx, n.sy, n.sz);
-        func_020111e4(&pos, &tmp, &pos);
+        Object3d_MakeScaleMatrix((struct s_020115a8 *)&tmp, n.sx, n.sy, n.sz);
+        Object3d_MultiplyMatrices(&pos, &tmp, &pos);
     }
     if (node->parent != -1)
         visit(o, node->parent, &pos, &dir, anim, depth + 1);
@@ -80,8 +80,8 @@ static void visit(Context *o, int idx, Mtx *a, Mtx *b, const PoseData *anim, uns
     if (node->child != -1)
         visit(o, node->child, a, b, anim, depth + 1);
 }
-void func_0200c874(Context *o, int i, Mtx *a, Mtx *b) { visit(o, i, a, b, NULL, 0); }
-void func_0200cb50(Context *o, int i, Mtx *a, Mtx *b) {
+void Object3d_TransformNodes(Context *o, int i, Mtx *a, Mtx *b) { visit(o, i, a, b, NULL, 0); }
+void Object3d_TransformAnimatedNodes(Context *o, int i, Mtx *a, Mtx *b) {
     if (!o)
         return;
     if (!i && !o->model.f08)

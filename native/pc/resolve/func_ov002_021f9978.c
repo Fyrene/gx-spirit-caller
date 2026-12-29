@@ -8,78 +8,78 @@ struct F021f4a4c_Self {
     unsigned short count;
 };
 struct State { char pad[0x5b4]; int step; };
-extern struct State data_ov002_022ce288;
+extern struct State gOv002_Chain;
 
-extern int data_ov002_022cd744[];
-extern void func_ov002_021ae400(int a, int b);
+extern int gOv002_PlayerTypes[];
+extern void Ov002_ShowPrompt(int a, int b);
 extern int Ov002_AskYesNo(int x);
 extern int Ov002_TributeOwnSlots(int arg0, int arg1);
-extern int func_ov002_021e7584(void *arg0, int arg1, int arg2);
-extern int func_ov002_021f4a4c(struct F021f4a4c_Self *self, int unused1);
+extern int Ov002_EffectFitsUnmarkedSlot(void *arg0, int arg1, int arg2);
+extern int Ov002_StartMarkOncePerTurn(struct F021f4a4c_Self *self, int unused1);
 extern int Ov002_CountFittingSlots(void *self);
 extern void Ov002_StartSlotSelection(int arg0, int arg1,
 				     int (*arg2)(void *, int, int));
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_0229ade0(int a, int b, int c, int d);
-int func_ov002_021f9978(struct F021f4a4c_Self *self, int arg) {
+extern int Ov002_StartScreenCommand(int a, int b, int c, int d);
+int Ov002_StartChooseTributesAndMarkUse(struct F021f4a4c_Self *self, int arg) {
     int side, first, second;
     Ov002Player *player;
     Ov002CardWord *card;
-    switch (data_ov002_022ce288.step) {
+    switch (gOv002_Chain.step) {
     case 0:
         self->masks[1]=0;
         self->masks[0]=0;
         self->count=0;
-        data_ov002_022ce288.step++;
+        gOv002_Chain.step++;
         return 0;
     case 1:
-        func_ov002_021ae400(self->f2.bit0, 0x12);
-        data_ov002_022cf16c.dialogResult=1;
-        data_ov002_022ce288.step++;
+        Ov002_ShowPrompt(self->f2.bit0, 0x12);
+        gOv002_Duel.dialogResult=1;
+        gOv002_Chain.step++;
         return 0;
     case 2: case 5:
-        if (data_ov002_022cf16c.dialogResult == 0) {
-            data_ov002_022ce288.step=7;
+        if (gOv002_Duel.dialogResult == 0) {
+            gOv002_Chain.step=7;
             return 0;
         }
-        Ov002_StartSlotSelection(self->f2.bit0,1,func_ov002_021e7584);
-        data_ov002_022ce288.step++;
+        Ov002_StartSlotSelection(self->f2.bit0,1,Ov002_EffectFitsUnmarkedSlot);
+        gOv002_Chain.step++;
         return 0;
     case 3: case 6:
         if (Ov002_IsTargetPicked()) {
-            side=data_ov002_022cf16c.selectedPlayer;
-            first=data_ov002_022cf16c.selectedArea;
-            second=data_ov002_022cf16c.selectedIndex;
-            player=&data_ov002_022cf16c.players[side & 1];
+            side=gOv002_Duel.selectedPlayer;
+            first=gOv002_Duel.selectedArea;
+            second=gOv002_Duel.selectedIndex;
+            player=&gOv002_Duel.players[side & 1];
             self->masks[side] |= 1 << (first+second);
             card=&player->slots[first+second].card;
-            func_ov002_0229ade0(0x28,side,first+second,card->index*2+card->player);
+            Ov002_StartScreenCommand(0x28,side,first+second,card->index*2+card->player);
             self->count++;
-            data_ov002_022ce288.step++;
+            gOv002_Chain.step++;
             return 0;
         } else {
-            data_ov002_022ce288.step-=2;
+            gOv002_Chain.step-=2;
             return 0;
         }
     case 4:
         if (self->count >= Ov002_CountFittingSlots(self)) {
-            data_ov002_022ce288.step=7;
+            gOv002_Chain.step=7;
             return 0;
         }
-        if (data_ov002_022cd744[self->f2.bit0] == 1) {
-            data_ov002_022cf16c.dialogResult=0;
+        if (gOv002_PlayerTypes[self->f2.bit0] == 1) {
+            gOv002_Duel.dialogResult=0;
         } else {
             Ov002_AskYesNo(0x138);
         }
-        data_ov002_022ce288.step++;
+        gOv002_Chain.step++;
         return 0;
     case 7:
         Ov002_TributeOwnSlots(self->f2.bit0,self->masks[0] | self->masks[1]<<16);
-        func_ov002_021f4a4c(self,arg);
+        Ov002_StartMarkOncePerTurn(self,arg);
         return 1;
     }
     return 0;
 }
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f9978)
+GX_CONTEXT_FLAG(Ov002_StartChooseTributesAndMarkUse)

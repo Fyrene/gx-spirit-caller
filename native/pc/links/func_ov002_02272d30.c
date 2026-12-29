@@ -9,28 +9,28 @@ struct Phase {
     unsigned int phase : 8;
     unsigned int rest : 24;
 };
-extern struct Phase data_ov002_022cd318;
-extern int data_ov002_022cd744[];
+extern struct Phase gOv002_Summon_Phase;
+extern int gOv002_PlayerTypes[];
 
-extern int func_ov002_02271ab4(void);
-extern void func_ov002_021ae400(int a, int b);
-extern void func_ov002_022592ec(int arg0);
+extern int Ov002_ChooseSummonTributes(void);
+extern void Ov002_ShowPrompt(int a, int b);
+extern void Ov002_StartKind7LocalSelection(int arg0);
 extern int Ov002_IsTargetPicked(void);
-extern int func_ov002_02270ba0(int player, int a, int b);
-extern int func_ov002_0229ade0(int a, int b, int c, int d);
-int func_ov002_02272d30(void) {
-    if (!data_ov002_022cd300.flag1)
-        return func_ov002_02271ab4();
-    switch (data_ov002_022cd300.phase) {
+extern int Ov002_FilterSpecialSummonTribute(int player, int a, int b);
+extern int Ov002_StartScreenCommand(int a, int b, int c, int d);
+int Ov002_ChooseSpecialSummonTribute(void) {
+    if (!gOv002_Selection.flag1)
+        return Ov002_ChooseSummonTributes();
+    switch (gOv002_Selection.phase) {
     case 0:
-        if (data_ov002_022cd744[data_ov002_022cd300.player] == 1)
-            Ov002_AiPickTarget(data_ov002_022cd300.player, data_ov002_022cd300.card,
-                               func_ov002_02270ba0);
+        if (gOv002_PlayerTypes[gOv002_Selection.player] == 1)
+            Ov002_AiPickTarget(gOv002_Selection.player, gOv002_Selection.card,
+                               Ov002_FilterSpecialSummonTribute);
         else {
-            func_ov002_021ae400(data_ov002_022cd300.player, 0x12);
-            func_ov002_022592ec(pc_request_reference(func_ov002_02270ba0));
+            Ov002_ShowPrompt(gOv002_Selection.player, 0x12);
+            Ov002_StartKind7LocalSelection(pc_request_reference(Ov002_FilterSpecialSummonTribute));
         }
-        data_ov002_022cd318.phase++;
+        gOv002_Summon_Phase.phase++;
         return 0;
     case 1: {
         int player;
@@ -38,12 +38,12 @@ int func_ov002_02272d30(void) {
         Ov002Slot *slot;
         if (!Ov002_IsTargetPicked())
             return -1;
-        player = data_ov002_022cf16c.selectedPlayer;
-        sum = data_ov002_022cf16c.selectedArea + data_ov002_022cf16c.selectedIndex;
-        slot = data_ov002_022cf16c.players[player & 1].slots;
-        func_ov002_0229ade0(0x28, player, sum, slot[sum].card.index * 2 + slot[sum].card.player);
-        data_ov002_022cd300.count = 1;
-        data_ov002_022cd300.list[0] = (unsigned char)player | ((unsigned char)sum << 8);
+        player = gOv002_Duel.selectedPlayer;
+        sum = gOv002_Duel.selectedArea + gOv002_Duel.selectedIndex;
+        slot = gOv002_Duel.players[player & 1].slots;
+        Ov002_StartScreenCommand(0x28, player, sum, slot[sum].card.index * 2 + slot[sum].card.player);
+        gOv002_Selection.count = 1;
+        gOv002_Selection.list[0] = (unsigned char)player | ((unsigned char)sum << 8);
         return 1;
     }
     }

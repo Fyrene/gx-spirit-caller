@@ -5,7 +5,7 @@
 int Ov017_OpenList(ChoiceList *list, int kind) {
     char buffer[NAME_SIZE];
     char level[32];
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     u32 titles[2];
     int chosen;
     int count;
@@ -187,9 +187,9 @@ int Ov017_OpenList(ChoiceList *list, int kind) {
     load.bottom = 16;
     load.useArea = 1;
     load.y = 1;
-    func_02093820();
+    Os_WaitForVBlank();
     GraphicsLoad_Run(&load);
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
 
     /* A bar for each row. */
     GraphicsLoad_Init(&load);
@@ -212,7 +212,7 @@ int Ov017_OpenList(ChoiceList *list, int kind) {
             GraphicsLoad_Run(&load);
         }
     }
-    Task_Invoke(load.file);
+    Memory_Free(load.file);
     {
         u32 planes = (REG_DB_DISPCNT & PLANES_MASK) >> 8;
 

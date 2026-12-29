@@ -5,31 +5,31 @@
 #include <stdlib.h>
 #include <string.h>
 extern int Card_IsMonster(int), Card_IsFusion(int), Card_IsToken(int);
-extern int Card_WasObtained(int), func_0202bb30(int);
+extern int Card_WasObtained(int), Card_HasMark1(int);
 extern const int gCardTableLength;
-extern int func_ov002_021afbc4(void);
+extern int Ov002_GetCardListCount(void);
 extern int Card_GetAttack(int), Card_GetDefence(int), Card_GetFrame(int);
 extern unsigned Card_GetType(int), Card_GetAttribute(int), Card_GetLevel(int), Card_GetIcon(int);
 
 static int collection(int mode) { return mode >= -77 && mode <= -75; }
 
-void func_ov002_022ac0c0(PcMenu *m) {
+void Ov002_BuildCardListIndices(PcMenu *m) {
     if (m->entries)
-        Task_InvokeLocked(m->entries);
+        Memory_FreeBlock(m->entries);
     if (m->ids)
-        Task_InvokeLocked(m->ids);
+        Memory_FreeBlock(m->ids);
     m->entries = m->ids = NULL;
     if (!collection(m->mode)) {
-        int count = func_ov002_021afbc4();
+        int count = Ov002_GetCardListCount();
         if ((unsigned)count > 256)
             abort();
         if (count)
-            m->entries = Task_PostLocked(count * sizeof(int), 4, 0);
+            m->entries = Memory_AllocForGroup(count * sizeof(int), 4, 0);
         for (int i = 0; i < count; i++)
             m->entries[i] = i;
         return;
     }
-    m->ids = Task_PostLocked(gCardTableLength * sizeof(int), 4, 0);
+    m->ids = Memory_AllocForGroup(gCardTableLength * sizeof(int), 4, 0);
     int n = 0;
     for (int i = 1; i < gCardTableLength; i++) {
         int id = Card_GetId(i);
@@ -37,20 +37,20 @@ void func_ov002_022ac0c0(PcMenu *m) {
             continue;
         if (Card_IsToken(id) || (m->mode != -75 && Card_IsFusion(id)))
             continue;
-        if (Card_WasObtained(id) || func_0202bb30(id))
+        if (Card_WasObtained(id) || Card_HasMark1(id))
             m->ids[n++] = id;
     }
-    data_ov002_022cdc78.count = n;
+    gOv002_CardList.count = n;
 }
 
 /* The EUR merge chooses the left entry for equal keys. Preserve this
  * order across consecutive sorts and keep the work buffer pointer native. */
-void func_ov002_022ac8f0(PcMenu *m, int lo, int hi) {
+void Ov002_MergeSortCardList(PcMenu *m, int lo, int hi) {
     if (lo >= hi)
         return;
     int mid = (lo + hi) / 2;
-    func_ov002_022ac8f0(m, lo, mid);
-    func_ov002_022ac8f0(m, mid + 1, hi);
+    Ov002_MergeSortCardList(m, lo, mid);
+    Ov002_MergeSortCardList(m, mid + 1, hi);
     int left = 0, right = mid + 1, k = lo, n = right - lo;
     memcpy(m->scratch, m->entries + lo, n * sizeof(int));
     while (left < n && right <= hi) {
@@ -83,7 +83,7 @@ static unsigned key(int mode, int id) {
         abort();
     }
 }
-void func_ov002_022ac9ec(PcMenu *m, int mode) {
+void Ov002_SortCardList(PcMenu *m, int mode) {
     m->sort = mode;
     if (collection(m->mode)) {
         if (!mode)
@@ -93,19 +93,19 @@ void func_ov002_022ac9ec(PcMenu *m, int mode) {
     if ((unsigned)m->count > (unsigned)gCardTableLength)
         abort();
     for (int i = 0; i < m->count; i++) {
-        unsigned value = mode ? key(mode, func_ov002_022abf88(m, i)) : (unsigned)m->entries[i];
+        unsigned value = mode ? key(mode, Ov002_GetDisplayedListCardId(m, i)) : (unsigned)m->entries[i];
         m->entries[i] = (int)((value << 16) | ((unsigned)m->entries[i] & 65535));
     }
-    m->scratch = Task_PostLocked((m->count / 2 + 1) * sizeof(int), 4, 0);
-    func_ov002_022ac8f0(m, 0, m->count - 1);
+    m->scratch = Memory_AllocForGroup((m->count / 2 + 1) * sizeof(int), 4, 0);
+    Ov002_MergeSortCardList(m, 0, m->count - 1);
     for (int i = 0; i < m->count; i++)
         m->entries[i] &= 65535;
-    Task_InvokeLocked(m->scratch);
+    Memory_FreeBlock(m->scratch);
     m->scratch = NULL;
     if (collection(m->mode))
         m->entries = NULL;
     m->scroll = m->index = 0;
-    func_ov002_022a10fc(m, 0);
+    Ov002_DrawDialogChoice(m, 0);
     pc_menu_slider(m)->position = m->scroll;
-    func_ov002_022ac67c(m);
+    Ov002_DrawListCardDetails(m);
 }

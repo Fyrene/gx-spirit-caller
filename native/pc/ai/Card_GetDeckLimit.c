@@ -1,6 +1,6 @@
 #include <stdint.h>
 
-/* src/main/data/data_020be820.s. The second symbol is the value
+/* src/main/data/gCardDeckLimits.s. The second symbol is the value
  * field of the first record. The last word is outside the search. */
 typedef struct { uint16_t key, value; } DeckLimit;
 static const DeckLimit limits[] = {

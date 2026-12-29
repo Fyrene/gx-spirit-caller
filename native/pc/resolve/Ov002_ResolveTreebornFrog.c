@@ -13,7 +13,7 @@
  *     popne {r3, r4, r5, pc}     ; if (!= 0) return 0
  *     mov   r0, r5
  *     mov   r1, r4
- *     bl    func_ov002_022287c4
+ *     bl    Ov002_ResolveReviveSelf
  *     pop   {r3, r4, r5, pc}
  */
 
@@ -26,11 +26,11 @@ struct S02235d40 {
 };
 
 extern int Ov002_CountSpellsAndTraps(int bit);
-extern int func_ov002_022287c4(struct S02235d40 *self);
+extern int Ov002_ResolveReviveSelf(struct S02235d40 *self);
 
 int Ov002_ResolveTreebornFrog(struct S02235d40 *self) {
     if (Ov002_CountSpellsAndTraps(self->bit0) != 0) return 0;
-    return func_ov002_022287c4(self);
+    return Ov002_ResolveReviveSelf(self);
 }
 
 #include "adapter.h"

@@ -6,15 +6,15 @@
    The three callers use byte arrays with no alignment guarantee. */
 typedef Ov002Slot MonsterRow[5];
 _Static_assert(sizeof(MonsterRow) == 100, "EUR monster row");
-void func_ov002_02285984(void *backup, int player) {
+void Ov002_AiSaveMonsterRows(void *backup, int player) {
     (void)player;
-    func_ov002_0229cd70(backup, data_ov002_022cf16c.players[0].slots, sizeof(MonsterRow));
-    func_ov002_0229cd70((char *)backup + sizeof(MonsterRow),
-                      data_ov002_022cf16c.players[1].slots, sizeof(MonsterRow));
+    Ov002_CopyDuelBytes(backup, gOv002_Duel.players[0].slots, sizeof(MonsterRow));
+    Ov002_CopyDuelBytes((char *)backup + sizeof(MonsterRow),
+                      gOv002_Duel.players[1].slots, sizeof(MonsterRow));
 }
-void func_ov002_022859b4(void *backup, int player) {
+void Ov002_AiRestoreMonsterRows(void *backup, int player) {
     (void)player;
-    func_ov002_0229cd70(data_ov002_022cf16c.players[0].slots, backup, sizeof(MonsterRow));
-    func_ov002_0229cd70(data_ov002_022cf16c.players[1].slots,
+    Ov002_CopyDuelBytes(gOv002_Duel.players[0].slots, backup, sizeof(MonsterRow));
+    Ov002_CopyDuelBytes(gOv002_Duel.players[1].slots,
                       (char *)backup + sizeof(MonsterRow), sizeof(MonsterRow));
 }

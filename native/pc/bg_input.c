@@ -3,23 +3,23 @@
 #include <stdlib.h>
 #include <string.h>
 extern unsigned char host_io[];
-extern unsigned func_0208cc08(void);
+extern unsigned Vram_GetBgExtPaletteBanks(void);
 
-int func_02027e44(PcScriptBg *o) {
+int Script_QueueBackgroundLoad(PcScriptBg *o) {
     if (!o->input.name)
         return 1;
     Request r = {.type = 1,
                  .a = o->target.a,
                  .b = o->target.b,
                  .sub = &o->target,
-                 .callback = func_02027ed4,
+                 .callback = Script_FinishBackgroundLoad,
                  .arg = o};
     size_t n = strlen(o->input.name);
     if (n >= sizeof r.name)
         abort();
     memcpy(r.name, o->input.name, n + 1);
     if (r.a >= 0 || r.b >= 0) {
-        func_02022b74(&r);
+        LoadQueue_AddOrReplace(&r);
         o->busy = 1;
     }
     return 1;
@@ -27,7 +27,7 @@ int func_02027e44(PcScriptBg *o) {
 
 /* 020278dc keeps the entire script cursor and the assigned BG number.
  * The graphics request refers to a live target until its callback. */
-int func_020278dc(PcScriptBg *o, const PcBgInput *r) {
+int Script_ResetBackground(PcScriptBg *o, const PcBgInput *r) {
     int layer = o->layer;
     *o = (PcScriptBg){.state = o->state,
                       .input = *r,
@@ -40,7 +40,7 @@ int func_020278dc(PcScriptBg *o, const PcBgInput *r) {
     unsigned bank = (r->flags & 2) ? r->offset >> 14 : 0;
     if ((unsigned)layer < 8) {
         unsigned local = layer % 4;
-        unsigned upper = layer >= 4 || func_0208cc08() != 32;
+        unsigned upper = layer >= 4 || Vram_GetBgExtPaletteBanks() != 32;
         unsigned char *reg = host_io + 8 + 4096 * (layer / 4) + 2 * local;
         unsigned short ctrl;
         memcpy(&ctrl, reg, 2);
@@ -51,29 +51,29 @@ int func_020278dc(PcScriptBg *o, const PcBgInput *r) {
         o->target.mode = layer + (layer >= 4);
         o->target.palette_slot = local < 2 && upper ? local + 2 : local;
     }
-    func_02028024(o);
-    func_02027ee4(o);
+    Script_SetBackgroundPriority(o);
+    Script_UpdateBackgroundPlanes(o);
     o->target.x = (o->position.x >> 4) & 127;
     o->target.y = (o->position.y >> 4) & 127;
     o->target.a = (r->flags & 4) ? -1 : (int)(r->offset - (bank << 14));
     o->target.b = (r->flags & 8) ? -1 : (short)r->palette;
     o->target.flag = r->flags & 1;
-    return func_02027e44(o);
+    return Script_QueueBackgroundLoad(o);
 }
-int func_02028238(PcScriptBg *o, int value, int duration) {
+int Script_SetBackgroundPaletteTransition(PcScriptBg *o, int value, int duration) {
     o->animate = 0;
     if (duration < 0) {
         if (o->palette)
-            Task_InvokeLocked(o->palette);
+            Memory_FreeBlock(o->palette);
         o->palette = NULL;
         return 1;
     }
     if (!o->palette && o->loaded) {
         unsigned size = o->input.colors == 1 ? 512 : 32;
-        o->palette = Task_PostLocked(size, 4, 0);
+        o->palette = Memory_AllocForGroup(size, 4, 0);
         unsigned char *data = duel_file_load(o->input.name, 4, 0);
         pc_read_palette(o->palette, size, data);
-        Task_InvokeLocked(data);
+        Memory_FreeBlock(data);
     }
     o->value = value;
     o->duration = duration;
@@ -81,10 +81,10 @@ int func_02028238(PcScriptBg *o, int value, int duration) {
     o->animate = duration != 0;
     if (!duration && o->palette) {
         Query q = {0, o, 2};
-        func_02022d54(&q);
+        LoadQueue_CancelParts(&q);
         o->duration = 2;
         o->counter = 1;
-        func_0202838c(o);
+        Script_StepBackgroundPalette(o);
         o->duration = o->counter = 0;
     }
     return 1;

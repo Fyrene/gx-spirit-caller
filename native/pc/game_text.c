@@ -11,10 +11,10 @@ static const char index_path[] = "bin/GAME_Indx_#.bin", text_path[] = "bin/GAME_
 
 void GameText_Free(void) {
     if (gCardData->offsets)
-        Task_InvokeLocked(gCardData->offsets);
+        Memory_FreeBlock(gCardData->offsets);
     gCardData->offsets = NULL;
     if (gCardData->text)
-        Task_InvokeLocked(gCardData->text);
+        Memory_FreeBlock(gCardData->text);
     gCardData->text = NULL;
 }
 void GameText_Load(int language) {
@@ -27,7 +27,7 @@ static void read_part(const char *name, int offset, int length) {
     _Alignas(void *) unsigned char file[0x48];
     FS_InitFile(file);
     if (!card_open_localized(file, name) || !FS_SeekFile(file, offset, 0) ||
-        File_Read(file, data_0219a948, length) != length || !FS_CloseFile(file))
+        File_Read(file, gTextReadBuffer, length) != length || !FS_CloseFile(file))
         abort();
 }
 char *GameText_Get(int id) {
@@ -42,11 +42,11 @@ char *GameText_Get(int id) {
         return gCardData->text + offset;
     }
     read_part(index_path, 4 * id, 8);
-    int start = data_0219a948[0], end = data_0219a948[1];
-    if (start < 0 || end <= start || (unsigned)(end - start) > sizeof data_0219a948)
+    int start = gTextReadBuffer[0], end = gTextReadBuffer[1];
+    if (start < 0 || end <= start || (unsigned)(end - start) > sizeof gTextReadBuffer)
         abort();
     read_part(text_path, start, end - start);
-    if (!memchr(data_0219a948, 0, end - start))
+    if (!memchr(gTextReadBuffer, 0, end - start))
         abort();
-    return (char *)data_0219a948;
+    return (char *)gTextReadBuffer;
 }

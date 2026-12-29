@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_0222b8b8.c"
+#include "../../../src/overlay002/Ov002_ResolveAddUncappedSelfCounter.c"
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222b8b8)
+GX_TRIGGER(Ov002_ResolveAddUncappedSelfCounter)

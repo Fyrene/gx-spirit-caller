@@ -2,10 +2,10 @@
 
 typedef struct { unsigned short id; unsigned short side:1; unsigned short rest:15; } Self;
 typedef struct { char pad[0x5a8]; int state; } State;
-extern State data_ov002_022ce288;
+extern State gOv002_Chain;
 
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_GetFittingSlots(void *self);
 extern int Ov002_RemoveSlotsFromPlay(void *a, int b, int c);
 extern int Ov002_CanRemoveFromGrave(int arg0, int arg1);
@@ -14,25 +14,25 @@ extern unsigned int Card_GetType(int id);
 extern void Ov002_QueueRemoveFromPlayByGraveCopy(int arg0, void *arg1, int arg2);
 int Ov002_ResolveSystemDown(Self *self) {
     int i, id;
-    int state = data_ov002_022ce288.state;
+    int state = gOv002_Chain.state;
     switch (state) {
     case 0x80:
-        func_ov002_021e2b3c();
+        Ov002_BeginEventGroup();
         Ov002_RemoveSlotsFromPlay(self, Ov002_GetFittingSlots(self), 0);
         return 0x7f;
     case 0x7f:
         if (Ov002_CanRemoveFromGrave(self->side, 1 - self->side)) {
-            for (i = data_ov002_022cf16c.players[(1 - self->side) & 1].graveCount - 1; i >= 0; i--) {
-                id = data_ov002_022cf16c.players[(1 - self->side) & 1].grave[i].id;
+            for (i = gOv002_Duel.players[(1 - self->side) & 1].graveCount - 1; i >= 0; i--) {
+                id = gOv002_Duel.players[(1 - self->side) & 1].grave[i].id;
                 if (Card_IsMonster(id) && Card_GetType(id) == 7) {
-                    Ov002_QueueRemoveFromPlayByGraveCopy(1 - self->side, &data_ov002_022cf16c.players[(1 - self->side) & 1].grave[i], 1);
+                    Ov002_QueueRemoveFromPlayByGraveCopy(1 - self->side, &gOv002_Duel.players[(1 - self->side) & 1].grave[i], 1);
                     return 0x7f;
                 }
             }
         }
         return 0x7e;
     case 0x7e:
-        func_ov002_021e2c5c();
+        Ov002_EndEventGroup();
         break;
     }
     return 0;

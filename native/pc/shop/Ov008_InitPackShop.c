@@ -27,7 +27,7 @@ int Ov008_InitPackShop(void) {
         if (Store_GetClerk() == 1) {
             gOv008_Shop.fromTome = 1;
         }
-        if (gSave.unk90c != 0) {
+        if (gSave.system.staysUp != 0) {
             for (i = 0; i < PACKS; i++) {
                 if (gSave.packs[i].state != PACK_NOT_ON_SALE
                         && gSave.packs[i].stock != 0) {

@@ -1,5 +1,5 @@
-#include "../../../src/overlay002/func_ov002_022158c0.c"
+#include "../../../src/overlay002/Ov002_ResolveSummonSheepOrLambTokens.c"
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022158c0)
+GX_TRIGGER(Ov002_ResolveSummonSheepOrLambTokens)

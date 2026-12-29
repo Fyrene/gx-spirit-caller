@@ -18,12 +18,12 @@ typedef struct {
 #include "rotation.h"
 #include <nitro/fx_mtx.h>
 extern unsigned char host_io[8192];
-extern int data_ov002_022d100c[];
-extern char data_ov002_022d0f98[];
-extern Tbl data_ov002_022d1014;
+extern int gOv002_CardRotationAffines[];
+extern char gOv002_BoardOamManager[];
+extern Tbl gOv002_SmallCardCache;
 extern void MTX_ScaleApply22(int *in, int *out, int m01, int m23);
-extern int func_ov002_0229d0b0(Tbl *tbl, int key);
-extern int func_ov002_0229d2c8(void *arg0);
+extern int Ov002_AcquireSmallCardTiles(Tbl *tbl, int key);
+extern int Ov002_GetCardAnimationDelay(void *arg0);
 
 static inline void set_sprite(Sprite *sprite, int x, int y, unsigned flags, int affine, int tile,
                               int priority) {
@@ -40,7 +40,7 @@ static inline void set_sprite(Sprite *sprite, int x, int y, unsigned flags, int 
     sprite->tile = ((unsigned)tile >> 7) | priority;
 }
 
-void func_ov002_0229d5c0(void *ptr) {
+void Ov002_DrawBoardCard(void *ptr) {
     Node *p = ptr;
     unsigned long flags;
     int tile, affine, x, y, priority;
@@ -63,12 +63,12 @@ void func_ov002_0229d5c0(void *ptr) {
         case 8:
             flags |= 0x100;
             x--;
-            affine = data_ov002_022d100c[0];
+            affine = gOv002_CardRotationAffines[0];
             break;
         case 24:
             flags |= 0x100;
             y--;
-            affine = data_ov002_022d100c[1];
+            affine = gOv002_CardRotationAffines[1];
             break;
         }
     } else {
@@ -80,10 +80,10 @@ void func_ov002_0229d5c0(void *ptr) {
             c = -c;
         MTX_ScaleApply22(matrix.m, scaled, 0x1000000 / c, 0x1000);
         flags |= 0x100;
-        affine = NNS_G2dEntryOamManagerAffine(data_ov002_022d0f98, scaled);
+        affine = NNS_G2dEntryOamManagerAffine(gOv002_BoardOamManager, scaled);
     }
-    tile = func_ov002_0229d0b0(&data_ov002_022d1014, (p->view + 4) % 16 < 8 ? 0 : p->key);
-    priority = 2 - (func_ov002_0229d2c8(p) > 0);
+    tile = Ov002_AcquireSmallCardTiles(&gOv002_SmallCardCache, (p->view + 4) % 16 < 8 ? 0 : p->key);
+    priority = 2 - (Ov002_GetCardAnimationDelay(p) > 0);
     set_sprite(&sprite, x, y, flags, affine, tile, priority);
     if (p->fade != 0) {
         int a = p->fade - 16;
@@ -93,5 +93,5 @@ void func_ov002_0229d5c0(void *ptr) {
         sprite.tile &= ~0xf000;
         G2x_SetBlendAlpha_(host_io + 0x1050, 0, 0x3f, a, 16 - a);
     }
-    NNS_G2dEntryOamManagerOam(data_ov002_022d0f98, &sprite, 1);
+    NNS_G2dEntryOamManagerOam(gOv002_BoardOamManager, &sprite, 1);
 }

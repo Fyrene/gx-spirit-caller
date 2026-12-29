@@ -1,8 +1,8 @@
 #include "stats.h"
-extern unsigned func_ov002_0227d5f8(int player, int arg);
-extern int func_ov002_0227d684(int player, int arg, int n);
+extern unsigned Ov002_AiGetTributeMask(int player, int arg);
+extern int Ov002_AiPickPreferredTributeFromMask(int player, int arg, int n);
 
-int func_ov002_0227d660(int player, int arg) {
-    unsigned n = func_ov002_0227d5f8(player, arg);
-    return func_ov002_0227d684(player, arg, n);
+int Ov002_AiFindPreferredTribute(int player, int arg) {
+    unsigned n = Ov002_AiGetTributeMask(player, arg);
+    return Ov002_AiPickPreferredTributeFromMask(player, arg, n);
 }

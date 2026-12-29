@@ -24,10 +24,10 @@ void *duel_model_open(const void *data,size_t bytes) {
         const int *entry=(const int *)(p+s->f54)+2*i;
         if((unsigned)entry[0]>=bytes || (unsigned)entry[1]>bytes-entry[0]) return NULL;
     }
-    return func_0200b384((Source *)data);
+    return Object3d_CreateModel((Source *)data);
 }
 void duel_model_close(void *model) {
-    if(model) { func_0200ae70(model); Task_InvokeLocked(model); }
+    if(model) { Object3d_FreeModelArrays(model); Memory_FreeBlock(model); }
 }
 int duel_model_check(const void *data,size_t bytes) {
     const Source *s=data;

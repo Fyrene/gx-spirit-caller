@@ -9,7 +9,7 @@ extern int Ov002_CountFreeMonsterZones(int arg0);
 extern int Ov002_CanStillEnterBattlePhase(int x);
 extern int Ov002_CountActiveCardsOf(int player, int id, int except);
 
-int func_ov002_02294938(Self_t *self, int unused1) {
+int Ov002_AiUsesMassSummonFromRemoved(Self_t *self, int unused1) {
     (void)unused1;
     int capacity;
     int count;
@@ -31,8 +31,8 @@ int func_ov002_02294938(Self_t *self, int unused1) {
 
 #include "tests.h"
 
-int test_func_ov002_02294938(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiUsesMassSummonFromRemoved(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02294938((void *)card, 0);
+    return Ov002_AiUsesMassSummonFromRemoved((void *)card, 0);
 }

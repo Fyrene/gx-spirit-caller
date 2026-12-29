@@ -7,14 +7,14 @@ struct SystemWork {
     struct Flags b;
     struct LowWord c;
 };
-extern char *GetSystemWork(void);
+#include "game/system_work.h"
 extern int Spirit_GetEffect(int id);
 #include "game/scene2d.h"
 static inline unsigned int getBase(void) {
     return gSave.level >> 1;
 }
 
-unsigned int func_0201a044(void) {
+unsigned int Area_GetSpecialDuelistChance(void) {
     struct SystemWork *sw = (struct SystemWork *)GetSystemWork();
     int x = Spirit_GetEffect(5);
     return ((getBase() + (sw->b.value << 1) +

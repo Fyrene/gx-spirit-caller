@@ -8,29 +8,29 @@ typedef struct {
     u32 high : 2;
 } Entry;
 
-extern void func_ov002_021ae400(int a, int b);
+extern void Ov002_ShowPrompt(int a, int b);
 extern void Ov002_OpenCardList(int player, int phase, int card, int arg);
 extern int *Ov002_GetChosenListCard(void);
-extern void func_ov002_02259ee8(int arg0, int arg1, int arg2, int arg3);
+extern void Ov002_RunAreaAction(int arg0, int arg1, int arg2, int arg3);
 
-void func_ov002_02258500(int unused, int player, int arg) {
+void Ov002_ChooseAreaAction(int unused, int player, int arg) {
     (void)unused;
     Entry *a, *b, *c;
-    switch (data_ov002_022cf16c.actionState) {
+    switch (gOv002_Duel.actionState) {
     case 0:
-        func_ov002_021ae400(player, 0x114);
-        data_ov002_022cf16c.actionState++;
+        Ov002_ShowPrompt(player, 0x114);
+        gOv002_Duel.actionState++;
         break;
     case 1:
         Ov002_OpenCardList(player, 6, 0xfffe, arg);
-        data_ov002_022cf16c.actionState++;
+        gOv002_Duel.actionState++;
         break;
     case 2:
         a = (Entry *)Ov002_GetChosenListCard();
         b = (Entry *)Ov002_GetChosenListCard();
         c = (Entry *)Ov002_GetChosenListCard();
-        func_ov002_02259ee8(player, arg, a->low, c->index * 2 + b->side);
-        data_ov002_022cf16c.selectionDone = 0;
+        Ov002_RunAreaAction(player, arg, a->low, c->index * 2 + b->side);
+        gOv002_Duel.selectionDone = 0;
         break;
     }
 }

@@ -1,9 +1,9 @@
 extern unsigned short Ov002_GetTargetSlot(void *self, int idx);
-extern int func_ov002_021b3618(int lo, int hi);
-extern int func_ov002_021c1ef0(void *self, int a1, int a2);
-extern int func_ov002_021b3ac0(int lo, int hi, int a1, int a2);
+extern int Ov002_GetEquippedSlot(int lo, int hi);
+extern int Ov002_CanTargetSlot(void *self, int a1, int a2);
+extern int Ov002_CanRetargetEquip(int lo, int hi, int a1, int a2);
 
-int func_ov002_022410f0(void *self, int a1, int a2) {
+int Ov002_FitsNewEquipTarget(void *self, int a1, int a2) {
     int lo, hi;
     int r;
     unsigned short v16;
@@ -14,9 +14,9 @@ int func_ov002_022410f0(void *self, int a1, int a2) {
     v16 = (unsigned short)Ov002_GetTargetSlot(self, 0);
     hi = (v16 >> 8) & 0xff;
 
-    r = func_ov002_021b3618(lo, hi);
+    r = Ov002_GetEquippedSlot(lo, hi);
 
-    if (!func_ov002_021c1ef0(self, a1, a2)) {
+    if (!Ov002_CanTargetSlot(self, a1, a2)) {
         return 0;
     }
 
@@ -31,7 +31,7 @@ int func_ov002_022410f0(void *self, int a1, int a2) {
         goto ret0;
     }
 
-    if (func_ov002_021b3ac0(lo, hi, a1, a2) != 0) {
+    if (Ov002_CanRetargetEquip(lo, hi, a1, a2) != 0) {
         return 1;
     }
 ret0:

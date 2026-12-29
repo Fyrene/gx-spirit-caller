@@ -7,7 +7,7 @@ _Static_assert(sizeof(BoardCard)==2 && offsetof(BoardMessage, mode)==0xc54+8 &&
                offsetof(BoardMessage, from)==0xc8c+8 && offsetof(BoardMessage, offsets)==0xd00+8 &&
                offsetof(BoardMessage, effects)==0xd50+8 && sizeof(BoardMessage)==0xd98,
                "board message layout");
-extern int func_ov002_022b867c(char *, int, int, int, void *);
+extern int Ov002_GetDuelEffectPosition(char *, int, int, int, void *);
 
 static int same_place(BoardCard a, BoardCard b)
 {
@@ -15,9 +15,9 @@ static int same_place(BoardCard a, BoardCard b)
 }
 static void locate(BoardMessage *msg, BoardCard card, int position[3])
 {
-    func_ov002_022b867c((char *)msg, card.side, card.slot, card.index, position);
+    Ov002_GetDuelEffectPosition((char *)msg, card.side, card.slot, card.index, position);
 }
-int func_ov002_022b8430(BoardMessage *msg, BoardCard first, BoardCard second)
+int Ov002_SetDuelEffectLocations(BoardMessage *msg, BoardCard first, BoardCard second)
 {
     msg->source = first;
     locate(msg, first, msg->from);
@@ -25,7 +25,7 @@ int func_ov002_022b8430(BoardMessage *msg, BoardCard first, BoardCard second)
     locate(msg, second, msg->to);
     return 1;
 }
-int func_ov002_022b8424(BoardMessage *owner, int id)
+int Ov002_SetDuelEffectCard(BoardMessage *owner, int id)
 {
     owner->card_id = id;
     return 1;

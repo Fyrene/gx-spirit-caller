@@ -1,3 +1,4 @@
+#include "game/ov002_duel_bytes.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 struct F2_518 {
@@ -28,7 +29,7 @@ struct Slot518 {
     unsigned int _pad2  : 2;   /* bits 30-31 */
 };
 
-extern unsigned short data_ov002_022cf1a2[];
+extern unsigned short gOv002_Duel_BattlePosition[];
 
 extern int Ov002_RemoveSlotFromPlay(void *a, int b, int c, int d);
 extern int Ov002_GetSlotController(int a, int b, int c);
@@ -46,18 +47,18 @@ int Ov002_ResolveStrikeNinja(struct Node518 *self) {
     idx = self->f2.idx;
     field9 = self->f4.field9;
 
-    slot = (struct Slot518 *)((char *)data_ov002_022cf16c + playerOff + 0x30 + idx * 20);
+    slot = (struct Slot518 *)((char *)gOv002_Duel + playerOff + 0x30 + idx * 20);
 
     if (field9 != slot->sub * 2 + slot->flag13)
         return 0;
 
-    if (*(u16 *)((char *)data_ov002_022cf1a4 + playerOff + idx * 20) == 0)
+    if (*(u16 *)((char *)gOv002_Duel_SlotActive + playerOff + idx * 20) == 0)
         return 0;
 
     if (Ov002_RemoveSlotFromPlay(self, self->f2.bit0, self->f2.idx, 0) == 0)
         goto end;
 
-    v = *(u16 *)((char *)data_ov002_022cf1a2 + (self->f2.bit0 & 1) * 0x868 + self->f2.idx * 20);
+    v = *(u16 *)((char *)gOv002_Duel_BattlePosition + (self->f2.bit0 & 1) * 0x868 + self->f2.idx * 20);
     r = Ov002_GetSlotController(self->f2.bit0, self->f2.idx, 1);
 
     Ov002_AddPlayerEffect(self->f2.bit0, self->f0, 1,

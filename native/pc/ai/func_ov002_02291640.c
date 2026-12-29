@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/func_ov002_02291640.c"
+#include "../../../src/overlay002/Ov002_AiShouldClearBackRows.c"
 
 #include "tests.h"
 
-int test_func_ov002_02291640(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiShouldClearBackRows(PcAiCard *card, PcAiCard *other)
 {
     (void)other;
-    return func_ov002_02291640((void *)card);
+    return Ov002_AiShouldClearBackRows((void *)card);
 }

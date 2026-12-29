@@ -1,12 +1,12 @@
 #include "game/ov009_core.h"
 
 extern void Card_Give(int card, int count);     /* adds cards to those of the player */
-extern void func_0202bc10(int card, int on);        /* sets bit 6 of the card in the saved game */
+extern void Card_SetPasswordMark(int card, int on);        /* sets bit 6 of the card in the saved game */
 #include <stddef.h>
 #include <string.h>
 
 Dialog gOv009_Dialog;
-_Static_assert(offsetof(Save, pad185e) == 0x185e && offsetof(Save, unk1860) == 0x1860,
+_Static_assert(offsetof(Save, passwordPointsSpent) == 0x185e && offsetof(Save, passwordCardsBought) == 0x1860,
                "EUR password spending and number of purchases");
 
 enum { TITLE_CARDS_BOUGHT = 2, TITLE_MONEY_SPENT };
@@ -18,9 +18,9 @@ enum { TITLE_CARDS_BOUGHT = 2, TITLE_MONEY_SPENT };
  * adjacent two bytes even when the count wraps. */
 static u16 add_purchase(void) {
     u16 count;
-    memcpy(&count, &gSave.unk1860, sizeof count);
+    memcpy(&count, &gSave.passwordCardsBought, sizeof count);
     ++count;
-    memcpy(&gSave.unk1860, &count, sizeof count);
+    memcpy(&gSave.passwordCardsBought, &count, sizeof count);
     return count;
 }
 
@@ -28,12 +28,12 @@ static u16 add_purchase(void) {
 static inline void buyCard(void) {
     gSave.points -= gOv009_Keypad.price;
     Card_Give(Ov009_GetDisplayCard(&gOv009_Display), 1);
-    func_0202bc10(Ov009_GetDisplayCard(&gOv009_Display), 1);
+    Card_SetPasswordMark(Ov009_GetDisplayCard(&gOv009_Display), 1);
     if (add_purchase() >= 10) {
         PlayerTitle_Unlock(TITLE_CARDS_BOUGHT);
     }
-    gSave.pad185e += gOv009_Keypad.price;
-    if (gSave.pad185e >= 10000) {
+    gSave.passwordPointsSpent += gOv009_Keypad.price;
+    if (gSave.passwordPointsSpent >= 10000) {
         PlayerTitle_Unlock(TITLE_MONEY_SPENT);
     }
 }

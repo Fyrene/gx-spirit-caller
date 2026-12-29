@@ -1,3 +1,4 @@
+#include "game/ov002_chain_state.h"
 #include "../../../src/overlay002/ov002_core.h"
 
 struct Self0221454c {
@@ -10,23 +11,22 @@ struct Self0221454c {
     u16 _frest : 13;
 };
 
-extern char data_ov002_022d0e6c[];
+extern char gOv002_DuelRequestAndReply[];
 
-extern int Ov002_IsTargetStillThere(void *self, int a, int *b);
-extern void func_ov002_0226b22c(int a, int b, int c, int d);
-extern int func_ov002_0220e518(void *self);
+extern void Ov002_RequestCoinToss(int a, int b, int c, int d);
+extern int Ov002_TryDestroyFirstTarget(void *self);
 
-int func_ov002_0221454c(struct Self0221454c *self) {
+int Ov002_ResolveDestroyOnTwoOfThreeHeads(struct Self0221454c *self) {
     int f5a8;
 
     if (self->fbit2 != 0) {
         return 0;
     }
-    if (Ov002_IsTargetStillThere(self, 0, 0) == 0) {
+    if (Ov002_IsTargetStillThere((void *)self, 0, 0) == 0) {
         goto retzero;
     }
 
-    f5a8 = CE288->f_5a8;
+    f5a8 = gOv002_Chain.resolveResult;
     if (f5a8 == 0x7f) {
         goto case7f;
     }
@@ -34,12 +34,12 @@ int func_ov002_0221454c(struct Self0221454c *self) {
         goto retzero;
     }
 
-    func_ov002_0226b22c(self->b0, self->idx5, 3, 1);
+    Ov002_RequestCoinToss(self->b0, self->idx5, 3, 1);
     return 0x7f;
 
 case7f:
-    if (*(u16 *)(data_ov002_022d0e6c + 0xb2) >= 2) {
-        func_ov002_0220e518(self);
+    if (*(u16 *)(gOv002_DuelRequestAndReply + 0xb2) >= 2) {
+        Ov002_TryDestroyFirstTarget(self);
     }
     return 0;
 
@@ -49,4 +49,4 @@ retzero:
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0221454c)
+GX_TRIGGER(Ov002_ResolveDestroyOnTwoOfThreeHeads)

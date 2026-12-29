@@ -27,11 +27,11 @@ extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, in
 extern void Ov002_QueueRemoveSlotEffect(int a, int b, int c, int d);
 extern int Ov002_SendSlotToGraveByCardId(int p, int slot, int q, u16 v);
 extern void Ov002_QueueSetSlotFlag(int a, int b, int c, int d);
-int func_ov002_022555a4(void) {
+int Ov002_RecheckTrapMonsterZones(void) {
     int i, player, j, id, pair, dest;
     for (i = 0; i < 2; i++) {
-        player = data_ov002_022cf16c.turnPlayer ^ i;
-        Ov002Player *row = &data_ov002_022cf16c.players[player & 1];
+        player = gOv002_Duel.turnPlayer ^ i;
+        Ov002Player *row = &gOv002_Duel.players[player & 1];
         for (j = 0; j < 5; j++) {
             Ov002Slot *p = &row->slots[j];
             id = p->card.id;

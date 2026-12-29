@@ -1,4 +1,4 @@
-/* func_ov002_021f4a4c: helper(bit0, fld5, 0xfb6, 2, 0); return 1.
+/* Ov002_StartMarkOncePerTurn: helper(bit0, fld5, 0xfb6, 2, 0); return 1.
  * 5-arg helper with stack-spilled 5th arg = 0.
  */
 
@@ -14,11 +14,11 @@ struct F021f4a4c_Self {
 
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
 
-int func_ov002_021f4a4c(struct F021f4a4c_Self *self, int unused1) {
+int Ov002_StartMarkOncePerTurn(struct F021f4a4c_Self *self, int unused1) {
     (void)unused1;
     Ov002_QueueAddSlotEffect(self->f2.bit0, self->f2.fld5, 0xfb6, 2, 0);
     return 1;
 }
 
 #include "adapter.h"
-GX_CONTEXT_FLAG(func_ov002_021f4a4c)
+GX_CONTEXT_FLAG(Ov002_StartMarkOncePerTurn)

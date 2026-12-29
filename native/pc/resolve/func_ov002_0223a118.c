@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0223a118.c"
+#include "../../../src/overlay002/Ov002_ResolveSetOrCopyAttackerStats.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0223a118)
+GX_TRIGGER(Ov002_ResolveSetOrCopyAttackerStats)

@@ -1,9 +1,9 @@
-#include "../../../src/overlay002/ov002_02288704.c"
+#include "../../../src/overlay002/Ov002_AiHasLinkToReplyTo.c"
 
 #include "tests.h"
 
-int test_func_ov002_02288704(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiHasLinkToReplyTo(PcAiCard *card, PcAiCard *other)
 {
     (void)card;
-    return func_ov002_02288704(0, other != 0);
+    return Ov002_AiHasLinkToReplyTo(0, (void *)other);
 }

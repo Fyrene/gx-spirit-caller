@@ -1,8 +1,8 @@
-#include "../../../src/overlay002/func_ov002_0220a744.c"
+#include "../../../src/overlay002/Ov002_CanActivateRemoveFromOwnGrave.c"
 
 #include "checks.h"
 
-int check_func_ov002_0220a744(void *card, void *context)
+int check_Ov002_CanActivateRemoveFromOwnGrave(void *card, void *context)
 {
-    return func_ov002_0220a744(card, context != 0);
+    return Ov002_CanActivateRemoveFromOwnGrave(card, context);
 }

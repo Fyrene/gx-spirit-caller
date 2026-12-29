@@ -16,14 +16,14 @@ typedef struct Card {
 extern int Ov002_GetSlotBaseAttack(int a, int b);
 extern unsigned int Ov002_DestroySlots(void *a, unsigned int b);
 extern int Ov002_DealEffectDamage(Card *card, int side, int amount);
-extern void func_ov002_021e2b3c(void);
-extern void func_ov002_021e2c5c(void);
+extern void Ov002_BeginEventGroup(void);
+extern void Ov002_EndEventGroup(void);
 extern int Ov002_GetFittingSlots(void *self);
 int Ov002_ResolveWingedKuribohLV10(Card *self) {
     int i, j;
     int total = 0;
     int mask;
-    func_ov002_021e2b3c();
+    Ov002_BeginEventGroup();
     mask = Ov002_DestroySlots(self, Ov002_GetFittingSlots(self));
     for (i = 0; i < 2; i++) {
         for (j = 0; j <= 4; j++) {
@@ -32,7 +32,7 @@ int Ov002_ResolveWingedKuribohLV10(Card *self) {
         }
     }
     Ov002_DealEffectDamage(self, 1 - self->side, total);
-    func_ov002_021e2c5c();
+    Ov002_EndEventGroup();
     return 0;
 }
 

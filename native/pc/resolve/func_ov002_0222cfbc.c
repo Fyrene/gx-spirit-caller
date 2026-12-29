@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_0222cfbc.c"
+#include "../../../src/overlay002/Ov002_ResolveReviveEligibleGroupMembers.c"
 #include "adapter.h"
 
-GX_CONTEXT_FLAG(func_ov002_0222cfbc)
+GX_RECORDS(Ov002_ResolveReviveEligibleGroupMembers, 0)

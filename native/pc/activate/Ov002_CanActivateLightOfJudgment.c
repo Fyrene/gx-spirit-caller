@@ -4,5 +4,5 @@
 
 int check_Ov002_CanActivateLightOfJudgment(void *card, void *context)
 {
-    return Ov002_CanActivateLightOfJudgment(card, context != 0);
+    return Ov002_CanActivateLightOfJudgment(card, context);
 }

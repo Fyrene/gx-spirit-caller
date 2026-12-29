@@ -19,23 +19,23 @@ _Static_assert(offsetof(Ov002Duel,idle)==0x1d14 &&
                offsetof(Ov002Duel,selectedAction)==0x1d64, "EUR turn and selection");
 _Static_assert(sizeof(PcKeys)==16 && offsetof(PcKeys,pressed)==4, "key state");
 
-extern int data_ov002_022cd73c[], data_ov002_022cd744[];
-extern unsigned char data_ov002_022cd968[];
-extern int func_ov002_021b08a8(void);
-void func_ov002_02259774(int player, int area, int index, int action)
+extern int gOv002_DuelInfo[], gOv002_PlayerTypes[];
+extern unsigned char gOv002_LinkBuffer[];
+extern int Ov002_RunTurnStep(void);
+void Ov002_RecordSelectedAction(int player, int area, int index, int action)
 {
     Ov002CardWord card;
     memcpy(&card,Ov002_GetCardWord(player,area,index),sizeof card);
     int id = area <= 4 ? Ov002_GetSlotCardId(player,area+index) : (int)card.id;
-    pc_select_card(&data_ov002_022cf16c,player,area,index,action,card,id);
+    pc_select_card(&gOv002_Duel,player,area,index,action,card,id);
 }
 
-int func_ov002_021b0930(void)
+int Ov002_RunDuelPlayStep(void)
 {
-    Ov002Duel *duel = &data_ov002_022cf16c;
-    switch (pc_turn_gate(duel,data_ov002_022cd73c[2],data_ov002_022cd968[0x300]&1,
-                         data_ov002_022cd744)) {
-    case TURN_LOCAL: func_ov002_021b08a8(); return 0;
+    Ov002Duel *duel = &gOv002_Duel;
+    switch (pc_turn_gate(duel,gOv002_DuelInfo[2],gOv002_LinkBuffer[0x300]&1,
+                         gOv002_PlayerTypes)) {
+    case TURN_LOCAL: Ov002_RunTurnStep(); return 0;
     case TURN_WAITING: return 0;
     case TURN_COMPLETE: return 1;
     case TURN_REMOTE: fputs("Unbound remote turn\n",stderr); abort();
@@ -43,11 +43,11 @@ int func_ov002_021b0930(void)
     abort();
 }
 
-extern LegacyEvents data_ov002_022ce288;
-int func_ov002_02262994(void)
+extern LegacyEvents gOv002_Chain;
+int Ov002_RunDrawPhase(void)
 {
-    return pc_draw_phase(&data_ov002_022cf16c,data_ov002_022cd744,
-                         &data_ov002_022ce288.pending);
+    return pc_draw_phase(&gOv002_Duel,gOv002_PlayerTypes,
+                         &gOv002_Chain.pending);
 }
 
 _Static_assert(offsetof(LegacyEvents, reactions.kind) == 0x5dc &&
@@ -56,62 +56,62 @@ _Static_assert(offsetof(LegacyEvents, reactions.kind) == 0x5dc &&
                offsetof(LegacyEvents, reactions.player) == 0x684 &&
                offsetof(LegacyEvents, reactions.running) == 0x688 &&
                offsetof(LegacyEvents, reactions.result) == 0x68c, "EUR reaction tables");
-extern void func_ov002_021b1570(int code, int index, void *data, int size);
+extern void Ov002_SendLinkMessage(int code, int index, void *data, int size);
 
-void func_ov002_02244fe4(int kind, u32 value)
+void Ov002_RecordEvent(int kind, u32 value)
 {
-    int side = data_ov002_022cf16c.turnPlayer;
-    if (data_ov002_022cf16c.linked && data_ov002_022cd744[side] == 2) {
+    int side = gOv002_Duel.turnPlayer;
+    if (gOv002_Duel.linked && gOv002_PlayerTypes[side] == 2) {
         u16 words[3] = {(u16)kind, (u16)value, (u16)(value >> 16)};
-        func_ov002_021b1570(9, -1, words, sizeof words);
+        Ov002_SendLinkMessage(9, -1, words, sizeof words);
         return;
     }
-    pc_queue_reaction(&data_ov002_022ce288.reactions, side, kind, value);
+    pc_queue_reaction(&gOv002_Chain.reactions, side, kind, value);
 }
 
 extern int gOv002_Battle;
-extern unsigned char data_ov002_022d1a9c[];
-int func_ov002_022465d4(void)
+extern unsigned char gOv002_ActionMenu[];
+int Ov002_RunEventReplies(void)
 {
     static const PcReactionActions actions = {0};
     int preference;
-    memcpy(&preference, data_ov002_022d1a9c + 0x38, sizeof preference);
-    return pc_reaction_step(&data_ov002_022ce288.reactions, data_ov002_022cd73c[1],
-                            gOv002_Battle, preference, data_ov002_022cd744,
-                            data_ov002_022cd968 + 0x300, &actions);
+    memcpy(&preference, gOv002_ActionMenu + 0x38, sizeof preference);
+    return pc_reaction_step(&gOv002_Chain.reactions, gOv002_DuelInfo[1],
+                            gOv002_Battle, preference, gOv002_PlayerTypes,
+                            gOv002_LinkBuffer + 0x300, &actions);
 }
 
-int func_ov002_02267fd4(void)
+int Ov002_RunStandbyPhase(void)
 {
     static const StandbyActions actions = {0};
-    return pc_standby_phase(data_ov002_022cd744, &data_ov002_022ce288.pending, &actions);
+    return pc_standby_phase(gOv002_PlayerTypes, &gOv002_Chain.pending, &actions);
 }
 
-int func_ov002_02265d24(void)
+int Ov002_RunMainAndBattlePhases(void)
 {
     static const MainPhaseActions actions = {0};
-    return pc_main_phase(data_ov002_022cd744, &actions);
+    return pc_main_phase(gOv002_PlayerTypes, &actions);
 }
 
-extern int func_ov002_02265bd8(void);
-int func_ov002_021b08a8(void)
+extern int Ov002_StartTurn(void);
+int Ov002_RunTurnStep(void)
 {
     static const TurnAction phases[6] = {
-        func_ov002_02265bd8, func_ov002_02262994, func_ov002_02267fd4,
-        func_ov002_02265d24, NULL, NULL
+        Ov002_StartTurn, Ov002_RunDrawPhase, Ov002_RunStandbyPhase,
+        Ov002_RunMainAndBattlePhases, NULL, NULL
     };
-    return pc_run_phase(&data_ov002_022cf16c, phases, NULL);
+    return pc_run_phase(&gOv002_Duel, phases, NULL);
 }
 
 _Static_assert(offsetof(LegacyEvents, owner_handle) == 0x48c &&
                offsetof(LegacyEvents, fit_flag) == 0x5c0, "EUR activation state");
 typedef struct { unsigned id, fields[5]; } Record;
-extern const Record *func_ov002_02257464(void *);
+extern const Record *Ov002_FindEffectRecord(void *);
 struct Self;
 struct Self02203580;
 extern int Ov002_CanActivateLastWill(struct Self *, int);
-extern int func_ov002_02203580(struct Self02203580 *, int);
-extern int func_ov002_021e8a18(void *, int, int);
+extern int Ov002_CanActivateSelfTributeOrMarkedRecovery(struct Self02203580 *, int);
+extern int fit_Ov002_FitsSlotEquipTarget(void *, int, int);
 
 /* Both original handlers test presence only. Never truncate a host pointer. */
 static int last_will(void *card, void *context)
@@ -120,22 +120,22 @@ static int last_will(void *card, void *context)
 }
 static int tribute_check(void *card, void *context)
 {
-    return func_ov002_02203580(card, context != NULL);
+    return Ov002_CanActivateSelfTributeOrMarkedRecovery(card, context != NULL);
 }
 static int missing_fit(void *card, int side, int slot)
 {
     fprintf(stderr, "Unbound fit %08x side %d slot %d\n",
-            func_ov002_02257464(card)->fields[1], side, slot);
+            Ov002_FindEffectRecord(card)->fields[1], side, slot);
     abort();
 }
 static PcChain chain;
 int Ov002_CanActivateEffect(void *card, void *context)
 {
-    PcActivation event = { chain.owner, &data_ov002_022ce288.fit_flag };
-    const Record *entry = func_ov002_02257464(card);
+    PcActivation event = { chain.owner, &gOv002_Chain.fit_flag };
+    const Record *entry = Ov002_FindEffectRecord(card);
     if (!entry)
         return 1;
-    if (data_ov002_022ce288.owner_handle) {
+    if (gOv002_Chain.owner_handle) {
         fprintf(stderr, "Unbound packed activation owner\n");
         abort();
     }
@@ -151,17 +151,17 @@ int Ov002_CanActivateEffect(void *card, void *context)
     }
     switch (entry->fields[1]) {
     case 0: break;
-    case 0x021e8a18: fits = func_ov002_021e8a18; break;
+    case 0x021e8a18: fits = fit_Ov002_FitsSlotEquipTarget; break;
     default: fits = missing_fit; break;
     }
-    return pc_can_activate(&data_ov002_022cf16c, &event, card, context, check, fits);
+    return pc_can_activate(&gOv002_Duel, &event, card, context, check, fits);
 }
 
 _Static_assert(offsetof(LegacyEvents, reactions.blocked) == 0x5d8, "EUR reaction lock");
-void func_ov002_021b12bc(void)
+void Ov002_DispatchSelectedAction(void)
 {
     static const PcCardActions actions = {.field_effect=pc_field_effect};
-    pc_card_action(&data_ov002_022cf16c, &data_ov002_022ce288.reactions.blocked, &actions);
+    pc_card_action(&gOv002_Duel, &gOv002_Chain.reactions.blocked, &actions);
 }
 
 
@@ -169,7 +169,7 @@ void func_ov002_021b12bc(void)
 static int highlight_trigger(PcTrigger *self)
 {
  if (self->mode == 0 || self->mode == 3) return 0;
- const Record *record = func_ov002_02257464(self);
+ const Record *record = Ov002_FindEffectRecord(self);
  if (record) {
   switch (record->fields[3]) {
   case 0x021f4a84: case 0x021f4df4: case 0x021f634c: case 0x021f781c:
@@ -209,10 +209,10 @@ static int highlight_trigger(PcTrigger *self)
 }
 
 struct S0223fd2c;
-extern int func_ov002_0223fd2c(struct S0223fd2c *);
+extern int Ov002_ChooseOpponent(struct S0223fd2c *);
 static int dispatch_trigger(PcTrigger *card, PcTrigger *previous, int second)
 {
-    const Record *record = func_ov002_02257464(card);
+    const Record *record = Ov002_FindEffectRecord(card);
     unsigned handler = record ? record->fields[3 + second] : 0;
     switch (handler) {
     case 0: return 1;
@@ -221,7 +221,7 @@ static int dispatch_trigger(PcTrigger *card, PcTrigger *previous, int second)
             fputs("Invalid trigger result cursor\n",stderr);
             abort();
         }
-        return func_ov002_0223fd2c((struct S0223fd2c *)card);
+        return Ov002_ChooseOpponent((struct S0223fd2c *)card);
     default:
         fprintf(stderr,"Unbound chain callback %08x for %u, previous %u\n",
                 handler,card->id,previous ? previous->id : 0);
@@ -235,52 +235,52 @@ _Static_assert(offsetof(LegacyEvents,resolving)==0x5a0 &&
 static int offer_response(PcTrigger *card, int side)
 {
     int preference;
-    memcpy(&preference,data_ov002_022d1a9c+0x38,sizeof preference);
-    return pc_chain_response(card,side,&data_ov002_022ce288,data_ov002_022cd744,
+    memcpy(&preference,gOv002_ActionMenu+0x38,sizeof preference);
+    return pc_chain_response(card,side,&gOv002_Chain,gOv002_PlayerTypes,
                              preference,chain.flags,NULL,NULL);
 }
 
-int func_ov002_021e3dac(void)
+int Ov002_BuildChain(void)
 {
-    chain.flags = (u32 *)(data_ov002_022cd968 + 0x300);
-    chain.local_player = data_ov002_022cd73c[1];
+    chain.flags = (u32 *)(gOv002_LinkBuffer + 0x300);
+    chain.local_player = gOv002_DuelInfo[1];
     chain.highlight = highlight_trigger;
     chain.dispatch = dispatch_trigger;
     chain.offer = offer_response;
-    return pc_build_chain(&data_ov002_022ce288,&chain);
+    return pc_build_chain(&gOv002_Chain,&chain);
 }
 
-int func_ov002_02257d94(void *card)
+int Ov002_HasResolveEffectHandler(void *card)
 {
-    const Record *record = func_ov002_02257464(card);
+    const Record *record = Ov002_FindEffectRecord(card);
     return record && record->fields[0];
 }
 
 int pc_target_fits(PcTrigger *card, int side, int slot)
 {
-    const Record *record = func_ov002_02257464(card);
+    const Record *record = Ov002_FindEffectRecord(card);
     int result = 1;
     if (record && record->fields[1]) {
-        data_ov002_022ce288.fit_flag = 1;
-        if (data_ov002_022cf16c.players[side & 1].slots[slot].flags & 4)
+        gOv002_Chain.fit_flag = 1;
+        if (gOv002_Duel.players[side & 1].slots[slot].flags & 4)
             result = 0;
         else if (record->fields[1] == 0x021e8a18)
-            result = func_ov002_021e8a18(card,side,slot);
+            result = fit_Ov002_FitsSlotEquipTarget(card,side,slot);
         else result = missing_fit(card,side,slot);
     }
-    data_ov002_022ce288.fit_flag = 0;
+    gOv002_Chain.fit_flag = 0;
     return result;
 }
 
-extern void func_ov002_0226af38(int,int,int);
+extern void Ov002_RequestRandomDiscard(int,int,int);
 int pc_resolve_effect(PcTrigger *card, PcTrigger *previous)
 {
-    if (card->flag5 && card < &data_ov002_022ce288.entries[47] && card[1].id == 0x1975) {
-        if (!card->flag2) func_ov002_0226af38(1-card->side,1,1);
+    if (card->flag5 && card < &gOv002_Chain.entries[47] && card[1].id == 0x1975) {
+        if (!card->flag2) Ov002_RequestRandomDiscard(1-card->side,1,1);
         card->flag3 = 1;
         return 0;
     }
-    const Record *record = func_ov002_02257464(card);
+    const Record *record = Ov002_FindEffectRecord(card);
     if (!record || !record->fields[0]) return 0;
     if (record->fields[0] == 0x02210104) return pc_life_effect(card);
     fprintf(stderr,"Unbound effect %08x card %u previous %u\n",
@@ -288,7 +288,7 @@ int pc_resolve_effect(PcTrigger *card, PcTrigger *previous)
     abort();
 }
 
-int func_ov002_021e4ba8(void)
+int Ov002_ResolveChain(void)
 {
-    return pc_resolve_chain(&data_ov002_022ce288,&chain);
+    return pc_resolve_chain(&gOv002_Chain,&chain);
 }

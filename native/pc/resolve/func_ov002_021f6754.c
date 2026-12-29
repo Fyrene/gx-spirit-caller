@@ -1,4 +1,4 @@
-#include "../../../src/overlay002/func_ov002_021f6754.c"
+#include "../../../src/overlay002/Ov002_StartChooseTwoTributes.c"
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_021f6754)
+GX_TRIGGER(Ov002_StartChooseTwoTributes)

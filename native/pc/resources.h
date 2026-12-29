@@ -1,7 +1,7 @@
 #pragma once
 #include <stddef.h>
-void *Task_PostLocked(int size, int alignment, int group);
-void Task_InvokeLocked(void *block);
+void *Memory_AllocForGroup(int size, int alignment, int group);
+void Memory_FreeBlock(void *block);
 void *duel_file_load(const char *path, int alignment, int group);
 void duel_free(void *block);
 int duel_live_bytes(unsigned group);

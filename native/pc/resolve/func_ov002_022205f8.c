@@ -4,14 +4,14 @@ struct node;
 typedef struct { u16 id; u16 side:1; u16 pad2:15; u16 pad4:2; u16 blocked:1; u16 rest:13; } Self;
 typedef struct { char pad[0x5a8]; int state; } State;
 typedef struct { char pad[0x1c]; int value; } Global;
-extern State data_ov002_022ce288;
+extern State gOv002_Chain;
 extern Global gOv002_Battle;
 extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
 extern void Ov002_QueueCommand(u16 a0, u16 a1, u16 a2, u16 a3);
-extern void func_ov002_0226b204(unsigned int arg);
-int func_ov002_022205f8(Self *self) {
-    switch (data_ov002_022ce288.state) {
+extern void Ov002_RequestDamageStep(unsigned int arg);
+int Ov002_ResolveRedirectAttackToStoredTarget(Self *self) {
+    switch (gOv002_Chain.state) {
     case 0x80:
         if (self->blocked) return 0;
         if (Ov002_IsTargetStillThere((struct Node *)self, 0, 0)) {
@@ -23,7 +23,7 @@ int func_ov002_022205f8(Self *self) {
         }
         return 0;
     case 0x7f:
-        func_ov002_0226b204(1);
+        Ov002_RequestDamageStep(1);
         return 0;
     }
     return 0;
@@ -31,4 +31,4 @@ int func_ov002_022205f8(Self *self) {
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_022205f8)
+GX_TRIGGER(Ov002_ResolveRedirectAttackToStoredTarget)

@@ -1,13 +1,13 @@
-extern char data_ov002_022cf16c[];
-extern char data_ov002_022cf180[];
+extern char gOv002_Duel[];
+extern char gOv002_Duel_GraveCount[];
 extern int Ov002_CardWordsEqual(void *a, const void *b);
 
 int Ov002_GetGravePositionByWord(int player, const void *id) {
     int off = (player & 1) * 0x868;
     unsigned int i = 0;
-    if (i < *(unsigned int *)(data_ov002_022cf180 + off)) {
+    if (i < *(unsigned int *)(gOv002_Duel_GraveCount + off)) {
         char *p;
-        char *base = data_ov002_022cf16c + off;
+        char *base = gOv002_Duel + off;
         p = base + 0x418;
         do {
             if (Ov002_CardWordsEqual(p, id) != 0)

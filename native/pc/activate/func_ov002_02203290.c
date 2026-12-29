@@ -11,17 +11,17 @@ struct Self0 {
     u16 f4b15 : 1;
 };
 
-extern int func_ov002_021ff14c(int bit0, int a, int bits, int c, int d);
+extern int Ov002_HasDiscardCostCards(int bit0, int a, int bits, int c, int d);
 
-int func_ov002_02203290(struct Self0 *self, int unused1) {
+int Ov002_CanActivateDiscardSpellOrPlay(struct Self0 *self, int unused1) {
     (void)unused1;
-    if (func_ov002_021ff14c(self->bit0, 1, self->b6_14, 0, 1) != 0) return 2;
+    if (Ov002_HasDiscardCostCards(self->bit0, 1, self->b6_14, 0, 1) != 0) return 2;
     return self->f2_1213 == 0;
 }
 
 #include "checks.h"
 
-int check_func_ov002_02203290(void *card, void *context)
+int check_Ov002_CanActivateDiscardSpellOrPlay(void *card, void *context)
 {
-    return func_ov002_02203290(card, context != 0);
+    return Ov002_CanActivateDiscardSpellOrPlay(card, context != 0);
 }

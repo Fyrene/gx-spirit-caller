@@ -1,7 +1,7 @@
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-u32 func_ov002_0228a8b8(void *a, u16 *p)
+u32 Ov002_AiRepliesWithNonFusionArea(void *a, u16 *p)
 {
     (void)a;
     switch (*p) {
@@ -23,7 +23,7 @@ u32 func_ov002_0228a8b8(void *a, u16 *p)
 
 #include "tests.h"
 
-int test_func_ov002_0228a8b8(PcAiCard *card, PcAiCard *other)
+int test_Ov002_AiRepliesWithNonFusionArea(PcAiCard *card, PcAiCard *other)
 {
-    return func_ov002_0228a8b8((void *)card, (void *)other);
+    return Ov002_AiRepliesWithNonFusionArea((void *)card, (void *)other);
 }

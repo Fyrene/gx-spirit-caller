@@ -1,36 +1,36 @@
 #include "game/ov002_duel.h"
 
-extern int func_ov002_021b4160(int arg0, int arg1, int arg2, int arg3);
+extern int Ov002_GetSlotEffectValueByKind(int arg0, int arg1, int arg2, int arg3);
 extern int Ov002_CountActiveCardsOf(int arg0, int arg1, int arg2);
-extern int func_ov002_021b3e5c(int arg0, int arg1, int arg2, int arg3);
-extern int func_ov002_021e30b4(int arg0, int arg1, int arg2);
+extern int Ov002_CountSlotEffectsByKind(int arg0, int arg1, int arg2, int arg3);
+extern int Ov002_TryTriggerEffect(int arg0, int arg1, int arg2);
 extern void Ov002_QueueRemoveSlotEffectByKind(int arg0, int arg1, int arg2, int arg3, int arg4);
 
-int func_ov002_022647c8(int player) {
-    int i = data_ov002_022cf16c.scanIndex;
+int Ov002_EndPhaseSuperRejuvenation(int player) {
+    int i = gOv002_Duel.scanIndex;
 
     if ((unsigned)i >= 2) {
         goto ret_one;
     }
     do {
         int xorVal = player ^ i;
-        int r7 = func_ov002_021b4160(xorVal, 11, 0x14e2, 1);
+        int r7 = Ov002_GetSlotEffectValueByKind(xorVal, 11, 0x14e2, 1);
         if (r7 > 0) {
             if (Ov002_CountActiveCardsOf(1 - xorVal, 0x178b, -1) == 0) {
-                int a = func_ov002_021b3e5c(xorVal, 11, 0x14e2, 1);
-                int b = func_ov002_021b3e5c(xorVal, 11, 0x14e2, 2);
+                int a = Ov002_CountSlotEffectsByKind(xorVal, 11, 0x14e2, 1);
+                int b = Ov002_CountSlotEffectsByKind(xorVal, 11, 0x14e2, 2);
                 int prod = a * b;
                 if (prod != 0) {
                     int packed = ((u32)xorVal << 31) & (int)0x80000000;
                     packed |= 0x0a5014e2;
-                    func_ov002_021e30b4(packed, (u16)r7, prod);
+                    Ov002_TryTriggerEffect(packed, (u16)r7, prod);
                     Ov002_QueueRemoveSlotEffectByKind(xorVal, 11, 0x14e2, 2, 1);
                     return 0;
                 }
             }
         }
-        i = data_ov002_022cf16c.scanIndex + 1;
-        data_ov002_022cf16c.scanIndex = i;
+        i = gOv002_Duel.scanIndex + 1;
+        gOv002_Duel.scanIndex = i;
     } while ((unsigned)i < 2);
 ret_one:
     return 1;

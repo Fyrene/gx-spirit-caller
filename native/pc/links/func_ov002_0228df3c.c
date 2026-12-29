@@ -38,10 +38,10 @@ struct Selection {
     char pad[480];
     u32 values[5];
 };
-extern struct Player data_ov002_022cf16c[];
+extern struct Player gOv002_Duel[];
 extern struct Battle gOv002_Battle;
 extern struct State data_ov002_022d016c;
-extern struct Selection data_ov002_022cd524;
+extern struct Selection gOv002_AiState;
 _Static_assert(sizeof(struct Self) == 24 && sizeof(struct Player) == 0x868, "EUR targeting");
 _Static_assert(offsetof(struct Selection, values) == 0x1e4, "EUR 022cd708");
 _Static_assert(sizeof(Ov002CardStats) == 44 && offsetof(Ov002CardStats, attack) == 20 &&
@@ -55,34 +55,34 @@ extern int Ov002_GetSlotDefense(int a, int b);
 extern void Ov002_AddTarget(struct Self *self, int side, int slot);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
 extern int Ov002_CountListableCards(int player, int arg1, int arg2);
-extern int func_ov002_022576d8(void *arg0);
-extern void func_ov002_0227b090(int arg, int a, Ov002CardStats *b);
-extern int func_ov002_02280b74(int a, int player, int skip, int attack, int defense);
-extern int func_ov002_02280df4(struct Self *self, int player, int skip, int flag);
-extern int func_ov002_0228c584(int player, u32 mask, int attack, int defense);
-extern int func_ov002_0228c700(int player, u32 mask, int filter);
+extern int Ov002_GetFittingSlotsInCurrentMode(void *arg0);
+extern void Ov002_AiGetMonsterStats(int arg, int a, Ov002CardStats *b);
+extern int Ov002_AiGetBestMonsterStat(int a, int player, int skip, int attack, int defense);
+extern int Ov002_AiPickEquipTarget(struct Self *self, int player, int skip, int flag);
+extern int Ov002_AiPickMaskedMonsterByStats(int player, u32 mask, int attack, int defense);
+extern int Ov002_AiPickStrongestByPosition(int player, u32 mask, int filter);
 /* This wrapper forwards the slot from 0228c584 in r0. */
-extern int func_ov002_0228c81c(void *a, int b, int c, int d, int e);
-extern int func_ov002_0228c864(int arg0, u32 mask, int (*callback)(int, int));
-extern int func_ov002_0228cdc0(int player, u32 mask, int flag);
-extern int func_ov002_0228cf94(int a, u32 mask);
-extern int func_ov002_0228d898(void *name, int arg1);
-extern int func_ov002_0228d9ec(int player, int idx);
-extern int func_ov002_0228da54(int player, int idx);
+extern int Ov002_AiPickFittingMonsterExcept(void *a, int b, int c, int d, int e);
+extern int Ov002_AiPickSlotByScore(int arg0, u32 mask, int (*callback)(int, int));
+extern int Ov002_AiPickPriorityOrStrongSlot(int player, u32 mask, int flag);
+extern int Ov002_AiPickWeakNonPrioritySlot(int a, u32 mask);
+extern int Ov002_AiChooseRandomFittingTarget(void *name, int arg1);
+extern int Ov002_AiScoreFaceDownFlipMonster(int player, int idx);
+extern int Ov002_AiScoreFaceUpFlipMonster(int player, int idx);
 /* These scoring callbacks receive the player and slot from 0228c864. */
-extern int func_ov002_0228db8c(int player, int idx);
-extern int func_ov002_0228db98(int a0, int idx);
-extern int func_ov002_0228dd84(int player, int idx);
-extern int func_ov002_0228dda8(int arg0, int arg1);
-extern int func_ov002_0228dde0(int a, int b);
-extern int func_ov002_0228de04(int arg0, int arg1);
+extern int Ov002_AiScoreByBaseAttack(int player, int idx);
+extern int Ov002_AiScoreSlotWithoutFlag8(int a0, int idx);
+extern int Ov002_AiCountMachineDuplicationChoices(int player, int idx);
+extern int Ov002_AiScoreByStandbyCost(int arg0, int arg1);
+extern int Ov002_AiScoreDefenseMinusAttack(int a, int b);
+extern int Ov002_AiScoreAttackAgainst2000(int arg0, int arg1);
 
-int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
+int Ov002_AiChooseEffectTarget(struct Self *self, struct Self *prev, int card)
 {
     int slot, side, otherOffset, j;
-    u32 mask = func_ov002_022576d8(self);
+    u32 mask = Ov002_GetFittingSlotsInCurrentMode(self);
     if (!mask) return 1;
-    data_ov002_022cd524.player = self->owner ^ self->reverse;
+    gOv002_AiState.player = self->owner ^ self->reverse;
     switch (card) {
     case 0x1103:
     case 0x1243:
@@ -114,7 +114,7 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
         side = self->owner;
         switch (self->kind) {
         case 0x1237:
-            if (data_ov002_022cf16c[side & 1].life > data_ov002_022cf16c[(1 - side) & 1].life)
+            if (gOv002_Duel[side & 1].life > gOv002_Duel[(1 - side) & 1].life)
                 side = 1 - side;
             break;
         case 0x130d:
@@ -134,14 +134,14 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
             }
             break;
         case 0x1959:
-            slot = func_ov002_0228c864(side, mask, Ov002_CountOtherFaceUpMonstersWithSameId);
+            slot = Ov002_AiPickSlotByScore(side, mask, Ov002_CountOtherFaceUpMonstersWithSameId);
             if (slot >= 0) { Ov002_AddTarget(self, side, slot); return 1; }
             break;
         }
-        slot = func_ov002_02280df4(self, side, -1, 1);
+        slot = Ov002_AiPickEquipTarget(self, side, -1, 1);
         if (slot >= 0) { Ov002_AddTarget(self, side, slot); return 1; }
         side = 1 - side;
-        slot = func_ov002_02280df4(self, side, -1, 1);
+        slot = Ov002_AiPickEquipTarget(self, side, -1, 1);
         if (slot >= 0) { Ov002_AddTarget(self, side, slot); return 1; }
         break;
     case 0x132d:
@@ -201,9 +201,9 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
     case 0x1a09:
     case 0x1a1e:
     case 0x1a9a:
-        slot = func_ov002_0228cdc0(1 - self->owner, mask, 1);
+        slot = Ov002_AiPickPriorityOrStrongSlot(1 - self->owner, mask, 1);
         if (slot >= 0) { Ov002_AddTarget(self, 1 - self->owner, slot); return 1; }
-        slot = func_ov002_0228cf94(self->owner, mask);
+        slot = Ov002_AiPickWeakNonPrioritySlot(self->owner, mask);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x11c3:
@@ -227,24 +227,24 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
     case 0x18c6:
     case 0x19db:
     case 0x1a6d:
-        slot = func_ov002_0228cdc0(1 - self->owner, mask, 0);
+        slot = Ov002_AiPickPriorityOrStrongSlot(1 - self->owner, mask, 0);
         if (slot >= 0) { Ov002_AddTarget(self, 1 - self->owner, slot); return 1; }
-        slot = func_ov002_0228cf94(self->owner, mask);
+        slot = Ov002_AiPickWeakNonPrioritySlot(self->owner, mask);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x1537:
-        slot = func_ov002_0228c864(self->owner, mask, func_ov002_0228d9ec);
+        slot = Ov002_AiPickSlotByScore(self->owner, mask, Ov002_AiScoreFaceDownFlipMonster);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x175d:
-        slot = func_ov002_0228c864(self->owner, mask, func_ov002_0228dde0);
+        slot = Ov002_AiPickSlotByScore(self->owner, mask, Ov002_AiScoreDefenseMinusAttack);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x1690:
         if (data_ov002_022d016c.turn != self->owner && (mask & (1u << (self->slot + (self->owner) * 16)))) {
             Ov002_AddTarget(self, self->owner, self->slot); return 1;
         }
-        slot = func_ov002_0228c81c(self, self->owner, 1, 1, -1);
+        slot = Ov002_AiPickFittingMonsterExcept(self, self->owner, 1, 1, -1);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x1280:
@@ -257,10 +257,10 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
     case 0x179f:
     case 0x17b8:
         side = 1 - self->owner;
-        slot = func_ov002_0228c81c(self, side, 1, 1, -1);
+        slot = Ov002_AiPickFittingMonsterExcept(self, side, 1, 1, -1);
         if (slot < 0) {
             side = 1 - side;
-            slot = func_ov002_0228c81c(self, side, -1, -1, -1);
+            slot = Ov002_AiPickFittingMonsterExcept(self, side, -1, -1, -1);
         }
         if (slot >= 0) { Ov002_AddTarget(self, side, slot); return 1; }
         break;
@@ -272,20 +272,20 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
     case 0x1a0f:
     case 0x1a7c:
         side = self->owner;
-        slot = func_ov002_0228c81c(self, side, 1, 1, -1);
+        slot = Ov002_AiPickFittingMonsterExcept(self, side, 1, 1, -1);
         if (slot < 0) {
             side = 1 - side;
-            slot = func_ov002_0228c81c(self, side, -1, -1, -1);
+            slot = Ov002_AiPickFittingMonsterExcept(self, side, -1, -1, -1);
         }
         if (slot >= 0) { Ov002_AddTarget(self, side, slot); return 1; }
         break;
     case 0x1853:
     case 0x1945:
-        slot = func_ov002_0228c81c(self, self->owner, 1, 0, -1);
+        slot = Ov002_AiPickFittingMonsterExcept(self, self->owner, 1, 0, -1);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x1669:
-        slot = func_ov002_0228c700(self->owner, mask, -1);
+        slot = Ov002_AiPickStrongestByPosition(self->owner, mask, -1);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x1889:
@@ -294,28 +294,28 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
         u32 filtered = 0;
         for (i = 0; i <= 10; i++) {
             if (mask & (1u << (i + (self->owner) * 16))) {
-                if (((data_ov002_022cf16c[self->owner & 1].cards[i].flags >> 22) & 1) +
-                    ((data_ov002_022cf16c[self->owner & 1].cards[i].flags >> 23) & 1) &&
-                    !Card_IsSpecialSummonOnly(data_ov002_022cf16c[self->owner & 1].cards[i].id))
+                if (((gOv002_Duel[self->owner & 1].cards[i].flags >> 22) & 1) +
+                    ((gOv002_Duel[self->owner & 1].cards[i].flags >> 23) & 1) &&
+                    !Card_IsSpecialSummonOnly(gOv002_Duel[self->owner & 1].cards[i].id))
                     filtered |= 1u << (i + self->owner * 16);
             }
         }
-        slot = func_ov002_0228c584(self->owner, filtered, 1, 0);
+        slot = Ov002_AiPickMaskedMonsterByStats(self->owner, filtered, 1, 0);
         if (slot < 0)
-            slot = func_ov002_0228c584(self->owner, mask, 1, 0);
+            slot = Ov002_AiPickMaskedMonsterByStats(self->owner, mask, 1, 0);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     }
     case 0x12bb:
     case 0x1a0d:
     case 0x1b1e:
-        slot = func_ov002_0228c864(1 - self->owner, mask, func_ov002_0228db8c);
+        slot = Ov002_AiPickSlotByScore(1 - self->owner, mask, Ov002_AiScoreByBaseAttack);
         if (slot >= 0) { Ov002_AddTarget(self, 1 - self->owner, slot); return 1; }
         break;
     case 0x190e:
-        slot = func_ov002_0228c864(self->owner, mask, func_ov002_0228de04);
+        slot = Ov002_AiPickSlotByScore(self->owner, mask, Ov002_AiScoreAttackAgainst2000);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
-        slot = func_ov002_0228c864(1 - self->owner, mask, func_ov002_0228de04);
+        slot = Ov002_AiPickSlotByScore(1 - self->owner, mask, Ov002_AiScoreAttackAgainst2000);
         if (slot >= 0) { Ov002_AddTarget(self, 1 - self->owner, slot); return 1; }
         break;
     case 0x12f1:
@@ -330,7 +330,7 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
         if (mask & (1u << (slot + (self->owner) * 16))) {
             Ov002_AddTarget(self, self->owner, slot); return 1;
         }
-        return func_ov002_0228d898(self, self->owner);
+        return Ov002_AiChooseRandomFittingTarget(self, self->owner);
     case 0x10e6:
     case 0x130a:
     case 0x1581:
@@ -341,17 +341,17 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
         int i, offset;
         int best = 0;
         for (i = 0, offset = 0; i < 5; i++, offset += 0x14) {
-            if (((struct Card *)(offset + (char *)&data_ov002_022cf16c[self->owner & 1] + 0x30))->id &&
-                !*(u16 *)(offset + (char *)&data_ov002_022cf16c[self->owner & 1] + 0x36) &&
+            if (((struct Card *)(offset + (char *)&gOv002_Duel[self->owner & 1] + 0x30))->id &&
+                !*(u16 *)(offset + (char *)&gOv002_Duel[self->owner & 1] + 0x36) &&
                 best <= Ov002_GetSlotAttack(self->owner, i))
                 best = Ov002_GetSlotAttack(self->owner, i);
         }
         if (!best)
-            best = func_ov002_02280b74(self->owner, self->owner, -1, 1, 0);
+            best = Ov002_AiGetBestMonsterStat(self->owner, self->owner, -1, 1, 0);
         for (j = 0, otherOffset = 0; j < 5; j++, otherOffset += 0x14) {
             if (mask & (1u << (j + (1 - self->owner) * 16))) {
-                func_ov002_0227b090(1 - self->owner, j, &info);
-                if (!*(u16 *)((char *)&data_ov002_022cf16c[(1 - self->owner) & 1] + otherOffset + 0x36)) {
+                Ov002_AiGetMonsterStats(1 - self->owner, j, &info);
+                if (!*(u16 *)((char *)&gOv002_Duel[(1 - self->owner) & 1] + otherOffset + 0x36)) {
                     if (info.attack >= best && info.defense < best) {
                         Ov002_AddTarget(self, 1 - self->owner, j); return 1;
                     }
@@ -364,23 +364,23 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
     }
     case 0x13fe:
         if (data_ov002_022d016c.turn == self->owner)
-            return func_ov002_0228d898(self, self->owner);
+            return Ov002_AiChooseRandomFittingTarget(self, self->owner);
         break;
     case 0x1326:
     case 0x148d:
-        return func_ov002_0228d898(self, self->owner);
+        return Ov002_AiChooseRandomFittingTarget(self, self->owner);
     case 0x138d:
     case 0x1475:
         side = 1 - self->owner;
-        slot = func_ov002_0228c81c(self, side, 1, 0, -1);
+        slot = Ov002_AiPickFittingMonsterExcept(self, side, 1, 0, -1);
         if (slot < 0) {
             side = 1 - side;
-            slot = func_ov002_0228c81c(self, side, 1, 0, -1);
+            slot = Ov002_AiPickFittingMonsterExcept(self, side, 1, 0, -1);
         }
         if (slot >= 0) { Ov002_AddTarget(self, side, slot); return 1; }
         break;
     case 0x146b:
-        slot = func_ov002_0228c81c(self, 1 - self->owner, -1, 1, -1);
+        slot = Ov002_AiPickFittingMonsterExcept(self, 1 - self->owner, -1, 1, -1);
         if (slot >= 0) { Ov002_AddTarget(self, 1 - self->owner, slot); return 1; }
         break;
     case 0x15b8:
@@ -397,18 +397,18 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
         }
         break;
     case 0x157a:
-        slot = func_ov002_0228c864(self->owner, mask, func_ov002_0228dd84);
+        slot = Ov002_AiPickSlotByScore(self->owner, mask, Ov002_AiCountMachineDuplicationChoices);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x188a:
-        slot = func_ov002_0228c864(self->owner, mask, func_ov002_0228da54);
+        slot = Ov002_AiPickSlotByScore(self->owner, mask, Ov002_AiScoreFaceUpFlipMonster);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     case 0x1978:
     {
         for (j = 0; j < 5; j++) {
             if ((mask & (1u << (j + (self->owner) * 16))) &&
-                Ov002_CountListableCards(self->owner, self->kind, data_ov002_022cf16c[self->owner & 1].cards[j].id)) {
+                Ov002_CountListableCards(self->owner, self->kind, gOv002_Duel[self->owner & 1].cards[j].id)) {
                 Ov002_AddTarget(self, self->owner, j); return 1;
             }
         }
@@ -418,7 +418,7 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
     {
         int i;
         for (i = 0; i < 5; i++) {
-            if ((mask & (1u << (i + (self->owner) * 16))) && data_ov002_022cd524.values[i] > 1 &&
+            if ((mask & (1u << (i + (self->owner) * 16))) && gOv002_AiState.values[i] > 1 &&
                 Ov002_GetSlotDefense(self->owner, i)) {
                 Ov002_AddTarget(self, self->owner, i); return 1;
             }
@@ -435,7 +435,7 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
                 Ov002_AddTarget(self, side, slot); return 1;
             }
         }
-        return func_ov002_0228d898(self, self->owner);
+        return Ov002_AiChooseRandomFittingTarget(self, self->owner);
     case 0x14d3:
     case 0x1538:
         if (prev && prev->count == 1 &&
@@ -456,20 +456,20 @@ int func_ov002_0228df3c(struct Self *self, struct Self *prev, int card)
     case 0x1694:
     case 0x172a:
     case 0x178e:
-        slot = func_ov002_0228c864(self->owner, mask, func_ov002_0228da54);
+        slot = Ov002_AiPickSlotByScore(self->owner, mask, Ov002_AiScoreFaceUpFlipMonster);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
-        slot = func_ov002_0228c584(1 - self->owner, mask, 1, 0);
+        slot = Ov002_AiPickMaskedMonsterByStats(1 - self->owner, mask, 1, 0);
         if (slot >= 0) { Ov002_AddTarget(self, 1 - self->owner, slot); return 1; }
         break;
     case 0x158e:
     case 0x18f0:
-        slot = func_ov002_0228c864(1 - self->owner, mask, func_ov002_0228db98);
+        slot = Ov002_AiPickSlotByScore(1 - self->owner, mask, Ov002_AiScoreSlotWithoutFlag8);
         if (slot >= 0) { Ov002_AddTarget(self, 1 - self->owner, slot); return 1; }
         break;
     case 0x16a2:
-        slot = func_ov002_0228c864(self->owner, mask, func_ov002_0228dda8);
+        slot = Ov002_AiPickSlotByScore(self->owner, mask, Ov002_AiScoreByStandbyCost);
         if (slot >= 0) { Ov002_AddTarget(self, self->owner, slot); return 1; }
         break;
     }
-    return func_ov002_0228d898(self, 1 - (self->owner ^ self->reverse));
+    return Ov002_AiChooseRandomFittingTarget(self, 1 - (self->owner ^ self->reverse));
 }

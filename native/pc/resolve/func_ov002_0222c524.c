@@ -2,18 +2,18 @@
 
 struct hdr { unsigned short pad; unsigned short side : 1; };
 
-extern int func_ov002_0220e75c(void *a);
+extern int Ov002_ResolveDestroyFittingSlots(void *a);
 
-int func_ov002_0222c524(struct hdr *p) {
-    if (data_ov002_022cf16c.players[p->side & 1].slots[10].active == 0) {
+int Ov002_ResolveDestroyWithSanctuary(struct hdr *p) {
+    if (gOv002_Duel.players[p->side & 1].slots[10].active == 0) {
         return 0;
     }
-    if (data_ov002_022cf16c.players[p->side & 1].slots[10].card.id != 0x175e) {
+    if (gOv002_Duel.players[p->side & 1].slots[10].card.id != 0x175e) {
         return 0;
     }
-    return func_ov002_0220e75c(p);
+    return Ov002_ResolveDestroyFittingSlots(p);
 }
 
 #include "adapter.h"
 
-GX_TRIGGER(func_ov002_0222c524)
+GX_TRIGGER(Ov002_ResolveDestroyWithSanctuary)
