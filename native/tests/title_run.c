@@ -13,6 +13,16 @@
 #include "records.h"
 #include "script_data.h"
 #include <stdio.h>
+#ifdef GX_LCD_HASH
+extern int test_hash_display(const PcDisplay *);
+#endif
+static int emit_display(FILE *out) {
+#ifdef GX_LCD_HASH
+    if (out == stdout)
+        return test_hash_display(pc_visible_display());
+#endif
+    return fwrite(pc_visible_display(), sizeof(PcDisplay), 1, out) == 1;
+}
 #include "game/ov002_duel.h"
 #include <string.h>
 extern void trace_password(int tick);
@@ -61,6 +71,17 @@ int main(int argc, char **argv) {
     if (output) CHECK(pc_output_open());
 #endif
     FILE *frames = NULL;
+#ifdef GX_LCD_HASH
+    if (!strcmp(argv[3], "--lcd-sha256")) {
+        CHECK(!getenv("GX_AUDIO_INVENTORY"));
+        frames = stdout;
+    } else
+#else
+    if (!strcmp(argv[3], "--rgb555-stdout")) {
+        CHECK(!getenv("GX_AUDIO_INVENTORY"));
+        frames = stdout;
+    } else
+#endif
     if (strcmp(argv[3], "-")) {
         frames = fopen(argv[3], "wb");
         CHECK(frames);
@@ -173,7 +194,7 @@ int main(int argc, char **argv) {
                     (unsigned)gSharedState.firstPlayer);
         if (loading || (stage < 3 && pc_duel_stage() == 3)) {
             if (boot && frames)
-                CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);
+                CHECK(emit_display(frames));
             board = 0;
             continue;  /* pc_start_board already serviced its VBlanks. */
         }
@@ -287,7 +308,7 @@ int main(int argc, char **argv) {
         }
 #else
         if (frames)
-            CHECK(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, frames)==1);
+            CHECK(emit_display(frames));
         size_t bad = 0;
         CHECK(pc_present_duel(&main_screen, &sub, &bad));
 #endif
@@ -304,6 +325,10 @@ int main(int argc, char **argv) {
     if (Save_Exists())
         fprintf(stderr, "backup name %.20s looks %08x chapter %u/%u points %u\n",
                 gSave.name, (unsigned)gSave.looks, gSave.system.chapter, gSave.system.part, gSave.points);
+#ifdef GX_LCD_HASH
+    if (frames == stdout)
+        CHECK(test_hash_display(NULL));
+#endif
     CHECK(!frames || !fclose(frames));
     CHECK(!pc_audio_errors());
 #ifdef GX_ALSA

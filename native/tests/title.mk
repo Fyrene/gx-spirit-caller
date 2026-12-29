@@ -14,8 +14,8 @@ $(OUT)/win64/title-test.exe: tests/title_palette.c $(OUT)/win64/libgxpc.a
 title-run: $(OUT)/host/title-run $(OUT)/win64/title-run.exe
 $(OUT)/host/title-run: tests/title_run.c pc/effect_output_linux.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -DGX_ALSA -ldl -lm -o $@
-$(OUT)/win64/title-run.exe: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c $(OUT)/win64/libgxpc.a
-	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/title-run.exe: tests/title_run.c tests/visual_hash.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c $(OUT)/win64/libgxpc.a
+	$(WINCC) -DGX_LCD_HASH $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 
 # Input exploration only. Never a game or regression target.
 $(OUT)/host/plan-inputs: tests/title_run.c tests/shop_trace.c tests/mail_trace.c tests/closet_trace.c tests/deck_trace.c tests/password_trace.c $(OUT)/host/libgxpc.a
@@ -832,3 +832,10 @@ review-pick: $(OUT)/host/review-pick $(OUT)/win64/review-pick.exe
 	$<
 	$(WINE) $(OUT)/win64/review-pick.exe
 review-tests: review-pick
+
+.PHONY: visual-units
+visual-units: $(OUT)/host/visual-units $(OUT)/win64/visual-units.exe
+$(OUT)/host/visual-units: tests/visual_units.c $(OUT)/host/libgxpc.a tests/texels.inc tests/raster_grid.inc
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(word 2,$^) -lm -o $@
+$(OUT)/win64/visual-units.exe: tests/visual_units.c $(OUT)/win64/libgxpc.a tests/texels.inc tests/raster_grid.inc
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $< $(word 2,$^) -lm -o $@
