@@ -34,11 +34,14 @@ static void shade(Point *p, const PcVertex *v, const PcFace *f) {
         double spec = half > 0 ? fmax(0, 2 * half * half - 1) : 0;
         if (v->specular & 32768)
             spec = 0; /* G3X_InitTable clears the shininess LUT. */
-        for (int k = 0; k < 3; k++)
-            p->val[R + k] += floor(ch(color, k) *
-                                   (ch(v->diffuse >> 16, k) + ch(v->diffuse, k) * fmax(0, dot) +
-                                    ch(v->specular, k) * spec) /
-                                   32);
+        /* Each light contribution is truncated to a whole RGB5 level
+         * before accumulation. Fractions cannot carry between terms. */
+        for (int k = 0; k < 3; k++) {
+            double intensity = ch(color, k) / 32.0;
+            p->val[R + k] += floor(intensity * ch(v->diffuse >> 16, k)) +
+                             floor(intensity * ch(v->diffuse, k) * fmax(0, dot)) +
+                             floor(intensity * ch(v->specular, k) * spec);
+        }
     }
     for (int i = 0; i < 3; i++)
         p->val[R + i] = fmin(31, p->val[R + i]);

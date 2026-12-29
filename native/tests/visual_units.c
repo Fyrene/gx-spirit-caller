@@ -154,6 +154,15 @@ static int check_light(void) {
     size_t bad;
     CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
     CHECK(surface.pixel[96][128].rgb555 == 15);
+    /* Ambient 31/32 and diffuse 31/64 each contribute zero. Combining
+     * their fractions before truncation would incorrectly add one red. */
+    batch.diffuse = (1u << 16) | 1;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].alpha == 31 && !surface.pixel[96][128].rgb555);
+    /* The two nonzero integer parts must still accumulate. */
+    batch.diffuse = (2u << 16) | 3;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 2);
     rotate[8] = 8192;
     l = pc_eye_light(256u << 20, rotate);
     CHECK(l.direction[2] == 4096 && l.half_vector[2] == 0);
