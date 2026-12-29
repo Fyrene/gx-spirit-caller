@@ -1,4 +1,4 @@
-#include "scanout.h"
+#include "video_clock.h"
 #include "bg_banks.h"
 #include "graphics.h"
 #include <string.h>
@@ -160,13 +160,12 @@ typedef struct {
 /* Rasterize OBJ windows first. Both passes use the same transformed
  * texel coordinates; transparent indices do not contribute coverage. */
 static int objects(Pixel *line, unsigned display, int y, int engine, Byte *coverage,
-                   ObjMosaic *anchors) {
+                   ObjMosaic *anchors, const Byte *oam) {
     if (!engine && pc_fg_background())
         return 1;
     static const Byte shapes[3][4][2] = {{{8, 8}, {16, 16}, {32, 32}, {64, 64}},
                                          {{16, 8}, {32, 8}, {32, 16}, {64, 32}},
                                          {{8, 16}, {8, 32}, {16, 32}, {32, 64}}};
-    const Byte *oam = host_oam + engine * 1024;
     unsigned mosaic = coverage ? 0 : host_io[engine * 4096 + 0x4d];
     unsigned width = (mosaic & 15) + 1, height = (mosaic >> 4) + 1;
     int first_row = mosaic && (unsigned)y % height == 0;
@@ -300,7 +299,7 @@ static unsigned master(unsigned rgb, unsigned control) {
     }
     return result;
 }
-static int scan(PcScreen *out, PcSurface *geometry) {
+static int scan(PcScreen *out, PcSurface *geometry, const Byte *oam) {
     ObjMosaic anchors;
     int engine = !geometry;
     const Byte *io = host_io + engine * 4096;
@@ -310,7 +309,7 @@ static int scan(PcScreen *out, PcSurface *geometry) {
     for (int y = 0; y < 192; y++) {
         Pixel line[256];
         Byte coverage[256] = {0};
-        if ((display & 0x9000) == 0x9000 && !objects(NULL, display, y, engine, coverage, NULL))
+        if ((display & 0x9000) == 0x9000 && !objects(NULL, display, y, engine, coverage, NULL, oam))
             return 0;
         for (int x = 0; x < 256; x++)
             line[x] = (Pixel){.top = half(host_palette + engine * 1024) & 32767,
@@ -330,7 +329,7 @@ static int scan(PcScreen *out, PcSurface *geometry) {
             } else if (!bg(line, io, display, layer, y))
                 return 0;
         }
-        if ((display & 4096) && !objects(line, display, y, engine, NULL, &anchors))
+        if ((display & 4096) && !objects(line, display, y, engine, NULL, &anchors, oam))
             return 0;
         for (int x = 0; x < 256; x++) {
             unsigned low = geometry ? geometry->pixel[y][x].low : 0;
@@ -344,5 +343,8 @@ static int scan(PcScreen *out, PcSurface *geometry) {
     return 1;
 }
 
-int pc_scan_sub(PcScreen *out) { return scan(out, NULL); }
-int pc_scan_main(PcSurface *geometry) { return scan(NULL, geometry); }
+int pc_scan_sub(PcScreen *out) { return scan(out, NULL, host_oam + 1024); }
+int pc_scan_main(PcSurface *geometry) { return scan(NULL, geometry, host_oam); }
+int pc_scan_main_oam(PcSurface *geometry, const uint8_t *oam) {
+    return scan(NULL, geometry, oam);
+}

@@ -1,4 +1,5 @@
 #include "geometry_buffer.h"
+#include "video_clock.h"
 #include "model_instance.h"
 #include "script_light.h"
 #include <stdlib.h>
@@ -14,6 +15,10 @@ typedef struct {
 static _Thread_local Storage buffers[2];
 static _Thread_local PcGeometryFrame front, latched;
 static _Thread_local int writing, bound, valid, latched_slot = -1;
+
+extern unsigned char host_oam[2048];
+static _Thread_local uint8_t scan_oam[1024];
+static _Thread_local int have_scan_oam;
 
 static unsigned reg(unsigned offset) {
     unsigned value;
@@ -39,6 +44,13 @@ static void submit(unsigned channel, const void *data, unsigned bytes) {
     size_t n = bytes / sizeof(unsigned);
     if (!bound || !n || (bytes & 3) || n > SIZE_MAX - s->length || s->count == SIZE_MAX)
         abort();
+    /* The main engine can already be scanning the latched list when
+     * the next geometry starts. Preserve its OBJ attributes (including
+     * affine slots) before later writes. Live OAM remains writable. */
+    if (!s->count && latched_slot >= 0 && latched.count && writing != latched_slot) {
+        memcpy(scan_oam, host_oam, sizeof scan_oam);
+        have_scan_oam = 1;
+    }
     /* A second submission before VBlank can reuse the old storage. */
     if (writing == latched_slot)
         latched_slot = -1;
@@ -91,6 +103,7 @@ void G3_SwapBuffers(int manual_sort, int w_buffer) {
 }
 
 void pc_geometry_vblank(void) {
+    have_scan_oam = 0;
     if (valid) {
         latched = front;
         latched_slot = writing ^ 1;
@@ -119,7 +132,15 @@ const PcGeometryFrame *pc_geometry_front(void) {
     return valid ? &front : NULL;
 }
 
+const PcGeometryFrame *pc_geometry_for_scan(const uint8_t **main_oam) {
+    const PcGeometryFrame *frame = pc_geometry_front();
+    *main_oam = have_scan_oam && frame == &latched && (host_io[0] & 8) &&
+                (host_io[1] & 1) ? scan_oam : host_oam;
+    return frame;
+}
+
 void pc_geometry_release(void) {
+    have_scan_oam = 0;
     if (bound)
         pc_bind_geometry(NULL);
     for (int i = 0; i < 2; i++) {

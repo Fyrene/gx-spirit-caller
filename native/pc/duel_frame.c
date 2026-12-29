@@ -21,6 +21,7 @@ extern unsigned char gOv002_DuelSpriteOamManager[], gOv002_BoardOamManager[];
 extern int gDepthBufferW, gManualSort;
 extern void Ov002_UpdateDuelTimers(void);
 #include "controls.h"
+#include "video_clock.h"
 extern void duel_tick_timer(void);
 extern void Ov002_AgeSmallCardPictures(int *);
 extern void Ov002_UpdateDialog(void *);
@@ -61,7 +62,7 @@ int Ov002_RunDuelFrame(void)
         if (i) {
             Keys_Update();
             Touch_Update();
-            ++gSharedState.frame;
+            pc_advance_logical_frame();
         }
         duel_tick_timer();
         Ov002_AgeSmallCardPictures(gOv002_SmallCardCache);

@@ -3,6 +3,7 @@
 #include "pc/scanout.h"
 #include "pc/duel_host.h"
 #include "pc/duel_video.h"
+#include "pc/video_clock.h"
 #include "pc/texture_queue.h"
 #include "pc/model_instance.h"
 #include "game/scene2d.h"
@@ -231,6 +232,10 @@ static int check_publication(void) {
 static int check_geometry_publication(void) {
     unsigned list[] = {0x20, 1};
     unsigned char color = host_io[0x480], palette = host_io[0x4ac];
+    const uint8_t *oam;
+    uint8_t mode = host_io[0], layers = host_io[1], tile = host_oam[4], affine = host_oam[1023];
+    host_io[0] = 8;
+    host_io[1] = 17;
     pc_geometry_begin();
     CHECK(!pc_geometry_front());
     host_io[0x480] = 3;
@@ -241,10 +246,24 @@ static int check_geometry_publication(void) {
     CHECK(frame && frame->count == 1 && (frame->batches[0].color & 255) == 3);
     /* A new submission must not replace the scan in progress. */
     host_io[0x480] = 7;
+    host_oam[4] = 10;
+    host_oam[1023] = 11;
     MI_SendGXCommand(0, list, sizeof list);
+    host_oam[4] = 20;
+    host_oam[1023] = 21;
     G3_SwapBuffers(1, 0);
     CHECK((pc_geometry_front()->batches[0].color & 255) == 3);
+    CHECK(pc_geometry_for_scan(&oam) == pc_geometry_front());
+    CHECK(oam[4] == 10 && oam[1023] == 11 && host_oam[4] == 20);
+    host_io[0] = 0;
+    CHECK(pc_geometry_for_scan(&oam) && oam == host_oam);
+    host_io[0] = 8;
+    int blanks = gSharedState.vblanks, before = gSharedState.frame;
+    pc_advance_logical_frame();
+    CHECK(gSharedState.frame == before + 1 && gSharedState.vblanks == blanks);
+    CHECK(pc_geometry_for_scan(&oam) && oam[4] == 10);
     pc_vblank();
+    CHECK(pc_geometry_for_scan(&oam) && oam[4] == 20 && oam[1023] == 21);
     CHECK((pc_geometry_front()->batches[0].color & 255) == 7);
     pc_vblank();
     CHECK((pc_geometry_front()->batches[0].color & 255) == 7);
@@ -273,6 +292,7 @@ static int check_geometry_publication(void) {
     MI_SendGXCommand(0, list, sizeof list);
     G3_SwapBuffers(1, 0);
     CHECK(pc_geometry_front()->words[1] == 9);
+    CHECK(pc_geometry_for_scan(&oam) && oam == host_oam);
     pc_vblank();
     /* Retiring a list may release its resources. The resulting empty
      * list, however, remains renderable through the next upload. */
@@ -286,6 +306,11 @@ static int check_geometry_publication(void) {
     CHECK(pc_geometry_front()->count == 1);
     pc_geometry_release();
     CHECK(!pc_geometry_front());
+    CHECK(!pc_geometry_for_scan(&oam) && oam == host_oam);
+    host_io[0] = mode;
+    host_io[1] = layers;
+    host_oam[4] = tile;
+    host_oam[1023] = affine;
     host_io[0x480] = color;
     host_io[0x4ac] = palette;
     return 0;

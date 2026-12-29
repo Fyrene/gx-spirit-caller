@@ -2,7 +2,10 @@
 #include "duel_video.h"
 #include "geometry_buffer.h"
 #include "sound.h"
-#include "scanout.h"
+#include "video_clock.h"
+#include "duel_host.h"
+#include "texture_queue.h"
+#include "script_request.h"
 #include <string.h>
 extern unsigned char host_io[8192];
 extern unsigned char gOv002_DuelScene[];
@@ -39,13 +42,17 @@ void pc_reset_vblank_clock(void) {
     gSharedState.interruptFlags = 0;
     gSharedState.vblanks = 0;
 }
+/* Catch-up updates advance the logical counter without manufacturing
+ * another IRQ, LCD swap, audio callback or transfer window. */
+void pc_advance_logical_frame(void) { ++gSharedState.frame; }
+
 void pc_finish_vblank_wait(void) {
     int elapsed = gSharedState.vblanks;
     gSharedState.interruptFlags = 0;
     gSharedState.extraFrames = elapsed - 1;
     gSharedState.vblanks = 0;
     gSave.playTime += elapsed;
-    ++gSharedState.frame;
+    pc_advance_logical_frame();
 }
 void VBlank_SetCallback(void (*callback)(void)) { handler = callback; }
 
@@ -100,4 +107,54 @@ unsigned long long OS_GetTick(void) { return cycles / 64; }
 static void pc_tick_display_clock(void) {
     if (ticking)
         cycles += 263u * 2130u;
+}
+
+/* Capture a complete pair before the wait. Only pc_vblank may publish it.
+ * A retired list can be absent while the 2D engines are still active. */
+int pc_video_present(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word,
+                     int draw_geometry) {
+    extern unsigned char host_vram[], host_tex_palette[];
+    const uint8_t *oam;
+    const PcGeometryFrame *frame = pc_geometry_for_scan(&oam);
+    PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
+    int released = pc_result_ready() && !frame && !(host_io[1] & 1);
+    if (released || (!draw_geometry && !(frame && (host_io[0] & 8))))
+        memset(main_screen, 0, sizeof *main_screen);
+    else if (!frame || !pc_render_geometry(main_screen, frame, memory, bad_word))
+        return 0;
+    if (!pc_scan_main_oam(main_screen, oam) || !pc_scan_sub(sub_screen))
+        return 0;
+    pc_queue_display(main_screen, sub_screen, host_io[0x305] & 128);
+    return 1;
+}
+
+/* Main_RunLoop consumes all elapsed interrupts once, then opens one
+ * transfer window. DMA completion never advances the logical clock. */
+int pc_finish_tick(void) {
+    pc_sound_update();
+    LoadQueue_Run(1);
+    pc_vblank();
+    pc_finish_vblank_wait();
+    pc_move_resident_textures();
+    return pc_finish_transfers();
+}
+
+/* Main_RunLoop checks the scanline before starting each transfer. There
+ * is no ARM scanline clock on PC. Stop admitting work at the observed
+ * saturation point of a bulk upload window (two full 0x4000 chunks).
+ * Smaller entries share that window. Never split a GX transfer here.
+ * This models saturation only, not CPU stalls or missed display periods. */
+int pc_finish_transfers(void) {
+    enum { BulkWindowBytes = 2 * 0x4000 };
+    unsigned bytes = 0;
+    int n = 0;
+    int finish = gSharedState.finishLoads;
+    while ((finish || bytes < BulkWindowBytes) &&
+           (pc_process_upload(&bytes) || Object3d_UploadAdjustedPalette() ||
+            LoadQueue_Run(2) || (finish && LoadQueue_Run(1)))) {
+        if (++n >= 512)
+            return 0;
+    }
+    gSharedState.finishLoads = 0;
+    return 1;
 }

@@ -14,7 +14,7 @@
 #include "controls.h"
 #include "script_lifecycle.h"
 #include "script_request.h"
-#include "texture_queue.h"
+#include "video_clock.h"
 #include <stdio.h>
 #include <string.h>
 #include "duel_exit.h"
@@ -257,47 +257,7 @@ int pc_duel_step(unsigned buttons, int touched, int x, int y) {
     return gOv002_DuelScene.step == 3;
 }
 int pc_present_duel(PcSurface *main_screen, PcScreen *sub_screen, size_t *bad_word) {
-    const PcGeometryFrame *frame = pc_geometry_front();
-    PcTextureMemory memory = {host_vram, host_tex_palette, 0x40000, 65536};
-    /* 0229ab6c disables the planes and releases geometry one tick before
-     * Duel_RunScene takes back control. Scan both 2D engines as usual. */
-    int released = pc_result_ready() && !frame && !(host_io[1] & 1);
-    if (released || (!overlay_step && !(frame && (host_io[0] & 8))))
-        memset(main_screen, 0, sizeof *main_screen);
-    else if (!frame || !pc_render_geometry(main_screen, frame, memory, bad_word))
-        return 0;
-    if (!pc_scan_main(main_screen) || !pc_scan_sub(sub_screen))
-        return 0;
-    pc_queue_display(main_screen, sub_screen, host_io[0x305] & 128);
-    return 1;
-}
-int pc_finish_tick(void) {
-    pc_sound_update();
-    LoadQueue_Run(1);
-    pc_vblank();
-    pc_finish_vblank_wait();
-    pc_move_resident_textures();
-    return pc_finish_transfers();
-}
-
-/* Main_RunLoop checks the scanline before starting each transfer. There
- * is no ARM scanline clock on PC. Stop admitting work at the observed
- * saturation point of a bulk upload window (two full 0x4000 chunks).
- * Smaller entries share that window. Never split a GX transfer here.
- * This models saturation only, not CPU stalls or missed display periods. */
-int pc_finish_transfers(void) {
-    enum { BulkWindowBytes = 2 * 0x4000 };
-    unsigned bytes = 0;
-    int n = 0;
-    int finish = gSharedState.finishLoads;
-    while ((finish || bytes < BulkWindowBytes) &&
-           (pc_process_upload(&bytes) || Object3d_UploadAdjustedPalette() ||
-            LoadQueue_Run(2) || (finish && LoadQueue_Run(1)))) {
-        if (++n >= 512)
-            return 0;
-    }
-    gSharedState.finishLoads = 0;
-    return 1;
+    return pc_video_present(main_screen, sub_screen, bad_word, overlay_step != NULL);
 }
 int pc_release_board(void) {
     VBlank_ClearCallback();
