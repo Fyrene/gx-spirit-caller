@@ -6,6 +6,7 @@ static struct {
     const PcSoundRecord *records;
     unsigned first, end;
     PcVoice *music[4];
+    unsigned order[4];
     PcVoice *effects[24];
     int current, status;
     uint16_t flags; /* EUR gSound + 0x12 */
@@ -153,7 +154,7 @@ int Sound_SetPitch(int id, int target, int frames, int relative) {
 }
 /* 0203724c */
 int pc_sound_select(void) {
-    int priority = -1, special = -1, count = 0, selected = -1, last = -1;
+    int newest = -1, special = -1, count = 0, selected = -1, last = -1;
     for (int i = 0; i < 4; i++) {
         PcVoice *v = sound.music[i];
         if (!v)
@@ -166,8 +167,8 @@ int pc_sound_select(void) {
         count++;
         if (v->flags & 0x200)
             special = i | ((v->flags & 0x400) ? 128 : 0);
-        else if (!(v->flags & 0x3003) && (selected < 0 || v->priority > priority)) {
-            priority = v->priority;
+        else if (!(v->flags & 0x3003) && (selected < 0 || (int)sound.order[i] > newest)) {
+            newest = (int)sound.order[i];
             selected = i;
         }
     }
@@ -189,6 +190,21 @@ static PcVoice *current(void) {
 int Sound_GetCurrentMusic(void) {
     PcVoice *v = current();
     return v ? (int)(v->key & 65535) : -1;
+}
+/* Range order belongs to the entry, not the priority of its instrument.
+ * Keep a dense ranking when a slot is reused. */
+static void register_music(int slot, PcVoice *v) {
+    unsigned ranks[4] = {0};
+    for (int i = 0; i < 4; ++i) {
+        if (i == slot || !sound.music[i] || sound.music[i]->state < 0) continue;
+        ++ranks[slot];
+        for (int j = 0; j < 4; ++j)
+            if (j != slot && sound.music[j] && sound.music[j]->state >= 0 &&
+                sound.order[j] < sound.order[i]) ++ranks[i];
+    }
+    for (int i = 0; i < 4; ++i) sound.order[i] = ranks[i];
+    sound.music[slot] = v;
+    sound.current = slot;
 }
 /* 02037414 */
 static PcVoice *play(int id, int flags, int value, int fade, int options) {
@@ -272,8 +288,7 @@ create_slot:
     PcVoice *v = sound.driver.defer(slot, key, value, flags);
     if (!v)
         return NULL;
-    sound.current = slot;
-    sound.music[slot] = v;
+    register_music(slot,v);
     sound.status = 2;
     return v;
 load_slot:
@@ -285,8 +300,7 @@ load_slot:
         }
         return NULL;
     }
-    sound.current = slot;
-    sound.music[slot] = v;
+    register_music(slot,v);
     sound.status = 1;
     return v;
 }
@@ -424,13 +438,14 @@ int Sound_RequestPauseOrResume(int id, int mode, int down, int hold, int up) {
     unsigned group = (unsigned)id - 0x8f00000u;
     int changed = group <= 4;
     if (group > 4 && group < 16) return 0;
+    PcVoice *one = group > 4 ? find_voice(id) : NULL;
     for (int i = 0; i < 28; i++) {
         PcVoice *v = i < 4 ? sound.music[i] : sound.effects[i-4];
         if (!v || v->state < 0 || (v->flags & 0x400)) continue;
         unsigned kind = (v->key >> 24) & 3;
         if (group == 0 ? kind & 1 : group == 1 ? kind != 1 :
             group == 2 ? kind != 3 : group == 3 ? !(kind & 1) :
-            group == 4 ? 0 : v != find_voice(id)) continue;
+            group == 4 ? 0 : v != one) continue;
         if (!(mode & 1) && !(v->flags & 0x2001)) continue;
         v->flags &= ~0x2001;
         if (mode & 1) v->flags |= down > 0 ? 0x2000 : 1;

@@ -268,6 +268,7 @@ static void gain(PcVoice *v, int frames) {
     if (!e->gain_ticks) e->gain = v->gain;
 }
 static void fade(PcVoice *v, int frames) {
+    if (v->flags & 0x4003) frames = 0;
     v->flags &= ~0x2001;
     Effect *e = (Effect *)v;
     e->stop = 1;

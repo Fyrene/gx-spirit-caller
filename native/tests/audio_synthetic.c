@@ -114,8 +114,38 @@ int main(void) {
         CHECK(Sound_FadeOut(0,1) && Sound_GetStatus(0)==0x13);
         pc_audio_stereo(other,400);
         CHECK(!Sound_GetStatus(0) && Sound_GetCurrentMusic()==-1);
+        /* During a crossfade the most recently started slot wins. */
+        CHECK(Sound_PlayMusic(0,1,0,0));
+        CHECK(pc_audio_stereo(other,1)==1);
+        CHECK(Sound_PlayMusic(1,1,0,1));
+        CHECK(pc_sound_select()>=0 && Sound_GetCurrentMusic()==1);
+        CHECK(Sound_FadeOut(0x8f00004,0));
+        CHECK(Sound_GetCurrentMusic()==-1);
+        for (int mode=0;mode<4;++mode) {
+            CHECK(Sound_SetCaptureEffect(mode) && Sound_PlayMusic(1,1,0,0));
+            CHECK(pc_audio_stereo(other,1)==1);
+            CHECK(pc_audio_stereo(other+2,204)==203);
+            CHECK(other[0]==(mode==3 ? 3840 : 2560));
+            CHECK(other[1]==(mode==3 ? 3840 : 5120));
+            CHECK(other[4]==(mode==1 ? -2560 : 0));
+            CHECK(other[5]==(mode==1 ? 2560 : 0));
+            CHECK(other[48]==(mode==2 ? 1280 : 0));
+            CHECK(other[49]==(mode==2 ? 640 : 0));
+        }
         CHECK(!pc_audio_errors());
         pc_sound_close(); pc_effect_detach();
     }
+    /* A single, non-looping ADPCM impulse through the fast reader. */
+    fixture(2,1);
+    archive[640+65]=0;
+    archive[448+48]=0;
+    put(archive+268+16+4,52); put(archive+448+8,52);
+    CHECK(pc_effect_attach(archive,sizeof archive));
+    CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
+    CHECK(pc_audio_inventory().simple==1);
+    CHECK(Sound_PlayEffect(2,-1,0,1));
+    CHECK(pc_effect_mix(other,32)==24 && other[0]==2880-11);
+    CHECK(!Sound_GetStatus(2));
+    pc_sound_close(); pc_effect_detach();
     puts("Synthetic audio: 3 formats x 3 bank layouts, loops, split buffers, tempo, pause, pan, track gain, SSAR and STRM OK");
 }
