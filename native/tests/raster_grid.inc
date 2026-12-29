@@ -48,6 +48,17 @@ static int check_raster_grid(void) {
     CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
     CHECK(!surface.pixel[22][128].alpha && surface.pixel[23][128].alpha == 31);
     CHECK(surface.depth[23][128] == 4769);
+    /* Trapezoid crossing the left and top planes. At the left plane
+     * the red fractions are 2/5 above and 1/4 below. At the top plane
+     * 63 * (3/5 * 2/5 + 2/5 * 1/4) rounds to 21. Y first gives 22. */
+    batch.projection[15] = 2048;
+    commands[5] = 0x1000f000;
+    commands[9] = 0x10000400;
+    commands[11] = 0xfc000400;
+    commands[15] = 0xfc00f400;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(pc_channel6(surface.pixel[0][0], 0) == 21);
+    CHECK(surface.depth[0][0] == 2048 && !surface.pixel[144][0].alpha);
     puts("Subpixel grid, integer sample coverage and interpolated red ramp OK");
     return 0;
 }
