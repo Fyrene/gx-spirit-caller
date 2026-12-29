@@ -22,7 +22,7 @@ def pair(source, flags, rom=None):
 
 units=['resolve/Ov002_ResolveCollectedPower']
 eur=body('../src/overlay002/Ov002_ResolveCollectedPower.c','Ov002_ResolveCollectedPower')
-eur=eur.replace('Ov002_ResolveCollectedPower','original').replace('(int)self','self')
+eur=eur.replace('Ov002_ResolveCollectedPower','original').replace('(int)self','(PcTrigger *)self').replace('(struct Node *)self','(PcTrigger *)self')
 eur=eur.replace('(&self->f10)[side]','self->masks[side]').replace('self->f10','self->masks[0]').replace('self->f12','self->masks[1]')
 eur=eur.replace('if(side==other->side','if(!other) missing(1); if(side==other->side').replace('missing(1); if','missing(1);\n        if')
 src=Path(__file__).with_suffix('.inc').read_text()

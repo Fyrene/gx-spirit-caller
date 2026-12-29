@@ -1,4 +1,4 @@
-#include "game/ov002_duel.h"
+#include "links/trigger_actions.h"
 
 struct Ov002Self {
  u16 f0; u16 b0:1; u16 rest2:15;
@@ -6,7 +6,7 @@ struct Ov002Self {
  u16 pad6;
  u16 arr8[4]; u16 saved;
 };
-struct Self; struct Node; struct node; struct Record;
+struct Self; struct node; struct Record;
 #include <string.h>
 struct Ent { u32 number:9; u32 side:1; u32 slot:4; u32 face:1; u32 active:1; u32 flag:1; u32 flag2:1; u32 rest:14; };
 struct Global { char pad[0x5a8]; int state; int count; int value; };
@@ -19,7 +19,6 @@ extern void func_ov002_021afffc(s32 id);
 extern int Ov002_CountActiveCards(int id);
 extern int Ov002_FindFreeMonsterZone(int arg0);
 extern void Ov002_QueueAddSlotEffect(int arg0, int arg1, unsigned short arg2, int arg3, unsigned short arg4);
-extern int Ov002_TryChangePosition(struct Ov002Self *self, int player, int idx, int arg3, int arg4);
 extern void func_ov002_021d6c98(struct Ov002Self *self, int player, int idx);
 extern void func_ov002_021d8840(unsigned player, unsigned mask);
 extern void Ov002_QueueDeckShuffle(int arg0);
@@ -28,7 +27,6 @@ extern void func_ov002_021e2b3c(void);
 extern void func_ov002_021e2c5c(void);
 extern int func_ov002_02202030(struct Self *self, int arg1);
 extern u16 Ov002_GetTargetSlot(struct node *arg0, int arg1);
-extern int Ov002_IsTargetStillThere(struct Node *self, int idx, int *out);
 extern void func_ov002_02244fe4(int a, u32 b);
 extern int Ov002_ListCards(int ctx, int card_id, int arg2);
 extern void func_ov002_0226b054(int arg0);
@@ -43,7 +41,7 @@ int Ov002_ResolveMagicalHats(struct Ov002Self *self, int arg1) {
  switch (data_ov002_022ce288.state) {
  case 128:
   if (!func_ov002_02202030((struct Self *)self, arg1)) return 0;
-  if (!Ov002_IsTargetStillThere((struct Node *)self, 0, 0)) return 0;
+  if (!Ov002_IsTargetStillThere((PcTrigger *)self, 0, 0)) return 0;
   if (Ov002_ListCards(self->b0, self->f0, 0)<2) {
    func_ov002_021ae400(self->b0, 13); return 110;
   }
@@ -60,7 +58,7 @@ int Ov002_ResolveMagicalHats(struct Ov002Self *self, int arg1) {
   data_ov002_022ce288.value = data_ov002_022cf16c.players[self->b0 & 1].slots[idx].active+(data_ov002_022cf16c.players[self->b0 & 1].slots[idx].value<<1);
   if (Ov002_CountActiveCards(0x135d)) {
    if (data_ov002_022cf16c.players[self->b0 & 1].slots[self->arr8[0]].value == 0)
-    Ov002_TryChangePosition(self, self->b0, self->arr8[0], 0, 0);
+    Ov002_TryChangePosition((PcTrigger *)self, self->b0, self->arr8[0], 0, 0);
   } else func_ov002_021d6c98(self, self->b0, self->arr8[0]);
   data_ov002_022ce288.count = 0; return 123;
  case 123:

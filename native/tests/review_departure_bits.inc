@@ -22,7 +22,7 @@ void func_ov002_021afffc(s32 i){assert(i==1||i==2);pos=i;record(3,i,0,0,0);}
 int Ov002_CountActiveCards(int id){assert(id==0x135d);return scenario&1;}
 int Ov002_FindFreeMonsterZone(int p){record(4,p,0,0,0);return data_ov002_022ce288.count+1;}
 void Ov002_QueueAddSlotEffect(int a,int b,u16 c,int d,u16 e){assert(!e);record(5,a,b,c,d);}
-int Ov002_TryChangePosition(struct Ov002Self *s,int p,int i,int a,int b){
+int Ov002_TryChangePosition(PcTrigger *s,int p,int i,int a,int b){
     assert(s && !a && !b);record(6,p,i,0,0);return 1;
 }
 void func_ov002_021d6c98(struct Ov002Self *s,int p,int i){assert(s);record(7,p,i,0,0);}
@@ -33,7 +33,7 @@ void func_ov002_021e2b3c(void){record(11,0,0,0,0);}
 void func_ov002_021e2c5c(void){record(12,0,0,0,0);}
 int func_ov002_02202030(struct Self *s,int a){assert(s);record(13,a,0,0,0);return !(scenario&32);}
 u16 Ov002_GetTargetSlot(struct node *s,int i){assert(s&&!i);return 0;}
-int Ov002_IsTargetStillThere(struct Node *s,int i,int *p){assert(s&&!i&&!p);return !(scenario&64);}
+int Ov002_IsTargetStillThere(PcTrigger *s,int i,int *p){assert(s&&!i&&!p);return !(scenario&64);}
 void func_ov002_02244fe4(int a,u32 b){record(14,a,0,0,b);}
 int Ov002_ListCards(int a,int b,int c){record(15,a,b,c,0);return scenario&128?1:2;}
 void func_ov002_0226b054(int p){record(16,p,0,0,0);}
@@ -74,7 +74,7 @@ int main(void){
             player->slots[i].active=(scenario>>(i+1))&1;
             player->slots[i].card.index=i+1;
         }
-        struct Ov002Self a={.b0=p,.f0=123,.arr8={2<<5}},b=a;
+        _Alignas(PcTrigger) struct Ov002Self a={.b0=p,.f0=123,.arr8={2<<5}},b=a;
         data_ov002_022ce288=(struct Global){.state=128};pos=0;
         for(int i=0;i<14 && data_ov002_022ce288.state;i++){
             struct Global start=data_ov002_022ce288;

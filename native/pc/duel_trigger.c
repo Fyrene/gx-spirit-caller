@@ -17,13 +17,18 @@ PcInsertResult pc_insert_trigger(PcTrigger *entries, unsigned capacity, u32 *cou
     }
     if (*count >= capacity)
         return PC_FULL;
-    unsigned side = packed >> 31, slot = (packed >> 16) & 31;
-    unsigned kind = (packed >> 25) & 63, flags = (packed >> 21) & 3;
-    unsigned bit14 = (packed >> 24) & 1;
-    entries[(*count)++] = (PcTrigger){
-        .id = id, .location = side | (slot << 1) | (kind << 6) | (flags << 12) | (bit14 << 14),
-        .copy_bits = (index & 511u) << 6, .value = value
-    };
+    PcTrigger *entry = &entries[*count];
+    ++*count;
+    *entry = (PcTrigger){0};
+    entry->id = id;
+    entry->side = packed >> 31;
+    entry->flag14 = (packed & 0x1000000u) >> 24;
+    /* EUR assigns three source bits to a two-bit field. */
+    entry->mode = (packed & 0xe00000u) >> 21;
+    entry->slot = (packed & 0x1f0000u) >> 16;
+    entry->kind = (packed & 0x7e000000u) >> 25;
+    entry->copy = index;
+    entry->value = value;
     return PC_INSERTED;
 }
 

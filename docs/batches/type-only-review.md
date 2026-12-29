@@ -6447,3 +6447,45 @@ paired replies and the earlier 1149610 resolutions. This closes the
 choice and cleanup gap for these two AI replies. It does not establish
 a stack invariant or independence of every other listener. Leave
 ResolveMagicalHats pending.
+
+### Five solo cases at b919ac157
+
+This pass keeps the five rows pending. It changes two resolver interfaces
+and restores the local field writes in the insertion helper. The original
+EUR sources and review inventory are unchanged.
+
+* QueueSendDeckTop and ResolveMagicalHats. Keep zero initialization and
+  memcpy. Reading an uninitialized local through a u32 pointer cannot
+  reproduce a particular ARM stack word on x64. Keep the unsigned side
+  shift in the deck producer. Hats now uses the actual PcTrigger pointer
+  declarations for target presence and position changes. In the first
+  pair of review_departure_bits.py, the three supplied seeds produce
+  3648 Hats transitions. Exactly 256 Hats words and 9182 deck words
+  differ by the seeded bits alone (18..31 and 16..31 respectively).
+  This is measured before masking. The two consumers retain the full
+  payload and no general stack or listener invariant has been proved.
+* ResolveCollectedPower. Use PcTrigger and the shared declarations for
+  target presence and destruction. The mask is u32. Use bit 2 at offset
+  4 and halfwords at 8, 10 and 12. Keep the original short view only in
+  the test. review_equip_chain.py with the EUR image matches 264198
+  completions and 3100 placements. The 6138 missing-link stops intercept
+  the reference before dereference. The caller at 021e4ba8 supplies
+  NULL at depth one. An invariant excluding pending equips there is
+  still missing.
+* StartRopeOfLife. Keep the integer hand argument and eight halfwords
+  after byte 8 of a 24-byte record. ListCardsForRopeOfLife scans the
+  reaction count without an eight-result cap. The earlier twelve-key
+  construction requires noncatalog IDs. Neither it nor the observed
+  maximum of two in ordinary battles proves the live bound.
+* 021e2e80. Restore increment, clear and individual EUR field writes
+  through PcTrigger. Keep the duplicate check before the capacity guard.
+  review_reactions.sh matches 106624 appends, 5984 aliases, 79968
+  duplicate returns, 8192 lookups, 12672 reaction pairs and 32768
+  in-range insertions. The prior request for position 17 still prevents
+  a general capacity claim. No overflow was attempted.
+
+Both targets give the same counts. The unchanged EUR insertion reference
+retains a signed comparison warning. Production builds and pc.mk tests
+pass on Linux and Win64 under Wine. The Linux title runner and Win64
+--play each match their b919ac157 trace and fresh save for 600 neutral
+frames. No campaign or native Windows run.

@@ -31,6 +31,8 @@ for addr,word in [(0x21e1164,0xe59d0010),(0x21e11c4,0xe58d1010),(0x21e1300,0xe59
 units=['resolve/Ov002_ResolveMagicalHats','trial/Ov002_QueueSendDeckTop']
 a=body('../src/overlay002/Ov002_ResolveMagicalHats.c','Ov002_ResolveMagicalHats')
 a=a.replace('Ov002_ResolveMagicalHats','eur_hats').replace('struct Ent entry;','struct Ent entry; memcpy(&entry,&seed,4);')
+a=a.replace('(struct Node *)self', '(PcTrigger *)self').replace(
+    'Ov002_TryChangePosition(self,', 'Ov002_TryChangePosition((PcTrigger *)self,')
 s=Path('../src/overlay002/Ov002_QueueSendDeckTop.c').read_text()
 b=s[s.index('void Ov002_QueueSendDeckTop'):].replace('Ov002_QueueSendDeckTop','eur_deck')
 b=b.replace('struct Cmd cmd;', 'struct Cmd cmd; memcpy(&cmd,&seed,4);')
