@@ -60,6 +60,17 @@ static void fixture(unsigned type, unsigned instrument) {
 }
 static int16_t pcm[4096], other[4096];
 int main(void) {
+    SoundRamp ramp;
+    Sound_SetFaderValue(&ramp,30);
+    CHECK(Sound_StartLinearRamp(&ramp,20,2));
+    CHECK(Sound_StepLinearRamp(&ramp) && ramp.current==25*256);
+    CHECK(Sound_StepLinearRamp(&ramp) && ramp.current==20*256);
+    Sound_StartRamp(&ramp,40,1);
+    CHECK(Sound_StepLinearRamp(&ramp) && ramp.current==40*256);
+    Sound_SetRandomSeed(7);
+    unsigned random=Sound_GetRandomValue();
+    Sound_SetRandomSeed(7);
+    CHECK(random==Sound_GetRandomValue() && Sound_GetRandomBelow(3)<3);
     for (int type=0;type<3;++type) for(int j=0;j<3;++j) {
         fixture(type,j ? j+15 : 1);
         CHECK(pc_effect_attach(archive,sizeof archive));
@@ -67,6 +78,8 @@ int main(void) {
         PcAudioInventory inv=pc_audio_inventory();
         CHECK(inv.sequences==1 && inv.compound==1 && inv.streams==1 && !inv.unavailable);
         CHECK(Sound_PlayMusic(0,1,0,0) && Sound_GetCurrentMusic()==0);
+        CHECK(pc_audio_driver().busy_except(NULL));
+        CHECK(Sound_SetTrackParam25(0,0) && Sound_SetTrackParam26(0,0));
         CHECK(pc_audio_stereo(pcm,1024)>450 && !Sound_GetStatus(0));
         CHECK(pcm[0] && pcm[0]==pcm[1] && pcm[460]);
         int impulse=pcm[0];
@@ -78,6 +91,7 @@ int main(void) {
         CHECK(Sound_SetPan(0,0,0) && Sound_SetPitch(0,-64,0,0));
         CHECK(pc_audio_stereo(pcm,12)==12 && pcm[0] && !pcm[1]);
         CHECK(Sound_RequestPauseOrResume(0,1,0,0,0) && Sound_GetStatus(0)==0x40);
+        CHECK(!pc_audio_driver().busy_except(NULL));
         CHECK(!pc_audio_stereo(pcm,13) && !pcm[0]);
         CHECK(Sound_RequestPauseOrResume(0,0,0,0,0));
         CHECK(Sound_FadeChannelVolume(0,0,0,0));
@@ -96,6 +110,7 @@ int main(void) {
         CHECK(Sound_GetPendingWork()==0);
         pc_audio_master(127,0);
         for (int i=0;i<8;i++) CHECK(Sound_PlayEffect(1,i,0,1)==21+i);
+        CHECK(pc_audio_driver().busy_except(NULL));
         CHECK(Sound_GetPendingWork()==2 && pc_stream_milliseconds(20)==1);
         CHECK(pc_audio_stereo(pcm,205)==204 && pcm[0]==20480 && pcm[1]==32767);
         CHECK(Sound_SetCaptureEffect(0) && !Sound_PlayEffect(1,7,0,1));

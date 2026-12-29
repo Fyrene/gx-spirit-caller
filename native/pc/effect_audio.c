@@ -467,9 +467,11 @@ static PcVoice *load(const PcSoundRecord *r, unsigned key, int slot, int value, 
     return install_effect(fresh,r,key,slot,flags);
 }
 static int busy(const PcVoice *except) {
-    for (int i = 0; i < EFFECT_COUNT; ++i)
-        if (active_effect(&pool[i]) && &pool[i].voice != except)
+    for (int i = 0; i < EFFECT_COUNT + HANDLES; ++i) {
+        const Effect *e = i < EFFECT_COUNT ? &pool[i] : &streams[i-EFFECT_COUNT].effect;
+        if (occupied(e) && &e->voice != except && !(e->voice.flags & 0x3003))
             return 1;
+    }
     return 0;
 }
 static PcVoice *defer(int slot, unsigned key, int value, int flags) {
