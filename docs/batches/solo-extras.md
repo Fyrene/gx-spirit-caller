@@ -51,3 +51,94 @@ Le contrôle optionnel lit victory.ds.bin issu du rejeu de victory.input
 sur le support t764 par le cœur EUR. Aucun support ou contenu de jeu
 n’est joint. Le vérificateur a été exécuté sur les journaux et entrées
 de cette passe. Les tests ne modifient aucune règle du jeu.
+
+## Vestiaire, récompenses et conditions de victoire
+
+Les générations de campagne proviennent du lot solo-campaign-0fa037.
+Certains combats antérieurs y ont été accélérés. Les deux nouveaux
+parcours depuis Continuer utilisent title-run sans accélération.
+Ajouter `--campaign "$C"` aux commandes précédentes pour les inclure.
+Les références facultatives se nomment spirit12.ds.bin et title9.ds.bin.
+
+| Source | Parcours | Images par cible | Apparence après reprise | Octets différents de la DS |
+|---|---|---:|---|---:|
+| g021, esprit acquis entre g020 et g021 | Sélection de l’esprit 12, dortoir, sauvegarde g022 locale | 2200 | 52c08442 | 1 à 0x0 |
+| g066, titre acquis entre g065 et g066 | Sélection du titre 9, notification acquittée, sauvegarde g067 locale | 2500 | 12008442 | 1 à 0x0 |
+
+Les deux générations locales sont des bifurcations sur copies.
+Les 6920 octets après le temps de jeu concordent avec le rejeu DS EUR.
+Les quatre rechargements croisés de 1200 images retrouvent la sélection.
+Sur les sept parcours en incluant la lecture courte, journaux normalisés
+et supports sont identiques entre Linux et Win64.
+
+Aucune des générations 2 à 128, ni des 366 images host.bin historiques
+décodées dans les quatre premiers niveaux du dossier build de travail,
+ne contient une seconde tenue ou un second disque. Ces corpus se recoupent.
+Le champ à 0xa68 garde 0x00010001. La victoire naturelle archivée
+contre le duelliste 69 ne peut attribuer ces objets. StoryEvent_CheckDuelist
+demande une victoire contre un donateur avec un objet manquant et un
+tirage inférieur à Duelist_GetClosetItemChance. Aucun objet n’a été
+injecté dans un support. L’obtention en duel puis la sélection persistante
+d’une nouvelle tenue et d’un nouveau disque restent à démontrer.
+
+Le test isolé solo-items appelle les fonctions de production pour 16
+duellistes et 19 attributions par cible. Il vérifie la liste, le masque
+des objets manquants et le contenu du bloc Save en mémoire après chaque
+attribution, y compris les objets 7 et 8 listés en ordre inverse pour
+5 et 75. Il ne teste pas le tirage ni la scène qui remet le cadeau.
+
+La revue antérieure review-supercharge couvre 4096 combinaisons de
+priorité des résultats, dont Exodia et Dernier Tour. Les témoins ajoutés
+dans solo-endings utilisent les deux camps et les tables de cartes EUR.
+
+* Compte à rebours final conserve le tour de départ à la seconde résolution.
+  À 19, le compteur seul est demandé. À 20, le traitement de la commande
+  d’effet donne le résultat 7 à son propriétaire.
+* Tableau de la destinée donne le résultat 4 avec les cinq cartes et 0
+  dans les cinq positions où il en manque une.
+
+Le premier essai local du banc sans tables de cartes a échoué.
+Le banc initialise maintenant les tables comme review-supercharge.
+Les deux programmes passent sur Linux et Win64. Ils ne valident pas
+le déroulé intégral de ces victoires spéciales à la manette, le placement
+automatique de chaque lettre ou tous les embranchements de Dernier Tour.
+Aucun décompte exhaustif par carte n’est déduit de ces tests.
+
+Depuis native avec les compilateurs habituels, dans un espace Wine hors réseau,
+
+```sh
+make -f tests/solo_items.mk build/direct/host/solo-items build/direct/win64/solo-items.exe build/direct/host/solo-endings build/direct/win64/solo-endings.exe
+build/direct/host/solo-items
+wine build/direct/win64/solo-items.exe
+build/direct/host/solo-endings "$ROM"
+wine build/direct/win64/solo-endings.exe "Z:$ROM"
+```
+
+## Inventaire des scènes
+
+solo_inventory.py lit maintenant les 44 entrées C de gSceneTable
+à l’adresse EUR 020c4204. L’ancienne table assembleur n’existe plus.
+Les deux archives ont les mêmes 23 fournisseurs uniques, dont 11
+unités d’amont et 12 adaptées. Les journaux g005 à g128 couvrent 11 modes.
+Le contrôle supplementary valide les 12 paires suivantes, avec 11 supports
+identiques et les 14 octets d’identité temporaire et de CRC connus à la création.
+
+| Modes | Témoins réutilisés ou produits |
+|---|---|
+| 10, 16, 18, 20 | cards931/ac1008 et ac1011/{16,18,20}, éditeur, recettes, limites, catalogue |
+| 24 | shop804/reg844, achat |
+| 26, 28 | read et victory de cette passe |
+| 30, 50 | mail2340 et records, courrier et liste des duellistes |
+| 32, 42 | g002 et g001, mot de passe et création |
+| 36 | credits1112/p1455, fin de partie |
+
+Les traces archivées établissent les entrées de scène aux révisions
+testées. Elles ne constituent pas une nouvelle campagne sur la branche
+audio. Les 14 visites du quiz et la sauvegarde de fin figurent dans
+la chaîne de campagne. Les masques de recettes évoluent entre g002 et
+g128. La preuve historique d’écriture et d’effacement des recettes
+personnelles utilise un support de test distinct.
+
+Le lot ajoute des tests et corrige une fonction d’inventaire. Aucune
+fonction de production, règle de duel, ressource audio ou entrée de
+l’audit de fidélité n’est modifiée.

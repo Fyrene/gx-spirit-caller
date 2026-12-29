@@ -28,6 +28,29 @@ def academy():
     yield 'victory', 16932, win
 
 
+def closet():
+    enter = {40:1,110:1,510:16,526:64,542:1,670:16,740:16,810:1,900:16,960:16}
+    save = {1580:32,1600:1,1692:1,1768:1,1848:1,1908:1,1978:1,2068:1}
+    yield 'spirit12', 2200, {**enter,1040:1,1130:1,1210:1,1310:2,**save}, 21
+    yield 'title9', 2500, {**enter,1010:16,1080:1,**dict.fromkeys(range(1160,1361,40),64),
+                           1440:1,1520:1,1610:2,**{t+300:k for t,k in save.items()}}, 66
+
+
+def check_closet(name, log, image):
+    spirit = name == 'spirit12'
+    tick = 1290 if spirit else 1590
+    data = log.read_text().splitlines()
+    row = next(s.split() for s in data if s.startswith(f'closet {tick} '))
+    require(row[14:16] == (['12','41'] if spirit else ['0','9']), row)
+    require(f'transition {tick+38} frame {tick+45} mode 6 stage 0 first 0' in data, log)
+    require(f'tick {tick+547} mode 6 step 2 result 3 pc 30' in data, log)
+    looks, items, titles, _, spirits, new = struct.unpack_from('<6I', image, 0xa64)
+    require(looks == (0x52c08442 if spirit else 0x12008442), name)
+    require(items == 0x10001 and spirits == 0x800 and new == 0, name)
+    if not spirit:
+        require(titles & 0x100, name)
+
+
 def require(condition, detail):
     if not condition:
         raise ValueError(detail)
@@ -84,14 +107,19 @@ def replay(args, name, frames, keys, source, generation, check):
             play(args.rom, folder, other, {**CASES['skip'][1],510:16,540:1},1200,device.resolve())
         loaded = (folder/(other+'.bin')).read_bytes()
         trace = folder/(other+'.log')
-        require(saved == loaded == device.read_bytes(), trace)
-        for prefix in ('progress ', 'backup name '):
+        require(saved == loaded == device.read_bytes() and 'tick 1199 ' in trace.read_text(), trace)
+        prefixes = ('backup name ',) if check is check_closet else ('progress ', 'backup name ')
+        for prefix in prefixes:
             line = next(s for s in log.read_text().splitlines() if s.startswith(prefix))
             require(line in trace.read_text().splitlines(), trace)
         if name == 'loss':
             puzzle_save.check(before, saved, log, loaded, trace)
+    require((out/'host.log').read_text() == (out/'win.log').read_text(), name+' trace')
     require(source.read_bytes() == before and
             (out/'host.bin').read_bytes() == (out/'win.bin').read_bytes(), name)
+    if args.oracle and check is check_closet:
+        ds = saved_generation(before,(args.oracle/(name+'.ds.bin')).read_bytes(),generation+1)
+        require(ds[4:] == image[4:], name+' EUR payload except play time')
     if args.oracle and name == 'victory':
         ds = saved_generation(before,(args.oracle/'victory.ds.bin').read_bytes(),2)
         require(ds[0xa60:0xa64] == image[0xa60:0xa64] and
@@ -104,6 +132,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('rom','source','out'):
         parser.add_argument(key,type=Path)
+    parser.add_argument('--campaign',type=Path,help='also run closet from g021 and g066')
     parser.add_argument('--verify',action='store_true')
     parser.add_argument('--oracle',type=Path)
     args = parser.parse_args()
@@ -111,6 +140,13 @@ def main():
     os.environ.update(GX_TEST_LESSONS='1',GX_TEST_COMMANDS='1')
     for name, frames, keys in academy():
         replay(args,name,frames,keys,args.source,1,check_academy)
+    if args.campaign:
+        os.environ.pop('GX_TEST_LESSONS')
+        os.environ.pop('GX_TEST_COMMANDS')
+        os.environ['GX_TEST_PDA'] = '1'
+        for name, frames, keys, gen in closet():
+            source = args.campaign/f'g{gen:03}'/'host.bin'
+            replay(args,name,frames,keys,source,gen,check_closet)
 
 
 if __name__ == '__main__':

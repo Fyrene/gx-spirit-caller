@@ -20,11 +20,11 @@ def handlers(rom):
     extra, = struct.unpack_from('<I', image, size-4)
     image = backwards(image, size+extra)
     indexes = struct.unpack_from('<58i', image, 0x020c3bc0-base)
-    source = (root.parent/'src/main/data/data_020c4204.s').read_text()
-    words = re.findall(r'^\s*\.word\s+(\w+)', source, re.M)
-    if len(words) != 88 or indexes[0] != 0x02000c44:
+    source = (root.parent/'src/main/data/gSceneTable.c').read_text()
+    callbacks = re.findall(r'^\s*\{\s*(\w+)\s*,', source, re.M)
+    if len(callbacks) != 44 or indexes[0] != 0x02000c44:
         raise ValueError('unexpected EUR scene table')
-    return {i: words[2*n] for i, n in enumerate(indexes) if i and n != -1}
+    return {i: callbacks[n] for i, n in enumerate(indexes) if i and n != -1}
 
 
 def providers(directory, wanted):
