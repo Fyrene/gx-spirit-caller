@@ -99,12 +99,12 @@ void pc_geometry_vblank(void) {
 
 /* A list can grow or shrink at its tail. Keep the entire latched list
  * for scanout with the current texture memory when the shorter list
- * survives unchanged. Empty lists and replaced bindings still rebuild
- * immediately, since no previous VRAM mapping is retained. */
+ * survives unchanged. A latched empty list draws only its clear color
+ * and needs no previous VRAM mapping, even after a new upload. */
 static int continuing_list(void) {
     const PcGeometryFrame *prefix = front.count < latched.count ? &front : &latched;
     if (!prefix->count)
-        return 0;
+        return !latched.count;
     for (size_t i = 0; i < prefix->count; ++i) {
         const PcGeometryBatch *a = front.batches + i, *b = latched.batches + i;
         if (a->length != b->length || a->texture != b->texture || a->palette != b->palette)

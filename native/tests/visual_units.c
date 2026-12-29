@@ -264,6 +264,17 @@ static int check_geometry_publication(void) {
     MI_SendGXCommand(0, list, sizeof list);
     G3_SwapBuffers(1, 0);
     CHECK(pc_geometry_front()->words[1] == 9);
+    pc_vblank();
+    /* Retiring a list may release its resources. The resulting empty
+     * list, however, remains renderable through the next upload. */
+    G3_SwapBuffers(1, 0);
+    CHECK(!pc_geometry_front()->count);
+    pc_vblank();
+    MI_SendGXCommand(0, list, sizeof list);
+    G3_SwapBuffers(1, 0);
+    CHECK(!pc_geometry_front()->count);
+    pc_vblank();
+    CHECK(pc_geometry_front()->count == 1);
     pc_geometry_release();
     CHECK(!pc_geometry_front());
     host_io[0x480] = color;
