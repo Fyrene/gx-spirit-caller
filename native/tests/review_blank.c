@@ -12,6 +12,43 @@ extern unsigned char gOv002_DuelScene[], host_io[8192];
 extern unsigned char host_main_bg_ext[2][32768],host_sub_bg_ext[32768];
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"blank %d: %s\n",__LINE__,#x);return 1;} } while(0)
 static unsigned calls;
+static int seen_blanks;
+static unsigned seen_flags;
+static void observe_irq(void) {
+    seen_blanks = gSharedState.vblanks;
+    seen_flags = gSharedState.interruptFlags;
+}
+
+static int shared_clock(void) {
+    pc_reset_vblank_clock();
+    gSharedState.interruptFlags = 4;
+    VBlank_SetCallback(observe_irq);
+    pc_vblank();
+    CHECK(seen_blanks == 1 && seen_flags == 5);
+    /* Ov002_StartDuelScene discards time spent loading before the board. */
+    gSharedState.vblanks = 0;
+    pc_vblank();
+    CHECK(seen_blanks == 1);
+    pc_finish_vblank_wait();
+    CHECK(!gSharedState.extraFrames && !gSharedState.vblanks && !gSharedState.interruptFlags);
+
+    /* Independent wait lengths from the upload and victory traces. */
+    const int waits[] = {4, 2, 1};
+    for (unsigned i = 0; i < sizeof waits / sizeof *waits; ++i) {
+        int frame = gSharedState.frame;
+        unsigned play = gSave.playTime;
+        for (int j = 1; j <= waits[i]; ++j) {
+            pc_vblank();
+            CHECK(seen_blanks == j && seen_flags == 1 && gSharedState.frame == frame);
+        }
+        pc_finish_vblank_wait();
+        CHECK(gSharedState.frame == frame + 1 && gSharedState.extraFrames == waits[i] - 1);
+        CHECK((unsigned)gSave.playTime == play + waits[i]);
+        CHECK(!gSharedState.interruptFlags && !gSharedState.vblanks);
+    }
+    VBlank_ClearCallback();
+    return 0;
+}
 static void second(void) { calls=10*calls+2; VBlank_ClearCallback(); }
 static void first(void) { calls=10*calls+1; VBlank_SetCallback(second); }
 static int timers(void) {
@@ -117,7 +154,7 @@ static int game_over(void) {
     return 0;
 }
 int main(void) {
-    CHECK(!timers() && !transfers() && !game_over());
+    CHECK(!shared_clock() && !timers() && !transfers() && !game_over());
     puts("256 VBlank intervals, 16 publication masks, 9840 fade steps, 257 paired palettes OK");
     return 0;
 }

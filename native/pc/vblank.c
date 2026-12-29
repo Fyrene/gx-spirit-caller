@@ -34,13 +34,17 @@ static void (*handler)(void);
 /* VBlank_HandleInterrupt counts every display interval, including those
  * elapsed while the game was still updating. Main_RunLoop consumes that
  * count once after the wait. The overlay caps catch-up independently. */
-static unsigned elapsed;
-void pc_reset_vblank_clock(void) { elapsed = 0; }
+void pc_reset_vblank_clock(void) {
+    gSharedState.interruptFlags = 0;
+    gSharedState.vblanks = 0;
+}
 void pc_finish_vblank_wait(void) {
-    gSharedState.extraFrames = (int)elapsed - 1;
+    int elapsed = gSharedState.vblanks;
+    gSharedState.interruptFlags = 0;
+    gSharedState.extraFrames = elapsed - 1;
+    gSharedState.vblanks = 0;
     gSave.playTime += elapsed;
     ++gSharedState.frame;
-    elapsed = 0;
 }
 void VBlank_SetCallback(void (*callback)(void)) { handler = callback; }
 
@@ -51,7 +55,10 @@ void Os_WaitForVBlank(void) { pc_vblank(); }
 void VBlank_ClearCallback(void) { handler = NULL; }
 static void pc_tick_display_clock(void);
 void pc_vblank(void) {
-    ++elapsed;
+    /* The scene can reset the count while loading. Callbacks see the IRQ
+     * and the updated count before Main_RunLoop consumes either field. */
+    gSharedState.interruptFlags |= 1u;
+    ++gSharedState.vblanks;
     pc_tick_display_clock();
     if (pending) {
         visible ^= 1;
