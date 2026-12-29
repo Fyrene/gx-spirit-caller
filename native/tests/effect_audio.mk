@@ -13,3 +13,14 @@ effect-device: $(OUT)/win64/effect-device.exe
 	$(WINE) "$<"
 $(OUT)/win64/effect-device.exe: tests/effect_output_test.c $(OUT)/win64/effect_output.o $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -lwinmm -o $@
+
+.PHONY: audio-synthetic
+audio-synthetic: $(OUT)/host/audio-synthetic $(OUT)/win64/audio-synthetic.exe
+	$(OUT)/host/audio-synthetic
+	$(WINE) $(OUT)/win64/audio-synthetic.exe
+$(OUT)/host/audio-synthetic: tests/audio_synthetic.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/audio-synthetic.exe: tests/audio_synthetic.c $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/host/effect-device: tests/audio_device_linux.c pc/effect_output_linux.c $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -ldl -o $@

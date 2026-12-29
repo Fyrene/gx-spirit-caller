@@ -220,26 +220,18 @@ int main(int argc, char **argv) {
           stderr);
     PcSoundDriver driver = {no_output, invalid_voice, no_defer, no_busy, invalid_voice};
     const char *option = getenv("GX_TEST_SFX");
-    int effects = option && !strcmp(option, "1");
-    if (effects) {
+    int effects = option ? !strcmp(option, "1") : play;
+    if (title || effects) {
         void *sdat = func_02006c0c("sound/sound_data.sdat", 4, 0);
-        if (!sdat || !pc_effect_attach(sdat, card_length(sdat)) || !pc_output_open()) {
-            fputs("Cannot open EUR effect audio\n", stderr);
-            return 4;
+        if (!sdat || !pc_effect_attach(sdat, card_length(sdat))) return 4;
+        if (effects && !pc_output_open()) {
+            fputs("No playback device, continuing with silent mixer\n",stderr);
+            effects = 0;
         }
-        if (atexit(pc_output_close)) {
-            pc_output_close();
-            return 4;
-        }
-        driver = pc_effect_driver();
+        if (atexit(pc_effect_detach) || (effects && atexit(pc_output_close))) return 4;
+        driver = pc_audio_driver();
     }
-    if (title && !effects) {
-        void *sdat = func_02006c0c("sound/sound_data.sdat", 4, 0);
-        if (!sdat || !pc_effect_attach(sdat, card_length(sdat)) || atexit(pc_effect_detach))
-            return 4;
-        driver = pc_effect_driver();
-    }
-    fputs(effects ? "One-shot effects and PCM streams\n" : "Audio disabled\n", stderr);
+    fputs(effects ? "Stereo audio enabled\n" : "Audio disabled\n", stderr);
     if (!pc_begin_duel(driver))
         return 4;
     HWND win = create_window();
@@ -358,6 +350,7 @@ int main(int argc, char **argv) {
     if (ack) CloseHandle(ack);
     DestroyWindow(win);
     fprintf(stderr, "Closed after %u frames\n", frame);
+    if (pc_audio_errors()) fprintf(stderr,"Audio sequence errors %u\n",pc_audio_errors());
     int done = pc_end_duel();
     if (target && !pc_backup_close())
         return 1;

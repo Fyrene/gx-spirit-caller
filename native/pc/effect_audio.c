@@ -1,4 +1,5 @@
 #include "effect_audio.h"
+#include "game/sound_playback.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,6 +7,8 @@
 
 typedef struct { const uint8_t *p; size_t n; } Span;
 static Span archive, info, fat;
+CategoryVolume gSoundCategoryVolumes[3];
+static uint64_t frame_phase;
 
 /* 020379f8 stores the signed halfword only after start succeeds.
  * 0208aec8 selects the full-width callback mode before that attempt.
@@ -33,10 +36,16 @@ int Sound_SetCaptureEffect(int id) {
     capture = (int16_t)id;
     return 1;
 }
+void NNS_SndCaptureStopEffect(void) {
+    free(planes);
+    planes = NULL;
+    capture_mode = capture = -1;
+    memset(history,0,sizeof history);
+}
 static unsigned le16(const uint8_t *p) { return p[0] | p[1] << 8; }
 static unsigned le32(const uint8_t *p) { return le16(p) | (le16(p+2) << 16); }
 static Span part(Span s, size_t at, size_t n) {
-    return at <= s.n && n <= s.n-at ? (Span){s.p+at,n} : (Span){0};
+    return s.p && at <= s.n && n <= s.n-at ? (Span){s.p+at,n} : (Span){0};
 }
 
 int pc_effect_attach(const void *data, size_t length) {
@@ -49,6 +58,9 @@ int pc_effect_attach(const void *data, size_t length) {
     if (i.n < 40 || memcmp(i.p,"INFO",4) || f.n < 12 || memcmp(f.p,"FAT ",4) ||
         le32(f.p+8) > (f.n-12)/16)
         return 0;
+    frame_phase = 0;
+    for (unsigned j = 0; j < 3; j++) Sound_SetFaderValue(&gSoundCategoryVolumes[j].ramp,127);
+    Sound_SetRandomSeed(1);
     archive = s;
     info = i;
     fat = f;
@@ -80,11 +92,12 @@ static Span file(unsigned id, const char *tag) {
 typedef struct {
     PcVoice voice;
     Span adpcm;
+    struct Sequence *sequence;
     size_t cursor;
     int sample, index;
     unsigned volume;
     double position, gain, pitch;
-    int gain_ticks, pitch_ticks, stop;
+    int gain_ticks, pitch_ticks, stop, duck, streaming;
     unsigned age;
     int requested_slot;
 } Effect;
@@ -92,13 +105,19 @@ typedef struct {
  * one-shot driver handles ungrouped records in entries 4..19. */
 enum { EFFECT_COUNT = 16 };
 static Effect pool[EFFECT_COUNT];
+static unsigned ducks;
+static void release_voice(Effect *e);
+
 
 static int active_effect(const Effect *e) {
-    return e->adpcm.p && e->voice.state >= 0;
+    return (e->adpcm.p || e->sequence) && e->voice.state >= 0;
 }
 
-static int effect_slot(const PcSoundRecord *r, unsigned key, int slot, int flags) {
-    if (slot < -1 || slot >= EFFECT_COUNT) return -1;
+static int occupied(const Effect *e) {
+    return (e->streaming || e->adpcm.p || e->sequence) && e->voice.state >= 0;
+}
+static int effect_slot(Effect **entries, int capacity, const PcSoundRecord *r, unsigned key, int slot, int flags) {
+    if (slot < -1 || slot >= capacity) return -1;
     unsigned limit = flags & 31;
     if (limit <= 1) limit = (r->limit & 15) + 1;
     int vacant = -1, same = -1, oldest = -1;
@@ -106,26 +125,26 @@ static int effect_slot(const PcSoundRecord *r, unsigned key, int slot, int flags
     /* 0203694c pins a single voice. Larger limits count all occupants
      * of the requested slot but only replace a matching ID at the limit. */
     int pinned = slot >= 0 && limit == 1;
-    for (int i = 0; !pinned && i < EFFECT_COUNT; ++i) {
-        const Effect *e = &pool[i];
-        if (!active_effect(e)) {
+    for (int i = 0; !pinned && i < capacity; ++i) {
+        const Effect *e = entries[i];
+        if (!occupied(e)) {
             vacant = i;
             continue;
         }
-        if (oldest < 0 || e->age < pool[oldest].age) oldest = i;
+        if (oldest < 0 || e->age < entries[oldest]->age) oldest = i;
         if (e->requested_slot != slot || (e->voice.flags & 0x3003)) continue;
         int matches = (uint16_t)e->voice.key == (uint16_t)key;
         if (slot >= 0 || matches) ++count;
         if (!matches) continue;
-        if (same < 0 || e->age < pool[same].age) same = i;
+        if (same < 0 || e->age < entries[same]->age) same = i;
     }
     /* No matching victim at a full explicit slot would dereference
      * a null best pointer in the original. Refuse without eviction. */
     int pick = pinned ? slot : count >= limit ? same :
                vacant >= 0 ? vacant : same >= 0 ? same : oldest;
-    if (pick < 0 || !active_effect(&pool[pick])) return pick;
+    if (pick < 0 || !occupied(entries[pick])) return pick;
     /* 020366b0 compares record priorities, independently of age. */
-    return (r->priority & 127) >= (pool[pick].voice.priority & 127) ? pick : -1;
+    return (r->priority & 127) >= (entries[pick]->voice.priority & 127) ? pick : -1;
 }
 
 static void pitch(PcVoice *, int, unsigned);
@@ -133,7 +152,9 @@ static void pitch(PcVoice *, int, unsigned);
 /* 02036c6c orders both the pool and each ID by insertion. Compact
  * surviving ranks on reuse so that releases cannot cause wraparound. */
 static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned key, int slot, int flags) {
-    int i = effect_slot(r, key, slot, flags);
+    Effect *entries[EFFECT_COUNT];
+    for (int j = 0; j < EFFECT_COUNT; ++j) entries[j] = pool+j;
+    int i = effect_slot(entries,EFFECT_COUNT,r,key,slot,flags);
     if (i < 0) return NULL;
     /* 020353cc only counts other pending starts for this key. */
     unsigned pending = 0;
@@ -161,8 +182,14 @@ static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned ke
     for (int j = 0; j < EFFECT_COUNT; ++j) pool[j].age = ranks[j];
     fresh.voice = (PcVoice){.state=i+4,.key=key,.priority=r->priority,.flags=0x4000,
                             .repeat_delay=2*(r->attr & 15),
-                            .gain=127,.move_pitch=pitch,.alias=65535};
+                            .gain=127,.tempo=256,.pan=64,.pause_gain=127,.move_pitch=pitch,.alias=65535};
     fresh.gain = 127;
+    if (active_effect(&pool[i])) release_voice(&pool[i]);
+    fresh.duck = r->kind >> 4;
+    if (fresh.duck) {
+        ++ducks;
+        Sound_FadeGlobalVolume(0,((15-fresh.duck)*127)>>4,8);
+    }
     pool[i] = fresh;
     return &pool[i].voice;
 }
@@ -170,7 +197,7 @@ static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned ke
 /* Accept only a single instrument at its root pitch, full velocity,
  * zero gate, end. More complex sequences need a separate sequencer. */
 static int resolve(const PcSoundRecord *r, Effect *out) {
-    if ((r->kind & 15) != 3)
+    if ((r->kind & 15) != 3 || r->partner != 0)
         return 0;
     unsigned bank_id = le16(r->bank);
     Span arc = record(1, le16(r->index), 4), bank = record(2, bank_id, 12);
@@ -206,7 +233,7 @@ static int resolve(const PcSoundRecord *r, Effect *out) {
 }
 
 /* Nitro IMA uses low nibbles first and saturates symmetrically. */
-static void advance(Effect *e) {
+static void decode(Span data, size_t cursor, int *sample, int *index) {
     static const int step[] = {
         7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,
         88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,
@@ -215,18 +242,18 @@ static void advance(Effect *e) {
         10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767
     };
     static const int change[] = {-1,-1,-1,-1,2,4,6,8};
-    unsigned nibble = (e->adpcm.p[e->cursor/2] >> ((e->cursor&1)*4)) & 15;
-    int s = step[e->index], d = s >> 3;
+    unsigned nibble = (data.p[cursor/2] >> ((cursor&1)*4)) & 15;
+    int s = step[*index], d = s >> 3;
     if (nibble & 1) d += s >> 2;
     if (nibble & 2) d += s >> 1;
     if (nibble & 4) d += s;
-    e->sample += nibble & 8 ? -d : d;
-    if (e->sample < -32767) e->sample = -32767;
-    if (e->sample > 32767) e->sample = 32767;
-    e->index += change[nibble&7];
-    if (e->index < 0) e->index = 0;
-    if (e->index > 88) e->index = 88;
-    e->cursor++;
+    *sample += nibble & 8 ? -d : d;
+    if (*sample < -32767) *sample = -32767;
+    if (*sample > 32767) *sample = 32767;
+    *index += change[nibble&7];
+    if (*index < 0) *index = 0;
+    if (*index > 88) *index = 88;
+
 }
 
 static void pitch(PcVoice *v, int target, unsigned frames) {
@@ -237,16 +264,17 @@ static void pitch(PcVoice *v, int target, unsigned frames) {
 }
 static void gain(PcVoice *v, int frames) {
     Effect *e = (Effect *)v;
-    e->gain_ticks = frames > 0 && frames <= 65535 ? frames*PC_EFFECT_HZ/60 : 0;
+    e->gain_ticks = frames > 0 && frames <= 65535 ? (int)((unsigned)frames*PC_EFFECT_HZ/60) : 0;
     if (!e->gain_ticks) e->gain = v->gain;
 }
 static void fade(PcVoice *v, int frames) {
+    v->flags &= ~0x2001;
     Effect *e = (Effect *)v;
     e->stop = 1;
     v->gain = 0;
-    if (frames > 0 && e->adpcm.p) v->flags |= 0x400;
+    if (frames > 0) v->flags |= 0x400;
     gain(v, frames);
-    if (!e->gain_ticks) v->state = -1;
+    if (!e->gain_ticks) release_voice(e);
 }
 
 /* EUR STRM files are non-looping PCM8 with one planar stereo block.
@@ -258,7 +286,10 @@ typedef struct {
     unsigned rate, length, produced;
     const int8_t *rows[8][2];
 } Stream;
-static Stream streams[4];
+/* Four logical music handles and eight effect handles share a budget of
+ * eight resident STRM readers. A running capture takes one reader. */
+enum { MUSIC = 4, STREAM_EFFECTS = 8, HANDLES = MUSIC + STREAM_EFFECTS };
+static Stream streams[HANDLES];
 
 /* 0203bdec starts with three rows of lead. 0203b8fc fills an
  * eight-row ring to at most seven ahead. The resident PCM8 bank
@@ -278,26 +309,42 @@ static void stream_fill(Stream *s, unsigned rows) {
 
 /* 02037ac4 / 0203c3dc / 0203b830. Archive loads complete inline
  * on the window thread, so there is no outstanding archive job.
- * Only four of the eight SDK stream slots have native owners.
  * An exhausted source (flag 2) no longer competes for reads.
  * Service the wake after sampling pressure, before the next poll. */
-int Sound_WakeAndCheckLoadOrLowBuffer(void *wake) {
-    int busy = 0;
-    for (unsigned i = 0; i < 4; ++i) {
+int Sound_GetStreamShortageLevel(void) {
+    unsigned level = 0;
+    for (int i = 0; i < HANDLES; ++i) {
         Stream *s = &streams[i];
-        if (!s->length || s->effect.voice.state < 0 ||
-            (size_t)s->produced * ROW_SAMPLES >= s->length)
-            continue;
+        if (!s->length || s->effect.voice.state < 0) continue;
         unsigned consumed = (unsigned)(s->phase / PC_EFFECT_HZ) / ROW_SAMPLES;
-        if (s->produced <= consumed + 2)
-            busy = 1;
-        if (wake)
-            stream_fill(s, 1);
+        unsigned reserve = (size_t)s->produced * ROW_SAMPLES >= s->length ? 8 :
+            s->produced > consumed ? s->produced-consumed : 0;
+        unsigned r = !reserve ? 4 : reserve > 4 ? 1 : reserve > 2 ? 2 : 3;
+        if (r > level) level = r;
+    }
+    return (int)level;
+}
+
+unsigned pc_stream_milliseconds(unsigned slot) {
+    if (slot >= 20 && slot < 28) slot -= 16;
+    else if (slot >= MUSIC) return 0;
+    if (!streams[slot].length) return 0;
+    Stream *s = &streams[slot];
+    uint64_t ms = (s->phase / PC_EFFECT_HZ) * 1000 / s->rate;
+    return ms ? (unsigned)ms : 1;
+}
+
+int Sound_WakeAndCheckLoadOrLowBuffer(int wake) {
+    int busy = Sound_GetStreamShortageLevel() >= 3;
+    if (wake) {
+        for (int i = 0; i < HANDLES; ++i)
+            if (streams[i].length && streams[i].effect.voice.state >= 0)
+                stream_fill(&streams[i],1);
     }
     return busy;
 }
 
-static PcVoice *load_stream(const PcSoundRecord *r, unsigned key, int slot, int flags) {
+static PcVoice *prepare_stream(Stream *stream, const PcSoundRecord *r, unsigned key, int slot, int flags) {
     if (slot < 0x8000 || slot > 0x8003)
         return NULL;
     Span entry = record(7, le16(r->index), 8);
@@ -312,11 +359,10 @@ static PcVoice *load_stream(const PcSoundRecord *r, unsigned key, int slot, int 
     if (!length || length > (s.n-104)/2 || le32(s.p+48) != length ||
         le32(s.p+52) != length || le32(s.p+56) != length || le32(s.p+60) != length)
         return NULL;
-    Stream *stream = &streams[slot & 3];
     *stream = (Stream){
         .effect = {.voice = {.state = slot & 3, .key = key, .priority = r->priority,
-                             .flags = flags, .gain = 127, .alias = 65535},
-                   .gain = 127, .volume = entry.p[4]},
+                             .flags = flags & 0x200, .gain = 127, .tempo=256, .pan=64, .pause_gain=127, .alias = 65535},
+                   .gain = 127, .volume = entry.p[4], .streaming = 1},
         .left = (const int8_t *)s.p + 104, .right = (const int8_t *)s.p + 104 + length,
         .rate = le16(s.p+28), .length = length
     };
@@ -335,9 +381,85 @@ static int16_t clamp_sample(int sample) {
     return sample > 32767 ? 32767 : sample < -32768 ? -32768 : sample;
 }
 
+
+static unsigned master = 127;
+static int mono_output;
+void pc_audio_master(unsigned level, int mono) {
+    master = level > 127 ? 127 : level;
+    mono_output = mono;
+}
+static void pan_sample(double value, double pan, int *left, int *right) {
+    *left += (int)(value * fmax(0,fmin(1,(127-pan)/63)));
+    *right += (int)(value * fmax(0,fmin(1,pan/64)));
+}
+static double category(const PcVoice *v);
+#include "audio_sequence.inc"
+
+static void release_voice(Effect *e) {
+    if (e->duck) {
+        if (!--ducks) Sound_FadeGlobalVolume(0,127,8);
+        e->duck = 0;
+    }
+    if (e->sequence) release_channels(e->sequence);
+    e->voice.state = -1;
+}
+
+static double category(const PcVoice *v) {
+    unsigned group = !(v->key & 0x1000000) ? 0 : (v->key & 0x2000000) ? 2 : 1;
+    return (gSoundCategoryVolumes[group].ramp.current >> 8)/127.;
+}
+
+int Sound_FadeChannelVolume(int id, unsigned mask, int volume, unsigned short frames) {
+    if (mask < 65536 && mask >= TRACKS) return 0;
+    if (mask < TRACKS) mask = 1u << mask;
+    if (volume < 0 || volume > 127 || frames > 32767) return 0;
+    for (int i = 0; i < 4; ++i) {
+        Effect *e = &streams[i].effect;
+        if (!e->sequence || e->voice.state < 0 || (uint16_t)e->voice.key != (uint16_t)id) continue;
+        for (int j = 0; j < TRACKS; ++j)
+            if (mask & (1u << j)) Sound_StartShortRamp(&e->sequence->track[j].level,volume,frames);
+        return 1;
+    }
+    return 0;
+}
+
+static void step_controls(Effect *e) {
+    if (!occupied(e)) return;
+    if (e->sequence)
+        for (int j = 0; j < TRACKS; ++j)
+            Sound_StepTrackFade(&e->sequence->track[j].level);
+    PcVoice *v = &e->voice;
+    if (v->pan_frames) {
+        v->pan += (v->pan_target-v->pan)/v->pan_frames;
+        --v->pan_frames;
+    }
+    if (v->pause_frames) {
+        v->pause_gain += (v->pause_target-v->pause_gain)/v->pause_frames;
+        if (!--v->pause_frames && !v->pause_target) {
+            v->flags = (v->flags & ~0x2000) | 1;
+            v->mode = 3;
+        }
+    }
+}
+static int ready(Effect *e) {
+    PcVoice *v = &e->voice;
+    if (v->flags & 1) return 0;
+    if (v->flags & 0x4000) {
+        v->flags &= ~0x4000;
+        if (!e->gain_ticks) e->gain = v->gain;
+        if (!e->pitch_ticks) e->pitch = v->pitch;
+    }
+    advance_gain(e);
+    if (e->pitch_ticks) {
+        e->pitch += (v->pitch-e->pitch)/e->pitch_ticks;
+        --e->pitch_ticks;
+    }
+    return 1;
+}
+
 static PcVoice *load(const PcSoundRecord *r, unsigned key, int slot, int value, int flags) {
     if ((r->kind & 15) == 4 && !value)
-        return load_stream(r, key, slot, flags);
+        return prepare_stream(&streams[slot & 3],r,key,slot,flags);
     Effect fresh = {0};
     if ((slot != -1 && !(key & 0x1000000)) || value || !resolve(r,&fresh))
         return NULL;
@@ -356,67 +478,147 @@ static PcVoice *defer(int slot, unsigned key, int value, int flags) {
 PcSoundDriver pc_effect_driver(void) {
     return (PcSoundDriver){load,fade,defer,busy,gain};
 }
+
+static PcVoice *start_stream(const PcSoundRecord *r, unsigned key, int slot, int flags) {
+    int index = slot & 3;
+    int capacity = STREAM_EFFECTS - pc_capture_active();
+    if (key & 0x1000000) {
+        Effect *entries[STREAM_EFFECTS];
+        for (int i = 0; i < STREAM_EFFECTS; ++i) entries[i] = &streams[MUSIC+i].effect;
+        if (slot >= 0) slot &= 7;
+        int n = effect_slot(entries,capacity,r,key,slot,flags);
+        if (n < 0) return NULL;
+        index = MUSIC+n;
+    }
+    unsigned age = 1;
+    for (int i = 0; i < HANDLES; ++i) {
+        Stream *s = &streams[i];
+        if (i == index || !s->length || s->effect.voice.state < 0) continue;
+        if (--capacity <= 0) return NULL;
+        if (age <= s->effect.age) age = s->effect.age+1;
+    }
+    Stream *dest = streams+index;
+    PcVoice *v = prepare_stream(dest,r,key,0x8000 | (index & 3),flags);
+    if (!v) return NULL;
+    dest->effect.age = age;
+    dest->effect.requested_slot = slot;
+    if (index >= MUSIC) v->state = index+16;
+    else release_channels(sequencers+index);
+    return v;
+}
+
+static PcVoice *full_load(const PcSoundRecord *r, unsigned key, int slot, int value, int flags) {
+    int music = !(key & 0x1000000);
+    if (music && (slot < 0x8000 || slot > 0x8003)) return NULL;
+    Effect fresh = {0};
+    Sequence seq = {0};
+    PcVoice *v;
+    if ((r->kind & 15) == 4) {
+        v = start_stream(r,key,slot,flags);
+        if (!v) return NULL;
+    } else {
+        int simple = !music && resolve(r,&fresh);
+        if (!simple && !sequence_prepare(&seq,r,&fresh.volume)) return NULL;
+        if (music) {
+            unsigned i = slot & 3;
+            fresh.voice = (PcVoice){.state=i,.key=key,.priority=r->priority,.flags=flags & 0x200,
+                .gain=127,.alias=65535,.tempo=256,.pause_gain=127,.pan=64,.move_pitch=pitch};
+            fresh.gain = 127;
+            streams[i] = (Stream){.effect=fresh};
+            v = &streams[i].effect.voice;
+        } else {
+            v = install_effect(fresh,r,key,slot,flags);
+            if (!v) return NULL;
+        }
+        Sequence *dest = sequencers+v->state;
+        release_channels(dest);
+        if (!simple) {
+            *dest = seq;
+            dest->clock = PC_EFFECT_HZ * 60 * 256;
+            ((Effect *)v)->sequence = dest;
+        }
+    }
+    if (value > 0) {
+        ((Effect *)v)->gain = 0;
+        gain(v,value);
+    }
+    return v;
+}
+static PcVoice *resident_start(int slot, unsigned key, int value, int flags) {
+    const PcSoundRecord *rec = pc_sound_record(key);
+    return rec ? full_load(rec,key,slot | 0x8000,value,flags) : NULL;
+}
+PcSoundDriver pc_audio_driver(void) {
+    return (PcSoundDriver){full_load,fade,resident_start,busy,gain};
+}
 static uint64_t silent_phase;
 void pc_effect_detach(void) {
     silent_phase = 0;
+    audio_errors = ducks = 0;
+    pc_audio_master(127,0);
+    memset(sequencers,0,sizeof sequencers);
+    memset(channels,0,sizeof channels);
     archive = info = fat = (Span){0};
     memset(pool,0,sizeof pool);
     memset(streams, 0, sizeof streams);
-    free(planes);
-    planes = NULL;
-    capture_mode = capture = reverb = -1;
-    memset(history, 0, sizeof history);
+    Sound_StopCaptureEffect();
+    reverb = -1;
 }
 static size_t mix(int16_t *out, size_t count, int stereo) {
     int ended = 0;
     size_t played = 0;
     for (size_t n = 0; n < count; ++n) {
-        int total = 0;
-        for (int i = 0; i < EFFECT_COUNT; ++i) {
-            Effect *e = &pool[i];
-            if (!active_effect(e))
+        frame_phase += 60;
+        if (frame_phase >= PC_EFFECT_HZ) {
+            frame_phase -= PC_EFFECT_HZ;
+            for (int i = 0; i < 3; ++i) Sound_StepLinearRamp(&gSoundCategoryVolumes[i].ramp);
+            for (int i = 0; i < HANDLES; ++i) step_controls(&streams[i].effect);
+            for (int i = 0; i < EFFECT_COUNT; ++i) step_controls(&pool[i]);
+        }
+        int left = 0, right = 0;
+        for (int i = 0; i < EFFECT_COUNT + 4; ++i) {
+            Effect *e = i < EFFECT_COUNT ? &pool[i] : &streams[i-EFFECT_COUNT].effect;
+            if (!active_effect(e) || !ready(e)) continue;
+            if (e->sequence) {
+                if (e->voice.state < 0 || !sequence_mix(e,&left,&right)) {
+                    release_voice(e);
+                    ended |= i >= EFFECT_COUNT;
+                } else played = n+1;
                 continue;
-            if (e->voice.flags & 0x4000) {
-                e->voice.flags &= ~0x4000;
-                if (!e->gain_ticks) e->gain = e->voice.gain;
-                if (!e->pitch_ticks) e->pitch = e->voice.pitch;
             }
             while (e->cursor <= (size_t)e->position && e->cursor/2 < e->adpcm.n)
-                advance(e);
+                decode(e->adpcm,e->cursor++,&e->sample,&e->index);
             if ((size_t)e->position/2 >= e->adpcm.n) {
-                e->voice.state = -1;
+                release_voice(e);
                 continue;
-            }
-            advance_gain(e);
-            if (e->pitch_ticks) {
-                e->pitch += (e->voice.pitch-e->pitch)/e->pitch_ticks;
-                --e->pitch_ticks;
             }
             e->position += e->pitch ? exp2(fmax(-4,fmin(4,e->pitch/768))) : 1;
-            total += (int)(e->sample*e->gain*e->volume/(127.0*127.0));
+            pan_sample(e->sample*e->gain*e->volume/(127.0*127.0)*(e->voice.pause_gain/127.)*category(&e->voice),
+                       e->voice.pan,&left,&right);
+            if (e->voice.state < 0) release_voice(e);
             played = n+1;
         }
-        int left = total, right = total;
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < HANDLES; ++i) {
             Stream *s = &streams[i];
             Effect *e = &s->effect;
-            if (!s->length || e->voice.state < 0)
-                continue;
+            if (!s->length || e->voice.state < 0 || !ready(e)) continue;
             unsigned index = (unsigned)(s->phase / PC_EFFECT_HZ);
-            advance_gain(e);
-            double scale = 256.0 * e->gain * e->volume / (127.0 * 127.0);
+            double scale = 256.0 * category(&e->voice) * (e->voice.pause_gain/127.) * e->gain * e->volume / (127.0 * 127.0);
             unsigned row = index / ROW_SAMPLES, sample = index % ROW_SAMPLES;
             if (row >= s->produced)
                 stream_fill(s, 4);
-            left += (int)(s->rows[row & 7][0][sample] * scale);
-            right += (int)(s->rows[row & 7][1][sample] * scale);
+            left += (int)(s->rows[row & 7][0][sample] * scale * fmin(1,(127-e->voice.pan)/63));
+            right += (int)(s->rows[row & 7][1][sample] * scale * fmin(1,e->voice.pan/64));
             s->phase += s->rate;
             if (s->phase >= (uint64_t)s->length * PC_EFFECT_HZ || e->voice.state < 0) {
-                e->voice.state = -1;
-                ended = 1;
+                release_voice(e);
+                ended |= i < MUSIC;
             }
             played = n + 1;
         }
+        if (mono_output) left = right = (left+right)/2;
+        left = (int)((int64_t)left*master/127);
+        right = (int)((int64_t)right*master/127);
         if (stereo) {
             out[2*n] = clamp_sample(left);
             out[2*n+1] = clamp_sample(right);
@@ -500,4 +702,23 @@ void pc_audio_silent_tick(void) {
     silent_phase += (uint64_t)PC_EFFECT_HZ * 560190;
     pc_audio_stereo(scratch, silent_phase / 33513982);
     silent_phase %= 33513982;
+}
+
+PcAudioInventory pc_audio_inventory(void) {
+    PcAudioInventory result = {0};
+    for (unsigned id = 0; id < 65536; ++id) {
+        const PcSoundRecord *r = pc_sound_record(id);
+        if (!r) break;
+        Effect e = {0};
+        Sequence seq = {0};
+        if ((r->kind & 15) == 4) {
+            Stream temp;
+            if (prepare_stream(&temp,r,id,0x8000,0)) ++result.streams;
+            else ++result.unavailable;
+        } else if (resolve(r,&e)) ++result.simple;
+        else if (!sequence_prepare(&seq,r,&e.volume)) ++result.unavailable;
+        else if ((r->kind & 15) == 1) ++result.sequences;
+        else ++result.compound;
+    }
+    return result;
 }

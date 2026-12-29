@@ -16,6 +16,9 @@ typedef struct PcVoice {
     uint8_t mode;
     int16_t pitch;
     int8_t repeat_delay;
+    uint16_t tempo, pan_frames, pause_frames, hold_frames;
+    uint8_t pan_target, pause_target, param25, param26;
+    double pan, pause_gain;
     void (*move_pitch)(struct PcVoice *, int target, unsigned frames);
 } PcVoice;
 /* Backend owns the playback resources. Slots 0..3 are music, 4..27 effects.
@@ -40,3 +43,17 @@ int Sound_FadeOut(unsigned id, int frames);
 int Sound_SetVolume(int id, int gain, int frames);
 int Sound_GetStatus(int id);
 int Sound_SetPitch(int id, int target, int frames, int relative);
+const PcSoundRecord *pc_sound_record(unsigned key);
+int Sound_SetPan(int id, int pan, unsigned short frames);
+int Sound_SetTempo(int id, int ratio);
+int Sound_SetTrackParams26And25(int id, int p26, int p25);
+int Sound_SetTrackParam25(int id, int value);
+int Sound_SetTrackParam26(int id, int value);
+int Sound_RequestPauseOrResume(int id, int mode, int down, int hold, int up);
+void Sound_FadeGlobalVolume(int index, int target, unsigned short frames);
+int Sound_FadeChannelVolume(int id, unsigned mask, int volume, unsigned short frames);
+uint32_t Sound_NormaliseSoundId(unsigned id);
+int Sound_GetMusicLink(int id, int link);
+void Sound_CountVBlank(void);
+void Sound_UpdatePlayback(void);
+void Sound_UpdatePlaybackThunk(void);

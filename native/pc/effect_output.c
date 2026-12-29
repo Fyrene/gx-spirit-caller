@@ -28,7 +28,6 @@ void pc_output_close(void) {
         check(waveOutUnprepareHeader(device, &buffers[--prepared], sizeof(WAVEHDR)), "UnprepareHeader");
     check(waveOutClose(device), "Close");
     device = NULL;
-    pc_effect_detach();
 }
 
 int pc_output_pump(void) {

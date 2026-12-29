@@ -1,3 +1,6 @@
+#ifdef GX_ALSA
+#include "effect_output.h"
+#endif
 #include "duel_host.h"
 #include "story_scene.h"
 #include "game/scene2d.h"
@@ -46,7 +49,16 @@ int main(int argc, char **argv) {
     CHECK(pc_set_owner(2, name, 7) && (boot ? pc_start_boot() : pc_start_title()));
     void *sdat = func_02006c0c("sound/sound_data.sdat",4,0);
     CHECK(sdat && pc_effect_attach(sdat,card_length(sdat)));
-    CHECK(pc_begin_duel(pc_effect_driver()));
+    CHECK(pc_begin_duel(pc_audio_driver()));
+    if (getenv("GX_AUDIO_INVENTORY")) {
+        PcAudioInventory a = pc_audio_inventory();
+        printf("SDAT sequences %u simple %u compound %u streams %u unavailable %u\n",
+            a.sequences,a.simple,a.compound,a.streams,a.unavailable);
+    }
+#ifdef GX_ALSA
+    int output = getenv("GX_ALSA_DEVICE") != NULL;
+    if (output) CHECK(pc_output_open());
+#endif
     FILE *frames = NULL;
     if (strcmp(argv[3], "-")) {
         frames = fopen(argv[3], "wb");
@@ -271,6 +283,9 @@ int main(int argc, char **argv) {
         size_t bad = 0;
         CHECK(pc_present_duel(&main_screen, &sub, &bad));
 #endif
+#ifdef GX_ALSA
+        if (output) { CHECK(pc_output_pump()); } else
+#endif
         pc_audio_silent_tick();
         CHECK(pc_finish_tick());
     }
@@ -282,6 +297,10 @@ int main(int argc, char **argv) {
         fprintf(stderr, "backup name %.20s looks %08x chapter %u/%u points %u\n",
                 gSave.name, (unsigned)gSave.looks, gSave.system.chapter, gSave.system.part, gSave.points);
     CHECK(!frames || !fclose(frames));
+    CHECK(!pc_audio_errors());
+#ifdef GX_ALSA
+    if (output) pc_output_close();
+#endif
     CHECK(pc_end_duel());
     pc_effect_detach();
     CHECK(pc_backup_close());
