@@ -97,19 +97,20 @@ void pc_geometry_vblank(void) {
     }
 }
 
-/* Geometry owns the command words but borrows texture and palette memory.
- * Apply VBlank publication to a continuing list only. When the list or
- * its bindings change, keep the immediate rebuild path: the old resources
- * may have been retired and we have no snapshot of the old VRAM. */
+/* A list can grow or shrink at its tail. Keep the entire latched list
+ * for scanout with the current texture memory when the shorter list
+ * survives unchanged. Empty lists and replaced bindings still rebuild
+ * immediately, since no previous VRAM mapping is retained. */
 static int continuing_list(void) {
-    if (!front.count || front.count != latched.count || front.length != latched.length)
+    const PcGeometryFrame *prefix = front.count < latched.count ? &front : &latched;
+    if (!prefix->count)
         return 0;
-    for (size_t i = 0; i < front.count; ++i) {
+    for (size_t i = 0; i < prefix->count; ++i) {
         const PcGeometryBatch *a = front.batches + i, *b = latched.batches + i;
         if (a->length != b->length || a->texture != b->texture || a->palette != b->palette)
             return 0;
     }
-    return memcmp(front.words, latched.words, front.length * sizeof(*front.words)) == 0;
+    return memcmp(front.words, latched.words, prefix->length * sizeof(*front.words)) == 0;
 }
 
 const PcGeometryFrame *pc_geometry_front(void) {

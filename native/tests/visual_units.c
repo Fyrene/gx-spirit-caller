@@ -239,6 +239,21 @@ static int check_geometry_publication(void) {
     CHECK((pc_geometry_front()->batches[0].color & 255) == 7);
     pc_vblank();
     CHECK((pc_geometry_front()->batches[0].color & 255) == 7);
+    /* Adding or retiring a suffix keeps the previous complete list
+     * visible until the next publication, including the retired batch. */
+    MI_SendGXCommand(0, list, sizeof list);
+    list[1] = 2;
+    MI_SendGXCommand(0, list, sizeof list);
+    G3_SwapBuffers(1, 0);
+    CHECK(pc_geometry_front()->count == 1);
+    pc_vblank();
+    CHECK(pc_geometry_front()->count == 2);
+    list[1] = 1;
+    MI_SendGXCommand(0, list, sizeof list);
+    G3_SwapBuffers(1, 0);
+    CHECK(pc_geometry_front()->count == 2 && pc_geometry_front()->words[3] == 2);
+    pc_vblank();
+    CHECK(pc_geometry_front()->count == 1);
     /* A replacement binding cannot borrow the previous palette. */
     host_io[0x4ac] ^= 1;
     MI_SendGXCommand(0, list, sizeof list);
