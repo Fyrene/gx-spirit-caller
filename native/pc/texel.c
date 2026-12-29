@@ -32,18 +32,27 @@ static int block(PcTextureMemory m, unsigned base, unsigned palette, unsigned wi
         *out = (PcTexel){0};
         return 1;
     }
+    /* The EUR software renderer decodes compressed blocks to RGB8 before
+     * interpolation. Preserve the sixth bit used by GX modulation and alpha.
+     * Direct indices need just their own entry, including at the palette end. */
+    unsigned weight = 8;
     if (index < 2 || !(mode & 1))
-        return color(m, addr + 2 * index, out, 31);
-    if (!m.palette || addr + 4 > m.palette_bytes)
+        addr += 2 * index;
+    else
+        weight = mode == 1 ? 4 : index == 2 ? 5 : 3;
+    if (!m.palette || addr + (weight == 8 ? 2 : 4) > m.palette_bytes)
         return 0;
-    unsigned a = word(m.palette + addr), b = word(m.palette + addr + 2);
-    unsigned weight = mode == 1 ? 4 : index == 2 ? 5 : 3;
-    unsigned rgb = 0;
-    for (unsigned shift = 0; shift < 15; shift += 5) {
-        unsigned v = ((a >> shift) & 31) * weight + ((b >> shift) & 31) * (8 - weight);
-        rgb |= (v >> 3) << shift;
+    unsigned a = word(m.palette + addr);
+    unsigned b = weight == 8 ? a : word(m.palette + addr + 2);
+    unsigned rgb = 0, low = 0;
+    for (unsigned k = 0; k < 3; ++k) {
+        unsigned x5 = (a >> (5 * k)) & 31, y5 = (b >> (5 * k)) & 31;
+        unsigned x8 = (x5 << 3) | (x5 >> 2), y8 = (y5 << 3) | (y5 >> 2);
+        unsigned value6 = (x8 * weight + y8 * (8 - weight)) >> 5;
+        rgb |= (value6 >> 1) << (5 * k);
+        low |= (value6 & 1) << k;
     }
-    *out = pc_rgb555(rgb, 31);
+    *out = (PcTexel){rgb, 31, low};
     return 1;
 }
 

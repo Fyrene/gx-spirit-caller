@@ -55,7 +55,7 @@ static void *background(int sub,unsigned layer,int tiles) {
     }
     if (sub) return range(host_vram+base,0x20000,offset,1);
 #ifdef GX_DIRECT
-    if (pc_fg_background())
+    if (pc_fg_background() || pc_c_background())
         return range(pc_bg_base(0), pc_bg_length(0), base+offset, 1);
 #endif
     return range(host_vram,0x80000,base+offset,1);

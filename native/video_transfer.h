@@ -1,3 +1,6 @@
+#ifdef GX_DIRECT
+#include "pc/bg_banks.h"
+#endif
 /* Storage and bounded transfers shared by the two SDK ABIs. Include once per binary. */
 // Win64 Clang uses aligned vector loads on these external arrays.
 _Alignas(16) unsigned char host_io[0x2000],host_palette[0x800],host_vram[0xa4000],host_oam[2048];
@@ -28,6 +31,10 @@ static void *resolve(const void *ptr,size_t n) {
     REGION(0x06400000,sprites[0]);
     REGION(0x06600000,sprites[1]);
 #undef REGION
+#ifdef GX_DIRECT
+    if (pc_c_background() && address>=0x06000000 && address<0x06080000)
+        return range(pc_bg_base(0), pc_bg_length(0), address-0x06000000, n);
+#endif
     if (address>=0x06000000 && address<0x06080000) return range(host_vram,0x80000,address-0x06000000,n);
     if (address>=0x06200000 && address<0x06220000) return range(host_vram+0x80000,0x20000,address-0x06200000,n);
     if (address>=0x04000000 && address<0x08000000) abort();

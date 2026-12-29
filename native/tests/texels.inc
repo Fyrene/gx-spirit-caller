@@ -14,6 +14,17 @@ static int check_texels(void) {
         if (i == 3)
             CHECK(v.rgb555 == 11 + 19 * 1024);
     }
+    /* A red ramp near white exposes truncation before the weighted mix. */
+    unsigned char ramp[] = {31, 68, 30, 16};
+    PcTextureMemory block_mem = {image, ramp, sizeof image, sizeof ramp};
+    CHECK(pc_texel(block_mem, fmt, 0, 3, 0, &v));
+    CHECK(pc_channel6(v, 0) == 62 && pc_channel6(v, 2) == 18);
+    image[0x20001] = 1 << 6;
+    CHECK(pc_texel(block_mem, fmt, 0, 2, 0, &v));
+    CHECK(pc_channel6(v, 0) == 62 && pc_channel6(v, 2) == 21);
+    block_mem.palette_bytes = 2;
+    CHECK(pc_texel(block_mem, fmt, 0, 0, 0, &v) && pc_channel6(v, 2) == 35);
+    CHECK(!pc_texel(block_mem, fmt, 0, 2, 0, &v));
     image[0x20000] = 1;
     CHECK(pc_texel(mem, fmt, 0, 0, 0, &v) && v.rgb555 == 992);
     mem.bytes = 0x20001;

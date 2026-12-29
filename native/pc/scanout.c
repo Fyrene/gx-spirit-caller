@@ -99,6 +99,12 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
         h = dimensions[size][1];
         map = ((control >> 8) & 31) * 16384;
     }
+    /* BG mosaic repeats the screen-space sample at the top left of each
+     * block. Apply it before scroll/affine mapping, not to the composited LCD. */
+    unsigned mosaic = (control & 0x40) ? io[0x4c] : 0;
+    int block_width = (mosaic & 15) + 1;
+    if (mosaic >> 4)
+        y -= y % (int)((mosaic >> 4) + 1);
     int dx = 256, dy = 0, x0 = (int)half(io + 16 + 4 * layer) * 256,
         y0 = (y + (int)half(io + 18 + 4 * layer)) * 256;
     if (affine) {
@@ -109,7 +115,8 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
         y0 = origin(matrix + 12) + y * (int16_t)half(matrix + 6);
     }
     for (int x = 0; x < 256; x++) {
-        int u = (x0 + x * dx) >> 8, v = (y0 + x * dy) >> 8;
+        int sample = block_width == 1 ? x : x - x % block_width;
+        int u = (x0 + sample * dx) >> 8, v = (y0 + sample * dy) >> 8;
         if (affine && !(control & 8192) && ((unsigned)u >= (unsigned)w || (unsigned)v >= (unsigned)h))
             continue;
         u &= w - 1;
@@ -145,15 +152,26 @@ static int bg(Pixel *line, const Byte *io, unsigned display, int layer, int y) {
     }
     return 1;
 }
+typedef struct {
+    uint16_t color[256];
+    Byte rank[256];
+} ObjMosaic;
+
 /* Rasterize OBJ windows first. Both passes use the same transformed
  * texel coordinates; transparent indices do not contribute coverage. */
-static int objects(Pixel *line, unsigned display, int y, int engine, Byte *coverage) {
+static int objects(Pixel *line, unsigned display, int y, int engine, Byte *coverage,
+                   ObjMosaic *anchors) {
     if (!engine && pc_fg_background())
         return 1;
     static const Byte shapes[3][4][2] = {{{8, 8}, {16, 16}, {32, 32}, {64, 64}},
                                          {{16, 8}, {32, 8}, {32, 16}, {64, 32}},
                                          {{8, 16}, {8, 32}, {16, 32}, {32, 64}}};
     const Byte *oam = host_oam + engine * 1024;
+    unsigned mosaic = coverage ? 0 : host_io[engine * 4096 + 0x4d];
+    unsigned width = (mosaic & 15) + 1, height = (mosaic >> 4) + 1;
+    int first_row = mosaic && (unsigned)y % height == 0;
+    if (first_row)
+        memset(anchors->rank, 255, sizeof anchors->rank);
     unsigned boundary = (display & 16) ? 32u << ((display >> 20) & 3) : 32;
     for (int i = 0; i < 128; i++) {
         const Byte *obj = oam + 8 * i;
@@ -223,6 +241,19 @@ static int objects(Pixel *line, unsigned display, int y, int engine, Byte *cover
                 rgb = half(pal + 2 * color);
             }
             int rank = 5 * ((c >> 10) & 3);
+            /* OBJ mosaic uses LCD coordinates across sprite boundaries.
+             * Preserve the current coverage and reuse the foremost opaque
+             * sample at the block origin, before blending with the BG. */
+            if (mosaic && (a & 0x1000)) {
+                unsigned origin_x = x - x % width;
+                if (first_row && x == origin_x && rank < anchors->rank[x]) {
+                    anchors->rank[x] = rank;
+                    anchors->color[x] = rgb;
+                }
+                if (anchors->rank[origin_x] == 255)
+                    continue;
+                rgb = anchors->color[origin_x];
+            }
             if (line[x].layer == 4) {
                 if (rank < line[x].rank) {
                     line[x].rank = rank;
@@ -270,6 +301,7 @@ static unsigned master(unsigned rgb, unsigned control) {
     return result;
 }
 static int scan(PcScreen *out, PcSurface *geometry) {
+    ObjMosaic anchors;
     int engine = !geometry;
     const Byte *io = host_io + engine * 4096;
     unsigned display = word(io);
@@ -278,7 +310,7 @@ static int scan(PcScreen *out, PcSurface *geometry) {
     for (int y = 0; y < 192; y++) {
         Pixel line[256];
         Byte coverage[256] = {0};
-        if ((display & 0x9000) == 0x9000 && !objects(NULL, display, y, engine, coverage))
+        if ((display & 0x9000) == 0x9000 && !objects(NULL, display, y, engine, coverage, NULL))
             return 0;
         for (int x = 0; x < 256; x++)
             line[x] = (Pixel){.top = half(host_palette + engine * 1024) & 32767,
@@ -298,7 +330,7 @@ static int scan(PcScreen *out, PcSurface *geometry) {
             } else if (!bg(line, io, display, layer, y))
                 return 0;
         }
-        if ((display & 4096) && !objects(line, display, y, engine, NULL))
+        if ((display & 4096) && !objects(line, display, y, engine, NULL, &anchors))
             return 0;
         for (int x = 0; x < 256; x++) {
             unsigned low = geometry ? geometry->pixel[y][x].low : 0;

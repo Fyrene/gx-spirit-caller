@@ -165,6 +165,8 @@ static int face(void *context, const PcFace *f) {
     }
     if (!area || !(f->polygon & (area < 0 ? 128 : 64)))
         return 1;
+    const int *projection = f->material->projection;
+    int orthographic = !projection[3] && !projection[7] && !projection[11];
     for (int y = (int)fmax(0, ceil(ymin)); y < 192 && y < ymax; y++) {
         Point l = {0}, r = {0};
         l.val[X] = 1e9;
@@ -185,8 +187,25 @@ static int face(void *context, const PcFace *f) {
         int first = (int)ceil(l.val[X]), end = (int)ceil(r.val[X]);
         if (first >= end)
             continue;
-        for (int x = first < 0 ? 0 : first; x < 256 && x < end; x++) {
+        /* Constant W makes the texture coordinates linear on this span.
+         * The EUR software renderer advances them in single precision.
+         * Evaluating each point independently changes texel boundary ties. */
+        float u = (float)l.val[U], v = (float)l.val[V];
+        float du = 0, dv = 0;
+        if (orthographic) {
+            du = ((float)r.val[U] - u) / (end - first);
+            dv = ((float)r.val[V] - v) / (end - first);
+        }
+        for (int x = first; x < 256 && x < end; x++) {
             Point p = mix(l, r, (double)(x - first) / (end - first));
+            if (orthographic) {
+                p.val[U] = u;
+                p.val[V] = v;
+                u += du;
+                v += dv;
+            }
+            if (x < 0)
+                continue;
             if (!fragment(pass, f, x, y, p))
                 return 0;
         }
