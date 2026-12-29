@@ -2,6 +2,9 @@
 #define GAME_OV002_PREDICTION_H_
 
 #include "ov002_ai.h"
+#ifdef GX_DIRECT
+#include "ov002_core.h"
+#endif
 
 enum { AI_DIRECT_TARGET = MONSTER_SLOTS, AI_SIMULATE = -1 };
 enum { NORMAL_SUMMON_MASK = 0x10, SET_MONSTER_MASK = 0x40 };
@@ -57,7 +60,11 @@ int Ov002_AiChooseSlotPosition(int player, int slot);
 int Ov002_AiChooseSummonPosition(
         int player, int cardId, int faceUp, int tributeCount, u16 *tributes, int specialSummon);
 int Ov002_AiCompareBoards(int player);
+#ifdef GX_DIRECT
+void Ov002_AiEstimateCardStats(int player, int slot, Ov002CardStats *stats);
+#else
 void Ov002_AiEstimateCardStats(int player, int slot, int *stats);
+#endif
 int Ov002_AiEvaluateAttackTargets(
         int player, int attacker, int checkCost, Ov002AttackPrediction *out, int mandatory);
 int Ov002_AiFindStrongestMonster(
@@ -68,7 +75,11 @@ int Ov002_AiGetCardPositionPreference(int player, int id, int faceUp, int specia
 void Ov002_AiGetHighestAttackAndDefense(int player, int *attack, int *defence, int faceUpOnly);
 int Ov002_AiGetHighestCachedAttackExcept(int player, int exclude, int checkRestrictions);
 int Ov002_AiGetHighestPositionStat(int player);
+#ifdef GX_DIRECT
+void Ov002_AiGetMonsterStats(int player, int slot, Ov002CardStats *stats);
+#else
 void Ov002_AiGetMonsterStats(int player, int slot, int *stats);
+#endif
 int Ov002_AiGetPredictedBattleDamage(int player);
 int Ov002_AiHasEquipTargetWith1300Attack(Ov002Effect *effect, Ov002Effect *unusedPrevious);
 int Ov002_AiIsBattleResistantMonster(int cardId);

@@ -3,21 +3,26 @@
 #include "game/ov002_prediction.h"
 
 int Ov002_AiSumMonsterAttack(int viewer, int player) {
+#ifdef GX_DIRECT
+    Ov002CardStats record;
+    Ov002CardStats *stats = &record;
+#else
     int stats[AI_STAT_WORDS];
+#endif
     int slot;
     int sum = 0;
 
     for (slot = 0; slot < MONSTER_SLOTS; slot++) {
         if (viewer == player) {
-#ifdef GX_DIRECT
-            Ov002_ComputeFaceUpCardStats(player, slot, (void *)stats);
-#else
             Ov002_ComputeFaceUpCardStats(player, slot, stats);
-#endif
         } else {
             Ov002_AiEstimateCardStats(player, slot, stats);
         }
+#ifdef GX_DIRECT
+        sum += stats->attack;
+#else
         sum += stats[AI_STAT_ATTACK];
+#endif
     }
     return sum;
 }
