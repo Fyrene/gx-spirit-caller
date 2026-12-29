@@ -6619,3 +6619,40 @@ question. No claim of graceful recovery or a rule limiting replies.
   alone does not establish portable C indexing for keys two to eight.
   The earlier widened start fixture does not verify that consumer.
   Retain the guard and pending verdict. No gameplay changes.
+
+### Rope of Life key representation (rope-keys)
+
+Justify StartRopeOfLife on the defined 24-byte game record. The PC
+consumer now shares the same representation instead of indexing the
+EUR one-element declaration. This resolves the consumer issue above.
+
+* Byte 7 (target_base) stores the count. At byte 8 the remaining
+  16 bytes hold eight halfwords, including the final four bytes
+  normally named value. rope.h checks the physical layout. Both
+  callbacks check the count before copying the live prefix between
+  the record bytes and an actual array of eight u16 keys. Unused
+  bytes stay intact. The pure count getter and list address getter
+  need only one call per list and per card respectively. The index
+  in bits 22..29 and player in bit 13 form 2*index+player, exactly
+  the comparison in FindInGrave. Preserve order and repeated keys.
+* Start still opens once, retries the hand cost and closes before
+  listing. The blocked chain makes both group calls inert together.
+  The resolver keeps the 021ff3bc eligibility check before opening,
+  checks cursor and space before lookup, advances over stale or
+  ineligible keys and closes at 0x7e. No change to summoning rules.
+* The guard reports and stops before copying an unrepresentable
+  list. Previously start stopped at the first unavailable key after
+  writing the prefix. Neither case defines a playable continuation.
+  Eight is a storage bound. No claim that every possible suspended
+  group or duel respects it, and no truncation or extra capacity.
+
+From native with WINCC run python3 -B tests/review_rope.py --defined-only.
+Linux and Win64/Wine each matched all 162 EUR start records for both
+sides, hand sizes and key counts 0..8. The reference uses independent
+EUR fields with storage for its keys. The same records passed through
+the PC resolver with observed grave lookups, summon requests, cursor
+and group transitions. Eligibility and available space are controlled
+in this check. The separate battle fixture matched 28800 batches
+per target with a peak of two and preserved starting depth. No
+over-capacity case run. Both builds passed. Linux title-run and Wine
+--play matched b919ac157 traces and fresh saves over 600 neutral frames.

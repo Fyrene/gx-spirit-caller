@@ -404,7 +404,7 @@ Ov002_StartForestGuardGreenBaboon	overlay002	src/overlay002/Ov002_StartForestGua
 Ov002_StartInjectionFairyLily	overlay002	src/overlay002/Ov002_StartInjectionFairyLily.c	native/pc/resolve/Ov002_StartInjectionFairyLily.c	other	layout-or-index	justified	machine
 Ov002_StartManticoreOfDarkness	overlay002	src/overlay002/Ov002_StartManticoreOfDarkness.c	native/pc/resolve/Ov002_StartManticoreOfDarkness.c	other	native-adapter	justified	slot-consumers
 Ov002_StartPhantasmalMartyrs	overlay002	src/overlay002/Ov002_StartPhantasmalMartyrs.c	native/pc/resolve/Ov002_StartPhantasmalMartyrs.c	other	layout-or-index	justified	machine
-Ov002_StartRopeOfLife	overlay002	src/overlay002/Ov002_StartRopeOfLife.c	native/pc/resolve/Ov002_StartRopeOfLife.c	reviewed	native-adapter	unproven	pending
+Ov002_StartRopeOfLife	overlay002	src/overlay002/Ov002_StartRopeOfLife.c	native/pc/resolve/Ov002_StartRopeOfLife.c	reviewed	native-adapter	justified	rope-keys
 Ov002_StartSlotSelection	overlay002	src/overlay002/Ov002_StartSlotSelection.c	native/pc/links/slot_selection.c	unproven	control	justified	pick-window
 Ov002_StartStrikeNinja	overlay002	src/overlay002/Ov002_StartStrikeNinja.c	native/pc/resolve/Ov002_StartStrikeNinja.c	other	control	justified	machine
 Ov002_TributeSlot	overlay002	src/overlay002/Ov002_TributeSlot.c	native/pc/links/return_slots.c	other	native-adapter	justified	slots

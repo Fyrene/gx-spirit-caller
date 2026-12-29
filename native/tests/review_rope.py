@@ -1,6 +1,6 @@
 """Run from native with WINCC."""
 from pathlib import Path
-import os, shlex, subprocess as sp, tempfile
+import sys, os, shlex, subprocess as sp, tempfile
 
 def body(path, name):
     s=Path(path).read_text()
@@ -20,16 +20,20 @@ def pair(source, flags, extra=(), rom=None):
             args=[('Z:' if win else '')+rom] if rom else []
             sp.run((['wine'] if win else [])+[exe]+args,cwd='build/solo' if rom else None,check=True)
 
-units=['resolve/Ov002_StartRopeOfLife']
+units=['resolve/Ov002_StartRopeOfLife','resolve/Ov002_ResolveRopeOfLife']
 eur=body('../src/overlay002/Ov002_StartRopeOfLife.c','Ov002_StartRopeOfLife')
 eur=eur.replace('Ov002_StartRopeOfLife','original').replace('struct Obj','struct Wide').replace('(void *)side','side')
-pc=Path('pc/resolve/Ov002_StartRopeOfLife.c').read_text()
-wide=pc[pc.index('struct Obj'):pc.index('_Static_assert')].replace('Obj','Wide').replace('[8]','[32]')
+layout=Path('../src/overlay002/Ov002_StartRopeOfLife.c').read_text()
+wide=layout[layout.index('struct Obj'):layout.index('struct State')].replace('Obj','Wide').replace('[1]','[32]')
+wide+=layout[layout.index('struct Packed'):layout.index('extern struct State')]
+eur=eur.replace('data_ov002_022ce288.step','data_ov002_022ce288.first_result')
+eur=eur.replace('data_ov002_022cf178 + (side & 1) * 0x868','&data_ov002_022cf16c.players[side].handCount')
+defined=sys.argv[1:]==['--defined-only']
 listing=Path('../src/overlay002/Ov002_ListCardsForRopeOfLife.c').read_text()
 listing=listing.replace('data_ov002_022ce288','queue').replace('data_ov002_022ce884','events').replace('data_ov002_022cf16c','players')
 listing=listing.replace('int unused2) {','int unused2) { (void)unused1; (void)unused2;')
 src=Path(__file__).with_suffix('.inc').read_text()
-pair(src.replace('/* ORIGINAL */',wide+eur+listing),[])
+pair(src.replace('/* ORIGINAL */',wide+eur+listing),['-DDEFINED_ONLY'] if defined else [])
 
 # Isolate only the hand departure in the start routine. Keep other
 # users of the hand helpers in the archive bound to their real symbols.
@@ -40,7 +44,7 @@ flags=['-DOv002_StartRopeOfLife=test_start',
 unit=['pc/resolve/Ov002_StartRopeOfLife.c']
 pair(battle,flags,unit)
 
-import sys
+if defined: sys.exit(0)
 if len(sys.argv)>1:
     pair(battle,flags+['-DREPEATED_BATTLES'],unit,str(Path(sys.argv[1]).resolve()))
 

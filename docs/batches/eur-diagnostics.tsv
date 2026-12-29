@@ -8,7 +8,6 @@ main	0x02034888	Link_Send	2	parameters	prototype	prototype
 overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside
-overlay002	0x021f71a0	Ov002_StartRopeOfLife	17	eur-arena	identifier	identifier
 overlay006	0x021b6508	Ov006_InitStoreForTradeList	1	original	identifier	identifier
 overlay017	0x021b4570	Ov017_OpenList	1	original	other-error	target-or-count
 main	0x02037208	Sound_PlayEffect	2	parameters	identifier	identifier
