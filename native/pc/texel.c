@@ -50,7 +50,9 @@ static int block(PcTextureMemory m, unsigned base, unsigned palette, unsigned wi
         unsigned x8 = (x5 << 3) | (x5 >> 2), y8 = (y5 << 3) | (y5 >> 2);
         unsigned value6 = (x8 * weight + y8 * (8 - weight)) >> 5;
         rgb |= (value6 >> 1) << (5 * k);
-        low |= (value6 & 1) << k;
+        /* The weighted 5:3 and 3:5 entries go through RGB555 before
+         * expansion to RGB6. The half-sum keeps its interpolated bit. */
+        low |= (weight == 5 || weight == 3 ? value6 >> 5 : value6 & 1) << k;
     }
     *out = (PcTexel){rgb, 31, low};
     return 1;

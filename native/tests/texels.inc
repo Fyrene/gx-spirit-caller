@@ -18,7 +18,13 @@ static int check_texels(void) {
     unsigned char ramp[] = {31, 68, 30, 16};
     PcTextureMemory block_mem = {image, ramp, sizeof image, sizeof ramp};
     CHECK(pc_texel(block_mem, fmt, 0, 3, 0, &v));
-    CHECK(pc_channel6(v, 0) == 62 && pc_channel6(v, 2) == 18);
+    /* Mode 3 expands the weighted RGB555 result. Red reaches 31,
+     * hence 63 in RGB6. The reverse weight gives blue 12 -> 24. */
+    CHECK(v.rgb555 == 31 + 9 * 1024);
+    CHECK(pc_channel6(v, 0) == 63 && pc_channel6(v, 2) == 18);
+    CHECK(pc_texel(block_mem, fmt, 0, 2, 0, &v));
+    CHECK(v.rgb555 == 31 + 12 * 1024);
+    CHECK(pc_channel6(v, 0) == 63 && pc_channel6(v, 2) == 24);
     image[0x20001] = 1 << 6;
     CHECK(pc_texel(block_mem, fmt, 0, 2, 0, &v));
     CHECK(pc_channel6(v, 0) == 62 && pc_channel6(v, 2) == 21);
