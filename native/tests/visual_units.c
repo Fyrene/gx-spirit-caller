@@ -316,29 +316,27 @@ static int check_geometry_publication(void) {
     return 0;
 }
 
-static int check_oam_rows(void) {
+static int check_atomic_oam(void) {
     static PcSurface lcd;
     uint8_t early[1024] = {0};
-    /* A solid object moves horizontally across publication. Exercise
-     * both samples on the same scan, then the live-only path. */
+    /* One solid object straddles the middle of the screen and moves
+     * horizontally between submission and presentation. Each complete
+     * scan must contain exactly one position for all eight rows. */
     memset(host_io, 0, 0x70);
     host_io[1] = 16;
     memset(host_oam, 0, sizeof early);
     memset(host_obj_tiles[0], 0x11, 32);
     host_palette[514] = 31;
-    for (int i = 0; i < 128; i++) {
+    for (int i = 1; i < 128; i++)
         early[8*i+1] = host_oam[8*i+1] = 2;
+    early[0] = host_oam[0] = 92;
+    host_oam[2] = 8;
+    for (int live = 0; live < 2; ++live) {
+        CHECK(live ? pc_scan_main(&lcd) : pc_scan_main_oam(&lcd, early));
+        for (int y = 92; y < 100; ++y)
+            for (int x = 0; x < 16; ++x)
+                CHECK(lcd.pixel[y][x].rgb555 == (x / 8 == live ? 31 : 0));
     }
-    for (int i = 0; i < 2; i++) {
-        early[8*i+1] = host_oam[8*i+1] = 0;
-        early[8*i] = host_oam[8*i] = i ? 120 : 16;
-        host_oam[8*i+2] = 8;
-    }
-    CHECK(pc_scan_main_oam(&lcd, early));
-    CHECK(lcd.pixel[16][0].rgb555 == 31 && !lcd.pixel[16][8].rgb555);
-    CHECK(lcd.pixel[120][8].rgb555 == 31 && !lcd.pixel[120][0].rgb555);
-    CHECK(pc_scan_main(&lcd));
-    CHECK(lcd.pixel[16][8].rgb555 == 31 && !lcd.pixel[16][0].rgb555);
     return 0;
 }
 
@@ -350,7 +348,7 @@ int main(void) {
     CHECK(!check_light());
     CHECK(!check_texels() && !check_raster_grid() && !check_span());
     CHECK(!check_banks() && !check_mosaic());
-    CHECK(!check_oam_rows());
+    CHECK(!check_atomic_oam());
     puts("Orthographic and perspective texture steps, BG bank C, BG and OBJ mosaic OK");
     return 0;
 }

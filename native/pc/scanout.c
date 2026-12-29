@@ -299,7 +299,7 @@ static unsigned master(unsigned rgb, unsigned control) {
     }
     return result;
 }
-static int scan(PcScreen *out, PcSurface *geometry, const Byte *initial_oam) {
+static int scan(PcScreen *out, PcSurface *geometry, const Byte *oam) {
     ObjMosaic anchors;
     int engine = !geometry;
     const Byte *io = host_io + engine * 4096;
@@ -307,11 +307,6 @@ static int scan(PcScreen *out, PcSurface *geometry, const Byte *initial_oam) {
     if ((display & 7) != 0 && (display & 7) != 3 && (display & 7) != 5)
         return 0;
     for (int y = 0; y < 192; y++) {
-        /* OAM can change while a latched list is scanned. Both OBJ
-         * windows and ordinary objects sample the same row. With only
-         * start/end observations, use the nearer display boundary,
-         * without assigning a CPU duration to the submission. */
-        const Byte *oam = geometry && 2 * y >= 192 ? host_oam : initial_oam;
         Pixel line[256];
         Byte coverage[256] = {0};
         if ((display & 0x9000) == 0x9000 && !objects(NULL, display, y, engine, coverage, NULL, oam))
