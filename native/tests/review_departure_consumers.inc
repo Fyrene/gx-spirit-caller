@@ -7,11 +7,11 @@
 #include "records.h"
 #include "list_owner.h"
 #include "duel_commands.h"
-#define D data_ov002_022cf16c
-#define E data_ov002_022ce288
+#define D gOv002_Duel
+#define E gOv002_Chain
 #define Q E.reactions
-extern int func_ov002_021e71a4(void);
-extern int data_ov002_022cd73c[];
+extern int Ov002_StartPendingChain(void);
+extern int gOv002_DuelInfo[];
 static int battle;
 static char labels[300][8];
 static const char *label(int id){assert((unsigned)id<300);return labels[id];}
@@ -26,11 +26,11 @@ static void messages(void){
         unsigned shift=j==3?16:18;
         unsigned low=j==3?0xe000u|(p<<9)|(p<<11)|33u:33u|(p<<9)|(3u<<10)|(j==0?0:0x4000);
         char baseline[256]={0};
-        D.turnPlayer=p;data_ov002_022cd73c[1]=local;
+        D.turnPlayer=p;gOv002_DuelInfo[1]=local;
         for(unsigned hi=0;hi<(1u<<(32-shift));hi++){
             unsigned word=low|(hi<<shift);
             Q=(PcReactions){0};
-            func_ov002_02244fe4(tags[j],word);
+            Ov002_RecordEvent(tags[j],word);
             assert(Q.count==1 && Q.kind[0]==tags[j] && Q.value[0]==word);
             _Alignas(2) char eur[256]={0};
             eur_prompt((u16 *)eur);
@@ -56,7 +56,7 @@ static void listeners(void){
         D.players[1-p].slots[2].card.id=0xfa7;
         for(unsigned hi=0;hi<16384;hi++){
             unsigned word=(hi<<18)|(flipped<<14)|(3u<<10)|(p<<9)|33;
-            func_ov002_02244fe4(tags[j],word);
+            Ov002_RecordEvent(tags[j],word);
             assert(Q.count==1 && Q.value[0]==word && Q.kind[0]==tags[j]);
             assert(fit_Ov002_FitsSlotShadowOfEyes(&shadow,p,3)==(flipped && j<2));
             assert(fit_Ov002_FitsSlotDDTrapHole(&trap,p,3)==(flipped && j<2));
@@ -68,11 +68,11 @@ static void listeners(void){
 }
 #include "command_queue.h"
 #include "links/dispatch.h"
-extern PcCommandQueue data_ov002_022ce950;
-#define CMD data_ov002_022ce950
+extern PcCommandQueue gOv002_CommandQueue;
+#define CMD gOv002_CommandQueue
 static int prompt;
-extern int func_ov002_021fdc08(PcTrigger *);
-void func_ov002_021ae400(int side,int msg){prompt=msg*2+side;}
+extern int Ov002_IsTriggerEventMissing(PcTrigger *);
+void Ov002_ShowPrompt(int side,int msg){prompt=msg*2+side;}
 static void resolutions(const unsigned *ids,unsigned count){
     int n=0;
     for(unsigned i=0;i<count;i++)for(int p=0;p<2;p++)
@@ -102,7 +102,7 @@ static void resolutions(const unsigned *ids,unsigned count){
             PcTrigger *old=pc_swap_list_owner(r);
             if(matched){Q.count=1;Q.kind[0]=28;Q.value[0]=low;}
             int highlight=pc_chain_highlight(r);
-            assert(func_ov002_021fdc08(r)==!matched);
+            assert(Ov002_IsTriggerEventMissing(r)==!matched);
             if(matched){E.first_result=1;D.dialogResult=1;}
             int start=pc_chain_dispatch(r,NULL,0);
             assert(start==((id==0x17c5 || (id==0x13e3 && !matched))?-1:1));
@@ -165,9 +165,9 @@ static void triggers(void){
             memset(&E,0,sizeof E);
             D.unk1d80=0;
             unsigned word=(hi<<16)|low;
-            int ok=func_ov002_021e30b4((int)packed,key,(int)word);
+            int ok=Ov002_TryTriggerEffect((int)packed,key,(int)word);
             assert(E.primary_count==(unsigned)ok);
-            assert(func_ov002_021e71a4() && E.secondary_count==(unsigned)ok);
+            assert(Ov002_StartPendingChain() && E.secondary_count==(unsigned)ok);
             if(ok){
                 PcTrigger *r=&E.entries[32];
                 assert(r->id==id && r->mode==2 && r->slot==14 && r->kind==28);

@@ -1,10 +1,10 @@
 #include "attack/choice.h"
 #include "pick/target.h"
 extern int Ov002_FilterAttackTribute(int, int, int);
-extern int func_ov002_0226b2b8(int, int, int);
+extern int Ov002_FilterHandDiscardOrSend(int, int, int);
 
-extern void func_ov002_02280a1c(int, int *, int *, int);
-extern int func_ov002_0227b0b8(int, int, int);
+extern void Ov002_AiGetHighestAttackAndDefense(int, int *, int *, int);
+extern int Ov002_AiGetHighestEligibleAttack(int, int, int);
 
 #include "request_eur.inc"
 #include "trial_eur.inc"
@@ -20,11 +20,11 @@ static int check_attacks(void)
     REQUIRE(!check_ai_replies());
     REQUIRE(!check_duel_inbox());
     REQUIRE(!check_shared_scene());
-    Ov002Duel *d = &data_ov002_022cf16c;
-    REQUIRE((uintptr_t)&data_ov002_022cd71c == (uintptr_t)&data_ov002_022cd538 + sizeof(AttackStatsBank));
-    REQUIRE(pc_battle_stats(0, 5) == &data_ov002_022cd538.cards[1][0]);
-    REQUIRE(pc_battle_stats(1, 5) == &data_ov002_022cd538.trailing);
-    AttackChoice *choice = &data_ov002_022cd71c;
+    Ov002Duel *d = &gOv002_Duel;
+    REQUIRE((uintptr_t)&gOv002_AiState_AttackPrediction == (uintptr_t)&gOv002_AiState_BattleStats + sizeof(AttackStatsBank));
+    REQUIRE(pc_battle_stats(0, 5) == &gOv002_AiState_BattleStats.cards[1][0]);
+    REQUIRE(pc_battle_stats(1, 5) == &gOv002_AiState_BattleStats.trailing);
+    AttackChoice *choice = &gOv002_AiState_AttackPrediction;
     for (int side = 0; side < 2; ++side) {
         memset(d, 0, sizeof *d);
         d->turnPlayer = side;
@@ -37,7 +37,7 @@ static int check_attacks(void)
         REQUIRE(Ov002_AiChooseAttackTarget(side, 1, 0, 0));
         REQUIRE(!memcmp(&saved, &gOv002_Battle, sizeof saved));
         REQUIRE(choice->direct && choice->source == 1 && choice->opponent_damage == 3000);
-        REQUIRE(data_ov002_022cd538.cards[side][1].attack == 3000 && data_ov002_022cd538.cards[side][1].defense == 2500);
+        REQUIRE(gOv002_AiState_BattleStats.cards[side][1].attack == 3000 && gOv002_AiState_BattleStats.cards[side][1].defense == 2500);
 
         target->card = (Ov002CardWord){.id=4009, .index=2, .player=1-side};
         target->active = 1;
@@ -54,9 +54,9 @@ static int check_attacks(void)
         REQUIRE(Ov002_AiChooseAttackTarget(side, 1, 0, 0));
         REQUIRE(choice->target == 4 && choice->opponent_damage == 2200);
         unsigned mask = 24u << ((1-side)*16);
-        REQUIRE(func_ov002_0228c584(1-side, mask, 1, 0) == 3);
-        REQUIRE(func_ov002_0228c584(1-side, mask, 0, 1) == 4);
-        REQUIRE(func_ov002_0228c584(1-side, 0, 1, 1) == -1);
+        REQUIRE(Ov002_AiPickMaskedMonsterByStats(1-side, mask, 1, 0) == 3);
+        REQUIRE(Ov002_AiPickMaskedMonsterByStats(1-side, mask, 0, 1) == 4);
+        REQUIRE(Ov002_AiPickMaskedMonsterByStats(1-side, 0, 1, 1) == -1);
         alternative->value = 1;
         REQUIRE(Ov002_AiChooseAttackTarget(side, 1, 0, 0));
         REQUIRE(choice->target == 3 && choice->opponent_damage == 1800);
@@ -64,16 +64,16 @@ static int check_attacks(void)
         *alternative = (Ov002Slot){0};
         target->active = 0;
         int attack, defense;
-        func_ov002_02280a1c(1-side, &attack, &defense, 1);
+        Ov002_AiGetHighestAttackAndDefense(1-side, &attack, &defense, 1);
         REQUIRE(!attack && !defense);
         d->players[side].lifePoints = 999;
-        func_ov002_02280a1c(1-side, &attack, &defense, 0);
+        Ov002_AiGetHighestAttackAndDefense(1-side, &attack, &defense, 0);
         REQUIRE(attack == 1300 && defense == 2000 && !target->active);
         target->flags = 1u << 8;
-        func_ov002_02280a1c(1-side, &attack, &defense, 0);
+        Ov002_AiGetHighestAttackAndDefense(1-side, &attack, &defense, 0);
         REQUIRE(attack == 1200 && defense == 1000 && !target->active);
-        REQUIRE(func_ov002_0227b0b8(side, -1, 0) == 3000);
-        REQUIRE(func_ov002_0227b0b8(side, 1, 0) == -1);
+        REQUIRE(Ov002_AiGetHighestEligibleAttack(side, -1, 0) == 3000);
+        REQUIRE(Ov002_AiGetHighestEligibleAttack(side, 1, 0) == -1);
 
         gOv002_Battle.player = side;
         gOv002_Battle.slot = 1;
@@ -95,15 +95,15 @@ static int check_attacks(void)
         d->players[side].hand[0] = (Ov002CardWord){.id=4009, .index=5, .player=side};
         d->players[side].hand[1] = (Ov002CardWord){.id=4007, .index=6, .player=side};
         d->selectionDone = 0;
-        Ov002_AiPickTarget(side, 0x1678, func_ov002_0226b2b8);
+        Ov002_AiPickTarget(side, 0x1678, Ov002_FilterHandDiscardOrSend);
         REQUIRE(d->selectionDone && d->selectedArea == 11 && d->selectedIndex == 1);
         REQUIRE(d->selectedCopy == 12 + side && d->selectedId == 4007);
         d->selectionDone = 0;
         d->requestValues[1] = 8;
-        Ov002_AiPickTarget(side, 0x1678, func_ov002_0226b2b8);
+        Ov002_AiPickTarget(side, 0x1678, Ov002_FilterHandDiscardOrSend);
         REQUIRE(!d->selectionDone);
         d->players[side].hand[0].id = 0x1537;
-        Ov002_AiPickTarget(side, 0x1678, func_ov002_0226b2b8);
+        Ov002_AiPickTarget(side, 0x1678, Ov002_FilterHandDiscardOrSend);
         REQUIRE(d->selectionDone && d->selectedArea == 11 && d->selectedIndex == 0);
         REQUIRE(d->selectedCopy == 10 + side && d->selectedId == 0x1537);
     }

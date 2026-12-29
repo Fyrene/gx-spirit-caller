@@ -30,40 +30,40 @@ static int ScriptObject_ReadOperand(void *o,int mode,int val){
 static const unsigned *duel_bg_at(const unsigned *p,int i){assert(*p==7);return (unsigned *)&records[i];}
 static const char *duel_command_ref(const unsigned *p){return paths[*p];}
 static const char *duel_path_ref(const unsigned *p,int i){assert(*p==8);return paths[i];}
-static void *func_02022290(int i){return (void *)paths[i];}
+static void *Script_GetSharedHandle(int i){return (void *)paths[i];}
 static int load_record(PcScriptBg *o,Record *r){
     PcBgInput in={.name=paths[r->a],.colors=r->b&255,.size=r->b>>8,.offset=r->x,.palette=r->y,
         .position={.x=r->e,.y=r->f,.z=r->g},.flags=r->h};
-    return func_020278dc(o,&in);
+    return Script_ResetBackground(o,&in);
 }
-static unsigned func_0208cc08(void){return 32;}
-int func_02022b74(Request *r){
-    assert(r->sub==&active->target && r->arg==active && r->callback==func_02027ed4);
+static unsigned Vram_GetBgExtPaletteBanks(void){return 32;}
+int LoadQueue_AddOrReplace(Request *r){
+    assert(r->sub==&active->target && r->arg==active && r->callback==Script_FinishBackgroundLoad);
     mark(2,r->a,r->b,r->sub->x,r->sub->y,r->name[0]);return 1;
 }
-int func_02022d54(Query *q){
+int LoadQueue_CancelParts(Query *q){
     assert(q->id==active);mark(3,q->type,q->mode,0,0,0);return 1;
 }
 static u16 buffer[16384];
-static void *Task_PostLocked(int size,int align,int group){
+static void *Memory_AllocForGroup(int size,int align,int group){
     assert((unsigned)size<=sizeof buffer);mark(4,size,align,group,0,0);return buffer;
 }
-static void Task_InvokeLocked(void *p){assert(p==buffer);mark(5,0,0,0,0,0);}
+static void Memory_FreeBlock(void *p){assert(p==buffer);mark(5,0,0,0,0,0);}
 static void MIi_CpuClear16(int v,void *p,unsigned n){
     assert(p==buffer);for(unsigned i=0;i<n/2;i++)buffer[i]=v;
 }
-int func_0202813c(PcScriptBg *o,const void *p,unsigned offset,unsigned n){
+int Script_UploadBackgroundPalette(PcScriptBg *o,const void *p,unsigned offset,unsigned n){
     assert(p==buffer && o==active);
     for(unsigned i=0;i<n/2;i++)assert(buffer[i]==buffer[0]);
     mark(6,offset,n,buffer[0],o->layer,0);return 1;
 }
-int func_02028238(PcScriptBg *o,int v,int d){mark(7,v,d,o->busy,0,0);return 1;}
+int Script_SetBackgroundPaletteTransition(PcScriptBg *o,int v,int d){mark(7,v,d,o->busy,0,0);return 1;}
 void pc_end_motion(PcMotionState *s){s->active=0;}
-int func_02022644(PcScriptState *s,PcMotionState *m,PcMotionVector *v){
+int Script_RunMotionCommand(PcScriptState *s,PcMotionState *m,PcMotionVector *v){
     assert(s==&active->state && m==&active->motion && v==&active->position);
     mark(8,stall,0,0,0,0);m->active=1;if(!stall)s->pc+=3;return stall;
 }
-int func_0202290c(PcScriptState *s,PcMotionState *m,PcMotionVector *v){
+int Script_UpdateMotion(PcScriptState *s,PcMotionState *m,PcMotionVector *v){
     assert(s==&active->state && m==&active->motion && v==&active->position);
     mark(9,v->x,v->y,v->z,m->mode,0);v->x+=16;return 1;
 }
@@ -80,7 +80,7 @@ static void step(PcScriptBg *o,int wait){
     memcpy(after,host_io,8192);
     memcpy(host_io,before,8192);
     active=o;events=(Log){0};budget=1;
-    assert(func_02027180(o)==status);
+    assert(Script_UpdateBackground(o)==status);
     assert(!memcmp(&expected,&events,sizeof events) && !memcmp(after,host_io,8192));
     /* C does not define padding after size or after flags. */
     size_t a=offsetof(PcBgInput,size)+sizeof copy.input.size;
@@ -110,11 +110,11 @@ int main(void){
         PcScriptBg o={.state={.pc=data,.timer=20}};
         memset(host_io,(int)x,8192);
         step(&o,0);step(&o,0);assert(o.busy);
-        step(&o,0);assert(o.state.pc==data+3);func_02027ed4(&o);step(&o,0);
+        step(&o,0);assert(o.state.pc==data+3);Script_FinishBackgroundLoad(&o);step(&o,0);
         for(int i=0;i<5;i++)step(&o,0);
         step(&o,1);step(&o,0);step(&o,0);
         assert(o.busy && o.state.pc==data+23);
-        step(&o,0);assert(o.state.pc==data+23);func_02027ed4(&o);
+        step(&o,0);assert(o.state.pc==data+23);Script_FinishBackgroundLoad(&o);
         for(int i=0;i<6;i++)step(&o,0);
         assert(!o.active && o.state.pc==data+sizeof data/4);
     }

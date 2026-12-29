@@ -12,24 +12,24 @@ static int check_resolver_contracts(void) {
         {0x12c4,0,0,0x1b}, {0x1548,0,0,0x55}, {0x140f,0,0,0},
         {0x1913,3,0,0}, {0x1493,0,0,0x36}, {0x14b9,3,0,0}, {0x13bd,1,0,0x36}
     };
-    extern int data_ov002_022cd744[];
-    Ov002Duel *d = &data_ov002_022cf16c;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    extern int gOv002_PlayerTypes[];
+    Ov002Duel *d = &gOv002_Duel;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     for (unsigned side = 0; side < 2; ++side) {
-        int saved = data_ov002_022cd744[side];
-        data_ov002_022cd744[side] = 1;
+        int saved = gOv002_PlayerTypes[side];
+        gOv002_PlayerTypes[side] = 1;
         unsigned other = side ^ 1;
         for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
             unsigned id = cases[i].id;
             memset(d, 0, sizeof *d);
-            memset(&data_ov002_022ce288, 0, sizeof data_ov002_022ce288);
-            data_ov002_022ce288.result = 128;
+            memset(&gOv002_Chain, 0, sizeof gOv002_Chain);
+            gOv002_Chain.result = 128;
             *q = (PcCommandQueue){.active = 1};
             d->turnPlayer = side;
             d->turnCount = 9;
-            PcTrigger *t = data_ov002_022ce288.entries;
+            PcTrigger *t = gOv002_Chain.entries;
             *t = (PcTrigger){.id = id, .side = side, .slot = 2, .index = 6 + side, .mode = cases[i].mode};
-            const PcEffect *e = func_ov002_02257464(t);
+            const PcEffect *e = Ov002_FindEffectRecord(t);
             REQUIRE(e && e->resolve != Resolve_None);
             if (id == 0x130a || id == 0x1119 || id == 0x12a9 || id == 0x12c4) {
                 Ov002Slot *s = &d->players[other].slots[2];
@@ -74,7 +74,7 @@ static int check_resolver_contracts(void) {
                         q->entries[0].kind == ((duration << 8) | 11) && q->entries[0].id == id);
             }
         }
-        data_ov002_022cd744[side] = saved;
+        gOv002_PlayerTypes[side] = saved;
     }
     puts("EUR resolver contracts: 35 effects, both sides, stale targets, LP and phase durations OK");
     return 0;

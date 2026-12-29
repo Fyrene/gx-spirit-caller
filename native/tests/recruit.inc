@@ -16,7 +16,7 @@ static int check_recruit(Ov002Duel *duel, int delay) {
     int declined = 0;
     int discard = 0, damage = 0, offer = 0, list = 0, summon = 0, returned = 0;
     Ov002Player *player = duel->players;
-    LegacyEvents *events = &data_ov002_022ce288;
+    LegacyEvents *events = &gOv002_Chain;
     for (int tick = 3201; tick <= 7600 + delay; tick++) {
         unsigned keys = 0;
         if (next < sizeof pulses / sizeof pulses[0] && tick == pulses[next].tick + delay)
@@ -34,7 +34,7 @@ static int check_recruit(Ov002Duel *duel, int delay) {
             damage = tick;
         if (damage && !offer && events->first_result == 1 && !player->slots[2].card.id)
             offer = tick;
-        if (offer && !list && events->result == 0x7c && data_ov002_022cdc78.count == 6 &&
+        if (offer && !list && events->result == 0x7c && gOv002_CardList.count == 6 &&
             player->deckCount == 32)
             list = tick;
         if (offer && !declined && events->first_result == 2 && !duel->dialogResult)
@@ -65,7 +65,7 @@ static int check_recruit(Ov002Duel *duel, int delay) {
             return check_defeat(duel, delay + 700, !strcmp(defeat, "hold"));
         return 0;
     }
-    CHECK(!declined && data_ov002_022cdc78.index == alternate);
+    CHECK(!declined && gOv002_CardList.index == alternate);
     CHECK(next == sizeof pulses / sizeof pulses[0] && returned > summon && summon > list &&
           list > offer && offer > damage && damage > discard && discard);
     CHECK(player->lifePoints == 7900 && duel->players[1].lifePoints == 8000 &&

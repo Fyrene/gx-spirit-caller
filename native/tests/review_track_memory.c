@@ -7,8 +7,8 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 static int playback(void) {
     for (unsigned n=0;n<=256;n++) {
-        unsigned char *ptr[]={(void *)func_0200bca8(n),(void *)func_0200bce4(n),
-                              (void *)func_0200bd20(n),(void *)func_0200bd58(n)};
+        unsigned char *ptr[]={(void *)Object3d_AllocColourStates(n),(void *)Object3d_AllocMatrixStates(n),
+                              (void *)Object3d_AllocTextureStates(n),(void *)Object3d_AllocVisibilityStates(n)};
         const unsigned strides[]={0x38,0x18,8,8};
         for (int k=0;k<4;k++) {
             size_t bytes=n*strides[k];
@@ -19,7 +19,7 @@ static int playback(void) {
         }
         for (int k=3;k>=0;k--) {
             for (size_t j=0;j<n*strides[k];j++) CHECK(ptr[k][j]==0xa0+k);
-            Task_InvokeLocked(ptr[k]);
+            Memory_FreeBlock(ptr[k]);
         }
         CHECK(!duel_live_bytes(0));
     }
@@ -28,7 +28,7 @@ static int playback(void) {
 static int nested(void) {
     /* Four distinct media types sharing just one backing allocation.
      * Each table has three rows, with independent second and last entries. */
-    unsigned *raw=Task_PostLocked(4096,8,0);
+    unsigned *raw=Memory_AllocForGroup(4096,8,0);
     memset(raw,0,4096);
     for (int m=0;m<4;m++) {
         unsigned *h=raw+m*256;
@@ -86,19 +86,19 @@ static int nested(void) {
      * an empty child slot of each type as allowed by the EUR cleanup. */
     void *last[]={a->groups[2]->cells[12],b->groups[2]->anims[4],c->tracks[2],d->tracks[2]};
     for (int i=0;i<4;i++) duel_retain(last[i]);
-    Task_InvokeLocked(a->groups[1]->cells[1]);
+    Memory_FreeBlock(a->groups[1]->cells[1]);
     a->groups[1]->cells[1]=NULL;
-    Task_InvokeLocked(b->groups[1]->anims[1]);
+    Memory_FreeBlock(b->groups[1]->anims[1]);
     b->groups[1]->anims[1]=NULL;
-    Task_InvokeLocked(c->tracks[1]);
+    Memory_FreeBlock(c->tracks[1]);
     c->tracks[1]=NULL;
-    Task_InvokeLocked(d->tracks[1]);
+    Memory_FreeBlock(d->tracks[1]);
     d->tracks[1]=NULL;
-    CHECK(func_0200af24(a) && func_0200b0c8(d) && func_0200b06c(c) && func_0200afc8(b));
-    CHECK(!func_0200af24(NULL) && !func_0200b0c8(NULL) && !func_0200b06c(NULL) && !func_0200afc8(NULL));
-    for (int i=0;i<4;i++) Task_InvokeLocked(last[i]);
+    CHECK(Object3d_FreeColourTracks(a) && Object3d_FreeVisibilityTracks(d) && Object3d_FreeTextureTracks(c) && Object3d_FreeMatrixTracks(b));
+    CHECK(!Object3d_FreeColourTracks(NULL) && !Object3d_FreeVisibilityTracks(NULL) && !Object3d_FreeTextureTracks(NULL) && !Object3d_FreeMatrixTracks(NULL));
+    for (int i=0;i<4;i++) Memory_FreeBlock(last[i]);
     CHECK(duel_live_bytes(0)==4096 && !memcmp(raw,snapshot,sizeof snapshot));
-    Task_InvokeLocked(raw);
+    Memory_FreeBlock(raw);
     CHECK(!duel_live_bytes(0));
     return 0;
 }

@@ -5,8 +5,8 @@ static int transitions(void){
     for(int phase=0;phase<=256;phase+=8) for(int mode=0;mode<6;mode++)
     for(int n=0;n<11;n++) for(int state=0;state<8;state++){
         const int deltas[]={-5000,-101,-100,-99,-1,0,1,99,100,101,5000};
-        data_ov002_022cd73c[1]=state&1;
-        data_ov002_022cf16c.selectionKind=!!(state&2);
+        gOv002_DuelInfo[1]=state&1;
+        gOv002_Duel.selectionKind=!!(state&2);
         duel_keys_update((state&4)?1:0);
         PcLifeHud a={.enabled=1,.visible=state&1,.held=!!(state&2),.progress=n%5,
             .first=n%2,.second=7,.scale=phase,.mode=mode,.delay=n==3,
@@ -14,19 +14,19 @@ static int transitions(void){
             .portrait={mode?2:1,mode?2:1},.timer={2,0},
             .slide={n*16,n*16},.character={1,2}}, b=a;
         static_reference_394c((char *)&a);
-        func_ov002_022b394c(&b);
+        Ov002_UpdateDuelStatus(&b);
         CHECK(!memcmp(&a,&b,sizeof a));
         calls++;
     }
     for(int local=0;local<2;local++){
-        data_ov002_022cd73c[1]=local;
+        gOv002_DuelInfo[1]=local;
         PcLifeHud a={.enabled=1,.visible=1,.character={1,2},.timer={1,1},
             .portrait={1,2},.first=local,.second=4,.slide={128,128}},b=a;
         memset(host_obj_tiles[0],0xa7,sizeof expected);
         static_reference_394c((char *)&a);
         memcpy(expected,host_obj_tiles[0],sizeof expected);
         memset(host_obj_tiles[0],0xa7,sizeof expected);
-        func_ov002_022b394c(&b);
+        Ov002_UpdateDuelStatus(&b);
         CHECK(!memcmp(&a,&b,sizeof b) && !memcmp(expected,host_obj_tiles[0],sizeof expected));
         CHECK(!b.timer[0] && !b.timer[1] && !b.portrait[0] && !b.portrait[1]);
         calls++;
@@ -40,7 +40,7 @@ static int transitions(void){
         static_reference_36f0(&raw,side,kind);
         memcpy(expected,host_obj_tiles[0],sizeof expected);
         memset(host_obj_tiles[0],0xa7,sizeof expected);
-        func_ov002_022b36f0(&b,side,kind);
+        Ov002_SetDuelistExpression(&b,side,kind);
         CHECK(!memcmp(&raw,&b,sizeof b) && !memcmp(expected,host_obj_tiles[0],sizeof expected));
         CHECK(b.timer[side]==60 && b.portrait[side]==kind);
     }
@@ -56,7 +56,7 @@ static int display(void){
     for(int state=0;state<64;state++){
         PcLifeHud a={.enabled=state&1,.visible=1,.character={1,2},.portrait={1,2},
             .first=(state>>2)&1,.second=state%6,.countdown=state&8},b=a;
-        data_ov002_022cd73c[1]=(state>>3)&1;
+        gOv002_DuelInfo[1]=(state>>3)&1;
         gSharedState.duelType=(state>>4)&3;
         gSharedState.duelResult=state%3+1;
         duel_keys_update(state&16);
@@ -72,7 +72,7 @@ static int display(void){
                 memcpy(tiles,host_obj_tiles,sizeof tiles);
                 memcpy(pal,host_palette,sizeof pal);
             } else {
-                func_ov002_022b303c(&b,(state>>1)&1);
+                Ov002_SetDuelStatusVisible(&b,(state>>1)&1);
                 CHECK(!memcmp(&a,&b,sizeof b) && !memcmp(io,host_io,sizeof io));
                 CHECK(!memcmp(tiles,host_obj_tiles,sizeof tiles) && !memcmp(pal,host_palette,sizeof pal));
             }
@@ -95,7 +95,7 @@ static int images(const char *path){
         CHECK(fread(args,1,4,f)==4 && fread(obj,1,0x7400,f)==0x7400);
         CHECK(fread(pal+512,1,512,f)==512);
         int a=args[1],b=args[2],c=args[3],local=i/2%2;
-        data_ov002_022cd73c[1]=local;
+        gOv002_DuelInfo[1]=local;
         PcLifeHud hud={.visible=1};
         switch(args[0]){
         case 1:{
@@ -104,24 +104,24 @@ static int images(const char *path){
             unsigned looks=((a-1)/10+1)*32+(a-1)%10+1;
             gSave.looks=(c&1)?32:looks;
             gSharedState.opponentLooks=(c&1)?looks:32;
-            func_ov002_022b32c8(&hud,side,b);
+            Ov002_LoadDuelistPortrait(&hud,side,b);
             CHECK(hud.portrait[side]==b);
             break;
         }
         case 2:
             hud.first=local^b;
-            func_ov002_022b3448(&hud,a);
+            Ov002_LoadStatusPhase(&hud,a);
             break;
         case 3:
             gSave.language=a;
             gSharedState.duelType=b?3:0;
-            func_ov002_022b35d8(&hud,c,1);
+            Ov002_LoadResultBanner(&hud,c,1);
             break;
         case 4:
             gSave.language=a;
             gSharedState.duelType=b;
-            memcpy(gSharedState.padb90,&c,4);
-            func_ov002_022b31a4(&hud);
+            memcpy(&gSharedState.gameNumber,&c,4);
+            Ov002_LoadDuelStatusSprites(&hud);
             break;
         default: return 1;
         }

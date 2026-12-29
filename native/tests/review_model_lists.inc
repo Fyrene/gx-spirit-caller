@@ -1,6 +1,6 @@
 #include "geometry_buffer.h"
 extern unsigned char host_io[8192];
-extern void func_0208ea74(const unsigned *);
+extern void G3d_LoadTextureMatrix(const unsigned *);
 extern int gGxDmaChannel;
 
 static int fifo(void){
@@ -31,11 +31,11 @@ static int model_lists(void){
         matrix[i]=0x893abc01u+i*0x1020304u;
         expected[i]=i<12?matrix[i]*16:matrix[i];
     }
-    func_0208ea74(matrix);
+    G3d_LoadTextureMatrix(matrix);
     CHECK(host_io[0x440]==3 && !memcmp(camera_texture(),expected,sizeof expected));
     Context o={0};
-    func_0200da18(NULL,0);
-    func_0200da18(&o,0);
+    Object3d_DrawNode(NULL,0);
+    Object3d_DrawNode(&o,0);
     expected_owner=&o;
     ModelNode nodes[2]={0};
     nodes[1]=(ModelNode){.parent=2,.child=3,.count=1,.start=2};
@@ -71,7 +71,7 @@ static int model_lists(void){
         o.model.f10=mask&512?slots:NULL;
         words[1]=0xdeadbbef;
         children=0;
-        func_0200da18(&o,1);
+        Object3d_DrawNode(&o,1);
         CHECK(children==23);
         G3_SwapBuffers(0,0);
         const PcGeometryFrame *f=pc_geometry_front();

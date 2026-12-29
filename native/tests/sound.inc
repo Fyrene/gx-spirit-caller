@@ -80,7 +80,7 @@ static int check_sound(void) {
     CHECK(pc_sound_select() == 3 && Sound_GetCurrentMusic() == 38);
     voices[3].state = -1;
     CHECK(pc_sound_select() == 2 && Sound_GetCurrentMusic() == 42);
-    CHECK(func_02037dc0(42, 55, 4) && voices[2].gain == 55 && !moves);
+    CHECK(Sound_SetVolume(42, 55, 4) && voices[2].gain == 55 && !moves);
     voices[4].state = -1; /* backend finished the last effect before shutdown */
     CHECK(!Sound_FadeOut(204, 0));
     pc_sound_close();
@@ -90,17 +90,17 @@ static int check_sound(void) {
     CHECK(Sound_PlayMusic(38, 1, 0, 0) && Sound_PlayEffect(0xb3000cc, -1, 0, 1));
     CHECK(voices[4].key==0xb3000cc);
     voices[4].alias = 399;
-    CHECK(func_02037dc0(399, 70, 12) && moves == 1 && move_frames == 12 && moved_slot == 4 &&
+    CHECK(Sound_SetVolume(399, 70, 12) && moves == 1 && move_frames == 12 && moved_slot == 4 &&
           voices[4].gain == 70);
-    CHECK(func_02037dc0(0x8f00000, 11, 2) && voices[3].gain == 11 && moves == 2);
-    CHECK(func_02037dc0(0x8f00001, 90, 7) && moves == 2);
-    CHECK(func_02037dc0(0x8f00002, 91, 7) && moves == 3 && voices[4].gain == 91);
-    CHECK(func_02037dc0(0x8f00004, 64, 6) && moves == 5);
+    CHECK(Sound_SetVolume(0x8f00000, 11, 2) && voices[3].gain == 11 && moves == 2);
+    CHECK(Sound_SetVolume(0x8f00001, 90, 7) && moves == 2);
+    CHECK(Sound_SetVolume(0x8f00002, 91, 7) && moves == 3 && voices[4].gain == 91);
+    CHECK(Sound_SetVolume(0x8f00004, 64, 6) && moves == 5);
     CHECK(!Sound_FadeOut(0x8f00006, 0) && !Sound_FadeOut(0x10000, 0));
     CHECK(Sound_FadeOut(0x8f00001, 0) && fades == 2);
     CHECK(Sound_FadeOut(399, 2) && fade_frames == 2 && fades == 3);
     CHECK(Sound_FadeOut(0x8f00003, 0) && voices[4].state < 0 && fades == 4);
-    CHECK(!func_02037dc0(399, 19, 0));
+    CHECK(!Sound_SetVolume(399, 19, 0));
     pc_sound_close();
     CHECK(fades == 5 && voices[3].state < 0);
     puts(

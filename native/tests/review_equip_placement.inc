@@ -7,9 +7,9 @@
 #include "records.h"
 #include "list_owner.h"
 #include "command_queue.h"
-#define D data_ov002_022cf16c
-#define E data_ov002_022ce288
-#define Q data_ov002_022ce950
+#define D gOv002_Duel
+#define E gOv002_Chain
+#define Q gOv002_CommandQueue
 extern PcCommandQueue Q;
 extern void Ov002_CommandPlaceSpellOrTrap(void);
 extern void Ov002_CommandClearSlotFlagOne(void);
@@ -17,10 +17,10 @@ extern void Ov002_CommandLinkSlots(void);
 extern void Ov002_CommandSetPlayerFlag(void);
 extern void Ov002_CommandFlipCard(void);
 extern int Ov002_CanActivateCollectedPower(void);
-extern int func_ov002_021b3ac0(int,int,int,int);
-extern void func_ov002_022583b4(int,int,void *);
-extern void func_ov002_02258168(int);
-extern int func_ov002_021e71a4(void);
+extern int Ov002_CanRetargetEquip(int,int,int,int);
+extern void Ov002_PlaceSelectedSpellOrTrap(int,int,void *);
+extern void Ov002_ActivateSelectedFieldCard(int);
+extern int Ov002_StartPendingChain(void);
 extern unsigned Card_GetIcon(int);
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
@@ -49,7 +49,7 @@ int main(int argc,char **argv){
         D.selectedId=id;
         D.selectedCopy=2+p;
         D.selectedArea=11;
-        func_ov002_022583b4(!flip,0,NULL);
+        Ov002_PlaceSelectedSpellOrTrap(!flip,0,NULL);
         assert(D.actionSlot==j && Q.count==1);
         Q.current=Q.entries[--Q.count];
         assert(Q.current.number==((p<<15)|0x50) && Q.current.kind==id &&
@@ -57,13 +57,13 @@ int main(int argc,char **argv){
         Q.next=1;
         Ov002_CommandPlaceSpellOrTrap();
         assert(s->card.id==id && !D.players[p].handCount);
-        func_ov002_022583b4(!flip,0,NULL);
+        Ov002_PlaceSelectedSpellOrTrap(!flip,0,NULL);
         if(flip){
             assert(!s->active && !Ov002_CanActivateCollectedPower());
             assert(!E.primary_count && !Q.count);
             D.selectedArea=j;
             E.reactions=(PcReactions){0};
-            func_ov002_02258168(0);
+            Ov002_ActivateSelectedFieldCard(0);
             assert(Q.count==1 && !s->active);
             Q.current=Q.entries[--Q.count];
             assert(Q.current.number==((p<<15)|0x35) && Q.current.kind==j &&
@@ -79,11 +79,11 @@ int main(int argc,char **argv){
             Ov002_CommandSetPlayerFlag();
         }
         assert(D.players[p].slots[11].flags&(1u<<26));
-        assert(E.primary_count==1 && func_ov002_021e71a4() && E.secondary_count==1);
+        assert(E.primary_count==1 && Ov002_StartPendingChain() && E.secondary_count==1);
         PcTrigger equip=E.entries[32];
         assert(equip.id==id && equip.side==p && equip.slot==j && equip.index==2+p);
         assert(s->active && (s->flags&6)==2);
-        assert(Ov002_CanActivateCollectedPower() && func_ov002_021b3ac0(p,j,p,t));
+        assert(Ov002_CanActivateCollectedPower() && Ov002_CanRetargetEquip(p,j,p,t));
         PcChain chain={0};
         if(depth==1){
             /* Execute the flag cleanup of a higher link first. */

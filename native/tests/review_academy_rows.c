@@ -52,7 +52,7 @@ static int inventory(void){
     unsigned seen=0;
     for(int d=0;d<7;d++)for(int late=0;late<2;late++)for(int time=0;time<=255;time++){
         memcpy(GetSystemWork()+0x8d4,&d,4);
-        GetSystemWork()[0x903]=late;
+        ((char *)GetSystemWork())[0x903]=late;
         SysWork_SetTime(time);
         int clerk=Store_GetClerk();
         CHECK(clerk>=0 && clerk<=3);
@@ -88,9 +88,9 @@ static int trees(void){
     int trials=0;
     for(int test=0;test<256;test++){
         int chapter=chapters[test%8],level=test%32,clear=(test>>5)&1,marked=(test>>6)&1;
-        gSave.chapter=chapter;
+        gSave.system.chapter=chapter;
         gSave.level=level;
-        GetSystemWork()[0x8f9]=(char)(clear<<7);
+        ((char *)GetSystemWork())[0x8f9]=(char)(clear<<7);
         memset(raw+0x1868,0,72);
         memset(raw+0x1888,0xff,32);
         if(test&128)for(int j=0;j<32;j++)raw[0x1868+j]=(unsigned char)(0x81+j);

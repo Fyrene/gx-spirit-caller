@@ -5,20 +5,20 @@
 #include "../pc/links/move.c"
 #undef Ov002_MoveSlotsByEffect
 #define Ov002_MoveSlotsByEffect observe_q
-#define func_ov002_021de5d4 eur_q
-#include "../../src/overlay002/func_ov002_021de5d4.c"
-#undef func_ov002_021de5d4
+#define Ov002_RemoveOwnSlotFromPlay eur_q
+#include "../../src/overlay002/Ov002_RemoveOwnSlotFromPlay.c"
+#undef Ov002_RemoveOwnSlotFromPlay
 #undef Ov002_MoveSlotsByEffect
 #define Ov002_MoveSlotsByEffect observe_11
-#define func_ov002_021de940 eur_11
-#include "../../src/overlay002/func_ov002_021de940.c"
-#undef func_ov002_021de940
+#define Ov002_ReturnSlotToHandByCardId eur_11
+#include "../../src/overlay002/Ov002_ReturnSlotToHandByCardId.c"
+#undef Ov002_ReturnSlotToHandByCardId
 #undef Ov002_MoveSlotsByEffect
 #define Req Request13
 #define Ov002_MoveSlotsByEffect observe_13
-#define func_ov002_021dea48 eur_13
-#include "../../src/overlay002/func_ov002_021dea48.c"
-#undef func_ov002_021dea48
+#define Ov002_ReturnSlotToDeckByCardId eur_13
+#include "../../src/overlay002/Ov002_ReturnSlotToDeckByCardId.c"
+#undef Ov002_ReturnSlotToDeckByCardId
 #undef Ov002_MoveSlotsByEffect
 #undef Req
 
@@ -54,8 +54,8 @@ static int requests(void) {
             int a = c == 11 ? eur_11(p,s,q,id) : c == 13 ? eur_13(p,s,q,id) : eur_q(p,s,id);
             Observation original = event;
             event.calls = 0;
-            int b = c == 11 ? func_ov002_021de940(p,s,q,id) :
-                    c == 13 ? func_ov002_021dea48(p,s,q,id) : func_ov002_021de5d4(p,s,id);
+            int b = c == 11 ? Ov002_ReturnSlotToHandByCardId(p,s,q,id) :
+                    c == 13 ? Ov002_ReturnSlotToDeckByCardId(p,s,q,id) : Ov002_RemoveOwnSlotFromPlay(p,s,id);
             if (a != b || a != (i & 1) || original.calls != 1 || event.calls != 1 ||
                 original.command != event.command || original.mask != event.mask ||
                 original.flags != event.flags || memcmp(original.prefix, event.prefix, 6)) return 10;

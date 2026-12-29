@@ -10,9 +10,9 @@ using namespace clang::ast_matchers;
 
 static const std::map<std::string, unsigned> arity = {
     {"Ov002_ScanBothMonsterEffects", 2}, {"Ov002_ScanPlayerMonsterEffects", 2},
-    {"Ov002_ScanBothBackRowEffects", 1}, {"func_ov002_02263f04", 2},
-    {"func_ov002_022633a0", 2},          {"func_ov002_02264f00", 3},
-    {"func_ov002_02263c64", 2},          {"func_ov002_02263dec", 2}};
+    {"Ov002_ScanBothBackRowEffects", 1}, {"Ov002_DestroyEndPhaseMonsters", 2},
+    {"Ov002_TriggerEndPhaseGraveEffect", 2},          {"Ov002_UpdateEndPhaseTurnCounter", 3},
+    {"Ov002_TriggerEndPhaseNeosFusions", 2},          {"Ov002_ReturnEndPhaseMonsters", 2}};
 
 static int convert(const std::string &name) {
   std::string path = "../src/overlay002/" + name + ".c";

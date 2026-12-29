@@ -10,8 +10,8 @@
 #include "records.h"
 #include "duel_setup.h"
 #include "duel_trigger.h"
-#define D data_ov002_022cf16c
-extern int func_ov002_021aeb00(char *,int,char **),func_ov002_021aec04(char *);
+#define D gOv002_Duel
+extern int Ov002_ReadPuzzleLine(char *,int,char **),Ov002_ParsePuzzleLine(char *);
 extern const char *Puzzle_GetFile(int);
 extern int Ov002_TakeNextCardIndex(int);
 #include "prompt_text.h"
@@ -119,7 +119,7 @@ int main(int argc,char **argv){
         eur_setup(p,&input);
         Ov002Duel expected=D;
         memset(&D,0,sizeof D);
-        func_ov002_021ba834(p,&deck);
+        Ov002_InitPlayerDecks(p,&deck);
         assert(!memcmp(&expected,&D,sizeof D));
         check_next(p,n+x);setups++;
     }
@@ -132,8 +132,8 @@ int main(int argc,char **argv){
         char *buf=malloc(n+1);assert(buf);
         memcpy(buf,block,n);buf[n]=0;
         char line[256],*pos=buf;
-        while(func_ov002_021aeb00(line,256,&pos)){
-            if(func_ov002_021aec04(line))break;
+        while(Ov002_ReadPuzzleLine(line,256,&pos)){
+            if(Ov002_ParsePuzzleLine(line))break;
         }
         for(int p=0;p<2;p++){
             int last=D.players[p].nextIndex-1;

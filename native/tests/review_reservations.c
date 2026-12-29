@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-extern int func_0207f138(SpriteManager *,u16,u16,int);
+extern int G2d_ReserveSpriteSlots(SpriteManager *,u16,u16,int);
 extern int NNS_G2dGetNewOamManagerInstance(void *,u16,u16,u16,u16,int);
 extern void NNS_G2dInitOamManagerModule(void);
 extern void reset_reference(void);
@@ -20,7 +20,7 @@ static void check(int whole,int first,int count,int af,int ac,int screen)
     memset(&actual,0xa5,sizeof actual);
     memset(&ref,0xa5,sizeof ref);
     int expected=whole?eur0(&ref,first,count,screen):eur1(&ref,first,count,af,ac,screen);
-    int ok=whole?func_0207f138(&actual,first,count,screen):
+    int ok=whole?G2d_ReserveSpriteSlots(&actual,first,count,screen):
         NNS_G2dGetNewOamManagerInstance(&actual,first,count,af,ac,screen);
     calls++;
     denied+=!expected;

@@ -7,9 +7,9 @@
 #include <stdio.h>
 #include <string.h>
 int eur_02262994(void),eur_02265d24(void);
-int func_ov002_02262994(void),func_ov002_02265d24(void);
-extern PcCommandQueue data_ov002_022ce950;
-extern int data_ov002_022cd744[];
+int Ov002_RunDrawPhase(void),Ov002_RunMainAndBattlePhases(void);
+extern PcCommandQueue gOv002_CommandQueue;
+extern int gOv002_PlayerTypes[];
 #define CHECK(x) do { if(!(x)) { fprintf(stderr,"turn:%d %s\n",__LINE__,#x);return 1; } } while(0)
 int main(int argc,char **argv)
 {
@@ -21,9 +21,9 @@ int main(int argc,char **argv)
     FILE *f=fopen(argv[2],"wb");
     CHECK(f);
     int ref=!strcmp(argv[3],"eur");
-    Ov002Duel *d=&data_ov002_022cf16c;
-    LegacyEvents *e=&data_ov002_022ce288;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    LegacyEvents *e=&gOv002_Chain;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     static const int steps[]={0,1,2,3,4,5,6,7,8,9,0,1,2,3,10,20,21,30};
     unsigned calls=0,commands=0,events=0;
     for(unsigned t=0;t<sizeof steps/sizeof *steps;t++)for(unsigned n=0;n<128;n++){
@@ -39,12 +39,12 @@ int main(int argc,char **argv)
         d->selectedAction=n&8?12:11;
         d->dialogResult=n%3==0?3:n%3==1?5:1;
         e->pending=(n>>3)&1;
-        data_ov002_022cd744[1-p]=1;
-        data_ov002_022cd744[p]=(n>>4)&1;
+        gOv002_PlayerTypes[1-p]=1;
+        gOv002_PlayerTypes[p]=(n>>4)&1;
         if(mainphase){
-            if(step==1 || step==2)data_ov002_022cd744[p]=0;
+            if(step==1 || step==2)gOv002_PlayerTypes[p]=0;
             if(step==3)d->selectionDone=1;
-            if(step==10)data_ov002_022cd744[p]=1;
+            if(step==10)gOv002_PlayerTypes[p]=1;
         }
         for(int s=0;s<2;s++){
             Ov002Player *r=&d->players[s];
@@ -69,8 +69,8 @@ int main(int argc,char **argv)
             }
         }
         if(mainphase && step==0 && (n&8))d->players[p].slots[11].flags=1u<<24;
-        int result=mainphase?(ref?eur_02265d24():func_ov002_02265d24()):
-                            (ref?eur_02262994():func_ov002_02262994());
+        int result=mainphase?(ref?eur_02265d24():Ov002_RunMainAndBattlePhases()):
+                            (ref?eur_02262994():Ov002_RunDrawPhase());
         CHECK(fwrite(&result,sizeof result,1,f)==1 && fwrite(d,sizeof *d,1,f)==1 &&
               fwrite(e,sizeof *e,1,f)==1 && fwrite(q,sizeof *q,1,f)==1);
         commands+=q->count;

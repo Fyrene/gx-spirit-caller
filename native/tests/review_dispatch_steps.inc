@@ -29,8 +29,8 @@ KIND(0) KIND(1) KIND(2) KIND(3) KIND(4) KIND(5) KIND(6)
 const PcScriptPools pc_script_pools={
  .create={create0,create1,create2,create3,create4,create5,create6},
  .release={release0,release1,release2,release3,release4,release5,release6}};
-int func_020215ec(int x){pool.slot.unk8|=x;return log_call(x);}
-int func_02022260(void *s,int i,unsigned v){
+int Script_SetRequestFlags(int x){pool.slot.unk8|=x;return log_call(x);}
+int ScriptObject_WriteLocalValue(void *s,int i,unsigned v){
     assert((unsigned)i<32);((PcScriptState *)s)->values[i]=v;return 1;
 }
 int Script_SetSharedValue(unsigned i,unsigned v){assert(i<28);pool.shared[i]=v;return 1;}
@@ -40,7 +40,7 @@ int ScriptObject_ReadOperand(void *s,int mode,int val){
     return val<32?pool.shared[val]:((PcScriptState *)s)->values[val-32];
 }
 int ScriptObject_Calculate(void *s,int op,int idx,int rhs){
-    assert(op==0 && idx>=32);return func_02022260(s,idx-32,ScriptObject_ReadOperand(s,1,idx)+rhs);
+    assert(op==0 && idx>=32);return ScriptObject_WriteLocalValue(s,idx-32,ScriptObject_ReadOperand(s,1,idx)+rhs);
 }
 int ScriptObject_Compare(void *s,unsigned flags,int c,int b){
     assert(flags==1);return ScriptObject_ReadOperand(s,1,c)==b;

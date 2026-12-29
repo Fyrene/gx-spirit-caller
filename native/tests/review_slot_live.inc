@@ -5,9 +5,9 @@
 #include "links/slot_selection.h"
 #include "effects/effects.h"
 #include "list_owner.h"
-extern int data_ov002_022cd744[];
-extern PcFit func_ov002_022423dc,func_ov002_02244b08;
-#define d data_ov002_022cf16c
+extern int gOv002_PlayerTypes[];
+extern PcFit Ov002_FitsFreeZoneExceptLast,Ov002_FitsUnusedOpponentSpellZone;
+#define d gOv002_Duel
 /* FILTERS */
 static int ground(void *owner,int side,int slot){return eur_ground(owner,side,slot);}
 static int seismic(void *owner,int side,int slot){return eur_seismic(owner,side,slot);}
@@ -16,22 +16,22 @@ _Static_assert(sizeof(Ov002Player)==0x868 && sizeof(Ov002Slot)==20 &&
                offsetof(Ov002Duel,players[0].slots[0].card)==0x30 &&
                offsetof(Ov002Duel,selectionPlayer)==0x1d6c &&
                offsetof(PcTrigger,target_slots[2])==12,"EUR routing views");
-extern int data_ov002_022cd524;
+extern int gOv002_AiState;
 static unsigned bits22,visits;
 static PcTrigger *initial,*replacement;
 static int scripted(void *owner,int side,int slot){
     assert(owner==initial && visits==(unsigned)(11*side+slot));
     if(visits==bits22%22)assert(pc_swap_list_owner(replacement)==initial);
     /* Change both publication words while the walker is active. */
-    data_ov002_022cd524=d.selectionPlayer=-2;
+    gOv002_AiState=d.selectionPlayer=-2;
     return bits22>>visits++&1 ? (side?-7:2):0;
 }
 static void every_mask(void){
     memset(&d,0,sizeof d);
-    initial=&data_ov002_022ce288.entries[32];
+    initial=&gOv002_Chain.entries[32];
     replacement=initial+1;
     for(int p=0;p<2;p++){
-        data_ov002_022cd744[p]=1;
+        gOv002_PlayerTypes[p]=1;
         for(int i=0;i<11;i++)
             d.players[p].slots[i].card=(Ov002CardWord){.id=0xfa7,.player=p,.index=i+1};
     }
@@ -49,13 +49,13 @@ static void every_mask(void){
         assert(raw_mask(initial,scripted)==want && visits==22 && pc_list_owner()==replacement);
         visits=0;
         pc_swap_list_owner(initial);
-        assert(func_ov002_02257750(initial,scripted)==want && visits==22 && pc_list_owner()==replacement);
+        assert(Ov002_GetSlotMaskWhere(initial,scripted)==want && visits==22 && pc_list_owner()==replacement);
         visits=0;
         pc_swap_list_owner(initial);
-        if(d.selectionKind==10)func_ov002_022593a8(p,0x1432,scripted);
+        if(d.selectionKind==10)Ov002_StartKind10SlotSelection(p,0x1432,scripted);
         else Ov002_StartSlotSelection(p,0x1432,scripted);
         assert(visits==22 && pc_list_owner()==replacement);
-        assert(d.selectionPlayer==p && data_ov002_022cd524==p);
+        assert(d.selectionPlayer==p && gOv002_AiState==p);
         if(!want){
             assert(!d.selectionDone && d.selectedPlayer==-1 && d.selectionKind==kind);
         }else{
@@ -79,25 +79,25 @@ int main(void){
     for(int spell=0;spell<2;spell++)for(int p=0;p<2;p++)
     for(int bits=0;bits<1024;bits++)for(int n=0;n<3;n++){
         int id=spell?0x1aa9:0x1432;
-        PcTrigger *r=&data_ov002_022ce288.entries[32+bits%16];
+        PcTrigger *r=&gOv002_Chain.entries[32+bits%16];
         *r=(PcTrigger){.id=id,.side=p,.target_base=n};
         for(int i=0;i<n;i++)r->target_slots[i]=(1-p)|((5*spell+i)<<8);
         PcTrigger *saved=pc_swap_list_owner(r);
-        data_ov002_022cd744[p]=1;
+        gOv002_PlayerTypes[p]=1;
         for(int side=0;side<2;side++)for(int i=0;i<5;i++){
             Ov002Slot *v=&d.players[side].slots[5*spell+i];
             int taken=bits>>(5*side+i)&1;
             v->flags=taken && (i&1)?4:0;
             v->card.id=taken && !(i&1)?0x1234:0;
         }
-        PcFit *filter=spell?func_ov002_02244b08:func_ov002_022423dc;
+        PcFit *filter=spell?Ov002_FitsUnusedOpponentSpellZone:Ov002_FitsFreeZoneExceptLast;
         unsigned mask=raw_mask(r,spell?seismic:ground);
-        assert(func_ov002_02257750(r,filter)==mask);
+        assert(Ov002_GetSlotMaskWhere(r,filter)==mask);
         unsigned seed=bits*1234567u+n;
         memcpy(&d.randomSeed,&seed,4);
         d.selectionPlayer=d.selectedPlayer=-1;
         d.selectionKind=10;d.selectionDone=0;
-        func_ov002_022593a8(p,id,filter);
+        Ov002_StartKind10SlotSelection(p,id,filter);
         assert(d.selectionPlayer==p && pc_swap_list_owner(saved)==r);
         if(!mask){
             assert(!d.selectionDone && d.selectedPlayer==-1 && d.selectionKind==10);

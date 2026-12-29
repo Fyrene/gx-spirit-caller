@@ -15,8 +15,8 @@ typedef struct {
     struct {Tri v; short color;} slots[4];
 } Context;
 _Static_assert(sizeof(Obj)==sizeof(((PcLightScript*)0)->slots),"light payload");
-static Big data_020be73c={/* VECTORS */};
-static Small data_020be724={/* COLORS */};
+static Big gDefaultLightDirections={/* VECTORS */};
+static Small gScriptLightColours={/* COLORS */};
 static PcLightDefaults defaults;
 const PcScriptPools pc_script_pools={0};
 const PcLightDefaults *pc_light_defaults(void){return &defaults;}
@@ -40,14 +40,14 @@ static void run(Context *e,PcLightScript *p,int commands){
     int r=eur(e),expected[32],count=n;
     memcpy(expected,trace,n*sizeof(int));
     active=&p->state; budget=commands; n=0;
-    assert(func_020240bc(p)==r && count==n && !memcmp(trace,expected,n*sizeof(int)));
+    assert(Script_UpdateLights(p)==r && count==n && !memcmp(trace,expected,n*sizeof(int)));
     assert(e->pc==p->state.pc && e->ticks==p->state.timer);
     assert(!memcmp(e->slots,p->slots,sizeof e->slots));
     steps++;
 }
 int main(void){
-    memcpy(defaults.direction,data_020be73c.v,24);
-    memcpy(defaults.colors,data_020be724.v,8);
+    memcpy(defaults.direction,gDefaultLightDirections.v,24);
+    memcpy(defaults.colors,gScriptLightColours.v,8);
     unsigned live[][3]={/* WORDS */};
     Context original={0};
     PcLightScript native={0};
@@ -68,7 +68,7 @@ int main(void){
         run(&e,&p,0);
         run(&e,&p,1);
         for(int j=0;j<2;j++){
-            assert(release_eur(&e.pc)==func_020240a0(&p));
+            assert(release_eur(&e.pc)==Script_ReleaseLightSet(&p));
             assert(!e.pc && !p.state.pc);
         }
     }

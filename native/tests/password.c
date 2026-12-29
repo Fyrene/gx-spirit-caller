@@ -19,7 +19,7 @@ extern u8 gOv009_CursorTiles[16];
 
 _Static_assert(offsetof(Save,spiritStates[12].level)==0xa00+2*0x70 &&
                sizeof gSave.spiritStates[12].level==2,"discount level alias");
-_Static_assert(offsetof(Save,unk1864)==0x1864 && sizeof gSave.unk1864==4,"pack bits");
+_Static_assert(offsetof(Save,unk1864)==0x1864 && sizeof gSave.collectedPacks==4,"pack bits");
 _Static_assert(sizeof(Button)==12 && offsetof(Button,x)==0 && offsetof(Button,y)==2 &&
                offsetof(Button,priority)==8 && offsetof(Button,list)==10,"EUR picture halfwords");
 
@@ -58,7 +58,7 @@ static int password_views(Keypad *keypad) {
             memcpy((unsigned char*)&gSave+0x1864,&mask,sizeof mask);
             CHECK(Ov009_IsCardAvailable(keypad,id)==(pack==bit+1));
         }
-        gSave.unk1864=0;
+        gSave.collectedPacks=0;
         Card_SetMark(id,0,1);
         CHECK(Ov009_IsCardAvailable(keypad,id));
     }
@@ -124,12 +124,12 @@ int main(int argc, char **argv) {
         CHECK(Ov009_GetCardPrice(&keypad,id) == prices[index]);
         unsigned pack = Card_GetPack(id);
         CHECK(pack && pack < 32);
-        gSave.unk1864 = 0;
+        gSave.collectedPacks = 0;
         Card_SetMark(id,0,0);
         CHECK(!Ov009_IsCardAvailable(&keypad,id));
-        gSave.unk1864 = 1u << (pack-1);
+        gSave.collectedPacks = 1u << (pack-1);
         CHECK(Ov009_IsCardAvailable(&keypad,id));
-        gSave.unk1864 = 0;
+        gSave.collectedPacks = 0;
         Card_SetMark(id,0,1);
         CHECK(Ov009_IsCardAvailable(&keypad,id));
         CHECK(duel_live_bytes(0) == allocated);
@@ -167,8 +167,8 @@ int main(int argc, char **argv) {
     gOv009_Display.card = 5418;
     int price = Ov009_GetCardPrice(&keypad,5418);
     CHECK(gOv009_Keypad.price == price);
-    gSave.pad185e = 10000 - price;
-    gSave.unk1860 = 0x12340009;
+    gSave.passwordPointsSpent = 10000 - price;
+    gSave.passwordCardsBought = 0x12340009;
     Dialog *dialog = &gOv009_Dialog;
     for (int i = 0; i < 3; ++i) {
         gSave.points = price - (i == 0);
@@ -184,8 +184,8 @@ int main(int argc, char **argv) {
         CHECK(Card_GetOwnedCount(5418) == (i == 2));
         CHECK(Card_HasMark(5418,6) == (i == 2));
         CHECK(gSave.points == (unsigned)(i == 2 ? 0 : price - (i == 0)));
-        CHECK(gSave.unk1860 == 0x12340009 + (i == 2));
-        CHECK(gSave.pad185e == (i == 2 ? 10000 : 10000 - price));
+        CHECK(gSave.passwordCardsBought == 0x12340009 + (i == 2));
+        CHECK(gSave.passwordPointsSpent == (i == 2 ? 10000 : 10000 - price));
         CHECK((gSave.titles[0] & 12) == (i == 2 ? 12u : 0u));
         pc_sample_controls(0,0,0,0);
         for (int f = 0; f < 8; ++f)

@@ -1,14 +1,14 @@
 #undef NDEBUG
 #include <assert.h>
 /* HEAD */
-int data_ov002_022cccbc,data_ov002_022d0e70,data_ov002_022cd73c[2];
-char data_ov002_022cccc0[98],data_ov002_022ccfd8[]=/* 022ccfd8 */,data_ov002_022ccfec[]=/* 022ccfec */,data_ov002_022cd000[]=/* 022cd000 */;
+int gOv002_AreaNeighbours,gOv002_Duel_DuelKind,gOv002_DuelInfo[2];
+char gOv002_PictureIndexByArea[98],gOv002_CardPictureNameFormat[]=/* 022ccfd8 */,gOv002_SharedCardEffectPath[]=/* 022ccfec */,gOv002_SmallCardPictureNameFormat[]=/* 022cd000 */;
 static unsigned char zones[]={/* TABLE */};
 static ref_Zone ref_data_ov002_022cccbc[17];
 static Slot_ov002_022bdb88 ref_data_ov002_022d28fc[16];
 static Board ref_data_ov002_022d1410;
-PcFieldMenu data_ov002_022d1410;
-PcBoardEffects data_ov002_022d28fc;
+PcFieldMenu gOv002_BoardView;
+PcBoardEffects gOv002_SpriteEffects;
 static PcCameraScript scene_camera;
 static PcCardObject model_object;
 static int objects[4][64],owners[4],seed,pass,values[2][32];
@@ -36,14 +36,14 @@ static void set(void *p,int k,int v){
     event(2,id,k,v);
 }
 /* Link both callers to the production field and hand accessors. */
-extern char *func_ov002_0229da60(void *,int);
+extern char *Ov002_ScrollToHandCardEntry(void *,int);
 #include "game/ov002_duel.h"
-Ov002Duel data_ov002_022cf16c;
+Ov002Duel gOv002_Duel;
 static int shifts[2];
-int func_ov002_021c988c(int side,int kind,int index){
+int Ov002_IsCardVisible(int side,int kind,int index){
     assert(kind==11);return (index+side)&1;
 }
-void func_ov002_0229d184(void *entry,int card,void *position_bits){
+void Ov002_InitBoardCard(void *entry,int card,void *position_bits){
     ref_Card *c=entry;
     c->active=1;c->id=card;memcpy((char *)c+10,position_bits,2);shifts[pass]++;
 }
@@ -66,25 +66,25 @@ static struct { int active; } text_control;
 #define ScriptObject_SetValue set
 #define Script_GetSharedValue(i) values[pass][i]
 #define Script_SetSharedValue(i,v) do{values[pass][i]=(v);event(7,i,0,values[pass][i]);}while(0)
-#define func_02023d44(scene,out,b,c) memcpy(out,&((PcCameraScript *)(scene))->eye,12)
-#define func_02025840(p) ((void)(p),((seed&3)==3 && !(seed&4)))
-#define func_02025880(p) (seed&4)
-#define func_020216bc(p,i) ((void)(p),((seed>>2)&0x900))
-#define func_0202c9b0() text_control.active
-#define func_ov002_022a1784(p) (seed&8)
-#define func_ov002_022a6afc(p) (seed&1)
-#define func_ov002_022a6bdc(p) (seed%258-1)
-#define func_ov002_022b867c(s,a,b,c,p) ((void)(s),position(a,b,c,p))
-#define func_ov002_022bdb88(pool,id,i,p,t) effect(id,i,p)
-#define func_ov002_022b88c4(s,id,r,f,n,a,b) stats(id,r,f,n,a,b)
+#define Script_GetCameraVectors(scene,out,b,c) memcpy(out,&((PcCameraScript *)(scene))->eye,12)
+#define Script_IsModelReady(p) ((void)(p),((seed&3)==3 && !(seed&4)))
+#define Script_IsModelBusy(p) (seed&4)
+#define ScriptObject_GetValueThunk(p,i) ((void)(p),((seed>>2)&0x900))
+#define CardText_IsVisible() text_control.active
+#define Ov002_IsDialogVisible(p) (seed&8)
+#define Ov002_IsCursorOnOpponentCard(p) (seed&1)
+#define Ov002_GetBoardCursorAlpha(p) (seed%258-1)
+#define Ov002_GetDuelEffectPosition(s,a,b,c,p) ((void)(s),position(a,b,c,p))
+#define Ov002_StartSpriteEffect(pool,id,i,p,t) effect(id,i,p)
+#define Ov002_MakeMiniMonsterPath(s,id,r,f,n,a,b) stats(id,r,f,n,a,b)
 #define ref_func_ov002_022b9420(s,id,f,a,b) ((Detail *)&view)
 #define ref_func_ov002_022b94b8(s,id,f,a,b) ((Popup *)&pop_record)
-#define func_ov002_022b9420(s,id,f,a,b) (&view)
-#define func_ov002_022b94b8(s,id,f,a,b) (&pop_record)
+#define Ov002_GetCardViewInfo(s,id,f,a,b) (&view)
+#define Ov002_GetSummonView(s,id,f,a,b) (&pop_record)
 #define Card_IsToon(id) (seed&2)
-#define func_ov002_022bc2b4(v) ((v)+1)
+#define Ov002_GetFieldSpellSound(v) ((v)+1)
 #define Sound_FadeOut(a,b) event(8,a,b,0)
-#define func_02037dc0(a,b,c) event(9,a,b,c)
+#define Sound_SetVolume(a,b,c) event(9,a,b,c)
 #define pc_board_music() 33
 #undef Copy32
 #define Copy32(a,b,n) memcpy(b,a,n)
@@ -93,8 +93,8 @@ static struct { int active; } text_control;
 /* PC */
 int main(void){
     memcpy(ref_data_ov002_022cccbc,zones,102);
-    memcpy(&data_ov002_022cccbc,zones,4);
-    memcpy(data_ov002_022cccc0,zones+4,98);
+    memcpy(&gOv002_AreaNeighbours,zones,4);
+    memcpy(gOv002_PictureIndexByArea,zones+4,98);
     for(int i=0;i<4;i++)for(int j=0;j<64;j++)objects[i][j]=64*i+j;
     _Static_assert(offsetof(State,tasks)==offsetof(BoardMessage,effects),"owners");
     _Static_assert(offsetof(Board,selection)==offsetof(PcFieldMenu,cursor),"selection");
@@ -108,12 +108,12 @@ int main(void){
         for(int i=0;i<2;i++){
             board->hands[i].count=area==11?16:seed%11;
             board->hands[i].fieldA0=i;
-            for(int j=0;j<16;j++)data_ov002_022cf16c.players[i].hand[j].id=5100+20*i+j;
+            for(int j=0;j<16;j++)gOv002_Duel.players[i].hand[j].id=5100+20*i+j;
             board->hands[i].start=area==11?4:board->hands[i].count>8?board->hands[i].count-8:0;
             for(int j=0;j<16;j++)for(int k=0;k<(j==11?8:1);k++){
-                ref_Card *c=j==11?&board->hands[i].cards[k]:func_ov002_022a6324((char *)board,i,j,0);
+                ref_Card *c=j==11?&board->hands[i].cards[k]:Ov002_FetchBoardCardEntry((char *)board,i,j,0);
                 if(j<=4){
-                    ref_Card *secondary=func_ov002_022a6324((char *)board,i,j,256);
+                    ref_Card *secondary=Ov002_FetchBoardCardEntry((char *)board,i,j,256);
                     secondary->active=(x>>(j+12))&1;
                     secondary->id=4777+10*i+j;
                 }
@@ -122,15 +122,15 @@ int main(void){
                 if(j>=12)board->players[i].piles[j-12].count=(seed+j)%60;
             }
         }
-        memcpy(&data_ov002_022d1410,board,offsetof(Board,selection)+2);
-        data_ov002_022cd73c[1]=(seed>>1)&1;
-        data_ov002_022d0e70=seed%5;
+        memcpy(&gOv002_BoardView,board,offsetof(Board,selection)+2);
+        gOv002_DuelInfo[1]=(seed>>1)&1;
+        gOv002_Duel_DuelKind=seed%5;
         scene_camera.eye.x=(seed%100-50)*16;scene_camera.eye.z=16*(230+seed%55);
         model_object.flags=seed&3;
         text_control.active=seed&4;
-        data_ov002_022d28fc.slots[2].id=ref_data_ov002_022d28fc[2].idx=48;
+        gOv002_SpriteEffects.slots[2].id=ref_data_ov002_022d28fc[2].idx=48;
         ref_data_ov002_022d28fc[2].obj=seed&32;
-        data_ov002_022d28fc.slots[2].script=seed&32?(void *)owners:NULL;
+        gOv002_SpriteEffects.slots[2].script=seed&32?(void *)owners:NULL;
         r.main=(Obj *)owners;r.sub=(Obj *)(owners+1);
         r.state=mode;r.c60=seed%4;r.c40=seed%33;r.c48=seed&1;r.c50=seed%3;
         r.selected=board->selection;r.selected.a^=1;
@@ -151,7 +151,7 @@ int main(void){
         for(int f=0;f<3;f++){
             count[0]=count[1]=0;
             pass=0;ref_func_ov002_022b595c(&r);
-            pass=1;func_ov002_022b595c(&m);
+            pass=1;Ov002_UpdateDuelEffects(&m);
             if(count[0]!=count[1] || memcmp(calls[0],calls[1],count[0]*sizeof calls[0][0]) ||
                memcmp(&r,&m,sizeof r) || memcmp(values[0],values[1],sizeof values[0])){
                 fprintf(stderr,"seed=%d mode=%d frame=%d events=%d/%d\n",seed,mode,f,count[0],count[1]);
@@ -164,7 +164,7 @@ int main(void){
                 }
                 return 1;
             }
-            assert(!memcmp(board,&data_ov002_022d1410,offsetof(Board,selection)+2));
+            assert(!memcmp(board,&gOv002_BoardView,offsetof(Board,selection)+2));
             frames++;
         }
     }

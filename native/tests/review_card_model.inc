@@ -21,7 +21,7 @@ static int check_shape_reset(void) {
         for(int i=0;i<6;i++) o->axes[i]=(PcCardAxis){.id=8,.active=1,.mode=3,.vector={{2,3,4}}};
         PcCardShape s={.position={{25,-43,91}},.texture=names[name],.options=opts,
                        .texture_address=addresses[t],.palette=palettes[p],.count=11,.mode=2};
-        CHECK(func_020258c4(o,&s)==1 && pair[0].flags==0xbeef);
+        CHECK(Script_ResetModel(o,&s)==1 && pair[0].flags==0xbeef);
         CHECK(o->state.pc==script && o->state.timer==28 && o->state.values[31]==-7 &&
               o->state.stack[3]==script+1 && !o->target && o->shape.texture==names[name] &&
               o->shape.options==opts && o->shape.count==11 && o->shape.mode==2);
@@ -37,14 +37,14 @@ static int check_shape_reset(void) {
         for(int j=0;j<5;j++) CHECK(o->attributes[j]==(j==1?2:0));
         int a=t && !(opts&1)?addresses[t]:-1, b=p && !(opts&2)?palettes[p]:-1;
         int upload=name && (a!=-1 || b!=-1);
-        CHECK(o->flags==(upload?0xf407:0xf007) && func_02025880(o)==upload);
+        CHECK(o->flags==(upload?0xf407:0xf007) && Script_IsModelBusy(o)==upload);
         const Request *r=duel_pending(0);
         CHECK(!!r==(upload && name==2) && !duel_pending(1));
         if(r){
             CHECK(!r->type && r->a==a && r->b==b && r->arg==o && r->callback &&
                   !r->sub && !r->data && !strcmp((const char *)r->name,names[name]));
             r->callback(r->arg);
-            CHECK(o->flags==0xf007 && !func_02025880(o));
+            CHECK(o->flags==0xf007 && !Script_IsModelBusy(o));
         }
     }
     return 0;
@@ -53,7 +53,7 @@ static int check_shape_reset(void) {
 static int check_card_words(void) {
     CHECK(Script_InitShared(1) && Script_CountFrame() && Script_CountFrame());
     const int counts[3]={4,2,3};
-    CHECK(func_02026f78(counts) && func_0202455c());
+    CHECK(Script_SetModelRanges(counts) && Script_ResetModelDrawCounter());
     PcScriptSlot *slot=Script_GetCurrent();
     PcScriptSlot saved=*slot;
     PcCardObject related[2]={0};
@@ -63,14 +63,14 @@ static int check_card_words(void) {
     related[1].flags=1028;
     for(unsigned flags=0;flags<=65535;flags++){
         PcCardObject card={.flags=flags};
-        CHECK(func_02025880(&card)==((flags&1028)==1028));
+        CHECK(Script_IsModelBusy(&card)==((flags&1028)==1028));
         for(unsigned variant=0;variant<4;variant++)
         for(unsigned stimulus=0;stimulus<4;stimulus++){
             Context out={.flags=0x5aa5abfd|(stimulus&1)*2,.flags2=0xb5b58a57,
                          .colors={16,17,18,19}};
             card.target=&out;
             unsigned busy=flags&4?(flags>>10)&1:stimulus&1;
-            CHECK((unsigned)func_02025880(&card)==busy);
+            CHECK((unsigned)Script_IsModelBusy(&card)==busy);
             card.attributes[1]=variant;
             card.attributes[2]=3;
             card.attributes[3]=variant<2?65535:variant-2;
@@ -83,7 +83,7 @@ static int check_card_words(void) {
                          (!!(flags&144)<<8)|((flags&32)<<8)|((flags&61440)<<5);
             unsigned f7c=(out.flags2&~0x63e007ffu)|(alpha==31?23:alpha)|(id<<5)|
                          ((flags&16)<<17)|((flags&8)<<22)|((!variant)<<29)|((flags&64)<<24);
-            CHECK(func_020265e4(&card)==1);
+            CHECK(Script_ApplyModelTransform(&card)==1);
             CHECK(out.flags==f60 && out.flags2==f7c && card.parameters[2]==2);
             CHECK(out.colors[0]==(flags&32?32767:16) && out.colors[1]==17 && out.colors[3]==19);
         }
@@ -116,7 +116,7 @@ static int check_card_dispatch(void) {
         o.delta[0].x=(high&8)?32:0;
         memset(host_io+0x43c,0xa5,sizeof io);
         shape_n=0;
-        CHECK(func_02025678(&o)==1);
+        CHECK(Script_DrawModel(&o)==1);
         CHECK(read32(host_io+0x440)==(low&1?2:0xa5a5a5a5u));
         CHECK(read32(host_io+0x43c)==0xa5a5a5a5u && read32(host_io+0x444)==0xa5a5a5a5u);
         CHECK(o.position.x==-21 && o.position.y==6 && o.position.z==9);

@@ -13,7 +13,7 @@ static int choices_height(void){
     static char expected[24*18*64];
     PcMenu *m=pc_menu_state();
     *m=(PcMenu){.mode=3,.count=4};
-    data_ov002_022cdc78=(PcListState){.count=4};
+    gOv002_CardList=(PcListState){.count=4};
     char plain[256],actual[256];
     for(int id=0x196;id<=0x1d7;id++){
         char *s=DialogText_Get(id);
@@ -25,14 +25,14 @@ static int choices_height(void){
             CHECK(gSave.language==4 && id==0x1b1 && strlen(s)==142 && length==134);
     }
     for(int h=0;h<7;h++){
-        func_ov002_022a0e60(m,headings[h]);
+        Ov002_DrawDialogText(m,headings[h]);
         CHECK(m->row>=0 && m->row<=18);
         for(int shift=0;shift<66;shift++){
             int best=0;
             size_t longest=0;
             for(int i=0;i<4;i++){
                 int id=0x196+(shift+i*17)%66;
-                data_ov002_022cdc88[i]=(Ov002CardWord){.id=id};
+                gOv002_CardListCards[i]=(Ov002CardWord){.id=id};
                 size_t len=plain_choice(plain,DialogText_Get(id));
                 if(len>longest){best=id;longest=len;}
             }
@@ -40,13 +40,13 @@ static int choices_height(void){
             memset(expected,0x55,sizeof expected);
             memset(dst,0x55,sizeof expected);
             Text_InitArea(&gTextState,24,18);
-            func_02005188(&gTextState,DialogText_Get(best),expected,0,4,12);
+            Text_Draw8bppWithPalette(&gTextState,DialogText_Get(best),expected,0,4,12);
             int lines=(gTextState.y+(gTextState.x?12:0)+7)/8-1;
-            CHECK(func_ov002_022a0c1c(m)==lines && !memcmp(dst,expected,sizeof expected));
+            CHECK(Ov002_MeasureLongestReply(m)==lines && !memcmp(dst,expected,sizeof expected));
         }
     }
     *m=(PcMenu){0};
-    data_ov002_022cdc78=(PcListState){0};
+    gOv002_CardList=(PcListState){0};
     return 0;
 }
 
@@ -56,24 +56,24 @@ _Static_assert(offsetof(LegacyEvents,first_result)==0x5b4 &&
                offsetof(Ov002Player,lifePoints)==0 && sizeof(Ov002Player)==0x868,"effect start");
 static int scorpion_choice(void){
     PcMenu *m=pc_menu_state();
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     for(int p=0;p<2;p++)for(int deck=0;deck<2;deck++)for(int ai=0;ai<2;ai++){
         *m=(PcMenu){0};
         memset(d,0,sizeof *d);
         d->players[p].deckCount=1-deck;
         d->players[1-p].deckCount=deck;
         d->players[1-p].deck[0].id=4507;
-        data_ov002_022ce288=(LegacyEvents){0};
-        data_ov002_022cdc78=(PcListState){0};
-        data_ov002_022cd744[p]=ai;
+        gOv002_Chain=(LegacyEvents){0};
+        gOv002_CardList=(PcListState){0};
+        gOv002_PlayerTypes[p]=ai;
         PcTrigger t={.id=0x1656,.side=p,.mode=1};
-        CHECK(!pc_chain_dispatch(&t,NULL,0) && data_ov002_022ce288.first_result==1);
+        CHECK(!pc_chain_dispatch(&t,NULL,0) && gOv002_Chain.first_result==1);
         if(ai){
             CHECK(!m->active && d->dialogResult==2);
             continue;
         }
-        CHECK(m->active && m->mode==3 && m->count==3 && data_ov002_022cdc88[1].id==0x1b1);
-        CHECK(func_ov002_022a0f8c(m,1)==deck);
+        CHECK(m->active && m->mode==3 && m->count==3 && gOv002_CardListCards[1].id==0x1b1);
+        CHECK(Ov002_IsDialogChoiceEnabled(m,1)==deck);
         char out[256],tiles[24*18*64]={0};
         if(deck) strcpy(out,DialogText_Get(0x1b1));
         else {
@@ -84,13 +84,13 @@ static int scorpion_choice(void){
         int offset=64*(26*m->row+1);
         char *dst=(char *)G2S_GetBG2CharPtr()+offset;
         memset(dst,0,sizeof tiles);
-        func_ov002_022a10fc(m,1);
+        Ov002_DrawDialogChoice(m,1);
         Text_InitArea(&gTextState,24,18);
-        func_02005188(&gTextState,out,tiles,0,5,12);
+        Text_Draw8bppWithPalette(&gTextState,out,tiles,0,5,12);
         CHECK(!memcmp(tiles,dst,sizeof tiles));
     }
-    data_ov002_022cd744[0]=data_ov002_022cd744[1]=0;
-    data_ov002_022ce288=(LegacyEvents){0};
+    gOv002_PlayerTypes[0]=gOv002_PlayerTypes[1]=0;
+    gOv002_Chain=(LegacyEvents){0};
     *m=(PcMenu){0};
     return 0;
 }
@@ -109,11 +109,11 @@ static int selection_images(void){
     u16 *map=G2S_GetBG2ScrPtr();
     CHECK(bg==(char *)map+65536);
     PcMenu *m=pc_menu_state();
-    data_ov002_022cdc78=(PcListState){.count=1};
+    gOv002_CardList=(PcListState){.count=1};
     for(int h=0;h<14;h++){
         int mode=h<7?3:h==7?5:h==8?6:h==9?10:12;
         *m=(PcMenu){.mode=mode,.count=1};
-        func_ov002_022a0e60(m,heads[h]);
+        Ov002_DrawDialogText(m,heads[h]);
         int row=m->row;
         CHECK(row>=0 && row<=18);
         int n=mode==3?133:mode==5?20:mode==6?18:mode==10?256:5;
@@ -123,7 +123,7 @@ static int selection_images(void){
             if(mode==3){
                 int id=j==132?0:0x196+j/2;
                 i=0;
-                data_ov002_022cdc88[0]=(Ov002CardWord){.id=id,.marked=j&1};
+                gOv002_CardListCards[0]=(Ov002CardWord){.id=id,.marked=j&1};
                 if(id && (j&1)) strcpy(s,DialogText_Get(id));
                 if(id && !(j&1)){
                     memcpy(s,"@4",2);
@@ -165,19 +165,19 @@ static int selection_images(void){
             if(*s){
                 Text_InitArea(&gTextState,w,ht);
                 if(mode==5 || mode==6) x=104-Text_GetWidth(s,12)/2;
-                if(mode==10 || mode==12) func_020051cc(&gTextState,s,dst,x,y,12);
-                else func_02005188(&gTextState,s,dst,x,y,12);
+                if(mode==10 || mode==12) Text_DrawMixed8bppWithPalette(&gTextState,s,dst,x,y,12);
+                else Text_Draw8bppWithPalette(&gTextState,s,dst,x,y,12);
                 Text_WriteMap(&gTextState,p+col,tile,0);
                 if(mode==12){
                     p[46]=0x2281;p[47]=0x2282;p[78]=0x2283;p[79]=0x2284;
                 }
             }
-            func_ov002_022a10fc(m,i);
+            Ov002_DrawDialogChoice(m,i);
             CHECK(!memcmp(chars,bg,sizeof chars) && !memcmp(cells,map,sizeof cells));
         }
     }
     memcpy(host_io+0x100c,&saved,2);
     *m=(PcMenu){0};
-    data_ov002_022cdc78=(PcListState){0};
+    gOv002_CardList=(PcListState){0};
     return 0;
 }

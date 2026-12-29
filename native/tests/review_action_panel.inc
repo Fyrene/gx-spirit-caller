@@ -4,9 +4,9 @@
 #define Touch_IsPressed pressed
 #define NNS_G2dEntryOamManagerAffine submit_matrix
 #define NNS_G2dEntryOamManagerOam submit_sprite
-#define func_ov002_022ae284 extra
-#define func_ov002_022ae374 lookup
-#define func_ov002_022a6e04 locate
+#define Ov002_CanCancelFieldSelection extra
+#define Ov002_AcquireActionButtonTiles lookup
+#define Ov002_GetBoardPosition locate
 #define CardText_HasMore more
 #define pc_sprite_label label_width
 #define GameText_Get action_text
@@ -35,7 +35,7 @@ static int sliders(void){
         cx=11+(dir?y:x);cy=9+(dir?x:y);
         PcSliderState p;
         memcpy(&p,&s.f4,sizeof p);
-        CHECK(eur_slider(&s)==func_ov002_022afcf0(&p));
+        CHECK(eur_slider(&s)==Ov002_HandleSliderTouch(&p));
         CHECK(!memcmp(&s.f4,&p,sizeof p));n++;
     }
     return n;
@@ -49,33 +49,33 @@ int label_width(char *p,unsigned off,int size,unsigned groups){
     CHECK(p==text && off==0x5c80 && size==12 && groups==3);return 57;
 }
 int submit_sprite(void *m,const void *o,int n){
-    CHECK(m==data_ov002_022d0f98 && n==1 && trace.n<12);
+    CHECK(m==gOv002_BoardOamManager && n==1 && trace.n<12);
     memcpy(trace.sprites[trace.n++],o,6);return 1;
 }
 uint16_t submit_matrix(void *m,const void *p){
-    CHECK(m==data_ov002_022d0f98);memcpy(trace.m,p,16);return flags&31;
+    CHECK(m==gOv002_BoardOamManager);memcpy(trace.m,p,16);return flags&31;
 }
 int extra(int n){CHECK(!n);return flags&2;}
 int more(void){return flags&4;}
 int lookup(PcActions *s,int id){CHECK(id>=0 && id<3);s->age[id]=0;return 0x4080+id*2048;}
 static unsigned short cursor;
 void locate(PcMenuPoint *p,char *base,int side,int place,int index){
-    CHECK(base==data_ov002_022d1410 && (side+2*place+64*index)==(cursor&16383));
+    CHECK(base==gOv002_BoardView && (side+2*place+64*index)==(cursor&16383));
     p->x=(flags*17)&255;p->y=(flags*29)%192;
 }
 #define NEXT ((int)((((unsigned char *)&gSave)[4]>>3)&3))
 /* PANEL */
 static int panels(void){
     _Static_assert(sizeof(struct Cache)==sizeof(PcActions) && sizeof gSave.playTime==4,"layout");
-    CHECK((uintptr_t)data_ov002_022d1910+0x90==(uintptr_t)data_ov002_022d1410+0x590);
+    CHECK((uintptr_t)data_ov002_022d1910+0x90==(uintptr_t)gOv002_BoardView+0x590);
     int n=0;
     for(flags=0;flags<256;flags++)for(int state=-1;state<2;state++)
     for(int count=1;count<=3;count++)for(int selected=-1;selected<count;selected++)
     for(int zoom=0;zoom<=8;zoom++)for(int delay=0;delay<3;delay++){
         cursor=(unsigned short)(n*37u);
         memcpy(data_ov002_022d1910+0x90,&cursor,2);
-        data_ov002_022d0f2c.state=state;
-        data_ov002_022d0f2c.focus=(flags>>3)&1;
+        gOv002_DuelScene.state=state;
+        gOv002_DuelScene.focus=(flags>>3)&1;
         ((unsigned char *)&gSave)[4]=flags;
         gSharedState.frame=flags;
         PcActions p={.active=state>=0,.entries={0,1,2},.count=count,.selected=selected,.delay=delay,
@@ -87,7 +87,7 @@ static int panels(void){
         unsigned char ref[sizeof trace];
         memcpy(ref,&trace,sizeof ref);
         memset(&trace,0,sizeof trace);
-        func_ov002_022af304(&p);
+        Ov002_DrawActionMenu(&p);
         CHECK(!memcmp(&p,&s,sizeof p) && !memcmp(ref,&trace,sizeof trace));n++;
     }
     return n;
@@ -107,12 +107,12 @@ int main(int argc,char **argv){
         unsigned char data[2048];
         if(id<11){
             CHECK(fread(path,32,1,f)==1 && fread(data,2048,1,f)==1);
-            CHECK(snprintf(actual,32,data_ov002_022cc764,names[id])>0 && !strcmp(path,actual));
+            CHECK(snprintf(actual,32,gOv002_ActionButtonPathFormat,names[id])>0 && !strcmp(path,actual));
         }else memset(data,0xa5,2048);
         for(int slot=0;slot<3;slot++){
             int off=0x4080+slot*2048;
             memcpy(expected[1]+off,data,2048);
-            func_ov002_022ae2e0(NULL,slot,id);
+            Ov002_LoadActionButtonTiles(NULL,slot,id);
             CHECK(!memcmp(expected,host_obj_tiles,sizeof expected) && duel_live_bytes(0)==live);
             CHECK(!memcmp(pal,host_palette,sizeof pal) && !memcmp(ext,extended_obj,sizeof ext));
             memset(expected[1]+off,0xa5,2048);memset(host_obj_tiles[1]+off,0xa5,2048);

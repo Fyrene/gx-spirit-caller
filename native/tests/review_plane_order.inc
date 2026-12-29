@@ -60,8 +60,8 @@ static int mapped;
 #define DC_FlushRange(p,n) ((void)0)
 #define DC_StoreAll() ((void)0)
 static u16 scratch[4096],expected[2];
-#define Task_PostLocked(size,align,group) scratch
-#define Task_InvokeLocked(p) assert((p)==scratch)
+#define Memory_AllocForGroup(size,align,group) scratch
+#define Memory_FreeBlock(p) assert((p)==scratch)
 #define _u32_div_f(a,b) ((unsigned)(a)/(b))
 static void GraphicsLoad_CopyMap(uintptr_t src,int kind,int dest,int bytes){
     if(corpus){
@@ -78,7 +78,7 @@ static Obj br;
 static Desc sr;
 static struct F0201d778 pr;
 /* RUN */
-static BackgroundLoad b;
+static GraphicsLoadRequest b;
 static int attempt(void){
     if(setjmp(stopped))return -1;
     return GraphicsLoad_Run(&b);
@@ -99,7 +99,7 @@ static void map_cells(void){
         file[68]=bits&1;
         host_io[8]=4+128*file[68];
         int po=bits&2?-1:0,to=bits&4?-1:0;
-        b=(BackgroundLoad){.file=file,.paletteOffset=po,.tileOffset=to,.keepTiles=1};
+        b=(GraphicsLoadRequest){.file=file,.paletteOffset=po,.tileOffset=to,.keepTiles=1};
         br=(Obj){.palette=po,.offset=to,.inhibit=1};
         for(unsigned n=0;n<65536;n+=2){
             u16 pair[]={n,n+1};
@@ -150,7 +150,7 @@ static void prefixes(void){
             memset(mem,0xa5,32);memset(ref_map,0xa5,32);
             memset(dst,0xa5,80);memset(ref_tiles,0xa5,80);
             memset(pal,0xa5,48);memset(ref_palette,0xa5,48);
-            b=(BackgroundLoad){.file=file,.layer=layer,.width=32,.height=32};
+            b=(GraphicsLoadRequest){.file=file,.layer=layer,.width=32,.height=32};
             pr=(struct F0201d778){.field14={.kind=layer}};
             br=(Obj){.kind=layer,.stride=32,.rows=32};
             sr=(Desc){.f14=layer};
@@ -189,7 +189,7 @@ static void destinations(void){
         host_io[0x246]=bank==1?0x85:adjacent?0x80:0x84;
         host_io[0x248]=adjacent?0x80:0x82;
         host_io[0x249]=0x83;
-        b=(BackgroundLoad){.file=file,.layer=layer,.paletteOffset=off,
+        b=(GraphicsLoadRequest){.file=file,.layer=layer,.paletteOffset=off,
             .useExtendedPalette=1,.extendedSlot=slot};
         pr=(struct F0201d778){.field10=off,.field18=slot<<14,.field14={.kind=layer,.flag4=1}};
         Ctx ctx={.header=h,.field10=off};
@@ -233,7 +233,7 @@ static void simultaneous(void){
             layer=layers[i];
             unsigned which=i<2?slot:0;
             memset(file+28,0x40+i,32);
-            b=(BackgroundLoad){.file=file,.layer=layer,.paletteOffset=8160,.unk20=16,
+            b=(GraphicsLoadRequest){.file=file,.layer=layer,.paletteOffset=8160,.unk20=16,
                 .useExtendedPalette=1,.extendedSlot=which};
             assert(!attempt());
         }
@@ -282,7 +282,7 @@ static void check_files(const char *path){
             size_t span=obj?sizeof ref_tiles:0x1c000;
             memset(ref_tiles,0xa5,span);
             memset(dst,0xa5,span);
-            b=(BackgroundLoad){.file=file,.layer=layer,.width=w>32?64:32,.height=y>32?64:32,
+            b=(GraphicsLoadRequest){.file=file,.layer=layer,.width=w>32?64:32,.height=y>32?64:32,
                 .useArea=1,.right=w,.bottom=y};
             br=(Obj){.kind=layer,.fixed=1,.right=w,.bottom=y,.stride=b.width,.rows=b.height};
             sr=(Desc){.f14=layer};
@@ -328,7 +328,7 @@ int main(int argc,char **argv){
         }
         available=60+block->size-cut;
         int po=bits&2?-1:0,to=bits&4?-1:0,mo=bits&8?-1:0,keep=bits>>4;
-        b=(BackgroundLoad){.file=file,.layer=layer,.map=mo,.paletteOffset=po,.tileOffset=to,
+        b=(GraphicsLoadRequest){.file=file,.layer=layer,.map=mo,.paletteOffset=po,.tileOffset=to,
           .useExtendedPalette=ext,.extendedSlot=slot,.keepTiles=keep,.width=32,.height=32};
         br=(Obj){.kind=layer,.palette=po,.dest=mo,.offset=to,.inhibit=keep};
         sr=(Desc){.f0c=to,.f14=layer};

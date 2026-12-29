@@ -13,10 +13,10 @@ static int record(unsigned target, unsigned first, unsigned second)
 int Ov002_ScanPlayerMonsterEffects(int p,int c) { return record(0x02262fd0,p,c); }
 int Ov002_ScanBothMonsterEffects(int p,int c) { return record(0x022630b0,p,c); }
 int Ov002_ScanBothBackRowEffects(int c) { return record(0x02263298,c,0); }
-int func_ov002_022633a0(int p,int c) { return record(0x022633a0,p,c); }
-int func_ov002_02263c64(int p,int c) { return record(0x02263c64,p,c); }
-int func_ov002_02263dec(uint32_t p,uint16_t c) { return record(0x02263dec,p,c); }
-int func_ov002_02263f04(uint32_t p,int c) { return record(0x02263f04,p,c); }
+int Ov002_TriggerEndPhaseGraveEffect(int p,int c) { return record(0x022633a0,p,c); }
+int Ov002_TriggerEndPhaseNeosFusions(int p,int c) { return record(0x02263c64,p,c); }
+int Ov002_ReturnEndPhaseMonsters(uint32_t p,uint16_t c) { return record(0x02263dec,p,c); }
+int Ov002_DestroyEndPhaseMonsters(uint32_t p,int c) { return record(0x02263f04,p,c); }
 
 #define ENTRY(id) do { \
     extern int func_ov002_##id(int); \

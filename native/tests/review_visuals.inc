@@ -4,7 +4,7 @@
 extern unsigned char host_palette[2048],extended_obj[2][8192];
 extern unsigned char host_main_bg_ext[2][32768],host_sub_bg_ext[32768];
 extern int Script_InitShared(int);
-extern int func_02022540(int),func_02022580(int);
+extern int Script_AllocMotionSlot(int),Script_FreeMotionSlot(int);
 
 static int planes(void) {
     unsigned char before[8192],expected[8192];
@@ -24,7 +24,7 @@ static int planes(void) {
                 word=(word&~0x1f00u)|((i&3)==3 ? layers|bit : layers&~bit);
                 memcpy(expected+engine,&word,4);
             }
-            CHECK(func_02027ee4(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+            CHECK(Script_UpdateBackgroundPlanes(&o)==1 && !memcmp(expected,host_io,sizeof expected));
         }
         for (int i=0;i<65536;i++) {
             o.priority=(short)i;
@@ -33,7 +33,7 @@ static int planes(void) {
             memcpy(host_io+pos,&old,2);
             if ((unsigned)layer<8) old=(old&~3)|i;
             memcpy(expected+pos,&old,2);
-            CHECK(func_02028024(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+            CHECK(Script_SetBackgroundPriority(&o)==1 && !memcmp(expected,host_io,sizeof expected));
         }
     }
     memcpy(host_io,before,sizeof before);
@@ -51,14 +51,14 @@ static int requests_bg(void) {
             o.input.name=(i&4)?name:NULL;
             o.target.a=(i&1)?123456:-1;
             o.target.b=(i&2)?32767:-1;
-            CHECK(func_02027e44(&o)==1);
+            CHECK(Script_QueueBackgroundLoad(&o)==1);
             const Request *r=duel_pending(0);
             int queued=(i&4) && (i&3);
             CHECK(!!r==(queued && len) && !duel_pending(1) && o.busy==queued);
             if (r) {
                 CHECK(r->type==1 && !memcmp(r->name,name,len+1) && !r->data);
                 CHECK(r->a==o.target.a && r->b==o.target.b && r->sub==&o.target);
-                CHECK(r->callback==func_02027ed4 && r->arg==&o);
+                CHECK(r->callback==Script_FinishBackgroundLoad && r->arg==&o);
                 r->callback(r->arg);
                 CHECK(!o.busy && o.active && o.visible && o.loaded && o.animate);
             }
@@ -75,34 +75,34 @@ static int release_visuals(void) {
         PcScriptBg b={.active=1,.visible=1,.loaded=1,.layer=i&7};
         PcScriptSprite s={.active=1,.visible=1,.single=type==1};
         PcMotionState *m=type ? &s.motion : &b.motion;
-        m->id=(i&1)?func_02022540(i):-1;
+        m->id=(i&1)?Script_AllocMotionSlot(i):-1;
         CHECK(m->id==((i&1)?1:-1));
         m->active=(i>>1)&1;
         m->rest=99;
         if (i&4) {
-            unsigned short *buf=Task_PostLocked(512,4,0);
+            unsigned short *buf=Memory_AllocForGroup(512,4,0);
             CHECK(buf);
             if (type) s.palette=buf;
             else b.palette=buf;
         }
         if (type==2) {
             for (int j=0;j<24;j++)
-                if (i&(1<<(j%8))) s.animations[j]=Task_PostLocked(4+j,4,0);
+                if (i&(1<<(j%8))) s.animations[j]=Memory_AllocForGroup(4+j,4,0);
             for (int j=0;j<2;j++)
-                if (i&(8<<j)) s.files[j]=Task_PostLocked(64+j,4,0);
+                if (i&(8<<j)) s.files[j]=Memory_AllocForGroup(64+j,4,0);
         }
         if (!type) {
             unsigned char *reg=host_io+1+4096*(b.layer/4);
             *reg=255;
-            CHECK(func_02027ddc(&b)==1 && !b.active && !b.visible && !b.palette && b.loaded);
+            CHECK(Script_UnloadBackground(&b)==1 && !b.active && !b.visible && !b.palette && b.loaded);
             CHECK(*reg==(255^(1<<(b.layer%4))));
         } else {
-            CHECK((type==1?func_02029458(&s):func_020298f8(&s))==1);
+            CHECK((type==1?Script_UnloadSprite(&s):Script_UnloadAnimatedSprite(&s))==1);
             CHECK(!s.active && s.visible && !s.palette && !s.files[0] && !s.files[1]);
             for (int j=0;j<24;j++) CHECK(!s.animations[j]);
         }
         CHECK(m->id==-1 && m->rest==99 && m->active==((i&3)==2));
-        CHECK(!func_02022580(1) && duel_live_bytes(0)==start);
+        CHECK(!Script_FreeMotionSlot(1) && duel_live_bytes(0)==start);
     }
     return 0;
 }
@@ -110,11 +110,11 @@ static int release_visuals(void) {
 /* EUR 029f74 and 02838c have the same two integer divisions per channel.
  * Use the one with a pointer parameter to retain the literal source. */
 #define Obj Fade
-#define func_02029c80 capture_palette
-#define func_02029f74 reference_fade
-#include "../../src/main/func_02029f74.c"
-#undef func_02029f74
-#undef func_02029c80
+#define Script_UploadSpritePalette capture_palette
+#define Script_StepSpritePalette reference_fade
+#include "../../src/main/Script_StepSpritePalette.c"
+#undef Script_StepSpritePalette
+#undef Script_UploadSpritePalette
 #undef Obj
 static int destination,bytes,calls;
 static unsigned char capture[512];
@@ -126,7 +126,7 @@ int capture_palette(Fade *o, void *p, int d, int n) {
     memcpy(capture,p,n);
     return 1;
 }
-extern int func_02027738(void *);
+extern int Script_DrawBackground(void *);
 static int fade_tests(void) {
     GX_SetBankForBGExtPltt(16);
     GX_SetBankForOBJExtPltt(32);
@@ -165,7 +165,7 @@ static int fade_tests(void) {
             memset(region,0xa5,size);
             memset(expected,0xa5,size);
             memcpy(expected+start,capture,bytes);
-            CHECK((bg?func_02027738(&b):func_02029f74(&s))==1);
+            CHECK((bg?Script_DrawBackground(&b):Script_StepSpritePalette(&s))==1);
             CHECK(f.step==(bg?b.counter:s.counter) && !memcmp(expected,region,size));
             CHECK(duel_live_bytes(0)==baseline);
             runs++;
@@ -186,7 +186,7 @@ static int scroll_bg(void) {
             unsigned value=(x&511)|((y<<16)&0x1ff0000);
             memcpy(expected+16+(layer>=4?4096:0)+4*(layer&3),&value,4);
         }
-        CHECK(func_02027738(&b)==1 && !memcmp(expected,host_io,sizeof expected));
+        CHECK(Script_DrawBackground(&b)==1 && !memcmp(expected,host_io,sizeof expected));
     }
     return 0;
 }
@@ -211,7 +211,7 @@ static int setup_bg(void) {
             unsigned short old=0xffff,ctrl;
             memcpy(io+8+2*(l%4),&old,2);
             io[1]=0xf0;
-            CHECK(func_020278dc(&obj,&r)==1);
+            CHECK(Script_ResetBackground(&obj,&r)==1);
             memcpy(&ctrl,io+8+2*(l%4),2);
             unsigned bank=(f&2)?i%15:0;
             unsigned slot=(l<2 && masks[k]==32)?(unsigned)l:slots[l];
@@ -251,7 +251,7 @@ static int light_words(void) {
             expected[j][0]=(x&1023)|((y<<22)>>12)|((z<<22)>>2)|(j<<30);
             expected[j][1]=s->color|(j<<30);
         }
-        CHECK(func_020242d4(&light)==1);
+        CHECK(Script_ApplyLights(&light)==1);
         CHECK(!memcmp(pc_lights,expected,sizeof expected));
         CHECK(!memcmp(host_io+0x4c8,expected[3],8));
     }
@@ -283,14 +283,14 @@ static int screen_words(void) {
             if (visible) expected[base+1]|=32<<sel;
             else expected[base+1]&=~(32<<sel);
         }
-        CHECK(func_0202a718(&o)==1 && o.visible==visible && !memcmp(expected,host_io,sizeof expected));
+        CHECK(Script_ApplyEffect(&o)==1 && o.visible==visible && !memcmp(expected,host_io,sizeof expected));
         checked++;
     }
     for (int i=-16;i<=16;i++) for (int j=-16;j<=16;j++) {
         PcScreenScript o={.active=1,.mode=1,.v0={.x=i*16+7,.y=j*16+1}};
         put_half(expected,108,master(i));
         put_half(expected,4096+108,master(j));
-        CHECK(func_0202a718(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        CHECK(Script_ApplyEffect(&o)==1 && !memcmp(expected,host_io,sizeof expected));
         checked++;
     }
     for (int e=-1;e<=2;e++) for (int blend=0;blend<3;blend++)
@@ -304,12 +304,12 @@ static int screen_words(void) {
             put_half(expected,base+2,c+d*256);
             if (blend) put_half(expected,base+4,v<0?-v:v);
         }
-        CHECK(func_0202a718(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        CHECK(Script_ApplyEffect(&o)==1 && !memcmp(expected,host_io,sizeof expected));
         checked++;
     }
     for (int mode=0;mode<=4;mode++) {
         PcScreenScript o={.active=mode==0 || mode==4,.mode=mode};
-        CHECK(func_0202a718(&o)==1 && !memcmp(expected,host_io,sizeof expected));
+        CHECK(Script_ApplyEffect(&o)==1 && !memcmp(expected,host_io,sizeof expected));
         checked++;
     }
     memcpy(host_io,saved,sizeof saved);

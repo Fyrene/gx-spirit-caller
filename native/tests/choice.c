@@ -127,8 +127,8 @@ static int branch_test(void) {
 }
 
 extern void *func_0201d530(int),*func_0201d4b4(int);
-extern void func_02001b18(int);
-extern int host_text_bg(BackgroundLoad *);
+extern void Text_LoadSingleByteFonts(int);
+extern int host_text_bg(GraphicsLoadRequest *);
 static int background_test(void) {
     for (int n=2;n<=4;n++) {
         char path[]="Map/Menue_2Tak.LZ5bg";
@@ -136,7 +136,7 @@ static int background_test(void) {
         u8 *file=func_02006c0c(path,4,0);
         CHECK(card_length(file)==2564);
         for (int layer=0;layer<=3;layer+=3) {
-            BackgroundLoad bg;
+            GraphicsLoadRequest bg;
             func_0201d47c(&bg);
             bg.file=file;
             bg.layer=layer;
@@ -167,7 +167,7 @@ static int draw_test(void) {
     FILE *f=fopen("character.bin","rb");
     CHECK(f && fread(&art,sizeof art,1,f)==1 && !memcmp(art.magic,"CHR2",4));
     fclose(f);
-    func_02001b18(4);
+    Text_LoadSingleByteFonts(4);
     unsigned display=1u<<24 | 2u<<27;
     memcpy(host_io,&display,4);
     for (int i=0;i<10;i++) {

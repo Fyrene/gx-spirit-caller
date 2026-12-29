@@ -77,15 +77,15 @@ int main(int argc,char **argv) {
             unsigned char buf[1024];
             CHECK(fread(&n,4,1,f)==1 && n<=sizeof buf && fread(buf,n,1,f)==1);
             int id=byrow[i];
-            memset(data_0219a948,0xa5,sizeof data_0219a948);
+            memset(gTextReadBuffer,0xa5,sizeof gTextReadBuffer);
             void *data=k?Card_ReadText(id):(void *)Card_GetRubyName(id);
-            if(k) CHECK(data==data_0219a948);
+            if(k) CHECK(data==gTextReadBuffer);
             else if(!lang) {
                 unsigned char index[12];
                 CHECK(fread(index,12,1,f)==1);
-                alias_errors+=data!=data_0219a948;
-                if(n<12) CHECK(!memcmp((char *)data_0219a948+n,index+n,12-n));
-                CHECK(((unsigned char *)data_0219a948)[n<12?12:n]==0xa5);
+                alias_errors+=data!=gTextReadBuffer;
+                if(n<12) CHECK(!memcmp((char *)gTextReadBuffer+n,index+n,12-n));
+                CHECK(((unsigned char *)gTextReadBuffer)[n<12?12:n]==0xa5);
             }
             else if(lang) CHECK(data==Card_GetName(id));
             if(!data || memcmp(buf,data,n)) {
@@ -108,9 +108,9 @@ int main(int argc,char **argv) {
         GameText_Free();
         for(int i=0;i<2409;i++) {
             unsigned n=offsets[i+1]-offsets[i];
-            memset(data_0219a948,0xa5,sizeof data_0219a948);
+            memset(gTextReadBuffer,0xa5,sizeof gTextReadBuffer);
             char *ptr=GameText_Get(i);
-            CHECK(ptr==(char *)data_0219a948 && !memcmp(ptr,text+offsets[i],n));
+            CHECK(ptr==(char *)gTextReadBuffer && !memcmp(ptr,text+offsets[i],n));
             if(n<8) CHECK(!memcmp(ptr+n,(unsigned char *)(offsets+i)+n,8-n));
             CHECK((unsigned char)ptr[n<8?8:n]==0xa5);
         }

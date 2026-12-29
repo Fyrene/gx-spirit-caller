@@ -7,7 +7,7 @@
 
 struct node { char _pad[8]; u16 arr8[5]; u16 f18; };
 extern u16 Ov002_GetTargetSlot(struct node *,int);
-extern u16 data_ov002_022ce720[128];
+extern u16 gOv002_ExtraTargets[128];
 _Static_assert(offsetof(struct node,arr8)==8 && offsetof(struct node,f18)==18,
                "EUR target words");
 _Static_assert(offsetof(LegacyEvents,list_ring)==0x498,"022ce720 - 022ce288");
@@ -19,9 +19,9 @@ static unsigned expected(unsigned word)
 int main(void)
 {
     struct node rec={0};
-    LegacyEvents *events=&data_ov002_022ce288;
+    LegacyEvents *events=&gOv002_Chain;
     unsigned checks=0;
-    CHECK(&events->list_ring[0]==&data_ov002_022ce720[0]);
+    CHECK(&events->list_ring[0]==&gOv002_ExtraTargets[0]);
     for(unsigned v=0;v<=65535;v++){
         for(unsigned j=0;j<5;j++) rec.arr8[j]=(u16)(v+j);
         for(unsigned j=0;j<5;j++){

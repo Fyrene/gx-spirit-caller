@@ -10,14 +10,14 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
-extern PcCommandQueue data_ov002_022ce950;
-extern int func_ov002_021ca440(int,int);
+extern PcCommandQueue gOv002_CommandQueue;
+extern int Ov002_CanSpecialSummonCard(int,int);
 /* Compare the registered callback against the low nibble of EUR CARD_Prop.
  * Write the DS layout directly, with different neighbors and upper bits. */
 static int spirit(const DuelCardTables *cards) {
     TargetFilter f=pc_request_filter(7,0x0226baf8);
     CHECK(f && cards->indices && cards->properties);
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     _Static_assert(sizeof *d==0x1dc0,"EUR state");
     unsigned char *raw=(void *)d;
     int hits=0;
@@ -53,8 +53,8 @@ static int hand(void) {
     TargetFilter discard=pc_request_filter(7,0x0221beac);
     CHECK(own && set && material && discard && pc_request_filter(9,0x0221beac)==discard);
     const int ids[]={0x1531,0x161e,0x1656,0x1685,0x1686,4007};
-    LegacyEvents *e=&data_ov002_022ce288;
-    Ov002Duel *d=&data_ov002_022cf16c;
+    LegacyEvents *e=&gOv002_Chain;
+    Ov002Duel *d=&gOv002_Duel;
     PcTrigger *t=&e->entries[31];
     PcTrigger *previous=pc_swap_list_owner(t);
     for (int side=0;side<2;side++) {
@@ -76,16 +76,16 @@ static int hand(void) {
                 t->target_slots[0]=0;
                 e->result=0x7d;
                 e->attempt=i;
-                data_ov002_022ce950=(PcCommandQueue){.active=1};
-                data_ov002_022cd300=(Ov002Selection){0};
+                gOv002_CommandQueue=(PcCommandQueue){.active=1};
+                gOv002_Selection=(Ov002Selection){0};
                 CHECK(pc_resolve_effect(t,NULL)==0x7f);
                 CHECK(t->target_slots[0]==(1u<<k) && t->target_slots[1]==0);
-                CHECK(!set(side,11,i) && data_ov002_022cd300.card==ids[k]);
+                CHECK(!set(side,11,i) && gOv002_Selection.card==ids[k]);
             }
             t->target_count=3;
             t->target_base=0;
             p->hand[i].id=4007;
-            CHECK(func_ov002_021ca440(side,4007) && discard(side,11,i)==0x800);
+            CHECK(Ov002_CanSpecialSummonCard(side,4007) && discard(side,11,i)==0x800);
             p->hand[i].id=0x13f9;
             CHECK(!discard(side,11,i));
             t->target_base=1;
@@ -97,7 +97,7 @@ static int hand(void) {
             CHECK(discard(side,11,i)==0x800 && !discard(side,12,i));
         }
         pc_fusion_work=(PcFusionWork){.count=1};
-        data_ov002_022ce93c[0]=4007;
+        gOv002_FusionMaterials[0]=4007;
         p->hand[79].id=4007;
         for (int reverse=0;reverse<2;reverse++) {
             t->flag14=reverse;

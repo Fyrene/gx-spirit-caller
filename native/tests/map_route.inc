@@ -28,7 +28,7 @@ static int follow_map_path(MapWork *map, Vec3 end) {
 
 static int check_grid(void) {
     int live = duel_live_bytes(0);
-    MapWork *map = &data_ov011_021d4000.work;
+    MapWork *map = &gOv011_MapScene.work;
     REQUIRE(Ov011_InitMap() == 1);
     REQUIRE(gOv000_Fade.step == 255 && Ov000_IsFadeOver() && !gOv000_Fade.out);
     Ov000_FadeOut(0, 0);
@@ -346,11 +346,11 @@ static int check_grid(void) {
     REQUIRE(!grid->tiles);
     Ov000_FreeSearch(&f->search);
     if (f->search.route)
-        Task_InvokeLocked(f->search.route);
+        Memory_FreeBlock(f->search.route);
     for (unsigned i = 0; i < f->bucketCount; ++i)
-        Task_InvokeLocked(f->buckets[i].nodes);
-    Task_InvokeLocked(f->buckets);
-    Task_InvokeLocked(f);
+        Memory_FreeBlock(f->buckets[i].nodes);
+    Memory_FreeBlock(f->buckets);
+    Memory_FreeBlock(f);
     map->pathFinder = NULL;
     REQUIRE(live == duel_live_bytes(0));
     return 0;

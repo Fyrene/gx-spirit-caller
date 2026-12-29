@@ -1,7 +1,7 @@
 /* The first 0xac bytes are scalar data. The two callbacks that follow
  * use native pointer width. Test writes at EUR byte offsets independently. */
-extern Camera data_0218fd10[2];
-extern int func_02010eb8(Camera *);
+extern Camera gObject3dViews[2];
+extern int Object3d_SetOrthographicView(Camera *);
 static Camera *observed_camera;
 static int camera_marker(Camera *c){return c!=NULL;}
 static void camera_hook(Camera *c){
@@ -14,18 +14,18 @@ static void put_camera_word(Camera *c,int offset,unsigned value){
 }
 static int check_camera_slots(void){
     Camera backup[2], expected[2];
-    memcpy(backup,data_0218fd10,sizeof backup);
+    memcpy(backup,gObject3dViews,sizeof backup);
     for(int i=-1;i<=2;i++){
         for(int mode=-1;mode<=2;mode++){
             for(int j=0;j<2;j++){
-                Camera *c=data_0218fd10+j;
+                Camera *c=gObject3dViews+j;
                 memset(c,0x21+j,sizeof *c);
                 c->fac=camera_hook;
                 c->fb0=camera_marker;
             }
-            memcpy(expected,data_0218fd10,sizeof expected);
-            Camera *actual=i<0||i>1?NULL:data_0218fd10+i;
-            CHECK(func_02011098(i)==actual && func_02010f84(mode,i)==actual);
+            memcpy(expected,gObject3dViews,sizeof expected);
+            Camera *actual=i<0||i>1?NULL:gObject3dViews+i;
+            CHECK(Object3d_GetView(i)==actual && Object3d_InitView(mode,i)==actual);
             if(actual){
                 Camera *c=expected+i;
                 for(int at=0;at<0x60;at+=4)
@@ -43,11 +43,11 @@ static int check_camera_slots(void){
                 }
                 if(mode==0 || mode==1){
                     c->fac=NULL;
-                    c->fb0=mode?func_02010eb8:NULL;
+                    c->fb0=mode?Object3d_SetOrthographicView:NULL;
                     c->fb4=mode;
                 }
             }
-            CHECK(!memcmp(data_0218fd10,expected,sizeof expected));
+            CHECK(!memcmp(gObject3dViews,expected,sizeof expected));
             if(actual && mode==1){
                 observed_camera=NULL;
                 actual->fac=camera_hook;
@@ -56,11 +56,11 @@ static int check_camera_slots(void){
                     int v=camera_projection()[j/3*4+j%3];
                     CHECK(actual->view.m[j]==v && actual->normal.m[j]==v);
                 }
-                CHECK(!memcmp(&expected[1-i],&data_0218fd10[1-i],sizeof(Camera)));
+                CHECK(!memcmp(&expected[1-i],&gObject3dViews[1-i],sizeof(Camera)));
             }
         }
     }
-    memcpy(data_0218fd10,backup,sizeof backup);
+    memcpy(gObject3dViews,backup,sizeof backup);
     puts("16 camera index/mode pairs and two pre-projection callbacks");
     return 0;
 }

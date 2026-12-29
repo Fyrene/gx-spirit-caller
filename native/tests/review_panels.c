@@ -89,20 +89,20 @@ static int frames(void){
                     for(;i<n-2;i++) memcpy(p+32*(i+1),ref.icons+32,64);
                     memcpy(p+32*(i+1),ref.icons+64,64);
                 }
-                func_ov002_022a04b0(&m,n);
+                Ov002_DrawDialogFrame(&m,n);
             } else if(k==4){
                 CHECK(!stage(s+4,0xa040,4,p+32*row+4,24,4));
                 CHECK(!stage(s+5,0xb840,4,ref.icons,24,4));
                 for(int bit=0;bit<7;bit++) if(n&(1<<bit))
                     for(int t=0;t<16;t++)
                         p[32*(row+t/4)+4+4*bit+t%4]=0x42e1+4*bit+t%4+24*(t/4);
-                func_ov002_022a0654(&m);
+                Ov002_DrawPhaseChoices(&m);
             } else {
                 CHECK(!stage(s+6,0xc440,3,ref.icons,32,3));
                 memcpy(obj+0xc980,s[7].tiles,s[7].n);
                 for(int j=0;j<n+2;j++)
                     memcpy(p+32*(row+2+j),ref.icons+(j==0?0:j==n+1?64:32),64);
-                func_ov002_022a0d10(&m,n);
+                Ov002_DrawReplyFrame(&m,n);
             }
             CHECK(!memcmp(&ref,&m,sizeof ref));
             CHECK(!memcmp(expected,bank,sizeof expected));
@@ -112,13 +112,13 @@ static int frames(void){
             cases++;
         }
     }
-    for(int i=0;i<8;i++) Task_Invoke(s[i].file);
+    for(int i=0;i<8;i++) Memory_Free(s[i].file);
     printf("%d duel panel layouts, eight EUR sheets\n",cases);
     return 0;
 }
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
-    void (*draw[])(PcMenu *)={func_ov002_022a07f4,func_ov002_022a096c,func_ov002_022a0ac4};
+    void (*draw[])(PcMenu *)={Ov002_DrawTypeChoices,Ov002_DrawAttributeChoices,Ov002_DrawDieFaceChoices};
     const int gap[]={92,36,24};
     unsigned char *bank=host_vram+0x80000;
     host_io[4096+13]=31;
@@ -154,8 +154,8 @@ int main(int argc,char **argv){
             CHECK(!memcmp(host_palette,palette,sizeof palette));
             cases++;
         }
-        Task_Invoke(s[1].file);
-        Task_Invoke(s[0].file);
+        Memory_Free(s[1].file);
+        Memory_Free(s[0].file);
     }
     CHECK(!frames() && !memcmp(host_palette,palette,sizeof palette));
     printf("%d filter panels, six EUR tile sheets\n",cases);

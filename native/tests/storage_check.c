@@ -15,27 +15,27 @@
 #include "effects/effects.h"
 #include "card_list.h"
 #include "game/ov002_selection.h"
-int func_ov002_02259a94(int,int,int);
-int func_ov002_02259ac0(int,int,int);
+int Ov002_StartDeckSummon(int,int,int);
+int Ov002_StartExtraDeckSummon(int,int,int);
 void Ov002_ListCardsForBigEye(int,int,int);
 void Ov002_ListCardsForAncientTelescope(int,int,int);
 #include "battle/snapshot.h"
-void func_ov002_021ab874(Ov002BattleCard *, Ov002BattleCard *, int);
-void func_ov002_021b0bdc(int,int);
-int func_ov002_021b0b0c(int);
+void Ov002_RecordBattleDamage(Ov002BattleCard *, Ov002BattleCard *, int);
+void Ov002_UpdateDuelRecordMax(int,int);
+int Ov002_GetDuelRecord(int);
 #include "duel_card_tables.h"
 int Ov002_CountAttackTargets(int, int);
 int Ov002_CountInGraveWhere(int, int (*)(int));
 static int is_test_card(int id) { return id==4001; }
-extern int data_ov002_022cd73c[];
-void func_ov002_022592ec(int);
-void func_ov002_02259324(int);
+extern int gOv002_DuelInfo[];
+void Ov002_StartKind7LocalSelection(int);
+void Ov002_StartKind9CardSelection(int);
 void Ov002_CancelAttackSelection(int, int);
 int Ov002_ClearFairyBoxLinks(void);
-extern LegacyEvents data_ov002_022ce288;
+extern LegacyEvents gOv002_Chain;
 extern int Ov002_GetSpellImmunityMask(int,int);
-extern int func_ov002_021e71a4(void);
-extern PcCommandQueue data_ov002_022ce950;
+extern int Ov002_StartPendingChain(void);
+extern PcCommandQueue gOv002_CommandQueue;
 extern int Ov002_GetRawCardIdAt(int,int,int);
 extern void Ov002_ShuffleDeck(int);
 extern void Ov002_QueueSetSlotFlag(int,int,int,int);
@@ -51,17 +51,16 @@ OFFSET(Ov002Duel,phase,0x1cf8);
 OFFSET(Ov002Duel,linked,0x1d0c);
 OFFSET(Ov002Battle,sides,0x2c);
 OFFSET(Ov002Battle,damage,0x9c);
-extern void func_ov002_022592b8(int);
-extern void func_ov002_021ae7b8(void);
+extern void Ov002_StartLocalSelection(int);
+extern void Ov002_ResetDuelState(void);
 extern int Ov002_CountInGrave(int,unsigned);
 extern int Ov002_FindInDeck(int,int), Ov002_FindInExtraDeck(int,int);
 extern int Ov002_FindInGrave(int,int), Ov002_FindInRemoved(unsigned,unsigned);
 extern void Ov002_MoveGraveCopyToEnd(int,int), Ov002_MoveRemovedCopyToEnd(int,u16);
 extern int Ov002_TakeNextCardIndex(int);
 extern void Ov002_WriteSlotFlag(int,int,int,int);
-extern void Ov002_PutOnTopOfDeck(int,const int *);
-extern unsigned char data_ov002_022cf17c[],data_ov002_022cf180[];
-extern unsigned char gOv002_BattleSides[],gOv002_BattleDamage[],data_ov002_022cd744[];
+extern unsigned char gOv002_Duel_DeckCount[],gOv002_Duel_GraveCount[];
+extern unsigned char gOv002_BattleDamage[];
 #define VERIFY(x) do { if (!(x)) return __LINE__; } while (0)
 #include "state_check.inc"
 #include "activation_table.inc"
@@ -83,63 +82,63 @@ int check_duel_storage(void) {
     unsigned char src[12]={0,1,2,3,4,5,6,7,8,9,10,11},dst[14];
     for (int n=0;n<=10;n++) {
         memset(dst,0xff,sizeof dst);
-        func_ov002_0229cd70(dst+1,src+1,n);
+        Ov002_CopyDuelBytes(dst+1,src+1,n);
         VERIFY(dst[0]==0xff && !memcmp(dst+1,src+1,n) && dst[n+1]==0xff);
     }
-    LegacyEvents *events=&data_ov002_022ce288;
+    LegacyEvents *events=&gOv002_Chain;
     events->primary_count=17;
     for (int i=0;i<17;i++) events->entries[i].id=i+1;
-    VERIFY(func_ov002_021e71a4()==1 && events->primary_count==2);
+    VERIFY(Ov002_StartPendingChain()==1 && events->primary_count==2);
     VERIFY(events->secondary_count==16 && events->entries[47].id==16);
-    VERIFY(func_ov002_021e71a4()==1 && events->primary_count==0);
+    VERIFY(Ov002_StartPendingChain()==1 && events->primary_count==0);
     VERIFY(events->secondary_count==2 && events->entries[33].id==17);
-    VERIFY(func_ov002_021e71a4()==1 && !events->chain_active && !events->secondary_count);
+    VERIFY(Ov002_StartPendingChain()==1 && !events->chain_active && !events->secondary_count);
     memset(events,0,sizeof *events);
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     extern int Link_Send(int channel,void *data,int bytes);
-    extern int data_0219b2b8, Link_GetKind(void);
+    extern int gLinkKind, Link_GetKind(void);
     unsigned char packet[]={1,2,3};
-    VERIFY(!data_0219b2b8 && !Link_GetKind());
+    VERIFY(!gLinkKind && !Link_GetKind());
     VERIFY(Link_Send(5,packet,sizeof packet)==0 && packet[0]==1 && packet[2]==3);
     PcTrigger query={.id=0x130f,.mode=1};
-    const PcEffect *entry=func_ov002_02257464(&query);
-    VERIFY(entry && entry->fitsSlot==Fit_func_ov002_021f198c);
-    VERIFY(!func_ov002_02257c88(&query) && !func_ov002_02257cdc(&query));
+    const PcEffect *entry=Ov002_FindEffectRecord(&query);
+    VERIFY(entry && entry->fitsSlot==Fit_Ov002_FitsSlotSetCard);
+    VERIFY(!Ov002_HasStartEffectHandler(&query) && !Ov002_HasChooseEffectHandler(&query));
     PcFit *face_down=fit_func_ov002_021f198c;
     d->players[0].slots[0].card.id=1;
     d->players[1].slots[10].card.id=2;
     d->players[0].slots[3].card.id=3;
     d->players[0].slots[3].flags=4;
-    VERIFY(func_ov002_02257750(&query,face_down)==(1u|(1u<<26)));
+    VERIFY(Ov002_GetSlotMaskWhere(&query,face_down)==(1u|(1u<<26)));
     VERIFY(pc_count_slots(&query,face_down,0,0,10,1)==1);
     VERIFY(pc_count_slots(&query,face_down,0,0,10,0)==2);
     events->fit_flag=1;
     VERIFY(Ov002_CountSlotsWhere(&query,face_down)==2 && !events->fit_flag);
-    VERIFY(func_ov002_02257888(&query,face_down,0x0a01)==1);
+    VERIFY(Ov002_CountSlotsWhereExcept(&query,face_down,0x0a01)==1);
     d->players[1].slots[10].active=1;
-    VERIFY(func_ov002_02257750(&query,face_down)==1);
+    VERIFY(Ov002_GetSlotMaskWhere(&query,face_down)==1);
     memset(d->players,0,sizeof d->players);
     query=(PcTrigger){.id=0x0fee};
-    entry=func_ov002_02257464(&query);
-    VERIFY(entry && func_ov002_02257c88(&query) && func_ov002_02257cdc(&query));
+    entry=Ov002_FindEffectRecord(&query);
+    VERIFY(entry && Ov002_HasStartEffectHandler(&query) && Ov002_HasChooseEffectHandler(&query));
     query.mode=2;
     query.kind=0x23;
-    VERIFY(func_ov002_02257464(&query)==entry);
+    VERIFY(Ov002_FindEffectRecord(&query)==entry);
     query.kind=0;
-    VERIFY(!func_ov002_02257464(&query));
+    VERIFY(!Ov002_FindEffectRecord(&query));
     query.id=0x0fe0;
-    entry=func_ov002_02257464(&query);
-    VERIFY(entry && entry->resolve==Resolve_Ov002_ResolveKuriboh && func_ov002_02257d94(&query));
-    VERIFY(func_ov002_0225753c(0xfb6) && func_ov002_0225753c(0x1b4e));
-    VERIFY(!func_ov002_0225753c(0xfb5) && !func_ov002_0225753c(0x1b4f));
-    TargetFilter filters[]={func_ov002_02267f40,func_ov002_02267f90};
+    entry=Ov002_FindEffectRecord(&query);
+    VERIFY(entry && entry->resolve==Resolve_Ov002_ResolveKuriboh && Ov002_HasResolveEffectHandler(&query));
+    VERIFY(Ov002_HasPlayerStartedEffect(0xfb6) && Ov002_HasPlayerStartedEffect(0x1b4e));
+    VERIFY(!Ov002_HasPlayerStartedEffect(0xfb5) && !Ov002_HasPlayerStartedEffect(0x1b4f));
+    TargetFilter filters[]={Ov002_FilterStandbyTribute,Ov002_FilterStandbySpellCounter};
     for (unsigned i=0;i<2;i++) {
         d->selectionDone=d->actionRunning=d->selectionCard=1;
         pc_request_target_filter(filters[i]);
         VERIFY(d->selectionKind==7 && !d->actionRunning && !d->selectionDone && !d->selectionCard);
         TargetFilter selected=pc_target_filter(d->selectionKind,d->selectionFilter);
         VERIFY(selected==filters[i] && selected(0,11,0)==0);
-        func_ov002_022592b8(2);
+        Ov002_StartLocalSelection(2);
         VERIFY(!pc_target_filter(d->selectionKind,d->selectionFilter));
     }
     Ov002Battle *b=&gOv002_Battle;
@@ -157,16 +156,16 @@ int check_duel_storage(void) {
     int activation_result=activation_table_check(d,events);
     if (activation_result) return activation_result;
     for (int player=0; player<2; ++player) {
-        data_ov002_022cd73c[1]=player;
+        gOv002_DuelInfo[1]=player;
         d->selectionDone=d->actionRunning=d->selectionCard=1;
-        func_ov002_022592ec(PC_ATTACK_TARGET);
+        Ov002_StartKind7LocalSelection(PC_ATTACK_TARGET);
         VERIFY(d->selectionKind==7 && d->selectionFilter==PC_ATTACK_TARGET);
         VERIFY(d->selectionPlayer==player && !d->actionRunning && !d->selectionDone && !d->selectionCard);
         d->selectionDone=d->actionRunning=d->selectionCard=1;
-        func_ov002_02259324(PC_ATTACK_TARGET);
+        Ov002_StartKind9CardSelection(PC_ATTACK_TARGET);
         VERIFY(d->selectionKind==9 && d->selectionFilter==PC_ATTACK_TARGET);
         VERIFY(d->selectionPlayer==player && !d->actionRunning && !d->selectionDone && !d->selectionCard);
-        func_ov002_022592ec(PC_ATTACK_TRIBUTE);
+        Ov002_StartKind7LocalSelection(PC_ATTACK_TRIBUTE);
         VERIFY(d->selectionKind==7 && d->selectionFilter==PC_ATTACK_TRIBUTE);
         b->player=player;
         b->slot=0;
@@ -203,9 +202,9 @@ int check_duel_storage(void) {
         d->records[23-player].count=3;
         VERIFY((unsigned char *)&gOv002_AttackSnapshot==(unsigned char *)b+0xec);
         Ov002_SaveAttackChoices(&gOv002_AttackSnapshot);
-        VERIFY(gOv002_AttackSnapshot.attacker==10u+player);
-        VERIFY(gOv002_AttackSnapshot.copies[3]==23u-player);
-        VERIFY(gOv002_AttackSnapshot.counts[3]==3);
+        VERIFY(gOv002_AttackSnapshot.attackerCopy==10+player);
+        VERIFY(gOv002_AttackSnapshot.targetCopy[3]==23-player);
+        VERIFY(gOv002_AttackSnapshot.targetCount[3]==3);
         VERIFY(!Ov002_HaveBattleParticipantsChanged());
         d->records[23-player].count=1;
         VERIFY(Ov002_HaveBattleParticipantsChanged());
@@ -219,33 +218,33 @@ int check_duel_storage(void) {
         attacker->slot=2;
         defender->player=1-player;
         defender->slot=3;
-        func_ov002_021ab874(attacker,defender,700);
+        Ov002_RecordBattleDamage(attacker,defender,700);
         VERIFY(b->damage[0].source==player && b->damage[0].target==1-player);
         VERIFY(b->damage[0].amount==700 && b->damage[0].targetSlot==3);
-        func_ov002_021ab874(attacker,NULL,400);
+        Ov002_RecordBattleDamage(attacker,NULL,400);
         VERIFY(b->damage[1].amount==400 && b->damage[1].targetSlot==5);
         VERIFY(b->damage[0].amount==700);
         other->slots[11].chain=1;
         d->nodes[1]=(Ov002Node){.pair=0x1930};
-        func_ov002_021ab874(attacker,defender,500);
+        Ov002_RecordBattleDamage(attacker,defender,500);
         VERIFY(b->damage[1].target==player && b->damage[1].targetSlot==2);
         b->damage[0].amount=0;
         defender->id=0x14a4;
         other->slots[11].chain=0;
-        func_ov002_021ab874(attacker,defender,600);
+        Ov002_RecordBattleDamage(attacker,defender,600);
         VERIFY(b->damage[0].target==player && b->damage[0].targetSlot==2);
         memset(b,0,sizeof *b);
-        extern int func_ov002_022815a4(int id, int flag);
-        VERIFY(func_ov002_022815a4(0x1466,player)==!player);
-        VERIFY(func_ov002_022815a4(0x10f4,player));
+        extern int Ov002_AiIsPriorityCard(int id, int flag);
+        VERIFY(Ov002_AiIsPriorityCard(0x1466,player)==!player);
+        VERIFY(Ov002_AiIsPriorityCard(0x10f4,player));
         extern int Card_GetDeckLimit(int key);
         VERIFY(Card_GetDeckLimit(0x1386)==0);
         VERIFY(Card_GetDeckLimit(0x1657)==1);
         VERIFY(Card_GetDeckLimit(0x1548)==2);
         VERIFY(Card_GetDeckLimit(-1)==3);
         extern int Ov002_CountSetSpellTraps(int player);
-        extern int func_ov002_0228d95c(int player, int index);
-        extern int func_ov002_0228c864(int player, unsigned mask, int (*score)(int,int));
+        extern int Ov002_AiScoreCreatureSwapTarget(int player, int index);
+        extern int Ov002_AiPickSlotByScore(int player, unsigned mask, int (*score)(int,int));
         const unsigned shift = player * 16;
         const int seed = d->randomSeed;
         own->slots[5].card.id = 0x118a;
@@ -253,11 +252,11 @@ int check_duel_storage(void) {
         VERIFY(Ov002_CountSetSpellTraps(player)==1);
         own->slots[5].active = 1;
         VERIFY(Ov002_CountSetSpellTraps(player)==0);
-        VERIFY(func_ov002_0228c864(player,0,func_ov002_0228d95c)==-1);
-        VERIFY(func_ov002_0228c864(player,32u<<shift,func_ov002_0228d95c)==5);
+        VERIFY(Ov002_AiPickSlotByScore(player,0,Ov002_AiScoreCreatureSwapTarget)==-1);
+        VERIFY(Ov002_AiPickSlotByScore(player,32u<<shift,Ov002_AiScoreCreatureSwapTarget)==5);
         VERIFY(d->randomSeed==seed);
         own->slots[6].card.id = 0x156d;
-        VERIFY(func_ov002_0228c864(player,96u<<shift,func_ov002_0228d95c)==5);
+        VERIFY(Ov002_AiPickSlotByScore(player,96u<<shift,Ov002_AiScoreCreatureSwapTarget)==5);
         VERIFY((unsigned)d->randomSeed==(unsigned)seed*0x343fdu+0x269ec3u);
         own->slots[5]=(Ov002Slot){0};
         own->slots[6]=(Ov002Slot){0};
@@ -288,7 +287,7 @@ int check_duel_storage(void) {
         own->deck[2].id=0xfa8;
         own->deckCount=3;
         VERIFY(test_Ov002_AiUsesThunderDragon(&candidate,NULL)==2);
-        VERIFY(test_func_ov002_0229110c(&candidate,NULL)==1);
+        VERIFY(test_Ov002_AiAlwaysAcceptCard(&candidate,NULL)==1);
         for (int count=0; count<=6; ++count) {
             own->deckCount=count;
             other->deckCount=6-count;
@@ -296,30 +295,30 @@ int check_duel_storage(void) {
                 own->deck[index].id=4100+index;
                 other->deck[index].id=4200+index;
             }
-            data_ov002_022cdc78.count=0;
+            gOv002_CardList.count=0;
             Ov002_ListCardsForBigEye(player,0x1051,0);
             int limit=count<5?count:5;
-            VERIFY(data_ov002_022cdc78.count==limit);
+            VERIFY(gOv002_CardList.count==limit);
             for (int j=0; j<limit; ++j)
-                VERIFY((data_ov002_022cdc88[j]&8191)==4100+j && data_ov002_022ce088[j]==13);
-            data_ov002_022cdc78.count=0;
+                VERIFY((gOv002_CardListCards[j]&8191)==4100+j && gOv002_CardListAreas[j]==13);
+            gOv002_CardList.count=0;
             Ov002_ListCardsForAncientTelescope(player,0x12f4,0);
             limit=count?6-count:5;
-            VERIFY(data_ov002_022cdc78.count==limit);
+            VERIFY(gOv002_CardList.count==limit);
             for (int j=0; j<limit; ++j)
-                VERIFY((data_ov002_022cdc88[j]&8191)==4200+j && data_ov002_022ce088[j]==13);
+                VERIFY((gOv002_CardListCards[j]&8191)==4200+j && gOv002_CardListAreas[j]==13);
         }
-        int (*summon[])(int,int,int)={func_ov002_02259a94,func_ov002_02259ac0};
+        int (*summon[])(int,int,int)={Ov002_StartDeckSummon,Ov002_StartExtraDeckSummon};
         for (int action=0; action<2; ++action) {
             int index=20+2*action+player;
             d->records[index].id=4100+index;
             d->selectionDone=1;
             VERIFY(summon[action](player,4100+index,index)==1);
             VERIFY(d->selectedCopy==index && d->selectedPlayer==player && d->selectionDone==0);
-            VERIFY(data_ov002_022cd300.index==index && data_ov002_022cd300.player==player);
-            VERIFY(data_ov002_022cd300.card==4100+index);
+            VERIFY(gOv002_Selection.index==index && gOv002_Selection.player==player);
+            VERIFY(gOv002_Selection.card==4100+index);
         }
-        memset(&data_ov002_022cd300,0,sizeof data_ov002_022cd300);
+        memset(&gOv002_Selection,0,sizeof gOv002_Selection);
         own->graveCount=3;
         own->grave[0].id=own->grave[2].id=4001;
         VERIFY(Ov002_CountInGraveWhere(player,is_test_card)==2);
@@ -327,27 +326,27 @@ int check_duel_storage(void) {
         memset(other,0,sizeof *other);
         d->battleStep=4;
         d->battleStepState=3;
-        b->unk18=0;
+        b->replay=0;
         Ov002_CancelAttackSelection(player,2);
         VERIFY(d->battleStep==1 && d->battleStepState==0);
         d->players[player].slots[5].card.id=0x13f9;
         VERIFY(Ov002_ClearFairyBoxLinks()==1);
         d->players[player].slots[5].card.id=0;
     }
-    func_ov002_021b0bdc(17,2);
-    func_ov002_021b0bdc(17,1);
-    VERIFY(func_ov002_021b0b0c(17)==2);
-    func_ov002_021b0bdc(17,3);
-    VERIFY(func_ov002_021b0b0c(17)==3);
+    Ov002_UpdateDuelRecordMax(17,2);
+    Ov002_UpdateDuelRecordMax(17,1);
+    VERIFY(Ov002_GetDuelRecord(17)==2);
+    Ov002_UpdateDuelRecordMax(17,3);
+    VERIFY(Ov002_GetDuelRecord(17)==3);
     gCardData=saved;
     b->player=0;
-    data_ov002_022cd73c[1]=0;
+    gOv002_DuelInfo[1]=0;
     memset(d,0,sizeof *d);
     int link=2,zero=0;
     memset(d,0xff,sizeof(*d));
     memset(b,0xff,sizeof(*b));
-    memcpy(data_ov002_022cd744,&link,4);
-    func_ov002_021ae7b8();
+    memcpy(gOv002_PlayerTypes,&link,4);
+    Ov002_ResetDuelState();
     VERIFY(d->linked==1 && d->phase==7 && !d->players[1].graveCount);
     VERIFY(!memcmp(gOv002_BattleSides,&zero,4) && !memcmp(gOv002_BattleDamage,&zero,4));
     b->sides[0].player=1;
@@ -355,15 +354,15 @@ int check_duel_storage(void) {
     extern int read_battle_side(void);
     read=read_battle_side();
     VERIFY(read==1);
-    memcpy(data_ov002_022cd744,&zero,4);
+    memcpy(gOv002_PlayerTypes,&zero,4);
     for (int side=0;side<2;side++) {
         int first=31+side,second=41+side,count=3;
         Ov002Player *p=&d->players[side];
-        Ov002_PutOnTopOfDeck(side,&first);
-        Ov002_PutOnTopOfDeck(side,&second);
-        memcpy(&read,data_ov002_022cf17c+side*0x868,4);
+        Ov002_PutOnTopOfDeck(side,&(Ov002CardWord){.raw=first});
+        Ov002_PutOnTopOfDeck(side,&(Ov002CardWord){.raw=second});
+        memcpy(&read,gOv002_Duel_DeckCount+side*0x868,4);
         VERIFY(read==2 && p->deck[0].id==second && p->deck[1].id==first);
-        memcpy(data_ov002_022cf180+side*0x868,&count,4);
+        memcpy(gOv002_Duel_GraveCount+side*0x868,&count,4);
         p->grave[0].id=p->grave[2].id=first;
         p->grave[1].id=second;
         VERIFY(Ov002_CountInGrave(side,first)==2 && Ov002_CountInGrave(side,second)==1);
@@ -374,7 +373,7 @@ int check_duel_storage(void) {
         d->nodes[i+1]=(Ov002Node){.pair=0x1131,.value=1,.next=i+2};
         d->nodes[i+2]=(Ov002Node){.pair=0x1130,.value=49+side};
         int target=1;
-        VERIFY(func_ov002_021b42e4(side,4,stop_on_value,&target)==&d->nodes[i+1]);
+        VERIFY(Ov002_FindSlotNodeWhere(side,4,stop_on_value,&target)==&d->nodes[i+1]);
         VERIFY(Ov002_GetLowestSteelScorpionValue(side,4)==49+side);
         p->slots[2]=(Ov002Slot){.active=1,.card.id=0x164e};
         VERIFY(Ov002_GetSpellImmunityMask(side,2)==3);
@@ -416,7 +415,7 @@ int check_duel_storage(void) {
         VERIFY((u32)d->randomSeed==0xc823f683u);
         VERIFY(Ov002_FindInDeck(side,key)==0);
         VERIFY(Ov002_FindInExtraDeck(side,key)==1);
-        PcCommandQueue *q=&data_ov002_022ce950;
+        PcCommandQueue *q=&gOv002_CommandQueue;
         q->count=0;
         Ov002_QueueSetSlotFlag(side,4,21,1);
         Ov002_QueueSetSlotFlag(side,4,21,1);
@@ -426,7 +425,7 @@ int check_duel_storage(void) {
         VERIFY(q->count==2 && !q->entries[1].flags && !p->slots[4].flags);
         q->count=0;
     }
-    func_ov002_021ae7b8();
+    Ov002_ResetDuelState();
     VERIFY(!d->linked && d->phase==7 && !d->players[0].deckCount && !d->players[1].graveCount);
     return 0;
 }

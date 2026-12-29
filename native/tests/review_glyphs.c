@@ -19,8 +19,8 @@ static int storage(void) {
         const unsigned char *cache[32];
         for (int j=0;j<64;j++) {
             int code=0x8140+j+(j>=63);
-            const unsigned char *ptr=func_020038c0(code,n);
-            CHECK(!memcmp(ptr,sheet+j*len,len) && ptr==func_020038c0(code,n));
+            const unsigned char *ptr=Text_GetFullWidthGlyph(code,n);
+            CHECK(!memcmp(ptr,sheet+j*len,len) && ptr==Text_GetFullWidthGlyph(code,n));
             if (j<32) cache[j]=ptr;
             else CHECK(ptr==cache[j-32]);
         }
@@ -29,15 +29,15 @@ static int storage(void) {
         CHECK(full && pc_font_bytes(full)==card_length(sheet));
         for (int j=0;j<64;j++) {
             int code=0x8140+j+(j>=63);
-            CHECK(func_020038c0(code,n)==full+j*len);
+            CHECK(Text_GetFullWidthGlyph(code,n)==full+j*len);
         }
         Text_FreeFonts();
-        CHECK(func_020038c0(0x8180,n)==cache[31]);
+        CHECK(Text_GetFullWidthGlyph(0x8180,n)==cache[31]);
         size_t bytes=card_length(sheet)+65536;
         char *buf=malloc(bytes);
         CHECK(buf);
         Text_LoadFontsTo(1<<i,buf,(int)bytes);
-        CHECK(func_020038c0(0x8180,n)==gTextSettings.full[i]+63*len);
+        CHECK(Text_GetFullWidthGlyph(0x8180,n)==gTextSettings.full[i]+63*len);
         Text_FreeFonts();
         free(buf);
     }
@@ -95,9 +95,9 @@ static int raster(void) {
         case 0: Text_Draw(&t,text,tiles,x,y,size); break;
         case 1: Text_DrawWithDropShadow(&t,text,tiles,x,y,size); break;
         case 2: Text_DrawWithOutline(&t,text,tiles,x,y,size); break;
-        case 3: func_02005210(&t,text,tiles,x,y,size); break;
-        case 4: func_02005188(&t,text,tiles,x,y,size); break;
-        case 5: func_020051cc(&t,text,tiles,x,y,size); break;
+        case 3: Text_Draw8bpp(&t,text,tiles,x,y,size); break;
+        case 4: Text_Draw8bppWithPalette(&t,text,tiles,x,y,size); break;
+        case 5: Text_DrawMixed8bppWithPalette(&t,text,tiles,x,y,size); break;
         }
         if (memcmp(expected,actual,sizeof actual)) {
             fprintf(stderr,"size%d sample%d x%d y%d mode%d\n",size,sample,x,y,mode);

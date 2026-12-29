@@ -31,7 +31,7 @@ int main(void) {
     for (int i=0;i<0x92c;i++) expected[12+i]=(unsigned char)(i*13+1);
     pc_restore_snapshot(expected);
     CHECK(!memcmp(GetSystemWork(),expected+12,0x92c));
-    GetSystemWork()[0x92b]=0x42;
+    ((char *)GetSystemWork())[0x92b]=0x42;
     expected[12+0x92b]=0x42;
     CHECK(matches());
     for (int i=0;i<4;i++) {
@@ -99,7 +99,7 @@ int main(void) {
     Scene_Reset();
     put(expected+COUNT,0);
     CHECK(matches() && !pc_scene_mode() && pc_current_scene()==pc_request_first_scene);
-    CHECK(!pc_current_scene()() && pc_current_scene()==func_02000c44);
+    CHECK(!pc_current_scene()() && pc_current_scene()==Scene_ReturnOne);
     printf("stack: 8 records, %d resumes, 171 dispatch checks, reset and save boundaries OK\n",cases);
     return 0;
 }

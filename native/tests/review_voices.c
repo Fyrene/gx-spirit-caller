@@ -38,10 +38,10 @@ ent_020380dc_t *lookup_pitch(int id) {
     if (id!=999) abort();
     return present ? &pitch : NULL;
 }
-void *func_02037b04(void) {
+void *Sound_GetCurrentMusicEntry(void) {
     return current<0 ? NULL : &song;
 }
-int func_020386f4(void *obj,int target,int frames) {
+int Sound_StartLinearRamp(void *obj,int target,int frames) {
     if (obj!=&pitch.anim) abort();
     capture(target,frames);
     return 1;
@@ -144,7 +144,7 @@ static int check_groups(PcSoundRecord *records) {
         }
         gains=fades=0;
         CHECK(Sound_FadeOut(0x8f00000+m,31) && fades==want_fade);
-        CHECK(func_02037dc0(0x8f00000+m,83,13) && gains==want_gain);
+        CHECK(Sound_SetVolume(0x8f00000+m,83,13) && gains==want_gain);
         for (int i=0;i<28;i++) CHECK(voices[i].gain==((changed&(1u<<i))?83:9));
     }
     unsigned all=0;
@@ -157,11 +157,11 @@ static int check_groups(PcSoundRecord *records) {
     for (int i=0;i<28;i++) {
         fades=gains=0;
         CHECK(Sound_FadeOut(999,31) && fades==all);
-        CHECK(func_02037dc0(0x8000000|999,83,13) && gains==(1u<<i));
+        CHECK(Sound_SetVolume(0x8000000|999,83,13) && gains==(1u<<i));
         voices[i].state=-1;
         all &= ~(1u<<i);
     }
-    CHECK(!Sound_FadeOut(999,31) && !func_02037dc0(999,83,13));
+    CHECK(!Sound_FadeOut(999,31) && !Sound_SetVolume(999,83,13));
     return 0;
 }
 int main(void) {

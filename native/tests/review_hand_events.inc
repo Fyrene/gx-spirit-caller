@@ -6,7 +6,7 @@ static int hand_events(void){
         0x1185,0x12a2,0x1309,0x13e3,0x1687,0x16f5,0x179a,0x17c5,0x1828,0x1946,0x19fe,
         0x1965,0x1966,0x1968,0x1969,0x1b3e,0x1b3f};
     unsigned hands=0,flags=0,triggered=0;
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     for(int p=0;p<2;p++) for(int own=0;own<2;own++) for(int mode=0;mode<=2;mode++)
     for(int active=0;active<2;active++) for(int bits=0;bits<8;bits++)
     for(unsigned n=0;n<sizeof ids/sizeof *ids;n++){
@@ -39,7 +39,7 @@ static int hand_events(void){
             s->flags=initial|((unsigned)old<<bit);
             (pc?Ov002_QueueSetSlotFlag:eur_Ov002_QueueSetSlotFlag)(p,i,bit,value);
             CHECK(s->flags==(initial|((unsigned)value<<bit)));
-            CHECK(data_ov002_022ce950.count==(unsigned)(old!=value));
+            CHECK(gOv002_CommandQueue.count==(unsigned)(old!=value));
             capture(pc?&actual:&expected);
         }
         CHECK(!memcmp(&actual,&expected,sizeof actual));

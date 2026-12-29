@@ -17,7 +17,7 @@ static int record_face(void *arg, const PcFace *f) {
     return 1;
 }
 #include "duel_host.h"
-extern int data_ov002_022ce950[];
+extern int gOv002_CommandQueue[];
 extern int Card_GetAttack(int), Card_GetDefence(int);
 #include "defeat.inc"
 #include "map_result.inc"
@@ -76,8 +76,8 @@ static int check_duel_entry(const char *path) {
         }
     }
     CHECK(gSharedState.duelStep == 3);
-    CHECK(data_02194340.users == 2 && data_ov002_022ce950[514] == 3);
-    Ov002Duel *duel = &data_ov002_022cf16c;
+    CHECK(gScriptPlayer.users == 2 && gOv002_CommandQueue[514] == 3);
+    Ov002Duel *duel = &gOv002_Duel;
     CHECK(((uintptr_t)duel & 7) == 0);
     enum { accept = 1, back = 2, right = 16, left = 32 };
     static const struct {
@@ -242,7 +242,7 @@ static int check_duel_entry(const char *path) {
     if (!match)
         CHECK(pc_end_duel());
     if ((defeat && !held) || match) {
-        extern char *GetSystemWork(void);
+        #include "game/system_work.h"
         extern int pc_commit_duel_result(void);
         const unsigned char *system = (const unsigned char *)GetSystemWork();
         CHECK(gSharedState.duelStep == 0 && gSharedState.duelResult == 2);

@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "battle/move.h"
-#define D data_ov002_022cf16c
+#define D gOv002_Duel
 Ov002Duel D;
 /* FIND */
 Row gOv002_SavedBattleSlots[2];
@@ -89,7 +89,7 @@ int main(void){
         Log log=calls;
         Ov002Duel expected=D; D=before;
         memset(&calls,0,sizeof calls);
-        int b=func_ov002_022555a4();
+        int b=Ov002_RecheckTrapMonsterZones();
         assert(!memcmp(&expected,&D,sizeof D));
         int differs=a!=b || memcmp(&log,&calls,sizeof log);
         assert(!differs);

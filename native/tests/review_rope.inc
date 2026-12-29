@@ -2,14 +2,36 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef GX_LINKED_ROPE
+#include "resolve/rope.h"
+#include <stdlib.h>
+_Noreturn void pc_bad_target(const char *field,unsigned value){
+    fprintf(stderr,"%s %u\n",field,value);
+    abort();
+}
+extern int pc_call_Ov002_StartRopeOfLife(PcTrigger *);
+extern int pc_call_Ov002_ResolveRopeOfLife(PcTrigger *,PcTrigger *);
+LegacyEvents gOv002_Chain;
+Ov002Duel gOv002_Duel;
+static Ov002CardWord list[ROPE_CAPACITY];
+static int n,side,reads,hand,phase,resolved;
+int Ov002_FindInGrave(int p,int id){
+    assert(p==side && phase==3 && id==2*resolved+side);
+    return resolved;
+}
+int Ov002_CanSpecialSummonFromGrave(int a,int b,int c){
+    assert(a==side && b==side && c==resolved);
+    return 1;
+}
+#else
 #include <setjmp.h>
 #include "resolve/Ov002_StartRopeOfLife.c"
 #include "resolve/Ov002_ResolveRopeOfLife.c"
 /* ORIGINAL */
 _Alignas(int) char queue[0x600],players[0x1100];
 struct Event events[32];
-LegacyEvents data_ov002_022ce288;
-Ov002Duel data_ov002_022cf16c;
+LegacyEvents gOv002_Chain;
+Ov002Duel gOv002_Duel;
 static struct Packed list[32];
 static int n,side,reads,hand,phase,resolved,reads_per_key;
 static jmp_buf stopped;
@@ -21,39 +43,46 @@ int Card_IsMonster(int id){return id>=100 && id<132;}
 int Ov002_FindInGrave(int p,int id){assert(p==side);
     if(phase==3){assert(id==2*resolved+side);return resolved;}
     return id;}
-int func_ov002_021c33e4(int a,int b,int c){assert(a==side && b==side && c<32);return 1;}
+int Ov002_CanSpecialSummonFromGrave(int a,int b,int c){assert(a==side && b==side && c<32);return 1;}
 void Ov002_AddToCardList(int p,int k,int i){
     assert(p==side && k==14 && i==n && n<32);
     list[n].flag=p;list[n].value=i;n++;
 }
-void func_ov002_021e2b3c(void){assert(phase==0 || phase==2);phase++;}
-void func_ov002_021e2c5c(void){assert((phase==1 || phase==3) && !hand);phase++;}
-void func_ov002_021d7a1c(int s,int x){
+#endif
+void Ov002_BeginEventGroup(void){assert(phase==0 || phase==2);phase++;}
+void Ov002_EndEventGroup(void){assert((phase==1 || phase==3) && !hand);phase++;}
+void Ov002_DiscardHandCardAsCost(int s,int x){
     assert(hand && s==side && x==0);hand--;
-    data_ov002_022cf16c.players[side].handCount=hand;
+    gOv002_Duel.players[side].handCount=hand;
 }
 int Ov002_ListCards(int p,int card,int arg){
     assert(phase==2 && !hand && p==side && card==0x14a7 && !arg);
+#ifndef GX_LINKED_ROPE
     Ov002_ListCardsForRopeOfLife(p,0,0);
+#endif
     return n;
 }
-int func_ov002_021afbc4(void){return n;}
-void *func_ov002_021afb90(int i){
+int Ov002_GetCardListCount(void){return n;}
+void *Ov002_GetListCard(int i){
+#ifdef GX_LINKED_ROPE
+    assert(i==reads && i<n);
+#else
     assert(i==reads/reads_per_key && i<n);
+#endif
     reads++;
     return list+i;
 }
-int check_func_ov002_021ff3bc(void *card,void *prev){
+int check_Ov002_CanActivateSpecialSummonWithFreeZone(void *card,void *prev){
     assert(((PcTrigger*)card)->id==0x14a7 && !prev && phase==2);return 1;
 }
 int Ov002_CountFreeMonsterZones(int p){assert(p==side);return 1;}
-void func_ov002_0227adb8(int p,void *card,int mode,int effect){
+void Ov002_StartSpecialSummonAskPosition(int p,void *card,int mode,int effect){
     assert(p==side && mode==1 && effect==(0x14a7<<16));
-    assert(card==&data_ov002_022cf16c.players[p].grave[resolved]);
+    assert(card==&gOv002_Duel.players[p].grave[resolved]);
     resolved++;
 }
 static void consume(PcTrigger *t){
-    LegacyEvents *e=&data_ov002_022ce288;
+    LegacyEvents *e=&gOv002_Chain;
     resolved=0;
     e->result=0x80;
     for(int i=0;i<n+3;i++){
@@ -62,12 +91,39 @@ static void consume(PcTrigger *t){
     }
     assert(resolved==n && e->target==n && phase==4);
 }
+#ifdef GX_LINKED_ROPE
+int main(void){
+    int cases=0;
+    for(side=0;side<2;side++)for(int cards=0;cards<=8;cards++)
+    for(n=0;n<=ROPE_CAPACITY;n++){
+        PcTrigger t;
+        memset(&t,0xcd,sizeof t);
+        t.id=0x14a7;
+        t.side=side;
+        for(int i=0;i<n;i++)list[i]=(Ov002CardWord){.id=100+i,.index=i,.player=side};
+        gOv002_Chain.first_result=phase=reads=0;
+        hand=gOv002_Duel.players[side].handCount=cards;
+        for(int i=0;i<cards+3;i++)
+            assert(pc_call_Ov002_StartRopeOfLife(&t)==(i==cards+2));
+        assert(t.target_base==n && reads==n && phase==2);
+        for(int i=0;i<ROPE_CAPACITY;i++){
+            u16 key;
+            memcpy(&key,(unsigned char *)&t+8+2*i,2);
+            assert(key==(i<n?2*i+side:0xcdcd));
+        }
+        consume(&t);
+        cases++;
+    }
+    assert(cases==162);
+    printf("Rope %d linked producer and consumer pairs\n",cases);
+}
+#else
 static struct Wide obj;
 static int run(int port,int count,int cards){
     memset(&obj,0xcd,sizeof obj);
     obj.flags.side=side;obj.card=0x14a7;
-    data_ov002_022ce288.first_result=0;phase=n=reads=0;
-    hand=cards;data_ov002_022cf16c.players[side].handCount=cards;
+    gOv002_Chain.first_result=0;phase=n=reads=0;
+    hand=cards;gOv002_Duel.players[side].handCount=cards;
     *(unsigned*)(queue+0x5d4)=count;
     reads_per_key=port?1:2;
     static PcTrigger t;
@@ -112,3 +168,4 @@ int main(void){
     assert(same==162 && stops==18*(limit-8));
     printf("Rope %d equal %d capacity stops\n",same,stops);
 }
+#endif

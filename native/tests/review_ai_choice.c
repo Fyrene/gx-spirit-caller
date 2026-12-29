@@ -19,8 +19,8 @@ static void stamp(void *p,size_t size,int start)
 }
 int main(void)
 {
-    stamp(&data_ov002_022cd538,sizeof data_ov002_022cd538,0x14);
-    stamp(&data_ov002_022cd71c,sizeof data_ov002_022cd71c,0x1f8);
+    stamp(&gOv002_AiState_BattleStats,sizeof gOv002_AiState_BattleStats,0x14);
+    stamp(&gOv002_AiState_AttackPrediction,sizeof gOv002_AiState_AttackPrediction,0x1f8);
     stamp(&gOv002_Battle,sizeof gOv002_Battle,0);
     for(int p=0;p<2;p++){
         for(int i=0;i<=5;i++){
@@ -36,7 +36,7 @@ int main(void)
         CHECK(c->atk==0x48+p*0x38 && c->destroy==0x58+p*0x38 && c->unk30==0x5c+p*0x38);
         CHECK(d->amount==0x9c+(unsigned)p*20 && d->target==0xa8+p*20);
     }
-    AttackChoice r=data_ov002_022cd71c;
+    AttackChoice r=gOv002_AiState_AttackPrediction;
     CHECK(r.direct==0x1f8 && r.result==0x1fc && r.source==0x200 && r.target==0x204 &&
            r.lose_source==0x208 && r.lose_target==0x20c && r.own_damage==0x210 && r.opponent_damage==0x214);
     puts("12 stat windows, two battle sides and damage records, eight choice words");

@@ -4,10 +4,10 @@
 #include <string.h>
 /* HEAD */
 PcFieldMenu BOARD;
-PcLifeHud data_ov002_022d1af8;
-PcFieldSequence data_ov002_022d1400;
-BoardMessage data_ov002_022d1b7c;
-PcFieldStatus data_ov002_022d1a48;
+PcLifeHud gOv002_DuelStatus;
+PcFieldSequence gOv002_DuelBanner;
+BoardMessage gOv002_DuelEffects;
+PcFieldStatus gOv002_CardInfo;
 _Static_assert(offsetof(PcFieldMenu,timer)==0x578 && offsetof(PcFieldMenu,first)==0x618,"board");
 static PcMenu menu;
 PcMenu *pc_menu_state(void){return &menu;}
@@ -25,22 +25,22 @@ static Entry *lookup(void *p,int a,int b,int c){
     record(80,(uintptr_t)p,a,b,c,0);
     return cmd!=21 && (seed&3)==2 ? NULL : &entry;
 }
-#define func_ov002_022a6324 lookup
-#define func_ov002_022a63d0(p,v,b) record(81,(uintptr_t)p,v,read_word(b),0,0)
-#define func_ov002_022a6480(p,b) record(82,(uintptr_t)p,read_word(b),0,0,0)
-#define func_ov002_022a6500(p,v,b,c) record(83,(uintptr_t)p,v,read_word(b),read_word(c),0)
-#define func_ov002_022a6860(p,v,b,c) record(84,(uintptr_t)p,v,read_word(b),read_word(c),0)
-#define func_ov002_022a68ec(p,b,c) record(85,(uintptr_t)p,read_word(b),read_word(c),0,0)
-#define func_ov002_0229f9a4(p,a,b,c) record(86,(uintptr_t)p,a,(uintptr_t)(uint32_t)(b),(uint32_t)(c),0)
-#define func_ov002_022b8430(p,a,b) record(87,(uintptr_t)p,read_word(&(a)),read_word(&(b)),0,0)
+#define Ov002_FetchBoardCardEntry lookup
+#define Ov002_AddBoardCard(p,v,b) record(81,(uintptr_t)p,v,read_word(b),0,0)
+#define Ov002_ChangeBoardCardPosition(p,b) record(82,(uintptr_t)p,read_word(b),0,0,0)
+#define Ov002_MoveBoardCard(p,v,b,c) record(83,(uintptr_t)p,v,read_word(b),read_word(c),0)
+#define Ov002_MoveBoardCardImmediately(p,v,b,c) record(84,(uintptr_t)p,v,read_word(b),read_word(c),0)
+#define Ov002_SwapBoardCards(p,b,c) record(85,(uintptr_t)p,read_word(b),read_word(c),0,0)
+#define Ov002_OpenDialog(p,a,b,c) record(86,(uintptr_t)p,a,(uintptr_t)(uint32_t)(b),(uint32_t)(c),0)
+#define Ov002_SetDuelEffectLocations(p,a,b) record(87,(uintptr_t)p,read_word(&(a)),read_word(&(b)),0,0)
 /* EUR */
-#undef func_ov002_0229f9a4
-#define func_ov002_0229f9a4(p,a,b,c) record(86,(uintptr_t)p,a,(uintptr_t)(b),(uint32_t)(c),0)
-#undef func_ov002_022b8430
+#undef Ov002_OpenDialog
+#define Ov002_OpenDialog(p,a,b,c) record(86,(uintptr_t)p,a,(uintptr_t)(b),(uint32_t)(c),0)
+#undef Ov002_SetDuelEffectLocations
 static unsigned card_word(BoardCard b){return read_word(&b);}
-#define func_ov002_022b8430(p,a,b) record(87,(uintptr_t)p,card_word(a),card_word(b),0,0)
+#define Ov002_SetDuelEffectLocations(p,a,b) record(87,(uintptr_t)p,card_word(a),card_word(b),0,0)
 /* PC */
-#define STATE(X) X(BOARD) X(data_ov002_022d1af8) X(data_ov002_022d1a48) X(data_ov002_022d1910) X(entry) X(ROOT) X(gSharedState) X(data_ov002_022d17f0)
+#define STATE(X) X(BOARD) X(gOv002_DuelStatus) X(gOv002_CardInfo) X(data_ov002_022d1910) X(entry) X(ROOT) X(gSharedState) X(gOv002_HandViews)
 int main(void){
     unsigned runs=0;
     for(cmd=0;cmd<=62;cmd++)for(unsigned i=0;i<4096;i++){
@@ -59,9 +59,9 @@ int main(void){
         case 52:a=v>>16;b=i%256;break;
         case 53:b=i%256;break;
         }
-        data_ov002_022d0250[i%256].value=0x19a2+i%5;
-        data_ov002_022cd73c.player=(i>>2)&1;
-        H(data_ov002_022ce950,6)=((u16[]){0,1,0x1513,3})[i%4];
+        gOv002_DuelCardRecords[i%256].value=0x19a2+i%5;
+        gOv002_DuelInfo.player=(i>>2)&1;
+        H(gOv002_CommandQueue,6)=((u16[]){0,1,0x1513,3})[i%4];
         I(data_ov002_022d016c,0xcf8)=(i>>3)%5;
         unsigned char previous[32768];
         for(int p=0;p<2;p++){
@@ -74,7 +74,7 @@ int main(void){
             I(gSharedState,0xbb4)=i%2;
             I(ROOT,0xd4)=i%64;
             n=0;memset(trace,0,sizeof trace);
-            int ret=p?func_ov002_0229ade0(cmd,a,b,c):reference(cmd,(Args){{a,b,c}});
+            int ret=p?Ov002_StartScreenCommand(cmd,a,b,c):reference(cmd,(Args){{a,b,c}});
             size_t off=0;
 #define CHECK(x) do{assert(off+sizeof(x)<=sizeof previous);if(!p)memcpy(previous+off,&(x),sizeof(x));else assert(!memcmp(previous+off,&(x),sizeof(x)));off+=sizeof(x);}while(0);
             CHECK(ret) CHECK(n) CHECK(trace) STATE(CHECK)

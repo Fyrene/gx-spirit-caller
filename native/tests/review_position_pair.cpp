@@ -1,7 +1,7 @@
 // Keep the EUR small-structure calling convention inside this translation unit.
-#define func_ov002_022b8430 eur_pair
-#define func_ov002_022b867c eur_locate
-#include "../../src/overlay002/func_ov002_022b8430.cpp"
+#define Ov002_SetDuelEffectLocations eur_pair
+#define Ov002_GetDuelEffectPosition eur_locate
+#include "../../src/overlay002/Ov002_SetDuelEffectLocations.cpp"
 #include <stddef.h>
 
 static_assert(sizeof(Card)==2 && offsetof(Message,first)==0xc6a &&

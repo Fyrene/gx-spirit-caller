@@ -8,9 +8,9 @@ extern unsigned char host_io[8192],host_vram[0xa4000],host_sub_bg_ext[0x8000];
 extern int duel_live_bytes(unsigned);
 extern void CardData_Load(int),CardData_Free(void);
 extern unsigned char extended_obj[2][8192],host_obj_tiles[2][0x40000];
-extern int func_ov002_0229d01c(void *,int,int);
+extern int Ov002_LoadSmallCardTiles(void *,int,int);
 typedef struct { int keys[53],vals[53]; } ReviewTiles;
-extern int func_ov002_0229d0b0(ReviewTiles *,int);
+extern int Ov002_AcquireSmallCardTiles(ReviewTiles *,int);
 static int drag_rows(const char *path){
     static unsigned char expected[0x20000],pal[0x8000],raw[1571484];
     unsigned short rows[3040],seen[1460]={0};
@@ -37,7 +37,7 @@ static int drag_rows(const char *path){
     memset(obj,0xc3,sizeof obj);
     memset(host_obj_tiles[1],0xc3,sizeof obj);
     memcpy(obj+0x12800,raw+576,1024);
-    CHECK(func_ov002_0229d01c(&table,0,0)==0x12800);
+    CHECK(Ov002_LoadSmallCardTiles(&table,0,0)==0x12800);
     CHECK(!memcmp(extended_obj[1],ext,sizeof ext) && !memcmp(host_obj_tiles[1],obj,sizeof obj));
     CHECK(duel_live_bytes(0)==baseline);
     unsigned n=0;
@@ -64,7 +64,7 @@ static int drag_rows(const char *path){
         table.vals[slot]=9;
         int offset=0x12800+1024*(slot+1);
         memcpy(obj+offset,tiles,1024);
-        CHECK(func_ov002_0229d0b0(&table,id)==offset);
+        CHECK(Ov002_AcquireSmallCardTiles(&table,id)==offset);
         CHECK(table.keys[slot]==id && !table.vals[slot]);
         CHECK(!memcmp(extended_obj[1],ext,sizeof ext) && !memcmp(host_obj_tiles[1],obj,sizeof obj));
         CHECK(duel_live_bytes(0)==baseline);

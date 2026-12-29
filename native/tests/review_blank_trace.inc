@@ -19,12 +19,12 @@ static int pc_backup_flush(void){flushed++;return failure!=60;}
 static int pc_backup_writable(void){return writable;}
 static int Save_ResetData(void){reset++;return 1;}
 static int pc_init_guest_record(void){guest++;return 1;}
-static int func_02034a68(void){guest++;return 1;}
+static int Wifi_EnsureUserData(void){guest++;return 1;}
 static int Save_Exists(void){return exists;}
 static int CARD_IsEnabled(void){return 1;}
 static int OS_GetLockID(void){return 3;}
-static void func_0209bfe4(int id){assert(id==3);}
-static void func_0209bfd4(int id){assert(id==3);}
+static void Cartridge_LockBackup(int id){assert(id==3);}
+static void Cartridge_UnlockBackup(int id){assert(id==3);}
 static void OS_ReleaseLockID(int id){assert(id==3);}
 static int Save_HasError(void){return gSaveState.error;}
 static void ErrorScreen_HaltOnWrite(void){longjmp(halt,1);}

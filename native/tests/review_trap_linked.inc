@@ -8,9 +8,9 @@
 #include "card.h"
 #include "card_storage.h"
 #include "game/scene2d.h"
-#define D data_ov002_022cf16c
-extern PcCommandQueue data_ov002_022ce950;
-extern int func_ov002_022555a4(void);
+#define D gOv002_Duel
+extern PcCommandQueue gOv002_CommandQueue;
+extern int Ov002_RecheckTrapMonsterZones(void);
 extern u32 Ov002_MoveSlotsByEffect(Card021c1e44 *, u32, int, int);
 extern void Ov002_QueueCommand(u16,u16,u16,u16);
 extern void Ov002_WriteSlotFlag(int,int,int,int);
@@ -24,8 +24,8 @@ typedef struct {
 static Trace expected,actual;
 static void run(int pc,int s,int j,int dest,int bits,int id){
     memset(&D,0,sizeof D);
-    data_ov002_022ce288=(LegacyEvents){0};
-    data_ov002_022ce950=(PcCommandQueue){.active=1};
+    gOv002_Chain=(LegacyEvents){0};
+    gOv002_CommandQueue=(PcCommandQueue){.active=1};
     D.players[0].lifePoints=D.players[1].lifePoints=8000;
     D.turnPlayer=bits&1;
     Ov002Player *r=&D.players[s];
@@ -42,10 +42,10 @@ static void run(int pc,int s,int j,int dest,int bits,int id){
     value=(bits&16)?1u<<20:0;
     memcpy(at+16,&value,4);
     Trace *out=pc?&actual:&expected;
-    out->result=pc?func_ov002_022555a4():eur();
+    out->result=pc?Ov002_RecheckTrapMonsterZones():eur();
     out->duel=D;
-    out->queue=data_ov002_022ce950;
-    out->events=data_ov002_022ce288;
+    out->queue=gOv002_CommandQueue;
+    out->events=gOv002_Chain;
 }
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]));

@@ -11,9 +11,9 @@ static int check_resolver_life(void) {
         {0x1911,1,0,0}, {0x1954,1,0,0}, {0x19d0,1,0,0}, {0x19d3,1,0,-1500},
         {0x19f0,1,0,-1000}, {0x1a22,1,0,0}, {0x1aae,1,0,0}, {0x1b2c,2,0,0}
     };
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     Ov002Battle saved = gOv002_Battle;
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = 1 - side;
@@ -56,7 +56,7 @@ static int check_resolver_life(void) {
                 own->slots[2] = (Ov002Slot){.active = 1, .card = {.id = id, .index = 3, .player = side}};
             if (id == 0x1524 || id == 0x1752 || id == 0x13cb)
                 opp->slots[2] = (Ov002Slot){.active = 1, .card = {.id = 5019, .index = 3, .player = other}};
-            const PcEffect *e = func_ov002_02257464(t);
+            const PcEffect *e = Ov002_FindEffectRecord(t);
             REQUIRE(e && e->resolve != Resolve_None);
             int state = pc_resolve_effect(t, prev);
             REQUIRE(state == (id == 0x18d6 ? 127 : 0));

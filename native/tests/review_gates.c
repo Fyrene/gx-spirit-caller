@@ -8,13 +8,13 @@
 
 #include "attack/stats.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
-extern int data_ov002_022cd73c[];
+extern int gOv002_DuelInfo[];
 extern int eur_attack_gate(int,int,int);
 extern int Ov002_PassesAttackRestrictions(int,int,int);
 _Static_assert(offsetof(Ov002Duel,unk1d80)==0x1d80,"reason field");
 static int run(void){
     static Ov002Duel start,after;
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int accepted=0,cases=0,prohibited=0,blocked=0,changed=0;
     int ids[]={4007,4507,5418,0x127d,0x11cd,0x1622,0x1636,0x1813,0x1a79,0x17c7};
     int life[]={499,500,501,999,1000,1001,8000};
@@ -24,7 +24,7 @@ static int run(void){
         int plain=-1;
         for(int variant=0;variant<16;variant++){
             memset(d,0,sizeof *d);
-            data_ov002_022cd73c[1]=p;
+            gOv002_DuelInfo[1]=p;
             d->unk1d80=0x75;
             d->players[p].lifePoints=life[j];
             d->players[1-p].lifePoints=8000;

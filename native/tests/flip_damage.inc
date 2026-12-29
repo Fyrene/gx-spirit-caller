@@ -2,12 +2,12 @@
  * whether to enqueue an effect. Both potential targets are face up. */
 extern int Ov002_TriggerAfterDamageEffects(int);
 extern int Card_GetFlipKind(int);
-extern int func_ov002_02277e4c(void);
+extern int Ov002_RunFlipSummon(void);
 extern int Ov002_CanFlipSummon(int, int);
 static int check_flip_damage(void) {
-    LegacyEvents *events = &data_ov002_022ce288;
-    PcCommandQueue *queue = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
+    LegacyEvents *events = &gOv002_Chain;
+    PcCommandQueue *queue = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
     for (int side = 0; side < 2; side++) {
         int other = side ^ 1;
         const int ids[] = {4507, 5418, 4568};
@@ -23,7 +23,7 @@ static int check_flip_damage(void) {
             d->players[other].slots[2] = (Ov002Slot){.active=1,.value=1,
                 .card={.id=id,.index=17,.player=other}};
             gOv002_Battle = (Ov002Battle){.player=side,.other=other,.slot=2,
-                .otherSlot=2,.unk24=id,.packed=12+side};
+                .otherSlot=2,.revealedId=id,.packed=12+side};
             gOv002_Battle.sides[side] = (Ov002BattleCard){.player=side,.slot=2,
                 .id=5019,.packed=12+side};
             gOv002_Battle.sides[other] = (Ov002BattleCard){.player=other,.slot=2,
@@ -59,12 +59,12 @@ static int check_flip_damage(void) {
                 .card={.id=5019,.index=6,.player=other}};
             REQUIRE(Ov002_CanFlipSummon(side, 2));
             self->active = 1;
-            data_ov002_022cd300 = (Ov002Selection){.player=side,.card=id,.slot=2,.phase=9};
-            REQUIRE(!func_ov002_02277e4c());
+            gOv002_Selection = (Ov002Selection){.player=side,.card=id,.slot=2,.phase=9};
+            REQUIRE(!Ov002_RunFlipSummon());
             PcTrigger *t = events->entries;
             printf("summon flip %d side %d phase %d events %u id %u\n",
-                   id, side, data_ov002_022cd300.phase, events->primary_count, t->id);
-            REQUIRE(data_ov002_022cd300.phase == 10 && events->primary_count == 1);
+                   id, side, gOv002_Selection.phase, events->primary_count, t->id);
+            REQUIRE(gOv002_Selection.phase == 10 && events->primary_count == 1);
             REQUIRE(t->id == id && t->side == side && t->slot == 2 && t->mode == 1);
             REQUIRE(t->kind == 7 && t->index == 34 + side);
             REQUIRE(Ov002_EffectFitsSlot(t, other, 3));

@@ -1,6 +1,6 @@
 #include "script_request.h"
 #include <limits.h>
-extern void *func_02022290(int);
+extern void *Script_GetSharedHandle(int);
 extern int pc_deck_load_tables(void);
 _Static_assert((int)RECIPE_CARDS==(int)PC_SCRIPT_PATHS && PC_RECIPE_FRAME==88 &&
     PC_RECIPE_LIST==90 && PC_RECIPE_CARDS==93,"recipe script roots and path capacity");
@@ -33,7 +33,7 @@ static int recipe_rows(void){
         CHECK(Script_SetPath(i,page.cardPaths[i]));
     }
     for(int i=0;i<RECIPE_CARDS;i++){
-        CHECK(func_02022290(i)==page.cardPaths[i] && page.cardPaths[i][0]==i+1);
+        CHECK(Script_GetSharedHandle(i)==page.cardPaths[i] && page.cardPaths[i][0]==i+1);
         CHECK(Script_SetPath(i,NULL));
     }
     for(int k=0;k<2;k++) for(int i=0;i<(k?SAMPLE_RECIPES:OWN_RECIPES);i++){

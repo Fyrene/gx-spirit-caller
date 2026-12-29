@@ -4,15 +4,15 @@
 #include "command_queue.h"
 #include <stdio.h>
 #include <string.h>
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 #include "card.h"
 #include "card_storage.h"
 #include "game/scene2d.h"
 static int departures(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
-    LegacyEvents *events=&data_ov002_022ce288;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    LegacyEvents *events=&gOv002_Chain;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     static const int ids[]={0x16df,0x1516,0x1764,0x1b21,0x12fb,0x1281};
     unsigned cases=0;
     for (unsigned effect=0;effect<6;effect++)
@@ -104,8 +104,8 @@ int main(int argc, char **argv) {
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
-    Ov002Duel *d=&data_ov002_022cf16c;
-    LegacyEvents *events=&data_ov002_022ce288;
+    Ov002Duel *d=&gOv002_Duel;
+    LegacyEvents *events=&gOv002_Chain;
     unsigned cases=0, requests=0;
     for (int bubble=0;bubble<2;bubble++)
     for (int side=0;side<2;side++)
@@ -115,7 +115,7 @@ int main(int argc, char **argv) {
     for (int hand=0;hand<=2;hand++) {
         memset(d,0,sizeof *d);
         memset(events,0,sizeof *events);
-        data_ov002_022ce950=(PcCommandQueue){.active=1};
+        gOv002_CommandQueue=(PcCommandQueue){.active=1};
         d->turnPlayer=turn;
         Ov002Player *p=&d->players[turn];
         p->handCount=hand;

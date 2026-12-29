@@ -1,18 +1,18 @@
 #include "request/request.h"
 extern int Ov002_CountFittingSlotsOf(void *,int);
-extern int func_ov002_021c23ac(int,int),Ov002_GetSlotType(int,int);
-extern int func_ov002_021f8a14(int,int,int),func_ov002_021f9624(int,int,int);
-extern int func_ov002_022476e8(int,int,int),func_ov002_022477a0(int,int,int);
+extern int Ov002_CanSlotGoToGrave(int,int),Ov002_GetSlotType(int,int);
+extern int Ov002_FilterManticoreOfDarknessCost(int,int,int),Ov002_FilterHandMonsterByTargetAttack(int,int,int);
+extern int Ov002_GetRitualMonsterAction(int,int,int),Ov002_GetRitualTributeAction(int,int,int);
 _Static_assert(offsetof(LegacyEvents,owner_handle)==0x48c && sizeof(PcTrigger)==24,"owner");
 _Static_assert(offsetof(PcTrigger,ritual_index)==8 && offsetof(PcTrigger,ritual_count)==10,"request");
 
 static int owner_filters(const DuelCardTables *cards) {
-    LegacyEvents *events=&data_ov002_022ce288;
-    Ov002Duel *d=&data_ov002_022cf16c;
+    LegacyEvents *events=&gOv002_Chain;
+    Ov002Duel *d=&gOv002_Duel;
     TargetFilter discard=pc_request_filter(7,0x021f8a14),attack=pc_request_filter(7,0x021f9624);
     TargetFilter ritual=pc_request_filter(9,0x022476e8),offer=pc_request_filter(9,0x022477a0);
-    CHECK(discard==func_ov002_021f8a14 && attack==func_ov002_021f9624);
-    CHECK(ritual==func_ov002_022476e8 && offer==func_ov002_022477a0);
+    CHECK(discard==Ov002_FilterManticoreOfDarknessCost && attack==Ov002_FilterHandMonsterByTargetAttack);
+    CHECK(ritual==Ov002_GetRitualMonsterAction && offer==Ov002_GetRitualTributeAction);
     int trials=0,accepted=0,matching=0;
     PcTrigger outer={.id=0x16f9,.target_slots={17,23,29}},shadow=outer;
     PcTrigger *saved=pc_swap_list_owner(&outer);
@@ -39,7 +39,7 @@ static int owner_filters(const DuelCardTables *cards) {
             int slot=i%5;
             row->slots[slot].card=row->hand[pos];
             row->slots[slot].active=1;
-            int usable=func_ov002_021c23ac(p,slot);
+            int usable=Ov002_CanSlotGoToGrave(p,slot);
             int kind=Ov002_GetSlotType(p,slot);
             CHECK(discard(p,slot,0)==2048*(usable && (kind==11 || kind==12 || kind==16)));
             row->slots[slot]=(Ov002Slot){0};

@@ -8,13 +8,13 @@ static int check_resolver_requests(void) {
         {0x17ab,0}, {0x17cc,2}, {0x17fc,0}, {0x186f,3}, {0x18bf,1},
         {0x1967,1}, {0x19bb,3}, {0x1a96,3}, {0x1a94,2}, {0x1afd,3}
     };
-    extern int data_ov002_022cd744[];
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    extern int gOv002_PlayerTypes[];
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     for (unsigned side = 0; side < 2; ++side) {
-        int saved = data_ov002_022cd744[side];
-        data_ov002_022cd744[side] = 1;
+        int saved = gOv002_PlayerTypes[side];
+        gOv002_PlayerTypes[side] = 1;
         unsigned other = side ^ 1;
         for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
             unsigned id = cases[i].id;
@@ -42,7 +42,7 @@ static int check_resolver_requests(void) {
                 opp->deck[0] = card;
                 opp->deck[0].player = other;
             }
-            const PcEffect *e = func_ov002_02257464(t);
+            const PcEffect *e = Ov002_FindEffectRecord(t);
             REQUIRE(e && e->resolve != Resolve_None);
             int result = pc_resolve_effect(t, NULL);
             unsigned head = q->count ? q->entries[0].number : 0;
@@ -97,7 +97,7 @@ static int check_resolver_requests(void) {
                 }
             }
         }
-        data_ov002_022cd744[side] = saved;
+        gOv002_PlayerTypes[side] = saved;
     }
     puts("EUR requests: 30 effects, both sides, draws, grave, deck and coin selection OK");
     return 0;

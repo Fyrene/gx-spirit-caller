@@ -11,14 +11,14 @@ int read_battle_side(void)
 }
 
 /* The ritual controller and old slot readers share the same 128 words. */
-extern unsigned short data_ov002_022ce720[];
+extern unsigned short gOv002_ExtraTargets[];
 void write_target_word(int i, unsigned short value)
 {
-    data_ov002_022ce720[i]=value;
+    gOv002_ExtraTargets[i]=value;
 }
 unsigned short read_target_word(int i)
 {
-    return data_ov002_022ce720[i];
+    return gOv002_ExtraTargets[i];
 }
 
 #include "game/scene2d.h"

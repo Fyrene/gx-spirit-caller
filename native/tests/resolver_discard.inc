@@ -1,6 +1,6 @@
 static int check_discard(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     unsigned id = t->id, side = t->side, other = 1 - side;
     if (id == 0x12d5 || id == 0x14e8 || id == 0x15a4 || id == 0x12f0 || id == 0x19de) {
         for (unsigned j = 0; j < 2; ++j) {
@@ -13,7 +13,7 @@ static int check_discard(PcTrigger *t, PcTrigger *prev) {
     }
     if (id == 0x183e) prev->id = 0x14f0;
     if (id == 0x12f0) t->target_slots[0] = other;
-    LegacyEvents *events = &data_ov002_022ce288;
+    LegacyEvents *events = &gOv002_Chain;
     unsigned copy = 8 + side;
     if (id == 0x1935) {
         t->target_base = 1;
@@ -79,7 +79,7 @@ static int check_discard(PcTrigger *t, PcTrigger *prev) {
         REQUIRE(d->selectionKind == 7 && d->selectionFilter == 0x02216530);
         TargetFilter inspect = pc_battle_target_filter(7, d->selectionFilter);
         REQUIRE(inspect && inspect(other,11,0) == 0x800 && !inspect(side,11,0) && !inspect(other,13,0));
-        func_ov002_02259774(other,11,0,11);
+        Ov002_RecordSelectedAction(other,11,0,11);
         REQUIRE(!pc_resolve_effect(t,prev) && q->count == 3);
         REQUIRE(cmd->number == (0x29 | other << 15) && cmd->id == 8 + other);
         REQUIRE(cmd[1].number == (0x2b | other << 15) && cmd[1].kind == 5019);

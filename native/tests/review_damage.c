@@ -10,11 +10,11 @@
 #include <stddef.h>
 #include <string.h>
 
-extern PcCommandQueue data_ov002_022ce950;
-void func_ov002_021ab874(Ov002BattleCard *,Ov002BattleCard *,int);
-int func_ov002_021c034c(int,int,int);
-void func_ov002_021cb30c(void);
-void func_ov002_021d2d88(void);
+extern PcCommandQueue gOv002_CommandQueue;
+void Ov002_RecordBattleDamage(Ov002BattleCard *,Ov002BattleCard *,int);
+int Ov002_GetDirectAttackEffectMode(int,int,int);
+void Ov002_CommandSaveBattleSlot(void);
+void Ov002_CommandRecordFusionMaterial(void);
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 _Static_assert(sizeof(PcCommand)==8 && offsetof(PcCommandQueue,active)==0x80c &&
                offsetof(PcCommandQueue,next)==0x810,"EUR command queue");
@@ -28,8 +28,8 @@ int main(int argc,char **argv)
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
-    Ov002Duel *d=&data_ov002_022cf16c;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     Ov002Battle *b=&gOv002_Battle;
     for(int p=0;p<2;p++){
         for(int i=0;i<5;i++){
@@ -40,7 +40,7 @@ int main(int argc,char **argv)
             for(int j=-1;j<10;j++){
                 Ov002Slot *other=d->players[1-p].slots;
                 if(j>=0) other[j].card.id=4507;
-                CHECK(func_ov002_021c034c(p,i,1)==(j!=4-i && j!=9-i));
+                CHECK(Ov002_GetDirectAttackEffectMode(p,i,1)==(j!=4-i && j!=9-i));
                 if(j>=0) other[j].card.id=0;
             }
             for(int k=0;k<2;k++){
@@ -52,7 +52,7 @@ int main(int argc,char **argv)
                 d->players[1-p].slots[11].chain=1;
                 d->nodes[1]=(Ov002Node){.pair=0x1930};
                 b->damage[0].amount=k?p:700;
-                func_ov002_021ab874(&b->sides[p],&b->sides[1-p],k?1:400);
+                Ov002_RecordBattleDamage(&b->sides[p],&b->sides[1-p],k?1:400);
                 int n=(k && !p)?0:1;
                 CHECK(b->damage[n].target==p);
                 CHECK(b->damage[n].targetSlot==((k && p)?5:i));
@@ -62,7 +62,7 @@ int main(int argc,char **argv)
             b->sides[0].unk34=1;
             b->sides[1].unk34=0;
             self->counter=900+i;
-            func_ov002_021cb30c();
+            Ov002_CommandSaveBattleSlot();
             CHECK(!q->active && !self->card.id && !self->counter);
             CHECK(gOv002_SavedBattleSlots[p].card.used && gOv002_SavedBattleSlots[p].counter==900u+i);
         }
@@ -70,8 +70,8 @@ int main(int argc,char **argv)
             memset(d,0,sizeof *d);
             d->records[id].id=4507+id;
             *q=(PcCommandQueue){.current={p<<15,0x10,p,id},.active=1};
-            func_ov002_021d2d88();
-            Ov002CardWord w=data_ov002_022cdc88[p];
+            Ov002_CommandRecordFusionMaterial();
+            Ov002CardWord w=gOv002_CardListCards[p];
             CHECK(!q->active && w.id==4507u+id && w.index==(unsigned)id/2 && w.player==(unsigned)id%2);
         }
     }

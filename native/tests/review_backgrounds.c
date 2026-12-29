@@ -18,18 +18,18 @@ static int background_fade(const char *path, const unsigned char *src, int mode)
     CHECK(Script_InitShared(1));
     PcScriptBg b={.loaded=1,.input={.name=path,.colors=mode},.target={.a=48,.b=32}};
     Request request={.type=1,.sub=&b.target,.arg=&b,.name="queued"};
-    CHECK(func_02022b74(&request));
-    CHECK(func_02028238(&b,-3,9)==1 && b.palette && b.animate && !b.counter);
+    CHECK(LoadQueue_AddOrReplace(&request));
+    CHECK(Script_SetBackgroundPaletteTransition(&b,-3,9)==1 && b.palette && b.animate && !b.counter);
     CHECK(b.duration==9 && b.value==-3 && !memcmp(b.palette,src,size));
     CHECK(duel_live_bytes(0)==baseline+size && b.target.b==32);
     unsigned short *original=b.palette;
     memset(host_palette,0xa5,sizeof host_palette);
-    CHECK(func_02028238(&b,16,0)==1 && original==b.palette && !b.counter);
+    CHECK(Script_SetBackgroundPaletteTransition(&b,16,0)==1 && original==b.palette && !b.counter);
     CHECK(!b.animate && !b.duration && b.value==16 && !memcmp(b.palette,src,size));
     CHECK(b.target.b==-1 && b.target.a==48 && duel_pending(0)->arg==&b);
     for (int j=0;j<2048;j++) CHECK(host_palette[j]==(j<size?(j&1?127:255):165));
-    CHECK(func_02028238(&b,3,-1)==1 && !b.palette && !b.animate && b.value==16);
-    CHECK(func_02028238(&b,0,-1)==1 && duel_live_bytes(0)==baseline);
+    CHECK(Script_SetBackgroundPaletteTransition(&b,3,-1)==1 && !b.palette && !b.animate && b.value==16);
+    CHECK(Script_SetBackgroundPaletteTransition(&b,0,-1)==1 && duel_live_bytes(0)==baseline);
     CHECK(Script_InitShared(1));
     return 0;
 }
@@ -58,7 +58,7 @@ static int placement(const char *path,const unsigned char *f,int m,int mode) {
         PcScriptBg obj={.layer=4*sub};
         obj.state.values[31]=77;
         PcBgInput r={.name=path,.colors=mode,.position={.x=x*16+3,.y=y*16+5}};
-        CHECK(func_020278dc(&obj,&r)==1 && obj.busy && obj.state.values[31]==77);
+        CHECK(Script_ResetBackground(&obj,&r)==1 && obj.busy && obj.state.values[31]==77);
         CHECK(obj.active && obj.visible && obj.loaded && obj.motion.id==-1);
         CHECK(LoadQueue_Run(1)==1 && obj.busy && duel_pending(0)->data);
         CHECK(LoadQueue_Run(2)==1 && !obj.busy && !duel_pending(0));

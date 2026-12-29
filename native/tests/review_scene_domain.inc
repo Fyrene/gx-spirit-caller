@@ -10,7 +10,7 @@
 #include "model_instance.h"
 #include "script_data.h"
 static void *archive;
-static const char data_020c68f0[]="ARC:/%s";
+static const char gModelPathFormat[]="ARC:/%s";
 static struct {int flags,reserved;} state3d;
 #include "object_update.h"
 #include "texture_queue.h"
@@ -19,15 +19,15 @@ extern int Script_InitShared(int),Script_GetSharedValue(int);
 static PcCardObject *owner;
 static PcCardObject *related(int i){assert(!i);return owner;}
 static int shared;
-static int func_0200add8(const char *s){archive=duel_try_load(s,4,0);return archive!=NULL;}
-static void *func_0200adbc(const char *s){assert(s);return archive;}
+static int Object3d_CheckFileFits(const char *s){archive=duel_try_load(s,4,0);return archive!=NULL;}
+static void *Object3d_LoadFile(const char *s){assert(s);return archive;}
 static int mount(void *p){return p && p==archive;}
-static void *func_0207dca8(const char *s){
+static void *Archive_GetFileAddress(const char *s){
     size_t n;return duel_arc_member(archive,duel_block_length(archive),s,&n);
 }
 static void require_member(const char *s){
     char path[32];assert((unsigned)snprintf(path,sizeof path,"ARC:/%s",s)<32);
-    assert(func_0207dca8(path));
+    assert(Archive_GetFileAddress(path));
 }
 #define Script_SetSharedValue(i,v) (shared=(v))
 /* SOURCE */
@@ -35,7 +35,7 @@ static void require_member(const char *s){
 /* CHILD */
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_script_data_load("pc-scripts.bin"));
-    assert(Script_InitShared(1) && func_02024430(112));
+    assert(Script_InitShared(1) && Script_InitModelPool(112));
     Context objects[2]={0};
     gObject3dState.objects=objects;
     gObject3dState.count=2;
@@ -55,11 +55,11 @@ int main(int argc,char **argv){
             assert(t==7 || t==8 || t==9 || t==10 || t==13 || t==15 || t==16);
             continue;
         }
-        PcCardObject *o=func_02024574(effects[0].commands);assert(o);
+        PcCardObject *o=Script_CreateModel(effects[0].commands);assert(o);
         PcCardObject a=*o;
         shared=-1;
         int expected=eur_model(&a,&input,-1,-1);
-        int ok=func_02025fe4(o,&input,-1,-1);
+        int ok=Script_LoadModel(o,&input,-1,-1);
         assert(expected==ok && shared==Script_GetSharedValue(28));
         assert(a.flags==o->flags && a.animation==o->animation && o->state.pc==a.state.pc);
         assert(!memcmp(&a.position,&o->position,sizeof a.position));
@@ -68,12 +68,12 @@ int main(int argc,char **argv){
         if(ok){
             assert(o->target && o->target->self==o->target);
             assert(state3d.flags==(int)gObject3dState.flags && state3d.reserved==(int)gObject3dState.reserved);
-            while(o->target->active)assert(func_02010b08());
+            while(o->target->active)assert(TextureVram_ProcessUpload());
             int borrow=(t==0 && i==8) || (t==2 && (i==2 || i==17 || i==18 || i==19 || i==46 || i==64)) || t==17;
             if(borrow){
                 owner=o;
                 int parent=t==2 && (i==2 || i==46 || i==64)?-1:0;
-                PcCardObject *child=func_02024574(effects[0].commands);
+                PcCardObject *child=Script_CreateModel(effects[0].commands);
                 assert(child);
                 PcCardObject other=*child;
                 archive=o->resources[0];
@@ -83,15 +83,15 @@ int main(int argc,char **argv){
                 assert(child->borrowed && child->resources[0]==archive);
                 assert(child->flags==other.flags && child->animation==other.animation);
                 assert(child->target && child->target->self==child->target && child->target->parent==(parent<0?NULL:o->target));
-                while(child->target->active)assert(func_02010b08());
-                assert(func_020245e8(child));
+                while(child->target->active)assert(TextureVram_ProcessUpload());
+                assert(Script_ReleaseModel(child));
                 for(int j=0;j<3;j++)Object3d_Update();
                 assert(duel_block_length(archive));
                 children++;
             }
             duel_free(a.resources[0]);loaded++;
         }else{assert(t==1 && i>=112 && !o->target);missing++;}
-        assert(func_020245e8(o));
+        assert(Script_ReleaseModel(o));
         for(int j=0;j<3;j++)Object3d_Update();
         assert(!objects[0].on && !objects[1].on);
     }

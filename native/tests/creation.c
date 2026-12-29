@@ -47,7 +47,7 @@ int main(void) {
     GX_BeginLoadOBJExtPltt();
     CHECK(host_io[0x245]==0x80);
     GX_LoadOBJExtPltt(palette,512,sizeof palette);
-    func_0208f38c();
+    Vram_EndSpritePaletteLoad();
     CHECK(!memcmp(extended_obj[0]+512,palette,sizeof palette) && host_io[0x245]==0x85);
     GXx_SetMasterBrightness_(REG_MASTER_BRIGHT,-16);
     CHECK(*REG_MASTER_BRIGHT==0x8010);

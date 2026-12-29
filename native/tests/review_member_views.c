@@ -44,21 +44,21 @@ static int eur_count(int node, int id, int kind) {
     }
     return count;
 }
-extern int func_ov002_021b3d7c(int, int, int);
-extern int func_ov002_021b3e5c(int, int, int, int);
-extern int func_ov002_021b3e94(int, int, int, int);
+extern int Ov002_CountEffectNodesByKind(int, int, int);
+extern int Ov002_CountSlotEffectsByKind(int, int, int, int);
+extern int Ov002_CountSlotEffectsByValue(int, int, int, int);
 
 static int nodes(void) {
     for (int i = 1; i < 256; ++i) {
         u16 parts[4] = {4007 + i % 7, 0xfff0 | (i & 15), 200 + i % 5, (i + 1) & 255};
         memcpy(reference_nodes + i * 8, parts, 8);
     }
-    unsigned char *base = (void *)&data_ov002_022cf16c;
+    unsigned char *base = (void *)&gOv002_Duel;
     memcpy(base + 0x14e4, reference_nodes, sizeof reference_nodes);
     for (int i = 0; i < 256; ++i)
         for (int id = 4006; id <= 4014; id++)
             for (int k = -1; k <= 16; k++)
-                if (eur_count(i,id,k) != func_ov002_021b3d7c(i,id,k)) return 4;
+                if (eur_count(i,id,k) != Ov002_CountEffectNodesByKind(i,id,k)) return 4;
     for (int i = 0; i < 24; ++i) {
         u16 index = i == 23 ? 255 : 1 + i * 10;
         memcpy(base + 0x3a + i / 12 * 0x868 + i % 12 * 20, &index, 2);
@@ -68,12 +68,12 @@ static int nodes(void) {
         int n = i == 23 ? 255 : 1 + i * 10;
         for (int id = 4006; id <= 4014; ++id) {
             for (int k = -1; k <= 16; ++k)
-                if (func_ov002_021b3e5c(p,s,id,k) != eur_count(n,id,k)) return 5;
+                if (Ov002_CountSlotEffectsByKind(p,s,id,k) != eur_count(n,id,k)) return 5;
             for (int v = 199; v <= 205; ++v) {
                 int count = 0;
                 for (int j = n; j < 256; ++j)
                     count += (j & 15) < 6 && 4007 + j % 7 == id && 200 + j % 5 == v;
-                if (func_ov002_021b3e94(p,s,id,v) != count) return 6;
+                if (Ov002_CountSlotEffectsByValue(p,s,id,v) != count) return 6;
             }
         }
     }
@@ -82,7 +82,7 @@ static int nodes(void) {
 
 #include "review_requests.inc"
 
-extern int data_ov002_022cdc88[];
+extern int gOv002_CardListCards[];
 int main(void) {
     for (unsigned i = 0; i <= 65535; i++) {
         PcAiCard card = {.location = i};
@@ -100,11 +100,11 @@ int main(void) {
             word.player != ((i >> 13) & 1)) return 9;
     }
     for (int i = 0; i < 256; i++) {
-        data_ov002_022cdc78 = (PcListState){3, 5, -1, 256};
-        func_ov002_021afb64(i);
+        gOv002_CardList = (PcListState){3, 5, -1, 256};
+        Ov002_SetChosenListIndex(i);
         PcListState expect = {3, 5, i, 256};
-        if (memcmp(&expect, &data_ov002_022cdc78, sizeof expect) ||
-            Ov002_GetChosenListCard() != &data_ov002_022cdc88[i]) return 2;
+        if (memcmp(&expect, &gOv002_CardList, sizeof expect) ||
+            Ov002_GetChosenListCard() != &gOv002_CardListCards[i]) return 2;
     }
     BoardMessage board;
     unsigned char want[sizeof board];
@@ -112,7 +112,7 @@ int main(void) {
     memcpy(want, &board, sizeof want);
     for (int id = 4007; id <= 7046; id++) {
         memcpy(want + 0xc5c + 8, &id, 4);
-        if (func_ov002_022b8424(&board, id) != 1 || memcmp(want, &board, sizeof board)) return 3;
+        if (Ov002_SetDuelEffectCard(&board, id) != 1 || memcmp(want, &board, sizeof board)) return 3;
     }
     int result = nodes();
     if (!result) result = requests();

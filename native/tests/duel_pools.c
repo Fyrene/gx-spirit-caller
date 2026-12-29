@@ -2,21 +2,21 @@
 #include <string.h>
 #include <stdio.h>
 extern int duel_live_bytes(unsigned);
-extern void *Task_PostLocked(int,int,int);
-extern void Task_InvokeLocked(void *);
+extern void *Memory_AllocForGroup(int,int,int);
+extern void Memory_FreeBlock(void *);
 #define EXPECT(x) do { if (!(x)) {fprintf(stderr,"pool line %d\n",__LINE__);return 0;} } while (0)
 typedef struct { char pad[24]; int count,offset; } Header;
 typedef struct { int count; void **children; } List;
-extern List *func_0200ba00(Header *),*func_0200bb5c(Header *),*func_0200b614(Header *);
-extern void *func_0200bca8(int),*func_0200bce4(int),*func_0200bd20(int),*func_0200bd58(int);
+extern List *Object3d_CreateTextureTracks(Header *),*Object3d_CreateVisibilityTracks(Header *),*Object3d_CreateMatrixTracks(Header *);
+extern void *Object3d_AllocColourStates(int),*Object3d_AllocMatrixStates(int),*Object3d_AllocTextureStates(int),*Object3d_AllocVisibilityStates(int);
 int check_lists(void) {
-    void *(*alloc[])(int)={func_0200bca8,func_0200bce4,func_0200bd20,func_0200bd58};
+    void *(*alloc[])(int)={Object3d_AllocColourStates,Object3d_AllocMatrixStates,Object3d_AllocTextureStates,Object3d_AllocVisibilityStates};
     int stride[]={56,24,8,8};
     for (int i=0;i<4;i++) {
         unsigned char *data=alloc[i](17);
         EXPECT(duel_live_bytes(0)==17*stride[i]);
         for (int j=0;j<17*stride[i];j++) EXPECT(data[j]==0);
-        Task_InvokeLocked(data);
+        Memory_FreeBlock(data);
     }
     for (int n=2;n<=3;n++) {
         struct { Header h; int words[18]; } src={.h={.count=3,.offset=32}};
@@ -26,7 +26,7 @@ int check_lists(void) {
             p[1]=0x23451234;
             for (int j=0;j<n;j++) p[j+2]=36+4*i+j;
         }
-        List *list=(n==2?func_0200bb5c:func_0200ba00)(&src.h);
+        List *list=(n==2?Object3d_CreateVisibilityTracks:Object3d_CreateTextureTracks)(&src.h);
         EXPECT(list->count==3);
         for (int i=0;i<3;i++) {
             char *row=list->children[i];
@@ -37,10 +37,10 @@ int check_lists(void) {
                 memcpy(&ptr,row+8+j*sizeof ptr,sizeof ptr);
                 EXPECT(ptr==(i?(char *)&src+36+4*i+j:NULL));
             }
-            Task_InvokeLocked(row);
+            Memory_FreeBlock(row);
         }
-        Task_InvokeLocked(list->children);
-        Task_InvokeLocked(list);
+        Memory_FreeBlock(list->children);
+        Memory_FreeBlock(list);
         EXPECT(!duel_live_bytes(0));
     }
     struct { Header h; int entries[2][3]; int items[10][4]; } nested={
@@ -50,7 +50,7 @@ int check_lists(void) {
         nested.items[i][2]=56+i;
         nested.items[i][3]=80+i;
     }
-    List *list=func_0200b614(&nested.h);
+    List *list=Object3d_CreateMatrixTracks(&nested.h);
     EXPECT(list->count==2);
     for (int i=0;i<2;i++) {
         char *entry=list->children[i];
@@ -63,13 +63,13 @@ int check_lists(void) {
             memcpy(&a,item+8,sizeof a);
             memcpy(&b,item+8+sizeof a,sizeof b);
             EXPECT(v==k+10 && a==(char *)&nested+56+k && b==(char *)&nested+80+k);
-            Task_InvokeLocked(item);
+            Memory_FreeBlock(item);
         }
-        Task_InvokeLocked(items);
-        Task_InvokeLocked(entry);
+        Memory_FreeBlock(items);
+        Memory_FreeBlock(entry);
     }
-    Task_InvokeLocked(list->children);
-    Task_InvokeLocked(list);
+    Memory_FreeBlock(list->children);
+    Memory_FreeBlock(list);
     EXPECT(!duel_live_bytes(0));
     puts("Four allocation callers, two offset tables and nested 2 x 5 records OK");
     return 1;

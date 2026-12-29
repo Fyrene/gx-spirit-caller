@@ -9,7 +9,7 @@ int duel_owns_transfer(const void *p,size_t n){(void)p;(void)n;return 0;}
 const ZoomCentres gOv011_ZoomCentres={{/* CENTRES */}};
 static struct { int flags; } camera;
 #define gOv000_DefaultCamera camera
-#define data_ov011_021d4000 scene
+#define gOv011_MapScene scene
 static MapScene scene;
 static int planes,moving,area_spot,hidden,visible,calls;
 static int ignore(void){return 0;}

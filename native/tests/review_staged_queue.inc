@@ -9,7 +9,7 @@ static struct { Requests queue; } gScriptShared;
 static PcRequestTarget targets[2];
 static void *staged[2];
 static int items[6],arg;
-static char data_020c6b74[]="pictures";
+static char gMiniMonsterImagePath[]="pictures";
 typedef struct {int n,e[32][4];} Trace;
 static Trace trace;
 static void mark(int a,int b,int c){
@@ -22,14 +22,14 @@ static void *Card_LoadTexture16(int id){mark(2,id,0);return items+1;}
 static void *Card_LoadTexture128(int id){mark(3,id,0);return items+2;}
 static void *Card_LoadSmallPicture(int id){mark(4,id,0);return items+3;}
 static int MonsterPicture_Find(const char *s){assert(!strcmp(s,"/monmini/test"));return 5;}
-static void *read_part(char *p,int at,int n){assert(p==data_020c6b74);mark(5,at,n);return items+4;}
-static void *MonsterPicture_Load(const char *s){return read_part(data_020c6b74,MonsterPicture_Find(s)*0x1024,0x1024);}
+static void *read_part(char *p,int at,int n){assert(p==gMiniMonsterImagePath);mark(5,at,n);return items+4;}
+static void *MonsterPicture_Load(const char *s){return read_part(gMiniMonsterImagePath,MonsterPicture_Find(s)*0x1024,0x1024);}
 static void Texture_Load(void *p,int a,int b){mark(10+((int *)p-items),a,b);}
 void pc_upload_request(PcRequestTarget *t,void *p){
     mark(20+((int *)p-items),t->a,t->b);t->pad12=31;
 }
-static void Task_InvokeLocked(void *p){mark(30,(int *)p-items,0);}
-static void Task_Invoke(void *p){Task_InvokeLocked(p);}
+static void Memory_FreeBlock(void *p){mark(30,(int *)p-items,0);}
+static void Memory_Free(void *p){Memory_FreeBlock(p);}
 /* SOURCE */
 static int nested,pc;
 static void callback(void *p){
@@ -38,7 +38,7 @@ static void callback(void *p){
     if(nested){
         nested=0;
         Request next={.name="new",.a=616,.b=32};
-        assert(pc_submit_request(&Q,&next,Task_InvokeLocked));
+        assert(pc_submit_request(&Q,&next,Memory_FreeBlock));
         assert((pc?LoadQueue_Run(1):eur(1))==1);
     }
 }
@@ -72,7 +72,7 @@ int main(void){
                    .callback=(opts&1)?callback:NULL,.arg=&arg};
         strcpy((char *)r.name,names[k]);
         nested=!!(opts&2);
-        assert(pc_submit_request(&Q,&r,Task_InvokeLocked));
+        assert(pc_submit_request(&Q,&r,Memory_FreeBlock));
         check(2);
         if(opts&4)check(1);
         if(opts&8){
@@ -80,7 +80,7 @@ int main(void){
                 Query q={0,&arg,2};pc_cancel_request(&Q,&q);
             }else{
                 strcpy((char *)r.name,"changed");
-                assert(pc_submit_request(&Q,&r,Task_InvokeLocked));
+                assert(pc_submit_request(&Q,&r,Memory_FreeBlock));
             }
         }
         check(mode);
@@ -89,13 +89,13 @@ int main(void){
         /* Recycle the same slot after wrap with a different destination. */
         Q.start=Q.end=start;
         r.sub=targets+1;r.callback=NULL;
-        assert(pc_submit_request(&Q,&r,Task_InvokeLocked));
+        assert(pc_submit_request(&Q,&r,Memory_FreeBlock));
         check(1);check(2);assert(Q.start==Q.end);
     }
     Q=(Requests){0};
     for(int lap=0;lap<3;lap++)for(int j=0;j<144;j++){
         Request r={.type=1,.name="loop",.sub=targets+(lap&1)};
-        assert(Q.start==j && pc_submit_request(&Q,&r,Task_InvokeLocked));
+        assert(Q.start==j && pc_submit_request(&Q,&r,Memory_FreeBlock));
         check(1);check(2);assert(Q.start==Q.end);
     }
     printf("staged queue %d paired calls\n",pairs);

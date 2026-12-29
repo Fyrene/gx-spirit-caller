@@ -11,7 +11,7 @@ _Static_assert(offsetof(Ov002Duel,nodes)==0x14e4 && sizeof(Ov002Node)==8 &&
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d row %u %s\n",__LINE__,rows,#x);return 1;} } while(0)
 static unsigned rows;
 static int check_pair(int p,int slot,int target,int mode,int controller){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     static Ov002Duel initial,after;
     initial=*d;
     int a=controller?eur_controller(p,slot,mode):eur_attack(p,slot,1-p,target,mode);
@@ -28,7 +28,7 @@ int main(int argc,char **argv){
     DuelCardTables cards={0};
     pc_bind_card_tables(&cards);
     CardData_Load(1);
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     const int attackers[]={4507,0x14fe,0x1505,0x1644,0x1958,0x1a4e,0x1a79,0x1753,0x1744,
         0x1755,0x1756,0x1863,0x179d,0x1b7e};
     const int targets[]={0,4507,0x127d,0x127e,0x127f,0x12a5,0x154a,0x1399,0x13cd,0x164e,0x18b6};

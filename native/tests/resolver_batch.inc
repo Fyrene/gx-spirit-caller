@@ -1,8 +1,8 @@
 /* Exercise the actual lookup and command sink. Guard cases intentionally
  * retain the previous index after the physical card has been replaced. */
 static int check_resolver_batch(void) {
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
     static const struct { u16 id, mode, command, payload; } cases[] = {
         {0xfe0,2,0x27,0}, {0x1174,1,0x24,3000}, {0x130b,2,0x1c,1},
         {0x1841,2,0x55,1}, {0x10ac,3,0x36,0x202}, {0x1599,3,0x54,0x4567},
@@ -19,7 +19,7 @@ static int check_resolver_batch(void) {
     for (unsigned side = 0; side < 2; ++side) {
         for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
             memset(d, 0, sizeof *d);
-            memset(&data_ov002_022ce288, 0, sizeof data_ov002_022ce288);
+            memset(&gOv002_Chain, 0, sizeof gOv002_Chain);
             *q = (PcCommandQueue){.active = 1};
             d->turnPlayer = side;
             d->randomSeed = 0x01234567;
@@ -47,7 +47,7 @@ static int check_resolver_batch(void) {
                     d->players[p].deck[1].id = 4568;
                 }
             }
-            const PcEffect *e = func_ov002_02257464(&t);
+            const PcEffect *e = Ov002_FindEffectRecord(&t);
             REQUIRE(e && e->resolve != Resolve_None);
             REQUIRE(!pc_resolve_effect(&t, NULL));
             unsigned owner = side;

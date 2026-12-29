@@ -9,7 +9,7 @@ static int linked_departures(void){
         int mode=((t&7)<<1)|((t&8)?0x400000:0)|((t&16)?0x1000000:0);
         for(int pc=0;pc<2;pc++){
             reset();
-            Ov002Duel *d=&data_ov002_022cf16c;
+            Ov002Duel *d=&gOv002_Duel;
             d->turnPlayer=t&1;
             d->players[0].lifePoints=d->players[1].lifePoints=8000;
             d->leavingSlots=1u<<(16*p+pos);

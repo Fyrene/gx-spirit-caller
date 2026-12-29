@@ -1,11 +1,11 @@
 #include "records.h"
 #define CardText_Draw draw_text
-#define func_ov002_022a1784 touched
-#define func_0208e890 reset_matrix
+#define Ov002_IsDialogVisible touched
+#define G3d_ResetDrawingState reset_matrix
 #define G3i_OrthoW_ ortho
 #define MI_SendGXCommand submit
-#define func_02025880 hidden
-#define func_020216bc variable0
+#define Script_IsModelBusy hidden
+#define ScriptObject_GetValueThunk variable0
 #include "pc/func_ov002_022b84c0.c"
 #include "pc/focus_draw.c"
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);exit(1);}}while(0)
@@ -16,7 +16,7 @@ typedef struct {unsigned calls,words[64],count; int index;} Trace;
 static Trace trace;
 static void event(unsigned n){trace.calls=trace.calls*10+n;}
 int draw_text(void){event(1);return mode&1;}
-int touched(void *p){CHECK(p==data_ov002_022d11bc);event(2);return mode&2;}
+int touched(void *p){CHECK(p==gOv002_Dialog);event(2);return mode&2;}
 int hidden(const PcCardObject *c){event(3);trace.index=(int)(c-cards);return mode&4;}
 int variable0(void *p,int i){CHECK(!i && p==cards+trace.index);event(4);return mode&8?0x1ff:0xff;}
 void reset_matrix(void){event(5);}
@@ -57,7 +57,7 @@ int main(void){
         slot->entries[2*i+1]=(PcScriptEntry){3,cards+i,NULL};
     }
     slot->count=128;
-    data_ov002_022d1b7c.scripts[0]=slot;
+    gOv002_DuelEffects.scripts[0]=slot;
     int positions=0,draws=0;
     for(unsigned raw=0;raw<65536;raw++){
         unsigned area=(raw>>1)&31;
@@ -65,10 +65,10 @@ int main(void){
         unsigned short value=raw;
         memcpy(data_ov002_022d1910+0x90,&value,2);
         for(int first=0;first<(area==11?256:1);first++){
-            memcpy(data_ov002_022d1410+(raw&1)*0xcc+0x488,&first,4);
+            memcpy(gOv002_BoardView+(raw&1)*0xcc+0x488,&first,4);
             int x,y;
             PcCardFocus focus={0};
-            CHECK(eur84c0(&x,&y) && func_ov002_022b84c0(NULL,&focus.texture,&focus.palette));
+            CHECK(eur84c0(&x,&y) && Ov002_GetCardPictureOffsets(NULL,&focus.texture,&focus.palette));
             CHECK(x==focus.texture && y==focus.palette);
             positions++;
             if(area==11 && first>(int)((raw>>6)&255))continue;
@@ -81,7 +81,7 @@ int main(void){
                 CHECK(!left && (trace.count==0 || trace.count==49));
                 Trace ref=trace;
                 trace=(Trace){0};
-                func_ov002_022b540c(&focus);
+                Ov002_DrawCardText(&focus);
                 CHECK(trace.calls==ref.calls && trace.count==ref.count && trace.index==ref.index);
                 CHECK(!memcmp(trace.words,ref.words,sizeof ref.words));
                 if((mode&3)==1)CHECK(trace.index==46+k);

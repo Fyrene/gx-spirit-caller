@@ -7,7 +7,7 @@
 #define CHECK(x) do { if (!(x)) abort(); } while (0)
 int eur_draw(PairGame *);
 const char gOv021_CardPathFormat[]="/card128/%04d.5tx";
-u32 data_020c72f0[1];
+u32 gStaffRollPairGameScript[1];
 static PcScriptSlot slot;
 static int objects[21], logwords[512], used;
 static PairGame game;
@@ -19,10 +19,10 @@ static void record(int op,int key,int value){
 }
 unsigned *duel_script_header(unsigned index){
     CHECK(index==PC_CREDIT_PAIRS);
-    return data_020c72f0;
+    return gStaffRollPairGameScript;
 }
 void *Script_Open(unsigned *script){
-    CHECK(script==data_020c72f0);
+    CHECK(script==gStaffRollPairGameScript);
     record(-1,0,0);
     return &slot;
 }

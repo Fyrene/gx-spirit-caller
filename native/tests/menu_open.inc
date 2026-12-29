@@ -4,18 +4,18 @@ static void observe_focus(int value) {
     focus_calls++;
 }
 static int check_open_menu(void) {
-    extern unsigned char data_ov002_022d0f2c[];
-    extern unsigned short data_ov002_022d1a9c[];
+    extern unsigned char gOv002_DuelScene[];
+    extern unsigned short gOv002_ActionMenu[];
     unsigned short panel[36];
-    memcpy(panel, data_ov002_022d1a9c, sizeof panel);
-    int *state = (int *)(data_ov002_022d0f2c + 0xd0);
+    memcpy(panel, gOv002_ActionMenu, sizeof panel);
+    int *state = (int *)(gOv002_DuelScene + 0xd0);
     int saved_focus = state[-2];
     focus_calls = 0;
     int old[4];
     memcpy(old, state, sizeof old);
     PcMenu *m = pc_menu_state(), saved = *m;
     PcSliderState *bar = pc_menu_slider(m), previous = *bar;
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     unsigned phase = d->phase;
     int reply = d->dialogResult;
     Ov002CardRecord record = d->records[10];
@@ -23,9 +23,9 @@ static int check_open_menu(void) {
     d->records[10].id = 4007;
     *m = (PcMenu){0};
     int preference = 3;
-    memcpy(data_ov002_022d1a9c + 28, &preference, 4);
+    memcpy(gOv002_ActionMenu + 28, &preference, 4);
     d->dialogResult = 17;
-    func_ov002_0229f9a4(m, 2, 0x246, 2);
+    Ov002_OpenDialog(m, 2, 0x246, 2);
     CHECK(!d->dialogResult && !m->active);
     static const int options[] = {1, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3, -1, 0, 1};
     for (int mode = 0; mode <= 14; mode++) {
@@ -35,7 +35,7 @@ static int check_open_menu(void) {
         state[0] = 0;
         state[1] = mode * 2;
         unsigned bits = kind == 7 ? 10 : kind == 4 ? 0x2a : kind == 10 ? 0x30250 : 3;
-        func_ov002_0229f9a4(m, kind, 0x246, bits);
+        Ov002_OpenDialog(m, kind, 0x246, bits);
         CHECK(m->active && !m->closing && m->mode == kind && m->redraw == 1);
         CHECK(m->options == (kind == 32 ? 0 : options[kind]));
         CHECK(state[1] == (mode > 8 ? mode * 2 : 16));
@@ -52,31 +52,31 @@ static int check_open_menu(void) {
         pc_close_menu(m, observe_focus);
         CHECK(focus_request == ((mode & 1) ? 0 : -1));
         CHECK(focus_calls == (mode + 1) / 2 - (mode > 11));
-        CHECK(m->closing && !data_ov002_022d1a9c[0]);
+        CHECK(m->closing && !gOv002_ActionMenu[0]);
     }
-    extern int data_0219b2b8, data_ov002_022cd744[];
-    int link = data_0219b2b8, kind = d->duelKind, winner = d->winner;
-    int *control = data_ov002_022cd744 + data_ov002_022cd73c[1], controller = *control;
+    extern int gLinkKind, gOv002_PlayerTypes[];
+    int link = gLinkKind, kind = d->duelKind, winner = d->winner;
+    int *control = gOv002_PlayerTypes + gOv002_DuelInfo[1], controller = *control;
     unsigned exp = gSave.experience, wifi = gSave.wifiExperience, points = gSave.points;
     u16 rewards[3] = {gSharedState.experience, gSharedState.wifiExperience, gSharedState.points};
-    data_0219b2b8 = 2;
+    gLinkKind = 2;
     d->duelKind = 3;
     d->winner = 0;
     *control = 0;
     gSharedState.experience = 11;
     gSharedState.wifiExperience = 17;
     gSharedState.points = 37;
-    func_ov002_0229f9a4(m, 11, 0, 0);
+    Ov002_OpenDialog(m, 11, 0, 0);
     CHECK(!m->active && gSharedState.points == 37);
     d->winner = 1;
-    func_ov002_0229f9a4(m, 11, 0, 0);
+    Ov002_OpenDialog(m, 11, 0, 0);
     CHECK(m->active && state[3] == 1800 && m->options == 1);
     CHECK(gSave.experience == exp + 11 && gSave.wifiExperience == wifi + 17 &&
           gSave.points == points + 37);
     CHECK(!gSharedState.experience && !gSharedState.wifiExperience && !gSharedState.points);
     CHECK(host_io[4096 + 0x42] == 0xde && host_io[4096 + 0x46] == 0x77);
     pc_close_menu(m, observe_focus);
-    CHECK(m->closing && !data_ov002_022d1a9c[0]);
+    CHECK(m->closing && !gOv002_ActionMenu[0]);
     gSharedState.experience = rewards[0];
     gSharedState.wifiExperience = rewards[1];
     gSharedState.points = rewards[2];
@@ -86,7 +86,7 @@ static int check_open_menu(void) {
     *control = controller;
     d->duelKind = kind;
     d->winner = winner;
-    data_0219b2b8 = link;
+    gLinkKind = link;
     puts("EUR puzzle result suppression and shared reward transfer OK");
     d->phase = phase;
     state[-2] = saved_focus;
@@ -95,7 +95,7 @@ static int check_open_menu(void) {
     *bar = previous;
     *m = saved;
     memcpy(state, old, sizeof old);
-    memcpy(data_ov002_022d1a9c, panel, sizeof panel);
+    memcpy(gOv002_ActionMenu, panel, sizeof panel);
     puts("EUR message window: 14 open/close modes and rejected response OK");
     return 0;
 }

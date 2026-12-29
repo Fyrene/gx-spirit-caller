@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);exit(1);} }while(0)
-extern void *func_02022290(int);
+extern void *Script_GetSharedHandle(int);
 extern int CellAnimation_GetFrame(CellAnimation *);
 static int header[2], resets;
 static int logData[128], used, more;
@@ -26,7 +26,7 @@ static void entry(int a,int b,int c,int d,int e,int f,int g,int h){
 static void stopped(CellAnimation *p){ CHECK(!p->control.active); NNS_G2dResetAnimCtrlState(&((SceneCell *)p)->player->ctrl); resets++; }
 #define NNS_G2dResetAnimCtrlState stopped
 #define NNS_G2dSetAnimCtrlCurrentFrame CellAnimation_SetFrame
-#define func_0207fd08 CellAnimation_SetFrame
+#define G2d_ApplyCellFrame CellAnimation_SetFrame
 /* EUR */
 static void openings(void){
     int raw[2];
@@ -41,17 +41,17 @@ static void openings(void){
         int count=0;
         for(int pass=0;pass<2;pass++){
             memcpy(header,raw,sizeof raw);
-            data_02194340.state=trial%2+1;
+            gScriptPlayer.state=trial%2+1;
             for(int i=1;i<=6;i++)Script_SetPath(i,NULL);
             (pass?Ov008_StartOpeningScript:eur_open)();
             PcScriptSlot *s=gOv008_Info.opening;
             CHECK(s && s->script==duel_script_header(PC_SHOP_OPENING) && !s->flag0);
-            CHECK(!memcmp(header,raw,sizeof raw) && data_02194340.state==1 && data_02194340.users==2);
+            CHECK(!memcmp(header,raw,sizeof raw) && gScriptPlayer.state==1 && gScriptPlayer.users==2);
             if(!pass)count=s->count;
             CHECK(s->count==count && count>0);
             void *object=Script_FindObject(s,OBJECT_3D,0);
             CHECK(object && ScriptObject_GetValue(object,VALUE_PICTURE)==1);
-            for(int i=1;i<=6;i++)CHECK(func_02022290(i)==gOv008_PathNoCard);
+            for(int i=1;i<=6;i++)CHECK(Script_GetSharedHandle(i)==gOv008_PathNoCard);
             CHECK(Script_Close(s));
             gOv008_Info.opening=NULL;
         }

@@ -32,8 +32,8 @@ static struct {unsigned error;int f_c;} gSaveState;
 static int edits;
 static int CARD_IsEnabled(void){return 1;}
 static int OS_GetLockID(void){return 3;}
-static void func_0209bfe4(int id){assert(id==3);}
-static void func_0209bfd4(int id){assert(id==3);}
+static void Cartridge_LockBackup(int id){assert(id==3);}
+static void Cartridge_UnlockBackup(int id){assert(id==3);}
 static void OS_ReleaseLockID(int id){assert(id==3);}
 static int Save_HasError(void){return gSaveState.error;}
 static void ErrorScreen_HaltOnWrite(void){assert(0);}
@@ -45,19 +45,19 @@ static int CARDi_RequestStreamCommand(uintptr_t p,uintptr_t at,int n,int a,int b
 }
 static int unused_checksum(void *p,void *n){(void)p;(void)n;assert(0);return 0;}
 static void DC_StoreRange(void *p,int n){(void)p;(void)n;assert(0);}
-static void func_02008c10(void){}
-static unsigned data_02105bb0[2][2];
+static void Recipe_DoNothing(void){}
+static unsigned gSave_Recipes[2][2];
 /* RECIPE */
 static void mark(int rec,int i,int value){
     assert(!rec && i==edits/2 && value==1-(edits&1));
     change_bit(rec,i,value);
-    memcpy((unsigned char *)&gSave+0xc64,data_02105bb0,sizeof data_02105bb0);
+    memcpy((unsigned char *)&gSave+0xc64,gSave_Recipes,sizeof gSave_Recipes);
     edits++;
 }
 /* Share the completed local guest bytes, never the device or slot decision. */
-static int func_02034a68(void){
+static int Wifi_EnsureUserData(void){
     memcpy((unsigned char *)&gSave+0xc24,guest,sizeof guest);
-    memcpy(data_02105bb0,(unsigned char *)&gSave+0xc64,sizeof data_02105bb0);
+    memcpy(gSave_Recipes,(unsigned char *)&gSave+0xc64,sizeof gSave_Recipes);
     return 1;
 }
 /* EUR */
@@ -66,7 +66,7 @@ static void setup(unsigned mask,int damaged){
     writes=flushes=edits=0;
     memset(media,0xa5,sizeof media);
     Header header={.version=0x20};
-    memcpy(header.name,data_020c3f94,8);
+    memcpy(header.name,gSaveHeaderMagic,8);
     memcpy(media,&header,sizeof header);
     for(unsigned i=0;i<8;i++)if(mask>>i&1){
         unsigned char *p=media+address(i)+sizeof(Block);

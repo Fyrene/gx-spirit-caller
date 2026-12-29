@@ -63,10 +63,10 @@ int main(int argc, char **argv) {
     CHECK(pc_check_deck_paths());
     CHECK(String_Find("a\nb", "\n") == 1 && String_Find("abc","") == 3 &&
           String_Find("abc","d") == -1);
-    int packs = gSave.unk1864;
-    gSave.unk1864 = 1 << 25;
-    CHECK(func_020092c8(25) == 1 << 25 && !func_020092c8(24));
-    gSave.unk1864 = packs;
+    int packs = gSave.collectedPacks;
+    gSave.collectedPacks = 1 << 25;
+    CHECK(Save_TestPackFlag(25) == 1 << 25 && !Save_TestPackFlag(24));
+    gSave.collectedPacks = packs;
     Glyphs *glyphs = &gOv006_Glyphs;
     CHECK(Ov006_LoadGlyphs(glyphs));
     char pixels[128] = {0};
@@ -112,15 +112,15 @@ int main(int argc, char **argv) {
             CHECK(!memcmp(host_palette+1024+palette*32,src+28,32));
             CHECK(load_icon[group](NULL, 0, row));
             CHECK(!memcmp(dst,(u8[128]){0},128));
-            Task_Invoke(file);
+            Memory_Free(file);
         }
     }
     printf("36 icon paths, tiles, palettes and row clears checked\n");
-    int mark = func_0202bbdc(4008), other = func_0202bc00(4008);
-    func_0202bbc8(4008, !mark);
-    CHECK(func_0202bbdc(4008) == !mark && func_0202bc00(4008) == other);
-    func_0202bbc8(4008, mark);
-    CHECK(func_0202bbdc(4008) == mark);
+    int mark = Card_HasListMark(4008), other = Card_HasPackMark(4008);
+    Card_SetListMark(4008, !mark);
+    CHECK(Card_HasListMark(4008) == !mark && Card_HasPackMark(4008) == other);
+    Card_SetListMark(4008, mark);
+    CHECK(Card_HasListMark(4008) == mark);
     char fmt[4], decimal[16];
     CHECK(card_overlay_data(6, 0x021cbf24-0x021b2280, fmt, sizeof fmt) && !memcmp(fmt,"%d",3));
     CHECK(Ov006_PrintNumber(NULL, decimal, -12345) && !strcmp(decimal, "-12345"));
@@ -326,7 +326,7 @@ int main(int argc, char **argv) {
     CHECK(Ov006_RestoreDeck(&store) && !memcmp(&store.deck, &kept, sizeof kept));
     CHECK(store.copyCounts[LIST_DECK] == filtered);
     CHECK(Ov006_AskToFinishDeck(page) && page->request.a == DIALOG_FINISH_DECK);
-    Popup *menu = &data_ov006_0225df3c;
+    Popup *menu = &gOv006_Popup;
     CHECK(Ov006_InitPopup(menu) && Ov006_SetPopupList(menu, LIST_DECK, 0));
     CHECK(Ov006_SetPopupCard(menu, 4008, 1, 1, 0));
     menu->menu = MENU_TRUNK_CARD;

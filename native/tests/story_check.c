@@ -39,8 +39,8 @@ int main(int argc, char **argv) {
     memcpy(vm->state.bases, bytes + 8544, sizeof vm->state.bases);
     memcpy(&vm->state.sp, bytes + 8564, 4);
     memcpy(&vm->state.pc, bytes + 8568, 4);
-    memcpy(data_02105884, bytes + 8592, 128);
-    REQUIRE(vm->state.pc == 22 && vm->state.sp == 5 && data_02105884[0] == 0);
+    memcpy(gSave_ScriptFlags, bytes + 8592, 128);
+    REQUIRE(vm->state.pc == 22 && vm->state.sp == 5 && gSave_ScriptFlags[0] == 0);
     vm->state.code = Story_LoadDuelistScript(SCRIPT_WORK()->duelist, SCRIPT_FASTINP);
     REQUIRE(duel_block_length(vm->state.code) == 59 * sizeof(Instruction));
     Portrait *p = gOv000_Portraits;

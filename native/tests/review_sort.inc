@@ -1,8 +1,8 @@
 /* Compile the original merge in the test only. Its two pointers widen with
  * the host compiler. No substituted loop, comparator or allocator. */
-#define func_ov002_022ac8f0 eur_merge
-#include "../../src/overlay002/func_ov002_022ac8f0.c"
-#undef func_ov002_022ac8f0
+#define Ov002_MergeSortCardList eur_merge
+#include "../../src/overlay002/Ov002_MergeSortCardList.c"
+#undef Ov002_MergeSortCardList
 extern const int gCardTableLength;
 extern int Card_GetAttack(int),Card_GetDefence(int),Card_IsMonster(int),Card_GetFrame(int);
 extern unsigned Card_GetLevel(int),Card_GetIcon(int);
@@ -24,7 +24,7 @@ static int merge_cases(void) {
         memset(buf,0x33,sizeof buf);
         memcpy(scratch,buf,sizeof scratch);
         eur_merge(&old,1,n);
-        func_ov002_022ac8f0(&now,1,n);
+        Ov002_MergeSortCardList(&now,1,n);
         CHECK(!memcmp(words,ref,(n+2)*4) && !memcmp(scratch,buf,sizeof buf));
         CHECK(scratch[n/2+1]==0x33333333);
     }
@@ -40,19 +40,19 @@ static int sorted_lists(void){
     for(int kind=74;kind<=77;kind++){
         int collection=kind>=75;
         int n=collection?1459:255;
-        data_ov002_022cdc78=(PcListState){.phase=collection?kind:1,.count=n};
-        *m=(PcMenu){.mode=-data_ov002_022cdc78.phase,.count=n};
+        gOv002_CardList=(PcListState){.phase=collection?kind:1,.count=n};
+        *m=(PcMenu){.mode=-gOv002_CardList.phase,.count=n};
         if(collection) m->ids=entries;
         else m->entries=entries;
         for(int i=0;i<n;i++){
             int id=Card_GetId(n-i);
             CHECK(id>0);
-            if(!collection) data_ov002_022cdc88[i]=(Ov002CardWord){.id=id};
+            if(!collection) gOv002_CardListCards[i]=(Ov002CardWord){.id=id};
             entries[i]=collection?id:n-i-1;
         }
         for(int sort=0;sort<8;sort++){
             for(int i=0;i<n;i++){
-                int id=collection?entries[i]:data_ov002_022cdc88[entries[i]].id;
+                int id=collection?entries[i]:gOv002_CardListCards[entries[i]].id;
                 int keys[]={collection?Card_GetSortOrder(id):entries[i],Card_GetSortOrder(id),
                     65535-Card_GetAttack(id)-Card_IsMonster(id),
                     65535-Card_GetDefence(id)-Card_IsMonster(id),
@@ -63,7 +63,7 @@ static int sorted_lists(void){
             }
             eur_merge(&ref,0,n-1);
             m->scroll=m->index=7;
-            func_ov002_022ac9ec(m,sort);
+            Ov002_SortCardList(m,sort);
             CHECK(m->sort==sort && !m->scroll && !m->index && !pc_menu_slider(m)->position);
             CHECK(!m->scratch && (collection?m->entries==NULL && m->ids==entries:m->entries==entries));
             for(int i=0;i<n;i++) CHECK(entries[i]==expected[i].h[0]);
@@ -71,7 +71,7 @@ static int sorted_lists(void){
         }
         *m=(PcMenu){0};
     }
-    data_ov002_022cdc78=(PcListState){0};
+    gOv002_CardList=(PcListState){0};
     return 0;
 }
 
@@ -92,8 +92,8 @@ static int markers(const DuelCardTables *cards){
         m.sort=mode;
         m.scroll=first;
         int n=1459-first;
-        data_ov002_022cdc78.count=n<6?n:1459;
-        m.count=data_ov002_022cdc78.count;
+        gOv002_CardList.count=n<6?n:1459;
+        m.count=gOv002_CardList.count;
         if(n>6)n=6;
         m.ids=ids;
         if(n<6){m.ids=ids+first; m.scroll=0;}
@@ -112,7 +112,7 @@ static int markers(const DuelCardTables *cards){
                 memset(row,0,512);
                 for(int len=4;len>0;len--){
                     text[len]=0;
-                    func_02005188(&gTextState,text,(char *)row,4,2,12);
+                    Text_Draw8bppWithPalette(&gTextState,text,(char *)row,4,2,12);
                     if(Text_IsFinished(&gTextState)) break;
                 }
             }else if(mode>=2 && mode<=4 && Card_IsMonster(id)){
@@ -126,15 +126,15 @@ static int markers(const DuelCardTables *cards){
                     glyph(row,(mode==4?20:26)-6*j,6,icons+(4+digits[length-1-j]-'0')*64);
             }
         }
-        func_ov002_022ac67c(&m);
+        Ov002_DrawListCardDetails(&m);
         CHECK(!memcmp(tiles,ref,sizeof ref) && tiles[-1]==0xa5 && tiles[sizeof ref]==0xa5);
     }
-    data_ov002_022cdc78.count=0;
+    gOv002_CardList.count=0;
     return 0;
 }
 
 #include "card_text.h"
-extern int func_ov002_021afaf0(void);
+extern int Ov002_GetListSelectionLimit(void);
 extern int Script_SetSharedValue(unsigned,unsigned),Script_GetSharedValue(int);
 static int open_lists(void) {
     PcMenu *m=pc_menu_state();
@@ -152,12 +152,12 @@ static int open_lists(void) {
             CHECK(bytes>=0 && bytes<256 && !strcmp(out,ref));
         }
     }
-    for(int i=0;i<7;i++) data_ov002_022cdc88[i]=(Ov002CardWord){.id=4007+i};
+    for(int i=0;i<7;i++) gOv002_CardListCards[i]=(Ov002CardWord){.id=4007+i};
     for(int kind=1;kind<=74;kind++) for(int away=0;away<2;away++){
         int n=6+away;
-        data_ov002_022cd73c.local=kind&1;
-        data_ov002_022cdc78=(PcListState){.phase=kind,.player=(kind&1)^away,.count=n};
-        int limit=func_ov002_021afaf0();
+        gOv002_DuelInfo.local=kind&1;
+        gOv002_CardList=(PcListState){.phase=kind,.player=(kind&1)^away,.count=n};
+        int limit=Ov002_GetListSelectionLimit();
         int fmt=kind<=4?0x246+(kind-1)*2+away:kind==5?0x24e:kind==72?0x252:0x24f;
         if(kind>=8 && kind<=38) fmt=0x250;
         if(kind>=41 && kind<=71) fmt=0x251;
@@ -169,16 +169,16 @@ static int open_lists(void) {
         /* Enter from the card panel. Check the real transition back to
          * the board without starting a second script in this fixture. */
         int focus=1;
-        memcpy(data_ov002_022d0fe4+16,&focus,4);
+        memcpy(gOv002_SubBg3Transform+16,&focus,4);
         gCardText=(PcCardText){.active=1,.background=2,.foreground=3};
         Script_SetSharedValue(0,0x24);
-        data_ov002_022d1a9c.preference=3;
-        data_ov002_022d1a9c.pressed=0;
-        func_ov002_022ac2fc(m,kind);
+        gOv002_ActionMenu.preference=3;
+        gOv002_ActionMenu.pressed=0;
+        Ov002_OpenCardListDialog(m,kind);
         pc_audio_silent_tick();
-        memcpy(&focus,data_ov002_022d0fe4+16,4);
+        memcpy(&focus,gOv002_SubBg3Transform+16,4);
         CHECK(!focus && !gCardText.active && Script_GetSharedValue(0)==0x20);
-        CHECK(!data_ov002_022d1a9c.preference && data_ov002_022d1a9c.pressed==1);
+        CHECK(!gOv002_ActionMenu.preference && gOv002_ActionMenu.pressed==1);
         CHECK(m->active && m->mode==-kind && m->count==n && m->scroll==0 &&
               m->index==0 && !m->sort && !m->cursor && !m->selection && m->f34==21);
         CHECK(m->entries && !m->ids && !m->scratch);
@@ -200,22 +200,22 @@ static int open_lists(void) {
             static const int indices[]={5,6,1,0};
             for(int j=0;j<4;j++){
                 int k=indices[j],scroll=j==1 || j==2;
-                u16 prev=data_ov002_022ce088[k];
-                data_ov002_022ce088[k]=(j&1)?0xff00:0xff;
+                u16 prev=gOv002_CardListAreas[k];
+                gOv002_CardListAreas[k]=(j&1)?0xff00:0xff;
                 m->buttons[1].state=m->buttons[2].state=7;
-                func_ov002_022a10fc(m,k);
+                Ov002_DrawDialogChoice(m,k);
                 CHECK(m->index==k && m->scroll==scroll && slider->position==scroll);
                 if(kind!=4) CHECK(m->choice==(kind==74?1:4007+k));
                 if(multi){
                     CHECK(m->buttons[1].f0==!(j&1) && m->buttons[2].f0==(j&1));
                     CHECK(!m->buttons[1].state && !m->buttons[2].state);
                 }else CHECK(m->buttons[1].state==7 && m->buttons[2].state==7);
-                data_ov002_022ce088[k]=prev;
+                gOv002_CardListAreas[k]=prev;
             }
         }
     }
-    data_ov002_022cdc78=(PcListState){0};
-    func_ov002_022ac0c0(m);
+    gOv002_CardList=(PcListState){0};
+    Ov002_BuildCardListIndices(m);
     CHECK(!m->entries && !m->ids && duel_live_bytes(0)==live);
     return 0;
 }
@@ -248,9 +248,9 @@ static int strip_assets(void) {
         size_t start=j+32+((meta+3u)&~3u);
         CHECK(n && start+n<=duel_block_length(f) && n<=sizeof expected-rows[i].dest);
         memcpy(expected+rows[i].dest,f+start,n);
-        Task_Invoke(f);
+        Memory_Free(f);
     }
-    func_ov002_022ac03c(pc_menu_state());
+    Ov002_LoadCardListSprites(pc_menu_state());
     CHECK(!memcmp(host_obj_tiles[1],expected,sizeof expected));
     CHECK(!memcmp(palettes,host_palette,sizeof palettes) && duel_live_bytes(0)==live);
     return 0;

@@ -7,7 +7,7 @@
 static int review_resolver(PcTrigger *t, PcTrigger *previous) {
     if (t->flag5 || !getenv("GX_TEST_RESOLVERS"))
         return pc_resolve_effect(t,previous);
-    const PcEffect *e=func_ov002_02257464(t);
+    const PcEffect *e=Ov002_FindEffectRecord(t);
     unsigned mode=t->mode==2 && t->kind==0x23 ? 4u : t->mode;
     unsigned id=t->id, side=t->side;
     int result=pc_resolve_effect(t,previous);

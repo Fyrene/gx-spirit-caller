@@ -9,7 +9,7 @@ static int colours(void){
     for(int engine=0;engine<2;engine++) for(int ext=0;ext<2;ext++){
         unsigned limit=ext?8192:512;
         for(unsigned size=32;size<=512;size*=2) for(unsigned off=0;off+size<=limit;off+=32){
-            unsigned char *data=Task_PostLocked(size,4,0);
+            unsigned char *data=Memory_AllocForGroup(size,4,0);
             unsigned char main[2048],extra[2][8192];
             memset(main,0x52,sizeof main);
             memset(extra,0xb7,sizeof extra);

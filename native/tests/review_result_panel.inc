@@ -1,7 +1,7 @@
 #include <stdio.h>
 #define Link_GetKind solo_kind
 #define NNS_G2dEntryOamManagerOam observe_part
-#define func_ov002_022b2660 observe_label
+#define Ov002_DrawResultLabel observe_label
 #define Player_GetNextLevelExp threshold
 #include "pc/menu/result.c"
 #include "pc/menu/result_draw.c"
@@ -15,7 +15,7 @@ int solo_kind(void){return 0;}
 unsigned threshold(int n){return 1000u*(n+1);}
 static struct {unsigned char parts[48][6];int labels[4][4],count,n;} trace;
 int observe_part(void *mgr,const void *o,int n){
-    CHECK(mgr==data_ov002_022d0f98 && trace.count<48 && n==1);
+    CHECK(mgr==gOv002_BoardOamManager && trace.count<48 && n==1);
     memcpy(trace.parts[trace.count++],o,6);return 1;
 }
 void observe_label(int x,int y,int z,int s){
@@ -44,7 +44,7 @@ int main(int argc,char **argv){
                         eur_init(&a);
                         memcpy(obj,host_obj_tiles,sizeof obj);memcpy(pal,host_palette,sizeof pal);
                     }else{
-                        func_ov002_022b1570(&b);
+                        Ov002_InitDuelResults(&b);
                         CHECK(a.f5c==b.f5c && b.f5c>0 && !memcmp(obj,host_obj_tiles,sizeof obj));
                         CHECK(!memcmp(pal,host_palette,sizeof pal));
                     }
@@ -64,7 +64,7 @@ int main(int argc,char **argv){
                     memcpy(&b,&a,sizeof b);
                     memset(&trace,0,sizeof trace);eur_draw(&a);
                     unsigned char ref[sizeof trace];memcpy(ref,&trace,sizeof ref);
-                    memset(&trace,0,sizeof trace);func_ov002_022b26fc(&b);
+                    memset(&trace,0,sizeof trace);Ov002_DrawDuelResults(&b);
                     CHECK(!memcmp(&trace,ref,sizeof trace) && !memcmp(&a,&b,sizeof a));runs++;
                 }
             }

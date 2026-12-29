@@ -1,5 +1,5 @@
 #include "menu/menu.h"
-extern unsigned short data_ov002_022ce088[];
+extern unsigned short gOv002_CardListAreas[];
 static int check_menu_owner(void) {
     PcMenu *menu = pc_menu_state();
     PcSliderState *slider = pc_menu_slider(menu);
@@ -8,16 +8,16 @@ static int check_menu_owner(void) {
     int cards[] = {4, 5}, ids[] = {4007, 4009};
     *menu = (PcMenu){.mode = -75, .entries = cards, .ids = ids, .options = 2};
     menu->icons[127] = 0x55aa;
-    REQUIRE(func_ov002_022abf88(menu, 1) == 4009 && !func_ov002_022abfc0(menu, 1) &&
-            !func_ov002_022abff4(menu, 1));
-    u16 previous = data_ov002_022ce088[5];
-    data_ov002_022ce088[5] = 0x9901;
-    REQUIRE(func_ov002_022ac028(menu, 1) == 0x99);
-    data_ov002_022ce088[5] = previous;
+    REQUIRE(Ov002_GetDisplayedListCardId(menu, 1) == 4009 && !Ov002_GetDisplayedListCardFlags(menu, 1) &&
+            !Ov002_GetDisplayedListCardArea(menu, 1));
+    u16 previous = gOv002_CardListAreas[5];
+    gOv002_CardListAreas[5] = 0x9901;
+    REQUIRE(Ov002_GetDisplayedListSelectionOrder(menu, 1) == 0x99);
+    gOv002_CardListAreas[5] = previous;
     menu->mode = 5;
     menu->row = 2;
     PcMenuPoint point;
-    func_ov002_022a2a40(&point, menu, 12);
+    Ov002_GetDialogChoicePosition(&point, menu, 12);
     REQUIRE(point.x == 88 && point.y == 40);
     *slider = (PcSliderState){
         .x = 32, .y = 41, .mode = 3, .value = 8, .offset = 24, .max = 144, .selected = -1, .active = 1};
@@ -27,7 +27,7 @@ static int check_menu_owner(void) {
             slider->position = 1;
             slider->end = 18;
         }
-        void *manager = data_ov002_022d0f98;
+        void *manager = gOv002_BoardOamManager;
         NNS_G2dInitOamManagerModule();
         REQUIRE(NNS_G2dGetNewOamManagerInstance(manager, 0, 128, 0, 2, screen));
         pc_draw_menu_slider(menu);

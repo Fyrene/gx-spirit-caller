@@ -7,9 +7,9 @@
 #include "menu/menu.h"
 #include <stdio.h>
 #include <string.h>
-extern PcCommandQueue data_ov002_022ce950;
-extern u32 data_ov002_022cdc68;
-int func_ov002_021ca6f8(int),func_ov002_021b1cf0(void),Ov002_IsScreenCommandBusy(int);
+extern PcCommandQueue gOv002_CommandQueue;
+extern u32 gOv002_LinkState;
+int Ov002_IsWaitingForPlayer(int),Ov002_IsAdjustedLinkBalancePositive(void),Ov002_IsScreenCommandBusy(int);
 int eur_gate(int),eur_count(void);
 _Static_assert(offsetof(PcCommandQueue,active)==0x80c && offsetof(PcCommandQueue,count)==0x808,"queue");
 _Static_assert(offsetof(PcDuelSetup,local)==4 && offsetof(PcDuelSetup,controllers)==8,"controllers");
@@ -21,10 +21,10 @@ _Static_assert(offsetof(Ov002Duel,idle)==0x1d14 && offsetof(Ov002Duel,turnStep)=
 #define CHECK(x) do { if(!(x)) {fprintf(stderr,"busy %d n=%u\n",__LINE__,n);return 1;} } while(0)
 int main(void)
 {
-    Ov002Duel *d=&data_ov002_022cf16c;
-    PcDuelSetup *s=&data_ov002_022cd73c;
+    Ov002Duel *d=&gOv002_Duel;
+    PcDuelSetup *s=&gOv002_DuelInfo;
     PcMenu *m=pc_menu_state();
-    PcCommandQueue *q=&data_ov002_022ce950;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     for(unsigned n=0;n<262144;n++){
         int idx=n&1;
         s->local=(n>>1)&1;
@@ -39,17 +39,17 @@ int main(void)
         m->active=(n>>9)&1;
         m->mode=(int[]){4,12,32,1}[(n>>10)&3];
         unsigned value=(n>>12)&15;
-        data_ov002_022cdc68=(value<<15)|((n>>16)&1)|((n&131072)?0xfff87ffe:0);
-        CHECK(func_ov002_021b1cf0()==eur_count());
+        gOv002_LinkState=(value<<15)|((n>>16)&1)|((n&131072)?0xfff87ffe:0);
+        CHECK(Ov002_IsAdjustedLinkBalancePositive()==eur_count());
         CHECK(!!eur_count()==(value>=1 && value<=7));
-        CHECK(func_ov002_021ca6f8(idx)==eur_gate(idx));
+        CHECK(Ov002_IsWaitingForPlayer(idx)==eur_gate(idx));
     }
     for(unsigned n=0;n<256;n++){
-        data_ov002_022d1b7c.mode=n&31;
-        data_ov002_022d1b7c.flag=27-(int)(n&31);
-        data_ov002_022d1400.state=n&32;
-        data_ov002_022d1af8.countdown=(n&64)?95:96;
-        data_ov002_022d1af8.slide[1]=n&128;
+        gOv002_DuelEffects.mode=n&31;
+        gOv002_DuelEffects.flag=27-(int)(n&31);
+        gOv002_DuelBanner.state=n&32;
+        gOv002_DuelStatus.countdown=(n&64)?95:96;
+        gOv002_DuelStatus.slide[1]=n&128;
         CHECK(!!Ov002_IsScreenCommandBusy(1)==(!!(n&32)||(n&31)==26));
         CHECK(!!Ov002_IsScreenCommandBusy(2)==(!!(n&192)||(n&31)==27));
         CHECK(!!Ov002_IsScreenCommandBusy(29)==((n&31)==10));

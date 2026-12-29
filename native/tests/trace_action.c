@@ -1,7 +1,7 @@
 #include "../../include/game/ov002_duel.h"
 #include "../pc/board_message.h"
 #include "../pc/life_hud.h"
-extern PcLifeHud data_ov002_022d1af8;
+extern PcLifeHud gOv002_DuelStatus;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +11,7 @@ extern PcLifeHud data_ov002_022d1af8;
 void trace_hand_action(unsigned tick, const void *queue, const BoardMessage *msg,
                        int resolving, int scripts)
 {
-    const Ov002Duel *d = &data_ov002_022cf16c;
+    const Ov002Duel *d = &gOv002_Duel;
     const Ov002Player *player = &d->players[0];
     if (tick >= 44638) {
         unsigned head[2], state[3];
@@ -20,7 +20,7 @@ void trace_hand_action(unsigned tick, const void *queue, const BoardMessage *msg
         printf("place %u %u %u %u %u %u %u %d %d %d\n",tick,head[0],head[1],
                state[0],state[1],state[2],player->handCount,msg->mode,msg->step,msg->timer);
         if (resolving && tick >= 44648) {
-            const PcLifeHud *hud = &data_ov002_022d1af8;
+            const PcLifeHud *hud = &gOv002_DuelStatus;
             printf("life %u %d %d %d %d %d %d %u %u\n",tick,d->players[0].lifePoints,d->players[1].lifePoints,
                    hud->life[0],hud->life[1],hud->scale,hud->delay,
                    d->players[0].graveCount,d->players[1].graveCount);

@@ -18,11 +18,11 @@
 #include <stdlib.h>
 
 extern int check_duel_storage(void);
-extern struct { int mode, player; } data_ov002_022cd73c;
+extern struct { int mode, player; } gOv002_DuelInfo;
 
-extern void func_ov002_022592b8(int kind);
-extern int func_ov002_0225929c(void);
-extern int func_ov002_022ae718(unsigned short *active);
+extern void Ov002_StartLocalSelection(int kind);
+extern int Ov002_GetActiveSelectionKind(void);
+extern int Ov002_IsKind1SelectionActive(unsigned short *active);
 
 #define CHECK(test) do { if (!(test)) { \
     fprintf(stderr, "line %d failed %s\n", __LINE__, #test); exit(1); \
@@ -47,23 +47,23 @@ static void check_keys(void)
 
 static void check_selection(int side)
 {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     unsigned short visible=1;
-    data_ov002_022cd73c.player=side;
+    gOv002_DuelInfo.player=side;
     d->duelStep=1;
     d->turnStep=1;
     d->stepState=5;
     d->linkEnded=13;
     d->selectionActive=0;
     d->actionRunning=1;
-    func_ov002_022592b8(1);
+    Ov002_StartLocalSelection(1);
     CHECK(!d->actionRunning && !d->selectionDone && d->selectionPlayer==side);
-    CHECK(!func_ov002_0225929c());
+    CHECK(!Ov002_GetActiveSelectionKind());
     d->selectionActive=1;
-    CHECK(func_ov002_0225929c()==1 && func_ov002_022ae718(&visible));
+    CHECK(Ov002_GetActiveSelectionKind()==1 && Ov002_IsKind1SelectionActive(&visible));
     Ov002CardWord card={.id=4123, .index=112, .player=side};
     pc_select_card(d,side,13,0,12,card,0);
-    CHECK(!func_ov002_0225929c() && !func_ov002_022ae718(&visible));
+    CHECK(!Ov002_GetActiveSelectionKind() && !Ov002_IsKind1SelectionActive(&visible));
     CHECK(d->selectionDone && !d->actionRunning && d->selectedAction==12);
     CHECK(d->selectedCopy==224+side && d->selectedId==4123);
     CHECK(d->selectedPlayer==side && d->selectedArea==13);
@@ -71,13 +71,13 @@ static void check_selection(int side)
     pc_draw_selection(d);
     CHECK(d->stepState==6 && !d->actionRunning);
     d->stepState=5;
-    func_ov002_022592b8(2);
-    CHECK(func_ov002_0225929c()==2 && !func_ov002_022ae718(&visible));
+    Ov002_StartLocalSelection(2);
+    CHECK(Ov002_GetActiveSelectionKind()==2 && !Ov002_IsKind1SelectionActive(&visible));
     pc_select_card(d,side,2,1,11,card,4567);
     pc_draw_selection(d);
     CHECK(d->stepState==4 && d->actionRunning);
     d->stepState=5;
-    func_ov002_022592b8(1);
+    Ov002_StartLocalSelection(1);
     pc_draw_selection(d);
     CHECK(d->stepState==4 && !d->actionRunning);
     CHECK(d->selectedId==4567 && d->selectedIndex==1 && d->selectedCopy==224+side);
@@ -85,7 +85,7 @@ static void check_selection(int side)
 
 static void check_record_boundaries(int side)
 {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     memset(d,0,sizeof *d);
     Ov002Player *p=&d->players[side];
     unsigned char expected[sizeof *d]={0};
@@ -123,9 +123,9 @@ static void check_record_boundaries(int side)
         d->nodes[1]=(Ov002Node){.pair=0x151e,.kind=3,.value=0};
         for (int want=0;want<16;want++) {
             int idx=kind==want && kind<6 ? 255 : want==3 ? 1 : 0;
-            CHECK(func_ov002_021b3c5c(255,0x151e,want)==(idx?&d->nodes[idx]:NULL));
-            CHECK(func_ov002_021b4054(side,i,0x151e,want)==!!idx);
-            CHECK(func_ov002_021b4160(side,i,0x151e,want)==(idx==255?65535:idx?0:-1));
+            CHECK(Ov002_FindEffectNodeByKind(255,0x151e,want)==(idx?&d->nodes[idx]:NULL));
+            CHECK(Ov002_SlotHasEffectKind(side,i,0x151e,want)==!!idx);
+            CHECK(Ov002_GetSlotEffectValueByKind(side,i,0x151e,want)==(idx==255?65535:idx?0:-1));
         }
         CHECK(Ov002_SlotHasEffect(side,i,0x151e) && !Ov002_SlotHasEffect(side,i,0x151f));
         d->nodes[255].next=0;
@@ -136,28 +136,28 @@ static void check_record_boundaries(int side)
 
 static void check_queries(int side)
 {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     memset(d, 0, sizeof *d);
     Ov002Player *p = &d->players[side];
     p->handCount = 5;
     for (unsigned i = 0; i < 5; ++i)
         p->hand[i].id = 0xfbb - i;
-    CHECK(func_ov002_021b025c(side) && !func_ov002_021b025c(side ^ 1));
+    CHECK(Ov002_HasExodiaInHand(side) && !Ov002_HasExodiaInHand(side ^ 1));
     p->hand[3].id = 0xfa6;
     p->hand[5].id = 0xfa7;
-    CHECK(!func_ov002_021b025c(side) && Ov002_CountInHand(side, 0xfa7) == 1);
+    CHECK(!Ov002_HasExodiaInHand(side) && Ov002_CountInHand(side, 0xfa7) == 1);
     p->slots[0].card.id = p->slots[4].card.id = p->slots[5].card.id = 12;
     CHECK(Ov002_CountMonsters(side) == 2 && !Ov002_CountMonsters(side ^ 1));
     p->slots[11].chain = 1;
     d->nodes[1] = (Ov002Node){.pair=0x151e, .kind=6, .next=2};
     d->nodes[2] = (Ov002Node){.pair=0x151e, .kind=1, .next=3};
     d->nodes[3] = (Ov002Node){.pair=0x151e, .kind=5, .value=65535};
-    CHECK(func_ov002_021b3c10(1, 0x151e) == &d->nodes[2]);
-    CHECK(func_ov002_021b3c5c(1, 0x151e, 5) == &d->nodes[3]);
-    CHECK(!func_ov002_021b4054(side, 11, 0x151e, 6));
-    CHECK(func_ov002_021b4054(side, 11, 0x151e, 5));
-    CHECK(func_ov002_021b4160(side, 11, 0x151e, 5) == 65535);
-    CHECK(func_ov002_021b4160(side ^ 1, 11, 0x151e, 5) == -1);
+    CHECK(Ov002_FindEffectNode(1, 0x151e) == &d->nodes[2]);
+    CHECK(Ov002_FindEffectNodeByKind(1, 0x151e, 5) == &d->nodes[3]);
+    CHECK(!Ov002_SlotHasEffectKind(side, 11, 0x151e, 6));
+    CHECK(Ov002_SlotHasEffectKind(side, 11, 0x151e, 5));
+    CHECK(Ov002_GetSlotEffectValueByKind(side, 11, 0x151e, 5) == 65535);
+    CHECK(Ov002_GetSlotEffectValueByKind(side ^ 1, 11, 0x151e, 5) == -1);
     CHECK(Ov002_SlotHasEffect(side, 11, 0x151e));
     d->nodes[1].next = 0;
     CHECK(!Ov002_SlotHasEffect(side, 11, 0x151e));
@@ -253,8 +253,8 @@ static void check_activation(void)
 
 /* Test coordinates in the shared XYZ table. The actual position and message
  * routines run against both sides with nonzero hand scroll. */
-extern short data_ov002_022ccc5c[][3];
-extern char data_ov002_022d17f0[];
+extern short gOv002_DuelEffectAreaPositions[][3];
+extern char gOv002_HandViews[];
 static void *closed;
 static void record_close(void *effect) { closed = effect; }
 
@@ -262,12 +262,12 @@ static void check_board_message(void)
 {
     BoardMessage msg = {0};
     int count = 4, scroll = 1;
-    data_ov002_022cd73c.player = 0;
+    gOv002_DuelInfo.player = 0;
     for (int side=0; side<2; ++side) {
-        memcpy(data_ov002_022d17f0+side*0xcc+0xa4,&count,4);
-        memcpy(data_ov002_022d17f0+side*0xcc+0xa8,&scroll,4);
+        memcpy(gOv002_HandViews+side*0xcc+0xa4,&count,4);
+        memcpy(gOv002_HandViews+side*0xcc+0xa8,&scroll,4);
     }
-    data_ov002_022ccc5c[11][0] = 200;
+    gOv002_DuelEffectAreaPositions[11][0] = 200;
     BoardCard cursor[] = {{0,11,3,0},{1,11,3,0}};
     pc_set_message(&msg,4,0,cursor,record_close);
     CHECK(msg.position[0]==230 && msg.selected.side==0);
@@ -281,7 +281,7 @@ static void check_board_message(void)
     closed = NULL;
     pc_set_message(&msg,17,0,cursor,record_close);
     CHECK(!closed);
-    data_ov002_022ccc5c[11][0] = 0;
+    gOv002_DuelEffectAreaPositions[11][0] = 0;
 }
 
 #include "material_override.inc"
@@ -295,33 +295,33 @@ extern void check_card_text_suite(void);
 #include "nitro/mi.h"
 #include "nitro/fx_mtx.h"
 extern int check_pools(void);
-extern int func_02028754(void);
+extern int Script_SendSpriteLists(void);
 extern unsigned char host_io[8192],host_oam[2048];
 static void check_transfers(void) {
-    unsigned *scratch = Task_PostLocked(32, 8, 1);
+    unsigned *scratch = Memory_AllocForGroup(32, 8, 1);
     MIi_CpuClearFast(0x12345678, scratch, 32);
     struct Mtx22 scale;
-    func_0208b0f0(&scale,4096,4096);
+    MTX_SetScale22_(&scale,4096,4096);
     G2x_SetBGyAffine_((uintptr_t)(scratch+2),&scale,0,0,3,4);
     CHECK(scratch[0]==0x12345678 && scratch[2]==256 && scratch[3]==(256u<<16));
     CHECK(scratch[4]==3*256 && scratch[5]==4*256 && scratch[7]==0x12345678);
     if ((uintptr_t)scratch>=0x04000000 && (uintptr_t)scratch<0x08000000)
         puts("Host block in legacy address range OK");
-    Task_InvokeLocked(scratch);
+    Memory_FreeBlock(scratch);
     CHECK(check_pools());
     SpriteList_Create(3);
     extern void test_sprite_write(int,int,unsigned);
     test_sprite_write(1,0,1234);
     test_sprite_write(2,31,5678);
     ScriptPlayer_SetOption(0,0);
-    CHECK(func_02028754());
+    CHECK(Script_SendSpriteLists());
     ScriptPlayer_SetOption(0,1);
-    CHECK(func_02028754());
+    CHECK(Script_SendSpriteLists());
     uint32_t words[2];
     memcpy(words,host_oam,4);
     memcpy(words+1,host_oam+1024,4);
     CHECK(words[0]==1234 && words[1]==5678);
-    CHECK(func_02028754());
+    CHECK(Script_SendSpriteLists());
     memcpy(words,host_oam,4);
     memcpy(words+1,host_oam+1024,4);
     CHECK(words[0]==192 && words[1]==192);
@@ -332,7 +332,7 @@ static void check_transfers(void) {
 static void check_affine(void) {
     struct Mtx22 m;
     uint32_t reg[4];
-    func_0208b0f0(&m,3072,3072);
+    MTX_SetScale22_(&m,3072,3072);
     G2x_SetBGyAffine_(0x04001030,&m,128,16,-12,-88);
     memcpy(reg,host_io+0x1030,sizeof reg);
     CHECK(reg[0]==192 && reg[1]==192u<<16);
@@ -351,7 +351,7 @@ int main(void)
     CHECK(!storage_error);
     for (int side=0;side<2;side++) {
         Ov002CardWord card={.id=4350,.player=side};
-        Ov002Player *player=&data_ov002_022cf16c.players[side];
+        Ov002Player *player=&gOv002_Duel.players[side];
         CHECK((uintptr_t)&card>UINT32_MAX);
         Ov002_AddToExtraDeck(side,&card);
         Ov002_PutOnBottomOfDeck(side,&card);
@@ -359,7 +359,7 @@ int main(void)
         CHECK(!memcmp(player->deck,&card,sizeof card));
         CHECK(!memcmp(player->extra,&card,sizeof card));
     }
-    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    memset(&gOv002_Duel,0,sizeof gOv002_Duel);
     check_draw_destinations();
     check_materials();
     check_targets();
@@ -385,8 +385,11 @@ int main(void)
     CHECK(pc_insert_trigger(entries, 2, &count, 0, 0xfffe18ec, 511, 8) == PC_DUPLICATE);
     CHECK(count == 1 && entries[0].value == 9);
     CHECK(pc_insert_trigger(entries, 2, &count, 1, 0xfffe18ec, 511, 7) == PC_INSERTED);
+#ifndef GX_ORDINARY_ONLY
     CHECK(pc_insert_trigger(entries, 2, &count, 0, 0x131a, 54, 0) == PC_FULL);
+#endif
     CHECK(count == 2 && entries[1].value == 7);
+#ifndef GX_ORDINARY_ONLY
     PcTrigger pool[48] = {0};
     for (unsigned i = 0; i < 17; ++i) pool[i].id = i + 1;
     u32 pending = 17, secondary = 0;
@@ -396,6 +399,7 @@ int main(void)
     CHECK(pool[47].id == 16 && pool[0].id == 16 && pool[1].id == 17);
     CHECK(pc_promote_triggers(pool, &pending, &secondary, &active, &step));
     CHECK(!pending && secondary == 2 && pool[33].id == 17);
+#endif
     check_board_message();
     check_activation();
     check_keys();

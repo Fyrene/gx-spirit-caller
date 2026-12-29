@@ -1,6 +1,6 @@
 static int check_transfer(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     unsigned id = t->id, side = t->side, other = 1 - side;
     if (id == 0x169d || id == 0x192f || id == 0x1946) {
         unsigned player = id == 0x192f ? other : side;
@@ -52,7 +52,7 @@ static int check_transfer(PcTrigger *t, PcTrigger *prev) {
             }
         }
         if (id == 0x1946) {
-            data_ov002_022ce288.result = state;
+            gOv002_Chain.result = state;
             REQUIRE(!pc_resolve_effect(t, prev) && q->count == 7);
             REQUIRE(q->entries[6].number == (0x54 | side << 15));
         }
@@ -75,11 +75,11 @@ static int check_transfer(PcTrigger *t, PcTrigger *prev) {
         d->records[copy].id = 5019;
         d->replyValues[0] = 1;
         d->replyValues[1] = copy;
-        data_ov002_022ce288.result = state;
+        gOv002_Chain.result = state;
         REQUIRE(pc_resolve_effect(t, prev) == 125 && q->count == 1);
         REQUIRE(q->entries[0].number == 0x3f && q->entries[0].kind == (copy << 6 | 0x1a | other));
         REQUIRE(q->entries[0].id == (0x5c | other) && q->entries[0].flags == 1);
-        data_ov002_022ce288.result = 125;
+        gOv002_Chain.result = 125;
         REQUIRE(!pc_resolve_effect(t, prev) && q->count == 2);
         REQUIRE(q->entries[1].number == (0x54 | other << 15));
     }

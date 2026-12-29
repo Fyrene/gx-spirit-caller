@@ -28,8 +28,8 @@ int replay_map(const char *keys) {
                m->playerArea, m->spot, m->phase, m->step, m->scriptStep,
                (unsigned)m->playerX, (unsigned)m->playerY, (unsigned)m->targetX,
                (unsigned)m->targetY, (unsigned)m->scroll.x, (unsigned)m->scroll.y,
-               SCRIPT_WORK()->nextScene, (unsigned)data_02102c64.state,
-               (unsigned)(data_02102c64.state >> 32));
+               SCRIPT_WORK()->nextScene, (unsigned)gRandom.state,
+               (unsigned)(gRandom.state >> 32));
         if (images)
             REQUIRE(fwrite(pc_visible_display(), sizeof(PcDisplay), 1, images) == 1);
         size_t bad = 0;

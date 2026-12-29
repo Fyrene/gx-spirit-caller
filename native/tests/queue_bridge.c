@@ -5,9 +5,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 extern void Ov002_CommandStartDuel(void);
-extern void func_ov002_021d1250(void);
+extern void Ov002_CommandWaitForTurnDisplay(void);
 extern void Ov002_CommandEnterDrawPhase(void);
 extern void Ov002_CommandEnterStandbyPhase(void);
 extern void Ov002_CommandEnterMainPhaseOne(void);
@@ -27,11 +27,11 @@ extern void Ov002_CommandDrawCards(void);
 
 void Ov002_DispatchCommand(void)
 {
-    data_ov002_022cf16c.recheckField = 1;
-    unsigned number = data_ov002_022ce950.current.number & 0xfff;
+    gOv002_Duel.recheckField = 1;
+    unsigned number = gOv002_CommandQueue.current.number & 0xfff;
     switch (number) {
     case 1: Ov002_CommandStartDuel(); return;
-    case 2: func_ov002_021d1250(); return;
+    case 2: Ov002_CommandWaitForTurnDisplay(); return;
     case 12: Ov002_CommandEnterDrawPhase(); return;
     case 13: Ov002_CommandEnterStandbyPhase(); return;
     case 14: Ov002_CommandEnterMainPhaseOne(); return;

@@ -1,6 +1,6 @@
 static int check_field_filter(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     unsigned id = t->id, side = t->side, other = 1 - side;
     if (id == 0x1545 || id == 0x12f5 || id == 0x198b) {
         d->players[other].slots[2] = (Ov002Slot){.active = 1,
@@ -29,7 +29,7 @@ static int check_field_filter(PcTrigger *t, PcTrigger *prev) {
         REQUIRE(!q->count && !d->leavingSlots);
     }
     if (id == 0x143d || id == 0x15ef) {
-        data_ov002_022ce288.result = state;
+        gOv002_Chain.result = state;
         REQUIRE(!pc_resolve_effect(t, prev));
         if (id == 0x143d) {
             REQUIRE(q->count == 1 && q->entries[0].number == (0x36 | side << 15));
@@ -38,7 +38,7 @@ static int check_field_filter(PcTrigger *t, PcTrigger *prev) {
     }
     if (id == 0x1545) {
         REQUIRE(state == 127 && d->requestKind == 22);
-        data_ov002_022ce288.result = state;
+        gOv002_Chain.result = state;
         d->replyValues[0] = 6;
         REQUIRE(pc_resolve_effect(t, prev) == 128 && !d->leavingSlots);
         d->replyValues[0] = 3;

@@ -2,10 +2,10 @@
 #include <assert.h>
 #include "card_update.c"
 typedef struct {unsigned short low:12,bits:4;} Top;
-PcCardPool data_0219a8ec;
+PcCardPool gScriptModelPool;
 SharedState gSharedState;
 const PcScriptPools pc_script_pools={0};
-unsigned data_020c68cc[8]={8,16,32,64,128,256,512,1024};
+unsigned gTextureSizeTexels[8]={8,16,32,64,128,256,512,1024};
 static PcCardObject obj;
 static PcCardShape shapes[4];
 static PcCardInput inputs[4];
@@ -39,12 +39,12 @@ int ScriptObject_ReadOperand(void *s,int mode,int v){
     if(op==0x46 || op==0x69 || op==0x6a) return v;
     return (v+seed)&3;
 }
-int func_02022644(PcScriptState *s,PcMotionState *a,PcMotionVector *v){
+int Script_RunMotionCommand(PcScriptState *s,PcMotionState *a,PcMotionVector *v){
     note(3,a-obj.axes,a->mode,v->x);
     if(seed&1)return 1;
     s->pc+=3;return 0;
 }
-int func_0202290c(PcScriptState *s,PcMotionState *a,PcMotionVector *v){
+int Script_UpdateMotion(PcScriptState *s,PcMotionState *a,PcMotionVector *v){
     return note(4,a-obj.axes,s->timer,v->y);
 }
 int pc_decode_card_shape(const unsigned *p,int n,PcCardShape *out){
@@ -56,55 +56,55 @@ int pc_decode_card_input(const unsigned *p,int n,PcCardInput *out){
 int pc_decode_card_track(const unsigned *p,int n,PcCardInput *out){
     assert(p==obj.state.pc+2);*out=inputs[n];return 1;
 }
-int func_020258c4(PcCardObject *o,const PcCardShape *s){
+int Script_ResetModel(PcCardObject *o,const PcCardShape *s){
     o->shape=*s;return note(5,s->mode,s->texture_address,s->palette);
 }
-int func_02025fe4(PcCardObject *o,const PcCardInput *s,int id,int parent){
+int Script_LoadModel(PcCardObject *o,const PcCardInput *s,int id,int parent){
     note(6,s->extra,id,parent);
     if((seed&32) && id<0){o->flags&=~1u;return 0;}
     return 1;
 }
-int func_02022d54(Query *q){assert(q->id==&obj);return note(7,q->type,q->mode,0);}
-int func_02025a10(PcCardObject *o){return note(8,o->flags,0,0);}
-int func_020264f0(PcCardObject *o){return note(9,o->flags,0,0);}
-int func_02025880(const PcCardObject *o){note(10,o->flags,0,0);return seed&2;}
-int func_02025f00(PcCardObject *o){return note(11,o->shape.texture[0],0,0);}
-void *func_02022290(int i){return paths[i];}
+int LoadQueue_CancelParts(Query *q){assert(q->id==&obj);return note(7,q->type,q->mode,0);}
+int Script_FreeModelMotions(PcCardObject *o){return note(8,o->flags,0,0);}
+int Script_FreeModelResources(PcCardObject *o){return note(9,o->flags,0,0);}
+int Script_IsModelBusy(const PcCardObject *o){note(10,o->flags,0,0);return seed&2;}
+int Script_QueueModelLoad(PcCardObject *o){return note(11,o->shape.texture[0],0,0);}
+void *Script_GetSharedHandle(int i){return paths[i];}
 const void *duel_command_ref(const void *p){assert(p==obj.state.pc+1);return paths[0];}
 const char *duel_path_ref(const unsigned *p,int i){assert(p==obj.state.pc+1);return paths[i];}
 #define PARAM(fn,id) int fn(Context *t,int n,int v){assert(t==&ctx);return note(id,n,v,0);}
-PARAM(func_0200c428,12)
-PARAM(func_0200c65c,13)
-PARAM(func_0200c6ac,14)
-PARAM(func_0200c6fc,15)
-PARAM(func_0200c74c,16)
-int func_0200c558(Context *t){assert(t==&ctx);return note(17,0,0,0);}
-int func_0200c79c(Context *t,int n,unsigned v){assert(t==&ctx);return note(18,n,v,0);}
-int func_0200c824(Context *t,int n,const unsigned *p){
+PARAM(Object3d_AdjustPaletteBrightness,12)
+PARAM(Object3d_SetNodeVisibilityMask,13)
+PARAM(Object3d_SetMaterialEnableMask,14)
+PARAM(Object3d_SetAlphaScaleMask,15)
+PARAM(Object3d_SetZeroAlphaMask,16)
+int Object3d_DiscardPaletteBackup(Context *t){assert(t==&ctx);return note(17,0,0,0);}
+int Object3d_SetMaterialLights(Context *t,int n,unsigned v){assert(t==&ctx);return note(18,n,v,0);}
+int Object3d_SetTextureMatrixOverride(Context *t,int n,const unsigned *p){
     assert(t==&ctx && (const void *)p==paths[0]);return note(19,n,0,0);
 }
-void func_0202695c(PcCardObject *o,int n,unsigned k,int v){assert(o==&obj);note(20,n,k,v);}
-int func_02026b38(PcCardObject *o,int i,unsigned f,const PcCardInput *in){
+void Script_SetAnimationModes(PcCardObject *o,int n,unsigned k,int v){assert(o==&obj);note(20,n,k,v);}
+int Script_LoadModelAnimation(PcCardObject *o,int i,unsigned f,const PcCardInput *in){
     assert(o==&obj);note(21,(signed char)i,f,in->extra);return !(seed&16);
 }
-int func_02026d50(PcCardObject *o,int i,unsigned f){assert(o==&obj);return note(22,i,f,0);}
+int Script_UnloadModelAnimation(PcCardObject *o,int i,unsigned f){assert(o==&obj);return note(22,i,f,0);}
 int pc_override_texture(Context *t,int n,int v,const Dst_0200b250 *r){
     assert(t==&ctx);note(23,n,v,r->a);return note(24,r->h4,r->h6,r->w1c);
 }
 int pc_override_palette(Context *t,int n,int v){assert(t==&ctx);return note(25,n,v,0);}
-static int func_0200bff4(Context *t,int n,int v,PcCardPool *g){
+static int Object3d_SetTextureOverride(Context *t,int n,int v,PcCardPool *g){
     assert(t==&ctx);note(23,n,v,g->work.mode);
     return note(24,g->work.width,g->work.height,g->work.values[5]);
 }
-#define func_0200c23c pc_override_palette
-int func_02026f78(const int v[3]){return note(26,v[0],v[1],v[2]);}
+#define Object3d_SetPaletteOverride pc_override_palette
+int Script_SetModelRanges(const int v[3]){return note(26,v[0],v[1],v[2]);}
 /* SOURCE */
 static const unsigned sites[][4]={/* SITES */};
 static void run(int pc){
     memset(&obj,0,sizeof obj);memset(&ctx,0,sizeof ctx);
     memset(&logbook,0,sizeof logbook);
-    memset(&data_0219a8ec,0,sizeof data_0219a8ec);
-    memset(gSharedState.pad020,0,4);
+    memset(&gScriptModelPool,0,sizeof gScriptModelPool);
+    memset(&gSharedState.vramMovesPending,0,4);
     obj.state.pc=words;obj.state.timer=seed+33;
     obj.flags=(seed&1)|((seed&2)<<1)|((seed&4)<<8)|0xa300;
     obj.parameters[0]=obj.parameters[1]=0x12345678;
@@ -118,17 +118,17 @@ static void run(int pc){
     ctx.model.f18=textures;ctx.model.f1c=palettes;
     ctx.model.f24=ctx.model.f28=4;
     obj.target=&ctx;
-    assert((pc?func_02024630(&obj):eur(&obj))==1);
+    assert((pc?Script_UpdateModel(&obj):eur(&obj))==1);
 }
 static void compare(void){
     run(0);
     Log expected=logbook;
-    PcCardObject before=obj; Context target=ctx;PcCardPool pool=data_0219a8ec;
-    char dirty[4];memcpy(dirty,gSharedState.pad020,4);
+    PcCardObject before=obj; Context target=ctx;PcCardPool pool=gScriptModelPool;
+    char dirty[4];memcpy(dirty,&gSharedState.vramMovesPending,4);
     run(1);
     if(memcmp(&expected,&logbook,sizeof expected)||memcmp(&before,&obj,sizeof obj)||
-       memcmp(&target,&ctx,sizeof ctx)||memcmp(&pool,&data_0219a8ec,sizeof pool)||
-       memcmp(dirty,gSharedState.pad020,4)){
+       memcmp(&target,&ctx,sizeof ctx)||memcmp(&pool,&gScriptModelPool,sizeof pool)||
+       memcmp(dirty,&gSharedState.vramMovesPending,4)){
         fprintf(stderr,"mismatch %08x %u calls %d %d\n",words[0],seed,expected.n,logbook.n);
         abort();
     }

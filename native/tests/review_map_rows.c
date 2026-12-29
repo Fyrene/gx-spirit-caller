@@ -31,7 +31,7 @@ int main(int argc,char **argv) {
         Ov011_SetPersonIcon(slot,t,c);
         CHECK(!memcmp(&expected,&gOv011_People,sizeof expected));
     }
-    MapWork *m=&data_ov011_021d4000.work;
+    MapWork *m=&gOv011_MapScene.work;
     int baseline=duel_live_bytes(0);
     for (int area=0;area<=5;area++) {
         static unsigned char data[262144];

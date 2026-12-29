@@ -48,7 +48,7 @@ int main(int argc,char **argv){
             CHECK(!memcmp(bank,host_vram+0x80000,sizeof bank) && !memcmp(pal,host_palette,sizeof pal));
             seen++;
         }
-        Task_Invoke(f);
+        Memory_Free(f);
     }
     CHECK(duel_live_bytes(0)==start);
     printf("%d icon row uploads and clears\n",seen);

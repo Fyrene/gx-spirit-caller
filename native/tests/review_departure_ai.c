@@ -10,8 +10,8 @@
 #include "replies/selector.h"
 #include "replies/tests.h"
 
-#define D data_ov002_022cf16c
-#define E data_ov002_022ce288
+#define D gOv002_Duel
+#define E gOv002_Chain
 #define R E.reactions
 static int attack,owner,zone;
 int Ov002_GetSlotAttack(int p,int slot){
@@ -19,14 +19,14 @@ int Ov002_GetSlotAttack(int p,int slot){
     return attack;
 }
 static const struct { int row,id; PcAiTest *fn; } rows[]={
-    {32,0x1a38,test_func_ov002_0228791c},
-    {33,0x1517,test_func_ov002_0228791c},
-    {34,0x1932,test_func_ov002_0228791c},
-    {35,0x1300,test_func_ov002_0228791c},
+    {32,0x1a38,test_Ov002_AiHasNoOwnSummonEvent},
+    {33,0x1517,test_Ov002_AiHasNoOwnSummonEvent},
+    {34,0x1932,test_Ov002_AiHasNoOwnSummonEvent},
+    {35,0x1300,test_Ov002_AiHasNoOwnSummonEvent},
     {36,0x12fd,test_Ov002_AiRepliesWithSolemnJudgment},
     {45,0x12cd,test_Ov002_AiRepliesWithChainDestruction},
-    {46,0x16e0,test_func_ov002_0228791c},
-    {47,0x1518,test_func_ov002_0228791c},
+    {46,0x16e0,test_Ov002_AiHasNoOwnSummonEvent},
+    {47,0x1518,test_Ov002_AiHasNoOwnSummonEvent},
 };
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
@@ -57,7 +57,7 @@ int main(int argc,char **argv){
             R.kind[b]=28;
             R.value[b]=(8+p)|(p<<9)|(p<<11)|(14<<12)|(hi<<16);
             for(unsigned j=0;j<sizeof rows/sizeof *rows;j++){
-                const PcAiEntry *row=&data_ov002_022c89a0[rows[j].row];
+                const PcAiEntry *row=&gOv002_AiEventReplyCards[rows[j].row];
                 assert(row->card==(unsigned)rows[j].id && row->function==rows[j].fn);
                 PcTrigger t={.side=side,.id=row->card};
                 int expect=!match || (p^flip)!=side;
@@ -72,13 +72,13 @@ int main(int argc,char **argv){
             assert(fit_Ov002_FitsSlotChainDisappearance(&y,p,zone)==(fit && attack<=1000));
             found+=fit && attack<=1000;
             for(int r=45;r<=46;r++){
-                const PcAiEntry *row=&data_ov002_022c89a0[r];
+                const PcAiEntry *row=&gOv002_AiEventReplyCards[r];
                 D.players[side].slots[5].card=(Ov002CardWord){.id=row->card,.player=side,.index=6};
                 D.records[12+side].id=row->card;
                 D.selectionDone=0;
                 int expect=fit && (r==45?(p!=side && copy && attack<=2000):
                                            ((p^flip)!=side && attack<=1000));
-                assert(func_ov002_0228bcd0(side,row,NULL)==expect);
+                assert(Ov002_AiTryReplyCard(side,row,NULL)==expect);
                 assert((int)D.selectionDone==expect && !D.players[side].slots[5].active);
                 if(expect){
                     assert((int)D.selectedPlayer==side && D.selectedArea==5 && D.selectedAction==3);

@@ -11,13 +11,13 @@
 #include "resources.h"
 static const PcCardInput rows[]={/* TABLE */};
 static const int views[][3]={/* VIEWS */};
-static const char data_020c68f0[]="ARC:/%s";
+static const char gModelPathFormat[]="ARC:/%s";
 static int pass,trace[2][8],used[2],runs;
 static void play(int kind,int mode,unsigned value,int on){
     assert(!value && on && used[pass]<8);trace[pass][used[pass]++]=kind+mode;
 }
-#define func_0200f044(p,m,v,a) play(10,m,v,a)
-#define func_0200f13c(p,m,v,a) play(20,m,v,a)
+#define Object3d_SetNodeAnimationMode(p,m,v,a) play(10,m,v,a)
+#define Object3d_SetMatrixAnimationMode(p,m,v,a) play(20,m,v,a)
 static void *lookup(void *block,const char *name,int texture){
     size_t n;void *p=duel_arc_member(block,duel_block_length(block),name,&n);
     assert(p && n>=32 && !memcmp(p,texture?"YITA":"YICA",4));
@@ -26,16 +26,16 @@ static void *lookup(void *block,const char *name,int texture){
     assert(n>=size);
     return memcpy(snapshot[texture],p,size);
 }
-#define func_0200adbc(s) duel_try_load(s,4,0)
-#define func_0200af08(p) ((void)(p))
-#define func_0200afc8(p) ((void)(p))
-#define Task_Invoke(p) duel_free(p)
+#define Object3d_LoadFile(s) duel_try_load(s,4,0)
+#define Object3d_FreeNodeAnimation(p) ((void)(p))
+#define Object3d_FreeMatrixTracks(p) ((void)(p))
+#define Memory_Free(p) duel_free(p)
 /* EUR */
-#undef Task_Invoke
-#undef func_0200af08
-#undef func_0200afc8
+#undef Memory_Free
+#undef Object3d_FreeNodeAnimation
+#undef Object3d_FreeMatrixTracks
 static PcCardObject *related(int i){(void)i;abort();}
-#define func_02026b38 tested_swap
+#define Script_LoadModelAnimation tested_swap
 /* PC */
 static PcCardObject r,p;
 static PcCardInput decoded[629];
@@ -43,7 +43,7 @@ static void step(int idx,unsigned flags,int row){
     assert(row>=0 && row<629);
     used[0]=used[1]=0;
     pass=0;assert(reference(&r,idx,flags,rows+row));
-    pass=1;int ok=func_02026b38(&p,idx,flags,decoded+row);
+    pass=1;int ok=Script_LoadModelAnimation(&p,idx,flags,decoded+row);
     if(!ok)fprintf(stderr,"row %d slot %d flags %x model %s\n",row,idx,flags,p.input.file);
     assert(ok && r.animation==p.animation && used[0]==used[1]);
     assert(!memcmp(trace[0],trace[1],used[0]*sizeof(int)));
@@ -109,7 +109,7 @@ int main(int argc,char **argv){
         step(-1,5,model);
         if(b.f80)detach_track(&b,0);
         if(b.animdata)detach_track(&b,1);
-        if(b.animentries)func_0200b140(b.animentries);
+        if(b.animentries)Object3d_FreeMatrixStates(b.animentries);
         duel_free(b.model.f08);
         for(int i=0;i<3;i++)if(p.resources[i]){
             duel_free(p.resources[i]);duel_free(r.resources[i]);

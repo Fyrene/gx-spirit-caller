@@ -6,9 +6,9 @@
 #include "game/scene2d.h"
 #include <stdio.h>
 #include <string.h>
-extern int func_ov002_02253bec(int), func_ov002_0225490c(void), func_ov002_02267644(unsigned);
-extern void func_ov002_02253d2c(int,int,int);
-extern PcCommandQueue data_ov002_022ce950;
+extern int Ov002_TriggerMarkedCardEffect(int), Ov002_ApplyMagicalThorn(void), Ov002_TriggerStandbyLevelUpEffects(unsigned);
+extern void Ov002_UpdateCastleOfDarkIllusions(int,int,int);
+extern PcCommandQueue gOv002_CommandQueue;
 #define CHECK(x) do { if(!(x)) { fprintf(stderr,"scan:%d\n",__LINE__);return 1; } } while(0)
 int main(int argc,char **argv)
 {
@@ -19,9 +19,9 @@ int main(int argc,char **argv)
     CardData_Load(gSave.language);
     FILE *f=fopen(argv[2],"wb");
     CHECK(f);
-    Ov002Duel *d=&data_ov002_022cf16c;
-    LegacyEvents *e=&data_ov002_022ce288;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    LegacyEvents *e=&gOv002_Chain;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     static const unsigned short ids[]={0x17d1,0x17d5,0x17d9,0x1812,0x1814,0x1817,
         0x1822,0x185e,0x1ad6,0x1ad7,0x1adc,0x1add,4507};
     for(int test=0;test<4;test++){
@@ -72,10 +72,10 @@ int main(int argc,char **argv)
             }
             int result=0;
             switch(test){
-            case 0: result=func_ov002_02253bec((n&2)?id:0x1306);break;
-            case 1: func_ov002_02253d2c(side,index,(n>>5)&1);break;
-            case 2: result=func_ov002_0225490c();break;
-            case 3: result=func_ov002_02267644(side);break;
+            case 0: result=Ov002_TriggerMarkedCardEffect((n&2)?id:0x1306);break;
+            case 1: Ov002_UpdateCastleOfDarkIllusions(side,index,(n>>5)&1);break;
+            case 2: result=Ov002_ApplyMagicalThorn();break;
+            case 3: result=Ov002_TriggerStandbyLevelUpEffects(side);break;
             }
             CHECK(q->count<=256 && e->primary_count<32 && !e->secondary_count);
             CHECK(fwrite(&result,sizeof result,1,f)==1 && fwrite(d,sizeof *d,1,f)==1 &&

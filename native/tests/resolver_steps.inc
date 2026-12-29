@@ -13,13 +13,13 @@ static int check_resolver_steps(void) {
         {0x1a1d,1,0,0x3a}, {0x1a65,1,0,0x26}, {0x1a92,1,0,0},
         {0x1aef,3,0,0x3d}, {0x1b5a,0,127,0x55}, {0x1543,2,0,0}
     };
-    extern int data_ov002_022cd744[];
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    extern int gOv002_PlayerTypes[];
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     for (unsigned side = 0; side < 2; ++side) {
-        int saved = data_ov002_022cd744[side];
-        data_ov002_022cd744[side] = 1;
+        int saved = gOv002_PlayerTypes[side];
+        gOv002_PlayerTypes[side] = 1;
         for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
             unsigned id = cases[i].id;
             memset(d, 0, sizeof *d);
@@ -51,7 +51,7 @@ static int check_resolver_steps(void) {
             if (id == 0x1543)
                 for (unsigned j = 0; j < 5; ++j)
                     d->players[side].slots[j].card.id = 5019;
-            const PcEffect *e = func_ov002_02257464(t);
+            const PcEffect *e = Ov002_FindEffectRecord(t);
             REQUIRE(e && e->resolve != Resolve_None);
             int result = pc_resolve_effect(t, NULL);
             unsigned owner = id == 0x1684 ? 0 : side ^ (id == 0x13b1 || id == 0x1a65);
@@ -102,7 +102,7 @@ static int check_resolver_steps(void) {
                 }
             }
         }
-        data_ov002_022cd744[side] = saved;
+        gOv002_PlayerTypes[side] = saved;
     }
     puts("EUR resolver steps: 30 effects, both sides, grave walk, die roll and shuffle OK");
     return 0;

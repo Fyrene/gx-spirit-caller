@@ -3,7 +3,7 @@
 #include <string.h>
 #include <stdint.h>
 extern int Script_InitShared(int),Script_CountFrame(void),Script_SetSharedValue(unsigned,unsigned);
-extern int *func_02022608(int,int *);
+extern int *Script_GetMotionData(int,int *);
 extern int eur_02022644(void *,void *,void *),eur_0202290c(void *,void *,void *);
 typedef struct {
     PcMotionState state;
@@ -29,15 +29,15 @@ static int run(int eur,int mode,int command,int duration,int bank,int cancel,Sna
             if(cancel==2)words[3]=0;
             if(cancel==3)words[3]=1;
             if(cancel==4)words[3]=0x10001;
-            ret=eur?eur_02022644(&base,&s,&out):func_02022644(&base,&s,&out);
+            ret=eur?eur_02022644(&base,&s,&out):Script_RunMotionCommand(&base,&s,&out);
         } else if(tick && command==1){
             if(!s.active) break;
-            ret=eur?eur_0202290c(&base,&s,&out):func_0202290c(&base,&s,&out);
+            ret=eur?eur_0202290c(&base,&s,&out):Script_UpdateMotion(&base,&s,&out);
         } else {
-            ret=eur?eur_02022644(&base,&s,&out):func_02022644(&base,&s,&out);
+            ret=eur?eur_02022644(&base,&s,&out):Script_RunMotionCommand(&base,&s,&out);
         }
         int start=-1,stored=0;
-        int *slot=func_02022608(1,&start);
+        int *slot=Script_GetMotionData(1,&start);
         if(slot && s.active){
             unsigned *ptr=NULL;
             memcpy(&ptr,slot,sizeof ptr);
@@ -71,6 +71,6 @@ int main(void)
     PcMotionState s={.active=1,.id=255,.rest=65},old=s;
     Script_InitShared(1);
     if(eur_0202290c(&base,&s,&out) || memcmp(&out,&saved,sizeof out) || memcmp(&s,&old,sizeof s))return 1;
-    if(func_0202290c(&base,&s,&out) || memcmp(&out,&saved,sizeof out) || memcmp(&s,&old,sizeof s))return 1;
+    if(Script_UpdateMotion(&base,&s,&out) || memcmp(&out,&saved,sizeof out) || memcmp(&s,&old,sizeof s))return 1;
     printf("%d motion paths, %d snapshots\n",calls,total);
 }

@@ -3,7 +3,7 @@ extern unsigned gOv002_SavedTargetCopies[],gOv002_SavedTargetCounts[];
 _Static_assert(offsetof(Ov002Duel,records)==0x10e4 && sizeof(Ov002CardRecord)==4 &&
                offsetof(AttackSnapshot,allowed)==48 && sizeof(Ov002Battle)==0x130,"EUR battle");
 static int attack_rows(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     Ov002Battle *b=&gOv002_Battle;
     unsigned char *raw=(unsigned char *)d;
     CHECK((void *)&gOv002_AttackSnapshot==(unsigned char *)b+0xec);

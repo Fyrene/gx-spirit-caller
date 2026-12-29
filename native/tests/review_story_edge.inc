@@ -24,7 +24,7 @@ static int field(int area,int spot,int time){
     mark(4);
     return 17;
 }
-#define func_0201bf04(p) mark((p)==&gOv011_Script?1:-1)
+#define StoryEvent_PreviewScript(p) mark((p)==&gOv011_Script?1:-1)
 #define Story_PrepareScript prepare
 #define Ov000_StartScript start
 #define SysWork_GetTime() when

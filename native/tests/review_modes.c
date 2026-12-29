@@ -2,47 +2,47 @@
 #include "object_update.h"
 #include <stdio.h>
 #include <string.h>
-#define func_0200f044 R0func_0200f044
-#include "../../src/main/func_0200f044.c"
-#undef func_0200f044
-#define func_0200f13c R1func_0200f13c
+#define Object3d_SetNodeAnimationMode R0func_0200f044
+#include "../../src/main/Object3d_SetNodeAnimationMode.c"
+#undef Object3d_SetNodeAnimationMode
+#define Object3d_SetMatrixAnimationMode R1func_0200f13c
 #define Entry R1Entry
 #define Obj R1Obj
-#include "../../src/main/func_0200f13c.c"
-#undef func_0200f13c
+#include "../../src/main/Object3d_SetMatrixAnimationMode.c"
+#undef Object3d_SetMatrixAnimationMode
 #undef Entry
 #undef Obj
-#define func_0200f2ac R2func_0200f2ac
+#define Object3d_SetColourAnimationMode R2func_0200f2ac
 #define Entry R2Entry
 #define Obj R2Obj
 #define Data R2Data
 #define Group R2Group
 #define Cell R2Cell
-#include "../../src/main/func_0200f2ac.c"
-#undef func_0200f2ac
+#include "../../src/main/Object3d_SetColourAnimationMode.c"
+#undef Object3d_SetColourAnimationMode
 #undef Entry
 #undef Obj
 #undef Data
 #undef Group
 #undef Cell
-#define func_0200f4b4 R3func_0200f4b4
+#define Object3d_SetTextureFrameMode R3func_0200f4b4
 #define Entry R3Entry
 #define Obj R3Obj
 #define Data R3Data
 #define Group R3Group
-#include "../../src/main/func_0200f4b4.c"
-#undef func_0200f4b4
+#include "../../src/main/Object3d_SetTextureFrameMode.c"
+#undef Object3d_SetTextureFrameMode
 #undef Entry
 #undef Obj
 #undef Data
 #undef Group
-#define func_0200f684 R4func_0200f684
+#define Object3d_SetVisibilityFrameMode R4func_0200f684
 #define Entry R4Entry
 #define Obj R4Obj
 #define Data R4Data
 #define Group R4Group
-#include "../../src/main/func_0200f684.c"
-#undef func_0200f684
+#include "../../src/main/Object3d_SetVisibilityFrameMode.c"
+#undef Object3d_SetVisibilityFrameMode
 #undef Entry
 #undef Obj
 #undef Data
@@ -59,8 +59,8 @@ int main(void){
     Context o={0};
     Obj_0200f044 a0={0};
     R1Obj a1={0}; R2Obj a2={0}; R3Obj a3={0}; R4Obj a4={0};
-    EMPTY(0,func_0200f044); EMPTY(1,func_0200f13c); EMPTY(2,func_0200f2ac);
-    EMPTY(3,func_0200f4b4); EMPTY(4,func_0200f684);
+    EMPTY(0,Object3d_SetNodeAnimationMode); EMPTY(1,Object3d_SetMatrixAnimationMode); EMPTY(2,Object3d_SetColourAnimationMode);
+    EMPTY(3,Object3d_SetTextureFrameMode); EMPTY(4,Object3d_SetVisibilityFrameMode);
     PAIR(1,AnimEntry); PAIR(2,TileEntry); PAIR(3,TrackEntry); PAIR(4,TrackEntry);
     int simple=1;
     o.simple=&simple; a0.f80=1;
@@ -104,10 +104,10 @@ int main(void){
             int v=vals[n];
             INIT(1); INIT(2); INIT(3); INIT(4);
             memcpy(&o.simpleflags,seed,4); memcpy((char *)&a0+0x84,seed,4);
-            CHECK(func_0200f044(&o,mode,v,l)==R0func_0200f044(&a0,mode,v,l));
+            CHECK(Object3d_SetNodeAnimationMode(&o,mode,v,l)==R0func_0200f044(&a0,mode,v,l));
             bad[0]+=memcmp(&o.simpleflags,(char *)&a0+0x84,4)!=0;
-            CALL(1,func_0200f13c); CALL(2,func_0200f2ac);
-            CALL(3,func_0200f4b4); CALL(4,func_0200f684);
+            CALL(1,Object3d_SetMatrixAnimationMode); CALL(2,Object3d_SetColourAnimationMode);
+            CALL(3,Object3d_SetTextureFrameMode); CALL(4,Object3d_SetVisibilityFrameMode);
             cases++;
         }
     }

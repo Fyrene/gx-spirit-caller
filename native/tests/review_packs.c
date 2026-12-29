@@ -6,11 +6,11 @@
 static unsigned day,calendar,calls;
 u16 SysWork_GetDay(void){calls=calls*5+1;return day;}
 unsigned SysWork_GetTime(void){calls=calls*5+2;return 0x80;}
-int func_0201a3ec(void){calls=calls*5+3;return calendar&1;}
-int func_0201a498(void){calls=calls*5+4;return calendar&2;}
+int SysWork_CheckFirstShip(void){calls=calls*5+3;return calendar&1;}
+int SysWork_CheckSecondShip(void){calls=calls*5+4;return calendar&2;}
 
 /* Reference views follow the DS declarations. gSaveState precedes gSave
- * by 16, data_0210593c and data_021064b8 are interior addresses. */
+ * by 16, data_0210593c and gSave_Packs are interior addresses. */
 typedef struct { u8 unk,count; u16 pad; u32 words[4]; char rest[8]; } Entry;
 static union {
     unsigned char raw[sizeof(Save)];
@@ -33,7 +33,7 @@ static void before(void){
 
 #define gSaveState saveHeader
 #define gSharedState frame
-#define data_021064b8 image.table.rows
+#define gSave_Packs image.table.rows
 #define PackShop_GetPacksOnSale eur_sale
 #define PackShop_SellSome eur_sell
 #define PackShop_PlanDelivery eur_plan
@@ -47,16 +47,16 @@ static void before(void){
 #undef Pack_DrawRarities
 #undef PackShop_TakeDelivery
 #undef Pack_UpdateState
-#undef data_021064b8
+#undef gSave_Packs
 #undef gSharedState
 #undef gSaveState
 
 static unsigned trials;
 #define COMPARE(reference,native) do { \
-    before();calls=0;func_020a9950(0x87654321);reference; \
-    int next=func_020a991c();unsigned trace=calls; \
-    calls=0;func_020a9950(0x87654321);native; \
-    CHECK(next==func_020a991c() && trace==calls); \
+    before();calls=0;Runtime_SetRandomSeed(0x87654321);reference; \
+    int next=rand();unsigned trace=calls; \
+    calls=0;Runtime_SetRandomSeed(0x87654321);native; \
+    CHECK(next==rand() && trace==calls); \
     CHECK(!memcmp(image.raw,&gSave,sizeof gSave));trials++; \
 } while(0)
 int main(void){
@@ -65,7 +65,7 @@ int main(void){
     for(calendar=0;calendar<4;calendar++)
     for(int chapter=0;chapter<=46;chapter++)
     for(int school=0;school<=30;school++){
-        gSave.chapter=chapter;
+        gSave.system.chapter=chapter;
         gSave.level=school;
         unsigned a,b;
         COMPARE(a=eur_sale(),b=PackShop_GetPacksOnSale());

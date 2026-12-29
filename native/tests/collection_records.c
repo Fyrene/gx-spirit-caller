@@ -14,12 +14,12 @@ extern const int gCardTableLength;
 
 #include "card_readers.h"
 extern void Card_ClearNewMarks(void);
-extern void Task_Invoke(void *block);
+extern void Memory_Free(void *block);
 extern void *File_Load(const char *,int,int);
 
 static int catalog_checks(DuelCardTables *cards)
 {
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     memset(&load,255,sizeof load);
     CHECK(!GraphicsLoad_Init(&load));
     CHECK(!load.file && !load.unk04 && !load.map && !load.tileOffset && !load.paletteOffset);
@@ -69,8 +69,8 @@ static int catalog_checks(DuelCardTables *cards)
     CHECK(a!=b && !memcmp(a,b,6080));
     a[1]^=255;
     CHECK(a[1]!=b[1]);
-    Task_Invoke(a);
-    Task_Invoke(b);
+    Memory_Free(a);
+    Memory_Free(b);
     CHECK(duel_live_bytes(0)==baseline);
     printf("catalog IDs=15200 dialogs=%u languages=5\n",total);
     return 0;
@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
         Save saved = gSave;
         for (int mode = 75; mode <= 77; ++mode) {
             menu.mode = -mode;
-            func_ov002_022ac0c0(&menu);
+            Ov002_BuildCardListIndices(&menu);
             CHECK(!menu.entries && menu.ids);
             int count = 0;
             for (int i = 1; i < gCardTableLength; ++i) {
@@ -133,17 +133,17 @@ int main(int argc, char **argv) {
                 if (!(marks[index] & 3) || kind == 9) continue;
                 if (mode >= 76 && (kind == 2 || kind == 3)) continue;
                 if (mode == 77 && attr >= 8) continue;
-                CHECK(count < data_ov002_022cdc78.count && menu.ids[count] == (int)id);
+                CHECK(count < gOv002_CardList.count && menu.ids[count] == (int)id);
                 ++count;
             }
-            CHECK(count == data_ov002_022cdc78.count && !memcmp(&saved, &gSave, sizeof saved));
+            CHECK(count == gOv002_CardList.count && !memcmp(&saved, &gSave, sizeof saved));
             printf("marks=%d mode=%d cards=%d\n", pattern, mode, count);
         }
     }
     menu.mode = -8;
     for (int count = 256; count >= 0; --count) {
-        data_ov002_022cdc78.count = count;
-        func_ov002_022ac0c0(&menu);
+        gOv002_CardList.count = count;
+        Ov002_BuildCardListIndices(&menu);
         CHECK(!menu.ids && !!menu.entries == !!count);
         for (int i = 0; i < count; ++i) CHECK(menu.entries[i] == i);
     }

@@ -23,7 +23,7 @@ static int stop_after_one(PcScriptState *s,const PcScriptPools *p){
 static const unsigned sites[][3]={/* TRACKS */};
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_script_data_load("pc-scripts.bin"));
-    assert(Script_InitShared(1) && func_02024430(112));
+    assert(Script_InitShared(1) && Script_InitModelPool(112));
     Context objects[2]={0};
     gObject3dState.objects=objects;
     gObject3dState.count=2;
@@ -33,13 +33,13 @@ int main(int argc,char **argv){
     assert(n>4 && parts[4].kind==3);
     const unsigned *p=parts[4].commands;
     assert(p[0]==0x69000000 && p[3]==0x42000005 && p[5]==0xf0000000);
-    PcCardObject *o=func_02024574(p);
-    assert(o && func_02024630(o) && o->state.pc==p+5 && o->state.timer==1);
-    assert(data_0219a8ec.ranges[0].count==56 && data_0219a8ec.ranges[2].count==8);
+    PcCardObject *o=Script_CreateModel(p);
+    assert(o && Script_UpdateModel(o) && o->state.pc==p+5 && o->state.timer==1);
+    assert(gScriptModelPool.ranges[0].count==56 && gScriptModelPool.ranges[2].count==8);
     assert(o->target && o->resources[0] && !Script_GetSharedValue(28));
-    assert(func_02024630(o) && o->state.pc==p+5 && o->state.timer==2);
-    while(o->target->active)assert(func_02010b08());
-    assert(func_020245e8(o));
+    assert(Script_UpdateModel(o) && o->state.pc==p+5 && o->state.timer==2);
+    while(o->target->active)assert(TextureVram_ProcessUpload());
+    assert(Script_ReleaseModel(o));
     for(int j=0;j<3;j++) Object3d_Update();
     int initial=duel_live_bytes(0);
     unsigned swaps=0;
@@ -48,11 +48,11 @@ int main(int argc,char **argv){
         assert(n>sites[i][1] && parts[sites[i][1]].kind==3);
         first=(const unsigned *)parts[sites[i][1]].commands+sites[i][2];
         assert(first[0]>>24==0x60);
-        o=func_02024574(first);
+        o=Script_CreateModel(first);
         PcCardInput plane;
         assert(o && pc_decode_card_input(pc_table_operand(PC_PLANES),/* PLANE */,&plane));
-        assert(func_02025fe4(o,&plane,-1,-1));
-        while(o->target->active) assert(func_02010b08());
+        assert(Script_LoadModel(o,&plane,-1,-1));
+        while(o->target->active) assert(TextureVram_ProcessUpload());
         int slot=(signed char)(first[1]>>24);
         unsigned flags=(first[1]>>16)&255;
         int idx=(first[0]>>16)&255 ? (slot<0?/* PLANE */:/* GUARD */) : (int)(first[1]&65535);
@@ -64,7 +64,7 @@ int main(int argc,char **argv){
         assert(o->resources[1+slot] && duel_block_length(o->resources[1+slot]));
         if(flags&1)assert(!!o->target->f80==!!expected.animations[0]);
         if(flags&4)assert(!!o->target->animdata==!!expected.animations[2]);
-        assert(func_020245e8(o));
+        assert(Script_ReleaseModel(o));
         for(int j=0;j<3;j++) Object3d_Update();
         assert(duel_live_bytes(0)==initial);
         swaps++;

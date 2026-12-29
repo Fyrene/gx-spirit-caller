@@ -4,8 +4,8 @@
 #include <string.h>
 #include "duel_card_tables.h"
 
-extern void *Task_PostLocked(int,int,int);
-extern void Task_InvokeLocked(void *);
+extern void *Memory_AllocForGroup(int,int,int);
+extern void Memory_FreeBlock(void *);
 extern int duel_live_bytes(unsigned);
 static FILE *open_resource(const char *name) {
     const char *base=strrchr(name,'/');
@@ -22,16 +22,16 @@ void *File_Load(const char *name,int align,int group) {
     if(!f || fseek(f,0,SEEK_END))abort();
     long size=ftell(f);
     if(size<=0 || size>1048576 || fseek(f,0,SEEK_SET))abort();
-    void *out=Task_PostLocked((int)size,align,group);
+    void *out=Memory_AllocForGroup((int)size,align,group);
     if(fread(out,1,size,f)!=(size_t)size || fclose(f))abort();
     return out;
 }
 
 /* File fixture for the on-demand and resident GameText paths. The
  * original File structure is byte-addressed and only word aligned. */
-void Task_Invoke(void *p) { Task_InvokeLocked(p); }
-char data_020c6af4[]="bin/GAME_Indx_#.bin",data_020c6b08[]="bin/GAME_Text_#.bin";
-extern int data_0219a948[256];
+void Memory_Free(void *p) { Memory_FreeBlock(p); }
+char gGameTextIndexPath[]="bin/GAME_Indx_#.bin",gGameTextPath[]="bin/GAME_Text_#.bin";
+extern int gTextReadBuffer[256];
 static FILE *stream(void *file) {
     FILE *f;
     memcpy(&f,file,sizeof f);
@@ -50,7 +50,7 @@ int FS_SeekFile(void *file,int pos,int origin) {
     return 1;
 }
 int File_Read(void *file,void *dst,int len) {
-    if(len<0 || (dst==data_0219a948 && len>1024) || fread(dst,1,len,stream(file))!=(size_t)len)abort();
+    if(len<0 || (dst==gTextReadBuffer && len>1024) || fread(dst,1,len,stream(file))!=(size_t)len)abort();
     return len;
 }
 int FS_CloseFile(void *file) {
@@ -81,7 +81,7 @@ int check_decks(void) {
         REQUIRE(fread(entry,sizeof entry,1,f)==1 && entry[0]==(unsigned)i);
         REQUIRE(Deck_GetLevel(i)==entry[1]);
         char *text=Deck_GetName(i);
-        REQUIRE(text==(char *)data_0219a948 && strlen(text)<sizeof names[i]);
+        REQUIRE(text==(char *)gTextReadBuffer && strlen(text)<sizeof names[i]);
         strcpy(names[i],text);
         unsigned out[68];
         memset(out,255,sizeof out);

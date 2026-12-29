@@ -8,7 +8,7 @@ extern unsigned char host_io[8192];
 extern void reference_nodes(void *,int *,void *,int,int *,int *,int,int *,int *,int *,void *);
 static int trees(void){
     int before=duel_live_bytes(0);
-    ModelNode *nodes=Task_PostLocked(5*sizeof *nodes,8,0);
+    ModelNode *nodes=Memory_AllocForGroup(5*sizeof *nodes,8,0);
     CHECK(nodes);
     int order[]={3,1,4,0,2};
     PoseTrack tracks[5]={0};
@@ -35,7 +35,7 @@ static int trees(void){
         o.model.f30=shift;
         o.f80=frame<0?NULL:&data;
         o.simpleflags.value=frame;
-        void (*visit)(Context *,int,Mtx *,Mtx *)=frame<0?func_0200c874:func_0200cb50;
+        void (*visit)(Context *,int,Mtx *,Mtx *)=frame<0?Object3d_TransformNodes:Object3d_TransformAnimatedNodes;
         o.model.f10=got;
         memset(got,0x55,sizeof got);
         visit(&o,0,&a,&b);
@@ -53,7 +53,7 @@ static int trees(void){
         memcpy(&slot,host_io+0x44c,4);
         stale+=slot!=4;
     }
-    Task_InvokeLocked(nodes);
+    Memory_FreeBlock(nodes);
     CHECK(duel_live_bytes(0)==before);
     printf("165 trees, 825 matrix pairs and slots, %d stale slot selectors\n",stale);
     return stale;
@@ -63,12 +63,12 @@ static void record_draw(Context *o,int idx){
     if(!idx && o==gObject3dState.objects) draws++;
 }
 static int record_camera(Camera *cam){
-    cameras=10*cameras+(cam==func_02011098(0)?1:2);
+    cameras=10*cameras+(cam==Object3d_GetView(0)?1:2);
     return 1;
 }
 static int filters(void){
     Context parent={0},o={.parent=&parent,.draw=record_draw,.f80=&parent};
-    Camera *first=func_02010f84(0,0), *second=func_02010f84(1,1);
+    Camera *first=Object3d_InitView(0,0), *second=Object3d_InitView(1,1);
     first->fb0=second->fb0=record_camera;
     gObject3dState=(PcObject3dState){.objects=&o,.count=1};
     int stale=0,visible=0;
@@ -98,8 +98,8 @@ static int filters(void){
 }
 int main(void){
     Context empty={0};
-    func_0200c874(&empty,0,NULL,NULL);
-    func_0200cb50(&empty,0,NULL,NULL);
+    Object3d_TransformNodes(&empty,0,NULL,NULL);
+    Object3d_TransformAnimatedNodes(&empty,0,NULL,NULL);
     int a=trees(),b=filters();
     CHECK(!a && !b);
     return 0;

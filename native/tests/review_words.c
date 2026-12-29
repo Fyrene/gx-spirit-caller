@@ -1,12 +1,12 @@
 #include "card.h"
 #include <stdio.h>
 #include <string.h>
-#define func_02094a20 eur_match
-#include "../../src/main/func_02094a20.legacy.c"
-#undef func_02094a20
-extern u32 func_02094a20(const u8 *,const u8 *,u32,u16 *);
-extern void func_020a9950(u32);
-extern int func_020a991c(void),data_02102aa0;
+#define Compression_FindLongestMatch eur_match
+#include "../../src/main/Compression_FindLongestMatch.legacy.c"
+#undef Compression_FindLongestMatch
+extern u32 Compression_FindLongestMatch(const u8 *,const u8 *,u32,u16 *);
+extern void Runtime_SetRandomSeed(u32);
+extern int rand(void),gRandSeed;
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} }while(0)
 
 static int seeds(void){
@@ -19,12 +19,12 @@ static int seeds(void){
     CHECK(card_main_data(0x020a991c,actual,sizeof actual) && !memcmp(code,actual,sizeof code));
     for(unsigned i=0;i<65536;i++)for(unsigned high=0;high<4;high++){
         u32 value=i|((high==0?0:high==1?65535:high==2?i:65535-i)<<16);
-        func_020a9950(value);
-        CHECK(!memcmp(&value,&data_02102aa0,sizeof value));
+        Runtime_SetRandomSeed(value);
+        CHECK(!memcmp(&value,&gRandSeed,sizeof value));
         for(int step=0;step<4;step++){
             value=value*0x41c64e6du+12345u;
-            CHECK(func_020a991c()==(int)((value>>16)&0x7fff));
-            CHECK(!memcmp(&value,&data_02102aa0,sizeof value));
+            CHECK(rand()==(int)((value>>16)&0x7fff));
+            CHECK(!memcmp(&value,&gRandSeed,sizeof value));
         }
     }
     puts("262144 seed writes and 1048576 draws matched the EUR instruction contract");
@@ -45,7 +45,7 @@ static int windows(void){
             const unsigned sizes[]={0,1,2,3,4,17,18,31};
             u16 a=0xfedc,b=a;
             u32 ref=eur_match(begin,begin+pos,sizes[j],&a);
-            u32 got=func_02094a20(begin,begin+pos,sizes[j],&b);
+            u32 got=Compression_FindLongestMatch(begin,begin+pos,sizes[j],&b);
             CHECK(ref==got && a==b);
             if(got){
                 CHECK(b>=2 && b<=pos && b<=4096 && got<=18 && got<=sizes[j]);

@@ -23,7 +23,7 @@ static int sheets(void){
         unsigned char *file=File_Load(name,4,0);
         CHECK(file && card_length(file)>=540+28+2048 && !memcmp(file+540,"BGDT",4));
         memcpy(all[k],file+540+28,sizeof all[k]);
-        Task_InvokeLocked(file);
+        Memory_FreeBlock(file);
         Ov011_AddGridTiles(g,gOv011_WalkMapPaths.walkMaps[k+1]);
         const int cap[]={1024,2048,4096,4096,8192};
         CHECK(g->count==1024*(k+1) && g->capacity==cap[k]);
@@ -42,7 +42,7 @@ static int sheets(void){
     return 0;
 }
 static int paths(void){
-    MapWork *m=&data_ov011_021d4000.work;
+    MapWork *m=&gOv011_MapScene.work;
     CHECK(pc_create_map_finder(m) && !pc_create_map_finder(m));
     RouteFinder *f=m->pathFinder;
     CHECK(f && f==gOv011_Map.pathFinder && !((uintptr_t)f%_Alignof(RouteFinder)));
@@ -87,10 +87,10 @@ static int paths(void){
     }
     Ov011_FreeWalkGrid();
     Ov000_FreeSearch(&f->search);
-    if(f->search.route) Task_InvokeLocked(f->search.route);
-    for(int i=0;i<512;i++) Task_InvokeLocked(f->buckets[i].nodes);
-    Task_InvokeLocked(f->buckets);
-    Task_InvokeLocked(f);
+    if(f->search.route) Memory_FreeBlock(f->search.route);
+    for(int i=0;i<512;i++) Memory_FreeBlock(f->buckets[i].nodes);
+    Memory_FreeBlock(f->buckets);
+    Memory_FreeBlock(f);
     m->pathFinder=NULL;
     return 0;
 }

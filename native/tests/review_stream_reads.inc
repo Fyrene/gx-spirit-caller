@@ -2,12 +2,12 @@
 #include <assert.h>
 #include "effect_audio.c"
 
-extern int func_02037ab8(void *);
-static int data_0219b490,data_0219b36c,wakes,held;
-static unsigned short data_0219c480,data_0219c482;
-static void OS_WakeupThreadDirect(int *p){assert(p==&data_0219b490);wakes++;}
-static void OS_LockMutex(int *p){assert(!held && p==&data_0219b36c);held=1;}
-static void OS_UnlockMutex(int *p){assert(held && p==&data_0219b36c);held=0;}
+extern int Sound_WakeAndCheckLoadOrLowBufferThunk(void *);
+static int gSoundLoaderThread,gSoundStreamMutex,wakes,held;
+static unsigned short gSoundLoadState,gSoundLoadState_IsBusy;
+static void OS_WakeupThreadDirect(int *p){assert(p==&gSoundLoaderThread);wakes++;}
+static void OS_LockMutex(int *p){assert(!held && p==&gSoundStreamMutex);held=1;}
+static void OS_UnlockMutex(int *p){assert(held && p==&gSoundStreamMutex);held=0;}
 /* REFERENCE */
 
 static Sub counters[8];
@@ -17,16 +17,16 @@ static int compare(int wake){
         int live=s->length && s->effect.voice.state>=0;
         counters[i].f04=s->produced;
         counters[i].f24=(s->phase/PC_EFFECT_HZ)/512;
-        data_0219d388[i]=(Obj){.f78=counters+i,.fc1=1,.fb0=live?
+        gSoundStreamPlayers[i]=(Obj){.f78=counters+i,.fc1=1,.fb0=live?
             (512u*s->produced>=s->length?0x8002:0x8000):0};
     }
     wakes=0;
     int a=reference_busy(wake);
-    int b=func_02037ab8((void *)(uintptr_t)wake);
+    int b=Sound_WakeAndCheckLoadOrLowBufferThunk((void *)(uintptr_t)wake);
     assert(a==b && wakes==!!wake && !held);
     for(int i=0;i<4;i++){
         unsigned ready=counters[i].f04;
-        if(wake && data_0219d388[i].fb0==0x8000 && ready<(unsigned)counters[i].f24+7)
+        if(wake && gSoundStreamPlayers[i].fb0==0x8000 && ready<(unsigned)counters[i].f24+7)
             ready++;
         assert(streams[i].produced==ready);
     }

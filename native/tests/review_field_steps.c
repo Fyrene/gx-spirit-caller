@@ -17,7 +17,7 @@ _Static_assert(offsetof(PcMenu,entries)==0x68 && offsetof(PcMenu,ids)==0x78 &&
 static u8 snapshot[2][sizeof host_io+sizeof host_vram+sizeof host_obj_tiles+
                        sizeof host_palette+sizeof extended_obj+sizeof host_sub_bg_ext];
 extern u8 data_ov002_022d016c[];
-void eur_022aa7b8(void *),func_ov002_022aa7b8(void *);
+void eur_022aa7b8(void *),Ov002_LoadDuelField(void *);
 int main(int argc,char **argv)
 {
     CHECK(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
@@ -45,16 +45,16 @@ int main(int argc,char **argv)
                 start+=sizes[i];
             }
             if(test==0){
-                if(variant)func_ov002_022a37c4(&f);
+                if(variant)Ov002_InitDuelBanners(&f);
                 else eur_022a37c4(sequence);
-            }else if(test==1)(variant?func_ov002_022aacc0:eur_022aacc0)(NULL);
+            }else if(test==1)(variant?Ov002_InitCardInfoGraphics:eur_022aacc0)(NULL);
             else if(test==3){
                 int spell=n>=200?4336:0;
                 memcpy(data_ov002_022d016c+0xdc,&spell,4);
                 gSharedState.unkb84=n%200/4;
                 *((u8 *)&gSave+4)=(n%4)<<3;
-                (variant?func_ov002_022aa7b8:eur_022aa7b8)(NULL);
-            }else (variant?func_ov002_0229f57c:eur_0229f57c)(&menu[variant]);
+                (variant?Ov002_LoadDuelField:eur_022aa7b8)(NULL);
+            }else (variant?Ov002_InitDialogGraphics:eur_0229f57c)(&menu[variant]);
             size_t pos=0;
             for(int i=0;i<6;i++){
                 memcpy(snapshot[variant]+pos,regions[i],sizes[i]);

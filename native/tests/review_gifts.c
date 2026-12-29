@@ -9,11 +9,11 @@ extern void SysWork_SetTime(unsigned);
 extern int Duelist_PickCardOfKind(int,int),Duelist_GetPerson(int);
 extern unsigned char Card_GetOwnedCount(int);
 typedef struct {short tiers[3][10];} PresentCardEntry;
-extern const PresentCardEntry data_020b5e20[71];
+extern const PresentCardEntry gDuelistGiftCards[71];
 typedef unsigned long long U;
 static U advance(U seed){return seed*0x5d588b656c078965ULL+0x269ec3;}
 static void reset(U seed){
-    data_02102c64=(MapRandom){seed,0x5d588b656c078965ULL,0x269ec3};
+    gRandom=(MapRandom){seed,0x5d588b656c078965ULL,0x269ec3};
 }
 static unsigned char block[0x1800];
 static unsigned rd(unsigned addr){
@@ -52,20 +52,20 @@ static int paths(int d,int late,int time,int clerk){
             }else snprintf(expected,sizeof expected,"/BSC/ACDM_KABAYAMA_%s.bysc",token);
         }
         Academy_GetScriptPath(id,out);
-        CHECK(!strcmp(out,expected) && data_02102c64.state==seed);
+        CHECK(!strcmp(out,expected) && gRandom.state==seed);
     }
     return 0;
 }
 static int tiers(void){
     const unsigned char *bytes=block+0x520;
-    CHECK(!memcmp(data_020b5e20,bytes,4260));
+    CHECK(!memcmp(gDuelistGiftCards,bytes,4260));
     int trials=0,people=0;
     unsigned char visited[71]={0};
     for(int idArg=1;idArg<=95;idArg++){
         int person=Duelist_GetPerson(idArg);
         if(person<1 || person>=71)continue;
-        const short *first=&data_020b5e20[person].tiers[0][0];
-        if(*first==-1 && data_020b5e20[person].tiers[1][0]==0)continue;
+        const short *first=&gDuelistGiftCards[person].tiers[0][0];
+        if(*first==-1 && gDuelistGiftCards[person].tiers[1][0]==0)continue;
         if(!visited[person]++)people++;
         for(int k=0;k<3;k++){
             unsigned offset=(person*30+k*10)*2;
@@ -82,14 +82,14 @@ static int tiers(void){
                 int pos=offset+2*idx;
                 int id=bytes[pos]+256*bytes[pos+1];
                 CHECK(id>=4000 && id<7040);
-                CHECK(Duelist_PickCardOfKind(idArg,k)==id && data_02102c64.state==next);
+                CHECK(Duelist_PickCardOfKind(idArg,k)==id && gRandom.state==next);
                 seen|=1u<<idx;
                 trials++;
             }
             CHECK(seen==(1u<<n)-1);
         }
     }
-    for(int i=1;i<71;i++)if(data_020b5e20[i].tiers[1][0]!=0)CHECK(visited[i]);
+    for(int i=1;i<71;i++)if(gDuelistGiftCards[i].tiers[1][0]!=0)CHECK(visited[i]);
     printf("%d tier checks across %d populated identities\n",trials,people);
     return 0;
 }
@@ -97,7 +97,7 @@ static int awards(int clerk,int seed){
     int charged=clerk?5000:0;
     gSave.spentAtTome=5001;
     gSave.spentElsewhere=9999;
-    gSave.unk1864=2;
+    gSave.collectedPacks=2;
     gSave.packs[1].percent=100;
     gSave.packs[25].percent=80;
     gSave.packs[0].percent=79;
@@ -106,7 +106,7 @@ static int awards(int clerk,int seed){
     memset(story+0x18,0x55,4);
     reset(seed);
     CHECK(Store_ChooseScripts(1)==(clerk?0x380:0x280));
-    CHECK(gSave.unk1864==0x2000002);
+    CHECK(gSave.collectedPacks==0x2000002);
     unsigned bits;
     memcpy(&bits,GetSystemWork()+0x904,4);
     CHECK(bits==0x2000000);
@@ -121,19 +121,19 @@ static int awards(int clerk,int seed){
         int tier=pick<5?0:pick<30?1:2;
         if(tier)next=advance(next);
         int idx=((next>>32)*(tier+1))>>32;
-        CHECK(val==data_020b5e20[clerk==1?30:31].tiers[tier][idx]);
+        CHECK(val==gDuelistGiftCards[clerk==1?30:31].tiers[tier][idx]);
         CardData_Load(gSave.language);
         CHECK(Card_GetOwnedCount(val)==1);
         CardData_Free();
     }else CHECK(val==0x5555);
-    CHECK(data_02102c64.state==next);
-    CHECK(Store_ChooseScripts(1)==512 && data_02102c64.state==next);
+    CHECK(gRandom.state==next);
+    CHECK(Store_ChooseScripts(1)==512 && gRandom.state==next);
     return 0;
 }
 static int arrival(int clerk,int day,int pattern){
     unsigned char *sw=(unsigned char *)GetSystemWork();
     int met=pattern&1,special=(pattern>>1)&1,mark=(pattern>>2)&1;
-    gSave.chapter=(pattern&8)?11:10;
+    gSave.system.chapter=(pattern&8)?11:10;
     sw[0x8e9]=0xa1|(met<<1);
     sw[0x8e6]=special?15:14;
     sw[0x8f9]=14; /* both notices already sent, Saturday enabled */
@@ -149,7 +149,7 @@ static int arrival(int clerk,int day,int pattern){
             if(clerk==2 && !met){flags|=2;met=1;}
             if(day==3)flags|=4;
             if(mark){flags|=8;mark=0;}
-            if(special && !day && gSave.chapter>=11)flags|=16;
+            if(special && !day && gSave.system.chapter>=11)flags|=16;
             if(special && day==6)flags|=32;
             if(!flags)flags=64;
         }
@@ -171,7 +171,7 @@ int main(int argc,char **argv){
         memset(&gSave,0,sizeof gSave);
         gSave.language=2;
         memcpy(GetSystemWork()+0x8d4,&day,2);
-        GetSystemWork()[0x903]=late;
+        ((char *)GetSystemWork())[0x903]=late;
         SysWork_SetTime(hour);
         int clerk=Store_GetClerk();
         CHECK(clerk>=0 && clerk<=3);

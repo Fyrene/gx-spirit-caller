@@ -114,7 +114,7 @@ static int mail_test(int language) {
     pc_load_mail_sprites();
     SpriteManager manager;
     NNS_G2dInitOamManagerModule();
-    CHECK(func_0207f138(&manager, 0, 128, 1));
+    CHECK(G2d_ReserveSpriteSlots(&manager, 0, 128, 1));
     unsigned changes = 0;
     const unsigned char *last = pc_mail_list.icons[ICON_NEW].data;
     for (int age = 0; age < messages; age++) {
@@ -212,7 +212,7 @@ static int icons(TreeList *list, int bg) {
     Sprite sprites[3] = {0};
     Sprite *out = sprites;
     NNS_G2dInitOamManagerModule();
-    CHECK(func_0207f138(&manager, 0, 1, bg % 2));
+    CHECK(G2d_ReserveSpriteSlots(&manager, 0, 1, bg % 2));
     Ov005_SetTreeListIcons(list, 1, cells, NULL, NULL);
     for (int i = 0; i < list->height / 2 + 2; i++)
         list->icons[i].icon = NO_ICON;
@@ -238,7 +238,7 @@ static int icons(TreeList *list, int bg) {
     Ov005_DrawTreeList(list);
     CHECK(!memcmp(copy, row, sizeof copy));
     NNS_G2dInitOamManagerModule();
-    CHECK(func_0207f138(&manager, 0, 2, bg % 2));
+    CHECK(G2d_ReserveSpriteSlots(&manager, 0, 2, bg % 2));
     out = sprites;
     CHECK(!Ov005_UpdateTreeList(list, 1, &manager, &out));
     CHECK(out == sprites + 2 && sprites[0].attr01 == 0x000b0013 && sprites[1].attr2 == 8);
@@ -302,7 +302,7 @@ int main(int argc, char **argv) {
         CHECK(!tree->changed && Ov005_CountShownItems(tree, 1) == count);
         if (count == MAIL_CAPACITY) CHECK(!pages(tree));
         Ov005_FreeTree(tree);
-        Task_InvokeLocked(file);
+        Memory_FreeBlock(file);
         CHECK(duel_live_bytes(0) == before);
     }
     const char *paths[] = {"/DataRoom/tutotree.bin", "/DataRoom/puzzletree.bin"};

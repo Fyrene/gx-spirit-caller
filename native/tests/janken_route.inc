@@ -39,7 +39,7 @@ static int play_janken(void) {
         if (playing) {
             fprintf(stderr, "update %d %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\n",
                     update + 43441, gSharedState.frame, gSharedState.duelStep, gSharedState.firstPlayer,
-                    data_02102aa0, gSave.looks, j->state, j->step, j->phase, j->timer, j->hand,
+                    gRandSeed, gSave.looks, j->state, j->step, j->phase, j->timer, j->hand,
                     j->opponentHand, j->figureX, d->playerHand, d->opponentHand, d->order, d->result);
             ++update;
         }

@@ -4,14 +4,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-extern unsigned char data_ov011_021d4000[];
+extern unsigned char gOv011_MapScene[];
 extern int __real_func_ov000_021af378(void),func_ov000_021b1414(void);
 extern unsigned __real_func_ov011_021ca664(void);
 extern int script_pc(void);
 extern void __real_func_ov000_021b1444(void);
 extern int __real_game_tick(Input);
 static int frame,window_wait,transition_wait,ran;
-static int state(void) { return (*(uint32_t *)(data_ov011_021d4000+0x2b0)>>21)&255; }
+static int state(void) { return (*(uint32_t *)(gOv011_MapScene+0x2b0)>>21)&255; }
 static int limit(const char *key) { return getenv(key)?atoi(getenv(key)):0; }
 int __wrap_func_ov000_021af378(void) {
     int busy=__real_func_ov000_021af378();

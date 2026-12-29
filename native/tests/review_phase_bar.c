@@ -7,10 +7,10 @@
 #include <nnsys/g2d.h>
 #include <stdio.h>
 #include <string.h>
-extern u8 host_oam[2048],host_obj_tiles[2][0x40000],host_palette[2048],data_ov002_022d0f98[];
-extern int data_ov002_022cd73c[];
-extern void eur_022b02d4(int *),func_ov002_022b02d4(int *);
-extern void eur_022b005c(void *,int,int),func_ov002_022b005c(void *,int,int);
+extern u8 host_oam[2048],host_obj_tiles[2][0x40000],host_palette[2048],gOv002_BoardOamManager[];
+extern int gOv002_DuelInfo[];
+extern void eur_022b02d4(int *),Ov002_DrawPhaseBar(int *);
+extern void eur_022b005c(void *,int,int),Ov002_SetPhaseBar(void *,int,int);
 extern void eur_022b3784(char *,int,int,int);
 #define CHECK(x) do { if(!(x)) {fprintf(stderr,"bar:%d %s\n",__LINE__,#x);return 1;} } while(0)
 static u8 tiles[sizeof host_obj_tiles],pal[sizeof host_palette],sprites[sizeof host_oam];
@@ -24,9 +24,9 @@ int main(int argc,char **argv)
         int state[]={0,(int)((n>>2)&7)-1,(int)((n>>5)&7)-1};
         for(int variant=0;variant<2;variant++){
             NNS_G2dInitOamManagerModule();
-            CHECK(NNS_G2dGetNewOamManagerInstance(data_ov002_022d0f98,0,128,0,32,1));
-            (variant?func_ov002_022b02d4:eur_022b02d4)(state);
-            NNS_G2dApplyOamManagerToHW(data_ov002_022d0f98);
+            CHECK(NNS_G2dGetNewOamManagerInstance(gOv002_BoardOamManager,0,128,0,32,1));
+            (variant?Ov002_DrawPhaseBar:eur_022b02d4)(state);
+            NNS_G2dApplyOamManagerToHW(gOv002_BoardOamManager);
             if(!variant)memcpy(sprites,host_oam,sizeof sprites);
             else CHECK(!memcmp(sprites,host_oam,sizeof sprites));
         }
@@ -35,12 +35,12 @@ int main(int argc,char **argv)
     for(int local=0;local<2;local++)for(int old=-1;old<2;old++)for(int player=0;player<2;player++)
     for(int prev=0;prev<8;prev++)for(int phase=0;phase<8;phase++){
         if(phase==6 || prev==6)continue;
-        data_ov002_022cd73c[1]=local;
+        gOv002_DuelInfo[1]=local;
         int expected[5];
         for(int variant=0;variant<2;variant++){
             int state[]={old,prev,23,42,37};
             memset(host_obj_tiles,0xa5,sizeof tiles);
-            (variant?func_ov002_022b005c:eur_022b005c)(state,player,phase);
+            (variant?Ov002_SetPhaseBar:eur_022b005c)(state,player,phase);
             if(!variant){memcpy(expected,state,sizeof state);memcpy(tiles,host_obj_tiles,sizeof tiles);}
             else CHECK(!memcmp(expected,state,sizeof state)&&!memcmp(tiles,host_obj_tiles,sizeof tiles));
             CHECK(duel_live_bytes(0)==baseline);
@@ -61,7 +61,7 @@ int main(int argc,char **argv)
             memset(host_obj_tiles,0x46,sizeof tiles);
             memset(host_palette,0x65,sizeof pal);
             if(!variant)eur_022b3784((char *)&h,side,values[i],mode);
-            else func_ov002_022b3784(&h,side,values[i],mode);
+            else Ov002_StartLifePointChange(&h,side,values[i],mode);
             int now[]={Sound_GetStatus(0x39),Sound_GetStatus(0x4b),Sound_GetStatus(0x40)};
             if(!variant){
                 int changed=0;

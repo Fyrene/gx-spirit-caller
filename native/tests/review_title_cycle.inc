@@ -16,7 +16,7 @@ static void install(void (*p)(void)){callback=p;}
 #define Save_Exists has_save
 #define Save_Read read_save
 #define Save_DeleteAll clear_save
-#define func_020379f8 audio
+#define Sound_SetCaptureEffect audio
 #define VBlank_SetCallback install
 #define VBlank_ClearCallback() install(NULL)
 #define Sound_PlayEffect(a,b,c,d) audio(a)

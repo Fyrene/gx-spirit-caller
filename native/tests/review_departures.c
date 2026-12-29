@@ -7,12 +7,12 @@
 #include "game/scene2d.h"
 #include <stdio.h>
 #include <string.h>
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 extern int eur_Ov002_QueueDestroyCardInBattleBuffer(Card021c1e44 *,int);
 extern void eur_Ov002_SendBattleDestroyedMonster(Ov002Slot *,u32);
 extern int eur_Ov002_QueueSlotDeparture(int,int,int,int,int);
-extern void *eur_func_ov002_021b4354(Ov002Slot *,PcEffectVisitor,void *);
-extern int eur_func_ov002_021d9778(Ov002Node *,void *);
+extern void *eur_Ov002_FindNodeWhereFromSlot(Ov002Slot *,PcEffectVisitor,void *);
+extern int eur_Ov002_TryTriggerLinkedNitroUnit(Ov002Node *,void *);
 _Static_assert(offsetof(Ov002Slot,chain)==10 && sizeof(Ov002Slot)==20 &&
     sizeof(Ov002Node)==8 && sizeof(Card021c1e44)==4,"departure layout");
 extern int Card_IsToken(int);
@@ -28,22 +28,22 @@ typedef struct {
 } Result;
 static Result expected,actual;
 static void capture(Result *r){
-    r->duel=data_ov002_022cf16c;
+    r->duel=gOv002_Duel;
     r->battle=gOv002_Battle;
-    r->events=data_ov002_022ce288;
-    r->queue=data_ov002_022ce950;
+    r->events=gOv002_Chain;
+    r->queue=gOv002_CommandQueue;
 }
 static void reset(void){
-    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    memset(&gOv002_Duel,0,sizeof gOv002_Duel);
     gOv002_Battle=(Ov002Battle){0};
-    data_ov002_022ce288=(LegacyEvents){0};
-    data_ov002_022ce950=(PcCommandQueue){.active=1};
+    gOv002_Chain=(LegacyEvents){0};
+    gOv002_CommandQueue=(PcCommandQueue){.active=1};
 }
 static int compare(int op,int side,int pos,int bits,int flags,int id){
     for(int pc=0;pc<2;pc++){
         reset();
         Result *r=pc?&actual:&expected;
-        Ov002Duel *d=&data_ov002_022cf16c;
+        Ov002Duel *d=&gOv002_Duel;
         int idx=bits&1,other=(bits>>1)&1,kind=11+((bits>>2)%5);
         int player=side^idx;
         int cause=(bits&16)?0x1316:0;
@@ -73,7 +73,7 @@ static int compare(int op,int side,int pos,int bits,int flags,int id){
             Ov002Node node={.kind=bits%16,.pair=(pos<<8)|source};
             DepartureEvent context={.raw=event};
             d->players[source].slots[pos].card=slot->card;
-            r->result=(pc?func_ov002_021d9778:eur_func_ov002_021d9778)(&node,&context);
+            r->result=(pc?Ov002_TryTriggerLinkedNitroUnit:eur_Ov002_TryTriggerLinkedNitroUnit)(&node,&context);
         }
         capture(r);
     }
@@ -86,19 +86,19 @@ static int compare(int op,int side,int pos,int bits,int flags,int id){
 typedef struct { int stop,n; unsigned order[255]; } Walk;
 static int visit(Ov002Node *node,void *arg){
     Walk *w=arg;
-    w->order[w->n++]=node-data_ov002_022cf16c.nodes;
+    w->order[w->n++]=node-gOv002_Duel.nodes;
     node->next=0;
     return w->n==w->stop;
 }
 static int walks(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     for(int n=0;n<=255;n++) for(int stop=0;stop<4;stop++){
         Walk w[2]={0};
         for(int pc=0;pc<2;pc++){
             w[pc].stop=stop==0?0:stop==1?1:stop==2?2:n;
             for(int i=1;i<=n;i++) d->nodes[i].next=i-1;
             Ov002Slot s={.chain=n};
-            void *hit=pc?func_ov002_021b4354(&s,visit,w+pc):eur_func_ov002_021b4354(&s,visit,w+pc);
+            void *hit=pc?Ov002_FindNodeWhereFromSlot(&s,visit,w+pc):eur_Ov002_FindNodeWhereFromSlot(&s,visit,w+pc);
             int k=w[pc].stop;
             CHECK(hit==((k && k<=n)?&d->nodes[n-k+1]:NULL));
             CHECK(w[pc].n==(k && k<=n?k:n));

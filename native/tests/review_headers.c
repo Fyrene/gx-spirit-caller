@@ -6,7 +6,7 @@
 #include "duel_video.h"
 #include "texture_queue.h"
 static int script_slots(int credits) {
-    PcScriptPlayer *p=&data_02194340;
+    PcScriptPlayer *p=&gScriptPlayer;
     int count=credits?32:8;
     CHECK(ScriptPlayer_Init() && ScriptPlayer_SetOption(0,1));
     CHECK(ScriptPlayer_SetObjectLimit(3,count));
@@ -41,7 +41,7 @@ int main(int argc,char **argv) {
         const PcScriptPart *p=duel_script_parts(i,&n);
         int count=0;
         if (i>=2 && i<80) {
-            PcEffectDefinition *def=&data_ov002_022cd090[i-2];
+            PcEffectDefinition *def=&gOv002_SpriteEffectDefinitions[i-2];
             CHECK(def->resource==header);
             count=def->count;
         }
@@ -59,7 +59,7 @@ int main(int argc,char **argv) {
     CHECK(!script_slots(0) && !script_slots(1));
     unsigned fake=0xf1000000;
     CHECK(!Script_Open(NULL) && !Script_Open(&fake));
-    PcScriptPlayer *player=&data_02194340;
+    PcScriptPlayer *player=&gScriptPlayer;
     for (unsigned i=0;i<8;i++) player->slots[i].script=duel_script_header(i&1);
     PcScriptPlayer before;
     memcpy(&before,player,sizeof before);

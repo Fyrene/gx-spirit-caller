@@ -8,7 +8,7 @@ static PcPackTables eur_packs;
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"academy %d %s\n",__LINE__,#x);exit(1);} }while(0)
 static int mask, calls, choiceSize, count, day, seq[16], pos;
-static BackgroundLoad loads[2];
+static GraphicsLoadRequest loads[2];
 static void menu(unsigned size,char *heading,char *choices,unsigned back){
     CHECK(heading==GameText_Get(TEXT_WHERE_WILL_YOU_GO) && back==1);
     CHECK(choices==gOv013_MenuText && size<=2);
@@ -21,8 +21,8 @@ static void *loadFile(const char *path,int align,int flags){
     pos++;
     return (void *)path;
 }
-static void submit(BackgroundLoad *b){
-    CHECK(count<2 && pos==2+3*count && b->file==data_ov013_021cb750.backgrounds[count]);
+static void submit(GraphicsLoadRequest *b){
+    CHECK(count<2 && pos==2+3*count && b->file==gOv013_AcademyFiles.backgrounds[count]);
     CHECK(b->layer==(count?LAYER_DB_BG1:LAYER_BG1) && b->tileOffset==(count?0x2000:0));
     CHECK(b->width==32 && b->height==32 && b->extendedSlot==3 && b->useExtendedPalette);
     memcpy(&loads[count],b,sizeof *b);
@@ -37,14 +37,14 @@ static int part(void){ CHECK(!pos++); return day; }
 #define SysWork_GetPartOfDay part
 #define File_Load loadFile
 #define GraphicsLoad_Run submit
-#define Task_Invoke release
+#define Memory_Free release
 #define Academy_GetOpenPlaces() mask
 #define Ov000_FillInNames(x) (x)
 #define Ov000_OpenMenu menu
 #define VBlank_ClearCallback() seq[pos++]=1
 #define pc_release_story_script() seq[pos++]=8
 #define Ov000_FreeBlockList() seq[pos++]=2
-#define func_ov013_021c9ff8() seq[pos++]=3
+#define Ov013_FreeOptionalWorkBlock() seq[pos++]=3
 #define Ov000_SetCursorSounds(x) seq[pos++]=4+(x)
 #define GameText_Free() seq[pos++]=5
 #define SpriteList_Free(x) seq[pos++]=6+(x)
@@ -79,8 +79,8 @@ static void button(Ov000Button *p){ CHECK(p==gOv013_Work.tasks); buttons++; }
 #define StoryEvent_SetTrigger(x) ((void)0)
 #define SysWork_SetPlace(x) ((void)0)
 #define Ov000_ShowFinger(x) ((void)0)
-#define func_0201be98() (maskMode&1)
-#define func_0201bf4c() (maskMode&2)
+#define Story_GetEventState() (maskMode&1)
+#define StoryEvent_HasPendingEvent() (maskMode&2)
 #define Ov000_SetScriptMenuBack(x) ((void)0)
 #define Story_PrepareScript prepare
 #define Ov000_StartScript start
@@ -151,8 +151,8 @@ int main(int argc,char **argv){
                 CHECK(!memcmp(&expected,&gOv000_Script,sizeof expected));
                 CHECK(!memcmp(portraits,gOv000_Portraits,sizeof portraits));
             }
-            gOv000_Script.state.code=Task_PostLocked(32,4,0);
-            gOv000_Script.state.text=Task_PostLocked(64,4,0);
+            gOv000_Script.state.code=Memory_AllocForGroup(32,4,0);
+            gOv000_Script.state.text=Memory_AllocForGroup(64,4,0);
             pc_release_story_script();
             CHECK(!gOv000_Script.state.text && !gOv000_Script.state.code);
             CHECK(!gOv000_ScriptTexts.offsets && !gOv000_ScriptTexts.texts);
@@ -192,7 +192,7 @@ int main(int argc,char **argv){
         GameText_Free();
     }
     for(day=0;day<3;day++){
-        BackgroundLoad expected[2];
+        GraphicsLoadRequest expected[2];
         for(int pass=0;pass<2;pass++){
             pos=count=0;
             (pass?pc_bg:eur_LoadBackgrounds)(0);

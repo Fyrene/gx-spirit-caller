@@ -7,9 +7,9 @@
 #include <string.h>
 typedef struct { u32 id:13, side:1, pad:8, index:8, rest:2; } Card;
 struct State { u16 pad; u16 player:1, rest:15; };
-extern int func_ov002_021d7d0c(struct State *,u32,Card *);
-extern void func_ov002_021d1b70(void);
-extern PcCommandQueue data_ov002_022ce950;
+extern int Ov002_ReturnGraveCardToHandOrExtra(struct State *,u32,Card *);
+extern void Ov002_CommandSeekMarker(void);
+extern PcCommandQueue gOv002_CommandQueue;
 #define CHECK(x) do { if(!(x)) { fprintf(stderr,"packed:%d %s\n",__LINE__,#x);return 1; } } while(0)
 int main(int argc,char **argv)
 {
@@ -18,15 +18,15 @@ int main(int argc,char **argv)
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
-    Ov002Duel *d=&data_ov002_022cf16c;
-    LegacyEvents *e=&data_ov002_022ce288;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    LegacyEvents *e=&gOv002_Chain;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     for(unsigned k=0;k<65536;k++){
         q->current.kind=k;
         q->active=1;
         PcCommandQueue expected=*q;
         expected.active=0;
-        func_ov002_021d1b70();
+        Ov002_CommandSeekMarker();
         CHECK(!memcmp(&expected,q,sizeof expected));
     }
     for(unsigned n=0;n<2048;n++){
@@ -37,7 +37,7 @@ int main(int argc,char **argv)
         d->turnPlayer=p;
         struct State state={.player=n>>10};
         Card card={.id=4007,.index=(n>>1)&255,.side=n&1};
-        CHECK(func_ov002_021d7d0c(&state,p,&card)==1);
+        CHECK(Ov002_ReturnGraveCardToHandOrExtra(&state,p,&card)==1);
         CHECK(e->reactions.count==1 && e->reactions.kind[0]==0x1a);
         CHECK(e->reactions.value[0]==(0x400|(n&1023)));
     }

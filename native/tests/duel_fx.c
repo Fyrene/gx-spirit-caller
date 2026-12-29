@@ -5,17 +5,17 @@
 #include "nitro/fx_mtx.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"failure line %d\n",__LINE__); return 1; } } while (0)
 extern int duel_records_load(const char *);
-extern void func_ov002_0229d258(void);
-short data_020bff80[2], data_020c1f80[2];
-extern int data_ov002_022d100c[2];
-extern char data_ov002_022d0f98[28];
+extern void Ov002_PrepareCardRotations(void);
+short gSinCosTable_QuarterTurn[2], gSinCosTable_Deg270[2];
+extern int gOv002_CardRotationAffines[2];
+extern char gOv002_BoardOamManager[28];
 extern unsigned char host_oam[2048];
 typedef struct { short v[12]; } Big;
 typedef struct { unsigned short v[4]; } Small;
 typedef struct { char pad[0x68]; short v[16]; } Obj;
-Big data_020be73c;
-Small data_020be724;
-extern int func_02024368(Obj *);
+Big gDefaultLightDirections;
+Small gScriptLightColours;
+extern int Script_ResetLights(Obj *);
 struct M43 { int m[12]; };
 extern int MTX_Inverse43(struct M43 *,struct M43 *);
 extern void MTX_Concat43(struct M43 *,struct M43 *,struct M43 *);
@@ -27,11 +27,11 @@ extern long long FX_GetDivResultFx64c(void);
 #include <nitro/mi.h>
 extern void SpriteList_HideAll(int);
 typedef struct { void *first,*second; } Buffers;
-extern Buffers data_02103d6c;
+extern Buffers gSpriteQueues;
 extern unsigned long long _u32_div_f(unsigned,unsigned);
 static int check_memory(void) {
     uint32_t words[258]={0};
-    data_02103d6c=(Buffers){words+1,(void *)0x07000400};
+    gSpriteQueues=(Buffers){words+1,(void *)0x07000400};
     SpriteList_HideAll(1);
     SpriteList_HideAll(2);
     CHECK(!words[0] && !words[257]);
@@ -45,7 +45,7 @@ static int check_memory(void) {
     MIi_CpuCopy16((void *)0x06600000,words+1,6);
     CHECK(words[1]==0x55555555 && words[2]==0x1234 && !words[3]);
     CHECK(_u32_div_f(0xffffffff,4)==0x33fffffffULL);
-    data_02103d6c=(Buffers){0};
+    gSpriteQueues=(Buffers){0};
     return 0;
 }
 extern int check_duel_storage(void);
@@ -53,27 +53,27 @@ extern int check_fit_tables(void);
 /* Cross-check overlapping BSS labels using the original command callers.
  * 022d1410+618 and 022d1910+118 address the same pair of board fields. */
 extern void Ov002_CommandStartDuel(void),Ov002_CommandShowAttackSelection(void);
-extern unsigned char data_ov002_022ce950[],data_ov002_022d0f2c[],data_ov002_022d0fe4[];
-extern unsigned char data_ov002_022d1410[],data_ov002_022d1910[],data_ov002_022d1a48[];
-extern int data_ov002_022d1400[],data_ov002_022d1b7c[];
+extern unsigned char gOv002_CommandQueue[],gOv002_DuelScene[],gOv002_SubBg3Transform[];
+extern unsigned char gOv002_BoardView[],data_ov002_022d1910[],gOv002_CardInfo[];
+extern int gOv002_DuelBanner[],gOv002_DuelEffects[];
 static int read_word(const unsigned char *p) { int x; memcpy(&x,p,4); return x; }
 static int check_screen_commands(void) {
-    unsigned char *command=data_ov002_022ce950;
+    unsigned char *command=gOv002_CommandQueue;
     int active=31;
     memset(command,0,0x814);
     memcpy(command+0x80c,&active,4);
     Ov002_CommandStartDuel();
     CHECK(read_word(command+0x810)==1 && read_word(command+0x80c)==31);
-    CHECK(read_word(data_ov002_022d0f2c+0xdc)==0x2a30);
-    CHECK(read_word(data_ov002_022d0fe4+0x24)==0x2a30);
-    data_ov002_022d1400[0]=1;
+    CHECK(read_word(gOv002_DuelScene+0xdc)==0x2a30);
+    CHECK(read_word(gOv002_SubBg3Transform+0x24)==0x2a30);
+    gOv002_DuelBanner[0]=1;
     Ov002_CommandStartDuel();
     CHECK(read_word(command+0x80c)==31);
-    data_ov002_022d1400[0]=0;
-    data_ov002_022d1b7c[0xc54/4]=0x1a;
+    gOv002_DuelBanner[0]=0;
+    gOv002_DuelEffects[0xc54/4]=0x1a;
     Ov002_CommandStartDuel();
     CHECK(read_word(command+0x80c)==31);
-    data_ov002_022d1b7c[0xc54/4]=0;
+    gOv002_DuelEffects[0xc54/4]=0;
     Ov002_CommandStartDuel();
     CHECK(!read_word(command+0x80c));
     for (int side=0;side<2;side++) {
@@ -81,12 +81,12 @@ static int check_screen_commands(void) {
         memcpy(command+0x80c,&active,4);
         Ov002_CommandShowAttackSelection();
         CHECK(!read_word(command+0x80c));
-        CHECK(read_word(data_ov002_022d1410+0x628)==side);
-        CHECK(read_word(data_ov002_022d1410+0x620)==1);
-        CHECK(read_word(data_ov002_022d1410+0x62c)==-1);
+        CHECK(read_word(gOv002_BoardView+0x628)==side);
+        CHECK(read_word(gOv002_BoardView+0x620)==1);
+        CHECK(read_word(gOv002_BoardView+0x62c)==-1);
         CHECK(read_word(data_ov002_022d1910+0x118)==-1);
         CHECK(read_word(data_ov002_022d1910+0x11c)==-1);
-        CHECK(read_word(data_ov002_022d1a48+0x20)==1);
+        CHECK(read_word(gOv002_CardInfo+0x20)==1);
         CHECK((read_word(data_ov002_022d1910+0xec)&65535)==65535);
     }
     puts("Original duel commands 1, 9 and 36, busy gates, both sides and shared BSS OK");
@@ -116,17 +116,17 @@ int main(void) {
     static short trig[8192];
     CHECK(duel_records_load("build/duel-records.bin"));
     FILE *f=fopen("build/duel-fx.bin","rb");
-    CHECK(f && fread(trig,sizeof trig,1,f) && fread(&data_020be73c,24,1,f)
-            && fread(&data_020be724,8,1,f) && fgetc(f)==EOF);
+    CHECK(f && fread(trig,sizeof trig,1,f) && fread(&gDefaultLightDirections,24,1,f)
+            && fread(&gScriptLightColours,8,1,f) && fgetc(f)==EOF);
     fclose(f);
-    memcpy(data_020bff80,trig+2048,4);
-    memcpy(data_020c1f80,trig+6144,4);
+    memcpy(gSinCosTable_QuarterTurn,trig+2048,4);
+    memcpy(gSinCosTable_Deg270,trig+6144,4);
     NNS_G2dInitOamManagerModule();
     for (int screen=0;screen<2;screen++) {
-        void *m=data_ov002_022d0f98;
+        void *m=gOv002_BoardOamManager;
         CHECK(NNS_G2dGetNewOamManagerInstance(m,0,128,0,2,screen));
-        func_ov002_0229d258();
-        CHECK(data_ov002_022d100c[0]==0 && data_ov002_022d100c[1]==1);
+        Ov002_PrepareCardRotations();
+        CHECK(gOv002_CardRotationAffines[0]==0 && gOv002_CardRotationAffines[1]==1);
         int zero[4]={0};
         CHECK(NNS_G2dEntryOamManagerAffine(m,zero)==0xfffe);
         NNS_G2dApplyOamManagerToHW(m);
@@ -135,11 +135,11 @@ int main(void) {
             CHECK(!memcmp(host_oam+1024*screen+8*i+6,&expect[i],2));
     }
     Obj o={0};
-    CHECK(func_02024368(&o)==1);
+    CHECK(Script_ResetLights(&o)==1);
     for (int i=0;i<4;i++) {
         for (int j=0;j<3;j++)
-            CHECK(o.v[4*i+j]==(data_020be73c.v[3*i+j]>0 ? 2365 : -2365));
-        CHECK(o.v[4*i+3]==data_020be724.v[i]);
+            CHECK(o.v[4*i+j]==(gDefaultLightDirections.v[3*i+j]>0 ? 2365 : -2365));
+        CHECK(o.v[4*i+3]==gScriptLightColours.v[i]);
     }
     for (int i=0;i<4096;i++) {
         int s=trig[2*i],c=trig[2*i+1],scaled[4],y[9],z[9];

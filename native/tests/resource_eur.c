@@ -1,16 +1,16 @@
 #include "field_draw.h"
 extern int Layer_GetSpriteMapping(int);
-extern unsigned char data_ov002_022d0fd4[], data_ov002_022d0fe4[];
+extern unsigned char gOv002_SubBg2Transform[], gOv002_SubBg3Transform[];
 #include "life_hud.h"
-extern int data_ov002_022cd73c[];
-extern const int data_ov002_022cc92c[3];
+extern int gOv002_DuelInfo[];
+extern const int gOv002_PortraitExpressionLetters[3];
 #include "records.h"
 #include "game/scene2d.h"
 #include "resources.h"
 #include "graphics.h"
 #include "menu/menu.h"
 extern u8 host_obj_tiles[2][0x40000], extended_obj[2][8192], host_palette[2048];
-int func_ov002_0229d01c(void *, int, int);
+int Ov002_LoadSmallCardTiles(void *, int, int);
 #include "card.h"
 #include <stdio.h>
 #include <string.h>
@@ -63,7 +63,7 @@ static int check_page_image(const char *path, const u8 *tiles, const u8 *palette
 #include <nitro/g3.h>
 static int check_geometry_state(void) {
     extern u8 host_io[8192];
-    extern void func_0208e890(void);
+    extern void G3d_ResetDrawingState(void);
     int projection[16] = {7}, position[12] = {31}, direction[12] = {65};
     camera_load(0, projection, 16);
     camera_push_projection();
@@ -76,14 +76,14 @@ static int check_geometry_state(void) {
     camera_push_view();
     host_io[0x61] = 0x35;
     memset(host_io + 0x4a4, 0xff, 12);
-    func_0208e890();
+    G3d_ResetDrawingState();
     CHECK(host_io[0x61] == 5 && read32(host_io + 0x440) == 2 && read32(host_io + 0x4a4) == 0x1f0080);
     CHECK(!read32(host_io + 0x4a8) && !read32(host_io + 0x4ac));
     CHECK(!memcmp(projection, camera_projection(), 64) && camera_view()[0] == 4096 &&
           camera_vectors()[4] == 4096);
     camera_restore_view(5);
     CHECK(!memcmp(position, camera_view(), 48) && !memcmp(direction, camera_vectors(), 36));
-    func_0208e890();
+    G3d_ResetDrawingState();
     CHECK(!memcmp(projection, camera_projection(), 64));
     G3X_InitMtxStack();
     CHECK(camera_projection()[0] == 4096 && camera_projection()[15] == 4096);
@@ -112,7 +112,7 @@ static int check_focus_layers(void) {
 }
 static int check_text_layers(void) {
     extern u8 host_io[8192], host_vram[0xa4000];
-    extern int data_0219b2b8;
+    extern int gLinkKind;
     extern u8 host_obj_tiles[2][0x40000];
     u8 texture[0x8000];
     memcpy(texture, host_vram, sizeof texture);
@@ -124,7 +124,7 @@ static int check_text_layers(void) {
         io[13] = 14;
         io[15] = 15;
         for (int mode = 0; mode < 3; mode++) {
-            data_0219b2b8 = mode;
+            gLinkKind = mode;
             gCardText.background = screen * 5 + 2;
             gCardText.foreground = screen * 5 + 3;
             io[1] = 0x1f;
@@ -147,7 +147,7 @@ static int check_text_layers(void) {
             CHECK(!gCardText.active);
         }
     }
-    data_0219b2b8 = 0;
+    gLinkKind = 0;
     CHECK(!memcmp(texture, host_vram, sizeof texture));
     puts("EUR page indicators on two engines, three link modes OK");
     return 0;
@@ -198,18 +198,18 @@ static int check_texture_queue(void) {
     }
     GX_SetBankForLCDC(112);
     CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
-    char *pixels = Task_PostLocked(0x4040, 8, 0);
-    char *colors = Task_PostLocked(32, 8, 0);
+    char *pixels = Memory_AllocForGroup(0x4040, 8, 0);
+    char *colors = Memory_AllocForGroup(32, 8, 0);
     for (int i = 0; i < 0x4040; i++)
         pixels[i] = i * 13;
     memset(colors, 0x73, 32);
     Dst_0200b250 tex = {.a = 3, .w8 = pixels, .wc = 0x4040};
     DestEntry_0200b2f4 pal = {.f0 = colors, .f4 = 32};
     Context a = {.model = {.f18 = &tex, .f1c = &pal, .f24 = 1, .f28 = 1}};
-    CHECK(func_0201083c(&a) && a.refs == 3 && a.active);
-    CHECK(func_02010b08() && a.refs == 2 && a.active);
-    CHECK(func_02010b08() && a.refs == 1 && a.active);
-    CHECK(func_02010b08() && !a.refs && !a.active && !func_02010b08());
+    CHECK(Object3d_PrepareTextures(&a) && a.refs == 3 && a.active);
+    CHECK(TextureVram_ProcessUpload() && a.refs == 2 && a.active);
+    CHECK(TextureVram_ProcessUpload() && a.refs == 1 && a.active);
+    CHECK(TextureVram_ProcessUpload() && !a.refs && !a.active && !TextureVram_ProcessUpload());
     CHECK(tex.w18 == 0x18000 && !memcmp(pixels, host_vram + tex.w18, 0x4040));
     CHECK(pal.f8 == 0x3000 && !memcmp(colors, host_tex_palette + pal.f8, 32));
     a.on = a.live = 1;
@@ -228,9 +228,9 @@ static int check_texture_queue(void) {
     CHECK(!a.cached && !a.cached2 && tex.w18 == 0x19000 && pal.f8 == 0x3100);
     CHECK(!memcmp(host_vram + tex.w18, pixels, 0x4040) &&
           !memcmp(colors, host_tex_palette + pal.f8, 32));
-    CHECK(func_0200c428(&a, 0, 16) && func_0200c594() && !func_0200c594() &&
+    CHECK(Object3d_AdjustPaletteBrightness(&a, 0, 16) && Object3d_UploadAdjustedPalette() && !Object3d_UploadAdjustedPalette() &&
           host_tex_palette[0x3100] == 255);
-    CHECK(func_0200c428(&a, 0, 0) && func_0200c594() && func_0200c558(&a) &&
+    CHECK(Object3d_AdjustPaletteBrightness(&a, 0, 0) && Object3d_UploadAdjustedPalette() && Object3d_DiscardPaletteBackup(&a) &&
           host_tex_palette[0x3100] == 0x73);
     a.on = a.live = 0;
     gObject3dState = (PcObject3dState){0};
@@ -239,25 +239,25 @@ static int check_texture_queue(void) {
     DestEntry_0200b2f4 otherpal = pal;
     other.w18 = otherpal.f8 = 0;
     Context b = {.model = {.f18 = &other, .f1c = &otherpal, .f24 = 1, .f28 = 1}};
-    CHECK(func_0201083c(&b) && !b.refs && !func_02010b08());
+    CHECK(Object3d_PrepareTextures(&b) && !b.refs && !TextureVram_ProcessUpload());
     CHECK(other.w18 == tex.w18 && otherpal.f8 == pal.f8);
-    CHECK(func_020109a8(&a) && func_020109a8(&b));
-    char *codes = Task_PostLocked(32, 8, 0);
+    CHECK(Object3d_ReleaseTextures(&a) && Object3d_ReleaseTextures(&b));
+    char *codes = Memory_AllocForGroup(32, 8, 0);
     memset(codes, 0x58, 32);
     Dst_0200b250 compressed = {.a = 5, .w8 = pixels, .wc = 64, .w10 = codes, .w14 = 32};
     Context c = {.model = {.f18 = &compressed, .f24 = 1}};
     for (int iteration = 0; iteration < 130; iteration++) {
-        CHECK(func_0201083c(&c) && c.refs == 2 && c.active);
-        CHECK(func_02010b08() && func_02010b08() && !c.refs && !c.active);
+        CHECK(Object3d_PrepareTextures(&c) && c.refs == 2 && c.active);
+        CHECK(TextureVram_ProcessUpload() && TextureVram_ProcessUpload() && !c.refs && !c.active);
         CHECK(!compressed.w18 && !memcmp(host_vram, pixels, 64) &&
               !memcmp(host_vram + 0x20000, codes, 32));
-        CHECK(func_020109a8(&c));
+        CHECK(Object3d_ReleaseTextures(&c));
     }
-    Task_InvokeLocked(codes);
-    CHECK(func_0201083c(&a) && a.refs == 3 && func_02010a98(&a));
-    Task_InvokeLocked(colors);
-    Task_InvokeLocked(pixels);
-    CHECK(func_02010b08() && func_02010b08() && func_02010b08() && !func_02010b08());
+    Memory_FreeBlock(codes);
+    CHECK(Object3d_PrepareTextures(&a) && a.refs == 3 && TextureVram_CancelObjectUploads(&a));
+    Memory_FreeBlock(colors);
+    Memory_FreeBlock(pixels);
+    CHECK(TextureVram_ProcessUpload() && TextureVram_ProcessUpload() && TextureVram_ProcessUpload() && !TextureVram_ProcessUpload());
     puts("3D texture split upload, palette, reuse and cancellation OK");
     return 0;
 }
@@ -300,8 +300,8 @@ static int check_tracks(void) {
     o->trackdataB = &b;
     o->trackentriesA = &x;
     o->trackentriesB = &y;
-    CHECK(func_0200f044(o, 1, 0, 1) && func_0200f13c(o, 1, 0, 1));
-    CHECK(func_0200f2ac(o, 1, 0, 1) && func_0200f4b4(o, 1, 0, 1) && func_0200f684(o, 1, 0, 1));
+    CHECK(Object3d_SetNodeAnimationMode(o, 1, 0, 1) && Object3d_SetMatrixAnimationMode(o, 1, 0, 1));
+    CHECK(Object3d_SetColourAnimationMode(o, 1, 0, 1) && Object3d_SetTextureFrameMode(o, 1, 0, 1) && Object3d_SetVisibilityFrameMode(o, 1, 0, 1));
     Object3d_Update();
     CHECK(!o->simpleflags.value && !x.done && !y.done && !sequence.flags.done && !tiles.flags.done);
     objects->active = 0;
@@ -317,19 +317,19 @@ static int check_tracks(void) {
         CHECK(x.pos.tick == frame % 4 && x.pos.index == (frame % 4 >= 2));
         CHECK(x.pos.tick == y.pos.tick && x.pos.index == y.pos.index);
     }
-    CHECK(func_0200f044(o, 4, 0, 1) && func_0200f13c(o, 4, 0, 1));
-    CHECK(func_0200f2ac(o, 4, 0, 1) && func_0200f4b4(o, 4, 0, 1) && func_0200f684(o, 4, 0, 1));
+    CHECK(Object3d_SetNodeAnimationMode(o, 4, 0, 1) && Object3d_SetMatrixAnimationMode(o, 4, 0, 1));
+    CHECK(Object3d_SetColourAnimationMode(o, 4, 0, 1) && Object3d_SetTextureFrameMode(o, 4, 0, 1) && Object3d_SetVisibilityFrameMode(o, 4, 0, 1));
     for (int frame = 0; frame < 2; frame++) {
         Object3d_Update();
         CHECK(o->simpleflags.value == 2 && tiles.values[12].value == 3);
         CHECK(sequence.values[4].index == 1 && sequence.values[4].tick == 1);
         CHECK(x.pos.tick == 4 && y.pos.tick == 4 && x.pos.index == 1 && y.pos.index == 1);
     }
-    CHECK(func_0200f4b4(o, 6, 1, 0) && func_0200f684(o, 6, 2, 0));
+    CHECK(Object3d_SetTextureFrameMode(o, 6, 1, 0) && Object3d_SetVisibilityFrameMode(o, 6, 2, 0));
     CHECK(!x.pos.index && y.pos.index == 1);
     o->release = release_object;
     o->self = o;
-    CHECK(func_0200f01c(o));
+    CHECK(Object3d_SetModelReleaseFlags(o));
     Object3d_Update();
     Object3d_Update();
     CHECK(!released && o->releaseCount == 2);
@@ -347,10 +347,10 @@ extern int check_camera_vram(void), check_frame_vram(void), check_gfd(void), che
 static int check_camera_script(void) {
     extern int Script_InitShared(int), Script_CountFrame(void);
     extern u8 host_io[8192], host_vram[0xa4000], host_sub_bg_ext[0x8000];
-    const PcScriptPools pools = {.create = {[1] = func_020234f8}, .release = {[1] = func_02023574}};
+    const PcScriptPools pools = {.create = {[1] = Script_CreateCamera}, .release = {[1] = Script_ReleaseCamera}};
     extern unsigned gG3dGlobal[];
     memset(host_io + 0x360, 255, 96);
-    CHECK(Script_InitShared(1) && func_02023274(1));
+    CHECK(Script_InitShared(1) && Script_InitCameraPool(1));
     CHECK((read32(host_io + 0x1000) & 0x300010) == 0x200010 && (read32(host_io) & 0x3010f) == 0x10108);
     CHECK((host_io[8] & 3) == 2 && read32(host_io + 0x540) == 2 &&
           read32(host_io + 0x580) == 0xbfff0000u);
@@ -362,8 +362,8 @@ static int check_camera_script(void) {
     unsigned n;
     const PcScriptPart *parts = duel_script_parts(0, &n);
     CHECK(parts && n && parts[0].kind == 1);
-    PcCameraScript *p = func_020234f8(parts[0].commands);
-    CHECK(p && !func_020234f8(parts[0].commands));
+    PcCameraScript *p = Script_CreateCamera(parts[0].commands);
+    CHECK(p && !Script_CreateCamera(parts[0].commands));
     CHECK(pc_update_camera(p, &pools) && p->priority == 2 && p->up.y == 4096);
     const unsigned *program = parts[0].commands;
     CHECK(p->state.pc == program + 10 && p->eye.y == 5632 && p->eye.z == 16);
@@ -375,14 +375,14 @@ static int check_camera_script(void) {
             Script_CountFrame();
             CHECK(pc_update_camera(p, &pools));
         }
-        CHECK(func_02023a68(p));
+        CHECK(Script_ApplyCamera(p));
         CHECK(!memcmp(camera_view(), expected, sizeof expected));
     }
-    CHECK(func_02023574(p) && !func_02023574(p));
+    CHECK(Script_ReleaseCamera(p) && !Script_ReleaseCamera(p));
     unsigned cmd[] = {0x20000000, 0x21000000, 0x22000000, 0xfffe,     16,         0x24000000,
                       0,          0,          0x27000000, 0x28000003, 0x29000000, 0x1000c,
                       0x30002,    0x23010004, 6,          16,         0xf0000000};
-    CHECK(func_020234f8(cmd) == p);
+    CHECK(Script_CreateCamera(cmd) == p);
     memset(host_io + 16, 255, 16);
     memset(host_io + 4112, 255, 16);
     host_io[1] = 0x3f;
@@ -398,9 +398,9 @@ static int check_camera_script(void) {
     CHECK(p->eye.x == -32 && p->eye.z == 256 && p->move_eye.active);
     for (int i = 1; i <= 4; i++) {
         Script_CountFrame();
-        CHECK(pc_update_camera(p, &pools) && p->eye.x == -32 + 32 * i && func_02023a68(p));
+        CHECK(pc_update_camera(p, &pools) && p->eye.x == -32 + 32 * i && Script_ApplyCamera(p));
     }
-    CHECK(!p->move_eye.active && func_02023574(p) && func_02023478());
+    CHECK(!p->move_eye.active && Script_ReleaseCamera(p) && Script_FreeCameraPool());
     CHECK(!(host_io[1] & 1) && read32(host_io + 0x350) == 0x3f1f0000);
     puts("EUR camera 0, reset both engines, clear color, movement and reuse OK");
     return 0;
@@ -408,16 +408,16 @@ static int check_camera_script(void) {
 #include "review_camera_slots.inc"
 static int check_camera_draw(void) {
     extern u8 host_io[8192];
-    extern struct M43 data_02186b00;
-    Camera *s = func_02010f84(0, 0), *other = func_02010f84(1, 1);
+    extern struct M43 gScriptCameraMatrix;
+    Camera *s = Object3d_InitView(0, 0), *other = Object3d_InitView(1, 1);
     Camera copy = *other;
     PcCameraScript p = {.eye = {.z = 256}, .offset = {.x = -128, .y = 64}, .up = {.y = 4096}};
     Camera before = *s;
     CHECK(before.f68 == 0x8fb2);
-    CHECK(func_02023a68(&p) && !memcmp(s, &before, sizeof before));
+    CHECK(Script_ApplyCamera(&p) && !memcmp(s, &before, sizeof before));
     p.active = 1;
     PcCameraScript original=p;
-    CHECK(func_02023a68(&p) && !memcmp(&p,&original,sizeof p));
+    CHECK(Script_ApplyCamera(&p) && !memcmp(&p,&original,sizeof p));
     CHECK(s->f78==0 && s->f7c==4096 && s->f80==0 && s->fa0==0x41f00000);
     CHECK(read32(host_io+0x440)==3 && !read32(host_io+0x454));
     const int view[] = {4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 2048, -1024, -4096};
@@ -429,9 +429,9 @@ static int check_camera_draw(void) {
           camera_projection()[14] == -512);
     p.eye.x = 256;
     p.eye.z = 0;
-    CHECK(func_02023a68(&p) && !memcmp(other, &copy, sizeof copy));
+    CHECK(Script_ApplyCamera(&p) && !memcmp(other, &copy, sizeof copy));
     const int inverse[] = {0, 0, -4096, 0, 4096, 0, 4096, 0, 0, 0, 0, 0};
-    CHECK(!memcmp(inverse, pc_script_camera_matrix(), 48) && !memcmp(inverse, data_02186b00.m, 48));
+    CHECK(!memcmp(inverse, pc_script_camera_matrix(), 48) && !memcmp(inverse, gScriptCameraMatrix.m, 48));
     CHECK(camera_view()[2] == 4096 && camera_view()[6] == -4096 && camera_texture()[15] == 4096);
     puts("camera: inactive, two axes, translation, perspective, script and object rotations OK");
     return 0;
@@ -444,11 +444,11 @@ static void note_draw(Context *o, int n) {
     callbacks[draws++] = o;
 }
 static int check_draw(void) {
-    Camera *main = func_02010f84(0, 0), *sub = func_02010f84(1, 1);
-    CHECK(main && sub && main != sub && main == func_02011098(0) && sub == func_02011098(1));
-    CHECK(!func_02011098(2) && !func_02010f84(1, -1));
+    Camera *main = Object3d_InitView(0, 0), *sub = Object3d_InitView(1, 1);
+    CHECK(main && sub && main != sub && main == Object3d_GetView(0) && sub == Object3d_GetView(1));
+    CHECK(!Object3d_GetView(2) && !Object3d_InitView(1, -1));
     CHECK(!main->fb0 && sub->fb0 && main->f68 == 0x8fb2 && sub->f68 == 0xa000);
-    ModelNode *nodes = Task_PostLocked(3 * sizeof *nodes, 8, 0);
+    ModelNode *nodes = Memory_AllocForGroup(3 * sizeof *nodes, 8, 0);
     for (int i = 0; i < 3; i++) {
         nodes[i] = (ModelNode){.parent = -1,
                                .child = -1,
@@ -469,10 +469,10 @@ static int check_draw(void) {
     b->model.f10 = other;
     b->f7c.mode = 1;
     gObject3dState = (PcObject3dState){.count = 2, .objects = objects};
-    data_02186a58 = (FadeState){.active = 1, .duration = 2, .start = 0, .end = 16};
+    gObject3dFade = (FadeState){.active = 1, .duration = 2, .start = 0, .end = 16};
     Object3d_Draw();
     CHECK(draws == 2 && callbacks[0] == a && callbacks[1] == b);
-    CHECK(data_02186a58.value == 8 && data_02186a58.active);
+    CHECK(gObject3dFade.value == 8 && gObject3dFade.active);
     CHECK(values[0].m[9] == 8192 && values[2].m[9] == 16384 && values[4].m[9] == 16384);
     CHECK(!values[1].m[9] && values[1].m[0] == 4096);
     CHECK(camera_projection()[15] == 0x400000 && !memcmp(&sub->view, &sub->normal, sizeof(Mtx)));
@@ -482,7 +482,7 @@ static int check_draw(void) {
     a->model.f10 = NULL;
     a->rz = 0x4000;
     Object3d_Draw();
-    CHECK(draws == 3 && callbacks[2] == a && !data_02186a58.active && data_02186a58.value == 16);
+    CHECK(draws == 3 && callbacks[2] == a && !gObject3dFade.active && gObject3dFade.value == 16);
     camera_restore_view(0);
     CHECK(camera_view()[9] == 4096 && camera_view()[10] == 4096 && camera_vectors()[1] == 4096);
     camera_restore_view(1);
@@ -508,7 +508,7 @@ static int check_draw(void) {
     CHECK(draws == 4 && values[0].m[9] == 4096 + 42 && values[0].m[0] == 8192 &&
           values[1].m[0] == 4096);
     CHECK(values[2].m[9] == 4096 + 126 && values[4].m[9] == 4096 + 42);
-    Task_InvokeLocked(nodes);
+    Memory_FreeBlock(nodes);
     *main = *sub = (Camera){0};
     gObject3dState = (PcObject3dState){0};
     memset(callbacks, 0, sizeof callbacks);
@@ -524,16 +524,16 @@ static int check_shared_commands(void) {
     const PcScriptPart *light = duel_script_parts(0, &n);
     CHECK(light && n == 67);
     CHECK(Script_InitShared(1));
-    PcScriptState *state = func_02021c30(light[2].commands);
-    CHECK(state && state->pc == light[2].commands && !func_02021c30(light[3].commands));
+    PcScriptState *state = Script_CreateSharedObject(light[2].commands);
+    CHECK(state && state->pc == light[2].commands && !Script_CreateSharedObject(light[3].commands));
     state->values[31] = 22;
     state->stack[3] = state->pc;
-    CHECK(func_02021cbc(state) && !func_02021cbc(state));
-    CHECK(func_02021c30(light[3].commands) == state && !state->values[31] && !state->stack[3]);
-    CHECK(func_02021bac() && !state->pc);
-    Request r = {.name = "page", .data = Task_PostLocked(48, 8, 0)};
-    CHECK(func_02022b74(&r) && duel_pending(0)->data == r.data);
-    CHECK(func_02023188() && !duel_pending(0) && !duel_live_bytes(0));
+    CHECK(Script_ReleaseSharedObject(state) && !Script_ReleaseSharedObject(state));
+    CHECK(Script_CreateSharedObject(light[3].commands) == state && !state->values[31] && !state->stack[3]);
+    CHECK(Script_ClearSharedObjects() && !state->pc);
+    Request r = {.name = "page", .data = Memory_AllocForGroup(48, 8, 0)};
+    CHECK(LoadQueue_AddOrReplace(&r) && duel_pending(0)->data == r.data);
+    CHECK(LoadQueue_Reset() && !duel_pending(0) && !duel_live_bytes(0));
     puts("Shared command slot reset and pending request release OK");
     return 0;
 }
@@ -544,12 +544,12 @@ static int check_lights(void) {
     unsigned count;
     const PcScriptPart *parts = duel_script_parts(0, &count);
     CHECK(count == 67 && parts[1].kind == 2);
-    const PcScriptPools light = {.create = {[2] = func_02024024}, .release = {[2] = func_020240a0}};
-    CHECK(func_02023f7c(1));
+    const PcScriptPools light = {.create = {[2] = Script_CreateLightSet}, .release = {[2] = Script_ReleaseLightSet}};
+    CHECK(Script_InitLightPool(1));
     for (int mode = 0; mode < 3; mode++) {
         CHECK(Script_InitShared(1) && Script_SetSharedValue(6, mode == 1 ? 24 : mode == 2 ? 53 : 0));
-        PcLightScript *o = func_02024024(parts[1].commands);
-        CHECK(o && !func_02024024(parts[1].commands));
+        PcLightScript *o = Script_CreateLightSet(parts[1].commands);
+        CHECK(o && !Script_CreateLightSet(parts[1].commands));
         for (int i = 0; i < 4; i++) {
             CHECK(o->slots[i].color == 32767);
             for (int j = 0; j < 3; j++)
@@ -559,16 +559,16 @@ static int check_lights(void) {
         CHECK(pc_update_light(o, &light) && o->state.timer == 1);
         CHECK((o->slots[0].direction[2] > 2365) == (mode == 2));
         CHECK((o->slots[1].direction[2] < -2365) == (mode == 1));
-        CHECK(func_020242d4(o));
+        CHECK(Script_ApplyLights(o));
         for (unsigned i = 0; i < 4; i++) {
             CHECK((pc_lights[i].direction >> 30) == i);
             CHECK(pc_lights[i].color == ((i << 30) | o->slots[i].color));
         }
         CHECK(read32(host_io + 0x4c8) == pc_lights[3].direction &&
               read32(host_io + 0x4cc) == pc_lights[3].color);
-        CHECK(func_020240a0(o) && !func_020240a0(o));
+        CHECK(Script_ReleaseLightSet(o) && !Script_ReleaseLightSet(o));
     }
-    CHECK(func_02023fec() && !duel_live_bytes(0));
+    CHECK(Script_FreeLightPool() && !duel_live_bytes(0));
     puts("EUR light player: four lights, shared variable 6 branches 0/24/53 and packed output OK");
     return 0;
 }
@@ -576,18 +576,18 @@ static int check_lights(void) {
 static int check_screen_scripts(void) {
     extern u8 host_io[8192];
     extern int Script_InitShared(int), Script_CountFrame(void);
-    const PcScriptPools effects = {.create = {[6] = func_0202a27c}, .release = {[6] = func_0202a2f8}};
-    CHECK(Script_InitShared(1) && func_0202a1cc(8));
+    const PcScriptPools effects = {.create = {[6] = Script_CreateEffect}, .release = {[6] = Script_ReleaseEffect}};
+    CHECK(Script_InitShared(1) && Script_InitEffectPool(8));
     const int timelines[][5] = {{24, 1, 0, 16, 15}, {68, 2, 72, 14, 78}, {70, 2, 85, -16, 65}};
     for (int i = 0; i < 3; i++) {
         const int *t = timelines[i];
         unsigned count;
         const PcScriptPart *parts = duel_script_parts(t[0], &count);
         CHECK(parts && count > (unsigned)t[1] && parts[t[1]].kind == 6);
-        PcScreenScript *o = func_0202a27c(parts[t[1]].commands);
+        PcScreenScript *o = Script_CreateEffect(parts[t[1]].commands);
         CHECK(o && o->s0.id == -1 && o->active);
         for (int tick = 0; tick <= t[2] + t[4]; tick++) {
-            CHECK(pc_update_screen(o, &effects) && func_0202a718(o));
+            CHECK(pc_update_screen(o, &effects) && Script_ApplyEffect(o));
             if (tick < t[2])
                 CHECK(!o->mode);
             else {
@@ -601,60 +601,60 @@ static int check_screen_scripts(void) {
             }
             Script_CountFrame();
         }
-        CHECK(o->s0.id == -1 && func_0202a2f8(o) && !func_0202a2f8(o));
+        CHECK(o->s0.id == -1 && Script_ReleaseEffect(o) && !Script_ReleaseEffect(o));
     }
     for (unsigned win = 0; win < 4; win++) {
         unsigned control[] = {0xa1000000 | win, 0xa3000000, 0x00090005, 0x006400c8,
                               0xa6000007,       0xa7000001, 0xf0000000};
-        PcScreenScript *o = func_0202a27c(control);
-        CHECK(pc_update_screen(o, &effects) && func_0202a718(o));
+        PcScreenScript *o = Script_CreateEffect(control);
+        CHECK(pc_update_screen(o, &effects) && Script_ApplyEffect(o));
         u8 *io = host_io + 4096 * (win / 2);
         CHECK(io[1] & (32 << (win & 1)));
         CHECK(io[0x48 + (win & 1)] == 0x27 && io[0x4a] == 0x21);
         CHECK(io[0x40 + 2 * (win & 1)] == 200 && io[0x41 + 2 * (win & 1)] == 5);
         CHECK(io[0x44 + 2 * (win & 1)] == 100 && io[0x45 + 2 * (win & 1)] == 9);
         o->v2.x = o->v1.x;
-        CHECK(func_0202a718(o) && !(io[1] & (32 << (win & 1))));
-        CHECK(func_0202a2f8(o));
+        CHECK(Script_ApplyEffect(o) && !(io[1] & (32 << (win & 1))));
+        CHECK(Script_ReleaseEffect(o));
     }
     for (unsigned engine = 0; engine < 2; engine++) {
         for (unsigned blend = 0; blend < 2; blend++) {
             unsigned commands[] = {0xa9000000 | engine, 0x00080004, 0xaa000000 | blend, 0xa8000000,
                                    0x0006000a,          0xfffb,     0xf0000000};
-            PcScreenScript *s = func_0202a27c(commands);
-            CHECK(pc_update_screen(s, &effects) && func_0202a718(s));
+            PcScreenScript *s = Script_CreateEffect(commands);
+            CHECK(pc_update_screen(s, &effects) && Script_ApplyEffect(s));
             u8 *io = host_io + 4096 * engine;
             CHECK(read32(io + 0x50) == (blend ? 0x060a08c4u : 0x060a0844u));
             if (blend)
                 CHECK(io[0x54] == 5);
-            CHECK(func_0202a2f8(s));
+            CHECK(Script_ReleaseEffect(s));
         }
     }
     unsigned shake[] = {0xa0000004, 8, 0, 0xf0000000};
-    PcScreenScript *shaker = func_0202a27c(shake);
+    PcScreenScript *shaker = Script_CreateEffect(shake);
     shaker->s0.mode = 1;
     const int wave[] = {128, -96, -64, 32, 0};
     for (int t = 0; t < 5; t++) {
         CHECK(pc_update_screen(shaker, &effects) && shaker->v0.x == wave[t]);
         Script_CountFrame();
     }
-    CHECK(func_0202a2f8(shaker));
+    CHECK(Script_ReleaseEffect(shaker));
     unsigned deferred[] = {0xa0010004, 0x00040008, 0, 0xf0000000};
-    PcScreenScript *o = func_0202a27c(deferred);
+    PcScreenScript *o = Script_CreateEffect(deferred);
     CHECK(pc_update_screen(o, &effects) && o->s0.active && o->state.pc == deferred + 3);
     for (int tick = 1; tick <= 4; tick++) {
         Script_CountFrame();
         CHECK(pc_update_screen(o, &effects) && o->v0.x == 32 * tick && o->v0.y == 16 * tick);
     }
-    CHECK(!o->s0.active && func_0202a2f8(o));
-    CHECK(func_0202a240() && !duel_live_bytes(0));
+    CHECK(!o->s0.active && Script_ReleaseEffect(o));
+    CHECK(Script_FreeEffectPool() && !duel_live_bytes(0));
     puts("Screen effects: EUR brightness 24/68/70, four windows and deferred motion OK");
     return 0;
 }
 #include "script_bg.inc"
 #include "script_sprite.inc"
 static int check_pool(void) {
-    extern int Script_InitShared(int), func_02022540(int), func_02022580(int);
+    extern int Script_InitShared(int), Script_AllocMotionSlot(int), Script_FreeMotionSlot(int);
     extern void ScriptObject_SetValue(void *, int, int);
     unsigned n;
     const PcScriptPart *focus = duel_script_parts(PC_FOCUS_SCRIPT, &n);
@@ -665,59 +665,59 @@ static int check_pool(void) {
     CHECK(duel_command_ref(preview + 22) == preview + 28);
     CHECK(duel_command_ref(preview + 27) == preview + 28);
     CHECK(duel_command_ref(preview + 30) == preview + 15);
-    CHECK(Script_InitShared(0) && func_02024430(112));
-    PcCardPool *pool = &data_0219a8ec;
+    CHECK(Script_InitShared(0) && Script_InitModelPool(112));
+    PcCardPool *pool = &gScriptModelPool;
     CHECK(pool->work.mode == 5 && pool->work.width == 128 && pool->work.height == 128);
     CHECK(gObject3dState.first == 0 && gObject3dState.limit == 64);
     CHECK(pool->ranges[1].first == 64 && !pool->ranges[1].count && pool->ranges[2].first == 64);
     pool->counter = 57;
-    CHECK(func_0202455c() && !pool->counter && pool->ranges[0].count == 64);
+    CHECK(Script_ResetModelDrawCounter() && !pool->counter && pool->ranges[0].count == 64);
     for (int i = 0; i < 112; i++) {
-        PcCardObject *o = func_02024574(focus->commands);
+        PcCardObject *o = Script_CreateModel(focus->commands);
         CHECK(o == pool->entries + i && o->state.pc == focus->commands);
         ScriptObject_SetValue(o, 31, 0xffff);
         CHECK(ScriptObject_GetValue(o, 31) == -1 && o->state.values[31] == -1);
     }
-    CHECK(!func_02024574(focus->commands));
+    CHECK(!Script_CreateModel(focus->commands));
     PcCardObject *o = pool->entries + 78;
     Context target = {.flags = 0xffffffff};
     o->target = &target;
     o->flags = 1;
     for (int i = 0; i < 6; i++) {
-        o->axes[i].id = func_02022540(25 + i);
+        o->axes[i].id = Script_AllocMotionSlot(25 + i);
         CHECK(o->axes[i].id == i + 1);
         o->axes[i].active = 1;
     }
     int prior = duel_live_bytes(0);
     for (int i = 0; i < 3; i++)
-        o->resources[i] = Task_PostLocked(72, 8, 0);
+        o->resources[i] = Memory_AllocForGroup(72, 8, 0);
     unsigned token = 42;
     o->resources[3] = &token;
-    CHECK(func_020245e8(o) && !func_020245e8(o) && !o->flags);
+    CHECK(Script_ReleaseModel(o) && !Script_ReleaseModel(o) && !o->flags);
     CHECK(target.flags == 0xfe1ffffb && !o->target && o->resources[3] == &token);
     CHECK(duel_live_bytes(0) == prior);
     for (int i = 0; i < 6; i++)
-        CHECK(!func_02022580(i + 1) && o->axes[i].id == -1 && !o->axes[i].active);
-    CHECK(func_02024574(focus->commands) == o && !o->state.values[31] && !o->resources[3]);
+        CHECK(!Script_FreeMotionSlot(i + 1) && o->axes[i].id == -1 && !o->axes[i].active);
+    CHECK(Script_CreateModel(focus->commands) == o && !o->state.values[31] && !o->resources[3]);
     o->borrowed = 1;
     o->resources[0] = &token;
-    CHECK(func_020245e8(o) && o->resources[0] == &token);
-    CHECK(func_02024574(focus->commands) == o);
+    CHECK(Script_ReleaseModel(o) && o->resources[0] == &token);
+    CHECK(Script_CreateModel(focus->commands) == o);
     o->flags = 5;
     o->target = &target;
     o->resources[1] = &token;
     target.flags = 4;
-    CHECK(func_020245e8(o) && o->flags == 4 && o->target == &target && target.flags == 4);
-    CHECK(func_020244e8() && !pool->entries && !duel_live_bytes(0));
-    CHECK(func_02024430(1) && func_02024574(focus->commands) && func_020244e8());
+    CHECK(Script_ReleaseModel(o) && o->flags == 4 && o->target == &target && target.flags == 4);
+    CHECK(Script_FreeModelPool() && !pool->entries && !duel_live_bytes(0));
+    CHECK(Script_InitModelPool(1) && Script_CreateModel(focus->commands) && Script_FreeModelPool());
     CHECK(!duel_live_bytes(0));
     puts("EUR 112 card slots, shared variables, 6 channels, owned and borrowed cleanup OK");
     return 0;
 }
 #include "script_command.h"
 static int check_commands(void) {
-    const PcScriptPools card = {.create = {[3] = func_02024574}, .release = {[3] = func_020245e8}};
-    CHECK(func_02024430(112));
+    const PcScriptPools card = {.create = {[3] = Script_CreateModel}, .release = {[3] = Script_ReleaseModel}};
+    CHECK(Script_InitModelPool(112));
     PcScriptSlot *slot = Script_GetCurrent();
     CHECK(pc_replace_script(NULL, duel_script_header(PC_FOCUS_SCRIPT), &card));
     CHECK(slot->count == 1 && slot->unk8 == 8 && slot->entries[0].type == 3);
@@ -743,7 +743,7 @@ static int check_commands(void) {
         PcScriptState object = {.pc = start};
         CHECK(pc_run_command(&object, &card) == 1 && object.pc == start + 2 &&
               object.values[2] == j - 2);
-        CHECK(func_02022260(&object, 0, 1));
+        CHECK(ScriptObject_WriteLocalValue(&object, 0, 1));
         CHECK(!pc_run_command(&object, &card) && object.pc == start + 4 && *object.pc == 0x41000003);
     }
     extern int Script_SetSharedValue(unsigned, unsigned);
@@ -765,7 +765,7 @@ static int check_commands(void) {
     }
     CHECK(ScriptObject_Calculate(s, 12, 32, -64) && s->values[0] == -256);
     CHECK(ScriptObject_Calculate(s, 11, 32, 128) && s->values[0] == -256);
-    CHECK(func_020244e8() && !duel_live_bytes(0));
+    CHECK(Script_FreeModelPool() && !duel_live_bytes(0));
     *slot = (PcScriptSlot){0};
     puts("EUR command wait 35, variable gates, two subroutine targets, slot replacement and RNG OK");
     return 0;
@@ -786,15 +786,15 @@ static int check_shop_slots(void) {
         const PcScriptPart *parts = duel_script_parts(views[i], &n);
         PcScriptSlot *slot = Script_Open(duel_script_header(views[i]));
         CHECK(slot && slot != bg && slot->count == (int)n && Script_Start(slot));
-        CHECK(data_02194340.users == 2 && data_02194340.state == 1);
+        CHECK(gScriptPlayer.users == 2 && gScriptPlayer.state == 1);
         for (unsigned j = 0; j < n; j++) {
             CHECK(slot->entries[j].type == 3 && slot->entries[j].ptr);
             CHECK(slot->entries[j].unk == parts[j].commands);
         }
-        CHECK(Script_Close(slot) && !slot->script && data_02194340.users == 1);
+        CHECK(Script_Close(slot) && !slot->script && gScriptPlayer.users == 1);
         CHECK(bg->script == duel_script_header(PC_SHOP_BACKGROUND));
     }
-    CHECK(Script_Close(bg) && !data_02194340.users && ScriptPlayer_Finish());
+    CHECK(Script_Close(bg) && !gScriptPlayer.users && ScriptPlayer_Finish());
     CHECK(duel_live_bytes(0) == before);
     CHECK(duel_live_bytes(1) == sprites);
     puts("EUR shop background, pack, card, opening, slot reuse and release OK");
@@ -825,7 +825,7 @@ static int check_card_slots(void) {
         for (int j = 0; j < 125; j++)
             CHECK(Script_SetPath(j, paths[j]) && duel_path_at(j) == paths[j]);
         CHECK(!Script_SetPath(125, paths) && !Script_SetPath(-1, paths) && !duel_path_at(125));
-        CHECK(Script_Close(slot) && !data_02194340.users);
+        CHECK(Script_Close(slot) && !gScriptPlayer.users);
     }
     CHECK(ScriptPlayer_Finish() && duel_live_bytes(0) == before && duel_live_bytes(1) == sprites);
     printf("EUR card pages: %u scripts, 125 paths and release OK\n",limit - PC_CARD_LIST);
@@ -843,7 +843,7 @@ static int check_scripts(const char *path, const char *invalid) {
         unsigned *header = duel_script_header(i);
         CHECK((list != NULL) == (n != 0) && (header != NULL) == (n != 0));
         if (i >= 2 && i < 80)
-            CHECK(data_ov002_022cd090[i - 2].resource == header);
+            CHECK(gOv002_SpriteEffectDefinitions[i - 2].resource == header);
         if (!header)
             continue;
         CHECK(*header == 0xf1000000u);
@@ -980,15 +980,15 @@ static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
         CHECK((void *)d->scale == p + read32(p + 32) && (void *)d->rotation == p + read32(p + 40));
         CHECK((void *)d->translation == p + read32(p + 48) && (void *)d->tracks == p + read32(p + 56));
         o.f80 = d;
-        CHECK(func_0200f044(&o, 0, 0, 1) && func_0200f044(&o, 1, 0, 1));
+        CHECK(Object3d_SetNodeAnimationMode(&o, 0, 0, 1) && Object3d_SetNodeAnimationMode(&o, 1, 0, 1));
         Object3d_Update();
         CHECK(o.simpleflags.value == (count > 1));
-        CHECK(func_0200af08(d));
+        CHECK(Object3d_FreeNodeAnimation(d));
         tally[0]++;
     } else if (!memcmp(p, "YITA", 4)) {
         AnimData *d = o.animdata = open_texture(p, n);
         CHECK(d && d->count == count);
-        o.animentries = func_0200bce4(count);
+        o.animentries = Object3d_AllocMatrixStates(count);
         for (unsigned i = 0; i < count; i++) {
             AnimGroup *g = d->groups[i];
             CHECK(g->count == read32(p + at + 12 * i));
@@ -1000,16 +1000,16 @@ static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
                       (void *)a->lengths == p + read32(src + 12));
             }
         }
-        CHECK(func_0200f13c(&o, 0, 0, 1) && func_0200f13c(&o, 1, 0, 1));
+        CHECK(Object3d_SetMatrixAnimationMode(&o, 0, 0, 1) && Object3d_SetMatrixAnimationMode(&o, 1, 0, 1));
         Object3d_Update();
         for (unsigned i = 0; i < count; i++)
             CHECK(o.animentries[i].flags.done == !!d->groups[i]->count);
-        CHECK(func_0200afc8(d) && func_0200b140(o.animentries));
+        CHECK(Object3d_FreeMatrixTracks(d) && Object3d_FreeMatrixStates(o.animentries));
         tally[1]++;
     } else if (p[6] == 0x67) {
         TileData *d = o.tiledata = open_material(p, n);
         CHECK(d && d->count == count && !open_color(p, n));
-        o.tileentries = func_0200bca8(count);
+        o.tileentries = Object3d_AllocColourStates(count);
         for (unsigned i = 0; i < count; i++) {
             TileGroup *g = d->groups[i];
             CHECK(g->count == read32(p + at + 16 * i));
@@ -1023,11 +1023,11 @@ static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
                       c->data == p + read32(src + 4));
             }
         }
-        CHECK(func_0200f2ac(&o, 0, 0, 1) && func_0200f2ac(&o, 1, 0, 1));
+        CHECK(Object3d_SetColourAnimationMode(&o, 0, 0, 1) && Object3d_SetColourAnimationMode(&o, 1, 0, 1));
         Object3d_Update();
         for (unsigned i = 0; i < count; i++)
             CHECK(o.tileentries[i].flags.done == !!d->groups[i]->count);
-        CHECK(func_0200af24(d) && func_0200b124(o.tileentries));
+        CHECK(Object3d_FreeColourTracks(d) && Object3d_FreeColourStates(o.tileentries));
         tally[2]++;
     } else {
         TrackDataA *d = o.trackdataA = open_color(p, n);
@@ -1035,7 +1035,7 @@ static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
             fprintf(stderr, "track %.4s type %x %x len %zu count %u at %u decoded %d\n", (char *)p,
                     p[6], p[7], n, count, at, d ? (int)d->count : -1);
         CHECK(d && d->count == count && !open_material(p, n));
-        o.trackentriesA = func_0200bd20(count);
+        o.trackentriesA = Object3d_AllocTextureStates(count);
         for (unsigned i = 0; i < count; i++) {
             TrackA *t = d->tracks[i];
             u8 *src = p + at + 24 * i;
@@ -1044,11 +1044,11 @@ static int check_animation(u8 *p, size_t n, unsigned tally[4]) {
                 CHECK(t->pad8 == p + read32(src + 8) && t->padc == p + read32(src + 12) &&
                       (void *)t->lengths == p + read32(src + 16));
         }
-        CHECK(func_0200f4b4(&o, 0, 0, 1) && func_0200f4b4(&o, 1, 0, 1));
+        CHECK(Object3d_SetTextureFrameMode(&o, 0, 0, 1) && Object3d_SetTextureFrameMode(&o, 1, 0, 1));
         Object3d_Update();
         for (unsigned i = 0; i < count; i++)
             CHECK(o.trackentriesA[i].done);
-        CHECK(func_0200b06c(d) && func_0200b15c(o.trackentriesA));
+        CHECK(Object3d_FreeTextureTracks(d) && Object3d_FreeTextureStates(o.trackentriesA));
         tally[3]++;
     }
     gObject3dState = (PcObject3dState){0};
@@ -1077,12 +1077,12 @@ static int check_instance(u8 *p, size_t n) {
     gObject3dState = (PcObject3dState){.count = 1, .limit = 64, .objects = &o};
     Result *model = duel_model_open(p, n);
     CHECK(model);
-    CHECK(func_0200eea8(model) == &o);
+    CHECK(Object3d_Create(model) == &o);
     CHECK(o.on && o.live && o.self == &o && o.draw && o.release && !Object3d_FindFree());
-    Task_InvokeLocked(model);
+    Memory_FreeBlock(model);
     unsigned transfers = 0;
     while (o.active) {
-        CHECK(func_02010b08() && ++transfers <= 256);
+        CHECK(TextureVram_ProcessUpload() && ++transfers <= 256);
     }
     CHECK(!o.refs);
     model_start = p;
@@ -1092,7 +1092,7 @@ static int check_instance(u8 *p, size_t n) {
     Object3d_Draw();
     pc_bind_geometry(NULL);
     lists_sent += submissions;
-    CHECK(func_0200f01c(&o));
+    CHECK(Object3d_SetModelReleaseFlags(&o));
     for (int i = 0; i < 3; i++) {
         Object3d_Update();
         CHECK(o.on == (i < 2));
@@ -1119,40 +1119,40 @@ static void shape_sink(unsigned dma, const void *p, unsigned bytes) {
 }
 static int check_shapes(void) {
     extern int Script_InitShared(int);
-    CHECK(Script_InitShared(1) && func_02024430(1));
+    CHECK(Script_InitShared(1) && Script_InitModelPool(1));
     PcCardObject empty = {.shape = {.texture = ""}};
-    CHECK(func_02025f00(&empty) && empty.flags == 1024 && !duel_pending(0));
+    CHECK(Script_QueueModelLoad(&empty) && empty.flags == 1024 && !duel_pending(0));
     unsigned count;
     const PcScriptPart *parts = duel_script_parts(3, &count);
     CHECK(count >= 2 && parts[1].kind == 3);
-    PcCardObject *o = func_02024574(parts[1].commands);
+    PcCardObject *o = Script_CreateModel(parts[1].commands);
     CHECK(o);
     unsigned *base = o->state.pc;
     pc_bind_geometry(shape_sink);
     CHECK(pc_load_shape_command(o) && o->state.pc == base + 2 && o->shape.texture_address == 94208);
-    CHECK(func_02025678(o) && shape_n && o->scale.x == 4096);
+    CHECK(Script_DrawModel(o) && shape_n && o->scale.x == 4096);
     unsigned textured = 0, vertices = 0;
     for (int i = 0; i < 17; i++) {
         PcCardShape s;
         CHECK(pc_decode_card_shape(base + 1, i, &s) && s.mode == 1 && s.count == (i >= 14 ? 3 : 1));
-        CHECK(func_020258c4(o, &s));
+        CHECK(Script_ResetModel(o, &s));
         if (s.texture) {
             textured++;
             const Request *req = duel_pending(0);
-            CHECK(req && req->arg == o && req->callback && func_02025880(o));
+            CHECK(req && req->arg == o && req->callback && Script_IsModelBusy(o));
             if (!i) {
                 CHECK(!strcmp((const char *)req->name, "/duel3d/field_3d.5tx") && req->a == 196608 &&
                       req->b == 10752);
                 shape_n = 0;
                 o->flags |= 256;
                 o->attributes[3] = UINT16_MAX;
-                CHECK(func_02025678(o) && !shape_n);
+                CHECK(Script_DrawModel(o) && !shape_n);
                 req->callback(req->arg);
-                CHECK(!func_02025880(o));
+                CHECK(!Script_IsModelBusy(o));
             }
         }
         shape_n = 0;
-        CHECK(func_02025678(o) && shape_n > 23 && shape_words[0] == 0x11 && shape_words[1] == 0x1c);
+        CHECK(Script_DrawModel(o) && shape_n > 23 && shape_words[0] == 0x11 && shape_words[1] == 0x1c);
         CHECK(shape_words[shape_n - 3] == 0x41 && shape_words[shape_n - 2] == 0x12 &&
               shape_words[shape_n - 1] == 1);
         unsigned cursor = shape_n - 3 - 4 * s.count * (s.texture ? 5 : 3);
@@ -1170,20 +1170,20 @@ static int check_shapes(void) {
         }
     }
     CHECK(textured == 5 && vertices == 92);
-    CHECK(func_020245e8(o));
+    CHECK(Script_ReleaseModel(o));
     parts = duel_script_parts(75, &count);
     CHECK(count && parts[0].kind == 3);
-    o = func_02024574((const unsigned *)parts[0].commands + 1);
+    o = Script_CreateModel((const unsigned *)parts[0].commands + 1);
     CHECK(o);
     base = o->state.pc;
     CHECK(pc_load_shape_command(o) && o->state.pc == base + 4 && o->shape.texture_address == 0x5800 &&
           o->shape.palette == 10752);
     o->flags |= 8;
     o->rotation = (PcCardVector){{1024, -512, 4095}};
-    CHECK(func_02025678(o) && shape_words[5] == 0x1a && shape_words[15] == 0x1a &&
+    CHECK(Script_DrawModel(o) && shape_words[5] == 0x1a && shape_words[15] == 0x1a &&
           shape_words[25] == 0x1a && shape_words[35] == 0x1b && shape_words[39] == 0x19);
     pc_bind_geometry(NULL);
-    CHECK(func_020244e8() && Script_InitShared(0));
+    CHECK(Script_FreeModelPool() && Script_InitShared(0));
     puts("EUR 40/41: 17 shapes, 92 vertices, 5 texture paths, offsets, rotations and callback OK");
     return 0;
 }
@@ -1200,7 +1200,7 @@ static int check_model_controls(void) {
     card.delta[0].x = 15 * 16;
     card.delta[1].x = -5;
     card.delta[2].x = 8 * 16;
-    CHECK(func_020265e4(&card) && o.x == 2 && o.y == 9 && o.z == 11 && o.rx == 65520 && o.ry == 0 &&
+    CHECK(Script_ApplyModelTransform(&card) && o.x == 2 && o.y == 9 && o.z == 11 && o.rx == 65520 && o.ry == 0 &&
           o.rz == 32);
     CHECK(o.armed && colors[0] == 0x3dff && colors[1] == 0x7def && o.f7c.alpha == 15 &&
           o.f60.b17 == 10 && o.colors[0] == 0x7fff);
@@ -1208,28 +1208,28 @@ static int check_model_controls(void) {
     card.flags |= 256;
     card.attributes[3] = UINT16_MAX;
     o.active = 1;
-    CHECK(func_020265e4(&card) && colors[0] == 15 && colors[1] == 0x3c00 && !o.f7c.alpha);
-    CHECK(func_0200c428(&o, 0, 0) && colors[0] == 31 && colors[1] == 0x7c00);
-    CHECK(func_0200c558(&o) && !o.armed && !o.f274);
+    CHECK(Script_ApplyModelTransform(&card) && colors[0] == 15 && colors[1] == 0x3c00 && !o.f7c.alpha);
+    CHECK(Object3d_AdjustPaletteBrightness(&o, 0, 0) && colors[0] == 31 && colors[1] == 0x7c00);
+    CHECK(Object3d_DiscardPaletteBackup(&o) && !o.armed && !o.f274);
     o.model.f1c = NULL;
-    CHECK(func_0200c65c(&o, -1, 1) && func_0200c65c(&o, 31, 0) && o.a == 0x7fffffff);
-    CHECK(func_0200c6ac(&o, 31, 1) && func_0200c6fc(&o, 4, 1) && func_0200c74c(&o, 0, 1));
+    CHECK(Object3d_SetNodeVisibilityMask(&o, -1, 1) && Object3d_SetNodeVisibilityMask(&o, 31, 0) && o.a == 0x7fffffff);
+    CHECK(Object3d_SetMaterialEnableMask(&o, 31, 1) && Object3d_SetAlphaScaleMask(&o, 4, 1) && Object3d_SetZeroAlphaMask(&o, 0, 1));
     CHECK(o.enabled == 0x80000000u && o.scale == 16 && o.hidden == 1);
-    CHECK(func_0200c6fc(&o, -1, 0) && !o.scale && o.enabled == 0x80000000u);
-    ModelMaterial *m = Task_PostLocked(2 * sizeof *m, 4, 0);
+    CHECK(Object3d_SetAlphaScaleMask(&o, -1, 0) && !o.scale && o.enabled == 0x80000000u);
+    ModelMaterial *m = Memory_AllocForGroup(2 * sizeof *m, 4, 0);
     CHECK(m);
     memset(m, 0, 2 * sizeof *m);
     o.model.f00 = m;
-    CHECK(func_0200c79c(&o, 1, 10) && o.poly.ownlights && !m[1].light0 && m[1].light1 && !m[1].light2 &&
+    CHECK(Object3d_SetMaterialLights(&o, 1, 10) && o.poly.ownlights && !m[1].light0 && m[1].light1 && !m[1].light2 &&
           m[1].light3 && !m[0].light3);
-    CHECK(!func_0200c79c(&o, 2, 1) && func_0200c79c(&o, -1, 0) && !o.poly.ownlights);
+    CHECK(!Object3d_SetMaterialLights(&o, 2, 1) && Object3d_SetMaterialLights(&o, -1, 0) && !o.poly.ownlights);
     unsigned matrices[2][16] = {{1}, {2}};
-    CHECK(func_0200c824(&o, 31, matrices[1]) && func_0200c824(&o, 0, matrices[0]));
+    CHECK(Object3d_SetTextureMatrixOverride(&o, 31, matrices[1]) && Object3d_SetTextureMatrixOverride(&o, 0, matrices[0]));
     CHECK(o.f280[31] == matrices[1] && o.f280[0] == matrices[0] && !o.f280[1] &&
-          !func_0200c824(&o, 32, NULL));
-    CHECK(func_0200ade8(&o) && duel_live_bytes(0) == used);
+          !Object3d_SetTextureMatrixOverride(&o, 32, NULL));
+    CHECK(Object3d_FreeResources(&o) && duel_live_bytes(0) == used);
     const int counts[3] = {4, 2, 3};
-    CHECK(func_02026f78(counts) && func_0202455c());
+    CHECK(Script_SetModelRanges(counts) && Script_ResetModelDrawCounter());
     card.attributes[1] = 1;
     CHECK(pc_card_polygon(&card) == 4 && pc_card_polygon(&card) == 5 && pc_card_polygon(&card) == 4);
     card.attributes[1] = 2;
@@ -1242,7 +1242,7 @@ static int check_card_input(void) {
     extern int Script_InitShared(int), Script_GetSharedValue(int);
     unsigned n;
     int before = duel_live_bytes(0);
-    CHECK(Script_InitShared(1) && func_02024430(112));
+    CHECK(Script_InitShared(1) && Script_InitModelPool(112));
     Context objects[2] = {0};
     gObject3dState.objects = objects;
     gObject3dState.count = 2;
@@ -1262,9 +1262,9 @@ static int check_card_input(void) {
         CHECK(!pc_decode_card_input(tables[t], lengths[t], &input));
         for (int i = 0; i < lengths[t]; i++) {
             CHECK(pc_decode_card_input(tables[t], i, &input));
-            PcCardObject *o = func_02024574(effects[0].commands);
+            PcCardObject *o = Script_CreateModel(effects[0].commands);
             CHECK(o);
-            int ok = func_02025fe4(o, &input, -1, -1);
+            int ok = Script_LoadModel(o, &input, -1, -1);
             if (t == 1 && i >= 112) {
                 CHECK(!ok && !o->target && Script_GetSharedValue(28) == 1 && !(o->flags & 1));
                 missing++;
@@ -1278,13 +1278,13 @@ static int check_card_input(void) {
                 for (int k = 0; k < 6; k++)
                     CHECK(o->axes[k].id == -1);
                 while (o->target->active)
-                    CHECK(func_02010b08());
+                    CHECK(TextureVram_ProcessUpload());
                 Object3d_Update();
                 Object3d_Draw();
                 loaded++;
             }
             void *archive = o->resources[0];
-            CHECK(func_020245e8(o));
+            CHECK(Script_ReleaseModel(o));
             for (int k = 0; k < 3; k++) {
                 if (ok)
                     CHECK(duel_block_length(archive));
@@ -1331,17 +1331,17 @@ static int check_card_input(void) {
                 tracks++;
             if (!model)
                 continue;
-            PcCardObject *obj = func_02024574(initial[2].commands);
+            PcCardObject *obj = Script_CreateModel(initial[2].commands);
             CHECK(obj);
-            int ok = func_02025fe4(obj, &input, -1, -1);
+            int ok = Script_LoadModel(obj, &input, -1, -1);
             if (!ok)
                 fprintf(stderr, "Missing model %d/%d %s\n", i, j, input.file);
             CHECK(ok && obj->target);
             while (obj->target->active)
-                CHECK(func_02010b08());
+                CHECK(TextureVram_ProcessUpload());
             Object3d_Update();
             Object3d_Draw();
-            CHECK(func_020245e8(obj));
+            CHECK(Script_ReleaseModel(obj));
             for (int k = 0; k < 3; k++)
                 Object3d_Update();
             models++;
@@ -1353,41 +1353,41 @@ static int check_card_input(void) {
     CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 0, &plane));
     CHECK(pc_decode_card_track(pc_table_operand(PC_GUARD), 0, &guard));
     CHECK(pc_decode_card_track(pc_table_operand(PC_FLOAT), 0, &pose));
-    PcCardObject *swap = func_02024574(initial[2].commands);
-    CHECK(swap && func_02025fe4(swap, &plane, -1, -1));
+    PcCardObject *swap = Script_CreateModel(initial[2].commands);
+    CHECK(swap && Script_LoadModel(swap, &plane, -1, -1));
     while (swap->target->active)
-        CHECK(func_02010b08());
+        CHECK(TextureVram_ProcessUpload());
     /* m4007 has four nodes. A single-track pose cannot replace its original. */
     void *old_pose = swap->target->f80;
-    CHECK(old_pose && !func_02026b38(swap, 1, 1, &pose) && swap->target->f80 == old_pose);
-    CHECK(func_02026b38(swap, -1, 5, &plane) && swap->target->animdata && swap->target->f80);
+    CHECK(old_pose && !Script_LoadModelAnimation(swap, 1, 1, &pose) && swap->target->f80 == old_pose);
+    CHECK(Script_LoadModelAnimation(swap, -1, 5, &plane) && swap->target->animdata && swap->target->f80);
     Object3d_Update();
     Object3d_Draw();
-    CHECK(func_020245e8(swap));
+    CHECK(Script_ReleaseModel(swap));
     for (int k = 0; k < 3; k++)
         Object3d_Update();
     CHECK(pc_decode_card_input(pc_table_operand(PC_PLANES), 1, &plane));
-    swap = func_02024574(initial[2].commands);
-    CHECK(swap && func_02025fe4(swap, &plane, -1, -1));
+    swap = Script_CreateModel(initial[2].commands);
+    CHECK(swap && Script_LoadModel(swap, &plane, -1, -1));
     while (swap->target->active)
-        CHECK(func_02010b08());
-    CHECK(func_02026b38(swap, 0, 4, &guard) && func_02026b38(swap, 1, 1, &pose));
+        CHECK(TextureVram_ProcessUpload());
+    CHECK(Script_LoadModelAnimation(swap, 0, 4, &guard) && Script_LoadModelAnimation(swap, 1, 1, &pose));
     CHECK(swap->target->pose_archive == swap->resources[2] &&
           swap->target->texture_archive == swap->resources[1]);
-    func_0202695c(swap, 0, 1, 0);
+    Script_SetAnimationModes(swap, 0, 1, 0);
     Object3d_Update();
     Object3d_Draw();
-    CHECK(func_02026d50(swap, 1, 1) && !swap->target->f80 && !swap->resources[2]);
-    CHECK(func_02026d50(swap, 0, 4) && !swap->target->animdata && !swap->resources[1]);
-    CHECK(func_02026b38(swap, -1, 5, &plane) && swap->target->animdata && !swap->target->f80);
+    CHECK(Script_UnloadModelAnimation(swap, 1, 1) && !swap->target->f80 && !swap->resources[2]);
+    CHECK(Script_UnloadModelAnimation(swap, 0, 4) && !swap->target->animdata && !swap->resources[1]);
+    CHECK(Script_LoadModelAnimation(swap, -1, 5, &plane) && swap->target->animdata && !swap->target->f80);
     Object3d_Update();
     Object3d_Draw();
-    CHECK(func_020245e8(swap));
+    CHECK(Script_ReleaseModel(swap));
     for (int k = 0; k < 3; k++)
         Object3d_Update();
     printf("EUR extension %u models, %u track descriptors, %u shapes OK\n", models, tracks, shapes);
     PcScriptSlot *slot = Script_GetCurrent();
-    const PcScriptPools pool = {.create = {[3] = func_02024574}, .release = {[3] = func_020245e8}};
+    const PcScriptPools pool = {.create = {[3] = Script_CreateModel}, .release = {[3] = Script_ReleaseModel}};
     CHECK(pc_replace_script(slot, duel_script_header(4), &pool));
     PcCardObject *o = slot->entries[0].ptr;
     unsigned *start = o->state.pc;
@@ -1398,15 +1398,15 @@ static int check_card_input(void) {
     CHECK(!pc_run_command(&o->state, &pool) && o->state.pc == start + 1);
     CHECK(pc_load_card_command(o) && o->state.pc == start + 3 && o->target && o->animation == 3);
     while (o->target->active)
-        CHECK(func_02010b08());
-    CHECK(func_020245e8(o));
+        CHECK(TextureVram_ProcessUpload());
+    CHECK(Script_ReleaseModel(o));
     for (int k = 0; k < 3; k++)
         Object3d_Update();
     pc_release_parts(slot, &pool);
     *slot = (PcScriptSlot){0};
     for (unsigned j = 0; j <= 60; j++)
         if (initial[j].kind == 3) {
-            PcCardObject *entry = func_02024574(initial[j].commands);
+            PcCardObject *entry = Script_CreateModel(initial[j].commands);
             slot->entries[slot->count++] = (PcScriptEntry){3, entry, initial[j].commands};
         }
     PcCardObject *owner = Script_FindObject(slot, 3, 57), *child = Script_FindObject(slot, 3, 58);
@@ -1420,24 +1420,24 @@ static int check_card_input(void) {
     CHECK(child->borrowed && child->resources[0] == owner->resources[0] &&
           child->target->parent == owner->target);
     while (owner->target->active)
-        CHECK(func_02010b08());
+        CHECK(TextureVram_ProcessUpload());
     Object3d_Draw();
-    CHECK(func_020245e8(child) && duel_block_length(owner->resources[0]));
+    CHECK(Script_ReleaseModel(child) && duel_block_length(owner->resources[0]));
     pc_release_parts(slot, &pool);
     *slot = (PcScriptSlot){0};
     for (int i = 0; i < 3; i++)
         Object3d_Update();
     pc_bind_geometry(NULL);
     gObject3dState = (PcObject3dState){0};
-    CHECK(func_020244e8() && duel_live_bytes(0) == before);
+    CHECK(Script_FreeModelPool() && duel_live_bytes(0) == before);
     printf("EUR 42/43: %u loaded, %u missing files, %u incomplete, %u animated lists and shared parent "
            "OK\n",
            loaded, missing, absent, effect_calls);
     return 0;
 }
 static const PcScriptPools model_pools = {
-    .create = {[1] = func_020234f8, [2] = func_02024024, [3] = func_02024574},
-    .release = {[1] = func_02023574, [2] = func_020240a0, [3] = func_020245e8}};
+    .create = {[1] = Script_CreateCamera, [2] = Script_CreateLightSet, [3] = Script_CreateModel},
+    .release = {[1] = Script_ReleaseCamera, [2] = Script_ReleaseLightSet, [3] = Script_ReleaseModel}};
 static int run_camera(void *o) { return pc_update_camera(o, &model_pools); }
 static int run_light(void *o) { return pc_update_light(o, &model_pools); }
 static int run_card(void *o) { return pc_update_card(o, &model_pools); }
@@ -1447,23 +1447,23 @@ static int check_board_attacks(void);
 static int check_first_script(unsigned budget, int integrated) {
     extern int Script_InitShared(int);
     unsigned key = gSharedState.unkb84, language = gSave.language;
-    BoardMessage *board = &data_ov002_022d1b7c;
+    BoardMessage *board = &gOv002_DuelEffects;
     if (integrated) {
         gSharedState.unkb84 = 21; /* EUR duel-setup at 43409 */
         gSave.language = 3;
         CHECK(ScriptPlayer_Init());
         CHECK(ScriptPlayer_SetOption(2, 1) && ScriptPlayer_SetObjectLimit(3, 112));
     } else {
-        CHECK(Script_InitShared(1) && func_02023274(1) && func_02023f7c(1) && func_02024430(112));
+        CHECK(Script_InitShared(1) && Script_InitCameraPool(1) && Script_InitLightPool(1) && Script_InitModelPool(112));
     }
     Context objects[112] = {0};
     gObject3dState.objects = objects;
     gObject3dState.count = 112;
     CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
     const PcScriptOps ops = {.update = {[1] = run_camera, [2] = run_light, [3] = run_card},
-                             .draw = {[1] = func_02023a68, [2] = func_020242d4, [3] = func_02025678},
+                             .draw = {[1] = Script_ApplyCamera, [2] = Script_ApplyLights, [3] = Script_DrawModel},
                              .reference = duel_command_ref};
-    PcScriptPlayer *player = &data_02194340;
+    PcScriptPlayer *player = &gScriptPlayer;
     player->current = 0;
     PcScriptSlot *slot = Script_GetCurrent();
     unsigned count;
@@ -1474,7 +1474,7 @@ static int check_first_script(unsigned budget, int integrated) {
         extern void *duel_path_at(unsigned);
         extern int Script_GetSharedValue(int);
         CHECK(!other->count && !player->users);
-        func_ov002_022b5590(board);
+        Ov002_InitDuelEffects(board);
         CHECK(player->users == 2 && player->state == 1);
         CHECK(board->scripts[0] == slot && slot->count == 67);
         CHECK(board->scripts[1] == other && other->count == 12);
@@ -1516,7 +1516,7 @@ static int check_first_script(unsigned budget, int integrated) {
              * The active GX matrix may now belong to the last model. */
             printf("view %d %d 0", frame - 1, frame);
             for (int i = 0; i < 12; i++)
-                printf(" %u", (unsigned)func_02011098(0)->view.m[i]);
+                printf(" %u", (unsigned)Object3d_GetView(0)->view.m[i]);
             puts("");
             for (int i = 0; i < 112; i++)
                 if (objects[i].on) {
@@ -1550,7 +1550,7 @@ static int check_first_script(unsigned budget, int integrated) {
         pc_move_resident_textures();
         if (frame == 1)
             for (unsigned i = 0; i < budget; i++)
-                CHECK(func_02010b08());
+                CHECK(TextureVram_ProcessUpload());
     }
     player->current = 0;
     if (budget == 4)
@@ -1573,18 +1573,18 @@ static int check_first_script(unsigned budget, int integrated) {
         *other = (PcScriptSlot){0};
         *slot = (PcScriptSlot){0};
     }
-    while (func_02010b08()) {
+    while (TextureVram_ProcessUpload()) {
     }
     for (int i = 0; i < 3; i++)
         Object3d_Update();
     pc_bind_geometry(NULL);
     gObject3dState = (PcObject3dState){0};
-    CHECK(func_020244e8() && func_02023fec() && func_02023478() && !duel_live_bytes(0));
+    CHECK(Script_FreeModelPool() && Script_FreeLightPool() && Script_FreeCameraPool() && !duel_live_bytes(0));
     return 0;
 }
 static int check_models(void) {
     CHECK(TextureVram_Init(3, 16, 0x18000, 0, 0x3000));
-    CHECK(func_02010f84(0, 0) && func_02010f84(1, 1));
+    CHECK(Object3d_InitView(0, 0) && Object3d_InitView(1, 1));
     unsigned tally[4] = {0};
     char path[64], previous[64] = {0}, member[136];
     unsigned archives = 0, models = 0, files = 0, size, crc;
@@ -1701,7 +1701,7 @@ int main(int argc, char **argv) {
         CHECK(fread(expected, 1, n, rom) == n);
         void *p = Card_LoadSmallPicture(id);
         CHECK(*mark == 0x93 && duel_block_length(p) == n && !memcmp(p, expected, n));
-        BackgroundLoad obj;
+        GraphicsLoadRequest obj;
         GraphicsLoad_Init(&obj);
         obj.file = p;
         obj.layer = 4;
@@ -1710,14 +1710,14 @@ int main(int argc, char **argv) {
         PcSpriteView view;
         CHECK(pc_graphics_load(&obj, &view) && view.count == 1 && view.data == (u8 *)p + n - 1028);
         CHECK(!memcmp(host_obj_tiles[0] + 0x280, expected + n - 1024, 1024));
-        void func_0202bb40(int, int);
-        func_0202bb40(id, 1);
+        void Card_SetDuelUseMark(int, int);
+        Card_SetDuelUseMark(id, 1);
         CHECK(*mark == 0x97 && Card_HasMark(id, 2));
-        func_0202bb40(id, 0);
+        Card_SetDuelUseMark(id, 0);
         CHECK(*mark == 0x93 && !Card_HasMark(id, 2) && Card_HasMark(id, 1));
-        Task_Invoke(p);
+        Memory_Free(p);
         int slot = index % 7;
-        int tile = func_ov002_0229d01c(NULL, slot, index ? id : 0);
+        int tile = Ov002_LoadSmallCardTiles(NULL, slot, index ? id : 0);
         CHECK(tile == 0x12800 + slot * 1024 &&
               !memcmp(host_obj_tiles[1] + tile, expected + n - 1024, 1024));
         if (!index)
@@ -1741,11 +1741,11 @@ int main(int argc, char **argv) {
             for (int frame = 1; frame <= duration; frame++) {
                 CHECK(seq.state);
                 if (kind == 2)
-                    func_ov002_022a4ed8(&seq);
+                    Ov002_UpdateNextTurnBanner(&seq);
                 else
-                    func_ov002_022a4a30(&seq);
+                    Ov002_UpdatePhaseBanner(&seq);
                 int32_t matrix[4];
-                memcpy(matrix, data_ov002_022d0fe4, sizeof matrix);
+                memcpy(matrix, gOv002_SubBg3Transform, sizeof matrix);
                 if (frame == 1)
                     CHECK(matrix[0] == (kind == 2 ? 480 : 136));
                 if (frame == 16) {
@@ -1754,7 +1754,7 @@ int main(int argc, char **argv) {
                     CHECK(matrix[3] == (mode / 2 ? -72 : -88) * 256);
                 }
                 if (kind == 2 && frame == 47) {
-                    memcpy(matrix, data_ov002_022d0fd4, sizeof matrix);
+                    memcpy(matrix, gOv002_SubBg2Transform, sizeof matrix);
                     CHECK(matrix[0] == 480);
                 }
             }
@@ -1769,39 +1769,39 @@ int main(int argc, char **argv) {
     PcLifeHud display = {.visible = 1, .character = {1, 2}, .second = 3};
     Layer_SetSpriteMapping(4, 2);
     Layer_SetSpriteMapping(9, 2);
-    func_ov002_022b3020(&display, 1);
+    Ov002_EnableDuelStatus(&display, 1);
     CHECK(display.enabled && display.visible && display.held);
     CHECK(Layer_GetSpriteMapping(4) == 0 && Layer_GetSpriteMapping(9) == 2);
     CHECK((host_io[1] & 0x1e) == 0x10 && host_io[0x245] == 0x82 && host_io[0x246] == 0x8a);
-    func_ov002_022b303c(&display, 0);
+    Ov002_SetDuelStatusVisible(&display, 0);
     CHECK(!display.visible && !(host_io[1] & 0x1e) && host_io[0x245] == 0x80 && host_io[0x246] == 0x80);
     for (int type = 1; type <= 3; type++) {
         gSharedState.duelType = type;
         gSharedState.duelResult = type;
         display.countdown = 1;
-        func_ov002_022b303c(&display, 1);
+        Ov002_SetDuelStatusVisible(&display, 1);
         CHECK(display.visible && !duel_live_bytes(0));
     }
-    extern int func_0201174c(void);
+    extern int Duel_IsShadowDuel(void);
     extern char *SysWork_GetStoryEvent(void);
     gSharedState.duelType = 0;
     gSharedState.duelResult = 0;
     SysWork_GetStoryEvent()[0x14] = 0x38;
-    gSave.chapter = 44;
-    CHECK(func_0201174c());
-    gSave.chapter = 45;
-    CHECK(!func_0201174c());
-    gSave.chapter = 44;
+    gSave.system.chapter = 44;
+    CHECK(Duel_IsShadowDuel());
+    gSave.system.chapter = 45;
+    CHECK(!Duel_IsShadowDuel());
+    gSave.system.chapter = 44;
     gSharedState.duelType = 3;
-    CHECK(!func_0201174c());
+    CHECK(!Duel_IsShadowDuel());
     gSharedState.duelType = 0;
-    PcLifeHud *hud = &data_ov002_022d1af8;
+    PcLifeHud *hud = &gOv002_DuelStatus;
     *hud = (PcLifeHud){.visible = 1, .character = {1, 2}, .second = 0};
     for (int type = 0; type < 3; type++) {
         gSharedState.duelType = type;
         hud->enabled = 0;
         sound_calls = 0;
-        BoardMessage *message = &data_ov002_022d1b7c;
+        BoardMessage *message = &gOv002_DuelEffects;
         message->mode = -1;
         message->waiting = 1;
         message->flag = 42;
@@ -1810,7 +1810,7 @@ int main(int argc, char **argv) {
         if (type) {
             for (int tick = 1; tick <= 114; tick++) {
                 CHECK(start.state == 1);
-                func_ov002_022a3b84(&start, trace_effect, unexpected_close);
+                Ov002_AnimateRoundBanner(&start, trace_effect, unexpected_close);
                 CHECK(sound_calls == 1 && last_id == 0x8a);
             }
         }
@@ -1847,7 +1847,7 @@ int main(int argc, char **argv) {
     CHECK(duel_live_bytes(0) == (int)n && duel_live_bytes(2) == (int)n);
     ((unsigned char *)a)[0] ^= 1;
     CHECK(memcmp(a, b, n));
-    BackgroundLoad load;
+    GraphicsLoadRequest load;
     memset(&load, 0xff, sizeof load);
     CHECK(!GraphicsLoad_Init(&load) && !load.file && !load.layer && load.width == 32 &&
           load.height == 32);
@@ -1861,7 +1861,7 @@ int main(int argc, char **argv) {
     ((u8 *)a)[21] = 0;
     load.file = a;
     CHECK(!pc_graphics_load(&load, NULL));
-    Task_Invoke(a);
+    Memory_Free(a);
     duel_free(b);
     card_submit();
     /* EUR dialog_base: 256 colours, three rows of 32 tiles. */
@@ -1942,23 +1942,23 @@ int main(int argc, char **argv) {
         CHECK(!memcmp(memory, src + 760, 6144));
         CHECK(!memcmp(before, host_palette + screen * 1024, sizeof before));
         memcpy(host_io + 4096 * screen + 12, &control, 2);
-        Task_Invoke(load.file);
+        Memory_Free(load.file);
     }
     PcMenu *menu = pc_menu_state();
     menu->mode = -1;
-    func_ov002_0229f7e8(menu);
+    Ov002_LoadDialogCursor(menu);
     CHECK(!memcmp(menu->palette, host_palette + 0x740, 32));
-    func_ov002_022ac03c(menu);
-    CHECK(data_ov002_022cc92c[0] == 'n' && data_ov002_022cc92c[1] == 's' &&
-          data_ov002_022cc92c[2] == 'a');
+    Ov002_LoadCardListSprites(menu);
+    CHECK(gOv002_PortraitExpressionLetters[0] == 'n' && gOv002_PortraitExpressionLetters[1] == 's' &&
+          gOv002_PortraitExpressionLetters[2] == 'a');
     const char *phases[] = {"dp", "sp", "m1", "bp", "m2", "ep"};
     extern void *GraphicsFile_GetSpriteTiles(void *);
     for (int local = 0; local < 2; local++) {
-        data_ov002_022cd73c[1] = local;
+        gOv002_DuelInfo[1] = local;
         PcLifeHud hud = {.enabled = 1, .visible = 1, .first = local, .character = {1, 2}};
         for (int phase = 0; phase < 6; phase++) {
             hud.first = phase % 2;
-            func_ov002_022b3448(&hud, phase);
+            Ov002_LoadStatusPhase(&hud, phase);
             char path[96];
             snprintf(path, sizeof path, "duel2d/MOBJ/phase_s_%s.LZ5bg", phases[phase]);
             void *file = File_Load(path, 4, 0);
@@ -1966,26 +1966,26 @@ int main(int argc, char **argv) {
             for (int i = 0; i < 10; i++)
                 CHECK(!memcmp(host_obj_tiles[0] + 0x2980 + i * 128, tiles + 128 * ((i % 2) * 5 + i / 2),
                               128));
-            Task_Invoke(file);
+            Memory_Free(file);
         }
         for (int side = 0; side < 2; side++) {
             for (int kind = 0; kind < 3; kind++) {
-                func_ov002_022b32c8(&hud, side, kind);
+                Ov002_LoadDuelistPortrait(&hud, side, kind);
                 CHECK(hud.portrait[side] == kind);
                 char path[96];
                 snprintf(path, sizeof path, "duel2d/MOBJ/chr_%03d%c.LZ5bg", side + 1, "nsa"[kind]);
                 void *file = File_Load(path, 4, 0);
                 u8 *tiles = GraphicsFile_GetSpriteTiles(file);
                 CHECK(!memcmp(host_obj_tiles[0] + (side == local ? 0x400 : 0x1400), tiles, 0x1000));
-                Task_Invoke(file);
+                Memory_Free(file);
             }
         }
-        func_ov002_022b36f0(&hud, local, 1);
+        Ov002_SetDuelistExpression(&hud, local, 1);
         CHECK(hud.timer[local] == 60 && hud.portrait[local] == 1);
         for (int frame = 0; frame < 59; frame++)
-            func_ov002_022b394c(&hud);
+            Ov002_UpdateDuelStatus(&hud);
         CHECK(hud.timer[local] == 1 && hud.portrait[local] == 1);
-        func_ov002_022b394c(&hud);
+        Ov002_UpdateDuelStatus(&hud);
         CHECK(!hud.timer[local] && !hud.portrait[local]);
     }
     CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));

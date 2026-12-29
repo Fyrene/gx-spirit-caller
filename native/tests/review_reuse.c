@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 #include "links/trigger_actions.h"
 #include "battle/move.h"
@@ -18,9 +18,9 @@ extern int Ov002_RemoveSlotsFromPlay(PcTrigger *,u32,int);
 extern int Ov002_SendSlotWithoutSourceId(PcTrigger *,int,int);
 extern int Ov002_RemoveSlotFromPlay(PcTrigger *,int,int,int);
 extern int Ov002_DestroySlot(PcTrigger *,int,int);
-extern int func_ov002_0228635c(int,int);
-extern int func_ov002_0228d9ec(int,int);
-extern int func_ov002_0228da54(int,int);
+extern int Ov002_AiPrefersMonsterForSummonOrSet(int,int);
+extern int Ov002_AiScoreFaceDownFlipMonster(int,int);
+extern int Ov002_AiScoreFaceUpFlipMonster(int,int);
 _Static_assert(sizeof(Ov002CardStats)==44,"EUR stats");
 #define WORD(field,i) _Static_assert(offsetof(Ov002CardStats,field)==4*(i) && \
     _Generic(((Ov002CardStats*)0)->field,int:1,default:0),"signed EUR word")
@@ -35,9 +35,9 @@ static int transfers(void){
     static Ov002Duel baseline;
     static LegacyEvents events;
     static PcCommandQueue commands;
-    Ov002Duel *d=&data_ov002_022cf16c;
-    LegacyEvents *e=&data_ov002_022ce288;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    LegacyEvents *e=&gOv002_Chain;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     int cases=0,moved[7]={0};
     for(int op=0;op<7;op++)
     for(int side=0;side<2;side++)
@@ -95,14 +95,14 @@ int main(int argc,char **argv){
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     memset(d,0,sizeof *d);
     for(int side=0;side<2;side++){
         for(unsigned n=0;n<=6;n++){
             d->players[side].handCount=n;
             d->players[1-side].handCount=6-n;
-            CHECK(func_ov002_0228635c(side,0x11c2)==(n<3));
-            CHECK(func_ov002_0228635c(side,0x11f5)==(n<3));
+            CHECK(Ov002_AiPrefersMonsterForSummonOrSet(side,0x11c2)==(n<3));
+            CHECK(Ov002_AiPrefersMonsterForSummonOrSet(side,0x11f5)==(n<3));
         }
         for(int slot=0;slot<5;slot++)
         for(int flip=0;flip<2;flip++)
@@ -110,8 +110,8 @@ int main(int argc,char **argv){
             Ov002Slot *s=&d->players[side].slots[slot];
             s->card.id=flip?4507:5418;
             s->active=active;
-            CHECK(func_ov002_0228d9ec(side,slot)==(flip && !active));
-            CHECK(func_ov002_0228da54(side,slot)==(flip && active));
+            CHECK(Ov002_AiScoreFaceDownFlipMonster(side,slot)==(flip && !active));
+            CHECK(Ov002_AiScoreFaceUpFlipMonster(side,slot)==(flip && active));
         }
     }
     CHECK(!transfers());

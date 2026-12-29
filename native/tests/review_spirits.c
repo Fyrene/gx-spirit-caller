@@ -2,7 +2,7 @@
 #include "save/game_save.h"
 #include "card.h"
 #include "card_storage.h"
-extern char *func_02019494(int,int);
+extern char *Duelist_GetNameVariant(int,int);
 extern void GameText_Load(int), GameText_Free(void);
 #include <stdio.h>
 #include <string.h>
@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     for (int i=0;i<86;i++) word(12+24*i+8,0xdead0000u+2*i+1);
     pc_restore_snapshot(save);
     for (int id=1;id<=95;id++)
-        CHECK(func_0201b690(id)==2*Duelist_GetPerson(id)-1);
+        CHECK(Duelist_GetMapPlace(id)==2*Duelist_GetPerson(id)-1);
     int hits=0;
     for (unsigned ch=1;ch<=45;ch++) for (unsigned part=0;part<16;part++) {
         word(12+0x91c,ch);
@@ -72,7 +72,7 @@ int main(int argc, char **argv) {
         GameText_Load(lang);
         CHECK(cards.text && cards.offsets);
         for (int alt=0;alt<2;alt++) for (int id=1;id<=95;id++) {
-            char *got=func_02019494(id,alt);
+            char *got=Duelist_GetNameVariant(id,alt);
             if (id>=76 && id<=93) {
                 unsigned off=refs[id-76]-0x020c5ab8;
                 CHECK(off<sizeof names && memchr(names+off,0,sizeof names-off));

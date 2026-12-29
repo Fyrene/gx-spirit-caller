@@ -2,10 +2,10 @@
  * without its prior initialization and resources. The volatile reference
  * retains the actual frame graph even with linker garbage collection. */
 #include <stdio.h>
-extern int func_ov002_0229a98c(void);
-static int (*volatile frame)(void) = func_ov002_0229a98c;
+extern int Ov002_RunDuelFrame(void);
+static int (*volatile frame)(void) = Ov002_RunDuelFrame;
 int main(void) {
-    if (frame != func_ov002_0229a98c)
+    if (frame != Ov002_RunDuelFrame)
         return 1;
     puts("Frame linkage only. No scene initialized or executed.");
     return 0;

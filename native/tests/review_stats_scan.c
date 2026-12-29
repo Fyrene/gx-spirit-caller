@@ -1,2 +1,2 @@
-#define func_ov002_02283bc8 eur_scan
-#include "../../src/overlay002/func_ov002_02283bc8.c"
+#define Ov002_AiGetHighestCachedAttackExcept eur_scan
+#include "../../src/overlay002/Ov002_AiGetHighestCachedAttackExcept.c"

@@ -34,7 +34,7 @@ int main(int argc,char **argv)
         unsigned target=(15+y)*32+(x>=20?x-20:1024+12+x);
         expect[target]=cell+1+(2<<12);
     }
-    Task_Invoke(f);
+    Memory_Free(f);
     ChoiceList list={0};
     for(unsigned k=1;k<=16;k++){
         list.top=2;

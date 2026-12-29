@@ -15,15 +15,15 @@ static unsigned archive[]={
 static int shared,called;
 static struct {int flags,reserved;} state3d;
 #define gObject3dState state3d
-static const char data_020c68f0[]="ARC:/%s";
+static const char gModelPathFormat[]="ARC:/%s";
 static PcCardObject peer;
 static PcCardObject *related(int i){assert(i==3);return &peer;}
-static int func_0200add8(const char *s){return s!=NULL;}
-static void *func_0200adbc(const char *s){assert(s);return archive;}
-static void *duel_try_load(const char *s,int a,int b){assert(a==4 && !b);return func_0200adbc(s);}
+static int Object3d_CheckFileFits(const char *s){return s!=NULL;}
+static void *Object3d_LoadFile(const char *s){assert(s);return archive;}
+static void *duel_try_load(const char *s,int a,int b){assert(a==4 && !b);return Object3d_LoadFile(s);}
 static size_t duel_block_length(void *p){assert(p==archive);return sizeof archive;}
 static int mount(void *p){return p==archive;}
-static void *func_0207dca8(const char *s){
+static void *Archive_GetFileAddress(const char *s){
     if(!strcmp(s,"ARC:/model"))return archive+17;
     assert(!strcmp(s,"ARC:/missing"));return NULL;
 }
@@ -43,7 +43,7 @@ int main(void){
         assert(called==(k==-2?-1:1) && state3d.flags==seed && state3d.reserved==-seed);
         int expected=shared;
         shared=-1;called=0;state3d.flags=state3d.reserved=0;
-        int ret=func_02025fe4(&b,&input,idx,-1);
+        int ret=Script_LoadModel(&b,&input,idx,-1);
         assert(!memcmp(&a,&b,sizeof a) && shared==expected && shared==(borrow?-1:0));
         assert(a.resources[3]==(k==-2?NULL:archive+17));
         if(k==-2){

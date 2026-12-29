@@ -12,7 +12,7 @@ static int nodes(void){
         for(int i=0;i<n;i++)
             data[i].state.total=pass==0?0:pass==1?i:pass==2?n-i:
                 (int)(((i*139+pass*37)^(i*pass*5))%(pass+1))-pass/2;
-        RouteOpenList open={Task_PostLocked(8,4,0),0,2};
+        RouteOpenList open={Memory_AllocForGroup(8,4,0),0,2};
         for(int i=0;i<n;i++){
             int id=(i*17+pass)%n;
             RouteNode *node=&data[id];
@@ -27,7 +27,7 @@ static int nodes(void){
             CHECK(Ov000_PopOpenNode(NULL,&open)==ref[i-1] && open.count==i-1);
         }
         CHECK(Ov000_IsOpenListEmpty(&open));
-        Task_InvokeLocked(open.nodes);
+        Memory_FreeBlock(open.nodes);
     }
     int live=duel_live_bytes(0);
     CurvePath *path=NULL;

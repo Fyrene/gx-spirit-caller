@@ -7,7 +7,7 @@ typedef struct {char pad[0x68];unsigned short flags;signed char state;char rest[
 static struct {int flags,status,current;} gSound;
 static PcVoice voices[28];
 static PcSoundRecord records[8];
-_Alignas(void *) static u8 gSoundEntries[28*120],*data_0219b344[4],*partners[4];
+_Alignas(void *) static u8 gSoundEntries[28*120],*gSound_MusicEntries[4],*partners[4];
 #define W(p,o) (*(int*)((p)+(o)))
 #define H(p,o) (*(unsigned short*)((p)+(o)))
 #define B(p,o) (*(signed char*)((p)+(o)))
@@ -19,15 +19,15 @@ static void record(int kind,int slot,int key,int value,int flags){
     int args[]={kind,slot,key,value,flags};
     assert(tr.n<120);memcpy(tr.events+tr.n,args,sizeof args);tr.n+=5;
 }
-static unsigned func_02034a84(unsigned id){assert(id<8);return id|0x8100000u;}
-static void func_0203624c(void *p,int fade){
+static unsigned Sound_NormaliseSoundId(unsigned id){assert(id<8);return id|0x8100000u;}
+static void Sound_StopLinkedEntries(void *p,int fade){
     int i=slotof(p);record(1,i,0,fade,0);
-    if(release)data_0219b344[i]=NULL;
+    if(release)gSound_MusicEntries[i]=NULL;
 }
 static void fade_voice(PcVoice *v,int fade){
     record(1,v->state,0,fade,0);if(release)v->state=-1;
 }
-static u8 *func_02036d7c(int key,int slot,int value,int flags){
+static u8 *Sound_PreparePlaybackEntry(int key,int slot,int value,int flags){
     record(2,slot,key,value,flags);
     if(reject)return NULL;
     int i=slot&0x8000?slot&15:4;
@@ -44,11 +44,11 @@ static PcVoice *load_voice(const PcSoundRecord *r,uint32_t key,int slot,int valu
 static PcVoice *defer_voice(int i,uint32_t key,int value,int flags){
     record(3,i,key,value,flags);voices[i]=(PcVoice){.state=i,.key=key,.flags=0x2000};return voices+i;
 }
-static void func_0203671c(u8 *p,int key,int id){assert(key==id);W(p,0x34)=key;}
-static void func_02036c68(void){
-    int i=gSound.current;u8 *p=data_0219b344[i];record(3,i,W(p,0x34),H(p,0x1c),W(p,0x3c));
+static void Sound_InitEntry(u8 *p,int key,int id){assert(key==id);W(p,0x34)=key;}
+static void Sound_DoNothing(void){
+    int i=gSound.current;u8 *p=gSound_MusicEntries[i];record(3,i,W(p,0x34),H(p,0x1c),W(p,0x3c));
 }
-static int func_02037328(int x){assert(!x);return busy;}
+static int Sound_IsOtherEntryActive(int x){assert(!x);return busy;}
 static int busy_voice(const PcVoice *v){assert(!v);return busy;}
 /* ORIGINAL */
 static void init(int bits,int style){
@@ -57,15 +57,15 @@ static void init(int bits,int style){
     gSound.current=sound.current=-1;sound.flags=gSound.flags=0xc000;
     gSound.status=sound.status=0;
     for(int i=0;i<4;i++){
-        sound.music[i]=NULL;data_0219b344[i]=NULL;
+        sound.music[i]=NULL;gSound_MusicEntries[i]=NULL;
         if(!(bits>>i&1))continue;
-        int f=flags[(i+style)%6],key=func_02034a84(i);
-        u8 *p=data_0219b344[i]=gSoundEntries+120*i;
+        int f=flags[(i+style)%6],key=Sound_NormaliseSoundId(i);
+        u8 *p=gSound_MusicEntries[i]=gSoundEntries+120*i;
         H(p,0x68)=f;W(p,0x34)=key;B(p,0x6a)=i;B(p,0x6f)=i;
         voices[i]=(PcVoice){.state=i,.flags=f,.priority=i,.key=key};
         sound.music[i]=voices+i;
     }
-    assert(func_0203724c()==pc_sound_select());
+    assert(Sound_UpdateCurrentMusicSlot()==pc_sound_select());
     tr=(Trace){0};
 }
 int main(void){
@@ -84,7 +84,7 @@ int main(void){
         assert(b==(a?slotof(a)+1:0) && !memcmp(&tr,&expected,sizeof tr));
         assert(gSound.status==sound.status && gSound.current==sound.current);
         for(int i=0;i<4;i++){
-            u8 *p=data_0219b344[i];PcVoice *v=sound.music[i];
+            u8 *p=gSound_MusicEntries[i];PcVoice *v=sound.music[i];
             assert(!!p==!!v);
             if(p)assert((unsigned)W(p,0x34)==v->key && H(p,0x68)==v->flags &&
                           v->partner==(partners[i]?voices+slotof(partners[i]):NULL));

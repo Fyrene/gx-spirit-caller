@@ -5,28 +5,28 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} } while(0)
-extern int func_ov002_022b03f4(int);
-extern unsigned char data_ov002_022d0fe4[];
+extern int Ov002_IsNewDuelBonus(int);
+extern unsigned char gOv002_SubBg3Transform[];
 int read_words[4],shared[0x2ec],duel[0x342],scene[0x34];
 unsigned write_words[1028],save_words[0x29a];
 unsigned short levels[0x4d];
-#define data_021064a8 read_words
-#define func_ov002_022b03f4 eur_read
-#include "../../src/overlay002/func_ov002_022b03f4.c"
-#undef data_021064a8
-#define data_021064a8 write_words
-#define func_ov002_022b0444 eur_set
-#include "../../src/overlay002/func_ov002_022b0444.c"
-#undef func_ov002_022b0444
+#define gSave_DuelBonusSeenBits read_words
+#define Ov002_IsNewDuelBonus eur_read
+#include "../../src/overlay002/Ov002_IsNewDuelBonus.c"
+#undef gSave_DuelBonusSeenBits
+#define gSave_DuelBonusSeenBits write_words
+#define Ov002_MarkDuelBonusSeen eur_set
+#include "../../src/overlay002/Ov002_MarkDuelBonusSeen.c"
+#undef Ov002_MarkDuelBonusSeen
 #define gSharedState shared
 #define data_ov002_022d016c duel
-#define data_ov002_022d0f2c scene
+#define gOv002_DuelScene scene
 #define gSave save_words
 #define data_0210594c levels
-#define func_ov002_022b18a0 eur_amount
-#include "../../src/overlay002/func_ov002_022b18a0.c"
-#undef func_ov002_022b18a0
-#undef func_ov002_022b03f4
+#define Ov002_GetResultAmount eur_amount
+#include "../../src/overlay002/Ov002_GetResultAmount.c"
+#undef Ov002_GetResultAmount
+#undef Ov002_IsNewDuelBonus
 #undef gSave
 #undef gSharedState
 
@@ -38,20 +38,20 @@ int main(void) {
     int amounts=0;
     CHECK(!Link_GetKind());
     CHECK(duel_records_load("duel-records.bin"));
-    CHECK(func_02011780(1)>0 && func_02011780(99)>0);
-    CHECK(func_ov002_022b13ec(1)>0);
+    CHECK(Duel_GetBaseResultAmount(1)>0 && Duel_GetBaseResultAmount(99)>0);
+    CHECK(Ov002_CalculateDuelBonus(1)>0);
     for(int k=0;k<256;k++){
         memset(&gSave,0xa5,sizeof gSave);
         for(int i=0;i<16;i++) bits[i]=(unsigned char)(k+i*73);
         memcpy(read_words,bits,16);
         memcpy(&before,&gSave,sizeof before);
         for(int i=-1;i<=128;i++){
-            CHECK(func_ov002_022b03f4(i)==eur_read(i));
+            CHECK(Ov002_IsNewDuelBonus(i)==eur_read(i));
             CHECK(!memcmp(&before,&gSave,sizeof before));
             if(i==128) continue;
             memcpy(write_words,read_words,16);
             eur_set(i);
-            func_ov002_022b0444(i);
+            Ov002_MarkDuelBonusSeen(i);
             CHECK(!memcmp(bits,write_words,16));
             memcpy(bits,read_words,16);
             CHECK(!memcmp(&before,&gSave,sizeof before));
@@ -64,7 +64,7 @@ int main(void) {
             int kind=j<117?j+1:234-j;
             int arg=(kind|0x8000)-4;
             eur_set(arg);
-            func_ov002_022b0444(arg);
+            Ov002_MarkDuelBonusSeen(arg);
             CHECK(!memcmp(pc_reward_stack_words,write_words+1023,sizeof pc_reward_stack_words));
             CHECK(!memcmp(&before,&gSave,sizeof before));
         }
@@ -82,7 +82,7 @@ int main(void) {
                 eur_set(kind-4);
                 eur_set((kind|0x8000)-4);
             }
-            func_ov002_022a215c(&end);
+            Ov002_UpdateDialog(&end);
             memcpy((unsigned char *)&before+0x155c,write_words,16);
             CHECK(!end.active && !memcmp(&before,&gSave,sizeof before));
             CHECK(!memcmp(pc_reward_stack_words,write_words+1023,sizeof pc_reward_stack_words));
@@ -91,7 +91,7 @@ int main(void) {
         int sum=0;
         for(int i=0;i<=96;i++){
             p.count=i;
-            CHECK(func_ov002_022b18a0(&p,116)==50*sum);
+            CHECK(Ov002_GetResultAmount(&p,116)==50*sum);
             if(i<=1){
                 ref.n=i;
                 ref.cards[0]=p.icons[0];
@@ -111,10 +111,10 @@ int main(void) {
     for(int card=0;card<=1;card++){
         shared[0x2e9]=gSharedState.opponentLevel=lvl;
         shared[0x2eb]=gSharedState.opponentFriend=(lvl%2)-1;
-        duel[0x340]=data_ov002_022cf16c.winner=winner;
-        duel[0x341]=data_ov002_022cf16c.duelKind=mode;
+        duel[0x340]=gOv002_Duel.winner=winner;
+        duel[0x341]=gOv002_Duel.duelKind=mode;
         scene[0x33]=card*4507;
-        memcpy(data_ov002_022d0fe4+0x14,&scene[0x33],4);
+        memcpy(gOv002_SubBg3Transform+0x14,&scene[0x33],4);
         save_words[0x299]=gSave.looks=(spirit<<20)|0x2000042;
         levels[0x40]=gSave.spiritStates[0].level=rank;
         levels[0x4c]=gSave.spiritStates[3].level=2-rank;
@@ -122,7 +122,7 @@ int main(void) {
         ref.count=p.bits=lvl%9;
         ref.amount=p.f58=99*lvl+rank;
         for(unsigned j=0;j<sizeof kinds/sizeof *kinds;j++){
-            CHECK(func_ov002_022b18a0(&p,kinds[j])==eur_amount(&ref,kinds[j]));
+            CHECK(Ov002_GetResultAmount(&p,kinds[j])==eur_amount(&ref,kinds[j]));
             amounts++;
         }
     }

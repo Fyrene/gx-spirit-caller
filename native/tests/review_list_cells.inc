@@ -50,7 +50,7 @@ static int list_cells(void){
     for(int room=1;room<=128;room++){
         SpriteManager manager;
         NNS_G2dInitOamManagerModule();
-        CHECK(func_0207f138(&manager,0,room,1));
+        CHECK(G2d_ReserveSpriteSlots(&manager,0,room,1));
         for(int t=0;t<70;t++){
             Sprite actual[130],expected[130],*out=actual+1;
             memset(actual,0xb6,sizeof actual);

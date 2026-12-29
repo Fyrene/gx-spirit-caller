@@ -8,28 +8,28 @@
 #include "game/ov002_selection.h"
 #include "command_queue.h"
 /* Observe the live count at each selector call, then run the native scan. */
-#define func_ov002_0228bcd0 scan_candidate
+#define Ov002_AiTryReplyCard scan_candidate
 #include "replies/candidate.c"
-#undef func_ov002_0228bcd0
-#define E data_ov002_022ce288
+#undef Ov002_AiTryReplyCard
+#define E gOv002_Chain
 #define R E.reactions
-#define D data_ov002_022cf16c
-#define S data_ov002_022cd300
-extern int data_ov002_022cd744[];
-extern int func_ov002_021e73a4(void),func_ov002_021e7418(void),func_ov002_022768b4(int);
-extern PcCommandQueue data_ov002_022ce950;
+#define D gOv002_Duel
+#define S gOv002_Selection
+extern int gOv002_PlayerTypes[];
+extern int Ov002_RunChainsAndEvents(void),Ov002_RunSummonResponses(void),Ov002_RunSummonResponseEvent(int);
+extern PcCommandQueue gOv002_CommandQueue;
 static int visits,traps,expected,side,chain;
 static unsigned depths[2];
 /* Force both availability checks true so an empty board visits every row. */
-int func_ov002_02245f18(PcTrigger *p,int player,int mode){
+int Ov002_HasChainReply(PcTrigger *p,int player,int mode){
     assert(p==E.entries+31+expected && mode==1 && player==side);
     return 1;
 }
-int func_ov002_02245dd4(int player,int mode){
+int Ov002_HasEventReply(int player,int mode){
     assert(player==side && (unsigned)mode<=1);
     return 1;
 }
-int func_ov002_0228bcd0(int player,const PcAiEntry *req,PcAiCard *previous){
+int Ov002_AiTryReplyCard(int player,const PcAiEntry *req,PcAiCard *previous){
     assert(player==side && E.secondary_count==(unsigned)expected);
     assert(previous==(chain?E.entries+31+expected:NULL));
     assert(expected>=0 && expected<16);
@@ -45,10 +45,10 @@ static void reset(int p,int n){
     memset(&D,0,sizeof D);
     memset(&E,0,sizeof E);
     memset(&S,0,sizeof S);
-    memset(&data_ov002_022ce950,0,sizeof data_ov002_022ce950);
+    memset(&gOv002_CommandQueue,0,sizeof gOv002_CommandQueue);
     D.turnPlayer=p;
     D.players[0].lifePoints=D.players[1].lifePoints=8000;
-    data_ov002_022cd744[0]=data_ov002_022cd744[1]=1;
+    gOv002_PlayerTypes[0]=gOv002_PlayerTypes[1]=1;
     E.depth=E.secondary_count=expected=n;
     for(int i=0;i<n;i++)E.entries[32+i]=(PcTrigger){.id=0xfa7,.side=p,.slot=0,.index=2+i};
 }
@@ -57,7 +57,7 @@ int main(int argc,char **argv){
     static DuelCardTables db;CardData_SetWork(&db);CardData_Load(-1);
     for(int p=0;p<2;p++)for(int n=1;n<=16;n++)for(int alt=0;alt<2;alt++){
         reset(p,n);
-        int (*tick)(void)=alt?func_ov002_021e7418:func_ov002_021e73a4;
+        int (*tick)(void)=alt?Ov002_RunSummonResponses:Ov002_RunChainsAndEvents;
         S.part1=3;
         E.chain_active=chain=1;
         E.chain_step=11;
@@ -81,7 +81,7 @@ int main(int argc,char **argv){
         chain=expected=0;
         side=p;R.player=p;R.running=1;R.count=1;R.kind[0]=28;
         before=visits;
-        assert(func_ov002_021e73a4() && R.step==50 && visits>before);
+        assert(Ov002_RunChainsAndEvents() && R.step==50 && visits>before);
     }
     for(int p=0;p<2;p++)for(int n=0;n<=16;n++)for(int tag=31;tag<=33;tag++){
         reset(p,n);
@@ -90,7 +90,7 @@ int main(int argc,char **argv){
         D.players[p].slots[0].card=(Ov002CardWord){.id=0xfa7,.index=2,.player=p};
         D.records[4+p].id=0xfa7;
         side=p;
-        assert(!func_ov002_022768b4(tag));
+        assert(!Ov002_RunSummonResponseEvent(tag));
         if(n>1)assert(visits==before && S.phase==8);
         else assert(visits>before && R.step==50 && S.phase==7);
     }
@@ -102,11 +102,11 @@ int main(int argc,char **argv){
         int before=visits;
         for(int j=n;j;j--){
             E.chain_step=6;
-            assert(func_ov002_021e73a4() && E.secondary_count==(unsigned)(j-1));
+            assert(Ov002_RunChainsAndEvents() && E.secondary_count==(unsigned)(j-1));
             assert(E.chain_active==(j>1) && visits==before);
         }
         expected=0;
-        assert(R.running && func_ov002_021e73a4() && visits>before);
+        assert(R.running && Ov002_RunChainsAndEvents() && visits>before);
     }
     /* Force a saved answer on either offer. Placement needs a second tick.
      * Each final insertion returns to chain step 1 before another decision. */
@@ -128,11 +128,11 @@ int main(int argc,char **argv){
             D.players[side].hand[0]=card;
         }else D.players[side].slots[5].card=card;
         int before=visits;
-        assert(func_ov002_021e73a4() && R.reserved==30);
-        assert(func_ov002_021e73a4());
+        assert(Ov002_RunChainsAndEvents() && R.reserved==30);
+        assert(Ov002_RunChainsAndEvents());
         if(action==2){
             assert(R.reserved==31 && E.secondary_count==(unsigned)n);
-            assert(func_ov002_021e73a4());
+            assert(Ov002_RunChainsAndEvents());
         }
         assert(E.chain_step==1 && E.secondary_count==(unsigned)(n+1));
         assert(E.entries[32+n].id==card.id && !D.selectionDone && visits==before);

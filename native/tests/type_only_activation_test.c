@@ -9,10 +9,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-Ov002Duel data_ov002_022cf16c;
-LegacyEvents data_ov002_022ce288;
-static LegacyEvents *const events = &data_ov002_022ce288;
-int data_ov002_022cd744[2];
+Ov002Duel gOv002_Duel;
+LegacyEvents gOv002_Chain;
+static LegacyEvents *const events = &gOv002_Chain;
+int gOv002_PlayerTypes[2];
 
 enum { NOTIFY = 1, CHECK, AI, PROMPT, DECLINE, ACTIVATE };
 static int trace[12], used, allowed, answer;
@@ -24,7 +24,7 @@ static void observe(int op, int a, int b, int c) {
     trace[used++] = b;
     trace[used++] = c;
 }
-void func_ov002_021ae400(int side, int message) { observe(NOTIFY, side, message, 0); }
+void Ov002_ShowPrompt(int side, int message) { observe(NOTIFY, side, message, 0); }
 int Ov002_CanActivateEffect(void *card, void *arg) {
     if (card != expected || arg != context) abort();
     observe(CHECK, 0, 0, 0);
@@ -35,24 +35,24 @@ static int choose(void *card) {
     observe(AI, 0, 0, 0);
     return answer;
 }
-int func_ov002_0227ddf8(PcTrigger *card) { return choose(card); }
-int func_ov002_021ae4bc(int message, int index) { observe(PROMPT, message, index, 0); return 0; }
-void func_ov002_0226b094(int side, int id) { observe(DECLINE, side, id, 0); }
+int Ov002_AiAnswerEffectPrompt(PcTrigger *card) { return choose(card); }
+int Ov002_AskYesNoAboutCard(int message, int index) { observe(PROMPT, message, index, 0); return 0; }
+void Ov002_RequestCardPrompt(int side, int id) { observe(DECLINE, side, id, 0); }
 void Ov002_QueueCardActivation(int side, int slot, int index) { observe(ACTIVATE, side, slot, index); }
 
 /* Rename only the reference entry, private state and differently typed
  * callbacks. The original source itself is compiled directly. */
-#undef data_ov002_022ce288
-#undef func_ov002_0227ddf8
-#define data_ov002_022ce288 eur_state
-#define func_ov002_021f4a84 eur_activation
-#define func_ov002_021fdc08 eur_blocked
-#define func_ov002_0227ddf8 eur_choose
+#undef gOv002_Chain
+#undef Ov002_AiAnswerEffectPrompt
+#define gOv002_Chain eur_state
+#define Ov002_StartOptionalActivation eur_activation
+#define Ov002_IsTriggerEventMissing eur_blocked
+#define Ov002_AiAnswerEffectPrompt eur_choose
 #include "../src/overlay002/func_ov002_021f4a84.c"
-#undef func_ov002_021f4a84
-#undef func_ov002_021fdc08
-#undef func_ov002_0227ddf8
-#undef data_ov002_022ce288
+#undef Ov002_StartOptionalActivation
+#undef Ov002_IsTriggerEventMissing
+#undef Ov002_AiAnswerEffectPrompt
+#undef gOv002_Chain
 
 struct State eur_state;
 static int blocked;
@@ -70,26 +70,26 @@ static int one(u16 id, u16 location, u16 copy, int stage, int dialog, int ai) {
     memcpy(&raw, words, sizeof words);
     memcpy(&native, words, sizeof words);
     int baseline[12];
-    data_ov002_022cd744[0] = ai;
-    data_ov002_022cd744[1] = 1 - ai;
+    gOv002_PlayerTypes[0] = ai;
+    gOv002_PlayerTypes[1] = 1 - ai;
     context = &previous;
     expected = &raw;
     used = 0;
     eur_state.state = stage;
-    data_ov002_022cf16c.dialogResult = dialog;
+    gOv002_Duel.dialogResult = dialog;
     int result = eur_activation(&raw, context);
-    int end = data_ov002_022cf16c.dialogResult;
+    int end = gOv002_Duel.dialogResult;
     int length = used;
     memcpy(baseline, trace, sizeof baseline);
 
     expected = &native;
     used = 0;
     events->first_result = stage;
-    data_ov002_022cf16c.dialogResult = dialog;
+    gOv002_Duel.dialogResult = dialog;
     /* Kind 6 with an empty reaction list triggers the real native veto.
      * Kind zero passes. Both are independently selected in the EUR observer. */
-    int actual = func_ov002_021f4a84(&native, &previous);
-    return result == actual && end == data_ov002_022cf16c.dialogResult &&
+    int actual = Ov002_StartOptionalActivation(&native, &previous);
+    return result == actual && end == gOv002_Duel.dialogResult &&
            eur_state.state == events->first_result &&
            used == length && !memcmp(baseline, trace, used * sizeof(int));
 }

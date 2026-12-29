@@ -7,7 +7,7 @@
 
 void trace_deck(int tick) {
     ListPage *p = &gOv006_ListPage;
-    Popup *menu = &data_ov006_0225df3c;
+    Popup *menu = &gOv006_Popup;
     Dialog *dialog = &gOv006_Dialog;
     ListView *v = &p->views[p->list];
     u32 related, counts[2];

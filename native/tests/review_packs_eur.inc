@@ -30,11 +30,11 @@ unsigned int PackShop_GetPacksOnSale(void)
     if (gSaveState.value >= 24) flags |= 0x800;
     if (gSaveState.value >= 40) flags |= 0x40000;
     if (gSaveState.value >= 45) flags |= 0x100000;
-    if (func_0201a3ec()) {
+    if (SysWork_CheckFirstShip()) {
         if (gSaveState.value >= 11) flags |= 0x20;
         if (gSaveState.value >= 18) flags |= 0x8000;
     }
-    if (func_0201a498()) {
+    if (SysWork_CheckSecondShip()) {
         if (gSaveState.value >= 24) flags |= 0x2000;
         if (gSaveState.value >= 32) flags |= 0x10000;
     }
@@ -48,21 +48,21 @@ void PackShop_SellSome(void) {
     int dec;
     unsigned char *p;
 
-    func_020a9950(gSharedState.seed);
+    Runtime_SetRandomSeed(gSharedState.seed);
     p = gSave;
     for (i = 0; i < 26; i++, p += 0x1c) {
         switch (p[0x156c]) {
         case 0:
             continue;
         case 1:
-            dec = func_020a991c() % 4;
+            dec = rand() % 4;
             break;
         case 2:
-            dec = func_020a991c() % 4 + 1;
+            dec = rand() % 4 + 1;
             break;
         case 3:
         case 4:
-            dec = func_020a991c() % 4 + 2;
+            dec = rand() % 4 + 2;
             break;
         default:
             dec = 0;
@@ -82,7 +82,7 @@ void PackShop_PlanDelivery(void) {
     int i;
     int threshold;
 
-    func_020a9950(gSharedState.seed);
+    Runtime_SetRandomSeed(gSharedState.seed);
     for (i = 0; i < 26; i++) {
         int kind = gSave.entries[i].kind;
         if (kind == 0) {
@@ -101,7 +101,7 @@ void PackShop_PlanDelivery(void) {
             break;
         }
         if (gSave.entries[i].value < threshold) {
-            gSave.entries[i].increment = func_020a991c() % 21 + 20;
+            gSave.entries[i].increment = rand() % 21 + 20;
         }
     }
 }
@@ -143,8 +143,8 @@ void Pack_DrawRarities(int n) {
     int index, pos;
 
     if (n == 0) return;
-    func_020a9950(gSharedState.seed);
-    e = &data_021064b8[n - 1];
+    Runtime_SetRandomSeed(gSharedState.seed);
+    e = &gSave_Packs[n - 1];
     pos = 0;
     e->words[3] = 0;
     e->words[2] = 0;
@@ -156,7 +156,7 @@ void Pack_DrawRarities(int n) {
         for (j = 0; j < 10; j++) {
             done = 0;
             while (!done) {
-                index = func_020a991c() % 3;
+                index = rand() % 3;
                 if (weights[index] > 0) {
                     e->words[pos / 16] |= (unsigned)(index + 1) << ((pos % 16) * 2);
                     weights[index]--;
@@ -171,7 +171,7 @@ void Pack_DrawRarities(int n) {
     for (j = 0; j < remain; j++) {
         done = 0;
         while (!done) {
-            index = func_020a991c() % 3;
+            index = rand() % 3;
             if (weights[index] > 0) {
                 e->words[pos / 16] |= (unsigned)(index + 1) << ((pos % 16) * 2);
                 weights[index]--;

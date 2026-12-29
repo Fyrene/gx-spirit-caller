@@ -5,7 +5,7 @@
 #include "game/ov011_core.h"
 static struct { int flags; } camera;
 #define gOv000_DefaultCamera camera
-#define data_ov011_021d4000 scene
+#define gOv011_MapScene scene
 static MapScene scene;
 typedef struct { int n, v[64]; } Trace;
 static Trace trace;

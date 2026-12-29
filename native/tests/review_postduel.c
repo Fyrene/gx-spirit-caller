@@ -24,8 +24,8 @@ static int take(const char *path){
         size_t bytes=duel_block_length(actual);
         for(size_t i=0;i<bytes;i++)hash=(hash^((unsigned char *)actual)[i])*16777619u;
         printf("%s %zu %08x\n",path+5,bytes,hash);
-        Task_InvokeLocked(reference);
-        Task_InvokeLocked(actual);
+        Memory_FreeBlock(reference);
+        Memory_FreeBlock(actual);
         found++;
     }
     CHECK(duel_live_bytes(0)==baseline);
@@ -68,12 +68,12 @@ static int rewards(void){
         gSave.chapter=1;
         gSave.part=1;
         gSave.language=2;
-        data_02102c64=(MapRandom){k,0x5d588b656c078965ULL,0x269ec3};
+        gRandom=(MapRandom){k,0x5d588b656c078965ULL,0x269ec3};
         ScriptWork *e=SCRIPT_WORK();
         e->nextScene=0x12345678;
         e->yourPack=0x5a;
         e->duelist=id;
-        GetSystemWork()[(id-1)*24+12]=met;
+        ((char *)GetSystemWork())[(id-1)*24+12]=met;
         ScriptWork before=*e;
         Duelist_GiveCard(e,id);
         before.yourCard=e->yourCard;

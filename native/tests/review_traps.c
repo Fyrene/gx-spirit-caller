@@ -8,18 +8,18 @@
 #include <stdio.h>
 #include <string.h>
 
-extern PcCommandQueue data_ov002_022ce950;
-extern int data_ov002_022cd744[];
+extern PcCommandQueue gOv002_CommandQueue;
+extern int gOv002_PlayerTypes[];
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 
 static int run(int id,int side,int slot,int copy,int gate,int answer) {
-    Ov002Duel *d=&data_ov002_022cf16c;
-    LegacyEvents *events=&data_ov002_022ce288;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    LegacyEvents *events=&gOv002_Chain;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     memset(d,0,sizeof *d);
     memset(events,0,sizeof *events);
     *q=(PcCommandQueue){.active=1};
-    data_ov002_022cd744[side]=1;
+    gOv002_PlayerTypes[side]=1;
     gOv002_Battle=(Ov002Battle){.player=1-side,.slot=3};
     Ov002Slot *trap=&d->players[side].slots[slot];
     trap->card=(Ov002CardWord){.id=id,.player=copy&1,.index=copy>>1};

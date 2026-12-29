@@ -11,14 +11,14 @@ static int check_resolver_chain(void) {
         {0x168f,2,0}, {0x1951,2,127}, {0x1791,1,0}, {0x183d,2,0},
         {0x1953,3,0}, {0x1a95,1,0}
     };
-    extern int data_ov002_022cd744[];
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    extern int gOv002_PlayerTypes[];
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = side ^ 1;
-        int saved = data_ov002_022cd744[side];
-        data_ov002_022cd744[side] = 1;
+        int saved = gOv002_PlayerTypes[side];
+        gOv002_PlayerTypes[side] = 1;
         for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
             unsigned id = cases[i].id;
             memset(d, 0, sizeof *d);
@@ -30,7 +30,7 @@ static int check_resolver_chain(void) {
             *prev = (PcTrigger){.id = 5019, .side = other, .slot = 5, .index = 6 + other};
             *t = (PcTrigger){.id = id, .side = side, .slot = 2, .mode = cases[i].mode,
                              .index = 6 + side};
-            const PcEffect *effect = func_ov002_02257464(t);
+            const PcEffect *effect = Ov002_FindEffectRecord(t);
             REQUIRE(effect && effect->resolve != Resolve_None);
             Ov002Player *own = &d->players[side], *opp = &d->players[other];
             Ov002CardWord card = {.id = 5019, .player = other, .index = 3};
@@ -85,7 +85,7 @@ static int check_resolver_chain(void) {
                 REQUIRE(q->count >= 2 && q->entries[0].number == (0x55 | (side << 15)) &&
                         q->entries[1].number == q->entries[0].number);
         }
-        data_ov002_022cd744[side] = saved;
+        gOv002_PlayerTypes[side] = saved;
     }
     puts("EUR chain: 30 effects, both sides, prior link writes, draws and slot modifiers OK");
     return 0;

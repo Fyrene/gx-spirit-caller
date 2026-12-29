@@ -1,8 +1,8 @@
 /* Offsets are those of the raw EUR event work area. No host model of the
  * dispatch callbacks is used. Work only with the solo selection state. */
 #include "game/ov002_selection.h"
-extern int func_ov002_021e71a4(void),func_ov002_021e72a8(void),func_ov002_021e7418(void);
-extern void func_ov002_021e2e80(int,u32,int,u32);
+extern int Ov002_StartPendingChain(void),Ov002_StartSummonResponseChain(void),Ov002_RunSummonResponses(void);
+extern void Ov002_QueuePackedEffect(int,u32,int,u32);
 _Static_assert(sizeof(Ov002Selection)==28 && offsetof(LegacyEvents,secondary_count)==0x480 &&
     offsetof(LegacyEvents,primary_count)==0x490 && offsetof(LegacyEvents,chain_active)==0x598 &&
     offsetof(LegacyEvents,chain_step)==0x59c && offsetof(LegacyEvents,resolving)==0x5a0 &&
@@ -18,7 +18,7 @@ static void seed_rows(LegacyEvents *e,unsigned n){
 }
 
 static int chain_rows(void){
-    LegacyEvents *e=&data_ov002_022ce288;
+    LegacyEvents *e=&gOv002_Chain;
     LegacyEvents expected;
     unsigned selected=0;
     for(unsigned n=0;n<=48;n++){
@@ -34,7 +34,7 @@ static int chain_rows(void){
         expected.secondary_count=moved;
         expected.chain_step=0;
         expected.chain_active=n!=0;
-        CHECK(func_ov002_021e71a4()==1 && !memcmp(e,&expected,sizeof expected));
+        CHECK(Ov002_StartPendingChain()==1 && !memcmp(e,&expected,sizeof expected));
     }
     const u16 ids[]={0x12fd,0x1300,0x1517,0x1932,0x1a38,0x1b06};
     /* No assertion about reachability or the selective path above 32. */
@@ -51,22 +51,22 @@ static int chain_rows(void){
             memmove(base+24*first,base+24*(first+1),24*(n-first-1));
             expected.primary_count--;
         }
-        CHECK(func_ov002_021e72a8()==1 && !memcmp(e,&expected,sizeof expected));
+        CHECK(Ov002_StartSummonResponseChain()==1 && !memcmp(e,&expected,sizeof expected));
         selected++;
     }
     for(unsigned step=0;step<256;step++) for(unsigned n=0;n<=32;n+=8){
         seed_rows(e,n);
         expected=*e;
         if(step<=2 && n) expected.secondary_count=expected.chain_step=0;
-        Ov002Selection *s=&data_ov002_022cd300;
+        Ov002Selection *s=&gOv002_Selection;
         memset(s,0x5a,sizeof *s);
         ((unsigned char *)s)[25]=step;
         Ov002Selection want=*s;
         if(step<5) ((unsigned char *)&want)[25]=5;
-        CHECK(!func_ov002_021e7418());
+        CHECK(!Ov002_RunSummonResponses());
         CHECK(!memcmp(&want,s,sizeof want) && !memcmp(e,&expected,sizeof expected));
     }
-    data_ov002_022cd300=(Ov002Selection){0};
+    gOv002_Selection=(Ov002Selection){0};
     *e=(LegacyEvents){0};
     printf("49 bulk, %u selective, 1280 response rows\n",selected);
     return 0;

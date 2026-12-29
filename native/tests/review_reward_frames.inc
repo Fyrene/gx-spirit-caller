@@ -5,7 +5,7 @@
 #include "game/scene2d.h"
 #include "records.h"
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);exit(1);}}while(0)
-extern u16 data_ov002_022cc822[67];
+extern u16 gOv002_SpiritLevelExpThresholds[67];
 static struct {int state;} field;
 static int busy_word,seed;
 static struct {int count,args[512];} calls;
@@ -17,10 +17,10 @@ static int amount(int kind){event(1,kind);return kind<4||kind==117||((kind+seed)
 static int row(int i,int kind){CHECK(i>=0 && i<96);event(100+i,kind);return 1+((seed+kind)&1);}
 static int Link_GetKind(void){return 0;}
 static int wifi(void){return 0;}
-static int func_ov002_022a3918(int *p){CHECK(p==&field.state);event(2,0);return seed%31==1;}
-static void func_ov002_022a57b8(void *p,int n,int i){CHECK(p==&field && !i);event(3,n);}
+static int Ov002_IsDuelBannerActive(int *p){CHECK(p==&field.state);event(2,0);return seed%31==1;}
+static void Ov002_StartDuelBannerMode(void *p,int n,int i){CHECK(p==&field && !i);event(3,n);}
 static void unlock_title(int id){event(4,id);}
-static int func_ov002_0229a04c(int n){return 4000+n;}
+static int Ov002_GetSpiritCardId(int n){return 4000+n;}
 static void Card_Give(int id,int n){CHECK(n==1);event(5,id);}
 static unsigned Player_GetNextLevelExp(int level){return 1000*(level+1);}
 #define Touch_IsPressed() (seed&4)
@@ -29,7 +29,7 @@ static int effect(int a,int b,int c,int d){CHECK(b==-1 && !c && d==1);event(6,a)
 /* EUR */
 /* PC */
 static int observed[4],n;
-static void func_ov002_022b0444(int arg){CHECK(n<4);observed[n++]=arg;}
+static void Ov002_MarkDuelBonusSeen(int arg){CHECK(n<4);observed[n++]=arg;}
 static void close_rows(PcMenu *s,int pc){
     if(pc){
         /* FINISH */
@@ -63,14 +63,14 @@ int main(void){
         if(partner_id){
             SavedSpirit *r=gSave.spiritStates+partner_id-1;
             r->level=seed%3;
-            int lim=data_ov002_022cc822[partner_id*4+r->level];
+            int lim=gOv002_SpiritLevelExpThresholds[partner_id*4+r->level];
             r->points=lim?lim-1:0;
         }
         memcpy(&raw,&gSave,sizeof raw);
         busy_word=seed%5;memset(&calls,0,sizeof calls);eur_step(&e);
         int busy=busy_word;
         unsigned char ref[sizeof calls];memcpy(ref,&calls,sizeof ref);
-        busy_word=seed%5;memset(&calls,0,sizeof calls);func_ov002_022b2048(&p);
+        busy_word=seed%5;memset(&calls,0,sizeof calls);Ov002_UpdateDuelResults(&p);
         CHECK(!memcmp(ref,&calls,sizeof ref) && busy==busy_word);
         CHECK(!memcmp(&e,&p,0x5c) && !memcmp(e.rows,p.icons,sizeof e.rows));
         CHECK(!memcmp(&raw,&gSave,sizeof raw));

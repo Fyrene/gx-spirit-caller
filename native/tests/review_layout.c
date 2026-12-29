@@ -19,7 +19,9 @@ WIDTH(Ov002Player, slots, 12*20);
 WIDTH(Ov002Player, hand, 80*4);
 WIDTH(Ov002Player, grave, 110*4);
 WIDTH(Ov002Duel, replyValues, 16);
-WIDTH(Save, cardCounts, 2296);
+WIDTH(Save, cardCounts, 760);
+WIDTH(Save, cardMarks, 1520);
+WIDTH(Save, duelBonusSeenBits, 16);
 WIDTH(PcMailbox, entries, 80*6);
 _Static_assert(sizeof(Ov002Duel)==0x1dc0 && sizeof(Ov002Player)==0x868,"duel stride");
 
@@ -198,8 +200,17 @@ static int save_layout(void) {
     pc_restore_snapshot(bytes);
     gSave.level=0x1234;
     put(bytes+0xa52,0x1234,2);
-    for (unsigned i=0;i<2296;i++)
+    for (unsigned i=0;i<760;i++)
         gSave.cardCounts[i]=bytes[0xc74+i]=(unsigned char)(i*13+1);
+    for (unsigned i=0;i<1520;i++)
+        gSave.cardMarks[i]=bytes[0xf6c+i]=(unsigned char)((760+i)*13+1);
+    for (unsigned i=0;i<4;i++) {
+        unsigned word=0;
+        for (unsigned j=0;j<4;j++)
+            word|=((2280+4*i+j)*13+1u) % 256u << (8*j);
+        gSave.duelBonusSeenBits[i]=word;
+        put(bytes+0x155c+4*i,word,4);
+    }
     for (unsigned i=0;i<80;i++) {
         pc_mail.entries[i]=(PcMailEntry){i+1,100+i,500+i,0xa000+i};
         unsigned char *p=bytes+0x18c4+6*i;
@@ -222,13 +233,13 @@ static int save_layout(void) {
     CHECK(!memcmp(bytes,actual,sizeof bytes));
     return 0;
 }
-extern int func_ov002_021fbf30(int);
-extern int func_ov002_0220472c(void *, int);
-extern int func_ov002_02256150(Ov002Node *, void *);
-extern int func_ov002_0226a488(int, int);
+extern int Ov002_HasPendingEffectForCopy(int);
+extern int Ov002_DidOpponentTakeBattleDamage(void *, int);
+extern int Ov002_IsReaperTargetingNode(Ov002Node *, void *);
+extern int Ov002_RunVanitysCallRequest(int, int);
 
 static int packed_decisions(void) {
-    LegacyEvents *events=&data_ov002_022ce288;
+    LegacyEvents *events=&gOv002_Chain;
     unsigned char expected[sizeof *events];
     for (unsigned n=0;n<=16;n++) {
         memset(events,0x50,sizeof *events);
@@ -237,7 +248,7 @@ static int packed_decisions(void) {
         memcpy(expected,events,sizeof expected);
         for (unsigned j=2;j<n;j+=3)
             expected[(0x022ce588-0x022ce288)+24*j+4]|=14;
-        CHECK(func_ov002_0226a488(n&1,n)==1);
+        CHECK(Ov002_RunVanitysCallRequest(n&1,n)==1);
         CHECK(!memcmp(expected,events,sizeof expected));
     }
     memset(events,0,sizeof *events);
@@ -248,7 +259,7 @@ static int packed_decisions(void) {
         put(expected+0x490,n,4);
         CHECK(!memcmp(expected,events,sizeof expected));
         for (int v=-1;v<=512;v++)
-            CHECK(func_ov002_021fbf30(v)==(v<=511 && v>511-n));
+            CHECK(Ov002_HasPendingEffectForCopy(v)==(v<=511 && v>511-n));
     }
     for (unsigned i=0;i<65536;i++) {
         PcTrigger t={0};
@@ -257,12 +268,12 @@ static int packed_decisions(void) {
         for (unsigned b=0;b<2;b++) {
             u32 value=b ? 0xffffffffu : 0xffdfffffu;
             memcpy((unsigned char *)&t+20,&value,4);
-            CHECK(func_ov002_0220472c(&t,17)==
+            CHECK(Ov002_DidOpponentTakeBattleDamage(&t,17)==
                   (((i>>6)&63)==15 && (value<<10>>31)!=(i&1)));
             Ov002Node node={.pair=0x1598+b};
             memcpy((unsigned char *)&node+2,&half,2);
             unsigned k=i&15;
-            CHECK(func_ov002_02256150(&node,&t)==
+            CHECK(Ov002_IsReaperTargetingNode(&node,&t)==
                   ((k==2 && !b) || k==10 || k==11 || ((k==6 || k==7) && (i&16))));
         }
     }

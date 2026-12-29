@@ -9,15 +9,15 @@
     if (!(expr)) { fprintf(stderr, "test failed: %s (%d)\n", #expr, __LINE__); abort(); } \
 } while (0)
 
-MapScene data_ov011_021d4000;
+MapScene gOv011_MapScene;
 static SystemWork system_work;
 static ScriptWork script_work;
 static Instruction instruction;
 static const char *selected_script;
-char data_020c5ce4[] = "home", data_020c5cf4[] = "school";
-char data_020c5d08[] = "a", data_020c5d20[] = "b";
-char data_020c5d38[] = "c", data_020c5d4c[] = "d";
-char data_020c5d60[] = "e", data_020c5d78[] = "f";
+char gStoryGoHomeScriptName[] = "home", gStoryGoToSchoolScriptName[] = "school";
+char gGoToSchoolR1ScriptName[] = "a", gStoryGoSchoolR0ScriptName[] = "b";
+char gGoToTestPart2ScriptName[] = "c", gGoToTest0ScriptName[] = "d";
+char gGoToTestRPart2ScriptName[] = "e", gStoryGoToTestRFirstScriptName[] = "f";
 char *GetSystemWork(void) { return (char *)&system_work; }
 ScriptWork *SysWork_GetStoryEvent(void) { return &script_work; }
 void *Ov000_LoadScriptByName(const char *name) { selected_script = name; return &instruction; }
@@ -40,7 +40,7 @@ int Sound_SetPitch(int sound, int pitch, int frames, int relative) { (void)sound
 int Sound_FadeOut(u32 group, int frames) { (void)group; REQUIRE(frames == 0); ++fade_calls; return 0; }
 
 int SysWork_GetWeekdayAfter(int days);
-int func_0200f01c(Context *target);
+int Object3d_SetModelReleaseFlags(Context *target);
 void Ov011_UpdateRadar(void);
 static unsigned check_story(void) {
     unsigned n = 0;
@@ -52,10 +52,10 @@ static unsigned check_story(void) {
             selected_script = NULL;
             const char *expected = NULL;
             int step = 9;
-            if (flags & 1) expected = data_020c5cf4;
-            else if (flags & 2) { expected = sub ? data_020c5d08 : data_020c5d20; step = 4; }
-            else if (flags & 4) { expected = sub ? data_020c5d38 : data_020c5d4c; step = 3; }
-            else if (flags & 8) { expected = sub ? data_020c5d60 : data_020c5d78; step = sub ? 3 : 4; }
+            if (flags & 1) expected = gStoryGoToSchoolScriptName;
+            else if (flags & 2) { expected = sub ? gGoToSchoolR1ScriptName : gStoryGoSchoolR0ScriptName; step = 4; }
+            else if (flags & 4) { expected = sub ? gGoToTestPart2ScriptName : gGoToTest0ScriptName; step = 3; }
+            else if (flags & 8) { expected = sub ? gGoToTestRPart2ScriptName : gStoryGoToTestRFirstScriptName; step = sub ? 3 : 4; }
             REQUIRE(Story_LoadGoToScript((int)(flags << 14), sub) == 1);
             REQUIRE(selected_script == expected && system_work.storyStep == step);
             REQUIRE(pc_take_story_code() == (expected ? &instruction : NULL));
@@ -127,14 +127,14 @@ static unsigned check_radar(void) {
 }
 static unsigned check_flags(void) {
     unsigned n = 0;
-    REQUIRE(func_0200f01c(NULL) == 0);
+    REQUIRE(Object3d_SetModelReleaseFlags(NULL) == 0);
     for (unsigned i = 0; i < 4096; ++i) {
         Context target, expected;
         memset(&target, 0, sizeof target);
         target.flags = i * 0x9e3779b9u;
         memcpy(&expected, &target, sizeof target);
         expected.flags = (target.flags & ~0x1e00004u) | 8u;
-        REQUIRE(func_0200f01c(&target) == 1);
+        REQUIRE(Object3d_SetModelReleaseFlags(&target) == 1);
         REQUIRE(!memcmp(&expected, &target, sizeof target));
         ++n;
     }

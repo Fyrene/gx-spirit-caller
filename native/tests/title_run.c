@@ -16,7 +16,7 @@ extern void trace_password(int tick);
 #include "menu/menu.h"
 #include "board_message.h"
 #include "command_queue.h"
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 extern void trace_shop(int tick);
 extern void trace_mail(int tick, int mode);
 extern void trace_closet(int tick);
@@ -24,9 +24,9 @@ extern void trace_pda(int tick);
 extern void trace_lesson(int tick, int mode);
 extern void trace_deck(int tick);
 extern void trace_card_menus(int tick, int mode);
-extern Ov002Duel data_ov002_022cf16c;
+extern Ov002Duel gOv002_Duel;
 extern unsigned short SysWork_GetDay(void);
-extern unsigned func_02017290(void);
+extern unsigned Duel_GetOpponentSummonFlagForThreeCards(void);
 extern int SysWork_GetPlace(void);
 extern int Story_GetChapter(void);
 extern int Story_GetPart(void);
@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "map %d frame %u pad %u view %d area %u player %u spot %u phase %u step %u pos %d/%d target %d/%d goal %u signal %u slot %d rng %016llx chapter %u/%u\n",
                     tick, (unsigned)gSharedState.frame, pad, m->view, m->area, m->playerArea,
                     m->spot, m->phase, m->step, m->playerX, m->playerY, m->targetX, m->targetY,
-                    m->goalStep, m->signal, m->targetSlot, data_02102c64.state, gSave.chapter, gSave.part);
+                    m->goalStep, m->signal, m->targetSlot, gRandom.state, gSave.system.chapter, gSave.system.part);
         }
         if (mode == 4 && gSharedState.step == 2 && tick % 300 == 0) {
             for (int i = 1; i < PEOPLE; ++i) {
@@ -131,8 +131,8 @@ int main(int argc, char **argv) {
         /* Chapter 33 checks the opponent's summon before accepting a win.
          * Let the AI play until the original command has set that flag. */
         if (mode == 52 && stage == 3 && !loading && !pending &&
-            (gSave.chapter != 33 || func_02017290())) {
-            Ov002Duel *state = &data_ov002_022cf16c;
+            (gSave.system.chapter != 33 || Duel_GetOpponentSummonFlagForThreeCards())) {
+            Ov002Duel *state = &gOv002_Duel;
             if ((state->turnCount || (state->phase == 1 && !state->turnPlayer)) &&
                 state->idle && !state->over) {
                 CHECK(!state->linked && !state->winner && state->players[0].lifePoints > 0
@@ -158,11 +158,11 @@ int main(int argc, char **argv) {
             continue;  /* pc_start_board already serviced its VBlanks. */
         }
         if (stage == 3) {
-            const Ov002Duel *duel = &data_ov002_022cf16c;
+            const Ov002Duel *duel = &gOv002_Duel;
             ++board;
             if (getenv("GX_TEST_QUEUE")) {
-                const PcCommandQueue *q = &data_ov002_022ce950;
-                const BoardMessage *m = &data_ov002_022d1b7c;
+                const PcCommandQueue *q = &gOv002_CommandQueue;
+                const BoardMessage *m = &gOv002_DuelEffects;
                 fprintf(stderr, "queue %d %u %u %u %u %u %u %u %u %u\n",
                         tick, q->current.number, q->current.kind, q->count, (unsigned)q->active,
                         (unsigned)q->next, (unsigned)duel->commandState, (unsigned)m->mode,
@@ -186,11 +186,11 @@ int main(int argc, char **argv) {
                     fprintf(stderr, " %u", duel->players[0].hand[j].id);
                 fputc('\n', stderr);
             }
-            if (gSave.chapter == 33 && (board == 1 || board % 100 == 0) &&
+            if (gSave.system.chapter == 33 && (board == 1 || board % 100 == 0) &&
                 getenv("GX_TEST_DECK")) {
                 unsigned n = duel->players[1].deckCount;
                 CHECK(n <= 80 && duel->players[1].handCount <= 80);
-                fprintf(stderr, "opponent %d summon %u hand", tick, func_02017290());
+                fprintf(stderr, "opponent %d summon %u hand", tick, Duel_GetOpponentSummonFlagForThreeCards());
                 for (unsigned i = 0; i < duel->players[1].handCount; ++i)
                     fprintf(stderr, " %u", duel->players[1].hand[i].id);
                 if (board == 1) {
@@ -235,7 +235,7 @@ int main(int argc, char **argv) {
         if (pc_handoff_due()) {
 #ifdef CAMPAIGN_FIXTURE
             if (pending) {
-                CHECK(data_ov002_022cf16c.winner == 1 && data_ov002_022cf16c.players[0].result == 1);
+                CHECK(gOv002_Duel.winner == 1 && gOv002_Duel.players[0].result == 1);
                 pending = 0;
             }
 #endif
@@ -245,7 +245,7 @@ int main(int argc, char **argv) {
             if ((gSharedState.duelType == 1 || gSharedState.duelType == 2) &&
                 getenv("GX_TEST_COMMANDS")) {
                 u32 scores[3];
-                memcpy(scores, gSharedState.padb90, sizeof scores);
+                memcpy(scores, &gSharedState.gameNumber, sizeof scores);
                 fprintf(stderr, "match %d index %u scores %u %u result %d next %d\n",
                         tick, scores[0], scores[1], scores[2], gSharedState.duelResult,
                         gSharedState.firstPlayer);
@@ -280,7 +280,7 @@ int main(int argc, char **argv) {
                 gSave.puzzlesSolved[1], gSave.tutorialRead[0]);
     if (Save_Exists())
         fprintf(stderr, "backup name %.20s looks %08x chapter %u/%u points %u\n",
-                gSave.name, (unsigned)gSave.looks, gSave.chapter, gSave.part, gSave.points);
+                gSave.name, (unsigned)gSave.looks, gSave.system.chapter, gSave.system.part, gSave.points);
     CHECK(!frames || !fclose(frames));
     CHECK(pc_end_duel());
     pc_effect_detach();

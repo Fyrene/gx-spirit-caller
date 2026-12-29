@@ -5,13 +5,13 @@
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} } while(0)
 #define Ov002_StartSlotSelection review_start8
-#define func_ov002_0228fa1c review_ai_pick
+#define Ov002_AiPickFilteredEffectTarget review_ai_pick
 #include "../../src/overlay002/Ov002_StartSlotSelection.c"
-#undef func_ov002_0228fa1c
+#undef Ov002_AiPickFilteredEffectTarget
 #undef Ov002_StartSlotSelection
 extern void review_start10(int,int,int),review_commit_pick(int,int,int,int);
-extern void func_ov002_02259774(int,int,int,int);
-extern int data_ov002_022cd524;
+extern void Ov002_RecordSelectedAction(int,int,int,int);
+extern int gOv002_AiState;
 static unsigned reads,ai;
 int *review_word(int p,int area,int index) {
     reads++;
@@ -19,10 +19,10 @@ int *review_word(int p,int area,int index) {
 }
 void review_ai_pick(int p,int card,int ref) {
     ai++;
-    func_ov002_0228fa1c(p,card,pc_slot_filter(ref));
+    Ov002_AiPickFilteredEffectTarget(p,card,pc_slot_filter(ref));
 }
 static int start(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int refs[]={0x021f27b4,0x021f208c,0x022575c8,0x0225764c,0x022410f0};
     for(int p=0;p<2;p++)for(int cpu=0;cpu<=1;cpu++)
     for(int kind=8;kind<=10;kind+=2)for(unsigned i=0;i<sizeof refs/sizeof *refs;i++){
@@ -38,24 +38,24 @@ static int start(void) {
         Ov002Duel before=*d;
         PcTrigger owner={.id=0x1267,.side=p};
         PcTrigger *saved=pc_swap_list_owner(&owner);
-        data_ov002_022cd744[p]=cpu;
-        data_ov002_022cd524=-1;
+        gOv002_PlayerTypes[p]=cpu;
+        gOv002_AiState=-1;
         ai=0;
         (kind==8?review_start8:review_start10)(p,0x1267,refs[i]);
-        CHECK(ai==(unsigned)cpu && data_ov002_022cd524==(cpu?p:-1));
+        CHECK(ai==(unsigned)cpu && gOv002_AiState==(cpu?p:-1));
         Ov002Duel expected=*d;
         *d=before;
-        data_ov002_022cd524=-1;
+        gOv002_AiState=-1;
         PcFit *filter=pc_slot_filter(refs[i]);
         CHECK(filter);
-        (kind==8?Ov002_StartSlotSelection:func_ov002_022593a8)(p,0x1267,filter);
-        CHECK(data_ov002_022cd524==(cpu?p:-1) && !memcmp(d,&expected,sizeof *d));
+        (kind==8?Ov002_StartSlotSelection:Ov002_StartKind10SlotSelection)(p,0x1267,filter);
+        CHECK(gOv002_AiState==(cpu?p:-1) && !memcmp(d,&expected,sizeof *d));
         CHECK(pc_swap_list_owner(saved)==&owner);
     }
     return 0;
 }
 static int commit(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     unsigned count=0;
     for(int p=0;p<2;p++)for(int area=0;area<=15;area++){
         const int cap[]={80,30,80,110,110};
@@ -79,7 +79,7 @@ static int commit(void) {
             CHECK(d->selectedId==(area<=4 && area+i<=4?0x18f9:0x1316));
             Ov002Duel expected=*d;
             *d=before;
-            func_ov002_02259774(p,area,i,11);
+            Ov002_RecordSelectedAction(p,area,i,11);
             CHECK(!memcmp(d,&expected,sizeof *d));
             count++;
         }

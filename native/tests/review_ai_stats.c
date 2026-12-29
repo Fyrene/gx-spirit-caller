@@ -12,12 +12,12 @@ extern void eur_visible(int,int,int *);
 extern void eur_hidden(int,int,int *);
 extern void eur_maxima(int,int *,int *,int);
 extern int eur_match(int,int,int);
-extern int func_ov002_0227b0b8(int,int,int);
-extern int func_ov002_021be384(int,int,int);
+extern int Ov002_AiGetHighestEligibleAttack(int,int,int);
+extern int Ov002_CanAttack(int,int,int);
 extern int eur_scan(int,int,int);
-extern int func_ov002_02283bc8(int,int,int);
-extern int func_ov002_02283908(int,int,int);
-extern void func_ov002_02280a1c(int,int *,int *,int);
+extern int Ov002_AiGetHighestCachedAttackExcept(int,int,int);
+extern int Ov002_AiPredictRemovalByEffect(int,int,int);
+extern void Ov002_AiGetHighestAttackAndDefense(int,int *,int *,int);
 
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]));
@@ -25,7 +25,7 @@ int main(int argc,char **argv){
     pc_bind_card_tables(&cards);
     gSave.language=3;
     CardData_Load(gSave.language);
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int rows=0,scans=0,match=0;
     const int ids[]={4507,4007,4021,5418,4008};
     for(int view=0;view<2;view++)
@@ -35,7 +35,7 @@ int main(int argc,char **argv){
         memset(d,0,sizeof *d);
         AttackStatsBank expected;
         memset(&expected,0xa5,sizeof expected);
-        data_ov002_022cd538=expected;
+        gOv002_AiState_BattleStats=expected;
         for(int p=0;p<2;p++){
             d->players[p].lifePoints=lp;
             for(int i=0;i<5;i++){
@@ -56,8 +56,8 @@ int main(int argc,char **argv){
             CHECK(s->active==(hidden&1));
             memcpy(&expected.cards[p][i],words,sizeof words);
         }
-        func_ov002_0228387c(view);
-        CHECK(data_ov002_022cd524==view && !memcmp(&expected,&data_ov002_022cd538,sizeof expected));
+        Ov002_AiCacheBattleStats(view);
+        CHECK(gOv002_AiState==view && !memcmp(&expected,&gOv002_AiState_BattleStats,sizeof expected));
         rows++;
         for(int p=0;p<2;p++){
             for(int i=0;i<5;i++)
@@ -65,18 +65,18 @@ int main(int argc,char **argv){
             for(int mode=0;mode<2;mode++){
                 int a,b,c,e;
                 eur_maxima(p,&a,&b,mode);
-                func_ov002_02280a1c(p,&c,&e,mode);
+                Ov002_AiGetHighestAttackAndDefense(p,&c,&e,mode);
                 CHECK(a==c && b==e);
                 for(int skip=-1;skip<5;skip++){
-                    CHECK(eur_scan(p,skip,mode)==func_ov002_02283bc8(p,skip,mode));
+                    CHECK(eur_scan(p,skip,mode)==Ov002_AiGetHighestCachedAttackExcept(p,skip,mode));
                     int high=-1;
                     if(!mode) high=eur_scan(p,skip,1);
                     else for(int j=0;j<5;j++){
                         if(j==skip || !(d->players[p].slots[j].card.id))continue;
-                        if(func_ov002_021be384(p,j,1) && expected.cards[p][j].attack>high)
+                        if(Ov002_CanAttack(p,j,1) && expected.cards[p][j].attack>high)
                             high=expected.cards[p][j].attack;
                     }
-                    CHECK(func_ov002_0227b0b8(p,skip,mode)==high);
+                    CHECK(Ov002_AiGetHighestEligibleAttack(p,skip,mode)==high);
                     scans++;
                 }
             }
@@ -91,11 +91,11 @@ int main(int argc,char **argv){
         s->counter=8;
         t->active=v&1;
         t->value=v&2;
-        Ov002CardStats *st=&data_ov002_022cd538.cards[1-p][j];
+        Ov002CardStats *st=&gOv002_AiState_BattleStats.cards[1-p][j];
         st->unk10=3+!!(v&4);
         st->defense=1999+!!(v&8);
         st->flags=(v&16)?8:4;
-        CHECK(eur_match(p,i,j)==func_ov002_02283908(p,i,j));
+        CHECK(eur_match(p,i,j)==Ov002_AiPredictRemovalByEffect(p,i,j));
         match++;
     }
     CardData_Free();

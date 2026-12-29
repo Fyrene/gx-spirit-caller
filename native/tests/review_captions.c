@@ -9,9 +9,9 @@
 #include <string.h>
 extern void Text_LoadFonts(int),Text_FreeFonts(void);
 typedef struct { unsigned short player:1,type:5,sub:8,rest:2; } Input;
-extern void func_ov002_022ab0a4(int *,unsigned),eur_022ab0a4(int *,unsigned);
-extern void func_ov002_022ab294(int *,Input *),eur_022ab294(int *,Input *);
-extern int data_ov002_022cd73c[];
+extern void Ov002_DrawCardInfoName(int *,unsigned),eur_022ab0a4(int *,unsigned);
+extern void Ov002_DrawPileInfo(int *,Input *),eur_022ab294(int *,Input *);
+extern int gOv002_DuelInfo[];
 #include "game/ov002_duel.h"
 #include <stddef.h>
 _Static_assert(sizeof(Ov002Player)==0x868 && offsetof(Ov002Player,extraCount)==24 &&
@@ -37,7 +37,7 @@ static int pair(int *self,unsigned value,Input *zone){
     memcpy(screen,old,sizeof old);
     gTextState=start;
     gTextSettings.colour=colour;
-    if(zone)func_ov002_022ab294(self,zone);else func_ov002_022ab0a4(self,value);
+    if(zone)Ov002_DrawPileInfo(self,zone);else Ov002_DrawCardInfoName(self,value);
     CHECK(!memcmp(self,copy,sizeof copy) && !memcmp(&after,&gTextState,sizeof after));
     CHECK(!memcmp(tiles,base,sizeof tiles) && !memcmp(map,screen,sizeof map));
     CHECK(ink==gTextSettings.colour);
@@ -73,8 +73,8 @@ int main(int argc,char **argv){
             for(int side=0;side<2;side++)for(int player=0;player<2;player++)
             for(int type=12;type<=15;type++)for(int n=0;n<4;n++){
                 int count=(int[]){0,1,39,60}[n];
-                data_ov002_022cd73c[1]=side;
-                memcpy((u8 *)&data_ov002_022cf16c+offsets[type-12]+player*0x868,&count,4);
+                gOv002_DuelInfo[1]=side;
+                memcpy((u8 *)&gOv002_Duel+offsets[type-12]+player*0x868,&count,4);
                 Input in={player,type,0xff,3};
                 CHECK(!pair(self,0,&in) && !pair(self,0,&in));
                 CHECK(*self==-(10+(type-12)*2+(player!=side)+count*256));

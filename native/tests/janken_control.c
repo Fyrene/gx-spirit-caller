@@ -49,7 +49,7 @@ int check_janken_control(void) {
         int replay=seed==20;
         gSave.language=3;
         gSharedState.frame=replay?43558:seed;
-        data_02104c78[0]=data_02104c78[1]=data_02104cae[0]=data_02104cae[1]=3;
+        gSharedState_NameLanguages[0]=gSharedState_NameLanguages[1]=gSharedState_DeckLanguages[0]=gSharedState_DeckLanguages[1]=3;
         extern int trigger_failed(void);
         VERIFY(!Ov003_RunJankenScene() && d->scene.step==1 && !trigger_failed());
         VERIFY(gCardData==&d->gameText && gCardData->text && !d->playerHand);
@@ -73,9 +73,9 @@ int check_janken_control(void) {
             VERIFY(!Ov003_RunJankenScene() && !trigger_failed());
             ended=d->scene.step==2;
             if(replay && getenv("GX_JANKEN_TRACE")) {
-                extern char data_02102aa0[4];
+                extern char gRandSeed[4];
                 unsigned rng;
-                memcpy(&rng,data_02102aa0,4);
+                memcpy(&rng,gRandSeed,4);
                 unsigned words[]={gSharedState.frame,gSharedState.duelStep,gSharedState.firstPlayer,rng,
                     gSave.looks,j->state,j->step,j->phase,j->timer,j->hand,j->opponentHand,j->figureX,
                     d->playerHand,d->opponentHand,d->order,d->result};

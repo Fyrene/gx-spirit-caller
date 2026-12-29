@@ -4,9 +4,9 @@
 #include "battle/target.h"
 #include "links/slot_selection.h"
 #include "list_owner.h"
-extern int data_ov002_022cd744[];
-extern int func_ov002_02259420(int,int,unsigned);
-#define d data_ov002_022cf16c
+extern int gOv002_PlayerTypes[];
+extern int Ov002_GetSelectionActionMask(int,int,unsigned);
+#define d gOv002_Duel
 /* DECLARATIONS */
 /* Observe the context passed to the action layer. The production resolver
  * remains linked. Do not execute predicates while checking identity. */
@@ -18,23 +18,23 @@ static int observe_zone(int player,int area,unsigned index,const ZoneContext *ct
     return 17;
 }
 #define pc_zone_actions observe_zone
-#define func_ov002_02259420 inspect_zone
+#define Ov002_GetSelectionActionMask inspect_zone
 #include "zone_context.c"
-#undef func_ov002_02259420
+#undef Ov002_GetSelectionActionMask
 #undef pc_zone_actions
 static int bindings,contexts;
 static void check_slot(int ref,PcFit *filter){
     assert(pc_slot_filter(ref)==filter);
     for(int p=0;p<2;p++)for(int k=8;k<=10;k+=2){
-        data_ov002_022cd744[p]=0;
+        gOv002_PlayerTypes[p]=0;
         d.actionRunning=d.selectionDone=1;
         d.selectionFilter=0;
-        (k==8?Ov002_StartSlotSelection:func_ov002_022593a8)(p,0x1234,filter);
+        (k==8?Ov002_StartSlotSelection:Ov002_StartKind10SlotSelection)(p,0x1234,filter);
         assert(d.selectionKind==k && d.selectionFilter==ref);
         assert(!d.actionRunning && !d.selectionDone && d.selectionPlayer==p && d.selectionCard==0x1234);
         d.selectionActive=1;
         for(int i=31;i<48;i++){
-            PcTrigger *owner=&data_ov002_022ce288.entries[i];
+            PcTrigger *owner=&gOv002_Chain.entries[i];
             PcTrigger *old=pc_swap_list_owner(owner);
             for(int j=0;j<=11;j++){
                 assert(inspect_zone(1-p,5,j)==17);
@@ -63,7 +63,7 @@ static void check_target(int kind,int ref,TargetFilter filter){
 int main(void){
     /* CHECKS */
     int count=0;
-    PcTrigger *records=data_ov002_022ce288.entries;
+    PcTrigger *records=gOv002_Chain.entries;
     d.selectionActive=1;
     for(int depth=0;depth<=16;depth++)for(int side=0;side<2;side++){
         PcTrigger *owner=&records[31+depth];
@@ -73,16 +73,16 @@ int main(void){
             d.players[p].handCount=3;
             d.selectionKind=7;d.selectionFilter=0x02216530;
             for(int i=0;i<5;i++){
-                assert(func_ov002_02259420(p,11,i)==(p!=side && i<3?0x800:0));
+                assert(Ov002_GetSelectionActionMask(p,11,i)==(p!=side && i<3?0x800:0));
                 count++;
             }
             for(int k=8;k<=10;k+=2){
-                (k==8?Ov002_StartSlotSelection:func_ov002_022593a8)(side,0x1234,func_ov002_02244b08);
+                (k==8?Ov002_StartSlotSelection:Ov002_StartKind10SlotSelection)(side,0x1234,Ov002_FitsUnusedOpponentSpellZone);
                 for(int slot=0;slot<=10;slot++)for(int full=0;full<=1;full++){
                     d.players[p].slots[slot].card.id=full?0x1234:0;
                     d.unk1d80=17;
                     int allowed=p!=side && slot>=5 && slot<10 && slot!=7 && !full;
-                    int value=func_ov002_02259420(p,0,slot);
+                    int value=Ov002_GetSelectionActionMask(p,0,slot);
                     assert(value==(allowed?0x800:0) && d.unk1d80==(allowed?17:9));
                     d.players[p].slots[slot].card.id=0;
                     count++;

@@ -6,7 +6,7 @@ void test_sprite_write(int engine,int slot,unsigned attr) {
 #include "../pc/resources.h"
 #include <stdio.h>
 #include <string.h>
-extern void *data_02103d6c[2];
+extern void *gSpriteQueues[2];
 extern unsigned char host_oam[2048];
 #define EXPECT(x)                                                                                      \
     do {                                                                                               \
@@ -17,17 +17,17 @@ extern unsigned char host_oam[2048];
     } while (0)
 int check_pools(void) {
     for (int cycle = 0; cycle < 8; cycle++) {
-        void *temp = Task_PostLocked(37, 32, 0);
+        void *temp = Memory_AllocForGroup(37, 32, 0);
         EXPECT(duel_owns_transfer(temp, 37));
         EXPECT(duel_owns_transfer((char *)temp + 14, 23));
         EXPECT(!duel_owns_transfer((char *)temp + 37, 1));
         EXPECT(!((uintptr_t)temp % 32));
         SpriteList_Create(3);
         EXPECT(duel_live_bytes(1) == 2 * 0xa50 && duel_live_bytes(0) == 37);
-        Task_InvokeLocked(temp);
+        Memory_FreeBlock(temp);
         for (int engine = 1; engine <= 2; engine++) {
             unsigned char *dest = host_oam + (engine - 1) * 1024;
-            EXPECT(data_02103d6c[engine - 1]);
+            EXPECT(gSpriteQueues[engine - 1]);
             for (int i = 0; i < 128; i++) {
                 Sprite *n = SpriteList_Add(engine, i % 32);
                 EXPECT(n);
@@ -47,7 +47,7 @@ int check_pools(void) {
              * the list publishes the first six bytes of a sprite. */
             for (int k=0;k<32;k++) {
                 char *group=SpriteList_GetAffine(engine,k);
-                EXPECT(group==(char *)data_02103d6c[engine-1]+k*32);
+                EXPECT(group==(char *)gSpriteQueues[engine-1]+k*32);
                 for (int j=0;j<4;j++) {
                     uint16_t entry=(uint16_t)(engine*512+k*4+j);
                     memcpy(group+j*8+6,&entry,2);

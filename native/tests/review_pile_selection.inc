@@ -4,49 +4,49 @@
 #include <string.h>
 #include "card_list_storage.h"
 #include "game/ov002_card_tables.h"
-extern int data_ov002_022cf17c[],data_ov002_022cf180[],data_ov002_022cf184[],data_ov002_022cf188[];
+extern int gOv002_Duel_DeckCount[],gOv002_Duel_GraveCount[],gOv002_Duel_ExtraCount[],gOv002_Duel_RemovedCounts[];
 extern void Ov002_AddToCardList(int,int,int);
-extern int func_ov002_022591e4(int,int);
+extern int Ov002_GetAreaViewMask(int,int);
 extern int Ov002_ListCards(int,int,int);
 extern int Ov002_CountListableCards(int,int,int);
-extern CardListFunction func_ov002_02253390;
+extern CardListFunction Ov002_ListCardsForEntireSelectedArea;
 #include <stdlib.h>
-extern int data_ov002_022cd744[];
-extern void func_ov002_0229cd5c(void *,int);
-#define func_ov002_022806a4(...) abort()
-#define func_ov002_02280714(...) abort()
-#define func_ov002_02280794(...) abort()
-#define func_ov002_0228083c(...) abort()
+extern int gOv002_PlayerTypes[];
+extern void Ov002_ClearDuelBytes(void *,int);
+#define Ov002_AiChooseOneListCard(...) abort()
+#define Ov002_AiChooseListCards(...) abort()
+#define Ov002_AiChooseListCardsWithAdjustedLimit(...) abort()
+#define Ov002_AiChooseDeclaredCardId(...) abort()
 static int screens;
-static void func_ov002_0229ade0(int op,int p,int phase,int flags){
-    assert(op==0x32 && !flags && data_ov002_022cdc78.player==p && data_ov002_022cdc78.phase==phase);
+static void Ov002_StartScreenCommand(int op,int p,int phase,int flags){
+    assert(op==0x32 && !flags && gOv002_CardList.player==p && gOv002_CardList.phase==phase);
     screens++;
 }
 /* SOURCES */
-#define d data_ov002_022cf16c
+#define d gOv002_Duel
 static int opened;
 void record_open(int p,int phase,int card,int area){
     assert(p==d.selectedPlayer && phase==area-11 && card==-1 && (unsigned)area<32);
-    data_ov002_022cd744[p]=0;
+    gOv002_PlayerTypes[p]=0;
     screens=0;
     Ov002_OpenCardList(p,phase,card,area);
-    assert(screens==1 && !data_ov002_022cdc78.index);
-    opened=data_ov002_022cdc78.count;
+    assert(screens==1 && !gOv002_CardList.index);
+    opened=gOv002_CardList.count;
 }
 static void reset_list(int n){
-    data_ov002_022cdc78.count=n;memset(data_ov002_022cdc88,0xcd,1024);memset(data_ov002_022ce088,0xce,512);
+    gOv002_CardList.count=n;memset(gOv002_CardListCards,0xcd,1024);memset(gOv002_CardListAreas,0xce,512);
 }
 static void snapshot(unsigned char *buf){
-    memcpy(buf,data_ov002_022cdc88,1024);memcpy(buf+1024,data_ov002_022ce088,512);
+    memcpy(buf,gOv002_CardListCards,1024);memcpy(buf+1024,gOv002_CardListAreas,512);
 }
 int main(void){
     int selected=0,total=0;
     for(unsigned key=0;key<=65535;key++){
-        int i=func_ov002_02253638(key);
-        assert((i>=0 && data_ov002_022cad34[i].function==func_ov002_02253390)==(key==65535));
+        int i=Ov002_FindCardListHandlerIndex(key);
+        assert((i>=0 && gOv002_CardListHandlers[i].function==Ov002_ListCardsForEntireSelectedArea)==(key==65535));
     }
     for(int mask=0;mask<8192;mask++){
-        Sel menu={0};func_ov002_022ae744(&menu,mask);
+        Sel menu={0};Ov002_BuildActionMenu(&menu,mask);
         int found=0;for(int j=0;j<3;j++)found|=menu.slots[j]==1;
         assert(found==!!(mask&2));
     }
@@ -59,16 +59,16 @@ int main(void){
         for(unsigned n=0;n<=cap[j];n++){
             *count[j]=n;
             if(n)area[j][n-1]=(Ov002CardWord){.id=4000+n,.player=p,.index=n};
-            assert(func_ov002_022591e4(p,k)==(n?2:0));
+            assert(Ov002_GetAreaViewMask(p,k)==(n?2:0));
             reset_list(255);d.selectedPlayer=p;d.selectedArea=k;d.selectedAction=1;d.selectionDone=1;
-            perform();assert(!d.selectionDone && opened==(int)n && !memcmp(data_ov002_022cdc88,area[j],4*n));
+            perform();assert(!d.selectionDone && opened==(int)n && !memcmp(gOv002_CardListCards,area[j],4*n));
             selected++;
             for(int old=0;old<=255;old++){
                 unsigned char a[1536],b[1536];
-                reset_list(old);original(p,-1,k);int next=data_ov002_022cdc78.count;snapshot(a);
+                reset_list(old);original(p,-1,k);int next=gOv002_CardList.count;snapshot(a);
                 assert(next==(old+(int)n>255?255:old+(int)n));
                 reset_list(old);int delta=Ov002_CountListableCards(p,65535,k);snapshot(b);
-                assert(delta==next-old && data_ov002_022cdc78.count==old && !memcmp(a,b,sizeof a));total++;
+                assert(delta==next-old && gOv002_CardList.count==old && !memcmp(a,b,sizeof a));total++;
             }
         }
     }
@@ -90,7 +90,7 @@ int main(void){
             reset_list(old);snapshot(a);
             if(p){memcpy(a+4*old,&word,4);memcpy(a+1024+2*old,&tag,2);}
             int delta=Ov002_CountListableCards(p,65535,k);snapshot(b);
-            assert(delta==(p && old<255) && data_ov002_022cdc78.count==old && !memcmp(a,b,sizeof a));
+            assert(delta==(p && old<255) && gOv002_CardList.count==old && !memcmp(a,b,sizeof a));
             total++;
         }
     }

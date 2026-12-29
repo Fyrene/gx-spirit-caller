@@ -107,7 +107,7 @@ static int continue_campaign(Ov002Duel *duel, const char *path) {
             CHECK(!trace_board(duel, tick));
             if (duel->requestActive && duel->requestKind == 22 && !request)
                 request = tick;
-            if (request && !reply && data_ov002_022ce288.result == 0x7f &&
+            if (request && !reply && gOv002_Chain.result == 0x7f &&
                 !duel->requestActive && duel->replyValues[0]) {
                 reply = tick;
                 CHECK(duel->replyValues[0] == 5);

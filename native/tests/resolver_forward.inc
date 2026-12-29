@@ -5,7 +5,7 @@
 #include "command_queue.h"
 #include "menu/menu.h"
 #include "game/ov002_selection.h"
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 #define REQUIRE(expr) do { if (!(expr)) { fprintf(stderr, "EUR forward line %d\n", __LINE__); return 1; } } while (0)
 
 #include "review_resolver.h"
@@ -153,15 +153,15 @@ int check_resolver_forward(void) {
         {0x12a4, 2}, {0x13e3, 2}, {0x1518, 0}, {0x17e2, 1},
     };
     REQUIRE(duel_records_ready());
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     Ov002Battle saved = gOv002_Battle;
     Ov002Duel old_duel = *d;
     LegacyEvents old_events = *events;
     PcMenu *menu = pc_menu_state(), old_menu = *menu;
     PcSliderState *slider = pc_menu_slider(menu), old_slider = *slider;
-    Ov002Selection selection = data_ov002_022cd300;
+    Ov002Selection selection = gOv002_Selection;
     PcCommandQueue old_queue = *q;
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = 1 - side;
@@ -181,7 +181,7 @@ int check_resolver_forward(void) {
             memset(events, 0, sizeof *events);
             *menu = old_menu;
             *slider = old_slider;
-            data_ov002_022cd300 = selection;
+            gOv002_Selection = selection;
             events->result = 128;
             *q = (PcCommandQueue){.active = 1};
             d->turnPlayer = side;
@@ -204,7 +204,7 @@ int check_resolver_forward(void) {
                 REQUIRE(!failed);
                 continue;
             }
-            const PcEffect *e = func_ov002_02257464(t);
+            const PcEffect *e = Ov002_FindEffectRecord(t);
             REQUIRE(e && e->resolve != Resolve_None);
             if (i >= second) {
                 PcTrigger *old_owner = pc_swap_list_owner(t);
@@ -256,14 +256,14 @@ int check_resolver_forward(void) {
             }
             if (id == 0x166a || id == 0x12d2 || id == 0x1710) {
                 unsigned count = id == 0x166a ? 3 : id == 0x1710 ? 2 : 4;
-                extern unsigned data_ov002_022be154[], data_ov002_022be144[], data_ov002_022be13c[];
-                const unsigned *cards = id == 0x166a ? data_ov002_022be154 :
-                                        id == 0x1710 ? data_ov002_022be13c : data_ov002_022be144;
+                extern unsigned gOv002_OjamaTokenIds[], gOv002_ScapegoatTokenIds[], gOv002_StrayLambsTokens[];
+                const unsigned *cards = id == 0x166a ? gOv002_OjamaTokenIds :
+                                        id == 0x1710 ? gOv002_StrayLambsTokens : gOv002_ScapegoatTokenIds;
                 for (unsigned k = 0; k < count; ++k) {
                     events->result = state;
                     REQUIRE(pc_resolve_effect(t, prev) == 0x7f);
-                    REQUIRE(cards[k] && data_ov002_022cd300.card == cards[k]);
-                    REQUIRE(data_ov002_022cd300.player == (id == 0x166a ? other : side));
+                    REQUIRE(cards[k] && gOv002_Selection.card == cards[k]);
+                    REQUIRE(gOv002_Selection.player == (id == 0x166a ? other : side));
                 }
                 REQUIRE(pc_resolve_effect(t, prev) == 0x7e);
                 events->result = 0x7e;
@@ -282,7 +282,7 @@ int check_resolver_forward(void) {
             *effect = (PcTrigger){.id = 0x18f8, .side = side, .slot = 3};
             REQUIRE(!Ov002_TributeSlot(effect, side, 1));
             REQUIRE(!q->count && !d->leavingSlots);
-            if (cost) func_ov002_021deb28(side, 2);
+            if (cost) Ov002_TributeOwnSlot(side, 2);
             else REQUIRE(Ov002_TributeSlot(effect, side, 2));
             REQUIRE(d->leavingSlots == (4u << (16 * side)));
             /* QueueSlotDeparture uses command 46 for a tribute (flag 1000). */
@@ -300,7 +300,7 @@ int check_resolver_forward(void) {
     *q = old_queue;
     *menu = old_menu;
     *slider = old_slider;
-    data_ov002_022cd300 = selection;
+    gOv002_Selection = selection;
     puts("EUR forwarding through rituals: 302 effects, 303 cases, both sides OK");
     puts("EUR 25 starts and 5 choices, both sides OK");
     puts("EUR 22 starts and 8 choices, costs, previous link and target records, both sides OK");

@@ -8,13 +8,13 @@
 #include <stdio.h>
 #include <string.h>
 
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 #include "links/trigger_actions.h"
-extern u16 data_ov002_022ce720[128];
+extern u16 gOv002_ExtraTargets[128];
 
 static int presence(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int seen=0;
     memset(d,0,sizeof *d);
     for(int start=0;start<128;start++)
@@ -26,9 +26,9 @@ static int presence(void){
         PcTrigger t={.extra=start,.target_count=idx,.target_base=idx};
         if(mode==0)t.target_base++;
         else if(mode!=1)t.target_count++;
-        memset(data_ov002_022ce720,255,256);
+        memset(gOv002_ExtraTargets,255,256);
         if(idx<5)t.target_slots[idx]=target;
-        else data_ov002_022ce720[(start+idx-5)&127]=target;
+        else gOv002_ExtraTargets[(start+idx-5)&127]=target;
         if(slot<11)d->players[side].slots[slot].card=(Ov002CardWord){
             .id=mode==2?0:4507,.index=copy/2,.player=(copy&1)^(mode==3)};
         if(copy<256)d->records[copy].count=kind^(mode==4);
@@ -55,13 +55,13 @@ int main(int argc,char **argv){
     CHECK(!link_keys());
     CHECK(!chain_rows());
     CHECK(!attack_rows());
-    Ov002Duel *d=&data_ov002_022cf16c;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     memset(d,0,sizeof *d);
     for(int flags=0;flags<65536;flags++){
         PcTrigger t={.id=0x14be,.location=flags};
         *q=(PcCommandQueue){.active=1};
-        CHECK(func_ov002_021f49d0(&t)==1);
+        CHECK(Ov002_StartPayLifePoints(&t)==1);
         CHECK(q->count==(((flags>>6)&63)!=35));
         if(q->count){
             PcCommand c=q->entries[0];
@@ -77,7 +77,7 @@ int main(int argc,char **argv){
         *q=(PcCommandQueue){.active=1};
         PcTrigger t={.id=4507,.side=owner,.slot=3};
         d->players[side].slots[slot].card.id=4507;
-        CHECK(func_ov002_021d5a08(&t,side,slot,0xfedc,0x1ab,0xcdef)==1);
+        CHECK(Ov002_TryAddSlotEffect(&t,side,slot,0xfedc,0x1ab,0xcdef)==1);
         CHECK(q->count==1);
         PcCommand c=q->entries[0];
         CHECK(c.number==((side<<15)|54) && c.kind==(slot|0xab00));
@@ -103,7 +103,7 @@ int main(int argc,char **argv){
         target->card.id=targets[k];
         target->active=1;
         int allow=k==1 && owner==side;
-        CHECK(func_ov002_021d5a08(&t,side,slot,1,2,3)==allow);
+        CHECK(Ov002_TryAddSlotEffect(&t,side,slot,1,2,3)==allow);
         CHECK(Ov002_TryChangePosition(&t,side,slot,0,0)==allow);
         if(allow) CHECK(q->count>=2);
         else CHECK(!q->count);

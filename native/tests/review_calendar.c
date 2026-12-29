@@ -5,8 +5,8 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"calendar:%d %s\n",__LINE__,#x); return 1; } } while (0)
 extern void SysWork_AddDays(unsigned);
 extern int SysWork_GetWeekdayAfter(int), SysWork_GetWeekday(void);
-extern void func_0201a388(void);
-extern int func_0201a3b8(int), func_0201a3ec(void), func_0201a454(int), func_0201a498(void);
+extern void SysWork_ResetShipPoints(void);
+extern int SysWork_IsFirstShipDue(int), SysWork_CheckFirstShip(void), SysWork_IsSecondShipDue(int), SysWork_CheckSecondShip(void);
 extern char *MapPlace_GetBits(void);
 
 /* Frozen from src/main/SysWork_StartNewDay.c starting at TimerEntry.
@@ -33,7 +33,7 @@ int main(void) {
         sw[0x8f9]=(mask&8);
         sw[0x8f5]=(mask&0x10) ? 0x60 : 0;
         gSave.shopFlags=0x5a00|(mask&3);
-        gSave.chapter=(mask&32) ? 45 : 3;
+        gSave.system.chapter=(mask&32) ? 45 : 3;
         gSave.level=5;
         gSharedState.frame=1009*d+mask;
         for (int i=0;i<95;i++) {
@@ -52,15 +52,15 @@ int main(void) {
             pc_mail.entries[i]=(PcMailEntry){(i+mask)%2,0,i,7};
         pc_save_snapshot(initial);
         weekdays|=1u<<SysWork_GetWeekday();
-        func_020a9950(cases);
+        Runtime_SetRandomSeed(cases);
         eur_day();
         pc_save_snapshot(expected);
-        int next=func_020a991c();
+        int next=rand();
         pc_restore_snapshot(initial);
-        func_020a9950(cases);
+        Runtime_SetRandomSeed(cases);
         SysWork_StartNewDay();
         pc_save_snapshot(actual);
-        CHECK(!memcmp(expected,actual,sizeof actual) && next==func_020a991c());
+        CHECK(!memcmp(expected,actual,sizeof actual) && next==rand());
         CHECK(SysWork_GetDay()==(day>=65535 ? 65535 : day+1));
         CHECK(!gSave.shopFlags);
         for (int i=0;i<80;i++) CHECK(pc_mail.entries[i].flags==7-((i+mask)%2));

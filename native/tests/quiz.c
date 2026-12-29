@@ -18,7 +18,7 @@ extern void SysWork_SetNextScene(int);
 extern int CellAnimation_GetFrameCount(CellAnimation *);
 extern int CellAnimation_GetFrame(CellAnimation *);
 extern int CellAnimation_IsPlaying(CellAnimation *);
-extern void func_0207fce8(CellAnimation *);
+extern void G2d_RestartCellAnimation(CellAnimation *);
 
 extern char gOv020_ResultNumberFormat[12];
 
@@ -94,9 +94,9 @@ static int check_arrow(CellAnimation *arrow, const char *path) {
     CHECK(moved && !differences);
     CellAnimation_SetFrame(arrow,n);
     CHECK(CellAnimation_GetFrame(arrow) == (int)n-1);
-    func_0207fce8(arrow);
+    G2d_RestartCellAnimation(arrow);
     CHECK(CellAnimation_IsPlaying(arrow) && !CellAnimation_GetFrame(arrow));
-    Task_InvokeLocked(raw.file);
+    Memory_FreeBlock(raw.file);
     return 0;
 }
 
@@ -115,17 +115,17 @@ int main(int argc, char **argv) {
         PcSpriteData sequences = pc_sprite_sequences(pc_quiz_sets[i].nanr);
         CHECK(sequences.bytes >= 2);
         CHECK(sequences.data[0] == 1 && sequences.data[1] == 0);
-        Task_InvokeLocked(sequences.file);
+        Memory_FreeBlock(sequences.file);
         PcSpriteData picture = pc_sprite_picture(pc_quiz_sets[i].ncgr);
         PcSpriteData palette = pc_sprite_colors(pc_quiz_sets[i].nclr);
         CHECK(picture.bytes == (i ? 896u : 15104u) && palette.bytes == 512);
-        Task_InvokeLocked(picture.file);
-        Task_InvokeLocked(palette.file);
+        Memory_FreeBlock(picture.file);
+        Memory_FreeBlock(palette.file);
     }
     PcCellParts parts;
     PcSpriteData lower = pc_sprite_cells(pc_quiz_sets[0].ncer);
     for (int i = 0; i < 10; ++i) CHECK(pc_cell_parts(lower,i,&parts));
-    Task_InvokeLocked(lower.file);
+    Memory_FreeBlock(lower.file);
     SpriteFiles upper = pc_quiz_sets[1];
     upper.nclr = upper.ncgr = NULL;
     AnimationBank *bank;

@@ -26,10 +26,10 @@ static int run(void){
     int trials=0;
     for(unsigned i=0;i<sizeof cases/sizeof *cases;i++){
         const Test *t=cases+i;
-        int idx=func_ov002_02253638(t->key);
-        CHECK(idx>=0 && data_ov002_022cad34[idx].function==t->fn);
+        int idx=Ov002_FindCardListHandlerIndex(t->key);
+        CHECK(idx>=0 && gOv002_CardListHandlers[idx].function==t->fn);
         for(int p=0;p<2;p++)for(int yes=0;yes<2;yes++){
-            Ov002Duel *d=&data_ov002_022cf16c;
+            Ov002Duel *d=&gOv002_Duel;
             memset(d,0,sizeof *d);
             Ov002Player *r=&d->players[p];
             Ov002CardWord *areas[]={r->hand,r->extra,r->deck,r->grave};
@@ -39,17 +39,17 @@ static int run(void){
             row[0].id=4507;
             row[1]=(Ov002CardWord){.id=yes?t->target:5418,.player=p,.index=1};
             d->records[2+p].id=row[1].id;
-            data_ov002_022cdc78.count=0;
-            data_ov002_022cad34[idx].function(p,t->key,1);
-            if(data_ov002_022cdc78.count!=yes)fprintf(stderr,"key %x p%d yes%d got%d\n",t->key,p,yes,data_ov002_022cdc78.count);
-            CHECK(data_ov002_022cdc78.count==yes);
-            if(yes)CHECK(data_ov002_022cdc88[0].id==t->target && data_ov002_022ce088[0]==t->area);
+            gOv002_CardList.count=0;
+            gOv002_CardListHandlers[idx].function(p,t->key,1);
+            if(gOv002_CardList.count!=yes)fprintf(stderr,"key %x p%d yes%d got%d\n",t->key,p,yes,gOv002_CardList.count);
+            CHECK(gOv002_CardList.count==yes);
+            if(yes)CHECK(gOv002_CardListCards[0].id==t->target && gOv002_CardListAreas[0]==t->area);
             trials++;
         }
     }
-    CHECK(data_ov002_022cad34[390].function==FN(02253390));
+    CHECK(gOv002_CardListHandlers[390].function==FN(02253390));
     for(int p=0;p<2;p++)for(int kind=12;kind<=15;kind++){
-        Ov002Player *r=&data_ov002_022cf16c.players[p];
+        Ov002Player *r=&gOv002_Duel.players[p];
         Ov002CardWord *areas[]={r->extra,r->deck,r->grave,r->removed};
         unsigned cap[]={30,80,110,110};
         u32 *counts[]={&r->extraCount,&r->deckCount,&r->graveCount,&r->removedCount};
@@ -58,11 +58,11 @@ static int run(void){
         for(unsigned n=0;n<=cap[j];n++){
             *counts[j]=n;
             if(n)areas[j][n-1]=(Ov002CardWord){.id=4000+n,.index=n,.player=p};
-            data_ov002_022cdc78.count=0;
-            data_ov002_022cad34[390].function(p,65535,kind);
-            CHECK((unsigned)data_ov002_022cdc78.count==n);
-            CHECK(!memcmp(data_ov002_022cdc88,areas[j],4*n));
-            for(unsigned k=0;k<n;k++)CHECK(data_ov002_022ce088[k]==kind);
+            gOv002_CardList.count=0;
+            gOv002_CardListHandlers[390].function(p,65535,kind);
+            CHECK((unsigned)gOv002_CardList.count==n);
+            CHECK(!memcmp(gOv002_CardListCards,areas[j],4*n));
+            for(unsigned k=0;k<n;k++)CHECK(gOv002_CardListAreas[k]==kind);
             trials++;
         }
     }
@@ -71,10 +71,10 @@ static int run(void){
 }
 #include "game/ov002_selection.h"
 extern unsigned Card_GetType(int),Card_GetIcon(int);
-extern int func_ov002_0226d9e4(int,int),func_ov002_0226df10(int,int);
-extern int func_ov002_022663cc(void);
+extern int Ov002_HasSpellTrapSummonMaterials(int,int),Ov002_HasPairedSummonMaterials(int,int);
+extern int Ov002_RunLastTurn(void);
 static int selectors(const DuelCardTables *cards) {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int spell=0;
     for(int i=1;i<1460 && !spell;i++){
         int id=cards->properties[i][0]&8191;
@@ -90,41 +90,41 @@ static int selectors(const DuelCardTables *cards) {
                 slots[5+j].card.id=picks[i][1];
                 slots[5+j].active=1;
             }
-            CHECK(func_ov002_0226d9e4(side,picks[i][0])==(n>=picks[i][2]));
-            CHECK(data_ov002_022cd300.player==side && data_ov002_022cd300.card==picks[i][0]);
+            CHECK(Ov002_HasSpellTrapSummonMaterials(side,picks[i][0])==(n>=picks[i][2]));
+            CHECK(gOv002_Selection.player==side && gOv002_Selection.card==picks[i][0]);
         }
         for(int k=0;k<4;k++)for(int i=0;i<4;i++){
             memset(d,0,sizeof *d);
             slots[0].card.id=0x18bf+i;
             slots[4].card.id=0x196b+k;
             slots[0].active=slots[4].active=1;
-            CHECK(func_ov002_0226df10(side,0x196b+k)==(i==k));
+            CHECK(Ov002_HasPairedSummonMaterials(side,0x196b+k)==(i==k));
         }
         memset(d,0,sizeof *d);
         d->turnPlayer=side;
         d->phase=7;
-        CHECK(!func_ov002_022663cc() && d->lastTurnState==1 && d->savedPhase==7);
-        CHECK(!func_ov002_022663cc() && d->lastTurnState==8);
+        CHECK(!Ov002_RunLastTurn() && d->lastTurnState==1 && d->savedPhase==7);
+        CHECK(!Ov002_RunLastTurn() && d->lastTurnState==8);
     }
     puts("30 material thresholds, 32 paired IDs and two empty Last Turn starts");
     return 0;
 }
 #include "command_queue.h"
 #include "board_message.h"
-extern BoardMessage data_ov002_022d1b7c;
+extern BoardMessage gOv002_DuelEffects;
 #include "list_owner.h"
 #include "links/trigger_actions.h"
-extern PcCommandQueue data_ov002_022ce950;
-extern int data_ov002_022cd744[];
-extern int func_ov002_021c3d84(int),func_ov002_02221ab8(Ov002Node *,void *);
-extern int func_ov002_022796ec(void);
-extern void func_ov002_021cfda8(void);
+extern PcCommandQueue gOv002_CommandQueue;
+extern int gOv002_PlayerTypes[];
+extern int Ov002_ShuffleClosedHand(int),Ov002_QueueHalfLifeGainFrom14C0Node(Ov002Node *,void *);
+extern int Ov002_RunSelectedSpecialSummon(void);
+extern void Ov002_CommandSendScreen21(void);
 _Static_assert(offsetof(PcCommandQueue,current.kind)==2 && offsetof(PcCommandQueue,current.id)==4 &&
                offsetof(PcCommandQueue,active)==0x80c && offsetof(PcCommandQueue,next)==0x810,"EUR command");
 _Static_assert(offsetof(LegacyEvents,second_result)==0x5b8 && offsetof(Ov002Selection,list)==16,"EUR selection");
 
 static int shuffled_words(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     for(int p=0;p<2;p++)for(int n=0;n<=80;n++)for(int open=0;open<2;open++){
         memset(d,0,sizeof *d);
         Ov002Player *r=&d->players[p];
@@ -144,21 +144,21 @@ static int shuffled_words(void) {
         }
         memcpy(expected.players[p].hand,words,sizeof words);
         memcpy(&expected.randomSeed,&seed,sizeof seed);
-        CHECK(func_ov002_021c3d84(p)==(!open && n>0));
+        CHECK(Ov002_ShuffleClosedHand(p)==(!open && n>0));
         CHECK(!memcmp(d,&expected,sizeof expected));
     }
     puts("324 complete duel states after hand shuffle");
     return 0;
 }
 static int commands(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
-    PcCommandQueue *q=&data_ov002_022ce950;
-    Ov002Selection *s=&data_ov002_022cd300;
+    Ov002Duel *d=&gOv002_Duel;
+    PcCommandQueue *q=&gOv002_CommandQueue;
+    Ov002Selection *s=&gOv002_Selection;
     for(int side=0;side<2;side++){
         memset(d,0,sizeof *d);
         for(int kind=0;kind<=17;kind++)if(kind<12||kind>=16){
             *q=(PcCommandQueue){.current={.number=side<<15,.kind=kind,.id=17},.active=1};
-            func_ov002_021cfda8();
+            Ov002_CommandSendScreen21();
             CHECK(!q->active && !q->next);
         }
         for(int variant=0;variant<2;variant++){
@@ -171,48 +171,48 @@ static int commands(void) {
             unsigned char *grave=(unsigned char *)&expected+side*0x868+0x418+4;
             if(variant)grave[2]&=~2u;
             *q=(PcCommandQueue){.current={.number=side<<15,.kind=14,.id=17},.active=1};
-            func_ov002_021cfda8();
+            Ov002_CommandSendScreen21();
             CHECK(q->active && q->next==1 && !memcmp(d,&expected,sizeof expected));
-            CHECK(data_ov002_022d1b7c.mode==8 && data_ov002_022d1b7c.selected.slot==14);
-            CHECK(data_ov002_022d1b7c.selected.index==1 && data_ov002_022d1b7c.selected.side==(unsigned)side);
-            func_ov002_021cfda8();
+            CHECK(gOv002_DuelEffects.mode==8 && gOv002_DuelEffects.selected.slot==14);
+            CHECK(gOv002_DuelEffects.selected.index==1 && gOv002_DuelEffects.selected.side==(unsigned)side);
+            Ov002_CommandSendScreen21();
             CHECK(q->active);
-            data_ov002_022d1b7c.mode=0;
-            func_ov002_021cfda8();
+            gOv002_DuelEffects.mode=0;
+            Ov002_CommandSendScreen21();
             CHECK(!q->active);
         }
         PcTrigger t={.side=side};
         for(int key=0;key<=1;key++)for(int sub=0;sub<16;sub++)for(int i=0;i<=4;i++){
             u16 values[]={0,1,2,1235,65535};
             Ov002Node node={.pair=0x14bf+key,.unk2=sub,.value=values[i]};
-            data_ov002_022ce288=(LegacyEvents){0};
+            gOv002_Chain=(LegacyEvents){0};
             *q=(PcCommandQueue){0};
-            CHECK(!func_ov002_02221ab8(&node,&t));
+            CHECK(!Ov002_QueueHalfLifeGainFrom14C0Node(&node,&t));
             int gain=key && !sub ? values[i]/2 : 0;
             CHECK(q->count==(unsigned)(gain!=0));
             if(gain)CHECK(q->entries[0].number==(0x24|(side<<15)) && q->entries[0].kind==gain);
         }
         memset(d,0,sizeof *d);
         *q=(PcCommandQueue){0};
-        data_ov002_022ce288=(LegacyEvents){.second_result=1};
-        CHECK(!func_ov002_0223f5b4(&t,NULL) && !data_ov002_022ce288.second_result);
-        data_ov002_022ce288.second_result=1;
+        gOv002_Chain=(LegacyEvents){.second_result=1};
+        CHECK(!Ov002_ChoosePlayerFieldTarget(&t,NULL) && !gOv002_Chain.second_result);
+        gOv002_Chain.second_result=1;
         d->selectionDone=1;
         d->selectedAction=11;
         d->selectedPlayer=side;
         d->selectedArea=1;
         d->selectedIndex=2;
         d->players[side].slots[3].card=(Ov002CardWord){.id=0x1316,.index=7,.player=side};
-        CHECK(func_ov002_0223f5b4(&t,NULL)==1 && t.target_count==1);
+        CHECK(Ov002_ChoosePlayerFieldTarget(&t,NULL)==1 && t.target_count==1);
         CHECK(t.target_slots[0]==(side|6|((14+side)<<5)));
-        data_ov002_022cd744[side]=1;
+        gOv002_PlayerTypes[side]=1;
         d->phase=3;
         d->players[side].slots[11].chain=1;
         d->nodes[1]=(Ov002Node){.pair=0x1669};
         *s=(Ov002Selection){.player=side,.card=0x196b,.mode=2,.count=2,.list={0x100,0x200},.part1=7};
         Ov002Selection expected=*s;
         expected.phase=1;
-        CHECK(!func_ov002_022796ec() && d->dialogResult==1 && !memcmp(s,&expected,sizeof expected));
+        CHECK(!Ov002_RunSelectedSpecialSummon() && d->dialogResult==1 && !memcmp(s,&expected,sizeof expected));
     }
     puts("28 command exits, four grave messages, 320 life gain nodes, two target confirmations and AI posture starts");
     return 0;
@@ -229,7 +229,7 @@ _Static_assert(sizeof(Ov002Player)==0x868 && offsetof(Ov002Player,slots)==0x30 &
                "EUR AI rows");
 
 static int ai_rows(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     static Ov002Duel before,after;
     int accepted=0;
     for(int p=0;p<2;p++){
@@ -292,16 +292,16 @@ static int ai_rows(void){
 extern int FN(0226d00c)(int,int);
 
 static int choices(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     memset(d,0,sizeof *d);
     d->requestState=2;
-    data_ov002_022cdc78.count=255;
+    gOv002_CardList.count=255;
     for(unsigned i=0;i<256;i++){
         /* Set high bits and alternate all non-ID flags. */
         u32 word=(4000+i) | ((i&1)<<13) | (0xffu<<14) | ((255-i)<<22) | (3u<<30);
-        memcpy(data_ov002_022cdc88+i,&word,4);
-        data_ov002_022ce088[i]=(u16)(((255-i)<<8)|14);
-        data_ov002_022cdc78.index=i;
+        memcpy(gOv002_CardListCards+i,&word,4);
+        gOv002_CardListAreas[i]=(u16)(((255-i)<<8)|14);
+        gOv002_CardList.index=i;
         CHECK(FN(0226d00c)(i&1,0x132f)==1);
         CHECK((unsigned)d->replyValues[0]==4000+i);
         CHECK((unsigned)d->replyValues[1]==2*(255-i)+(i&1));
@@ -319,40 +319,40 @@ static int choices(void){
     return 0;
 }
 
-extern int pc_call_func_ov002_022115cc(PcTrigger *);
-extern int pc_call_func_ov002_0221365c(PcTrigger *);
-extern int pc_call_func_ov002_0221eda8(PcTrigger *,PcTrigger *);
-extern int pc_call_func_ov002_02222cac(PcTrigger *,PcTrigger *);
-extern int pc_call_func_ov002_0223f684(PcTrigger *,PcTrigger *);
+extern int pc_call_Ov002_ResolveRevealAndTestForDestruction(PcTrigger *);
+extern int pc_call_Ov002_ResolveVirusDestruction(PcTrigger *);
+extern int pc_call_Ov002_ResolveRecheckLifePointEffect(PcTrigger *,PcTrigger *);
+extern int pc_call_Ov002_ResolveSpiritReturnOrEffect(PcTrigger *,PcTrigger *);
+extern int pc_call_Ov002_ChooseFieldTarget(PcTrigger *,PcTrigger *);
 _Static_assert(offsetof(LegacyEvents,result)==0x5a8,"EUR resolver step");
 
 static int link_records(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
-    PcCommandQueue *q=&data_ov002_022ce950;
+    Ov002Duel *d=&gOv002_Duel;
+    PcCommandQueue *q=&gOv002_CommandQueue;
     PcTrigger prev={.id=0x1316};
     for(int p=0;p<2;p++){
         for(int rev=0;rev<2;rev++)for(int ai=0;ai<2;ai++)for(int link=0;link<2;link++){
             memset(d,0,sizeof *d);
-            data_ov002_022ce288=(LegacyEvents){.second_result=1};
-            data_ov002_022cd744[p^rev]=ai;
-            data_ov002_022cd744[1^(p^rev)]=!ai;
+            gOv002_Chain=(LegacyEvents){.second_result=1};
+            gOv002_PlayerTypes[p^rev]=ai;
+            gOv002_PlayerTypes[1^(p^rev)]=!ai;
             PcTrigger t={.id=0xffa,.side=p,.flag14=rev,.mode=1};
-            CHECK(pc_call_func_ov002_0223f684(&t,link?&prev:NULL)==ai);
-            CHECK(data_ov002_022ce288.second_result==ai && !t.target_count);
+            CHECK(pc_call_Ov002_ChooseFieldTarget(&t,link?&prev:NULL)==ai);
+            CHECK(gOv002_Chain.second_result==ai && !t.target_count);
         }
-        data_ov002_022cd744[p]=0;
+        gOv002_PlayerTypes[p]=0;
         for(int h=0;h<2;h++)for(int j=0;j<2;j++){
             memset(d,0,sizeof *d);
-            data_ov002_022ce288=(LegacyEvents){.result=0x7c};
+            gOv002_Chain=(LegacyEvents){.result=0x7c};
             PcTrigger t={.id=j?0x188c:0x123b,.side=p};
             d->players[1-p].handCount=h;
             d->players[1-p].hand[0].id=0xfa6;
-            CHECK(pc_call_func_ov002_0221365c(&t)==(h?0x7b:0));
+            CHECK(pc_call_Ov002_ResolveVirusDestruction(&t)==(h?0x7b:0));
             if(h) CHECK(d->selectionKind==7 && d->selectionFilter==0x02213654);
         }
         for(int i=0;i<10;i++)for(int face=0;face<2;face++){
             memset(d,0,sizeof *d);
-            data_ov002_022ce288=(LegacyEvents){0};
+            gOv002_Chain=(LegacyEvents){0};
             *q=(PcCommandQueue){0};
             Ov002Slot *slot=&d->players[p].slots[i];
             slot->card=(Ov002CardWord){.id=0xfa6,.index=4,.player=p};
@@ -360,7 +360,7 @@ static int link_records(void){
             slot->flags=4; /* Protected, including during temporary reveal. */
             PcTrigger t={.id=0xffa,.side=1-p,.mode=1,.target_count=1};
             t.target_slots[0]=p|(i<<1)|((8+p)<<5);
-            CHECK(!pc_call_func_ov002_022115cc(&t));
+            CHECK(!pc_call_Ov002_ResolveRevealAndTestForDestruction(&t));
             CHECK(slot->active==face && slot->card.id==0xfa6);
             CHECK(q->count==(face?0u:4u));
             if(!face){
@@ -370,11 +370,11 @@ static int link_records(void){
             }
             PcTrigger stale={.id=0x1450,.side=p,.slot=i,.index=10+p};
             Ov002Duel snapshot=*d;
-            CHECK(!pc_call_func_ov002_0221eda8(&stale,face?&prev:NULL));
+            CHECK(!pc_call_Ov002_ResolveRecheckLifePointEffect(&stale,face?&prev:NULL));
             stale.id=0x14fd;
             stale.mode=1;
             stale.kind=5;
-            CHECK(!pc_call_func_ov002_02222cac(&stale,face?&prev:NULL));
+            CHECK(!pc_call_Ov002_ResolveSpiritReturnOrEffect(&stale,face?&prev:NULL));
             CHECK(!memcmp(&snapshot,d,sizeof snapshot));
         }
     }
@@ -397,7 +397,7 @@ _Static_assert(offsetof(Ov002Player,grave)==0x418 && offsetof(Ov002Player,graveC
     offsetof(PcFusionWork,count)==8 && offsetof(PcFusionWork,value)==12,"EUR trial fields");
 
 static int trial_rows(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int keys[]={0x13a7,0x1ae5,0x1836},cuts[]={2001,3000,4000};
     for(int p=0;p<2;p++){
         memset(d,0,sizeof *d);
@@ -453,10 +453,10 @@ _Static_assert(offsetof(Ov002Duel,records)==0x10e4 && sizeof(Ov002CardRecord)==4
                offsetof(Ov002Duel,flags)==0x10d0 && offsetof(Ov002Duel,turnPlayer)==0x1cec &&
                offsetof(Ov002Duel,battleStep)==0x1d2c,"EUR records and battle steps");
 static int material_rows(void){
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     const int ids[]={0x18a6,0x18a7,0x18a8,0x18f9};
-    CHECK((uintptr_t)&pc_fusion_work==(uintptr_t)&data_ov002_022ce288+0x69c);
-    CHECK((uintptr_t)data_ov002_022ce93c==(uintptr_t)&data_ov002_022ce288+0x6b4);
+    CHECK((uintptr_t)&pc_fusion_work==(uintptr_t)&gOv002_Chain+0x69c);
+    CHECK((uintptr_t)gOv002_FusionMaterials==(uintptr_t)&gOv002_Chain+0x6b4);
     for(unsigned start=0;start<256;start++){
         int entries[4];
         memset(d,0,sizeof *d);
@@ -477,8 +477,8 @@ static int material_rows(void){
     }
     for(int p=0;p<2;p++)for(int i=0;i<5;i++)for(int step=8;step<=9;step++){
         memset(d,0,sizeof *d);
-        data_ov002_022ce950=(PcCommandQueue){0};
-        data_ov002_022ce288=(LegacyEvents){0};
+        gOv002_CommandQueue=(PcCommandQueue){0};
+        gOv002_Chain=(LegacyEvents){0};
         d->turnPlayer=1-p;
         d->flags=1;
         d->battleStep=step;
@@ -506,7 +506,7 @@ static int accept_one(int side,int area,int index) {
     return index==selected_index;
 }
 static int attack_views(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     CHECK(pc_battle_target_filter(7,0x0225b2e8)==Ov002_FilterAttackTarget);
     CHECK(pc_battle_target_filter(9,0x0225b2e8)==Ov002_FilterAttackTarget);
     CHECK(pc_battle_target_filter(7,0x0225bcf4)==Ov002_FilterAttackTribute);
@@ -532,7 +532,7 @@ static int own_monsters(int side,int area,int index) {
     return side==selected_side && (area==selected_index || area==(selected_index+1)%5) && !index;
 }
 static int score_dispatch(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     for(selected_side=0;selected_side<2;selected_side++)
     for(int best=0;best<5;best++) for(unsigned seed=1;seed<=32;seed++){
         memset(d,0,sizeof *d);
@@ -547,12 +547,12 @@ static int score_dispatch(void) {
             r->deck[i]=(Ov002CardWord){.id=i==0?4007:4507,.player=selected_side,.index=i+5};
         /* EUR AddToCardList saturates the shared cursor even for a count-only call. */
         for(int count=253;count<=255;count++){
-            data_ov002_022cdc78.count=count;
+            gOv002_CardList.count=count;
             CHECK(FN(0228de34)(selected_side,best)==255-count);
             CHECK(FN(0228de34)(selected_side,other)==(count<255));
-            CHECK(data_ov002_022cdc78.count==count);
+            CHECK(gOv002_CardList.count==count);
         }
-        data_ov002_022cdc78=(PcListState){0};
+        gOv002_CardList=(PcListState){0};
         CHECK(FN(0228de34)(selected_side,best)==2 && FN(0228de34)(selected_side,other)==1);
         Ov002_AiPickTarget(selected_side,0x198e,own_monsters);
         CHECK(d->selectionDone && d->selectedAction==11 && d->selectedPlayer==selected_side);
@@ -565,9 +565,9 @@ static int score_dispatch(void) {
 
 #include "fits/fits.h"
 extern int FN(02270184)(int,int,int);
-extern int func_02031838(int);
+extern int Card_GetCardNeededForSummon(int);
 static int tribute_views(void) {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     for(int p=0;p<2;p++) for(int m=0;m<5;m++){
         memset(d,0,sizeof *d);
         for(int k=0;k<3;k++){
@@ -579,8 +579,8 @@ static int tribute_views(void) {
         Ov002Slot *row=d->players[p].slots;
         row[m].card.id=4507;
         for(int id=0x164a;id<=0x164f;id++) for(int j=5;j<10;j++){
-            data_ov002_022cd300=(Ov002Selection){.player=p,.active=1,.card=id};
-            row[j].card.id=func_02031838(id);
+            gOv002_Selection=(Ov002Selection){.player=p,.active=1,.card=id};
+            row[j].card.id=Card_GetCardNeededForSummon(id);
             CHECK(row[j].card.id && !FN(02270184)(p,0,m));
             row[j].active=1;
             CHECK(FN(02270184)(p,0,m)==0x800);

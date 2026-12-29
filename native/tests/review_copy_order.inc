@@ -55,13 +55,13 @@ int main(void) {
     for(size_t j=0;j<sizeof seed;j++) {
         v=v*1664525u+1013904223u; seed[j]=v>>24;
     }
-    func_ov002_0229cd70(NULL,NULL,0);
+    Ov002_CopyDuelBytes(NULL,NULL,0);
     for(size_t j=0;j<sizeof sizes/sizeof *sizes;j++) {
         int n=sizes[j];
         for(int i=4128;i<4132;i++) for(int gap=-n-1;gap<=n+1;gap++) {
             memcpy(a,seed,sizeof a);memcpy(b,seed,sizeof b);
             reference(a+i+gap,a+i,n);
-            func_ov002_0229cd70(b+i+gap,b+i,n);
+            Ov002_CopyDuelBytes(b+i+gap,b+i,n);
             assert(!memcmp(a,b,sizeof a));count++;
         }
     }

@@ -6,7 +6,7 @@
 static void trace_return(void) {
     if (!getenv("GX_RESULT_TRACE"))
         return;
-    extern char *GetSystemWork(void);
+    #include "game/system_work.h"
     const unsigned char *system = (const unsigned char *)GetSystemWork();
     fprintf(stderr, "transition %d %d %d %d %d %d %d %u %u %u\n",
             gSharedState.frame, pc_scene_mode(), gSharedState.step, gSharedState.duelResult,
@@ -80,7 +80,7 @@ static int play_map_result(Ov002Duel *d, const char *path) {
     }
     CHECK(pc_result_ready() &&
           !memcmp((unsigned char *)&gSharedState + offsetof(SharedState, random),
-                  data_ov002_022cd73c, 556));
+                  gOv002_DuelInfo, 556));
     CHECK((int)SysWork_GetTime() == (before > 197 ? 255 : before + 58));
     fprintf(stderr, "map result handoff %d clock %d time %d to %d\n",
             tick + 16, gSharedState.frame, before, (int)SysWork_GetTime());

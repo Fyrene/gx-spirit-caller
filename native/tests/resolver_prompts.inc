@@ -1,6 +1,6 @@
 static int check_prompts(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     unsigned id = t->id, side = t->side, other = 1 - side;
     if (id == 0x1544 || id == 0x153f || id == 0x1519 || id == 0x16d3 || id == 0x15e8) {
         for (unsigned j = 0; j < 2; ++j) {

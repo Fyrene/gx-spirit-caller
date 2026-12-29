@@ -5,15 +5,15 @@
 #include <stdio.h>
 #include <string.h>
 #define Slot EurSlot
-#define data_02102120 eur_slots
+#define gGfdFrmTexVramRegions eur_slots
 #define NNS_GfdResetFrmTexVramState eur_reset
 #include "../../src/main/NNS_GfdResetFrmTexVramState.legacy_sp3.c"
 #undef NNS_GfdResetFrmTexVramState
-#undef data_02102120
+#undef gGfdFrmTexVramRegions
 #undef Slot
 EurSlot eur_slots[5];
-unsigned short data_021a08e0;
-_Static_assert(sizeof eur_slots==sizeof data_02102120 &&
+unsigned short gGfdTexVramSlotCount;
+_Static_assert(sizeof eur_slots==sizeof gGfdFrmTexVramRegions &&
     offsetof(Slot,start)==0 && offsetof(Slot,end)==4 &&
     offsetof(Slot,enabled)==8 && offsetof(Slot,halfSize)==12 &&
     offsetof(Slot,kind)==16 && offsetof(Slot,offset)==20,"EUR texture slots");
@@ -23,15 +23,15 @@ int main(void){
     if(check_gfd() || check_frame_vram()) return 1;
     for(unsigned n=0;n<65536;n++){
         NNS_GfdInitFrmTexVramManager(n,0);
-        data_021a08e0=(unsigned short)n;
+        gGfdTexVramSlotCount=(unsigned short)n;
         for(unsigned bits=0;bits<32;bits++){
             for(int i=0;i<5;i++){
                 eur_slots[i]=(EurSlot){i+11,i+21,i+31,(bits>>i)&1,i+41,i+51};
             }
-            memcpy(data_02102120,eur_slots,sizeof eur_slots);
+            memcpy(gGfdFrmTexVramRegions,eur_slots,sizeof eur_slots);
             eur_reset();
             NNS_GfdResetFrmTexVramState();
-            if(memcmp(data_02102120,eur_slots,sizeof eur_slots)){
+            if(memcmp(gGfdFrmTexVramRegions,eur_slots,sizeof eur_slots)){
                 fprintf(stderr,"VRAM reset count %u half mask %u\n",n,bits);
                 return 1;
             }

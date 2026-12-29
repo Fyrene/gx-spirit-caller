@@ -4,26 +4,26 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} } while(0)
-extern int func_ov002_021b1d48(int);
-extern void func_ov002_021b1f20(int,int,int,int,int),func_ov002_021b1fe8(int,int,int,int);
-extern Ov002CardWord *func_ov002_021b004c(int);
-extern int func_ov002_0226d00c(int,int);
+extern int Ov002_FindFreeEffectNode(int);
+extern void Ov002_AppendSlotEffect(int,int,int,int,int),Ov002_AppendCopyEffect(int,int,int,int);
+extern Ov002CardWord *Ov002_GetListCardByOrder(int);
+extern int Ov002_RunCardListChoiceRequest(int,int);
 
 static Ov002Duel reference;
-#define data_ov002_022cf16c reference
-#define func_ov002_021ba834 input_ref
-#define func_ov002_021b1d48 node_ref
-#include "../../src/overlay002/func_ov002_021ba834.c"
+#define gOv002_Duel reference
+#define Ov002_InitPlayerDecks input_ref
+#define Ov002_FindFreeEffectNode node_ref
+#include "../../src/overlay002/Ov002_InitPlayerDecks.c"
 /* The EUR search ignores its sole argument. Mark only that formal. */
 #define unused0 unused0 __attribute__((unused))
-#include "../../src/overlay002/func_ov002_021b1d48.c"
+#include "../../src/overlay002/Ov002_FindFreeEffectNode.c"
 #undef unused0
-#undef func_ov002_021b1d48
-#undef func_ov002_021ba834
-#undef data_ov002_022cf16c
+#undef Ov002_FindFreeEffectNode
+#undef Ov002_InitPlayerDecks
+#undef gOv002_Duel
 _Static_assert(offsetof(struct Input,extra)==202 && offsetof(struct Input,deck)==12,"EUR input");
 _Static_assert(offsetof(Ov002Player,extra)==0x3a0 && offsetof(Ov002Duel,records)==0x10e4,"EUR deck");
-static Ov002Duel *const d=&data_ov002_022cf16c;
+static Ov002Duel *const d=&gOv002_Duel;
 static int decks(void){
     PcDuelSetup setup={0};
     for(int side=0;side<2;side++){
@@ -43,7 +43,7 @@ static int decks(void){
             struct Input original={0};
             memcpy(&original,(unsigned char *)&setup+20+264*side,264);
             input_ref(side,&original);
-            func_ov002_021ba834(side,p);
+            Ov002_InitPlayerDecks(side,p);
             CHECK(!memcmp(d,&reference,sizeof reference));
         }
     }
@@ -55,13 +55,13 @@ static int nodes(void){
         for(int i=1;i<pos;i++) d->nodes[i].kind=kind;
         d->nodes[pos].unk2=15;
         memcpy(&reference,d,sizeof reference);
-        CHECK(func_ov002_021b1d48(pos)==node_ref(pos) && node_ref(pos)==pos);
+        CHECK(Ov002_FindFreeEffectNode(pos)==node_ref(pos) && node_ref(pos)==pos);
         CHECK(!memcmp(d,&reference,sizeof reference));
         if(kind&1){
-            func_ov002_021b1f20(pos&1,11,kind,4507,5418);
+            Ov002_AppendSlotEffect(pos&1,11,kind,4507,5418);
             CHECK(d->players[pos&1].slots[11].chain==pos);
         } else {
-            func_ov002_021b1fe8(pos,kind,4507,5418);
+            Ov002_AppendCopyEffect(pos,kind,4507,5418);
             CHECK(d->records[pos].unk2==pos);
         }
         CHECK(d->nodes[pos].pair==4507 && d->nodes[pos].value==5418 && d->nodes[pos].kind==kind);
@@ -69,19 +69,19 @@ static int nodes(void){
     return 0;
 }
 static int tagged(void){
-    PcListState *p=&data_ov002_022cdc78;
-    CHECK((uintptr_t)data_ov002_022cdc88-(uintptr_t)p==16);
-    CHECK((uintptr_t)data_ov002_022ce088-(uintptr_t)p==0x410);
+    PcListState *p=&gOv002_CardList;
+    CHECK((uintptr_t)gOv002_CardListCards-(uintptr_t)p==16);
+    CHECK((uintptr_t)gOv002_CardListAreas-(uintptr_t)p==0x410);
     for(unsigned i=0;i<256;i++){
         unsigned raw=0xc03fc000u|(i<<22)|((i&1)<<13)|(4100+i);
-        memcpy(data_ov002_022cdc88+i,&raw,4);
-        data_ov002_022ce088[i]=((i%129)<<8)|(255-i);
+        memcpy(gOv002_CardListCards+i,&raw,4);
+        gOv002_CardListAreas[i]=((i%129)<<8)|(255-i);
     }
     for(int n=0;n<256;n++){
         p->count=n;
         for(int key=-1;key<=256;key++){
             int index=key>=0 && key<129 && key<n?key:n;
-            CHECK(func_ov002_021b004c(key)==data_ov002_022cdc88+index);
+            CHECK(Ov002_GetListCardByOrder(key)==gOv002_CardListCards+index);
         }
     }
     d->requestState=2;
@@ -89,7 +89,7 @@ static int tagged(void){
     for(int i=0;i<4;i++) for(int n=-1;n<=9;n++){
         d->dialogResult=n;
         int expected=(unsigned)n>7?7:n;
-        CHECK(func_ov002_0226d00c(i&1,ids[i])==1 && d->replyValues[0]==expected);
+        CHECK(Ov002_RunCardListChoiceRequest(i&1,ids[i])==1 && d->replyValues[0]==expected);
         for(int j=1;j<=expected;j++) CHECK(d->replyValues[j]==2*j+(j&1));
     }
     return 0;

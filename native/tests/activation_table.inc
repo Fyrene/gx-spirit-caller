@@ -18,10 +18,10 @@ static int activation_table_check(Ov002Duel *duel, LegacyEvents *events)
         VERIFY(Ov002_CountFittingSlotsOf(&card,side)==1);
         VERIFY(Ov002_CountFittingSlotsOf(&card,1-side)==0);
         VERIFY(Ov002_GetFittingSlots(&card)==(16<<(side*16)));
-        VERIFY(func_ov002_022576d8(&card)==(16<<(side*16)));
+        VERIFY(Ov002_GetFittingSlotsInCurrentMode(&card)==(16<<(side*16)));
         VERIFY(Ov002_EffectFitsSlot(&card,side,4));
         slot->flags=4;
-        VERIFY(!func_ov002_0225764c(&card,side,4) && !events->fit_flag);
+        VERIFY(!Ov002_EffectStillFitsSlot(&card,side,4) && !events->fit_flag);
         VERIFY(!Ov002_CanActivateEffect(&card,NULL));
         slot->flags=0;
         slot->active=1;
@@ -50,9 +50,9 @@ static int activation_table_check(Ov002Duel *duel, LegacyEvents *events)
     VERIFY(!Ov002_CanActivateEffect(&card,&context));
     events->entries[1].id=0x162b;
     events->entries[0].slot=4;
-    VERIFY(!func_ov002_021b59b0(&events->entries[1]));
+    VERIFY(!Ov002_GetSpellTrapThreatClass(&events->entries[1]));
     events->entries[0].slot=5;
-    VERIFY(func_ov002_021b59b0(&events->entries[1]));
+    VERIFY(Ov002_GetSpellTrapThreatClass(&events->entries[1]));
     memset(events,0,sizeof *events);
     VERIFY(pc_swap_list_owner(before)==&outer);
     return 0;

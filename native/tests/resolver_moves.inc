@@ -11,13 +11,13 @@ static int check_resolver_moves(void) {
         {0x176c,1,0}, {0x1616,2,0}, {0x183b,3,127}, {0x1867,2,0},
         {0x1876,3,0}, {0x1a7d,2,120}
     };
-    extern int data_ov002_022cd744[];
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    extern int gOv002_PlayerTypes[];
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     for (unsigned side = 0; side < 2; ++side) {
-        int saved = data_ov002_022cd744[side];
-        data_ov002_022cd744[side] = 1;
+        int saved = gOv002_PlayerTypes[side];
+        gOv002_PlayerTypes[side] = 1;
         unsigned other = 1 - side;
         for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
             memset(d, 0, sizeof *d);
@@ -52,7 +52,7 @@ static int check_resolver_moves(void) {
                 t->target_base = 1;
                 t->target_slots[0] = copy << 5;
             }
-            const PcEffect *e = func_ov002_02257464(t);
+            const PcEffect *e = Ov002_FindEffectRecord(t);
             REQUIRE(e && e->resolve != Resolve_None);
             int result = pc_resolve_effect(t, NULL);
             if (result != cases[i].result)
@@ -105,7 +105,7 @@ static int check_resolver_moves(void) {
                 REQUIRE(!q->count);
             }
         }
-        data_ov002_022cd744[side] = saved;
+        gOv002_PlayerTypes[side] = saved;
     }
     puts("EUR resolver moves: 30 effects, both sides, deck display, requests and four grave paths OK");
     return 0;

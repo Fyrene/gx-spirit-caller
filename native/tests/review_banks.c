@@ -9,10 +9,10 @@ extern unsigned char host_palette[2048],extended_obj[2][8192],host_tex_palette[6
 extern unsigned char host_main_bg_ext[2][32768],host_sub_bg_ext[32768];
 extern void GX_BeginLoadBGExtPltt(void), GX_EndLoadBGExtPltt(void);
 extern void GX_LoadBGExtPltt(const void *,unsigned,unsigned);
-extern void func_0208f38c(void),func_0208f368(void),func_0208f2a8(void);
-extern void func_0208f284(void),func_0208f1c4(void),func_0208f920(void *,int,unsigned);
-extern unsigned func_0208cc08(void);
-extern int func_0208cc90(void),func_0208cf58(void),func_0208cf44(void);
+extern void Vram_EndSpritePaletteLoad(void),Vram_BeginSubBgPaletteLoad(void),Vram_EndSubBgPaletteLoad(void);
+extern void Vram_BeginSubSpritePaletteLoad(void),Vram_EndSubSpritePaletteLoad(void),Vram_LoadSubBg0Tiles(void *,int,unsigned);
+extern unsigned Vram_GetBgExtPaletteBanks(void);
+extern int GX_DisableBankForLCDC(void),Vram_ResetBgBanks(void),Vram_ResetObjBanks(void);
 static unsigned checks,errors;
 #define CHECK(x) do { checks++; if (!(x)) { if (++errors<6) fprintf(stderr,"%d %s\n",__LINE__,#x); } } while(0)
 typedef void (*Transfer)(const void *,unsigned,unsigned);
@@ -42,7 +42,7 @@ static void banks(void)
         for (int i=0;i<9;i++)
             CHECK(host_io[0x240+i+(i>=7)]==(mask&(1u<<i)?128:0));
         CHECK(host_io[0x247]==0xa5);
-        CHECK(func_0208cc90()==(int)mask && func_0208cc90()==0);
+        CHECK(GX_DisableBankForLCDC()==(int)mask && GX_DisableBankForLCDC()==0);
     }
     /* Each row lists E, F and G offsets encoded in VRAMCNT. */
     static const unsigned rows[][4]={
@@ -58,8 +58,8 @@ static void banks(void)
             unsigned value=rows[i][1+j];
             CHECK(host_io[0x244+j]==(value?value|mode:0));
         }
-        if (mode==1) CHECK(func_0208cf58()==(int)mask);
-        if (mode==2) CHECK(func_0208cf44()==(int)mask);
+        if (mode==1) CHECK(Vram_ResetBgBanks()==(int)mask);
+        if (mode==2) CHECK(Vram_ResetObjBanks()==(int)mask);
     }
     for (int m=0;m<16;m++) {
         reset();
@@ -109,7 +109,7 @@ static void display(void)
     memset(host_io+0x1010,0xff,16);
     Screen_Reset();
     CHECK(host_io[2]==1 && host_io[3]==0 && host_io[4099]==0);
-    CHECK(func_0208cc90()==(511-64));
+    CHECK(GX_DisableBankForLCDC()==(511-64));
     for (unsigned i=0;i<16;i++) CHECK(!host_io[16+i] && !host_io[4112+i]);
     for (int i=0;i<33;i++) {
         unsigned short words[34]={0};
@@ -142,7 +142,7 @@ int main(void)
         GX_BeginLoadOBJExtPltt();
         CHECK(!(host_io[3]&128) && host_io[0x245+i]==128);
         probe(GX_LoadOBJExtPltt,extended_obj[0],8192,0);
-        func_0208f38c();
+        Vram_EndSpritePaletteLoad();
         CHECK((host_io[3]&128) && host_io[0x245+i]==133);
     }
     unsigned masks[]={16,32,64,96};
@@ -156,24 +156,24 @@ int main(void)
         for (int j=4;j<=6;j++) if (mask&(1u<<j))
             CHECK(host_io[0x240+j]==(i==3 && j==6?139:131));
         GX_SetBankForBGExtPltt(mask);
-        CHECK(func_0208cc08()==mask);
+        CHECK(Vram_GetBgExtPaletteBanks()==mask);
         GX_BeginLoadBGExtPltt();
-        CHECK(!(host_io[3]&64) && !func_0208cc08());
+        CHECK(!(host_io[3]&64) && !Vram_GetBgExtPaletteBanks());
         probe(GX_LoadBGExtPltt,host_main_bg_ext[i!=0],i==0||i==3?32768:16384,i==2?16384:0);
         GX_EndLoadBGExtPltt();
-        CHECK((host_io[3]&64) && func_0208cc08()==mask);
+        CHECK((host_io[3]&64) && Vram_GetBgExtPaletteBanks()==mask);
     }
     reset();
     GX_SetBankForSubBGExtPltt(128); GX_SetBankForSubOBJExtPltt(256);
-    func_0208f368();
+    Vram_BeginSubBgPaletteLoad();
     CHECK(host_io[0x1003]==128 && host_io[0x248]==128);
     probe(GXS_LoadBGExtPltt,host_sub_bg_ext,32768,0);
-    func_0208f2a8();
+    Vram_EndSubBgPaletteLoad();
     CHECK(host_io[0x1003]==192 && host_io[0x248]==130);
-    func_0208f284();
+    Vram_BeginSubSpritePaletteLoad();
     CHECK(host_io[0x1003]==64 && host_io[0x249]==128);
     probe(GXS_LoadOBJExtPltt,extended_obj[1],8192,0);
-    func_0208f1c4();
+    Vram_EndSubSpritePaletteLoad();
     CHECK(host_io[0x1003]==192 && host_io[0x249]==131);
     probe(GX_LoadBGPltt,host_palette,512,0);
     probe(GX_LoadOBJPltt,host_palette+512,512,0);
@@ -182,7 +182,7 @@ int main(void)
     probe(GXS_LoadOBJ,host_obj_tiles[1],131072,0);
     for (int page=0;page<8;page++) {
         host_io[0x1008]=page*4;
-        func_0208f920(source,128,64);
+        Vram_LoadSubBg0Tiles(source,128,64);
         CHECK(!memcmp(host_vram+0x80000+page*16384+128,source,64));
     }
     printf("banks checks=%u mismatches=%u\n",checks,errors);

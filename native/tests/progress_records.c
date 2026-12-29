@@ -248,7 +248,7 @@ int main(int argc, char **argv) {
         u32 value = i == 32 ? 0 : 1u << i;
         memcpy((char *)&gSharedState + 0xbb8, &value, sizeof value);
         memset((char *)&gSharedState + 0xbbc, 0xff, 4);
-        CHECK(func_02017290() == value);
+        CHECK(Duel_GetOpponentSummonFlagForThreeCards() == value);
     }
     /* EUR GetSystemWork is gSave + 12. Deliberately vary both neighbours. */
     for (unsigned low = 0; low < 65536; ++low) {

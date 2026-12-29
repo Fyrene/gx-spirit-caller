@@ -19,5 +19,5 @@ static void attach_impulses(unsigned rate){
         if(i%512==511 || i==LENGTH-1)s[104+LENGTH+i]=0x80;
     }
     assert(pc_effect_attach(bank,sizeof bank));
-    assert(func_020379f8(0));
+    assert(Sound_SetCaptureEffect(0));
 }

@@ -7,7 +7,7 @@
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%d %s\n", __LINE__, #x); abort(); } } while (0)
 
-LegacyEvents data_ov002_022ce288;
+LegacyEvents gOv002_Chain;
 typedef struct { int op, side, amount, check, source; } Action;
 static Action actions[5];
 static unsigned used;
@@ -21,19 +21,19 @@ int Ov002_QueueLoseLifePointsByEffect(int side, int value, int check, int source
     append((Action){1,side,value,check,source});
     return 17;
 }
-void func_ov002_0226ad5c(int side,int n,int first,int second) {
+void Ov002_RequestDiscard(int side,int n,int first,int second) {
     append((Action){2,side,n,first,second});
 }
 void Ov002_QueueGainLifePoints(int side,int amount) {
     append((Action){3,side,amount,0,0});
 }
-void func_ov002_0220eb00(void *p,int *out) {
+void Ov002_ComputeEffectLifePointChanges(void *p,int *out) {
     CHECK(p == current && !used);
     memcpy(out,changes,sizeof changes);
 }
-void func_ov002_021e2b3c(void) { append((Action){.op=4}); }
-void func_ov002_021e2c5c(void) { append((Action){.op=5}); }
-extern int func_ov002_02210104(PcTrigger *, int);
+void Ov002_BeginEventGroup(void) { append((Action){.op=4}); }
+void Ov002_EndEventGroup(void) { append((Action){.op=5}); }
+extern int Ov002_ResolveLifePointChanges(PcTrigger *, int);
 
 /* The original EUR declaration spans the first four bytes of the next
  * trigger. Compile it unchanged with its own narrow queue prototype. */
@@ -56,7 +56,7 @@ static unsigned replies(void) {
     for (unsigned e = 0; e < 6; ++e)
     for (unsigned a = 0; a < 6; ++a) {
         if (index == 47 && (bits&1)) continue;
-        PcTrigger *t = &data_ov002_022ce288.entries[index];
+        PcTrigger *t = &gOv002_Chain.entries[index];
         *t = (PcTrigger){.id=4507,.side=bits>>1,.flag14=bits>>2,.flag5=bits,
                          .value=0x198f156e};
         int side = (bits>>3)&1;
@@ -88,7 +88,7 @@ static unsigned order(void) {
         changes[1] = values[j];
         current = &t;
         used = 0;
-        CHECK(!func_ov002_02210104(&t,0));
+        CHECK(!Ov002_ResolveLifePointChanges(&t,0));
         CHECK(actions[0].op == 4 && actions[used-1].op == 5);
         unsigned cursor = 1;
         int sequence[] = {side^1,side,side,side^1};
@@ -109,14 +109,14 @@ static unsigned order(void) {
 _Static_assert(offsetof(PcCommandQueue,active)==0x80c &&
                offsetof(PcCommandQueue,next)==0x810 &&
                offsetof(PcCommandQueue,other)==0x814,"EUR queue");
-PcCommandQueue data_ov002_022ce950;
+PcCommandQueue gOv002_CommandQueue;
 struct { int a,b,c; } gOv002_Battle;
-struct { int a,player; } data_ov002_022cd73c;
-extern int func_ov002_021b0b0c(int);
-extern void func_ov002_021b0b54(int,int);
+struct { int a,player; } gOv002_DuelInfo;
+extern int Ov002_GetDuelRecord(int);
+extern void Ov002_SetDuelRecord(int,int);
 extern void Ov002_ChangeLifePoints(int);
 static int busy, posted, screens[4][4], count;
-int func_ov002_0229ade0(int id,int side,int delta,int kind) {
+int Ov002_StartScreenCommand(int id,int side,int delta,int kind) {
     CHECK(count<4);
     int input[]={id,side,delta,kind};
     memcpy(screens[count++],input,sizeof input);
@@ -126,7 +126,7 @@ int Ov002_IsScreenCommandBusy(int n) {
     CHECK(n==(count==2 ? 73 : 14));
     return busy;
 }
-void func_ov002_021b1f20(int side,int slot,int kind,int id,int amount) {
+void Ov002_AppendSlotEffect(int side,int slot,int kind,int id,int amount) {
     CHECK(slot==11 && kind==33 && id==0x14c0);
     CHECK(side==screens[0][1] && amount==-screens[0][2]);
     ++posted;
@@ -134,8 +134,8 @@ void func_ov002_021b1f20(int side,int slot,int kind,int id,int amount) {
 static unsigned commands(void) {
     static const int cards[]={4507,0x16ec,0x1725,0x1729,0x1985,0x1986,0x1b2e,0x1b2f};
     static const int life[]={0,1,7999,8000}, amounts[]={0,1,8000,65535};
-    PcCommandQueue *q=&data_ov002_022ce950;
-    Ov002Duel *d=&data_ov002_022cf16c;
+    PcCommandQueue *q=&gOv002_CommandQueue;
+    Ov002Duel *d=&gOv002_Duel;
     unsigned cases=0;
     for (int flags=0;flags<32;++flags)
     for (int kind=0;kind<3;++kind)
@@ -147,8 +147,8 @@ static unsigned commands(void) {
         int lp=life[i], delta=gain ? amounts[j] : -amounts[j];
         int lethal=lp>0 && lp+delta<=0;
         int final=lp && lp+delta>0 ? lp+delta : 0;
-        for (int k=0;k<=55;++k) if (k!=53) func_ov002_021b0b54(k,0);
-        data_ov002_022cd73c.player=local;
+        for (int k=0;k<=55;++k) if (k!=53) Ov002_SetDuelRecord(k,0);
+        gOv002_DuelInfo.player=local;
         gOv002_Battle.c=battle;
         d->turnPlayer=turn;
         d->lethalCard=0;
@@ -184,9 +184,9 @@ static unsigned commands(void) {
         CHECK(count==4 && !memcmp(screens,expected,sizeof expected));
         CHECK(!q->active && d->players[side].lifePoints==final);
         CHECK(posted==(kind==2 && side==turn));
-        CHECK(func_ov002_021b0b0c(55)==(side!=local && delta<0 && lp==-delta));
-        CHECK(func_ov002_021b0b0c(54)==(side==local && delta<0));
-        CHECK(func_ov002_021b0b0c(18)==(side==local && delta>0 ? delta : 0));
+        CHECK(Ov002_GetDuelRecord(55)==(side!=local && delta<0 && lp==-delta));
+        CHECK(Ov002_GetDuelRecord(54)==(side==local && delta<0));
+        CHECK(Ov002_GetDuelRecord(18)==(side==local && delta>0 ? delta : 0));
         ++cases;
     }
     return cases;

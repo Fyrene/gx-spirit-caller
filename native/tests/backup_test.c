@@ -70,9 +70,9 @@ static int create_test(const char *file, const char *map, int damage) {
     Mail_ClearDayMarks();
     CHECK(Mail_Get(0)->flags == 4 && Mail_Get(1)->flags == 0x8006);
     char pending[] = "X";
-    data_ov000_021c7770.rest = pending;
+    gOv000_Story_TextState.rest = pending;
     CHECK(!pc_story_command(16)(NULL) && !Save_Exists());
-    data_ov000_021c7770.rest = NULL;
+    gOv000_Story_TextState.rest = NULL;
     for (unsigned i = 1; i <= 5; ++i) {
         gSave.points = i;
         pc_quiz_history.questionsSeen[8] = (1u << 5) | i;
@@ -103,7 +103,7 @@ static int create_test(const char *file, const char *map, int damage) {
 
 /* This uses an independent snapshot taken while the DS was writing.
  * Re-encode the loaded state without advancing its scene or sequence. */
-extern unsigned func_02094b24(unsigned char *, unsigned, unsigned char *);
+extern unsigned Compression_PackLz(unsigned char *, unsigned, unsigned char *);
 static int check_oracle(const char *device, const char *image) {
     unsigned char expected[PC_SAVE_BYTES], actual[PC_SAVE_BYTES];
     _Alignas(4) unsigned char packed[PC_SAVE_BYTES];
@@ -113,7 +113,7 @@ static int check_oracle(const char *device, const char *image) {
     CHECK(Save_Read() && !Save_Write());
     pc_save_snapshot(actual);
     CHECK(!memcmp(expected, actual, sizeof actual));
-    unsigned size = func_02094b24(actual, sizeof actual, packed);
+    unsigned size = Compression_PackLz(actual, sizeof actual, packed);
     CHECK(size && size < sizeof packed);
     unsigned crc = Save_GetChecksum(packed, size);
     for (unsigned copy = 0; copy < 2; copy++) {

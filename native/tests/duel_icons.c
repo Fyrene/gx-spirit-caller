@@ -8,8 +8,8 @@
 #include <stdlib.h>
 extern int duel_records_load(const char *);
 extern void *func_0201d710(void *),*func_0201d738(void *);
-extern void func_ov002_022aaf38(void *,int),func_ov002_022aaf8c(void *,int);
-extern void func_ov002_022aafe4(void *,int),func_ov002_022ab038(void *,int);
+extern void Ov002_LoadCardTypeIcon(void *,int),Ov002_LoadSpellTrapIcon(void *,int);
+extern void Ov002_LoadCardAttributeIcon(void *,int),Ov002_LoadCounterChoiceIcon(void *,int);
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"icon check %d %s\n",__LINE__,#x); exit(1); } } while (0)
 static unsigned word(const u8 *p) { unsigned v; memcpy(&v,p,4); return v; }
 static u8 *tiles(const char *path,int object,int count) {
@@ -42,14 +42,14 @@ int main(void) {
     u8 *attr=tiles("duel2d/attr_icons.LZ5bg",0,6);
     tiles("duel2d/MOBJ/wf_icons.LZ5bg",1,1);
     tiles("duel2d/MOBJ/wl_icons.LZ5bg",1,1);
-    for (int i=0;i<21;i++) check(func_ov002_022aaf38,i+1,0x1f40,type+256*i);
+    for (int i=0;i<21;i++) check(Ov002_LoadCardTypeIcon,i+1,0x1f40,type+256*i);
     for (int i=0;i<6;i++) {
-        check(func_ov002_022aaf8c,i+1,0x1f40,icon+256*i);
-        check(func_ov002_022aafe4,i+1,0x2040,attr+256*i);
-        check(func_ov002_022ab038,i+1,0x2140,attr+256*i);
+        check(Ov002_LoadSpellTrapIcon,i+1,0x1f40,icon+256*i);
+        check(Ov002_LoadCardAttributeIcon,i+1,0x2040,attr+256*i);
+        check(Ov002_LoadCounterChoiceIcon,i+1,0x2140,attr+256*i);
     }
     // The original mixed selector skips 7. It would give index -1.
-    for (int i=0;i<21;i++) check(func_ov002_022ab038,i+8,0x2140,type+256*i);
+    for (int i=0;i<21;i++) check(Ov002_LoadCounterChoiceIcon,i+8,0x2140,type+256*i);
     puts("Four duel callers, 60 icon transfers, repeat/zero, BGDT and OBJD offsets passed");
     return 0;
 }

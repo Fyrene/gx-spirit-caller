@@ -8,20 +8,20 @@
 #include "records.h"
 #include "list_owner.h"
 #include "command_queue.h"
-#define D data_ov002_022cf16c
-#define E data_ov002_022ce288
+#define D gOv002_Duel
+#define E gOv002_Chain
 #define R E.reactions
-#define Q data_ov002_022ce950
+#define Q gOv002_CommandQueue
 extern PcCommandQueue Q;
-extern int func_ov002_021e73a4(void);
-extern int func_ov002_02265d24(void),func_ov002_02299b5c(void),func_ov002_022663cc(void);
-extern int data_ov002_022cd524[];
+extern int Ov002_RunChainsAndEvents(void);
+extern int Ov002_RunMainAndBattlePhases(void),Ov002_AiRunBattlePhase(void),Ov002_RunLastTurn(void);
+extern int gOv002_AiState[];
 extern int Ov002_RunDamageStepRequest(int,int);
 extern void Ov002_CommandDestroyInBattle(void);
-extern void func_ov002_021e2b3c(void);
+extern void Ov002_BeginEventGroup(void);
 extern int Ov002_ListCards(int,int,int);
 #include "battle/snapshot.h"
-extern void func_ov002_021cb30c(void);
+extern void Ov002_CommandSaveBattleSlot(void);
 extern void Ov002_CommandResumeBattleAtStepNine(void);
 extern Ov002Slot gOv002_SavedBattleSlots,gOv002_SavedTargetSlot;
 #define G gOv002_Battle
@@ -29,8 +29,8 @@ static int (*phase)(void);
 static void decline(void){
     R.step=2;
     D.dialogResult=0;
-    assert(func_ov002_021e73a4() && R.step==50 && R.running);
-    assert(func_ov002_021e73a4());
+    assert(Ov002_RunChainsAndEvents() && R.step==50 && R.running);
+    assert(Ov002_RunChainsAndEvents());
 }
 extern void Ov002_CommandCalculateBattleDamage(void);
 static void init(int route,int p,int outer){
@@ -39,10 +39,10 @@ static void init(int route,int p,int outer){
     memset(&Q,0,sizeof Q);
     D.players[0].lifePoints=D.players[1].lifePoints=8000;
     D.turnPlayer=p;
-    if(!route){phase=func_ov002_02265d24;D.stepState=22;}
-    else if(route==1){phase=func_ov002_02299b5c;data_ov002_022cd524[2]=2;}
-    else{phase=func_ov002_022663cc;D.lastTurnState=6;}
-    if(outer)func_ov002_021e2b3c();
+    if(!route){phase=Ov002_RunMainAndBattlePhases;D.stepState=22;}
+    else if(route==1){phase=Ov002_AiRunBattlePhase;gOv002_AiState[2]=2;}
+    else{phase=Ov002_RunLastTurn;D.lastTurnState=6;}
+    if(outer)Ov002_BeginEventGroup();
 }
 static void setup(int p,int owner,int a,int b,int round,int mask){
     memset(&G,0,sizeof G);
@@ -93,7 +93,7 @@ static void battle(int p,int owner,int a,int b,int round,int mask,int reject){
         Q.current=Q.entries[j];
         assert(Q.current.number==(((p^j)<<15)|0x21) && Q.current.id==j);
         Q.next=1;
-        func_ov002_021cb30c();
+        Ov002_CommandSaveBattleSlot();
         Ov002Slot *s=j?&gOv002_SavedTargetSlot:&gOv002_SavedBattleSlots;
         assert(s->card.id==0xfa7 && s->card.index==2+2*round+j);
         assert(!D.players[p^j].slots[j?b:a].card.id);
@@ -138,11 +138,11 @@ static int pass(PcTrigger *t,int side){
     return pc_chain_response(t,side,&E,controllers,0,&flags,NULL,NULL);
 }
 static void finish(int cancel){
-    assert(func_ov002_021e73a4() && E.chain_step==6);
+    assert(Ov002_RunChainsAndEvents() && E.chain_step==6);
     if(cancel){
         /* Inject a rejected link to check the re-offer branch. */
         E.entries[32].blocked=0;
-        assert(func_ov002_021e73a4() && !E.chain_active && !E.secondary_count);
+        assert(Ov002_RunChainsAndEvents() && !E.chain_active && !E.secondary_count);
         assert(R.count==2 && R.running && !R.blocked);
         assert(Q.count==1 && (Q.entries[0].number&32767)==0x39);
         Q.current=Q.entries[--Q.count];
@@ -150,17 +150,17 @@ static void finish(int cancel){
         assert(R.step==30);
         if(cancel==2){
             /* Leave the response cursor alone after rejecting the link. */
-            assert(func_ov002_021e73a4() && E.primary_count==1 && !R.running);
+            assert(Ov002_RunChainsAndEvents() && E.primary_count==1 && !R.running);
             assert(E.entries[0].id==0x14a7 && R.count==2);
-            assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
+            assert(Ov002_RunChainsAndEvents() && E.chain_active && E.secondary_count==1);
             return;
         }
         /* Separately supply two declines from the prompt. */
         decline();
         if(R.running)decline();
-        assert(!R.running && !R.count && !func_ov002_021e73a4());
+        assert(!R.running && !R.count && !Ov002_RunChainsAndEvents());
     }else{
-        assert(func_ov002_021e73a4() && E.chain_step==11);
+        assert(Ov002_RunChainsAndEvents() && E.chain_step==11);
         offers=0;
         PcChain chain={.offer=pass};
         for(int i=0;i<3;i++)assert(pc_build_chain(&E,&chain));
@@ -168,7 +168,7 @@ static void finish(int cancel){
         assert(!R.blocked && !R.running && !R.count);
     }
 }
-extern int func_ov002_021fbf74(int,int,int,void *);
+extern int Ov002_CanActivateSlotAgainstEffect(int,int,int,void *);
 static void activate(int owner,int hand,int mask,int retained){
     Ov002Player *own=&D.players[owner];
     int key=60+owner;
@@ -183,25 +183,25 @@ static void activate(int owner,int hand,int mask,int retained){
         decline();
         assert(R.running && R.player==owner);
     }
-    assert(func_ov002_021fbf74(owner,owner,5,NULL));
+    assert(Ov002_CanActivateSlotAgainstEffect(owner,owner,5,NULL));
     R.step=11;
     D.selectedAction=3;
     D.selectedId=0x14a7;D.selectedPlayer=D.selectionPlayer=owner;
     D.selectedArea=5;D.selectedCopy=key;D.selectionDone=1;
-    assert(func_ov002_021e73a4());
-    assert(R.step==30 && R.running && func_ov002_021e73a4());
+    assert(Ov002_RunChainsAndEvents());
+    assert(R.step==30 && R.running && Ov002_RunChainsAndEvents());
     assert(!R.running && R.result && E.primary_count==1 && Q.count==1);
     Q.current=Q.entries[--Q.count];
     assert((Q.current.number&32767)==0x35);
     Q.next=1;
     Ov002_CommandFlipCard();Ov002_CommandFlipCard();
     assert(own->slots[5].active);
-    assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
+    assert(Ov002_RunChainsAndEvents() && E.chain_active && E.secondary_count==1);
     PcTrigger *t=E.entries+32;
     assert(t->kind==(retained?13:0x16) && t->side==owner && t->id==0x14a7);
     for(int i=0;i<hand+8 && E.chain_step<4;i++){
         if(retained && E.chain_step==3 && E.first_result==2)break;
-        assert(func_ov002_021e73a4());
+        assert(Ov002_RunChainsAndEvents());
         for(unsigned j=0;j<Q.count;j++){
             Q.current=Q.entries[j];
             if(Q.current.number==0x3f){
@@ -221,7 +221,7 @@ static void activate(int owner,int hand,int mask,int retained){
         assert(E.chain_step==3 && E.first_result==2 && R.count==18);
         assert(Ov002_ListCards(owner,0x14a7,0)==12);
         for(int i=0;i<12;i++){
-            assert(data_ov002_022cdc88[i].index==2u+i && data_ov002_022cdc88[i].player==owner);
+            assert(gOv002_CardListCards[i].index==2u+i && gOv002_CardListCards[i].player==owner);
         }
         return; /* No write beyond the eight target slots. */
     }
@@ -250,7 +250,7 @@ static void resume(int p,int a,int b,int z){
     PcTrigger *t=E.entries;
     assert(t->id==0x1370 && t->side==q && t->slot==b && t->kind==20 && t->index==6+q);
     assert(R.running && R.count==1 && R.kind[0]==20);
-    assert(func_ov002_021e73a4() && E.secondary_count==1 && E.entries[32].id==0x1370);
+    assert(Ov002_RunChainsAndEvents() && E.secondary_count==1 && E.entries[32].id==0x1370);
     /* Enter one-link resolution directly after promotion. */
     PcChain chain={0};
     assert(pc_resolve_chain(&E,&chain) && E.resolution_step==2);
@@ -302,21 +302,21 @@ static void choose_copy(int p,int i){
     if(R.player!=p)decline();
     assert(R.running && R.player==p && !E.primary_count);
     assert(Ov002_ListCards(p,0xfffe,14)==2);
-    assert(data_ov002_022cdc88[0].index==21 && data_ov002_022cdc88[1].index==20);
-    data_ov002_022cdc78.index=i; /* Resume after the local choice. */
+    assert(gOv002_CardListCards[0].index==21 && gOv002_CardListCards[1].index==20);
+    gOv002_CardList.index=i; /* Resume after the local choice. */
     R.step=11;
     D.selectedAction=3;
     D.selectedArea=14;D.selectedPlayer=D.selectionPlayer=p;
     D.selectionDone=1;D.actionState=2;
     PcReactions old=R;
-    assert(func_ov002_021e73a4() && R.step==30);
-    assert(func_ov002_021e73a4() && R.result && !R.running);
+    assert(Ov002_RunChainsAndEvents() && R.step==30);
+    assert(Ov002_RunChainsAndEvents() && R.result && !R.running);
     assert(R.count==old.count && !memcmp(old.kind,R.kind,sizeof R.kind) &&
            !memcmp(old.value,R.value,sizeof R.value));
 }
 static void reject_copy(int p){
     choose_copy(p,1);
-    assert(!E.primary_count && !func_ov002_021e73a4());
+    assert(!E.primary_count && !Ov002_RunChainsAndEvents());
 }
 static void prepare_pile(int owner,int id,int ban){
     D.phase=3;
@@ -352,11 +352,11 @@ static void pile_controls(void){
         int key=42+p-2*i;
         choose_copy(p,i);
         if(ban && i){
-            assert(!E.primary_count && !func_ov002_021e73a4());
+            assert(!E.primary_count && !Ov002_RunChainsAndEvents());
         }else{
             PcTrigger *t=E.entries;
             assert(E.primary_count==1 && t->id==id && t->side==p && t->slot==14 && t->index==key);
-            assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
+            assert(Ov002_RunChainsAndEvents() && E.chain_active && E.secondary_count==1);
         }
     }
 }
@@ -382,9 +382,9 @@ static void pile(void){
     }
     puts("Rope noncatalog pile controls 48, six-battle sequences 600, 300 stops before 12 copies");
 }
-extern int func_ov002_02259420(int,int,unsigned);
+extern int Ov002_GetSelectionActionMask(int,int,unsigned);
 extern int Card_HasSameName(int,int);
-extern void func_ov002_021e2e80(int,u32,int,u32);
+extern void Ov002_QueuePackedEffect(int,u32,int,u32);
 static void catalog(const DuelCardTables *db){
     int masks=0,appends=0;
     for(int p=0;p<2;p++){
@@ -407,7 +407,7 @@ static void catalog(const DuelCardTables *db){
                 R.value[pos]=(14u<<19)|(7u<<15)|(4+p);
                 D.phase=2+pos%3;
                 for(int zone=12;zone<=15;zone++){
-                    assert(!(func_ov002_02259420(p,zone,0)&8));
+                    assert(!(Ov002_GetSelectionActionMask(p,zone,0)&8));
                     assert(!Ov002_ListCards(p,0xfffe,zone));
                     masks++;
                 }
@@ -417,7 +417,7 @@ static void catalog(const DuelCardTables *db){
              * With no older primary there is no duplicate to suppress. */
             for(int tag=0;tag<=0x16;tag+=0x16)for(int z=0;z<=14;z++){
                 E.primary_count=0;
-                func_ov002_021e2e80(0,((u32)p<<31)|(tag<<25)|(z<<16)|id,4+p,0);
+                Ov002_QueuePackedEffect(0,((u32)p<<31)|(tag<<25)|(z<<16)|id,4+p,0);
                 assert(E.primary_count==1 && E.entries[0].id==id && E.entries[0].slot==z);
                 appends++;
             }
@@ -436,7 +436,7 @@ static void exits(void){
         R.value[n-1]=(14u<<19)|(7u<<15)|(8+p);
         if(route==0){
             D.players[p].lifePoints=0;
-            assert(func_ov002_021e73a4() && D.over && !R.running);
+            assert(Ov002_RunChainsAndEvents() && D.over && !R.running);
             continue;
         }
         if(route==1){
@@ -457,44 +457,44 @@ static void exits(void){
         D.selectedPlayer=D.selectionPlayer=p;
         D.selectedArea=hand?11:5;
         D.selectedId=id;D.selectedCopy=4+p;D.selectedAction=3;D.selectionDone=1;
-        assert(func_ov002_021e73a4() && R.step==30);
-        assert(func_ov002_021e73a4());
+        assert(Ov002_RunChainsAndEvents() && R.step==30);
+        assert(Ov002_RunChainsAndEvents());
         if(D.selectionDone){
             assert(R.running && !E.primary_count && D.actionState==1);
-            assert(func_ov002_021e73a4());
+            assert(Ov002_RunChainsAndEvents());
         }
         assert(!R.running && !D.selectionDone && R.result && E.primary_count==1);
         assert(E.entries[0].id==id && E.entries[0].index==4+p);
-        assert(func_ov002_021e73a4() && E.chain_active && E.secondary_count==1);
+        assert(Ov002_RunChainsAndEvents() && E.chain_active && E.secondary_count==1);
     }
     puts("Rope local response exits 768");
 }
-extern void func_ov002_02259774(int,int,int,int);
-extern void func_ov002_022592b8(int);
+extern void Ov002_RecordSelectedAction(int,int,int,int);
+extern void Ov002_StartLocalSelection(int);
 extern void Ov002_CommandPlaceSpellOrTrap(void);
 extern int Ov002_CanActivateCollectedPower(void);
-extern int func_ov002_021b3ac0(int,int,int,int);
-extern int func_ov002_021b0930(void);
-extern void func_ov002_02259834(void);
-extern int data_ov002_022cd73c[];
+extern int Ov002_CanRetargetEquip(int,int,int,int);
+extern int Ov002_RunDuelPlayStep(void);
+extern void Ov002_ClearSelectionAction(void);
+extern int gOv002_DuelInfo[];
 static int resumes;
-int func_ov002_021b08a8(void){
+int Ov002_RunTurnStep(void){
     assert(D.idle);
     resumes++;
     return 0;
 }
 static int tick(void){
-    assert(!func_ov002_021b0930());
+    assert(!Ov002_RunDuelPlayStep());
     return !D.idle;
 }
 static void retry(void){
-    int saved=data_ov002_022cd73c[1];
+    int saved=gOv002_DuelInfo[1];
     for(int p=0;p<2;p++)for(int clear=0;clear<2;clear++)
     for(int t=0;t<5;t++)for(int j=5;j<10;j++){
         init(0,p,1);
         resumes=0;
         D.phase=3;
-        data_ov002_022cd73c[1]=p;
+        gOv002_DuelInfo[1]=p;
         R.running=1;R.player=p;R.step=11;R.count=1;R.kind[0]=0x16;
         D.players[p].slots[j].card=(Ov002CardWord){.id=0x14a7,.index=2,.player=p};
         D.records[4+p].id=0x14a7;
@@ -506,8 +506,8 @@ static void retry(void){
         D.players[p].graveCount=1;
         D.players[p].grave[0]=(Ov002CardWord){.id=0xfa7,.player=p,.index=4};
         R.value[0]=(14u<<19)|(7u<<15)|(8+p);
-        assert(func_ov002_021fbf74(p,p,j,NULL));
-        func_ov002_02259774(p,j,0,3);
+        assert(Ov002_CanActivateSlotAgainstEffect(p,p,j,NULL));
+        Ov002_RecordSelectedAction(p,j,0,3);
         assert(tick() && R.step==30);
         assert(tick() && E.primary_count==1 && !R.running);
         assert(Q.count==1);
@@ -518,15 +518,15 @@ static void retry(void){
         /* Inject an intervening hand target and a rejected link. */
         E.chain_step=6;
         R.blocked=1;
-        func_ov002_02259774(p,11,0,11);
-        func_ov002_022592b8(4);
+        Ov002_RecordSelectedAction(p,11,0,11);
+        Ov002_StartLocalSelection(4);
         D.selectionActive=1;
         for(int frame=0;frame<3;frame++){
             assert(tick() && D.selectionActive && !D.selectionDone);
             assert(E.chain_active && E.chain_step==6 && !Q.count && !resumes);
         }
-        if(clear)func_ov002_02259834();
-        else func_ov002_02259774(p,11,0,11);
+        if(clear)Ov002_ClearSelectionAction();
+        else Ov002_RecordSelectedAction(p,11,0,11);
         assert(tick() && !E.chain_active && R.running && R.step==30);
         assert(!D.selectionActive && D.selectionDone==!clear && !resumes);
         assert(Q.count==1 && (Q.entries[0].number&32767)==0x39);
@@ -545,20 +545,20 @@ static void retry(void){
         if(clear){
             assert(!tick() && resumes==1 && R.count==1 && !E.secondary_count);
             assert(Ov002_ListCards(p,0x14a7,0)==1);
-            assert(Ov002_CanActivateCollectedPower() && func_ov002_021b3ac0(p,D.actionSlot,p,t));
+            assert(Ov002_CanActivateCollectedPower() && Ov002_CanRetargetEquip(p,D.actionSlot,p,t));
         }else{
             assert(tick() && E.primary_count==1 && !R.running);
             assert(E.entries[0].id==0x1318);
         }
     }
-    data_ov002_022cd73c[1]=saved;
+    gOv002_DuelInfo[1]=saved;
     puts("Rope hand target on rejected link 50 retained, 50 inserted");
 }
 /* Skip only prompt rendering. Inject the same hand answer even for filters
  * which would hide this spell. This tests continuation, not eligibility. */
-void func_ov002_021ae400(int side,int msg){assert((unsigned)side<2 && msg>0);}
-extern int func_ov002_021b1254(void),func_ov002_022ae284(int);
-extern u32 data_ov002_022cdc68;
+void Ov002_ShowPrompt(int side,int msg){assert((unsigned)side<2 && msg>0);}
+extern int Ov002_RunFieldSelectionScreen(void),Ov002_CanCancelFieldSelection(int);
+extern u32 gOv002_LinkState;
 static void hand_paths(void){
     static const int rows[][3]={
         {0x16f9,2,2},{0x1a24,2,1},{0x1a25,2,1},{0x1a61,2,2},
@@ -566,39 +566,39 @@ static void hand_paths(void){
         {0x1758,3,0},{0x17da,3,0},{0x17db,3,0},{0x1895,3,0},
         {0x16c1,1,10},{0x197c,0,0},{0x1764,0,0},{0x18cb,0,0},{0x1b26,0,0}
     };
-    int saved=data_ov002_022cd73c[1];
-    u32 flags=data_ov002_022cdc68;
+    int saved=gOv002_DuelInfo[1];
+    u32 flags=gOv002_LinkState;
     for(int p=0;p<2;p++)for(unsigned i=0;i<sizeof rows/sizeof *rows;i++){
         init(0,p,1);
-        data_ov002_022cdc68=0;
-        data_ov002_022cd73c[1]=p;
+        gOv002_LinkState=0;
+        gOv002_DuelInfo[1]=p;
         D.phase=3;
         D.players[p].handCount=1;
         D.players[p].hand[0]=(Ov002CardWord){.id=0x1318,.index=3,.player=p};
         D.records[6+p].id=0x1318;
-        func_ov002_02259774(p,11,0,11);
+        Ov002_RecordSelectedAction(p,11,0,11);
         R.player=p;R.step=30;R.count=1;R.kind[0]=0x16;R.blocked=1;
         E.chain_active=1;E.secondary_count=1;E.chain_step=3;E.first_result=rows[i][2];
         PcTrigger *t=E.entries+32;
         *t=(PcTrigger){.id=rows[i][0],.mode=rows[i][1],.side=p,.slot=0,.index=4+p};
         PcTrigger *old=pc_swap_list_owner(t);
         for(int pick=0;pick<2;pick++){
-            assert(func_ov002_021e73a4() && E.chain_step==3 && D.selectionKind==7);
+            assert(Ov002_RunChainsAndEvents() && E.chain_step==3 && D.selectionKind==7);
             D.selectionActive=1;
-            assert(func_ov002_021b1254() && func_ov002_022ae284(1));
-            if(pick)func_ov002_02259774(p,11,0,11);
-            else func_ov002_02259834();
-            assert(!func_ov002_021b1254() && D.selectionDone==pick);
-            assert(func_ov002_021e73a4());
+            assert(Ov002_RunFieldSelectionScreen() && Ov002_CanCancelFieldSelection(1));
+            if(pick)Ov002_RecordSelectedAction(p,11,0,11);
+            else Ov002_ClearSelectionAction();
+            assert(!Ov002_RunFieldSelectionScreen() && D.selectionDone==pick);
+            assert(Ov002_RunChainsAndEvents());
             if(!pick)assert(E.chain_step==3 && E.first_result==rows[i][2] && !D.selectionDone);
         }
-        for(int j=0;j<4 && E.chain_step==3;j++)assert(func_ov002_021e73a4());
+        for(int j=0;j<4 && E.chain_step==3;j++)assert(Ov002_RunChainsAndEvents());
         assert(E.chain_step==4 && t->disabled);
-        assert(func_ov002_021e73a4() && E.chain_step==6 && t->blocked);
+        assert(Ov002_RunChainsAndEvents() && E.chain_step==6 && t->blocked);
         pc_swap_list_owner(old);
     }
-    data_ov002_022cd73c[1]=saved;
-    data_ov002_022cdc68=flags;
+    gOv002_DuelInfo[1]=saved;
+    gOv002_LinkState=flags;
     puts("Rope hand prompt gates 34");
 }
 int main(int argc,char **argv){
@@ -676,7 +676,7 @@ int main(int argc,char **argv){
                 decline();
                 assert(R.running==!j);
             }
-            assert(!R.count && !func_ov002_021e73a4());
+            assert(!R.count && !Ov002_RunChainsAndEvents());
             assert(!phase() && D.battleStep==11);
             assert(!phase() && D.battleStepState==1);
             assert(!R.count && R.active==outer);

@@ -7,15 +7,15 @@
 #include "records.h"
 #include "links/dispatch.h"
 #include "command_queue.h"
-#define E data_ov002_022ce288
+#define E gOv002_Chain
 #define R E.reactions
-#define D data_ov002_022cf16c
-extern PcCommandQueue data_ov002_022ce950;
-extern int func_ov002_021e3dac(void);
-extern void func_ov002_02259774(int,int,int,int);
+#define D gOv002_Duel
+extern PcCommandQueue gOv002_CommandQueue;
+extern int Ov002_BuildChain(void);
+extern void Ov002_RecordSelectedAction(int,int,int,int);
 extern int Card_IsMonster(int);
 extern int Card_GetSpellSpeed(int);
-static void tick(void){assert(func_ov002_021e3dac()==1);}
+static void tick(void){assert(Ov002_BuildChain()==1);}
 
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
@@ -26,7 +26,7 @@ int main(int argc,char **argv){
     for(int n=1;n<16;n++)for(int p=0;p<2;p++)for(int offer=0;offer<2;offer++)
     for(int path=0;path<4;path++)for(int pos=0;pos<5;pos++){
         memset(&D,0,sizeof D);memset(&E,0,sizeof E);
-        memset(&data_ov002_022ce950,0,sizeof data_ov002_022ce950);
+        memset(&gOv002_CommandQueue,0,sizeof gOv002_CommandQueue);
         D.players[0].lifePoints=D.players[1].lifePoints=8000;
         D.turnPlayer=p;
         E.secondary_count=E.depth=n;
@@ -43,11 +43,11 @@ int main(int argc,char **argv){
         if(path<2){
             D.players[side].handCount=pos+1;
             D.players[side].hand[pos]=card;
-            func_ov002_02259774(side,11,pos,3);
+            Ov002_RecordSelectedAction(side,11,pos,3);
         }else{
             int slot=path==2?5+pos:pos;
             D.players[side].slots[slot]=(Ov002Slot){.card=card,.active=path==3};
-            func_ov002_02259774(side,slot,0,3);
+            Ov002_RecordSelectedAction(side,slot,0,3);
         }
         assert(D.selectionDone && D.selectedId==id && D.selectedCopy==6+side);
         tick();

@@ -9,12 +9,12 @@
 struct Card { u32 id:13; u32 side:1; u32 slot:5; u32 rest:3; u32 kind:8; u32 tail:2; };
 _Static_assert(sizeof(struct Card)==4 && offsetof(Ov002CardStats,attack)==20 &&
     offsetof(Ov002CardStats,defense)==24,"EUR offsets");
-Ov002Duel data_ov002_022cf16c;
-PcListState data_ov002_022cdc78;
-_Alignas(8) Ov002CardWord data_ov002_022cdc88[256];
-_Alignas(8) u16 data_ov002_022ce088[256];
-#define N data_ov002_022cdc78.count
-#define C data_ov002_022cdc88
+Ov002Duel gOv002_Duel;
+PcListState gOv002_CardList;
+_Alignas(8) Ov002CardWord gOv002_CardListCards[256];
+_Alignas(8) u16 gOv002_CardListAreas[256];
+#define N gOv002_CardList.count
+#define C gOv002_CardListCards
 static jmp_buf retry;
 static int retry_only;
 static int seed,draw,step,checking;
@@ -43,7 +43,7 @@ static void stat_words(int s,int i,int *w){
     record(100,s,i,0);
     w[5]=seed%4*500+i*100;w[6]=seed%5*600-i*10;
 }
-void func_ov002_0227af30(int s,int i,Ov002CardStats *st){
+void Ov002_AiEstimateCardStats(int s,int i,Ov002CardStats *st){
     int w[11];
     stat_words(s,i,w);st->attack=w[5];st->defense=w[6];
 }
@@ -58,16 +58,16 @@ int main(void){
     for(int side=0;side<2;side++)for(seed=0;seed<256;seed++){
         int n=(int[]){0,1,2,5,8,16,32,256}[seed%8];
         N=n;
-        data_ov002_022cf16c.turnPlayer=(seed>>3)&1;
-        data_ov002_022cf16c.phase=seed%6;
-        Ov002Player *r=&data_ov002_022cf16c.players[side];
+        gOv002_Duel.turnPlayer=(seed>>3)&1;
+        gOv002_Duel.phase=seed%6;
+        Ov002Player *r=&gOv002_Duel.players[side];
         r->handCount=seed%9;
         for(int i=0;i<8;i++)r->hand[i].id=0x1000+i;
         for(int i=0;i<n;i++){
             C[i].player=(i+seed)&1;C[i].index=i;
-            data_ov002_022ce088[i]=11+(i+seed)%5;
+            gOv002_CardListAreas[i]=11+(i+seed)%5;
         }
-        data_ov002_022cd524.value=seed;
+        gOv002_AiState.value=seed;
         for(int card=0;card<8192;card++){
             if(seed>7 && card>=(int)(sizeof ids/sizeof *ids))break;
             int id=seed>7?ids[card]:card;
@@ -77,7 +77,7 @@ int main(void){
             checking=0;step=0;draw=seed;
             int a=decision(eur,side,id),length=step;
             checking=1;step=0;draw=seed;
-            int b=decision(func_ov002_0227f03c,side,id);
+            int b=decision(Ov002_AiPickListIndex,side,id);
             assert(a==b && length==step);
             if(retry_only)assert(a==-2);
             cases++;

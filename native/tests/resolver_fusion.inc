@@ -1,9 +1,9 @@
 #include "request/request.h"
 
 static int check_fusion(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     unsigned id = t->id, side = t->side, other = 1 - side;
     if (id == 0x14c0) {
         d->players[side].slots[11].chain = 1;

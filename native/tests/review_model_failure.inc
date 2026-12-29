@@ -11,11 +11,11 @@ static int heap_ok,shared,releases,old_handle,archive_token;
 static PcCardObject peer;
 static PcCardInput inputs[1]={{.file="archive",.model="model",.animations={"pose"},.position={.x=32,.y=-80}}};
 static PcCardObject *related(int i){assert(i==3);return &peer;}
-static void Task_Invoke(void *p){assert(p==&old_handle);releases++;}
-static void Task_InvokeLocked(void *p){Task_Invoke(p);}
-static int func_0200add8(const char *s){assert(s==inputs->file);return heap_ok;}
-static void *func_0200adbc(const char *s){assert(s==inputs->file);return &archive_token;}
-static void *duel_try_load(const char *s,int a,int b){assert(a==4 && !b);return heap_ok?func_0200adbc(s):NULL;}
+static void Memory_Free(void *p){assert(p==&old_handle);releases++;}
+static void Memory_FreeBlock(void *p){Memory_Free(p);}
+static int Object3d_CheckFileFits(const char *s){assert(s==inputs->file);return heap_ok;}
+static void *Object3d_LoadFile(const char *s){assert(s==inputs->file);return &archive_token;}
+static void *duel_try_load(const char *s,int a,int b){assert(a==4 && !b);return heap_ok?Object3d_LoadFile(s):NULL;}
 static int mount(void *p){assert(p==&archive_token);return 0;}
 static void *archive_member(void *p,const char *s,size_t *n){
     assert(s && n && !mount(p));return NULL;
@@ -59,7 +59,7 @@ int main(void){
         assert(!eur_model(&a,inputs,borrow?3:-1,-1));
         int expected=shared;
         shared=-1;
-        assert(!func_02025fe4(&b,inputs,borrow?3:-1,-1));
+        assert(!Script_LoadModel(&b,inputs,borrow?3:-1,-1));
         assert(shared==expected && shared==(borrow?-1:!heap_ok));
         assert(!memcmp(&a,&b,sizeof a));matches++;
         if(!borrow){

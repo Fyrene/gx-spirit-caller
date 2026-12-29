@@ -1,4 +1,4 @@
-extern void eur_func_ov002_021d9828(DepartureEvent,Ov002Slot *,int,u32);
+extern void eur_Ov002_HandleSlotDepartureEffects(DepartureEvent,Ov002Slot *,int,u32);
 extern unsigned short Card_GetIndex(int);
 static int departure_effects(void){
     unsigned matches[2]={0},triggers[2]={0},commands[2]={0};
@@ -8,7 +8,7 @@ static int departure_effects(void){
         int kind=m<16?14:m<24?15:m<32?13:11;
         for(int pc=0;pc<2;pc++){
             reset();
-            Ov002Duel *d=&data_ov002_022cf16c;
+            Ov002Duel *d=&gOv002_Duel;
             d->phase=(m>>3)&1;
             d->turnPlayer=(m>>2)&1;
             d->players[0].lifePoints=d->players[1].lifePoints=8000;
@@ -37,7 +37,7 @@ static int departure_effects(void){
             DepartureEvent event={.b={.id=key,.side=p,.index=slot,.kind=kind,.other=p^(m&1),
                 .f15=m%5!=0,.f16=(m>>1)&1,.f17=self->active,.f23=m%7==0}};
             u32 flags=((u32)(m&15)<<19)|(m&16?0x1000:0);
-            (pc?func_ov002_021d9828:eur_func_ov002_021d9828)(event,self,m&1?id:0x1316,flags);
+            (pc?Ov002_HandleSlotDepartureEffects:eur_Ov002_HandleSlotDepartureEffects)(event,self,m&1?id:0x1316,flags);
             capture(pc?&actual:&expected);
         }
         if(memcmp(&actual,&expected,sizeof actual)){

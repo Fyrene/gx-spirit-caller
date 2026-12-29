@@ -1,14 +1,14 @@
-extern int func_ov002_02264fcc(int);
-extern int func_ov002_02264fe4(int);
-extern int func_ov002_02264ffc(int);
+extern int Ov002_EndPhaseCrushCardVirus(int);
+extern int Ov002_EndPhaseDeckDevastationVirus(int);
+extern int Ov002_EndPhasePikerusSecondSight(int);
 static int check_countdowns(void)
 {
-    Ov002Duel *duel=&data_ov002_022cf16c;
-    PcCommandQueue *queue=&data_ov002_022ce950;
+    Ov002Duel *duel=&gOv002_Duel;
+    PcCommandQueue *queue=&gOv002_CommandQueue;
     static const struct { int (*call)(int); int id, turns; } cases[]={
-        {func_ov002_02264fcc,0x123b,3},
-        {func_ov002_02264fe4,0x188c,3},
-        {func_ov002_02264ffc,0x18d5,2}
+        {Ov002_EndPhaseCrushCardVirus,0x123b,3},
+        {Ov002_EndPhaseDeckDevastationVirus,0x188c,3},
+        {Ov002_EndPhasePikerusSecondSight,0x18d5,2}
     };
     for (int side=0;side<2;side++) {
         for (unsigned i=0;i<sizeof cases/sizeof *cases;i++) {

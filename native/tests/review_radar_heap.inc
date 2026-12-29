@@ -7,7 +7,7 @@
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);exit(1);} }while(0)
 extern int CellAnimation_GetFrameCount(CellAnimation *);
-extern int data_02191e30[2];
+extern int gLayerSpriteMappings[2];
 /* Sprite */
 static void *emit(int engine,CellAnimation *s,int *xy,int a,int d,void *m,int order,int pri,
                   int pic,int pal,int mode,int mosaic){
@@ -27,7 +27,7 @@ static void radar(void){
     for(int k=0;k<2;k++)
         pc_load_cell_set(&banks[k],&cells[k],views[k],5,0,0,ENGINE_MAIN,&paths,0,0,loaded[k]);
     SpriteList_Create(1);
-    data_02191e30[0]=2;
+    gLayerSpriteMappings[0]=2;
     int matrix[4]={4096,0,0,4096};
     for(int i=0;i<5;i++){
         CHECK(views[0][i] && views[1][i]);
@@ -64,7 +64,7 @@ static Heap arena;
 typedef struct { int group,live; } Entry;
 static Entry entries[6];
 static int nextGroup;
-static int func_0207d304(void *p){return ((Entry *)p)->group;}
+static int Heap_GetBlockGroup(void *p){return ((Entry *)p)->group;}
 static void drop(void *h,void *p){
     CHECK(h==&arena && ((Entry *)p)->live);
     ((Entry *)p)->live=0;
@@ -82,7 +82,7 @@ static void groups(void){
         for(int i=0;i<6;i++){
             int group=(code>>(2*i))&3;
             entries[i]=(Entry){group,1};
-            p[i]=Task_PostLocked(1<<i,i&1?-4:4,group);
+            p[i]=Memory_AllocForGroup(1<<i,i&1?-4:4,group);
             memset(p[i],0x41+i,1<<i);
             if(i&1)duel_retain(p[i]);
         }

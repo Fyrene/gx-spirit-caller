@@ -21,7 +21,7 @@ static int check_story_window(void) {
         PaletteData colors[2];
         for (int side = 0; side < 2; ++side) {
             Portrait *p = gOv000_Portraits + side;
-            void *file = Task_PostLocked(32, 4, 0);
+            void *file = Memory_AllocForGroup(32, 4, 0);
             memset(file, 17 + side + ext * 2, 32);
             colors[side] = (PaletteData){0, ext, 32, file};
             p->colours = colors + side;
@@ -106,8 +106,8 @@ static int check_story_window(void) {
         REQUIRE(used==duel_live_bytes(0));
     }
     REQUIRE(!w->heading && !w->choices);
-    w->heading=Task_PostLocked(13,4,0);
-    w->choices=Task_PostLocked(57,4,0);
+    w->heading=Memory_AllocForGroup(13,4,0);
+    w->choices=Memory_AllocForGroup(57,4,0);
     Ov000_FreeWindow();
     REQUIRE(!w->heading && !w->choices && !w->spritesLoaded);
     REQUIRE(!w->buttonAnimations && !w->iconAnimations && !w->cursorAnimations);

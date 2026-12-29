@@ -1,14 +1,14 @@
 #include "replies/selector.h"
 #include "links/reply.h"
-int func_ov002_02280ad8(int player);
+int Ov002_AiGetHighestPositionStat(int player);
 int Ov002_GetSlotBaseDefense(int player, int slot);
-int func_ov002_02257594(void *, void *);
+int Ov002_RunCanActivateTest(void *, void *);
 
 static int check_ai_replies(void) {
-    LegacyEvents *events = &data_ov002_022ce288, saved = *events;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    int original = data_ov002_022cd524;
-    const PcAiEntry *chain = &data_ov002_022c86b8[11], *ordinary = &data_ov002_022c89a0[199];
+    LegacyEvents *events = &gOv002_Chain, saved = *events;
+    Ov002Duel *d = &gOv002_Duel;
+    int original = gOv002_AiState;
+    const PcAiEntry *chain = &gOv002_AiChainReplyRules[11], *ordinary = &gOv002_AiEventReplyCards[199];
     REQUIRE(chain->card == 0x197a && ordinary->card == 0x1b02);
     for (int side = 0; side < 2; ++side) {
         memset(events, 0, sizeof *events);
@@ -23,18 +23,18 @@ static int check_ai_replies(void) {
         REQUIRE(!chain->function(&card, &other));
         card.id = ordinary->card;
         REQUIRE(!ordinary->function(&card, NULL) && ordinary->function(&card, &other));
-        REQUIRE(!func_ov002_0228c330(side, &other) && data_ov002_022cd524 == side);
-        REQUIRE(!func_ov002_0228c1d0(side, NULL) && !d->selectionDone);
-        REQUIRE(!func_ov002_02280ad8(side));
+        REQUIRE(!Ov002_AiChooseChainReply(side, &other) && gOv002_AiState == side);
+        REQUIRE(!Ov002_AiChooseEventReply(side, NULL) && !d->selectionDone);
+        REQUIRE(!Ov002_AiGetHighestPositionStat(side));
         Ov002Slot *slot = &d->players[side].slots[2];
         *slot = (Ov002Slot){.active = 1, .card = {.id = 4007, .player = side}};
-        REQUIRE(func_ov002_02280ad8(side) == 3000 && Ov002_GetSlotBaseDefense(side, 2) == 2500);
+        REQUIRE(Ov002_AiGetHighestPositionStat(side) == 3000 && Ov002_GetSlotBaseDefense(side, 2) == 2500);
         slot->value = 1;
-        REQUIRE(func_ov002_02280ad8(side) == 2500);
-        REQUIRE(func_ov002_02257594(&other, NULL) == 1);
+        REQUIRE(Ov002_AiGetHighestPositionStat(side) == 2500);
+        REQUIRE(Ov002_RunCanActivateTest(&other, NULL) == 1);
     }
     *events = saved;
-    data_ov002_022cd524 = original;
+    gOv002_AiState = original;
     memset(d, 0, sizeof *d);
     puts("EUR AI chain and ordinary answers, both sides, slot posture and callbacks OK");
     return 0;

@@ -7,7 +7,7 @@
 typedef unsigned short u16;
 typedef struct {void *data;} Palette;
 static u16 colorset[256],buffer[256];
-static char data_020c6958[]="/card24/";
+static char gScriptCardPictureDir[]="/card24/";
 static PcScriptSprite *active;
 typedef struct {int n,ev[16][4];} Log;
 static Log calls;
@@ -16,10 +16,10 @@ static void mark(int a,int b,int c,int d){
     assert(calls.n<16);
     memcpy(calls.ev[calls.n++],row,sizeof row);
 }
-static void *Task_PostLocked(int size,int align,int flags){
+static void *Memory_AllocForGroup(int size,int align,int flags){
     mark(1,size,align,flags);return buffer;
 }
-static void Task_InvokeLocked(void *p){assert(p==buffer || p==colorset);mark(2,p==buffer,0,0);}
+static void Memory_FreeBlock(void *p){assert(p==buffer || p==colorset);mark(2,p==buffer,0,0);}
 static int String_Find(const char *p,const char *q){return strstr(p,q)?0:-1;}
 static void *Card_LoadSmallPicture(int id){assert(!id);mark(3,id,0,0);return colorset;}
 static void *File_Load(const char *s,int a,int b){mark(4,*s,a,b);return colorset;}
@@ -33,10 +33,10 @@ PcSpriteData pc_sprite_colors(const char *s){
 static void *SpriteFile_LoadPalette(Palette **out,const char *s){
     static Palette pal={colorset};*out=&pal;mark(5,*s,0,0);return colorset;
 }
-int func_02022d54(Query *q){
+int LoadQueue_CancelParts(Query *q){
     assert(q->id==active);mark(6,q->type,q->mode,active->busy);return 1;
 }
-int func_02029f74(PcScriptSprite *o){
+int Script_StepSpritePalette(PcScriptSprite *o){
     mark(7,o->value,o->counter,o->duration);return 1;
 }
 /* SOURCE */
@@ -50,7 +50,7 @@ static void run(PcScriptSprite *o,int v,int d){
     Log expected=calls;
     memcpy(after,buffer,sizeof after);memcpy(buffer,saved,sizeof saved);
     active=o;calls=(Log){0};
-    assert(a==func_02029d40(o,v,d));
+    assert(a==Script_SetSpritePaletteTransition(o,v,d));
     assert(!memcmp(&expected,&calls,sizeof calls) && !memcmp(buffer,after,sizeof after));
     assert(!memcmp(&ref,o,sizeof ref));pairs++;
 }

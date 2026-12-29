@@ -11,7 +11,7 @@ _Static_assert(sizeof(((PcTrigger*)0)->target_slots)==10,"five selectable target
 int main(void){
     PcTrigger t[3];
     unsigned char expected[72];
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int writes=0,filters=0;
     for(unsigned i=0;i<8;i++)
     for(unsigned copy=0;copy<256;copy++)
@@ -27,13 +27,13 @@ int main(void){
             unsigned value;
             if(op==0){
                 value=(copy*257)^slot;
-                func_ov002_0223dad0(t+1,value);
+                Ov002_AppendEffectChoice(t+1,value);
             }else if(op==1){
                 value=side+2*slot+32*copy+16384*kind;
-                func_ov002_0223db04(t+1,side,slot);
+                Ov002_StoreFieldTargetCopy(t+1,side,slot);
             }else{
                 value=side+2*slot+32*(511-copy);
-                func_ov002_0223dc14(t+1,side,slot,511-copy);
+                Ov002_StoreListTargetCopy(t+1,side,slot,511-copy);
             }
             expected[31]++;
             expected[32+2*i]=value&255;

@@ -11,7 +11,7 @@ static int check_indexed(void) {
                 Text_SetOwnColours(&t, 5, 1);
                 memset(tiles, 0xa1, sizeof tiles);
                 char text[] = "A";
-                (forced ? func_020051cc : func_02005188)(&t, text, (char *)tiles, offset, 4, size);
+                (forced ? Text_DrawMixed8bppWithPalette : Text_Draw8bppWithPalette)(&t, text, (char *)tiles, offset, 4, size);
                 CHECK(Text_IsFinished(&t));
                 for (unsigned k = 0; k < sizeof tiles; k++) {
                     int x = k % 8 + (k / 64 % 4) * 8;
@@ -29,7 +29,7 @@ static int check_indexed(void) {
     Text_InitArea(&t, 4, 4);
     char coloured[] = "@3A";
     memset(tiles, 0, sizeof tiles);
-    func_02005188(&t, coloured, (char *)tiles, 2, 2, 12);
+    Text_Draw8bppWithPalette(&t, coloured, (char *)tiles, 2, 2, 12);
     int ink = 0;
     for (unsigned i = 0; i < sizeof tiles; i++)
         if (tiles[i]) {

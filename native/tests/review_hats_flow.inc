@@ -9,21 +9,21 @@
 #include "duel_commands.h"
 #include "command_queue.h"
 #include "card_action.h"
-#define D data_ov002_022cf16c
-#define E data_ov002_022ce288
+#define D gOv002_Duel
+#define E gOv002_Chain
 #define R E.reactions
-#define Q data_ov002_022ce950
+#define Q gOv002_CommandQueue
 extern PcCommandQueue Q;
 #include "card_list_storage.h"
 #include "links/trigger_actions.h"
 #include "game/ov002_selection.h"
-#define S data_ov002_022cd300
-#define L data_ov002_022cdc78
-extern int data_ov002_022cd744[];
-extern int func_ov002_02279b84(void);
+#define S gOv002_Selection
+#define L gOv002_CardList
+extern int gOv002_PlayerTypes[];
+extern int Ov002_RunSummon(void);
 extern void Ov002_DispatchCommand(void);
-void func_ov002_021ae400(int p,int msg){assert(p>=0 && msg>0);}
-int func_ov002_0229ade0(int cmd,int a,int b,int c){
+void Ov002_ShowPrompt(int p,int msg){assert(p>=0 && msg>0);}
+int Ov002_StartScreenCommand(int cmd,int a,int b,int c){
     (void)a;(void)b;(void)c;assert(cmd>0);return 1;
 }
 static void drain(void){
@@ -39,12 +39,12 @@ static Ov002CardWord word(int side,int i,int id){
     return (Ov002CardWord){.id=id,.index=i,.player=side};
 }
 #include "menu/menu.h"
-extern int func_ov002_021afaf0(void),func_ov002_021afbc4(void),func_ov002_021aff78(int);
-#define func_ov002_0229f788(m) ((void)(m))
-#define func_ov002_022a10fc(m,i) ((void)(m),(void)(i))
+extern int Ov002_GetListSelectionLimit(void),Ov002_GetCardListCount(void),Ov002_GetListSelectionOrder(int);
+#define Ov002_RequestDialogClose(m) ((void)(m))
+#define Ov002_DrawDialogChoice(m,i) ((void)(m),(void)(i))
 /* MENU */
-#undef func_ov002_0229f788
-#undef func_ov002_022a10fc
+#undef Ov002_RequestDialogClose
+#undef Ov002_DrawDialogChoice
 unsigned residue;
 extern int pc_call_eur_hats(PcTrigger *,PcTrigger *);
 static int pass,frames,limit,reply;
@@ -63,8 +63,8 @@ static void check(PcTrigger *t){
     struct Frame *f=&trace[frames++];
     if(!pass){
         f->duel=D; f->trigger=*t; f->queue=Q; f->events=E; f->selection=S; f->list=L;
-        memcpy(f->cards,data_ov002_022cdc88,sizeof f->cards);
-        memcpy(f->ranks,data_ov002_022ce088,sizeof f->ranks);
+        memcpy(f->cards,gOv002_CardListCards,sizeof f->cards);
+        memcpy(f->ranks,gOv002_CardListAreas,sizeof f->ranks);
         return;
     }
     assert(frames<=limit);
@@ -73,8 +73,8 @@ static void check(PcTrigger *t){
     assert(!memcmp(&f->queue,&Q,sizeof Q));
     assert(!memcmp(&f->selection,&S,sizeof S));
     assert(!memcmp(&f->list,&L,sizeof L));
-    assert(!memcmp(f->cards,data_ov002_022cdc88,sizeof f->cards));
-    assert(!memcmp(f->ranks,data_ov002_022ce088,sizeof f->ranks));
+    assert(!memcmp(f->cards,gOv002_CardListCards,sizeof f->cards));
+    assert(!memcmp(f->ranks,gOv002_CardListAreas,sizeof f->ranks));
     LegacyEvents copy=E;
     if(reply)for(int j=0;j<48;j++){
         PcTrigger *a=copy.entries+j;
@@ -95,16 +95,16 @@ static void check(PcTrigger *t){
 static void choose(int mode){
     int order[]={2,0,1};
     PcMenu m={.mode=-8,.entries=order,.count=3};
-    assert(L.count==3 && L.phase==8 && func_ov002_021afaf0()==2);
+    assert(L.count==3 && L.phase==8 && Ov002_GetListSelectionLimit()==2);
     if(mode){
         int a=(mode-1)/2,b=(a+1+(mode-1)%2)%3;
         m.index=3-a-b;toggle(&m);
         m.index=a;toggle(&m);
         assert(m.total==2 && m.cursor);
         m.index=3-a-b;toggle(&m);
-        assert(m.total==1 && func_ov002_021aff78(order[a])==1);
+        assert(m.total==1 && Ov002_GetListSelectionOrder(order[a])==1);
         m.index=b;toggle(&m);
-        assert(m.total==2 && func_ov002_021aff78(order[b])==2);
+        assert(m.total==2 && Ov002_GetListSelectionOrder(order[b])==2);
         confirm(&m);
     }
     assert(D.dialogResult==2);
@@ -114,8 +114,8 @@ static void run(int p,int slot,int mode,int variant,unsigned random){
     D.turnPlayer=1-p;
     D.phase=3;
     D.randomSeed=random;
-    data_ov002_022cd744[p]=!mode;
-    data_ov002_022cd744[1-p]=0;
+    gOv002_PlayerTypes[p]=!mode;
+    gOv002_PlayerTypes[1-p]=0;
     D.players[0].lifePoints=D.players[1].lifePoints=8000;
     Ov002Player *r=&D.players[p];
     r->slots[slot]=(Ov002Slot){.card=word(p,1,0xfa7),.active=1};
@@ -127,15 +127,15 @@ static void run(int p,int slot,int mode,int variant,unsigned random){
         D.players[1-p].slots[5].card=word(1-p,9,reply);
         if(reply==0x192e)for(int j=0;j<3;j++)
             D.players[1-p].slots[j]=(Ov002Slot){.card=word(1-p,10+j,0xfa7),.active=1};
-        data_ov002_022cd744[1-p]=1;
+        gOv002_PlayerTypes[1-p]=1;
     }
     PcTrigger t={.id=0x1362,.side=p,.slot=5,.index=4+p};
     Ov002_AddTarget(&t,p,slot);
     drain();
     frames=0;
     L=(PcListState){0};
-    memset(data_ov002_022cdc88,0,12);
-    memset(data_ov002_022ce088,0,6);
+    memset(gOv002_CardListCards,0,12);
+    memset(gOv002_CardListAreas,0,6);
     if(variant==1)r->slots[slot]=(Ov002Slot){0};
     if(variant==2)r->slots[slot].card=word(p,8,0xfa7);
     if(variant==3)r->deckCount=1;
@@ -158,9 +158,9 @@ static void run(int p,int slot,int mode,int variant,unsigned random){
         if(E.result==124){
             choose(mode);
             for(int j=0;j<3;j++){
-                int rank=func_ov002_021aff78(j);
+                int rank=Ov002_GetListSelectionOrder(j);
                 assert(rank>=0 && rank<=2);
-                if(rank)chosen[rank-1]=data_ov002_022cdc88[j].index;
+                if(rank)chosen[rank-1]=gOv002_CardListCards[j].index;
             }
             assert(chosen[0] && chosen[1] && chosen[0]!=chosen[1]);
         }
@@ -174,7 +174,7 @@ static void run(int p,int slot,int mode,int variant,unsigned random){
         }
         check(&t);
         drain();
-        for(int j=0;j<50 && func_ov002_02279b84();j++){
+        for(int j=0;j<50 && Ov002_RunSummon();j++){
             check(&t);
             drain();
         }
@@ -218,13 +218,13 @@ static void run(int p,int slot,int mode,int variant,unsigned random){
     }
     assert(seen==7 && n==R.count);
     if(!reply)return;
-    extern int func_ov002_021b0930(void);
+    extern int Ov002_RunDuelPlayStep(void);
     unsigned first=R.kind[0]==11;
     u32 value=R.value[first];
     int kind=R.kind[first];
     int primary=0,promoted=0,targeted=0;
     for(int k=0;k<64 && (R.running||E.primary_count||E.chain_active||E.resolving);k++){
-        assert(!func_ov002_021b0930());
+        assert(!Ov002_RunDuelPlayStep());
         if(E.primary_count){
             assert(E.primary_count==1 && E.entries[0].id==reply);
             assert(E.entries[0].kind==kind && E.entries[0].value==value);

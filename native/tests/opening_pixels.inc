@@ -40,8 +40,8 @@ static int opening_pixels(const char *path, const char *out) {
         CHECK(!pc_duel_step(0, 0, 0, 0));
         CHECK(pc_present_duel(&main_image, &sub, &bad));
         const PcDisplay *display = pc_visible_display();
-        unsigned state[] = {i, Script_GetFrame(), data_ov002_022cf16c.players[0].handCount,
-                            data_ov002_022cf16c.players[1].handCount};
+        unsigned state[] = {i, Script_GetFrame(), gOv002_Duel.players[0].handCount,
+                            gOv002_Duel.players[1].handCount};
         CHECK(fwrite(state, sizeof state, 1, f) == 1);
         CHECK(fwrite(&display->upper, sizeof sub, 1, f) == 1);
         CHECK(fwrite(&display->lower, sizeof sub, 1, f) == 1);

@@ -1,7 +1,7 @@
 #include "duel_video.h"
 #include "object_update.h"
 
-extern struct M43 data_02186b00;
+extern struct M43 gScriptCameraMatrix;
 static int release_calls;
 static Context *release_arg;
 static int note_release(Context *c){
@@ -17,14 +17,14 @@ static int pool_life(void) {
     for(unsigned k=0;k<4;k++){
         int n=counts[k];
         gObject3dState=(PcObject3dState){.first=8,.field=9,.limit=11,.ambient=17,.reserved=13,.flags=19};
-        memset(&data_02186b00,55,sizeof data_02186b00);
-        memset(&data_02186a58,32,sizeof data_02186a58);
+        memset(&gScriptCameraMatrix,55,sizeof gScriptCameraMatrix);
+        memset(&gObject3dFade,32,sizeof gObject3dFade);
         Object3d_Init(n);
         Context *p=gObject3dState.objects;
         CHECK(p && gObject3dState.count==n && gObject3dState.limit==64);
         CHECK(!gObject3dState.first && !gObject3dState.field && !gObject3dState.reserved);
         CHECK(!gObject3dState.flags && gObject3dState.ambient==17);
-        CHECK(!memcmp(&data_02186b00,zero,48) && !memcmp(&data_02186a58,zero,16));
+        CHECK(!memcmp(&gScriptCameraMatrix,zero,48) && !memcmp(&gObject3dFade,zero,16));
         CHECK(duel_block_length(p)>=n*sizeof *p && !((uintptr_t)p%_Alignof(Context)));
         for(int i=0;i<n;i++) CHECK(!memcmp(p+i,zero,sizeof *p));
         for(unsigned j=0;j<16;j++){
@@ -35,7 +35,7 @@ static int pool_life(void) {
             q->self=p;
             release_calls=0;
             release_arg=NULL;
-            func_0200dd58(q);
+            Object3d_ProcessRemoval(q);
             unsigned after=(j+1)&15;
             if(after>2){
                 CHECK(release_calls==1 && release_arg==p && !memcmp(q,zero,sizeof *q));
@@ -60,7 +60,7 @@ static int pool_life(void) {
 }
 static int fades(void){
     for(int a=-16;a<=16;a++) for(int b=-16;b<=16;b++) for(int d=0;d<=32;d++){
-        data_02186a58=(FadeState){1,a,a,b,d,0};
+        gObject3dFade=(FadeState){1,a,a,b,d,0};
         unsigned short regs[]={0,0x7654,0};
         memcpy(host_io+0x50,regs,sizeof regs);
         for(int i=1;i<=d+2;i++){
@@ -75,8 +75,8 @@ static int fades(void){
             regs[0]=v<0?0xc3:0x83;
             regs[2]=v<0?-v:v;
             CHECK(!memcmp(host_io+0x50,regs,6));
-            CHECK(data_02186a58.value==v && data_02186a58.elapsed==t &&
-                  data_02186a58.active==(i<d));
+            CHECK(gObject3dFade.value==v && gObject3dFade.elapsed==t &&
+                  gObject3dFade.active==(i<d));
         }
     }
     puts("4 object pools, 64 release counts, 35937 signed fade schedules");
@@ -122,9 +122,9 @@ static int playback(void){
         int start=mode&1?0:2;
         for(int pass=0;pass<2;pass++){
             int cmd=pass?mode:6;
-            CHECK(func_0200f044(o,cmd,start,loop) && func_0200f13c(o,cmd,start,loop));
-            CHECK(func_0200f2ac(o,cmd,start,loop) && func_0200f4b4(o,cmd,start,loop));
-            CHECK(func_0200f684(o,cmd,start,loop));
+            CHECK(Object3d_SetNodeAnimationMode(o,cmd,start,loop) && Object3d_SetMatrixAnimationMode(o,cmd,start,loop));
+            CHECK(Object3d_SetColourAnimationMode(o,cmd,start,loop) && Object3d_SetTextureFrameMode(o,cmd,start,loop));
+            CHECK(Object3d_SetVisibilityFrameMode(o,cmd,start,loop));
         }
         /* Mode 6 sets a tick within frame zero for the five-channel
          * animation, not the frame number used by the other tracks. */

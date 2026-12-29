@@ -25,7 +25,7 @@ int main(int argc,char **argv){
         static const int missing[]={/* MISSING */};
         if(missing[id]){CHECK(!file);continue;}
         CHECK(file && duel_block_length(file)>0);
-        Task_InvokeLocked(file);
+        Memory_FreeBlock(file);
     }
     for(int lang=0;lang<6;lang++)for(int pass=0;pass<2;pass++){
         int live=duel_live_bytes(0),other=duel_live_bytes(2);
@@ -36,8 +36,8 @@ int main(int argc,char **argv){
         memset(host_vram,0x55,sizeof host_vram);
         unsigned char *marks=(unsigned char *)&gSave+0xf6c;
         memset(marks,0xff,1460);
-        CHECK((atoi(argv[2])?func_ov002_0229a19c:eur_init)());
-        CHECK(gObject3dState.count==112 && data_02194340.sizes[3]==112 && data_02194340.options[2]==1);
+        CHECK((atoi(argv[2])?Ov002_InitDuelGraphics:eur_init)());
+        CHECK(gObject3dState.count==112 && gScriptPlayer.sizes[3]==112 && gScriptPlayer.options[2]==1);
         CHECK(duelPictureIndex && duel_block_length(duelPictureIndex));
         CHECK(gCardData==&duelCardWork && gCardData->language==lang);
         for(int i=0;i<1460;i++)CHECK(marks[i]==0xf7);

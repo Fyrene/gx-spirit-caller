@@ -6,7 +6,7 @@
 static PcTrigger *bound;
 static LegacyEvents q;
 static PcTrigger *cards=&q.entries[32];
-static Ov002Duel *duel=&data_ov002_022cf16c;
+static Ov002Duel *duel=&gOv002_Duel;
 static int scenario,pass;
 typedef struct {int n,v[256];} Log;
 static Log logbook;
@@ -15,16 +15,16 @@ static void event(int a,int b,int c,int d){
     memcpy(logbook.v+logbook.n,args,sizeof args);logbook.n+=4;
 }
 PcTrigger *pc_swap_list_owner(PcTrigger *p){PcTrigger *old=bound;bound=p;return old;}
-int func_ov002_021e2e38(struct Ov002Self2 *p){assert(p && !duel->linked);return 0;}
-int func_ov002_021b04c8(void){event(1,0,0,0);return 0;}
-int func_ov002_0225702c(void){return 0;}
+int Ov002_IsRemoteEffect(struct Ov002Self2 *p){assert(p && !duel->linked);return 0;}
+int Ov002_DecideDuelWinner(void){event(1,0,0,0);return 0;}
+int Ov002_RecheckFieldEffects(void){return 0;}
 void Ov002_QueueCommand(u16 a,u16 b,u16 c,u16 d){event(a,b,c,d);}
 void Ov002_QueueWait(int n){event(2,n,0,0);}
-int func_ov002_021feb08(struct Self *p){assert(p);return scenario&1;}
-void func_ov002_021d8904(int a,int b,int c){event(3,a,b,c);}
-void func_ov002_021b0c54(PcTrigger *p,int n){assert(p==bound);event(4,p->id,n,0);}
-int func_ov002_021fd928(struct Card *p){assert((void*)p==bound);return !((scenario&2) && (bound->id&1));}
-void func_ov002_0223e080(struct Node *p,int n){assert((void*)p==&cards[q.depth]);event(5,n,q.depth,0);}
+int Ov002_IsCardEffectNegated(struct Self *p){assert(p);return scenario&1;}
+void Ov002_DisableSlotCopyAndShowNegation(int a,int b,int c){event(3,a,b,c);}
+void Ov002_RecordSpellTrapActivation(PcTrigger *p,int n){assert(p==bound);event(4,p->id,n,0);}
+int Ov002_CanResolveLink(struct Card *p){assert((void*)p==bound);return !((scenario&2) && (bound->id&1));}
+void Ov002_RefreshMovedTargetSlot(struct Node *p,int n){assert((void*)p==&cards[q.depth]);event(5,n,q.depth,0);}
 int pc_resolve_effect(PcTrigger *p,PcTrigger *prev){
     assert(p==bound && p==cards+q.depth && prev==(q.depth?p-1:NULL));
     event(6,p->id,prev?prev->id:-1,q.result);
@@ -37,7 +37,7 @@ int Ov002_GetSlotCardId(int p,int i){assert((unsigned)i<=10);return FIELD(p,i)->
 int Ov002_CountActiveCards(int i){(void)i;return 0;}
 int Ov002_CountActiveCardsOf(int p,int i,int e){(void)p;(void)i;(void)e;return 0;}
 int Ov002_SlotHasEffect(int p,int s,int i){(void)p;(void)s;(void)i;return 0;}
-void func_ov002_02256f38(int i){event(7,i,0,0);}
+void Ov002_ApplyRoyalWritOfTaxation(int i){event(7,i,0,0);}
 unsigned short Ov002_GetTargetSlot(struct node *p,int i){assert(p);return (scenario&16)?(i<<8):((i+5)<<8);}
 int Ov002_IsTargetStillThere(PcTrigger *p,int j,int *out){assert(p==cards+q.depth && *out==(j<<8));return 1;}
 void Ov002_QueueRemoveSlotEffect(int a,int b,int c,int d){event(100+d,a,b,c);}
@@ -62,7 +62,7 @@ int pc_target_fits(PcTrigger *p,int a,int b){event(8,p->id,a,b);return 1;}
 unsigned Card_GetType(int id){(void)id;return 0x17;}
 int Ov002_GetSlotType(int a,int b){(void)a;(void)b;return 1;}
 int Ov002_SlotHasEffectValue(int a,int b,int c,int d){(void)a;(void)b;(void)c;(void)d;return 0;}
-int func_ov002_021e381c(unsigned short *p){(void)p;return 0;}
+int Ov002_ShouldSendToGraveAfterChain(unsigned short *p){(void)p;return 0;}
 void Ov002_QueueCardActivation(int a,int b,int c){event(9,a,b,c);}
 u32 pc_move_trigger_slots(PcTrigger *p,u32 mask,int a,int b){
     assert(p->id==0x1534 && p->mode==1 && a==14 && b==10);
@@ -79,7 +79,7 @@ static int run(int native,int n){
     PcChain chain={0};
     for(pass=0;pass<300;pass++){
         logbook=(Log){0};
-        assert((native?pc_resolve_chain(&q,&chain):func_ov002_021e4ba8())==1);
+        assert((native?pc_resolve_chain(&q,&chain):Ov002_ResolveChain())==1);
         Snapshot *s=ref+pass;
         if(!native)*s=(Snapshot){q,logbook,bound?bound-cards:-1,{0}};
         else{

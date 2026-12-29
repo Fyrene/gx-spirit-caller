@@ -1,6 +1,6 @@
 #include <stdio.h>
 #define GetSystemWork work_address
-#define func_0201ab80 variant
+#define Story_GetDuelEffectVariant variant
 #define Script_SetPath bind_path
 #define Script_SetSharedValue shared_value
 #define Script_Open open_script
@@ -8,7 +8,7 @@
 #define duel_script_header header
 #define Texture_Load texture
 #define File_Load file_load
-#define Task_Invoke release
+#define Memory_Free release
 #include "pc/board_start.c"
 #include "records.h"
 #include "card.h"
@@ -22,7 +22,7 @@ static unsigned char *first;
 static void *asset;
 static int loaded;
 char *work_address(void){return (char *)work;}
-unsigned func_0201ab44(void){return (work[0x8f8/4]<<10)>>29;}
+unsigned SysWork_GetBackgroundVariant(void){return (work[0x8f8/4]<<10)>>29;}
 int variant(void){return 21;}
 unsigned *header(unsigned i){CHECK(i<2);return headers[i];}
 void *open_script(unsigned *p){CHECK(next==started && next<2 && p==headers[next]);return scripts+next++;}
@@ -36,19 +36,19 @@ int bind_path(int i,void *p){
     paths++;return 1;
 }
 void *file_load(const char *p,int alignment,int group){
-    CHECK(p==data_ov002_022cd068 && alignment==4 && !group && !loaded && !asset);
+    CHECK(p==gOv002_MiniMonsterPalettePath && alignment==4 && !group && !loaded && !asset);
     asset=duel_try_load(p,4,0);CHECK(asset);return asset;
 }
 int texture(void *p,int id,int size){
     CHECK(p==asset && id==-1 && size==11264 && !loaded);loaded=1;return 1;
 }
-void release(void *p){CHECK(p==asset && loaded==1);Task_InvokeLocked(p);asset=NULL;loaded=2;}
+void release(void *p){CHECK(p==asset && loaded==1);Memory_FreeBlock(p);asset=NULL;loaded=2;}
 /* EUR */
 int main(int argc,char **argv){
     CHECK(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));
     _Static_assert(offsetof(Object,d10)==0xd10+8 && offsetof(Object,entries)==offsetof(BoardMessage,paths),"owners");
-    memcpy(pairs,data_ov002_022ccd22,sizeof pairs);
-    CHECK((uintptr_t)data_ov002_022ccd22+2==(uintptr_t)data_ov002_022ccd24);
+    memcpy(pairs,gOv002_DuelEffectSetByField,sizeof pairs);
+    CHECK((uintptr_t)gOv002_DuelEffectSetByField+2==(uintptr_t)gOv002_DuelPlaceEffectSets);
     int live=duel_live_bytes(0),runs=0;
     for(kind=0;kind<=65;kind++)for(int lang=0;lang<6;lang++)for(int j=0;j<8;j++){
         gSave.language=lang;
@@ -62,7 +62,7 @@ int main(int argc,char **argv){
             memset(values,0,sizeof values);
             first=pc?(unsigned char *)p.paths:(unsigned char *)e.entries;
             memset(host_io,(unsigned char)kind,4);host_io[1]&=0xfe;
-            if(pc){memset(&p,0xa5,sizeof p);func_ov002_022b5590(&p);}
+            if(pc){memset(&p,0xa5,sizeof p);Ov002_InitDuelEffects(&p);}
             else{eur_start(&e);memcpy(ref,values,sizeof ref);}
             CHECK(started==2 && paths==69 && loaded==2 && !asset && duel_live_bytes(0)==live);
             CHECK(host_io[0]==kind && host_io[1]==(kind|1) && host_io[2]==kind && host_io[3]==kind);

@@ -1,8 +1,8 @@
 #include "field_setup.h"
 static int check_field_setup(void) {
     extern unsigned char host_io[8192];
-    extern char data_ov002_022cc230[], data_ov002_022cc77c[], data_ov002_022cc7b0[];
-    int local = data_ov002_022cd73c[1];
+    extern char gOv002_AttackIconPath[], gOv002_ActionMenuCursorPath[], gOv002_PhaseBaseGraphicsPath[];
+    int local = gOv002_DuelInfo[1];
     for (int side = 0; side < 2; side++) {
         PcFieldMenu field;
         memset(&field, 0xff, sizeof field);
@@ -10,13 +10,13 @@ static int check_field_setup(void) {
         memset(&life, 0xa5, sizeof life);
         PcFieldSequence sequence = {1, 2, 3, 4};
         int buttons[18] = {0}, phase[5] = {0};
-        data_ov002_022cd73c[1] = side;
-        func_ov002_022b2fbc((char *)&life);
+        gOv002_DuelInfo[1] = side;
+        Ov002_InitDuelStatus((char *)&life);
         CHECK(life.enabled == 1 && life.first == -1 && life.second == 7 && life.unused == 7 &&
               life.mode == -1);
-        func_ov002_022a37c4(&sequence);
+        Ov002_InitDuelBanners(&sequence);
         CHECK(!sequence.state && !sequence.index && !sequence.step && sequence.timer == 4);
-        func_ov002_022a5d28(&field);
+        Ov002_InitBoardView(&field);
         CHECK(field.cursor == (0x8000 | 22 | side) && !field.timer && !field.angle &&
               !field.marks.count);
         for (int i = 0; i < 8; i++) {
@@ -25,13 +25,13 @@ static int check_field_setup(void) {
             memcpy(&bits, slot + 40, 2);
             CHECK(!slot[0] && !slot[42] && !slot[43] && (bits & 63) == ((i / 4) | ((12 + i % 4) << 1)));
         }
-        CHECK(!mark_tiles(data_ov002_022cc230, 0x9480));
-        func_ov002_022affe4(phase);
-        CHECK(phase[1] == 7 && !mark_tiles(data_ov002_022cc7b0, 0x1400));
-        func_ov002_022aacc0(NULL);
+        CHECK(!mark_tiles(gOv002_AttackIconPath, 0x9480));
+        Ov002_InitPhaseBar(phase);
+        CHECK(phase[1] == 7 && !mark_tiles(gOv002_PhaseBaseGraphicsPath, 0x1400));
+        Ov002_InitCardInfoGraphics(NULL);
         CHECK((read32(host_io + 0x1008) & 0xffbf) == 0x1c83 && !read32(host_io + 0x1010));
-        func_ov002_022ae7b4(buttons);
-        CHECK(buttons[11] == -1 && !mark_tiles(data_ov002_022cc77c, 0x5880));
+        Ov002_InitActionMenu(buttons);
+        CHECK(buttons[11] == -1 && !mark_tiles(gOv002_ActionMenuCursorPath, 0x5880));
         for (int i = 0; i < 3; i++)
             CHECK(buttons[i + 1] == -1 && buttons[i + 7] == -1);
         CHECK(!memcmp(host_palette + 0x6e0, pc_text_palette(), 32));
@@ -40,7 +40,7 @@ static int check_field_setup(void) {
         menu.entries = menu.ids = menu.scratch = &untouched;
         for (int j = 0; j < 3; j++)
             menu.buttons[j].f0 = menu.buttons[j].state = 1;
-        func_ov002_0229f57c(&menu);
+        Ov002_InitDialogGraphics(&menu);
         CHECK(!menu.active && !menu.options && !menu.entries && !menu.ids);
         CHECK(menu.scratch == &untouched && untouched == 42);
         for (int j = 0; j < 3; j++)
@@ -48,7 +48,7 @@ static int check_field_setup(void) {
         CHECK(!memcmp(host_palette + 0x400, pc_text_palette(), 32));
         CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));
     }
-    data_ov002_022cd73c[1] = local;
+    gOv002_DuelInfo[1] = local;
     puts("EUR field initialization: both sides, eight piles, layer 5, controls and life OK");
     return 0;
 }

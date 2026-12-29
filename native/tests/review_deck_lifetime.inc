@@ -28,10 +28,10 @@ static void check_frame(void){
     assert(frames<360);
     struct Frame *f=&trace[frames++];
     if(!pass){
-        f->events=E; f->duel=D; f->queue=Q; f->flags=data_ov002_022cdc68;
+        f->events=E; f->duel=D; f->queue=Q; f->flags=gOv002_LinkState;
         return;
     }
-    assert(frames<=limit && f->flags==data_ov002_022cdc68);
+    assert(frames<=limit && f->flags==gOv002_LinkState);
     assert(!memcmp(&f->duel,&D,sizeof D));
     assert(!memcmp(&f->queue,&Q,sizeof Q));
     LegacyEvents copy=E;
@@ -72,12 +72,12 @@ static void complete(int p){
 static void worm(int p,int reverse){
     frames=0;mills=0;
     memset(&D,0,sizeof D);memset(&E,0,sizeof E);memset(&Q,0,sizeof Q);
-    data_ov002_022cd73c[1]=D.turnPlayer=1-p;
-    data_ov002_022cdc68=0;
+    gOv002_DuelInfo[1]=D.turnPlayer=1-p;
+    gOv002_LinkState=0;
     D.phase=2;
     D.randomSeed=4;
-    data_ov002_022cd744[p]=1;
-    data_ov002_022cd744[1-p]=0;
+    gOv002_PlayerTypes[p]=1;
+    gOv002_PlayerTypes[1-p]=0;
     D.players[0].lifePoints=D.players[1].lifePoints=8000;
     D.players[1-p].slots[0]=(Ov002Slot){.card=word(1-p,1,0x11d8),.active=1};
     int ids[]={0x106d,0x1653,0x13e3,0x12a2,0x1309};

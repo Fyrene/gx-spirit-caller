@@ -7,7 +7,7 @@ extern void pc_touch_sample(int touched,int x,int y);
 
 /* The original sampler consumes exactly one successful two-word sample.
  * Feed it the coordinates independently from the host request/response. */
-#define data_02103d74 reference
+#define gTouchState reference
 #define Touch_Update sample_reference
 #define TP_RequestSamplingAsync request
 #define TP_WaitRawResult wait_sample
@@ -17,9 +17,9 @@ extern void pc_touch_sample(int touched,int x,int y);
 #undef TP_WaitRawResult
 #undef TP_RequestSamplingAsync
 #undef Touch_Update
-#undef data_02103d74
+#undef gTouchState
 State reference;
-extern State data_02103d74;
+extern State gTouchState;
 extern void TP_RequestSamplingAsync(void);
 extern int TP_WaitRawResult(Touch *);
 extern void TP_GetCalibratedPoint(Touch *,const Touch *);
@@ -94,7 +94,7 @@ static int touch(void){
             offered=(Touch){x,y,phase!=2,0};
             sample_reference();
             pc_sample_controls(0,offered.touch,x,y);
-            CHECK(!memcmp(&reference,&data_02103d74,sizeof reference));
+            CHECK(!memcmp(&reference,&gTouchState,sizeof reference));
             CHECK(Touch_IsHeld()==reference.held && Touch_IsPressed()==reference.down);
             CHECK(Touch_IsReleased()==reference.up && Touch_IsHeldRaw()==reference.touch);
             int a,b;

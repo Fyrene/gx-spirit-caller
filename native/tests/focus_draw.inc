@@ -1,6 +1,6 @@
 #include "board_message.h"
-extern char data_ov002_022d1910[], data_ov002_022d1410[], data_ov002_022d11bc[];
-extern int func_ov002_022b84c0(void *, int *, int *);
+extern char data_ov002_022d1910[], gOv002_BoardView[], gOv002_Dialog[];
+extern int Ov002_GetCardPictureOffsets(void *, int *, int *);
 static unsigned quad[49], sent;
 static void capture_focus(unsigned dma, const void *ptr, unsigned bytes) {
     (void)dma;
@@ -9,15 +9,15 @@ static void capture_focus(unsigned dma, const void *ptr, unsigned bytes) {
     sent += bytes;
 }
 static int check_focus_draw(PcScriptSlot *slot) {
-    void *old = data_ov002_022d1b7c.scripts[0];
-    data_ov002_022d1b7c.scripts[0] = slot;
+    void *old = gOv002_DuelEffects.scripts[0];
+    gOv002_DuelEffects.scripts[0] = slot;
     PcCardText text = gCardText;
     gCardText = (PcCardText){.active = 1, .background = 2, .foreground = 3};
     unsigned short saved;
     memcpy(&saved, data_ov002_022d1910 + 0x90, 2);
     int base, touch;
-    memcpy(&base, data_ov002_022d1410 + 0x488, 4);
-    memcpy(&touch, data_ov002_022d11bc, 4);
+    memcpy(&base, gOv002_BoardView + 0x488, 4);
+    memcpy(&touch, gOv002_Dialog, 4);
     CHECK(!touch && base >= 0 && base < 254);
     pc_bind_geometry(capture_focus);
     for (int k = 0; k < 3; k++) {
@@ -28,23 +28,23 @@ static int check_focus_draw(PcScriptSlot *slot) {
         unsigned short raw = 22 + 64 * (base + k);
         memcpy(data_ov002_022d1910 + 0x90, &raw, 2);
         PcCardFocus focus = {0};
-        CHECK(func_ov002_022b84c0(NULL, &focus.texture, &focus.palette));
+        CHECK(Ov002_GetCardPictureOffsets(NULL, &focus.texture, &focus.palette));
         o->flags = 4;
-        func_02022260(o, 0, 0);
+        ScriptObject_WriteLocalValue(o, 0, 0);
         sent = 0;
         gCardText.enabled = 0;
-        func_ov002_022b540c(&focus);
+        Ov002_DrawCardText(&focus);
         CHECK(!sent);
         gCardText.enabled = 1;
         o->flags |= 1024;
-        func_ov002_022b540c(&focus);
+        Ov002_DrawCardText(&focus);
         CHECK(!sent);
         o->flags = 4;
-        func_02022260(o, 0, 256);
-        func_ov002_022b540c(&focus);
+        ScriptObject_WriteLocalValue(o, 0, 256);
+        Ov002_DrawCardText(&focus);
         CHECK(!sent);
-        func_02022260(o, 0, 0);
-        func_ov002_022b540c(&focus);
+        ScriptObject_WriteLocalValue(o, 0, 0);
+        Ov002_DrawCardText(&focus);
         CHECK(sent == sizeof quad && quad[18] == 0x2a && quad[19] == 0x56402e00u - 512 * k);
         CHECK(quad[20] == 0x2b && quad[21] == (k == 2 ? 0xeb0u : k ? 0x150u : 0u));
         CHECK(quad[24] == 0x40 && quad[25] == 1 && quad[46] == 0x41 && quad[47] == 0x12 &&
@@ -58,7 +58,7 @@ static int check_focus_draw(PcScriptSlot *slot) {
         o->state.values[0] = value;
     }
     memcpy(data_ov002_022d1910 + 0x90, &saved, 2);
-    data_ov002_022d1b7c.scripts[0] = old;
+    gOv002_DuelEffects.scripts[0] = old;
     gCardText = text;
     pc_bind_geometry(count_geometry);
     puts("EUR focus: three textured quads and nine hidden cases OK");

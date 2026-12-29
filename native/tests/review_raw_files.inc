@@ -5,7 +5,7 @@ typedef struct {int a,b;} Pair;
 int FSi_SendCommand(void *,int);
 /* OPEN */
 static Node root={.flags=2};
-Path data_021a830c={.node=&root};
+Path gFsCurrentDir={.node=&root};
 static int fail_open;
 Node *FS_FindArchive(const unsigned char *p,int n){return n==3 && !memcmp(p,"rom",3)?&root:NULL;}
 int FSi_SendCommand(void *p,int cmd){
@@ -23,10 +23,10 @@ int FSi_SendCommand(void *p,int cmd){
     if(fail_open)return 0;
     s->rec=(Pair){128,160};
     s->tail[0]=0;
-    return !func_02096794(s);
+    return !Fs_HandleOpenDirect(s);
 }
 static unsigned char media[256];
-static int lock_failed,stage,data_0219b318;
+static int lock_failed,stage,gFileReadDmaChannel;
 static int OS_GetLockID(void){return lock_failed?-1:3;}
 static void DC_FlushRange(void *buf,int n){assert(buf && n>=0 && !stage);stage++;}
 static void CARD_LockRom(int id){assert(id==3 && stage==1);stage++;}
@@ -59,7 +59,7 @@ int main(void){
             int pos=128;
             unsigned char a[64]={0},b[64]={0};
             stage=0;
-            int x=eur_read(&pos,off,a,n),y=func_01ff8000(&pos,off,b,n);
+            int x=eur_read(&pos,off,a,n),y=File_ReadRomLocked(&pos,off,b,n);
             assert(stage==(lock_failed?0:5) && pos==128);
             assert(x==y && !memcmp(a,b,sizeof a));
             equal++;
@@ -72,14 +72,14 @@ int main(void){
         release_card_id(id);
         int pos=128;
         unsigned char got[2]={0};
-        assert(func_01ff8000(&pos,31,got,2) && got[0]==159 && got[1]==160);
+        assert(File_ReadRomLocked(&pos,31,got,2) && got[0]==159 && got[1]==160);
         assert(take_card_id()==id && take_card_id()==-3);
     }
     for(int id=0x40;id<=0x6f;id++)release_card_id(id);
     entries[1].start++;
     int pos=128;
     unsigned char untouched[2]={7,8};
-    assert(!func_01ff8000(&pos,31,untouched,2) && untouched[0]==7 && untouched[1]==8);
+    assert(!File_ReadRomLocked(&pos,31,untouched,2) && untouched[0]==7 && untouched[1]==8);
     assert(free_ids[0]==UINT32_MAX && free_ids[1]==0xffff0000u);
     assert(cross==1024 && busy==2145 && zero==65 && equal==4290);
     printf("raw files 16 opens %d equal reads including %d crossing %d zero %d unavailable lock\n",

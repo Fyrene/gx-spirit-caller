@@ -11,7 +11,7 @@ _Static_assert(offsetof(PcScriptPlayer,sizes)==24 && offsetof(PcScriptPlayer,slo
                sizeof(PcScriptPlayer)==56+8*(48+128*24),"64-bit player clear");
 int main(int argc,char **argv){
     PcScriptPlayer expected;
-    PcScriptPlayer *p=&data_02194340;
+    PcScriptPlayer *p=&gScriptPlayer;
     CHECK(argc==2 && card_open_eur(argv[1]));
     memset(&expected,0,sizeof expected);
     CHECK(card_main_data(0x020c6878,expected.sizes,sizeof expected.sizes));

@@ -15,7 +15,7 @@
 #include <nitro/types.h>
 extern int Script_InitShared(int),Script_SetPath(int,void *);
 extern int ScriptObject_ReadOperand(void *,int,int);
-extern void *func_02022290(int);
+extern void *Script_GetSharedHandle(int);
 static int ScriptObject_RunCommand(PcScriptSprite *o){
     return pc_run_command(&o->state,&pc_script_pools);
 }
@@ -34,13 +34,13 @@ static const char *indexed_path(const unsigned *p,int i){assert(*p==8 && i>=0 &&
 static void image_load(PcScriptSprite *o,const Arg *r){
     PcObjInput in={.name=paths[r->path],.mode=r->mode&255,.size=r->mode>>8,.tile=r->x,.palette=r->y,
         .position={.x=r->pos[0],.y=r->pos[1],.z=r->pos[2]},.flags=r->flags};
-    func_0202928c(o,&in);
+    Script_ResetSprite(o,&in);
 }
 static void set_load(PcScriptSprite *o,const Input *r,int id){
     PcObjSet in={.picture=paths[r->names[0]],.colors=paths[r->names[1]],.cells=paths[r->names[2]],
         .animations=paths[r->names[3]],.mode=r->kind&255,.count=r->kind>>8,.tile=r->x,.palette=r->y,
         .position={.x=r->pos[0],.y=r->pos[1],.z=r->pos[2]},.flags=r->flags};
-    func_020296cc(o,&in,id);
+    Script_LoadAnimatedSprite(o,&in,id);
 }
 /* SOURCE */
 extern unsigned char host_obj_tiles[2][0x40000];
@@ -150,7 +150,7 @@ static void scene(int pc,int side,int op,int mode){
     if(op<130){STEP(0x4e020001);assert(o->busy);}
     STEP(0x86000000);
     #undef STEP
-    if(op==132)func_020298f8(obj);
+    if(op==132)Script_UnloadAnimatedSprite(obj);
     *slot=(PcScriptSlot){0};
     assert(duel_live_bytes(0)==before);
     if(pc)assert(!memcmp(tiles,host_obj_tiles,sizeof tiles));else memcpy(tiles,host_obj_tiles,sizeof tiles);

@@ -7,8 +7,8 @@ static int check_janken_input(void) {
     const void *audio = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
     CHECK(audio && pc_sound_open(audio, card_length(audio), observer()));
     SharedState saved = gSharedState;
-    int seed = data_02102aa0;
-    unsigned chapter = gSave.chapter;
+    int seed = gRandSeed;
+    unsigned chapter = gSave.system.chapter;
     Janken *j = &gOv003_Janken;
     JankenData *scene = &gOv003_SceneState;
     gSharedState.player = 0;
@@ -45,25 +45,25 @@ static int check_janken_input(void) {
     pc_sample_controls(0, 0, 0, 0);
     scene->result = -1;
     for (unsigned s = 1; s <= 8; ++s) {
-        func_020a9950(s);
+        Runtime_SetRandomSeed(s);
         j->timer = 0;
         for (int tick = 1; tick < 32; ++tick)
             CHECK(!Ov003_ChooseOrder(j) && scene->order == ((tick / 8) & 1));
-        CHECK((unsigned)data_02102aa0 == s && Ov003_ChooseOrder(j));
+        CHECK((unsigned)gRandSeed == s && Ov003_ChooseOrder(j));
         unsigned next = s * 0x41c64e6du + 12345;
-        CHECK((unsigned)data_02102aa0 == next && scene->order == (((next >> 16) & 3) != 0));
+        CHECK((unsigned)gRandSeed == next && scene->order == (((next >> 16) & 3) != 0));
     }
     u16 tiles[64] = {0};
     Ov003_WriteMap(j, tiles, 25, 3, 2, 2);
     CHECK(tiles[0] == 0x2019 && tiles[3] == 0 && tiles[34] == 0x201e);
-    gSave.chapter = 22;
+    gSave.system.chapter = 22;
     CHECK(Ov003_HasSpirit(j, 1) && !Ov003_HasSpirit(j, 75));
-    gSave.chapter++;
+    gSave.system.chapter++;
     CHECK(Ov003_HasSpirit(j, 75));
     *j = (Janken){0};
     *scene = (JankenData){0};
-    gSave.chapter = chapter;
-    data_02102aa0 = seed;
+    gSave.system.chapter = chapter;
+    gRandSeed = seed;
     gSharedState = saved;
     pc_sound_close();
     puts("EUR Janken labels, touch edges, hand, order and eight CPU seeds OK");

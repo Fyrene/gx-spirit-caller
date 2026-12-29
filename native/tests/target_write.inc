@@ -1,7 +1,7 @@
 static int check_target_write(void) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     for (unsigned side = 0; side < 2; ++side) {
         memset(d, 0, sizeof *d);
         *events = (LegacyEvents){.list_start = 127};
@@ -30,7 +30,7 @@ static int check_target_write(void) {
         }
         PcTrigger *next = t + 1;
         next->id = 5019;
-        for (unsigned i = 5; i < 8; ++i) func_ov002_0223dad0(t, 0x1230 + i);
+        for (unsigned i = 5; i < 8; ++i) Ov002_AppendEffectChoice(t, 0x1230 + i);
         REQUIRE(t->target_base == 8 && t->target_count == 6 && t->extra == 0x1235);
         REQUIRE(t->value == 0x12371236 && next->id == 5019);
     }
@@ -44,12 +44,12 @@ static int check_target_write(void) {
 #include <nitro/g2.h>
 
 static int check_pick_prompt(void) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     PcMenu *menu = pc_menu_state();
-    int controllers[2] = {data_ov002_022cd744[0], data_ov002_022cd744[1]};
-    data_ov002_022cd744[0] = data_ov002_022cd744[1] = 0;
+    int controllers[2] = {gOv002_PlayerTypes[0], gOv002_PlayerTypes[1]};
+    gOv002_PlayerTypes[0] = gOv002_PlayerTypes[1] = 0;
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = 1 - side;
         memset(d, 0, sizeof *d);
@@ -78,7 +78,7 @@ static int check_pick_prompt(void) {
         unsigned char tiles[0x7500];
         unsigned char *base = G2S_GetBG2CharPtr();
         memcpy(tiles, base + 64, sizeof tiles);
-        func_ov002_022a0e60(menu, (uintptr_t)expected);
+        Ov002_DrawDialogText(menu, (uintptr_t)expected);
         REQUIRE(!memcmp(tiles, base + 64, sizeof tiles));
         d->selectionDone = 1;
         d->selectedAction = 0;
@@ -92,12 +92,12 @@ static int check_pick_prompt(void) {
         REQUIRE(pc_chain_dispatch(t, NULL, 1) == 1);
         REQUIRE(Ov002_IsTargetStillThere(t, 0, NULL) && q->count == 1);
         d->records[6+other].count = 1;
-        func_ov002_0223de04(t, other, 2, 6+other);
+        Ov002_AddListTarget(t, other, 2, 6+other);
         REQUIRE(t->target_slots[1] == t->target_slots[0]);
         REQUIRE(!Ov002_IsTargetStillThere(t, 1, NULL) && q->count == 2);
         REQUIRE(q->entries[1].flags == 2 && q->entries[1].id == 6 + other);
         /* Same field via the AI branch, two cards sharing this choice. */
-        data_ov002_022cd744[side] = 1;
+        gOv002_PlayerTypes[side] = 1;
         for (unsigned id = 0x13e3; id <= 0x13e9; id += 6) {
             *t = (PcTrigger){.id=id,.side=side,.slot=6,.mode=2};
             *q = (PcCommandQueue){.active=1};
@@ -109,10 +109,10 @@ static int check_pick_prompt(void) {
             REQUIRE(Ov002_IsTargetStillThere(t, 0, &position));
             REQUIRE((unsigned)position == (other | 0x200));
         }
-        data_ov002_022cd744[side] = 0;
+        gOv002_PlayerTypes[side] = 0;
         pc_swap_list_owner(old);
     }
-    data_ov002_022cd744[0] = controllers[0];
-    data_ov002_022cd744[1] = controllers[1];
+    gOv002_PlayerTypes[0] = controllers[0];
+    gOv002_PlayerTypes[1] = controllers[1];
     return 0;
 }

@@ -22,7 +22,7 @@ int main(int argc,char **argv){
     CardData_Load(gSave.language);
     const int ids[]={0,4507,0x12a8,0x13cd,0x1706,0x1709,0x164e,0x1742,0x17d1,0x17d3,0x1814,0x181a};
     const int fields[]={0,0x10f4,0x150b};
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     int cases=0;
     for(int side=0;side<2;side++)
     for(int slot=0;slot<=5;slot++){
@@ -36,7 +36,7 @@ int main(int argc,char **argv){
             s->active=gate!=1;
             s->flags=bits;
             d->fieldSpell=fields[f];
-            data_ov002_022ce288.immunity_blocked=gate==2;
+            gOv002_Chain.immunity_blocked=gate==2;
             int expect=0;
             if(!gate && slot<5 && !(bits&70) && i>=2)
                 expect=i>=10 ? 2 : (i>=6 || f ? 3 : 0);
@@ -44,7 +44,7 @@ int main(int argc,char **argv){
             cases++;
         }
     }
-    data_ov002_022ce288.immunity_blocked=0;
+    gOv002_Chain.immunity_blocked=0;
     for(int side=0;side<2;side++)
     for(int slot=0;slot<5;slot++)
     for(int mask=0;mask<4;mask++)

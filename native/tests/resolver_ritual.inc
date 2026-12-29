@@ -1,12 +1,12 @@
 #include "links/slot_selection.h"
 
 static int check_ritual(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     unsigned side = t->side;
     Ov002Player *p = &d->players[side];
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 0;
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 0;
     switch (t->id) {
     case 0x1245: {
         /* Fixed level-eight recipe, EUR record 1. */
@@ -40,11 +40,11 @@ static int check_ritual(PcTrigger *t, PcTrigger *prev) {
         REQUIRE(t->ritual_count == 1 && events->list_ring[127] == 4 + side);
         REQUIRE(events->ritual_remaining == 0 && t->ritual_flags == (1u << side));
         events->result = 0x64;
-        REQUIRE(pc_resolve_effect(t, prev) == 0x63 && data_ov002_022ce950.count);
+        REQUIRE(pc_resolve_effect(t, prev) == 0x63 && gOv002_CommandQueue.count);
         events->result = 0x63;
         REQUIRE(pc_resolve_effect(t, prev) == 0x62);
-        REQUIRE(data_ov002_022cd300.card == 4366 && data_ov002_022cd300.index == 2 + side);
-        REQUIRE(data_ov002_022cd300.player == side && data_ov002_022cd300.mode == 2);
+        REQUIRE(gOv002_Selection.card == 4366 && gOv002_Selection.index == 2 + side);
+        REQUIRE(gOv002_Selection.player == side && gOv002_Selection.mode == 2);
         events->result = 0x62;
         REQUIRE(pc_resolve_effect(t, prev) == 0);
         break;
@@ -96,6 +96,6 @@ static int check_ritual(PcTrigger *t, PcTrigger *prev) {
         break;
     default: return 1;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }

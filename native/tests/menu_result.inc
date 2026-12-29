@@ -9,7 +9,7 @@ static int check_result(void) {
     }
     u32 old = gSave.looks;
     gSave.looks |= 1 << 20;
-    func_ov002_022b1570(&menu);
+    Ov002_InitDuelResults(&menu);
     CHECK(menu.f5c > 0 && menu.f5c == Text_GetWidth(streamed[0], 12));
     CHECK(!memcmp(host_palette + 0x700, host_palette + 0x420, 64));
     CHECK(!memcmp(host_palette + 0x6e0, gTextPalette, 32));
@@ -22,7 +22,7 @@ static int check_result(void) {
         for (int i = 0; i < 5; i++)
             CHECK(!strcmp(GameText_Get(ids[i]), streamed[i]));
     }
-    func_ov002_022b1570(&menu);
+    Ov002_InitDuelResults(&menu);
     CHECK(!memcmp(bytes, host_obj_tiles[1] + 0x10500, sizeof bytes));
     GameText_Free();
     CHECK(before == duel_live_bytes(0));

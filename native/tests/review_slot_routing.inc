@@ -4,9 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "links/func_ov002_0228fa1c.c"
-LegacyEvents data_ov002_022ce288;
-Ov002Duel data_ov002_022cf16c;
-int data_ov002_022cd524;
+LegacyEvents gOv002_Chain;
+Ov002Duel gOv002_Duel;
+int gOv002_AiState;
 static PcTrigger *current_owner;
 /* OWNER */
 #define current current_owner
@@ -24,22 +24,22 @@ unsigned Card_GetLevel(int i){return i%13;}
 int Card_IsFusion(int i){return i&1;}
 int Ov002_GetSlotLevel(int p,int i){return (p+i)%7;}
 int Ov002_CountListableCards(int p,int card,int l){assert(card==0x140b || card==0x1a98);return (p+l)%3;}
-void func_ov002_02259774(int p,int i,int v,int flag){
+void Ov002_RecordSelectedAction(int p,int i,int v,int flag){
     assert(!v && flag==11 && !t.done);t.player=p;t.slot=i;t.done=1;
 }
-void func_ov002_02259834(void){assert(!t.done);t.done=2;}
-int func_ov002_0228cdc0(int p,u32 m,int f){return f?func_ov002_0228cb48(p,m):-1;}
-int func_ov002_0228d0ac(int p,u32 m,int f){return f?-1:func_ov002_0228cb48(p,m);}
-int func_ov002_0228cf94(int p,u32 m){return func_ov002_0228cb48(p,m);}
-int func_ov002_0228c584(int p,u32 m,int a,int b){return a==b?func_ov002_0228cb48(p,m):-1;}
-int func_ov002_0228dbe4(int p,int i){return p+i;}
-int func_ov002_0228db8c(int p,int i){return (p+i)%3;}
+void Ov002_ClearSelectionAction(void){assert(!t.done);t.done=2;}
+int Ov002_AiPickPriorityOrStrongSlot(int p,u32 m,int f){return f?Ov002_AiPickRandomSlot(p,m):-1;}
+int Ov002_AiPickExpendableSlot(int p,u32 m,int f){return f?-1:Ov002_AiPickRandomSlot(p,m);}
+int Ov002_AiPickWeakNonPrioritySlot(int p,u32 m){return Ov002_AiPickRandomSlot(p,m);}
+int Ov002_AiPickMaskedMonsterByStats(int p,u32 m,int a,int b){return a==b?Ov002_AiPickRandomSlot(p,m):-1;}
+int Ov002_AiFindLevelUpCard(int p,int i){return p+i;}
+int Ov002_AiScoreByBaseAttack(int p,int i){return (p+i)%3;}
 /* SOURCES */
 u16 Ov002_GetTargetSlot(PcTrigger *p,int i){assert(p==current-1);return target(p,i);}
 static Trace run(int native,int p,int id,unsigned mask){
-    t=(Trace){.mask=mask};data_ov002_022cd524=data_ov002_022cf16c.selectionPlayer=-1;
-    (native?func_ov002_0228fa1c:original)(p,id,test);
-    assert(data_ov002_022cd524==p && data_ov002_022cf16c.selectionPlayer==p);
+    t=(Trace){.mask=mask};gOv002_AiState=gOv002_Duel.selectionPlayer=-1;
+    (native?Ov002_AiPickFilteredEffectTarget:original)(p,id,test);
+    assert(gOv002_AiState==p && gOv002_Duel.selectionPlayer==p);
     return t;
 }
 static PcTrigger *initial,*next_owner;
@@ -55,18 +55,18 @@ static int rebind(void *owner,int side,int slot){
 static Trace change_owner(int native,int p,unsigned mask){
     t=(Trace){.mask=mask};visits=0;
     pc_swap_list_owner(initial);
-    data_ov002_022cd524=data_ov002_022cf16c.selectionPlayer=-1;
-    (native?func_ov002_0228fa1c:original)(p,0x1a98,rebind);
+    gOv002_AiState=gOv002_Duel.selectionPlayer=-1;
+    (native?Ov002_AiPickFilteredEffectTarget:original)(p,0x1a98,rebind);
     assert(visits==22 && current==next_owner && t.seen==0x7ff07ffu);
-    assert(data_ov002_022cd524==p && data_ov002_022cf16c.selectionPlayer==p);
+    assert(gOv002_AiState==p && gOv002_Duel.selectionPlayer==p);
     return t;
 }
 static void changes(void){
     int n=0;
     for(int p=0;p<2;p++)for(int depth=0;depth<16;depth++)
     for(int flags=0;flags<4;flags++)for(swap_at=0;swap_at<22;swap_at++){
-        initial=&data_ov002_022ce288.entries[32+depth];
-        next_owner=&data_ov002_022ce288.entries[32+(depth+8)%16];
+        initial=&gOv002_Chain.entries[32+depth];
+        next_owner=&gOv002_Chain.entries[32+(depth+8)%16];
         initial->target_slots[2]=flags&1;
         next_owner->target_slots[2]=flags>>1;
         next_owner[-1]=(PcTrigger){.side=1-p,.target_count=1,.target_slots={(depth%5)<<1|p}};
@@ -84,11 +84,11 @@ int main(void){
     changes();
     int same=0;
     for(int packed=0;packed<2;packed++)for(int id=0;id<8192;id++)for(int p=0;p<2;p++)for(int j=0;j<64;j++){
-        current=&data_ov002_022ce288.entries[32+j%16];
+        current=&gOv002_Chain.entries[32+j%16];
         current->target_slots[2]=j&1;
         current[-1]=(PcTrigger){.side=1-p,.target_count=1,.target_slots={(j%5)<<(packed?1:8)|p}};
         for(int s=0;s<2;s++)for(int i=0;i<11;i++){
-            Ov002Slot *v=&data_ov002_022cf16c.players[s].slots[i];
+            Ov002Slot *v=&gOv002_Duel.players[s].slots[i];
             v->flags=((j+i)%4)<<22|((i+j)%7==6?4:0);v->card.id=100+j+i;
         }
         unsigned mask=j%16?j*2654435761u:0x7ff07ffu;

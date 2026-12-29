@@ -13,7 +13,7 @@ static PcScriptSprite *sprites[126];
 static const PcScriptPart *cards;
 static void populate(void){
     for(int i=0;i<126;i++){
-        PcScriptSprite *s=func_02028790(cards[i].commands);
+        PcScriptSprite *s=Script_CreateSprite(cards[i].commands);
         assert(s);
         sprites[i]=s;
         const unsigned *site=(const unsigned *)cards[0].commands+4;
@@ -21,10 +21,10 @@ static void populate(void){
         assert(r && r[7]==(i?9u:5u));
         PcObjInput in={.mode=r[1],.size=r[1]>>8,.tile=r[2]+(i?1024*(i-1):0),
                        .palette=r[3],.flags=r[7],.name=duel_sprite_path(r)};
-        assert(func_0202928c(s,&in));
+        assert(Script_ResetSprite(s,&in));
         if(i){
             s->image.name="/card/0001";
-            assert(func_02029624(s));
+            assert(Script_QueueSpriteLoad(s));
         }
     }
 }
@@ -41,18 +41,18 @@ int main(void){
     const PcScriptPart *popup=duel_script_parts(PC_CARD_POPUP,&n);
     assert(popup && n==36);
     for(int clear=0;clear<2;clear++)for(int pc=0;pc<2;pc++){
-        assert(Script_InitShared(1) && func_020285bc(168));
+        assert(Script_InitShared(1) && Script_InitSpritePool(168));
         populate();
         int initial=pending();
-        for(int i=0;i<126;i++)assert(func_02028804(sprites[i]));
+        for(int i=0;i<126;i++)assert(Script_ReleaseSprite(sprites[i]));
         assert(pending()==initial);
-        for(unsigned j=0;j<n;j++)assert(func_02028790(popup[j].commands));
-        if(clear)assert(func_02023188() && !pending());
+        for(unsigned j=0;j<n;j++)assert(Script_CreateSprite(popup[j].commands));
+        if(clear)assert(LoadQueue_Reset() && !pending());
         populate();
         int after=pending();
         PcCardObject o={.shape={.texture="/card/0001",.texture_address=0x17000,.palette=0}};
         assert(initial==126 && after==(clear?126:143));
-        int status=pc?func_02025f00(&o):eur(&o);
+        int status=pc?Script_QueueModelLoad(&o):eur(&o);
         assert(status==1);
         assert(o.flags==1024);
         assert(pending()==(clear?127:143));
@@ -63,15 +63,15 @@ int main(void){
         o.state.pc=program;
         assert(pc_update_card(&o,&pc_script_pools) && o.state.pc==program);
         if(!clear){
-            assert(func_02023188() && !pending());
+            assert(LoadQueue_Reset() && !pending());
             assert(pc_update_card(&o,&pc_script_pools) && o.state.pc==program);
-            assert((pc?func_02025f00(&o):eur(&o)) && pending()==1);
+            assert((pc?Script_QueueModelLoad(&o):eur(&o)) && pending()==1);
         }
         const Request *last=duel_pending(pending()-1);
         assert(last && last->arg==&o && last->callback);
         last->callback(last->arg);
         assert(o.flags==4 && pc_update_card(&o,&pc_script_pools) && o.state.pc==program+1);
-        assert(func_02023188());
-        func_020286a0();
+        assert(LoadQueue_Reset());
+        Script_FreeSpritePool();
     }
 }

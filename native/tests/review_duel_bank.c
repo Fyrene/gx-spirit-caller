@@ -2,13 +2,13 @@
 #include "game/ov002_duel.h"
 #include "request/request.h"
 #include <stdio.h>
-extern int func_ov002_022107b4(int,int,int),func_ov002_021f8a14(int,int,int);
+extern int Ov002_GetOwnListableHandAction(int,int,int),Ov002_FilterManticoreOfDarknessCost(int,int,int);
 #include <string.h>
 #include <stddef.h>
 
 _Static_assert(sizeof(Ov002Duel)==0x1dc0 && sizeof(Ov002Player)==0x868 &&
                sizeof(Ov002Slot)==20 && sizeof(Ov002CardWord)==4 &&
-               sizeof(data_ov002_022cf16c.players[0].slots)==12*20,
+               sizeof(gOv002_Duel.players[0].slots)==12*20,
                "EUR slot stride");
 _Static_assert(offsetof(Ov002Duel,players[0].slots[0].card)==0x30 &&
                offsetof(Ov002Duel,players[0].slots[0].active)==0x38 &&
@@ -17,7 +17,7 @@ _Static_assert(offsetof(Ov002Duel,players[0].slots[0].card)==0x30 &&
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d\n", __LINE__); return 1; } } while (0)
 int main(void)
 {
-    Ov002Duel *duel=&data_ov002_022cf16c;
+    Ov002Duel *duel=&gOv002_Duel;
     unsigned char *raw=(unsigned char *)duel;
     unsigned count=0;
     for (unsigned v=0;v<512;v++) {
@@ -60,10 +60,10 @@ int main(void)
         Ov002CardWord card=duel->players[duel->selectedPlayer].hand[duel->selectedIndex];
         CHECK(card.id==1+i+80*side && card.player==side && card.index==i);
     }
-    CHECK(pc_request_reference(func_ov002_021f8a14)==0x021f8a14);
-    CHECK(pc_request_reference(func_ov002_022107b4)==0x022107b4);
-    CHECK(pc_request_filter(7,0x021f8a14)==func_ov002_021f8a14);
-    CHECK(pc_request_filter(7,0x022107b4)==func_ov002_022107b4);
+    CHECK(pc_request_reference(Ov002_FilterManticoreOfDarknessCost)==0x021f8a14);
+    CHECK(pc_request_reference(Ov002_GetOwnListableHandAction)==0x022107b4);
+    CHECK(pc_request_filter(7,0x021f8a14)==Ov002_FilterManticoreOfDarknessCost);
+    CHECK(pc_request_filter(7,0x022107b4)==Ov002_GetOwnListableHandAction);
     CHECK(!pc_request_filter(9,0x021f8a14) && !pc_request_filter(9,0x022107b4));
     puts("160 selected hand entries, two filter round trips and two wrong kinds rejected");
     printf("%u packed cards, 2 players x 12 slots x 512 copies\n",count);

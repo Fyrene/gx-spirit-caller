@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 extern char *Card_GetName(int),*Card_GetAttributeName(int),*Card_GetTypeName(int);
-extern int func_ov002_0221beac(int,int,int),func_ov002_022107b4(int,int,int);
+extern int Ov002_GetHandActionByCardKind(int,int,int),Ov002_GetOwnListableHandAction(int,int,int);
 #define CHECK(x) do { if(!(x)) { fprintf(stderr,"prompt:%d\n",__LINE__);return 1; } } while(0)
 static unsigned cases,maxlen;
 static int check(char out[256],const char *fmt,const char *value,char spec)
@@ -34,11 +34,11 @@ int main(int argc,char **argv)
     CHECK(argc==2 && card_open_eur(argv[1]));
     DuelCardTables cards={0};
     pc_bind_card_tables(&cards);
-    CHECK(pc_request_reference(func_ov002_0221beac)==0x0221beac);
-    CHECK(pc_request_filter(7,0x0221beac)==func_ov002_0221beac);
-    CHECK(pc_request_filter(9,0x0221beac)==func_ov002_0221beac);
-    CHECK(pc_request_reference(func_ov002_022107b4)==0x022107b4);
-    CHECK(pc_request_filter(7,0x022107b4)==func_ov002_022107b4);
+    CHECK(pc_request_reference(Ov002_GetHandActionByCardKind)==0x0221beac);
+    CHECK(pc_request_filter(7,0x0221beac)==Ov002_GetHandActionByCardKind);
+    CHECK(pc_request_filter(9,0x0221beac)==Ov002_GetHandActionByCardKind);
+    CHECK(pc_request_reference(Ov002_GetOwnListableHandAction)==0x022107b4);
+    CHECK(pc_request_filter(7,0x022107b4)==Ov002_GetOwnListableHandAction);
     CHECK(!pc_request_filter(9,0x022107b4));
     for(int lang=1;lang<=5;lang++){
         char out[256],tmp[256];

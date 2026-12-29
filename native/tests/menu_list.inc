@@ -5,19 +5,19 @@ static int check_menu_list(void) {
     PcMenu *m = pc_menu_state(), saved = *m;
     PcSliderState *slider = pc_menu_slider(m), old = *slider;
     *m = (PcMenu){.mode = -8, .count = 8};
-    PcListState prev = data_ov002_022cdc78;
-    data_ov002_022cdc78 = (PcListState){.count = 8, .phase = 8};
+    PcListState prev = gOv002_CardList;
+    gOv002_CardList = (PcListState){.count = 8, .phase = 8};
     unsigned ids[] = {4009, 4007, 4013, 4018, 4007, 4015, 4009, 4008}, backup[8];
     for (int i = 0; i < 8; i++) {
-        unsigned *slot = func_ov002_021afb90(i);
+        unsigned *slot = Ov002_GetListCard(i);
         backup[i] = *slot;
         *slot = ids[i];
     }
     int kinds[] = {1, 5, 6, 0x29, 0x48, 8};
     for (int run = 0; run < 6; run++) {
         int kind = kinds[run];
-        data_ov002_022cdc78.phase = kind;
-        data_ov002_022cdc78.count = run + 3;
+        gOv002_CardList.phase = kind;
+        gOv002_CardList.count = run + 3;
         pc_open_list(m, kind);
         CHECK(m->active && m->mode == -kind && m->count == run + 3);
         CHECK(m->options == (run >= 3 ? 3 : 1));
@@ -28,19 +28,19 @@ static int check_menu_list(void) {
         }
     }
     puts("EUR six list layouts and slider threshold OK");
-    func_ov002_022ac0c0(m);
+    Ov002_BuildCardListIndices(m);
     CHECK(m->entries && !m->ids);
     for (int mode = 0; mode < 8; mode++) {
         int ranks[8];
         for (int i = 0; i < 8; i++)
             ranks[m->entries[i]] = i;
-        func_ov002_022ac9ec(m, mode);
+        Ov002_SortCardList(m, mode);
         CHECK(!m->scratch && !slider->position && m->index == 0 && !m->scroll);
         int last = 0, rank = 0, seen = 0;
         for (int i = 0; i < 8; i++) {
             int j = m->entries[i];
             CHECK((unsigned)j < 8);
-            int id = func_ov002_022abf88(m, i);
+            int id = Ov002_GetDisplayedListCardId(m, i);
             CHECK(id == (int)ids[j]);
             int keys[] = {j,
                           Card_GetSortOrder(id),
@@ -56,21 +56,21 @@ static int check_menu_list(void) {
             seen |= 1 << j;
         }
         CHECK(seen == 255);
-        func_ov002_022a10fc(m, 7);
+        Ov002_DrawDialogChoice(m, 7);
         CHECK(m->index == 7 && slider->position == 2 && m->scroll == 2 &&
               m->choice == (int)ids[m->entries[7]]);
-        func_ov002_022a10fc(m, 1);
+        Ov002_DrawDialogChoice(m, 1);
         CHECK(m->index == 1 && slider->position == 1 && m->scroll == 1);
     }
-    data_ov002_022cdc78.count = 0;
-    func_ov002_022ac0c0(m);
+    gOv002_CardList.count = 0;
+    Ov002_BuildCardListIndices(m);
     CHECK(!m->entries && !m->ids);
-    data_ov002_022cdc78.count = 8;
+    gOv002_CardList.count = 8;
     for (int i = 0; i < 8; i++) {
-        unsigned *slot = func_ov002_021afb90(i);
+        unsigned *slot = Ov002_GetListCard(i);
         *slot = backup[i];
     }
-    data_ov002_022cdc78 = prev;
+    gOv002_CardList = prev;
     *m = saved;
     *slider = old;
     puts("EUR card menu: 8 stable sorts, 16 scrolls, entries released OK");

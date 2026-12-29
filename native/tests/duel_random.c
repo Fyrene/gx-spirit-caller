@@ -3,34 +3,34 @@
 #include <string.h>
 #include "duel_card_tables.h"
 #include "build/duel-main-size.h"
-extern unsigned char gSave[],gSharedState[],data_02105bc0[],data_02104cae[],data_02104cb0[],data_02104cf8[];
-extern char *GetSystemWork(void);
+extern unsigned char gSave[],gSharedState[],gSave_OwnedCardCounts[],gSharedState_DeckLanguages[],gSharedState_DeckNames[],gDuelDecks[];
+#include "game/system_work.h"
 extern unsigned Card_GetId(int),Save_IsGameCleared(void);
 extern unsigned short Card_GetSortOrder(int);
 extern unsigned char Card_GetOwnedCount(int);
 extern int Card_GetDeckLimit(int),Card_IsFusion(int),Card_IsToken(int),duel_live_bytes(unsigned);
-extern void func_020a9950(unsigned);
-extern int func_020a991c(void);
+extern void Runtime_SetRandomSeed(unsigned);
+extern int rand(void);
 typedef struct { unsigned n,side,fusion; unsigned short cards[80],reserve[15],special[31]; } Deck;
 extern void Deck_MakeRandom(Deck *,unsigned);
 #define VERIFY(x) do { if(!(x)){fprintf(stderr,"deck RNG failure line %d\n",__LINE__);return 0;} }while(0)
 int check_random_decks(void) {
     int before=duel_live_bytes(0);
-    VERIFY((uintptr_t)data_02104cf8-(uintptr_t)gSharedState==0xc4c);
-    VERIFY((uintptr_t)data_02104cae-(uintptr_t)gSharedState==0xc02);
-    VERIFY((uintptr_t)data_02104cb0-(uintptr_t)gSharedState==0xc04);
+    VERIFY((uintptr_t)gDuelDecks-(uintptr_t)gSharedState==0xc4c);
+    VERIFY((uintptr_t)gSharedState_DeckLanguages-(uintptr_t)gSharedState==0xc02);
+    VERIFY((uintptr_t)gSharedState_DeckNames-(uintptr_t)gSharedState==0xc04);
     VERIFY((uintptr_t)GetSystemWork()-(uintptr_t)gSave==12);
-    VERIFY((uintptr_t)data_02105bc0-(uintptr_t)gSave==0xc74);
+    VERIFY((uintptr_t)gSave_OwnedCardCounts-(uintptr_t)gSave==0xc74);
     for(unsigned i=0;i<1460;i++) {
         unsigned id=Card_GetId(i);
         VERIFY(id==(gCardData->properties[i][0]&8191u));
         if(i)VERIFY(Card_GetSortOrder(id)==gCardData->sort[Card_GetIndex(id)]);
     }
     unsigned s=0xfec01934;
-    func_020a9950(s);
+    Runtime_SetRandomSeed(s);
     for(int j=0;j<256;j++) {
         s=s*0x41c64e6du+12345;
-        VERIFY((unsigned)func_020a991c()==((s>>16)&32767));
+        VERIFY((unsigned)rand()==((s>>16)&32767));
     }
     /* Isolated save fixture. No writes to the player's save. */
     for(unsigned cleared=0;cleared<2;cleared++) {

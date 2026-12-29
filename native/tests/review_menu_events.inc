@@ -8,18 +8,18 @@
 #define Touch_IsHeld is_held
 #define Touch_GetPoint get_touch
 #define Touch_IsPressedTwice twice
-#define func_ov002_021afaf0 choices
-#define func_ov002_021afbc4 entries
-#define func_ov002_0229f160 hit_button
-#define func_ov002_022a16b0 vertical
-#define func_ov002_022aeb60 close_panel
-#define func_ov002_022a0f8c valid
-#define func_ov002_022a10fc select_entry
-#define func_ov002_022ac9ec sort_entry
-#define func_ov002_022ac028 chosen
-#define func_ov002_022ac67c refresh
-#define func_ov002_022a2a40 coords
-#define func_ov002_022afcf0 use_slider
+#define Ov002_GetListSelectionLimit choices
+#define Ov002_GetCardListCount entries
+#define Ov002_HitTestDialogButton hit_button
+#define Ov002_GetDialogTop vertical
+#define Ov002_ToggleCardText close_panel
+#define Ov002_IsDialogChoiceEnabled valid
+#define Ov002_DrawDialogChoice select_entry
+#define Ov002_SortCardList sort_entry
+#define Ov002_GetDisplayedListSelectionOrder chosen
+#define Ov002_DrawListCardDetails refresh
+#define Ov002_GetDialogChoicePosition coords
+#define Ov002_HandleSliderTouch use_slider
 #define pc_menu_state active_menu
 #define pc_menu_slider active_slider
 #include "pc/menu/menu_input.c"
@@ -45,7 +45,7 @@ int choices(void){return 1;}
 int entries(void){return owner->count;}
 int hit_button(PcMenuButton *b,int x,int y){return x/80==b-owner->buttons && y>143;}
 int vertical(void *m){CHECK(m==owner);return mask&16;}
-void close_panel(void *p){CHECK(p==data_ov002_022d1a9c);event(4,0);}
+void close_panel(void *p){CHECK(p==gOv002_ActionMenu);event(4,0);}
 int valid(PcMenu *m,int i){CHECK(m==owner);event(5,i);return mask&1;}
 void select_entry(PcMenu *m,int i){CHECK(m==owner);event(6,i);}
 void sort_entry(PcMenu *m,int i){CHECK(m==owner);event(7,i);}
@@ -60,11 +60,11 @@ PcSliderState *active_slider(PcMenu *m){CHECK(m==owner);return &slider;}
 static void replay(PcMenu *s,int touch,int pc){
     owner=s;
     events=(Events){0};
-    data_ov002_022d0f2c.busy=mask&20;
-    data_ov002_022d0f2c.state=0;
-    if(touch)(pc?func_ov002_022a19a8:eur_a19a8)(s);
-    else (pc?func_ov002_022a1e60:eur_a1e60)(s);
-    event(10,data_ov002_022d0f2c.busy);event(11,data_ov002_022d0f2c.state);
+    gOv002_DuelScene.busy=mask&20;
+    gOv002_DuelScene.state=0;
+    if(touch)(pc?Ov002_HandleDialogTouch:eur_a19a8)(s);
+    else (pc?Ov002_HandleDialogKeys:eur_a1e60)(s);
+    event(10,gOv002_DuelScene.busy);event(11,gOv002_DuelScene.state);
 }
 int main(void){
     CHECK(duel_records_load("duel-records.bin"));

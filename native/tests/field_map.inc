@@ -1,4 +1,4 @@
-extern void *data_ov002_022cc154[49];
+extern void *gOv002_FieldFileNames[49];
 static int check_field_map(void) {
     extern u8 host_io[8192], host_vram[0xa4000], host_sub_bg_ext[0x8000];
     u8 *options = (u8 *)&gSave + sizeof gSave.playTime;
@@ -18,7 +18,7 @@ static int check_field_map(void) {
             snprintf(name, sizeof name, "/duel2d/field/Fmagic_%4d.LZ5bg", value);
         else
             snprintf(name, sizeof name, "/duel2d/field/Feald%sc.LZ5bg",
-                     (char *)data_ov002_022cc154[i % 49]);
+                     (char *)gOv002_FieldFileNames[i % 49]);
         u8 *file = File_Load(name, 4, 0);
         CHECK(file);
         u32 pal, colors;
@@ -30,7 +30,7 @@ static int check_field_map(void) {
         memcpy(&bytes, bg + 24, 4);
         CHECK(bytes && pal + 16 + 28 + 1536 + bytes <= card_length(file));
         memset(host_vram + 0x80000, 0xff, 2048);
-        func_ov002_022aab4c(NULL, value);
+        Ov002_LoadFieldSpellBackground(NULL, value);
         CHECK(!memcmp(host_sub_bg_ext + 0xe00, file + 28, colors * 2));
         CHECK(!memcmp(host_vram + 0x89fc0, bg + 28 + 1536, bytes));
         for (int index = 0; index < 1024; index++) {
@@ -43,7 +43,7 @@ static int check_field_map(void) {
             }
             CHECK(actual == expected);
         }
-        Task_Invoke(file);
+        Memory_Free(file);
     }
     *options = saved;
     gSharedState.unkb84 = old;

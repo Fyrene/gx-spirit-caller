@@ -7,7 +7,7 @@
 #include "script_request.h"
 static Requests q;
 static int submitted,accepted;
-int func_02022b74(Request *r){
+int LoadQueue_AddOrReplace(Request *r){
     submitted++;
     return accepted=pc_submit_request(&q,r,NULL);
 }
@@ -29,7 +29,7 @@ int main(void){
             Requests after=q;
             int sent=submitted,ok=accepted,flags=o.flags;
             q=before;submitted=accepted=0;o.flags=5;
-            int status=func_02025f00(&o);
+            int status=Script_QueueModelLoad(&o);
             assert(sent==submitted && ok==accepted && q.start==after.start && q.end==after.end);
             for(int i=0;i<144;i++){
                 Request *p=q.entries+i,*r=after.entries+i;

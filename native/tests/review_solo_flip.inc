@@ -6,7 +6,7 @@
 #include "pc/links/func_ov002_021df2c4.c"
 /* TYPES */
 _Static_assert(sizeof(Event)==4 && sizeof(Obj)==20,"packed");
-Ov002Duel data_ov002_022cf16c;
+Ov002Duel gOv002_Duel;
 Ov002Battle gOv002_Battle;
 _Alignas(8) Ov002Slot gOv002_SavedBattleSlots[2];
 S gOv002_BattleSides[2];
@@ -27,10 +27,10 @@ int Card_GetFlipKind(int v){call(5,v,0,0,0);return 3;}
 int Ov002_GetBattleCardIdBeforeAliases(Ov002Slot *p){call(6,p-gOv002_SavedBattleSlots,0,0,0);return id;}
 int Card_IsToken(int v){call(7,v,0,0,0);return mask&1;}
 int Ov002_GoesToGrave(int v){call(8,v,0,0,0);return mask&2;}
-int func_ov002_021badb0(S *p){call(9,p-gOv002_BattleSides,0,0,0);return mask&4;}
+int Ov002_IsBattleCardEffectEnabled(S *p){call(9,p-gOv002_BattleSides,0,0,0);return mask&4;}
 void Ov002_QueueCommand(u16 a,u16 b,u16 c,u16 d){call(10,a,b,c,d);}
-void func_ov002_02244fe4(int a,u32 b){call(11,a,b,0,0);}
-void func_ov002_021d9828(DepartureEvent e,Ov002Slot *p,int a,u32 b){call(12,e.raw,p-gOv002_SavedBattleSlots,a,b);}
+void Ov002_RecordEvent(int a,u32 b){call(11,a,b,0,0);}
+void Ov002_HandleSlotDepartureEffects(DepartureEvent e,Ov002Slot *p,int a,u32 b){call(12,e.raw,p-gOv002_SavedBattleSlots,a,b);}
 static void eur_record(Event e,Obj *p,int a,u32 b){
     u32 v;memcpy(&v,&e,4);call(12,v,(Ov002Slot *)p-gOv002_SavedBattleSlots,a,b);
 }
@@ -42,10 +42,10 @@ int main(void){
     for(int p=0;p<2;p++)
     for(int i=0;i<5;i++)
     for(mask=0;mask<8;mask++){
-        Ov002Player *player=&data_ov002_022cf16c.players[p];
+        Ov002Player *player=&gOv002_Duel.players[p];
         player->handCount=mask;player->slots[i].card=(Ov002CardWord){.index=id&255,.player=p};
         trace=(Trace){0};int r=eur_flip(p,i);Trace t=trace;trace=(Trace){0};
-        assert(func_ov002_02298a98(p,i)==r && !memcmp(&t,&trace,sizeof t));n++;
+        assert(Ov002_AiShouldFlipBeforeTribute(p,i)==r && !memcmp(&t,&trace,sizeof t));n++;
     }
     printf("%d flip pairs\n",n);
     n=0;
@@ -60,7 +60,7 @@ int main(void){
         slot->card=(Ov002CardWord){.index=v>>1,.player=v&1};
         slot->value=(mask>>3)&1;slot->active=mask>>4;
         trace=(Trace){0};int r=eur_drop(i);Trace t=trace;trace=(Trace){0};
-        assert(func_ov002_021df2c4(i)==r && !memcmp(&t,&trace,sizeof t));n++;
+        assert(Ov002_QueueTributeCardInBattleBuffer(i)==r && !memcmp(&t,&trace,sizeof t));n++;
     }
     printf("%d departure pairs\n",n);
 }

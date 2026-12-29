@@ -47,9 +47,9 @@ static unsigned run_case(int chapter,int part,int day,int slot,unsigned long lon
     for (int i=0;i<86;i++) CHECK(!sys[i*24+8]);
     return count;
 }
-extern void func_02013b4c(int *);
+extern void Story_HandleChapter2(int *);
 extern int *story_place_bits(void);
-extern void func_02013c64(int *);
+extern void Story_HandleChapter3(int *);
 extern unsigned Save_GetSchoolLevel(void);
 static void check_next_day(void) {
     extern int next_day_script(int *),Ov000_CmdSetFold(int *),Sleep_IsDisabled(void);
@@ -95,7 +95,7 @@ static void check_chapter_three(void) {
         CHECK(Save_GetSchoolLevel()==(unsigned)day);
         SysWork_SetTime(0);
         int dst[4]={0,0,-1,part==5?5:4};
-        func_02013c64(dst);
+        Story_HandleChapter3(dst);
         int expected=0x30000+256*part;
         if (part==3) expected+=1+result;
         if ((part==1 && (day<1 || day>5)) || (part==4 && (day<1 || day>4))) expected=-1;
@@ -113,7 +113,7 @@ static void check_story(void) {
         data_02104f4c.part=part;
         sys[0x8d8]=enabled;
         *story_place_bits()=0x2011;
-        func_02013b4c(dst);
+        Story_HandleChapter2(dst);
         int accept=enabled && part>=1 && part<=10 &&
             (part!=5 || trigger==4) && (part!=6 || trigger==5);
         CHECK(dst[2]==(accept ? 0x20000+part*256 : -1));
@@ -227,13 +227,13 @@ extern void card_expand_cost(unsigned),card_sector_cost(void);
 extern int card_frame_stalled(void);
 static void check_school(void) {
     extern int StoryEvent_CheckGoHome(void *),StoryEvent_CheckGoToSchool(void *);
-    extern int func_0201b82c(unsigned *),Duelist_GetDuelCount(int),func_02018a2c(void *);
+    extern int StoryEvent_CheckDuelist(unsigned *),Duelist_GetDuelCount(int),SysWork_GetDuelistThunk(void *);
     unsigned char *sys=native_save_base()+12;
     memset(&data_02104f4c,0,sizeof data_02104f4c);
     sys[0x8d7]=47;
-    CHECK(func_02018a2c(sys)==47);
+    CHECK(SysWork_GetDuelistThunk(sys)==47);
     unsigned encounter[8]={0,0,0,6};
-    CHECK(!func_0201b82c(encounter) && encounter[4]==16);
+    CHECK(!StoryEvent_CheckDuelist(encounter) && encounter[4]==16);
     for (int id=1;id<=95;id++) {
         unsigned char *record=Duelist_GetState(id);
         record[20]=id; record[21]=200; record[22]=150;
@@ -281,13 +281,13 @@ static int shared_word(unsigned off) {
     return word;
 }
 static void check_deck_setup(void) {
-    extern void Duel_SetUpStory(int,int,int),func_020125ac(int);
-    extern int Duelist_ChooseDeck(int,int),func_02011a94(int);
+    extern void Duel_SetUpStory(int,int,int),Duel_SetUpFixedOpponent(int);
+    extern int Duelist_ChooseDeck(int,int),Duelist_GetDeckChapterTier(int);
     static const int chapters[]={1,3,7,18,24,34,40};
     static const int decks[]={0,1,2,3,3,3,4};
     for (int i=0;i<7;i++) {
         data_02104f4c.chapter=chapters[i];
-        CHECK(func_02011a94(Story_GetChapter())==i);
+        CHECK(Duelist_GetDeckChapterTier(Story_GetChapter())==i);
         CHECK(Duelist_ChooseDeck(1,0)==decks[i]);
         Duel_SetUpStory(1,2,19);
         CHECK(!shared_word(0xba0) && !shared_word(0xbbc) && shared_word(0xbc0)==1);
@@ -295,20 +295,20 @@ static void check_deck_setup(void) {
         CHECK(!shared_word(0xbc4) && shared_word(0xbc8)==decks[i]);
         CHECK(!shared_word(0xc40) && shared_word(0xc44)==1 && shared_word(0xc48)==2);
     }
-    func_020125ac(1);
+    Duel_SetUpFixedOpponent(1);
     CHECK(shared_word(0xbbc)==1 && shared_word(0xbc0)==38 && shared_word(0xbc4)==-1);
     CHECK(shared_word(0xc40)==1 && shared_word(0xb84)==1);
     puts("Seven original deck thresholds and both scene setup callers OK");
 }
 #include "../../../../../tests/duel_init.inc"
 int main(void) {
-    extern int check_obj_boundaries(void),Link_GetKind(void),func_02032634(void);
-    extern void func_02032624(unsigned);
+    extern int check_obj_boundaries(void),Link_GetKind(void),Link_ReadKind(void);
+    extern void Link_SetKind(unsigned);
     for (unsigned i=0;i<=3;i++) {
-        func_02032624(i);
-        CHECK(func_02032634()==(int)i && Link_GetKind()==(i>2?0:(int)i));
+        Link_SetKind(i);
+        CHECK(Link_ReadKind()==(int)i && Link_GetKind()==(i>2?0:(int)i));
     }
-    func_02032624(0);
+    Link_SetKind(0);
     CHECK(check_obj_boundaries());
     puts("Independent OBJ boundaries 32/128 on both engines and shared link mode OK");
     check_read_task();

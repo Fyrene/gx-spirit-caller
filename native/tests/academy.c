@@ -12,7 +12,7 @@ extern void SysWork_SetTime(unsigned);
 int main(int argc, char **argv) {
     CHECK(argc == 2 && card_open_eur(argv[1]));
     gSave.language = 2;
-    gSave.chapter = 3;
+    gSave.system.chapter = 3;
     pc_bind_card_tables(&gOv013_Scene.gameText);
     int before = duel_live_bytes(0);
     PcPackTables texts;
@@ -90,11 +90,11 @@ int main(int argc, char **argv) {
     CHECK(Puzzle_UpdateShown());
     CHECK(!Tutorial_UpdateShown() && !Puzzle_UpdateShown());
     CHECK(duel_live_bytes(0) == before);
-    gSave.tutorialComplete = 1;
-    gSave.puzzlesComplete = 2;
+    gSave.tutorial.complete = 1;
+    gSave.puzzles.complete = 2;
     CHECK(Tutorial_TakeCompleted(0) && !Tutorial_TakeCompleted(0));
     CHECK(!Puzzle_TakeCompleted(0) && Puzzle_TakeCompleted(1) && !Puzzle_TakeCompleted(1));
-    CHECK(gSave.tutorialCompleteSaid == 1 && gSave.puzzlesCompleteSaid == 2);
+    CHECK(gSave.tutorial.said == 1 && gSave.puzzles.said == 2);
     char path[64];
     Academy_GetScriptPath(11, path);
     CHECK(!strcmp(path, "/BSC/ACDM_KABAYAMA_1ST.bysc"));
@@ -107,7 +107,7 @@ int main(int argc, char **argv) {
     gSave.spentElsewhere = 10000;
     CHECK(Store_GetClerk() && Store_GetPresentCount() == (Store_GetClerk() == 1 ? 1 : 2));
     printf("academy tutorial %08x puzzles %08x completion %d/%d clerk %d OK\n",
-           gSave.tutorialShown[0], gSave.puzzlesShown[0], gSave.tutorialCompleteSaid,
-           gSave.puzzlesCompleteSaid, Store_GetClerk());
+           gSave.tutorialShown[0], gSave.puzzlesShown[0], gSave.tutorial.said,
+           gSave.puzzles.said, Store_GetClerk());
     return 0;
 }

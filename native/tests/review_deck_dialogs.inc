@@ -11,7 +11,7 @@ static int solo_dialogs(int lang){
     CHECK(Ov006_InitDialog(d));
     for(int id=4000;id<7040;id++){
         char *name=Card_GetName(id);
-        int n=func_020aaddc(name);
+        int n=Runtime_GetStringLength(name);
         CHECK(n>=0 && (size_t)n==strlen(name));
         if(n>longest) longest=n;
         int w=Text_GetWidthWithSpaces(name,12,5);

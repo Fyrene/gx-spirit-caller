@@ -12,7 +12,7 @@ static void *resolve(const void *p,int n){
     assert(b>=host_io && b+n<=host_io+sizeof host_io);
     return (void *)p;
 }
-void func_0208e29c(u16 *,int,int,int,int,int);
+void Blend_SetWeightsAndBrightness(u16 *,int,int,int,int,int);
 const PcScriptPools pc_script_pools={0};
 static int budget,wait_tick;
 static PcScreenScript *current;
@@ -34,14 +34,14 @@ static int lane(PcMotionState *s,PcMotionVector *v){
     if(s==&o->s2 && v==&o->v2)return 2;
     assert(s==&o->s3 && v==&o->v3);return 3;
 }
-int func_02022644(PcScriptState *state,PcMotionState *s,PcMotionVector *v){
+int Script_RunMotionCommand(PcScriptState *state,PcMotionState *s,PcMotionVector *v){
     assert(state==&current->state && n<32);
     calls[n++]=100+lane(s,v);
     s->active=1;
     if(!wait_tick)state->pc++;
     return wait_tick;
 }
-int func_0202290c(PcScriptState *state,PcMotionState *s,PcMotionVector *v){
+int Script_UpdateMotion(PcScriptState *state,PcMotionState *s,PcMotionVector *v){
     assert(state==&current->state && n<32);
     calls[n++]=200+lane(s,v);
     s->vector=*v;
@@ -60,12 +60,12 @@ static void tick(PcScreenScript *o,int commands,int wait){
     memcpy(log,calls,sizeof log);length=n;
     memcpy(host_io,before,sizeof before);
     current=o;budget=commands;n=0;
-    assert(func_0202a320(o)==a && length==n && !memcmp(log,calls,n*sizeof(int)));
+    assert(Script_UpdateEffect(o)==a && length==n && !memcmp(log,calls,n*sizeof(int)));
     assert(!memcmp(o,&ref,sizeof ref) && !memcmp(host_io,after,sizeof after));
     assert(eur_draw(&ref)==1);
     memcpy(before,host_io,sizeof before);
     memcpy(host_io,after,sizeof after);
-    assert(func_0202a718(o)==1);
+    assert(Script_ApplyEffect(o)==1);
     assert(!memcmp(o,&ref,sizeof ref) && !memcmp(host_io,before,sizeof before));
     pairs++;
 }

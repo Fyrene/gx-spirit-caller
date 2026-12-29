@@ -9,12 +9,12 @@
 #include "command_queue.h"
 #include "fits/fits.h"
 
-#define D data_ov002_022cf16c
-#define E data_ov002_022ce288
+#define D gOv002_Duel
+#define E gOv002_Chain
 #define R E.reactions
-#define Q data_ov002_022ce950
+#define Q gOv002_CommandQueue
 extern PcCommandQueue Q;
-extern void func_ov002_021e3354(u32,int,void *);
+extern void Ov002_AppendChainReply(u32,int,void *);
 #include "links/trigger_actions.h"
 static LegacyEvents events,reference;
 static Ov002Duel duel,expected;
@@ -67,7 +67,7 @@ int main(int argc,char **argv){
             E=events;D=duel;Q=queue;
             for(unsigned k=0;k<R.count;k++)R.value[k]|=hi<<18;
             unsigned first=R.kind[0]==11;
-            func_ov002_021e3354(((u32)(1-p)<<31)|(5<<16)|id,9-p,NULL);
+            Ov002_AppendChainReply(((u32)(1-p)<<31)|(5<<16)|id,9-p,NULL);
             PcTrigger *r=E.entries+32;
             assert(E.secondary_count==1 && r->id==id && r->kind==R.kind[first]);
             assert(r->value==R.value[first]);

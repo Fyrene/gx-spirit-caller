@@ -20,8 +20,8 @@ int main(void) {
         for(unsigned i=0;i<256;i++) {
             int side=i&1;
             gSharedState.controls[side]=i;
-            CHECK(data_02104cec[side]==(int)i);
-            data_02104c68[side]=i+7;
+            CHECK(gDuelPlayerControls[side]==(int)i);
+            gSharedState_DuelistIds[side]=i+7;
             CHECK(gSharedState.unkbbc[side]==(int)i+7);
             DC_StoreRange(&gSharedState,sizeof gSharedState);
             CHECK(PacketQueue_Add(&ring,1,&gSharedState.controls[side],4)==0);

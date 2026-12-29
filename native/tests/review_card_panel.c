@@ -19,8 +19,8 @@ static int selectors(void) {
     for (int w=0;w<512;w++) for (int k=0;k<8;k++) for (int n=-2;n<=1;n++) {
         *p=(PcCardText){.active=k&1,.width=w,.end=w+96+n,.more=k&2,.enabled=k&4,
                         .ticks=511-w,.background=2,.foreground=3,.description={.rest=rest}};
-        func_0202cc8c(0x1234+w);
-        CHECK(p->mode==0x1234+w && p->dirty && func_0202c9a0()==(k&4));
+        CardText_SetView(0x1234+w);
+        CHECK(p->mode==0x1234+w && p->dirty && CardText_IsEnabled()==(k&4));
         CHECK(CardText_HasMore()==(k==7));
         CHECK(CardText_Update()==(k&1));
         int end=w+96+n;
@@ -97,7 +97,7 @@ static int indicator(void) {
         for (int i=0;i<160;i++) for (int enabled=0;enabled<=1;enabled++) {
             gCardText.ticks=i;
             memset(map,0xa5,0x600);
-            func_0202d1d8(enabled);
+            CardText_DrawPageIndicator(enabled);
             int frame=frames[(i/4)%20];
             for (int k=0;k<768;k++) {
                 int x=k%32-27,y=k/32-19;

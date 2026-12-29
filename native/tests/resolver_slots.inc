@@ -12,9 +12,9 @@ static int check_resolver_slots(void) {
         {0x1402,3,0}, {0x1409,0,0}, {0x1412,1,0}, {0x19b0,2,127},
         {0x14b8,3,0}, {0x1591,2,0}, {0x1441,1,0}, {0x19f4,1,0}, {0x1a74,3,0}
     };
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
     for (unsigned side = 0; side < 2; ++side) {
         unsigned other = side ^ 1;
         for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
@@ -27,7 +27,7 @@ static int check_resolver_slots(void) {
             PcTrigger *t = &events->entries[32];
             *t = (PcTrigger){.id = id, .side = side, .slot = 5, .mode = cases[i].mode,
                              .index = 10 + side};
-            const PcEffect *effect = func_ov002_02257464(t);
+            const PcEffect *effect = Ov002_FindEffectRecord(t);
             REQUIRE(effect && effect->resolve != Resolve_None);
             unsigned victim = id == 0x188a ? side : other;
             Ov002Battle saved = gOv002_Battle;

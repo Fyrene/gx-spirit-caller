@@ -5,7 +5,7 @@
 extern unsigned char host_oam[2048];
 extern void NNS_G2dInitOamManagerModule(void);
 extern int NNS_G2dGetNewOamManagerInstance(void *,u16,u16,u16,u16,int);
-extern int func_0207f138(SpriteManager *,u16,u16,int);
+extern int G2d_ReserveSpriteSlots(SpriteManager *,u16,u16,int);
 extern int NNS_G2dGetOamManagerOamCapacity(void *);
 extern int NNS_G2dEntryOamManagerOam(void *,const void *,int);
 extern u16 NNS_G2dEntryOamManagerAffine(void *,const void *);
@@ -29,7 +29,7 @@ static int run(int whole,int first,int count,int matrices) {
     memset(expected,0x6a,2048);
     for (int s=0;s<2;s++) {
         for (int i=0;i<128;i++) for (int j=0;j<4;j++) bank[s][i][j]=0xc0;
-        if (whole) CHECK(func_0207f138(&m[s],first,count,s));
+        if (whole) CHECK(G2d_ReserveSpriteSlots(&m[s],first,count,s));
         else CHECK(NNS_G2dGetNewOamManagerInstance(&m[s],first,count,first/4,matrices,s));
     }
     for (int phase=-1;phase<4;phase++) for (int s=0;s<2;s++) {

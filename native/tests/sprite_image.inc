@@ -12,7 +12,7 @@ static int check_single_sprite(void) {
         o->state.pc = words;
         o->screen = engine;
         PcObjInput image = {.name = "duel2d/cursor.LZ5bg", .tile = 256, .palette = 512, .mode = 1};
-        CHECK(func_0202928c(o, &image) && o->busy && o->motion.id == -1);
+        CHECK(Script_ResetSprite(o, &image) && o->busy && o->motion.id == -1);
         const Request *req = duel_pending(engine);
         CHECK(req && req->type == 2 && req->arg == o && req->sub == &o->target);
         CHECK(req->sub->mode == (engine ? 9 : 4) && req->a == 256 && req->b == 512 && req->sub->flag);
@@ -26,13 +26,13 @@ static int check_single_sprite(void) {
                 image.flags = 12;
                 image.palette = mode ? 1024 : 64;
                 image.position = (PcMotionVector){.x = -32, .y = 48};
-                CHECK(func_0202928c(o, &image) && o->state.pc == words && o->screen == engine);
+                CHECK(Script_ResetSprite(o, &image) && o->state.pc == words && o->screen == engine);
                 CHECK(!o->busy && o->target.a == -1 && o->target.b == -1);
                 o->priority = 3;
                 o->blend = 1;
                 o->frame = 2;
                 SpriteList_Clear(engine + 1);
-                CHECK(func_020294c0(o));
+                CHECK(Script_AddSprite(o));
                 SpriteList_Send(engine + 1);
                 unsigned short attr[3];
                 memcpy(attr, host_oam + 1024 * engine, 6);
@@ -43,7 +43,7 @@ static int check_single_sprite(void) {
                 int bytes = widths[size] * heights[size] * (mode ? 2 : 1);
                 CHECK(attr[2] == 0x2c02 + bytes / 128);
             }
-        CHECK(func_02029458(o));
+        CHECK(Script_UnloadSprite(o));
         SpriteList_Free(engine + 1);
     }
     CHECK(Script_InitShared(1));

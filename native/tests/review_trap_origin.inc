@@ -7,36 +7,36 @@
 /* LOOKUP */
 Row gOv002_SavedBattleSlots[2];
 int gOv002_Battle[9];
-#define S data_ov002_022cd300
-#define D data_ov002_022cf16c
+#define S gOv002_Selection
+#define D gOv002_Duel
 Ov002Selection S;
 Ov002Duel D;
 /* START */
 static int free_slot, opened, answer, requests, n;
 static u16 queue[2][4];
-int data_ov002_022cd744[2];
+int gOv002_PlayerTypes[2];
 static union { int align; u8 bytes[0x700]; } unused_bank;
-#define data_ov002_022ce288 unused_bank.bytes
+#define gOv002_Chain unused_bank.bytes
 static struct { int value, count; } pc_fusion_work;
-int func_ov002_02206780(Self *self,int x){assert(self && !x);return 1;}
+int Ov002_CanActivateSummonTrapMonster(Self *self,int x){assert(self && !x);return 1;}
 int Ov002_FindFreeMonsterZoneUncapped(int p){assert(p<2);return free_slot;}
 int Ov002_CountActiveCards(int id){assert(id==0x135d);return 0;}
 int Ov002_FindInHand(unsigned p,unsigned key){assert(p==S.player && key==S.index);return -1;}
-void func_ov002_02254a2c(int p){(void)p;abort();}
-void func_ov002_0227a8fc(void){opened++; S.phase=0;}
+void Ov002_PayChainEnergyCost(int p){(void)p;abort();}
+void Ov002_BeginSummonPlacement(void){opened++; S.phase=0;}
 static int Ov002_LacksPlayerEffect1A1B(int p){assert(p==S.player);return 1;}
-static int func_ov002_022862cc(int p,int id,int active,int count,u16 *list,int mode){
+static int Ov002_AiChooseSummonPosition(int p,int id,int active,int count,u16 *list,int mode){
     assert(p==S.player && id==S.card && active && !count && list==S.list && mode==1);
     requests++; return answer;
 }
-static void func_ov002_021ae638(int cmd,unsigned key,unsigned active){
+static void Ov002_AskForCardPosition(int cmd,unsigned key,unsigned active){
     assert(cmd==0xf7 && key==S.index && active); requests++; D.dialogResult=answer;
 }
 static void Ov002_QueueCommand(u16 a,u16 b,u16 c,u16 d){
     assert(n<2); memcpy(queue[n++],(u16[]){a,b,c,d},8);
 }
 static int Card_IsToken(int id){assert(id==S.card);return 0;}
-#define func_ov002_0226b00c(...) abort()
+#define Ov002_RequestTyrantDragonTribute(...) abort()
 #define Ov002_AddPlayerEffect(...) abort()
 /* STEP */
 int main(void){
@@ -52,16 +52,16 @@ int main(void){
         Self t={.f0=ids[i],.f2={.side=p,.idx=j},.f4={.val=key^1}};
         opened=requests=n=0;
         free_slot=(key+j)%5;
-        data_ov002_022cd744[p]=variant&1; answer=(variant>>1)&1;
-        assert(!func_ov002_0222831c(&t,0) && !opened && !S.state);
+        gOv002_PlayerTypes[p]=variant&1; answer=(variant>>1)&1;
+        assert(!Ov002_ResolvePlaceTrapAsMonster(&t,0) && !opened && !S.state);
         rejected++;
         t.f4.val=key;
-        assert(!func_ov002_0222831c(&t,0) && opened==1);
+        assert(!Ov002_ResolvePlaceTrapAsMonster(&t,0) && opened==1);
         int choice=i==0 || i==4;
         assert(S.state==3 && S.flags==5 && S.card==ids[i] && S.index==key);
         assert(S.slot==free_slot && S.player==p && S.mode==1+choice);
-        assert(!func_ov002_02278780() && S.phase==1 && requests==choice);
-        assert(!func_ov002_02278780() && S.phase==2 && n==1);
+        assert(!Ov002_RunSpecialSummonPlacement() && S.phase==1 && requests==choice);
+        assert(!Ov002_RunSpecialSummonPlacement() && S.phase==2 && n==1);
         int mode=choice?answer:1;
         assert(!memcmp(queue[0],(u16[]){0x60|(p<<15),ids[i],mode,6},8));
         int zone=j;
@@ -73,7 +73,7 @@ int main(void){
             r->graveCount=zone==14; r->removedCount=zone==15;
             moved++;
         }else stable++;
-        assert(!func_ov002_02278780() && S.phase==8 && n==2);
+        assert(!Ov002_RunSpecialSummonPlacement() && S.phase==8 && n==2);
         assert(!memcmp(queue[1],(u16[]){45,p|(free_slot<<1)|0x4040|(mode<<15),key,p|(zone<<8)},8));
     }
     printf("stable %d relocated %d stale %d\n",stable,moved,rejected);

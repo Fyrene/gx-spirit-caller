@@ -44,14 +44,14 @@ int main(void) {
     };
     PcSoundDriver driver=pc_effect_driver();
     driver.load=silent;
-    func_020351e8();
+    Sound_CountVBlank();
     pc_sound_vblank();
     assert(!pc_sound_elapsed() && !gSound.f_6);
     assert(pc_sound_open(&data,sizeof data,driver));
     gSound.f_12=0xc000;
     for (unsigned i=0;i<65536;i++) {
         pc_sound_vblank();
-        func_020351e8();
+        Sound_CountVBlank();
         assert(pc_sound_elapsed()==gSound.f_6);
     }
     assert(!pc_sound_elapsed());

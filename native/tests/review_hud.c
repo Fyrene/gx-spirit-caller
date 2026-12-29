@@ -9,10 +9,10 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} } while(0)
-extern int data_ov002_022cd73c[],data_02102aa0;
-extern u8 data_ov002_022d0f7c[],host_io[],host_palette[],host_oam[];
-extern int func_020a991c(void);
-extern void func_0208e2f4(volatile u16 *,int,int);
+extern int gOv002_DuelInfo[],gRandSeed;
+extern u8 gOv002_DuelSpriteOamManager[],host_io[],host_palette[],host_oam[];
+extern int rand(void);
+extern void G2x_SetPlaneBrightness(volatile u16 *,int,int);
 static short gSinCosTable[8192];
 #define Sprite ReferenceHudSprite
 typedef struct { u32 attr; u16 tile,pad; } Sprite;
@@ -31,7 +31,7 @@ _Static_assert(offsetof(State4588,players)==offsetof(PcLifeHud,change) &&
 #include <nitro/gx.h>
 #include "records.h"
 #include "resources.h"
-extern int func_0208cf58(void),func_0208cf44(void),func_ov002_021ca6f8(int);
+extern int Vram_ResetBgBanks(void),Vram_ResetObjBanks(void),Ov002_IsWaitingForPlayer(int);
 extern u8 host_obj_tiles[2][0x40000];
 typedef struct { int head[9],value[2],pad[4],timer[2],delta[2]; } State394c;
 struct FuncOv002022b36f0Self { char pad[52]; int tbl_a[64]; };
@@ -51,23 +51,23 @@ static int compare(int kind,int index,PcLifeHud input) {
         Frame *capture=&pair[native];
         PcLifeHud *hud=&capture->state;
         *hud=input;
-        data_02102aa0=0x5bc7+index;
+        gRandSeed=0x5bc7+index;
         memset(host_io,index,96);
         memset(host_palette+0x3f8,index,8);
         memset(host_oam,index,1024);
         NNS_G2dInitOamManagerModule();
-        CHECK(NNS_G2dGetNewOamManagerInstance(data_ov002_022d0f7c,0,128,0,32,0));
+        CHECK(NNS_G2dGetNewOamManagerInstance(gOv002_DuelSpriteOamManager,0,128,0,32,0));
         if(native) {
-            if(kind==0) func_ov002_022b3fbc(hud,index&1);
-            if(kind==1) func_ov002_022b4588(hud);
-            if(kind==2) func_ov002_022b4df0(hud);
+            if(kind==0) Ov002_DrawLifePointChange(hud,index&1);
+            if(kind==1) Ov002_DrawPortraitsAndTurn(hud);
+            if(kind==2) Ov002_DrawResultBanner(hud);
         } else {
             if(kind==0) static_reference_3fbc((State3fbc *)hud,index&1);
             if(kind==1) static_reference_4588((State4588 *)hud);
             if(kind==2) static_reference_4df0((int *)hud);
         }
-        NNS_G2dApplyOamManagerToHW(data_ov002_022d0f7c);
-        capture->rng=data_02102aa0;
+        NNS_G2dApplyOamManagerToHW(gOv002_DuelSpriteOamManager);
+        capture->rng=gRandSeed;
         memcpy(capture->io,host_io,96);
         memcpy(capture->pal,host_palette+0x3f8,8);
         memcpy(capture->obj,host_oam,1024);
@@ -94,7 +94,7 @@ static int latch(void){
             memcpy(&current,(const char *)&gKeys+0x52,2);
             CHECK(current==sequence[t]);
             PcLifeHud state={.held=-1};
-            func_ov002_022b303c(&state,t&1);
+            Ov002_SetDuelStatusVisible(&state,t&1);
             CHECK(state.visible==(t&1));
             wrong+=state.held!=(current==0);
             steps++;
@@ -116,13 +116,13 @@ int main(int argc,char **argv){
     int calls[3]={0};
     for(int phase=0;phase<=256;phase++) for(int mode=0;mode<6;mode++)
     for(int j=0;j<12;j++) for(int side=0;side<4;side++) {
-        data_ov002_022cd73c[1]=side>>1;
+        gOv002_DuelInfo[1]=side>>1;
         PcLifeHud hud={.scale=phase,.mode=mode,.progress=j%5,.first=j%3-1,
             .slide={(phase+17*j)%257},.change={values[j],values[j]}};
         int i=calls[0]++;
         CHECK(!compare(0,i,hud));
         gSharedState.duelType=j%2;
-        data_ov002_022cf16c.turnCount=(phase+j)%103;
+        gOv002_Duel.turnCount=(phase+j)%103;
         CHECK(!compare(1,calls[1]++,hud));
     }
     for(int tick=0;tick<=256;tick++) for(int state=0;state<4;state++){

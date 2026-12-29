@@ -56,22 +56,22 @@ failed:
 
 /* Cross-translation-unit view used by original overlay 3. Keep the
  * individual linker names and SharedState out of the same C expression. */
-extern signed char data_02104c78[2], data_02104cae[2];
-extern char data_02104cb0[2][26];
+extern signed char gSharedState_NameLanguages[2], gSharedState_DeckLanguages[2];
+extern char gSharedState_DeckNames[2][26];
 void write_deck_label(int side, const char *name) {
-    strcpy(data_02104cb0[side], name);
+    strcpy(gSharedState_DeckNames[side], name);
 }
 void write_deck_language(int side, signed char language) {
-    data_02104cae[side] = language;
+    gSharedState_DeckLanguages[side] = language;
 }
 int read_name_language(int side) {
-    return data_02104c78[side];
+    return gSharedState_NameLanguages[side];
 }
 
 #include "resolver_forward.inc"
 
 void trace_flip_events(unsigned out[4]) {
-    const LegacyEvents *events = &data_ov002_022ce288;
+    const LegacyEvents *events = &gOv002_Chain;
     out[0] = events->primary_count;
     out[1] = events->secondary_count;
     out[2] = out[3] = 0;

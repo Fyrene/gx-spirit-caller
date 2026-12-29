@@ -16,9 +16,9 @@ struct PackedWindow {
 OFFSET(d10); OFFSET(d48); OFFSET(d50); OFFSET(d54); OFFSET(d58); OFFSET(d5c);
 OFFSET(d60); OFFSET(d64); OFFSET(d68); OFFSET(d6c); OFFSET(d70); OFFSET(d74);
 OFFSET(d78); OFFSET(d84);
-#define func_ov002_0228fa1c review_ai_pick
-#define func_ov002_022593a8 review_start10
-#define func_ov002_02259774 review_commit_pick
+#define Ov002_AiPickFilteredEffectTarget review_ai_pick
+#define Ov002_StartKind10SlotSelection review_start10
+#define Ov002_RecordSelectedAction review_commit_pick
 #define Ov002_GetCardWord review_word
-#include "../../src/overlay002/func_ov002_022593a8.c"
-#include "../../src/overlay002/func_ov002_02259774.c"
+#include "../../src/overlay002/Ov002_StartKind10SlotSelection.c"
+#include "../../src/overlay002/Ov002_RecordSelectedAction.c"

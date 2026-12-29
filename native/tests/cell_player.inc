@@ -5,7 +5,7 @@
 static int check_cells(void) {
     extern unsigned char host_io[8192];
     extern unsigned char host_oam[];
-    extern int data_02191e30[2];
+    extern int gLayerSpriteMappings[2];
     int before = duel_live_bytes(0);
     CHECK(!pc_title_files(6, 0) && !pc_title_files(0, 2));
     unsigned prior[2], modes[2] = {0x201010, 0x201010};
@@ -34,10 +34,10 @@ static int check_cells(void) {
             PcSpriteData cells = pc_sprite_cells(files->ncer);
             CHECK(image.bytes && image.bytes <= 0x20000 && palette.bytes && palette.bytes <= 512);
             CHECK(sequences.bytes >= 24 && cells.bytes >= 24);
-            Task_InvokeLocked(cells.file);
-            Task_InvokeLocked(sequences.file);
-            Task_InvokeLocked(palette.file);
-            Task_InvokeLocked(image.file);
+            Memory_FreeBlock(cells.file);
+            Memory_FreeBlock(sequences.file);
+            Memory_FreeBlock(palette.file);
+            Memory_FreeBlock(image.file);
             CHECK(duel_live_bytes(0) == before);
             ++checked;
         }
@@ -79,7 +79,7 @@ static int check_cells(void) {
         }
         CHECK(total == (file ? 1537u : 13u));
         printf("Title NCER %s cells %u parts %u\n", names[file], n, total);
-        Task_InvokeLocked(bank.file);
+        Memory_FreeBlock(bank.file);
         CHECK(duel_live_bytes(0) == before);
         const SpriteFiles *source = pc_title_files(file ? 2 : 3, file);
         CHECK(!strcmp(source->ncer, names[file]));
@@ -95,7 +95,7 @@ static int check_cells(void) {
         for (unsigned tick = 0; tick < (file ? 180 : 4); ++tick) {
             if (file)
                 NNS_G2dTickCellAnimation(sprites[0], 4096);
-            int index = file ? sprites[0]->cell : (int)tick;
+            int index = file ? (int)sprites[0]->cell : (int)tick;
             CHECK(pc_bank_cell(animation, index, &cell));
             Sprite output[128];
             CHECK(pc_cell_oams(output, 128, cell, 128 * 4096, 96 * 4096) == cell.count);
@@ -119,21 +119,21 @@ static int check_cells(void) {
     PcScriptSlot *slot = Script_GetCurrent(), save = *slot;
     SpriteList_Create(3);
     for (int e = 0; e < 2; e++) {
-        int old = data_02191e30[e];
-        data_02191e30[e] = e * 2;
+        int old = gLayerSpriteMappings[e];
+        gLayerSpriteMappings[e] = e * 2;
         PcScriptSprite o = {.screen = e}, other = {.screen = e};
-        CHECK(func_020296cc(&o, &input, -1));
+        CHECK(Script_LoadAnimatedSprite(&o, &input, -1));
         CHECK(o.active && o.visible && !o.single && o.mask == ~0u);
         CHECK(o.animations[0] && o.animations[1] && !o.animations[2]);
         CHECK(host_obj_tiles[e][256] == 0x11 && host_palette[512 + 1024 * e + 32] == 0x1f);
         *slot = (PcScriptSlot){.count = 1, .entries = {{.type = 5, .ptr = &o}}};
-        CHECK(func_020296cc(&other, &input, 0));
+        CHECK(Script_LoadAnimatedSprite(&other, &input, 0));
         CHECK(other.animations[0] != o.animations[0] && other.files[1] == o.files[1]);
-        CHECK(func_02029c30(&o, 1, 0));
+        CHECK(Script_SetAnimationMask(&o, 1, 0));
         o.priority = 2;
         o.blend = 1;
         SpriteList_Clear(e + 1);
-        CHECK(func_02029204(&o));
+        CHECK(Script_DrawSprite(&o));
         SpriteList_Send(e + 1);
         u16 attrs[3];
         memcpy(attrs, host_oam + 1024 * e, 6);
@@ -150,25 +150,25 @@ static int check_cells(void) {
 
         CHECK(attrs[0] == 0x8448 && attrs[1] == 108 && attrs[2] == 0x1803 + (e ? 2 : 8));
         for (unsigned i = 1; i <= 80; i++) {
-            CHECK(func_020299c4(&o));
+            CHECK(Script_TickCellAnimations(&o));
             CHECK(pc_sprite_frame(o.animations[0]) == i / 4 % 10 && !pc_sprite_frame(o.animations[1]));
         }
-        CHECK(func_020298f8(&o));
-        CHECK(func_02029b6c(&other, 1, 0, -1, 1));
+        CHECK(Script_UnloadAnimatedSprite(&o));
+        CHECK(Script_SetCellPlayback(&other, 1, 0, -1, 1));
         for (int i = 0; i < 8; i++)
-            CHECK(func_020299c4(&other));
+            CHECK(Script_TickCellAnimations(&other));
         CHECK(pc_sprite_frame(other.animations[0]) == 1 && pc_sprite_frame(other.animations[1]) == 1);
-        CHECK(func_02029b6c(&other, 0, 0, 1, 0));
+        CHECK(Script_SetCellPlayback(&other, 0, 0, 1, 0));
         for (int i = 0; i < 8; i++) {
-            CHECK(func_020299c4(&other));
+            CHECK(Script_TickCellAnimations(&other));
             CHECK(pc_sprite_frame(other.animations[1]) == (unsigned)(i + 1) / 4 % 2);
         }
         SpriteList_Clear(e + 1);
-        CHECK(func_02029204(&other));
+        CHECK(Script_DrawSprite(&other));
         SpriteList_Send(e + 1);
-        CHECK(func_020298f8(&other));
+        CHECK(Script_UnloadAnimatedSprite(&other));
         SpriteList_Free(e + 1);
-        data_02191e30[e] = old;
+        gLayerSpriteMappings[e] = old;
     }
     *slot = save;
     CHECK(before == duel_live_bytes(0));

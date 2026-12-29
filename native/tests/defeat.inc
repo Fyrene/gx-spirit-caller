@@ -36,7 +36,7 @@ static int check_defeat(Ov002Duel *duel, int delay, int held) {
     CHECK(damage && zero > damage && result > zero && duel->turnCount == 11 && duel->winner == 2);
     CHECK(duel->players[0].result == 0 && duel->players[1].result == 1 &&
           duel->players[1].lifePoints == 8000);
-    CHECK(data_ov002_022cd73c[137] == 2 && data_ov002_022cd73c[138] == 1);
+    CHECK(gOv002_DuelInfo[137] == 2 && gOv002_DuelInfo[138] == 1);
     if (held) {
         CHECK(!finished && Sound_GetCurrentMusic() == 43);
         CHECK(!pc_result_ready());
@@ -59,7 +59,7 @@ static int check_defeat(Ov002Duel *duel, int delay, int held) {
         }
         CHECK(pc_result_ready() &&
               !memcmp((unsigned char *)&gSharedState + offsetof(SharedState, random),
-                      data_ov002_022cd73c, 556));
+                      gOv002_DuelInfo, 556));
         CHECK(!((read32(host_io + 0x6c) | read32(host_io + 0x106c)) & 65535));
         CHECK((int)SysWork_GetTime() == (before > 233 ? 255 : before + 22));
         CHECK(!duel_live_bytes(0) && !duel_live_bytes(2));

@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} } while(0)
-extern void *data_02103d6c[2];
+extern void *gSpriteQueues[2];
 extern void Ov020_LoadSpriteGraphics(int,int,int,int);
 static int mismatch;
 static unsigned bits(const void *p){unsigned v;memcpy(&v,p,4);return v;}
@@ -24,7 +24,7 @@ static int image(const char *path,int sub){
         printf("%s screen %d mapping %x vs NCGR %x\n",path,sub,actual,map);
         ++mismatch;
     }
-    Task_Invoke((void *)f);
+    Memory_Free((void *)f);
     return 0;
 }
 extern unsigned char host_oam[2048];
@@ -76,12 +76,12 @@ static int files(void){
     unsigned refs[FILES];
     CHECK(card_overlay_data(22,0x021ab9a0-0x021aa4a0,refs,sizeof refs));
     for(int i=0;i<FILES;i++){
-        if(i==FILE_NONE){CHECK(!refs[i] && !data_ov022_021ab9a0[i]);continue;}
+        if(i==FILE_NONE){CHECK(!refs[i] && !gOv022_GameOverFilePaths[i]);continue;}
         char path[48];
-        size_t n=strlen(data_ov022_021ab9a0[i])+1;
+        size_t n=strlen(gOv022_GameOverFilePaths[i])+1;
         CHECK(n<=sizeof path && refs[i]>=0x021aa4a0);
         CHECK(card_overlay_data(22,refs[i]-0x021aa4a0,path,n));
-        CHECK(!memcmp(path,data_ov022_021ab9a0[i],n));
+        CHECK(!memcmp(path,gOv022_GameOverFilePaths[i],n));
     }
     return 0;
 }
@@ -129,7 +129,7 @@ static int colours(const char *path,int sub){
     CHECK(f && card_length(f)==552 && !memcmp(b+16,"TTLP",4));
     CHECK(bits(b+32)==512 && bits(b+36)==16);
     CHECK(!memcmp(host_palette+512+1024*sub,b+40,512));
-    Task_Invoke(f);
+    Memory_Free(f);
     return 0;
 }
 static int paths(int ov,unsigned address,const SpriteFiles *files){
@@ -178,9 +178,9 @@ static int game(int l,int stop){
     GameOver *g=&gOv022_GameOver;
     const Message *m=gOv022_Messages+l;
     gSave.language=l;
-    CHECK(!data_02103d6c[0] && !data_02103d6c[1]);
+    CHECK(!gSpriteQueues[0] && !gSpriteQueues[1]);
     CHECK(Ov022_InitGameOver());
-    CHECK(data_02103d6c[0] && data_02103d6c[1] && data_02103d6c[0]!=data_02103d6c[1]);
+    CHECK(gSpriteQueues[0] && gSpriteQueues[1] && gSpriteQueues[0]!=gSpriteQueues[1]);
     CHECK((REG_DISPCNT&SPRITE_MAPPING_MASK)==0x200010 && (REG_DB_DISPCNT&SPRITE_MAPPING_MASK)==0x200010);
     for(int j=0;j<13;j++){
         CHECK(g->arrivals[j]==(140<<12)+(40<<12)/m->length*j);
@@ -189,8 +189,8 @@ static int game(int l,int stop){
     if(stop){
         CHECK(Ov022_LoadGameOverGraphics());
         CHECK(g->animationFile && g->cellFile);
-        CHECK(!colours(data_ov022_021ab9a0[FILE_NCLR],0));
-        CHECK(!image(data_ov022_021ab9a0[FILE_NCGR],0));
+        CHECK(!colours(gOv022_GameOverFilePaths[FILE_NCLR],0));
+        CHECK(!image(gOv022_GameOverFilePaths[FILE_NCGR],0));
         CHECK((REG_DB_DISPCNT&SPRITE_MAPPING_MASK)==0x200010);
         CHECK(g->timer==FRAMES(20) && g->fadeLength==g->timer);
         for(int j=0;j<13;j++) CHECK(!!g->cells[j].count==(m->letters[j]!=SPACE));
@@ -207,7 +207,7 @@ static int game(int l,int stop){
         for(int i=1;i<=20;i++){CHECK(Ov022_FadeOutGameOver()==(i==20));pc_vblank();}
     }
     CHECK(Ov022_FinishGameOver());
-    CHECK(!g->animationFile && !g->cellFile && !data_02103d6c[0] && !data_02103d6c[1]);
+    CHECK(!g->animationFile && !g->cellFile && !gSpriteQueues[0] && !gSpriteQueues[1]);
     pc_vblank();
     return 0;
 }
@@ -237,7 +237,7 @@ int main(int argc,char **argv){
     printf("%d published letter parts, %d capacity checks\n",parts,clipped);
     printf("18 exits, 7680 animation ticks, 53 uploads, %d mapping differences\n",mismatch);
     pc_sound_close();
-    Task_Invoke(sounds);
+    Memory_Free(sounds);
     CHECK(!mismatch);
     return 0;
 }

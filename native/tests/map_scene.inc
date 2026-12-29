@@ -8,7 +8,7 @@ static int check_map_exit(int language) {
     gSave = (Save){.chapter = 1, .part = 1, .language = language};
     SYSTEM_WORK()->area = AREA_CENTRE;
     Duelist_SetPosition(0, NO_POSITION, NO_POSITION);
-    data_02102c64 = (MapRandom){1, 0x5d588b656c078965ULL, 0x269ec3};
+    gRandom = (MapRandom){1, 0x5d588b656c078965ULL, 0x269ec3};
     const void *sounds = func_02006c0c("sound/ds_data_hed.sdat", 4, 0);
     REQUIRE(sounds && pc_sound_open(sounds, card_length(sounds), observer()));
     int initial = duel_live_bytes(0);
@@ -16,7 +16,7 @@ static int check_map_exit(int language) {
     static PcScreen top;
     static PcSurface bottom;
     MapWork *m = &gOv011_Map;
-    unsigned char *sentinel=Task_PostLocked(193,4,0);
+    unsigned char *sentinel=Memory_AllocForGroup(193,4,0);
     memset(sentinel,0xb7,193);
     int finished = 0;
     for (int tick = 0; tick < 340; ++tick) {
@@ -54,7 +54,7 @@ static int check_map_exit(int language) {
     }
     REQUIRE(duel_block_length(sentinel)>=193);
     for(int i=0;i<193;i++) REQUIRE(sentinel[i]==0xb7);
-    Task_InvokeLocked(sentinel);
+    Memory_FreeBlock(sentinel);
     pc_sound_close();
     REQUIRE(initial == duel_live_bytes(0));
     fprintf(stderr, "Map exited to dorm at tick %d\n", finished);

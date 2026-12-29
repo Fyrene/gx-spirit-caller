@@ -3,7 +3,7 @@
 #include "effect_audio.c"
 static PcSoundRecord records[64];
 /* ORIGINAL */
-static void *func_02088d7c(void) { return NULL; }
+static void *Snd_IsCaptureActive(void) { return NULL; }
 static unsigned seed = 41;
 static unsigned draw(void) {
     seed = seed * 1664525u + 1013904223u;
@@ -12,7 +12,7 @@ static unsigned draw(void) {
 static void release_slot(int i) {
     Entry *p = &gSoundEntries[i];
     if (p->active < 0) return;
-    func_02036c6c(p,1);
+    Sound_UpdateEntryOrder(p,1);
     p->active = -1;
     p->flags = 0;
     p->id = 0;
@@ -40,7 +40,7 @@ int main(void) {
         int flags = 0x1400 | (draw()%5);
         int limit = (flags & 31) <= 1 ? r->limit+1 : flags & 31;
         int slot = n < 100000 ? -1 : (int)(draw()%17)-1;
-        int pick = func_0203694c(key,id,slot,limit,0x1000);
+        int pick = Sound_ChooseEntryIndex(key,id,slot,limit,0x1000);
         Effect e = {.adpcm={silence,sizeof silence}};
         if (pick == -2) {
             assert(slot >= 0 && limit > 1);
@@ -53,9 +53,9 @@ int main(void) {
         }
         assert(pick >= 4 && pick < 20);
         Entry *p = &gSoundEntries[pick];
-        int ok = func_020366b0(key,pick);
+        int ok = Sound_CanReplaceEntry(key,pick);
         if (!ok) ++denied;
-        else if (func_020353cc((Obj_020353cc *)p,key)) { ok = 0; ++pending; }
+        else if (Sound_ApplyPlayLimit((Obj_020353cc *)p,key)) { ok = 0; ++pending; }
         PcVoice *v = install_effect(e,r,key,slot,flags);
         assert((v != NULL) == ok);
         if (ok) {
@@ -63,7 +63,7 @@ int main(void) {
             if (p->active >= 0) ++reused;
             else ++free_slots;
             if (p->active >= 0 && p->id != key) {
-                func_02036c6c(p,1);
+                Sound_UpdateEntryOrder(p,1);
                 p->active = -1;
             }
             p->active = pick;
@@ -73,7 +73,7 @@ int main(void) {
             p->slot = slot;
             if (slot >= 0 && limit == 1) { assert(pick == 4+slot); ++pinned; }
             if (slot >= 0 && limit > 1) ++shared;
-            func_02036c6c(p,0);
+            Sound_UpdateEntryOrder(p,0);
         }
         for (int i = 4; i < 20; ++i) {
             Entry *q = &gSoundEntries[i];

@@ -8,11 +8,11 @@
 typedef struct Node Node;
 typedef Dst_0200b250 Tex;
 typedef DestEntry_0200b2f4 Pal;
-extern Node *func_0200fb18(Tex *),*func_0200fbd4(Tex *);
-extern Node *func_0200fd1c(Pal *),*func_0200fd84(Pal *);
-extern int func_0200fdfc(void *,Node *,int,int,int);
-extern int func_02010040(void *,Node *,int);
-extern unsigned func_020101b4(Tex *),func_02010354(Pal *);
+extern Node *TextureVram_FindReusableTexture(Tex *),*TextureVram_FindTextureBySource(Tex *);
+extern Node *TextureVram_FindReusablePalette(Pal *),*TextureVram_FindPaletteBySource(Pal *);
+extern int TextureVram_AcquireBlock(void *,Node *,int,int,int);
+extern int TextureVram_ReleaseBlock(void *,Node *,int);
+extern unsigned TextureVram_FindTextureSpace(Tex *),TextureVram_FindPaletteSpace(Pal *);
 extern unsigned char host_vram[],host_tex_palette[];
 static char bytes[65][32];
 static int pool(int type,unsigned base) {
@@ -28,27 +28,27 @@ static int pool(int type,unsigned base) {
     for (unsigned j=0;j<64;j++) {
         unsigned i=(j*37)%64;
         void *q=palette?(void *)&pal[i]:(void *)&tex[i];
-        CHECK(func_0200fdfc(q,NULL,palette,0,i%2));
-        nodes[i]=palette?func_0200fd84(q):func_0200fbd4(q);
+        CHECK(TextureVram_AcquireBlock(q,NULL,palette,0,i%2));
+        nodes[i]=palette?TextureVram_FindPaletteBySource(q):TextureVram_FindTextureBySource(q);
         CHECK(nodes[i]);
-        CHECK((palette?func_0200fd1c(q):func_0200fb18(q))==(i%2?NULL:nodes[i]));
+        CHECK((palette?TextureVram_FindReusablePalette(q):TextureVram_FindReusableTexture(q))==(i%2?NULL:nodes[i]));
         for (unsigned k=0;k<j;k++) CHECK(nodes[i]!=nodes[(k*37)%64]);
     }
-    CHECK(!func_0200fdfc(palette?(void *)&pal[64]:(void *)&tex[64],NULL,palette,0,0));
+    CHECK(!TextureVram_AcquireBlock(palette?(void *)&pal[64]:(void *)&tex[64],NULL,palette,0,0));
     for (unsigned i=0;i<64;i++) {
         void *q=palette?(void *)&pal[i]:(void *)&tex[i];
         unsigned *addr=palette?&pal[i].f8:&tex[i].w18;
         *addr=0xdead;
-        CHECK(func_0200fdfc(q,nodes[i],palette,0,0) && *addr==base+i*32);
-        CHECK(func_02010040(q,nodes[i],palette));
-        CHECK((palette?func_0200fd84(q):func_0200fbd4(q))==nodes[i]);
-        CHECK(func_02010040(q,nodes[i],palette));
-        CHECK(!(palette?func_0200fd84(q):func_0200fbd4(q)));
-        CHECK((palette?func_02010354(q):func_020101b4(q))==base+i*32);
-        CHECK(func_0200fdfc(q,NULL,palette,1,0));
-        CHECK((palette?func_0200fd84(q):func_0200fbd4(q))==nodes[i]);
-        CHECK(func_02010040(q,nodes[i],palette));
-        CHECK((palette?func_0200fd84(q):func_0200fbd4(q))==nodes[i]);
+        CHECK(TextureVram_AcquireBlock(q,nodes[i],palette,0,0) && *addr==base+i*32);
+        CHECK(TextureVram_ReleaseBlock(q,nodes[i],palette));
+        CHECK((palette?TextureVram_FindPaletteBySource(q):TextureVram_FindTextureBySource(q))==nodes[i]);
+        CHECK(TextureVram_ReleaseBlock(q,nodes[i],palette));
+        CHECK(!(palette?TextureVram_FindPaletteBySource(q):TextureVram_FindTextureBySource(q)));
+        CHECK((palette?TextureVram_FindPaletteSpace(q):TextureVram_FindTextureSpace(q))==base+i*32);
+        CHECK(TextureVram_AcquireBlock(q,NULL,palette,1,0));
+        CHECK((palette?TextureVram_FindPaletteBySource(q):TextureVram_FindTextureBySource(q))==nodes[i]);
+        CHECK(TextureVram_ReleaseBlock(q,nodes[i],palette));
+        CHECK((palette?TextureVram_FindPaletteBySource(q):TextureVram_FindTextureBySource(q))==nodes[i]);
     }
     return 0;
 }
@@ -60,7 +60,7 @@ static int moves(int type) {
     memset(bytes[3],0x9a,32);
     Tex tex[2]={{0},{.a=type,.w8=bytes[1],.wc=32,.w18=src,.w10=bytes[2],.w14=16}};
     Pal pal[2]={{0},{.f0=bytes[3],.f4=32,.f8=0x3000}};
-    CHECK(func_0200fdfc(tex+1,NULL,0,0,0) && func_0200fdfc(pal+1,NULL,1,0,0));
+    CHECK(TextureVram_AcquireBlock(tex+1,NULL,0,0,0) && TextureVram_AcquireBlock(pal+1,NULL,1,0,0));
     Context objects[5]={0};
     gObject3dState.objects=objects;
     gObject3dState.count=5;
@@ -74,14 +74,14 @@ static int moves(int type) {
     objects[3].live=0;
     memset(host_vram+src+64,0,32);
     memset(host_vram+0x20020,0,16);
-    CHECK(func_0200c0e4() && !func_0200c0e4() && !t->cached && t->cached2);
+    CHECK(Object3d_MovePendingTexture() && !Object3d_MovePendingTexture() && !t->cached && t->cached2);
     CHECK(tex[1].w18==src+64 && !memcmp(host_vram+src+64,bytes[1],32));
     if (type==5) CHECK(!memcmp(host_vram+0x20020,bytes[2],16));
-    CHECK(func_020101b4(tex+1)==src);
+    CHECK(TextureVram_FindTextureSpace(tex+1)==src);
     memset(host_tex_palette+0x3040,0,32);
-    CHECK(func_0200c2f8() && !func_0200c2f8() && !t->cached2);
+    CHECK(Object3d_MovePendingPalette() && !Object3d_MovePendingPalette() && !t->cached2);
     CHECK(pal[1].f8==0x3040 && !memcmp(host_tex_palette+0x3040,bytes[3],32));
-    CHECK(func_02010354(pal+1)==0x3000);
+    CHECK(TextureVram_FindPaletteSpace(pal+1)==0x3000);
     for (int i=0;i<4;i++) CHECK(objects[i].cached && objects[i].cached2);
     gObject3dState=(PcObject3dState){0};
     return 0;
@@ -89,24 +89,24 @@ static int moves(int type) {
 static int edges(void) {
     CHECK(TextureVram_Init(3,16,0x18000,0,0x3000));
     Tex normal={.a=3,.w8=bytes[0],.wc=0x8000,.w18=0x18000};
-    CHECK(func_020101b4(&normal)==0x18000 && func_0200fdfc(&normal,NULL,0,0,0));
+    CHECK(TextureVram_FindTextureSpace(&normal)==0x18000 && TextureVram_AcquireBlock(&normal,NULL,0,0,0));
     /* Second range begins after compressed texture indices. */
     normal.wc=0x14000;
-    CHECK(func_020101b4(&normal)==0x2c000);
+    CHECK(TextureVram_FindTextureSpace(&normal)==0x2c000);
     normal.wc++;
-    CHECK(func_020101b4(&normal)==0x80000);
+    CHECK(TextureVram_FindTextureSpace(&normal)==0x80000);
     Tex special={.a=5,.wc=0x18000};
-    CHECK(!func_020101b4(&special));
+    CHECK(!TextureVram_FindTextureSpace(&special));
     special.wc++;
-    CHECK(func_020101b4(&special)==0x80000);
+    CHECK(TextureVram_FindTextureSpace(&special)==0x80000);
     Pal tiny={.f0=bytes[1],.f4=8,.f8=0x3000};
-    CHECK(func_0200fdfc(&tiny,NULL,1,0,0));
-    CHECK(func_02010354(&tiny)==0x3010);
+    CHECK(TextureVram_AcquireBlock(&tiny,NULL,1,0,0));
+    CHECK(TextureVram_FindPaletteSpace(&tiny)==0x3010);
     Pal next={.f0=bytes[2],.f4=24,.f8=0x3010};
-    CHECK(func_0200fdfc(&next,NULL,1,0,0));
-    CHECK(func_02010354(&tiny)==0x3030);
+    CHECK(TextureVram_AcquireBlock(&next,NULL,1,0,0));
+    CHECK(TextureVram_FindPaletteSpace(&tiny)==0x3030);
     tiny.f4=0xd000;
-    CHECK(func_02010354(&tiny)==0x80000);
+    CHECK(TextureVram_FindPaletteSpace(&tiny)==0x80000);
     return 0;
 }
 static int queue(void) {
@@ -114,30 +114,30 @@ static int queue(void) {
     CHECK(TextureVram_Init(3,16,0x18000,0,0x3000));
     Context guard={.refs=30};
     Tex item={.a=3,.w8=data,.wc=0x4004};
-    CHECK(!func_02010408(&item,&guard,0,0));
+    CHECK(!TextureVram_QueueUpload(&item,&guard,0,0));
     item.wc=0x80001;
-    CHECK(!func_02010408(&item,&guard,0,1));
+    CHECK(!TextureVram_QueueUpload(&item,&guard,0,1));
     CHECK(!pc_pending_uploads() && guard.refs==30 && !guard.active);
     for (int special=0;special<=1;special++) for (int n=1;n<=32;n++) {
         Tex q={.a=special?5:3,.w8=data,.wc=(unsigned)(n*0x4000-4),.w10=data,.w14=16};
         Context ctx={0};
         unsigned chunks=n+special;
-        CHECK(func_02010408(&q,&ctx,0,0)==(chunks<=31));
+        CHECK(TextureVram_QueueUpload(&q,&ctx,0,0)==(chunks<=31));
         if (chunks>31) { CHECK(!pc_pending_uploads() && !ctx.active && !ctx.refs); continue; }
         CHECK(ctx.active && ctx.refs==chunks && pc_pending_uploads()==chunks);
-        CHECK(func_02010a98(&ctx));
+        CHECK(TextureVram_CancelObjectUploads(&ctx));
         while (chunks) {
-            CHECK(func_02010b08());
+            CHECK(TextureVram_ProcessUpload());
             chunks--;
             CHECK(pc_pending_uploads()==chunks);
         }
     }
     Context owner={0};
     Pal p={.f0=data,.f4=32};
-    for (int i=0;i<255;i++) CHECK(func_02010408(&p,&owner,1,1));
-    CHECK(!func_02010408(&p,&owner,1,1) && !owner.refs && !owner.active && pc_pending_uploads()==255);
-    CHECK(func_02010a98(&owner));
-    for (int i=0;i<255;i++) CHECK(func_02010b08());
+    for (int i=0;i<255;i++) CHECK(TextureVram_QueueUpload(&p,&owner,1,1));
+    CHECK(!TextureVram_QueueUpload(&p,&owner,1,1) && !owner.refs && !owner.active && pc_pending_uploads()==255);
+    CHECK(TextureVram_CancelObjectUploads(&owner));
+    for (int i=0;i<255;i++) CHECK(TextureVram_ProcessUpload());
     CHECK(!pc_pending_uploads());
     return 0;
 }

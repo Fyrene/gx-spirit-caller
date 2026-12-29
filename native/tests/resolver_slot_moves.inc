@@ -1,6 +1,6 @@
 static int check_moves(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     unsigned id = t->id, side = t->side, other = 1 - side;
     if (id == 0x138f) t->value = 0x10320;
     if (id == 0x1517) t->target_slots[2] = 1;
@@ -25,7 +25,7 @@ static int check_moves(PcTrigger *t, PcTrigger *prev) {
     if (pending) {
         if (id == 0x12c8 || id == 0x1a9d) REQUIRE(!q->count && d->requestKind == 5);
         if (id == 0x16dd) REQUIRE(q->count == 1 && !prev->flag2);
-        data_ov002_022ce288.result = state;
+        gOv002_Chain.result = state;
         REQUIRE(!pc_resolve_effect(t, prev));
     }
     const PcCommand *cmd = q->entries;

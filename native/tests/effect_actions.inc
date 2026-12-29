@@ -1,11 +1,11 @@
 #include "links/trigger_actions.h"
 
 static int check_effect_actions(void) {
-    PcCommandQueue *q = &data_ov002_022ce950;
-    Ov002Duel *duel = &data_ov002_022cf16c;
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    Ov002Duel *duel = &gOv002_Duel;
     for (int side = 0; side < 2; ++side) {
         memset(duel, 0, sizeof *duel);
-        memset(&data_ov002_022ce288, 0, sizeof data_ov002_022ce288);
+        memset(&gOv002_Chain, 0, sizeof gOv002_Chain);
         *q = (PcCommandQueue){.active = 1};
         duel->turnPlayer = side;
         int owner = side << 15, other = (1 - side) << 15;
@@ -58,10 +58,10 @@ static int check_effect_actions(void) {
     for (int side = 0; side < 2; ++side) {
         for (unsigned n = 0; n < sizeof spells / sizeof spells[0]; ++n) {
             memset(duel, 0, sizeof *duel);
-            memset(&data_ov002_022ce288, 0, sizeof data_ov002_022ce288);
+            memset(&gOv002_Chain, 0, sizeof gOv002_Chain);
             *q = (PcCommandQueue){.active = 1};
             duel->turnPlayer = side;
-            PcTrigger *self = &data_ov002_022ce288.entries[32];
+            PcTrigger *self = &gOv002_Chain.entries[32];
             *self = (PcTrigger){.id = spells[n], .side = side, .slot = 5};
             for (int p = 0; p < 2; p++)
                 duel->players[p].slots[2] = (Ov002Slot){
@@ -90,7 +90,7 @@ static int check_effect_actions(void) {
          * collection. Exercise the two-target resolver by its table role. */
         memset(duel, 0, sizeof *duel);
         *q = (PcCommandQueue){.active = 1};
-        PcTrigger *self = &data_ov002_022ce288.entries[32];
+        PcTrigger *self = &gOv002_Chain.entries[32];
         *self = (PcTrigger){.id = 0x1147, .side = side, .mode = 1, .target_count = 2};
         for (int p = 0; p < 2; ++p) {
             duel->players[p].slots[1] = (Ov002Slot){
@@ -113,37 +113,37 @@ static int check_effect_actions(void) {
     for (int side = 0; side < 2; ++side) {
         for (int skull = 0; skull < 2; ++skull) {
             memset(duel, 0, sizeof *duel);
-            memset(&data_ov002_022ce288, 0, sizeof data_ov002_022ce288);
+            memset(&gOv002_Chain, 0, sizeof gOv002_Chain);
             *q = (PcCommandQueue){.active = 1};
             PcTrigger dice = {.id = 4815 + skull, .side = side, .slot = 7};
             for (int p = 0; p < 2; ++p)
                 duel->players[p].slots[2] = (Ov002Slot){
                     .card = {.id = 5019, .player = p}, .active = 1};
-            data_ov002_022ce288.result = 0x80;
+            gOv002_Chain.result = 0x80;
             REQUIRE(pc_resolve_effect(&dice, NULL) == 0x7f && !q->count);
             REQUIRE(duel->requestActive && duel->requestKind == 22 && duel->requestPlayer == side &&
                     duel->requestValues[0] == 7 && !duel->requestValues[1]);
             duel->requestActive = 0;
             duel->replyValues[0] = side ? 6 : 1;
-            data_ov002_022ce288.result = 0x7f;
+            gOv002_Chain.result = 0x7f;
             REQUIRE(!pc_resolve_effect(&dice, NULL) && q->count == 1);
             REQUIRE(q->entries[0].number == (54 | ((side ^ skull) << 15)) &&
                     q->entries[0].kind == 0x202 && q->entries[0].id == dice.id &&
                     q->entries[0].flags == (side ? 600 : 100));
         }
     }
-    int original_index=data_ov002_022cdc78.index;
+    int original_index=gOv002_CardList.index;
     for (int side=0;side<2;++side) {
         memset(duel,0,sizeof *duel);
-        memset(&data_ov002_022ce288,0,sizeof data_ov002_022ce288);
+        memset(&gOv002_Chain,0,sizeof gOv002_Chain);
         *q=(PcCommandQueue){.active=1};
-        PcTrigger *t=&data_ov002_022ce288.entries[32];
+        PcTrigger *t=&gOv002_Chain.entries[32];
         *t=(PcTrigger){.id=0x15b6,.side=side,.mode=1,.flag2=1};
-        data_ov002_022ce288.result=0x7f;
-        data_ov002_022cdc78.index=8;
-        REQUIRE(!pc_resolve_effect(t,NULL) && data_ov002_022cdc78.index==8);
+        gOv002_Chain.result=0x7f;
+        gOv002_CardList.index=8;
+        REQUIRE(!pc_resolve_effect(t,NULL) && gOv002_CardList.index==8);
         t->flag2=0;
-        REQUIRE(pc_resolve_effect(t,NULL)==0x7c && !data_ov002_022cdc78.index && !q->count);
+        REQUIRE(pc_resolve_effect(t,NULL)==0x7c && !gOv002_CardList.index && !q->count);
         *t=(PcTrigger){.id=0x10f0,.side=side,.slot=10,.copy=6+side};
         Ov002Slot *field=&duel->players[side].slots[10];
         field->card=(Ov002CardWord){.id=t->id,.player=side,.index=4};
@@ -172,7 +172,7 @@ static int check_effect_actions(void) {
                     q->entries[0].kind==(n<limits[i] ? n : limits[i]) && q->entries[0].flags==1);
         }
     }
-    data_ov002_022cdc78.index=original_index;
+    gOv002_CardList.index=original_index;
     puts("EUR dice: request, reply and modifier for both cards and sides OK");
     puts("EUR destruction: owner, opponent, order and conditional damage OK");
     puts("EUR effect commands: cost, three counter effects, replaced target and position on both sides OK");

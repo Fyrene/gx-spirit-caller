@@ -1,17 +1,17 @@
 /* Fixtures for two decks and three animation channels, test binary only. */
-extern unsigned char data_02104cae[2],data_02104cf8[2*0x108];
-extern char data_02104cb0[2*26];
+extern unsigned char gSharedState_DeckLanguages[2],gDuelDecks[2*0x108];
+extern char gSharedState_DeckNames[2*26];
 extern void Duel_SetDeck(int,unsigned char *),Duel_GetDeck(int,unsigned char *);
-extern void func_02094688(const void *,void *,unsigned);
-extern unsigned short Array_RemoveDuplicates(char *,unsigned short,int,int (*)(const void *,const void *));
+extern void MI_CpuCopyBytes(const void *,void *,unsigned);
+extern unsigned short Array_RemoveAdjacentDuplicates(char *,unsigned short,int,int (*)(const void *,const void *));
 static int compare3(const void *a,const void *b) { return memcmp(a,b,3); }
 typedef struct { int current,target; unsigned short step,left; int reserved; } Channel;
 typedef struct { unsigned short value; char pad[14]; } Level;
 typedef struct { char pad[38]; signed char pan; unsigned char volume,active; char unused[11]; unsigned id; } Entry;
-Channel data_0219b3d0[3];
-Level data_0219b3dc[3];
-extern void func_02037c54(int,int,unsigned short);
-extern int func_02037ca0(Entry *);
+Channel gSoundCategoryVolumes[3];
+Level gSoundCategoryVolumes_Scale[3];
+extern void Sound_FadeGlobalVolume(int,int,unsigned short);
+extern int Sound_ComputeEntryVolume(Entry *);
 extern int Div(int,int);
 static int check_transfers(void) {
     unsigned char src[2][0x124]={{1,'A'},{2,'B'}},dst[0x124];
@@ -29,23 +29,23 @@ static int check_transfers(void) {
         memset(dst,0xa5,sizeof dst);
         memset(expect,0xa5,sizeof expect);
         memcpy(expect+4+j,src[1]+28+i,n);
-        func_02094688(src[1]+28+i,dst+4+j,n);
+        MI_CpuCopyBytes(src[1]+28+i,dst+4+j,n);
         CHECK(!memcmp(expect,dst,sizeof dst));
     }
     char rows[]="aaaAAABBBBBBCCCCCCDDD";
-    CHECK(Array_RemoveDuplicates(rows,7,3,compare3)==5);
+    CHECK(Array_RemoveAdjacentDuplicates(rows,7,3,compare3)==5);
     CHECK(!memcmp(rows,"aaaAAABBBCCCDDD",15));
     CHECK(Div(INT32_MIN,-1)==INT32_MIN && Div(7,-3)==-2);
-    data_0219b3d0[1].current=64*256;
-    func_02037c54(1,60,3);
-    CHECK(data_0219b3d0[1].step==(unsigned short)-341 && data_0219b3d0[1].left==3);
-    func_02037c54(1,64,0);
-    CHECK(data_0219b3d0[1].step==1 && data_0219b3d0[1].left==1);
-    data_0219b3dc[1].value=127;
+    gSoundCategoryVolumes[1].current=64*256;
+    Sound_FadeGlobalVolume(1,60,3);
+    CHECK(gSoundCategoryVolumes[1].step==(unsigned short)-341 && gSoundCategoryVolumes[1].left==3);
+    Sound_FadeGlobalVolume(1,64,0);
+    CHECK(gSoundCategoryVolumes[1].step==1 && gSoundCategoryVolumes[1].left==1);
+    gSoundCategoryVolumes_Scale[1].value=127;
     Entry e={.pan=-100,.volume=127,.active=1,.id=0x1000000};
-    CHECK(func_02037ca0(&e)==-50);
+    CHECK(Sound_ComputeEntryVolume(&e)==-50);
     e.active=0;
-    CHECK(func_02037ca0(&e)==0);
+    CHECK(Sound_ComputeEntryVolume(&e)==0);
     puts("OK deck round trips, 1056 byte ranges, deduplication, signed animation arithmetic");
     return 0;
 }

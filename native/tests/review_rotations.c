@@ -7,14 +7,14 @@ extern int Script_InitShared(int),Script_GetSharedValue(int);
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} } while(0)
-extern void func_02011620(int *,int),func_02011688(int *,int),func_020116ec(int *,int);
+extern void Object3d_MakeRotationX(int *,int),Object3d_MakeRotationY(int *,int),Object3d_MakeRotationZ(int *,int);
 extern void SpriteList_MakeMatrix(int,int,int,int *);
 
 #define Ov000_InitCamera reference_camera
 #include "../../src/overlay000/Ov000_InitCamera.c"
 #undef Ov000_InitCamera
 /* Only entry 23 is read. Verify against the dump before using it. */
-const short data_020bf280[24][2]={[23]={1327,3875}};
+const short gSinCosTable_From192[24][2]={[23]={1327,3875}};
 
 static int camera(void) {
     Camera instance,expected;
@@ -45,7 +45,7 @@ int main(int argc,char **argv) {
     short table[4096][2];
     CHECK(argc==2 && card_open_eur(argv[1]));
     CHECK(card_main_data(0x020bef80,table,sizeof table));
-    CHECK(!memcmp(table[215],data_020bf280[23],4));
+    CHECK(!memcmp(table[215],gSinCosTable_From192[23],4));
     CHECK(!camera());
     PcScriptState state={0};
     CHECK(Script_InitShared(1));
@@ -59,7 +59,7 @@ int main(int argc,char **argv) {
         }
     }
     puts("262144 script trig writes");
-    void (*fn[])(int *,int)={func_02011620,func_02011688,func_020116ec};
+    void (*fn[])(int *,int)={Object3d_MakeRotationX,Object3d_MakeRotationY,Object3d_MakeRotationZ};
     for (int a=0;a<65536;a++) {
         int s=table[a/16][0],c=table[a/16][1];
         CHECK(pc_sine(a/16)==s && pc_cosine(a/16)==c);

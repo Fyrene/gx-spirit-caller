@@ -4,31 +4,31 @@
 #include "commands/screen.h"
 #include "command_queue.h"
 #include <stdarg.h>
-#define data_ov002_022cd73c config_ref
-#define data_ov002_022cd744 controllers_ref
-#define data_ov002_022cd750 first_ref
-#define data_ov002_022cd858 second_ref
-#define func_ov002_021ae89c deal_ref
-#define func_ov002_021ba834 cards_ref
-#define func_ov002_0229ade0 screen_ref
-#include "../../src/overlay002/func_ov002_021ae89c.c"
-#undef func_ov002_0229ade0
-#undef func_ov002_021ba834
-#undef func_ov002_021ae89c
-#undef data_ov002_022cd73c
-#undef data_ov002_022cd744
-#undef data_ov002_022cd750
-#undef data_ov002_022cd858
+#define gOv002_DuelInfo config_ref
+#define gOv002_PlayerTypes controllers_ref
+#define gOv002_DuelInfo_StartingDecks first_ref
+#define gOv002_DuelInfo_Player1StartingDeck second_ref
+#define Ov002_InitDuel deal_ref
+#define Ov002_InitPlayerDecks cards_ref
+#define Ov002_StartScreenCommand screen_ref
+#include "../../src/overlay002/Ov002_InitDuel.c"
+#undef Ov002_StartScreenCommand
+#undef Ov002_InitPlayerDecks
+#undef Ov002_InitDuel
+#undef gOv002_DuelInfo
+#undef gOv002_PlayerTypes
+#undef gOv002_DuelInfo_StartingDecks
+#undef gOv002_DuelInfo_Player1StartingDeck
 Config config_ref;
 int controllers_ref[2];
 char first_ref[264],second_ref[264];
-extern PcCommandQueue data_ov002_022ce950;
-extern unsigned char data_ov002_022d1690[352];
-extern void func_ov002_0229e5a0(void *,int,int);
+extern PcCommandQueue gOv002_CommandQueue;
+extern unsigned char gOv002_PileViews[352];
+extern void Ov002_InitPileView(void *,int,int);
 void cards_ref(int side,void *data){
     PcDuelDeck deck;
     memcpy(&deck,data,sizeof deck);
-    func_ov002_021ba834(side,&deck);
+    Ov002_InitPlayerDecks(side,&deck);
 }
 int screen_ref(int cmd,...){
     va_list args;
@@ -37,13 +37,13 @@ int screen_ref(int cmd,...){
     int b=va_arg(args,int);
     int c=va_arg(args,int);
     va_end(args);
-    return func_ov002_0229ade0(cmd,a,b,c);
+    return Ov002_StartScreenCommand(cmd,a,b,c);
 }
 static int deals(void){
     PcDuelSetup setup={0};
     PcCommandQueue queue;
     CHECK(duel_records_load("build/solo/duel-records.bin"));
-    for(int i=0;i<8;i++) func_ov002_0229e5a0(data_ov002_022d1690+i*44,i/4,i%4+12);
+    for(int i=0;i<8;i++) Ov002_InitPileView(gOv002_PileViews+i*44,i/4,i%4+12);
     int count=0;
     for(int first=0;first<2;first++) for(int ai=0;ai<2;ai++)
     for(int size=0;size<=80;size++){
@@ -62,14 +62,14 @@ static int deals(void){
         memcpy(controllers_ref,(char *)&setup+8,8);
         memcpy(first_ref,(char *)&setup+20,264);
         memcpy(second_ref,(char *)&setup+284,264);
-        data_ov002_022cd73c=setup;
+        gOv002_DuelInfo=setup;
         CHECK(deal_ref()==1);
         memcpy(&reference,d,sizeof reference);
-        memcpy(&queue,&data_ov002_022ce950,sizeof queue);
-        data_ov002_022cd73c=setup;
-        CHECK(func_ov002_021ae89c()==1);
+        memcpy(&queue,&gOv002_CommandQueue,sizeof queue);
+        gOv002_DuelInfo=setup;
+        CHECK(Ov002_InitDuel()==1);
         CHECK(!memcmp(d,&reference,sizeof reference));
-        CHECK(!memcmp(&queue,&data_ov002_022ce950,sizeof queue));
+        CHECK(!memcmp(&queue,&gOv002_CommandQueue,sizeof queue));
         CHECK(d->turnPlayer==first && queue.count==3);
         count++;
     }

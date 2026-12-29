@@ -64,7 +64,7 @@ int main(int argc,char **argv){
         void *file=Card_LoadTexture128(id);
         CHECK(file && duel_block_length(file)>=size && !memcmp(file,raw,size));
         if(!seen[row]++) CHECK(!picture(id,size,file));
-        Task_InvokeLocked(file);
+        Memory_FreeBlock(file);
         CHECK(duel_live_bytes(0)==baseline);
     }
     for(int i=0;i<1460;i++) CHECK(seen[i]);

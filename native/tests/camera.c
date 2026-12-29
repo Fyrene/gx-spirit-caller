@@ -10,22 +10,22 @@ typedef struct Obj {
     char pad[0xac-0x60];
     void (*onInit)(struct Obj *);
 } Obj;
-extern int func_02010eb8(Obj *);
+extern int Object3d_SetOrthographicView(Obj *);
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"camera failure %d\n",__LINE__); return 1; } } while(0)
 typedef struct {
     char pad[0x68]; struct Vec eye,target,up,offset; char gap[0x36];
     unsigned short active:1, rest:15;
 } Camera;
-extern int func_02023a68(Camera *);
-extern void func_0208b300(int *,int *);
+extern int Script_ApplyCamera(Camera *);
+extern void Matrix_TransposeBasis(int *,int *);
 extern void MTX_TransApply44(int *,int *,int,int,int);
-extern int data_02186b00[12];
+extern int gScriptCameraMatrix[12];
 /* Test-only backing for the two original accessors. */
-_Alignas(16) char data_0218fd10[2*0xb8];
+_Alignas(16) char gObject3dViews[2*0xb8];
 _Alignas(16) unsigned char gScriptShared[0x3478+48];
 int check_camera(void) {
     Obj o={0};
-    CHECK(func_02010eb8(&o)==1 && !memcmp(o.m,o.mtx2,sizeof o.m));
+    CHECK(Object3d_SetOrthographicView(&o)==1 && !memcmp(o.m,o.mtx2,sizeof o.m));
     CHECK(o.m[0]==32768 && o.m[4]==-37449 && o.m[8]==-4096);
     int m[16];
     for (int scale=2048;scale<=8192;scale*=2) {
@@ -44,17 +44,17 @@ int check_camera(void) {
     CHECK(!memcmp(view,m,sizeof view) && !memcmp(view,camera_view(),sizeof view));
     int transpose[]={1,2,3,4,5,6,7,8,9,10,11,12};
     int wanted[]={1,4,7,2,5,8,3,6,9,0,0,0};
-    func_0208b300(transpose,transpose);
+    Matrix_TransposeBasis(transpose,transpose);
     CHECK(!memcmp(transpose,wanted,sizeof wanted));
     Camera cam={.eye={-256,512,768},.target={-256,512,0},.up={0,4096,0},.offset={256,0,0}};
-    CHECK(func_02023a68(&cam)==1 && !memcmp(view,camera_view(),sizeof view));
+    CHECK(Script_ApplyCamera(&cam)==1 && !memcmp(view,camera_view(),sizeof view));
     cam.active=1;
-    CHECK(func_02023a68(&cam)==1 && cam.eye.x==-256 && cam.offset.x==256);
+    CHECK(Script_ApplyCamera(&cam)==1 && cam.eye.x==-256 && cam.offset.x==256);
     view[9]=0;
     CHECK(!memcmp(view,camera_view(),sizeof view));
-    CHECK(!memcmp(view,data_0218fd10,48) && !memcmp(view,data_0218fd10+48,48));
+    CHECK(!memcmp(view,gObject3dViews,48) && !memcmp(view,gObject3dViews+48,48));
     view[10]=view[11]=0;
-    CHECK(!memcmp(view,data_02186b00,48) && !memcmp(view,gScriptShared+0x3478,48));
+    CHECK(!memcmp(view,gScriptCameraMatrix,48) && !memcmp(view,gScriptShared+0x3478,48));
     CHECK(camera_projection()[11]==-4096 && camera_projection()[5]==7094);
     for (int i=0;i<16;i++) CHECK(camera_texture()[i]==(i%5==0 ? 4096 : 0));
     int identity[16]; memcpy(identity,camera_texture(),sizeof identity);

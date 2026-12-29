@@ -9,7 +9,7 @@ static void *closed[4];
 static int count;
 static void capture(void *h){assert(count<4);closed[count++]=h;}
 int Script_Close(void *h){capture(h);return 1;}
-int func_ov002_022b867c(char *p,int a,int b,int c,void *v){
+int Ov002_GetDuelEffectPosition(char *p,int a,int b,int c,void *v){
     (void)p;int xyz[]={a,b,c};memcpy(v,xyz,sizeof xyz);return 1;
 }
 int main(void){

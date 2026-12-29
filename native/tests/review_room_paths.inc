@@ -39,10 +39,10 @@ static void draw(Ov000Button *p){CHECK(p==gOv012_Room.buttons);buttons++;}
 #define Ov012_DrawMenuIcons() ((void)0)
 #define Ov000_IsFadeOver() 1
 #define Ov000_ShowFinger(x) ((void)0)
-#define func_0201b7fc() ((void)0)
+#define StoryEvent_ClearNextSceneAndPlace() ((void)0)
 #define StoryEvent_SetTrigger(x) (trigger=(x))
-#define func_0201be98() (mode&1)
-#define func_0201bf4c() (mode&2)
+#define Story_GetEventState() (mode&1)
+#define StoryEvent_HasPendingEvent() (mode&2)
 #define Story_PrepareScript prepare
 #define Ov000_StartScript start
 #define Ov000_IsMenuDone() 1

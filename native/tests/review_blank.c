@@ -6,9 +6,9 @@
 #include <string.h>
 extern void OS_InitTick(void);
 extern unsigned long long OS_GetTick(void);
-extern int func_0207f138(SpriteManager *,u16,u16,int);
+extern int G2d_ReserveSpriteSlots(SpriteManager *,u16,u16,int);
 extern void NNS_G2dInitOamManagerModule(void);
-extern unsigned char data_ov002_022d0f2c[], host_io[8192];
+extern unsigned char gOv002_DuelScene[], host_io[8192];
 extern unsigned char host_main_bg_ext[2][32768],host_sub_bg_ext[32768];
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"blank %d: %s\n",__LINE__,#x);return 1;} } while(0)
 static unsigned calls;
@@ -18,11 +18,11 @@ static int timers(void) {
     pc_reset_vblank_clock();
     CHECK(OS_GetTick()==0);
     VBlank_SetCallback(first);
-    func_02093820();
+    Os_WaitForVBlank();
     CHECK(calls==1);
-    func_02093820();
+    Os_WaitForVBlank();
     CHECK(calls==12);
-    func_02093820();
+    Os_WaitForVBlank();
     CHECK(calls==12 && !OS_GetTick());
     gSave.playTime=0xfffffff0u;
     gSharedState.frame=100;
@@ -33,7 +33,7 @@ static int timers(void) {
         unsigned n=1+(k%17);
         OS_InitTick();
         for (unsigned j=0;j<n;j++) {
-            func_02093820();
+            Os_WaitForVBlank();
             elapsed++;
             CHECK(OS_GetTick()==(unsigned long long)elapsed*263*2130/64);
         }
@@ -46,7 +46,7 @@ static int timers(void) {
 static int transfers(void) {
     unsigned char src[0xc8],expected[8192];
     const unsigned destinations[]={0x20,0x30,0x1020,0x1030};
-    VBlank_SetCallback(func_ov002_0229a0a4);
+    VBlank_SetCallback(Ov002_ApplyDuelTransformsOnVBlank);
     for (unsigned mask=0;mask<16;mask++) {
         memset(host_io,0x35,sizeof expected);
         memset(expected,0x35,sizeof expected);
@@ -57,11 +57,11 @@ static int transfers(void) {
             memcpy(src+off,words,16);
             if (words[0]) memcpy(expected+destinations[i],words,16);
         }
-        memcpy(data_ov002_022d0f2c,src,sizeof src);
+        memcpy(gOv002_DuelScene,src,sizeof src);
         for (unsigned i=0;i<4;i++) memset(src+0x88+16*i,0,4);
         pc_vblank();
         CHECK(!memcmp(host_io,expected,sizeof expected));
-        CHECK(!memcmp(data_ov002_022d0f2c,src,sizeof src));
+        CHECK(!memcmp(gOv002_DuelScene,src,sizeof src));
         memset(host_io,0,sizeof expected);
         pc_vblank();
         CHECK(!memcmp(host_io,(unsigned char[8192]){0},8192));
@@ -96,7 +96,7 @@ static int game_over(void) {
         }
     }
     NNS_G2dInitOamManagerModule();
-    for (int i=0;i<2;i++) CHECK(func_0207f138(&g->screens[i].manager,0,128,i));
+    for (int i=0;i<2;i++) CHECK(G2d_ReserveSpriteSlots(&g->screens[i].manager,0,128,i));
     GX_SetBankForBGExtPltt(VRAM_F|VRAM_G);
     GX_SetBankForSubBGExtPltt(VRAM_H);
     VBlank_SetCallback(Ov022_VBlank);

@@ -10,23 +10,23 @@
 #include "command_queue.h"
 #include "card_action.h"
 #include "chain.c"
-#define D data_ov002_022cf16c
-#define E data_ov002_022ce288
+#define D gOv002_Duel
+#define E gOv002_Chain
 #define R E.reactions
-#define Q data_ov002_022ce950
+#define Q gOv002_CommandQueue
 extern PcCommandQueue Q;
-extern int func_ov002_021fbf74(int,int,int,void *);
-extern void func_ov002_02259774(int,int,int,int);
+extern int Ov002_CanActivateSlotAgainstEffect(int,int,int,void *);
+extern void Ov002_RecordSelectedAction(int,int,int,int);
 extern int Card_IsFusion(int),Card_IsToken(int);
-extern int data_ov002_022cd73c[];
-extern int func_ov002_021b0930(void);
+extern int gOv002_DuelInfo[];
+extern int Ov002_RunDuelPlayStep(void);
 extern void Ov002_DispatchCommand(void);
-extern u32 data_ov002_022cdc68;
-extern int data_ov002_022cd744[];
+extern u32 gOv002_LinkState;
+extern int gOv002_PlayerTypes[];
 extern int Card_GetDeckLimit(int);
 
-int func_ov002_021ae664(int id){assert(id==0x38);D.dialogResult=1;return 1;}
-int func_ov002_0229ade0(int cmd,int a,int b,int c){
+int Ov002_AskForCoinChoice(int id){assert(id==0x38);D.dialogResult=1;return 1;}
+int Ov002_StartScreenCommand(int cmd,int a,int b,int c){
     (void)a;(void)b;(void)c;assert(cmd>0);return 1;
 }
 static int mills;
@@ -55,14 +55,14 @@ static Ov002CardWord word(int side,int i,int id){
     return (Ov002CardWord){.id=id,.index=i,.player=side};
 }
 static void tick(void){
-    assert(!func_ov002_021b0930() && !D.idle);
+    assert(!Ov002_RunDuelPlayStep() && !D.idle);
     drain();
     if(D.requestActive){
         assert(D.requestKind==21);
         assert(D.requestValues[1]==(mills?257:1));
-        assert(!func_ov002_021b0930() && D.requestState==1);
+        assert(!Ov002_RunDuelPlayStep() && D.requestState==1);
         drain();
-        assert(!func_ov002_021b0930() && !D.requestActive && !D.replyValues[1]);
+        assert(!Ov002_RunDuelPlayStep() && !D.requestActive && !D.replyValues[1]);
     }
 }
 static void board(int s,int knights){
@@ -103,18 +103,18 @@ static void load_cards(int argc,char **argv){
 static void build(int p,int knights){
     mills=0;
     memset(&D,0,sizeof D);memset(&E,0,sizeof E);memset(&Q,0,sizeof Q);
-    data_ov002_022cd73c[1]=D.turnPlayer=p;
-    data_ov002_022cdc68=0;
+    gOv002_DuelInfo[1]=D.turnPlayer=p;
+    gOv002_LinkState=0;
     D.phase=2;
     /* The AI calls zero. Both real tosses miss, including the RNG
      * advance in the animation command between the two tosses. */
     D.randomSeed=4;
-    data_ov002_022cd744[p]=0;
-    data_ov002_022cd744[1-p]=1;
+    gOv002_PlayerTypes[p]=0;
+    gOv002_PlayerTypes[1-p]=1;
     board(p,knights);board(1-p,knights);
-    assert(func_ov002_021fbf74(p,p,5,NULL));
+    assert(Ov002_CanActivateSlotAgainstEffect(p,p,5,NULL));
     D.selectionPlayer=p;
-    func_ov002_02259774(p,5,0,3);
+    Ov002_RecordSelectedAction(p,5,0,3);
     pc_field_effect(NULL);
     drain();
     assert(E.primary_count==1);
@@ -122,7 +122,7 @@ static void build(int p,int knights){
     for(int i=0;i<20 && E.chain_step!=11;i++)tick();
     assert(E.chain_step==11 && E.secondary_count==1);
     PcTrigger *prev=E.entries+32;
-    assert(func_ov002_021fbf74(1-p,1-p,5,prev));
+    assert(Ov002_CanActivateSlotAgainstEffect(1-p,1-p,5,prev));
     tick();
     assert(E.chain_step==12 && R.reserved==11 && D.selectedId==0x151d);
     tick();tick();
@@ -162,11 +162,11 @@ static void observe(int mode,u32 packed,int index,u32 ordinal){
     assert(index==2*(slot?19:1)+side);
     attempts++;
     if(E.secondary_count==16){full++;return;}
-    func_ov002_021e2e80(mode,packed,index,ordinal);
+    Ov002_QueuePackedEffect(mode,packed,index,ordinal);
 }
-#define func_ov002_021e2e80 observe
+#define Ov002_QueuePackedEffect observe
 /* STEPS */
-#undef func_ov002_021e2e80
+#undef Ov002_QueuePackedEffect
 
 static void run(int p,int knights){
     build(p,knights);

@@ -14,11 +14,11 @@ extern void *Card_GetData(int);
 extern unsigned Card_GetAttribute(int),Card_GetLevel(int),Card_GetIcon(int),Card_GetType(int),Card_GetKind(int);
 extern int Card_IsMonster(int),Card_IsToken(int),Card_GetAttack(int),Ov002_IsEquipCardAt(int,int,int);
 #define VERIFY(cond) do { if (!(cond)) {fprintf(stderr,"card failure line %d\n",__LINE__);return 0;} } while(0)
-extern void func_ov002_0229cd88(void *,uintptr_t),func_ov002_0229cdb8(void *,uintptr_t);
-extern void Ov002_FormatText(char *,const char *,const char *),func_ov002_0229cf10(char *,const char *,int);
-extern void func_ov002_021b0bdc(int,int),func_ov002_021b0b54(int,int);
-extern int func_ov002_021b0b0c(int);
-extern void func_ov002_0229cfa0(char *,uintptr_t);
+extern void Ov002_CopyDialogText(void *,uintptr_t),Ov002_AppendDialogText(void *,uintptr_t);
+extern void Ov002_FormatText(char *,const char *,const char *),Ov002_FormatDialogNumber(char *,const char *,int);
+extern void Ov002_UpdateDuelRecordMax(int,int),Ov002_SetDuelRecord(int,int);
+extern int Ov002_GetDuelRecord(int);
+extern void Ov002_StripDialogColourCodes(char *,uintptr_t);
 static int check_dialog(void) {
     static int offsets[596];
     static char dialog[24464];
@@ -51,33 +51,33 @@ static int check_dialog(void) {
     VERIFY((uintptr_t)name>0x1ffff);
     for (unsigned i=0;i<596;i++) {
         VERIFY((unsigned)offsets[i]<sizeof dialog && memchr(dialog+offsets[i],0,sizeof dialog-offsets[i]));
-        func_ov002_0229cd88(out,i);
+        Ov002_CopyDialogText(out,i);
         VERIFY(!strcmp(out,dialog+offsets[i]));
-        func_ov002_0229cd88(out,(uintptr_t)name);
-        func_ov002_0229cdb8(out,i);
+        Ov002_CopyDialogText(out,(uintptr_t)name);
+        Ov002_AppendDialogText(out,i);
         VERIFY(!strncmp(out,name,3) && !strcmp(out+3,dialog+offsets[i]));
     }
     char styled[]="@1A@9BC@X";
-    func_ov002_0229cfa0(out,(uintptr_t)styled);
+    Ov002_StripDialogColourCodes(out,(uintptr_t)styled);
     VERIFY(!strcmp(out,"ABC@X"));
     char other[sizeof out];
     for(unsigned i=0;i<596;i++) {
-        func_ov002_0229cfa0(out,i);
-        func_ov002_0229cfa0(other,(uintptr_t)(dialog+offsets[i]));
+        Ov002_StripDialogColourCodes(out,i);
+        Ov002_StripDialogColourCodes(other,(uintptr_t)(dialog+offsets[i]));
         VERIFY(!strcmp(out,other));
     }
     puts("596 filtered dialogue IDs and full-width text pointers OK");
     Ov002_FormatText(out,fmt,name);
     VERIFY(!strcmp(out,"[ABC]"));
-    func_ov002_0229cf10(out,"[%d]",123);
+    Ov002_FormatDialogNumber(out,"[%d]",123);
     VERIFY(!strcmp(out,"[123]"));
     for(int i=0;i<53;i++) {
-        func_ov002_021b0b54(i,100);
-        func_ov002_021b0bdc(i,99);
-        VERIFY(func_ov002_021b0b0c(i)==100);
-        func_ov002_021b0bdc(i,101);
-        VERIFY(func_ov002_021b0b0c(i)==101);
-        func_ov002_021b0b54(i,0);
+        Ov002_SetDuelRecord(i,100);
+        Ov002_UpdateDuelRecordMax(i,99);
+        VERIFY(Ov002_GetDuelRecord(i)==100);
+        Ov002_UpdateDuelRecordMax(i,101);
+        VERIFY(Ov002_GetDuelRecord(i)==101);
+        Ov002_SetDuelRecord(i,0);
     }
     puts("596 French dialog offsets, literal strings, both formatters and 53 stat maxima OK");
     return 1;
@@ -96,17 +96,17 @@ static int check_genre(void) {
         VERIFY(Card_HasGenre(i+4000,bit)==((genre[ids[i]][bit/8]>>(bit%8))&1));
     for(int p=0;p<2;p++) {
         unsigned a[7]={(unsigned)p<<16},b[7]={0x10e4};
-        data_ov002_022cf16c.players[p].lifePoints=800;
+        gOv002_Duel.players[p].lifePoints=800;
         /* Unpaid falls through to the original state != 3 return. */
         VERIFY(Ov002_CanActivateRoyalOppression(a,b)==1);
         a[0]|=3u<<28;
         VERIFY(Ov002_CanActivateRoyalOppression(a,b)==0);
-        data_ov002_022cf16c.players[p].lifePoints=801;
+        gOv002_Duel.players[p].lifePoints=801;
         VERIFY(Ov002_CanActivateRoyalOppression(a,b)==2);
         b[0]=0x1299;
         VERIFY(Ov002_CanActivateRoyalOppression(a,b)==0);
     }
-    memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+    memset(&gOv002_Duel,0,sizeof gOv002_Duel);
     puts("194560 EUR genre bits and Royal Oppression 800/801 LP on both sides OK");
     return 1;
 }
@@ -123,7 +123,7 @@ int load_card_views(void) {
 }
 extern void MonsterPicture_SetWork(void **),MonsterPicture_LoadIndex(void),MonsterPicture_FreeIndex(void);
 extern void *Card_ReadText(int);
-extern int data_0219a948[256];
+extern int gTextReadBuffer[256];
 extern void *duelPictureIndex;
 static int check_card_readers(void) {
     int before=duel_live_bytes(0);
@@ -152,8 +152,8 @@ static int check_card_readers(void) {
         VERIFY(a>=0 && a<=b && b<=sizeof text && b-a<=sizeof span);
         memset(span,0x5a,sizeof span);
         memcpy(span,text+a,b-a);
-        memset(data_0219a948,0x5a,sizeof data_0219a948);
-        VERIFY(Card_ReadText(4000+i)==data_0219a948 && !memcmp(data_0219a948,span,sizeof span));
+        memset(gTextReadBuffer,0x5a,sizeof gTextReadBuffer);
+        VERIFY(Card_ReadText(4000+i)==gTextReadBuffer && !memcmp(gTextReadBuffer,span,sizeof span));
     }
     MonsterPicture_FreeIndex();
     MonsterPicture_FreeIndex();
@@ -197,7 +197,7 @@ int check_card_views(void) {
     }
     VERIFY(monsters && spells);
     for (int side=0;side<2;side++) {
-        Ov002Slot *slot=&data_ov002_022cf16c.players[side].slots[5];
+        Ov002Slot *slot=&gOv002_Duel.players[side].slots[5];
         slot->active=0;
         VERIFY(Ov002_IsEquipCardAt(side,5,monsters) && !Ov002_IsEquipCardAt(side,5,spells));
         slot->active=1;
@@ -208,7 +208,7 @@ int check_card_views(void) {
     extern int Ov002_GetSpellImmunityMask(int,int),Ov002_EffectFitsSlot(void *,int,int);
     for (int p=0;p<2;p++) {
         uint16_t query[]={0x148d,p};
-        Ov002Player *row=data_ov002_022cf16c.players;
+        Ov002Player *row=gOv002_Duel.players;
         memset(row,0,2*sizeof *row);
         Ov002Slot *target=&row[p].slots[1],*equip=&row[1-p].slots[5];
         target->card.id=0x164e;

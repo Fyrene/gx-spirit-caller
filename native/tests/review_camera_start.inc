@@ -15,7 +15,7 @@ extern void G3X_Init(void);
 extern void G3X_SetFog(int,int,int,short);
 typedef unsigned u32;
 typedef unsigned short u16;
-#define Task_PostLocked(n,a,g) malloc(n)
+#define Memory_AllocForGroup(n,a,g) malloc(n)
 /* EUR */
 int main(void){
     static unsigned char expected[8192];
@@ -27,18 +27,18 @@ int main(void){
             memset(host_io+0x600,0,4);
             if(!pc){
                 assert(eur_init(count));
-                assert(data_0219a8dc.count==count);
-                for(unsigned j=0;j<count*sizeof(Entry);j++)assert(!((unsigned char *)data_0219a8dc.entries)[j]);
-                free(data_0219a8dc.entries);
+                assert(gScriptCameraPool.count==count);
+                for(unsigned j=0;j<count*sizeof(Entry);j++)assert(!((unsigned char *)gScriptCameraPool.entries)[j]);
+                free(gScriptCameraPool.entries);
                 memcpy(expected,host_io,sizeof expected);
             }else{
-                assert(func_02023274(count));
+                assert(Script_InitCameraPool(count));
                 for(unsigned i=0;i<sizeof expected;i++)if(host_io[i]!=expected[i]){
                     fprintf(stderr,"%d %x: %x %x\n",k,i,host_io[i],expected[i]);return 1;
                 }
-                for(int i=0;i<count;i++)assert(func_020234f8(&command));
-                assert(!func_020234f8(&command));
-                assert(func_02023478());
+                for(int i=0;i<count;i++)assert(Script_CreateCamera(&command));
+                assert(!Script_CreateCamera(&command));
+                assert(Script_FreeCameraPool());
             }
         }
     }

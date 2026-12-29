@@ -5,7 +5,7 @@
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d %s\n",__LINE__,#x);return 1;} } while(0)
 extern int Ov002_CountInDeck(int,int),Ov002_CountUnusedInGraveWithoutPlayerEffect(int,int);
-extern int Ov002_CountInGraveWhere(int,int (*)(int)),func_ov002_0227dd6c(int,int (*)(int));
+extern int Ov002_CountInGraveWhere(int,int (*)(int)),Ov002_AiCountEnabledMonstersByTest(int,int (*)(int));
 #define Card_HasSameName reference_name
 #include "../../src/main/Card_HasSameName.c"
 _Static_assert(sizeof(Ov002Player)==0x868 && sizeof(Ov002CardWord)==4,"row stride");
@@ -13,7 +13,7 @@ _Static_assert(offsetof(Ov002Player,deck)==0x260 && offsetof(Ov002Player,grave)=
 _Static_assert(offsetof(Ov002Player,slots)==0x30 && sizeof(Ov002Slot)==20,"field");
 _Static_assert(sizeof(Ov002Node)==8 && offsetof(Ov002Duel,nodes)==0x14e4,"effects");
 static void put(unsigned offset, unsigned word){
-    memcpy((unsigned char *)&data_ov002_022cf16c+offset,&word,4);
+    memcpy((unsigned char *)&gOv002_Duel+offset,&word,4);
 }
 static int seen[112],calls;
 static unsigned limit,replacement;
@@ -82,14 +82,14 @@ static int field(unsigned side){
             }
         }
         calls=0;
-        CHECK(func_ov002_0227dd6c(side,visit)==total && calls==n);
+        CHECK(Ov002_AiCountEnabledMonstersByTest(side,visit)==total && calls==n);
         CHECK(!memcmp(ids,seen,n*sizeof *ids));
     }
     return 0;
 }
 int main(void){
     for(unsigned side=0;side<4;side++){
-        memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
+        memset(&gOv002_Duel,0,sizeof gOv002_Duel);
         CHECK(!piles(side));
         CHECK(!field(side));
     }

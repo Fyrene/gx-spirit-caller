@@ -2,13 +2,13 @@
 
 /* Enter via the actual table. Exercise early exits as well as requests. */
 static int check_phase(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    LegacyEvents *events = &data_ov002_022ce288;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    LegacyEvents *events = &gOv002_Chain;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     int side = t->side;
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 1;
-    const PcEffect *e = func_ov002_02257464(t);
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 1;
+    const PcEffect *e = Ov002_FindEffectRecord(t);
     REQUIRE(e);
     int choice = 0;
     switch (t->id) {
@@ -22,26 +22,26 @@ static int check_phase(PcTrigger *t, PcTrigger *prev) {
     case 0x12a1: REQUIRE(e->start == Start_Ov002_StartParasiteParacide); break;
     case 0x10ac: REQUIRE(e->start == Start_Ov002_StartTheLittleSwordsmanOfAile); break;
     case 0x1766: REQUIRE(e->start == Start_Ov002_StartWallOfRevealingLight); break;
-    case 0x0fe0: REQUIRE(e->start == Start_func_ov002_021f4cd4); break;
-    case 0x1119: REQUIRE(e->start == Start_func_ov002_021f4e70); break;
-    case 0x1174: REQUIRE(e->start == Start_func_ov002_021f4ed0); break;
-    case 0x1190: REQUIRE(e->start == Start_func_ov002_021f5090); break;
-    case 0x11a6: REQUIRE(e->start == Start_func_ov002_021f5180); break;
-    case 0x1227: REQUIRE(e->start == Start_func_ov002_021f51dc); break;
-    case 0x12d2: REQUIRE(e->start == Start_func_ov002_021f609c); break;
-    case 0x1446: REQUIRE(e->start == Start_func_ov002_021f664c); break;
-    case 0x1449: REQUIRE(e->start == Start_func_ov002_021f6704); break;
-    case 0x1386: REQUIRE(e->start == Start_func_ov002_021f6754); break;
-    case 0x144f: REQUIRE(e->start == Start_func_ov002_021f67d0); break;
-    case 0x1527: REQUIRE(e->start == Start_func_ov002_021f77e4); break;
-    case 0x128e: REQUIRE(e->start == Start_func_ov002_021f8214); break;
-    case 0x158a: REQUIRE(e->start == Start_func_ov002_021f84ec); break;
-    case 0x16be: REQUIRE(e->start == Start_func_ov002_021f85c4); break;
-    case 0x186a: REQUIRE(e->start == Start_func_ov002_021f9dac); break;
-    case 0x1415: REQUIRE(e->choose == Choose_func_ov002_02241fec); choice = 1; break;
-    case 0x169d: REQUIRE(e->choose == Choose_func_ov002_02241a14); choice = 1; break;
-    case 0x197d: REQUIRE(e->choose == Choose_func_ov002_022437b4); choice = 1; break;
-    case 0x198b: REQUIRE(e->choose == Choose_func_ov002_022449e4); choice = 1; break;
+    case 0x0fe0: REQUIRE(e->start == Start_Ov002_StartDiscardSelfFromHand); break;
+    case 0x1119: REQUIRE(e->start == Start_Ov002_StartMarkOnceWhileFaceUp); break;
+    case 0x1174: REQUIRE(e->start == Start_Ov002_StartCheckSourceAndQueueActivation); break;
+    case 0x1190: REQUIRE(e->start == Start_Ov002_StartOptionalPay2000); break;
+    case 0x11a6: REQUIRE(e->start == Start_Ov002_StartChooseOneTribute); break;
+    case 0x1227: REQUIRE(e->start == Start_Ov002_StartRequireSameFaceUpCard); break;
+    case 0x12d2: REQUIRE(e->start == Start_Ov002_StartAddPlayerEffectForCopy); break;
+    case 0x1446: REQUIRE(e->start == Start_Ov002_StartDiscardHandUnlessCostSkipped); break;
+    case 0x1449: REQUIRE(e->start == Start_Ov002_StartTributeSelfOrClearEffect); break;
+    case 0x1386: REQUIRE(e->start == Start_Ov002_StartChooseTwoTributes); break;
+    case 0x144f: REQUIRE(e->start == Start_Ov002_StartChooseTwoRandomHandCards); break;
+    case 0x1527: REQUIRE(e->start == Start_Ov002_StartMarkSelfSetThisTurn); break;
+    case 0x128e: REQUIRE(e->start == Start_Ov002_StartSpendOwnSpellCounters); break;
+    case 0x158a: REQUIRE(e->start == Start_Ov002_StartSendSelfFromHand); break;
+    case 0x16be: REQUIRE(e->start == Start_Ov002_StartMarkCopy16BE); break;
+    case 0x186a: REQUIRE(e->start == Start_Ov002_StartChooseSpellCounterAmount); break;
+    case 0x1415: REQUIRE(e->choose == Choose_Ov002_ChooseLinkedCopyFromEffect); choice = 1; break;
+    case 0x169d: REQUIRE(e->choose == Choose_Ov002_ChooseDeclaredCardName); choice = 1; break;
+    case 0x197d: REQUIRE(e->choose == Choose_Ov002_ChooseAttribute); choice = 1; break;
+    case 0x198b: REQUIRE(e->choose == Choose_Ov002_RevealFaceDownDefender); choice = 1; break;
     default: return 1;
     }
     int expected = 1;
@@ -101,17 +101,17 @@ static int check_phase(PcTrigger *t, PcTrigger *prev) {
     case 0x159b: case 0x1119: case 0x1527: REQUIRE(q->count); break;
     case 0x197d: REQUIRE(!d->requestActive); break;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }
 
 static int check_phase_cost(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     int side = t->side, other = 1 - side;
-    PcCommandQueue *q = &data_ov002_022ce950;
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 1;
-    const PcEffect *e = func_ov002_02257464(t);
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 1;
+    const PcEffect *e = Ov002_FindEffectRecord(t);
     REQUIRE(e);
     int choice = 0;
     switch (t->id) {
@@ -123,28 +123,28 @@ static int check_phase_cost(PcTrigger *t, PcTrigger *prev) {
     case 0x1571: REQUIRE(e->start == Start_Ov002_StartHelpoemer); break;
     case 0x13a7: REQUIRE(e->start == Start_Ov002_StartInjectionFairyLily); break;
     case 0x1a8d: REQUIRE(e->start == Start_Ov002_StartMiracleJurassicEgg); break;
-    case 0x0fb6: REQUIRE(e->start == Start_func_ov002_021f4a4c); break;
-    case 0x10df: REQUIRE(e->start == Start_func_ov002_021f4df4); break;
-    case 0x1181: REQUIRE(e->start == Start_func_ov002_021f5058); break;
-    case 0x1503: REQUIRE(e->start == Start_func_ov002_021f7798); break;
-    case 0x18e0: REQUIRE(e->start == Start_func_ov002_021fa77c); break;
-    case 0x1a6d: REQUIRE(e->start == Start_func_ov002_021fbba8); break;
-    case 0x1af4: REQUIRE(e->start == Start_func_ov002_021fbe90); break;
-    case 0x10f9: REQUIRE(e->choose == Choose_func_ov002_0223fd10); choice = 1; break;
-    case 0x1119: REQUIRE(e->choose == Choose_func_ov002_0223fd54); choice = 1; break;
-    case 0x1954: REQUIRE(e->choose == Choose_func_ov002_022447d4); choice = 1; break;
-    case 0x1b2c: REQUIRE(e->choose == Choose_func_ov002_02244fc4); choice = 1; break;
+    case 0x0fb6: REQUIRE(e->start == Start_Ov002_StartMarkOncePerTurn); break;
+    case 0x10df: REQUIRE(e->start == Start_Ov002_StartOptionalLifePointCost); break;
+    case 0x1181: REQUIRE(e->start == Start_Ov002_StartOptionalGraveReturnWithMark); break;
+    case 0x1503: REQUIRE(e->start == Start_Ov002_StartSpiritReturnOrEffect); break;
+    case 0x18e0: REQUIRE(e->start == Start_Ov002_StartOptionalRemoveGraveSelection); break;
+    case 0x1a6d: REQUIRE(e->start == Start_Ov002_StartNeosFusionReturn); break;
+    case 0x1af4: REQUIRE(e->start == Start_Ov002_StartMarkUseAndPayLifePoints); break;
+    case 0x10f9: REQUIRE(e->choose == Choose_Ov002_ChooseOwnPlayer); choice = 1; break;
+    case 0x1119: REQUIRE(e->choose == Choose_Ov002_ChooseAttackingSlot); choice = 1; break;
+    case 0x1954: REQUIRE(e->choose == Choose_Ov002_ChooseStoreDefenderCopy); choice = 1; break;
+    case 0x1b2c: REQUIRE(e->choose == Choose_Ov002_ChooseDefendingSlot); choice = 1; break;
     case 0x198e: REQUIRE(e->choose == Choose_Ov002_ChooseInfernoRecklessSummon); choice = 1; break;
     case 0x153d: REQUIRE(e->choose == Choose_Ov002_ChoosePyramidEnergy); choice = 1; break;
     case 0x16cd: REQUIRE(e->start == Start_Ov002_StartHeartOfTheUnderdog); break;
     case 0x18c5: REQUIRE(e->start == Start_Ov002_StartKingOfTheSkullServants); break;
-    case 0x14dd: REQUIRE(e->start == Start_func_ov002_021f72e0); break;
-    case 0x156d: REQUIRE(e->start == Start_func_ov002_021f7fe0); break;
-    case 0x16cb: REQUIRE(e->start == Start_func_ov002_021f8760); break;
-    case 0x183e: REQUIRE(e->start == Start_func_ov002_021f9bd0); break;
-    case 0x1a1c: REQUIRE(e->start == Start_func_ov002_021fb21c); break;
-    case 0x124f: REQUIRE(e->choose == Choose_func_ov002_022409ec); choice = 1; break;
-    case 0x15c6: REQUIRE(e->choose == Choose_func_ov002_02243290); choice = 1; break;
+    case 0x14dd: REQUIRE(e->start == Start_Ov002_StartRequireSpecialSummon); break;
+    case 0x156d: REQUIRE(e->start == Start_Ov002_StartRequireSummonFromList); break;
+    case 0x16cb: REQUIRE(e->start == Start_Ov002_StartOptionalExtraAttack); break;
+    case 0x183e: REQUIRE(e->start == Start_Ov002_StartSerialSpell); break;
+    case 0x1a1c: REQUIRE(e->start == Start_Ov002_StartMarkSelfDestroyOrSummon); break;
+    case 0x124f: REQUIRE(e->choose == Choose_Ov002_ChooseSummonEventSlot); choice = 1; break;
+    case 0x15c6: REQUIRE(e->choose == Choose_Ov002_ChooseStoreEventSlotCopy); choice = 1; break;
     default: return 1;
     }
     int expected = 1;
@@ -176,7 +176,7 @@ static int check_phase_cost(PcTrigger *t, PcTrigger *prev) {
     switch (t->id) {
     case 0x1181:
         /* No activation predicate. Ask for the AI decision before activation. */
-        REQUIRE(data_ov002_022ce288.first_result == 1 && d->dialogResult == 1);
+        REQUIRE(gOv002_Chain.first_result == 1 && d->dialogResult == 1);
         REQUIRE(pc_chain_dispatch(t, prev, 0) == 1 && q->count);
         break;
     case 0x12de: case 0x1af4: case 0x13a7: {
@@ -213,17 +213,17 @@ static int check_phase_cost(PcTrigger *t, PcTrigger *prev) {
         REQUIRE(t->target_slots[2] == 1 && pc_chain_dispatch(t, prev, 0) == 1);
         break;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }
 
 static int check_phase_list(PcTrigger *t, PcTrigger *prev, unsigned test) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     int side = t->side, other = 1 - side;
-    PcCommandQueue *q = &data_ov002_022ce950;
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = test != 16;
-    const PcEffect *e = func_ov002_02257464(t);
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = test != 16;
+    const PcEffect *e = Ov002_FindEffectRecord(t);
     REQUIRE(e);
     int choice = 0;
     switch (test) {
@@ -232,31 +232,31 @@ static int check_phase_list(PcTrigger *t, PcTrigger *prev, unsigned test) {
     case 2: REQUIRE(e->start == Start_Ov002_StartReturnOfTheDoomed); break;
     case 3: REQUIRE(e->start == Start_Ov002_StartSpellReproduction); break;
     case 4: REQUIRE(e->start == Start_Ov002_StartTypeZeroMagicCrusher); break;
-    case 5: REQUIRE(e->start == Start_func_ov002_021f4a00); break;
-    case 6: REQUIRE(e->start == Start_func_ov002_021f6378); break;
-    case 7: REQUIRE(e->start == Start_func_ov002_021f677c); break;
-    case 8: REQUIRE(e->start == Start_func_ov002_021f8490); break;
-    case 9: REQUIRE(e->start == Start_func_ov002_021f8530); break;
-    case 10: REQUIRE(e->start == Start_func_ov002_021f92d0); break;
-    case 11: REQUIRE(e->start == Start_func_ov002_021f9434); break;
-    case 12: REQUIRE(e->start == Start_func_ov002_021fab74); break;
-    case 13: REQUIRE(e->start == Start_func_ov002_021fae4c); break;
+    case 5: REQUIRE(e->start == Start_Ov002_StartDiscardCost); break;
+    case 6: REQUIRE(e->start == Start_Ov002_StartTributeSelf); break;
+    case 7: REQUIRE(e->start == Start_Ov002_StartRemoveThreeFromDeckTop); break;
+    case 8: REQUIRE(e->start == Start_Ov002_StartSendHandCost); break;
+    case 9: REQUIRE(e->start == Start_Ov002_StartMarkUseAndDiscardSpell); break;
+    case 10: REQUIRE(e->start == Start_Ov002_StartSendSarcophagusSet); break;
+    case 11: REQUIRE(e->start == Start_Ov002_StartOptionalLevelUp); break;
+    case 12: REQUIRE(e->start == Start_Ov002_StartRemoveChosenGraveCards); break;
+    case 13: REQUIRE(e->start == Start_Ov002_StartMarkUseAndSpendOneCounter); break;
     case 14: REQUIRE(e->choose == Choose_Ov002_ChooseAbyssalDesignator); choice = 1; break;
     case 15: REQUIRE(e->choose == Choose_Ov002_ChooseBookOfLife); choice = 1; break;
     case 16: REQUIRE(e->choose == Choose_Ov002_ChooseSeismicShockwave); choice = 1; break;
-    case 17: REQUIRE(e->choose == Choose_func_ov002_0223fa20); choice = 1; break;
-    case 18: REQUIRE(e->choose == Choose_func_ov002_02241400); choice = 1; break;
-    case 19: REQUIRE(e->choose == Choose_func_ov002_02241bf8); choice = 1; break;
-    case 20: REQUIRE(e->choose == Choose_func_ov002_0224345c); choice = 1; break;
-    case 21: REQUIRE(e->choose == Choose_func_ov002_0224375c); choice = 1; break;
-    case 22: REQUIRE(e->choose == Choose_func_ov002_02244a74); choice = 1; break;
-    case 23: REQUIRE(e->start == Start_func_ov002_021f52f0); break;
+    case 17: REQUIRE(e->choose == Choose_Ov002_ChooseListTarget); choice = 1; break;
+    case 18: REQUIRE(e->choose == Choose_Ov002_ChooseMonsterType); choice = 1; break;
+    case 19: REQUIRE(e->choose == Choose_Ov002_ChooseThreeNamedGraveCopies); choice = 1; break;
+    case 20: REQUIRE(e->choose == Choose_Ov002_ChooseGraveTargetByOtherPlayer); choice = 1; break;
+    case 21: REQUIRE(e->choose == Choose_Ov002_ChooseRecordedCopyInGrave); choice = 1; break;
+    case 22: REQUIRE(e->choose == Choose_Ov002_ChooseOpponentPicksOwnGraveOnEventFive); choice = 1; break;
+    case 23: REQUIRE(e->start == Start_Ov002_StartSelectAndTributeMonster); break;
     case 24: REQUIRE(e->choose == Choose_Ov002_ChooseFlint); choice = 1; break;
     case 25: REQUIRE(e->choose == Choose_Ov002_ChoosePitchBlackPowerStone); choice = 1; break;
-    case 26: REQUIRE(e->choose == Choose_func_ov002_02240650); choice = 1; break;
-    case 27: REQUIRE(e->choose == Choose_func_ov002_02241bc4); choice = 1; break;
-    case 28: REQUIRE(e->choose == Choose_func_ov002_02242e30); choice = 1; break;
-    case 29: REQUIRE(e->choose == Choose_func_ov002_02242e50); choice = 1; break;
+    case 26: REQUIRE(e->choose == Choose_Ov002_ChooseFieldTargetIfSourcePresent); choice = 1; break;
+    case 27: REQUIRE(e->choose == Choose_Ov002_ChooseFieldTargetForOptionOne); choice = 1; break;
+    case 28: REQUIRE(e->choose == Choose_Ov002_ChooseFieldTargetForOptionTwo); choice = 1; break;
+    case 29: REQUIRE(e->choose == Choose_Ov002_ChooseSpiritFieldTarget); choice = 1; break;
     default: return 1;
     }
     int expected = 1;
@@ -319,16 +319,16 @@ static int check_phase_list(PcTrigger *t, PcTrigger *prev, unsigned test) {
         }
         break;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }
 
 static int check_phase_slots(PcTrigger *t, PcTrigger *prev, unsigned test) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     int side = t->side;
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 0;
-    const PcEffect *e = func_ov002_02257464(t);
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 0;
+    const PcEffect *e = Ov002_FindEffectRecord(t);
     REQUIRE(e);
     int choice = 0;
     switch (test) {
@@ -343,25 +343,25 @@ static int check_phase_slots(PcTrigger *t, PcTrigger *prev, unsigned test) {
     case 8: REQUIRE(e->start == Start_Ov002_StartElementalBurst); break;
     case 9: REQUIRE(e->start == Start_Ov002_StartHandOfNephthys); break;
     case 10: REQUIRE(e->start == Start_Ov002_StartTranscendentWings); break;
-    case 11: REQUIRE(e->start == Start_func_ov002_021f63e0); break;
-    case 12: REQUIRE(e->start == Start_func_ov002_021f9978); break;
-    case 13: REQUIRE(e->start == Start_func_ov002_021f9eb4); break;
-    case 14: REQUIRE(e->start == Start_func_ov002_021faf44); break;
-    case 15: REQUIRE(e->choose == Choose_func_ov002_0223fb48); choice = 1; break;
-    case 16: REQUIRE(e->choose == Choose_func_ov002_02240870); choice = 1; break;
-    case 17: REQUIRE(e->choose == Choose_func_ov002_02242c40); choice = 1; break;
-    case 18: REQUIRE(e->choose == Choose_func_ov002_022447f4); choice = 1; break;
-    case 19: REQUIRE(e->choose == Choose_func_ov002_02244d2c); choice = 1; break;
-    case 20: REQUIRE(e->choose == Choose_func_ov002_02244e8c); choice = 1; break;
+    case 11: REQUIRE(e->start == Start_Ov002_StartSelectAndSendSlot); break;
+    case 12: REQUIRE(e->start == Start_Ov002_StartChooseTributesAndMarkUse); break;
+    case 13: REQUIRE(e->start == Start_Ov002_StartChooseFusionAndTributeMaterials); break;
+    case 14: REQUIRE(e->start == Start_Ov002_StartChooseTwoOrThreeTributes); break;
+    case 15: REQUIRE(e->choose == Choose_Ov002_ChooseEquipTarget); choice = 1; break;
+    case 16: REQUIRE(e->choose == Choose_Ov002_ChooseFieldTargetAndSaveId); choice = 1; break;
+    case 17: REQUIRE(e->choose == Choose_Ov002_ChooseOptionalSecondFieldTarget); choice = 1; break;
+    case 18: REQUIRE(e->choose == Choose_Ov002_ChooseUpToTwoWithSeparatePrompts); choice = 1; break;
+    case 19: REQUIRE(e->choose == Choose_Ov002_ChooseAdjacentFreeMonsterZone); choice = 1; break;
+    case 20: REQUIRE(e->choose == Choose_Ov002_ChooseTargetThenAdjacentZone); choice = 1; break;
     case 21: REQUIRE(e->choose == Choose_Ov002_ChooseCyberdarkKeel); choice = 1; break;
     case 22: REQUIRE(e->start == Start_Ov002_StartSilentMagicianLV4); break;
     case 23: REQUIRE(e->choose == Choose_Ov002_ChooseWaterDragon); choice = 1; break;
-    case 24: REQUIRE(e->start == Start_func_ov002_021f51b8); break;
-    case 25: REQUIRE(e->start == Start_func_ov002_021f64e8); break;
+    case 24: REQUIRE(e->start == Start_Ov002_StartOptionalPaymentExceptStandby); break;
+    case 25: REQUIRE(e->start == Start_Ov002_StartOptionalBattleLossPayment); break;
     case 26: REQUIRE(e->start == Start_Ov002_StartWaveMotionCannon); break;
-    case 27: REQUIRE(e->start == Start_func_ov002_021f93a0); break;
-    case 28: REQUIRE(e->start == Start_func_ov002_021f9910); break;
-    case 29: REQUIRE(e->start == Start_func_ov002_021fb5b4); break;
+    case 27: REQUIRE(e->start == Start_Ov002_StartOptionalRemoveSelfFromGrave); break;
+    case 28: REQUIRE(e->start == Start_Ov002_StartTributeSelfAndReadCounter); break;
+    case 29: REQUIRE(e->start == Start_Ov002_StartOptionalTributeAllOwnMonsters); break;
     default: return 1;
     }
     if (test == 5 || test == 2 || test == 17) {
@@ -414,56 +414,56 @@ static int check_phase_slots(PcTrigger *t, PcTrigger *prev, unsigned test) {
         REQUIRE(d->selectionCard == 1 && d->selectionPlayer == side);
         break;
     case 23:
-        REQUIRE(t->target_base == 3 && data_ov002_022ce950.count == 3);
+        REQUIRE(t->target_base == 3 && gOv002_CommandQueue.count == 3);
         for (int i = 0; i < 3; ++i) {
-            REQUIRE(data_ov002_022ce950.entries[i].kind == 14);
-            REQUIRE(data_ov002_022ce950.entries[i].id == 2*(i+1) + side);
+            REQUIRE(gOv002_CommandQueue.entries[i].kind == 14);
+            REQUIRE(gOv002_CommandQueue.entries[i].id == 2*(i+1) + side);
         }
         break;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }
 
 static int check_phase_copy(PcTrigger *t, PcTrigger *prev, unsigned test) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     int side = t->side;
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 0;
-    const PcEffect *e = func_ov002_02257464(t);
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 0;
+    const PcEffect *e = Ov002_FindEffectRecord(t);
     REQUIRE(e);
     int choice = 0;
     switch (test) {
     case 0: REQUIRE(e->start == Start_Ov002_StartHEROFlash); break;
     case 1: REQUIRE(e->start == Start_Ov002_StartPitchBlackPowerStone); break;
-    case 2: REQUIRE(e->start == Start_func_ov002_021f8cf0); break;
-    case 3: REQUIRE(e->start == Start_func_ov002_021f97e8); break;
-    case 4: REQUIRE(e->start == Start_func_ov002_021fbec8); break;
-    case 5: REQUIRE(e->start == Start_func_ov002_021f85f8); break;
-    case 6: REQUIRE(e->start == Start_func_ov002_021f95f8); break;
-    case 7: REQUIRE(e->choose == Choose_func_ov002_02242e0c); choice = 1; break;
-    case 8: REQUIRE(e->choose == Choose_func_ov002_022438e0); choice = 1; break;
-    case 9: REQUIRE(e->choose == Choose_func_ov002_022442e4); choice = 1; break;
+    case 2: REQUIRE(e->start == Start_Ov002_StartSendFieldSpell); break;
+    case 3: REQUIRE(e->start == Start_Ov002_StartSendSelf); break;
+    case 4: REQUIRE(e->start == Start_Ov002_StartRemoveSelfFromGrave); break;
+    case 5: REQUIRE(e->start == Start_Ov002_StartMarkUseAndRemoveFromGrave); break;
+    case 6: REQUIRE(e->start == Start_Ov002_StartLevelUpOnEventsTwoOrFive); break;
+    case 7: REQUIRE(e->choose == Choose_Ov002_ChooseMonsterTypeExceptEvent13); choice = 1; break;
+    case 8: REQUIRE(e->choose == Choose_Ov002_ChooseOptionalListTarget); choice = 1; break;
+    case 9: REQUIRE(e->choose == Choose_Ov002_ChooseGraveRecoveryWithPolymerization); choice = 1; break;
     case 10: REQUIRE(e->choose == Choose_Ov002_ChooseScrollOfBewitchment); choice = 1; break;
-    case 11: REQUIRE(e->choose == Choose_func_ov002_0224326c); choice = 1; break;
-    case 12: REQUIRE(e->choose == Choose_func_ov002_022440d8); choice = 1; break;
-    case 13: REQUIRE(e->start == Start_func_ov002_021fb114); break;
-    case 14: REQUIRE(e->start == Start_func_ov002_021f526c); break;
-    case 15: REQUIRE(e->start == Start_func_ov002_021faa6c); break;
-    case 16: REQUIRE(e->start == Start_func_ov002_021fa5e8); break;
-    case 17: REQUIRE(e->start == Start_func_ov002_021fbc08); break;
+    case 11: REQUIRE(e->choose == Choose_Ov002_ChooseUnionEquipTarget); choice = 1; break;
+    case 12: REQUIRE(e->choose == Choose_Ov002_ChooseEquipTargetIfSourcePresent); choice = 1; break;
+    case 13: REQUIRE(e->start == Start_Ov002_StartOptionalExtraAttackOnBattleDamage); break;
+    case 14: REQUIRE(e->start == Start_Ov002_StartTributeEquipAndMonster); break;
+    case 15: REQUIRE(e->start == Start_Ov002_StartConsumePlayerEffectValue); break;
+    case 16: REQUIRE(e->start == Start_Ov002_StartMarkUseAndPayDiscardCost); break;
+    case 17: REQUIRE(e->start == Start_Ov002_StartSendMonstersAndTotalLevels); break;
     case 18: REQUIRE(e->start == Start_Ov002_StartEmergencyProvisions); break;
     case 19: REQUIRE(e->choose == Choose_Ov002_ChooseBubbleShuffle); choice = 1; break;
     case 20: REQUIRE(e->choose == Choose_Ov002_ChooseOjamaKing); choice = 1; break;
-    case 21: REQUIRE(e->choose == Choose_func_ov002_02244064); choice = 1; break;
-    case 22: REQUIRE(e->choose == Choose_func_ov002_02244554); choice = 1; break;
-    case 23: REQUIRE(e->start == Start_func_ov002_021f781c); break;
-    case 24: REQUIRE(e->start == Start_func_ov002_021f60fc); break;
-    case 25: REQUIRE(e->start == Start_func_ov002_021f4ea8); break;
-    case 26: REQUIRE(e->start == Start_func_ov002_021fb640); break;
-    case 27: REQUIRE(e->choose == Choose_func_ov002_02244284); choice = 1; break;
-    case 28: REQUIRE(e->start == Start_func_ov002_021f84c8); break;
-    case 29: REQUIRE(e->start == Start_func_ov002_021faab4); break;
+    case 21: REQUIRE(e->choose == Choose_Ov002_ChooseCopiedSpellTargets); choice = 1; break;
+    case 22: REQUIRE(e->choose == Choose_Ov002_ChooseListCopyThenEffectTargets); choice = 1; break;
+    case 23: REQUIRE(e->start == Start_Ov002_StartOfferEffectModesAndActivate); break;
+    case 24: REQUIRE(e->start == Start_Ov002_StartOfferEffectAndApplyCost); break;
+    case 25: REQUIRE(e->start == Start_Ov002_StartOptionalSelfTribute); break;
+    case 26: REQUIRE(e->start == Start_Ov002_StartOptionalGraveSummonAndMarkUse); break;
+    case 27: REQUIRE(e->choose == Choose_Ov002_ChooseFieldOrSummonListTarget); choice = 1; break;
+    case 28: REQUIRE(e->start == Start_Ov002_StartPayLifePointsAndMarkUse); break;
+    case 29: REQUIRE(e->start == Start_Ov002_StartDiscardByCategoryAndMarkUse); break;
     default: return 1;
     }
     Ov002Player *player = &d->players[side];
@@ -500,7 +500,7 @@ static int check_phase_copy(PcTrigger *t, PcTrigger *prev, unsigned test) {
         prev->mode = 0;
     }
     int result = pc_chain_dispatch(t, prev, choice);
-    PcCommandQueue *q = &data_ov002_022ce950;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     static const int expected[] = {
         1,0,1,1,1,0,1,0,1,1, 0,1,1,1,1,1,1,0,0,0, 0,0,1,0,0,-1,-1,1,1,0
     };
@@ -577,39 +577,39 @@ static int check_phase_copy(PcTrigger *t, PcTrigger *prev, unsigned test) {
         REQUIRE(q->entries[0].number == (0x25 | (side << 15)) && q->entries[0].kind == 500);
         break;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }
 
 static int check_phase_filter(PcTrigger *t, PcTrigger *prev, unsigned test) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     int side = t->side;
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 0;
-    const PcEffect *e = func_ov002_02257464(t);
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 0;
+    const PcEffect *e = Ov002_FindEffectRecord(t);
     REQUIRE(e);
     int choice = 0;
     switch (test) {
     case 0: REQUIRE(e->start == Start_Ov002_StartDestinyHeroDasher); break;
     case 1: REQUIRE(e->start == Start_Ov002_StartManticoreOfDarkness); break;
-    case 2: REQUIRE(e->start == Start_func_ov002_021f862c); break;
-    case 3: REQUIRE(e->start == Start_func_ov002_021f8d10); break;
-    case 4: REQUIRE(e->start == Start_func_ov002_021f8fc0); break;
-    case 5: REQUIRE(e->start == Start_func_ov002_021f96d8); break;
-    case 6: REQUIRE(e->start == Start_func_ov002_021fb488); break;
+    case 2: REQUIRE(e->start == Start_Ov002_StartOptionalShowHandCardAndReturn); break;
+    case 3: REQUIRE(e->start == Start_Ov002_StartChooseAndSendHandCard); break;
+    case 4: REQUIRE(e->start == Start_Ov002_StartChooseAndDiscardHandCard); break;
+    case 5: REQUIRE(e->start == Start_Ov002_StartSendHandMonsterAndStoreAttack); break;
+    case 6: REQUIRE(e->start == Start_Ov002_StartSendSelfAndChosenHandCard); break;
     case 7: REQUIRE(e->choose == Choose_Ov002_ChooseGroundCollapse); choice = 1; break;
-    case 8: REQUIRE(e->choose == Choose_func_ov002_0223fdb4); choice = 1; break;
-    case 9: REQUIRE(e->choose == Choose_func_ov002_022414ec); choice = 1; break;
-    case 10: REQUIRE(e->choose == Choose_func_ov002_022427ec); choice = 1; break;
-    case 11: REQUIRE(e->start == Start_func_ov002_021f8348); break;
-    case 12: REQUIRE(e->start == Start_func_ov002_021fa310); break;
+    case 8: REQUIRE(e->choose == Choose_Ov002_ChooseDistinctFieldTargets); choice = 1; break;
+    case 9: REQUIRE(e->choose == Choose_Ov002_ChooseMultipleListTargets); choice = 1; break;
+    case 10: REQUIRE(e->choose == Choose_Ov002_ChooseDistinctModeTenSlots); choice = 1; break;
+    case 11: REQUIRE(e->start == Start_Ov002_StartChooseSpellCountersToSpend); break;
+    case 12: REQUIRE(e->start == Start_Ov002_StartSelectAndSendThreeNamedCards); break;
     case 13: REQUIRE(e->choose == Choose_Ov002_ChooseFormationUnion); choice = 1; break;
     case 14: REQUIRE(e->choose == Choose_Ov002_ChooseTailorOfTheFickle); choice = 1; break;
-    case 15: REQUIRE(e->choose == Choose_func_ov002_02240f88); choice = 1; break;
+    case 15: REQUIRE(e->choose == Choose_Ov002_ChooseReplacementEffectTarget); choice = 1; break;
     case 16: REQUIRE(e->choose == Choose_Ov002_ChooseShift); choice = 1; break;
     case 17: REQUIRE(e->choose == Choose_Ov002_ChooseTwoProngedAttack); choice = 1; break;
-    case 18: REQUIRE(e->choose == Choose_func_ov002_0224215c); choice = 1; break;
-    case 19: REQUIRE(e->choose == Choose_func_ov002_022435a8); choice = 1; break;
+    case 18: REQUIRE(e->choose == Choose_Ov002_ChooseOneTargetEachSide); choice = 1; break;
+    case 19: REQUIRE(e->choose == Choose_Ov002_ChooseTwoOpposingAndOneOwn); choice = 1; break;
     case 20: REQUIRE(e->start == Start_Ov002_StartPhantasmalMartyrs); break;
     case 21: REQUIRE(e->start == Start_Ov002_StartSurvivalInstinct); break;
     case 22: REQUIRE(e->start == Start_Ov002_StartRopeOfLife); break;
@@ -618,8 +618,8 @@ static int check_phase_filter(PcTrigger *t, PcTrigger *prev, unsigned test) {
     case 25: REQUIRE(e->choose == Choose_Ov002_ChooseBarkOfDarkRuler); choice = 1; break;
     case 26: REQUIRE(e->choose == Choose_Ov002_ChooseSwordOfTheSoulEater); choice = 1; break;
     case 27: REQUIRE(e->choose == Choose_Ov002_ChooseSoulDemolition); choice = 1; break;
-    case 28: REQUIRE(e->choose == Choose_func_ov002_02240cec); choice = 1; break;
-    case 29: REQUIRE(e->choose == Choose_func_ov002_022418a0); choice = 1; break;
+    case 28: REQUIRE(e->choose == Choose_Ov002_ChooseGraveRemovalTargets); choice = 1; break;
+    case 29: REQUIRE(e->choose == Choose_Ov002_ChooseGraveTargetsForBothPlayers); choice = 1; break;
     default: return 1;
     }
     Ov002Player *player = &d->players[side];
@@ -725,10 +725,10 @@ static int check_phase_filter(PcTrigger *t, PcTrigger *prev, unsigned test) {
             REQUIRE(!pc_chain_dispatch(t, prev, 1));
             REQUIRE(pc_chain_dispatch(t, prev, 1) == (i == 2));
         }
-        REQUIRE(t->target_base == 3 && data_ov002_022ce950.count == 3);
+        REQUIRE(t->target_base == 3 && gOv002_CommandQueue.count == 3);
         break;
     case 20:
-        REQUIRE(!pc_chain_dispatch(t, prev, 0) && data_ov002_022ce288.first_result == 2);
+        REQUIRE(!pc_chain_dispatch(t, prev, 0) && gOv002_Chain.first_result == 2);
         REQUIRE(pc_chain_dispatch(t, prev, 0) == 1);
         break;
     case 22:
@@ -736,16 +736,16 @@ static int check_phase_filter(PcTrigger *t, PcTrigger *prev, unsigned test) {
         REQUIRE(pc_chain_dispatch(t, prev, 0) == 1);
         break;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }
 
 static int check_phase_return(PcTrigger *t, PcTrigger *prev, unsigned test) {
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Duel *d = &gOv002_Duel;
     int side = t->side;
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 0;
-    const PcEffect *e = func_ov002_02257464(t);
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 0;
+    const PcEffect *e = Ov002_FindEffectRecord(t);
     REQUIRE(e);
     int choice = 0;
     switch (test) {
@@ -753,18 +753,18 @@ static int check_phase_return(PcTrigger *t, PcTrigger *prev, unsigned test) {
     case 1: REQUIRE(e->start == Start_Ov002_StartSkullDescoveryKnight); break;
     case 2: REQUIRE(e->start == Start_Ov002_StartSkullLair); break;
     case 3: REQUIRE(e->start == Start_Ov002_StartStrikeNinja); break;
-    case 4: REQUIRE(e->start == Start_func_ov002_021f5824); break;
-    case 5: REQUIRE(e->start == Start_func_ov002_021f699c); break;
-    case 6: REQUIRE(e->start == Start_func_ov002_021f8180); break;
-    case 7: REQUIRE(e->start == Start_func_ov002_021f81a4); break;
-    case 8: REQUIRE(e->start == Start_func_ov002_021f980c); break;
-    case 9: REQUIRE(e->start == Start_func_ov002_021facbc); break;
-    case 10: REQUIRE(e->choose == Choose_func_ov002_02242ea8); choice = 1; break;
-    case 11: REQUIRE(e->choose == Choose_func_ov002_02243ae4); choice = 1; break;
+    case 4: REQUIRE(e->start == Start_Ov002_StartChooseEffectAndPayCost); break;
+    case 5: REQUIRE(e->start == Start_Ov002_StartRemoveFromFieldOrGrave); break;
+    case 6: REQUIRE(e->start == Start_Ov002_StartOptionalHandSummonExceptDamage); break;
+    case 7: REQUIRE(e->start == Start_Ov002_StartMarkMonsterOrChooseEffect); break;
+    case 8: REQUIRE(e->start == Start_Ov002_StartOptionalSummonFromHand); break;
+    case 9: REQUIRE(e->start == Start_Ov002_StartOptionalAfterCardChecks); break;
+    case 10: REQUIRE(e->choose == Choose_Ov002_ChooseMarkFittingSummonSlots); choice = 1; break;
+    case 11: REQUIRE(e->choose == Choose_Ov002_ChooseOptionalDistinctTargets); choice = 1; break;
     default: return 1;
     }
     Ov002Player *player = &d->players[side];
-    PcReactions *r = &data_ov002_022ce288.reactions;
+    PcReactions *r = &gOv002_Chain.reactions;
     player->lifePoints = 8000;
     if (test == 0) {
         player->handCount = 1;
@@ -805,7 +805,7 @@ static int check_phase_return(PcTrigger *t, PcTrigger *prev, unsigned test) {
             d->players[1-side].slots[5+i].card = (Ov002CardWord){.id=0x10d6,.index=i+1,.player=1-side};
     }
     int result = pc_chain_dispatch(t, prev, choice);
-    PcCommandQueue *q = &data_ov002_022ce950;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     static const int expected[] = {0,1,0,0,0,-1,0,1,0,-1,1,0};
     REQUIRE(result == expected[test]);
     switch (test) {
@@ -827,11 +827,11 @@ static int check_phase_return(PcTrigger *t, PcTrigger *prev, unsigned test) {
         break;
     case 3:
         REQUIRE(q->count == 2 && q->entries[0].id == 0x16b8 && q->entries[1].id == 0xfb6);
-        REQUIRE(data_ov002_022ce288.first_result == 1);
+        REQUIRE(gOv002_Chain.first_result == 1);
         REQUIRE(!pc_chain_dispatch(t, prev, 0));
-        REQUIRE(data_ov002_022ce288.first_result == 2);
+        REQUIRE(gOv002_Chain.first_result == 2);
         REQUIRE(pc_menu_state()->entries && pc_menu_state()->count == 2);
-        Task_InvokeLocked(pc_menu_state()->entries);
+        Memory_FreeBlock(pc_menu_state()->entries);
         pc_menu_state()->entries = NULL;
         d->dialogResult = 0;
         REQUIRE(pc_chain_dispatch(t, prev, 0) == 1);
@@ -876,6 +876,6 @@ static int check_phase_return(PcTrigger *t, PcTrigger *prev, unsigned test) {
         REQUIRE(t->target_base == 2);
         break;
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }

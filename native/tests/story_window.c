@@ -8,7 +8,7 @@ int check_story_window(void) {
         Ov000_InitWindow();
         if (w->loaded || w->load!=Ov000_LoadWindowGraphics || !w->loadMenu || w->free) return 0;
         Ov000_HideTimeBar(1);
-        func_ov000_021af3d0(1);
+        Ov000_SetWindowFlag13(1);
         if (!Ov000_OpenWindow() || trigger_failed()) return 0;
         Ov000_SetNameColour(9);
         Ov000_RunWindowFree();
@@ -17,7 +17,7 @@ int check_story_window(void) {
             !w->frameColoursWaiting || !w->unk274_13 || w->nameColour!=9 ||
             w->menuTiles!=0x120 || w->phase!=WINDOW_OPENS) return 0;
         if (__builtin_memcmp(host_palette+0x1a0,host_palette+0x400,32) ||
-            __builtin_memcmp(host_palette+0x400,data_020b4748,32)) return 0;
+            __builtin_memcmp(host_palette+0x400,gStoryMenuWindowPalette,32)) return 0;
         for (int j=0;j<7;j++) if (!w->icons[j]) return 0;
         extern unsigned char host_sub_bg_ext[0x8000],extended_obj[2][8192];
         extern void Ov012_OnVBlank(void);

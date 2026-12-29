@@ -15,19 +15,19 @@ static void fade(const char *path,int single,int mode,int screen,const unsigned 
     int before=duel_live_bytes(0), size=mode?512:32;
     PcScriptSprite o={.single=single,.screen=screen,.motion.id=-1,
                       .image={.name=path,.mode=mode},.set={.colors=path,.mode=mode}};
-    CHECK(func_02029d40(&o,-3,6)==1 && o.animate && o.duration==6 && o.value==-3 && !o.counter);
+    CHECK(Script_SetSpritePaletteTransition(&o,-3,6)==1 && o.animate && o.duration==6 && o.value==-3 && !o.counter);
     u16 *owner=o.palette;
     CHECK(duel_block_length(owner)==(unsigned)size && !memcmp(data,owner,size));
     CHECK(duel_live_bytes(0)==before+size);
-    CHECK(func_02029d40(&o,7,9) && o.palette==owner && o.animate && o.value==7 && o.duration==9);
+    CHECK(Script_SetSpritePaletteTransition(&o,7,9) && o.palette==owner && o.animate && o.value==7 && o.duration==9);
     unsigned char expected[2048];
     memset(expected,0x55,sizeof expected);
     memset(host_palette,0x55,sizeof expected);
     memcpy(expected+512+1024*screen,data,size);
-    CHECK(func_02029d40(&o,0,0) && !o.animate && !o.counter && !o.duration && o.palette==owner);
+    CHECK(Script_SetSpritePaletteTransition(&o,0,0) && !o.animate && !o.counter && !o.duration && o.palette==owner);
     CHECK(!memcmp(expected,host_palette,sizeof expected));
-    CHECK(func_02029d40(&o,1,-1) && !o.palette && !o.animate);
-    CHECK(func_02029d40(&o,1,-1) && duel_live_bytes(0)==before);
+    CHECK(Script_SetSpritePaletteTransition(&o,1,-1) && !o.palette && !o.animate);
+    CHECK(Script_SetSpritePaletteTransition(&o,1,-1) && duel_live_bytes(0)==before);
     transfers++;
 }
 static void palettes(FILE *f){
@@ -43,7 +43,7 @@ static void palettes(FILE *f){
         unsigned rel;
         memcpy(&rel,file+36,4);
         CHECK(rel==16 && !memcmp(file+24+rel,expected,512));
-        Task_InvokeLocked(file);
+        Memory_FreeBlock(file);
         CHECK(duel_live_bytes(0)==before);
         for(int mode=0;mode<2;mode++)for(int screen=0;screen<2;screen++)
             fade(path,0,mode,screen,expected);
@@ -55,7 +55,7 @@ static void palettes(FILE *f){
         unsigned char *raw=File_Load(name,4,0);
         CHECK(!memcmp(raw+16,"PALT",4));
         for(int screen=0;screen<2;screen++)fade(name,1,mode,screen,raw+28);
-        Task_InvokeLocked(raw);
+        Memory_FreeBlock(raw);
     }
     static DuelCardTables cards;
     pc_bind_card_tables(&cards);
@@ -108,7 +108,7 @@ static void owners(void){
             o->state.values[31]=-22;
             o->priority=7;
             o->single=o->busy=1;
-            CHECK(func_020296cc(o,&set,i-1));
+            CHECK(Script_LoadAnimatedSprite(o,&set,i-1));
             CHECK(o->state.timer==44+i && o->state.values[31]==-22 && o->screen==screen);
             CHECK(!o->priority && !o->single && !o->busy && o->motion.id==-1);
             CHECK(o->active && o->visible && o->mask==~0u && !memcmp(&o->position,&set.position,sizeof set.position));
@@ -123,14 +123,14 @@ static void owners(void){
         if(!skip){
             unsigned char *raw=File_Load(set.colors,4,0);
             memcpy(palette+512+1024*screen,raw+40,32);
-            Task_InvokeLocked(raw);
+            Memory_FreeBlock(raw);
         }
         CHECK(!memcmp(host_palette,palette,sizeof palette));
         for(int j=0;j<4;j++)CHECK(obj[0].animations[j] && obj[0].animations[j]!=obj[1].animations[j]);
-        CHECK(func_020298f8(obj+release));
+        CHECK(Script_UnloadAnimatedSprite(obj+release));
         PcScriptSprite *other=obj+(1-release);
         CHECK(duel_block_length(other->files[0]) && duel_block_length(other->files[1]));
-        CHECK(func_020299c4(other) && func_020298f8(other));
+        CHECK(Script_TickCellAnimations(other) && Script_UnloadAnimatedSprite(other));
         CHECK(duel_live_bytes(0)==before);
         count++;
     }

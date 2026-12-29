@@ -6,8 +6,8 @@
 #include <string.h>
 #include "list_owner.h"
 #include "commands/screen.h"
-LegacyEvents data_ov002_022ce288;
-#define CE288 (&data_ov002_022ce288)
+LegacyEvents gOv002_Chain;
+#define CE288 (&gOv002_Chain)
 #define secondary (CE288->entries+32)
 _Static_assert(offsetof(LegacyEvents,entries[32])==0x300 &&
     offsetof(LegacyEvents,secondary_count)==0x480 &&
@@ -43,7 +43,7 @@ static void forward(void *dst,const void *src,int n){
     }
     if(n)*d=*s;
 }
-int func_ov002_021b4b64(int);
+int Ov002_IsSummonResponseCard(int);
 /* SOURCE */
 static void duplicate_prefix(void){
     LegacyEvents *e=CE288;
@@ -106,7 +106,7 @@ static void copies(void){
         for(unsigned j=0;j<sizeof a;j++)a[j]=j*71;
         memcpy(b,a,sizeof a);
         forward(a+s+gap,a+s,n);
-        func_ov002_0229cd70(b+s+gap,b+s,n);
+        Ov002_CopyDuelBytes(b+s+gap,b+s,n);
         if(memcmp(a,b,sizeof a)){
             assert(gap>0 && gap<n);
             different++;
@@ -134,7 +134,7 @@ int main(void){
         assert(eur()==1);
         LegacyEvents expected=*e;
         *e=before;
-        int r=func_ov002_021e72a8();
+        int r=Ov002_StartSummonResponseChain();
         assert(r==1 && !memcmp(e,&expected,sizeof *e));
         equal++;
         if(n>32 && k<n && expected.entries[32].id!=ids[v])overwritten++;

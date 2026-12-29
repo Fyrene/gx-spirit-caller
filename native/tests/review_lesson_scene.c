@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"%d mode %d language %d %s\n",__LINE__,mode,lang,#x);return 1;} } while(0)
-extern void *data_02103d6c[2];
+extern void *gSpriteQueues[2];
 static int movements[3];
 _Static_assert(offsetof(DuelCardTables,language)==0 && sizeof(((DuelCardTables *)0)->language)==4,
                "first word of card work");
@@ -52,9 +52,9 @@ static int lesson(int mode,int lang){
         CHECK(*REG_MASTER_BRIGHT==(0x8000|dim) && *REG_DB_MASTER_BRIGHT==*REG_MASTER_BRIGHT);
         CHECK(REG_DISPCNT==(i==20?(prior&~(unsigned)PLANES_MASK):prior));
     }
-    CHECK(data_02103d6c[0] && data_02103d6c[1]);
+    CHECK(gSpriteQueues[0] && gSpriteQueues[1]);
     CHECK(Ov010_FinishScene()==1);
-    CHECK(!data_02103d6c[0] && !data_02103d6c[1]);
+    CHECK(!gSpriteQueues[0] && !gSpriteQueues[1]);
     for(int i=0;i<3;i++) CHECK(!duel_live_bytes(i));
     return 0;
 }
@@ -82,7 +82,7 @@ static int completion(void){
             complete&=~(1u<<((parent-1)/16));
         }
         CHECK(Ov010_StartScene(mode) && Ov010_LoadGraphics());
-        CHECK(Ov010_FinishScene() && gSave.puzzlesComplete==complete);
+        CHECK(Ov010_FinishScene() && gSave.puzzles.complete==complete);
         for(int i=0;i<3;i++) CHECK(!duel_live_bytes(i));
     }
     CHECK(seen==1);

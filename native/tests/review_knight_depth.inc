@@ -5,9 +5,9 @@
 #include "card_assets.h"
 #include "records.h"
 #include "chain.c"
-extern LegacyEvents data_ov002_022ce288;
-#define Q data_ov002_022ce288
-#define D data_ov002_022cf16c
+extern LegacyEvents gOv002_Chain;
+#define Q gOv002_Chain
+#define D gOv002_Duel
 static int keys[4],owners[4],positions[4],expected_n;
 static void expect(int side,int slot,int key){
     assert(expected_n<4);
@@ -28,7 +28,7 @@ static void append(int mode,u32 packed,int index,u32 value){
     assert(r==PC_FULL || r==PC_INSERTED);
     stopped+=r==PC_FULL;
 }
-#define func_ov002_021e2e80 append
+#define Ov002_QueuePackedEffect append
 /* STEPS */
 int main(int argc,char **argv){
     assert(argc==2 && card_open_eur(argv[1]) && duel_records_load("duel-records.bin"));

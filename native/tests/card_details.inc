@@ -135,7 +135,7 @@ static int check_details(void) {
     CHECK(ruby_count == 1459);
     printf("%u Japanese EUR names and ruby OK\n", ruby_count);
     duel_mount_genre(NULL, 0);
-    Task_Invoke(genre);
+    Memory_Free(genre);
     Text_FreeFonts();
     gSave.language = language;
     gCardText = (PcCardText){0};

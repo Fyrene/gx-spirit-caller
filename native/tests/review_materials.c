@@ -24,7 +24,7 @@ static int slots(void) {
     return 0;
 }
 static int masks(void) {
-    int (*const change[])(Context *,int,int)={func_0200c65c,func_0200c6ac,func_0200c6fc,func_0200c74c};
+    int (*const change[])(Context *,int,int)={Object3d_SetNodeVisibilityMask,Object3d_SetMaterialEnableMask,Object3d_SetAlphaScaleMask,Object3d_SetZeroAlphaMask};
     Context obj={0}, expected;
     unsigned *fields[]={&expected.enabled,&expected.scale,&expected.hidden};
     for (int i=0;i<4;i++) for (int bit=-2;bit<32;bit++) for (int set=0;set<=1;set++) {
@@ -43,34 +43,34 @@ static int lights(void) {
     Context obj={0};
     unsigned char bytes[32*0x58];
     CHECK(sizeof(ModelMaterial)==0x58 && offsetof(ModelMaterial,light0)==0x40);
-    obj.model.f00=Task_PostLocked(sizeof bytes,4,0);
+    obj.model.f00=Memory_AllocForGroup(sizeof bytes,4,0);
     CHECK(obj.model.f00);
     memset(bytes,0x55,sizeof bytes);
     memcpy(obj.model.f00,bytes,sizeof bytes);
     for (int i=0;i<32;i++) for (int flags=0;flags<16;flags++) {
         obj.flags2=0x6543210;
         for (int j=0;j<4;j++) bytes[i*0x58+0x40+j]=(flags>>j)&1;
-        CHECK(func_0200c79c(&obj,i,flags|0xff00));
+        CHECK(Object3d_SetMaterialLights(&obj,i,flags|0xff00));
         CHECK(obj.flags2==0x86543210 && !memcmp(bytes,obj.model.f00,sizeof bytes));
-        CHECK(func_0200c79c(&obj,-1,15) && obj.flags2==0x6543210);
+        CHECK(Object3d_SetMaterialLights(&obj,-1,15) && obj.flags2==0x6543210);
         CHECK(!memcmp(bytes,obj.model.f00,sizeof bytes));
     }
-    CHECK(!func_0200c79c(&obj,32,1));
-    Task_InvokeLocked(obj.model.f00);
+    CHECK(!Object3d_SetMaterialLights(&obj,32,1));
+    Memory_FreeBlock(obj.model.f00);
     obj.model.f00=NULL;
     unsigned matrix[32][12]={0};
     const unsigned *expected[32]={0};
-    CHECK(!func_0200c824(&obj,-1,NULL) && !func_0200c824(&obj,32,NULL) && !obj.f280);
+    CHECK(!Object3d_SetTextureMatrixOverride(&obj,-1,NULL) && !Object3d_SetTextureMatrixOverride(&obj,32,NULL) && !obj.f280);
     for (int i=31;i>=0;i--) {
         matrix[i][11]=i+100;
         expected[i]=matrix[i];
-        CHECK(func_0200c824(&obj,i,matrix[i]));
+        CHECK(Object3d_SetTextureMatrixOverride(&obj,i,matrix[i]));
         CHECK(duel_block_length(obj.f280)==sizeof expected);
         CHECK(!memcmp(expected,obj.f280,sizeof expected));
     }
-    CHECK(func_0200c824(&obj,1,NULL) && !obj.f280[1]);
+    CHECK(Object3d_SetTextureMatrixOverride(&obj,1,NULL) && !obj.f280[1]);
     CHECK(obj.f280[31][11]==131 && obj.f280[0][11]==100);
-    CHECK(func_0200ade8(&obj));
+    CHECK(Object3d_FreeResources(&obj));
     return 0;
 }
 static int palette(void) {
@@ -83,12 +83,12 @@ static int palette(void) {
     obj.model.f28=3;
     obj.flags2=0x81234567;
     obj.parent=&obj;
-    CHECK(!func_0200c428(&obj,1,16) && !obj.f274);
+    CHECK(!Object3d_AdjustPaletteBrightness(&obj,1,16) && !obj.f274);
     obj.parent=NULL;
     for (int a=-16;a<=16;a++) {
-        CHECK(func_0200c428(&obj,1,a));
+        CHECK(Object3d_AdjustPaletteBrightness(&obj,1,a));
         CHECK(obj.flags2==0x91234567 && obj.reserved278==1 && obj.f274);
-        CHECK(!func_0200c428(&obj,2,a));
+        CHECK(!Object3d_AdjustPaletteBrightness(&obj,2,a));
         for (unsigned i=0;i<65536;i++) {
             unsigned result=0;
             for (int shift=0;shift<15;shift+=5) {
@@ -99,9 +99,9 @@ static int palette(void) {
             CHECK(pixels[i]==(a ? result : i));
         }
     }
-    CHECK(func_0200c428(&obj,1,0));
+    CHECK(Object3d_AdjustPaletteBrightness(&obj,1,0));
     for (unsigned i=0;i<65536;i++) CHECK(pixels[i]==i);
-    for (int i=0;i<2;i++) CHECK(func_0200c558(&obj) && !obj.f274 &&
+    for (int i=0;i<2;i++) CHECK(Object3d_DiscardPaletteBackup(&obj) && !obj.f274 &&
         !obj.reserved278 && obj.flags2==0x81234567);
     CHECK(adjacent[0]==17 && adjacent[1]==99);
     return 0;
@@ -110,12 +110,12 @@ static int constructors(void) {
     PcObject3dState old=gObject3dState;
     Context pool[3]={0}, parent={0};
     gObject3dState=(PcObject3dState){.objects=pool,.count=3,.flags=0x345678,.reserved=0x785634};
-    parent.archive=Task_PostLocked(17,4,0);
+    parent.archive=Memory_AllocForGroup(17,4,0);
     memset(parent.archive,0x6a,17);
     int baseline=duel_live_bytes(0);
-    CHECK(!func_0200ade8(NULL));
-    CHECK(!func_0200eea8(NULL) && !func_0200eef0(NULL,NULL,1));
-    CHECK(!func_0200ef60(NULL,&parent) && !func_0200efe0(NULL,&parent,NULL,1));
+    CHECK(!Object3d_FreeResources(NULL));
+    CHECK(!Object3d_Create(NULL) && !Object3d_CreateWithAnimation(NULL,NULL,1));
+    CHECK(!Object3d_CreateChild(NULL,&parent) && !Object3d_CreateAnimatedChild(NULL,&parent,NULL,1));
     for (int kind=0;kind<4;kind++) for (int flag=0;flag<3;flag++)
     for (int present=0;present<2;present++) for (int free=0;free<4;free++) {
         memset(pool,0,sizeof pool);
@@ -126,22 +126,22 @@ static int constructors(void) {
         Result model={.f20=35,.f24=0,.f28=0,.f2c=39,.f30=45};
         void **fields[]={&model.f00,&model.f04,&model.f08,&model.f0c,&model.f10,&model.f14,
                          &model.f18,&model.f1c};
-        for (int i=0;i<8;i++) *fields[i]=Task_PostLocked(32+i,8,0);
+        for (int i=0;i<8;i++) *fields[i]=Memory_AllocForGroup(32+i,8,0);
         TrackDataA *track=NULL;
         if (present) {
-            track=Task_PostLocked(sizeof *track,8,0);
+            track=Memory_AllocForGroup(sizeof *track,8,0);
             track->count=1;
-            track->tracks=Task_PostLocked(sizeof(TrackA *),8,0);
-            track->tracks[0]=Task_PostLocked(sizeof(TrackA),8,0);
+            track->tracks=Memory_AllocForGroup(sizeof(TrackA *),8,0);
+            track->tracks[0]=Memory_AllocForGroup(sizeof(TrackA),8,0);
         }
-        Context *p=kind==0 ? func_0200eea8(&model) :
-            kind==1 ? func_0200eef0(&model,track,flag) :
-            kind==2 ? func_0200ef60(&model,&parent) : func_0200efe0(&model,&parent,track,flag);
-        if (!attach && track) CHECK(func_0200b06c(track));
+        Context *p=kind==0 ? Object3d_Create(&model) :
+            kind==1 ? Object3d_CreateWithAnimation(&model,track,flag) :
+            kind==2 ? Object3d_CreateChild(&model,&parent) : Object3d_CreateAnimatedChild(&model,&parent,track,flag);
+        if (!attach && track) CHECK(Object3d_FreeTextureTracks(track));
         if (!success) {
-            CHECK(!p && func_0200ae70(&model));
+            CHECK(!p && Object3d_FreeModelArrays(&model));
         } else {
-            CHECK(p==pool+free && p->self==p && p->draw==func_0200da18 && p->release==func_0200ade8);
+            CHECK(p==pool+free && p->self==p && p->draw==Object3d_DrawNode && p->release==Object3d_FreeResources);
             CHECK(p->parent==(child ? &parent : NULL));
             CHECK(p->global8==0x345678 && p->global10==0x785634);
             CHECK(p->flags==5 && p->flags2==0x20000000);
@@ -151,15 +151,15 @@ static int constructors(void) {
             for (int i=0;i<8;i++) CHECK(p->entries[i].value==-1 && p->entries2[i].value==-1);
             if (child) model.f18=model.f1c=NULL;
             CHECK(!memcmp(&model,&p->model,offsetof(Result,f30)+4));
-            p->pose_archive=Task_PostLocked(63,4,0);
-            p->texture_archive=Task_PostLocked(57,4,0);
-            p->archive=Task_PostLocked(80,4,0);
-            p->f274=Task_PostLocked(42,4,0);
+            p->pose_archive=Memory_AllocForGroup(63,4,0);
+            p->texture_archive=Memory_AllocForGroup(57,4,0);
+            p->archive=Memory_AllocForGroup(80,4,0);
+            p->f274=Memory_AllocForGroup(42,4,0);
             CHECK(p->release(p));
         }
         CHECK(duel_live_bytes(0)==baseline && ((char *)parent.archive)[16]==0x6a);
     }
-    Task_InvokeLocked(parent.archive);
+    Memory_FreeBlock(parent.archive);
     gObject3dState=old;
     return 0;
 }

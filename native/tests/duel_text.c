@@ -31,9 +31,9 @@ int main(void) {
     for (uintptr_t i=0;i<596;i++) {
         const char *msg=(char *)raw[1]+((uint32_t *)raw[0])[i];
         CHECK(func_0202b7cc(i)==msg && strlen(msg)<256);
-        func_ov002_0229cd88(actual,(const char *)i);
+        Ov002_CopyDialogText(actual,(const char *)i);
         CHECK(!strcmp(actual,msg));
-        func_ov002_0229cdb8(actual,(const char *)i);
+        Ov002_AppendDialogText(actual,(const char *)i);
         CHECK(strlen(actual)==2*strlen(msg) && !strcmp(actual+strlen(msg),msg));
         const char *marker=strstr(msg,"%s");
         if (!marker) continue;
@@ -49,9 +49,9 @@ int main(void) {
         }
     }
     CHECK(formats==56 && (uintptr_t)actual>UINT32_MAX);
-    func_ov002_0229cf10(actual,"[%d]",12345);
+    Ov002_FormatDialogNumber(actual,"[%d]",12345);
     CHECK(!strcmp(actual,"[12345]"));
-    func_ov002_0229cfa0(actual,"A@4B@2C");
+    Ov002_StripDialogColourCodes(actual,"A@4B@2C");
     CHECK(!strcmp(actual,"ABC"));
     card_clear_names();
     *data_0219a93c=(struct GameText){0};

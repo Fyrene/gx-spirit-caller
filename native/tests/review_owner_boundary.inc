@@ -5,11 +5,11 @@
 #include "links/slot_selection.h"
 
 int main(void) {
-    LegacyEvents *events = &data_ov002_022ce288;
+    LegacyEvents *events = &gOv002_Chain;
     PcTrigger outside = {0};
     unsigned pairs = 0;
     PcTrigger *saved = pc_swap_list_owner(&outside);
-    assert(!func_ov002_0228dc90(0, 0));
+    assert(!Ov002_AiIsPreviousOpposingLinkTarget(0, 0));
     for (int i = 32; i < 48; i++) {
         PcTrigger *owner = events->entries + i;
         PcTrigger *prev = owner - 1;
@@ -22,8 +22,8 @@ int main(void) {
                 for (int k = 0; k < 128; k++)
                     events->list_ring[(127+k)%128] = (((k+5)%16) << 1) | p;
                 for (int j = 0; j < 16; j++) {
-                    assert(func_ov002_0228dc90(p, j) == (j < n));
-                    assert(!func_ov002_0228dc90(1-p, j));
+                    assert(Ov002_AiIsPreviousOpposingLinkTarget(p, j) == (j < n));
+                    assert(!Ov002_AiIsPreviousOpposingLinkTarget(1-p, j));
                     pairs += 2;
                 }
             }

@@ -36,32 +36,32 @@ static int arrays(void){
             CHECK(Array_FindSorted(&key,data,n,width,compare)==idx);
             CHECK(gSharedState.searchPlace==reference_state[10]);
         }
-        CHECK(Array_RemoveDuplicates(data,n,width,compare)==count);
+        CHECK(Array_RemoveAdjacentDuplicates(data,n,width,compare)==count);
         CHECK(!memcmp(data,want,width*count) && data[n*width]==0x55);
     }
     return 0;
 }
 typedef int Predicate(int);
-extern Predicate func_0202b43c, func_0202b454, func_0202b46c, func_0202b484;
-extern Predicate func_0202b49c, func_0202b4b4, func_0202b4d4, Card_HasToonName;
-extern Predicate Card_IsArchfiend, Card_IsGravekeeper, func_0202e60c, Card_IsDarkScorpion;
+extern Predicate Card_MatchesBlueEyesWhiteDragon, Card_MatchesDarkMagician, Card_MatchesHarpieLady, Card_MatchesUmi;
+extern Predicate Card_MatchesPolymerization, Card_IsCyberDragonOrProto, Card_IsBubblemanOrNeoBubbleman, Card_HasToonName;
+extern Predicate Card_IsArchfiend, Card_IsGravekeeper, Card_IsGuardian, Card_IsDarkScorpion;
 extern Predicate Card_IsAmazoness, Card_IsNinja, Card_IsLvMonster, Card_IsElementalHero;
-extern Predicate Card_IsDestinyHero, func_0202ed04, Card_IsOjama, func_0202ef08;
-extern Predicate func_0202ef38, func_0202effc, Card_IsAncientGear, func_0202f164;
-extern Predicate func_0202f1d8, Card_IsHarpie, Card_IsRoid, Card_IsVehicroid;
-extern Predicate func_0202f430, func_0202f410, func_0202f46c, func_0202f500;
-extern Predicate Card_IsElementalOrDestinyHero, func_0202f59c, Card_IsGadget;
+extern Predicate Card_IsDestinyHero, Card_IsInNeosGroup, Card_IsOjama, Card_IsBatteryman;
+extern Predicate Card_IsInSet1961, Card_IsInSet1837_1913_1962_19BF, Card_IsAncientGear, Card_IsInSet152E_17C7_17C8_17C9_18B1_18B2;
+extern Predicate Card_IsThreePartMonsterGroup, Card_IsHarpie, Card_IsRoid, Card_IsVehicroid;
+extern Predicate Card_IsNeoSpacian, Card_IsChrysalis, Card_IsInSet1A90, Card_IsPhantomBeast;
+extern Predicate Card_IsElementalOrDestinyHero, Card_IsInSet1AD6_1AD7_1AD8, Card_IsGadget;
 
 static Predicate *const predicates[35] = {
-    func_0202b43c, func_0202b454, func_0202b46c, func_0202b484,
-    func_0202b49c, func_0202b4b4, func_0202b4d4, Card_HasToonName,
-    Card_IsArchfiend, Card_IsGravekeeper, func_0202e60c, Card_IsDarkScorpion,
+    Card_MatchesBlueEyesWhiteDragon, Card_MatchesDarkMagician, Card_MatchesHarpieLady, Card_MatchesUmi,
+    Card_MatchesPolymerization, Card_IsCyberDragonOrProto, Card_IsBubblemanOrNeoBubbleman, Card_HasToonName,
+    Card_IsArchfiend, Card_IsGravekeeper, Card_IsGuardian, Card_IsDarkScorpion,
     Card_IsAmazoness, Card_IsNinja, Card_IsLvMonster, Card_IsElementalHero,
-    Card_IsDestinyHero, func_0202ed04, Card_IsOjama, func_0202ef08,
-    func_0202ef38, func_0202effc, Card_IsAncientGear, func_0202f164,
-    func_0202f1d8, Card_IsHarpie, Card_IsRoid, Card_IsVehicroid,
-    func_0202f430, func_0202f410, func_0202f46c, func_0202f500,
-    Card_IsElementalOrDestinyHero, func_0202f59c, Card_IsGadget,
+    Card_IsDestinyHero, Card_IsInNeosGroup, Card_IsOjama, Card_IsBatteryman,
+    Card_IsInSet1961, Card_IsInSet1837_1913_1962_19BF, Card_IsAncientGear, Card_IsInSet152E_17C7_17C8_17C9_18B1_18B2,
+    Card_IsThreePartMonsterGroup, Card_IsHarpie, Card_IsRoid, Card_IsVehicroid,
+    Card_IsNeoSpacian, Card_IsChrysalis, Card_IsInSet1A90, Card_IsPhantomBeast,
+    Card_IsElementalOrDestinyHero, Card_IsInSet1AD6_1AD7_1AD8, Card_IsGadget,
 };
 _Static_assert(offsetof(Save,pad008)==8 && LISTS==5 && FILTERS==7,"EUR preferences");
 _Static_assert(FILTER_MARK==0 && FILTER_FRAME==1 && FILTER_LEVEL==2 &&
@@ -199,7 +199,7 @@ int main(int argc,char **argv){
     CHECK(codes);
     int saved[1460];
     memcpy(saved,codes,sizeof saved);
-    Task_InvokeLocked(codes);
+    Memory_FreeBlock(codes);
     CHECK(gCardTableLength==1460);
     for(int i=0;i<1460;i++){
         int id=Card_GetId(i);

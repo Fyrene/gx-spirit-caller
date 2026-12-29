@@ -7,6 +7,20 @@ import sys
 from review_inventory import exports
 
 root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root/'native'))
+from closure import eur_index
+
+# Resolve the frozen audit IDs against the current EUR symbol table.
+owners, _, _ = eur_index(root/'config/eur/arm9')
+functions = {}
+for name, refs in owners.items():
+    for segment, address, kind, path in refs:
+        if kind == 'function':
+            key = segment, address
+            if key in functions:
+                raise ValueError(f"ambiguous EUR address: {key}")
+            functions[key] = name, path
+
 ledger = root / 'docs/batches/eur-review.tsv'
 rows = list(csv.DictReader(ledger.open(), delimiter='\t'))
 fingerprint = sha256(''.join('\t'.join(line.split('\t')[:5])+'\n'
@@ -32,10 +46,16 @@ for r, proof in zip(rows, proofs, strict=True):
         raise ValueError(proof)
     if r['evidence'] not in allowed[r['status']]:
         raise ValueError(r)
-    if not all((root/r[p]).is_file() for p in ('native','eur')):
-        raise FileNotFoundError(r)
-    if not all(lib[r['name']] == 1 for lib in libs):
-        raise ValueError(f"export count: {r['name']}")
+    module = r['module']
+    if module.startswith('overlay'):
+        module = f'overlay({int(module[7:])})'
+    elif r['eur'].startswith('src/main/itcm/'):
+        module = 'itcm'
+    current, path = functions[module, int(proof['address'], 16)]
+    if not path or not (root/path).is_file() or not (root/r['native']).is_file():
+        raise FileNotFoundError((r, path))
+    if not all(lib[current] == 1 for lib in libs):
+        raise ValueError(f"export count: {current} ({r['name']})")
 triage = list(csv.DictReader((ledger.parent/'eur-diagnostics.tsv').open(), delimiter='\t'))
 keys = ('module','address','name')
 expected = [tuple(proof[k] for k in keys) for row, proof in zip(rows,proofs,strict=True)
@@ -47,37 +67,20 @@ for cohort in ('reviewed','unproven','other',None):
                                            if not cohort or cohort == r['cohort'])))
 print('evidence', dict(Counter(r['evidence'] for r in rows)))
 
-# Keep the differential gate fixture independent of the native implementation.
-original = (root/'src/overlay002/Ov002_PassesAttackRestrictions.c').read_text().rstrip()
-frozen = (root/'native/tests/review_gates_eur.c').read_text().split('\n',3)
-if (frozen[1:3]!=['#define Ov002_PassesAttackRestrictions eur_attack_gate',
-                  '#define Ov002_ComputeCardStats eur_compute']
-        or original.count('17c+off)<count)')!=1
-        or frozen[3].rstrip()!=original.replace('17c+off)<count)','17c+off)<(u32)count)')):
-    raise ValueError('EUR attack gate fixture changed')
-
-# Compare the checked-in reference bodies to the EUR source, ignoring only
-# test view bindings, fallthrough comments and unsigned rarity shifts.
-pack_cases=('PackShop_GetPacksOnSale','PackShop_SellSome','PackShop_PlanDelivery',
-            'Pack_DrawRarities','PackShop_TakeDelivery','Pack_UpdateState')
-parts=[]
-for name in pack_cases:
-    source=(root/'src/main'/(name+'.c')).read_text()
-    start='static inline void init_weights' if name=='Pack_DrawRarities' else (
-        'unsigned int ' if name=='PackShop_GetPacksOnSale' else 'void ')+name+'('
-    parts.append(source[source.index(start):].strip())
-fixture=(root/'native/tests/review_packs_eur.inc').read_text()
-directives=[line for line in fixture.splitlines() if line.startswith('#')]
-if directives!=['#define data_0210593c level','#undef data_0210593c',
-                '#define gSave image.raw','#undef gSave',
-                '#define gSave image.plan','#undef gSave',
-                '#define data_0210593c level','#undef data_0210593c',
-                '#define data_0210593c delivery','#define gSave image.raw',
-                '#undef gSave','#undef data_0210593c',
-                '#define gSave image.update','#undef gSave']:
-    raise ValueError('pack reference bindings')
-fixture='\n'.join(line for line in fixture.splitlines() if not line.startswith('#'))
-if (fixture.count('(unsigned)(index + 1) <<')!=2 or
-    fixture.replace(' /* fall through */','').replace('(unsigned)(index + 1) <<',
-                                                       '(index + 1) <<')!='\n\n'.join(parts)):
-    raise ValueError('pack reference bodies')
+# The frozen comparisons belong to the pre-rebase audit. Upstream now
+# uses different C bodies. Pin both sides independently, without treating
+# the historical verdicts as a new differential test.
+pinned = {
+    'native/tests/review_gates_eur.c': '7a6877171f7857dca7f54450544217051c4cab414978402e7d376bd1c2d7be15',
+    'native/tests/review_packs_eur.inc': 'f76a9ce1d6a9e357a9e11af2a9871d16570cd8ab7ab7b006bbd659631bc3f9a0',
+    'src/overlay002/Ov002_PassesAttackRestrictions.c': '305d402c956babb488891cd403e105ad88e11f35409db7303a930bce3dbc9ccd',
+    'src/main/PackShop_GetPacksOnSale.c': 'b75cabf6f1d7d8b01c6970d4fdc15bb3938d5f89ba7e1ebb44e315e97d9804f7',
+    'src/main/PackShop_SellSome.c': 'efeb970e0b1bf7eda868cc991b8e21b201bd43a7ad9b8787aae8cf76c6618089',
+    'src/main/PackShop_PlanDelivery.c': 'c7cbd7d4e58c2ad5708aeece92b830b402647ccdbdc0b9abe71f7736cc86658d',
+    'src/main/Pack_DrawRarities.c': '2ee165bcb6891391fdab36b4f36fe62be2843b9be988401d8531b69c40490767',
+    'src/main/PackShop_TakeDelivery.c': '55b9bb11b9eb0c8673ad0c97bf7ac745acf3787a6854c767f7f57a955d04464c',
+    'src/main/Pack_UpdateState.c': 'db21e9dd3c191f586ebdbf20cd23f59581edad62482fb133421a748eeeb7f1fd',
+}
+for path, digest in pinned.items():
+    if sha256((root/path).read_bytes()).hexdigest() != digest:
+        raise ValueError(f"review fixture or upstream source changed: {path}")

@@ -13,7 +13,7 @@ extern void Text_FreeFonts(void);
 extern void Text_LoadFonts(int);
 extern void Text_LoadFontsTo(int,char *,int);
 extern void Text_LoadHalfWidthFonts(int);
-extern void func_02001b18(int);
+extern void Text_LoadSingleByteFonts(int);
 _Static_assert(offsetof(TextState,rest)==40 && sizeof(TextState)==64,"native tail");
 static int packed(void) {
     TextState t;
@@ -122,7 +122,7 @@ static int sheets(void) {
     buf[bytes]=42;
     for (int mode=0;mode<3;mode++) {
         if (!mode) Text_LoadFonts(0x1ef);
-        if (mode==1) func_02001b18(0x1ef);
+        if (mode==1) Text_LoadSingleByteFonts(0x1ef);
         if (mode==2) Text_LoadFontsTo(0x1ef,buf,(int)bytes);
         size_t used=0;
         for (int j=0;j<18;j++) {

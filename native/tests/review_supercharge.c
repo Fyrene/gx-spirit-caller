@@ -6,7 +6,7 @@
 #include "game/scene2d.h"
 #include <stdio.h>
 #include <string.h>
-extern int func_ov002_02257594(void *,void *);
+extern int Ov002_RunCanActivateTest(void *,void *);
 extern u32 gOv002_Battle;
 extern unsigned Card_GetType(int);
 extern int Card_IsRoid(int);
@@ -19,7 +19,7 @@ static int check_gate(PcTrigger *t,PcTrigger *other,int result)
 {
     PcTrigger outer={.id=73};
     PcTrigger *prev=pc_swap_list_owner(&outer);
-    int raw=func_ov002_02257594(t,other);
+    int raw=Ov002_RunCanActivateTest(t,other);
     int full=Ov002_CanActivateEffect(t,other);
     PcTrigger *after=pc_swap_list_owner(prev);
     if (after!=&outer || raw!=result || full!=(result!=0)) {
@@ -33,10 +33,10 @@ static int related(void)
 {
     /* A non-triggering record, then a record without a callback. */
     PcTrigger none={0},plain={.id=0x1b29};
-    CHECK(!func_ov002_02257464(&none) && check_gate(&none,NULL,1));
-    CHECK(func_ov002_02257464(&plain) && func_ov002_02257594(&plain,NULL)==1);
+    CHECK(!Ov002_FindEffectRecord(&none) && check_gate(&none,NULL,1));
+    CHECK(Ov002_FindEffectRecord(&plain) && Ov002_RunCanActivateTest(&plain,NULL)==1);
     for (int side=0;side<2;side++) for (int flags=0;flags<8;flags++) {
-        Ov002Slot *slot=&data_ov002_022cf16c.players[side].slots[10];
+        Ov002Slot *slot=&gOv002_Duel.players[side].slots[10];
         slot->active=flags&1;
         slot->card.id=0x1a0c;
         slot->flags=(flags&2?4:0)|(flags&4?64:0);
@@ -52,7 +52,7 @@ static int related(void)
     for (int deck=0;deck<=3;deck++)
     for (int i=0;i<11;i++)
     for (unsigned copy=0;copy<512;copy++) {
-        Ov002Player *p=&data_ov002_022cf16c.players[side];
+        Ov002Player *p=&gOv002_Duel.players[side];
         memset(p->slots,0,sizeof p->slots);
         p->deckCount=deck;
         p->handCount=0;
@@ -89,7 +89,7 @@ typedef struct { int seen, stop; } Visitor;
 static int visit(Ov002Node *node,void *arg)
 {
     Visitor *v=arg;
-    if (node!=&data_ov002_022cf16c.nodes[1+v->seen]) return -1;
+    if (node!=&gOv002_Duel.nodes[1+v->seen]) return -1;
     v->seen++;
     node->next=0; /* EUR captures next before invoking the callback. */
     return v->seen==v->stop;
@@ -102,17 +102,17 @@ static int test_walk(void)
     for (int mask=0;mask<16;mask++) for (int stop=0;stop<6;stop++) {
         unsigned best=65536;
         unsigned short values[]={65535,17,600,0};
-        data_ov002_022cf16c.players[p].slots[slot].chain=stop?1:0;
+        gOv002_Duel.players[p].slots[slot].chain=stop?1:0;
         for (int i=0;i<4;i++) {
             unsigned short raw[]={mask&(1<<i)?0x1130:0x1131,0xffff,values[i],i==3?0:i+2};
-            memcpy(&data_ov002_022cf16c.nodes[i+1],raw,sizeof raw);
+            memcpy(&gOv002_Duel.nodes[i+1],raw,sizeof raw);
             if (stop && raw[0]==0x1130 && values[i]<best) best=values[i];
         }
         CHECK(Ov002_GetLowestSteelScorpionValue(p,slot)==(unsigned short)best);
         Visitor v={0,stop};
-        Ov002Node *found=func_ov002_021b42e4(p,slot,visit,&v);
+        Ov002Node *found=Ov002_FindSlotNodeWhere(p,slot,visit,&v);
         CHECK(v.seen==(stop>4?4:stop));
-        CHECK(found==(stop && stop<=4?&data_ov002_022cf16c.nodes[stop]:NULL));
+        CHECK(found==(stop && stop<=4?&gOv002_Duel.nodes[stop]:NULL));
         count++;
     }
     printf("walk=%u\n",count);
@@ -120,7 +120,7 @@ static int test_walk(void)
 }
 
 #include "command_queue.h"
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 extern void Ov002_QueueMoveCopyDeckToGrave(int,int,int);
 extern void Ov002_DestroyHandCard(int,int,Ov002CardWord *,int);
 extern int Card_IsFusion(int);
@@ -128,9 +128,9 @@ extern int Card_IsMonster(int);
 
 static int test_destinations(const DuelCardTables *cards)
 {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    PcCommandQueue *q = &data_ov002_022ce950;
-    PcReactions *r = &data_ov002_022ce288.reactions;
+    Ov002Duel *d = &gOv002_Duel;
+    PcCommandQueue *q = &gOv002_CommandQueue;
+    PcReactions *r = &gOv002_Chain.reactions;
     int fusion = 0;
     for (int i = 1; i < 1460 && !fusion; ++i) {
         int id = cards->properties[i][0] & 8191;
@@ -179,7 +179,7 @@ static int test_destinations(const DuelCardTables *cards)
 #include "outcome.h"
 static int outcomes(void)
 {
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     unsigned cases=0;
     for (int side=0;side<2;++side)
     for (int turn=0;turn<2;++turn)
@@ -217,7 +217,7 @@ static int outcomes(void)
         const int reason[]={2,0,3,4,mask&512 ? 6 : 0,7,8,1,9,0};
         Ov002Duel expected=*d;
         expected.over=first==4;
-        CHECK(func_ov002_021b0388(side)==reason[first]);
+        CHECK(Ov002_EvaluatePlayerWinResult(side)==reason[first]);
         CHECK(!memcmp(&expected,d,sizeof *d));
         ++cases;
     }
@@ -249,10 +249,10 @@ int main(int argc,char **argv)
     for (int next=0;next<=1;next++) {
         PcTrigger t[2]={{.id=0x1a5b,.side=side,.kind=kind,
                          .value=value==2?0x80000000u:(unsigned)value},{.id=next}};
-        const PcEffect *e=func_ov002_02257464(t);
+        const PcEffect *e=Ov002_FindEffectRecord(t);
         CHECK(e && e->canActivate==Activate_Ov002_CanActivateSupercharge);
         gOv002_Battle=attacker;
-        Ov002Player *p=&data_ov002_022cf16c.players[side];
+        Ov002Player *p=&gOv002_Duel.players[side];
         memset(p->slots,0,sizeof p->slots);
         p->deckCount=deck;
         if (field) {
@@ -261,7 +261,7 @@ int main(int argc,char **argv)
             if (field==4) p->slots[(slot+1)%5].card.id=4507;
         }
         int expected=kind==18 && value && attacker!=side && deck>=2 && field==1 ? 2 : 0;
-        int actual=func_ov002_02257594(t,NULL);
+        int actual=Ov002_RunCanActivateTest(t,NULL);
         CHECK(check_gate(t,NULL,expected));
         positives+=expected!=0;
         mismatch+=actual!=expected;

@@ -4,9 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "request/request.h"
-#define D data_ov002_022cf16c
+#define D gOv002_Duel
 Ov002Duel D;
-int data_ov002_022cd744[2];
+int gOv002_PlayerTypes[2];
 static int hit, picked;
 typedef struct {int n,ev[90][5];} Log;
 static Log logbook;
@@ -16,24 +16,24 @@ static int event(int t,int a,int b,int c,int d){
     memcpy(logbook.ev[logbook.n++],e,sizeof e);
     return 0;
 }
-int func_ov002_0226b2b8(int a,int b,int c){event(1,a,b,c,0);return c==hit;}
+int Ov002_FilterHandDiscardOrSend(int a,int b,int c){event(1,a,b,c,0);return c==hit;}
 static const struct {int reference,kind; TargetFilter filter;} filters[]={
-    {0x0226b2b8,9,func_ov002_0226b2b8}
+    {0x0226b2b8,9,Ov002_FilterHandDiscardOrSend}
 };
-int func_ov002_021ae770(int x){return event(2,x,0,0,0);}
-void func_ov002_021e2b3c(void){event(3,0,0,0,0);}
-void func_ov002_021e2c5c(void){event(4,0,0,0,0);}
-void func_ov002_02259324(int x){event(5,x,0,0,0);}
+int Ov002_ShowHandCardPrompt(int x){return event(2,x,0,0,0);}
+void Ov002_BeginEventGroup(void){event(3,0,0,0,0);}
+void Ov002_EndEventGroup(void){event(4,0,0,0,0);}
+void Ov002_StartKind9CardSelection(int x){event(5,x,0,0,0);}
 int Ov002_IsTargetPicked(void){event(6,picked,0,0,0);return picked;}
-int func_ov002_0229ade0(int a,int b,int c,int d){return event(7,a,b,c,d);}
+int Ov002_StartScreenCommand(int a,int b,int c,int d){return event(7,a,b,c,d);}
 void Ov002_AiPickTarget(int a,int b,TargetFilter f){
-    assert(f==func_ov002_0226b2b8);
+    assert(f==Ov002_FilterHandDiscardOrSend);
     event(8,a,b,0,0);
 }
 void Ov002_DiscardHandCard(int a,int b,int c){event(9,a,b,c,0);}
 void Ov002_DiscardHandCardForHandLimit(int a,int b){event(10,a,b,0,0);}
-void func_ov002_021d7a1c(int a,int b){event(11,a,b,0,0);}
-void func_ov002_021d7c40(int a,int b){event(12,a,b,0,0);}
+void Ov002_DiscardHandCardAsCost(int a,int b){event(11,a,b,0,0);}
+void Ov002_SendHandCardAsCost(int a,int b){event(12,a,b,0,0);}
 void Ov002_SendHandCardToGrave(int a,Ov002CardWord *b,int c){
     assert(b==&D.players[a].hand[hit]);
     event(13,a,hit,c,0);
@@ -48,7 +48,7 @@ static int step(int side,int count,int flags){
     Log trace=logbook;
     D=before;
     memset(&logbook,0,sizeof logbook);
-    int got=func_ov002_0226b400(side,count,flags);
+    int got=Ov002_RunHandDiscardOrSendRequest(side,count,flags);
     assert(expected==got && !memcmp(&after,&D,sizeof D));
     assert(!memcmp(&trace,&logbook,sizeof trace));
     pairs++;
@@ -60,7 +60,7 @@ int main(void){
     for(int mode=0;mode<3;mode++){
         memset(&D,0,sizeof D);
         D.players[s].handCount=n;
-        data_ov002_022cd744[s]=ai;
+        gOv002_PlayerTypes[s]=ai;
         hit=mode==0?-1:mode==1?0:n-1;
         D.selectedIndex=(int[]){0,n,n+1}[mode];
         if(step(s,2,f)){assert(!n || hit<0);continue;}

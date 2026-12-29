@@ -8,9 +8,9 @@
 #include <string.h>
 
 typedef struct { int active, id; } Pair;
-Pair eur_data_ov002_022d28fc[16];
-int eur_data_ov002_022d1af8[2];
-extern int data_ov002_022cd73c[];
+Pair eur_gOv002_SpriteEffects[16];
+int eur_gOv002_DuelStatus[2];
+extern int gOv002_DuelInfo[];
 #define BOTH(s) extern int eur_func_ov002_022##s(char *);
 BOTH(baf44) BOTH(bb074) BOTH(bb4b8) BOTH(bd9c0) BOTH(bb6fc) BOTH(bb84c) BOTH(bb9d8) BOTH(bbb18) BOTH(bd080) BOTH(bd2c4) BOTH(bc0b8) BOTH(bced8) BOTH(bbe88)
 BOTH(bd1fc) BOTH(bd428) BOTH(bd5a4) BOTH(bd804) BOTH(bd940)
@@ -32,8 +32,8 @@ typedef struct { int effect, flags, sound, selection, queries, locate, fade, mus
 static Calls calls;
 static char *position;
 int review_spell_read(void);
-void func_ov002_022b3898(PcLifeHud *);
-int func_ov002_022b867c(char *base, int side, int type, int sub, void *out) {
+void Ov002_StartResultBanner(PcLifeHud *);
+int Ov002_GetDuelEffectPosition(char *base, int side, int type, int sub, void *out) {
     if (out != position || calls.locate++) abort();
     int xyz[] = {11 + side, -14 - type, 101 + sub};
     memcpy(out, xyz, sizeof xyz);
@@ -58,16 +58,16 @@ int Sound_PlayMusic(int id, int start, int volume, int channel) {
     calls.music = id;
     return 0;
 }
-void func_ov002_022b35d8(PcLifeHud *hud, int result, int unused) {
-    if (hud != &data_ov002_022d1af8 || unused || calls.hud) abort();
+void Ov002_LoadResultBanner(PcLifeHud *hud, int result, int unused) {
+    if (hud != &gOv002_DuelStatus || unused || calls.hud) abort();
     calls.hud = 1 + result;
 }
 void eur_hud(void *hud) {
-    if (hud != eur_data_ov002_022d1af8) abort();
-    func_ov002_022b3898(&data_ov002_022d1af8);
+    if (hud != eur_gOv002_DuelStatus) abort();
+    Ov002_StartResultBanner(&gOv002_DuelStatus);
 }
 static struct { signed char active; char pad[9]; uint16_t flags; int id; } entry;
-void *func_ov002_022a6324(char *base, int side, int type, int sub) {
+void *Ov002_FetchBoardCardEntry(char *base, int side, int type, int sub) {
     if (!base || calls.queries++) abort();
     calls.selection = side + type*2 + sub*64;
     return &entry;
@@ -82,24 +82,24 @@ static void effect(int id, int flags, void *p) {
     calls.effect = id;
     calls.flags = flags;
 }
-int eur_func_ov002_022bdb88(Pair *array, int id, int flags, void *p, int arg) {
-    if (array != eur_data_ov002_022d28fc || arg) abort();
+int eur_Ov002_StartSpriteEffect(Pair *array, int id, int flags, void *p, int arg) {
+    if (array != eur_gOv002_SpriteEffects || arg) abort();
     effect(id,flags,p);
     return 0;
 }
 int eur_pointer_effect(Pair *array, int id, int flags, void *p, void *arg) {
     if (arg) abort();
-    return eur_func_ov002_022bdb88(array,id,flags,p,0);
+    return eur_Ov002_StartSpriteEffect(array,id,flags,p,0);
 }
-void *func_ov002_022bdb88(BoardEffect *array, int id, unsigned flags, int *p, int *arg) {
-    if (array != data_ov002_022d28fc.slots || arg) abort();
+void *Ov002_StartSpriteEffect(BoardEffect *array, int id, unsigned flags, int *p, int *arg) {
+    if (array != gOv002_SpriteEffects.slots || arg) abort();
     effect(id,flags,p);
     return NULL;
 }
 int main(void) {
-    extern char data_ov002_022ccfd8[], data_ov002_022ccfec[];
-    strcpy(data_ov002_022ccfd8, "/card128/%04d.5tx");
-    strcpy(data_ov002_022ccfec, "/card128/0000.5tx");
+    extern char gOv002_CardPictureNameFormat[], gOv002_SharedCardEffectPath[];
+    strcpy(gOv002_CardPictureNameFormat, "/card128/%04d.5tx");
+    strcpy(gOv002_SharedCardEffectPath, "/card128/0000.5tx");
     unsigned checks = 0, sounds = 0, effects = 0;
     for (unsigned k = 0; k < sizeof cases/sizeof *cases; ++k)
     for (int step = 0; step < 6; ++step)
@@ -129,12 +129,12 @@ int main(void) {
         if (effect_id == 76) {
             m.enabled = 1;
             m.value = bits & 3;
-            data_ov002_022cf16c.fieldSpell = (bits & 8) ? 0 : 0x10f0 + (bits & 7);
-            if (review_spell_read() != data_ov002_022cf16c.fieldSpell) abort();
+            gOv002_Duel.fieldSpell = (bits & 8) ? 0 : 0x10f0 + (bits & 7);
+            if (review_spell_read() != gOv002_Duel.fieldSpell) abort();
             gSharedState.duelType = (bits >> 2) & 3;
             gSharedState.duelResult = !!(bits & 16);
-            data_ov002_022d1af8.enabled = !!(bits & 32);
-            data_ov002_022d1af8.countdown = 7;
+            gOv002_DuelStatus.enabled = !!(bits & 32);
+            gOv002_DuelStatus.countdown = 7;
         }
         if (effect_id == 14) {
             if (bits & 32) m.card_id = 0x169c;
@@ -149,13 +149,13 @@ int main(void) {
         entry.flags = (bits&3)<<14;
         if (cases[k].effect == 0x3a) entry.flags = (bits & 128) << 8;
         entry.id = 6385;
-        data_ov002_022cd73c[1] = (bits>>3)&1;
-        data_ov002_022d1af8.visible = eur_data_ov002_022d1af8[1] = 2;
+        gOv002_DuelInfo[1] = (bits>>3)&1;
+        gOv002_DuelStatus.visible = eur_gOv002_DuelStatus[1] = 2;
         for (int j = 0; j < 16; ++j) {
             int active = (bits&16) && j == (bits&15);
             int id = effect_id + !!(bits&32);
-            eur_data_ov002_022d28fc[j] = (Pair){active,id};
-            data_ov002_022d28fc.slots[j] = (BoardEffect){active ? &entry : NULL,id};
+            eur_gOv002_SpriteEffects[j] = (Pair){active,id};
+            gOv002_SpriteEffects.slots[j] = (BoardEffect){active ? &entry : NULL,id};
         }
         enum { SIZE = 0xd3c };
         _Alignas(8) char raw[SIZE];
@@ -164,16 +164,16 @@ int main(void) {
         memcpy(raw,native,SIZE);
         position = no_position ? NULL : raw+0xc80;
         calls = (Calls){0};
-        PcLifeHud before = data_ov002_022d1af8;
+        PcLifeHud before = gOv002_DuelStatus;
         int want = cases[k].original(raw);
-        int countdown = data_ov002_022d1af8.countdown;
-        data_ov002_022d1af8 = before;
+        int countdown = gOv002_DuelStatus.countdown;
+        gOv002_DuelStatus = before;
         Calls trace = calls;
         position = no_position ? NULL : native+0xc80;
         calls = (Calls){0};
         int got = cases[k].native(&m);
-        if (got != want || countdown != data_ov002_022d1af8.countdown || memcmp(raw,native,SIZE) || memcmp(&trace,&calls,sizeof trace) ||
-            data_ov002_022d1af8.visible != eur_data_ov002_022d1af8[1]) {
+        if (got != want || countdown != gOv002_DuelStatus.countdown || memcmp(raw,native,SIZE) || memcmp(&trace,&calls,sizeof trace) ||
+            gOv002_DuelStatus.visible != eur_gOv002_DuelStatus[1]) {
             fprintf(stderr,"%s step %d time %d bits %d\n",cases[k].name,step,timer,bits);
             return 1;
         }

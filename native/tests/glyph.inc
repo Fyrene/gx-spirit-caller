@@ -41,8 +41,8 @@ static int check_glyph(void) {
     }
     Text_SetLanguage(0);
     char pair[] = {(char)0x81, 0x41, 0};
-    const u8 *cached = func_020038c0(0x8141, 12);
-    CHECK(cached == func_020038c0(0x8141, 12));
+    const u8 *cached = Text_GetFullWidthGlyph(0x8141, 12);
+    CHECK(cached == Text_GetFullWidthGlyph(0x8141, 12));
     Text_InitArea(&t, 4, 4);
     memset(tiles, 0, sizeof tiles);
     Text_DrawWithOutline(&t, pair, tiles, 1, 1, 12);

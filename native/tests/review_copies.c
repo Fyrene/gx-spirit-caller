@@ -11,21 +11,21 @@
 #include <stdio.h>
 #include <string.h>
 
-extern PcCommandQueue data_ov002_022ce950;
+extern PcCommandQueue gOv002_CommandQueue;
 #include "state/departure.h"
-extern void func_ov002_021afffc(int);
-extern Ov002CardWord *func_ov002_021b004c(int);
-extern int func_ov002_0227edc4(u32,u32),func_ov002_0227e784(int);
-extern int func_ov002_0227e9d4(int),func_ov002_0227e88c(int),func_ov002_0227e7e8(int);
+extern void Ov002_SelectListCardByOrder(int);
+extern Ov002CardWord *Ov002_GetListCardByOrder(int);
+extern int Ov002_AiFindUnselectedCardByOwnerAndId(u32,u32),Ov002_AiFindUnselectedCardById(int);
+extern int Ov002_AiPickElementalHeroPartner(int),Ov002_AiFindMissingCardWithLimitBelowTwo(int),Ov002_AiFindMissingPriorityOrLimitedCard(int);
 extern u32 Ov002_FindCard(u32);
 extern int Card_GetDeckLimit(int);
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 static void put(void *dst,u32 word) { memcpy(dst,&word,4); }
-static Ov002CardWord *cards=data_ov002_022cdc88;
-static u16 *tags=data_ov002_022ce088;
+static Ov002CardWord *cards=gOv002_CardListCards;
+static u16 *tags=gOv002_CardListAreas;
 
 static int lists(int limited) {
-    PcListState *list=&data_ov002_022cdc78;
+    PcListState *list=&gOv002_CardList;
     CHECK((uintptr_t)cards-(uintptr_t)list==0x10);
     CHECK((uintptr_t)tags-(uintptr_t)list==0x410);
     CHECK(!((uintptr_t)cards%8) && !((uintptr_t)tags%8));
@@ -35,34 +35,34 @@ static int lists(int limited) {
     }
     for (int i=0;i<256;i++) {
         list->count=i;
-        func_ov002_021afffc(i);
-        CHECK(list->index==-1 && func_ov002_021b004c(i)==cards+i);
+        Ov002_SelectListCardByOrder(i);
+        CHECK(list->index==-1 && Ov002_GetListCardByOrder(i)==cards+i);
         list->count++;
-        func_ov002_021afffc(i);
+        Ov002_SelectListCardByOrder(i);
         CHECK(list->index==i);
-        if (i<255) CHECK(func_ov002_021b004c(i)==cards+i);
-        CHECK(func_ov002_0227e784(4200+i)==(i?-1:0));
+        if (i<255) CHECK(Ov002_GetListCardByOrder(i)==cards+i);
+        CHECK(Ov002_AiFindUnselectedCardById(4200+i)==(i?-1:0));
         tags[i]&=255;
-        CHECK(func_ov002_0227e784(4200+i)==i);
-        CHECK(func_ov002_0227edc4(i&1,4200+i)==i);
-        CHECK(func_ov002_0227edc4(1-(i&1),4200+i)==-1);
+        CHECK(Ov002_AiFindUnselectedCardById(4200+i)==i);
+        CHECK(Ov002_AiFindUnselectedCardByOwnerAndId(i&1,4200+i)==i);
+        CHECK(Ov002_AiFindUnselectedCardByOwnerAndId(1-(i&1),4200+i)==-1);
         tags[i]|=i<<8;
     }
     for (int side=0;side<2;side++) for (int i=0;i<256;i++) {
-        Ov002Player *p=&data_ov002_022cf16c.players[side];
+        Ov002Player *p=&gOv002_Duel.players[side];
         memset(tags,0xff,512);
         tags[i]=0x23;
         list->count=256;
         put(&cards[i],limited|(side<<13));
-        CHECK(func_ov002_0227e88c(side)==i && func_ov002_0227e7e8(side)==i);
+        CHECK(Ov002_AiFindMissingCardWithLimitBelowTwo(side)==i && Ov002_AiFindMissingPriorityOrLimitedCard(side)==i);
         p->handCount=1;
         p->hand[0].id=limited;
-        CHECK(func_ov002_0227e88c(side)==-1 && func_ov002_0227e7e8(side)==-1);
+        CHECK(Ov002_AiFindMissingCardWithLimitBelowTwo(side)==-1 && Ov002_AiFindMissingPriorityOrLimitedCard(side)==-1);
         p->hand[0].id=0x18a7;
         cards[i].id=0x18a6;
-        CHECK(func_ov002_0227e9d4(side)==i);
+        CHECK(Ov002_AiPickElementalHeroPartner(side)==i);
         tags[i]|=0x100;
-        CHECK(func_ov002_0227e9d4(side)==-1);
+        CHECK(Ov002_AiPickElementalHeroPartner(side)==-1);
         p->handCount=0;
     }
     return 0;
@@ -71,7 +71,7 @@ static int locations(void) {
     const unsigned counts[]={80,30,80,110,110};
     const unsigned offsets[]={0x120,0x3a0,0x260,0x418,0x5d0};
     const unsigned sizes[]={12,24,16,20,28};
-    Ov002Duel *d=&data_ov002_022cf16c;
+    Ov002Duel *d=&gOv002_Duel;
     for (unsigned side=0;side<2;side++) for (unsigned owner=0;owner<2;owner++) {
         unsigned key=234+owner, word=4507|(owner<<13)|(117u<<22);
         memset(d,0,sizeof *d);
@@ -100,12 +100,12 @@ static int locations(void) {
 }
 static int jar(void) {
     for (unsigned side=0;side<2;side++) for (unsigned i=0;i<128;i++) {
-        memset(&data_ov002_022cf16c,0,sizeof data_ov002_022cf16c);
-        LegacyEvents *e=&data_ov002_022ce288;
+        memset(&gOv002_Duel,0,sizeof gOv002_Duel);
+        LegacyEvents *e=&gOv002_Chain;
         memset(e,0,sizeof *e);
         e->result=0x7d;
-        data_ov002_022ce950=(PcCommandQueue){.active=1};
-        Ov002Selection *s=&data_ov002_022cd300;
+        gOv002_CommandQueue=(PcCommandQueue){.active=1};
+        Ov002Selection *s=&gOv002_Selection;
         memset(s,0,sizeof *s);
         PcTrigger *t=&e->entries[32];
         *t=(PcTrigger){.id=0x1331,.mode=1,.side=1-side};

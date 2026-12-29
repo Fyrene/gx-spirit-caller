@@ -15,21 +15,21 @@ static void log_op(int id,void *owner,unsigned op,unsigned value,int flag){
     memcpy(trace.args+trace.count,args,sizeof args);
     trace.count+=4;
 }
-#define func_0200f044(...) log_op(1,__VA_ARGS__)
-#define func_0200f2ac(...) log_op(2,__VA_ARGS__)
-#define func_0200f13c(...) log_op(4,__VA_ARGS__)
-#define func_0200f4b4(...) log_op(8,__VA_ARGS__)
-#define func_0200f684(...) log_op(16,__VA_ARGS__)
+#define Object3d_SetNodeAnimationMode(...) log_op(1,__VA_ARGS__)
+#define Object3d_SetColourAnimationMode(...) log_op(2,__VA_ARGS__)
+#define Object3d_SetMatrixAnimationMode(...) log_op(4,__VA_ARGS__)
+#define Object3d_SetTextureFrameMode(...) log_op(8,__VA_ARGS__)
+#define Object3d_SetVisibilityFrameMode(...) log_op(16,__VA_ARGS__)
 static PcCardObject *related(int i){assert(i==7);log_op(0,&target,i,0,0);return &parent;}
 static int refs;
 static void release(void *v){
     if(refs){assert(v==token+1);refs--;return;}
     log_op(3,&target,(char *)v-token,0,0);
 }
-#define func_0200af08(v) log_op(1,&target,(char *)(v)-token,0,0)
-#define func_0200afc8(v) log_op(2,&target,(char *)(v)-token,0,0)
-#define Task_Invoke(v) release(v)
-#define Task_InvokeLocked(v) release(v)
+#define Object3d_FreeNodeAnimation(v) log_op(1,&target,(char *)(v)-token,0,0)
+#define Object3d_FreeMatrixTracks(v) log_op(2,&target,(char *)(v)-token,0,0)
+#define Memory_Free(v) release(v)
+#define Memory_FreeBlock(v) release(v)
 /* SOURCES */
 int main(void){
     int values[]={0,1,-1,32767,65535,-2147483647-1,2147483647};
@@ -47,7 +47,7 @@ int main(void){
             assert(eur_dispatch(&a,mode,flags,value)==1);
             Trace expected=trace;
             trace=(Trace){0};
-            func_0202695c(&o,mode,flags,value);
+            Script_SetAnimationModes(&o,mode,flags,value);
             assert(!memcmp(&expected,&trace,sizeof trace));
             n++;
         }
@@ -73,7 +73,7 @@ int main(void){
         Trace expected=trace;
         trace=(Trace){0};
         refs=slot?(!!(flags&1)&&!!target.f80)+(!!(flags&4)&&!!target.animdata):0;
-        assert(func_02026d50(&o,idx,flags)==1 && !refs);
+        assert(Script_UnloadModelAnimation(&o,idx,flags)==1 && !refs);
         assert(!memcmp(&trace,&expected,sizeof trace));
         assert(sub.w80==target.f80 && sub.w88==target.animdata);
         assert(target.pose_archive==(sub.w80?slot:NULL));

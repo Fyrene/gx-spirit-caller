@@ -9,7 +9,7 @@
 #include <string.h>
 extern int CellAnimation_GetFrameCount(CellAnimation *);
 extern unsigned char host_oam[];
-extern int data_02191e30[2];
+extern int gLayerSpriteMappings[2];
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"submission %d: %s\n",__LINE__,#x); return 1; } } while (0)
 static int pixel(int x) {
     int y=x+2048;
@@ -38,8 +38,8 @@ int main(int argc,char **argv) {
     for (unsigned e=0;e<2;e++) {
         unsigned eng=e+1;
         for (int mapping=0;mapping<=2;mapping+=2) {
-            data_02191e30[e]=mapping;
-            data_02191e30[1-e]=2-mapping;
+            gLayerSpriteMappings[e]=mapping;
+            gLayerSpriteMappings[1-e]=2-mapping;
             for (unsigned cell=0;cell<4;cell++) {
                 PcCellParts parts;
                 CHECK(pc_bank_cell(bank,cell,&parts) && parts.count && parts.count<=32);

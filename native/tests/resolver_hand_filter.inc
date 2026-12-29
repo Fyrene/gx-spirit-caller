@@ -2,12 +2,12 @@
 #include "battle/target.h"
 
 static int check_hand_filter(PcTrigger *t, PcTrigger *prev) {
-    Ov002Duel *d = &data_ov002_022cf16c;
-    PcCommandQueue *q = &data_ov002_022ce950;
+    Ov002Duel *d = &gOv002_Duel;
+    PcCommandQueue *q = &gOv002_CommandQueue;
     unsigned id = t->id, side = t->side;
     Ov002Player *p = &d->players[side];
-    int controller = data_ov002_022cd744[side];
-    data_ov002_022cd744[side] = 0;
+    int controller = gOv002_PlayerTypes[side];
+    gOv002_PlayerTypes[side] = 0;
     if (id == 0x1476 || id == 0x198d || id == 0x1847) {
         p->handCount = 2;
         p->hand[0] = (Ov002CardWord){.id = 5019, .index = 4, .player = side};
@@ -19,7 +19,7 @@ static int check_hand_filter(PcTrigger *t, PcTrigger *prev) {
     }
     if (id == 0x12dc) p->slots[2] = (Ov002Slot){.active = 1,
         .card = {.id = 5019, .index = 4, .player = side}};
-    LegacyEvents *events = &data_ov002_022ce288;
+    LegacyEvents *events = &gOv002_Chain;
     int state = pc_resolve_effect(t, prev);
     int expected = id == 0x15dd ? 100 :
         id == 0x1476 || id == 0x198d || id == 0x1908 || id == 0x14e2 ||
@@ -43,22 +43,22 @@ static int check_hand_filter(PcTrigger *t, PcTrigger *prev) {
             events->result = 125;
         }
         REQUIRE(d->selectionKind == 7 && d->selectionFilter == 0x022107b4);
-        func_ov002_02259774(side, 11, 1, 11);
+        Ov002_RecordSelectedAction(side, 11, 1, 11);
         REQUIRE(d->selectedId == 0x1121);
         if (id == 0x1476) {
             REQUIRE(pc_resolve_effect(t, prev) == 100);
-            REQUIRE(data_ov002_022cd300.card == 0x1121 && data_ov002_022cd300.index == 10 + side);
-            REQUIRE(data_ov002_022cd300.player == side && data_ov002_022cd300.savedCard == id);
+            REQUIRE(gOv002_Selection.card == 0x1121 && gOv002_Selection.index == 10 + side);
+            REQUIRE(gOv002_Selection.player == side && gOv002_Selection.savedCard == id);
             events->result = 100;
             REQUIRE(!pc_resolve_effect(t, prev));
-            int old_cpu = data_ov002_022cd524;
-            data_ov002_022cd744[side] = 1;
+            int old_cpu = gOv002_AiState.player;
+            gOv002_PlayerTypes[side] = 1;
             d->selectionDone = 0;
             events->result = 126;
             REQUIRE(pc_resolve_effect(t, prev) == 125);
             REQUIRE(d->selectionDone && d->selectedPlayer == (int)side && d->selectedIndex == 1);
             REQUIRE(d->selectedAction == 11 && d->selectedId == 0x1121);
-            data_ov002_022cd524 = old_cpu;
+            gOv002_AiState.player = old_cpu;
         } else {
             REQUIRE(pc_resolve_effect(t, prev) == 127);
             REQUIRE(events->target == 1 && q->count == 1);
@@ -91,6 +91,6 @@ static int check_hand_filter(PcTrigger *t, PcTrigger *prev) {
     } else {
         REQUIRE(!q->count && !d->leavingSlots);
     }
-    data_ov002_022cd744[side] = controller;
+    gOv002_PlayerTypes[side] = controller;
     return 0;
 }

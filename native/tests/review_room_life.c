@@ -33,7 +33,7 @@ int main(int argc,char **argv)
             CHECK(ref && card_length(ref)>0 && card_length(ref)==card_length(r->hitMap));
             CHECK(!memcmp(ref,r->hitMap,card_length(ref)));
             CHECK(r->hitMapTiles==GraphicsFile_GetBackgroundTiles(r->hitMap));
-            Task_InvokeLocked(ref);
+            Memory_FreeBlock(ref);
         }
         r->view=VIEW_ROOM;
         Ov012_LoadHitMap();

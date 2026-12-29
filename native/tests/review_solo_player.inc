@@ -10,7 +10,7 @@ static char *pal[2];
 #define gOv014_Player owner
 #define gOv014_PlayerPalettes pal
 #define MIi_CpuClearFast(v,p,n) memset(p,v,n)
-#define func_0201e7e0() do {assert(!trace.ready);trace.ready=1;} while(0)
+#define Sprite_DoNothing() do {assert(!trace.ready);trace.ready=1;} while(0)
 #define Ov014_SendPlayerPalettes send_palette
 static void send_palette(void){}
 #define VBlank_SetCallback(f) do {assert((f)==send_palette && trace.count==4);trace.callback++;} while(0)

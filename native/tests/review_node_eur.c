@@ -3,13 +3,13 @@
  * sampler before traversal to keep the SDK addresses out of the test. */
 #include <stddef.h>
 #include <string.h>
-#define func_0200c874 eur_visit
-#define func_02011100 eur_shift
-#include "../../src/main/func_0200c874.c"
-#define func_0200bd90 eur_sample
-#include "../../src/main/func_0200bd90.c"
-Mtx data_021883c8[128],data_02186bc8[128],data_0218b3c8[128],data_02189bc8[128];
-Mtx data_02186b30;
+#define Object3d_TransformNodes eur_visit
+#define Object3d_ShiftMatrixBasis eur_shift
+#include "../../src/main/Object3d_TransformNodes.c"
+#define Object3d_SampleNodeTransform eur_sample
+#include "../../src/main/Object3d_SampleNodeTransform.c"
+Mtx gObject3dNodeMatrices[128],gObject3dNodeVectorMatrices[128],gObject3dSavedPositionMatrices[128],gObject3d_IncomingNodeMatrices[128];
+Mtx gObject3dScratchMatrix;
 _Static_assert(sizeof(Node)==104 && offsetof(Node,sx)==72 && offsetof(Output,d)==92,"EUR pose");
 _Static_assert(sizeof(Track)==56,"EUR pose table");
 

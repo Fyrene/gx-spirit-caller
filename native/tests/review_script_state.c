@@ -6,11 +6,11 @@
 #include <string.h>
 
 #define ScriptObject_GetValue eur_get
-#define func_02022260 eur_set
+#define ScriptObject_WriteLocalValue eur_set
 #include "../../src/main/ScriptObject_GetValue.c"
-#include "../../src/main/func_02022260.c"
+#include "../../src/main/ScriptObject_WriteLocalValue.c"
 #undef ScriptObject_GetValue
-#undef func_02022260
+#undef ScriptObject_WriteLocalValue
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%d %s\n",__LINE__,#x); return 1; } } while (0)
 _Static_assert(offsetof(PcScriptState,values)==12 && sizeof(short)==2,"host prefix");
@@ -26,7 +26,7 @@ static int variables(void) {
     for (unsigned v=0;v<=65535;v++) {
         for (int i=0;i<32;i++) {
             unsigned word=0xf3010000u | ((v+7919*i)&65535);
-            CHECK(func_02022260(&s,i,word)==eur_set(raw,i,word));
+            CHECK(ScriptObject_WriteLocalValue(&s,i,word)==eur_set(raw,i,word));
             CHECK(ScriptObject_GetValue(&s,i)==eur_get(raw,i));
             CHECK(!memcmp(s.values,raw+4,sizeof s.values));
         }
@@ -38,11 +38,11 @@ static int variables(void) {
 static void *seen;
 static void capture(void *arg) { seen=arg; }
 static int slots(void) {
-    PcScriptPlayer *p=&data_02194340;
+    PcScriptPlayer *p=&gScriptPlayer;
     unsigned words[8][128];
     for (int i=0;i<3;i++) CHECK(ScriptPlayer_SetOption(i,0x71+i)==1);
     for (int i=0;i<7;i++) CHECK(ScriptPlayer_SetObjectLimit(i,91+i)==1);
-    for (int i=0;i<3;i++) CHECK(func_020211a4(i)==0x71+i && p->options[i]==0x71+i);
+    for (int i=0;i<3;i++) CHECK(ScriptPlayer_GetOption(i)==0x71+i && p->options[i]==0x71+i);
     for (int i=0;i<7;i++) CHECK(p->sizes[i]==91+i);
     CHECK(!p->state && !p->users && !p->current);
     for (int n=0;n<8;n++) {
@@ -50,17 +50,17 @@ static int slots(void) {
         p->current=n;
         CHECK(Script_GetCurrent()==slot);
         p->state=1;
-        CHECK(!Script_IsOpen(slot) && !Script_Start(slot) && !func_0202142c(slot));
-        CHECK(!func_020215ec(1<<n) && slot->unk8==(1<<n));
+        CHECK(!Script_IsOpen(slot) && !Script_Start(slot) && !ScriptPlayer_PauseUpdates(slot));
+        CHECK(!Script_SetRequestFlags(1<<n) && slot->unk8==(1<<n));
         slot->script=words[n];
         slot->flag0=slot->events=1;
         slot->rest=0x1234+n;
         p->state=0;
-        CHECK(func_0202142c(slot) && !p->state);
+        CHECK(ScriptPlayer_PauseUpdates(slot) && !p->state);
         CHECK(Script_IsOpen(slot) && Script_Start(slot) && p->state==1 && !slot->flag0);
-        CHECK(func_0202142c(slot) && p->state==2 && slot->flag0);
+        CHECK(ScriptPlayer_PauseUpdates(slot) && p->state==2 && slot->flag0);
         CHECK(slot->events && (int)slot->rest==0x1234+n);
-        CHECK(func_020215ec(0x4100) && slot->unk8==(0x4100|(1<<n)));
+        CHECK(Script_SetRequestFlags(0x4100) && slot->unk8==(0x4100|(1<<n)));
         CHECK(Script_SetCloseCallback(slot,capture,&words[n][127])==1);
         for (int i=0;i<128;i++) {
             slot->entries[i]=(PcScriptEntry){i%7,&words[n][i],&words[n][127-i]};
@@ -87,7 +87,7 @@ static int slots(void) {
 extern int Script_UpdateAll(PcScriptPlayer *);
 extern unsigned Script_GetFrame(void);
 static int requests(void) {
-    PcScriptPlayer *p=&data_02194340;
+    PcScriptPlayer *p=&gScriptPlayer;
     unsigned stop=0xf0000000;
     for (int n=0;n<8;n++) for (int mask=0;mask<16;mask++) {
         *p=(PcScriptPlayer){.users=2,.state=1};

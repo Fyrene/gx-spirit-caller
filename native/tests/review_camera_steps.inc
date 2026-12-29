@@ -29,7 +29,7 @@ BANK(GX_SetBankForSubOBJExtPltt,11)
 BANK(GXS_SetGraphicsMode,13)
 static void Screen_Reset(void){record(1,0,0,0,0,0);}
 static void MIi_CpuClearFast(int x,void *p,int n){assert(p==host_vram);record(3,x,n,0,0,0);}
-static void func_0208cc90(void){record(4,0,0,0,0,0);}
+static void GX_DisableBankForLCDC(void){record(4,0,0,0,0,0);}
 static void GX_SetGraphicsMode(int a,int b,int c){record(12,a,b,c,0,0);}
 static void G3X_SetClearColor(int a,int b,int c,int d,int e){record(14,a,b,c,d,e);}
 static int ScriptObject_RunCommand(char *o){
@@ -46,14 +46,14 @@ int ScriptObject_ReadOperand(void *o,int mode,int val){
 typedef struct {int used,start;unsigned *cmd;} Cursor;
 static Cursor cursors[4];
 unsigned Script_GetFrame(void){return frame;}
-int func_02022540(int now){
+int Script_AllocMotionSlot(int now){
     for(int i=0;i<4;i++)if(!cursors[i].used){
         cursors[i]=(Cursor){1,now,NULL}; record(16,i,now,0,0,0);return i;
     }
     abort();
 }
-int func_02022580(int i){assert(cursors[i].used);cursors[i].used=0;record(17,i,0,0,0,0);return 1;}
-int *func_02022608(int i,int *start){
+int Script_FreeMotionSlot(int i){assert(cursors[i].used);cursors[i].used=0;record(17,i,0,0,0,0);return 1;}
+int *Script_GetMotionData(int i,int *start){
     assert(i>=0 && i<4 && cursors[i].used);
     *start=cursors[i].start;record(18,i,*start,0,0,0);return (int *)&cursors[i].cmd;
 }
@@ -71,7 +71,7 @@ static void tick(PcCameraScript *o){
     memcpy(after,host_io,16);memcpy(end,cursors,sizeof end);
     memcpy(host_io,before,16);memcpy(cursors,prev,sizeof prev);
     active=o;trace=(Trace){0};
-    assert(func_0202359c(o)==a);
+    assert(Script_UpdateCamera(o)==a);
     assert(!memcmp(&expected,&trace,sizeof trace) && !memcmp(&copy,o,sizeof copy));
     assert(!memcmp(host_io,after,16) && !memcmp(cursors,end,sizeof end));
     pairs++;

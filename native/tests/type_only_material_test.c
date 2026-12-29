@@ -9,32 +9,32 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern int func_ov002_02274bc0(void);
-extern int func_ov002_02274ae0(int, int, int);
-extern int data_ov002_022cd744[];
+extern int Ov002_ChooseExtraDeckSummonMaterials(void);
+extern int Ov002_FilterExtraDeckSummonMaterial(int, int, int);
+extern int gOv002_PlayerTypes[];
 static TargetFilter filter;
 static int prompt, removed[3], nremoved, shuffle;
 static int side, ai, contact, prohibited, free_zones, usable;
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%d: %s\n", __LINE__, #x); abort(); } } while (0)
-void func_ov002_021ae400(int p, int msg) { CHECK(p == side); prompt = msg; }
-void func_ov002_022592ec(int reference) {
+void Ov002_ShowPrompt(int p, int msg) { CHECK(p == side); prompt = msg; }
+void Ov002_StartKind7LocalSelection(int reference) {
     CHECK(!ai && reference == 0x02274ae0);
     filter = pc_request_filter(7, reference);
 }
 void Ov002_AiPickTarget(int p, int id, TargetFilter f) {
-    CHECK(ai && p == side && id == data_ov002_022cd300.card);
+    CHECK(ai && p == side && id == gOv002_Selection.card);
     filter = f;
 }
 int Ov002_IsSlotProhibited(int p, int n) { CHECK(p == side && n >= 0 && n <= 10); return prohibited; }
 int Ov002_CountFreeMonsterZones(int p) { CHECK(p == side); return free_zones; }
 int Ov002_IsZoneUsable(int p, int n) { CHECK(p == side && n >= 0 && n <= 10); return usable; }
-int func_ov002_021de5d4(int p, int n, int a) {
+int Ov002_RemoveOwnSlotFromPlay(int p, int n, int a) {
     CHECK(!contact && p == side && !a && nremoved < 3);
     removed[nremoved++] = n;
     return 0;
 }
-int func_ov002_021dea48(int p, int n, int a, u16 b) {
+int Ov002_ReturnSlotToDeckByCardId(int p, int n, int a, u16 b) {
     CHECK(contact && p == side && !a && !b && nremoved < 3);
     removed[nremoved++] = n;
     return 0;
@@ -55,24 +55,24 @@ static const int orders[][3] = {
 };
 
 static void run(const u16 *row, int start, int cancel, const int *order) {
-    Ov002Selection *s = &data_ov002_022cd300;
-    Ov002Duel *d = &data_ov002_022cf16c;
+    Ov002Selection *s = &gOv002_Selection;
+    Ov002Duel *d = &gOv002_Duel;
     int count = row[3] ? 3 : 2;
     contact = row[0] >= 0x1a6d;
     *s = (Ov002Selection){.player = side, .card = row[0]};
     *d = (Ov002Duel){.turnPlayer = 1 - side};
-    data_ov002_022cd744[side] = ai;
-    data_ov002_022ce288.list_start = start;
+    gOv002_PlayerTypes[side] = ai;
+    gOv002_Chain.list_start = start;
     prompt = shuffle = nremoved = 0;
-    CHECK(!func_ov002_02274bc0() && s->phase == 1);
+    CHECK(!Ov002_ChooseExtraDeckSummonMaterials() && s->phase == 1);
     CHECK(prompt == (contact ? 0x4c : 0x46) && pc_fusion_work.count == count);
-    CHECK((uintptr_t)&pc_fusion_work == (uintptr_t)&data_ov002_022ce288 + 0x69c);
-    CHECK((uintptr_t)data_ov002_022ce93c == (uintptr_t)&data_ov002_022ce288 + 0x6b4);
+    CHECK((uintptr_t)&pc_fusion_work == (uintptr_t)&gOv002_Chain + 0x69c);
+    CHECK((uintptr_t)gOv002_FusionMaterials == (uintptr_t)&gOv002_Chain + 0x6b4);
     for (int j = 0; j < count; ++j) {
         int n = 7 - j;
         d->players[side].slots[n].card = (Ov002CardWord){.id = row[order[j]+1], .index = n, .player = side};
         filter = NULL;
-        CHECK(!func_ov002_02274bc0() && s->phase == 2 && filter == func_ov002_02274ae0);
+        CHECK(!Ov002_ChooseExtraDeckSummonMaterials() && s->phase == 2 && filter == Ov002_FilterExtraDeckSummonMaterial);
         prohibited = 1;
         CHECK(!filter(side, n, 0));
         prohibited = free_zones = usable = 0;
@@ -87,19 +87,19 @@ static void run(const u16 *row, int start, int cancel, const int *order) {
         d->selectedIndex = 0;
         d->selectionDone = 1;
         d->selectedAction = cancel ? 0 : 11;
-        CHECK(!func_ov002_02274bc0());
+        CHECK(!Ov002_ChooseExtraDeckSummonMaterials());
         if (cancel) {
             CHECK(!s->phase && !nremoved && !shuffle);
             return;
         }
-        CHECK(data_ov002_022ce288.list_ring[(start+j)&127] == 2*n+side);
+        CHECK(gOv002_Chain.list_ring[(start+j)&127] == 2*n+side);
         CHECK(!filter(side, n, 0));
     }
     for (int j = 0; j < count; ++j) {
-        CHECK(s->phase == 3 && !func_ov002_02274bc0());
+        CHECK(s->phase == 3 && !Ov002_ChooseExtraDeckSummonMaterials());
         CHECK(nremoved == j+1 && removed[j] == 7-j);
     }
-    CHECK(shuffle == contact && s->phase == 4 && func_ov002_02274bc0() == 1);
+    CHECK(shuffle == contact && s->phase == 4 && Ov002_ChooseExtraDeckSummonMaterials() == 1);
 }
 int main(void) {
     unsigned runs = 0;

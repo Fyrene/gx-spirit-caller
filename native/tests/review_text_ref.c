@@ -4,21 +4,21 @@
 #include <stdlib.h>
 #include <string.h>
 #define gTextSettings latin_settings
-#define func_02003f70 latin_layout
-#include "../../src/main/func_02003f70.c"
-#undef func_02003f70
+#define Text_LayoutSingleByte latin_layout
+#include "../../src/main/Text_LayoutSingleByte.c"
+#undef Text_LayoutSingleByte
 #undef gTextSettings
 Font latin_settings;
 
-extern int func_02004684(unsigned char *);
-static int punctuation(signed char *p) { return func_02004684((unsigned char *)p); }
-#define func_02004684 punctuation
+extern int Text_IsForbiddenLineStart(unsigned char *);
+static int punctuation(signed char *p) { return Text_IsForbiddenLineStart((unsigned char *)p); }
+#define Text_IsForbiddenLineStart punctuation
 #define gTextSettings japan_settings
-#define func_020048c0 japan_layout
-#include "../../src/main/func_020048c0.c"
-#undef func_020048c0
+#define Text_LayoutMixedWidth japan_layout
+#include "../../src/main/Text_LayoutMixedWidth.c"
+#undef Text_LayoutMixedWidth
 #undef gTextSettings
-#undef func_02004684
+#undef Text_IsForbiddenLineStart
 FontData japan_settings;
 
 static TextTrace *trace;

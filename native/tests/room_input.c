@@ -30,14 +30,14 @@ void GX_SetGraphicsMode(unsigned mode,unsigned bg,unsigned three) {
 void Ov000_ShowPlanes(int screen,int value) { CHECK(screen==0); planes|=value; }
 size_t host_size(const void *p) { CHECK(p==bank[current]); return size; }
 #include "../scroll_bg.h"
-int GraphicsLoad_Init(BackgroundLoad *load) { return func_0201d47c(load); }
-int GraphicsLoad_Run(BackgroundLoad *load) {
+int GraphicsLoad_Init(GraphicsLoadRequest *load) { return func_0201d47c(load); }
+int GraphicsLoad_Run(GraphicsLoadRequest *load) {
     CHECK(load->layer==(current<3 ? LAYER_BG1 : LAYER_BG0));
     CHECK(load->extendedSlot==(current<3 ? 3 : 2));
     CHECK(scroll_upload(load));
     return 1;
 }
-void Task_Invoke(void *p) { CHECK(live && p==bank[current]); live=0; }
+void Memory_Free(void *p) { CHECK(live && p==bank[current]); live=0; }
 void *File_Load(const char *path,int align,int flags) {
     if (*pathName) {
         CHECK(!strcmp(path,pathName) && align==4 && flags==0 && !live);
@@ -48,7 +48,7 @@ void *File_Load(const char *path,int align,int flags) {
     live=1;
     return file;
 }
-void Task_InvokeLocked(void *p) {
+void Memory_FreeBlock(void *p) {
     CHECK(live && p==file);
     live=0;
 }

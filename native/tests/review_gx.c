@@ -8,9 +8,9 @@ extern unsigned char host_io[8192];
 extern unsigned gG3dGlobal[153];
 extern void NNS_G3dInit(void), G3X_Init(void), G3X_InitTable(void);
 extern void G3X_SetClearColor(int,int,short,int,int), G3X_SetFog(int,int,int,short);
-extern void func_0208e700(void), func_0208e890(void), G3X_InitMtxStack(void);
-extern void G3_LoadMtx43(const void *), func_0208b300(int *,int *);
-extern void MTX_Rot22_(struct Mtx22 *,int,int), func_0208b0f0(struct Mtx22 *,int,int);
+extern void G3d_ResetMatrixStacks(void), G3d_ResetDrawingState(void), G3X_InitMtxStack(void);
+extern void G3_LoadMtx43(const void *), Matrix_TransposeBasis(int *,int *);
+extern void MTX_Rot22_(struct Mtx22 *,int,int), MTX_SetScale22_(struct Mtx22 *,int,int);
 extern const unsigned *pc_shininess_table(void);
 
 /* Compile the original initializer with distinct DS-addressed matrix owners. */
@@ -18,9 +18,9 @@ struct Mtx33 {int m[9];};
 struct Mtx43 {int m[12];};
 struct Mtx44 {int m[16];};
 static unsigned expected[153];
-static struct Mtx33 data_021a1974;
-static struct Mtx43 data_021a1904;
-static struct Mtx44 data_021a18c0;
+static struct Mtx33 gG3dGlobal_ModelRotation;
+static struct Mtx43 gNNS_G3dGlb_CameraMtx;
+static struct Mtx44 gG3dGlobal_ProjectionMatrix;
 #define gG3dGlobal expected
 #define MTX_Identity33_ ref33
 #define MTX_Identity43_ ref43
@@ -76,9 +76,9 @@ static int registers(void) {
         else {
             NNS_G3dInit();
             ref_global();
-            memcpy(expected+2,&data_021a18c0,64);
-            memcpy(expected+19,&data_021a1904,48);
-            memcpy(expected+47,&data_021a1974,36);
+            memcpy(expected+2,&gG3dGlobal_ProjectionMatrix,64);
+            memcpy(expected+19,&gNNS_G3dGlb_CameraMtx,48);
+            memcpy(expected+47,&gG3dGlobal_ModelRotation,36);
         }
         CHECK(!memcmp(gG3dGlobal,expected,sizeof expected));
         table();
@@ -112,8 +112,8 @@ static int stacks(void) {
         *camera_status_port()=0x80000000u | ((unsigned)host_io[0x601]<<8);
         host_io[0x61]=0xff;
         if (!op) G3X_InitMtxStack();
-        else if (op==1) func_0208e700();
-        else func_0208e890();
+        else if (op==1) G3d_ResetMatrixStacks();
+        else G3d_ResetDrawingState();
         CHECK(!memcmp(camera_projection(),op?a:i44,64) && !memcmp(camera_texture(),i44,64));
         CHECK(!memcmp(camera_view(),i43,48) && !memcmp(camera_vectors(),i43,36));
         CHECK(host_io[0x61]==(op==2?0xcf:0xff));
@@ -134,7 +134,7 @@ int main(void) {
         int in[36],out[36];
         for (int j=0;j<36;j++) in[j]=out[j]=37*j+11;
         for (int j=0;j<12;j++) out[12+off+j]=j<9?in[12+j/3+3*(j%3)]:0;
-        func_0208b300(in+12,in+12+off);
+        Matrix_TransposeBasis(in+12,in+12+off);
         CHECK(!memcmp(in,out,sizeof in));
     }
     for (unsigned i=0;i<65536;i++) {
@@ -142,7 +142,7 @@ int main(void) {
         int x=(int)(i<<16), y=(int)i-97;
         MTX_Rot22_(&m,x,y);
         CHECK(!memcmp(&m,(int[]){y,x,(int)(0u-(unsigned)x),y},16));
-        func_0208b0f0(&m,x,y);
+        MTX_SetScale22_(&m,x,y);
         CHECK(!memcmp(&m,(int[]){x,0,0,y},16));
     }
     puts("GX OK 65536 register patterns, 192 resets, 768 loads, 20 aliases, 131072 Thumb matrices");

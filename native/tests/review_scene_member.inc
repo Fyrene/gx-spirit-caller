@@ -8,14 +8,14 @@
 #include "card_model.h"
 #include "script_data.h"
 static void *archive;
-static const char data_020c68f0[]="ARC:/%s";
+static const char gModelPathFormat[]="ARC:/%s";
 static struct {int flags,reserved;} state3d;
 #define gObject3dState state3d
 static PcCardObject *related(int i){(void)i;assert(0);return NULL;}
-static int func_0200add8(const char *s){return s!=NULL;}
-static void *func_0200adbc(const char *s){return archive=duel_try_load(s,4,0);}
+static int Object3d_CheckFileFits(const char *s){return s!=NULL;}
+static void *Object3d_LoadFile(const char *s){return archive=duel_try_load(s,4,0);}
 static int mount(void *p){return p && p==archive;}
-static void *func_0207dca8(const char *s){
+static void *Archive_GetFileAddress(const char *s){
     size_t n;return duel_arc_member(archive,duel_block_length(archive),s,&n);
 }
 #define Script_SetSharedValue(i,v) assert((i)==28 && !(v))
@@ -44,10 +44,10 @@ int main(int argc,char **argv){
     assert(member==a.resources[3] && bytes>=32);
     Result *model=duel_model_open(member,bytes);
     assert(model);
-    Task_InvokeLocked(model);
-    assert(!func_0207dca8("ARC:/e0009_back_mdlanm.bin"));
-    assert(!func_0207dca8("ARC:/e0009_back_matanm.bin"));
-    assert(func_0207dca8("ARC:/e0009_back_texanm.bin"));
+    Memory_FreeBlock(model);
+    assert(!Archive_GetFileAddress("ARC:/e0009_back_mdlanm.bin"));
+    assert(!Archive_GetFileAddress("ARC:/e0009_back_matanm.bin"));
+    assert(Archive_GetFileAddress("ARC:/e0009_back_texanm.bin"));
     assert(observe(&b)==-1 && b.state.pc==cmd+1 && (b.flags&1) && !b.target);
     assert(b.resources[3] && !memcmp(b.resources[3],a.resources[3],32));
     duel_free(a.resources[0]);duel_free(b.resources[0]);
