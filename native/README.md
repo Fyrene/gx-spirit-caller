@@ -54,7 +54,8 @@ automatique.
 Les flèches déplacent le curseur. Z et X correspondent à A et B, Entrée
 à Start, Retour arrière à Select, Q et W à L et R, S et A à X et Y.
 Le bouton gauche de la souris commande le stylet sur l’écran inférieur.
-Le son est désactivé par défaut. Les essais audio sont décrits dans
+Avec `--play`, la sortie stéréo est active par défaut. Définir
+`GX_TEST_SFX=0` pour jouer sans sortie sonore. Les essais audio sont décrits dans
 [le guide technique](pc/README.md).
 
 ## Archives du prototype

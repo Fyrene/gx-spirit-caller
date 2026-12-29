@@ -2568,36 +2568,38 @@ pendant l'écriture DS et reproduit les deux blocs compressés de 1 140
 octets à l'identique. Aucun octet de la sortie DS ne sert à corriger
 la partie native.
 
-### Effets courts et flux stéréo de la ROM EUR
+### Audio du solo EUR
 
-Avec le même exécutable et les mêmes arguments, définir `GX_TEST_SFX=1`
-dans le processus du jeu pour activer la sortie WinMM. Par défaut le jeu
-reste silencieux. L'ouverture du périphérique est obligatoire si l'option
-est activée. Le gestionnaire de sons conserve ses 24 voix d'effets. Il
-emprunte les données SDAT de la ROM ouverte, en vérifie les références
-SSAR, SBNK et SWAR et décode l'ADPCM à la demande. Le thread de la fenêtre
-alimente quatre blocs de 256 paires stéréo à 22 050 Hz. Un blocage du
-rendu peut donc couper le son.
+Le point d’entrée `gx-duel.exe --play` lit les deux archives SDAT de
+la cartouche locale. La sortie WinMM est active par défaut. En l’absence
+de périphérique ou avec `GX_TEST_SFX=0`, le mélangeur avance sur
+l’horloge de l’affichage. Les autres entrées de test conservent le choix
+explicite `GX_TEST_SFX=1` pour la sortie WinMM.
 
-Depuis native avec ROM, WINCC, WINAR et Wine configurés comme ci-dessus,
-`make -f tests/effect_audio.mk effect-audio` teste le mélange hors ligne
-sur les deux cibles. `make -f tests/effect_audio.mk effect-device` ouvre,
-alimente en silence et ferme le périphérique deux fois sous Wine.
+Le lecteur de jeu utilise `pc_audio_driver`. Il emprunte les données
+jusqu’à la fermeture du gestionnaire. SSEQ et SSAR partagent un ordonnanceur,
+les banques SBNK et les échantillons SWAR. Les effets à une seule onde
+gardent leur lecture directe. Les neuf flux EUR utilisent le lecteur
+STRM PCM8 planaire. Les quatre pistes musicales, seize effets et huit
+emplacements de flux se partagent les ressources. La capture réserve un
+lecteur de flux. Les modes direct, différence, retour croisé et mono sont
+testés sur des impulsions.
 
-Le test de régression couvre 101 des 156 effets, puis deux voix superposées,
-une variation de hauteur et un fondu. Les boucles, les séquences complexes et
-les musiques séquencées restent indisponibles. L'empreinte PCM compare les deux builds
-du port. Elle ne mesure pas la fidélité au son de la console. L'enveloppe,
-le volume, le changement de hauteur et leur chronologie restent à comparer.
+Le fil de fenêtre alimente quatre blocs de 256 paires stéréo PCM16 à
+22 050 Hz. Un blocage du rendu peut couper le son. Sur Linux, la cible
+`title-run` fonctionne en silence par défaut. `GX_ALSA_DEVICE=default`
+sélectionne ALSA et `GX_ALSA_DEVICE=null` son périphérique de test.
+`GX_AUDIO_INVENTORY=1` imprime uniquement les compteurs d’ouverture SDAT.
 
-Le lecteur STRM emprunte les deux canaux PCM8 de chaque flux sans export.
-Il accepte un bloc sans boucle et suit la fréquence du fichier avec un
-compteur rationnel. Le test vérifie les neuf fins de flux et la présence
-de canaux distincts. L'ouverture du titre (48) dure 2 038 813 paires à
-22 050 Hz. Le mixeur prend en charge les modes 0, 1 et 3 de func_020379f8.
-Le mode 2, la réverbération, l'atténuation matérielle et la lecture différée
-restent à traiter. Les tests hors ligne ne vérifient ni la synchronisation
-du menu avec WinMM ni la fidélité acoustique à la DS.
+Depuis `native`, la cible `make -f tests/effect_audio.mk audio-synthetic`
+utilise uniquement des impulsions construites en mémoire. Pour Win64,
+définir `WINE` avec le lanceur local isolé du réseau. La cible historique
+`effect-audio` conserve le lecteur restreint `pc_effect_driver` et ses
+assertions sur 101 effets. Elle ne mesure pas le nouveau séquenceur.
+
+Le [bilan](../../docs/batches/audio-solo.md) précise les validations et
+les limites de fidélité. Les enveloppes et le rendu des canaux matériels
+restent des approximations.
 
 ### Deck de départ et courrier de campagne
 
