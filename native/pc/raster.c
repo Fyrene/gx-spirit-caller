@@ -154,14 +154,20 @@ static int face(void *context, const PcFace *f) {
         double *p = a[i].val;
         if (p[W] <= 0)
             return 1;
+        /* Round the homogeneous viewport divide in float, before snapping
+         * to the 1/16 grid. Reusing the double reciprocal below can move
+         * an edge across a sample. Keep attribute interpolation separate. */
+        float w = (float)p[W];
+        float x = ((float)p[X] + w) / (2 * w);
+        float y = ((float)p[Y] + w) / (2 * w);
         double inv = 1 / p[W];
         for (int j = 0; j < CHANNELS; j++)
             p[j] *= inv;
         p[W] = inv;
         /* Project to the 1/16-pixel grid before edge setup. Sample at
          * integer scan positions with the right and bottom edges open. */
-        p[X] = floor((left + (p[X] + 1) * width / 2) * 16) / 16;
-        p[Y] = floor((192 - bottom - (p[Y] + 1) * height / 2) * 16) / 16;
+        p[X] = floor((left + x * width) * 16) / 16;
+        p[Y] = floor((192 - (bottom + y * height)) * 16) / 16;
         ymin = fmin(ymin, p[Y]);
         ymax = fmax(ymax, p[Y]);
     }

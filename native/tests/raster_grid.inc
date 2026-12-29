@@ -36,6 +36,18 @@ static int check_raster_grid(void) {
             CHECK(pc_channel6(surface.pixel[96][x + i], 0) == red6);
         }
     }
+    /* Y=3673, W=4769 projects to 353/16 in the float viewport.
+     * With a double reciprocal it snaps to 352/16, exposing row 22. */
+    batch.projection[15] = 4769;
+    frame.w_buffer = 1;
+    commands[5] = 0x0e59f800;
+    commands[9] = 0x0e590800;
+    commands[11] = 0xf8000800;
+    commands[15] = 0xf800f800;
+    size_t bad;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(!surface.pixel[22][128].alpha && surface.pixel[23][128].alpha == 31);
+    CHECK(surface.depth[23][128] == 4769);
     puts("Subpixel grid, integer sample coverage and interpolated red ramp OK");
     return 0;
 }
