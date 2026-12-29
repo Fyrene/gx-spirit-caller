@@ -6,6 +6,8 @@ int Object3d_PrepareTextures(Context *);
 int Object3d_ReleaseTextures(Context *);
 int TextureVram_CancelObjectUploads(Context *);
 int TextureVram_ProcessUpload(void);
+/* Add only actual texture and palette copies, excluding cancellation and reuse. */
+int pc_process_upload(unsigned *bytes);
 int Object3d_MovePendingTexture(void);
 int Object3d_MovePendingPalette(void);
 int Object3d_UploadAdjustedPalette(void);

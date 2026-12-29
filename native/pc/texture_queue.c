@@ -565,7 +565,7 @@ int TextureVram_CancelObjectUploads(Context *key) {
     }
     return 1;
 }
-int TextureVram_ProcessUpload(void) {
+int pc_process_upload(unsigned *bytes) {
     Globals *g = &gTextureVram;
     Entry *e;
     if (gTextureVram.countQ == 0)
@@ -604,6 +604,8 @@ int TextureVram_ProcessUpload(void) {
                     }
                 }
             }
+            if (bytes)
+                *bytes += e->size;
             DC_FlushRange(e->source, e->size);
             GX_BeginLoadTex();
             if (e->mode) {
@@ -645,6 +647,8 @@ int TextureVram_ProcessUpload(void) {
                     }
                 }
             }
+            if (bytes)
+                *bytes += e->size;
             DC_FlushRange(e->source, e->size);
             GX_BeginLoadTexPltt();
             GX_LoadTexPltt(e->source, item->f8 + e->offset, e->size);
@@ -666,6 +670,7 @@ int TextureVram_ProcessUpload(void) {
         g->head = 0;
     return 1;
 }
+int TextureVram_ProcessUpload(void) { return pc_process_upload(NULL); }
 Node *TextureVram_FindTextureBySource(Query *q) {
     State *t = &gTextureVram;
     Node *n;

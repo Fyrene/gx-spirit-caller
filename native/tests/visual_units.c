@@ -1,6 +1,10 @@
 /* ROM-free fixtures. This executable owns fresh video buffers. */
 #include "pc/bg_banks.h"
 #include "pc/scanout.h"
+#include "pc/duel_host.h"
+#include "pc/duel_video.h"
+#include "pc/texture_queue.h"
+#include "game/scene2d.h"
 #include <stdio.h>
 #include <string.h>
 #define CHECK(expr) do { if (!(expr)) { fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #expr); return 1; } } while (0)
@@ -116,7 +120,69 @@ static int check_light(void) {
     return 0;
 }
 
+extern unsigned char host_vram[], host_tex_palette[];
+static int check_transfer_window(void) {
+    static char data[3 * 0x4000];
+    static char palette[32];
+    memset(data, 0x55, sizeof data);
+    memset(palette, 0x6a, sizeof palette);
+    for (int finish = 0; finish <= 1; ++finish) {
+        CHECK(TextureVram_Init(3, 16, 0, 0, 0));
+        Context owner = {0};
+        Dst_0200b250 texture = {.a = 3, .w8 = data, .wc = sizeof data};
+        DestEntry_0200b2f4 colors = {.f0 = palette, .f4 = sizeof palette};
+        CHECK(TextureVram_QueueUpload(&texture, &owner, 0, 0));
+        CHECK(TextureVram_QueueUpload(&colors, &owner, 1, 0));
+        CHECK(owner.active && owner.refs == 4);
+        gSharedState.finishLoads = finish;
+        CHECK(pc_finish_transfers() && !gSharedState.finishLoads);
+        if (!finish) {
+            CHECK(owner.active && owner.refs == 2 && pc_pending_uploads() == 2);
+            CHECK(pc_finish_transfers());
+        }
+        CHECK(!owner.active && !owner.refs && !pc_pending_uploads());
+        CHECK(!memcmp(host_vram + texture.w18, data, sizeof data));
+        CHECK(!memcmp(host_tex_palette + colors.f8, palette, sizeof palette));
+    }
+    CHECK(TextureVram_Init(3, 16, 0, 0, 0));
+    Context owner = {0};
+    DestEntry_0200b2f4 small[18] = {0};
+    for (int i = 0; i < 18; ++i) {
+        small[i].f0 = data + 32*i;
+        small[i].f4 = 32;
+        CHECK(TextureVram_QueueUpload(small + i, &owner, 1, 0));
+    }
+    CHECK(pc_finish_transfers() && !pc_pending_uploads() && !owner.active);
+    return 0;
+}
+
+static int check_publication(void) {
+    static PcSurface main_lcd;
+    static PcScreen sub_lcd;
+    pc_reset_display();
+    pc_reset_vblank_clock();
+    main_lcd.pixel[0][0].rgb555 = 1;
+    sub_lcd.pixel[0][0] = 2;
+    pc_queue_display(&main_lcd, &sub_lcd, 1);
+    CHECK(!pc_visible_display()->upper.pixel[0][0] && !pc_visible_display()->lower.pixel[0][0]);
+    pc_vblank();
+    CHECK(pc_visible_display()->upper.pixel[0][0] == 1 && pc_visible_display()->lower.pixel[0][0] == 2);
+    pc_vblank();
+    pc_finish_vblank_wait();
+    CHECK(gSharedState.extraFrames == 1 && gSharedState.frame == 1);
+    main_lcd.pixel[0][0].rgb555 = 3;
+    sub_lcd.pixel[0][0] = 4;
+    pc_queue_display(&main_lcd, &sub_lcd, 0);
+    CHECK(pc_visible_display()->upper.pixel[0][0] == 1 && pc_visible_display()->lower.pixel[0][0] == 2);
+    pc_vblank();
+    CHECK(pc_visible_display()->upper.pixel[0][0] == 4 && pc_visible_display()->lower.pixel[0][0] == 3);
+    return 0;
+}
+
 int main(void) {
+    CHECK(!check_publication());
+    CHECK(!check_transfer_window());
+    puts("VBlank LCD routing, bulk texture transfers and finishLoads OK");
     CHECK(!check_light());
     CHECK(!check_texels() && !check_raster_grid() && !check_span());
     CHECK(!check_banks() && !check_mosaic());

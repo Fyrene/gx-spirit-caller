@@ -277,11 +277,26 @@ int pc_finish_tick(void) {
     pc_vblank();
     pc_finish_vblank_wait();
     pc_move_resident_textures();
-    /* The host still drains all ready uploads without a scanline limit. */
+    return pc_finish_transfers();
+}
+
+/* Main_RunLoop checks the scanline before starting each transfer. There
+ * is no ARM scanline clock on PC. Stop admitting work at the observed
+ * saturation point of a bulk upload window (two full 0x4000 chunks).
+ * Smaller entries share that window. Never split a GX transfer here.
+ * This models saturation only, not CPU stalls or missed display periods. */
+int pc_finish_transfers(void) {
+    enum { BulkWindowBytes = 2 * 0x4000 };
+    unsigned bytes = 0;
     int n = 0;
-    while (TextureVram_ProcessUpload() || Object3d_UploadAdjustedPalette() || LoadQueue_Run(2))
+    int finish = gSharedState.finishLoads;
+    while ((finish || bytes < BulkWindowBytes) &&
+           (pc_process_upload(&bytes) || Object3d_UploadAdjustedPalette() ||
+            LoadQueue_Run(2) || (finish && LoadQueue_Run(1)))) {
         if (++n >= 512)
             return 0;
+    }
+    gSharedState.finishLoads = 0;
     return 1;
 }
 int pc_release_board(void) {
