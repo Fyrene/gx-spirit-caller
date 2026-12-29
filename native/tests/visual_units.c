@@ -35,6 +35,33 @@ static int check_span(void) {
     CHECK(pc_render_geometry(&surface, &frame,
           (PcTextureMemory){image, palette, sizeof image, sizeof palette}, &bad));
     CHECK(surface.pixel[96][108].rgb555 == 31 && surface.pixel[96][109].rgb555 == 992);
+    /* Perspective matrix, constant clip W. A 64-texel ramp spans 32
+     * columns. Repeated float steps land just below even boundaries
+     * at offsets 10 through 23, including the last tie at 23. */
+    batch.projection[0] = 21036;
+    batch.projection[11] = -4096;
+    batch.projection[15] = 84145;
+    list[5] = list[15] = 0;
+    list[9] = 1024;
+    list[11] = 0x08000800;
+    list[13] = 0xf8000800;
+    for (unsigned i = 0; i < 128; i++)
+        image[i] = i & 1;
+    CHECK(pc_render_geometry(&surface, &frame,
+          (PcTextureMemory){image, palette, sizeof image, sizeof palette}, &bad));
+    for (int i = 0; i < 32; i++)
+        CHECK(surface.pixel[96][112 + i].rgb555 == (i >= 10 && i <= 23 ? 992 : 31));
+    /* W now increases from 31744 to 33792 across 52 pixels. At x=128
+     * the exact quotient is 31, but the accumulated quotient is just
+     * below it. A linear ramp without perspective would select 32. */
+    batch.projection[0] = 13312;
+    batch.projection[3] = 2048;
+    batch.projection[15] = 32768;
+    memset(image, 0, sizeof image);
+    image[30] = 1;
+    CHECK(pc_render_geometry(&surface, &frame,
+          (PcTextureMemory){image, palette, sizeof image, sizeof palette}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 992 && surface.pixel[96][129].rgb555 == 31);
     return 0;
 }
 
@@ -186,6 +213,6 @@ int main(void) {
     CHECK(!check_light());
     CHECK(!check_texels() && !check_raster_grid() && !check_span());
     CHECK(!check_banks() && !check_mosaic());
-    puts("Orthographic texture step, BG bank C, BG and OBJ mosaic OK");
+    puts("Orthographic and perspective texture steps, BG bank C, BG and OBJ mosaic OK");
     return 0;
 }

@@ -72,7 +72,7 @@ static int clip(Point *in, Point *out, int n, int axis, int sign) {
     return count;
 }
 
-static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p) {
+static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p, float span_w) {
     PcSurface *s = pass->surface;
     unsigned attr = f->polygon;
     double w = 1 / p.val[W];
@@ -82,7 +82,8 @@ static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p) {
     if ((attr & 0x4000) ? fabs((double)old - z) > 512 : z >= old)
         return 1;
     PcTexel sample;
-    int u = (int)floor(p.val[U] * w / 16), v = (int)floor(p.val[V] * w / 16);
+    int u = span_w ? (int)floorf((float)p.val[U] * span_w / 16) : (int)floor(p.val[U] * w / 16);
+    int v = span_w ? (int)floorf((float)p.val[V] * span_w / 16) : (int)floor(p.val[V] * w / 16);
     if (!pc_texel(pass->memory, f->texture, f->palette, u, v, &sample))
         return 0;
     unsigned alpha = (((attr >> 16 & 31) + 1) * (sample.alpha + 1) - 1) >> 5;
@@ -167,8 +168,6 @@ static int face(void *context, const PcFace *f) {
     }
     if (!area || !(f->polygon & (area < 0 ? 128 : 64)))
         return 1;
-    const int *projection = f->material->projection;
-    int orthographic = !projection[3] && !projection[7] && !projection[11];
     for (int y = (int)fmax(0, ceil(ymin)); y < 192 && y < ymax; y++) {
         Point l = {0}, r = {0};
         l.val[X] = 1e9;
@@ -189,26 +188,25 @@ static int face(void *context, const PcFace *f) {
         int first = (int)ceil(l.val[X]), end = (int)ceil(r.val[X]);
         if (first >= end)
             continue;
-        /* Constant W makes the texture coordinates linear on this span.
-         * The EUR software renderer advances them in single precision.
-         * Evaluating each point independently changes texel boundary ties. */
-        float u = (float)l.val[U], v = (float)l.val[V];
-        float du = 0, dv = 0;
-        if (orthographic) {
-            du = ((float)r.val[U] - u) / (end - first);
-            dv = ((float)r.val[V] - v) / (end - first);
-        }
-        for (int x = first; x < 256 && x < end; x++) {
-            Point p = mix(l, r, (double)(x - first) / (end - first));
-            if (orthographic) {
-                p.val[U] = u;
-                p.val[V] = v;
-                u += du;
-                v += dv;
-            }
+        /* Advance U/W, V/W and 1/W together in single precision.
+         * Reconstructing the texel with a float reciprocal and product
+         * preserves boundary ties even on faces parallel to the screen.
+         * Depth and lighting still use the independent point sample. */
+        float width_px = (float)(end - first);
+        float u = (float)l.val[U], v = (float)l.val[V], inv = (float)l.val[W];
+        float du = ((float)r.val[U] - u) / width_px;
+        float dv = ((float)r.val[V] - v) / width_px;
+        float dw = ((float)r.val[W] - inv) / width_px;
+        for (int x = first; x < 256 && x < end; x++, u += du, v += dv, inv += dw) {
             if (x < 0)
                 continue;
-            if (!fragment(pass, f, x, y, p))
+            Point p = mix(l, r, (double)(x - first) / (end - first));
+            float span_w = inv > 0 ? 1.0f / inv : 0;
+            if (span_w) {
+                p.val[U] = u;
+                p.val[V] = v;
+            }
+            if (!fragment(pass, f, x, y, p, span_w))
                 return 0;
         }
     }
