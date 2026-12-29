@@ -36,8 +36,10 @@ int Ov002_ResolveCollectedPower(PcTrigger *self,PcTrigger *other) {
       if(func_ov002_021b3ac0(side,j,lo,hi)) {
        unsigned flags=data_ov002_022cf16c.players[side&1].slots[j].flags;
        if(((flags>>1)|(flags>>2))&1) {
-        if (!other) pc_missing_link(__func__);
-        if(side==other->side && j==other->slot) other->target_slots[0]=self->target_slots[0];
+        /* A pending equip can only redirect its own preceding link.
+         * At chain depth one there is no such target to update. */
+        if(other && side==other->side && j==other->slot)
+         other->target_slots[0]=self->target_slots[0];
        } else {
         Ov002_ChangeEquipTarget((u16)((u8)side|((u8)j<<8)),pair & 0xffff);
         return 0x7f;

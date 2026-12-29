@@ -5,9 +5,6 @@ main	0x020347b8	Link_IsConnected	1	original	prototype	prototype
 main	0x02034844	Link_IsHost	1	original	prototype	prototype
 main	0x020349ec	Link_Receive	2	parameters	prototype	prototype
 main	0x02034888	Link_Send	2	parameters	prototype	prototype
-overlay002	0x021e105c	Ov002_QueueSendDeckTop	1	original	flow	site-or-order
-overlay002	0x022206d8	Ov002_ResolveCollectedPower	3	trigger-pointer	member	member
-overlay002	0x02218fa8	Ov002_ResolveMagicalHats	1	original	member	member
 overlay002	0x021d4f18	Ov002_RunCommandQueue	-	-	ambiguous	ambiguous
 overlay002	0x021d4e10	Ov002_RunReceivedCommand	1	original	identifier	identifier
 overlay002	0x021f4d18	Ov002_StartCocoonOfEvolution	-	-	outside	outside

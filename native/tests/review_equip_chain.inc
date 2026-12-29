@@ -51,13 +51,14 @@ static int run(int port,int previous,int blocked){
     memset(&t,0,sizeof t);
     t.self.f8=0x301;t.self.blocked=blocked;t.self.masks[0]=t.self.masks[1]=0xffff;
     t.prev.side=previous/5;t.prev.slot=5+previous%5;
-    struct Self *p=previous<10?&t.prev:NULL;
+    if(previous==10)t.prev.slot=0; /* Outside the EUR equip scan (5..9). */
     data_ov002_022ce288.state=0x80;
     int code=setjmp(stop);
     if(code)return code;
+    struct Self *p=(previous<10 || port==2) ? &t.prev : NULL;
     do{
         assert(++t.steps<=13);
-        int next=port?pc_call_Ov002_ResolveCollectedPower(&t.trigger,p?&t.previous:NULL):original(&t.self,p);
+        int next=port==1?pc_call_Ov002_ResolveCollectedPower(&t.trigger,p?&t.previous:NULL):original(&t.self,p);
         event(next);
         data_ov002_022ce288.state=next;
     }while(data_ov002_022ce288.state);
@@ -75,12 +76,24 @@ int main(void){
         for(int mode=0;mode<3;mode++){
             valid=mode!=1;
             int a=run(0,prev,mode==2);Trace expected=t;
+            if(a){
+                /* The intercepted EUR read has no defined result. Use the
+                 * unmodified nonmatching branch as an independent control. */
+                assert(a==1 && prev==10 && flags && allowed && !mode);
+                assert(!run(2,prev,mode==2));
+                expected=t;
+                assert(!expected.prev.f8 && !expected.changed);
+                unsigned mask=0;
+                for(int i=0;i<10;i++)if(!(allowed&(1<<i)))
+                    mask|=1u<<((i/5)*16+5+i%5);
+                assert((unsigned)expected.mask==mask);
+                missing_count++;
+            }else equal++;
             int b=run(1,prev,mode==2);
+            assert(!b);
             assert(!memcmp(&expected,&t,sizeof t));
-            if(a){assert(a==1 && b==2 && prev==10 && flags && allowed && !mode);missing_count++;}
-            else {assert(!b);equal++;}
         }
     }
     assert(missing_count==6138 && equal==264198);
-    printf("equip %d equal %d absent predecessor stops\n",equal,missing_count);
+    printf("equip %d equal %d base-link nonmatch controls\n",equal,missing_count);
 }

@@ -6489,3 +6489,60 @@ retains a signed comparison warning. Production builds and pc.mk tests
 pass on Linux and Win64 under Wine. The Linux title runner and Win64
 --play each match their b919ac157 trace and fresh save for 600 neutral
 frames. No campaign or native Windows run.
+
+### Solo effect contracts after 2148a5c58
+
+Three portability justifications for defined game fields follow.
+
+* QueueSendDeckTop (deck-event). Tag 28 carries a nine-bit copy, player,
+  flag, relative side and four-bit destination. QueueMoveCopyDeckToGrave
+  uses the same layout, tag and eleven trigger IDs. Both EUR writers
+  leave the high half unnamed except for rest. PC initializes it to zero
+  as in the single-copy path. 021e30b4 forwards the value through
+  021fd81c and 021fd270. The mode-two rows have no activation callback
+  and only 13e3 has a fit check. The tag-28 prompt is constant c8.
+  The existing 1572864 resolution probes and linked mill comparisons
+  support this encoding. The 9182 observed differences are exactly the
+  injected high half, including at the insertion boundary.
+* ResolveMagicalHats (hats-event). Keep the 18 explicitly set bits.
+  Unlike the ordinary summon packet, Hats specifies no distinct count.
+  Its two 0227ac64 requests use state 3 with count and distinct zero.
+  This agrees with bits 18..19 zero in 02279b84. The 1864 amount
+  reader 022414ec is gated by 02209e50 on kind 6, outside 8/9/11.
+  QueueChangePosition and QueueFlipCard also leave 14 spare bits.
+  Prompts use bits 9 and 16 or a constant. Shadow of Eyes tests through
+  bit 15 and the D.D. Trap Hole fit uses bit 16. The existing 3648
+  transitions, 256 seeded word differences and 262144 paired replies
+  support zero as a valid encoding. Neither justification assumes that
+  02244fe4, 021e311c or promotion discard high bits.
+* ResolveCollectedPower (equip-predecessor). 021e4ba8 explicitly passes
+  NULL at depth one through 02257cfc. A pending equip may only change
+  the matching previous link. No such link means no write. Continue the
+  scan, including ordinary retarget retries and incompatible slot masks.
+  review_equip_chain.py retains the
+  264198 direct comparisons and 3100 placements. In 6138 additional
+  controls the EUR test intercepts the invalid read. Compare PC NULL
+  with EUR slot zero, outside 5..9, and independently check the mask
+  and absence of retargeting. These are separate contract checks.
+
+Linux and Win64/Wine passed the equip corpus, pc.mk tests and release
+builds. Linux title-run and Wine --play matched the b919ac157 traces
+and new saves over 600 frames.
+
+Two capacity questions remain open.
+
+* StartRopeOfLife. ResolveBattleDestruction emits at most two tag-22
+  records via SendBattleDestroyedMonster. 021e2b3c resets only on the
+  outer edge. 021e2bd4 preserves the list. A completed chain clears
+  it, but step 30 in 022465d4 can return without clearing. The
+  activation checks for a nonempty list and free space, not its size.
+  ListCardsForRopeOfLife scans all retained events. The resolver can
+  skip stale grave keys, so free zones cannot bound the number read.
+  An eight-key bound remains unproved. Entry nine starts at offset 24.
+* 021e2e80. At 021e3dac step 11 the count check precedes the whole
+  Knight scan. CanActivateSkullDescoveryKnight checks absence of 13f2,
+  not remaining capacity. 18ec duplicate suppression applies only to
+  the primary list. The existing fourteen plus three request reaches
+  offset 0x480, the secondary count itself. Neither dropping an effect
+  nor overwriting that count is supported by a game rule. Keep the
+  guard.

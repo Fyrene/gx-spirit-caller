@@ -315,7 +315,7 @@ Ov002_QueueDestroyCardOutsideField	overlay002	src/overlay002/Ov002_QueueDestroyC
 Ov002_QueueHandCardDeparture	overlay002	src/overlay002/Ov002_QueueHandCardDeparture.c	native/pc/hand_departure.c	unproven	calls	justified	hand-events
 Ov002_QueueMoveCopyDeckToGrave	overlay002	src/overlay002/Ov002_QueueMoveCopyDeckToGrave.c	native/pc/links/Ov002_QueueMoveCopyDeckToGrave.c	other	layout-or-index	justified	moves
 Ov002_QueueMoveCopyDeckToHand	overlay002	src/overlay002/Ov002_QueueMoveCopyDeckToHand.c	native/pc/links/Ov002_QueueMoveCopyDeckToHand.c	unproven	layout-or-index	justified	moves
-Ov002_QueueSendDeckTop	overlay002	src/overlay002/Ov002_QueueSendDeckTop.c	native/pc/trial/Ov002_QueueSendDeckTop.c	other	calls	unproven	pending
+Ov002_QueueSendDeckTop	overlay002	src/overlay002/Ov002_QueueSendDeckTop.c	native/pc/trial/Ov002_QueueSendDeckTop.c	other	calls	justified	deck-event
 Ov002_QueueSetDuelFlag	overlay002	src/overlay002/Ov002_QueueSetDuelFlag.c	native/pc/state/Ov002_QueueSetDuelFlag.c	other	layout-or-index	justified	machine
 Ov002_QueueSetSlotFlag	overlay002	src/overlay002/Ov002_QueueSetSlotFlag.c	native/pc/queue_flag.c	other	layout-or-index	justified	hand-events
 Ov002_QueueSlotDeparture	overlay002	src/overlay002/Ov002_QueueSlotDeparture.c	native/pc/state/Ov002_QueueSlotDeparture.c	other	layout-or-index	justified	departure-abi
@@ -333,7 +333,7 @@ Ov002_ResolveBurstStreamOfDestruction	overlay002	src/overlay002/Ov002_ResolveBur
 Ov002_ResolveChosenOne	overlay002	src/overlay002/Ov002_ResolveChosenOne.c	native/pc/resolve/Ov002_ResolveChosenOne.c	other	native-adapter	justified	prompt-project
 Ov002_ResolveChthonianBlast	overlay002	src/overlay002/Ov002_ResolveChthonianBlast.c	native/pc/resolve/Ov002_ResolveChthonianBlast.c	other	layout-or-index	justified	machine
 Ov002_ResolveClayCharge	overlay002	src/overlay002/Ov002_ResolveClayCharge.c	native/pc/resolve/Ov002_ResolveClayCharge.c	unproven	layout-or-index	justified	machine
-Ov002_ResolveCollectedPower	overlay002	src/overlay002/Ov002_ResolveCollectedPower.c	native/pc/resolve/Ov002_ResolveCollectedPower.c	unproven	native-adapter	unproven	pending
+Ov002_ResolveCollectedPower	overlay002	src/overlay002/Ov002_ResolveCollectedPower.c	native/pc/resolve/Ov002_ResolveCollectedPower.c	unproven	native-adapter	justified	equip-predecessor
 Ov002_ResolveCommonSoul	overlay002	src/overlay002/Ov002_ResolveCommonSoul.c	native/pc/resolve/Ov002_ResolveCommonSoul.c	unproven	native-adapter	justified	machine
 Ov002_ResolveConscription	overlay002	src/overlay002/Ov002_ResolveConscription.c	native/pc/resolve/Ov002_ResolveConscription.c	other	calls	restored	machine
 Ov002_ResolveCyberJar	overlay002	src/overlay002/Ov002_ResolveCyberJar.c	native/pc/resolve/Ov002_ResolveCyberJar.c	unproven	layout-or-index	justified	copy-list
@@ -361,7 +361,7 @@ Ov002_ResolveLevelConversionLab	overlay002	src/overlay002/Ov002_ResolveLevelConv
 Ov002_ResolveLightOfJudgment	overlay002	src/overlay002/Ov002_ResolveLightOfJudgment.c	native/pc/resolve/Ov002_ResolveLightOfJudgment.c	unproven	native-adapter	justified	limits
 Ov002_ResolveLightenTheLoad	overlay002	src/overlay002/Ov002_ResolveLightenTheLoad.c	native/pc/resolve/Ov002_ResolveLightenTheLoad.c	unproven	native-adapter	justified	filters
 Ov002_ResolveMagicalDimension	overlay002	src/overlay002/Ov002_ResolveMagicalDimension.c	native/pc/resolve/Ov002_ResolveMagicalDimension.c	other	native-adapter	justified	machine
-Ov002_ResolveMagicalHats	overlay002	src/overlay002/Ov002_ResolveMagicalHats.c	native/pc/resolve/Ov002_ResolveMagicalHats.c	reviewed	calls	unproven	pending
+Ov002_ResolveMagicalHats	overlay002	src/overlay002/Ov002_ResolveMagicalHats.c	native/pc/resolve/Ov002_ResolveMagicalHats.c	reviewed	calls	justified	hats-event
 Ov002_ResolveMagicalMallet	overlay002	src/overlay002/Ov002_ResolveMagicalMallet.c	native/pc/resolve/Ov002_ResolveMagicalMallet.c	unproven	native-adapter	justified	filters
 Ov002_ResolveMajorRiot	overlay002	src/overlay002/Ov002_ResolveMajorRiot.c	native/pc/resolve/Ov002_ResolveMajorRiot.c	unproven	layout-or-index	justified	machine
 Ov002_ResolveMausoleumOfTheEmperor	overlay002	src/overlay002/Ov002_ResolveMausoleumOfTheEmperor.c	native/pc/resolve/Ov002_ResolveMausoleumOfTheEmperor.c	unproven	layout-or-index	justified	machine
