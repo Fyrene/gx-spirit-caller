@@ -54,7 +54,7 @@ static void submit(unsigned channel, const void *data, unsigned bytes) {
     b->mode = reg(0x440) & 3;
     b->viewport = reg(0x580);
     for (unsigned i = 0; i < 4; i++) {
-        b->light_direction[i] = pc_lights[i].direction;
+        b->light[i] = pc_eye_lights[i];
         b->light_color[i] = pc_lights[i].color;
     }
     memcpy(b->projection, camera_projection(), sizeof b->projection);

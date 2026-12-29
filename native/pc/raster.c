@@ -14,7 +14,6 @@ typedef struct {
     int translucent;
 } Pass;
 
-static int signed10(unsigned x) { return (int)((x & 1023) ^ 512) - 512; }
 static int ch(unsigned col, int c) { return (col >> (c * 5)) & 31; }
 static void shade(Point *p, const PcVertex *v, const PcFace *f) {
     for (int i = 0; i < 3; i++)
@@ -24,11 +23,14 @@ static void shade(Point *p, const PcVertex *v, const PcFace *f) {
     for (int i = 0; i < 4; i++) {
         if (!(f->polygon & (1u << i)))
             continue;
-        unsigned l = f->material->light_direction[i], color = f->material->light_color[i];
-        double dot = 0;
-        for (int k = 0; k < 3; k++)
-            dot -= signed10(l >> (10 * k)) * (double)v->normal[k] / 262144;
-        double half = (dot + v->normal[2] / 512.0) * 0.5;
+        const PcEyeLight *light = &f->material->light[i];
+        unsigned color = f->material->light_color[i];
+        double dot = 0, half = 0;
+        for (int k = 0; k < 3; k++) {
+            double normal = v->normal[k] / (512.0 * 4096);
+            dot -= light->direction[k] * normal;
+            half -= light->half_vector[k] * normal;
+        }
         double spec = half > 0 ? fmax(0, 2 * half * half - 1) : 0;
         if (v->specular & 32768)
             spec = 0; /* G3X_InitTable clears the shininess LUT. */

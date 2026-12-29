@@ -86,7 +86,38 @@ static int check_mosaic(void) {
     return 0;
 }
 
+static int check_light(void) {
+    /* Rotate a signed pair of X/Y components. Translation and light
+     * selector bits cannot contribute to the direction. */
+    int rotate[] = {0, 4096, 0, -4096, 0, 0, 0, 0, 4096};
+    PcEyeLight l = pc_eye_light(0xc0000000u | (768u << 10) | 256, rotate);
+    CHECK(l.direction[0] == 2048 && l.direction[1] == 2048 && l.direction[2] == 0);
+    CHECK(l.half_vector[0] == 1680 && l.half_vector[1] == 1680 && l.half_vector[2] == -3360);
+    /* The light has rotated to +Y. The model still uses an identity
+     * direction matrix and a -Y normal, giving half red intensity. */
+    unsigned list[] = {0x40, 1, 0x21, 512u << 10, 0x25, 0x0800f800, 0x25, 0x08000800,
+                       0x25, 0xf8000800, 0x25, 0xf800f800, 0x41};
+    PcGeometryBatch batch = {.length = sizeof list / sizeof *list, .viewport = 0xbfff0000,
+                             .polygon = (31 << 16) | 193, .light_color = {31}, .diffuse = 31};
+    for (int i = 0; i < 4; i++)
+        batch.projection[5*i] = 4096;
+    for (int i = 0; i < 3; i++)
+        batch.view[4*i] = batch.vectors[4*i] = 4096;
+    batch.light[0] = pc_eye_light(256, rotate);
+    PcGeometryFrame frame = {.batches = &batch, .words = list, .count = 1,
+                             .length = batch.length, .depth = 32767};
+    static PcSurface surface;
+    size_t bad;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 15);
+    rotate[8] = 8192;
+    l = pc_eye_light(256u << 20, rotate);
+    CHECK(l.direction[2] == 4096 && l.half_vector[2] == 0);
+    return 0;
+}
+
 int main(void) {
+    CHECK(!check_light());
     CHECK(!check_texels() && !check_raster_grid() && !check_span());
     CHECK(!check_banks() && !check_mosaic());
     puts("Orthographic texture step, BG bank C, BG and OBJ mosaic OK");

@@ -1,6 +1,8 @@
 /* 02023f7c through 02024368. The light player consumes packed words
  * through the same dispatcher as the camera and card players. */
 #include "script_light.h"
+#include "camera_ports.h"
+#include "eye_light.h"
 #include "script_data.h"
 #include "script_command.h"
 #include "script_providers.h"
@@ -12,6 +14,7 @@ extern void VEC_Fx16Normalize(short *, short *);
 extern int ScriptObject_ReadOperand(void *, int, int);
 extern unsigned char host_io[8192];
 PcLightWords pc_lights[4];
+PcEyeLight pc_eye_lights[4];
 static PcLightScript *entries;
 static int capacity;
 
@@ -110,6 +113,7 @@ int Script_ApplyLights(void *ptr) {
         for (int j = 0; j < 3; j++)
             direction |= (((unsigned)(o->slots[i].direction[j] >> 3)) & 1023u) << (10 * j);
         pc_lights[i] = (PcLightWords){direction, tag | o->slots[i].color};
+        pc_eye_lights[i] = pc_eye_light(direction, camera_vectors());
         memcpy(host_io + 0x4c8, &direction, 4);
         memcpy(host_io + 0x4cc, &pc_lights[i].color, 4);
     }
