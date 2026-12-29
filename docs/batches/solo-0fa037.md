@@ -100,6 +100,7 @@ Native Windows and a full campaign were not exercised.
 | Artifact | SHA-256 |
 | --- | --- |
 | Win64 release | 76ac1d9a914096c117efd8b20bdf0477f0acc9efeac061605420a52a8cf9fa2a |
-| Fresh or cancelled | 6e2e04c2e406834275d1c8573c86f1194ad55a7407f61452e73faac05737c622 |
+| Fresh | 6e2e04c2e406834275d1c8573c86f1194ad55a7407f61452e73faac05737c622 |
+| Cancelled | 3b874d3ba46c638fc3094f8e92fb744ca974893873f8885f54e23760f9b6311b |
 | Saved | 35e57358889d5ee8f2e1a85249a196f42a493ee54365712a0e251caf7eed8985 |
 | Departure trace | 1e71467c8574dab3c9f882671714ba9fb7a2121027ec45d15597d21efa8e662b |
