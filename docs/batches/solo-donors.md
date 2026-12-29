@@ -49,6 +49,11 @@ nouvellement gagné n’est validée ici.
 
 ## Oracle EUR
 
+> Mise à jour de l’audit [RNG solo](solo-rng.md). Ce premier essai envoyait les
+> boutons avec un compteur de retard. Après synchronisation, les positions,
+> le premier joueur et la main initiale concordent. Les résultats après la
+> distribution restent hors de cette comparaison.
+
 Le cœur DeSmuME 2015 a repris les deux mêmes supports. Pour g085 à
 l’image de jeu 2100, la carte native présente le 41 en (312,104),
 le 69 et le 70. La carte DS ne présente que le 69 et le 70. Pour g082

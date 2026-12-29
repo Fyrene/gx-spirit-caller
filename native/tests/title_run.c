@@ -41,6 +41,7 @@ int main(int argc, char **argv) {
     CHECK(argc == 6 ? pc_copy_campaign(argv[5], argv[2]) : pc_backup_create(argv[2]));
     const uint16_t name[] = {'D','e','S','m','u','M','E'};
     int boot = getenv("GX_TEST_BOOT") != NULL;
+    int rng_trace = getenv("GX_TEST_RNG") != NULL;
 #ifdef CAMPAIGN_FIXTURE
     /* Test copies only. No activation switch in the game or title-run. */
     CHECK(boot && argc == 6);
@@ -157,6 +158,13 @@ int main(int argc, char **argv) {
         }
 #endif
         int finished = pc_duel_step(pad, 0, 0, 0);
+        if (rng_trace) {
+            extern unsigned int gRandSeed;
+            fprintf(stderr, "rng %d %u %d %d %d %016llx %u %u %u %u\n",
+                    tick, (unsigned)gSharedState.frame, pc_scene_mode(), (int)gSharedState.step,
+                    (int)pc_duel_stage(), gRandom.state, gRandSeed, (unsigned)gOv002_Duel.randomSeed,
+                    pad, (unsigned)gSharedState.random);
+        }
         if (pc_scene_mode() == 32 && getenv("GX_TEST_PASSWORD"))
             trace_password(tick);
         if (mode != pc_scene_mode() || stage != pc_duel_stage())
