@@ -95,10 +95,7 @@ static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p, float sp
     PcTexel *dst = &s->pixel[y][x];
     unsigned rgb = 0, low = 0;
     for (int k = 0; k < 3; k++) {
-        unsigned c = (unsigned)fmin(31, fmax(0, round(p.val[R + k] * w)));
-        /* GX expands nonzero RGB5 channels to odd RGB6 levels. Keep
-         * modulation and the subsequent polygon blend at that precision. */
-        c = c * 2 + (c != 0);
+        unsigned c = (unsigned)fmin(63, fmax(0, round(p.val[R + k] * w)));
         unsigned tex = pc_channel6(sample, k);
         unsigned value = ((c + 1) * (tex + 1) - 1) >> 6;
         if (alpha < 31 && dst->alpha && (pass->frame->display & 8))
@@ -132,6 +129,12 @@ static int face(void *context, const PcFace *f) {
         a[i].val[U] = v->uv[0];
         a[i].val[V] = v->uv[1];
         shade(&a[i], v, f);
+        /* GX expands nonzero vertex channels to odd RGB6 levels before
+         * clipping and interpolation. Intermediate levels can be even. */
+        for (int k = R; k <= B; ++k) {
+            double c = a[i].val[k];
+            a[i].val[k] = 2 * c + (c != 0);
+        }
     }
     for (int axis = 2; axis >= 0; axis--) {
         n = clip(a, b, n, axis, 1);

@@ -27,9 +27,14 @@ static int check_raster_grid(void) {
         CHECK(!surface.pixel[96][x-1].alpha && surface.pixel[96][x+127].alpha == 31);
         CHECK(!surface.pixel[96][x+128].alpha);
         CHECK(surface.pixel[96][128].rgb555 == (dx < 2 ? 16 : 15));
-        /* At column 67 the first unit of red shifts with the covered
-         * span. Interpolating from fractional X misses this transition. */
-        CHECK(surface.pixel[96][67].rgb555 == (dx < 2 ? 1 : 0));
+        /* The two vertex colors are 0 and 63 in the interpolator.
+         * At column 67, 3 * 63 / 128 rounds to 1 (RGB555 red 0).
+         * The first RGB555 red 1 moves from column 68 to 69. */
+        CHECK(surface.pixel[96][68].rgb555 == (dx < 2 ? 1 : 0));
+        for (unsigned i = 0; i < 128; ++i) {
+            unsigned red6 = (63 * i + 64) / 128;
+            CHECK(pc_channel6(surface.pixel[96][x + i], 0) == red6);
+        }
     }
     puts("Subpixel grid, integer sample coverage and interpolated red ramp OK");
     return 0;
