@@ -62,6 +62,18 @@ static int check_span(void) {
     CHECK(pc_render_geometry(&surface, &frame,
           (PcTextureMemory){image, palette, sizeof image, sizeof palette}, &bad));
     CHECK(surface.pixel[96][128].rgb555 == 992 && surface.pixel[96][129].rgb555 == 31);
+    /* Fractional top at 91.6875, bottom at 101.1875. Both edges have
+     * U=64, but the accumulated reciprocal selects 64 on row 93 and
+     * 63 on row 95. Independent edge samples reverse these two ties. */
+    batch.projection[3] = 0;
+    batch.projection[5] = 8192;
+    batch.projection[7] = 15615;
+    batch.projection[15] = 83497;
+    list[5] = list[9] = list[15] = 1024;
+    image[64] = 1;
+    CHECK(pc_render_geometry(&surface, &frame,
+          (PcTextureMemory){image, palette, sizeof image, sizeof palette}, &bad));
+    CHECK(surface.pixel[93][128].rgb555 == 992 && surface.pixel[95][128].rgb555 == 31);
     return 0;
 }
 

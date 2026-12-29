@@ -168,8 +168,11 @@ static int face(void *context, const PcFace *f) {
     }
     if (!area || !(f->polygon & (area < 0 ? 128 : 64)))
         return 1;
+    /* Each active edge carries 1/W, U/W and V/W between rows. */
+    float edge[16][3], step[16][3];
     for (int y = (int)fmax(0, ceil(ymin)); y < 192 && y < ymax; y++) {
         Point l = {0}, r = {0};
+        const float *lo = NULL, *hi = NULL;
         l.val[X] = 1e9;
         r.val[X] = -1e9;
         for (int i = 0; i < n; i++) {
@@ -177,26 +180,46 @@ static int face(void *context, const PcFace *f) {
             if ((p.val[Y] <= y) == (q.val[Y] <= y))
                 continue;
             Point h = mix(p, q, (y - p.val[Y]) / (q.val[Y] - p.val[Y]));
-            if (h.val[X] < l.val[X])
+            /* Start at the fractional offset to the first covered row.
+             * Re-evaluating the quotient on each row changes texel ties.
+             * Keep the independent depth and lighting sample in h. */
+            if (y == 0 || (p.val[Y] > y - 1 && q.val[Y] > y - 1)) {
+                const double *top = p.val[Y] < q.val[Y] ? p.val : q.val;
+                const double *bottom = top == p.val ? q.val : p.val;
+                float scale = 1.0f / (float)(bottom[Y] - top[Y]);
+                for (int k = 0; k < 3; k++) {
+                    float start = (float)top[W + k];
+                    step[i][k] = ((float)bottom[W + k] - start) * scale;
+                    edge[i][k] = start + (float)(y - top[Y]) * step[i][k];
+                }
+            } else {
+                for (int k = 0; k < 3; k++)
+                    edge[i][k] += step[i][k];
+            }
+            if (h.val[X] < l.val[X]) {
                 l = h;
-            if (h.val[X] > r.val[X])
+                lo = edge[i];
+            }
+            if (h.val[X] > r.val[X]) {
                 r = h;
+                hi = edge[i];
+            }
         }
         /* Edge intersections retain subpixel precision. The horizontal
          * interpolator starts at the first covered integer column and
          * ends at the first excluded column, before viewport clipping. */
         int first = (int)ceil(l.val[X]), end = (int)ceil(r.val[X]);
-        if (first >= end)
+        if (!lo || !hi || first >= end)
             continue;
         /* Advance U/W, V/W and 1/W together in single precision.
          * Reconstructing the texel with a float reciprocal and product
          * preserves boundary ties even on faces parallel to the screen.
          * Depth and lighting still use the independent point sample. */
         float width_px = (float)(end - first);
-        float u = (float)l.val[U], v = (float)l.val[V], inv = (float)l.val[W];
-        float du = ((float)r.val[U] - u) / width_px;
-        float dv = ((float)r.val[V] - v) / width_px;
-        float dw = ((float)r.val[W] - inv) / width_px;
+        float u = lo[1], v = lo[2], inv = lo[0];
+        float du = (hi[1] - u) / width_px;
+        float dv = (hi[2] - v) / width_px;
+        float dw = (hi[0] - inv) / width_px;
         for (int x = first; x < 256 && x < end; x++, u += du, v += dv, inv += dw) {
             if (x < 0)
                 continue;
