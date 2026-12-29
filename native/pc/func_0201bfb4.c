@@ -47,7 +47,7 @@ void StoryEvent_HandleMeeting(void) {
         } else if (chance && roll() < (unsigned)chance) {
             sys->spiritDuel = 1;
             sys->storyStep = 1;
-            Duelist_GetState(id)->met = 0;
+            Duelist_GetState(id)->talkedHere = 0;
         } else {
             sys->spiritDuel = 0;
             event->nextScene = 1;

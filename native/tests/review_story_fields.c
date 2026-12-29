@@ -47,7 +47,7 @@ int main(void){
             int person=Duelist_GetPerson(id);
             DuelistRecord *state=Duelist_GetState(id);
             CHECK(person>0 && person<=86 && (char *)state==(char *)sys+24*(person-1));
-            FIELD(state->met,0,24*(person-1)+8,0x100,8);
+            FIELD(state->talkedHere,0,24*(person-1)+8,0x100,8);
         }
         replace_word(0x810,~0u,0);
         pc_queue_story_code(&marker);
