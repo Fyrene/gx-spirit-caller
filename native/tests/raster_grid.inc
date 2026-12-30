@@ -62,3 +62,37 @@ static int check_raster_grid(void) {
     puts("Subpixel grid, integer sample coverage and interpolated red ramp OK");
     return 0;
 }
+
+/* Intersecting coplanar faces. Opaque priority follows projected Y
+ * bounds, then submission order. A crossed quad has no reverse span. */
+static int check_face_order(void) {
+    unsigned words[] = {
+        0x40, 1, 0x20, 31, 0x25, 0x0800f800, 0x25, 0x08000800,
+        0x25, 0xf8000800, 0x25, 0xf800f800, 0x41,
+        0x40, 1, 0x20, 992, 0x25, 0x0800f800, 0x25, 0x08000800,
+        0x25, 0xfc000800, 0x25, 0xfc00f800, 0x41
+    };
+    PcGeometryBatch batch = {.length = sizeof words / sizeof *words,
+                             .polygon = (31 << 16) | 192, .viewport = 0xbfff0000};
+    for (int i = 0; i < 4; ++i)
+        batch.projection[5*i] = 4096;
+    for (int i = 0; i < 3; ++i)
+        batch.view[4*i] = 4096;
+    PcGeometryFrame frame = {.batches = &batch, .words = words, .count = 1,
+                             .length = batch.length, .depth = 32767, .manual_sort = 1};
+    static PcSurface surface;
+    size_t bad;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 992);
+    CHECK(surface.depth[96][128] == (16383u << 9));
+    words[22] = words[9];
+    words[24] = words[11];
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 31);
+    batch.length = frame.length = 13;
+    words[5] = 0x08000400;
+    words[7] = 0x0800fc00;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(!surface.pixel[54][128].alpha && surface.pixel[120][128].alpha == 31);
+    return 0;
+}

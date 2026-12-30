@@ -3,7 +3,7 @@
 typedef struct {
     int clip[4];   /* homogeneous coordinates, twelve fractional bits */
     int uv[2];     /* four fractional bits */
-    int normal[3]; /* eye-space, nine fractional bits */
+    int normal[3]; /* eye-space, twelve fractional bits */
     unsigned color, diffuse, specular;
     int lit;
 } PcVertex;

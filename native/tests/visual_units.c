@@ -186,6 +186,24 @@ static int check_light(void) {
     batch.diffuse = (2u << 16) | 3;
     CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
     CHECK(surface.pixel[96][128].rgb555 == 2);
+    /* A -Y normal must retain the low three transformed bits. */
+    batch.diffuse = 31;
+    batch.vectors[4] = 4091;
+    batch.light[0].direction[1] = 4096;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 29);
+    /* Negating before the signed fixed-point shift would give 16. */
+    batch.vectors[4] = 4024;
+    batch.light[0].direction[1] = 2360;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 17);
+    /* Squaring 3173/4096 without truncation would give 6. */
+    batch.vectors[4] = 4096;
+    batch.diffuse = 0;
+    batch.specular = 31;
+    batch.light[0].half_vector[1] = 3173;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(surface.pixel[96][128].rgb555 == 5);
     rotate[8] = 8192;
     l = pc_eye_light(256u << 20, rotate);
     CHECK(l.direction[2] == 4096 && l.half_vector[2] == 0);
@@ -440,7 +458,7 @@ int main(void) {
     CHECK(!check_transfer_window());
     puts("VBlank LCD routing, bulk texture transfers and finishLoads OK");
     CHECK(!check_light());
-    CHECK(!check_texels() && !check_raster_grid() && !check_span());
+    CHECK(!check_texels() && !check_raster_grid() && !check_face_order() && !check_span());
     CHECK(!check_banks() && !check_mosaic());
     CHECK(!check_resident_animation());
     CHECK(!check_atomic_oam());

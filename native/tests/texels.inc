@@ -40,6 +40,7 @@ static int check_texels(void) {
     CHECK(pc_texel(mem, (2u << 26) | (1u << 29), 0, 0, 0, &v) && !v.alpha);
     image[0] = 0x21;
     CHECK(pc_texel(mem, 3u << 26, 0, 1, 0, &v) && v.rgb555 == 992);
+    CHECK(pc_channel6(v, 0) == 1 && pc_channel6(v, 1) == 63);
     image[0] = 0xa1;
     CHECK(pc_texel(mem, 1u << 26, 0, 0, 0, &v) && v.alpha == 22 && v.rgb555 == 31744);
     CHECK(pc_texel(mem, 6u << 26, 0, 0, 0, &v) && v.alpha == 20 && v.rgb555 == 31744);
@@ -50,6 +51,7 @@ static int check_texels(void) {
     CHECK(pc_texel(mem, (4u << 26) | (5 << 16), 0, -1, 0, &v) && v.rgb555 == 31744);
     image[1] = 128;
     CHECK(pc_texel(mem, 7u << 26, 0, 0, 0, &v) && v.rgb555 == 1 && v.alpha == 31);
+    CHECK(pc_channel6(v, 0) == 3 && pc_channel6(v, 2) == 1);
     CHECK(!pc_texel(mem, 4u << 26, 9, 0, 0, &v));
     puts("Texture samples: indexed, alpha, direct, compressed, repeat and flip OK");
     return 0;

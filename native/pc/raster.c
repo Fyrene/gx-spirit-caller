@@ -1,5 +1,6 @@
 #include "raster.h"
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 /* Host raster stage for the fixed-function model lists. Keep subpixel
  * coordinates through clipping. Interpolate attributes using reciprocal w. */
@@ -11,7 +12,6 @@ typedef struct {
     PcSurface *surface;
     const PcGeometryFrame *frame;
     PcTextureMemory memory;
-    int translucent;
 } Pass;
 
 static int ch(unsigned col, int c) { return (col >> (c * 5)) & 31; }
@@ -25,22 +25,28 @@ static void shade(Point *p, const PcVertex *v, const PcFace *f) {
             continue;
         const PcEyeLight *light = &f->material->light[i];
         unsigned color = f->material->light_color[i];
-        double dot = 0, half = 0;
+        int64_t dot = 0, half = 0;
         for (int k = 0; k < 3; k++) {
-            double normal = v->normal[k] / (512.0 * 4096);
-            dot -= light->direction[k] * normal;
-            half -= light->half_vector[k] * normal;
+            dot += (int64_t)light->direction[k] * v->normal[k];
+            half -= (int64_t)light->half_vector[k] * v->normal[k];
         }
-        double spec = half > 0 ? fmax(0, 2 * half * half - 1) : 0;
-        if (v->specular & 32768)
-            spec = 0; /* G3X_InitTable clears the shininess LUT. */
-        /* Each light contribution is truncated to a whole RGB5 level
-         * before accumulation. Fractions cannot carry between terms. */
+        /* The diffuse term negates the shifted dot product. The half
+         * vector is negated before the shift. Both use 12 fractional bits. */
+        int64_t diffuse = dot < 0 ? -(dot >> 12) : 0;
+        half >>= 12;
+        int spec = 0;
+        if (half > 0 && !(v->specular & 32768)) {
+            /* The shininess table is cleared. Without the table, truncate
+             * the square before doubling, then saturate to twelve bits. */
+            spec = half >= 4096 ? 4095 : 2 * (int)((half * half) >> 12) - 4096;
+            if (spec < 0)
+                spec = 0;
+        }
         for (int k = 0; k < 3; k++) {
-            double intensity = ch(color, k) / 32.0;
-            p->val[R + k] += floor(intensity * ch(v->diffuse >> 16, k)) +
-                             floor(intensity * ch(v->diffuse, k) * fmax(0, dot)) +
-                             floor(intensity * ch(v->specular, k) * spec);
+            int intensity = ch(color, k);
+            p->val[R + k] += (intensity * ch(v->diffuse >> 16, k) >> 5) +
+                             (intensity * ch(v->diffuse, k) * diffuse >> 17) +
+                             (intensity * ch(v->specular, k) * spec >> 17);
         }
     }
     for (int i = 0; i < 3; i++)
@@ -97,8 +103,15 @@ static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p, float sp
     PcSurface *s = pass->surface;
     unsigned attr = f->polygon;
     double w = 1 / p.val[W];
-    unsigned z =
-        (unsigned)fmin(16777215, fmax(0, pass->frame->w_buffer ? w : (1 + p.val[Z]) * 8388608));
+    unsigned z;
+    if (pass->frame->w_buffer) {
+        z = (unsigned)fmin(16777215, fmax(0, w));
+    } else {
+        /* SoftRasterizer compares expanded Z15, including ties on
+         * overlapping surfaces. The far endpoint uses 24 bits less two. */
+        unsigned z15 = (unsigned)fminf(32767, fmaxf(0, (float)p.val[Z] * 32767));
+        z = z15 == 32767 ? 0xfffffc : z15 << 9;
+    }
     unsigned old = s->depth[y][x];
     if ((attr & 0x4000) ? fabs((double)old - z) > 512 : z >= old)
         return 1;
@@ -134,11 +147,66 @@ static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p, float sp
     return 1;
 }
 
-static int face(void *context, const PcFace *f) {
-    Pass *pass = context;
-    unsigned fmt = f->texture >> 26 & 7, alpha = f->polygon >> 16 & 31;
-    if ((alpha < 31 || fmt == 1 || fmt == 6) != pass->translucent)
-        return 1;
+typedef struct {
+    PcFace face;
+    float low, high;
+    size_t index;
+    int translucent;
+} OrderedFace;
+typedef struct {
+    OrderedFace *items;
+    size_t count, capacity;
+    int manual;
+} Order;
+
+static int collect(void *arg, const PcFace *f) {
+    Order *s = arg;
+    if (s->count == s->capacity) {
+        if (s->capacity > SIZE_MAX / 2 / sizeof *s->items)
+            return 0;
+        size_t capacity = s->capacity ? 2 * s->capacity : 64;
+        OrderedFace *items = realloc(s->items, capacity * sizeof *items);
+        if (!items)
+            return 0;
+        s->items = items;
+        s->capacity = capacity;
+    }
+    OrderedFace *item = s->items + s->count;
+    item->index = s->count++;
+    item->face = *f;
+    unsigned fmt = f->texture >> 26 & 7;
+    item->translucent = (f->polygon >> 16 & 31) < 31 || fmt == 1 || fmt == 6;
+    item->low = item->high = 0;
+    if (!item->translucent || !s->manual) {
+        for (unsigned i = 0; i < f->count; ++i) {
+            const int *c = f->vertex[i].clip;
+            float w = c[3] ? (float)c[3] : 4096.0f * 1e-8f;
+            float y = 1.0f - ((float)c[1] + w) / (2 * w);
+            if (!i || y < item->low)
+                item->low = y;
+            if (!i || y > item->high)
+                item->high = y;
+        }
+    }
+    return 1;
+}
+
+/* Sort before clipping. Equal-depth fragments keep the first writer,
+ * so ties in both bounds must preserve submission order. In manual mode
+ * translucent polygons have identical keys and retain their order. */
+static int by_y(const void *pa, const void *pb) {
+    const OrderedFace *a = pa, *b = pb;
+    if (a->translucent != b->translucent)
+        return a->translucent - b->translucent;
+    if (a->high != b->high)
+        return a->high < b->high ? -1 : 1;
+    if (a->low != b->low)
+        return a->low < b->low ? -1 : 1;
+    return (a->index > b->index) - (a->index < b->index);
+}
+
+static int face(Pass *pass, const PcFace *f) {
+    unsigned alpha = f->polygon >> 16 & 31;
     if (!alpha || ((f->polygon >> 4) & 3))
         return 0;
     Point a[16], b[16];
@@ -183,10 +251,12 @@ static int face(void *context, const PcFace *f) {
         float w = (float)p[W];
         float x = ((float)p[X] + w) / (2 * w);
         float y = ((float)p[Y] + w) / (2 * w);
+        float z = ((float)p[Z] + w) / (2 * w);
         double inv = 1 / p[W];
         for (int j = 0; j < CHANNELS; j++)
             p[j] *= inv;
         p[W] = inv;
+        p[Z] = z;
         /* Project to the 1/16-pixel grid before edge setup. Sample at
          * integer scan positions with the right and bottom edges open. */
         p[X] = floor((left + x * width) * 16) / 16;
@@ -200,8 +270,8 @@ static int face(void *context, const PcFace *f) {
     }
     if (!area || !(f->polygon & (area < 0 ? 128 : 64)))
         return 1;
-    /* Each active edge carries 1/W, U/W and V/W between rows. */
-    float edge[16][3], step[16][3];
+    /* Each active edge carries Z, 1/W, U/W and V/W between rows. */
+    float edge[16][4], step[16][4];
     for (int y = (int)fmax(0, ceil(ymin)); y < 192 && y < ymax; y++) {
         Point l = {0}, r = {0};
         const float *lo = NULL, *hi = NULL;
@@ -214,25 +284,28 @@ static int face(void *context, const PcFace *f) {
             Point h = mix(p, q, (y - p.val[Y]) / (q.val[Y] - p.val[Y]));
             /* Start at the fractional offset to the first covered row.
              * Re-evaluating the quotient on each row changes texel ties.
-             * Keep the independent depth and lighting sample in h. */
+             * Keep the independent lighting sample in h. */
             if (y == 0 || (p.val[Y] > y - 1 && q.val[Y] > y - 1)) {
                 const double *top = p.val[Y] < q.val[Y] ? p.val : q.val;
                 const double *bottom = top == p.val ? q.val : p.val;
                 float scale = 1.0f / (float)(bottom[Y] - top[Y]);
-                for (int k = 0; k < 3; k++) {
-                    float start = (float)top[W + k];
-                    step[i][k] = ((float)bottom[W + k] - start) * scale;
+                for (int k = 0; k < 4; k++) {
+                    float start = (float)top[Z + k];
+                    step[i][k] = ((float)bottom[Z + k] - start) * scale;
                     edge[i][k] = start + (float)(y - top[Y]) * step[i][k];
                 }
             } else {
-                for (int k = 0; k < 3; k++)
+                for (int k = 0; k < 4; k++)
                     edge[i][k] += step[i][k];
             }
-            if (h.val[X] < l.val[X]) {
+            /* Follow the directed edges. A twisted quad can cross
+             * itself, leaving an inverted (empty) part of the span. */
+            int left_edge = (q.val[Y] > p.val[Y]) == (area < 0);
+            if (left_edge && h.val[X] < l.val[X]) {
                 l = h;
                 lo = edge[i];
             }
-            if (h.val[X] > r.val[X]) {
+            if (!left_edge && h.val[X] > r.val[X]) {
                 r = h;
                 hi = edge[i];
             }
@@ -243,19 +316,21 @@ static int face(void *context, const PcFace *f) {
         int first = (int)ceil(l.val[X]), end = (int)ceil(r.val[X]);
         if (!lo || !hi || first >= end)
             continue;
-        /* Advance U/W, V/W and 1/W together in single precision.
+        /* Advance Z, U/W, V/W and 1/W together in single precision.
          * Reconstructing the texel with a float reciprocal and product
          * preserves boundary ties even on faces parallel to the screen.
-         * Depth and lighting still use the independent point sample. */
+         * W-buffer depth and lighting still use the independent point sample. */
         float inv_width = 1.0f / (float)(end - first);
-        float u = lo[1], v = lo[2], inv = lo[0];
-        float du = (hi[1] - u) * inv_width;
-        float dv = (hi[2] - v) * inv_width;
-        float dw = (hi[0] - inv) * inv_width;
-        for (int x = first; x < 256 && x < end; x++, u += du, v += dv, inv += dw) {
+        float z = lo[0], inv = lo[1], u = lo[2], v = lo[3];
+        float dz = (hi[0] - z) * inv_width;
+        float du = (hi[2] - u) * inv_width;
+        float dv = (hi[3] - v) * inv_width;
+        float dw = (hi[1] - inv) * inv_width;
+        for (int x = first; x < 256 && x < end; x++, z += dz, u += du, v += dv, inv += dw) {
             if (x < 0)
                 continue;
             Point p = mix(l, r, (double)(x - first) / (end - first));
+            p.val[Z] = z;
             float span_w = inv > 0 ? 1.0f / inv : 0;
             if (span_w) {
                 p.val[U] = u;
@@ -275,9 +350,13 @@ int pc_render_geometry(PcSurface *s, const PcGeometryFrame *f, PcTextureMemory m
             s->pixel[y][x] = clear;
             s->depth[y][x] = f->depth * 512 + (f->depth == 32767 ? 511 : 0);
         }
-    Pass pass = {s, f, m, 0};
-    if (!pc_mesh(f, face, &pass, error))
-        return 0;
-    pass.translucent = 1;
-    return pc_mesh(f, face, &pass, error);
+    Order order = {.manual = f->manual_sort};
+    int ok = pc_mesh(f, collect, &order, error);
+    if (ok && order.count > 1)
+        qsort(order.items, order.count, sizeof *order.items, by_y);
+    Pass pass = {s, f, m};
+    for (size_t i = 0; ok && i < order.count; ++i)
+        ok = face(&pass, &order.items[i].face);
+    free(order.items);
+    return ok;
 }

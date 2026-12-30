@@ -160,7 +160,8 @@ int pc_mesh(const PcGeometryFrame *frame, PcFaceSink sink, void *arg, size_t *er
                 a.vertex.lit = 0;
                 break;
             case 0x21: {
-                int n[3] = {signed10(v), signed10(v >> 10), signed10(v >> 20)};
+                /* Expand GX 1.9 to 1.12 before the matrix product. */
+                int n[3] = {8 * signed10(v), 8 * signed10(v >> 10), 8 * signed10(v >> 20)};
                 for (unsigned k = 0; k < 3; k++)
                     a.vertex.normal[k] = dot(n, view.direction + k, 3, 3);
                 a.vertex.lit = 1;

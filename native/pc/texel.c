@@ -9,10 +9,16 @@ static unsigned coordinate(int x, unsigned size, unsigned repeat, unsigned flip)
 
 static unsigned word(const uint8_t *p) { return p[0] | (unsigned)p[1] << 8; }
 
+/* The uncompressed texture decoder expands every RGB5 component as
+ * 2*c+1, including zero. Compressed blocks have their own RGB8 path. */
+static PcTexel uncompressed(unsigned raw, unsigned alpha) {
+    return (PcTexel){raw & 32767, alpha, 7};
+}
+
 static int color(PcTextureMemory m, unsigned address, PcTexel *out, unsigned alpha) {
     if (!m.palette || address + 2 > m.palette_bytes)
         return 0;
-    *out = pc_rgb555(word(m.palette + address) & 32767, alpha);
+    *out = uncompressed(word(m.palette + address), alpha);
     return 1;
 }
 
@@ -79,7 +85,7 @@ int pc_texel(PcTextureMemory m, unsigned tex, unsigned pal, int s, int t, PcTexe
         if (address + 2 > m.bytes)
             return 0;
         unsigned raw = word(m.image + address);
-        *out = pc_rgb555(raw & 32767, raw >> 15 ? 31 : 0);
+        *out = uncompressed(raw, raw >> 15 ? 31 : 0);
         return 1;
     }
     unsigned bits = fmt == 2 ? 2 : fmt == 3 ? 4 : 8;
