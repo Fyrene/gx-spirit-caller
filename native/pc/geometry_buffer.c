@@ -21,7 +21,8 @@ extern unsigned char host_oam[2048];
 static _Thread_local uint8_t scan_oam[1024];
 static _Thread_local int have_scan_oam;
 
-static _Thread_local unsigned submitted_generation, latched_generation;
+typedef struct { unsigned generation, writes, reset; } Residency;
+static _Thread_local Residency submitted_resources, latched_resources;
 static _Thread_local unsigned char submitted_banks[7], latched_banks[7];
 
 static unsigned reg(unsigned offset) {
@@ -101,7 +102,7 @@ void G3_SwapBuffers(int manual_sort, int w_buffer) {
     front = (PcGeometryFrame){s->batches, s->words, s->count, s->length,
                               reg(0x350), reg(0x354) & 32767, reg(0x60) & 65535,
                               manual_sort, w_buffer};
-    submitted_generation = pc_texture_generation();
+    submitted_resources = (Residency){pc_texture_generation(), pc_texture_writes(), pc_texture_reset_id()};
     memcpy(submitted_banks, host_io + 0x240, sizeof submitted_banks);
     valid = 1;
     writing ^= 1;
@@ -112,7 +113,7 @@ void pc_geometry_vblank(void) {
     have_scan_oam = 0;
     if (valid) {
         latched = front;
-        latched_generation = submitted_generation;
+        latched_resources = submitted_resources;
         memcpy(latched_banks, submitted_banks, sizeof latched_banks);
         latched_slot = writing ^ 1;
     }
@@ -130,7 +131,10 @@ static int continuing_list(void) {
     if ((latched.display & front.display & 1) &&
         latched.batches[0].texture == front.batches[0].texture &&
         latched.batches[0].palette == front.batches[0].palette &&
-        latched_generation == pc_texture_generation() &&
+        latched_resources.reset == pc_texture_reset_id() &&
+        /* Unlinking alone does not overwrite the published list's texels. */
+        (latched_resources.generation == pc_texture_generation() ||
+         latched_resources.writes == pc_texture_writes()) &&
         !memcmp(latched_banks, host_io + 0x240, sizeof latched_banks))
         return 1;
     /* Otherwise retain the existing exact-prefix rule. */

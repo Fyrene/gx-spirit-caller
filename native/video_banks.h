@@ -90,9 +90,13 @@ void GX_BeginLoadTex(void) {
     if (mask!=3 && mask!=9) abort();
     GX_SetBankForLCDC(tex_mask=mask);
 }
+/* A released allocation leaves its bytes readable until a GX write. */
+static unsigned texture_writes;
+unsigned pc_texture_writes(void) { return texture_writes; }
 void GX_LoadTex(const void *src,unsigned offset,unsigned size) {
     if (!tex_mask) abort();
     MIi_CpuCopyFast(src,range(host_vram,0x40000,offset,size),size);
+    if (size) ++texture_writes;
 }
 void GX_EndLoadTex(void) {
     if (!tex_mask) abort();
@@ -116,6 +120,7 @@ void GX_LoadTexPltt(const void *src,unsigned offset,unsigned size) {
     unsigned capacity=tex_pal_mask==16 ? sizeof host_tex_palette :
                       tex_pal_mask==96 ? 0x8000 : 0x4000;
     MIi_CpuCopyFast(src,range(host_tex_palette,capacity,offset,size),size);
+    if (size) ++texture_writes;
 }
 void GX_EndLoadTexPltt(void) {
     if (!tex_pal_mask) abort();

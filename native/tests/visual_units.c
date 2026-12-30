@@ -1,4 +1,5 @@
 /* ROM-free fixtures. This executable owns fresh video buffers. */
+#include "nitro/gx_load.h"
 #include "pc/bg_banks.h"
 #include "pc/scanout.h"
 #include "pc/duel_host.h"
@@ -6,6 +7,7 @@
 #include "pc/video_clock.h"
 #include "pc/texture_queue.h"
 #include "pc/model_instance.h"
+#include "pc/object_draw.h"
 #include "game/scene2d.h"
 #include <stdio.h>
 #include <string.h>
@@ -16,6 +18,7 @@
 extern unsigned char host_palette[0x800], host_oam[2048];
 extern unsigned short *G2_GetBG3ScrPtr(void);
 
+extern unsigned char host_vram[], host_tex_palette[];
 static int check_span(void) {
     /* 88 pixels sampling an 87-texel ramp from 20.5. The midpoint
      * is just below 64 after 44 single-precision increments. */
@@ -37,6 +40,25 @@ static int check_span(void) {
     CHECK(pc_render_geometry(&surface, &frame,
           (PcTextureMemory){image, palette, sizeof image, sizeof palette}, &bad));
     CHECK(surface.pixel[96][108].rgb555 == 31 && surface.pixel[96][109].rgb555 == 992);
+    /* Retain the same commands across in-place GX updates. */
+    CHECK(TextureVram_Init(3, 16, 0, 0, 0));
+    PcTextureMemory live = {host_vram, host_tex_palette, sizeof image, sizeof palette};
+    GX_BeginLoadTex();
+    GX_LoadTex(image, 0, sizeof image);
+    GX_EndLoadTex();
+    for (unsigned red = 31; red >= 30; --red) {
+        unsigned char colors[] = {red, 0, 0xe0, 3};
+        GX_BeginLoadTexPltt();
+        GX_LoadTexPltt(colors, 0, sizeof colors);
+        GX_EndLoadTexPltt();
+        CHECK(pc_render_geometry(&surface, &frame, live, &bad));
+        CHECK(surface.pixel[96][108].rgb555 == red);
+    }
+    GX_BeginLoadTex();
+    GX_LoadTex(image + 64, 0, 64);
+    GX_EndLoadTex();
+    CHECK(pc_render_geometry(&surface, &frame, live, &bad));
+    CHECK(surface.pixel[96][108].rgb555 == 992);
     /* Perspective matrix, constant clip W. A 64-texel ramp spans 32
      * columns. Repeated float steps land just below even boundaries
      * at offsets 10 through 23, including the last tie at 23. */
@@ -170,7 +192,14 @@ static int check_light(void) {
     return 0;
 }
 
-extern unsigned char host_vram[], host_tex_palette[];
+
+static int draws;
+static void count_draw(Context *object, int index) {
+    (void)object;
+    (void)index;
+    ++draws;
+}
+
 static int check_transfer_window(void) {
     static char data[3 * 0x4000];
     static char palette[32];
@@ -188,7 +217,41 @@ static int check_transfer_window(void) {
         CHECK(pc_finish_transfers() && !gSharedState.finishLoads);
         if (!finish) {
             CHECK(owner.active && owner.refs == 2 && pc_pending_uploads() == 2);
+            /* The partial owner is still gated. An independent list
+             * remains publishable at this VBlank, before the next copy. */
+            unsigned pose[] = {0x20, 1};
+            unsigned char display = host_io[0x60];
+            host_io[0x60] |= 1;
+            pc_geometry_begin();
+            for (; pose[1] <= 2; ++pose[1]) {
+                MI_SendGXCommand(0, pose, sizeof pose);
+                G3_SwapBuffers(1, 0);
+                CHECK(pc_geometry_front()->words[1] == 1);
+                pc_vblank();
+                CHECK(pc_geometry_front()->words[1] == pose[1]);
+                CHECK(owner.active && owner.refs == 2 && pc_pending_uploads() == 2);
+            }
+            /* Exercise the production owner gate without model nodes. */
+            PcObject3dState saved = gObject3dState;
+            Camera *camera = Object3d_GetView(0);
+            Camera original = *camera;
+            camera->fa8 = 1;
+            owner.on = owner.live = 1;
+            owner.sx = owner.sy = owner.sz = 4096;
+            int animation = 0;
+            owner.simple = &animation;
+            owner.draw = count_draw;
+            gObject3dState = (PcObject3dState){.objects = &owner, .count = 1};
+            draws = 0;
+            Object3d_Draw();
+            CHECK(draws == 0);
             CHECK(pc_finish_transfers());
+            Object3d_Draw();
+            CHECK(draws == 1);
+            gObject3dState = saved;
+            *camera = original;
+            pc_geometry_release();
+            host_io[0x60] = display;
         }
         CHECK(!owner.active && !owner.refs && !pc_pending_uploads());
         CHECK(!memcmp(host_vram + texture.w18, data, sizeof data));
