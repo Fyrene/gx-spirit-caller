@@ -167,10 +167,10 @@ int main(void) {
             CHECK(pc_audio_stereo(other+2,204)==203);
             CHECK(other[0]==(mode==3 ? 3840 : 2560));
             CHECK(other[1]==(mode==3 ? 3840 : 5120));
-            CHECK(other[4]==(mode==1 ? -2560 : 0));
-            CHECK(other[5]==(mode==1 ? 2560 : 0));
-            CHECK(other[48]==(mode==2 ? 1280 : 0));
-            CHECK(other[49]==(mode==2 ? 640 : 0));
+            CHECK(other[2]==(mode==1 ? -1671 : 0) && other[3]==-other[2]);
+            CHECK(other[4]==(mode==1 ? -889 : 0) && other[5]==-other[4]);
+            CHECK(other[32]==(mode==2 ? 1063 : 0) && other[33]==(mode==2 ? 532 : 0));
+            CHECK(other[34]==(mode==2 ? 217 : 0) && other[35]==(mode==2 ? 108 : 0));
         }
         CHECK(!pc_audio_errors());
         pc_sound_close(); pc_effect_detach();

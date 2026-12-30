@@ -18,11 +18,19 @@ static void update_controls(void);
  * 0208aec8 selects the full-width callback mode before that attempt.
  * The window thread owns the interleaved buffer and the filter state. */
 static int16_t reverb = -1, capture = -1;
-static int capture_mode = -1, history[48];
-/* Snd_StartCaptureEffect divides the 0x3000 bytes into two channels
- * and two callbacks. Keep the sample contract across host writes. */
-enum { CAPTURE_FRAMES = 0x3000 / (2 * 2 * sizeof(int16_t)) };
+static int capture_mode = -1, history[24][2];
+/* NNSi_SndCaptureStart rounds the divider for the 32000 Hz request
+ * from 523 to 512. Only the resulting rate matters to this filter.
+ * A host sample spans CAPTURE_NUM / HOST_SCALE capture periods. */
+enum {
+    CAPTURE_FRAMES = 0x3000 / (2 * 2 * sizeof(int16_t)),
+    CAPTURE_NUM = 16756991,
+    HOST_SCALE = PC_EFFECT_HZ * 512
+};
+_Static_assert(HOST_SCALE <= CAPTURE_NUM && 2*HOST_SCALE >= CAPTURE_NUM,
+               "fractional delay taps require one to 24 samples");
 static unsigned capture_pos;
+static uint64_t capture_phase;
 static int capturing;
 int pc_capture_active(void) {
     return capturing || reverb >= 0;
@@ -34,14 +42,14 @@ int Sound_SetCaptureEffect(int id) {
         memset(history, 0, sizeof history);
         capture_mode = id;
     }
-    if (capture < 0) capture_pos = 0;
+    if (capture < 0) capture_pos = capture_phase = 0;
     capturing = 1;
     capture = (int16_t)id;
     return 1;
 }
 void NNS_SndCaptureStopEffect(void) {
     capturing = 0;
-    capture_pos = 0;
+    capture_pos = capture_phase = 0;
     capture_mode = capture = -1;
     memset(history,0,sizeof history);
 }
@@ -716,32 +724,51 @@ size_t pc_effect_mix(int16_t *mono, size_t count) {
     return mix(mono, count, 0);
 }
 
-/* The original callbacks saturate feedback only when it crosses a
- * capture block boundary. A partial device write is not such a boundary. */
-static void filter_stereo(int16_t *out, size_t count) {
+/* Interpolate only the delayed contribution. The dry path has neither
+ * resampling nor extra latency. Round signed samples symmetrically. */
+static int delayed(int a, int b, unsigned fraction) {
+    if (!fraction) return a;
+    int64_t value = (int64_t)a*(CAPTURE_NUM-fraction) + (int64_t)b*fraction;
+    return (int)((value + (value < 0 ? -CAPTURE_NUM/2 : CAPTURE_NUM/2))/CAPTURE_NUM);
+}
+
+/* Both clocks use a common unit. At the original capture rate scale
+ * equals CAPTURE_NUM, so the two taps collapse to the exact EUR kernel. */
+static void filter_at_scale(int16_t *out, size_t count, unsigned scale) {
     if (!capturing) return;
+    uint64_t block = (uint64_t)CAPTURE_FRAMES * scale;
+    unsigned span = (capture_mode == 1 ? 2 : 24) * scale;
+    unsigned lag = span / CAPTURE_NUM, fraction = span % CAPTURE_NUM;
     for (size_t i = 0; i < count; ++i, out += 2) {
         int x = out[0], y = out[1];
+        unsigned a = (capture_pos + 24 - lag) % 24;
+        unsigned b = (a + 23) % 24;
+        /* Saturation applies to feedback crossing a capture boundary,
+         * never to a partial write to the output device. */
+        int tail = capture_phase + span >= block;
         if (capture_mode == 1) {
-            unsigned slot = capture_pos % 2;
-            int delay = history[slot];
-            history[slot] = capture_pos+2 >= CAPTURE_FRAMES ? clamp_sample(x-y) : x-y;
+            int delay = delayed(history[a][0],history[b][0],fraction);
+            history[capture_pos][0] = tail ? clamp_sample(x-y) : x-y;
             x += delay;
             y -= delay;
         } else if (capture_mode == 2) {
-            unsigned slot = 2*(capture_pos % 24);
-            x += history[slot];
-            y += history[slot+1];
-            int tail = capture_pos+24 >= CAPTURE_FRAMES;
-            history[slot] = ((tail ? clamp_sample(y) : y) + 1) >> 2;
-            history[slot+1] = ((tail ? clamp_sample(x) : x) + 1) >> 2;
+            x += delayed(history[a][0],history[b][0],fraction);
+            y += delayed(history[a][1],history[b][1],fraction);
+            history[capture_pos][0] = ((tail ? clamp_sample(y) : y) + 1) >> 2;
+            history[capture_pos][1] = ((tail ? clamp_sample(x) : x) + 1) >> 2;
         } else if (capture_mode == 3) {
             x = y = (x+y+1) >> 1;
         }
         out[0] = clamp_sample(x);
         out[1] = clamp_sample(y);
-        if (++capture_pos == CAPTURE_FRAMES) capture_pos = 0;
+        if (++capture_pos == 24) capture_pos = 0;
+        capture_phase += CAPTURE_NUM;
+        if (capture_phase >= block) capture_phase -= block;
     }
+}
+
+static void filter_stereo(int16_t *out, size_t count) {
+    filter_at_scale(out,count,HOST_SCALE);
 }
 
 size_t pc_audio_stereo(int16_t *output, size_t frames) {

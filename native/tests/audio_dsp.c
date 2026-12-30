@@ -30,7 +30,7 @@ static int capture_check(int mode) {
     for (unsigned i=0,j=0; i<N; ++j) {
         unsigned n = cuts[j % (sizeof cuts/sizeof *cuts)];
         if (n>N-i) n=N-i;
-        filter_stereo(data+2*i,n);
+        filter_at_scale(data+2*i,n,CAPTURE_NUM);
         i+=n;
     }
     int bad = 0;
@@ -71,7 +71,77 @@ static int channel_check(void) {
     return 0;
 }
 
+/* One impulse across a host write boundary. The first return has
+ * opposite sign on the right in difference mode and crosses in mode 2. */
+static int timing_check(int mode) {
+    enum { N = 4096 };
+    static int16_t block[N*2], baseline[N*2];
+    const unsigned chunks[] = {4096,1,7,23,24,256,367,368,509};
+    unsigned char dummy = 0;
+    archive = (Span){&dummy,1};
+    for (unsigned j=0; j<sizeof chunks/sizeof *chunks; ++j) {
+        memset(block,0,sizeof block);
+        block[0]=32000;
+        /* Also exercise saturation and feedback across capture boundaries. */
+        for (int i=1000;i<1100;i++) {
+            block[2*i]=31000;
+            block[2*i+1]=i%3 ? 30000 : -30000;
+        }
+        CHECK(Sound_SetCaptureEffect(mode));
+        for (unsigned k=0;k<N;) {
+            unsigned n=chunks[j] > N-k ? N-k : chunks[j];
+            filter_stereo(block+2*k,n);
+            k+=n;
+        }
+        if (!j) memcpy(baseline,block,sizeof block);
+        CHECK(!memcmp(block,baseline,sizeof block));
+        NNS_SndCaptureStopEffect();
+    }
+    int total=0,moment=0;
+    for (int i=1;i<=(mode==1 ? 2 : 24);i++) {
+        int value=baseline[2*i+1]*(mode==1 ? -1 : 1);
+        total+=value;
+        moment+=i*value;
+    }
+    CHECK(total==(mode==1 ? 32000 : 8000));
+    const int divider=(0xffb0ff/32000+16)&~31;
+    double target=(mode==1 ? 2 : 24)*(double)divider/0xffb0ff;
+    double seconds=(double)moment/(total*PC_EFFECT_HZ);
+    printf("Mode %d, 9 blocks, %.6f us vs %.6f us, error %+.6f us\n",
+           mode,seconds*1e6,target*1e6,(seconds-target)*1e6);
+    /* Half a quantisation unit in the second tap is the maximum
+     * rounding error on the first moment of this two-tap impulse. */
+    CHECK(fabs(seconds-target)*total*PC_EFFECT_HZ <= 0.5);
+    archive=(Span){0};
+    return 0;
+}
+
+static int clock_check(void) {
+    unsigned char dummy = 0;
+    archive=(Span){&dummy,1};
+    CHECK(Sound_SetCaptureEffect(2));
+    uint64_t measured=0, period=(uint64_t)CAPTURE_FRAMES*HOST_SCALE;
+    for (int i=0;i<600;i++) {
+        uint64_t before=capture_phase;
+        pc_audio_silent_tick();
+        uint64_t elapsed=(capture_phase+period-before)%period;
+        CHECK(elapsed%CAPTURE_NUM==0);
+        measured+=elapsed/CAPTURE_NUM;
+        CHECK(measured==(i+1ULL)*560190*PC_EFFECT_HZ/33513982);
+    }
+    uint64_t expected=600ULL*560190*PC_EFFECT_HZ;
+    uint64_t pairs=expected/33513982;
+    CHECK(silent_phase==expected%33513982);
+    CHECK(capture_pos==pairs%24);
+    CHECK(capture_phase==pairs*CAPTURE_NUM%((uint64_t)CAPTURE_FRAMES*HOST_SCALE));
+    printf("600 logical ticks: %u stereo pairs, remainder %u\n",
+           (unsigned)measured,(unsigned)silent_phase);
+    pc_effect_detach();
+    return 0;
+}
+
 int main(void) {
+    CHECK(!timing_check(1) && !timing_check(2) && !clock_check());
     CHECK(!channel_check());
     int bad = capture_check(1);
     bad |= capture_check(2);

@@ -1,6 +1,7 @@
 #include "effect_audio.h"
 #include "card.h"
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "Audio line %d failed: %s\n", __LINE__, #x); return 1; } } while (0)
 int main(int argc, char **argv) {
@@ -62,11 +63,15 @@ int main(int argc, char **argv) {
     int16_t dry[1024], wet[1024];
     CHECK(Sound_PlayMusic(48, 1, 0, -1) && pc_audio_stereo(dry, 512) == 512);
     CHECK(Sound_FadeOut(48, 0));
+    NNS_SndCaptureStopEffect(); /* Start at a known capture boundary. */
     CHECK(Sound_SetCaptureEffect(1) && Sound_PlayMusic(48, 1, 0, -1));
     CHECK(pc_audio_stereo(wet, 1) == 1 && pc_audio_stereo(wet+2, 511) == 511);
     for (unsigned j = 0; j < 1024; j += 2) {
-        int d = j < 4 ? 0 : dry[j-4] - dry[j-3];
-        /* Both writes belong to the same 1536-frame capture block. */
+        /* Independent time-domain reference inside the first capture block. */
+        double f = 2.0 * PC_EFFECT_HZ / (16756991.0 / 512) - 1;
+        int a = j < 2 ? 0 : dry[j-2] - dry[j-1];
+        int b = j < 4 ? 0 : dry[j-4] - dry[j-3];
+        int d = (int)lround(a + (b-a)*f);
         int l = dry[j] + d, r = dry[j+1] - d;
         CHECK(wet[j] == (l < -32768 ? -32768 : l > 32767 ? 32767 : l));
         CHECK(wet[j+1] == (r < -32768 ? -32768 : r > 32767 ? 32767 : r));

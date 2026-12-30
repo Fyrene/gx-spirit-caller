@@ -149,7 +149,7 @@ arm9	0x0203c6f8	Sound_GetStream	Flux PCM	natif	non	prepare_stream / start_stream
 arm9	0x0203c70c	Sound_IsStreamMissingOrEnded	Flux PCM	natif	non	prepare_stream / start_stream / stream_fill / mix	Vérification et amorçage de trois rangées. Un bloc PCM8 planaire stéréo, débit rationnel et fin au dernier échantillon
 arm9	0x0207eb08	SequenceEdgeHandle_	Animation 2D	hors solo	oui	src/main/SequenceEdgeHandle_.legacy_sp3.c	Appelé par NNS_G2dTickAnimCtrl pour l’animation graphique. Conservé dans le dénominateur brut
 arm9	0x020871ac	NNS_SndStopSoundAll	Arrêt	natif	non	pc_end_duel / pc_sound_close / pc_effect_detach	Arrêter les voix, libérer les références et la capture après la dernière utilisation
-arm9	0x02087200	NNS_SndSetMonoFlag	Filtrage	natif	non	filter_stereo / pc_audio_master	Modes direct, différence à deux échantillons, retour croisé à 24 échantillons et mono. État entre blocs
+arm9	0x02087200	NNS_SndSetMonoFlag	Filtrage	natif	non	filter_stereo / filter_at_scale / pc_audio_master	Modes direct et mono, retards de 2 et 24 périodes de capture EUR convertis au débit du mélangeur
 arm9	0x0208722c	NNS_SndMain	Horloge	natif	non	Sound_CountVBlank / Sound_UpdatePlayback / update_controls	Une progression des rampes par mise à jour logique, délai de répétition borné à quatre blancs
 arm9	0x0208725c	NNS_SndInit	Initialisation	natif	non	pc_effect_attach / pc_sound_open / pc_begin_duel	Valider SDAT et index, ouvrir les deux portes, initialiser les rampes et le générateur audio
 arm9	0x02087328	NNS_SndFreeAlarm	Minuterie	natif	non	pc_output_pump / pc_audio_silent_tick / sequence_mix	Cadence pilotée par les tampons du périphérique ou par la période d’affichage en silence. Aucun rappel ARM7
@@ -235,11 +235,11 @@ arm9	0x0208a5e4	NNS_SndArcPlayerSetup	Séquences	natif	non	sequence_prepare / op
 arm9	0x0208a764	Snd_ReleaseStreamPlayer	Lecteurs de flux	natif	non	start_stream / effect_slot / release_voice	Huit lecteurs partagés entre musique et effets, sept en capture. Libération en fin de lecture ou sur arrêt
 arm9	0x0208a7c8	Snd_StopStreamPlayer	Lecteurs de flux	natif	non	start_stream / effect_slot / release_voice	Huit lecteurs partagés entre musique et effets, sept en capture. Libération en fin de lecture ou sur arrêt
 arm9	0x0208aa0c	Snd_StopActiveStreams	Lecteurs de flux	natif	non	start_stream / effect_slot / release_voice	Huit lecteurs partagés entre musique et effets, sept en capture. Libération en fin de lecture ou sur arrêt
-arm9	0x0208aa50	Snd_MixToMono	Filtrage	natif	non	filter_stereo / pc_audio_master	Modes direct, différence à deux échantillons, retour croisé à 24 échantillons et mono. État entre blocs
-arm9	0x0208aa98	Snd_ApplyDelayedCrossfeed	Filtrage	natif	non	filter_stereo / pc_audio_master	Modes direct, différence à deux échantillons, retour croisé à 24 échantillons et mono. État entre blocs
-arm9	0x0208ac90	Snd_ApplyStereoDifference	Filtrage	natif	non	filter_stereo / pc_audio_master	Modes direct, différence à deux échantillons, retour croisé à 24 échantillons et mono. État entre blocs
-arm9	0x0208ae30	Snd_SkipCaptureEffect	Filtrage	natif	non	filter_stereo / pc_audio_master	Modes direct, différence à deux échantillons, retour croisé à 24 échantillons et mono. État entre blocs
-arm9	0x0208ae34	Snd_ProcessCaptureBuffer	Filtrage	natif	non	filter_stereo / pc_audio_master	Modes direct, différence à deux échantillons, retour croisé à 24 échantillons et mono. État entre blocs
+arm9	0x0208aa50	Snd_MixToMono	Filtrage	natif	non	filter_stereo / filter_at_scale / pc_audio_master	Modes direct et mono, retards de 2 et 24 périodes de capture EUR convertis au débit du mélangeur
+arm9	0x0208aa98	Snd_ApplyDelayedCrossfeed	Filtrage	natif	non	filter_stereo / filter_at_scale / pc_audio_master	Modes direct et mono, retards de 2 et 24 périodes de capture EUR convertis au débit du mélangeur
+arm9	0x0208ac90	Snd_ApplyStereoDifference	Filtrage	natif	non	filter_stereo / filter_at_scale / pc_audio_master	Modes direct et mono, retards de 2 et 24 périodes de capture EUR convertis au débit du mélangeur
+arm9	0x0208ae30	Snd_SkipCaptureEffect	Filtrage	natif	non	filter_stereo / filter_at_scale / pc_audio_master	Modes direct et mono, retards de 2 et 24 périodes de capture EUR convertis au débit du mélangeur
+arm9	0x0208ae34	Snd_ProcessCaptureBuffer	Filtrage	natif	non	filter_stereo / filter_at_scale / pc_audio_master	Modes direct et mono, retards de 2 et 24 périodes de capture EUR convertis au débit du mélangeur
 arm9	0x0208aec8	Snd_SelectCaptureEffect	Capture	natif	non	Sound_SetCaptureEffect / pc_capture_active / NNS_SndCaptureStopEffect	Capture en flux, historique réinitialisé au changement, désactivation à l’arrêt
 arm9	0x0208afac	Snd_StartCaptureEffect	Capture	natif	non	Sound_SetCaptureEffect / pc_capture_active / NNS_SndCaptureStopEffect	Capture en flux, historique réinitialisé au changement, désactivation à l’arrêt
 arm9	0x02094cec	SNDi_SetSurroundDecay	Réglages matériels	hors solo	non	Snd_SelectCaptureEffect / filter_stereo	La décroissance de sortie matérielle ne pilote aucun état de jeu. Aucun registre équivalent sur la sortie PCM. Effet acoustique DS non reproduit
