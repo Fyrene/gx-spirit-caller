@@ -316,6 +316,37 @@ static int check_geometry_publication(void) {
     return 0;
 }
 
+static int check_resident_animation(void) {
+    unsigned pose[] = {0x20, 1};
+    CHECK(TextureVram_Init(3, 16, 0, 0, 0));
+    pc_geometry_begin();
+    for (unsigned i = 1; i <= 4; ++i) {
+        pose[1] = i;
+        MI_SendGXCommand(0, pose, sizeof pose);
+        if (i == 2)
+            MI_SendGXCommand(0, pose, sizeof pose);
+        G3_SwapBuffers(1, 0);
+        CHECK(pc_geometry_front()->words[1] == (i == 1 ? i : i - 1));
+        pc_vblank();
+        CHECK(pc_geometry_front()->words[1] == i);
+    }
+    host_io[0x4ac] ^= 1;
+    pose[1] = 9;
+    MI_SendGXCommand(0, pose, sizeof pose);
+    G3_SwapBuffers(1, 0);
+    CHECK(pc_geometry_front()->words[1] == 9);
+    pc_vblank();
+    /* Reusing the same bank numbers after a reset is not continuity. */
+    CHECK(TextureVram_Init(3, 16, 0, 0, 0));
+    pose[1] = 5;
+    MI_SendGXCommand(0, pose, sizeof pose);
+    G3_SwapBuffers(1, 0);
+    CHECK(pc_geometry_front()->words[1] == 5);
+    host_io[0x4ac] ^= 1;
+    pc_geometry_release();
+    return 0;
+}
+
 static int check_atomic_oam(void) {
     static PcSurface lcd;
     uint8_t early[1024] = {0};
@@ -348,6 +379,7 @@ int main(void) {
     CHECK(!check_light());
     CHECK(!check_texels() && !check_raster_grid() && !check_span());
     CHECK(!check_banks() && !check_mosaic());
+    CHECK(!check_resident_animation());
     CHECK(!check_atomic_oam());
     puts("Orthographic and perspective texture steps, BG bank C, BG and OBJ mosaic OK");
     return 0;

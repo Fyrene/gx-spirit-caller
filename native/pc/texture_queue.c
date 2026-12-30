@@ -56,11 +56,16 @@ typedef struct {
 } State;
 typedef State Globals;
 State gTextureVram;
+/* Uploads into new blocks and in-place palette animation preserve
+ * existing addresses. Reset, final release and relocation do not. */
+static unsigned generation;
+unsigned pc_texture_generation(void) { return generation; }
 _Static_assert(offsetof(State, arg) == offsetof(State, palette) &&
                    offsetof(State, source) == offsetof(State, compressed) &&
                    offsetof(State, size) == offsetof(State, ranges),
                "texture range aliases");
 int TextureVram_Init(u16 a, u16 b, u32 size, u32 source, u32 arg) {
+    ++generation;
     State *s = &gTextureVram;
     GX_SetBankForTex(a);
     GX_SetBankForTexPltt(b);
@@ -706,6 +711,7 @@ Node *TextureVram_FindPaletteBySource(Other *arg) {
     return 0;
 }
 static int texture_unlink(Node *node) {
+    ++generation;
     Node *next = node->prev;
     Node *prev = node->next;
     if (next)

@@ -1,5 +1,6 @@
 #pragma once
 #include "script-model.h"
+unsigned pc_texture_generation(void);
 int TextureVram_Init(unsigned short, unsigned short, unsigned, unsigned, unsigned);
 int TextureVram_QueueUpload(void *, Context *, int, int);
 int Object3d_PrepareTextures(Context *);

@@ -1,5 +1,6 @@
 #include "geometry_buffer.h"
 #include "video_clock.h"
+#include "texture_queue.h"
 #include "model_instance.h"
 #include "script_light.h"
 #include <stdlib.h>
@@ -19,6 +20,9 @@ static _Thread_local int writing, bound, valid, latched_slot = -1;
 extern unsigned char host_oam[2048];
 static _Thread_local uint8_t scan_oam[1024];
 static _Thread_local int have_scan_oam;
+
+static _Thread_local unsigned submitted_generation, latched_generation;
+static _Thread_local unsigned char submitted_banks[7], latched_banks[7];
 
 static unsigned reg(unsigned offset) {
     unsigned value;
@@ -97,6 +101,8 @@ void G3_SwapBuffers(int manual_sort, int w_buffer) {
     front = (PcGeometryFrame){s->batches, s->words, s->count, s->length,
                               reg(0x350), reg(0x354) & 32767, reg(0x60) & 65535,
                               manual_sort, w_buffer};
+    submitted_generation = pc_texture_generation();
+    memcpy(submitted_banks, host_io + 0x240, sizeof submitted_banks);
     valid = 1;
     writing ^= 1;
     buffers[writing].count = buffers[writing].length = 0;
@@ -106,18 +112,28 @@ void pc_geometry_vblank(void) {
     have_scan_oam = 0;
     if (valid) {
         latched = front;
+        latched_generation = submitted_generation;
+        memcpy(latched_banks, submitted_banks, sizeof latched_banks);
         latched_slot = writing ^ 1;
     }
 }
 
-/* A list can grow or shrink at its tail. Keep the entire latched list
- * for scanout with the current texture memory when the shorter list
- * survives unchanged. A latched empty list draws only its clear color
- * and needs no previous VRAM mapping, even after a new upload. */
+/* An empty latched list draws only the clear color. A nonempty
+ * list may be retired when its resources are no longer available. */
 static int continuing_list(void) {
     const PcGeometryFrame *prefix = front.count < latched.count ? &front : &latched;
     if (!prefix->count)
         return !latched.count;
+    /* Keep a running animation on its published list even if commands
+     * or batch counts change. A different initial binding may start a
+     * replacement list while the previous resources are still resident. */
+    if ((latched.display & front.display & 1) &&
+        latched.batches[0].texture == front.batches[0].texture &&
+        latched.batches[0].palette == front.batches[0].palette &&
+        latched_generation == pc_texture_generation() &&
+        !memcmp(latched_banks, host_io + 0x240, sizeof latched_banks))
+        return 1;
+    /* Otherwise retain the existing exact-prefix rule. */
     for (size_t i = 0; i < prefix->count; ++i) {
         const PcGeometryBatch *a = front.batches + i, *b = latched.batches + i;
         if (a->length != b->length || a->texture != b->texture || a->palette != b->palette)
