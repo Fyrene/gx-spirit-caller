@@ -1,5 +1,6 @@
 #ifdef GX_DIRECT
 #include "pc/bg_banks.h"
+_Alignas(16) unsigned char host_fg_bg[0x8000];
 #endif
 /* Storage and bounded transfers shared by the two SDK ABIs. Include once per binary. */
 // Win64 Clang uses aligned vector loads on these external arrays.
@@ -53,6 +54,7 @@ static void transfer_MIi_CpuClearFast(uint32_t value,void *dst,size_t bytes) {
         memset(extended_obj,0,sizeof extended_obj);
         memset(host_tex_palette,0,sizeof host_tex_palette);
 #ifdef GX_DIRECT
+        memset(host_fg_bg,0,sizeof host_fg_bg);
         extern unsigned char host_sub_bg_ext[0x8000];
         memset(host_sub_bg_ext,0,0x8000);
         extern unsigned char host_main_bg_ext[2][0x8000];

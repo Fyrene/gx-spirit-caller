@@ -449,6 +449,21 @@ static int check_atomic_oam(void) {
             for (int x = 0; x < 16; ++x)
                 CHECK(lcd.pixel[y][x].rgb555 == (x / 8 == live ? 31 : 0));
     }
+    /* F+G hold the background. A separate B OBJ bank must still be
+     * visible, including when both layers use byte offset zero. */
+    host_io[0x240] = 0x83;
+    host_io[0x241] = 0x82;
+    host_io[0x242] = 0x84;
+    host_io[0x245] = 0x81;
+    host_io[0x246] = 0x89;
+    CHECK(pc_bg_length(0) == 0x8000);
+    memset(pc_bg_base(0), 0x22, 32);
+    CHECK(pc_scan_main(&lcd) && lcd.pixel[92][8].rgb555 == 31);
+    CHECK(pc_bg_base(0)[0] == 0x22 && host_obj_tiles[0][0] == 0x11);
+    /* With A+B now mapped as textures, no main OBJ is available. */
+    host_io[0x241] = 0x8b;
+    CHECK(pc_scan_main(&lcd) && !lcd.pixel[92][8].rgb555);
+    memset(host_io + 0x240, 0, 7);
     return 0;
 }
 

@@ -1,0 +1,11 @@
+parcours,phase,début,fin,modifiées,comparables,non_appariées,médiane,pixels_PC_changés,écarts_H_avant,écarts_H_après,corrigés,détériorés,différents_avant_et_après
+disk,ouverture,3268,4210,60,45,15,3823,1,8658,8658,0,0,1
+disk,plateau,4211,4447,5,5,0,4322,1,2330,2329,1,0,0
+disk,invocation,4448,4822,47,38,9,4604,1,3030,3029,1,0,0
+disk,retour,4823,4944,13,12,1,4934,2,2774,2772,2,0,0
+disk,combat,4945,5049,11,11,0,5036,1,1741,1740,1,0,0
+puzzle,ouverture,6627,7011,46,45,1,6813,1,14629,14629,0,0,1
+puzzle,fusion,7012,8971,218,207,11,8379,1,9936,9936,0,0,1
+puzzle,échange,8972,11245,386,381,5,9957,23,33061,33061,0,0,23
+puzzle,combat,11246,12036,82,80,2,11499,1,22676,22676,0,0,1
+puzzle,résultat,12037,12933,150,148,2,12424,1,16382,16382,0,0,1

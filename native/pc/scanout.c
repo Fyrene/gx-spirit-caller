@@ -161,7 +161,7 @@ typedef struct {
  * texel coordinates; transparent indices do not contribute coverage. */
 static int objects(Pixel *line, unsigned display, int y, int engine, Byte *coverage,
                    ObjMosaic *anchors, const Byte *oam) {
-    if (!engine && pc_fg_background())
+    if (!engine && pc_fg_background() && !pc_main_obj_ab())
         return 1;
     static const Byte shapes[3][4][2] = {{{8, 8}, {16, 16}, {32, 32}, {64, 64}},
                                          {{16, 8}, {32, 8}, {32, 16}, {64, 32}},

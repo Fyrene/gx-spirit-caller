@@ -106,14 +106,10 @@ static void load_set(PcScriptSprite *o) {
     }
     if (s->flags & 2)
         return;
-    if (s->picture) {
-        PcSpriteData image = pc_sprite_picture(s->picture);
-        if (o->screen)
-            GXS_LoadOBJ(image.data, s->tile, image.bytes);
-        else
-            GX_LoadOBJ(image.data, s->tile, image.bytes);
-        Memory_FreeBlock(image.file);
-    }
+    /* Script_LoadAnimatedSprite calls SpriteSet_Load, including the
+     * per-engine mapping encoded in the NCGR. */
+    if (s->picture)
+        pc_load_obj_image(s->picture, o->screen ? VRAM_2D_SUB : VRAM_2D_MAIN, s->tile);
     if (s->colors) {
         PcSpriteData palette = pc_sprite_colors(s->colors);
         unsigned size = s->mode == 1 ? 512 : 32;
@@ -333,8 +329,7 @@ void pc_load_cell_set(AnimationBank **animations, CellBank **cells, CellAnimatio
     *cells = sprites[0]->cellBank;
     loaded[0] = cell_data.file;
     loaded[1] = sequences.file;
-    /* SpriteSet_Load uses NNS_G2dLoadImage1DMapping. Unlike script
-     * GX_LoadOBJ transfers this also sets the engine's DISPCNT mapping. */
+    /* SpriteSet_Load uses NNS_G2dLoadImage1DMapping. */
     if (files->ncgr)
         pc_load_obj_image(files->ncgr, engine, picture);
     o.set.flags = extended != 0;

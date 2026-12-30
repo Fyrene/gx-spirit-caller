@@ -21,6 +21,16 @@ static int check_cells(void) {
     memcpy(&modes[0], host_io, 4);
     memcpy(&modes[1], host_io + 4096, 4);
     CHECK(modes[0] == 0x1010 && modes[1] == 0x1010);
+    /* The animated-script path must select the NCGR mapping too. */
+    unsigned old_mapping = 0x201010;
+    memcpy(host_io, &old_mapping, 4);
+    memcpy(host_io + 4096, &old_mapping, 4);
+    PcScriptSprite sprite = {0};
+    PcObjSet set = {.picture = "Title/StartObj_F.LZncgr"};
+    CHECK(Script_LoadAnimatedSprite(&sprite, &set, -1));
+    memcpy(&modes[0], host_io, 4);
+    memcpy(&modes[1], host_io + 4096, 4);
+    CHECK(modes[0] == 0x1010 && modes[1] == old_mapping);
     memcpy(host_io, &prior[0], 4);
     memcpy(host_io + 4096, &prior[1], 4);
     unsigned checked = 0;

@@ -1681,6 +1681,7 @@ int main(int argc, char **argv) {
     CHECK(!check_sound());
     CHECK(!check_janken_input());
     CHECK(!check_raster_grid());
+    CHECK(!check_face_order());
     CHECK(!check_font());
     FILE *rom = fopen(argv[1], "rb");
     CHECK(rom && exercise_card_tables());
