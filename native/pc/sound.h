@@ -36,6 +36,7 @@ int pc_sound_open(const void *, size_t, PcSoundDriver);
 void pc_sound_close(void);
 void pc_sound_vblank(void);
 void pc_sound_update(void);
+void pc_sound_bind_controls(void (*step)(void));
 uint16_t pc_sound_elapsed(void);
 int pc_sound_select(void);
 int Sound_GetCurrentMusic(void);

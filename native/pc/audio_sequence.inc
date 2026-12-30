@@ -15,7 +15,7 @@ typedef struct Sequence {
     Span code, bank, waves[4];
     Track track[TRACKS];
     uint64_t clock;
-    unsigned bpm, master;
+    unsigned bpm, master, channel_priority;
     int16_t vars[32];
 } Sequence;
 typedef struct {
@@ -39,10 +39,23 @@ static void release_channels(Sequence *seq) {
         if (channels[i].owner == seq) channels[i].owner = NULL;
 }
 
+/* Sound_StopEntry lowers channel priority, independently of the
+ * definition priority used to select a game effect slot. */
+static void lower_channel_priority(Sequence *seq) {
+    seq->channel_priority = 0;
+}
+
+/* Compare player priorities for equal track priorities. The ARM7
+ * weighting of conflicting track and player priorities is unknown. */
+static int compare_priority(const Channel *a, const Channel *b) {
+    if (a->priority != b->priority) return (int)a->priority - (int)b->priority;
+    return (int)a->owner->channel_priority - (int)b->owner->channel_priority;
+}
+
 static void open_track(Track *t, size_t pc) {
-    *t = (Track){.active=1,.pc=pc,.note_wait=1,.range=2,.volume=127,.expression=127,
+    /* Track fades belong to the handle and can precede OPEN_TRACK. */
+    *t = (Track){.level=t->level,.active=1,.pc=pc,.note_wait=1,.range=2,.volume=127,.expression=127,
                  .attack=-1,.decay=-1,.sustain=-1,.release=-1,.priority=64,.mod_rate=16,.mod_range=1};
-    Sound_StartShortRamp(&t->level,127,0);
 }
 
 static int sequence_prepare(Sequence *seq, const PcSoundRecord *rec, unsigned *volume) {
@@ -54,6 +67,7 @@ static int sequence_prepare(Sequence *seq, const PcSoundRecord *rec, unsigned *v
         filedata = file(le16(entry.p),"SSEQ");
         bank = le16(entry.p+4);
         *volume = entry.p[6];
+        seq->channel_priority = entry.p[7];
     } else if (kind == 2 || kind == 3) {
         Span entry = record(1,le16(rec->index),4);
         if (!entry.p) return 0;
@@ -65,6 +79,7 @@ static int sequence_prepare(Sequence *seq, const PcSoundRecord *rec, unsigned *v
         offset = le32(sub.p);
         bank = le16(sub.p+4);
         *volume = sub.p[6];
+        seq->channel_priority = sub.p[7];
     } else return 0;
     if (*volume > 127 || filedata.n < 28) return 0;
     size_t start = le32(filedata.p+24);
@@ -78,6 +93,7 @@ static int sequence_prepare(Sequence *seq, const PcSoundRecord *rec, unsigned *v
         Span arc = record(3,le16(b.p+4+2*i),4);
         if (arc.p) seq->waves[i] = file(le16(arc.p),"SWAR");
     }
+    for (int i=0; i<TRACKS; ++i) Sound_StartShortRamp(&seq->track[i].level,127,0);
     open_track(seq->track,offset);
     seq->bpm = 120;
     seq->master = 127;
@@ -157,10 +173,13 @@ static int start_note(Sequence *seq, Track *t, int key, unsigned velocity, unsig
             v->gate = gate;
             return 1;
         }
-        if (!victim || !v->owner || (victim->owner && (v->priority < victim->priority ||
-            (v->priority == victim->priority && v->envelope < victim->envelope)))) victim = v;
+        if (!victim || !v->owner) victim = v;
+        else if (victim->owner) {
+            int order = compare_priority(v,victim);
+            if (order < 0 || (!order && v->envelope < victim->envelope)) victim = v;
+        }
     }
-    if (!victim->owner || c.priority >= victim->priority) *victim = c;
+    if (!victim->owner || compare_priority(&c,victim) >= 0) *victim = c;
     return 1;
 }
 
@@ -363,11 +382,11 @@ static void sample_channel(Channel *c, Effect *e, int *left, int *right) {
     c->glide = fabs(c->glide) <= fabs(c->glide_step) ? 0 : c->glide-c->glide_step;
     c->phase += c->rate*exp2(fmax(-8,fmin(8,semitones/12)))/PC_EFFECT_HZ;
     double gain = c->velocity/127. * t->volume/127. * t->expression/127. *
-        c->owner->master/127. * e->gain/127. * e->volume/127. * e->voice.pause_gain/127. *
-        (t->level.current >> 8)/127. * c->envelope * category(&e->voice);
+        c->owner->master/127. * e->voice.pause_gain/127. * c->envelope * category(&e->voice);
     if (t->mod_type == 1) gain *= fmax(0,fmin(1,1+mod/64));
     int pan = track_pan(e,(unsigned)(t-c->owner->track)) + t->pan + c->pan;
-    pan_sample(c->sample*gain,pan + (t->mod_type == 2 ? mod : 0),left,right);
+    int sample = sequence_sample((int)(c->sample*gain),e,t->level.current >> 8);
+    pan_sample(sample,pan + (t->mod_type == 2 ? mod : 0),left,right);
 }
 
 static int sequence_mix(Effect *e, int *left, int *right) {

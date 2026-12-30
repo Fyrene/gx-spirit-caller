@@ -2,20 +2,20 @@ segment	adresse	symbole	rôle	état	exporté	implémentation	contrat ou justific
 itcm	0x01ff8098	Sound_DecodeAdpcm	Décodage	natif	non	decode	IMA, poids faible en premier, saturation symétrique et index borné
 arm9	0x0200a994	Sound_Start	Initialisation	natif	non	pc_effect_attach / pc_sound_open / pc_begin_duel	Valider SDAT et index, ouvrir les deux portes, initialiser les rampes et le générateur audio
 arm9	0x0200a9dc	Sound_Stop	Arrêt	natif	non	pc_end_duel / pc_sound_close / pc_effect_detach	Arrêter les voix, libérer les références et la capture après la dernière utilisation
-arm9	0x0200a9f4	Sound_UpdatePlaybackThunk	Horloge	C amont	oui	src/main/Sound_UpdatePlaybackThunk.c	Compter les blancs, borner le délai à quatre, avancer les rampes au temps échantillon
+arm9	0x0200a9f4	Sound_UpdatePlaybackThunk	Horloge	C amont	oui	src/main/Sound_UpdatePlaybackThunk.c	Une progression des rampes par mise à jour logique, délai de répétition borné à quatre blancs
 arm9	0x02034a84	Sound_NormaliseSoundId	Identifiants	adapté	oui	Sound_NormaliseSoundId / Sound_NormaliseSoundId / find_voice / control	Identifiant, alias ou groupe. Aucun pointeur x64 converti en entier de jeu
 arm9	0x02034b2c	Sound_Shutdown	Arrêt	natif	non	pc_end_duel / pc_sound_close / pc_effect_detach	Arrêter les voix, libérer les références et la capture après la dernière utilisation
 arm9	0x02034bd8	Sound_RequestShutdown	Arrêt	natif	non	pc_end_duel / pc_sound_close / pc_effect_detach	Arrêter les voix, libérer les références et la capture après la dernière utilisation
 arm9	0x02034c34	Sound_ResetState	Initialisation	natif	non	pc_effect_attach / pc_sound_open / pc_begin_duel	Valider SDAT et index, ouvrir les deux portes, initialiser les rampes et le générateur audio
 arm9	0x02034d58	Sound_InitArchiveAndHeap	Initialisation	natif	non	pc_effect_attach / pc_sound_open / pc_begin_duel	Valider SDAT et index, ouvrir les deux portes, initialiser les rampes et le générateur audio
 arm9	0x020351d4	Sound_Init	Initialisation	natif	non	pc_effect_attach / pc_sound_open / pc_begin_duel	Valider SDAT et index, ouvrir les deux portes, initialiser les rampes et le générateur audio
-arm9	0x020351e8	Sound_CountVBlank	Horloge	adapté	oui	Sound_CountVBlank / Sound_CountVBlank / Sound_UpdatePlayback / mix	Compter les blancs, borner le délai à quatre, avancer les rampes au temps échantillon
+arm9	0x020351e8	Sound_CountVBlank	Horloge	adapté	oui	Sound_CountVBlank / Sound_CountVBlank / Sound_UpdatePlayback / update_controls	Une progression des rampes par mise à jour logique, délai de répétition borné à quatre blancs
 arm9	0x02035218	Sound_UpdateSpatialSound	Position 3D	hors solo	non	Sound_InitEntry / Sound_UpdatePlayback	Le bit spatial démarre à zéro. Aucun producteur solo de placement ou de position de l’auditeur
 arm9	0x020353cc	Sound_ApplyPlayLimit	Attribution	natif	non	effect_slot / install_effect / start_stream	Priorité, limite par identifiant, slot demandé, ordre, délai et réservation de capture
 arm9	0x020354a8	Sound_SetPauseState	Pause	natif	non	Sound_RequestPauseOrResume / step_controls / ready	Suspendre horloge et curseur, reprendre en mémoire avec rampe, sans décharger les ondes
 arm9	0x020354bc	Sound_UpdatePlaybackState	Pause	natif	non	Sound_RequestPauseOrResume / step_controls / ready	Suspendre horloge et curseur, reprendre en mémoire avec rampe, sans décharger les ondes
 arm9	0x020358cc	Sound_SpeedUpAsValueFalls	Tempo conditionnel	hors solo	non	Sound_InitEntry / Sound_SpeedUpAsValueFalls	isWatched vaut zéro à la création. Aucun producteur solo de valeur surveillée
-arm9	0x02035954	Sound_UpdatePlayback	Horloge	natif	oui	Sound_UpdatePlayback / Sound_CountVBlank / Sound_UpdatePlayback / mix	Compter les blancs, borner le délai à quatre, avancer les rampes au temps échantillon
+arm9	0x02035954	Sound_UpdatePlayback	Horloge	natif	oui	Sound_UpdatePlayback / Sound_CountVBlank / Sound_UpdatePlayback / update_controls	Une progression des rampes par mise à jour logique, délai de répétition borné à quatre blancs
 arm9	0x02035ff4	Sound_ReleaseEntryData	Fin de voix	natif	non	fade / release_voice / release_channels / pc_sound_select	Les deux définitions EUR atténuantes lancent la rampe de catégorie 0. La dernière voix qui la retient restaure le volume sur huit images
 arm9	0x02036060	Sound_FlushCommandsAndWait	Synchronisation	natif	non	full_load / mix / pc_output_pump	Application sur le fil propriétaire avant le prochain bloc. Les blocs soumis restent au périphérique
 arm9	0x02036080	Sound_StopEntry	Fin de voix	natif	non	fade / release_voice / release_channels / pc_sound_select	Arrêt immédiat si le départ est en attente ou la voix est en pause, sinon arrêt à la fin de la rampe
@@ -52,10 +52,10 @@ arm9	0x02037b04	Sound_GetCurrentMusicEntry	Musique	natif	non	Sound_PlayMusic / r
 arm9	0x02037b34	Sound_GetCurrentMusic	Musique	adapté	oui	Sound_GetCurrentMusic / Sound_PlayMusic / register_music / pc_sound_select / busy	Quatre emplacements, répétition, priorité au lien et à l’entrée la plus récente, fondu et identifiant courant
 arm9	0x02037b58	Sound_FindEntry	Identifiants	natif	non	Sound_NormaliseSoundId / find_voice / control	Identifiant, alias ou groupe. Aucun pointeur x64 converti en entier de jeu
 arm9	0x02037be4	Sound_GetStatus	État	adapté	oui	Sound_GetStatus / Sound_GetStatus / active_effect / sequence_mix	Départ, pause, arrêt et fin visibles via la voix qui possède les canaux
-arm9	0x02037c54	Sound_FadeGlobalVolume	Gain	C amont	oui	src/main/Sound_FadeGlobalVolume.c	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
-arm9	0x02037ca0	Sound_ComputeEntryVolume	Gain	natif	non	Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
-arm9	0x02037d28	Sound_SetEntryVolume	Gain	natif	non	Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
-arm9	0x02037dc0	Sound_SetVolume	Gain	adapté	oui	Sound_SetVolume / Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
+arm9	0x02037c54	Sound_FadeGlobalVolume	Gain	C amont	oui	src/main/Sound_FadeGlobalVolume.c	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
+arm9	0x02037ca0	Sound_ComputeEntryVolume	Gain	natif	non	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
+arm9	0x02037d28	Sound_SetEntryVolume	Gain	natif	non	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
+arm9	0x02037dc0	Sound_SetVolume	Gain	adapté	oui	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
 arm9	0x02037fe4	Sound_SetPan	Panoramique	natif	oui	Sound_SetPan / step_controls / track_pan / pan_sample / mix	Offsets des pistes, rampe de flux et routage des deux plans vers les deux sorties
 arm9	0x020380dc	Sound_SetPitch	Hauteur	adapté	oui	Sound_SetPitch / Sound_SetPitch / pitch / sample_channel	Hauteur relative ou absolue, 64 unités par demi-ton, pas variable. Refus sur STRM
 arm9	0x02038168	Sound_SetTempo	Tempo	adapté	oui	Sound_SetTempo / Sound_SetTempo / sequence_mix	Rapport sur 256 pour SSEQ seulement, indépendant du débit PCM
@@ -74,7 +74,7 @@ arm9	0x020386f4	Sound_StartLinearRamp	Rampes	C amont	oui	src/main/Sound_StartLin
 arm9	0x0203874c	Sound_StartShortRamp	Rampes	C amont	oui	src/main/Sound_StartShortRamp.c	Pas fixe à huit bits fractionnaires. Valeur cible au terme de la rampe
 arm9	0x020387ac	Sound_ClearListenerFlags	Position 3D	hors solo	non	Sound_InitEntry / Sound_UpdatePlayback	Le bit spatial démarre à zéro. Aucun producteur solo de placement ou de position de l’auditeur
 arm9	0x020387c0	Sound_ResetTrackVolumes	Valeurs initiales	natif	non	open_track / install_effect / full_load	Voix et pistes neuves, gain 127, pan central, tempo 256, état de boucle vierge
-arm9	0x02038810	Sound_FadeChannelVolume	Volume de piste	adapté	oui	Sound_FadeChannelVolume / Sound_FadeChannelVolume / step_controls	Numéro ou masque de pistes, rampe indépendante sur chacune des 16 pistes
+arm9	0x02038810	Sound_FadeChannelVolume	Volume de piste	adapté	oui	Sound_FadeChannelVolume / Sound_FadeChannelVolume / step_controls / sequence_sample	Rampe par piste conservée à son ouverture et appliquée en dixièmes de dB
 arm9	0x020388f0	Sound_SetRandomSeed	Aléatoire	C amont	oui	src/main/Sound_SetRandomSeed.c	Générateur de séquence séparé du hasard du duel
 arm9	0x02038908	Sound_GetRandomValue	Aléatoire	C amont	oui	src/main/Sound_GetRandomValue.c	Générateur de séquence séparé du hasard du duel
 arm9	0x02038958	Sound_GetRandomBelow	Aléatoire	C amont	oui	src/main/Sound_GetRandomBelow.c	Générateur de séquence séparé du hasard du duel
@@ -140,8 +140,8 @@ arm9	0x0203c46c	Sound_StopStream	Lecteurs de flux	natif	non	start_stream / effec
 arm9	0x0203c58c	Sound_StopEntryStream	Lecteurs de flux	natif	non	start_stream / effect_slot / release_voice	Huit lecteurs partagés entre musique et effets, sept en capture. Libération en fin de lecture ou sur arrêt
 arm9	0x0203c5a4	Sound_FadeStreamPan	Panoramique	natif	non	Sound_SetPan / step_controls / track_pan / pan_sample / mix	Offsets des pistes, rampe de flux et routage des deux plans vers les deux sorties
 arm9	0x0203c5e4	Sound_StartRamp	Rampes	C amont	oui	src/main/Sound_StartRamp.c	Pas fixe à huit bits fractionnaires. Valeur cible au terme de la rampe
-arm9	0x0203c620	Sound_SetStreamVolume	Gain de flux	natif	non	gain / advance_gain / stream_volume / stream_sample / mix	Fondu des deux canaux en conservant la vitesse de lecture
-arm9	0x0203c638	Sound_StartStreamRamp88	Gain de flux	natif	non	gain / advance_gain / stream_volume / stream_sample / mix	Fondu des deux canaux en conservant la vitesse de lecture
+arm9	0x0203c620	Sound_SetStreamVolume	Gain de flux	natif	non	gain / step_controls / stream_volume / stream_sample / mix	Fondu des deux canaux en conservant la vitesse de lecture
+arm9	0x0203c638	Sound_StartStreamRamp88	Gain de flux	natif	non	gain / step_controls / stream_volume / stream_sample / mix	Fondu des deux canaux en conservant la vitesse de lecture
 arm9	0x0203c650	Sound_GetStreamPosition	Curseur	natif	non	pc_stream_milliseconds / ready / mix	Position conservée dans la phase rationnelle, sans réouverture après pause. Conversion en millisecondes pour consultation
 arm9	0x0203c698	Sound_IsStreamLoaded	Flux PCM	natif	non	prepare_stream / start_stream / stream_fill / mix	Vérification et amorçage de trois rangées. Un bloc PCM8 planaire stéréo, débit rationnel et fin au dernier échantillon
 arm9	0x0203c6e4	Sound_IsStreamReady	Flux PCM	natif	non	prepare_stream / start_stream / stream_fill / mix	Vérification et amorçage de trois rangées. Un bloc PCM8 planaire stéréo, débit rationnel et fin au dernier échantillon
@@ -150,7 +150,7 @@ arm9	0x0203c70c	Sound_IsStreamMissingOrEnded	Flux PCM	natif	non	prepare_stream /
 arm9	0x0207eb08	SequenceEdgeHandle_	Animation 2D	hors solo	oui	src/main/SequenceEdgeHandle_.legacy_sp3.c	Appelé par NNS_G2dTickAnimCtrl pour l’animation graphique. Conservé dans le dénominateur brut
 arm9	0x020871ac	NNS_SndStopSoundAll	Arrêt	natif	non	pc_end_duel / pc_sound_close / pc_effect_detach	Arrêter les voix, libérer les références et la capture après la dernière utilisation
 arm9	0x02087200	NNS_SndSetMonoFlag	Filtrage	natif	non	filter_stereo / pc_audio_master	Modes direct, différence à deux échantillons, retour croisé à 24 échantillons et mono. État entre blocs
-arm9	0x0208722c	NNS_SndMain	Horloge	natif	non	Sound_CountVBlank / Sound_UpdatePlayback / mix	Compter les blancs, borner le délai à quatre, avancer les rampes au temps échantillon
+arm9	0x0208722c	NNS_SndMain	Horloge	natif	non	Sound_CountVBlank / Sound_UpdatePlayback / update_controls	Une progression des rampes par mise à jour logique, délai de répétition borné à quatre blancs
 arm9	0x0208725c	NNS_SndInit	Initialisation	natif	non	pc_effect_attach / pc_sound_open / pc_begin_duel	Valider SDAT et index, ouvrir les deux portes, initialiser les rampes et le générateur audio
 arm9	0x02087328	NNS_SndFreeAlarm	Minuterie	natif	non	pc_output_pump / pc_audio_silent_tick / sequence_mix	Cadence pilotée par les tampons du périphérique ou par la période d’affichage en silence. Aucun rappel ARM7
 arm9	0x02087348	NNS_SndAllocAlarm	Minuterie	natif	non	pc_output_pump / pc_audio_silent_tick / sequence_mix	Cadence pilotée par les tampons du périphérique ou par la période d’affichage en silence. Aucun rappel ARM7
@@ -171,21 +171,21 @@ arm9	0x02087d54	Snd_SetHandleTrackParam25	Octets de piste	natif	non	Sound_SetTra
 arm9	0x02087d7c	Snd_SetHandleTrackParam26	Octets de piste	natif	non	Sound_SetTrackParams26And25 / PcVoice	Conserver les octets 25 et 26, ignorer une valeur négative, refuser STRM. Aucune valeur solo non nulle, rendu matériel inconnu
 arm9	0x02087da4	Snd_SetHandleTrackPan	Panoramique	natif	non	Sound_SetPan / step_controls / track_pan / pan_sample / mix	Offsets des pistes, rampe de flux et routage des deux plans vers les deux sorties
 arm9	0x02087dcc	NNS_SndPlayerSetTrackPitch	Hauteur	natif	non	Sound_SetPitch / pitch / sample_channel	Hauteur relative ou absolue, 64 unités par demi-ton, pas variable. Refus sur STRM
-arm9	0x02087df4	Snd_SetHandleTrackVolume	Volume de piste	natif	non	Sound_FadeChannelVolume / step_controls	Numéro ou masque de pistes, rampe indépendante sur chacune des 16 pistes
-arm9	0x02087e2c	Snd_SetChannelPriority	Polyphonie	natif	non	effect_slot / start_note / release_channels	Joueurs et canaux à capacité fixe, sélection par priorité et enveloppe. Pas de partition des canaux matériels DS
-arm9	0x02087e54	NNS_SndPlayerMoveVolume	Gain	natif	non	Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
-arm9	0x02087e90	NNS_SndPlayerSetInitialVolume	Gain	natif	non	Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
-arm9	0x02087ea0	NNS_SndPlayerSetVolume	Gain	natif	non	Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
+arm9	0x02087df4	Snd_SetHandleTrackVolume	Volume de piste	natif	non	Sound_FadeChannelVolume / step_controls / sequence_sample	Rampe par piste conservée à son ouverture et appliquée en dixièmes de dB
+arm9	0x02087e2c	Snd_SetChannelPriority	Polyphonie	natif	non	effect_slot / start_note / compare_priority / release_channels	À priorité de piste égale, départage par priorité du canal puis enveloppe. Pas de partition matérielle
+arm9	0x02087e54	NNS_SndPlayerMoveVolume	Gain	natif	non	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
+arm9	0x02087e90	NNS_SndPlayerSetInitialVolume	Gain	natif	non	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
+arm9	0x02087ea0	NNS_SndPlayerSetVolume	Gain	natif	non	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
 arm9	0x02087eb0	NNS_SndHandleReleaseSeq	Fin de voix	natif	non	fade / release_voice / release_channels / pc_sound_select	Arrêt direct ou temporisé, libération des canaux et restauration du volume après le dernier effet atténuant
 arm9	0x02087ec8	Snd_ClearHandle	Fin de voix	natif	non	fade / release_voice / release_channels / pc_sound_select	Arrêt direct ou temporisé, libération des canaux et restauration du volume après le dernier effet atténuant
 arm9	0x02087ed4	NNS_SndPlayerPause	Pause	natif	non	Sound_RequestPauseOrResume / step_controls / ready	Suspendre horloge et curseur, reprendre en mémoire avec rampe, sans décharger les ondes
 arm9	0x02087ee4	NNS_SndPlayerStopSeqAll	Arrêt	natif	non	pc_end_duel / pc_sound_close / pc_effect_detach	Arrêter les voix, libérer les références et la capture après la dernière utilisation
 arm9	0x02087f24	NNS_SndPlayerStopSeq	Fin de voix	natif	non	fade / release_voice / release_channels / pc_sound_select	Arrêt direct ou temporisé, libération des canaux et restauration du volume après le dernier effet atténuant
 arm9	0x02087f34	NNS_SndPlayerCreateHeap	Durée de vie	natif	non	pc_effect_attach / sequence_prepare / release_channels / pc_effect_detach	Emprunt immuable de l’archive jusqu’à fermeture. Les canaux perdent leur propriétaire avant réemploi, sans cache DS
-arm9	0x02087fc8	NNS_SndPlayerSetAllocatableChannel	Polyphonie	natif	non	effect_slot / start_note / release_channels	Joueurs et canaux à capacité fixe, sélection par priorité et enveloppe. Pas de partition des canaux matériels DS
-arm9	0x02087fe0	NNS_SndPlayerSetPlayableSeqCount	Polyphonie	natif	non	effect_slot / start_note / release_channels	Joueurs et canaux à capacité fixe, sélection par priorité et enveloppe. Pas de partition des canaux matériels DS
+arm9	0x02087fc8	NNS_SndPlayerSetAllocatableChannel	Polyphonie	natif	non	effect_slot / start_note / compare_priority / release_channels	À priorité de piste égale, départage par priorité du canal puis enveloppe. Pas de partition matérielle
+arm9	0x02087fe0	NNS_SndPlayerSetPlayableSeqCount	Polyphonie	natif	non	effect_slot / start_note / compare_priority / release_channels	À priorité de piste égale, départage par priorité du canal puis enveloppe. Pas de partition matérielle
 arm9	0x0208822c	NNS_SndStrmSetChannelPan	Panoramique	natif	non	Sound_SetPan / step_controls / track_pan / pan_sample / mix	Offsets des pistes, rampe de flux et routage des deux plans vers les deux sorties
-arm9	0x02088268	NNS_SndStrmSetVolume	Gain de flux	natif	non	gain / advance_gain / stream_volume / stream_sample / mix	Fondu des deux canaux en conservant la vitesse de lecture
+arm9	0x02088268	NNS_SndStrmSetVolume	Gain de flux	natif	non	gain / step_controls / stream_volume / stream_sample / mix	Fondu des deux canaux en conservant la vitesse de lecture
 arm9	0x020882d4	NNS_SndStrmStop	Lecteurs de flux	natif	non	start_stream / effect_slot / release_voice	Huit lecteurs partagés entre musique et effets, sept en capture. Libération en fin de lecture ou sur arrêt
 arm9	0x020882fc	NNS_SndStrmStart	Flux PCM	natif	non	prepare_stream / start_stream / stream_fill / mix	Vérification et amorçage de trois rangées. Un bloc PCM8 planaire stéréo, débit rationnel et fin au dernier échantillon
 arm9	0x02088350	NNS_SndStrmSetup	Flux PCM	natif	non	prepare_stream / start_stream / stream_fill / mix	Vérification et amorçage de trois rangées. Un bloc PCM8 planaire stéréo, débit rationnel et fin au dernier échantillon
@@ -207,7 +207,7 @@ arm9	0x0208906c	NNS_SndArcReadFile	Lecture SDAT	natif	non	pc_effect_attach / rec
 arm9	0x020890e4	NNS_SndArcGetFileSize	Lecture SDAT	natif	non	pc_effect_attach / record / file / part	Archive locale unique, offsets relatifs, tailles et signatures validées. Aucun pointeur écrit dans FAT
 arm9	0x0208910c	NNS_SndArcGetFileOffset	Lecture SDAT	natif	non	pc_effect_attach / record / file / part	Archive locale unique, offsets relatifs, tailles et signatures validées. Aucun pointeur écrit dans FAT
 arm9	0x02089134	NNS_SndArcGetGroupInfo	Groupes SDAT	hors solo	non	ds_data_hed / pc_audio_inventory	Les 205 entrées de lecture EUR sont des types 1, 3 ou 4. Aucune demande de groupe type 10
-arm9	0x02089198	NNS_SndArcGetPlayerInfo	Polyphonie	natif	non	start_note / effect_slot	Le port fixe la capacité des voix à la création. Il ne consulte pas la configuration matérielle du joueur DS
+arm9	0x02089198	NNS_SndArcGetPlayerInfo	Polyphonie	natif	non	start_note / compare_priority / effect_slot	À priorité de piste égale, départage par priorité du canal puis enveloppe. Pas de partition matérielle
 arm9	0x020891fc	NNS_SndArcGetStrmInfo	Flux PCM	natif	non	prepare_stream / start_stream / stream_fill / mix	Vérification et amorçage de trois rangées. Un bloc PCM8 planaire stéréo, débit rationnel et fin au dernier échantillon
 arm9	0x02089260	NNS_SndArcGetWaveArcInfo	Banques et ondes	natif	non	sequence_prepare / instrument / start_note	Résolution à la demande des entrées simples, étendues et par plages, quatre archives au plus par banque
 arm9	0x020892c4	NNS_SndArcGetBankInfo	Banques et ondes	natif	non	sequence_prepare / instrument / start_note	Résolution à la demande des entrées simples, étendues et par plages, quatre archives au plus par banque
@@ -253,21 +253,21 @@ arm9	0x02094e38	SND_InvalidateBankData	Durée de vie	natif	non	pc_effect_attach 
 arm9	0x02094e64	SND_InvalidateSeqData	Durée de vie	natif	non	pc_effect_attach / sequence_prepare / release_channels / pc_effect_detach	Emprunt immuable de l’archive jusqu’à fermeture. Les canaux perdent leur propriétaire avant réemploi, sans cache DS
 arm9	0x02094e90	SND_SetupChannelPcm	Sortie	natif	non	dispatch / sample_channel / pc_audio_stereo / pc_output_pump	Paramètres appliqués dans le mélangeur avant livraison des paires PCM16 à WinMM ou ALSA
 arm9	0x02094ee8	SND_SetChannelPan	Panoramique	natif	non	Sound_SetPan / step_controls / track_pan / pan_sample / mix	Offsets des pistes, rampe de flux et routage des deux plans vers les deux sorties
-arm9	0x02094f14	SND_SetChannelVolume	Gain	natif	non	Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
+arm9	0x02094f14	SND_SetChannelVolume	Gain	natif	non	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
 arm9	0x02094f48	SND_UnlockChannel	Propriété	natif	non	pc_output_pump / pc_audio_stereo	Un seul fil modifie les voix et la capture. WinMM garde les blocs soumis. ALSA garde les trames écrites
 arm9	0x02094f74	SND_LockChannel	Propriété	natif	non	pc_output_pump / pc_audio_stereo	Un seul fil modifie les voix et la capture. WinMM garde les blocs soumis. ALSA garde les trames écrites
 arm9	0x02094fa0	SND_SetupAlarm	Minuterie	natif	non	pc_output_pump / pc_audio_silent_tick / sequence_mix	Cadence pilotée par les tampons du périphérique ou par la période d’affichage en silence. Aucun rappel ARM7
 arm9	0x02094fe4	SND_SetupCapture	Capture	natif	non	Sound_SetCaptureEffect / pc_capture_active / NNS_SndCaptureStopEffect	Capture en flux, historique réinitialisé au changement, désactivation à l’arrêt
 arm9	0x02095030	SND_StopTimer	Minuterie	natif	non	pc_output_pump / pc_audio_silent_tick / sequence_mix	Cadence pilotée par les tampons du périphérique ou par la période d’affichage en silence. Aucun rappel ARM7
 arm9	0x020950a0	SND_StartTimer	Minuterie	natif	non	pc_output_pump / pc_audio_silent_tick / sequence_mix	Cadence pilotée par les tampons du périphérique ou par la période d’affichage en silence. Aucun rappel ARM7
-arm9	0x020950d4	SND_SetTrackAllocatableChannel	Polyphonie	natif	non	effect_slot / start_note / release_channels	Joueurs et canaux à capacité fixe, sélection par priorité et enveloppe. Pas de partition des canaux matériels DS
+arm9	0x020950d4	SND_SetTrackAllocatableChannel	Polyphonie	natif	non	effect_slot / start_note / compare_priority / release_channels	À priorité de piste égale, départage par priorité du canal puis enveloppe. Pas de partition matérielle
 arm9	0x02095108	Snd_WriteTrackParam25	Octets de piste	natif	non	Sound_SetTrackParams26And25 / PcVoice	Conserver les octets 25 et 26, ignorer une valeur négative, refuser STRM. Aucune valeur solo non nulle, rendu matériel inconnu
 arm9	0x02095130	Snd_WriteTrackParam26	Octets de piste	natif	non	Sound_SetTrackParams26And25 / PcVoice	Conserver les octets 25 et 26, ignorer une valeur négative, refuser STRM. Aucune valeur solo non nulle, rendu matériel inconnu
 arm9	0x02095158	Snd_WriteTrackPan	Panoramique	natif	non	Sound_SetPan / step_controls / track_pan / pan_sample / mix	Offsets des pistes, rampe de flux et routage des deux plans vers les deux sorties
 arm9	0x02095180	Snd_WriteTrackPitch	Hauteur	natif	non	Sound_SetPitch / pitch / sample_channel	Hauteur relative ou absolue, 64 unités par demi-ton, pas variable. Refus sur STRM
-arm9	0x020951a8	SND_SetTrackVolume	Volume de piste	natif	non	Sound_FadeChannelVolume / step_controls	Numéro ou masque de pistes, rampe indépendante sur chacune des 16 pistes
-arm9	0x020951d0	SND_SetPlayerChannelPriority	Polyphonie	natif	non	effect_slot / start_note / release_channels	Joueurs et canaux à capacité fixe, sélection par priorité et enveloppe. Pas de partition des canaux matériels DS
-arm9	0x020951e8	SND_SetPlayerVolume	Gain	natif	non	Sound_SetVolume / gain / advance_gain / category / mix	Gain de voix, volume de fichier, catégorie et pause avant saturation. Échelle logicielle linéaire
+arm9	0x020951a8	SND_SetTrackVolume	Volume de piste	natif	non	Sound_FadeChannelVolume / step_controls / sequence_sample	Rampe par piste conservée à son ouverture et appliquée en dixièmes de dB
+arm9	0x020951d0	SND_SetPlayerChannelPriority	Polyphonie	natif	non	effect_slot / start_note / compare_priority / release_channels	À priorité de piste égale, départage par priorité du canal puis enveloppe. Pas de partition matérielle
+arm9	0x020951e8	SND_SetPlayerVolume	Gain	natif	non	Sound_SetVolume / gain / step_controls / player_db / category / mix	Gain initial et fondu de séquence en dixièmes de dB, gain logiciel pour catégorie, pause et effets simples
 arm9	0x02095200	SND_SetPlayerTempoRatio	Tempo	natif	non	Sound_SetTempo / sequence_mix	Rapport sur 256 pour SSEQ seulement, indépendant du débit PCM
 arm9	0x02095218	SND_PauseSeq	Pause	natif	non	Sound_RequestPauseOrResume / step_controls / ready	Suspendre horloge et curseur, reprendre en mémoire avec rampe, sans décharger les ondes
 arm9	0x02095244	SND_StartPreparedSeq	Séquences	natif	non	sequence_prepare / open_track / dispatch / sequence_mix	Choix SSEQ ou entrée SSAR et banque. Départ au premier échantillon. Horloge, appels, sauts, répétitions et fin

@@ -1,6 +1,8 @@
 #include "effect_audio.h"
 #include "game/sound_playback.h"
 #include "game/sound_commands.h"
+#include "game/sequence_player.h"
+#include <nnsys/snd.h>
 extern const short gSndVolumeTenthDb[128];
 #include <math.h>
 #include <stdio.h>
@@ -10,7 +12,7 @@ extern const short gSndVolumeTenthDb[128];
 typedef struct { const uint8_t *p; size_t n; } Span;
 static Span archive, info, fat;
 CategoryVolume gSoundCategoryVolumes[3];
-static uint64_t frame_phase;
+static void update_controls(void);
 
 /* 020379f8 stores the signed halfword only after start succeeds.
  * 0208aec8 selects the full-width callback mode before that attempt.
@@ -59,7 +61,7 @@ int pc_effect_attach(const void *data, size_t length) {
     if (i.n < 40 || memcmp(i.p,"INFO",4) || f.n < 12 || memcmp(f.p,"FAT ",4) ||
         le32(f.p+8) > (f.n-12)/16)
         return 0;
-    frame_phase = 0;
+    pc_sound_bind_controls(update_controls);
     for (unsigned j = 0; j < 3; j++) Sound_SetFaderValue(&gSoundCategoryVolumes[j].ramp,127);
     Sound_SetRandomSeed(1);
     archive = s;
@@ -98,7 +100,9 @@ typedef struct {
     int sample, index;
     unsigned volume, separate_pan;
     double position, gain, pitch;
-    int gain_ticks, pitch_ticks, stop, duck, streaming;
+    SndFader fader;
+    SoundRamp pitch_ramp, stream_gain;
+    int stop, duck, streaming;
     unsigned age;
     int requested_slot;
 } Effect;
@@ -108,6 +112,7 @@ enum { EFFECT_COUNT = 16 };
 static Effect pool[EFFECT_COUNT];
 static unsigned ducks;
 static void release_voice(Effect *e);
+static void lower_channel_priority(struct Sequence *seq);
 
 
 static int active_effect(const Effect *e) {
@@ -258,23 +263,48 @@ static void decode(Span data, size_t cursor, int *sample, int *index) {
 static void pitch(PcVoice *v, int target, unsigned frames) {
     Effect *e = (Effect *)v;
     v->pitch = (int16_t)target;
-    e->pitch_ticks = (int)(frames*PC_EFFECT_HZ/60u);
-    if (!e->pitch_ticks) e->pitch = v->pitch;
+    SoundRamp *r = &e->pitch_ramp;
+    /* Multiplication also defines negative pitch targets in C. */
+    r->target = v->pitch * 256;
+    r->frames = (short)frames;
+    if (!frames) {
+        r->current = r->target;
+        e->pitch = v->pitch;
+    } else {
+        int delta = r->target-r->current;
+        int step = delta/(int)frames;
+        r->step = (short)(step ? step : delta < 0 ? -1 : 1);
+    }
 }
 static void gain(PcVoice *v, int frames) {
     Effect *e = (Effect *)v;
-    e->gain_ticks = frames > 0 && frames <= 65535 ? (int)((unsigned)frames*PC_EFFECT_HZ/60) : 0;
-    if (!e->gain_ticks) e->gain = v->gain;
+    if (e->stop) return; /* NNS_SndPlayerMoveVolume cannot cancel a stop. */
+    if (frames < 0 || frames > 65535) frames = 0;
+    int level = v->gain > 127 ? 127 : v->gain;
+    if (e->streaming) {
+        if (!e->stream_gain.frames) Sound_SetFaderValue(&e->stream_gain,(int)e->gain);
+        if (frames) Sound_StartRamp(&e->stream_gain,level,frames);
+        else Sound_SetFaderValue(&e->stream_gain,level);
+    } else {
+        if (NNSi_SndFaderIsFinished(&e->fader)) e->fader.target = (int)e->gain * 256;
+        NNSi_SndFaderSet(&e->fader,level * 256,frames);
+    }
+    if (!frames) e->gain = level;
 }
 static void fade(PcVoice *v, int frames) {
+    Effect *e = (Effect *)v;
     if (v->flags & 0x4003) frames = 0;
     v->flags &= ~0x2001;
-    Effect *e = (Effect *)v;
-    e->stop = 1;
+    if (frames <= 0 || frames > 65535) {
+        release_voice(e);
+        return;
+    }
+    if (e->stop) return;
     v->gain = 0;
-    if (frames > 0) v->flags |= 0x400;
-    gain(v, frames);
-    if (!e->gain_ticks) release_voice(e);
+    gain(v,frames);
+    e->stop = 1;
+    if (e->sequence) lower_channel_priority(e->sequence);
+    v->flags |= 0x400;
 }
 
 /* EUR STRM files are non-looping PCM8 with one planar stereo block.
@@ -370,13 +400,6 @@ static PcVoice *prepare_stream(Stream *stream, const PcSoundRecord *r, unsigned 
     return &stream->effect.voice;
 }
 
-static void advance_gain(Effect *e) {
-    if (e->gain_ticks) {
-        e->gain += (e->voice.gain-e->gain)/e->gain_ticks;
-        if (!--e->gain_ticks && e->stop) e->voice.state = -1;
-    }
-}
-
 static int16_t clamp_sample(int sample) {
     return sample > 32767 ? 32767 : sample < -32768 ? -32768 : sample;
 }
@@ -415,9 +438,24 @@ static unsigned stream_volume(unsigned archive_level, unsigned level) {
      * is 128 in the stream player's fixed point arithmetic. */
     return SND_CalcChannelVolume(gSndVolumeTenthDb[v > 127 ? 127 : v]);
 }
-static int stream_sample(int8_t sample, unsigned volume) {
+static int channel_sample(int sample, unsigned volume) {
     static const unsigned shift[] = {0,1,2,4};
-    return channel_gain(sample*256,volume & 127) >> shift[volume >> 8];
+    return channel_gain(sample,volume & 127) >> shift[volume >> 8];
+}
+static int stream_sample(int8_t sample, unsigned volume) {
+    return channel_sample(sample*256,volume);
+}
+
+/* NNSi_SndPlayerMain adds the initial and fader levels in tenths
+ * of a dB. The native player has neutral group and extra levels. */
+static int player_db(unsigned initial, unsigned level) {
+    int db = gSndVolumeTenthDb[initial] + gSndVolumeTenthDb[level];
+    return db < -32768 ? -32768 : db;
+}
+static int sequence_sample(int sample, const Effect *e, unsigned track_level) {
+    unsigned level = e->gain >= 127 ? 127 : (unsigned)e->gain;
+    int db = player_db(e->volume,level) + gSndVolumeTenthDb[track_level];
+    return channel_sample(sample,SND_CalcChannelVolume(db));
 }
 static double category(const PcVoice *v);
 #include "audio_sequence.inc"
@@ -456,7 +494,18 @@ static void step_controls(Effect *e) {
         for (int j = 0; j < TRACKS; ++j)
             Sound_StepTrackFade(&e->sequence->track[j].level);
     PcVoice *v = &e->voice;
-    if (e->streaming) Sound_StepLinearRamp(&v->pan);
+    if (e->streaming) {
+        Sound_StepLinearRamp(&v->pan);
+        if (Sound_StepLinearRamp(&e->stream_gain)) e->gain = e->stream_gain.current >> 8;
+    } else if (!NNSi_SndFaderIsFinished(&e->fader)) {
+        NNSi_SndFaderUpdate(&e->fader);
+        e->gain = NNSi_SndFaderGet(&e->fader) >> 8;
+    }
+    if (e->stop && (e->streaming ? !e->stream_gain.frames : NNSi_SndFaderIsFinished(&e->fader))) {
+        release_voice(e);
+        return;
+    }
+    if (Sound_StepLinearRamp(&e->pitch_ramp)) e->pitch = e->pitch_ramp.current >> 8;
     if (v->pause_frames) {
         v->pause_gain += (v->pause_target-v->pause_gain)/v->pause_frames;
         if (!--v->pause_frames && !v->pause_target) {
@@ -465,18 +514,24 @@ static void step_controls(Effect *e) {
         }
     }
 }
+/* Sound_UpdatePlayback steps each ramp once, even after several blanks.
+ * Mixing a variable number of device buffers must not step these again. */
+static void update_controls(void) {
+    if (!archive.p) return;
+    for (int i = 0; i < 3; ++i) Sound_StepLinearRamp(&gSoundCategoryVolumes[i].ramp);
+    for (int i = 0; i < HANDLES; ++i) step_controls(&streams[i].effect);
+    for (int i = 0; i < EFFECT_COUNT; ++i) step_controls(&pool[i]);
+}
 static int ready(Effect *e) {
     PcVoice *v = &e->voice;
     if (v->flags & 1) return 0;
     if (v->flags & 0x4000) {
         v->flags &= ~0x4000;
-        if (!e->gain_ticks) e->gain = v->gain;
-        if (!e->pitch_ticks) e->pitch = v->pitch;
-    }
-    advance_gain(e);
-    if (e->pitch_ticks) {
-        e->pitch += (v->pitch-e->pitch)/e->pitch_ticks;
-        --e->pitch_ticks;
+        if (NNSi_SndFaderIsFinished(&e->fader)) e->gain = v->gain > 127 ? 127 : v->gain;
+        if (!e->pitch_ramp.frames) {
+            e->pitch = v->pitch;
+            e->pitch_ramp.current = e->pitch_ramp.target = v->pitch * 256;
+        }
     }
     return 1;
 }
@@ -580,6 +635,7 @@ PcSoundDriver pc_audio_driver(void) {
 }
 static uint64_t silent_phase;
 void pc_effect_detach(void) {
+    pc_sound_bind_controls(NULL);
     silent_phase = 0;
     audio_errors = ducks = 0;
     pc_audio_master(127,0);
@@ -595,13 +651,6 @@ static size_t mix(int16_t *out, size_t count, int stereo) {
     int ended = 0;
     size_t played = 0;
     for (size_t n = 0; n < count; ++n) {
-        frame_phase += 60;
-        if (frame_phase >= PC_EFFECT_HZ) {
-            frame_phase -= PC_EFFECT_HZ;
-            for (int i = 0; i < 3; ++i) Sound_StepLinearRamp(&gSoundCategoryVolumes[i].ramp);
-            for (int i = 0; i < HANDLES; ++i) step_controls(&streams[i].effect);
-            for (int i = 0; i < EFFECT_COUNT; ++i) step_controls(&pool[i]);
-        }
         int left = 0, right = 0;
         for (int i = 0; i < EFFECT_COUNT + 4; ++i) {
             Effect *e = i < EFFECT_COUNT ? &pool[i] : &streams[i-EFFECT_COUNT].effect;
@@ -622,7 +671,6 @@ static size_t mix(int16_t *out, size_t count, int stereo) {
             e->position += e->pitch ? exp2(fmax(-4,fmin(4,e->pitch/768))) : 1;
             pan_sample(e->sample*e->gain*e->volume/(127.0*127.0)*(e->voice.pause_gain/127.)*category(&e->voice),
                        track_pan(e,0),&left,&right);
-            if (e->voice.state < 0) release_voice(e);
             played = n+1;
         }
         for (int i = 0; i < HANDLES; ++i) {

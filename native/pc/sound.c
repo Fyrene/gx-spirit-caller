@@ -61,6 +61,10 @@ void pc_sound_vblank(void) { Sound_CountVBlank(); }
 uint16_t pc_sound_elapsed(void) {
     return sound.elapsed;
 }
+/* The resident mixer belongs to the window thread. Observer drivers
+ * have no mixer, and hardware callbacks never issue control ticks. */
+static void (*step_controls)(void);
+void pc_sound_bind_controls(void (*step)(void)) { step_controls = step; }
 void pc_sound_update(void) { Sound_UpdatePlaybackThunk(); }
 void Sound_UpdatePlayback(void) {
     int ticks = sound.elapsed;
@@ -68,6 +72,7 @@ void Sound_UpdatePlayback(void) {
     if (!(sound.flags & 0x8000)) return;
     if (!ticks) ticks = 1;
     if (ticks > 4) ticks = 4;
+    if (step_controls) step_controls();
     for (int i = 0; i < 24; ++i) {
         PcVoice *v = sound.effects[i];
         if (v && v->state >= 0 && v->repeat_delay)

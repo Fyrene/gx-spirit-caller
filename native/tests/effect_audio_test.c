@@ -36,7 +36,10 @@ int main(int argc, char **argv) {
     CHECK(pc_effect_mix(pcm,300) == 300);
     CHECK(Sound_SetPitch(56,128,2,0));
     CHECK(Sound_FadeOut(56,1) && Sound_FadeOut(58,1));
-    CHECK(pc_effect_mix(pcm,400) == PC_EFFECT_HZ/60);
+    /* The game owns the control clock, including for a short device write. */
+    CHECK(pc_effect_mix(pcm,PC_EFFECT_HZ/60) == PC_EFFECT_HZ/60);
+    pc_sound_update();
+    CHECK(!pc_effect_mix(pcm,400-PC_EFFECT_HZ/60));
     /* Counts derived from the nine EUR STRM headers at 32728 Hz. */
     CHECK(Sound_SetCaptureEffect(0) && Sound_SetCaptureEffect(2) && Sound_SetCaptureEffect(0));
     static const unsigned frames[] = {81801,127482,132868,199027,148831,222537,206712,192430,2038813};

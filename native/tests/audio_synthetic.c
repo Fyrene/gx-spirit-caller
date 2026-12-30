@@ -147,9 +147,12 @@ int main(void) {
         CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
         CHECK(Sound_PlayMusic(0,1,0,0) && pc_audio_stereo(other,1)==1);
         CHECK(Sound_SetVolume(0,32,1) && Sound_SetPan(0,127,1));
+        pc_sound_update();
         CHECK(pc_audio_stereo(other,400)==400 && other[798]==0);
         CHECK(Sound_FadeOut(0,1) && Sound_GetStatus(0)==0x13);
-        pc_audio_stereo(other,400);
+        CHECK(Sound_SetVolume(0,127,0)); /* Cannot cancel the stop. */
+        CHECK(pc_audio_stereo(other,400)==400 && Sound_GetStatus(0)==0x13);
+        pc_sound_update();
         CHECK(!Sound_GetStatus(0) && Sound_GetCurrentMusic()==-1);
         /* During a crossfade the most recently started slot wins. */
         CHECK(Sound_PlayMusic(0,1,0,0));
@@ -172,6 +175,26 @@ int main(void) {
         CHECK(!pc_audio_errors());
         pc_sound_close(); pc_effect_detach();
     }
+    /* A handle may receive a fade before its second track opens. */
+    fixture(0,1);
+    const unsigned char pair[]={0x93,1,9,0,0,64,127,16,0xff,64,127,16,0xff};
+    memcpy(archive+352+28,pair,sizeof pair);
+    CHECK(pc_effect_attach(archive,sizeof archive));
+    CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
+    CHECK(Sound_PlayMusic(0,1,0,0) && Sound_FadeChannelVolume(0,1,0,0));
+    CHECK(pc_audio_stereo(other,1)==1 && other[0]==8064 && other[1]==8192);
+    Sound_FadeGlobalVolume(0,0,4);
+    for (int i=0;i<4;i++) pc_sound_vblank();
+    pc_sound_update();
+    CHECK((gSoundCategoryVolumes[0].ramp.current>>8)==95);
+    CHECK(pc_audio_stereo(other,1024)==1024);
+    CHECK((gSoundCategoryVolumes[0].ramp.current>>8)==95);
+    CHECK(Sound_FadeOut(0,2) && Sound_SetVolume(0,127,0));
+    pc_sound_update();
+    CHECK(Sound_GetStatus(0)==0x13);
+    pc_sound_update();
+    CHECK(!Sound_GetStatus(0) && Sound_GetCurrentMusic()==-1);
+    pc_sound_close(); pc_effect_detach();
     /* Five output samples per input. The first and second control
      * ticks fall between the three diagnostic impulses. */
     fixture(0,1);
@@ -183,7 +206,11 @@ int main(void) {
     CHECK(pc_effect_attach(archive,sizeof archive));
     CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
     CHECK(Sound_PlayMusic(1,1,0,0) && Sound_SetPan(1,0,2));
-    CHECK(pc_audio_stereo(other,1024)==1020);
+    CHECK(pc_audio_stereo(other,400)==400);
+    pc_sound_update();
+    CHECK(pc_audio_stereo(other+800,400)==400);
+    pc_sound_update();
+    CHECK(pc_audio_stereo(other+1600,224)==220);
     CHECK(other[0]==2560 && other[1]==5120 && other[8]==2560 && !other[10]);
     CHECK(other[800]==5080 && other[801]==2560 && other[1600]==7680 && !other[1601]);
     pc_audio_master(63,0);
@@ -207,6 +234,15 @@ int main(void) {
     CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
     CHECK(Sound_PlayEffect(2,-1,0,1) && Sound_SetPan(2,0,0));
     CHECK(pc_audio_stereo(other,32)==24 && other[0]==(2867*63 >> 7) && other[1]==1433);
+    pc_sound_close(); pc_effect_detach();
+    /* The direct mono reader obeys the same service clock. */
+    CHECK(pc_effect_attach(archive,sizeof archive));
+    CHECK(pc_sound_open(header,sizeof header,pc_effect_driver()));
+    CHECK(Sound_PlayEffect(2,-1,0,1));
+    CHECK(pc_effect_mix(other,1)==1);
+    CHECK(Sound_FadeOut(2,1) && pc_effect_mix(other,7)==7);
+    pc_sound_update();
+    CHECK(!pc_effect_mix(other,16) && !Sound_GetStatus(2));
     pc_sound_close(); pc_effect_detach();
     puts("Synthetic audio: 3 formats x 3 bank layouts, loops, split buffers, tempo, pause, pan, track gain, SSAR and STRM OK");
 }

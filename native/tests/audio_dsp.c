@@ -46,6 +46,7 @@ static int capture_check(int mode) {
 static int channel_check(void) {
     Sequence seq = {.master=127};
     Track *t = seq.track;
+    Sound_StartShortRamp(&t->level,127,0);
     open_track(t,0);
     Sound_SetFaderValue(&gSoundCategoryVolumes[0].ramp,127);
     Effect e = {.volume=127,.gain=127,.voice={.pause_gain=127,.pan={64<<8,64<<8,0,0}}};

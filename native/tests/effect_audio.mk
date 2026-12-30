@@ -34,3 +34,14 @@ $(OUT)/host/audio-dsp: $(DSP_SOURCES) $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(filter %.a,$^) -lm -o $@
 $(OUT)/win64/audio-dsp.exe: $(DSP_SOURCES) $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $< $(filter %.a,$^) -lm -o $@
+
+CONTROL_SOURCES := tests/audio_controls.c ../src/main/NNSi_SndPlayerMain.legacy_sp3.c \
+    ../src/main/NNS_SndPlayerMoveVolume.legacy_sp3.c ../src/main/Snd_SetHandleTrackVolume.legacy_sp3.c
+.PHONY: audio-controls
+audio-controls: $(OUT)/host/audio-controls $(OUT)/win64/audio-controls.exe
+	$(OUT)/host/audio-controls
+	$(WINE) $(OUT)/win64/audio-controls.exe
+$(OUT)/host/audio-controls: $(CONTROL_SOURCES) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+$(OUT)/win64/audio-controls.exe: $(CONTROL_SOURCES) $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
