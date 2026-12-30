@@ -36,6 +36,17 @@ static int check_raster_grid(void) {
             CHECK(pc_channel6(surface.pixel[96][x + i], 0) == red6);
         }
     }
+    /* A 26-column ramp from red 0 to 63. After 13 float steps
+     * the interpolator holds 31.499998, just below the half tie.
+     * A direct double interpolation would round 31.5 up to 32. */
+    commands[5] = 0x0800f800;
+    commands[9] = 0x0800fb40;
+    commands[11] = 0xf800fb40;
+    commands[15] = 0xf800f800;
+    size_t bad;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(pc_channel6(surface.pixel[96][77], 0) == 31);
+    CHECK(pc_channel6(surface.pixel[96][78], 0) == 34);
     /* Y=3673, W=4769 projects to 353/16 in the float viewport.
      * With a double reciprocal it snaps to 352/16, exposing row 22. */
     batch.projection[15] = 4769;
@@ -44,7 +55,6 @@ static int check_raster_grid(void) {
     commands[9] = 0x0e590800;
     commands[11] = 0xf8000800;
     commands[15] = 0xf800f800;
-    size_t bad;
     CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
     CHECK(!surface.pixel[22][128].alpha && surface.pixel[23][128].alpha == 31);
     CHECK(surface.depth[23][128] == 4769);
@@ -94,5 +104,16 @@ static int check_face_order(void) {
     words[7] = 0x0800fc00;
     CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
     CHECK(!surface.pixel[54][128].alpha && surface.pixel[120][128].alpha == 31);
+    /* Before grid snapping, at y=96 the middle vertex (x=128+1/32)
+     * lies right of the long edge (x=128+1/48). Snapping moves it
+     * left of that edge. The original winding leaves this span empty. */
+    batch.length = frame.length = 11;
+    words[1] = 0;
+    words[5] = 0x00200000;
+    words[7] = 0x00000001;
+    words[9] = 0xffc00002;
+    words[10] = 0x41;
+    CHECK(pc_render_geometry(&surface, &frame, (PcTextureMemory){0}, &bad));
+    CHECK(!surface.pixel[96][128].alpha);
     return 0;
 }

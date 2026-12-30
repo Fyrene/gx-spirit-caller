@@ -1,0 +1,31 @@
+mode,famille,fonctionnel,entrée,état ou variante,sortie,deux LCD exacts/comparables au compteur,phase et ordre,limites ou exclus,preuve
+1,Logo,oui,redémarrage après défaite,logo,titre,485/485,C logo puis titre,1 répétition et 1 scène différente,over
+2,Titre,oui,logo,nouvelle partie ou reprise,île ou dortoir,198/198 démarrage et 171/172 retour,C dernier retour,21668 et quatre répétitions par extrait,newgame et over
+4,Île et scripts,oui,titre ou dortoir,dialogues 5665/5665 et trajet au phare 5094/5130,après création 318/318 et dortoir 249/252,5094/5130 trajet,C marche 1 désaccord,épisodes et dialogues alternatifs non inventoriés image par image,newgame walk
+6,Dortoir et sauvegarde,oui avec reprises croisées,chargement 1328/1335,menu et sauvegarde après vestiaire,carte 602/606,862/866 retour vestiaire,C retour 0 désaccord,pas de comparaison propre à chaque invite de sauvegarde ou erreur,disk spirit solo-extras
+8,Académie,oui,767/769,menu et choix,retour de password 704/707,767/769,C retour 0 désaccord,autres retours historiques,puzzle password
+10,Éditeur,oui,dortoir,édition de cartes,dortoir 1028/1032 H,718/741,H sondes luminosité et tuiles,23 divergences et 15 répétés,deck
+12,Réglage du deck,oui,île,réglage,île 196/196,487/494,C 0 désaccord,7 fondus et une entrée rejetée au retour,tune
+16,Recettes,menu oui,dortoir,liste,dortoir 397/397,493/494,C 1 désaccord,1209 et recettes non disponibles sur g021,m16
+18,Limitations,oui,dortoir,liste,dortoir 396/396,476/489,C 0 désaccord,13 divergences et un compteur absent au retour,m18
+20,Collection,oui,dortoir,catalogue et vue carte,dortoir 207/207,666/677,C 4 désaccords et F sur fragments,11 divergences et 9 répétés,m20
+24,Boutique,oui,Académie,achat et paquets,Académie 1134/1137 H,829/833,H publication et plans,4 divergences et 5 répétés. Revisite 73/76 H,shop
+26,Tutoriel,oui,Académie,lecture et indicateur lu,Académie 1269/1272 H,506/507,H,6636 bas et 3 répétés. Autres pages non garanties,lesson
+28,Liste des puzzles,oui,385/385,sélection et indicateur résolu,1373/1373 H après victoire,385/385,H victoire puis liste,2 répétés. Pas de score pour abandon et défaite,puzzle solo-extras
+30,PDA courrier,oui,dortoir,lecture,dortoir 998/1001 H,336/336,H,3 répétés. Pas de preuve pour chaque message,mail
+32,Mots de passe,oui,Académie,saisie et réponse,Académie 704/707,1093/1095,C 0 désaccord,6604 et 7145. Pas toutes les réponses,password
+34,Générique,oui assisté,fin de campagne,défilement,sauvegarde finale,ND,journal PC seul,pas de branche finale naturelle appariée,g128
+36,Game Over,oui,défaite puis script,écran de fin,logo et titre 656/657,942/942,C 0 désaccord puis 1 au retour,2 répétés. Clignotement avant entrée hors score,over
+38,Sauvegarde finale,oui assisté,générique,écriture Clear,retour titre,ND,journal PC seul,le rechargement ne valide pas les images de l’écriture,g128
+42,Personnage,oui,script île,création,île 318/318,294/295,C 0 désaccord,6549 et 5 répétés. Autres apparences non balayées,newgame
+44,Examen,oui,île,quiz et correction,île 204/204,5426/5452,C 30 désaccords,13 répétés et autres questionnaires non comparés,quiz
+48,Vestiaire,oui partiel,dortoir,équipement et esprit,dortoir 862/866,734/736,C 2 désaccords,1307 et 1539. Attribution naturelle de chaque tenue et disque non démontrée,spirit
+50,PDA duellistes,oui,dortoir,liste et fiches accessibles,dortoir 29/29,264/264,C 0 désaccord,1 répété. Retour court,mrecords
+52,Duel et IA,oui,choix puis ouverture,plateau invocation combat et résultat,île ou liste puzzle,1/1615 début duel hors choix,F 899 et 89 transitions et 62 étapes,cadence et poses. Sous-familles ci-dessous,disk puzzle
+52a,Mini-jeu janken et ordre,oui,carte,choix du premier,ouverture,616/617,H,2 répétés et un écart,disk
+52b,Ouverture et main,oui,choix,distribution,plateau 0/224,1/841,H,56 absents et 44 répétés et 2 incompatibles,disk
+52c,Invocation,oui,plateau,animation,retour 0/118,0/339,F 62 étapes ordonnées,une pose ne valide pas la composition entière,disk solo-animation
+52d,Combat IA et résultat,oui,combat 0/1779 H,tours suivants 0/43295 H,résultat 0/1298 H puis île 1356/1359 H,0/43295 H tours suivants,F extrait indépendant seul,pas de suivi de phase sur le duel entier,disk solo-visual
+52e,Puzzle joué,oui,ouverture,fusion échange combat,résultat 0/884 H,1/6100,F poses sélectionnées et événement LP,victoire fonctionnelle. Annulation et perte fonctionnelles seules,puzzle solo-extras
+52f,Entre manches,assisté,match,side deck,reprise,ND,stage 5 PC,aucune paire naturelle isolée,g128
+post,Postfin,oui,titre 201/201,dortoir 370/371,île 622/623,1193/1195 H,H ordre des modes,1000 et 1078. Pas de nouvelle campagne Clear,post

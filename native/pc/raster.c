@@ -129,7 +129,7 @@ static int fragment(Pass *pass, const PcFace *f, int x, int y, Point p, float sp
     PcTexel *dst = &s->pixel[y][x];
     unsigned rgb = 0, low = 0;
     for (int k = 0; k < 3; k++) {
-        unsigned c = (unsigned)fmin(63, fmax(0, round(p.val[R + k] * w)));
+        unsigned c = (unsigned)fmin(63, fmax(0, floorf((float)p.val[R + k] + 0.5f)));
         unsigned tex = pc_channel6(sample, k);
         unsigned value = ((c + 1) * (tex + 1) - 1) >> 6;
         if (alpha < 31 && dst->alpha && (pass->frame->display & 8))
@@ -240,7 +240,7 @@ static int face(Pass *pass, const PcFace *f) {
         height = (int)(f->viewport >> 24) - bottom + 1;
     if (width <= 0 || height <= 0)
         return 0;
-    double ymin = 192, ymax = 0, area = 0;
+    double ymin = 192, ymax = 0;
     for (int i = 0; i < n; i++) {
         double *p = a[i].val;
         if (p[W] <= 0)
@@ -257,21 +257,28 @@ static int face(Pass *pass, const PcFace *f) {
             p[j] *= inv;
         p[W] = inv;
         p[Z] = z;
-        /* Project to the 1/16-pixel grid before edge setup. Sample at
-         * integer scan positions with the right and bottom edges open. */
-        p[X] = floor((left + x * width) * 16) / 16;
-        p[Y] = floor((192 - (bottom + y * height)) * 16) / 16;
+        p[X] = left + x * width;
+        p[Y] = 192 - (bottom + y * height);
+    }
+    /* Determine facing before snapping to the 1/16-pixel grid.
+     * Rounding can reverse the winding of a thin projected face. */
+    float area = 0;
+    for (int i = 0; i < n; i++) {
+        const double *p = a[i].val, *q = a[i ? i - 1 : n - 1].val;
+        area += ((float)p[Y] + (float)q[Y]) * ((float)p[X] - (float)q[X]);
+    }
+    int back = area < 0;
+    if (!(f->polygon & (back ? 64 : 128)))
+        return 1;
+    for (int i = 0; i < n; i++) {
+        double *p = a[i].val;
+        p[X] = floor(p[X] * 16) / 16;
+        p[Y] = floor(p[Y] * 16) / 16;
         ymin = fmin(ymin, p[Y]);
         ymax = fmax(ymax, p[Y]);
     }
-    for (int i = 0; i < n; i++) {
-        double *p = a[i].val, *q = a[(i + 1) % n].val;
-        area += p[X] * q[Y] - q[X] * p[Y];
-    }
-    if (!area || !(f->polygon & (area < 0 ? 128 : 64)))
-        return 1;
-    /* Each active edge carries Z, 1/W, U/W and V/W between rows. */
-    float edge[16][4], step[16][4];
+    /* Carry Z, reciprocal W, texture and RGB6 interpolants between rows. */
+    float edge[16][CHANNELS - Z], step[16][CHANNELS - Z];
     for (int y = (int)fmax(0, ceil(ymin)); y < 192 && y < ymax; y++) {
         Point l = {0}, r = {0};
         const float *lo = NULL, *hi = NULL;
@@ -283,24 +290,23 @@ static int face(Pass *pass, const PcFace *f) {
                 continue;
             Point h = mix(p, q, (y - p.val[Y]) / (q.val[Y] - p.val[Y]));
             /* Start at the fractional offset to the first covered row.
-             * Re-evaluating the quotient on each row changes texel ties.
-             * Keep the independent lighting sample in h. */
+             * Re-evaluating the quotient on each row changes texel ties. */
             if (y == 0 || (p.val[Y] > y - 1 && q.val[Y] > y - 1)) {
                 const double *top = p.val[Y] < q.val[Y] ? p.val : q.val;
                 const double *bottom = top == p.val ? q.val : p.val;
                 float scale = 1.0f / (float)(bottom[Y] - top[Y]);
-                for (int k = 0; k < 4; k++) {
+                for (int k = 0; k < CHANNELS - Z; k++) {
                     float start = (float)top[Z + k];
                     step[i][k] = ((float)bottom[Z + k] - start) * scale;
                     edge[i][k] = start + (float)(y - top[Y]) * step[i][k];
                 }
             } else {
-                for (int k = 0; k < 4; k++)
+                for (int k = 0; k < CHANNELS - Z; k++)
                     edge[i][k] += step[i][k];
             }
             /* Follow the directed edges. A twisted quad can cross
              * itself, leaving an inverted (empty) part of the span. */
-            int left_edge = (q.val[Y] > p.val[Y]) == (area < 0);
+            int left_edge = (q.val[Y] > p.val[Y]) == !back;
             if (left_edge && h.val[X] < l.val[X]) {
                 l = h;
                 lo = edge[i];
@@ -316,26 +322,33 @@ static int face(Pass *pass, const PcFace *f) {
         int first = (int)ceil(l.val[X]), end = (int)ceil(r.val[X]);
         if (!lo || !hi || first >= end)
             continue;
-        /* Advance Z, U/W, V/W and 1/W together in single precision.
-         * Reconstructing the texel with a float reciprocal and product
-         * preserves boundary ties even on faces parallel to the screen.
-         * W-buffer depth and lighting still use the independent point sample. */
+        /* GX interpolates RGB6/W with the same float increments as
+         * texture coordinates. Direct evaluation at x changes half ties.
+         * Keep the independent depth sample for W-buffer comparisons. */
         float inv_width = 1.0f / (float)(end - first);
-        float z = lo[0], inv = lo[1], u = lo[2], v = lo[3];
-        float dz = (hi[0] - z) * inv_width;
-        float du = (hi[2] - u) * inv_width;
-        float dv = (hi[3] - v) * inv_width;
-        float dw = (hi[1] - inv) * inv_width;
-        for (int x = first; x < 256 && x < end; x++, z += dz, u += du, v += dv, inv += dw) {
+        float span[CHANNELS - Z], delta[CHANNELS - Z];
+        for (int k = 0; k < CHANNELS - Z; k++) {
+            span[k] = lo[k];
+            delta[k] = (hi[k] - lo[k]) * inv_width;
+        }
+        for (int x = first; x < 256 && x < end; x++) {
+            Point p = mix(l, r, (double)(x - first) / (end - first));
+            float inv = span[W - Z];
+            float span_w = inv > 0 ? 1.0f / inv : 0;
+            p.val[Z] = span[0];
+            if (span_w) {
+                p.val[U] = span[U - Z];
+                p.val[V] = span[V - Z];
+                for (int k = R; k <= B; k++)
+                    p.val[k] = span[k - Z] * span_w;
+            } else {
+                for (int k = R; k <= B; k++)
+                    p.val[k] /= p.val[W];
+            }
+            for (int k = 0; k < CHANNELS - Z; k++)
+                span[k] += delta[k];
             if (x < 0)
                 continue;
-            Point p = mix(l, r, (double)(x - first) / (end - first));
-            p.val[Z] = z;
-            float span_w = inv > 0 ? 1.0f / inv : 0;
-            if (span_w) {
-                p.val[U] = u;
-                p.val[V] = v;
-            }
             if (!fragment(pass, f, x, y, p, span_w))
                 return 0;
         }
