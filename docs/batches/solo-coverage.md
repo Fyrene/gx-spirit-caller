@@ -1,6 +1,6 @@
 # Couverture visuelle du solo EUR depuis 08c17b65b
 
-**Mise à jour.** Voir [la validation des deux modes sur état préparé](solo-ending.md) et la matrice actualisée. Les résultats ci-dessous restent ceux de la première passe.
+**Mise à jour.** Voir [la validation des deux modes sur état préparé](solo-ending.md) et [la manche du jeu de paires](solo-pairs.md) ainsi que la matrice actualisée. Les résultats ci-dessous restent ceux de la première passe.
 
 **Verdict initial.** Le port peut passer à une recette sur machine physique. La fidélité de bout en bout reste ouverte. Sur 23 modes solo, 21 ont au moins un extrait confronté à l’oracle, parfois historique. Les deux modes sans confrontation sont le générique et l’écriture finale. Le principal risque de rendu reste le duel animé. Les résultats des menus ne permettent pas d’en déduire un taux de fidélité pour le jeu.
 

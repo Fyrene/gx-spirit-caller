@@ -14,7 +14,7 @@ mode,famille,fonctionnel,entrée,état ou variante,sortie,deux LCD exacts/compar
 28,Liste des puzzles,oui,385/385,sélection et indicateur résolu,1373/1373 H après victoire,385/385,H victoire puis liste,2 répétés. Pas de score pour abandon et défaite,puzzle solo-extras
 30,PDA courrier,oui,dortoir,lecture,dortoir 998/1001 H,336/336,H,3 répétés. Pas de preuve pour chaque message,mail
 32,Mots de passe,oui,Académie,saisie et réponse,Académie 704/707,1093/1095,C 0 désaccord,6604 et 7145. Pas toutes les réponses,password
-34,Générique,assisté et témoin préparé,pile de retour préparée,défilement et jeu de paires,écriture Clear,7535/7560,C et F 99 états communs,14 répétés et 14 absents. Dernier combat naturel non couvert,solo-ending
+34,Générique,assisté et témoin préparé,pile de retour préparée,défilement et jeu de paires,écriture Clear,7538/7560,C et F 99 états communs,14 répétés et 14 absents. Dernier combat naturel non couvert,solo-ending et solo-pairs
 36,Game Over,oui,défaite puis script,écran de fin,logo et titre 656/657,942/942,C 0 désaccord puis 1 au retour,2 répétés. Clignotement avant entrée hors score,over
 38,Sauvegarde finale,assisté et témoin préparé,fin du générique,écriture Clear,logo puis titre,180/180,C 3 changements communs,4 répétés. Aucune certification octet par octet du support DS,solo-ending
 42,Personnage,oui,script île,création,île 318/318,294/295,C 0 désaccord,6549 et 5 répétés. Autres apparences non balayées,newgame
@@ -29,4 +29,4 @@ mode,famille,fonctionnel,entrée,état ou variante,sortie,deux LCD exacts/compar
 52e,Puzzle joué,oui,ouverture,fusion échange combat,résultat 0/884 H,1/6100,F poses sélectionnées et événement LP,victoire fonctionnelle. Annulation et perte fonctionnelles seules,puzzle solo-extras
 52f,Entre manches,assisté,match,side deck,reprise,ND,stage 5 PC,aucune paire naturelle isolée,g128
 post,Postfin,oui,titre 201/201,dortoir 370/371,île 622/623,1193/1195 H,H ordre des modes,1000 et 1078. Pas de nouvelle campagne Clear,post
-34a,Jeu de paires,préparé,distribution et sélection,une carte retournée,animation de fin 882/884 sur les deux LCD,Cf. 34,F cartes et horloges aux points sondés,aucune partie complète du mini-jeu,solo-ending
+34a,Jeu de paires,manche jouée depuis un accès préparé,distribution et sélection,une erreur puis cinq paires,nouvelle donne et retour au choix,1026/1029,F états du jeu et touches aux compteurs uniques,2 absents et 2 répétés. Attente de la nouvelle donne encore active en fin de fenêtre,solo-pairs

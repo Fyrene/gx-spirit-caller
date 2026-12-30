@@ -1,6 +1,6 @@
 # Fin de partie EUR sur état préparé
 
-La [matrice](solo-coverage.csv) compte désormais **23/23 modes confrontés**, dont deux uniquement sur état préparé. Le chemin naturel depuis le dernier combat reste ouvert. Le mode 34 comprend le défilement des noms et un mini-jeu de paires sur l’écran tactile. Une sélection a été observée, sans parcours complet du mini-jeu.
+Ce rapport conserve les mesures avant la [correction de publication du curseur](solo-pairs.md). La [matrice](solo-coverage.csv) compte désormais **23/23 modes confrontés**, dont deux uniquement sur état préparé. Le chemin naturel depuis le dernier combat reste ouvert. Le mode 34 comprend le défilement des noms et un mini-jeu de paires sur l’écran tactile. Une sélection a été observée, sans parcours complet du mini-jeu.
 
 ## Origine et protocole
 

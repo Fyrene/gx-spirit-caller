@@ -119,6 +119,33 @@ void pc_geometry_vblank(void) {
     }
 }
 
+/* A leading batch without a bound image or palette may appear or
+ * disappear while the animated batches behind it remain resident.
+ * Only accept a complete matching binding sequence at the tail. */
+static int same_bindings(void) {
+    const PcGeometryFrame *a = &latched, *b = &front;
+    if (a->batches[0].texture == b->batches[0].texture &&
+        a->batches[0].palette == b->batches[0].palette)
+        return 1;
+    if (a->count > b->count) {
+        a = &front;
+        b = &latched;
+    }
+    size_t extra = b->count - a->count;
+    if (!extra || !a->batches[0].texture ||
+        latched_resources.writes != pc_texture_writes())
+        return 0;
+    for (size_t i = 0; i < extra; ++i)
+        if (b->batches[i].texture || b->batches[i].palette)
+            return 0;
+    for (size_t i = 0; i < a->count; ++i) {
+        const PcGeometryBatch *x = &a->batches[i], *y = &b->batches[i + extra];
+        if (x->texture != y->texture || x->palette != y->palette || x->length != y->length)
+            return 0;
+    }
+    return 1;
+}
+
 /* An empty latched list draws only the clear color. A nonempty
  * list may be retired when its resources are no longer available. */
 static int continuing_list(void) {
@@ -129,8 +156,7 @@ static int continuing_list(void) {
      * or batch counts change. A different initial binding may start a
      * replacement list while the previous resources are still resident. */
     if ((latched.display & front.display & 1) &&
-        latched.batches[0].texture == front.batches[0].texture &&
-        latched.batches[0].palette == front.batches[0].palette &&
+        same_bindings() &&
         latched_resources.reset == pc_texture_reset_id() &&
         /* Unlinking alone does not overwrite the published list's texels. */
         (latched_resources.generation == pc_texture_generation() ||

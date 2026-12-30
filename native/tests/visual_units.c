@@ -428,6 +428,34 @@ static int check_resident_animation(void) {
     return 0;
 }
 
+static int check_resident_prefix(void) {
+    unsigned pose[] = {0x20, 1};
+    uint8_t prior[8];
+    memcpy(prior, host_io + 0x4a8, sizeof prior);
+    pc_geometry_begin();
+    for (unsigned step = 0; step < 4; ++step) {
+        memset(host_io + 0x4a8, 0, sizeof prior);
+        if (step & 1)
+            MI_SendGXCommand(0, pose, sizeof pose);
+        host_io[0x4ab] = 0x08;
+        for (int i = 0; i < 2; ++i) {
+            /* Only the last binding changes on the fourth submission. */
+            host_io[0x4ac] = i + (step == 3 && i);
+            pose[1] = 10 * step + i;
+            MI_SendGXCommand(0, pose, sizeof pose);
+        }
+        G3_SwapBuffers(1, 0);
+        const PcGeometryFrame *frame = pc_geometry_front();
+        CHECK(frame && frame->words[frame->length - 1] ==
+              (step == 0 ? 1u : step == 3 ? 31u : 10 * (step - 1) + 1));
+        pc_vblank();
+        CHECK(pc_geometry_front()->count == 2 + (step & 1));
+    }
+    pc_geometry_release();
+    memcpy(host_io + 0x4a8, prior, sizeof prior);
+    return 0;
+}
+
 static int check_atomic_oam(void) {
     static PcSurface lcd;
     uint8_t early[1024] = {0};
@@ -476,6 +504,7 @@ int main(void) {
     CHECK(!check_texels() && !check_raster_grid() && !check_face_order() && !check_span());
     CHECK(!check_banks() && !check_mosaic());
     CHECK(!check_resident_animation());
+    CHECK(!check_resident_prefix());
     CHECK(!check_atomic_oam());
     puts("Orthographic and perspective texture steps, BG bank C, BG and OBJ mosaic OK");
     return 0;
