@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
         count++;
     }
     printf("Single effects %u samples %zu hash %08x\n",count,samples,hash);
-    CHECK(count == 101 && samples == 2776576 && hash == 0xe7ccaebeu);
+    CHECK(count == 101 && samples == 2776576 && hash == 0x50da8f37u);
     CHECK(Sound_PlayEffect(56,-1,0,1) && Sound_PlayEffect(58,-1,0,1));
     CHECK(pc_effect_mix(pcm,300) == 300);
     CHECK(Sound_SetPitch(56,128,2,0));
@@ -63,9 +63,7 @@ int main(int argc, char **argv) {
     CHECK(pc_audio_stereo(wet, 1) == 1 && pc_audio_stereo(wet+2, 511) == 511);
     for (unsigned j = 0; j < 1024; j += 2) {
         int d = j < 4 ? 0 : dry[j-4] - dry[j-3];
-        /* The first call saved one clipped difference. Subsequent
-         * differences in the same callback retain their full range. */
-        if (j == 4) d = d < -32768 ? -32768 : d > 32767 ? 32767 : d;
+        /* Both writes belong to the same 1536-frame capture block. */
         int l = dry[j] + d, r = dry[j+1] - d;
         CHECK(wet[j] == (l < -32768 ? -32768 : l > 32767 ? 32767 : l));
         CHECK(wet[j+1] == (r < -32768 ? -32768 : r > 32767 ? 32767 : r));

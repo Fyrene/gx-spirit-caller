@@ -1,5 +1,7 @@
 #include "effect_audio.h"
 #include "game/sound_playback.h"
+#include "game/sound_commands.h"
+extern const short gSndVolumeTenthDb[128];
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,13 +14,16 @@ static uint64_t frame_phase;
 
 /* 020379f8 stores the signed halfword only after start succeeds.
  * 0208aec8 selects the full-width callback mode before that attempt.
- * The window thread owns the two capture planes and the filter state. */
+ * The window thread owns the interleaved buffer and the filter state. */
 static int16_t reverb = -1, capture = -1;
 static int capture_mode = -1, history[48];
-enum { CAPTURE_FRAMES = 0x3000 / (2 * sizeof(int16_t)) };
-static int16_t (*planes)[CAPTURE_FRAMES];
+/* Snd_StartCaptureEffect divides the 0x3000 bytes into two channels
+ * and two callbacks. Keep the sample contract across host writes. */
+enum { CAPTURE_FRAMES = 0x3000 / (2 * 2 * sizeof(int16_t)) };
+static unsigned capture_pos;
+static int capturing;
 int pc_capture_active(void) {
-    return planes != NULL || reverb >= 0;
+    return capturing || reverb >= 0;
 }
 int Sound_SetCaptureEffect(int id) {
     if (!archive.p || reverb >= 0)
@@ -27,18 +32,14 @@ int Sound_SetCaptureEffect(int id) {
         memset(history, 0, sizeof history);
         capture_mode = id;
     }
-    if (capture < 0) {
-        free(planes);
-        planes = calloc(2, sizeof *planes);
-        if (!planes)
-            return 0;
-    }
+    if (capture < 0) capture_pos = 0;
+    capturing = 1;
     capture = (int16_t)id;
     return 1;
 }
 void NNS_SndCaptureStopEffect(void) {
-    free(planes);
-    planes = NULL;
+    capturing = 0;
+    capture_pos = 0;
     capture_mode = capture = -1;
     memset(history,0,sizeof history);
 }
@@ -95,7 +96,7 @@ typedef struct {
     struct Sequence *sequence;
     size_t cursor;
     int sample, index;
-    unsigned volume;
+    unsigned volume, separate_pan;
     double position, gain, pitch;
     int gain_ticks, pitch_ticks, stop, duck, streaming;
     unsigned age;
@@ -182,9 +183,10 @@ static PcVoice *install_effect(Effect fresh, const PcSoundRecord *r, unsigned ke
     for (int j = 0; j < EFFECT_COUNT; ++j) pool[j].age = ranks[j];
     fresh.voice = (PcVoice){.state=i+4,.key=key,.priority=r->priority,.flags=0x4000,
                             .repeat_delay=2*(r->attr & 15),
-                            .gain=127,.tempo=256,.pan=64,.pause_gain=127,.move_pitch=pitch,.alias=65535};
+                            .gain=127,.tempo=256,.pan={64<<8,64<<8,0,0},.pause_gain=127,.move_pitch=pitch,.alias=65535};
     fresh.gain = 127;
     if (active_effect(&pool[i])) release_voice(&pool[i]);
+    fresh.separate_pan = r->attr & 0x40;
     fresh.duck = r->kind >> 4;
     if (fresh.duck) {
         ++ducks;
@@ -232,7 +234,7 @@ static int resolve(const PcSoundRecord *r, Effect *out) {
     return out->adpcm.n != 0;
 }
 
-/* Nitro IMA uses low nibbles first and saturates symmetrically. */
+/* Low nibble first. Round the combined magnitude once before applying sign. */
 static void decode(Span data, size_t cursor, int *sample, int *index) {
     static const int step[] = {
         7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,
@@ -243,12 +245,9 @@ static void decode(Span data, size_t cursor, int *sample, int *index) {
     };
     static const int change[] = {-1,-1,-1,-1,2,4,6,8};
     unsigned nibble = (data.p[cursor/2] >> ((cursor&1)*4)) & 15;
-    int s = step[*index], d = s >> 3;
-    if (nibble & 1) d += s >> 2;
-    if (nibble & 2) d += s >> 1;
-    if (nibble & 4) d += s;
+    int d = (step[*index] * (2*(int)(nibble & 7) + 1)) >> 3;
     *sample += nibble & 8 ? -d : d;
-    if (*sample < -32767) *sample = -32767;
+    if (*sample < -32768) *sample = -32768;
     if (*sample > 32767) *sample = 32767;
     *index += change[nibble&7];
     if (*index < 0) *index = 0;
@@ -362,7 +361,7 @@ static PcVoice *prepare_stream(Stream *stream, const PcSoundRecord *r, unsigned 
         return NULL;
     *stream = (Stream){
         .effect = {.voice = {.state = slot & 3, .key = key, .priority = r->priority,
-                             .flags = flags & 0x200, .gain = 127, .tempo=256, .pan=64, .pause_gain=127, .alias = 65535},
+                             .flags = flags & 0x200, .gain = 127, .tempo=256, .pan={64<<8,64<<8,0,0}, .pause_gain=127, .alias = 65535},
                    .gain = 127, .volume = entry.p[4], .streaming = 1},
         .left = (const int8_t *)s.p + 104, .right = (const int8_t *)s.p + 104 + length,
         .rate = le16(s.p+28), .length = length
@@ -389,9 +388,36 @@ void pc_audio_master(unsigned level, int mono) {
     master = level > 127 ? 127 : level;
     mono_output = mono;
 }
+/* Sound_SetPan applies independent offsets to track masks 1 and 2
+ * for SOUND_DEF_SEPARATE_PAN. A simple SSAR uses track zero. */
+static int track_pan(const Effect *e, unsigned track) {
+    int pan = e->voice.pan.current >> 8;
+    if (!e->separate_pan) return pan;
+    if (!track && pan > 64) return 64 + 2*(pan-64);
+    if (track == 1 && pan < 64) return 64 + 2*pan-127;
+    return 64;
+}
+/* DS channel multipliers use units of 1/128, with 127 encoding unity. */
+static int channel_gain(int sample, int gain) {
+    return gain == 127 ? sample : (sample * gain) >> 7;
+}
 static void pan_sample(double value, double pan, int *left, int *right) {
-    *left += (int)(value * fmax(0,fmin(1,(127-pan)/63)));
-    *right += (int)(value * fmax(0,fmin(1,pan/64)));
+    int p = (int)fmax(0,fmin(127,pan)), sample = (int)value;
+    *left += channel_gain(sample,127-p);
+    *right += channel_gain(sample,p);
+}
+
+/* Sound_UpdateStreams and NNS_SndStrmSetVolume, for the native
+ * player's combined level and neutral channel offset. */
+static unsigned stream_volume(unsigned archive_level, unsigned level) {
+    unsigned v = (((archive_level * 0x40a0) >> 14) * ((level * 0x40a0) >> 14)) >> 7;
+    /* The software gain already includes the fade. A full fade factor
+     * is 128 in the stream player's fixed point arithmetic. */
+    return SND_CalcChannelVolume(gSndVolumeTenthDb[v > 127 ? 127 : v]);
+}
+static int stream_sample(int8_t sample, unsigned volume) {
+    static const unsigned shift[] = {0,1,2,4};
+    return channel_gain(sample*256,volume & 127) >> shift[volume >> 8];
 }
 static double category(const PcVoice *v);
 #include "audio_sequence.inc"
@@ -430,10 +456,7 @@ static void step_controls(Effect *e) {
         for (int j = 0; j < TRACKS; ++j)
             Sound_StepTrackFade(&e->sequence->track[j].level);
     PcVoice *v = &e->voice;
-    if (v->pan_frames) {
-        v->pan += (v->pan_target-v->pan)/v->pan_frames;
-        --v->pan_frames;
-    }
+    if (e->streaming) Sound_StepLinearRamp(&v->pan);
     if (v->pause_frames) {
         v->pause_gain += (v->pause_target-v->pause_gain)/v->pause_frames;
         if (!--v->pause_frames && !v->pause_target) {
@@ -525,7 +548,8 @@ static PcVoice *full_load(const PcSoundRecord *r, unsigned key, int slot, int va
         if (music) {
             unsigned i = slot & 3;
             fresh.voice = (PcVoice){.state=i,.key=key,.priority=r->priority,.flags=flags & 0x200,
-                .gain=127,.alias=65535,.tempo=256,.pause_gain=127,.pan=64,.move_pitch=pitch};
+                .gain=127,.alias=65535,.tempo=256,.pause_gain=127,.pan={64<<8,64<<8,0,0},.move_pitch=pitch};
+            fresh.separate_pan = r->attr & 0x40;
             fresh.gain = 127;
             streams[i] = (Stream){.effect=fresh};
             v = &streams[i].effect.voice;
@@ -597,7 +621,7 @@ static size_t mix(int16_t *out, size_t count, int stereo) {
             }
             e->position += e->pitch ? exp2(fmax(-4,fmin(4,e->pitch/768))) : 1;
             pan_sample(e->sample*e->gain*e->volume/(127.0*127.0)*(e->voice.pause_gain/127.)*category(&e->voice),
-                       e->voice.pan,&left,&right);
+                       track_pan(e,0),&left,&right);
             if (e->voice.state < 0) release_voice(e);
             played = n+1;
         }
@@ -606,12 +630,18 @@ static size_t mix(int16_t *out, size_t count, int stereo) {
             Effect *e = &s->effect;
             if (!s->length || e->voice.state < 0 || !ready(e)) continue;
             unsigned index = (unsigned)(s->phase / PC_EFFECT_HZ);
-            double scale = 256.0 * category(&e->voice) * (e->voice.pause_gain/127.) * e->gain * e->volume / (127.0 * 127.0);
+            double level = category(&e->voice) * (e->voice.pause_gain/127.) * e->gain;
+            unsigned volume = stream_volume(e->volume,(unsigned)fmax(0,fmin(127,level)));
             unsigned row = index / ROW_SAMPLES, sample = index % ROW_SAMPLES;
             if (row >= s->produced)
                 stream_fill(s, 4);
-            left += (int)(s->rows[row & 7][0][sample] * scale * fmin(1,(127-e->voice.pan)/63));
-            right += (int)(s->rows[row & 7][1][sample] * scale * fmin(1,e->voice.pan/64));
+            /* Sound_UpdateStreams moves one plane across the stereo
+             * field and leaves the other at its original endpoint. */
+            int pan = e->voice.pan.current >> 8;
+            pan_sample(stream_sample(s->rows[row & 7][0][sample],volume),
+                       pan >= 64 ? 2*(pan-64) : 0,&left,&right);
+            pan_sample(stream_sample(s->rows[row & 7][1][sample],volume),
+                       pan >= 64 ? 127 : 2*pan,&left,&right);
             s->phase += s->rate;
             if (s->phase >= (uint64_t)s->length * PC_EFFECT_HZ || e->voice.state < 0) {
                 release_voice(e);
@@ -638,57 +668,31 @@ size_t pc_effect_mix(int16_t *mono, size_t count) {
     return mix(mono, count, 0);
 }
 
-/* The last partial group in 0208aa98 feeds back the clipped samples.
- * Complete preceding groups feed back the wider intermediate sums. */
-static void cross_delay(int16_t *left, int16_t *right, size_t count) {
-    while (count) {
-        size_t n = count > 24 ? 24 : count;
-        int next[48];
-        for (size_t i = 0; i < n; ++i) {
-            int x = left[i] + history[2*i], y = right[i] + history[2*i+1];
-            left[i] = clamp_sample(x);
-            right[i] = clamp_sample(y);
-            next[2*i] = ((count > 24 ? y : right[i]) + 1) >> 2;
-            next[2*i+1] = ((count > 24 ? x : left[i]) + 1) >> 2;
-        }
-        memmove(history, history+2*n, (48-2*n)*sizeof *history);
-        memcpy(history+48-2*n, next, 2*n*sizeof *history);
-        left += n;
-        right += n;
-        count -= n;
-    }
-}
-
+/* The original callbacks saturate feedback only when it crosses a
+ * capture block boundary. A partial device write is not such a boundary. */
 static void filter_stereo(int16_t *out, size_t count) {
-    if (!planes || capture_mode < 1 || capture_mode > 3)
-        return;
-    while (count) {
-        size_t n = count > CAPTURE_FRAMES ? CAPTURE_FRAMES : count;
-        int16_t *left = planes[0], *right = planes[1];
-        for (size_t i = 0; i < n; ++i) {
-            left[i] = out[2*i];
-            right[i] = out[2*i+1];
+    if (!capturing) return;
+    for (size_t i = 0; i < count; ++i, out += 2) {
+        int x = out[0], y = out[1];
+        if (capture_mode == 1) {
+            unsigned slot = capture_pos % 2;
+            int delay = history[slot];
+            history[slot] = capture_pos+2 >= CAPTURE_FRAMES ? clamp_sample(x-y) : x-y;
+            x += delay;
+            y -= delay;
+        } else if (capture_mode == 2) {
+            unsigned slot = 2*(capture_pos % 24);
+            x += history[slot];
+            y += history[slot+1];
+            int tail = capture_pos+24 >= CAPTURE_FRAMES;
+            history[slot] = ((tail ? clamp_sample(y) : y) + 1) >> 2;
+            history[slot+1] = ((tail ? clamp_sample(x) : x) + 1) >> 2;
+        } else if (capture_mode == 3) {
+            x = y = (x+y+1) >> 1;
         }
-        if (capture_mode == 2)
-            cross_delay(left, right, n);
-        for (size_t i = 0; i < n; ++i) {
-            int x = left[i], y = right[i];
-            if (capture_mode == 1) {
-                /* 0208ac90 uses full differences inside the block and
-                 * retains two saturated differences across callbacks. */
-                int delay = history[0];
-                history[0] = history[1];
-                history[1] = i+2 >= n ? clamp_sample(x-y) : x-y;
-                x += delay;
-                y -= delay;
-            } else if (capture_mode == 3) {
-                x = y = (x+y+1) >> 1;
-            }
-            out[2*i] = clamp_sample(x);
-            out[2*i+1] = clamp_sample(y);
-        }
-        out += 2*n;
-        count -= n;
+        out[0] = clamp_sample(x);
+        out[1] = clamp_sample(y);
+        if (++capture_pos == CAPTURE_FRAMES) capture_pos = 0;
     }
 }
 

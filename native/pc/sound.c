@@ -1,4 +1,5 @@
 #include "sound.h"
+#include "game/sound_playback.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -413,9 +414,12 @@ int Sound_SetVolume(int id, int gain, int frames) { return control(id, gain, fra
 int Sound_SetPan(int id, int pan, unsigned short frames) {
     PcVoice *v = find_voice(id);
     if (!v || pan < 0 || pan > 127) return 0;
-    v->pan_target = pan;
-    v->pan_frames = frames;
-    if (!frames) v->pan = pan;
+    /* Only streams use Sound_FadeStreamPan. Other handles receive
+     * the track offset immediately, even with a nonzero duration. */
+    if (frames && ((v->key >> 20) & 15) == 4)
+        Sound_StartRamp(&v->pan,pan,frames);
+    else
+        Sound_SetFaderValue(&v->pan,pan);
     return 1;
 }
 

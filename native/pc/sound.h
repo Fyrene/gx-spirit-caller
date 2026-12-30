@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
+#include "game/sound_ramp.h"
 /* ds_data_hed records stay byte-addressable. No pointers in this file format. */
 typedef struct {
     uint8_t priority, kind, index[2], bank[2], partner, attr, limit, variants, reserved[2];
@@ -16,9 +17,10 @@ typedef struct PcVoice {
     uint8_t mode;
     int16_t pitch;
     int8_t repeat_delay;
-    uint16_t tempo, pan_frames, pause_frames, hold_frames;
-    uint8_t pan_target, pause_target, param25, param26;
-    double pan, pause_gain;
+    uint16_t tempo, pause_frames, hold_frames;
+    uint8_t pause_target, param25, param26;
+    SoundRamp pan;
+    double pause_gain;
     void (*move_pitch)(struct PcVoice *, int target, unsigned frames);
 } PcVoice;
 /* Backend owns the playback resources. Slots 0..3 are music, 4..27 effects.

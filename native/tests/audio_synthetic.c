@@ -81,7 +81,8 @@ int main(void) {
         CHECK(pc_audio_driver().busy_except(NULL));
         CHECK(Sound_SetTrackParam25(0,0) && Sound_SetTrackParam26(0,0));
         CHECK(pc_audio_stereo(pcm,1024)>450 && !Sound_GetStatus(0));
-        CHECK(pcm[0] && pcm[0]==pcm[1] && pcm[460]);
+        int raw = type==0 ? 16384 : type==1 ? 2880 : 2867;
+        CHECK(pcm[0]==(raw*63 >> 7) && pcm[1]==(raw >> 1) && pcm[460]);
         int impulse=pcm[0];
         CHECK(Sound_PlayMusic(0,1,0,0));
         CHECK(pc_audio_stereo(other,7)==7);
@@ -104,6 +105,18 @@ int main(void) {
         CHECK(!Sound_GetStatus(2));
         CHECK(Sound_PlayMusic(1,1,0,0) && !Sound_SetTempo(1,256));
         CHECK(pc_audio_stereo(pcm,205)==204 && pcm[0]==2560 && pcm[1]==5120);
+        /* Sound_UpdateStreams pans each plane into both speakers. */
+        const int stereo[][3]={{0,7680,0},{32,5080,2560},{96,1260,6400},{127,20,7640}};
+        for (int k=0;k<4;k++) {
+            CHECK(Sound_PlayMusic(1,1,0,0) && Sound_SetPan(1,stereo[k][0],0));
+            CHECK(pc_audio_stereo(pcm,205)==204);
+            CHECK(pcm[0]==stereo[k][1] && pcm[1]==stereo[k][2]);
+        }
+        const int gains[][2]={{0,0},{7,141},{32,640},{64,1280},{96,1940},{127,2560}};
+        for (int k=0;k<6;k++) {
+            CHECK(Sound_PlayMusic(1,1,0,0) && Sound_SetVolume(1,gains[k][0],0));
+            CHECK(pc_audio_stereo(pcm,205)==204 && pcm[0]==gains[k][1]);
+        }
         pc_audio_master(127,1);
         CHECK(Sound_PlayMusic(1,1,0,0) && pc_audio_stereo(pcm,205)==204);
         CHECK(pcm[0]==3840 && pcm[1]==3840);
@@ -120,10 +133,19 @@ int main(void) {
         const unsigned char pair[]={0x93,1,9,0,0,64,127,4,0xff,64,127,4,0xff};
         pc_sound_close(); pc_effect_detach();
         memcpy(archive+352+28,pair,sizeof pair);
+        ((PcSoundRecord *)(header+20))->attr=0x40;
         CHECK(pc_effect_attach(archive,sizeof archive));
         CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
         CHECK(Sound_PlayMusic(0,1,0,0));
         CHECK(pc_audio_stereo(other,1)==1 && other[0]==(2*impulse > 32767 ? 32767 : 2*impulse));
+        CHECK(Sound_FadeOut(0,0) && Sound_PlayMusic(0,1,0,0));
+        CHECK(Sound_SetPan(0,0,3) && pc_audio_stereo(other,1)==1);
+        CHECK(other[0]==impulse+raw && other[1]==(raw >> 1));
+        pc_sound_close(); pc_effect_detach();
+        ((PcSoundRecord *)(header+20))->attr=0;
+        CHECK(pc_effect_attach(archive,sizeof archive));
+        CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
+        CHECK(Sound_PlayMusic(0,1,0,0) && pc_audio_stereo(other,1)==1);
         CHECK(Sound_SetVolume(0,32,1) && Sound_SetPan(0,127,1));
         CHECK(pc_audio_stereo(other,400)==400 && other[798]==0);
         CHECK(Sound_FadeOut(0,1) && Sound_GetStatus(0)==0x13);
@@ -150,6 +172,24 @@ int main(void) {
         CHECK(!pc_audio_errors());
         pc_sound_close(); pc_effect_detach();
     }
+    /* Five output samples per input. The first and second control
+     * ticks fall between the three diagnostic impulses. */
+    fixture(0,1);
+    put(archive+768+28,PC_EFFECT_HZ/5);
+    for (int j=80;j<=160;j+=80) {
+        archive[768+104+j]=10;
+        archive[768+308+j]=20;
+    }
+    CHECK(pc_effect_attach(archive,sizeof archive));
+    CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
+    CHECK(Sound_PlayMusic(1,1,0,0) && Sound_SetPan(1,0,2));
+    CHECK(pc_audio_stereo(other,1024)==1020);
+    CHECK(other[0]==2560 && other[1]==5120 && other[8]==2560 && !other[10]);
+    CHECK(other[800]==5080 && other[801]==2560 && other[1600]==7680 && !other[1601]);
+    pc_audio_master(63,0);
+    CHECK(Sound_PlayMusic(1,1,0,0) && pc_audio_stereo(other,1024)==1020);
+    CHECK(other[0]==2560*63/127 && other[1]==5120*63/127);
+    pc_sound_close(); pc_effect_detach();
     /* A single, non-looping ADPCM impulse through the fast reader. */
     fixture(2,1);
     archive[640+65]=0;
@@ -159,8 +199,14 @@ int main(void) {
     CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
     CHECK(pc_audio_inventory().simple==1);
     CHECK(Sound_PlayEffect(2,-1,0,1));
-    CHECK(pc_effect_mix(other,32)==24 && other[0]==2880-11);
+    CHECK(pc_effect_mix(other,32)==24 && other[0]==((2867*63 >> 7)+(2867 >> 1))/2);
     CHECK(!Sound_GetStatus(2));
+    pc_sound_close(); pc_effect_detach();
+    ((PcSoundRecord *)(header+20))[2].attr=0x40;
+    CHECK(pc_effect_attach(archive,sizeof archive));
+    CHECK(pc_sound_open(header,sizeof header,pc_audio_driver()));
+    CHECK(Sound_PlayEffect(2,-1,0,1) && Sound_SetPan(2,0,0));
+    CHECK(pc_audio_stereo(other,32)==24 && other[0]==(2867*63 >> 7) && other[1]==1433);
     pc_sound_close(); pc_effect_detach();
     puts("Synthetic audio: 3 formats x 3 bank layouts, loops, split buffers, tempo, pause, pan, track gain, SSAR and STRM OK");
 }

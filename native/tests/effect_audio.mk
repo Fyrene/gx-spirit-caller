@@ -24,3 +24,13 @@ $(OUT)/win64/audio-synthetic.exe: tests/audio_synthetic.c $(OUT)/win64/libgxpc.a
 	$(WINCC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 $(OUT)/host/effect-device: tests/audio_device_linux.c pc/effect_output_linux.c $(OUT)/host/libgxpc.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -ldl -o $@
+
+DSP_SOURCES := tests/audio_dsp.c ../src/main/Snd_ApplyStereoDifference.legacy_sp3.c ../src/main/Snd_ApplyDelayedCrossfeed.legacy_sp3.c
+.PHONY: audio-dsp
+audio-dsp: $(OUT)/host/audio-dsp $(OUT)/win64/audio-dsp.exe
+	$(OUT)/host/audio-dsp
+	$(WINE) $(OUT)/win64/audio-dsp.exe
+$(OUT)/host/audio-dsp: $(DSP_SOURCES) $(OUT)/host/libgxpc.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(filter %.a,$^) -lm -o $@
+$(OUT)/win64/audio-dsp.exe: $(DSP_SOURCES) $(OUT)/win64/libgxpc.a
+	$(WINCC) $(CPPFLAGS) $(CFLAGS) $< $(filter %.a,$^) -lm -o $@

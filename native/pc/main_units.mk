@@ -139,6 +139,7 @@ main_pc += Ov000_CmdWindow Ov000_CmdWinWait Ov000_CmdPlaySE Ov000_CmdStopSE
 main_pc += Ov000_CmdMoveToStructure Ov000_CmdWaitMoveToStructure Ov000_CmdStopMapWin
 main_pc += SysWork_ClearField0x810
 main_pc += effect_audio audio_random
+main_units += SND_CalcChannelVolume.legacy_sp3 gSndVolumeTenthDb gSndTenthDbVolumeTable
 main_units += Sound_FadeGlobalVolume Sound_SetFaderValue Sound_StartLinearRamp Sound_StepLinearRamp Sound_StartRamp Sound_StartShortRamp Sound_StepTrackFade
 main_units += Sound_SetRandomSeed Sound_GetRandomValue Sound_GetRandomBelow Sound_SetTrackParam25 Sound_SetTrackParam26
 main_units += Sound_UpdatePlaybackThunk Sound_StopCaptureEffect Sound_GetPendingWork

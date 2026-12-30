@@ -366,7 +366,8 @@ static void sample_channel(Channel *c, Effect *e, int *left, int *right) {
         c->owner->master/127. * e->gain/127. * e->volume/127. * e->voice.pause_gain/127. *
         (t->level.current >> 8)/127. * c->envelope * category(&e->voice);
     if (t->mod_type == 1) gain *= fmax(0,fmin(1,1+mod/64));
-    pan_sample(c->sample*gain,e->voice.pan + t->pan + c->pan + (t->mod_type == 2 ? mod : 0),left,right);
+    int pan = track_pan(e,(unsigned)(t-c->owner->track)) + t->pan + c->pan;
+    pan_sample(c->sample*gain,pan + (t->mod_type == 2 ? mod : 0),left,right);
 }
 
 static int sequence_mix(Effect *e, int *left, int *right) {
